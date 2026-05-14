@@ -34,3 +34,105 @@ export async function sendOtp(email: string): Promise<{ sent: boolean }> {
 export async function verifyOtp(email: string, code: string): Promise<{ token?: string; isAdmin?: boolean; active?: boolean }> {
   return jsonFetch("auth/verify-otp", { method: "POST", body: JSON.stringify({ email, code }) });
 }
+
+// ── Talent Scout — agent loop ────────────────────────────────────────────────
+// All endpoints are admin-gated server-side. The frontend already gates routes
+// via `Protected` in App.tsx, but if the token loses admin in flight, the
+// server will return 401/403 and jsonFetch's 401 handler will clear the
+// session so the user is bounced to /auth.
+
+export type ScoutStatus = "active" | "paused" | "archived";
+
+export interface Scout {
+  id: number;
+  name: string;
+  roleTitle: string;
+  brief: string;
+  requirements: string | null;
+  tagsJson: string[];
+  weightsJson: Record<string, number>;
+  status: ScoutStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ScoutRun {
+  id: number;
+  sequenceId: number;
+  status: "queued" | "running" | "completed" | "failed";
+  candidatesFound: number;
+  draftsCreated: number;
+  error: string | null;
+  triggeredBy: string;
+  startedAt: string | null;
+  completedAt: string | null;
+  createdAt: string;
+}
+
+export interface ScoutMessage {
+  id: number;
+  sequenceId: number;
+  contactId: number;
+  runId: number | null;
+  channel: "email" | string;
+  subject: string;
+  bodyMd: string;
+  candidateScore: number | null;
+  status: "draft" | "approved" | "sent" | "failed" | "cancelled";
+  approvedBy: string | null;
+  approvedAt: string | null;
+  sentAt: string | null;
+  createdAt: string;
+}
+
+export async function listScouts(): Promise<{ sequences: Scout[] }> {
+  return jsonFetch("recruiter/sequences");
+}
+
+export async function createScout(input: { name: string; roleTitle: string; brief: string; requirements?: string }): Promise<{ sequence: Scout }> {
+  return jsonFetch("recruiter/sequences", { method: "POST", body: JSON.stringify(input) });
+}
+
+export async function getScout(id: number): Promise<{ sequence: Scout }> {
+  return jsonFetch(`recruiter/sequences/${id}`);
+}
+
+export async function updateScout(id: number, input: Partial<{ name: string; roleTitle: string; brief: string; requirements: string | null; status: ScoutStatus }>): Promise<{ sequence: Scout }> {
+  return jsonFetch(`recruiter/sequences/${id}`, { method: "PATCH", body: JSON.stringify(input) });
+}
+
+export async function deleteScout(id: number): Promise<{ deleted: number }> {
+  return jsonFetch(`recruiter/sequences/${id}`, { method: "DELETE" });
+}
+
+export async function getScoutWeights(id: number): Promise<{ tags: string[]; weights: Record<string, number>; note: string }> {
+  return jsonFetch(`recruiter/sequences/${id}/weights`);
+}
+
+export async function listScoutRuns(id: number): Promise<{ runs: ScoutRun[] }> {
+  return jsonFetch(`recruiter/sequences/${id}/runs`);
+}
+
+export async function createScoutRun(id: number): Promise<{ run: ScoutRun }> {
+  return jsonFetch(`recruiter/sequences/${id}/runs`, { method: "POST", body: JSON.stringify({}) });
+}
+
+export async function searchApolloForRun(runId: number): Promise<{ ok: boolean; candidatesFound: number; draftsCreated: number }> {
+  return jsonFetch(`recruiter/runs/${runId}/search-apollo`, { method: "POST", body: JSON.stringify({}) });
+}
+
+export async function listMessages(params: { sequenceId?: number; status?: string } = {}): Promise<{ messages: ScoutMessage[] }> {
+  const q = new URLSearchParams();
+  if (params.sequenceId !== undefined) q.set("sequenceId", String(params.sequenceId));
+  if (params.status) q.set("status", params.status);
+  const qs = q.toString();
+  return jsonFetch(`recruiter/messages${qs ? `?${qs}` : ""}`);
+}
+
+export async function approveAndSend(messageId: number, edits?: { subject?: string; bodyMd?: string }): Promise<{ message: ScoutMessage }> {
+  return jsonFetch(`recruiter/messages/${messageId}/approve-and-send`, { method: "POST", body: JSON.stringify(edits ?? {}) });
+}
+
+export async function submitFeedback(input: { sequenceId: number; contactId: number; runId?: number | null; signal: "accept" | "reject" | "skip" | "reply"; reason?: string | null }): Promise<{ feedback: unknown; weights: Record<string, number> }> {
+  return jsonFetch("recruiter/feedback", { method: "POST", body: JSON.stringify(input) });
+}

@@ -67,6 +67,7 @@ import analyticsRouter from "./analytics";
 import parseUniversalRouter from "./parse-universal";
 import recruitingRouter from "./recruiting";
 import recruitingPublicRouter from "./recruiting-public";
+import recruiterAgentRouter from "./recruiter-agent";
 import regwatchRouter from "./regwatch";
 
 const router: IRouter = Router();
@@ -114,6 +115,11 @@ router.use(regwatchRouter);
 //     request with neither auth nor session header cannot poison shared
 //     tables (jobs, companies, aggregated jobs).
 router.use(optionalAuth, recruitingRouter);
+
+// Talent Scout agent loop — admin-gated server-side via requireAuth +
+// requireAdmin chained inside the router itself. Mounted at the top level
+// because the gate is enforced inside, not by mounting position.
+router.use(recruiterAgentRouter);
 
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();

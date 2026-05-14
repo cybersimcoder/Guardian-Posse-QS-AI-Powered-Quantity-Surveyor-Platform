@@ -1,28 +1,351 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Plus, Search, Loader2, Play, AlertCircle, Mail, Activity } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger,
+} from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+import {
+  listScouts, createScout, getScout, getScoutWeights, listScoutRuns,
+  createScoutRun, searchApolloForRun, listMessages,
+  type Scout,
+} from "@/lib/api";
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Scouts page — list + create dialog + inline detail panel.
+//
+//  This page is the operator surface for the agent loop. We deliberately
+//  show "no scouts yet" and "no runs yet" honestly when arrays are empty,
+//  and surface 503/502 errors verbatim from the API (e.g. Apollo not
+//  configured) instead of pretending the agent ran.
+// ─────────────────────────────────────────────────────────────────────────────
+
+function formatRelative(iso: string | null): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  const diffSec = Math.round((Date.now() - d.getTime()) / 1000);
+  if (diffSec < 60) return `${diffSec}s ago`;
+  if (diffSec < 3600) return `${Math.round(diffSec / 60)}m ago`;
+  if (diffSec < 86400) return `${Math.round(diffSec / 3600)}h ago`;
+  return d.toLocaleDateString();
+}
+
+function StatusPill({ status }: { status: Scout["status"] }) {
+  const map: Record<Scout["status"], string> = {
+    active: "bg-primary/15 text-primary border-primary/30",
+    paused: "bg-muted text-muted-foreground border-border",
+    archived: "bg-destructive/10 text-destructive border-destructive/30",
+  };
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] uppercase tracking-widest font-mono border ${map[status]}`}>
+      {status}
+    </span>
+  );
+}
+
+function CreateScoutDialog({ onCreated }: { onCreated: (s: Scout) => void }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [roleTitle, setRoleTitle] = useState("");
+  const [brief, setBrief] = useState("");
+  const [requirements, setRequirements] = useState("");
+  const { toast } = useToast();
+  const qc = useQueryClient();
+
+  const create = useMutation({
+    mutationFn: () => createScout({ name, roleTitle, brief, requirements: requirements || undefined }),
+    onSuccess: ({ sequence }) => {
+      qc.invalidateQueries({ queryKey: ["scouts"] });
+      onCreated(sequence);
+      setOpen(false);
+      setName(""); setRoleTitle(""); setBrief(""); setRequirements("");
+      toast({ title: "Scout created", description: `"${sequence.name}" is ready to run.` });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Could not create scout", description: err.message, variant: "destructive" });
+    },
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" className="gap-1.5"><Plus className="w-4 h-4" />New scout</Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-xl">
+        <DialogHeader>
+          <DialogTitle className="font-display">New scout</DialogTitle>
+          <DialogDescription>
+            A scout is a saved sourcing brief. The agent will extract keywords from your brief, search Apollo on demand, and draft outreach for your approval.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="name">Internal name</Label>
+            <Input id="name" placeholder="e.g. Senior RPS for Sellafield" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="roleTitle">Role title</Label>
+            <Input id="roleTitle" placeholder="e.g. Radiation Protection Supervisor" value={roleTitle} onChange={(e) => setRoleTitle(e.target.value)} maxLength={160} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="brief">Brief <span className="text-muted-foreground text-xs">(min 10 chars)</span></Label>
+            <Textarea id="brief" rows={5} placeholder="What you're looking for, the project, dealbreakers." value={brief} onChange={(e) => setBrief(e.target.value)} maxLength={8000} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="requirements">Hard requirements <span className="text-muted-foreground text-xs">(optional)</span></Label>
+            <Textarea id="requirements" rows={3} placeholder="SQEP, RPA, security clearance, etc." value={requirements} onChange={(e) => setRequirements(e.target.value)} maxLength={8000} />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+          <Button onClick={() => create.mutate()} disabled={create.isPending || !name.trim() || !roleTitle.trim() || brief.trim().length < 10}>
+            {create.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create scout"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ScoutDetail({ scoutId }: { scoutId: number }) {
+  const { toast } = useToast();
+  const qc = useQueryClient();
+
+  const scoutQ = useQuery({
+    queryKey: ["scout", scoutId],
+    queryFn: () => getScout(scoutId).then((r) => r.sequence),
+  });
+  const weightsQ = useQuery({
+    queryKey: ["scout-weights", scoutId],
+    queryFn: () => getScoutWeights(scoutId),
+  });
+  const runsQ = useQuery({
+    queryKey: ["scout-runs", scoutId],
+    queryFn: () => listScoutRuns(scoutId).then((r) => r.runs),
+  });
+  const draftsQ = useQuery({
+    queryKey: ["scout-drafts", scoutId],
+    queryFn: () => listMessages({ sequenceId: scoutId, status: "draft" }).then((r) => r.messages),
+  });
+
+  const runMut = useMutation({
+    mutationFn: async () => {
+      const { run } = await createScoutRun(scoutId);
+      // Immediately invoke the Apollo search for this run. Backend honestly
+      // 503s if APOLLO_API_KEY is missing — we surface that to the user.
+      return searchApolloForRun(run.id);
+    },
+    onSuccess: (r) => {
+      toast({
+        title: "Run complete",
+        description: `${r.candidatesFound} candidates found · ${r.draftsCreated} drafts ready for review.`,
+      });
+      qc.invalidateQueries({ queryKey: ["scout-runs", scoutId] });
+      qc.invalidateQueries({ queryKey: ["scout-drafts", scoutId] });
+      qc.invalidateQueries({ queryKey: ["scout-weights", scoutId] });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Run failed", description: err.message, variant: "destructive" });
+    },
+  });
+
+  if (scoutQ.isLoading) {
+    return <div className="p-6 text-sm text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin inline mr-2" />Loading scout…</div>;
+  }
+  if (scoutQ.error) {
+    return <div className="p-6 text-sm text-destructive flex gap-2"><AlertCircle className="w-4 h-4 mt-0.5" />{(scoutQ.error as Error).message}</div>;
+  }
+  const scout = scoutQ.data;
+  if (!scout) return null;
+
+  const weights = weightsQ.data?.weights ?? {};
+  const sortedWeights = Object.entries(weights).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const runs = runsQ.data ?? [];
+  const drafts = draftsQ.data ?? [];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-3 mb-1">
+            <h2 className="text-2xl font-display font-bold">{scout.name}</h2>
+            <StatusPill status={scout.status} />
+          </div>
+          <p className="text-sm text-muted-foreground font-mono uppercase tracking-wider">{scout.roleTitle}</p>
+        </div>
+        <Button onClick={() => runMut.mutate()} disabled={runMut.isPending || scout.status !== "active"} className="gap-1.5">
+          {runMut.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
+          Run now
+        </Button>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="rounded-lg border border-border bg-card p-4">
+          <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">Brief</h3>
+          <p className="text-sm whitespace-pre-wrap leading-relaxed">{scout.brief}</p>
+          {scout.requirements && (
+            <>
+              <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-4 mb-2">Hard requirements</h3>
+              <p className="text-sm whitespace-pre-wrap leading-relaxed">{scout.requirements}</p>
+            </>
+          )}
+        </div>
+
+        <div className="rounded-lg border border-border bg-card p-4">
+          <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
+            <Activity className="w-3 h-3" />Learned weights
+          </h3>
+          {sortedWeights.length === 0 ? (
+            <p className="text-xs text-muted-foreground italic">No feedback yet — every matching tag scores at the default weight of 1.0.</p>
+          ) : (
+            <div className="flex flex-wrap gap-1.5">
+              {sortedWeights.map(([tag, w]) => (
+                <Badge key={tag} variant="outline" className={w >= 1 ? "border-primary/40 text-primary" : "border-border text-muted-foreground"}>
+                  {tag} <span className="ml-1 font-mono opacity-70">{w.toFixed(2)}</span>
+                </Badge>
+              ))}
+            </div>
+          )}
+          {weightsQ.data?.note && (
+            <p className="text-[11px] text-muted-foreground/70 mt-3 leading-relaxed">{weightsQ.data.note}</p>
+          )}
+        </div>
+      </div>
+
+      <div className="rounded-lg border border-border bg-card p-4">
+        <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">Recent runs</h3>
+        {runsQ.isLoading ? (
+          <p className="text-xs text-muted-foreground"><Loader2 className="w-3 h-3 animate-spin inline mr-1.5" />Loading…</p>
+        ) : runs.length === 0 ? (
+          <p className="text-xs text-muted-foreground italic">No runs yet. Click "Run now" to source candidates.</p>
+        ) : (
+          <ul className="text-sm divide-y divide-border">
+            {runs.slice(0, 5).map((r) => (
+              <li key={r.id} className="py-2 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-xs text-muted-foreground w-12">#{r.id}</span>
+                  <span className={`text-xs font-mono uppercase tracking-widest ${r.status === "failed" ? "text-destructive" : r.status === "completed" ? "text-primary" : "text-muted-foreground"}`}>{r.status}</span>
+                  {r.error && <span className="text-xs text-destructive truncate max-w-[20rem]" title={r.error}>{r.error}</span>}
+                </div>
+                <div className="text-xs text-muted-foreground font-mono">
+                  {r.candidatesFound} found · {r.draftsCreated} drafts · {formatRelative(r.completedAt ?? r.createdAt)}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="rounded-lg border border-border bg-card p-4">
+        <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3 flex items-center gap-1.5">
+          <Mail className="w-3 h-3" />Drafts pending approval
+        </h3>
+        {draftsQ.isLoading ? (
+          <p className="text-xs text-muted-foreground"><Loader2 className="w-3 h-3 animate-spin inline mr-1.5" />Loading…</p>
+        ) : drafts.length === 0 ? (
+          <p className="text-xs text-muted-foreground italic">
+            No drafts pending. Approve and send drafts from the Inbox once you've run a scout.
+          </p>
+        ) : (
+          <ul className="text-sm divide-y divide-border">
+            {drafts.slice(0, 5).map((m) => (
+              <li key={m.id} className="py-2 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="font-medium truncate">{m.subject}</div>
+                  <div className="text-xs text-muted-foreground font-mono">contact #{m.contactId} · score {m.candidateScore ?? 0} · {formatRelative(m.createdAt)}</div>
+                </div>
+              </li>
+            ))}
+            {drafts.length > 5 && (
+              <li className="pt-2 text-xs text-muted-foreground italic">+{drafts.length - 5} more — review them in the Inbox.</li>
+            )}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function Scouts() {
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const scoutsQ = useQuery({
+    queryKey: ["scouts"],
+    queryFn: () => listScouts().then((r) => r.sequences),
+  });
+
+  const scouts = scoutsQ.data ?? [];
+
   return (
     <AppLayout>
-      <div className="mb-8">
-        <h1 className="text-3xl font-display font-bold">Scouts</h1>
-        <p className="text-muted-foreground mt-1">
-          A scout will be a saved sourcing brief — role, must-haves, deal-breakers — that the agent searches against.
-        </p>
+      <div className="mb-8 flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-display font-bold">Scouts</h1>
+          <p className="text-muted-foreground mt-1 max-w-2xl">
+            A scout is a saved sourcing brief — role, must-haves, deal-breakers — that the agent searches against. Drafts are never sent without your approval.
+          </p>
+        </div>
+        <CreateScoutDialog onCreated={(s) => setSelectedId(s.id)} />
       </div>
 
-      <div className="flex flex-col items-center justify-center py-24 text-center border border-border border-dashed rounded-xl bg-card/30">
-        <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-6">
-          <Search className="w-8 h-8 text-muted-foreground" />
+      {scoutsQ.isLoading ? (
+        <div className="py-24 text-center text-sm text-muted-foreground">
+          <Loader2 className="w-5 h-5 animate-spin inline mr-2" />Loading scouts…
         </div>
-        <h3 className="text-xl font-display font-bold mb-2">No scouts yet</h3>
-        <p className="text-muted-foreground max-w-md mx-auto mb-2">
-          Scout creation is not wired yet — it depends on the agent loop, which is the next backend milestone.
-        </p>
-        <p className="text-xs text-muted-foreground/70 font-mono uppercase tracking-widest mt-4">
-          Scaffold · awaiting agent loop
-        </p>
-      </div>
+      ) : scoutsQ.error ? (
+        <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-6 text-sm text-destructive flex gap-3">
+          <AlertCircle className="w-5 h-5 mt-0.5 shrink-0" />
+          <div>
+            <div className="font-medium">Could not load scouts</div>
+            <div className="text-xs mt-1 font-mono">{(scoutsQ.error as Error).message}</div>
+          </div>
+        </div>
+      ) : scouts.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-24 text-center border border-border border-dashed rounded-xl bg-card/30">
+          <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-6">
+            <Search className="w-8 h-8 text-muted-foreground" />
+          </div>
+          <h3 className="text-xl font-display font-bold mb-2">No scouts yet</h3>
+          <p className="text-muted-foreground max-w-md mx-auto mb-6">
+            Create your first scout to brief the agent on a role you're sourcing.
+          </p>
+          <CreateScoutDialog onCreated={(s) => setSelectedId(s.id)} />
+        </div>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,18rem)_1fr]">
+          <div className="space-y-2">
+            {scouts.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setSelectedId(s.id)}
+                className={`w-full text-left rounded-lg border p-3 transition-colors ${selectedId === s.id ? "border-primary/50 bg-primary/5" : "border-border bg-card hover:bg-card/70"}`}
+              >
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <div className="font-medium truncate">{s.name}</div>
+                  <StatusPill status={s.status} />
+                </div>
+                <div className="text-xs text-muted-foreground font-mono uppercase tracking-wider truncate">{s.roleTitle}</div>
+                <div className="text-[11px] text-muted-foreground/70 mt-1">{formatRelative(s.updatedAt)}</div>
+              </button>
+            ))}
+          </div>
+          <div>
+            {selectedId !== null ? (
+              <ScoutDetail scoutId={selectedId} />
+            ) : (
+              <div className="rounded-xl border border-border border-dashed bg-card/30 p-12 text-center text-sm text-muted-foreground">
+                Select a scout on the left to see its brief, learned weights, and recent runs.
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </AppLayout>
   );
 }

@@ -73,6 +73,25 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
   next();
 }
 
+// ── requireAdmin middleware ───────────────────────────────────────────────────
+// Chain AFTER `requireAuth`. Rejects with 403 if the verified JWT does not
+// carry isAdmin === true. The token's isAdmin claim is set at sign-in time
+// from ADMIN_EMAILS, so this is the canonical server-side admin gate.
+//
+// Usage:  router.use(requireAuth, requireAdmin, adminOnlyHandlers)
+export function requireAdmin(req: Request, res: Response, next: NextFunction): void {
+  const verified = (req as any).verifiedIsAdmin;
+  const email = (req as any).verifiedEmail as string | undefined;
+  if (verified !== true) {
+    res.status(403).json({
+      error: "Admin access required.",
+      ...(email ? { signedInAs: email } : {}),
+    });
+    return;
+  }
+  next();
+}
+
 // ── optionalAuth middleware ───────────────────────────────────────────────────
 // Like requireAuth, but never rejects. If a valid Bearer token is present,
 // attaches req.verifiedEmail / verifiedIsAdmin so downstream code can scope

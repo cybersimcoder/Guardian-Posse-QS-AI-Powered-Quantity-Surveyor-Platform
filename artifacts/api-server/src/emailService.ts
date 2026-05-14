@@ -68,6 +68,54 @@ function getResend(): Resend {
   return new Resend(apiKey);
 }
 
+/** Returns true when RESEND_API_KEY is set. Used by callers that need to
+ *  honestly degrade (e.g. surface 503 instead of pretending to send). */
+export function isEmailConfigured(): boolean {
+  return !!process.env.RESEND_API_KEY;
+}
+
+export interface SendEmailInput {
+  to: string;
+  subject: string;
+  html: string;
+  text?: string;
+  replyTo?: string;
+  fromName?: string;        // Display name override; defaults to "Kojie.works"
+  fromAddress?: string;     // Address override; defaults to kojie@kojie.works
+}
+
+export interface SendEmailResult {
+  id: string | null;        // Resend message id; null when no id was returned
+}
+
+/**
+ * Generic Resend sender used by Talent Scout outreach.
+ *
+ * Throws when RESEND_API_KEY is not set — callers MUST catch this and surface
+ * a 503 rather than silently swallowing (HONESTY rule).
+ *
+ * Throws on Resend API error — message text is preserved so the caller can
+ * pass it through to the audit log.
+ */
+export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult> {
+  const resend = getResend();
+  const from = input.fromAddress
+    ? `${input.fromName ?? 'Kojie.works'} <${input.fromAddress}>`
+    : input.fromName
+      ? `${input.fromName} <kojie@kojie.works>`
+      : FROM_ADDRESS;
+  const { data, error } = await resend.emails.send({
+    from,
+    to: [input.to],
+    subject: input.subject,
+    html: input.html,
+    ...(input.text ? { text: input.text } : {}),
+    ...(input.replyTo ? { replyTo: input.replyTo } : {}),
+  });
+  if (error) throw new Error(`Resend send error: ${error.message}`);
+  return { id: data?.id ?? null };
+}
+
 function getToolsBaseUrl(): string {
   const domain = process.env.REPLIT_DOMAINS?.split(',')[0];
   if (domain) return `https://${domain}/kojie-tools`;

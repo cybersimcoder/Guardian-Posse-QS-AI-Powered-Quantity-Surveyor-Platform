@@ -1,0 +1,635 @@
+// ─────────────────────────────────────────────────────────────────────────────
+//  Talent Scout — Agent Loop API
+//
+//  Admin-gated CRUD for scouts (sequences), runs, messages (drafts → sent),
+//  and feedback. Apollo people-search is wrapped here as the only outbound
+//  intelligence call so cost guardrails live in one place.
+//
+//  HONESTY: every endpoint returns 200 / 4xx / honest 503 — no silent
+//  degradation. Apollo / Resend / DB outages surface as explicit errors.
+// ─────────────────────────────────────────────────────────────────────────────
+
+import { Router, type Request, type Response, type IRouter } from "express";
+import { db } from "@workspace/db";
+import {
+  recruiterSequencesTable,
+  recruiterAgentRunsTable,
+  recruiterMessagesTable,
+  recruiterFeedbackTable,
+  recruitingContactsTable,
+  type RecruiterSequence,
+  type RecruiterMessage,
+} from "@workspace/db";
+import { and, desc, eq, sql } from "drizzle-orm";
+import { requireAuth, requireAdmin } from "../middleware/security.js";
+import { sendEmail, isEmailConfigured } from "../emailService.js";
+import {
+  extractTags,
+  profileToTags,
+  scoreCandidate,
+  applyFeedback,
+  type FeedbackSignal,
+} from "../services/scoutScoring.js";
+
+const router: IRouter = Router();
+
+// All routes require a verified admin. Chained globally so we can never
+// accidentally forget the gate on a single handler.
+router.use("/recruiter", requireAuth, requireAdmin);
+
+// Wrap every handler so an uncaught DB or runtime error becomes an explicit
+// 500 with a structured JSON body and an audit entry — never a silent stack
+// trace into the global handler. This honors the HONESTY rule: every failure
+// has an explicit, structured response.
+function handle(fn: (req: Request, res: Response) => Promise<void>) {
+  return async (req: Request, res: Response) => {
+    try {
+      await fn(req, res);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      audit({ action: "endpoint.unhandled_error", actor: actor(req), status: "fail", path: req.path, method: req.method, error: msg });
+      if (!res.headersSent) {
+        res.status(500).json({ error: "Internal error", detail: msg });
+      }
+    }
+  };
+}
+
+// ── Helpers ─────────────────────────────────────────────────────────────────
+
+function actor(req: Request): string {
+  return ((req as any).verifiedEmail as string | undefined) ?? "unknown";
+}
+
+function asWeightMap(v: unknown): Record<string, number> {
+  if (v && typeof v === "object" && !Array.isArray(v)) return v as Record<string, number>;
+  return {};
+}
+function asTagList(v: unknown): string[] {
+  return Array.isArray(v) ? (v as string[]) : [];
+}
+
+// Cost guardrail — at most 1 Apollo SEARCH ATTEMPT per sequence per N seconds.
+// Counts any run for the sequence whose status reached running/completed/failed
+// (i.e. an Apollo call was actually attempted) within the window. We exclude
+// the current runId so the operator can retry via a NEW run; idempotency on
+// the same run is enforced separately by the per-run status check.
+async function hasRecentApolloAttempt(sequenceId: number, excludeRunId: number, seconds: number): Promise<boolean> {
+  const cutoff = new Date(Date.now() - seconds * 1000);
+  const [row] = await db
+    .select({ id: recruiterAgentRunsTable.id })
+    .from(recruiterAgentRunsTable)
+    .where(
+      and(
+        eq(recruiterAgentRunsTable.sequenceId, sequenceId),
+        sql`${recruiterAgentRunsTable.id} <> ${excludeRunId}`,
+        sql`${recruiterAgentRunsTable.startedAt} IS NOT NULL`,
+        sql`${recruiterAgentRunsTable.startedAt} > ${cutoff}`,
+      ),
+    )
+    .limit(1);
+  return !!row;
+}
+
+// Structured audit log helper. Single source of truth for AUDIT events so
+// every mutation (success OR failure) lands in workflow logs in the same
+// shape, scrubbed of secrets.
+function audit(event: { action: string; actor: string; status?: "ok" | "fail"; [k: string]: unknown }) {
+  console.info(JSON.stringify({ ts: new Date().toISOString(), type: "AUDIT", status: event.status ?? "ok", ...event }));
+}
+
+// ── Sequences (scouts) ──────────────────────────────────────────────────────
+
+interface SequenceInput {
+  name: string;
+  roleTitle: string;
+  brief: string;
+  requirements?: string | null;
+  status?: "active" | "paused" | "archived";
+}
+
+function parseSequenceCreate(body: unknown): { ok: true; data: SequenceInput } | { ok: false; error: string } {
+  if (!body || typeof body !== "object") return { ok: false, error: "Body must be an object" };
+  const b = body as Record<string, unknown>;
+  const name = typeof b.name === "string" ? b.name.trim() : "";
+  const roleTitle = typeof b.roleTitle === "string" ? b.roleTitle.trim() : "";
+  const brief = typeof b.brief === "string" ? b.brief.trim() : "";
+  // No silent coercion: reject non-string requirements explicitly.
+  let requirements: string | null = null;
+  if (b.requirements !== undefined && b.requirements !== null) {
+    if (typeof b.requirements !== "string") return { ok: false, error: "requirements must be a string or null" };
+    requirements = b.requirements;
+  }
+  if (!name || name.length > 120) return { ok: false, error: "name required (1-120 chars)" };
+  if (!roleTitle || roleTitle.length > 160) return { ok: false, error: "roleTitle required (1-160 chars)" };
+  if (brief.length < 10 || brief.length > 8000) return { ok: false, error: "brief required (10-8000 chars)" };
+  if (requirements && requirements.length > 8000) return { ok: false, error: "requirements too long (max 8000)" };
+  return { ok: true, data: { name, roleTitle, brief, requirements } };
+}
+
+function parseSequenceUpdate(body: unknown): { ok: true; data: Partial<SequenceInput> } | { ok: false; error: string } {
+  if (!body || typeof body !== "object") return { ok: false, error: "Body must be an object" };
+  const b = body as Record<string, unknown>;
+  const data: Partial<SequenceInput> = {};
+  if (b.name !== undefined) {
+    if (typeof b.name !== "string" || !b.name.trim() || b.name.length > 120) return { ok: false, error: "name must be 1-120 chars" };
+    data.name = b.name.trim();
+  }
+  if (b.roleTitle !== undefined) {
+    if (typeof b.roleTitle !== "string" || !b.roleTitle.trim() || b.roleTitle.length > 160) return { ok: false, error: "roleTitle must be 1-160 chars" };
+    data.roleTitle = b.roleTitle.trim();
+  }
+  if (b.brief !== undefined) {
+    if (typeof b.brief !== "string" || b.brief.length < 10 || b.brief.length > 8000) return { ok: false, error: "brief must be 10-8000 chars" };
+    data.brief = b.brief;
+  }
+  if (b.requirements !== undefined) {
+    if (b.requirements !== null && (typeof b.requirements !== "string" || b.requirements.length > 8000)) return { ok: false, error: "requirements too long" };
+    data.requirements = b.requirements as string | null;
+  }
+  if (b.status !== undefined) {
+    if (b.status !== "active" && b.status !== "paused" && b.status !== "archived") return { ok: false, error: "status must be active|paused|archived" };
+    data.status = b.status;
+  }
+  return { ok: true, data };
+}
+
+router.get("/recruiter/sequences", handle(async (_req: Request, res: Response) => {
+  const rows = await db
+    .select()
+    .from(recruiterSequencesTable)
+    .orderBy(desc(recruiterSequencesTable.updatedAt))
+    .limit(200);
+  res.json({ sequences: rows });
+}));
+
+router.post("/recruiter/sequences", handle(async (req: Request, res: Response) => {
+  const parsed = parseSequenceCreate(req.body);
+  if (!parsed.ok) { res.status(400).json({ error: "Invalid sequence", detail: parsed.error }); return; }
+  const tags = extractTags(parsed.data.brief, parsed.data.requirements ?? null);
+  const [row] = await db
+    .insert(recruiterSequencesTable)
+    .values({
+      name: parsed.data.name,
+      roleTitle: parsed.data.roleTitle,
+      brief: parsed.data.brief,
+      requirements: parsed.data.requirements ?? null,
+      tagsJson: tags,
+      weightsJson: {},
+      createdBy: actor(req),
+    })
+    .returning();
+  console.info(JSON.stringify({ ts: new Date().toISOString(), type: "AUDIT", action: "scout.create", actor: actor(req), sequenceId: row!.id }));
+  res.status(201).json({ sequence: row });
+}));
+
+router.get("/recruiter/sequences/:id", handle(async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) { res.status(400).json({ error: "Bad id" }); return; }
+  const [row] = await db.select().from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, id)).limit(1);
+  if (!row) { res.status(404).json({ error: "Not found" }); return; }
+  res.json({ sequence: row });
+}));
+
+router.patch("/recruiter/sequences/:id", handle(async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) { res.status(400).json({ error: "Bad id" }); return; }
+  const parsed = parseSequenceUpdate(req.body);
+  if (!parsed.ok) { res.status(400).json({ error: "Invalid update", detail: parsed.error }); return; }
+  const updates: Partial<RecruiterSequence> = { updatedAt: new Date() };
+  if (parsed.data.name !== undefined) updates.name = parsed.data.name;
+  if (parsed.data.roleTitle !== undefined) updates.roleTitle = parsed.data.roleTitle;
+  if (parsed.data.brief !== undefined) updates.brief = parsed.data.brief;
+  if (parsed.data.requirements !== undefined) updates.requirements = parsed.data.requirements ?? null;
+  if (parsed.data.status !== undefined) updates.status = parsed.data.status;
+  // Re-extract tags if brief or requirements changed
+  if (parsed.data.brief !== undefined || parsed.data.requirements !== undefined) {
+    const [existing] = await db.select().from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, id)).limit(1);
+    if (!existing) { res.status(404).json({ error: "Not found" }); return; }
+    updates.tagsJson = extractTags(
+      parsed.data.brief ?? existing.brief,
+      parsed.data.requirements ?? existing.requirements,
+    );
+  }
+  const [row] = await db.update(recruiterSequencesTable).set(updates).where(eq(recruiterSequencesTable.id, id)).returning();
+  if (!row) { res.status(404).json({ error: "Not found" }); return; }
+  console.info(JSON.stringify({ ts: new Date().toISOString(), type: "AUDIT", action: "scout.update", actor: actor(req), sequenceId: id }));
+  res.json({ sequence: row });
+}));
+
+router.delete("/recruiter/sequences/:id", handle(async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) { res.status(400).json({ error: "Bad id" }); return; }
+  const [row] = await db.delete(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, id)).returning({ id: recruiterSequencesTable.id });
+  if (!row) { res.status(404).json({ error: "Not found" }); return; }
+  console.info(JSON.stringify({ ts: new Date().toISOString(), type: "AUDIT", action: "scout.delete", actor: actor(req), sequenceId: id }));
+  res.json({ deleted: id });
+}));
+
+router.get("/recruiter/sequences/:id/weights", handle(async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) { res.status(400).json({ error: "Bad id" }); return; }
+  const [row] = await db
+    .select({ tags: recruiterSequencesTable.tagsJson, weights: recruiterSequencesTable.weightsJson })
+    .from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, id)).limit(1);
+  if (!row) { res.status(404).json({ error: "Not found" }); return; }
+  res.json({
+    tags: asTagList(row.tags),
+    weights: asWeightMap(row.weights),
+    note: "Tags are extracted from your brief at write time. Weights start at default 1.0 per matching tag and shift with each accept/reject signal.",
+  });
+}));
+
+// ── Runs ────────────────────────────────────────────────────────────────────
+
+router.get("/recruiter/sequences/:id/runs", handle(async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) { res.status(400).json({ error: "Bad id" }); return; }
+  const rows = await db
+    .select().from(recruiterAgentRunsTable)
+    .where(eq(recruiterAgentRunsTable.sequenceId, id))
+    .orderBy(desc(recruiterAgentRunsTable.createdAt))
+    .limit(50);
+  res.json({ runs: rows });
+}));
+
+router.post("/recruiter/sequences/:id/runs", handle(async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) { res.status(400).json({ error: "Bad id" }); return; }
+  const [seq] = await db.select().from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, id)).limit(1);
+  if (!seq) { res.status(404).json({ error: "Sequence not found" }); return; }
+  if (seq.status !== "active") { res.status(409).json({ error: `Sequence is ${seq.status} — only active sequences can be run.` }); return; }
+  const [row] = await db.insert(recruiterAgentRunsTable).values({
+    sequenceId: id,
+    status: "queued",
+    triggeredBy: actor(req),
+  }).returning();
+  console.info(JSON.stringify({ ts: new Date().toISOString(), type: "AUDIT", action: "run.queue", actor: actor(req), sequenceId: id, runId: row!.id }));
+  res.status(201).json({ run: row });
+}));
+
+// ── Apollo search (intelligence layer) ──────────────────────────────────────
+//
+// This wraps Apollo's people-search API. It is the only outbound intelligence
+// call in this file, and it has explicit guardrails:
+//   • Rate-limited to 1 call per sequence per 60s
+//   • Honest 503 when APOLLO_API_KEY missing
+//   • Honest 502 when Apollo returns a non-200
+//   • Result count capped at 25 to keep one search cheap
+//   • Every found person is upserted as a recruiting_contact and gets ONE
+//     draft message linked to the run, scored against the sequence weights
+//
+// Drafts are NEVER auto-sent. They land in status=draft pending human
+// approve-and-send.
+
+const APOLLO_PER_PAGE_CAP = 25;
+const APOLLO_RATE_LIMIT_SECONDS = 60;
+
+router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res: Response) => {
+  const runId = Number(req.params.id);
+  if (!Number.isInteger(runId)) { res.status(400).json({ error: "Bad id" }); return; }
+
+  const apiKey = process.env.APOLLO_API_KEY;
+  if (!apiKey) {
+    res.status(503).json({
+      error: "Apollo not configured",
+      detail: "APOLLO_API_KEY is not set on the server. Configure it to enable people search.",
+    });
+    return;
+  }
+
+  // Read the run + sequence once to surface 404s and to grab the sequence
+  // tags/weights we'll need below. We do NOT trust this read for the queued
+  // check — that's done atomically via the conditional UPDATE below.
+  const [runPeek] = await db.select().from(recruiterAgentRunsTable).where(eq(recruiterAgentRunsTable.id, runId)).limit(1);
+  if (!runPeek) { res.status(404).json({ error: "Run not found" }); return; }
+  const [seq] = await db.select().from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, runPeek.sequenceId)).limit(1);
+  if (!seq) { res.status(404).json({ error: "Sequence not found" }); return; }
+
+  // ATOMIC SEQUENCE-LEVEL CLAIM
+  // ───────────────────────────────────────────────────────────────────────
+  // Two concurrency hazards exist:
+  //   (a) Two POSTs on the SAME runId both find status='queued'.
+  //   (b) Two POSTs on DIFFERENT queued runs of the SAME sequenceId both
+  //       see "no recent attempt" and both call Apollo within the window.
+  //
+  // We close both with one transaction that:
+  //   1) takes a Postgres advisory_xact_lock keyed by sequenceId, which
+  //      serialises all concurrent search-apollo calls for that sequence;
+  //   2) re-checks hasRecentApolloAttempt INSIDE the lock;
+  //   3) atomically claims the run via conditional UPDATE.
+  //
+  // The lock is released automatically when the transaction commits/rolls
+  // back, so it is safe under crashes.
+  const claimResult = await db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(${sql.raw("hashtext('recruiter_seq_' || ")}${seq.id}${sql.raw("::text)")})`);
+
+    // Re-check rate limit INSIDE the lock so a parallel request that already
+    // started a run on this sequence is visible.
+    const cutoff = new Date(Date.now() - APOLLO_RATE_LIMIT_SECONDS * 1000);
+    const [recent] = await tx
+      .select({ id: recruiterAgentRunsTable.id })
+      .from(recruiterAgentRunsTable)
+      .where(and(
+        eq(recruiterAgentRunsTable.sequenceId, seq.id),
+        sql`${recruiterAgentRunsTable.id} <> ${runId}`,
+        sql`${recruiterAgentRunsTable.startedAt} IS NOT NULL`,
+        sql`${recruiterAgentRunsTable.startedAt} > ${cutoff}`,
+      ))
+      .limit(1);
+    if (recent) return { kind: "rate_limited" as const };
+
+    // Atomic per-run claim. RETURNING is empty if the run is no longer queued.
+    const claimed = await tx.update(recruiterAgentRunsTable)
+      .set({ status: "running", startedAt: new Date() })
+      .where(and(eq(recruiterAgentRunsTable.id, runId), eq(recruiterAgentRunsTable.status, "queued")))
+      .returning({ id: recruiterAgentRunsTable.id });
+    if (claimed.length === 0) return { kind: "claim_lost" as const };
+    return { kind: "ok" as const };
+  });
+
+  if (claimResult.kind === "rate_limited") {
+    audit({ action: "run.search-apollo.rate_limited", actor: actor(req), status: "fail", sequenceId: seq.id, runId });
+    res.status(429).json({ error: "Rate limited", detail: `Wait ${APOLLO_RATE_LIMIT_SECONDS}s between Apollo searches per scout.` });
+    return;
+  }
+  if (claimResult.kind === "claim_lost") {
+    audit({ action: "run.search-apollo.claim_lost", actor: actor(req), status: "fail", sequenceId: seq.id, runId });
+    res.status(409).json({ error: "Run is not queueable", detail: `Run #${runId} is already ${runPeek.status === "queued" ? "claimed by another request" : runPeek.status}. Queue a new run instead.` });
+    return;
+  }
+
+  // Build Apollo query from the sequence brief.
+  const body = {
+    api_key: apiKey,
+    q_keywords: `${seq.roleTitle} ${seq.brief}`.slice(0, 500),
+    person_titles: [seq.roleTitle],
+    page: 1,
+    per_page: APOLLO_PER_PAGE_CAP,
+  };
+
+  let apolloJson: any;
+  try {
+    const r = await fetch("https://api.apollo.io/v1/mixed_people/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-cache" },
+      body: JSON.stringify(body),
+    });
+    if (!r.ok) {
+      const text = await r.text().catch(() => "");
+      // Don't echo the upstream body verbatim — it can include sensitive
+      // diagnostics. Surface only HTTP status + a short generic detail to the
+      // client, but keep the full text in the run.error column for operator
+      // forensics.
+      await db.update(recruiterAgentRunsTable).set({
+        status: "failed", completedAt: new Date(),
+        error: `Apollo HTTP ${r.status}: ${text.slice(0, 500)}`,
+      }).where(eq(recruiterAgentRunsTable.id, runId));
+      audit({ action: "run.search-apollo.upstream_error", actor: actor(req), status: "fail", sequenceId: seq.id, runId, httpStatus: r.status });
+      res.status(502).json({ error: "Apollo upstream error", status: r.status, detail: `Apollo returned HTTP ${r.status}. See run #${runId} error log for upstream details.` });
+      return;
+    }
+    apolloJson = await r.json();
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    await db.update(recruiterAgentRunsTable).set({
+      status: "failed", completedAt: new Date(), error: `Apollo fetch failed: ${msg}`,
+    }).where(eq(recruiterAgentRunsTable.id, runId));
+    audit({ action: "run.search-apollo.network_error", actor: actor(req), status: "fail", sequenceId: seq.id, runId, error: msg });
+    res.status(502).json({ error: "Apollo network error", detail: msg });
+    return;
+  }
+
+  const people: any[] = Array.isArray(apolloJson?.people) ? apolloJson.people : [];
+  const seqTags = asTagList(seq.tagsJson);
+  const weights = asWeightMap(seq.weightsJson);
+
+  let draftsCreated = 0;
+  for (const p of people) {
+    const fullName = (p.name as string) || `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim();
+    if (!fullName) continue;
+    // Upsert contact by external_id (Apollo person id) when possible.
+    const externalId = (p.id as string) ?? null;
+    let contactId: number | null = null;
+    if (externalId) {
+      const [existing] = await db.select({ id: recruitingContactsTable.id })
+        .from(recruitingContactsTable)
+        .where(and(eq(recruitingContactsTable.source, "apollo"), eq(recruitingContactsTable.externalId, externalId)))
+        .limit(1);
+      if (existing) contactId = existing.id;
+    }
+    if (contactId === null) {
+      const [inserted] = await db.insert(recruitingContactsTable).values({
+        fullName,
+        firstName: p.first_name ?? null,
+        lastName: p.last_name ?? null,
+        title: p.title ?? null,
+        email: p.email ?? null,
+        linkedinUrl: p.linkedin_url ?? null,
+        companyName: p.organization?.name ?? null,
+        location: [p.city, p.state, p.country].filter(Boolean).join(", ") || null,
+        source: "apollo",
+        externalId,
+        emailConfidence: p.email_status === "verified" ? 95 : p.email_status === "guessed" ? 50 : null,
+        enrichmentRaw: p,
+        ownerEmail: actor(req),
+      }).returning({ id: recruitingContactsTable.id });
+      contactId = inserted!.id;
+    }
+    const cTags = profileToTags({
+      title: p.title ?? null,
+      headline: p.headline ?? null,
+      skills: Array.isArray(p.skills) ? p.skills : null,
+      summary: p.summary ?? null,
+      companyName: p.organization?.name ?? null,
+    });
+    const score = scoreCandidate(cTags, seqTags, weights);
+    const subject = `${seq.roleTitle} — quick note from Kojie.works`;
+    const bodyMd = [
+      `Hi ${p.first_name ?? fullName.split(" ")[0]},`,
+      ``,
+      `I came across your background ${p.title ? `as ${p.title}` : ""}${p.organization?.name ? ` at ${p.organization.name}` : ""} and wanted to reach out about a ${seq.roleTitle} brief I'm running.`,
+      ``,
+      `${seq.brief.slice(0, 600)}`,
+      ``,
+      `If this isn't a fit, no worries — feel free to ignore. If it could be, would you be open to a 15-minute call this week?`,
+      ``,
+      `Thanks,`,
+      actor(req),
+    ].join("\n");
+    await db.insert(recruiterMessagesTable).values({
+      sequenceId: seq.id,
+      contactId,
+      runId,
+      channel: "email",
+      subject,
+      bodyMd,
+      candidateScore: Math.round(score * 100),
+      status: "draft",
+    });
+    draftsCreated += 1;
+  }
+
+  await db.update(recruiterAgentRunsTable).set({
+    status: "completed",
+    completedAt: new Date(),
+    candidatesFound: people.length,
+    draftsCreated,
+    summaryJson: { apollo_total: apolloJson?.pagination?.total_entries ?? null, page: 1, per_page: APOLLO_PER_PAGE_CAP },
+  }).where(eq(recruiterAgentRunsTable.id, runId));
+
+  audit({ action: "run.search-apollo.complete", actor: actor(req), sequenceId: seq.id, runId, candidatesFound: people.length, draftsCreated });
+  res.json({ ok: true, candidatesFound: people.length, draftsCreated });
+}));
+
+// ── Messages (drafts → approved → sent) ────────────────────────────────────
+
+router.get("/recruiter/messages", handle(async (req: Request, res: Response) => {
+  const sequenceId = req.query.sequenceId ? Number(req.query.sequenceId) : null;
+  const status = typeof req.query.status === "string" ? req.query.status : null;
+  const conditions = [];
+  if (sequenceId !== null) {
+    if (!Number.isInteger(sequenceId)) { res.status(400).json({ error: "Bad sequenceId" }); return; }
+    conditions.push(eq(recruiterMessagesTable.sequenceId, sequenceId));
+  }
+  if (status) conditions.push(eq(recruiterMessagesTable.status, status));
+  const rows = await db
+    .select().from(recruiterMessagesTable)
+    .where(conditions.length ? and(...conditions) : undefined)
+    .orderBy(desc(recruiterMessagesTable.createdAt))
+    .limit(200);
+  res.json({ messages: rows });
+}));
+
+function parseApproveSend(body: unknown): { ok: true; data: { subject?: string; bodyMd?: string } } | { ok: false; error: string } {
+  const b = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
+  const out: { subject?: string; bodyMd?: string } = {};
+  if (b.subject !== undefined) {
+    if (typeof b.subject !== "string" || !b.subject.trim() || b.subject.length > 300) return { ok: false, error: "subject must be 1-300 chars" };
+    out.subject = b.subject.trim();
+  }
+  if (b.bodyMd !== undefined) {
+    if (typeof b.bodyMd !== "string" || !b.bodyMd.trim() || b.bodyMd.length > 20000) return { ok: false, error: "bodyMd must be 1-20000 chars" };
+    out.bodyMd = b.bodyMd;
+  }
+  return { ok: true, data: out };
+}
+
+router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) { res.status(400).json({ error: "Bad id" }); return; }
+  if (!isEmailConfigured()) {
+    res.status(503).json({ error: "Email not configured", detail: "RESEND_API_KEY is not set on the server." });
+    return;
+  }
+  const parsed = parseApproveSend(req.body ?? {});
+  if (!parsed.ok) { res.status(400).json({ error: "Invalid edits", detail: parsed.error }); return; }
+
+  const [msg] = await db.select().from(recruiterMessagesTable).where(eq(recruiterMessagesTable.id, id)).limit(1);
+  if (!msg) { res.status(404).json({ error: "Message not found" }); return; }
+  if (msg.status !== "draft") { res.status(409).json({ error: `Message is already ${msg.status}.` }); return; }
+
+  const [contact] = await db.select().from(recruitingContactsTable).where(eq(recruitingContactsTable.id, msg.contactId)).limit(1);
+  if (!contact?.email) { res.status(409).json({ error: "Contact has no email on file." }); return; }
+
+  const subject = parsed.data.subject ?? msg.subject;
+  const bodyMd = parsed.data.bodyMd ?? msg.bodyMd;
+  // Plain-text email — escape and convert linebreaks to <br>. No third-party
+  // markdown lib needed for this small surface.
+  const html = bodyMd
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/\n/g, "<br>");
+
+  let resendId: string | null = null;
+  try {
+    const r = await sendEmail({
+      to: contact.email,
+      subject,
+      html: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;line-height:1.6;color:#0f1316">${html}</div>`,
+      text: bodyMd,
+      replyTo: actor(req),
+      fromName: "Kojie Talent Scout",
+    });
+    resendId = r.id;
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    await db.update(recruiterMessagesTable).set({
+      status: "failed", failureReason: reason,
+    }).where(eq(recruiterMessagesTable.id, id));
+    audit({ action: "message.send.fail", actor: actor(req), status: "fail", messageId: id, contactId: msg.contactId, error: reason });
+    res.status(502).json({ error: "Send failed", detail: reason });
+    return;
+  }
+
+  const [updated] = await db.update(recruiterMessagesTable).set({
+    status: "sent",
+    subject,
+    bodyMd,
+    bodyHtml: html,
+    approvedBy: actor(req),
+    approvedAt: new Date(),
+    sentAt: new Date(),
+    resendMessageId: resendId,
+  }).where(eq(recruiterMessagesTable.id, id)).returning();
+
+  console.info(JSON.stringify({ ts: new Date().toISOString(), type: "AUDIT", action: "message.send", actor: actor(req), messageId: id, contactId: msg.contactId, resendMessageId: resendId }));
+  res.json({ message: updated });
+}));
+
+// ── Feedback ───────────────────────────────────────────────────────────────
+
+function parseFeedback(body: unknown): { ok: true; data: { sequenceId: number; contactId: number; runId: number | null; signal: FeedbackSignal; reason: string | null } } | { ok: false; error: string } {
+  if (!body || typeof body !== "object") return { ok: false, error: "Body must be an object" };
+  const b = body as Record<string, unknown>;
+  const sequenceId = Number(b.sequenceId);
+  const contactId = Number(b.contactId);
+  if (!Number.isInteger(sequenceId) || sequenceId <= 0) return { ok: false, error: "sequenceId must be a positive integer" };
+  if (!Number.isInteger(contactId) || contactId <= 0) return { ok: false, error: "contactId must be a positive integer" };
+  const runId = b.runId == null ? null : Number(b.runId);
+  if (runId !== null && (!Number.isInteger(runId) || runId <= 0)) return { ok: false, error: "runId must be a positive integer or null" };
+  if (b.signal !== "accept" && b.signal !== "reject" && b.signal !== "skip" && b.signal !== "reply") return { ok: false, error: "signal must be accept|reject|skip|reply" };
+  // No silent coercion: reject invalid reason explicitly.
+  let reason: string | null = null;
+  if (b.reason !== undefined && b.reason !== null) {
+    if (typeof b.reason !== "string") return { ok: false, error: "reason must be a string or null" };
+    if (b.reason.length > 500) return { ok: false, error: "reason too long (max 500 chars)" };
+    reason = b.reason;
+  }
+  return { ok: true, data: { sequenceId, contactId, runId, signal: b.signal as FeedbackSignal, reason } };
+}
+
+router.post("/recruiter/feedback", handle(async (req: Request, res: Response) => {
+  const parsed = parseFeedback(req.body);
+  if (!parsed.ok) { res.status(400).json({ error: "Invalid feedback", detail: parsed.error }); return; }
+  const { sequenceId, contactId, runId, signal, reason } = parsed.data;
+
+  const [seq] = await db.select().from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, sequenceId)).limit(1);
+  if (!seq) { res.status(404).json({ error: "Sequence not found" }); return; }
+  const [contact] = await db.select().from(recruitingContactsTable).where(eq(recruitingContactsTable.id, contactId)).limit(1);
+  if (!contact) { res.status(404).json({ error: "Contact not found" }); return; }
+
+  const cTags = profileToTags({
+    title: contact.title,
+    companyName: contact.companyName,
+    summary: typeof contact.enrichmentRaw === "object" && contact.enrichmentRaw && "headline" in contact.enrichmentRaw
+      ? (contact.enrichmentRaw as any).headline
+      : null,
+  });
+  const { weights: nextWeights, delta } = applyFeedback(asWeightMap(seq.weightsJson), signal, cTags);
+
+  await db.update(recruiterSequencesTable).set({
+    weightsJson: nextWeights, updatedAt: new Date(),
+  }).where(eq(recruiterSequencesTable.id, sequenceId));
+
+  const [row] = await db.insert(recruiterFeedbackTable).values({
+    sequenceId, contactId, runId: runId ?? null,
+    signal, reason: reason ?? null,
+    weightDeltaJson: delta,
+    createdBy: actor(req),
+  }).returning();
+
+  console.info(JSON.stringify({ ts: new Date().toISOString(), type: "AUDIT", action: "feedback.submit", actor: actor(req), sequenceId, contactId, signal, deltaTags: Object.keys(delta).length }));
+  res.status(201).json({ feedback: row, weights: nextWeights });
+}));
+
+export default router;

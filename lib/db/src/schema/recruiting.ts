@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, timestamp, jsonb, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, timestamp, jsonb, uniqueIndex, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -143,3 +143,142 @@ export const insertRecruitingNoteSchema = createInsertSchema(recruitingNotesTabl
   .omit({ id: true, createdAt: true });
 export type InsertRecruitingNote = z.infer<typeof insertRecruitingNoteSchema>;
 export type RecruitingNote = typeof recruitingNotesTable.$inferSelect;
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  Talent Scout — Agent Loop
+//  Layered ON TOP of recruiting_contacts/_companies. Admin-gated only.
+// ═════════════════════════════════════════════════════════════════════════════
+
+// ── Orgs (workspace boundary for sequences/messages/feedback) ───────────────
+export const recruiterOrgsTable = pgTable("recruiter_orgs", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  ownerEmail: text("owner_email").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const recruiterOrgMembersTable = pgTable("recruiter_org_members", {
+  id: serial("id").primaryKey(),
+  orgId: integer("org_id").notNull().references(() => recruiterOrgsTable.id, { onDelete: "cascade" }),
+  email: text("email").notNull(),
+  role: text("role").notNull().default("member"), // admin|member
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => ({
+  orgEmailUnique: uniqueIndex("recruiter_org_members_org_email_unique").on(t.orgId, t.email),
+}));
+
+// ── Scouts (sequences) — saved sourcing brief for the agent ─────────────────
+export const recruiterSequencesTable = pgTable("recruiter_sequences", {
+  id: serial("id").primaryKey(),
+  orgId: integer("org_id").references(() => recruiterOrgsTable.id, { onDelete: "set null" }),
+  name: text("name").notNull(),
+  roleTitle: text("role_title").notNull(),
+  brief: text("brief").notNull(),
+  requirements: text("requirements"),
+  // Tag→weight map learned from feedback. {} on create.
+  weightsJson: jsonb("weights_json").$type<Record<string, number>>().default({}).notNull(),
+  // Source tags extracted from brief+requirements at create/update time.
+  tagsJson: jsonb("tags_json").$type<string[]>().default([]).notNull(),
+  status: text("status").notNull().default("active"), // active|paused|archived
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (t) => ({
+  orgIdx: index("recruiter_sequences_org_idx").on(t.orgId),
+  createdByIdx: index("recruiter_sequences_created_by_idx").on(t.createdBy),
+}));
+
+export const recruiterSequenceStepsTable = pgTable("recruiter_sequence_steps", {
+  id: serial("id").primaryKey(),
+  sequenceId: integer("sequence_id").notNull().references(() => recruiterSequencesTable.id, { onDelete: "cascade" }),
+  orderIdx: integer("order_idx").notNull(),
+  kind: text("kind").notNull(),                  // search|outreach|wait
+  configJson: jsonb("config_json").$type<Record<string, unknown>>().default({}).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => ({
+  seqIdx: index("recruiter_sequence_steps_seq_idx").on(t.sequenceId),
+}));
+
+// ── Agent runs (one per "run now" press) ────────────────────────────────────
+export const recruiterAgentRunsTable = pgTable("recruiter_agent_runs", {
+  id: serial("id").primaryKey(),
+  sequenceId: integer("sequence_id").notNull().references(() => recruiterSequencesTable.id, { onDelete: "cascade" }),
+  status: text("status").notNull().default("queued"), // queued|running|completed|failed
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+  candidatesFound: integer("candidates_found").default(0).notNull(),
+  draftsCreated: integer("drafts_created").default(0).notNull(),
+  summaryJson: jsonb("summary_json").$type<Record<string, unknown>>(),
+  error: text("error"),
+  triggeredBy: text("triggered_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => ({
+  seqIdx: index("recruiter_agent_runs_seq_idx").on(t.sequenceId),
+}));
+
+// ── Messages (drafts → approved → sent) ─────────────────────────────────────
+export const recruiterMessagesTable = pgTable("recruiter_messages", {
+  id: serial("id").primaryKey(),
+  sequenceId: integer("sequence_id").notNull().references(() => recruiterSequencesTable.id, { onDelete: "cascade" }),
+  contactId: integer("contact_id").notNull().references(() => recruitingContactsTable.id, { onDelete: "cascade" }),
+  runId: integer("run_id").references(() => recruiterAgentRunsTable.id, { onDelete: "set null" }),
+  channel: text("channel").notNull().default("email"),  // email only for now
+  subject: text("subject").notNull(),
+  bodyMd: text("body_md").notNull(),
+  bodyHtml: text("body_html"),
+  status: text("status").notNull().default("draft"),    // draft|approved|sent|failed|bounced|replied
+  candidateScore: integer("candidate_score"),           // *100 for integer storage
+  approvedBy: text("approved_by"),
+  approvedAt: timestamp("approved_at"),
+  sentAt: timestamp("sent_at"),
+  resendMessageId: text("resend_message_id"),
+  failureReason: text("failure_reason"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => ({
+  seqIdx: index("recruiter_messages_seq_idx").on(t.sequenceId),
+  contactIdx: index("recruiter_messages_contact_idx").on(t.contactId),
+  statusIdx: index("recruiter_messages_status_idx").on(t.status),
+}));
+
+// ── Feedback (signal that drives weight updates) ────────────────────────────
+export const recruiterFeedbackTable = pgTable("recruiter_feedback", {
+  id: serial("id").primaryKey(),
+  sequenceId: integer("sequence_id").notNull().references(() => recruiterSequencesTable.id, { onDelete: "cascade" }),
+  contactId: integer("contact_id").notNull().references(() => recruitingContactsTable.id, { onDelete: "cascade" }),
+  runId: integer("run_id").references(() => recruiterAgentRunsTable.id, { onDelete: "set null" }),
+  signal: text("signal").notNull(),                     // accept|reject|skip|reply
+  reason: text("reason"),
+  // Snapshot of the per-tag deltas applied for this signal — auditable.
+  weightDeltaJson: jsonb("weight_delta_json").$type<Record<string, number>>().default({}).notNull(),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => ({
+  seqIdx: index("recruiter_feedback_seq_idx").on(t.sequenceId),
+  contactIdx: index("recruiter_feedback_contact_idx").on(t.contactId),
+}));
+
+// ── Insert schemas + types ─────────────────────────────────────────────────
+export const insertRecruiterOrgSchema = createInsertSchema(recruiterOrgsTable)
+  .omit({ id: true, createdAt: true });
+export type InsertRecruiterOrg = z.infer<typeof insertRecruiterOrgSchema>;
+export type RecruiterOrg = typeof recruiterOrgsTable.$inferSelect;
+
+export const insertRecruiterSequenceSchema = createInsertSchema(recruiterSequencesTable)
+  .omit({ id: true, createdAt: true, updatedAt: true, weightsJson: true, tagsJson: true });
+export type InsertRecruiterSequence = z.infer<typeof insertRecruiterSequenceSchema>;
+export type RecruiterSequence = typeof recruiterSequencesTable.$inferSelect;
+
+export const insertRecruiterAgentRunSchema = createInsertSchema(recruiterAgentRunsTable)
+  .omit({ id: true, createdAt: true });
+export type InsertRecruiterAgentRun = z.infer<typeof insertRecruiterAgentRunSchema>;
+export type RecruiterAgentRun = typeof recruiterAgentRunsTable.$inferSelect;
+
+export const insertRecruiterMessageSchema = createInsertSchema(recruiterMessagesTable)
+  .omit({ id: true, createdAt: true });
+export type InsertRecruiterMessage = z.infer<typeof insertRecruiterMessageSchema>;
+export type RecruiterMessage = typeof recruiterMessagesTable.$inferSelect;
+
+export const insertRecruiterFeedbackSchema = createInsertSchema(recruiterFeedbackTable)
+  .omit({ id: true, createdAt: true });
+export type InsertRecruiterFeedback = z.infer<typeof insertRecruiterFeedbackSchema>;
+export type RecruiterFeedback = typeof recruiterFeedbackTable.$inferSelect;
