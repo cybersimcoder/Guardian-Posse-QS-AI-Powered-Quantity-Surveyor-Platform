@@ -29,6 +29,18 @@ export type LeadFinderPrefill = {
   ts: number;
 };
 
+// Build a LinkedIn people-search deep-link for an Apollo-obfuscated row.
+// We CANNOT claim to have found the person — Apollo Search redacts last
+// names and never returns linkedin_url for discovery records. The honest
+// fallback is to hand the user a pre-filled LinkedIn search so they can
+// confirm identity manually. Returns "" if there's nothing useful to query.
+export function linkedInSearchUrl(firstName?: string, companyName?: string, title?: string): string {
+  const parts = [firstName, companyName, title].map((p) => String(p || "").trim()).filter(Boolean);
+  if (parts.length === 0) return "";
+  const q = encodeURIComponent(parts.join(" "));
+  return `https://www.linkedin.com/search/results/people/?keywords=${q}&origin=GLOBAL_SEARCH_HEADER`;
+}
+
 // Best-effort domain guess from a job's boardToken / applyUrl. Returns ""
 // when nothing reasonable can be inferred — the LeadFinder will then show
 // the prefill banner with an empty domain field for the user to fill in.
@@ -801,6 +813,46 @@ function LeadFinderTab({
                       )}
                     </div>
                   )}
+                  {/* LinkedIn handling:
+                        - If we have a real linkedin URL (from Apollo match
+                          or Hunter reveal), render a verified-link badge.
+                        - Otherwise, for obfuscated rows we offer an HONEST
+                          deep-link to LinkedIn's people search — we never
+                          claim to "have" the profile, only that we can
+                          help the user search for it. */}
+                  {p.linkedinUrl ? (
+                    <div style={{ fontSize: 11.5, marginTop: 4, display: "inline-flex", alignItems: "center", gap: 6 }}>
+                      <a
+                        href={p.linkedinUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{ color: "#7cc4ff", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
+                        title="Open verified LinkedIn profile"
+                      >
+                        <ExternalLink size={11} /> LinkedIn profile
+                      </a>
+                      <span style={{ color: muted, fontSize: 10 }}>· verified</span>
+                    </div>
+                  ) : obfuscated && p.firstName && p.companyName ? (
+                    (() => {
+                      const url = linkedInSearchUrl(p.firstName, p.companyName, p.title);
+                      if (!url) return null;
+                      return (
+                        <div style={{ fontSize: 11.5, marginTop: 4, display: "inline-flex", alignItems: "center", gap: 6 }}>
+                          <a
+                            href={url}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{ color: muted, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
+                            title="Pre-filled LinkedIn people search — manual confirmation required (Apollo Search does not return LinkedIn URLs for obfuscated discovery rows)."
+                          >
+                            <ExternalLink size={11} /> Search on LinkedIn
+                          </a>
+                          <span style={{ color: muted, fontSize: 10 }}>· unverified</span>
+                        </div>
+                      );
+                    })()
+                  ) : null}
                   {obfuscated && (
                     <div style={{ marginTop: 6, display: "flex", flexWrap: "wrap", gap: 6, fontSize: 10 }}>
                       {p.hasEmail        && <span style={{ color: muted, background: "#ffffff08", border: `1px solid ${border}`, padding: "2px 6px", borderRadius: 4 }}>📧 email available</span>}
