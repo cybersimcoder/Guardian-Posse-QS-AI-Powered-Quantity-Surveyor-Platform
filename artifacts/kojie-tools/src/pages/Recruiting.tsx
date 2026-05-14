@@ -17,6 +17,41 @@ const text = "rgba(255,255,255,0.92)";
 type Tab = "board" | "postings" | "finder" | "pipeline";
 const TABS: Tab[] = ["board", "postings", "finder", "pipeline"];
 
+// Bridge payload sent from Job Board → Lead Finder when the user clicks
+// "Find people" on a job card. The domain is a best-effort guess (board
+// tokens for Greenhouse/Lever/Workable/Ashby are usually company slugs);
+// the LeadFinder shows it as a confirmable hint, not an auto-search.
+export type LeadFinderPrefill = {
+  companyName: string;
+  domainHint: string;
+  source: string;
+  jobTitle?: string;
+  ts: number;
+};
+
+// Best-effort domain guess from a job's boardToken / applyUrl. Returns ""
+// when nothing reasonable can be inferred — the LeadFinder will then show
+// the prefill banner with an empty domain field for the user to fill in.
+export function guessDomainFromJob(job: any): string {
+  // 1) If applyUrl points at the company's own host (not the ATS), use it.
+  const ats = /(greenhouse|lever|workable|smartrecruiters|ashbyhq|myworkdayjobs)\./i;
+  if (job?.applyUrl) {
+    try {
+      const host = new URL(job.applyUrl).hostname.replace(/^www\./, "");
+      if (host && !ats.test(host)) return host;
+    } catch {}
+  }
+  // 2) Greenhouse/Lever/Workable/Ashby tokens are usually a company slug.
+  //    Workable can be "shopify-careers" — strip common suffixes.
+  const tok = String(job?.boardToken || "").trim().toLowerCase()
+    .replace(/[^a-z0-9-]/g, "")
+    .replace(/-(careers|jobs|hr|talent)$/i, "");
+  if (tok) return `${tok}.com`;
+  // 3) Last resort: derive from companyName (lowercase, alpha-only).
+  const name = String(job?.companyName || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return name ? `${name}.com` : "";
+}
+
 function readTabFromUrl(): Tab {
   if (typeof window === "undefined") return "board";
   const t = new URLSearchParams(window.location.search).get("tab") as Tab | null;
@@ -25,10 +60,26 @@ function readTabFromUrl(): Tab {
 
 export default function Recruiting() {
   const [tab, setTabState] = useState<Tab>(readTabFromUrl);
+  const [bridgePrefill, setBridgePrefill] = useState<LeadFinderPrefill | null>(null);
   const [status, setStatus] = useState<{
     apollo?: { configured: boolean };
     hunter?: { configured: boolean };
   }>({});
+
+  // Triggered from a JobBoard card. Switches the tab and stashes a prefill
+  // payload for the LeadFinder to consume. We don't auto-run the search —
+  // the user must click "Run lookup" so a wrong board-token guess never
+  // burns Apollo/Hunter credits.
+  const sendToLeadFinder = (job: any) => {
+    setBridgePrefill({
+      companyName: String(job?.companyName || job?.boardToken || "").trim() || "this company",
+      domainHint: guessDomainFromJob(job),
+      source: String(job?.source || job?._kind || "job-board"),
+      jobTitle: job?.title ? String(job.title) : undefined,
+      ts: Date.now(),
+    });
+    setTab("finder");
+  };
 
   // Tab → URL sync so screenshots, bookmarks, and back-button work.
   const setTab = (t: Tab) => {
@@ -110,9 +161,16 @@ export default function Recruiting() {
           })}
         </div>
 
-        {tab === "board"    && <JobBoardTab />}
+        {tab === "board"    && <JobBoardTab onFindPeople={sendToLeadFinder} />}
         {tab === "postings" && <MyPostingsTab />}
-        {tab === "finder"   && <LeadFinderTab apolloOk={!!status.apollo?.configured} hunterOk={!!status.hunter?.configured} />}
+        {tab === "finder"   && (
+          <LeadFinderTab
+            apolloOk={!!status.apollo?.configured}
+            hunterOk={!!status.hunter?.configured}
+            prefill={bridgePrefill}
+            onPrefillConsumed={() => setBridgePrefill(null)}
+          />
+        )}
         {tab === "pipeline" && <PipelineTab />}
       </div>
     </div>
@@ -135,7 +193,7 @@ function StatusPill({ name, ok, openApi }: { name: string; ok: boolean; openApi?
 }
 
 // ── JOB BOARD TAB ──────────────────────────────────────────────────────────
-function JobBoardTab() {
+function JobBoardTab({ onFindPeople }: { onFindPeople: (job: any) => void }) {
   const [aggJobs, setAggJobs] = useState<any[]>([]);
   const [ownJobs, setOwnJobs] = useState<any[]>([]);
   const [source, setSource] = useState<"greenhouse" | "lever" | "workable" | "smartrecruiters" | "ashby">("greenhouse");
@@ -274,6 +332,21 @@ function JobBoardTab() {
               </div>
               <div style={{ fontSize: 12, color: muted, marginTop: 2 }}>
                 {[j.companyName, j.department, j.location, j.workType].filter(Boolean).join(" · ")}
+              </div>
+              <div style={{ marginTop: 8 }}>
+                <button
+                  onClick={() => onFindPeople(j)}
+                  title={`Open Lead Finder pre-loaded with ${j.companyName || j.boardToken || "this company"}`}
+                  style={{
+                    background: "transparent", border: `1px solid ${border}`,
+                    color: muted, fontSize: 11, padding: "3px 8px", borderRadius: 6,
+                    cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 4,
+                  }}
+                  onMouseEnter={(e) => { e.currentTarget.style.borderColor = teal; e.currentTarget.style.color = teal; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = border; e.currentTarget.style.color = muted; }}
+                >
+                  <Search size={10} /> Find people @ {j.companyName || j.boardToken || "company"}
+                </button>
               </div>
             </div>
           </div>
@@ -414,7 +487,14 @@ type Mode = "apollo-search" | "apollo-match" | "hunter-find" | "hunter-domain";
 type SavedSearch = { mode: Mode; domain: string; titles?: string; firstName?: string; lastName?: string; ts: number };
 const SAVED_SEARCHES_KEY = "recruiting.savedSearches.v1";
 
-function LeadFinderTab({ apolloOk, hunterOk }: { apolloOk: boolean; hunterOk: boolean }) {
+function LeadFinderTab({
+  apolloOk, hunterOk, prefill, onPrefillConsumed,
+}: {
+  apolloOk: boolean;
+  hunterOk: boolean;
+  prefill?: LeadFinderPrefill | null;
+  onPrefillConsumed?: () => void;
+}) {
   const [mode, setMode] = useState<Mode>("apollo-search");
   const [domain, setDomain] = useState("");
   const [titles, setTitles] = useState("");
@@ -426,6 +506,26 @@ function LeadFinderTab({ apolloOk, hunterOk }: { apolloOk: boolean; hunterOk: bo
   const [bulkLoading, setBulkLoading] = useState(false);
   const [bulkSummary, setBulkSummary] = useState<string | null>(null);
   const [savedSearches, setSavedSearches] = useState<SavedSearch[]>([]);
+  const [bridgeBanner, setBridgeBanner] = useState<LeadFinderPrefill | null>(null);
+
+  // Consume any bridge payload handed in from the Job Board. We DON'T
+  // auto-run the search — a wrong domain guess would burn Apollo credits
+  // silently. Instead we prefill, surface a confirmable banner, and let
+  // the user click "Run lookup".
+  useEffect(() => {
+    if (!prefill) return;
+    setMode("apollo-search");
+    setDomain(prefill.domainHint || "");
+    setTitles("");
+    setFirstName("");
+    setLastName("");
+    setResults([]);
+    setError(null);
+    setBulkSummary(null);
+    setBridgeBanner(prefill);
+    onPrefillConsumed?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefill?.ts]);
 
   useEffect(() => {
     try {
@@ -572,6 +672,33 @@ function LeadFinderTab({ apolloOk, hunterOk }: { apolloOk: boolean; hunterOk: bo
         {needsKey && (
           <div style={{ padding: 10, borderRadius: 8, background: "#ef444412", border: "1px solid #ef444444", color: "#fca5a5", fontSize: 12, marginBottom: 12, display: "flex", gap: 8, alignItems: "center" }}>
             <AlertCircle size={14} /> Missing API key for this provider.
+          </div>
+        )}
+
+        {bridgeBanner && (
+          <div style={{
+            padding: "10px 12px", borderRadius: 8, marginBottom: 12,
+            background: `${teal}10`, border: `1px solid ${teal}55`,
+            color: text, fontSize: 12, display: "flex", gap: 10,
+            alignItems: "flex-start", justifyContent: "space-between",
+          }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 10, letterSpacing: "0.15em", color: teal, marginBottom: 4 }}>
+                LOADED FROM JOB BOARD · {bridgeBanner.source.toUpperCase()}
+              </div>
+              <div style={{ color: text }}>
+                Searching at <strong>{bridgeBanner.companyName}</strong>
+                {bridgeBanner.jobTitle ? <> · role context: <em style={{ color: muted }}>{bridgeBanner.jobTitle}</em></> : null}
+              </div>
+              <div style={{ color: muted, fontSize: 11, marginTop: 4 }}>
+                Domain <code style={{ color: gold }}>{bridgeBanner.domainHint || "(none inferred)"}</code> is a best-effort guess from the job board data. <strong>Verify before running</strong> — a wrong domain wastes Apollo credits.
+              </div>
+            </div>
+            <button
+              onClick={() => setBridgeBanner(null)}
+              title="Dismiss"
+              style={{ background: "transparent", border: "none", color: muted, fontSize: 16, cursor: "pointer", padding: "0 4px", lineHeight: 1 }}
+            >×</button>
           </div>
         )}
 
