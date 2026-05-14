@@ -11,13 +11,13 @@ export const CATEGORIES = [
     fullLabel: "Nuclear Decommissioning",
     twoCol: true,
     tools: [
-      { label: "★ Hot Cell Decommissioning", path: "/hot-cell-decommissioning",       desc: "SERVICE LINE — pure-beta C-14/H-3, Class 1 FSS, activation in shielding, PSDAR — math-receipted" },
-      { label: "★ Lead-on-Pipe / Pump Load",  path: "/lead-on-pipe-calculator",       desc: "RadCon ↔ Engineering bridge — hanger spacing, rod size, pump nozzle check · ASME B31.1 · MSS SP-58 · API 610" },
-      { label: "★ NDA Report Builder",         path: "/nda-report",                    desc: "Gamma-spec → isotope ID → activity → MDA → 10 CFR 61.55 class → A1/A2 transport · sha256 .md report" },
-      { label: "★ Smear / Swipe Rollup",       path: "/smear-rollup",                  desc: "Survey-unit rollup · 30+ smears · 10 CFR 835 App D · MARSSIM coverage · sha256 .md report" },
-      { label: "★ Contamination Area Mapper",  path: "/contamination-mapper",          desc: "2-D grid → cell-by-cell area classification · posting list · 10 CFR 20.1003 + 835.603 · sha256 .md" },
-      { label: "★ ALARA Job Dose Budget",      path: "/alara-dose-budget",             desc: "Collective person-mrem vs goal · NRC RG 8.10 action tiers · variance · sha256 .md" },
-      { label: "★ RWP Builder",                path: "/rwp-builder",                   desc: "Radiation Work Permit · all 8 DOE-STD-1098 §3.7 elements · auto compliance flags · sha256 .md" },
+      { label: "Hot Cell Decommissioning", path: "/hot-cell-decommissioning",       desc: "SERVICE LINE — pure-beta C-14/H-3, Class 1 FSS, activation in shielding, PSDAR — math-receipted" },
+      { label: "Lead-on-Pipe / Pump Load",  path: "/lead-on-pipe-calculator",       desc: "RadCon ↔ Engineering bridge — hanger spacing, rod size, pump nozzle check · ASME B31.1 · MSS SP-58 · API 610" },
+      { label: "NDA Report Builder",         path: "/nda-report",                    desc: "Gamma-spec → isotope ID → activity → MDA → 10 CFR 61.55 class → A1/A2 transport · sha256 .md report" },
+      { label: "Smear / Swipe Rollup",       path: "/smear-rollup",                  desc: "Survey-unit rollup · 30+ smears · 10 CFR 835 App D · MARSSIM coverage · sha256 .md report" },
+      { label: "Contamination Area Mapper",  path: "/contamination-mapper",          desc: "2-D grid → cell-by-cell area classification · posting list · 10 CFR 20.1003 + 835.603 · sha256 .md" },
+      { label: "ALARA Job Dose Budget",      path: "/alara-dose-budget",             desc: "Collective person-mrem vs goal · NRC RG 8.10 action tiers · variance · sha256 .md" },
+      { label: "RWP Builder",                path: "/rwp-builder",                   desc: "Radiation Work Permit · all 8 DOE-STD-1098 §3.7 elements · auto compliance flags · sha256 .md" },
       { label: "DCGL Calculator",          path: "/dcgl-calculator",               desc: "Pass/fail vs DCGL_W · 10 CFR 20.1402" },
       { label: "WRS / Sign Test",           path: "/wrs-calculator",                desc: "MARSSIM Wilcoxon Rank Sum clearance" },
       { label: "Sample Size Calc",          path: "/sample-size-calculator",        desc: "N_min from survey unit area + DCGL" },
@@ -356,11 +356,18 @@ const TOP_LINKS = [
 ];
 
 const PRO_TOOLS = [
-  { label: "Idea Engineering",      path: "/idea-engineering",    desc: "Canvas → brief · DNA Profiler → archetype · AES-256 encrypted · forge your next breakthrough" },
-  { label: "Meta-Prompt Builder",   path: "/meta-prompt-builder", desc: "Plain-English idea → full AI meta-prompt · 12-agent orchestra · Claude Code handoff" },
-  { label: "Tech Stack Advisor",    path: "/tech-stack-advisor",  desc: "8 questions → ranked stack recommendation with trade-off analysis" },
-  { label: "Report Builder",        path: "/report-builder",      desc: "Multi-calc engineering report · print-to-PDF" },
-  { label: "Compliance Checker",    path: "/compliance-checker",  desc: "PASS/FAIL vs NEC, NFPA 70E, API 520, B31.3 …" },
+  { label: "Idea Engineering",          path: "/idea-engineering",          desc: "Canvas → brief · DNA Profiler → archetype · AES-256 encrypted · forge your next breakthrough" },
+  { label: "Meta-Prompt Builder",       path: "/meta-prompt-builder",       desc: "Plain-English idea → full AI meta-prompt · 12-agent orchestra · Claude Code handoff" },
+  { label: "Tech Stack Advisor",        path: "/tech-stack-advisor",        desc: "8 questions → ranked stack recommendation with trade-off analysis" },
+  { label: "Report Builder",            path: "/report-builder",            desc: "Multi-calc engineering report · print-to-PDF" },
+  { label: "Compliance Checker",        path: "/compliance-checker",        desc: "PASS/FAIL vs NEC, NFPA 70E, API 520, B31.3 …" },
+  { label: "Hot Cell Decommissioning",  path: "/hot-cell-decommissioning",  desc: "SERVICE LINE — pure-beta C-14/H-3, Class 1 FSS, activation in shielding, PSDAR — math-receipted" },
+  { label: "Lead-on-Pipe / Pump Load",  path: "/lead-on-pipe-calculator",   desc: "RadCon ↔ Engineering bridge — hanger spacing, rod size, pump nozzle check · ASME B31.1 · MSS SP-58 · API 610" },
+  { label: "NDA Report Builder",        path: "/nda-report",                desc: "Gamma-spec → isotope ID → activity → MDA → 10 CFR 61.55 class → A1/A2 transport · sha256 .md report" },
+  { label: "Smear / Swipe Rollup",      path: "/smear-rollup",              desc: "Survey-unit rollup · 30+ smears · 10 CFR 835 App D · MARSSIM coverage · sha256 .md report" },
+  { label: "Contamination Area Mapper", path: "/contamination-mapper",      desc: "2-D grid → cell-by-cell area classification · posting list · 10 CFR 20.1003 + 835.603 · sha256 .md" },
+  { label: "ALARA Job Dose Budget",     path: "/alara-dose-budget",         desc: "Collective person-mrem vs goal · NRC RG 8.10 action tiers · variance · sha256 .md" },
+  { label: "RWP Builder",               path: "/rwp-builder",               desc: "Radiation Work Permit · all 8 DOE-STD-1098 §3.7 elements · auto compliance flags · sha256 .md" },
 ];
 
 export default function Nav() {
