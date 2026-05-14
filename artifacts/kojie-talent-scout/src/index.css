@@ -76,6 +76,40 @@
   --radius: 0.75rem;
 }
 
+/* ───────────────────────────────────────────────────────────────────────────
+   Light theme — applied only on logged-in pages by toggling `.light` on
+   <html> from AppLayout. The marketing/auth pages keep the brand dark theme
+   regardless of preference. Palette keeps the locked teal/gold accents but
+   swaps surfaces to a soft warm off-white so long admin sessions are easier
+   on the eyes than the studio dark.
+   ─────────────────────────────────────────────────────────────────────────── */
+.light {
+  --background: 40 30% 97%;
+  --foreground: 210 24% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 210 24% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 210 24% 12%;
+  --primary: 167 80% 30%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 42 63% 45%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 210 20% 92%;
+  --muted-foreground: 215 14% 35%;
+  --accent: 42 63% 45%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 72% 45%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 215 16% 85%;
+  --input: 215 16% 85%;
+  --ring: 167 80% 30%;
+}
+
+.light .glass-panel {
+  background: rgba(255, 255, 255, 0.78);
+}
+.light .teal-glow { box-shadow: 0 0 40px rgba(0, 160, 130, 0.12); }
+
 @layer base {
   * { @apply border-border; }
   body { @apply font-sans antialiased bg-background text-foreground; }

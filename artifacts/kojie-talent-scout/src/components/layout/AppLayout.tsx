@@ -1,11 +1,13 @@
 import { Link, useLocation } from "wouter";
-import { Users, Inbox, Link as LinkIcon, Brain, LogOut } from "lucide-react";
+import { Users, Inbox, Link as LinkIcon, Brain, LogOut, Sun, Moon } from "lucide-react";
 import { KojieLogo } from "@/components/Logo";
 import { useSession, clearSession } from "@/lib/auth";
+import { useAppTheme } from "@/lib/theme";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
   const session = useSession();
+  const [theme, setTheme] = useAppTheme();
 
   const navItems = [
     { href: "/app/scouts", label: "Scouts", icon: Users },
@@ -58,6 +60,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           )}
+          <button
+            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            title={theme === "light" ? "Switch to dark" : "Switch to light"}
+          >
+            {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+            {theme === "light" ? "Dark mode" : "Light mode"}
+          </button>
           <button
             onClick={handleSignOut}
             className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
