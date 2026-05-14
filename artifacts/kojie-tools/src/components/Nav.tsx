@@ -601,11 +601,11 @@ export default function Nav() {
                 gated to protect Apollo / Hunter credits. We keep the menu
                 entry here so users discover the tool from Kojie Tools. */}
             <a
-              href="/talent-scout/jobs"
+              href="/talent-scout"
               className="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-amber-400/30 text-amber-400 hover:text-amber-300 hover:bg-amber-400/10 hover:border-amber-400/60 transition-all whitespace-nowrap"
-              title="Job Board (public) · Lead Finder & Pipeline in Talent Scout"
+              title="Talent Scout — Job Board, Lead Finder & Pipeline"
             >
-              JOBS ↗
+              TALENT SCOUT ↗
             </a>
             <a
               href={PLATFORM_URL}
