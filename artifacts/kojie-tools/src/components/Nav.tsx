@@ -473,14 +473,14 @@ export default function Nav() {
                 <div key={cat.key} className="relative">
                   <button
                     onClick={(e) => toggleCategory(cat.key, e)}
-                    className={`flex items-center gap-1 px-2.5 py-2 text-xs font-mono font-bold rounded-lg transition-all duration-150 whitespace-nowrap ${
+                    className={`flex items-center gap-0.5 px-1.5 py-1.5 text-[10.5px] font-mono font-bold tracking-tight rounded-md transition-all duration-150 whitespace-nowrap ${
                       isOpen || isCatActive
                         ? "text-primary bg-primary/10"
                         : "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10"
                     }`}
                   >
                     {cat.label}
-                    <ChevronDown className={`w-3 h-3 transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180" : ""}`} />
+                    <ChevronDown className={`w-2.5 h-2.5 transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180" : ""}`} />
                   </button>
 
                   {isOpen && (
@@ -569,14 +569,14 @@ export default function Nav() {
                 aria-haspopup="menu"
                 aria-expanded={activeCategory === "pro"}
                 aria-controls="pro-tools-menu"
-                className={`flex items-center gap-1 px-3 py-2 text-xs font-mono font-bold rounded-lg transition-all duration-150 border ${
+                className={`flex items-center gap-0.5 px-2 py-1.5 text-[10.5px] font-mono font-bold tracking-tight rounded-md transition-all duration-150 border ${
                   activeCategory === "pro" || PRO_TOOLS.some(t => isToolActive(t.path))
                     ? "text-primary bg-primary/10 border-primary/40"
                     : "text-primary border-primary/25 hover:bg-primary/10 hover:border-primary/50"
                 }`}
               >
                 PRO TOOLS ✦
-                <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${activeCategory === "pro" ? "rotate-180" : ""}`} />
+                <ChevronDown className={`w-2.5 h-2.5 transition-transform duration-200 ${activeCategory === "pro" ? "rotate-180" : ""}`} />
               </button>
               {activeCategory === "pro" && (
                 <div id="pro-tools-menu" role="menu" aria-label="Pro Tools" className="absolute top-full mt-1.5 w-[640px] max-w-[calc(100vw-24px)] right-0 rounded-xl border border-primary/30 bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-50">
@@ -612,7 +612,7 @@ export default function Nav() {
                 <button
                   key={l.path}
                   onClick={() => navigate(l.path)}
-                  className={`px-3 py-2 text-xs font-mono font-bold rounded-lg transition-all duration-200 whitespace-nowrap ${
+                  className={`px-2 py-1.5 text-[10.5px] font-mono font-bold tracking-tight rounded-md transition-all duration-200 whitespace-nowrap ${
                     isTopActive(l.path)
                       ? "text-primary bg-primary/10"
                       : "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10"
