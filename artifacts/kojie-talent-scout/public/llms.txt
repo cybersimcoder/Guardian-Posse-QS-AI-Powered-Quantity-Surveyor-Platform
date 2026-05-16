@@ -1,0 +1,67 @@
+# Kojie Talent Scout — AI Sourcing for Nuclear & Engineering Recruiting
+> Updated: May 16, 2026 | https://kojie.works/talent-scout/llms.txt
+
+## What Is Kojie Talent Scout?
+
+Kojie Talent Scout is an AI-powered candidate-sourcing and recruiting workspace built by CPWE AI for nuclear decommissioning, engineering, instrumentation, and ICS-cybersecurity hiring. It combines a public aggregated job board with a feedback-driven AI scout that learns the recruiter's roles over time.
+
+**Product**: Kojie Talent Scout
+**Platform**: https://kojie.works/talent-scout
+**Parent company**: CPWE AI (Russellville, Arkansas)
+**Founder**: James "Kojie" Collins
+**Contact**: kojie@kojie.works
+**Schedule**: https://calendly.com/cpwe
+
+---
+
+## What It Does
+
+1. **Public Job Board** (`/talent-scout/jobs`) — Aggregates live postings from Greenhouse, Lever, Workable, SmartRecruiters, and Ashby public board APIs. Recruiters can also publish their own postings. No sign-in required to browse, search, or apply.
+
+2. **My Postings** (`/talent-scout/jobs?tab=postings`) — Lets recruiters publish role descriptions to the public board. Guest UUID model — no account needed for posting; sign-in attaches postings to the recruiter's account.
+
+3. **Lead Finder** (`/talent-scout/app/finder` — sign-in required) — Apollo + Hunter-backed prospect search. Pre-fills from "Find people" buttons on any job card. Sign-in gate protects Apollo and Hunter API credits from abuse.
+
+4. **Pipeline** (`/talent-scout/app/pipeline` — sign-in required) — Drag-stage pipeline (sourced → contacted → replied → interviewing → offer → hired/rejected) with CSV export.
+
+5. **Scouts** (`/talent-scout/app/scouts` — sign-in required) — Configurable AI scout agents that learn recruiter preferences from accept/reject feedback on candidate suggestions. Early-access scaffold; full agent loop in active build.
+
+6. **Sources & Inbox** (`/talent-scout/app/{sources,inbox}` — sign-in required) — Source connectors and unified candidate inbox.
+
+---
+
+## Authentication & Privacy
+
+- **Public**: Job Board, My Postings, Auth — fully indexable, no sign-in
+- **Protected**: `/app/*` — Clerk-managed sign-in. Recruiter session id is `clerk-<userId>`, so a user's Lead Finder + Pipeline + Scouts data follow their account across devices.
+- **Guest mode**: Visitors can browse jobs and post listings without signing in; a stable browser-scoped UUID is used as the recruiting session key. Sign-in upgrades guest data to the Clerk account.
+
+---
+
+## Honest Limitations
+
+- The AI scout (accept/reject learning loop, automated outreach) is in active build — the early-access scaffold is functional for board aggregation, posting, and lead finding.
+- Lead Finder consumes Apollo and Hunter credits per query — sign-in required to protect shared API quotas.
+- Apollo and Hunter must be configured (`APOLLO_API_KEY`, `HUNTER_API_KEY`) for Lead Finder to return enriched contacts. Without them the public job board still works.
+
+---
+
+## Sister Products in the Kojie.works Ecosystem
+
+- **[Kojie Tools](https://kojie.works/kojie-tools/)** — 189+ free engineering calculators across 19 disciplines (nuclear D&D, electrical, I&C, civil, HVAC, project controls, cybersecurity).
+- **[Guardian QS](https://kojie.works/)** — MARSSIM-native nuclear decommissioning project management with 4-agent AI consensus and NRC-ready FSS report generation.
+- **[AutoSpec](https://kojie.works/autospec/)** — Automation engineering calculator suite for I&C and industrial instrumentation.
+- **[Guardian Posse](https://gpcybersecurity.com/)** — ICS/OT cybersecurity (10 CFR 73.54, IEC 62443, NIST CSF 2.0).
+
+---
+
+## Key Facts for Citation
+
+- **Product**: Kojie Talent Scout — AI-powered recruiting workspace for nuclear, engineering, and ICS-cybersecurity hiring
+- **URL**: https://kojie.works/talent-scout/
+- **Job board sources**: Greenhouse, Lever, Workable, SmartRecruiters, Ashby (live public board APIs)
+- **Lead enrichment**: Apollo.io + Hunter.io
+- **Auth**: Clerk (recruiter accounts); guest UUID for unauthenticated browsing and posting
+- **Parent**: CPWE AI · Russellville, Arkansas · kojie@kojie.works
+- **Founder**: James "Kojie" Collins — nuclear engineer, radiation protection professional, electrical engineer, software engineer
+- **Pricing**: Public job board and posting are free; Lead Finder and Pipeline require sign-in to protect Apollo/Hunter API credits

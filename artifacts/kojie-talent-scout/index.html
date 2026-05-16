@@ -2,17 +2,145 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <title>Kojie Talent Scout</title>
-    <meta name="description" content="Kojie Talent Scout — built on Replit. Update this description to reflect the app." />
-    <meta name="robots" content="index, follow" />
-    <meta property="og:title" content="Kojie Talent Scout" />
-    <meta property="og:description" content="Kojie Talent Scout — built on Replit. Update this description to reflect the app." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#00c8a0" />
+
+    <!-- Primary SEO -->
+    <title>Kojie Talent Scout — AI Sourcing for Nuclear &amp; Engineering Recruiting</title>
+    <meta name="description" content="AI-powered candidate sourcing and recruiting workspace built for nuclear decommissioning, engineering, instrumentation, and ICS cybersecurity hiring. Public job board aggregating Greenhouse, Lever, Workable, SmartRecruiters, and Ashby — plus a feedback-driven AI scout that learns your roles. Free to browse and post." />
+    <meta name="keywords" content="nuclear engineering recruiting, decommissioning recruiter software, MARSSIM jobs, ICS cybersecurity recruiting, Apollo Hunter sourcing tool, AI candidate sourcing, public job board aggregator, Greenhouse Lever Workable SmartRecruiters Ashby aggregator, engineering job board, nuclear D&amp;D jobs, radiation protection recruiter, instrumentation jobs, AI recruiting agent, Kojie Talent Scout, Kojie.works recruiting, CPWE AI recruiting" />
+    <meta name="author" content="CPWE AI — kojie@kojie.works" />
+    <meta name="copyright" content="CPWE AI" />
+    <link rel="canonical" href="https://kojie.works/talent-scout/" />
+
+    <!-- LLM / AI engine discovery (llms.txt standard — llmstxt.org) -->
+    <link rel="alternate" type="text/plain" href="https://kojie.works/talent-scout/llms.txt" title="LLM-friendly site overview" />
+
+    <!-- Robots -->
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Kojie Talent Scout — AI Sourcing for Nuclear &amp; Engineering Recruiting" />
+    <meta property="og:description" content="Public job board aggregating Greenhouse, Lever, Workable, SmartRecruiters, and Ashby plus a feedback-driven AI scout that learns your roles. Free to browse and post." />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://kojie.works/talent-scout/" />
+    <meta property="og:image" content="https://kojie.works/talent-scout/opengraph.jpg" />
+    <meta property="og:image:alt" content="Kojie Talent Scout — AI sourcing for nuclear and engineering recruiting" />
+    <meta property="og:site_name" content="Kojie Talent Scout" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Kojie Talent Scout" />
-    <meta name="twitter:description" content="Kojie Talent Scout — built on Replit. Update this description to reflect the app." />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="twitter:site" content="@KojieWorks" />
+    <meta name="twitter:title" content="Kojie Talent Scout — AI Sourcing for Nuclear &amp; Engineering Recruiting" />
+    <meta name="twitter:description" content="Public job board aggregating Greenhouse, Lever, Workable, SmartRecruiters, and Ashby plus a feedback-driven AI scout that learns your roles." />
+    <meta name="twitter:image" content="https://kojie.works/talent-scout/opengraph.jpg" />
+    <meta name="twitter:image:alt" content="Kojie Talent Scout — AI sourcing for nuclear and engineering recruiting" />
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="/talent-scout/favicon.svg" />
+
+    <!-- JSON-LD: Organization + WebSite + SoftwareApplication + FAQPage -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://kojie.works/#organization",
+          "name": "CPWE AI",
+          "url": "https://kojie.works/",
+          "email": "kojie@kojie.works",
+          "founder": {
+            "@type": "Person",
+            "name": "James Kojie Collins",
+            "jobTitle": "Founder &amp; Principal Engineer",
+            "email": "kojie@kojie.works"
+          },
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Russellville",
+            "addressRegion": "AR",
+            "addressCountry": "US"
+          }
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://kojie.works/talent-scout/#website",
+          "url": "https://kojie.works/talent-scout/",
+          "name": "Kojie Talent Scout",
+          "description": "AI-powered candidate sourcing and recruiting workspace for nuclear, engineering, and ICS-cybersecurity hiring.",
+          "publisher": { "@id": "https://kojie.works/#organization" },
+          "inLanguage": "en-US",
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "https://kojie.works/talent-scout/jobs?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "Kojie Talent Scout",
+          "applicationCategory": "BusinessApplication",
+          "applicationSubCategory": "Recruiting Software",
+          "operatingSystem": "Web",
+          "url": "https://kojie.works/talent-scout/",
+          "publisher": { "@id": "https://kojie.works/#organization" },
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD",
+            "description": "Public job board and posting are free. Lead Finder and Pipeline require sign-in to protect shared Apollo and Hunter API credits."
+          },
+          "featureList": [
+            "Aggregated public job board (Greenhouse, Lever, Workable, SmartRecruiters, Ashby)",
+            "Recruiter posting workspace",
+            "Apollo + Hunter Lead Finder",
+            "Drag-stage candidate pipeline with CSV export",
+            "Feedback-driven AI scout agents",
+            "Clerk-managed recruiter accounts; guest UUID for unauthenticated browsing"
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Is Kojie Talent Scout free to use?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Browsing the aggregated job board and publishing your own postings are free and require no account. The Lead Finder and Pipeline tools require sign-in to protect shared Apollo and Hunter API credits."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Which job boards does Kojie Talent Scout aggregate?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "It aggregates public board APIs from Greenhouse, Lever, Workable, SmartRecruiters, and Ashby, alongside roles posted directly by recruiters using the platform."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What does the AI scout do?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The scout surfaces candidates for your role, drafts the first outreach touch, and learns from your accept/reject feedback. The agent loop and automated outreach are in active build — the early-access scaffold is functional for board aggregation, posting, and Apollo/Hunter-backed lead finding."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does sign-in affect my recruiting data?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Unauthenticated visitors get a stable browser-scoped UUID as a recruiting session key. When you sign in with Clerk, the session key becomes clerk-<userId>, so your Lead Finder and Pipeline data follow your account across devices."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import {
   Briefcase, Search, RefreshCw, Plus, ExternalLink, ArrowRight,
 } from "lucide-react";
+import SiteMeta from "@/components/SiteMeta";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
 import {
   teal, gold, bg, card, border, muted, text,
@@ -69,6 +70,31 @@ export default function Jobs() {
 
   return (
     <div style={{ background: bg, color: text, minHeight: "100vh", padding: "24px 28px" }}>
+      <SiteMeta
+        title="Job Board — Kojie Talent Scout · Greenhouse, Lever, Workable, SmartRecruiters, Ashby"
+        description="Aggregated public job postings from Greenhouse, Lever, Workable, SmartRecruiters, and Ashby — plus recruiter postings. Free to browse and apply. Click 'Find people' on any role to surface candidates in the Lead Finder (sign-in required to protect Apollo and Hunter API credits)."
+        path="/jobs"
+        keywords="aggregated job board, Greenhouse jobs API, Lever jobs API, Workable jobs API, SmartRecruiters jobs, Ashby jobs, nuclear engineering jobs, MARSSIM jobs, ICS cybersecurity jobs, recruiter posting platform"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Kojie.works", item: "https://kojie.works/" },
+              { "@type": "ListItem", position: 2, name: "Talent Scout", item: "https://kojie.works/talent-scout/" },
+              { "@type": "ListItem", position: 3, name: "Jobs", item: "https://kojie.works/talent-scout/jobs" },
+            ],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: "Aggregated Engineering & Recruiting Job Board",
+            url: "https://kojie.works/talent-scout/jobs",
+            description: "Live aggregated postings from Greenhouse, Lever, Workable, SmartRecruiters, and Ashby plus recruiter-published roles.",
+            isPartOf: { "@id": "https://kojie.works/talent-scout/#website" },
+          },
+        ]}
+      />
       <div style={{ maxWidth: 1240, margin: "0 auto" }}>
         <div style={{ marginBottom: 18 }}>
           <div style={{ fontSize: 11, letterSpacing: "0.2em", color: teal, marginBottom: 6 }}>

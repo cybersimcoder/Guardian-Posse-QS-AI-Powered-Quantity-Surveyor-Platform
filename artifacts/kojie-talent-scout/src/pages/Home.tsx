@@ -1,11 +1,28 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { KojieLogo } from "@/components/Logo";
+import SiteMeta from "@/components/SiteMeta";
 import { CheckCircle2, Shield, ArrowRight, BrainCircuit, Activity, Lock, Layers, ThumbsUp, ThumbsDown } from "lucide-react";
 
 export default function Home() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      <SiteMeta
+        title="Kojie Talent Scout — AI Sourcing for Nuclear & Engineering Recruiting"
+        description="AI-powered candidate sourcing and recruiting workspace built for nuclear decommissioning, engineering, instrumentation, and ICS cybersecurity hiring. Public job board aggregating Greenhouse, Lever, Workable, SmartRecruiters, and Ashby — plus a feedback-driven AI scout that learns your roles."
+        path="/"
+        keywords="nuclear engineering recruiting, AI candidate sourcing, MARSSIM jobs, ICS cybersecurity recruiting, public job board aggregator, Greenhouse Lever Workable aggregator, AI recruiting agent, Apollo Hunter sourcing"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Kojie.works", item: "https://kojie.works/" },
+              { "@type": "ListItem", position: 2, name: "Talent Scout", item: "https://kojie.works/talent-scout/" },
+            ],
+          },
+        ]}
+      />
       {/* Nav */}
       <header className="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-border">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">

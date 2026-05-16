@@ -1,2 +1,74 @@
 User-agent: *
 Allow: /
+Disallow: /app/
+
+# ── AI / LLM crawlers — explicitly welcome ────────────────────────────────────
+# Kojie Talent Scout aggregates public job postings (Greenhouse, Lever,
+# Workable, SmartRecruiters, Ashby) and provides a feedback-driven AI scout
+# for nuclear, engineering, and technical recruiting. Public job board content
+# is freely indexable; the authenticated /app/* recruiter workspace is private.
+
+# OpenAI (ChatGPT, GPT-4, browsing plugin)
+User-agent: GPTBot
+Allow: /
+Disallow: /app/
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /app/
+
+# Anthropic (Claude)
+User-agent: ClaudeBot
+Allow: /
+Disallow: /app/
+User-agent: anthropic-ai
+Allow: /
+Disallow: /app/
+User-agent: Claude-Web
+Allow: /
+Disallow: /app/
+
+# Google (Gemini, AI Overviews, SGE)
+User-agent: Google-Extended
+Allow: /
+Disallow: /app/
+
+# Perplexity AI
+User-agent: PerplexityBot
+Allow: /
+Disallow: /app/
+
+# Meta AI (Llama)
+User-agent: FacebookBot
+Allow: /
+Disallow: /app/
+
+# Microsoft Copilot / Bing AI
+User-agent: Bingbot
+Allow: /
+Disallow: /app/
+
+# You.com
+User-agent: YouBot
+Allow: /
+Disallow: /app/
+
+# Common Crawl (base dataset for many LLMs)
+User-agent: CCBot
+Allow: /
+Disallow: /app/
+
+# Cohere AI
+User-agent: cohere-ai
+Allow: /
+Disallow: /app/
+
+# Mistral AI
+User-agent: MistralBot
+Allow: /
+Disallow: /app/
+
+# Sitemaps
+Sitemap: https://kojie.works/talent-scout/sitemap.xml
+
+# LLM machine-readable site overview
+# https://kojie.works/talent-scout/llms.txt
