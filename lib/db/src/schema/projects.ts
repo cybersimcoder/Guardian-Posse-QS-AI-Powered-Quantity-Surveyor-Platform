@@ -86,6 +86,54 @@ export const kojieGatePairsTable = pgTable("kojie_gate_pairs", {
 export type KojieGatePair = typeof kojieGatePairsTable.$inferSelect;
 export type InsertKojieGatePair = typeof kojieGatePairsTable.$inferInsert;
 
+// ── Calculator Workflow Kits ────────────────────────────────────────────────
+// A "workflow" (kit) is a named, curated collection of calculators from the
+// mirrored /calc/* route space — e.g. "Decommissioning Survey", "Data Center
+// Sizing", "PQC Migration". v1 ships curated kits only (sortOrder reserved for
+// v2 step-by-step progression). Seeds are inserted idempotently at boot.
+export const calcWorkflowsTable = pgTable("qs_calc_workflows", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").notNull(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  discipline: text("discipline").notNull().default(""),
+  isSeed: boolean("is_seed").notNull().default(false),
+  createdBy: text("created_by"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => ({
+  uniqSlug: uniqueIndex("qs_calc_workflows_slug_unique").on(t.slug),
+}));
+export type CalcWorkflow = typeof calcWorkflowsTable.$inferSelect;
+
+// Ordered calculator steps inside a workflow. `sortOrder` is unique per
+// workflow so the UI can render a stable horizontal chip row, and so the
+// v2 progression layer can land without restructuring the table.
+export const calcWorkflowStepsTable = pgTable("qs_calc_workflow_steps", {
+  id: serial("id").primaryKey(),
+  workflowId: integer("workflow_id").notNull().references(() => calcWorkflowsTable.id, { onDelete: "cascade" }),
+  calcPath: text("calc_path").notNull(),
+  label: text("label"),
+  notes: text("notes"),
+  sortOrder: integer("sort_order").notNull().default(0),
+}, (t) => ({
+  uniqWorkflowOrder: uniqueIndex("qs_calc_workflow_steps_order_unique").on(t.workflowId, t.sortOrder),
+}));
+export type CalcWorkflowStep = typeof calcWorkflowStepsTable.$inferSelect;
+
+// Attachment between a project and a workflow kit. Multiple kits per project
+// supported; same kit cannot be attached twice to the same project.
+export const projectWorkflowsTable = pgTable("qs_project_workflows", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  workflowId: integer("workflow_id").notNull().references(() => calcWorkflowsTable.id, { onDelete: "cascade" }),
+  attachedBy: text("attached_by"),
+  attachedAt: timestamp("attached_at").defaultNow().notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+}, (t) => ({
+  uniqProjectWorkflow: uniqueIndex("qs_project_workflows_unique").on(t.projectId, t.workflowId),
+}));
+export type ProjectWorkflow = typeof projectWorkflowsTable.$inferSelect;
+
 export const photoSetsTable = pgTable("qs_photo_sets", {
   id: serial("id").primaryKey(),
   projectId: integer("project_id").notNull().references(() => projectsTable.id),

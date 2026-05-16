@@ -134,6 +134,8 @@ router.use(kojieGateRouter);
 const protectedRouter = Router();
 protectedRouter.use(requireAuth);
 
+import calcWorkflowsRouter from "./calc-workflows";
+protectedRouter.use(calcWorkflowsRouter);
 protectedRouter.use(projectsRouter);
 protectedRouter.use(storageRouter);
 protectedRouter.use(marssimRouter);

@@ -58,6 +58,43 @@ const TABLES: { name: string; ddl: string }[] = [
       utm_source        TEXT
     )`,
   },
+  // Calculator workflow kits — curated bundles of calculators (v1: no
+  // progression; v2 will layer per-project step state on top).
+  {
+    name: "qs_calc_workflows",
+    ddl: `CREATE TABLE IF NOT EXISTS qs_calc_workflows (
+      id           SERIAL PRIMARY KEY,
+      slug         TEXT    NOT NULL,
+      name         TEXT    NOT NULL,
+      description  TEXT    NOT NULL DEFAULT '',
+      discipline   TEXT    NOT NULL DEFAULT '',
+      is_seed      BOOLEAN NOT NULL DEFAULT FALSE,
+      created_by   TEXT,
+      created_at   TIMESTAMP NOT NULL DEFAULT NOW()
+    )`,
+  },
+  {
+    name: "qs_calc_workflow_steps",
+    ddl: `CREATE TABLE IF NOT EXISTS qs_calc_workflow_steps (
+      id           SERIAL PRIMARY KEY,
+      workflow_id  INTEGER NOT NULL REFERENCES qs_calc_workflows(id) ON DELETE CASCADE,
+      calc_path    TEXT    NOT NULL,
+      label        TEXT,
+      notes        TEXT,
+      sort_order   INTEGER NOT NULL DEFAULT 0
+    )`,
+  },
+  {
+    name: "qs_project_workflows",
+    ddl: `CREATE TABLE IF NOT EXISTS qs_project_workflows (
+      id           SERIAL PRIMARY KEY,
+      project_id   INTEGER NOT NULL REFERENCES qs_projects(id)       ON DELETE CASCADE,
+      workflow_id  INTEGER NOT NULL REFERENCES qs_calc_workflows(id) ON DELETE CASCADE,
+      attached_by  TEXT,
+      attached_at  TIMESTAMP NOT NULL DEFAULT NOW(),
+      sort_order   INTEGER NOT NULL DEFAULT 0
+    )`,
+  },
 ];
 
 const INDEXES: { name: string; ddl: string }[] = [
@@ -68,6 +105,12 @@ const INDEXES: { name: string; ddl: string }[] = [
   { name: "kojie_gate_pairs_unique",           ddl: "CREATE UNIQUE INDEX IF NOT EXISTS kojie_gate_pairs_unique           ON kojie_gate_pairs (username_lower, email_lower)" },
   { name: "kojie_gate_pairs_email_idx",        ddl: "CREATE INDEX IF NOT EXISTS kojie_gate_pairs_email_idx              ON kojie_gate_pairs (email_lower)" },
   { name: "kojie_gate_pairs_claimed_idx",      ddl: "CREATE INDEX IF NOT EXISTS kojie_gate_pairs_claimed_idx            ON kojie_gate_pairs (claimed_at DESC)" },
+  // Calc workflow kits
+  { name: "qs_calc_workflows_slug_unique",       ddl: "CREATE UNIQUE INDEX IF NOT EXISTS qs_calc_workflows_slug_unique       ON qs_calc_workflows       (slug)" },
+  { name: "qs_calc_workflow_steps_order_unique", ddl: "CREATE UNIQUE INDEX IF NOT EXISTS qs_calc_workflow_steps_order_unique ON qs_calc_workflow_steps (workflow_id, sort_order)" },
+  { name: "qs_calc_workflow_steps_wf_idx",       ddl: "CREATE INDEX IF NOT EXISTS qs_calc_workflow_steps_wf_idx              ON qs_calc_workflow_steps (workflow_id, sort_order)" },
+  { name: "qs_project_workflows_unique",         ddl: "CREATE UNIQUE INDEX IF NOT EXISTS qs_project_workflows_unique         ON qs_project_workflows   (project_id, workflow_id)" },
+  { name: "qs_project_workflows_project_idx",    ddl: "CREATE INDEX IF NOT EXISTS qs_project_workflows_project_idx           ON qs_project_workflows   (project_id, sort_order)" },
   // ── Pro tool tables ───────────────────────────────────────────────────────
   { name: "qs_boq_items_project_id_idx",        ddl: "CREATE INDEX IF NOT EXISTS qs_boq_items_project_id_idx        ON qs_boq_items       (project_id)" },
   { name: "qs_risk_register_project_id_idx",     ddl: "CREATE INDEX IF NOT EXISTS qs_risk_register_project_id_idx     ON qs_risk_register    (project_id)" },

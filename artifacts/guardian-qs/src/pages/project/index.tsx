@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { useRoute, useLocation } from "wouter";
 import SCurvePanel from "@/components/SCurvePanel";
+import { WorkflowKitsCard } from "@/components/WorkflowKitsCard";
 import ForecastPanel from "@/components/ForecastPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -1153,6 +1154,7 @@ export default function ProjectDetail() {
 
       {/* ── Kojie Tools — Calculator Launch Panel ────────────────────── */}
       <PinnedCalculatorsCard projectId={id!} />
+      <WorkflowKitsCard projectId={id!} />
 
       <KojieToolsPanel projectId={id!} projectName={project?.name ?? ""} />
 
