@@ -47,6 +47,7 @@ export const CATEGORIES = [
       { label: "50.59 Change Screener",    path: "/cfr-5059-screener",             desc: "10 CFR 50.59 — 8-criterion LAR vs. NLAR evaluation" },
       { label: "NFPA 72 Detector Spacing", path: "/nfpa72-detector-spacing",        desc: "Spot heat & smoke — NFPA 72 Table 17.6.3.5.1 · 10 CFR 50 App. R" },
       { label: "Confined Space Classifier", path: "/confined-space-classifier",     desc: "OSHA 1910.146 — PRCS vs. NPCS · atmospheric monitoring · permit checklist" },
+      { label: "Laser Decon Feasibility (SS)", path: "/laser-decon-feasibility", desc: "Pulsed-fiber laser ablation sizing for stainless · passes · processing time · HEPA waste · ALARA dose savings vs electropolish/bead blast/strippable/chemical · NUREG-1757 V2 · EPRI 3002000590 · IAEA NW-T-1.33 · ASTM E3081 · 10 CFR 20.1402 · ANSI Z136.1 · NFPA 115" },
       { label: "Plutonium Shipment Reg Map", path: "/plutonium-shipment-regulatory-map", desc: "6-question scoping tool · 10 CFR 71 · 49 CFR 173 · 10 CFR 73.20/25/26/27 (Cat-I) · §73.67 (Cat-II/III) · §73.72 advance notice · IAEA SSR-6 · INFCIRC/225 · DOE O 461.1C/461.2 · 10 CFR 110/810 · 10 CFR 74 · ANS-8" },
     ],
   },
