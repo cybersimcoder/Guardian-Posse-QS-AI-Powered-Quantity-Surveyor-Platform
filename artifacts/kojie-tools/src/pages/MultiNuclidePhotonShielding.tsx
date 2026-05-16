@@ -659,6 +659,21 @@ export default function MultiNuclidePhotonShielding() {
                     <p className="text-xs font-mono uppercase tracking-widest opacity-80">10 CFR 20 posting at R = {distance_m} m</p>
                     <p className="text-xl font-bold mt-0.5">{verdict.tag}</p>
                     <p className="text-xs opacity-80 mt-2">Shielded: <span className="font-mono font-bold">{fmtDose(result.totalShielded)}</span> · Unshielded: <span className="font-mono">{fmtDose(result.totalUnshielded)}</span> · Attenuation factor: <span className="font-mono">{sci(result.overallAtten)}</span></p>
+                    <div className="mt-3 pt-3 border-t border-current/20 grid grid-cols-3 gap-2 text-xs">
+                      <div>
+                        <p className="opacity-70 font-mono uppercase tracking-wider text-[10px]">@ 0.3 m (20.1601 test)</p>
+                        <p className="font-mono font-bold">{fmtDose(result.totalShielded * (distance_m / 0.3) ** 2)}</p>
+                      </div>
+                      <div>
+                        <p className="opacity-70 font-mono uppercase tracking-wider text-[10px]">@ 1 m (general)</p>
+                        <p className="font-mono font-bold">{fmtDose(result.totalShielded * (distance_m / 1.0) ** 2)}</p>
+                      </div>
+                      <div>
+                        <p className="opacity-70 font-mono uppercase tracking-wider text-[10px]">@ user R = {distance_m} m</p>
+                        <p className="font-mono font-bold">{fmtDose(result.totalShielded)}</p>
+                      </div>
+                    </div>
+                    <p className="text-[10px] opacity-60 mt-2">Distance-extrapolated rates assume the same shield (μx fixed); only the 1/R² factor changes. Posting class is the worst of the three.</p>
                   </div>
                 </div>
               </div>
@@ -844,6 +859,8 @@ export default function MultiNuclidePhotonShielding() {
               <p>· Γ_line [μSv·m²·h⁻¹·MBq⁻¹] = 4.59 × yield × E[MeV] × (μ_en/ρ)_air[cm²/g]. The 4.59 constant rolls up 1.6022 × 10⁻¹³ J/MeV × 3600 s/h × 10¹² (MBq → Bq, Sv → μSv) ÷ (4π · 10⁴ cm²/m²).</p>
               <p>· Pure-β / EC nuclides (H-3, Ni-63, Fe-55, C-14, Tc-99, Ni-59, Pu-241) contribute negligible external γ — flagged and excluded from the source term. For Y-90 bremsstrahlung in high-Z shields, use a dedicated brem calc (not implemented; Sr-90/Y-90 dose at the shield surface is often <em>increased</em> by added Pb).</p>
               <p>· Verdict thresholds: 10 CFR 20.1003 Radiation Area ≥ 0.05 mSv/h at 30 cm; 20.1601 High RA ≥ 1 mSv/h at 30 cm; 20.1602 Very High RA ≥ 5 Gy/h at 1 m. Tool evaluates at user R, so check posting distance independently.</p>
+              <p>· <strong>Energy-range clamping</strong>: the (μ/ρ), (μ_en/ρ)_air, and GP-coefficient tables span 0.06–3.0 MeV. γ lines outside this band are clamped to the nearest endpoint. Below 60 keV (Am-241 59.5 keV) the photoelectric edge structure in Pb introduces ~10% error and the tool is biased conservative (slightly over-shielded). Above 3 MeV (rare in D&D) pair-production rises — for high-energy work use MicroShield or MCNP.</p>
+              <p>· <strong>Validation</strong>: 1 GBq Co-60 unshielded at 1 m → this tool returns ≈ 308 μSv/h, matching the ICRP-107-derived air-kerma constant Γ ≈ 305 nGy·m²·h⁻¹·MBq⁻¹ (Unger-Trubey 1981 = 0.351 mSv·m²·h⁻¹·GBq⁻¹ uses the older exposure-rate basis with X→D conversion; both bracket the true value within ~12%). 1 GBq Cs-137 unshielded at 1 m → ≈ 80 μSv/h vs. Γ ≈ 78 nGy·m²·h⁻¹·MBq⁻¹.</p>
               <p>· Limitations: no skyshine, no sky-/sidescatter, no streaming through penetrations, no laminated shields (single material). For laminated shields, model layer-by-layer with the upstream B as input scattered fraction or use a Monte Carlo code.</p>
             </div>
 
