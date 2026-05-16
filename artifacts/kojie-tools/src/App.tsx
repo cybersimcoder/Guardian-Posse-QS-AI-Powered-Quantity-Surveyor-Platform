@@ -197,6 +197,7 @@ import PlutoniumShipmentRegMap from "@/pages/PlutoniumShipmentRegMap";
 import LaserDeconFeasibility from "@/pages/LaserDeconFeasibility";
 import VolumetricActivationEstimator from "@/pages/VolumetricActivationEstimator";
 import CuttingSegmentationSelector from "@/pages/CuttingSegmentationSelector";
+import DecayClassDemotion from "@/pages/DecayClassDemotion";
 import NFPA72DetectorSpacing from "@/pages/NFPA72DetectorSpacing";
 import ConfinedSpaceClassifier from "@/pages/ConfinedSpaceClassifier";
 import WellheadGasToPower from "@/pages/WellheadGasToPower";
@@ -358,6 +359,7 @@ function Router() {
           <Route path="/laser-decon-feasibility" component={LaserDeconFeasibility} />
           <Route path="/volumetric-activation-estimator" component={VolumetricActivationEstimator} />
           <Route path="/cutting-segmentation-selector" component={CuttingSegmentationSelector} />
+          <Route path="/decay-class-demotion" component={DecayClassDemotion} />
           <Route path="/respiratory-protection-advisor" component={RespiratoryProtectionAdvisor} />
           <Route path="/blog" component={BlogList} />
           <Route path="/blog/:slug" component={BlogPost} />
