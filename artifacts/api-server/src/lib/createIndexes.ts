@@ -25,12 +25,49 @@ const TABLES: { name: string; ddl: string }[] = [
       pinned_at   TIMESTAMP NOT NULL DEFAULT NOW()
     )`,
   },
+  // Leads table: enforce unique email at the DB level so `ON CONFLICT (email)`
+  // in /leads and /kojie-gate/claim is valid. Existing duplicates (if any) are
+  // collapsed to the lowest id before the unique index is built. Idempotent.
+  {
+    name: "leads_email_dedup",
+    ddl: `DELETE FROM leads a USING leads b WHERE a.id > b.id AND lower(a.email) = lower(b.email)`,
+  },
+  {
+    name: "leads_email_drop_old_nonunique",
+    ddl: `DROP INDEX IF EXISTS leads_email_idx`,
+  },
+  {
+    name: "leads_email_unique",
+    ddl: `CREATE UNIQUE INDEX IF NOT EXISTS leads_email_unique ON leads (email)`,
+  },
+  {
+    name: "kojie_gate_pairs",
+    ddl: `CREATE TABLE IF NOT EXISTS kojie_gate_pairs (
+      id                SERIAL PRIMARY KEY,
+      username_lower    TEXT    NOT NULL,
+      email_lower       TEXT    NOT NULL,
+      username_display  TEXT    NOT NULL,
+      email_display     TEXT    NOT NULL,
+      welcome_sent_at   TIMESTAMP,
+      welcome_error     TEXT,
+      claimed_at        TIMESTAMP NOT NULL DEFAULT NOW(),
+      last_seen_at      TIMESTAMP NOT NULL DEFAULT NOW(),
+      ip_hash           TEXT,
+      user_agent        TEXT,
+      referrer          TEXT,
+      utm_source        TEXT
+    )`,
+  },
 ];
 
 const INDEXES: { name: string; ddl: string }[] = [
   // Project calc pins: unique (project_id, calc_path); lookup by project
   { name: "qs_project_calc_pins_unique",       ddl: "CREATE UNIQUE INDEX IF NOT EXISTS qs_project_calc_pins_unique       ON qs_project_calc_pins (project_id, calc_path)" },
   { name: "qs_project_calc_pins_project_idx",  ddl: "CREATE INDEX IF NOT EXISTS qs_project_calc_pins_project_idx        ON qs_project_calc_pins (project_id, sort_order)" },
+  // Kojie gate pairs: combo uniqueness + email-based lookup for admin view
+  { name: "kojie_gate_pairs_unique",           ddl: "CREATE UNIQUE INDEX IF NOT EXISTS kojie_gate_pairs_unique           ON kojie_gate_pairs (username_lower, email_lower)" },
+  { name: "kojie_gate_pairs_email_idx",        ddl: "CREATE INDEX IF NOT EXISTS kojie_gate_pairs_email_idx              ON kojie_gate_pairs (email_lower)" },
+  { name: "kojie_gate_pairs_claimed_idx",      ddl: "CREATE INDEX IF NOT EXISTS kojie_gate_pairs_claimed_idx            ON kojie_gate_pairs (claimed_at DESC)" },
   // ── Pro tool tables ───────────────────────────────────────────────────────
   { name: "qs_boq_items_project_id_idx",        ddl: "CREATE INDEX IF NOT EXISTS qs_boq_items_project_id_idx        ON qs_boq_items       (project_id)" },
   { name: "qs_risk_register_project_id_idx",     ddl: "CREATE INDEX IF NOT EXISTS qs_risk_register_project_id_idx     ON qs_risk_register    (project_id)" },
@@ -65,8 +102,7 @@ const INDEXES: { name: string; ddl: string }[] = [
   // (metadata->'regulations' ? '<id>') uses an index instead of a full scan.
   { name: "qs_audit_logs_metadata_regulations_gin_idx",
     ddl: "CREATE INDEX IF NOT EXISTS qs_audit_logs_metadata_regulations_gin_idx ON qs_audit_logs USING GIN ((metadata->'regulations'))" },
-  // Leads + user sessions: lookup by email
-  { name: "leads_email_idx",                     ddl: "CREATE INDEX IF NOT EXISTS leads_email_idx                      ON leads               (email)" },
+  // Leads: unique index on email is created in TABLES above (replaces old non-unique idx).
   { name: "user_sessions_email_idx",             ddl: "CREATE INDEX IF NOT EXISTS user_sessions_email_idx              ON user_sessions        (email, created_at DESC)" },
   // Projects: lookup by owner
   { name: "qs_projects_owner_email_idx",         ddl: "CREATE INDEX IF NOT EXISTS qs_projects_owner_email_idx          ON qs_projects          (owner_email)" },

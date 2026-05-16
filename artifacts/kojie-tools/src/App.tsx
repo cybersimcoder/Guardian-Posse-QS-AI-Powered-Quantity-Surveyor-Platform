@@ -147,6 +147,7 @@ import { ThemeProvider, useTheme } from "@/hooks/useTheme";
 import { Sun, Moon } from "lucide-react";
 import Nav from "@/components/Nav";
 import { VerificationBar } from "@/components/VerificationBar";
+import { KojieGateOverlay } from "@/components/KojieGateOverlay";
 import GlobalSearch from "@/components/GlobalSearch";
 import { PLATFORM_URL } from "@/lib/platform";
 import Home from "@/pages/Home";
@@ -634,7 +635,9 @@ function App() {
       <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
         <PixelTracker />
         <RouteTracker />
-        <Router />
+        <KojieGateOverlay>
+          <Router />
+        </KojieGateOverlay>
       </WouterRouter>
       <Toaster />
     </ThemeProvider>

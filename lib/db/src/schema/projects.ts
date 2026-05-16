@@ -60,6 +60,32 @@ export const projectCalcPinsTable = pgTable("qs_project_calc_pins", {
 export type ProjectCalcPin = typeof projectCalcPinsTable.$inferSelect;
 export type InsertProjectCalcPin = typeof projectCalcPinsTable.$inferInsert;
 
+// ── Kojie Tools Gate Pairs ──────────────────────────────────────────────────
+// Records every unique (username, email) combination that has accessed the
+// kojie-tools free calculators. The combo is the access credential — the same
+// email with a different username is treated as a new identity and gets its
+// own welcome email. Both lower-cased fields enforce case-insensitive
+// uniqueness; display fields preserve the user's original casing.
+export const kojieGatePairsTable = pgTable("kojie_gate_pairs", {
+  id: serial("id").primaryKey(),
+  usernameLower: text("username_lower").notNull(),
+  emailLower: text("email_lower").notNull(),
+  usernameDisplay: text("username_display").notNull(),
+  emailDisplay: text("email_display").notNull(),
+  welcomeSentAt: timestamp("welcome_sent_at"),
+  welcomeError: text("welcome_error"),
+  claimedAt: timestamp("claimed_at").defaultNow().notNull(),
+  lastSeenAt: timestamp("last_seen_at").defaultNow().notNull(),
+  ipHash: text("ip_hash"),
+  userAgent: text("user_agent"),
+  referrer: text("referrer"),
+  utmSource: text("utm_source"),
+}, (t) => ({
+  uniqUserEmail: uniqueIndex("kojie_gate_pairs_unique").on(t.usernameLower, t.emailLower),
+}));
+export type KojieGatePair = typeof kojieGatePairsTable.$inferSelect;
+export type InsertKojieGatePair = typeof kojieGatePairsTable.$inferInsert;
+
 export const photoSetsTable = pgTable("qs_photo_sets", {
   id: serial("id").primaryKey(),
   projectId: integer("project_id").notNull().references(() => projectsTable.id),
@@ -206,7 +232,7 @@ export type AnalysisJob = typeof analysisJobsTable.$inferSelect;
 
 export const leadsTable = pgTable("leads", {
   id: serial("id").primaryKey(),
-  email: text("email").notNull(),
+  email: text("email").notNull().unique(),
   name: text("name"),
   company: text("company"),
   message: text("message"),

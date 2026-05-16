@@ -125,6 +125,11 @@ router.use(optionalAuth, recruitingRouter);
 // because the gate is enforced inside, not by mounting position.
 router.use(recruiterAgentRouter);
 
+// Kojie Tools public access gate — POST /api/kojie-gate/claim + GET /verify.
+// Must stay PUBLIC: it's the front door for anonymous visitors.
+import kojieGateRouter from "./kojie-gate";
+router.use(kojieGateRouter);
+
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();
 protectedRouter.use(requireAuth);
