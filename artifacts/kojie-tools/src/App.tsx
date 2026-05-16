@@ -200,6 +200,7 @@ import CuttingSegmentationSelector from "@/pages/CuttingSegmentationSelector";
 import DecayClassDemotion from "@/pages/DecayClassDemotion";
 import MultiNuclidePhotonShielding from "@/pages/MultiNuclidePhotonShielding";
 import CaskDecayHeatThermal from "@/pages/CaskDecayHeatThermal";
+import TruDrumH2Radiolysis from "@/pages/TruDrumH2Radiolysis";
 import NFPA72DetectorSpacing from "@/pages/NFPA72DetectorSpacing";
 import ConfinedSpaceClassifier from "@/pages/ConfinedSpaceClassifier";
 import WellheadGasToPower from "@/pages/WellheadGasToPower";
@@ -364,6 +365,7 @@ function Router() {
           <Route path="/decay-class-demotion" component={DecayClassDemotion} />
           <Route path="/multi-nuclide-shielding" component={MultiNuclidePhotonShielding} />
           <Route path="/cask-decay-heat-thermal" component={CaskDecayHeatThermal} />
+          <Route path="/tru-drum-h2-radiolysis" component={TruDrumH2Radiolysis} />
           <Route path="/respiratory-protection-advisor" component={RespiratoryProtectionAdvisor} />
           <Route path="/blog" component={BlogList} />
           <Route path="/blog/:slug" component={BlogPost} />

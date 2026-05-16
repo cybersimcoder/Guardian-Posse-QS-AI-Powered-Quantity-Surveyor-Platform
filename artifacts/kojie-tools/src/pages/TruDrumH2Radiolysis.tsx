@@ -418,19 +418,7 @@ export default function TruDrumH2Radiolysis() {
       <SiteMeta
         title="TRU Drum Radiolytic H₂ Generation — DOE-STD-5506 / WIPP TRAMPAC"
         description="Per-nuclide α-radiolysis H₂ generation in sealed TRU drums. Matrix G-values (cellulosic, plastic, rubber), filter release rates (NucFil-013DS / -007), steady-state H₂ mole fraction vs 5% TRAMPAC ceiling and 4% LFL. Includes Pu-241 → Am-241 ingrowth for rising-H₂ regime detection. Standards: DOE-STD-5506-2007, WIPP CH-TRAMPAC Rev 4, 10 CFR 71.43(d), 49 CFR 173.412, NFPA 69, NUREG-1609."
-        keywords={[
-          "TRU drum hydrogen generation",
-          "radiolytic H₂",
-          "DOE-STD-5506",
-          "WIPP TRAMPAC",
-          "G-value hydrogen",
-          "10 CFR 71.43(d)",
-          "Pu-241 Am-241 ingrowth",
-          "NucFil filter",
-          "TRUPACT-II",
-          "TRU waste shipment",
-          "alpha radiolysis",
-        ]}
+        keywords="TRU drum hydrogen generation, radiolytic H2, DOE-STD-5506, WIPP TRAMPAC, G-value hydrogen, 10 CFR 71.43(d), Pu-241 Am-241 ingrowth, NucFil filter, TRUPACT-II, TRU waste shipment, alpha radiolysis"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "SoftwareApplication",
