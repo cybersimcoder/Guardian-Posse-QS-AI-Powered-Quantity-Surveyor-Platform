@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
 import {
@@ -474,97 +474,218 @@ export const CATEGORY_META = [
   },
 ];
 
-const PROBLEMS = [
+type Problem = {
+  num: string;
+  tag: string;
+  category: "Nuclear" | "Electrical" | "Cybersecurity" | "Data Center" | "PM & Controls" | "Mechanical" | "Civil & Structural" | "Software";
+  color: string;
+  tagColor: string;
+  search: string;
+  problem: string;
+  solution: string;
+  slug: string;
+  cta: string;
+  isExternal?: boolean;
+};
+
+const PROBLEMS: Problem[] = [
   {
-    num: "01",
-    tag: "Arc Flash",
-    color: "border-l-orange-500",
-    tagColor: "text-orange-400",
+    num: "01", tag: "Arc Flash", category: "Electrical",
+    color: "border-l-orange-500", tagColor: "text-orange-400",
     search: "\"arc flash calculator NFPA 70E incident energy PPE category\"",
     problem: "Arc flash PPE selection — no free NFPA 70E calculator existed for small shops",
-    solution: "Selecting the wrong PPE for an arc flash boundary is a life-safety failure. The NFPA 70E incident energy method requires bolted fault current, working distance, and arcing time — inputs most teams have from nameplate data but no simple tool to calculate. Kojie's Arc Flash Calculator gives incident energy in cal/cm², PPE category, arc flash boundary in feet, and NEC compliance verdict — free, no login.",
-    slug: "arc-flash-calculator",
-    cta: "Open Arc Flash Calculator",
+    solution: "Selecting the wrong PPE for an arc flash boundary is a life-safety failure. NFPA 70E incident energy needs bolted fault current, working distance, and arcing time. Kojie's Arc Flash Calculator returns incident energy in cal/cm², PPE category, AFB in feet, and NEC compliance verdict — free, no login.",
+    slug: "arc-flash-calculator", cta: "Open Arc Flash Calculator",
   },
   {
-    num: "02",
-    tag: "Fault Current",
-    color: "border-l-red-400",
-    tagColor: "text-red-400",
+    num: "02", tag: "Fault Current", category: "Electrical",
+    color: "border-l-red-400", tagColor: "text-red-400",
     search: "\"available fault current calculator NEC 110.9 transformer secondary\"",
-    problem: "NEC 110.9 fault withstand rating — calculating available short-circuit kA without specialized software",
-    solution: "Every breaker, switch, and bus must be rated to withstand the available fault current at its location. NEC 110.9 requires this but few free tools exist. Kojie's Fault Current Calculator takes transformer kVA, %Z, and secondary voltage — outputs available Isc at the transformer secondary and at any downstream panel after cable impedance, for both 3-phase and single-phase systems.",
-    slug: "fault-current-calculator",
-    cta: "Open Fault Current Calculator",
+    problem: "NEC 110.9 fault withstand rating — short-circuit kA without specialized software",
+    solution: "Every breaker, switch, and bus must be rated for the available fault current at its location. Takes transformer kVA, %Z, and secondary voltage — outputs Isc at the secondary and at any downstream panel after cable impedance, 3-phase and single-phase.",
+    slug: "fault-current-calculator", cta: "Open Fault Current Calculator",
   },
   {
-    num: "03",
-    tag: "DCGL / FSS",
-    color: "border-l-primary",
-    tagColor: "text-primary",
+    num: "03", tag: "DCGL / FSS", category: "Nuclear",
+    color: "border-l-primary", tagColor: "text-primary",
     search: "\"DCGL calculator C-14 H-3 nuclear decommissioning MARSSIM\"",
-    problem: "DCGL calculation for C-14 and H-3 — no free public calculator aligned to NUREG-1757 / 10 CFR 20.1402",
-    solution: "Research reactor and laboratory decommissioning almost always involves C-14 and H-3. Calculating the DCGL_W (total effective dose equivalent pathway) requires dose conversion factors, pathway fractions, and area factors from NUREG-1757 Vol. 2. Kojie's DCGL Calculator handles multiple isotopes, both TEDE and MEI scenarios, and produces the measured/DCGL_W ratio for direct MARSSIM WRS input.",
-    slug: "dcgl-calculator",
-    cta: "Open DCGL Calculator",
+    problem: "DCGL for C-14 and H-3 — no free public calculator aligned to NUREG-1757 / 10 CFR 20.1402",
+    solution: "Lab decommissioning almost always involves C-14 and H-3. DCGL_W (TEDE) needs dose conversion factors, pathway fractions, and area factors from NUREG-1757 Vol. 2. Handles multiple isotopes, TEDE and MEI scenarios, and produces measured/DCGL_W ratio for MARSSIM WRS.",
+    slug: "dcgl-calculator", cta: "Open DCGL Calculator",
   },
   {
-    num: "04",
-    tag: "EVM",
-    color: "border-l-blue-400",
-    tagColor: "text-blue-400",
+    num: "04", tag: "EVM", category: "PM & Controls",
+    color: "border-l-blue-400", tagColor: "text-blue-400",
     search: "\"EVM calculator SPI CPI EAC earned value management online free\"",
-    problem: "EVM metrics on the spot — SPI, CPI, EAC without opening a project management tool",
-    solution: "Project managers and quantity surveyors need SPI, CPI, EAC, ETC, VAC, and TCPI from a single set of inputs during meetings and progress reviews. Most dedicated PM tools require platform subscriptions. Kojie's EVM Calculator takes BAC, PV, EV, and AC — returns all six EIA-748 performance metrics with a color-coded RAG health status and a one-click bridge to the S-Curve Generator.",
-    slug: "evm-calculator",
-    cta: "Open EVM Calculator",
+    problem: "EVM metrics on the spot — SPI, CPI, EAC without opening a PM platform",
+    solution: "Takes BAC, PV, EV, and AC — returns all six ANSI/EIA-748 performance metrics with color-coded RAG health and a one-click bridge to the S-Curve Generator.",
+    slug: "evm-calculator", cta: "Open EVM Calculator",
   },
   {
-    num: "05",
-    tag: "Wire Sizing",
-    color: "border-l-yellow-400",
-    tagColor: "text-yellow-400",
+    num: "05", tag: "Wire Sizing", category: "Electrical",
+    color: "border-l-yellow-400", tagColor: "text-yellow-400",
     search: "\"wire sizing calculator NEC 310 ampacity table free AWG kcmil\"",
-    problem: "NEC 310 wire sizing with derating — temperature correction and conduit fill in one step",
-    solution: "Selecting conductor size requires applying NEC 310.15(B)(16) ampacity tables, then derating for ambient temperature above 30°C, and further derating for conduit fill when more than 3 current-carrying conductors share a raceway. Doing this by hand from NEC tables is error-prone. Kojie's Wire Sizing Calculator applies all three derating factors simultaneously and flags NEC compliance.",
-    slug: "wire-sizing-calculator",
-    cta: "Open Wire Sizing Calculator",
+    problem: "NEC 310 wire sizing with derating — temperature correction + conduit fill in one step",
+    solution: "Applies NEC 310.15(B)(16) ampacity tables, ambient derating above 30°C, and >3 CCC conduit-fill derating simultaneously. Flags NEC compliance.",
+    slug: "wire-sizing-calculator", cta: "Open Wire Sizing Calculator",
   },
   {
-    num: "06",
-    tag: "PUE / Cooling",
-    color: "border-l-secondary",
-    tagColor: "text-secondary",
+    num: "06", tag: "PUE / Cooling", category: "Data Center",
+    color: "border-l-secondary", tagColor: "text-secondary",
     search: "\"PUE calculator data center power usage effectiveness cooling load BTU\"",
     problem: "Data center PUE and cooling load — quick sizing without ASHRAE-level simulation",
-    solution: "Facility engineers need PUE, annual energy waste, and CRAC/CRAH unit sizing from a simple input set when evaluating data center builds or auditing existing sites. Kojie's PUE Calculator handles IT load, cooling overhead, lighting, and UPS losses — producing PUE, annual kWh cost at a given utility rate, and tons of cooling required with a 15% safety margin.",
-    slug: "pue-calculator",
-    cta: "Open PUE Calculator",
+    solution: "Handles IT load, cooling overhead, lighting, and UPS losses — produces PUE, annual kWh cost at a given utility rate, and tons of cooling required with a 15% safety margin.",
+    slug: "pue-calculator", cta: "Open PUE Calculator",
   },
   {
-    num: "07",
-    tag: "MARSSIM FSS",
-    color: "border-l-cyan-400",
-    tagColor: "text-cyan-400",
+    num: "07", tag: "MARSSIM FSS", category: "Nuclear",
+    color: "border-l-cyan-400", tagColor: "text-cyan-400",
     search: "\"FSS report template NRC format NUREG-1575 final status survey\"",
     problem: "FSS report template — NUREG-1575 Appendix H format that passes NRC review",
-    solution: "An NRC Request for Additional Information on an FSS report halts license termination 6–18 months and costs $50,000–$200,000 in staff time. The 11 most common RAI triggers are checkable before submission. Kojie's compliance review runs every check against NUREG-1575 criteria automatically, and Guardian Posse's platform generates FSS report sections directly from survey unit data.",
-    slug: "/blog/nrc-fss-report-rai-prevention",
-    cta: "Read the RAI Prevention Guide →",
-    isExternal: true,
+    solution: "An NRC RAI on an FSS report halts license termination 6–18 months at $50–200k in staff time. The 11 most common RAI triggers are checkable before submission. Compliance review runs every check against NUREG-1575 criteria automatically.",
+    slug: "/blog/nrc-fss-report-rai-prevention", cta: "Read the RAI Prevention Guide", isExternal: true,
   },
   {
-    num: "08",
-    tag: "ALARA / 10 CFR 20",
-    color: "border-l-yellow-600",
-    tagColor: "text-yellow-500",
+    num: "08", tag: "ALARA / 10 CFR 20", category: "Nuclear",
+    color: "border-l-yellow-600", tagColor: "text-yellow-500",
     search: "\"ALARA dose calculator worker annual dose 10 CFR 20 limit\"",
-    problem: "Annual worker dose vs 10 CFR 20 limit — quick ALARA check without a health physics software license",
-    solution: "Radiation Protection Surveyors and facility managers need to know if planned work will keep personnel below 10 CFR 20's 5 rem/year occupational limit before issuing RWPs. Kojie's ALARA Dose Estimator calculates projected annual effective dose from dose rate, time on-task, shielding factor, and number of entries — with an ALARA status and margin display.",
-    slug: "alara-calculator",
-    cta: "Open ALARA Estimator",
+    problem: "Annual worker dose vs 10 CFR 20 limit — quick ALARA check without an HP software license",
+    solution: "Calculates projected annual effective dose from dose rate, time on-task, shielding factor, and entry count against the 5 rem/year occupational limit — with ALARA status and margin display.",
+    slug: "alara-calculator", cta: "Open ALARA Estimator",
+  },
+  {
+    num: "09", tag: "PQC Migration", category: "Cybersecurity",
+    color: "border-l-violet-400", tagColor: "text-violet-400",
+    search: "\"PQC migration roadmap CNSA 2.0 OMB M-23-02 NSM-10 deadline\"",
+    problem: "Wave-sequenced PQC migration plan — defensible against CNSA 2.0 / OMB M-23-02 / NSM-10",
+    solution: "Most teams have a CBOM but no roadmap. Ingests a CycloneDX 1.6 CBOM, ranks assets by HNDL ÷ difficulty, sequences four waves to the CNSA 2.0 2025/2027/2030/2033 milestones, and exports an audit-ready Markdown plan with per-wave citations.",
+    slug: "pqc-migration-roadmap", cta: "Open PQC Migration Roadmap",
+  },
+  {
+    num: "10", tag: "PQC Bandwidth", category: "Cybersecurity",
+    color: "border-l-violet-400", tagColor: "text-violet-400",
+    search: "\"ML-KEM-768 ML-DSA-65 TLS handshake bytes MTU fragmentation\"",
+    problem: "Wire-impact of FIPS 203/204/205 on TLS 1.3 / IKEv2 — fragment count and added RTTs",
+    solution: "Uses canonical FIPS 203/204/205 byte sizes (no rounding). Computes handshake bytes, IP fragments at your MTU, link utilisation %, and added handshake latency (rtts × RTT + tx_time). Per RFC 8446 §4.4 + draft-ietf-tls-cert-abridge.",
+    slug: "pqc-bandwidth", cta: "Open PQC Bandwidth Tool",
+  },
+  {
+    num: "11", tag: "Crypto-Agility", category: "Cybersecurity",
+    color: "border-l-violet-400", tagColor: "text-violet-400",
+    search: "\"crypto agility maturity model NIST IR 8547 NCCoE 1800-38B\"",
+    problem: "Crypto-agility maturity — score the org, not just the algorithms",
+    solution: "12-dimension × 5-level scorecard from NIST IR 8547 §3, NCCoE SP 1800-38B, CISA/NSA/NIST Quantum-Readiness (Aug 2023), and ENISA. Honest about NOT-RATED dimensions. Exports a Markdown evidence pack suitable for OMB M-23-02 submission.",
+    slug: "crypto-agility-scorecard", cta: "Open Crypto-Agility Scorecard",
+  },
+  {
+    num: "12", tag: "PQC Suite", category: "Cybersecurity",
+    color: "border-l-violet-400", tagColor: "text-violet-400",
+    search: "\"PQC hybrid suite recommender CNSA 2.0 CSfC TLS 1.3\"",
+    problem: "Which TLS 1.3 / IKEv2 PQC suite — by regime, MTU, RTT, and hardware tier",
+    solution: "Ranks 10 curated suites (classical, hybrid, pure-PQC, CSfC, CNSA 2.0). Weighted score is 30% bandwidth headroom + 20% latency headroom + 20% maturity + 30% PQ category. Regime, FIPS membership, hardware tier, and bytes/latency budgets are hard-pass checks — hard-failed suites are SHOWN with the failing checks named, not hidden.",
+    slug: "pqc-suite-recommender", cta: "Open PQC Suite Recommender",
+  },
+  {
+    num: "13", tag: "HNDL Cost", category: "Cybersecurity",
+    color: "border-l-violet-400", tagColor: "text-violet-400",
+    search: "\"Harvest Now Decrypt Later cost Gidney Ekera 20 million qubits\"",
+    problem: "HNDL adversary cost — anchor migration urgency to real quantum resource estimates",
+    solution: "Gidney-Ekerå 2021 (RSA-2048: ≈4098 logical / ≈20M physical qubits / 8 h) + Roetteler-Naehrig-Svore-Lauter 2017 (ECDLP). Earliest-CRQC year is a LOWER BOUND from delivered milestones — IBM roadmap targets are excluded.",
+    slug: "hndl-adversary-cost", cta: "Open HNDL Cost Model",
+  },
+  {
+    num: "14", tag: "KAT Verifier", category: "Cybersecurity",
+    color: "border-l-violet-400", tagColor: "text-violet-400",
+    search: "\"FIPS 203 204 205 KAT verifier ML-KEM ML-DSA SLH-DSA structural\"",
+    problem: "FIPS 203/204/205 implementation conformance — catch draft-era byte-size drift in 30 seconds",
+    solution: "Parses a CAVP-style .rsp file and structurally verifies field presence, hex well-formedness, exact byte lengths against FIPS 203 §8 / 204 §4 / 205 §11, dk⊇ek invariant (FIPS 203 §7.1), and sm = sig‖msg. Honest scope: structural only — does NOT run KeyGen/Sign/Verify.",
+    slug: "kat-verifier", cta: "Open KAT Verifier",
+  },
+  {
+    num: "15", tag: "Criticality", category: "Nuclear",
+    color: "border-l-rose-400", tagColor: "text-rose-400",
+    search: "\"ANSI ANS-8.1 single parameter limits criticality safety U-235 Pu-239\"",
+    problem: "Subcritical mass / volume / concentration limits — ANSI/ANS-8.1 single-parameter check",
+    solution: "ANSI/ANS-8.1-2014 single-parameter subcritical limits for U-235, U-233, and Pu-239 with reflector and moderation assumptions surfaced. The right reference to scope a fissile-material handling plan before a full MCNP run.",
+    slug: "/blog/ansi-ans-8-1-nuclear-criticality-safety-single-parameter-limits", cta: "Read the ANSI/ANS-8.1 Guide", isExternal: true,
+  },
+  {
+    num: "16", tag: "Smear/Swipe", category: "Nuclear",
+    color: "border-l-cyan-400", tagColor: "text-cyan-400",
+    search: "\"smear swipe survey calculator dpm 100 cm2 removable contamination\"",
+    problem: "Smear/swipe batch rollup — gross CPM → net dpm/100cm² with pass/fail to 10 CFR 835 Appendix D",
+    solution: "Batch HP-smear analysis with efficiency correction, background subtraction, removable-fraction rollup by location, and pass/fail against 10 CFR 835 Appendix D + NRC RP Handbook surface-contamination limits.",
+    slug: "smear-rollup", cta: "Open Smear/Swipe Rollup",
+  },
+  {
+    num: "17", tag: "Contamination Map", category: "Nuclear",
+    color: "border-l-cyan-400", tagColor: "text-cyan-400",
+    search: "\"contamination area mapper grid radiological survey 10 CFR 835.603 posting\"",
+    problem: "Contamination-area mapping — grid survey to 10 CFR 835.603 posting determination",
+    solution: "Grid-based survey contamination map with hot-spot detection, fixed/removable isopleth, and the area-posting determination the RWP has to reference. Exportable CSM overlay for the FSS data package.",
+    slug: "contamination-mapper", cta: "Open Contamination Mapper",
+  },
+  {
+    num: "18", tag: "RWP Builder", category: "Nuclear",
+    color: "border-l-yellow-500", tagColor: "text-yellow-400",
+    search: "\"radiation work permit builder 10 CFR 835.501 DOE-STD-1098 ALARA\"",
+    problem: "Radiation Work Permit — 10 CFR 835.501 + DOE-STD-1098 with dose budget and signature chain",
+    solution: "Generates an RWP with section-by-section §1–§6 inputs, ALARA briefing, dosimetry / bioassay selection, PPE selection, and a signed authorization chain. Produces a sha256-receipted Markdown deliverable.",
+    slug: "rwp-builder", cta: "Open RWP Builder",
+  },
+  {
+    num: "19", tag: "Lead Shielding", category: "Nuclear",
+    color: "border-l-zinc-400", tagColor: "text-zinc-300",
+    search: "\"lead shielding thickness pipe pump Co-60 Cs-137 Ir-192 buildup factor\"",
+    problem: "Lead shielding for pipe/pump source geometries — buildup factors for Co-60 / Cs-137 / Ir-192 / Ra-226",
+    solution: "Computes lead thickness for a target surface dose-rate from Co-60, Cs-137, Ir-192, and Ra-226 with Berger-form buildup factors. Returns thickness in mm, lead weight in kg, and unshielded vs shielded dose rate.",
+    slug: "lead-on-pipe-calculator", cta: "Open Lead Shielding Calculator",
+  },
+  {
+    num: "20", tag: "NDA Report", category: "Nuclear",
+    color: "border-l-emerald-400", tagColor: "text-emerald-400",
+    search: "\"non-destructive assay report gamma spectrum waste profile DOE/RW-0006\"",
+    problem: "NDA report — AI-assisted isotope ID from gamma spectra to a DOE/RW-0006 waste profile",
+    solution: "Builds an NDA report with isotope ID from gamma spectra, container categorisation, and a DOE/RW-0006-compliant waste profile. Suitable for low-level and TRU-level waste characterisation packages.",
+    slug: "nda-report", cta: "Open NDA Report Builder",
+  },
+  {
+    num: "21", tag: "Psychrometrics", category: "Mechanical",
+    color: "border-l-sky-400", tagColor: "text-sky-400",
+    search: "\"psychrometric calculator HVAC humidity enthalpy ASHRAE wet bulb dew point\"",
+    problem: "ASHRAE-grade psychrometrics — dry-bulb / wet-bulb / RH / enthalpy / dew point in one step",
+    solution: "Computes the full psychrometric state of moist air per the ASHRAE Handbook of Fundamentals: dry-bulb, wet-bulb, relative humidity, humidity ratio, enthalpy, dew point, and specific volume. The tool every HVAC sizing calc needs and most free online tools round off.",
+    slug: "psychrometric-calculator", cta: "Open Psychrometric Calculator",
+  },
+  {
+    num: "22", tag: "Generator Sizing", category: "Electrical",
+    color: "border-l-amber-500", tagColor: "text-amber-400",
+    search: "\"NFPA 110 EPSS generator sizing emergency power system\"",
+    problem: "NFPA 110 EPSS generator sizing — Level 1 emergency power for life-safety loads",
+    solution: "Sizes a Level 1 NFPA 110 EPSS generator from connected load, motor starting kVA, harmonic content, and ambient derating — outputs prime/standby kW with the Class / Type / Level classification required by the AHJ.",
+    slug: "/blog/nfpa-110-emergency-power-supply-systems-epss-generator-guide", cta: "Read the NFPA 110 Guide", isExternal: true,
+  },
+  {
+    num: "23", tag: "TIA-942 Tier", category: "Data Center",
+    color: "border-l-teal-400", tagColor: "text-teal-400",
+    search: "\"TIA-942 data center tier 1 2 3 4 classification calculator\"",
+    problem: "TIA-942-B data center tier classification — across power, cooling, telecom, architecture",
+    solution: "Scores a facility design against TIA-942-B Tier I-IV across all four subsystems and returns the binding tier (the lowest-scoring subsystem sets the overall tier). The audit answer that most owners can't get from their MEP package.",
+    slug: "/blog/tia-942-b-data-center-tier-1-2-3-4-classification-guide", cta: "Read the TIA-942 Tier Guide", isExternal: true,
+  },
+  {
+    num: "24", tag: "Motor Efficiency", category: "Electrical",
+    color: "border-l-lime-400", tagColor: "text-lime-400",
+    search: "\"NEMA MG-1 IE3 IE4 motor efficiency premium calculator\"",
+    problem: "NEMA MG-1 motor efficiency selection — IE3 vs IE4 lifecycle cost",
+    solution: "Compares NEMA Design A/B/C/D motors at IE3 Premium and IE4 Super-Premium efficiency over the motor's duty cycle and returns lifecycle electricity cost, payback period, and the right Design Type for the load (constant torque, fan/pump, high inertia, high-slip).",
+    slug: "/blog/nema-mg1-motor-efficiency-nema-design-types-ie3-selection", cta: "Read the NEMA MG-1 Guide", isExternal: true,
   },
 ];
+
+const PROBLEM_CATEGORIES = [
+  "All", "Nuclear", "Electrical", "Cybersecurity", "Data Center", "PM & Controls", "Mechanical", "Civil & Structural", "Software",
+] as const;
 
 /* ─── Live counts (auto-update as tools/posts are added) ────────────────── */
 const TOOL_COUNT = new Set(CATEGORY_META.flatMap(c => c.tools.map(t => t.slug))).size;
@@ -576,6 +697,120 @@ const STATS = [
   { value: String(CATEGORY_META.length), label: "Disciplines covered" },
   { value: "20+",              label: "Cross-calculator intelligence bridges" },
 ];
+
+function ProblemsSection({ nav }: { nav: (slug: string) => void }) {
+  const [filter, setFilter] = useState<typeof PROBLEM_CATEGORIES[number]>("All");
+  const [showAll, setShowAll] = useState(false);
+
+  const counts = useMemo(() => {
+    const m: Record<string, number> = { All: PROBLEMS.length };
+    PROBLEMS.forEach(p => { m[p.category] = (m[p.category] || 0) + 1; });
+    return m;
+  }, []);
+
+  const filtered = useMemo(
+    () => filter === "All" ? PROBLEMS : PROBLEMS.filter(p => p.category === filter),
+    [filter]
+  );
+
+  const COLLAPSED = 8;
+  const visible = (filter === "All" && !showAll) ? filtered.slice(0, COLLAPSED) : filtered;
+  const hiddenCount = filter === "All" && !showAll ? PROBLEMS.length - COLLAPSED : 0;
+
+  return (
+    <section className="space-y-6">
+      <div className="text-center space-y-3">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/10 border border-secondary/20 text-secondary text-xs font-mono uppercase tracking-widest">
+          <Shield className="w-3 h-3" />
+          Real Problems We Solve
+        </div>
+        <h2 className="text-2xl sm:text-3xl font-display font-bold text-foreground">
+          <span className="tabular-nums">{PROBLEMS.length}</span> Gaps Professionals Hit Daily —<br className="hidden sm:block" />{" "}
+          <span className="text-secondary">Each One Fixed Here</span>
+        </h2>
+        <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+          These are the calculations engineers search for and can't find a free, reliable tool to run.
+          New problems get added every week as users tell us where the gaps are. Filter by discipline below.
+        </p>
+      </div>
+
+      {/* Filter chips */}
+      <div className="flex flex-wrap justify-center gap-2">
+        {PROBLEM_CATEGORIES.map(cat => {
+          const active = filter === cat;
+          const n = counts[cat] ?? 0;
+          if (n === 0 && cat !== "All") return null;
+          return (
+            <button
+              key={cat}
+              onClick={() => { setFilter(cat); setShowAll(cat !== "All"); }}
+              aria-pressed={active}
+              className={
+                "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider border transition-colors " +
+                (active
+                  ? "bg-secondary text-secondary-foreground border-secondary"
+                  : "bg-card text-muted-foreground border-border hover:text-foreground hover:border-secondary/40")
+              }
+            >
+              {cat}
+              <span className={"tabular-nums " + (active ? "opacity-80" : "opacity-50")}>{n}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 2-col dense grid */}
+      <div className="grid gap-3 lg:grid-cols-2">
+        {visible.map(item => (
+          <div
+            key={item.num}
+            className={`group flex gap-3 p-4 bg-card border border-border border-l-4 ${item.color} rounded-xl hover:border-secondary/40 transition-colors`}
+          >
+            <div className="shrink-0 text-[13px] font-mono text-muted-foreground/70 pt-0.5 w-6">{item.num}</div>
+            <div className="flex-1 space-y-1.5 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-bold text-foreground text-sm leading-snug">{item.problem}</p>
+                <span className={`text-[11px] font-mono border rounded-full px-2 py-0.5 shrink-0 ${item.tagColor} border-current/20 bg-current/5 uppercase tracking-wide`}>{item.tag}</span>
+              </div>
+              <p className="text-[12px] font-mono text-muted-foreground/50 italic hidden sm:block truncate">{item.search}</p>
+              <p className="text-sm text-muted-foreground leading-relaxed">{item.solution}</p>
+              <button
+                onClick={() => nav(item.slug)}
+                className={`text-xs font-semibold hover:underline underline-offset-2 mt-0.5 text-left ${item.tagColor}`}
+              >
+                {item.isExternal ? item.cta : `${item.cta} →`}
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Show-more affordance */}
+      {hiddenCount > 0 && (
+        <div className="flex justify-center">
+          <button
+            onClick={() => setShowAll(true)}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card border border-border text-foreground text-sm font-semibold hover:border-secondary/40 transition-colors"
+          >
+            Show {hiddenCount} more gaps
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {filter !== "All" && (
+        <div className="flex justify-center">
+          <button
+            onClick={() => { setFilter("All"); setShowAll(false); }}
+            className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2"
+          >
+            Reset filter
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
 
 export default function Home() {
   const [, setLoc] = useLocation();
@@ -941,44 +1176,9 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── 8 Real Problems We Solve ─────────────────────────────────────── */}
-        <section className="space-y-8">
-          <div className="text-center space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/10 border border-secondary/20 text-secondary text-xs font-mono uppercase tracking-widest">
-              <Shield className="w-3 h-3" />
-              Real Problems We Solve
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-display font-bold text-foreground">
-              8 Gaps Professionals Hit Daily —<br className="hidden sm:block" />{" "}
-              <span className="text-secondary">Each One Fixed Here</span>
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              These are the calculations engineers search for and can't find a free, reliable tool to run. We built each one.
-            </p>
-          </div>
+        {/* ── Real Problems We Solve ───────────────────────────────────────── */}
+        <ProblemsSection nav={nav} />
 
-          <div className="space-y-3">
-            {PROBLEMS.map(item => (
-              <div key={item.num} className={`flex gap-4 sm:gap-5 p-4 sm:p-5 bg-card border border-border border-l-4 ${item.color} rounded-xl`}>
-                <div className="shrink-0 text-[13px] font-mono text-muted-foreground pt-0.5 w-5">{item.num}</div>
-                <div className="flex-1 space-y-1.5 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-bold text-foreground text-sm leading-snug">{item.problem}</p>
-                    <span className={`text-[13px] font-mono border rounded-full px-2 py-0.5 shrink-0 ${item.tagColor} border-current/20 bg-current/5`}>{item.tag}</span>
-                  </div>
-                  <p className="text-[13px] font-mono text-muted-foreground/60 italic hidden sm:block">{item.search}</p>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{item.solution}</p>
-                  <button
-                    onClick={() => nav(item.slug)}
-                    className={`text-xs font-semibold hover:underline underline-offset-2 mt-0.5 text-left ${item.tagColor}`}
-                  >
-                    {item.cta} →
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
 
         {/* ── AI Vision Intelligence ───────────────────────────────────────── */}
         <section className="space-y-8">
