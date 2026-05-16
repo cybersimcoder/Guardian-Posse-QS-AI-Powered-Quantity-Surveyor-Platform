@@ -129,6 +129,10 @@ const INDEXES: { name: string; ddl: string }[] = [
   // Calc phase tags
   { name: "qs_calc_phase_tags_unique",           ddl: "CREATE UNIQUE INDEX IF NOT EXISTS qs_calc_phase_tags_unique           ON qs_calc_phase_tags    (calc_path, phase_type)" },
   { name: "qs_calc_phase_tags_phase_idx",        ddl: "CREATE INDEX IF NOT EXISTS qs_calc_phase_tags_phase_idx               ON qs_calc_phase_tags    (phase_type, weight DESC)" },
+  // Defense-in-depth: enforce 0..100 weight at the DB layer in addition to
+  // the API-layer validator. Idempotent via DO block + duplicate_object catch
+  // since Postgres has no ADD CONSTRAINT IF NOT EXISTS.
+  { name: "qs_calc_phase_tags_weight_check",     ddl: "DO $$ BEGIN ALTER TABLE qs_calc_phase_tags ADD CONSTRAINT qs_calc_phase_tags_weight_check CHECK (weight BETWEEN 0 AND 100); EXCEPTION WHEN duplicate_object THEN NULL; END $$" },
   // ── Pro tool tables ───────────────────────────────────────────────────────
   { name: "qs_boq_items_project_id_idx",        ddl: "CREATE INDEX IF NOT EXISTS qs_boq_items_project_id_idx        ON qs_boq_items       (project_id)" },
   { name: "qs_risk_register_project_id_idx",     ddl: "CREATE INDEX IF NOT EXISTS qs_risk_register_project_id_idx     ON qs_risk_register    (project_id)" },

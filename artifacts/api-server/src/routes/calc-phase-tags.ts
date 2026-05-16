@@ -28,8 +28,9 @@ import {
   projectPhasesTable,
   projectsTable,
 } from "@workspace/db";
-import { eq, and, desc, sql } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 import { getUserEmail, isAdmin } from "../middleware/security.js";
+import { deriveActivePhase } from "../lib/derivePhase.js";
 
 const router = Router();
 
@@ -158,20 +159,13 @@ router.get("/projects/:id/phase-context", async (req, res) => {
       });
     }
 
-    // Use a YYYY-MM-DD comparison so timezone skew doesn't bump us out of an
-    // otherwise-active phase. planned_start / planned_end are stored as date
-    // columns (no time component) which Drizzle returns as strings.
+    // Single source of truth for active-phase logic — see derivePhase.ts.
+    // YYYY-MM-DD lexicographic compare avoids timezone skew bumping us out
+    // of an otherwise-active phase.
     const todayStr = new Date().toISOString().split("T")[0]!;
-    const inRange = phases.find(
-      (p) =>
-        (p.completionPct ?? 0) < 100 &&
-        p.plannedStart <= todayStr &&
-        todayStr <= p.plannedEnd,
-    );
-    const nextIncomplete = phases.find((p) => (p.completionPct ?? 0) < 100);
-    const activePhase = inRange ?? nextIncomplete ?? null;
+    const derived = deriveActivePhase(phases, todayStr);
 
-    if (!activePhase) {
+    if (!derived) {
       return res.json({
         hasPhases: true,
         activePhase: null,
@@ -180,6 +174,7 @@ router.get("/projects/:id/phase-context", async (req, res) => {
       });
     }
 
+    const activePhase = derived.phase;
     // Top 12 calcs tagged with the active phase_type, weighted DESC.
     const tags = await db
       .select({
@@ -201,7 +196,7 @@ router.get("/projects/:id/phase-context", async (req, res) => {
         plannedStart: activePhase.plannedStart,
         plannedEnd: activePhase.plannedEnd,
         completionPct: activePhase.completionPct,
-        inDateRange: !!inRange,
+        inDateRange: derived.inDateRange,
       },
       recommendedCalcs: tags,
     });
