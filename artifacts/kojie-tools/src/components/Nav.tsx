@@ -295,6 +295,12 @@ export const CATEGORIES = [
       { label: "NIST CSF 2.0 Maturity Assessor",   path: "/nist-csf-assessment",    desc: "Score 22 categories across Govern/Identify/Protect/Detect/Respond/Recover → Implementation Tier 1–4 → gap heatmap · NIST CSF 2.0" },
       { label: "IEC 62443 Security Level Assessor", path: "/iec62443-sl-assessor",  desc: "Zone/conduit Target SL vs Achieved SL · 7 Foundational Requirements · weakest-link zone SL · 10 CFR 73.54 / IEC 62443-3-3" },
       { label: "PQC Inventory & Math-Map",   path: "/pqc-inventory",          desc: "OT/SCADA crypto inventory · Shor/Grover quantum risk · NIST PQC replacement (ML-KEM/ML-DSA/SLH-DSA) · HNDL score · CBOM 1.6 export" },
+      { label: "PQC Migration Roadmap",      path: "/pqc-migration-roadmap",  desc: "4-wave migration plan anchored to CNSA 2.0 / OMB M-23-02 / NSM-10 / NIST IR 8547 · HNDL × difficulty priority · Markdown plan export · imports CBOM" },
+      { label: "PQC Bandwidth & Latency",    path: "/pqc-bandwidth",          desc: "Wire-impact of FIPS 203/204/205 on TLS 1.3 / IKEv2 / raw OT · handshake bytes · MTU fragmentation · link % · added RTT · classical vs hybrid vs pure-PQC" },
+      { label: "Crypto-Agility Scorecard",   path: "/crypto-agility-scorecard", desc: "12-dimension PQC readiness maturity model · NIST IR 8547 §3 + NCCoE SP 1800-38B + CISA QR · 5 maturity levels with concrete indicators · structural risk flags · Markdown evidence pack" },
+      { label: "PQC Hybrid Suite Recommender", path: "/pqc-suite-recommender", desc: "Rank classical/hybrid/pure-PQC TLS 1.3 / IKEv2 suites against bandwidth · latency · regime (CNSA 2.0 / CSfC / FIPS-only) · hardware tier · cites draft-ietf-tls-hybrid-design + NSA CNSA 2.0 + CSfC Components List" },
+      { label: "HNDL Adversary Cost Model",  path: "/hndl-adversary-cost",    desc: "Quantitative Harvest-Now-Decrypt-Later risk · Gidney-Ekerå 2021 + Roetteler-Naehrig-Svore-Lauter 2017 · physical qubits · wall-clock · USD cost · earliest CRQC lower bound" },
+      { label: "FIPS 203/204/205 KAT Verifier", path: "/kat-verifier",        desc: "Structural verifier for NIST CAVP .rsp KAT files · ML-KEM / ML-DSA / SLH-DSA · field presence + exact byte lengths + dk⊇ek (FIPS 203 §7.1) + signed-message format · honest scope" },
       { label: "NIST AI RMF Governance Scorer",    path: "/nist-ai-rmf",            desc: "Govern/Map/Measure/Manage · 26 subcategories · EU AI Act risk class modifier · NIST AI RMF 1.0 / ISO 42001" },
       { label: "10 CFR 73.54 CDA Screener",        path: "/nuclear-cyber-screener", desc: "7-question NRC CDA determination → Security Level 1–4 → required controls · NRC RG 5.71 / NEI 08-09 Rev 6" },
       { label: "NERC CIP-002 BES Classifier",      path: "/nerc-cip-classifier",    desc: "CIP-002-5.1a Attachment 1 · High/Medium/Low impact · required CIP-003 through CIP-014 matrix · Nuclear BES cross-reference" },
@@ -381,6 +387,12 @@ const PRO_TOOLS = [
   { label: "Multi-Source Shielding",     path: "/multi-source-shielding",     desc: "INNOVATION — geometry-aware Σ Γ·A/r² × B(μx)·exp(−μx) for distributed sources · ANS-6.4.3 build-up · 10 CFR 20 posting verdict" },
   { label: "Manipulator Failure Dose",   path: "/manipulator-failure-dose",   desc: "INNOVATION — torn boot / pinhole glove-port → through-shield + leak superposition · 10 CFR 20.1201 extremity gate" },
   { label: "Leaded-Glass Disposal",      path: "/leaded-glass-disposal",      desc: "INNOVATION — Pb-204(n,γ)Pb-205 activation · 10 CFR 61.55 class · RCRA mixed-LLW flag · 49 CFR transport mode + TI" },
+  { label: "PQC Migration Roadmap",      path: "/pqc-migration-roadmap",      desc: "INNOVATION — 4-wave PQC migration plan anchored to CNSA 2.0 / OMB M-23-02 / NSM-10 / NIST IR 8547 · priority = HNDL ÷ difficulty · Markdown plan export" },
+  { label: "PQC Bandwidth & Latency",    path: "/pqc-bandwidth",              desc: "INNOVATION — wire impact of FIPS 203/204/205 on TLS 1.3 / IKEv2 · handshake bytes · MTU fragmentation · link % · added RTT" },
+  { label: "Crypto-Agility Scorecard",   path: "/crypto-agility-scorecard",   desc: "INNOVATION — 12-dim PQC readiness maturity model · NIST IR 8547 §3 / NCCoE SP 1800-38B / CISA QR · 5 levels with concrete indicators · evidence-pack export" },
+  { label: "PQC Hybrid Suite Recommender", path: "/pqc-suite-recommender",     desc: "INNOVATION — rank classical/hybrid/pure-PQC TLS 1.3 / IKEv2 suites vs bandwidth + latency + regime (CNSA 2.0 / CSfC / FIPS-only) + hw tier · hard-failed shown" },
+  { label: "HNDL Adversary Cost Model",  path: "/hndl-adversary-cost",        desc: "INNOVATION — quantitative HNDL risk · Gidney-Ekerå 2021 RSA + Roetteler-Naehrig-Svore-Lauter 2017 ECDLP · USD cost + earliest CRQC year lower bound · per-paper citation" },
+  { label: "FIPS 203/204/205 KAT Verifier", path: "/kat-verifier",            desc: "INNOVATION — structural KAT verifier for ML-KEM/ML-DSA/SLH-DSA implementations · field/hex/byte-length checks · dk⊇ek invariant · sm = sig‖msg · Markdown report" },
 ];
 
 export default function Nav() {

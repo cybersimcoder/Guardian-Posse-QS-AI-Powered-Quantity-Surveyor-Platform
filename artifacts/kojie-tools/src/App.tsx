@@ -3,6 +3,12 @@ import { useEffect } from "react";
 import { trackCalcUse } from "@/lib/calcTrack";
 import Recruiting from "@/pages/Recruiting";
 import PQCInventory from "@/pages/PQCInventory";
+import PQCMigrationRoadmap from "@/pages/PQCMigrationRoadmap";
+import PQCBandwidth from "@/pages/PQCBandwidth";
+import CryptoAgilityScorecard from "@/pages/CryptoAgilityScorecard";
+import PQCSuiteRecommender from "@/pages/PQCSuiteRecommender";
+import HNDLAdversaryCost from "@/pages/HNDLAdversaryCost";
+import KATVerifier from "@/pages/KATVerifier";
 import SampleSizeCalculator from "@/pages/SampleSizeCalculator";
 import SignTestCalculator from "@/pages/SignTestCalculator";
 import WasteClassCalculator from "@/pages/WasteClassCalculator";
@@ -299,6 +305,12 @@ function Router() {
           <Route path="/" component={Home} />
           <Route path="/recruiting" component={Recruiting} />
           <Route path="/pqc-inventory" component={PQCInventory} />
+          <Route path="/pqc-migration-roadmap" component={PQCMigrationRoadmap} />
+          <Route path="/pqc-bandwidth" component={PQCBandwidth} />
+          <Route path="/crypto-agility-scorecard" component={CryptoAgilityScorecard} />
+          <Route path="/pqc-suite-recommender" component={PQCSuiteRecommender} />
+          <Route path="/hndl-adversary-cost" component={HNDLAdversaryCost} />
+          <Route path="/kat-verifier" component={KATVerifier} />
           <Route path="/math-verification" component={MathVerification} />
           <Route path="/audit-trail" component={AuditTrail} />
           <Route path="/about" component={About} />
