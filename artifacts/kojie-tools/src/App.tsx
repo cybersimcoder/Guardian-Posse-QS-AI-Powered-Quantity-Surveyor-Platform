@@ -2,6 +2,7 @@ import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { useEffect } from "react";
 import { trackCalcUse } from "@/lib/calcTrack";
 import Recruiting from "@/pages/Recruiting";
+import PQCInventory from "@/pages/PQCInventory";
 import SampleSizeCalculator from "@/pages/SampleSizeCalculator";
 import SignTestCalculator from "@/pages/SignTestCalculator";
 import WasteClassCalculator from "@/pages/WasteClassCalculator";
@@ -297,6 +298,7 @@ function Router() {
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/recruiting" component={Recruiting} />
+          <Route path="/pqc-inventory" component={PQCInventory} />
           <Route path="/math-verification" component={MathVerification} />
           <Route path="/audit-trail" component={AuditTrail} />
           <Route path="/about" component={About} />
