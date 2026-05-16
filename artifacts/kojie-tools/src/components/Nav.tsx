@@ -292,7 +292,12 @@ export const CATEGORIES = [
     fullLabel: "Cybersecurity & Network Security",
     twoCol: false,
     tools: [
+      { label: "NIST CSF 2.0 Maturity Assessor",   path: "/nist-csf-assessment",    desc: "Score 22 categories across Govern/Identify/Protect/Detect/Respond/Recover → Implementation Tier 1–4 → gap heatmap · NIST CSF 2.0" },
+      { label: "IEC 62443 Security Level Assessor", path: "/iec62443-sl-assessor",  desc: "Zone/conduit Target SL vs Achieved SL · 7 Foundational Requirements · weakest-link zone SL · 10 CFR 73.54 / IEC 62443-3-3" },
       { label: "PQC Inventory & Math-Map",   path: "/pqc-inventory",          desc: "OT/SCADA crypto inventory · Shor/Grover quantum risk · NIST PQC replacement (ML-KEM/ML-DSA/SLH-DSA) · HNDL score · CBOM 1.6 export" },
+      { label: "NIST AI RMF Governance Scorer",    path: "/nist-ai-rmf",            desc: "Govern/Map/Measure/Manage · 26 subcategories · EU AI Act risk class modifier · NIST AI RMF 1.0 / ISO 42001" },
+      { label: "10 CFR 73.54 CDA Screener",        path: "/nuclear-cyber-screener", desc: "7-question NRC CDA determination → Security Level 1–4 → required controls · NRC RG 5.71 / NEI 08-09 Rev 6" },
+      { label: "NERC CIP-002 BES Classifier",      path: "/nerc-cip-classifier",    desc: "CIP-002-5.1a Attachment 1 · High/Medium/Low impact · required CIP-003 through CIP-014 matrix · Nuclear BES cross-reference" },
       { label: "CVSS v3.1 Calculator",       path: "/cvss-calculator",        desc: "Base · temporal · environmental score → severity rating · CVSS vector string" },
       { label: "Password Entropy",           path: "/password-entropy",       desc: "Bits of entropy · crack time estimate · charset analysis · strength tier" },
       { label: "NIST 800-171 Tracker",       path: "/nist-800-171",           desc: "110 controls · compliant/partial/non-compliant status · gap report" },
@@ -397,9 +402,18 @@ export default function Nav() {
         setActiveCategory(null);
       }
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && activeCategory !== null) {
+        setActiveCategory(null);
+      }
+    };
     document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", handler);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [activeCategory]);
 
   const navigate = (path: string) => {
     setLoc(path);
@@ -539,6 +553,9 @@ export default function Nav() {
           <div className="hidden lg:flex items-center ml-1 shrink-0 relative">
               <button
                 onClick={(e) => toggleCategory("pro", e)}
+                aria-haspopup="menu"
+                aria-expanded={activeCategory === "pro"}
+                aria-controls="pro-tools-menu"
                 className={`flex items-center gap-1 px-3 py-2 text-xs font-mono font-bold rounded-lg transition-all duration-150 border ${
                   activeCategory === "pro" || PRO_TOOLS.some(t => isToolActive(t.path))
                     ? "text-primary bg-primary/10 border-primary/40"
@@ -549,7 +566,7 @@ export default function Nav() {
                 <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${activeCategory === "pro" ? "rotate-180" : ""}`} />
               </button>
               {activeCategory === "pro" && (
-                <div className="absolute top-full mt-1.5 w-[640px] max-w-[calc(100vw-24px)] right-0 rounded-xl border border-primary/30 bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-50">
+                <div id="pro-tools-menu" role="menu" aria-label="Pro Tools" className="absolute top-full mt-1.5 w-[640px] max-w-[calc(100vw-24px)] right-0 rounded-xl border border-primary/30 bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-50">
                   <div className="px-3 pt-3 pb-2">
                     <p className="text-[13px] font-mono text-zinc-400 uppercase tracking-widest px-2 pb-2 border-b border-border mb-2">
                       Pro Tools · {PRO_TOOLS.length} premium calculators
