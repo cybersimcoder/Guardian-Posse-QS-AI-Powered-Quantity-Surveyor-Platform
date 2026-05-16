@@ -9736,4 +9736,245 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
 <p>All four tools produce sha256-receipted Markdown reports. Drop them into the project's CMII Vault as Configuration Items under a single project baseline and the work is documented end-to-end: characterization survey (smear rollup), area posting (mapper), dose budget (ALARA tracker), authorization (RWP). When the regulator asks how the project controlled the work, the answer is four hash-chained Markdown deliverables, each with the inputs that produced it preserved exactly. That is the defensible regulatory record — built once, signed once, and re-runnable from inputs every time.</p>
     `.trim(),
   },
+  {
+    slug: "pqc-migration-roadmap-cnsa-2-omb-m-23-02-nsm-10",
+    title: "Why Your 2030 PQC Deadline Is a 2027 Budget-Cycle Decision",
+    category: "Cybersecurity",
+    readTime: "7 min read",
+    excerpt: "NSA CNSA 2.0 puts a 2030 'software exclusive' deadline on ML-KEM / ML-DSA and a 2033 'hardware exclusive' deadline on everything else. OMB M-23-02 already requires an annual cryptographic inventory. NSM-10 made it presidential policy. Here's why the planning artefact you need today is a wave-sequenced roadmap, not a tool inventory.",
+    tags: ["Post-Quantum Cryptography", "CNSA 2.0", "OMB M-23-02", "NSM-10", "NIST IR 8547", "PQC Migration", "Critical Infrastructure"],
+    image: "/kojie-tools/blog-pqc-roadmap.jpg",
+    imageAlt: "Post-quantum cryptography migration timeline anchored to NSA CNSA 2.0 milestones",
+    toolCta: { label: "Build a wave-sequenced PQC migration plan against CNSA 2.0 / OMB M-23-02 / NSM-10 / NIST IR 8547 deadlines:", text: "Open the PQC Migration Roadmap →", path: "/pqc-migration-roadmap" },
+    content: `
+<h2>The deadline that isn't on most security teams' calendars yet</h2>
+<p>The NSA Cybersecurity Advisory CNSA 2.0 (revised September 2022, with the FIPS-anchored update following the August 2024 finalization of FIPS 203/204/205) sets four concrete dates for National Security Systems and the broader US critical-infrastructure base that follows NSA guidance: <strong>2025 — begin transitioning software and services to CNSA 2.0</strong>, <strong>2027 — CNSA 2.0 algorithms SHOULD be in use for software and services</strong>, <strong>2030 — CNSA 2.0 exclusive for software / firmware signing and software/firmware update mechanisms</strong>, <strong>2033 — CNSA 2.0 exclusive for all NSS including networking and hardware</strong>. The CNSA 2.0 algorithm set is ML-KEM-1024 (FIPS 203), ML-DSA-87 (FIPS 204), SHA-384 / SHA-512 / SHA3-384 / SHA3-512, and AES-256.</p>
+<p>None of these dates are voluntary for the systems they cover. NSM-10 (National Security Memorandum 10, May 2022) made the migration to quantum-resistant cryptography presidential policy for NSS. OMB Memorandum M-23-02 (November 2022) extended an annual cryptographic-inventory reporting requirement to every federal civilian agency under FISMA. NIST Internal Report 8547 (Initial Public Draft, November 2024) is even more explicit: ECDH and ECDSA at all common security strengths are deprecated by 2030 and disallowed by 2035; RSA-2048 / RSA-3072 follow the same path. Hash-based MACs and AES keep operating, but every public-key algorithm in your inventory has a sunset date.</p>
+<p>If you draw a single line under all of this, here's what it looks like: <strong>by FY27 budget submission you need a defensible, wave-sequenced migration plan</strong> that names every cryptographic asset, ranks them by Harvest-Now-Decrypt-Later (HNDL) exposure, costs each wave, and reconciles to CNSA 2.0 / NSM-10 / NIST IR 8547. Without that plan, your FY28 capital request has no basis, your annual OMB M-23-02 inventory submission has no narrative, and your auditor has nothing to score.</p>
+
+<h2>Why the planning artefact is a roadmap, not a list</h2>
+<p>The first instinct most security teams have is correct but insufficient: build the inventory. CycloneDX 1.6 published its CBOM (Cryptography Bill of Materials) extension in 2024 specifically for this. You can stand up a CBOM today using the Kojie PQC Inventory tool — it maps every RSA, ECDH, ECDSA, AES, SHA, 3DES, and MD5 instance in your stack to the underlying mathematical hardness assumption (factoring, ECDLP, AES key search), the relevant quantum attack of record (Shor versus Grover), the NIST FIPS 203 / 204 / 205 replacement, and the CNSA 2.0 migration deadline.</p>
+<p>An inventory tells you what you have. A roadmap tells you what to do, in what order, against which deadline, with what dependencies. Three things distinguish a roadmap from a list:</p>
+<ul>
+<li><strong>Wave sequencing</strong> — TLS-fronted public services migrate first because they support hybrid X25519MLKEM768 today (deployed by Chrome since version 116, August 2023). Internal PKI and code-signing trust roots come next because rotation requires multi-year certificate-lifecycle coordination. SCADA / OT field devices come last because firmware-update cadence on a 20-year-installed RTU is measured in years per generation.</li>
+<li><strong>Difficulty modelling per asset class</strong> — A modern Linux server with rolling crypto libraries is a tier-1 swap. A vendor-RMT jump-host with an embedded FIPS module is tier 2. A safety-instrumented system (SIS) under IEC 61511 management of change is tier 3. A serial-line RTU with no firmware-update path is tier 4 — meaning the plan for that asset is replacement, not upgrade, and the budget line is capital, not operating.</li>
+<li><strong>Priority = HNDL ÷ difficulty</strong> — The CISA / NSA / NIST joint Quantum-Readiness guidance (August 2023) is explicit that the principal residual risk between today and the CRQC arrival date is Harvest-Now-Decrypt-Later. The data being captured today and stored against future decryption has to drive the priority order. A high-HNDL, low-difficulty asset (public-facing TLS terminator carrying long-lifetime data) is the highest priority. A low-HNDL, high-difficulty asset (an air-gapped RTU rotating ephemeral session keys) is not.</li>
+</ul>
+
+<h2>What the roadmap connects to in the rest of the stack</h2>
+<p>The Kojie PQC Migration Roadmap tool ingests a CycloneDX 1.6 CBOM produced by the PQC Inventory tool — so the wave plan is grounded in the same asset list the inventory produced, not re-keyed by hand. It outputs an audit-ready Markdown plan with per-wave citations to CNSA 2.0, OMB M-23-02, NSM-10, and NIST IR 8547. Every line item carries the regulation it is responsive to. When the auditor asks "why is this in wave 2 and not wave 1," the answer is the difficulty tier and the HNDL score, both visible in the export.</p>
+<p>The Roadmap is the planning layer. The PQC Bandwidth &amp; Latency tool is the network-engineering layer that tells you whether the suite you picked for wave 1 (X25519+ML-KEM-768 + ML-DSA-65, for example) fits inside your MTU budget on the actual links you're migrating. The Crypto-Agility Scorecard is the governance layer that tells you whether your organisation can actually execute the plan it just wrote — most can't, on first measurement, because the structural prerequisites (a versioned crypto policy, a single source-of-truth inventory, an algorithm-deprecation playbook) aren't in place yet.</p>
+<p>Run the inventory. Build the roadmap. Then validate it against the bandwidth and agility tools before the FY27 budget submission is locked. That's the planning chain, and it's the artefact every regulator from NSA to OMB to your line agency CIO is going to ask for between now and 2030.</p>
+    `.trim(),
+  },
+  {
+    slug: "fips-203-204-205-bandwidth-tls-mtu-fragmentation",
+    title: "ML-KEM-768 + ML-DSA-65 Will Blow Your MTU. Here's the Math.",
+    category: "Cybersecurity",
+    readTime: "6 min read",
+    excerpt: "FIPS 203 Table 3 gives ML-KEM-768 ct = 1088 B. FIPS 204 Table 1 gives ML-DSA-65 σ = 3309 B. A single TLS 1.3 handshake with a CNSA 2.0 hybrid suite and a normal three-cert chain crosses 17 KB before the application data ever flows. Here's what fragments at 1500 B, what it costs in RTTs, and why X.509 abridgement is now a deployment prerequisite.",
+    tags: ["Post-Quantum Cryptography", "FIPS 203", "FIPS 204", "FIPS 205", "TLS 1.3", "RFC 8446", "MTU", "IP Fragmentation", "draft-ietf-tls-cert-abridge"],
+    image: "/kojie-tools/blog-pqc-bandwidth.jpg",
+    imageAlt: "Post-quantum TLS 1.3 handshake byte budget with ML-KEM-768 and ML-DSA-65",
+    toolCta: { label: "Compute exact handshake bytes, fragment counts, and added RTT for any PQC suite on TLS 1.3 / IKEv2 / raw OT links:", text: "Open the PQC Bandwidth & Latency Tool →", path: "/pqc-bandwidth" },
+    content: `
+<h2>The byte sizes everyone needs in front of them</h2>
+<p>Once FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), and FIPS 205 (SLH-DSA) were finalized on August 13, 2024, the exact wire-format sizes stopped being a moving target. They are now standards constants, and they are large. From FIPS 203 §8 Table 3 and FIPS 204 §4 Table 1, the relevant constants for a CNSA 2.0-compatible hybrid TLS 1.3 handshake are:</p>
+<ul>
+<li><strong>ML-KEM-768</strong> — encapsulation key (public key) 1184 B, decapsulation key 2400 B, ciphertext 1088 B, shared secret 32 B.</li>
+<li><strong>ML-KEM-1024</strong> — encapsulation key 1568 B, decapsulation key 3168 B, ciphertext 1568 B.</li>
+<li><strong>ML-DSA-65</strong> — public key 1952 B, signature 3309 B.</li>
+<li><strong>ML-DSA-87</strong> — public key 2592 B, signature 4627 B.</li>
+<li><strong>SLH-DSA-128s</strong> — public key 32 B, signature 7856 B. SLH-DSA-128f trades that for a 17088 B signature in exchange for ~10× faster signing.</li>
+</ul>
+<p>These aren't approximations. The Kojie PQC Bandwidth &amp; Latency tool uses them as the canonical inputs and refuses to round. The handshake model is also explicit: per RFC 8446 §4.4, TLS 1.3 includes a Finished message in <em>both directions</em>, so the model counts both. The certificate chain envelope is 350 B per the draft-ietf-tls-cert-abridge §1 reference number (Westerbaan / Cloudflare 2021 measurement), not a guessed value.</p>
+
+<h2>The handshake that actually goes on the wire</h2>
+<p>Take a representative deployment: TLS 1.3 with a hybrid X25519+ML-KEM-768 key share, an ML-DSA-65 leaf certificate, and an ML-DSA-65 issuing CA. Walk through the byte budget:</p>
+<ul>
+<li>ClientHello key_share (X25519 32 B + ML-KEM-768 ek 1184 B) + framing — ≈ 1.3 KB.</li>
+<li>ServerHello key_share (X25519 32 B + ML-KEM-768 ct 1088 B) + framing — ≈ 1.1 KB.</li>
+<li>Certificate message — leaf cert (350 B envelope + 1952 B ML-DSA-65 pk + 3309 B ML-DSA-65 sig) + intermediate (same shape) — ≈ 11 KB.</li>
+<li>CertificateVerify (server's ML-DSA-65 sig) — 3309 B.</li>
+<li>Two Finished messages (client + server, RFC 8446 §4.4) — small but counted.</li>
+</ul>
+<p>Total: ~17 KB across the handshake. On a 1500-byte MTU link that is 12 IP fragments before the first byte of application data. On a typical OT link with a 576-byte effective MTU after VPN encapsulation it is closer to 30 fragments. On a serial-backed RTU running at 9600 baud it is unreachable inside any reasonable session-establishment budget.</p>
+
+<h2>What fragments, what fails, what costs RTTs</h2>
+<p>The honest impact model the tool reports has three components:</p>
+<ol>
+<li><strong>Fragment count</strong> — handshake bytes divided by MTU, ceiling. Each fragment is a separate IP packet; with the don't-fragment bit set (the default in modern TLS stacks), path-MTU discovery may negotiate downward and silently drop packets that exceed the path MTU. Operationally this looks like sporadic handshake failures, often hitting only some clients, often only on some routes.</li>
+<li><strong>Added handshake latency</strong> — the tool reports handshake completion as <code>protocol.rtts × RTT + tx_time</code>, where <code>tx_time = handshake_bytes × 8 / link_bps</code>. For TLS 1.3 (1-RTT handshake) on a typical 100 Mbps link with a 17 KB hybrid handshake, the TX-time term is ≈ 1.4 ms — small relative to a 50 ms RTT but non-zero on lower-bandwidth links. The model deliberately ignores slow-start and PMTU-D dynamics; those would require traffic-specific simulation, not a planning calculator.</li>
+<li><strong>Link utilisation %</strong> — handshakes-per-second × handshake bytes / link bandwidth. For high-handshake-rate services (API gateways, mTLS service meshes) this is the metric that turns a 17 KB handshake into a measurable capacity hit, not a curiosity.</li>
+</ol>
+
+<h2>The mitigations the standards already give you</h2>
+<p>Three RFC/IETF tracks are explicitly designed to shrink this number:</p>
+<ul>
+<li><strong>draft-ietf-tls-cert-abridge</strong> compresses certificates by reference to a vendor-published intermediate set. Cloudflare's deployment measurement (Westerbaan, 2021) reduced the X.509 envelope cost materially. The tool's 350 B envelope figure cites this work.</li>
+<li><strong>draft-ietf-tls-hybrid-design</strong> + <strong>Chrome 116 default</strong> (X25519MLKEM768, August 2023) is already in the field. The right baseline for a 2026 deployment is hybrid, not pure-PQC, until the CNSA 2.0 2030 software-exclusive milestone forces the issue.</li>
+<li><strong>SLH-DSA-128s versus 128f</strong> — for code signing where signing throughput is irrelevant and signature size dominates the bandwidth budget, 128s gives you a 7856 B signature instead of 17088 B. The Kojie PQC Hybrid Suite Recommender (sibling tool) ranks these tradeoffs against your actual link constraints.</li>
+</ul>
+
+<h2>Why this connects to the migration plan</h2>
+<p>The PQC Migration Roadmap tells you when each asset has to move. The PQC Bandwidth &amp; Latency tool tells you whether the asset's network can carry the suite you picked for it. If the answer is no — and on serial OT links carrying long-lived TLS terminators, the answer is sometimes no — the migration plan changes from "upgrade the firmware" to "replace the hardware," and the budget line changes from operating to capital. That distinction has to surface in FY27 budget-submission time, which is why these two tools sit next to each other in the workflow. Both share the same FIPS 203/204/205 byte-size constants; both refuse to round; both export Markdown with the standards citations preserved.</p>
+    `.trim(),
+  },
+  {
+    slug: "crypto-agility-scorecard-nist-ir-8547-nccoe-1800-38b-cisa-quantum-readiness",
+    title: "The CISA Quantum-Readiness Roadmap Has 14 Questions. None Are 'Do You Use AES-256.'",
+    category: "Cybersecurity",
+    readTime: "7 min read",
+    excerpt: "Crypto-agility is the precondition for surviving the next algorithm transition, not just this one. NIST IR 8547 §3 names twelve properties an agile system must demonstrate. NCCoE SP 1800-38B turns them into observable indicators. Most organisations score Level 1–2 on first measurement. Here's the maturity model and why ad-hoc 'we can swap libraries' is not a Level 3 answer.",
+    tags: ["Crypto-Agility", "NIST IR 8547", "NCCoE SP 1800-38B", "CISA Quantum Readiness", "ENISA", "Post-Quantum Cryptography", "Governance"],
+    image: "/kojie-tools/blog-crypto-agility.jpg",
+    imageAlt: "Twelve-dimension crypto-agility maturity model derived from NIST IR 8547 and NCCoE SP 1800-38B",
+    toolCta: { label: "Score your organisation against 12 dimensions × 5 maturity levels and export an evidence pack:", text: "Open the Crypto-Agility Scorecard →", path: "/crypto-agility-scorecard" },
+    content: `
+<h2>The transition after this one</h2>
+<p>The most useful framing for crypto-agility is not "are we ready for the PQC transition." It's "can we execute this transition in 36 months and the next one in less time than that." NIST IR 8547 IPD (November 2024) §3 makes this point in the standard's own language: agility is not a property of the algorithms you currently use, it's a property of your organisation's ability to deprecate and replace them on a documented timeline without breaking downstream consumers.</p>
+<p>Twelve properties from NIST IR 8547 §3, the NCCoE NIST SP 1800-38B "Migration to PQC" project documentation (Volumes A–D), the CISA / NSA / NIST Quantum-Readiness joint guidance (August 2023), and ENISA's 2021 post-quantum migration recommendation, taken together, define an evaluable maturity model. Twelve dimensions, five levels each, sixty cells. None of them is "do you use AES-256." All of them are organisational and architectural:</p>
+<ul>
+<li>Algorithm-agnostic interfaces; algorithm-identifier negotiation; protocol versioning</li>
+<li>Cryptographic inventory completeness and freshness; trust-anchor agility (root rotation); HSM / FIPS module update path</li>
+<li>Crypto policy is written, versioned, and binding; algorithm-deprecation playbook exists and has been rehearsed; incident-response playbook for a compromised algorithm</li>
+<li>Cryptographic procurement language in vendor contracts; observability of crypto in production (telemetry, dashboards); supply-chain transparency (SBOM / CBOM coverage)</li>
+</ul>
+
+<h2>What the five maturity levels actually require</h2>
+<p>The scorecard uses observable indicators per cell, not vague "do you do X" questions. To score Level 3 (Defined) on "Algorithm-agnostic interfaces," for example, the indicator is: <em>a written interface specification names the algorithm identifier as a parameter, the interface has been used to swap at least one algorithm in production, and the swap was logged and audited.</em> A self-assessment of "we use OpenSSL, so we can swap algorithms" is a Level 1 (Initial) answer because there is no written specification, no recorded swap, and no audit artefact.</p>
+<p>Level definitions across all twelve dimensions:</p>
+<ul>
+<li><strong>L1 Initial</strong> — ad hoc, undocumented; individuals know how but no shared artefact.</li>
+<li><strong>L2 Repeatable</strong> — at least one team has done it once and produced an artefact.</li>
+<li><strong>L3 Defined</strong> — written, versioned, organisation-wide, audited at least annually.</li>
+<li><strong>L4 Managed</strong> — quantitative SLAs, telemetry, exception-handling, named owners.</li>
+<li><strong>L5 Optimising</strong> — measured, continuously improved, fed back into procurement and architecture.</li>
+</ul>
+
+<h2>Structural risk flags — where the model speaks back</h2>
+<p>A score of 4.2 average across twelve dimensions sounds healthy. A score of 4.2 with "Incident-response playbook for a compromised algorithm" at Level 1 is not — it is a structural risk, because the rest of the maturity provides no insulation against the day NIST IR 8547 disallows one of the algorithms you currently depend on. The scorecard tool surfaces these specifically: <em>"high overall maturity but no incident-response playbook,"</em> <em>"complete inventory but no trust-anchor rotation path,"</em> <em>"strong policy but procurement language has not been updated to require crypto-agility from suppliers."</em> These are the patterns that show up in NCCoE SP 1800-38B Volume C case studies and that the model catches automatically.</p>
+<p>The HONESTY rule in the tool is explicit: incomplete dimensions are not silently averaged to zero. A dimension you have not assessed is reported as <strong>NOT RATED</strong> in the export, and the scorecard verdict carries a <strong>"Scorecard incomplete"</strong> flag with the missing dimensions named. A regulator reading the evidence pack sees what you scored, what you did not score, and what the gap implies — not a single number that papered over the gaps.</p>
+
+<h2>Where this fits in the planning chain</h2>
+<p>The Kojie PQC Migration Roadmap tells you which assets to migrate, in what order, against which deadline. The PQC Bandwidth &amp; Latency tool tells you whether the suite you picked for a given asset is carriable on the link it has to traverse. The Crypto-Agility Scorecard tells you whether your organisation is structurally capable of executing the plan you wrote. Most organisations score Level 1–2 on the first measurement. That is a normal starting point. It is not a normal Wave 1 entry condition.</p>
+<p>The scorecard exports a Markdown evidence pack and a JSON object suitable for inclusion in an OMB M-23-02 annual cryptographic-inventory submission. Each dimension's score carries the NIST IR 8547 / NCCoE SP 1800-38B / CISA QR citation that defines it. When the auditor asks "what does Level 3 mean for trust-anchor agility," the answer is a paragraph from NCCoE SP 1800-38B Volume B, not your security team's opinion.</p>
+    `.trim(),
+  },
+  {
+    slug: "pqc-hybrid-suite-recommender-cnsa-2-csfc-falcon-fips-206",
+    title: "Why CNSA 2.0 Says No to Falcon in May 2026 (and What That Means for Your Hybrid Suite)",
+    category: "Cybersecurity",
+    readTime: "6 min read",
+    excerpt: "CNSA 2.0 names ML-KEM-1024 and ML-DSA-87 as the NSS floor. FIPS 206 (the Falcon-based FN-DSA standard) was still in draft as of May 2026, which is why Falcon is excluded from CNSA 2.0 paths today even though it's smaller than ML-DSA. CSfC takes the opposite tack with a classical-leaf + PQC-CA composition. Here's how to pick a suite that passes regulation, fits your MTU, and is honest about why it ranked where it did.",
+    tags: ["Post-Quantum Cryptography", "CNSA 2.0", "CSfC Components List", "FIPS 206", "Falcon FN-DSA", "draft-ietf-tls-hybrid-design", "X25519MLKEM768"],
+    image: "/kojie-tools/blog-pqc-suite.jpg",
+    imageAlt: "Hybrid PQC TLS suite selection against regulatory regime and bandwidth constraints",
+    toolCta: { label: "Rank classical, hybrid, and pure-PQC TLS 1.3 / IKEv2 suites against your real bandwidth, MTU, regime, and hardware tier:", text: "Open the PQC Hybrid Suite Recommender →", path: "/pqc-suite-recommender" },
+    content: `
+<h2>Three regulatory regimes, three different answers</h2>
+<p>The phrase "which PQC suite should we use" has at least three answers depending on the regime you operate under. For most enterprise deployments in 2026, the right baseline is a hybrid suite that satisfies <strong>draft-ietf-tls-hybrid-design</strong> and matches the X25519MLKEM768 default that Chrome 116 has been shipping since August 2023 — concretely, X25519 + ML-KEM-768 for key establishment and ML-DSA-65 for authentication. This is the "general" regime, and it carries the lowest deployment risk because the suite is in production at internet scale today.</p>
+<p>For National Security Systems under NSA CNSA 2.0, the floor is higher: <strong>ML-KEM-1024</strong> and <strong>ML-DSA-87</strong>, with the SHA-2 / SHA-3 384 / 512 family and AES-256. The CNSA 2.0 set deliberately excludes Falcon, which is the basis of the in-draft FIPS 206 FN-DSA standard. As of May 2026, FIPS 206 has not been finalized, so Falcon is not on the CNSA 2.0 list and cannot be in a CNSA 2.0-compliant suite — even though Falcon's signatures are smaller (≈ 1280 B for Falcon-1024) than ML-DSA-87's 4627 B. The standard's status, not the algorithm's properties, is the binding constraint.</p>
+<p>For CSfC (NSA's Commercial Solutions for Classified) the answer is different again: the suite must satisfy CSfC dual-layer separation, which the Suite Recommender encodes as a <strong>classical leaf signed by a PQC CA</strong> composition — for example P-256 + ML-KEM-768 + ECDSA-P256 leaf + ML-DSA-65 CA. The CSfC Components List (2024 update) is the binding authority for which specific products and parameter combinations have been validated against this composition.</p>
+
+<h2>What the suite recommender actually ranks</h2>
+<p>The Kojie PQC Hybrid Suite Recommender takes ten curated suites (classical baseline, hybrid 128-bit, hybrid 192-bit, CNSA 2.0 pure-PQC, CSfC compositions at 128 and 192 bits, SLH-DSA hash-conservative variants for the cases where lattice assumptions are unacceptable) and scores each against the constraints you actually have:</p>
+<ul>
+<li>Link bandwidth and the maximum link % you'll tolerate at your handshake rate</li>
+<li>MTU and the maximum fragment count or maximum handshake bytes you'll allow</li>
+<li>RTT and the latency budget for handshake completion</li>
+<li>Regulatory regime (general, FIPS-only, CSfC, CNSA 2.0) and hardware tier (server, RMT jump-host, SCADA-PLC, RTU-serial)</li>
+</ul>
+<p>The composite score uses explicit, documented weights: <strong>30% bandwidth headroom + 20% latency headroom + 20% maturity + 30% PQ category</strong>. Classical suites have no PQ category and therefore contribute 0 to the PQ slice, which is the right behaviour — they exist in the ranking for a baseline, not as an answer to a PQC requirement. The maturity slice rewards in-production suites (X25519MLKEM768) over draft ones (Falcon-based options) so the score punishes you, correctly, for picking an algorithm whose standard has not been finalized.</p>
+
+<h2>The honesty rule: hard-failed suites are not hidden</h2>
+<p>Most recommenders silently filter ineligible options. This one doesn't. A suite that fails the regulatory regime check, the FIPS-membership check, the hardware-tier check, the bytes-budget check, the latency-budget check, the link-utilisation check, or the maturity check is <strong>surfaced</strong> in the results with the specific failing checks named — "Regime: not permitted under CNSA 2.0 (Falcon)", "FIPS membership: not all algorithms in FIPS 203 / 204 / 205", "Handshake size: 28 KB exceeds 16 KB budget at MTU 1500", "Hardware: not deployable on RTU-serial tier." This is the HONESTY rule the rest of the Kojie tooling enforces: the user sees why a suite did not make the recommended list, not just that it didn't.</p>
+<p>The FIPS-membership check correctly handles hybrid identifiers: the recommender splits on the "+" separator and requires every component to be in the FIPS 203 / 204 / 205 set. A hybrid X25519 + ML-KEM-768 is not FIPS-only because X25519 is not a FIPS-listed key-establishment primitive; this lets the model give an honest verdict for FIPS-only regimes (CNSA 2.0 in particular) where a hybrid that includes a non-FIPS classical component is non-compliant even though the PQC half of it is.</p>
+
+<h2>How it composes with the other tools</h2>
+<p>The Suite Recommender shares its FIPS 203 / 204 / 205 byte-size constants with the PQC Bandwidth &amp; Latency tool — the same <code>lookupKem</code>, <code>lookupSig</code>, and <code>handshakeBytes</code> functions back both tools. That means a suite that ranks well in the Recommender at your MTU will show the same handshake-byte total in the Bandwidth tool, and vice versa. Once you have a recommended suite, run the HNDL Adversary Cost Model on the data the suite is protecting to check that the PQC parameter set you picked (128-bit vs 192-bit) actually matches the confidentiality window you require. If the data has to remain confidential through 2070, 128-bit may be the wrong choice even though it ranked well on bandwidth.</p>
+    `.trim(),
+  },
+  {
+    slug: "hndl-adversary-cost-gidney-ekera-2021-roetteler-naehrig-svore-lauter",
+    title: "20 Million Qubits, 8 Hours, $36M: The Number That Should Drive Your Migration Deadline",
+    category: "Cybersecurity",
+    readTime: "7 min read",
+    excerpt: "Gidney & Ekerå (2021) gave the field its first credible upper bound on the cost of factoring RSA-2048 with a fault-tolerant quantum computer: ~4,098 logical qubits, ~20 million physical qubits at 10⁻³ error rate, 8 hours of wall-clock. Roetteler-Naehrig-Svore-Lauter (2017) did the same for ECDLP. Here's why these numbers — not vendor roadmaps — are what an HNDL risk model has to be anchored to.",
+    tags: ["Harvest Now Decrypt Later", "HNDL", "Gidney Ekerå 2021", "Roetteler Naehrig Svore Lauter 2017", "Quantum Resource Estimation", "Shor", "CNSA 2.0", "NSA CISA NIST"],
+    image: "/kojie-tools/blog-hndl-cost.jpg",
+    imageAlt: "Quantum resource estimate for RSA-2048 factoring with surface-code overhead",
+    toolCta: { label: "Compute adversary USD cost, earliest CRQC year lower bound, and HNDL exposure verdict for any captured ciphertext:", text: "Open the HNDL Adversary Cost Model →", path: "/hndl-adversary-cost" },
+    content: `
+<h2>What the HNDL threat actually is</h2>
+<p>The NSA / CISA / NIST joint Quantum-Readiness guidance (August 2023) is unusually direct about which quantum risk is operational today versus which is operational in a decade. The risk that matters today is <strong>Harvest-Now-Decrypt-Later</strong>: an adversary captures encrypted traffic now and stores it against the day a cryptographically-relevant quantum computer (CRQC) is available to decrypt it. The data does not need to be decrypted today to be at risk today. It needs to still be sensitive on the day decryption becomes feasible.</p>
+<p>This re-frames the planning question. The migration deadline is not "when does the CRQC exist." It is "when does the CRQC exist <em>minus</em> how long the data you are encrypting today has to remain confidential." If the data has to remain confidential for 30 years and the CRQC lower-bound year is 2041, then ciphertext captured in 2026 is at risk for the remainder of its confidentiality window — and the migration of the protocols protecting that data should have completed before 2026, not 2030.</p>
+
+<h2>The two anchor papers and what they actually claim</h2>
+<p>The HNDL Adversary Cost Model is anchored to two peer-reviewed quantum-resource-estimation papers. Every number in the tool's algorithm-cost table cites one of them or is explicitly flagged as an extrapolation.</p>
+<ul>
+<li><strong>Gidney &amp; Ekerå, "How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits"</strong> (Quantum 5, 2021). Table 1 gives the headline numbers: ~4098 logical qubits, ~20 million physical qubits at 10⁻³ surface-code error rate, ~8 hours wall-clock, ~2.7 × 10⁹ Toffoli gates for RSA-2048 factoring. The paper provides an O(n² log n) scaling that lets the model extrapolate to RSA-3072 and RSA-4096 — those rows in the cost table carry an explicit caveat that they are extrapolations, not separately optimised by the authors.</li>
+<li><strong>Roetteler, Naehrig, Svore, Lauter, "Quantum Resource Estimates for Computing Elliptic Curve Discrete Logarithms"</strong> (ASIACRYPT 2017). Table 5 gives the logical-qubit counts: ~2330 for P-256, ~3484 for P-384, ~4719 for P-521. The Kojie tool combines these logical estimates with the Gidney-Ekerå 2021 surface-code overhead at the same 10⁻³ error rate to produce a physical-qubit number — and flags every ECDLP row explicitly as a <strong>cross-paper composition</strong> rather than presenting the combination as if it came from a single source. ECDH and ECDSA on the same curve get the same cost row because they reduce to the same ECDLP instance.</li>
+</ul>
+
+<h2>Earliest CRQC year — a lower bound, not a forecast</h2>
+<p>The model never publishes a CRQC-year forecast. It publishes a <strong>lower bound</strong> derived from publicly announced hardware milestones — IBM Condor (1121 physical qubits, 2023), the Heron / Flamingo logical-qubit demonstrations (2024), Google Willow (1 logical qubit below threshold, 2024), QuEra atom-array 48 logical (2024), IBM Quantum System Two (~4158 physical, 100 logical, 2025). For an algorithm whose physical-qubit requirement is below a delivered milestone, the year of that milestone is used directly. For everything above, a log-linear fit on delivered milestones (year vs log₁₀ physical qubits) extrapolates a lower-bound year.</p>
+<p>Two HONESTY-rule constraints are enforced on this calculation:</p>
+<ul>
+<li><strong>"Target" rows are excluded.</strong> IBM's roadmap names Starling (200 logical qubits, 2029) and Blue Jay (~2000 logical qubits, 2033) as targets. These are not delivered milestones. The model excludes them from both the "meeting milestone" check and the log-linear extrapolation, so the lower-bound year is calibrated against hardware that exists, not hardware that has been promised.</li>
+<li><strong>Lower bound, not forecast.</strong> Every output carries the explicit flag: <em>"Earliest CRQC year is a LOWER BOUND from public roadmap milestones, NOT a forecast. Treat as the soonest a planning team should rule out."</em> A planner using this number is doing so to decide when to start, not to predict when the adversary will succeed.</li>
+</ul>
+
+<h2>The USD cost model — dimensional, honest, and limited</h2>
+<p>The cost per attack is computed dimensionally: <strong>qubit-years × USD/qubit-year</strong>. For RSA-2048 at the cited 20 million physical qubits × 8 hours, that is ≈ 18,265 qubit-years, which at a default $2,000 per physical qubit-year (a planning estimate derived from current superconducting hardware at ≈ $10k/qubit amortised over 5 years) yields ≈ $36.5 M per single decryption. Below the $100 B annual budget the model assigns to a nation-state tier; well above the $10 M budget assigned to a criminal tier.</p>
+<p>The model does not pretend this is a complete budget. The honesty flags say so explicitly: it ignores classical pre/post-processing, refrigeration capex, and software maturity; it treats parallelism as linear in cost (correctly) but not in physical-qubit count (each parallel attack is its own machine); it surfaces the $/qubit-year assumption in every output so a reader can substitute their own. The model is an order-of-magnitude planning check, not a procurement spreadsheet.</p>
+
+<h2>Where this fits next to the migration plan</h2>
+<p>The PQC Migration Roadmap orders assets by HNDL ÷ difficulty. The HNDL part of that ratio needs an anchor. The HNDL Adversary Cost Model provides it: for each captured-ciphertext class in your inventory (RSA-2048 TLS terminator, P-384 mTLS service mesh, P-256 device-identity certificates), it produces the earliest-CRQC lower-bound year and the exposure verdict against your confidentiality window. Asset classes where the verdict is HIGH and the confidentiality window is long are the assets that have to be in Wave 1 of the roadmap. Asset classes where the verdict is LOW today (rapidly-rotated ephemeral keys with short confidentiality windows) can be deferred to later waves. The HNDL tool is what gives the migration roadmap its priority order, and it is the artefact a regulator asking "why is this in Wave 1" should be pointed to.</p>
+    `.trim(),
+  },
+  {
+    slug: "fips-203-204-205-kat-verifier-cavp-acvp-nist",
+    title: "FIPS 203 Finalized Changed Your Byte Sizes. Did Your Vendor Notice?",
+    category: "Cybersecurity",
+    readTime: "5 min read",
+    excerpt: "The August 13, 2024 finalization of FIPS 203 / 204 / 205 re-keyed many test vectors that draft-era PQC implementations had built against. A vendor that shipped a draft-era ML-KEM-768 implementation now produces structurally-wrong outputs against the final spec. Here's the structural-conformance verifier that catches this in 30 seconds — and what its honest scope deliberately does not cover.",
+    tags: ["FIPS 203", "FIPS 204", "FIPS 205", "ML-KEM", "ML-DSA", "SLH-DSA", "NIST CAVP", "ACVP", "Known Answer Tests"],
+    image: "/kojie-tools/blog-kat-verifier.jpg",
+    imageAlt: "Structural verification of NIST CAVP-style Known-Answer-Test response files for ML-KEM, ML-DSA, SLH-DSA",
+    toolCta: { label: "Verify a CAVP-style .rsp KAT file against FIPS 203/204/205 byte-length and structural invariants:", text: "Open the FIPS 203/204/205 KAT Verifier →", path: "/kat-verifier" },
+    content: `
+<h2>What August 13, 2024 changed</h2>
+<p>FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), and FIPS 205 (SLH-DSA) were finalized on August 13, 2024, replacing the CRYSTALS-Kyber, CRYSTALS-Dilithium, and SPHINCS+ draft standards that vendors had been shipping against for the prior two years. The finalization process changed several normative details: domain separators, byte-encoding endianness in places, key-format layouts, and — most operationally consequential — the canonical byte sizes that NIST CAVP test vectors check against. A vendor that shipped a draft-era ML-KEM-768 implementation and never re-validated against the final FIPS 203 test vectors will produce outputs that are <strong>structurally wrong</strong> against the final spec, even though the underlying lattice math is unchanged.</p>
+<p>The class of bug that produces is invisible to integration tests that only check "does the handshake complete" — two endpoints that both have the draft-era bug will interoperate fine and fail only when one side updates. It is also invisible to interop matrices that test against other draft-era implementations. The bug surfaces when a final-spec implementation appears in the stack and the byte length of a key, ciphertext, or signature does not match. Structural conformance against the final FIPS spec is therefore the first thing to verify when integrating any PQC implementation in 2026.</p>
+
+<h2>What the KAT verifier actually checks</h2>
+<p>The Kojie FIPS 203/204/205 KAT Structural Verifier parses a NIST CAVP-style .rsp file emitted by an implementation under test and checks every record against the published standards. Concretely, for each record:</p>
+<ul>
+<li><strong>All mandatory fields are present</strong> — z, d, ek, dk, ct, ss for KEM; pk, sk, msg, sig (or sm + msg via the signed-message convention) for signatures. Aliases (PK / ek, SK / dk, C / ct, K / ss) are normalised before checking.</li>
+<li><strong>Every hex string is well-formed</strong> — even length, only hexadecimal characters. A trailing whitespace or a zero-width Unicode character will be caught here.</li>
+<li><strong>Every byte length exactly matches the FIPS spec for the parameter set.</strong> ML-KEM-768 ek must be 1184 B (FIPS 203 Table 3). ML-DSA-65 sig must be 3309 B (FIPS 204 Table 1). SLH-DSA-SHA2-128s sig must be 7856 B (FIPS 205 Table 1). No tolerance, no rounding.</li>
+<li><strong>count is sequential starting at 0</strong> — CAVP convention. A missing record between count = 5 and count = 7 is a parser-level failure that the verifier will catch even though the records themselves are valid.</li>
+<li><strong>FIPS 203 §7.1 layout invariant</strong> — the decapsulation key dk has the layout (dk_PKE ‖ ek ‖ H(ek) ‖ z), so the encapsulation key ek must appear as a literal substring of dk. The verifier checks this. A vendor that swapped the order of the components in dk will fail this check immediately even if every individual byte length is correct.</li>
+<li><strong>Signed-message format</strong> — for signatures presented as sm = sig ‖ msg, the verifier confirms sm ends with msg, derives sig as the prefix, and checks sig length against the FIPS spec. If smlen is also present, it must equal sig length + msg length.</li>
+<li><strong>Duplicate (z, d) seed warning</strong> — a deterministic test harness should never reuse the same (z, d) seed pair across records. Duplicate seeds usually mean a copy-paste error in the test generator rather than a real algorithm bug. The verifier emits a <em>warning</em> (not a structural failure) so the reviewer sees the anomaly without it tanking conformance on its own.</li>
+</ul>
+
+<h2>The honest scope — what it does not check</h2>
+<p>The verifier is named "Structural" deliberately. It does <strong>not run</strong> ML-KEM.KeyGen, Encaps, Decaps, ML-DSA Sign / Verify, or SLH-DSA Sign / Verify. An implementation can produce structurally-valid bytes that are mathematically incorrect — the wrong polynomial, the wrong sampling, the wrong NTT — and pass every check this tool performs. The flags shown on every report are explicit about this: <em>"Algorithmic correctness requires NIST ACVP or a reference implementation cross-check (NIST PQC reference C, pq-crystals, or the Open Quantum Safe liboqs test vectors)."</em></p>
+<p>One specific edge case is also flagged automatically: if the input is detected as an all-zero fixture (every hex string is just <code>00</code>s padded to the right length), the verifier surfaces an extra honesty flag that the dk⊇ek substring check passes trivially against all-zero bytes and is <strong>not evidence</strong> of correct embedding. The demo fixtures shipped with the tool are zero-filled to let a user see the verifier work end-to-end before pasting their own .rsp, and the model is explicit that those demos validate the verifier itself, not any cryptographic property.</p>
+
+<h2>The bugs this catches in 30 seconds</h2>
+<p>In practice, the four bug classes this verifier catches fastest are:</p>
+<ol>
+<li><strong>Wrong byte length</strong> — the most common integration bug after the FIPS finalization. A vendor that shipped a draft-era implementation and re-tagged it without re-validating will fail here on the first record.</li>
+<li><strong>Missing field</strong> — a test harness that does not emit z (the implicit-rejection seed) because the draft-era spec did not require it. FIPS 203 §7.1 requires it; the verifier flags its absence.</li>
+<li><strong>Swapped pk / sk</strong> — caught immediately because pk and sk have very different byte lengths for every FIPS 204 / 205 parameter set, so a swap produces a length mismatch on both fields.</li>
+<li><strong>Off-by-one count gap</strong> — a parser bug in the test-vector generator that skips a record. Sequential-count enforcement catches this before the missing record's contents become a debugging problem downstream.</li>
+</ol>
+
+<h2>Where this fits in the procurement chain</h2>
+<p>When a PQC implementation enters your procurement pipeline, the verifier is the first gate. A vendor that cannot produce a .rsp file that passes this structural check has not finished implementing the final FIPS spec, and the procurement conversation can stop there before any deeper review is wasted. A vendor that passes structural conformance still has to demonstrate algorithmic correctness — ACVP, third-party validated module, or independent cryptographic review — but at least the wire-format integration cost has been bounded. Pair this with the PQC Bandwidth &amp; Latency tool (same FIPS 203 / 204 / 205 byte-size constants on the verifier and the bandwidth tool, by design) and the PQC Hybrid Suite Recommender (which assumes those byte sizes when ranking suites) and the implementation, the network, and the policy layer are all reasoning against the same numbers.</p>
+    `.trim(),
+  },
 ];

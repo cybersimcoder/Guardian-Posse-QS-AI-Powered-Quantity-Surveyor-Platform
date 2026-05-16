@@ -283,7 +283,7 @@ export interface BandwidthOutputs {
   bitsPerSec: number;
   pctOfLink: number;
   fragmentsPerHandshake: number;
-  /** Added handshake latency = rtts × RTT (rough — ignores TX time at high BW). */
+  /** Added handshake latency = rtts × RTT + tx_time, where tx_time = handshake_bytes × 8 / link_bps. */
   handshakeLatencyMs: number;
   /** TX time of the handshake on the link (ms). */
   txTimeMs: number;
