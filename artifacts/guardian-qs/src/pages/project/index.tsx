@@ -22,6 +22,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiHeaders, getApiBase } from "@/lib/api";
+import { setActiveProject, humanizeCalcSlug } from "@/lib/active-project";
+import { Pin, X as XIcon } from "lucide-react";
+import { useEffect as useEffectActive } from "react";
 import WatchdogPanel from "@/components/WatchdogPanel";
 import TriadPanel from "@/components/TriadPanel";
 import LookAheadPanel from "@/components/LookAheadPanel";
@@ -85,6 +88,103 @@ const CONFIDENCE_BADGE: Record<string, string> = {
   medium: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
   low:    "bg-muted/20 text-muted-foreground border-muted/20",
 };
+
+// ── Pinned Calculators card ─────────────────────────────────────────────────
+// Shows calculators the user has pinned from /calc/* pages via the floating
+// pin button. Lets them unpin inline. Empty state guides them to the catalog.
+interface PinRowDTO {
+  id: number;
+  projectId: number;
+  calcPath: string;
+  label: string | null;
+}
+function PinnedCalculatorsCard({ projectId }: { projectId: string }) {
+  const qc = useQueryClient();
+  const { data: pins = [], isLoading } = useQuery<PinRowDTO[]>({
+    queryKey: ["calc-pins", Number(projectId)],
+    queryFn: async () => {
+      const r = await fetch(`${getApiBase()}/api/projects/${projectId}/calc-pins`, {
+        headers: apiHeaders(),
+      });
+      if (!r.ok) throw new Error("failed");
+      return r.json();
+    },
+    enabled: !!projectId,
+  });
+
+  const unpinMut = useMutation({
+    mutationFn: async (calcPath: string) => {
+      const r = await fetch(
+        `${getApiBase()}/api/projects/${projectId}/calc-pins?calcPath=${encodeURIComponent(calcPath)}`,
+        { method: "DELETE", headers: apiHeaders() },
+      );
+      if (!r.ok) throw new Error("unpin failed");
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["calc-pins", Number(projectId)] }),
+  });
+
+  const base = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+
+  return (
+    <div className="bg-card border border-border rounded-2xl p-6">
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-xl bg-emerald-500/10">
+            <Pin className="w-4 h-4 text-emerald-400" />
+          </div>
+          <div>
+            <p className="text-sm font-bold text-foreground">Pinned Calculators</p>
+            <p className="text-xs text-muted-foreground">
+              {isLoading
+                ? "Loading…"
+                : pins.length === 0
+                ? "No pins yet — open any calculator and click the Pin button to save it here."
+                : `${pins.length} calculator${pins.length === 1 ? "" : "s"} pinned to this project`}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {pins.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+          {pins.map((pin) => (
+            <div
+              key={pin.id}
+              className="group relative rounded-xl bg-gradient-to-br from-emerald-950/30 to-card border border-border hover:border-emerald-500/40 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+            >
+              <a
+                href={`${base}/calc${pin.calcPath}`}
+                className="flex items-start gap-3 p-4 pr-10"
+              >
+                <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 shrink-0">
+                  <Calculator className="w-4 h-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-foreground truncate">
+                    {pin.label || humanizeCalcSlug(pin.calcPath)}
+                  </p>
+                  <p className="text-[11px] font-mono text-muted-foreground truncate">
+                    /calc{pin.calcPath}
+                  </p>
+                </div>
+              </a>
+              <button
+                type="button"
+                onClick={() => unpinMut.mutate(pin.calcPath)}
+                disabled={unpinMut.isPending}
+                className="absolute top-2.5 right-2.5 p-1 rounded-md text-muted-foreground hover:text-red-400 hover:bg-red-500/10 opacity-0 group-hover:opacity-100 transition-opacity"
+                aria-label={`Unpin ${pin.label || pin.calcPath}`}
+                title="Unpin"
+              >
+                <XIcon className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function KojieToolsPanel({ projectId, projectName }: { projectId: string; projectName: string }) {
   const [open, setOpen]             = useState(true);
@@ -508,13 +608,26 @@ export default function ProjectDetail() {
       try {
         const res = await fetch(`${API_BASE()}/api/projects/${id}`, { headers: apiHeaders() });
         if (!res.ok) throw new Error();
-        return await res.json();
+        const data = await res.json();
+        // Tag live server data so downstream code (e.g. setActiveProject) can
+        // distinguish it from the demo fallback below.
+        return { ...data, __isDemo: false };
       } catch {
-        return DEMO_PROJECTS.find(p => String(p.id) === String(id)) || DEMO_PROJECTS[0];
+        const demo = DEMO_PROJECTS.find(p => String(p.id) === String(id)) || DEMO_PROJECTS[0];
+        return { ...demo, __isDemo: true };
       }
     },
     enabled: !!id,
   });
+
+  // Persist "active project" so the floating CalcPinButton on /calc/* pages
+  // knows where to pin. Only set from LIVE server data — never from demo
+  // fallback, or we'd silently pin to a fake project context.
+  useEffectActive(() => {
+    if (project?.id != null && project?.name && !project.__isDemo) {
+      setActiveProject({ id: Number(project.id), name: String(project.name) });
+    }
+  }, [project?.id, project?.name, project?.__isDemo]);
 
   const { data: stats } = useQuery({
     queryKey: [`/api/projects/${id}/stats`],
@@ -1039,6 +1152,8 @@ export default function ProjectDetail() {
       <LookAheadPanel projectId={id!} />
 
       {/* ── Kojie Tools — Calculator Launch Panel ────────────────────── */}
+      <PinnedCalculatorsCard projectId={id!} />
+
       <KojieToolsPanel projectId={id!} projectName={project?.name ?? ""} />
 
       {/* ── Saved Calculations ────────────────────────────────────────── */}

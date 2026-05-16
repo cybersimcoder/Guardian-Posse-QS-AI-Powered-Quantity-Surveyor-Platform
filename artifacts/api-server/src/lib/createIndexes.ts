@@ -10,7 +10,27 @@
 
 import { pool } from "@workspace/db";
 
+// Idempotent table DDL for new features that ship without a formal migration.
+// CREATE TABLE IF NOT EXISTS is safe on every boot — additive only.
+const TABLES: { name: string; ddl: string }[] = [
+  {
+    name: "qs_project_calc_pins",
+    ddl: `CREATE TABLE IF NOT EXISTS qs_project_calc_pins (
+      id          SERIAL PRIMARY KEY,
+      project_id  INTEGER NOT NULL REFERENCES qs_projects(id) ON DELETE CASCADE,
+      calc_path   TEXT    NOT NULL,
+      label       TEXT,
+      sort_order  INTEGER NOT NULL DEFAULT 0,
+      pinned_by   TEXT,
+      pinned_at   TIMESTAMP NOT NULL DEFAULT NOW()
+    )`,
+  },
+];
+
 const INDEXES: { name: string; ddl: string }[] = [
+  // Project calc pins: unique (project_id, calc_path); lookup by project
+  { name: "qs_project_calc_pins_unique",       ddl: "CREATE UNIQUE INDEX IF NOT EXISTS qs_project_calc_pins_unique       ON qs_project_calc_pins (project_id, calc_path)" },
+  { name: "qs_project_calc_pins_project_idx",  ddl: "CREATE INDEX IF NOT EXISTS qs_project_calc_pins_project_idx        ON qs_project_calc_pins (project_id, sort_order)" },
   // ── Pro tool tables ───────────────────────────────────────────────────────
   { name: "qs_boq_items_project_id_idx",        ddl: "CREATE INDEX IF NOT EXISTS qs_boq_items_project_id_idx        ON qs_boq_items       (project_id)" },
   { name: "qs_risk_register_project_id_idx",     ddl: "CREATE INDEX IF NOT EXISTS qs_risk_register_project_id_idx     ON qs_risk_register    (project_id)" },
@@ -59,6 +79,10 @@ const INDEXES: { name: string; ddl: string }[] = [
 export async function createIndexes(): Promise<void> {
   const client = await pool.connect();
   try {
+    for (const { name, ddl } of TABLES) {
+      await client.query(ddl);
+      console.log(`[DB] table ready: ${name}`);
+    }
     for (const { name, ddl } of INDEXES) {
       await client.query(ddl);
       console.log(`[DB] index ready: ${name}`);

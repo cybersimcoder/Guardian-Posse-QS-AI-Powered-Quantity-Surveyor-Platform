@@ -5,6 +5,7 @@ import { useRoute } from "wouter";
 import { VoiceChatWidget } from "@/components/VoiceChatWidget";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { VerificationBar } from "@/components/VerificationBar";
+import { CalcPinButton } from "@/components/CalcPinButton";
 
 function MobileHeader({ onOpenNav }: { onOpenNav: () => void }) {
   return (
@@ -73,6 +74,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
 
       <VoiceChatWidget projectId={projectId} />
+      <CalcPinButton />
     </div>
   );
 }

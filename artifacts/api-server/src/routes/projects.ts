@@ -2,6 +2,7 @@ import { Router, type Request } from "express";
 import { db } from "@workspace/db";
 import {
   projectsTable,
+  projectCalcPinsTable,
   photoSetsTable,
   photosTable,
   measurementsTable,
@@ -1645,6 +1646,79 @@ router.delete("/projects/:projectId/rfis/:rfiId", async (req, res) => {
   } catch (err: any) {
     res.status(500).json({ error: "internal_error" });
   }
+});
+
+// ── Project Calculator Pins ─────────────────────────────────────────────────
+// List pins for a project (most-recent first within sort order).
+router.get("/projects/:id/calc-pins", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) return res.status(400).json({ error: "bad_request" });
+  const project = await checkProjectAccess(id, req);
+  if (!project) return res.status(404).json({ error: "not_found" });
+  const rows = await db
+    .select()
+    .from(projectCalcPinsTable)
+    .where(eq(projectCalcPinsTable.projectId, id))
+    .orderBy(projectCalcPinsTable.sortOrder, projectCalcPinsTable.pinnedAt);
+  res.json(rows);
+});
+
+// Pin a calculator to a project. Body: { calcPath: "/dcgl-calculator", label?: string }
+// Idempotent — if already pinned, returns the existing row.
+router.post("/projects/:id/calc-pins", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) return res.status(400).json({ error: "bad_request" });
+  const project = await checkProjectAccess(id, req);
+  if (!project) return res.status(404).json({ error: "not_found" });
+
+  const calcPathRaw = String(req.body?.calcPath ?? "").trim();
+  // Normalize: must start with "/" and contain only safe slug chars to prevent
+  // arbitrary text being persisted (defense-in-depth; UI only ever sends real paths).
+  if (!/^\/[a-z0-9][a-z0-9\-/]{0,128}$/i.test(calcPathRaw)) {
+    return res.status(400).json({ error: "invalid_calc_path" });
+  }
+  const label = req.body?.label ? String(req.body.label).slice(0, 120) : null;
+  const email = getUserEmail(req);
+
+  try {
+    const [row] = await db
+      .insert(projectCalcPinsTable)
+      .values({ projectId: id, calcPath: calcPathRaw, label, pinnedBy: email ?? null })
+      .onConflictDoNothing({ target: [projectCalcPinsTable.projectId, projectCalcPinsTable.calcPath] })
+      .returning();
+    if (row) return res.status(201).json(row);
+    // Already pinned — return existing
+    const [existing] = await db
+      .select()
+      .from(projectCalcPinsTable)
+      .where(and(
+        eq(projectCalcPinsTable.projectId, id),
+        eq(projectCalcPinsTable.calcPath, calcPathRaw),
+      ));
+    return res.json(existing);
+  } catch (err: any) {
+    return res.status(500).json({ error: "internal_error" });
+  }
+});
+
+// Unpin. Pin identified by calcPath in URL (URL-encoded).
+router.delete("/projects/:id/calc-pins", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) return res.status(400).json({ error: "bad_request" });
+  const project = await checkProjectAccess(id, req);
+  if (!project) return res.status(404).json({ error: "not_found" });
+  const calcPath = String(req.query.calcPath ?? "").trim();
+  // Same strict validation as POST — defense-in-depth.
+  if (!/^\/[a-z0-9][a-z0-9\-/]{0,128}$/i.test(calcPath)) {
+    return res.status(400).json({ error: "invalid_calc_path" });
+  }
+  await db
+    .delete(projectCalcPinsTable)
+    .where(and(
+      eq(projectCalcPinsTable.projectId, id),
+      eq(projectCalcPinsTable.calcPath, calcPath),
+    ));
+  res.status(204).end();
 });
 
 export default router;

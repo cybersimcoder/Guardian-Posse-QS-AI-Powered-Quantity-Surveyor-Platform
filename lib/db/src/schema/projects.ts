@@ -42,6 +42,24 @@ export const insertProjectSchema = createInsertSchema(projectsTable).omit({ id: 
 export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type Project = typeof projectsTable.$inferSelect;
 
+// ── Project Calculator Pins ─────────────────────────────────────────────────
+// User pins specific calculators (from the mirrored kojie-tools /calc/* route
+// space) to a guardian-qs project, surfacing them on the project dashboard.
+// `calcPath` stores the route relative to /calc — e.g. "/dcgl-calculator".
+export const projectCalcPinsTable = pgTable("qs_project_calc_pins", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  calcPath: text("calc_path").notNull(),
+  label: text("label"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  pinnedBy: text("pinned_by"),
+  pinnedAt: timestamp("pinned_at").defaultNow().notNull(),
+}, (t) => ({
+  uniqProjectCalc: uniqueIndex("qs_project_calc_pins_unique").on(t.projectId, t.calcPath),
+}));
+export type ProjectCalcPin = typeof projectCalcPinsTable.$inferSelect;
+export type InsertProjectCalcPin = typeof projectCalcPinsTable.$inferInsert;
+
 export const photoSetsTable = pgTable("qs_photo_sets", {
   id: serial("id").primaryKey(),
   projectId: integer("project_id").notNull().references(() => projectsTable.id),
