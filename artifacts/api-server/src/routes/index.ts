@@ -135,7 +135,9 @@ const protectedRouter = Router();
 protectedRouter.use(requireAuth);
 
 import calcWorkflowsRouter from "./calc-workflows";
+import calcPhaseTagsRouter from "./calc-phase-tags";
 protectedRouter.use(calcWorkflowsRouter);
+protectedRouter.use(calcPhaseTagsRouter);
 protectedRouter.use(projectsRouter);
 protectedRouter.use(storageRouter);
 protectedRouter.use(marssimRouter);

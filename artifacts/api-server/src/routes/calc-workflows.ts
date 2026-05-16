@@ -40,9 +40,9 @@ async function checkProjectAccess(projectId: number, req: Request) {
   const userEmail = getUserEmail(req);
   if (isAdmin(userEmail)) return project;
   if (!userEmail) return null;
-  if (project.ownerEmail && project.ownerEmail.toLowerCase() === userEmail.toLowerCase()) {
-    return project;
-  }
+  // Case-sensitive match — keeps semantics identical to projects.ts
+  // checkProjectAccess so authz behaves the same across every project-scoped route.
+  if (project.ownerEmail && project.ownerEmail === userEmail) return project;
   return null;
 }
 

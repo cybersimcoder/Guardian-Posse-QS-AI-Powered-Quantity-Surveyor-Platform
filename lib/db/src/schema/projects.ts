@@ -134,6 +134,28 @@ export const projectWorkflowsTable = pgTable("qs_project_workflows", {
 }));
 export type ProjectWorkflow = typeof projectWorkflowsTable.$inferSelect;
 
+// ── Calculator Phase Tags ───────────────────────────────────────────────────
+// Maps a mirrored /calc/* path to one or more project phase_types (the same
+// string values stored in qs_project_phases.phase_type — e.g. "characterization",
+// "decontamination", "fss", "license_termination", "regulatory", plus generic
+// "planning"|"design"|"construction"|"commissioning"|"operations"|"closeout").
+// `weight` is 0-100; higher = stronger recommendation for that phase. Seeded
+// at boot for high-confidence calcs; remains user-editable per (calcPath,
+// phaseType) combo via the API. Untagged calcs simply never appear in
+// phase-relevant recommendations — silent, not faked.
+export const calcPhaseTagsTable = pgTable("qs_calc_phase_tags", {
+  id: serial("id").primaryKey(),
+  calcPath: text("calc_path").notNull(),
+  phaseType: text("phase_type").notNull(),
+  weight: integer("weight").notNull().default(50),
+  isSeed: boolean("is_seed").notNull().default(false),
+  createdBy: text("created_by"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => ({
+  uniqCalcPhase: uniqueIndex("qs_calc_phase_tags_unique").on(t.calcPath, t.phaseType),
+}));
+export type CalcPhaseTag = typeof calcPhaseTagsTable.$inferSelect;
+
 export const photoSetsTable = pgTable("qs_photo_sets", {
   id: serial("id").primaryKey(),
   projectId: integer("project_id").notNull().references(() => projectsTable.id),

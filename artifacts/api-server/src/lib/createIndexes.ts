@@ -95,6 +95,21 @@ const TABLES: { name: string; ddl: string }[] = [
       sort_order   INTEGER NOT NULL DEFAULT 0
     )`,
   },
+  // Calculator phase tags — maps /calc/* paths to project phase_types used
+  // in qs_project_phases. Untagged calcs are silently excluded from phase-
+  // relevant recommendations (HONESTY rule — no faked relevance).
+  {
+    name: "qs_calc_phase_tags",
+    ddl: `CREATE TABLE IF NOT EXISTS qs_calc_phase_tags (
+      id          SERIAL PRIMARY KEY,
+      calc_path   TEXT    NOT NULL,
+      phase_type  TEXT    NOT NULL,
+      weight      INTEGER NOT NULL DEFAULT 50,
+      is_seed     BOOLEAN NOT NULL DEFAULT FALSE,
+      created_by  TEXT,
+      created_at  TIMESTAMP NOT NULL DEFAULT NOW()
+    )`,
+  },
 ];
 
 const INDEXES: { name: string; ddl: string }[] = [
@@ -111,6 +126,9 @@ const INDEXES: { name: string; ddl: string }[] = [
   { name: "qs_calc_workflow_steps_wf_idx",       ddl: "CREATE INDEX IF NOT EXISTS qs_calc_workflow_steps_wf_idx              ON qs_calc_workflow_steps (workflow_id, sort_order)" },
   { name: "qs_project_workflows_unique",         ddl: "CREATE UNIQUE INDEX IF NOT EXISTS qs_project_workflows_unique         ON qs_project_workflows   (project_id, workflow_id)" },
   { name: "qs_project_workflows_project_idx",    ddl: "CREATE INDEX IF NOT EXISTS qs_project_workflows_project_idx           ON qs_project_workflows   (project_id, sort_order)" },
+  // Calc phase tags
+  { name: "qs_calc_phase_tags_unique",           ddl: "CREATE UNIQUE INDEX IF NOT EXISTS qs_calc_phase_tags_unique           ON qs_calc_phase_tags    (calc_path, phase_type)" },
+  { name: "qs_calc_phase_tags_phase_idx",        ddl: "CREATE INDEX IF NOT EXISTS qs_calc_phase_tags_phase_idx               ON qs_calc_phase_tags    (phase_type, weight DESC)" },
   // ── Pro tool tables ───────────────────────────────────────────────────────
   { name: "qs_boq_items_project_id_idx",        ddl: "CREATE INDEX IF NOT EXISTS qs_boq_items_project_id_idx        ON qs_boq_items       (project_id)" },
   { name: "qs_risk_register_project_id_idx",     ddl: "CREATE INDEX IF NOT EXISTS qs_risk_register_project_id_idx     ON qs_risk_register    (project_id)" },

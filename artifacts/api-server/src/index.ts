@@ -4,6 +4,7 @@ import app from "./app";
 import { startRelay } from "./lib/guardianPosseRelay.js";
 import { createIndexes } from "./lib/createIndexes.js";
 import { seedCalcWorkflows } from "./lib/seedCalcWorkflows.js";
+import { seedCalcPhaseTags } from "./lib/seedCalcPhaseTags.js";
 import { startRecruitingScheduler } from "./lib/recruitingScheduler.js";
 
 async function initStripe() {
@@ -41,6 +42,7 @@ async function main() {
   await initStripe();
   await createIndexes();
   await seedCalcWorkflows();
+  await seedCalcPhaseTags();
 
   app.listen(port, () => {
     console.log(`Server listening on port ${port}`);

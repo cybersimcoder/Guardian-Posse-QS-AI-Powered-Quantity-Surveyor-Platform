@@ -9,6 +9,9 @@ import { logNav } from "@/lib/api";
 import { PaywallGate } from "@/components/PaywallGate";
 import Dashboard from "@/pages/dashboard";
 import IntelligenceShowcase from "@/pages/intelligence";
+import FieldMode from "@/pages/FieldMode";
+import Roles from "@/pages/Roles";
+import RoleLanding from "@/pages/RoleLanding";
 import ProjectDetail from "@/pages/project/index";
 import ProjectPhotos from "@/pages/project/photos";
 import AskQuestion from "@/pages/project/ask";
@@ -124,6 +127,9 @@ function Router() {
             sign-in step. Falls through to Dashboard once auth completes. */}
         <Route path="/signin" component={Dashboard} />
         <Route path="/intelligence" component={IntelligenceShowcase} />
+        <Route path="/field-mode" component={FieldMode} />
+        <Route path="/roles" component={Roles} />
+        <Route path="/roles/:slug" component={RoleLanding} />
         
         {/* Project Specific Routes */}
         <Route path="/projects/:id" component={ProjectDetail} />
