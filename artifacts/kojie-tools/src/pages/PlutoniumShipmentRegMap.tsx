@@ -179,11 +179,11 @@ const isAirMode = (s: Scenario): boolean =>
 type Verdict = "applies" | "likely" | "possibly" | "not-applicable" | "unknown";
 
 const VERDICT_META: Record<Verdict, { label: string; tone: string; icon: typeof Circle }> = {
-  applies:         { label: "Applies",          tone: "bg-red-50 text-red-800 border-red-300",         icon: CheckCircle2 },
-  likely:          { label: "Likely applies",   tone: "bg-orange-50 text-orange-800 border-orange-300", icon: CheckCircle2 },
-  possibly:        { label: "Possibly applies", tone: "bg-amber-50 text-amber-800 border-amber-300",   icon: HelpCircle },
-  "not-applicable":{ label: "Not applicable",   tone: "bg-emerald-50 text-emerald-800 border-emerald-300", icon: XCircle },
-  unknown:         { label: "Answer the scoping questions", tone: "bg-slate-50 text-slate-700 border-slate-300", icon: HelpCircle },
+  applies:         { label: "Applies",          tone: "bg-red-50 text-red-800 border-red-300 dark:bg-red-950/50 dark:text-red-200 dark:border-red-800",                         icon: CheckCircle2 },
+  likely:          { label: "Likely applies",   tone: "bg-orange-50 text-orange-800 border-orange-300 dark:bg-orange-950/50 dark:text-orange-200 dark:border-orange-800",       icon: CheckCircle2 },
+  possibly:        { label: "Possibly applies", tone: "bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/50 dark:text-amber-200 dark:border-amber-800",             icon: HelpCircle },
+  "not-applicable":{ label: "Not applicable",   tone: "bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800", icon: XCircle },
+  unknown:         { label: "Answer the scoping questions", tone: "bg-slate-50 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",    icon: HelpCircle },
 };
 
 // ─── Regulatory regimes ──────────────────────────────────────────────────────
@@ -200,15 +200,15 @@ type Domain =
   | "notification";
 
 const DOMAIN_META: Record<Domain, { label: string; icon: typeof Package; tone: string }> = {
-  packaging:     { label: "Packaging & Certification",   icon: Package,      tone: "text-indigo-700 bg-indigo-50" },
-  transport:     { label: "Transport Classification",    icon: Truck,        tone: "text-blue-700 bg-blue-50" },
-  security:      { label: "Physical Protection",         icon: ShieldAlert,  tone: "text-red-700 bg-red-50" },
-  safeguards:    { label: "Safeguards / MC&A",           icon: FileSearch,   tone: "text-purple-700 bg-purple-50" },
-  export:        { label: "Export / Import Licensing",   icon: Globe2,       tone: "text-teal-700 bg-teal-50" },
-  "worker-safety":{ label: "Worker & Public Protection", icon: Activity,     tone: "text-orange-700 bg-orange-50" },
-  emergency:     { label: "Emergency Response",          icon: AlertTriangle,tone: "text-amber-700 bg-amber-50" },
-  criticality:   { label: "Criticality Safety",          icon: Atom,         tone: "text-pink-700 bg-pink-50" },
-  notification:  { label: "Advance Notification",        icon: Bell,         tone: "text-cyan-700 bg-cyan-50" },
+  packaging:     { label: "Packaging & Certification",   icon: Package,      tone: "text-indigo-700 bg-indigo-50 dark:text-indigo-300 dark:bg-indigo-950/50" },
+  transport:     { label: "Transport Classification",    icon: Truck,        tone: "text-blue-700 bg-blue-50 dark:text-blue-300 dark:bg-blue-950/50" },
+  security:      { label: "Physical Protection",         icon: ShieldAlert,  tone: "text-red-700 bg-red-50 dark:text-red-300 dark:bg-red-950/50" },
+  safeguards:    { label: "Safeguards / MC&A",           icon: FileSearch,   tone: "text-purple-700 bg-purple-50 dark:text-purple-300 dark:bg-purple-950/50" },
+  export:        { label: "Export / Import Licensing",   icon: Globe2,       tone: "text-teal-700 bg-teal-50 dark:text-teal-300 dark:bg-teal-950/50" },
+  "worker-safety":{ label: "Worker & Public Protection", icon: Activity,     tone: "text-orange-700 bg-orange-50 dark:text-orange-300 dark:bg-orange-950/50" },
+  emergency:     { label: "Emergency Response",          icon: AlertTriangle,tone: "text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-950/50" },
+  criticality:   { label: "Criticality Safety",          icon: Atom,         tone: "text-pink-700 bg-pink-50 dark:text-pink-300 dark:bg-pink-950/50" },
+  notification:  { label: "Advance Notification",        icon: Bell,         tone: "text-cyan-700 bg-cyan-50 dark:text-cyan-300 dark:bg-cyan-950/50" },
 };
 
 interface Reg {
@@ -699,7 +699,7 @@ export default function PlutoniumShipmentRegMap() {
   const allUnknown = Object.values(s).every((v) => v === "unknown");
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       <SiteMeta
         title="Plutonium Shipment Regulatory Map — Kojie AI"
         description="Regulatory scoping tool for plutonium shipments. Catalogues every NRC, DOT, DOE, and IAEA regime that applies — 10 CFR 71, 49 CFR 173, 10 CFR 73.20/25/26/27 (Cat-I) and 73.67 (Cat-II/III), §73.72 advance notice, IAEA SSR-6, INFCIRC/225 Rev.5, DOE O 461.2, 10 CFR Part 110/810, 10 CFR 74, ANS-8 — and flags applicability against your shipment profile."
@@ -709,14 +709,14 @@ export default function PlutoniumShipmentRegMap() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
         {/* Header */}
         <div className="mb-8">
-          <Link href="/" className="text-sm text-slate-500 hover:text-slate-700">← All tools</Link>
+          <Link href="/" className="text-sm text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200">← All tools</Link>
           <div className="flex items-start gap-4 mt-3">
-            <div className="p-3 bg-indigo-100 rounded-lg">
-              <Atom className="w-7 h-7 text-indigo-700" />
+            <div className="p-3 bg-indigo-100 rounded-lg dark:bg-indigo-950/50">
+              <Atom className="w-7 h-7 text-indigo-700 dark:text-indigo-300" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-slate-900">Plutonium Shipment Regulatory Map</h1>
-              <p className="text-slate-600 mt-2 max-w-3xl">
+              <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">Plutonium Shipment Regulatory Map</h1>
+              <p className="text-slate-600 mt-2 max-w-3xl dark:text-slate-400">
                 A regulatory scoping tool — not a how-to. Answer six questions about a proposed
                 plutonium shipment and the tool will enumerate every NRC, DOT, DOE, and IAEA
                 regime that applies, with citations and a one-paragraph scope for each. Use the
@@ -732,7 +732,7 @@ export default function PlutoniumShipmentRegMap() {
         <Card className="mb-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <ClipboardList className="w-5 h-5 text-indigo-600" />
+              <ClipboardList className="w-5 h-5 text-indigo-600 dark:text-indigo-300" />
               Scoping questions
             </CardTitle>
           </CardHeader>
@@ -828,22 +828,22 @@ export default function PlutoniumShipmentRegMap() {
               </Field>
             </div>
 
-            <div className="flex items-center gap-3 mt-5 pt-5 border-t border-slate-200">
+            <div className="flex items-center gap-3 mt-5 pt-5 border-t border-slate-200 dark:border-slate-700">
               <Button variant="outline" size="sm" onClick={() => setS(INITIAL_SCENARIO)}>
                 <RotateCcw className="w-4 h-4 mr-2" /> Reset answers
               </Button>
-              <div className="text-sm text-slate-600 ml-auto flex flex-wrap items-center gap-2">
+              <div className="text-sm text-slate-600 ml-auto flex flex-wrap items-center gap-2 dark:text-slate-400">
                 {cat !== "unknown" && cat !== "below" && (
-                  <Badge className="bg-red-100 text-red-800 border-red-300">SNM Category: {cat}</Badge>
+                  <Badge className="bg-red-100 text-red-800 border-red-300 dark:bg-red-950/60 dark:text-red-200 dark:border-red-800">SNM Category: {cat}</Badge>
                 )}
                 {cat === "below" && (
-                  <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300">Below Cat-III formula threshold</Badge>
+                  <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800">Below Cat-III formula threshold</Badge>
                 )}
                 {isInternational(s) && (
-                  <Badge className="bg-teal-100 text-teal-800 border-teal-300">International shipment</Badge>
+                  <Badge className="bg-teal-100 text-teal-800 border-teal-300 dark:bg-teal-950/60 dark:text-teal-200 dark:border-teal-800">International shipment</Badge>
                 )}
                 {isFissile(s) === "yes" && (
-                  <Badge className="bg-pink-100 text-pink-800 border-pink-300">Fissile (CSI required)</Badge>
+                  <Badge className="bg-pink-100 text-pink-800 border-pink-300 dark:bg-pink-950/60 dark:text-pink-200 dark:border-pink-800">Fissile (CSI required)</Badge>
                 )}
               </div>
             </div>
@@ -852,17 +852,17 @@ export default function PlutoniumShipmentRegMap() {
 
         {/* Summary band */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
-          <SummaryTile label="Applies" count={counts.applies} tone="bg-red-100 text-red-800" />
-          <SummaryTile label="Likely applies" count={counts.likely} tone="bg-orange-100 text-orange-800" />
-          <SummaryTile label="Possibly applies" count={counts.possibly} tone="bg-amber-100 text-amber-800" />
-          <SummaryTile label="Not applicable" count={counts["not-applicable"]} tone="bg-emerald-100 text-emerald-800" />
-          <SummaryTile label="Awaiting answer" count={counts.unknown} tone="bg-slate-100 text-slate-700" />
+          <SummaryTile label="Applies" count={counts.applies} tone="bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-200" />
+          <SummaryTile label="Likely applies" count={counts.likely} tone="bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-200" />
+          <SummaryTile label="Possibly applies" count={counts.possibly} tone="bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-200" />
+          <SummaryTile label="Not applicable" count={counts["not-applicable"]} tone="bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200" />
+          <SummaryTile label="Awaiting answer" count={counts.unknown} tone="bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" />
         </div>
 
         {allUnknown && (
-          <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg flex gap-3">
-            <HelpCircle className="w-5 h-5 text-blue-700 mt-0.5 shrink-0" />
-            <div className="text-sm text-blue-900">
+          <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg flex gap-3 dark:bg-blue-950/40 dark:border-blue-900">
+            <HelpCircle className="w-5 h-5 text-blue-700 mt-0.5 shrink-0 dark:text-blue-300" />
+            <div className="text-sm text-blue-900 dark:text-blue-200">
               <strong>Conservative default:</strong> until you answer the scoping questions
               above, the map shows every regime as "possibly applies." That is intentional —
               a regulatory scoping tool should err toward over-inclusion, never toward
@@ -882,7 +882,7 @@ export default function PlutoniumShipmentRegMap() {
               <section key={d}>
                 <div className="flex items-center gap-2 mb-3">
                   <div className={`p-2 rounded ${meta.tone}`}><Icon className="w-5 h-5" /></div>
-                  <h2 className="text-xl font-semibold text-slate-900">{meta.label}</h2>
+                  <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">{meta.label}</h2>
                   <Badge variant="outline" className="ml-2">{items.length}</Badge>
                 </div>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -896,10 +896,10 @@ export default function PlutoniumShipmentRegMap() {
         </div>
 
         {/* Disclaimer */}
-        <div className="mt-10 p-5 bg-amber-50 border border-amber-200 rounded-lg">
+        <div className="mt-10 p-5 bg-amber-50 border border-amber-200 rounded-lg dark:bg-amber-950/40 dark:border-amber-900">
           <div className="flex gap-3">
-            <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-            <div className="text-sm text-amber-900">
+            <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5 dark:text-amber-300" />
+            <div className="text-sm text-amber-900 dark:text-amber-200">
               <strong>Scoping tool, not legal or compliance advice.</strong> Plutonium shipment
               compliance requires a licensed shipper, NRC- and DOT-approved package CoCs, a
               documented QA program (10 CFR 71 Subpart H), a Physical Security Plan accepted
@@ -911,8 +911,8 @@ export default function PlutoniumShipmentRegMap() {
         </div>
 
         {/* Related tools */}
-        <div className="mt-6 p-5 bg-white border border-slate-200 rounded-lg">
-          <h3 className="text-base font-semibold text-slate-900 mb-3 flex items-center gap-2">
+        <div className="mt-6 p-5 bg-white border border-slate-200 rounded-lg dark:bg-slate-900 dark:border-slate-700">
+          <h3 className="text-base font-semibold text-slate-900 mb-3 flex items-center gap-2 dark:text-slate-100">
             <BookOpen className="w-4 h-4" /> Related tools on this platform
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
@@ -934,7 +934,7 @@ export default function PlutoniumShipmentRegMap() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <Label className="text-xs font-medium text-slate-700 mb-1.5 block">{label}</Label>
+      <Label className="text-xs font-medium text-slate-700 mb-1.5 block dark:text-slate-300">{label}</Label>
       {children}
     </div>
   );
@@ -959,34 +959,34 @@ function RegCard({
       <CardContent className="p-5">
         <div className="flex items-start justify-between gap-3 mb-2">
           <div>
-            <div className="text-xs font-mono text-slate-500">{reg.citation}</div>
-            <h3 className="text-base font-semibold text-slate-900 mt-0.5 leading-snug">{reg.title}</h3>
+            <div className="text-xs font-mono text-slate-500 dark:text-slate-400">{reg.citation}</div>
+            <h3 className="text-base font-semibold text-slate-900 mt-0.5 leading-snug dark:text-slate-100">{reg.title}</h3>
           </div>
           <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded border whitespace-nowrap ${v.tone}`}>
             <VIcon className="w-3.5 h-3.5" /> {v.label}
           </span>
         </div>
-        <p className="text-sm text-slate-700 mt-2">{reg.scope}</p>
+        <p className="text-sm text-slate-700 mt-2 dark:text-slate-300">{reg.scope}</p>
         <div className="mt-3">
-          <div className="text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Headline obligations</div>
-          <ul className="text-sm text-slate-700 space-y-1 list-disc pl-5">
+          <div className="text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5 dark:text-slate-400">Headline obligations</div>
+          <ul className="text-sm text-slate-700 space-y-1 list-disc pl-5 dark:text-slate-300">
             {reg.obligations.map((o, i) => <li key={i}>{o}</li>)}
           </ul>
         </div>
         {verdict !== "unknown" && (
-          <div className="mt-3 pt-3 border-t border-slate-200">
-            <div className="text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1">Why this verdict</div>
-            <p className="text-sm text-slate-600">{why}</p>
+          <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700">
+            <div className="text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1 dark:text-slate-400">Why this verdict</div>
+            <p className="text-sm text-slate-600 dark:text-slate-400">{why}</p>
           </div>
         )}
         {reg.link && (
           <div className="mt-3">
             {reg.link.href.startsWith("/") ? (
-              <Link href={reg.link.href} className="inline-flex items-center gap-1 text-sm text-indigo-700 hover:underline">
+              <Link href={reg.link.href} className="inline-flex items-center gap-1 text-sm text-indigo-700 hover:underline dark:text-indigo-300">
                 {reg.link.label} <ExternalLink className="w-3.5 h-3.5" />
               </Link>
             ) : (
-              <a href={reg.link.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-indigo-700 hover:underline">
+              <a href={reg.link.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-indigo-700 hover:underline dark:text-indigo-300">
                 {reg.link.label} <ExternalLink className="w-3.5 h-3.5" />
               </a>
             )}
@@ -999,9 +999,9 @@ function RegCard({
 
 function RelatedLink({ href, title, desc }: { href: string; title: string; desc: string }) {
   return (
-    <Link href={href} className="block p-3 rounded border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 transition-colors">
-      <div className="text-sm font-medium text-slate-900">{title}</div>
-      <div className="text-xs text-slate-600 mt-0.5">{desc}</div>
+    <Link href={href} className="block p-3 rounded border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 transition-colors dark:border-slate-700 dark:hover:border-indigo-500 dark:hover:bg-indigo-950/30">
+      <div className="text-sm font-medium text-slate-900 dark:text-slate-100">{title}</div>
+      <div className="text-xs text-slate-600 mt-0.5 dark:text-slate-400">{desc}</div>
     </Link>
   );
 }
