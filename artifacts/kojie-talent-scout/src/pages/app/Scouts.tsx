@@ -12,10 +12,22 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import {
-  listScouts, createScout, getScout, getScoutWeights, listScoutRuns,
+  listScouts, createScout, getScout, getScoutWeights, getScoutBEM, listScoutRuns,
   createScoutRun, searchApolloForRun, listMessages,
-  type Scout,
+  type Scout, type BemCellCode,
 } from "@/lib/api";
+
+// Cell colour mapping. Individual cells take the brand teal family;
+// Environment cells take the gold family — visually reinforces Gilbert's
+// 2-axis split (Individual vs Environment).
+const BEM_CELL_COLOR: Record<BemCellCode, string> = {
+  K: "border-[#00c8a0]/40 text-[#00c8a0]",
+  C: "border-[#00c8a0]/60 text-[#00c8a0] bg-[#00c8a0]/10",
+  M: "border-[#00c8a0]/40 text-[#00c8a0]",
+  I: "border-[#d4a843]/30 text-[#d4a843]/70",
+  T: "border-[#d4a843]/40 text-[#d4a843]",
+  E: "border-[#d4a843]/40 text-[#d4a843]",
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Scouts page — list + create dialog + inline detail panel.
@@ -125,6 +137,10 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
     queryKey: ["scout-weights", scoutId],
     queryFn: () => getScoutWeights(scoutId),
   });
+  const bemQ = useQuery({
+    queryKey: ["scout-bem", scoutId],
+    queryFn: () => getScoutBEM(scoutId),
+  });
   const runsQ = useQuery({
     queryKey: ["scout-runs", scoutId],
     queryFn: () => listScoutRuns(scoutId).then((r) => r.runs),
@@ -216,6 +232,81 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
             <p className="text-[11px] text-muted-foreground/70 mt-3 leading-relaxed">{weightsQ.data.note}</p>
           )}
         </div>
+      </div>
+
+      {/* ── BEM Rubric — Gilbert (1978) Behavior Engineering Model ───────── */}
+      <div className="rounded-lg border border-border bg-card p-4">
+        <div className="flex items-baseline justify-between gap-3 flex-wrap mb-1">
+          <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+            <Activity className="w-3 h-3" />BEM Rubric · Gilbert (1978)
+          </h3>
+          <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/60">
+            Worthy Performance · 6-cell breakdown
+          </span>
+        </div>
+        {bemQ.isLoading ? (
+          <p className="text-xs text-muted-foreground"><Loader2 className="w-3 h-3 animate-spin inline mr-1.5" />Classifying tags…</p>
+        ) : !bemQ.data ? (
+          <p className="text-xs text-muted-foreground italic">BEM rubric unavailable for this scout.</p>
+        ) : (
+          <>
+            <div className="grid gap-2 sm:grid-cols-2 mt-3">
+              {bemQ.data.cells.map((cell) => {
+                const meta = bemQ.data!.cellMeta[cell];
+                const weight = bemQ.data!.cellWeights[cell];
+                const tagCount = bemQ.data!.perCellTagCount[cell] ?? 0;
+                const tags = bemQ.data!.perCellTags[cell] ?? [];
+                const isEnv = meta.axis === "environment";
+                return (
+                  <div
+                    key={cell}
+                    className={`rounded border p-2.5 ${BEM_CELL_COLOR[cell]} bg-card`}
+                    data-testid={`bem-cell-${cell}`}
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <div className="flex items-baseline gap-2 min-w-0">
+                        <span className="font-mono text-xs font-bold">{cell}</span>
+                        <span className="text-sm font-semibold text-foreground truncate">{meta.label}</span>
+                        <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/60 shrink-0">
+                          {isEnv ? "env" : "ind"}
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                        w {weight.toFixed(2)} · {tagCount} tag{tagCount === 1 ? "" : "s"}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground/80 mt-1 leading-snug">{meta.oneLiner}</p>
+                    {tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-1.5">
+                        {tags.slice(0, 8).map((t) => (
+                          <span key={t} className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-background/60 border border-border/60 text-foreground/80">
+                            {t}
+                          </span>
+                        ))}
+                        {tags.length > 8 && (
+                          <span className="text-[10px] font-mono text-muted-foreground/60">+{tags.length - 8}</span>
+                        )}
+                      </div>
+                    )}
+                    {tagCount === 0 && (
+                      <p className="text-[10px] font-mono italic text-muted-foreground/60 mt-1.5">
+                        {cell === "I"
+                          ? "Interview-only — cannot be inferred from a profile."
+                          : "Brief covers no signals in this cell."}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <p className="text-[11px] text-muted-foreground/70 mt-3 leading-relaxed">
+              {bemQ.data.note}
+            </p>
+            <p className="text-[10px] font-mono text-muted-foreground/50 mt-1.5 italic">
+              {bemQ.data.citation}
+            </p>
+          </>
+        )}
       </div>
 
       <div className="rounded-lg border border-border bg-card p-4">

@@ -30,6 +30,16 @@ import {
   applyFeedback,
   type FeedbackSignal,
 } from "../services/scoutScoring.js";
+import {
+  BEM_CELLS,
+  BEM_CELL_META,
+  DEFAULT_BEM_CELL_WEIGHTS,
+  asBemCellWeights,
+  asTagClassification,
+  classifyTags,
+  isClassificationFresh,
+  scoreCandidateBEM,
+} from "../services/bem.js";
 
 const router: IRouter = Router();
 
@@ -167,6 +177,9 @@ router.post("/recruiter/sequences", handle(async (req: Request, res: Response) =
   const parsed = parseSequenceCreate(req.body);
   if (!parsed.ok) { res.status(400).json({ error: "Invalid sequence", detail: parsed.error }); return; }
   const tags = extractTags(parsed.data.brief, parsed.data.requirements ?? null);
+  // Gilbert BEM rubric: classify every sequence tag into one of 6 cells at
+  // write time so search-time scoring is O(matches) not O(tags × patterns).
+  const { tagToCell } = classifyTags(tags);
   const [row] = await db
     .insert(recruiterSequencesTable)
     .values({
@@ -176,6 +189,8 @@ router.post("/recruiter/sequences", handle(async (req: Request, res: Response) =
       requirements: parsed.data.requirements ?? null,
       tagsJson: tags,
       weightsJson: {},
+      bemClassificationJson: tagToCell,
+      bemCellWeightsJson: DEFAULT_BEM_CELL_WEIGHTS,
       createdBy: actor(req),
     })
     .returning();
@@ -202,14 +217,17 @@ router.patch("/recruiter/sequences/:id", handle(async (req: Request, res: Respon
   if (parsed.data.brief !== undefined) updates.brief = parsed.data.brief;
   if (parsed.data.requirements !== undefined) updates.requirements = parsed.data.requirements ?? null;
   if (parsed.data.status !== undefined) updates.status = parsed.data.status;
-  // Re-extract tags if brief or requirements changed
+  // Re-extract tags if brief or requirements changed; re-classify into BEM
+  // cells in the same pass so the rubric stays in sync with the brief.
   if (parsed.data.brief !== undefined || parsed.data.requirements !== undefined) {
     const [existing] = await db.select().from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, id)).limit(1);
     if (!existing) { res.status(404).json({ error: "Not found" }); return; }
-    updates.tagsJson = extractTags(
+    const nextTags = extractTags(
       parsed.data.brief ?? existing.brief,
       parsed.data.requirements ?? existing.requirements,
     );
+    updates.tagsJson = nextTags;
+    updates.bemClassificationJson = classifyTags(nextTags).tagToCell;
   }
   const [row] = await db.update(recruiterSequencesTable).set(updates).where(eq(recruiterSequencesTable.id, id)).returning();
   if (!row) { res.status(404).json({ error: "Not found" }); return; }
@@ -224,6 +242,50 @@ router.delete("/recruiter/sequences/:id", handle(async (req: Request, res: Respo
   if (!row) { res.status(404).json({ error: "Not found" }); return; }
   console.info(JSON.stringify({ ts: new Date().toISOString(), type: "AUDIT", action: "scout.delete", actor: actor(req), sequenceId: id }));
   res.json({ deleted: id });
+}));
+
+// ── BEM rubric — Gilbert (1978) per-cell breakdown for the operator ────────
+router.get("/recruiter/sequences/:id/bem", handle(async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) { res.status(400).json({ error: "Bad id" }); return; }
+  const [row] = await db
+    .select({
+      tags: recruiterSequencesTable.tagsJson,
+      classification: recruiterSequencesTable.bemClassificationJson,
+      cellWeights: recruiterSequencesTable.bemCellWeightsJson,
+    })
+    .from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, id)).limit(1);
+  if (!row) { res.status(404).json({ error: "Not found" }); return; }
+  const tags = asTagList(row.tags);
+  // Honor cached classification ONLY when it covers every current tag.
+  // Legacy scouts (predating the column) or scouts where the tag-extractor
+  // drifted under the cached map fall back to a fresh classification so the
+  // UI never shows a stale or partial 6-cell breakdown.
+  const cached = asTagClassification(row.classification);
+  const classification = isClassificationFresh(tags, cached)
+    && Object.keys(cached).length > 0
+    ? cached
+    : classifyTags(tags).tagToCell;
+  const cellWeights = asBemCellWeights(row.cellWeights);
+  // Per-cell tag counts grouped from the classification — useful for the
+  // operator to see at a glance which dimensions the brief actually covers.
+  const perCellTagCount: Record<string, number> = { K: 0, C: 0, M: 0, I: 0, T: 0, E: 0 };
+  const perCellTags: Record<string, string[]> = { K: [], C: [], M: [], I: [], T: [], E: [] };
+  for (const t of tags) {
+    const cell = classification[t] ?? "K";
+    perCellTagCount[cell] = (perCellTagCount[cell] ?? 0) + 1;
+    perCellTags[cell]!.push(t);
+  }
+  res.json({
+    cells: BEM_CELLS,
+    cellMeta: BEM_CELL_META,
+    cellWeights,
+    classification,
+    perCellTagCount,
+    perCellTags,
+    citation: "Gilbert, T. F. (1978/2007). Human Competence: Engineering Worthy Performance. Pfeiffer/ISPI.",
+    note: "Each tag from your brief is classified into one of six BEM cells. Scoring multiplies per-cell matches by the cell weight; per-cell weights are operator-tunable. The Environmental Information (I) cell defaults to 0 because it cannot be reliably inferred from external profile data — interview required.",
+  });
 }));
 
 router.get("/recruiter/sequences/:id/weights", handle(async (req: Request, res: Response) => {
@@ -403,6 +465,15 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
   const people: any[] = Array.isArray(apolloJson?.people) ? apolloJson.people : [];
   const seqTags = asTagList(seq.tagsJson);
   const weights = asWeightMap(seq.weightsJson);
+  // BEM context — honor the cached classification, recomputing as a one-time
+  // fallback if this scout predates the column (legacy back-fill on read).
+  const bemCellWeights = asBemCellWeights(seq.bemCellWeightsJson);
+  const cachedClass = asTagClassification(seq.bemClassificationJson);
+  // Same freshness rule as /bem — don't score against a stale classification.
+  const seqClassification = isClassificationFresh(seqTags, cachedClass)
+    && Object.keys(cachedClass).length > 0
+    ? cachedClass
+    : classifyTags(seqTags).tagToCell;
 
   let draftsCreated = 0;
   for (const p of people) {
@@ -443,7 +514,10 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
       summary: p.summary ?? null,
       companyName: p.organization?.name ?? null,
     });
+    // Legacy flat score (kept for backwards compatibility with stored
+    // candidateScore column) AND Gilbert BEM breakdown (returned in response).
     const score = scoreCandidate(cTags, seqTags, weights);
+    const bem = scoreCandidateBEM(cTags, seqTags, weights, bemCellWeights, seqClassification);
     const subject = `${seq.roleTitle} — quick note from Kojie.works`;
     const bodyMd = [
       `Hi ${p.first_name ?? fullName.split(" ")[0]},`,
@@ -467,6 +541,18 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
       candidateScore: Math.round(score * 100),
       status: "draft",
     });
+    // Per-draft scoring audit — includes Gilbert BEM breakdown so the run's
+    // log shows WHY each candidate scored where they did, per cell.
+    console.info(JSON.stringify({
+      ts: new Date().toISOString(),
+      type: "AUDIT",
+      action: "draft.score",
+      sequenceId: seq.id, runId, contactId,
+      flatScore: score,
+      bemTotal: bem.total,
+      bemPerCellWeighted: bem.perCellWeighted,
+      bemPerCellMatches: bem.perCellMatches,
+    }));
     draftsCreated += 1;
   }
 

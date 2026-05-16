@@ -109,6 +109,28 @@ export async function getScoutWeights(id: number): Promise<{ tags: string[]; wei
   return jsonFetch(`recruiter/sequences/${id}/weights`);
 }
 
+// Gilbert BEM rubric breakdown for a scout. Returns the 6-cell taxonomy,
+// per-cell weights, per-tag classification, and citation/note for the UI.
+export type BemCellCode = "K" | "C" | "M" | "I" | "T" | "E";
+export interface ScoutBEM {
+  cells: BemCellCode[];
+  cellMeta: Record<BemCellCode, {
+    axis: "individual" | "environment";
+    dimension: "information" | "instrumentation" | "motivation";
+    label: string;
+    oneLiner: string;
+  }>;
+  cellWeights: Record<BemCellCode, number>;
+  classification: Record<string, BemCellCode>;
+  perCellTagCount: Record<BemCellCode, number>;
+  perCellTags: Record<BemCellCode, string[]>;
+  citation: string;
+  note: string;
+}
+export async function getScoutBEM(id: number): Promise<ScoutBEM> {
+  return jsonFetch(`recruiter/sequences/${id}/bem`);
+}
+
 export async function listScoutRuns(id: number): Promise<{ runs: ScoutRun[] }> {
   return jsonFetch(`recruiter/sequences/${id}/runs`);
 }

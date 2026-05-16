@@ -179,6 +179,13 @@ export const recruiterSequencesTable = pgTable("recruiter_sequences", {
   weightsJson: jsonb("weights_json").$type<Record<string, number>>().default({}).notNull(),
   // Source tags extracted from brief+requirements at create/update time.
   tagsJson: jsonb("tags_json").$type<string[]>().default([]).notNull(),
+  // Gilbert BEM rubric layer (Phase 1):
+  //   bemClassificationJson  : { tag → cell-code } cached at write time.
+  //   bemCellWeightsJson     : { K|C|M|I|T|E → weight } operator-tunable.
+  // Both default to {} on legacy rows; the route layer fills them from
+  // defaults on next update. Backwards compatible by construction.
+  bemClassificationJson: jsonb("bem_classification_json").$type<Record<string, string>>().default({}).notNull(),
+  bemCellWeightsJson: jsonb("bem_cell_weights_json").$type<Record<string, number>>().default({}).notNull(),
   status: text("status").notNull().default("active"), // active|paused|archived
   createdBy: text("created_by").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -264,7 +271,11 @@ export type InsertRecruiterOrg = z.infer<typeof insertRecruiterOrgSchema>;
 export type RecruiterOrg = typeof recruiterOrgsTable.$inferSelect;
 
 export const insertRecruiterSequenceSchema = createInsertSchema(recruiterSequencesTable)
-  .omit({ id: true, createdAt: true, updatedAt: true, weightsJson: true, tagsJson: true });
+  .omit({
+    id: true, createdAt: true, updatedAt: true,
+    weightsJson: true, tagsJson: true,
+    bemClassificationJson: true, bemCellWeightsJson: true,
+  });
 export type InsertRecruiterSequence = z.infer<typeof insertRecruiterSequenceSchema>;
 export type RecruiterSequence = typeof recruiterSequencesTable.$inferSelect;
 
