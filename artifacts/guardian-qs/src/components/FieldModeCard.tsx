@@ -20,7 +20,12 @@ export function FieldModeCard() {
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Hammer className="w-4 h-4 text-[#00c8a0]" aria-hidden />
-          <p className="text-sm font-bold text-foreground">Field Mode</p>
+          <div>
+            <p className="text-sm font-bold text-foreground">Field Mode</p>
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/70">
+              Field-readiness predicate · domain ontology
+            </p>
+          </div>
         </div>
         <button
           type="button"

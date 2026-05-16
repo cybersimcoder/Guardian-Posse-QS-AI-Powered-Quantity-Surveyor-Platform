@@ -19,10 +19,15 @@ export default function Roles() {
             <Users className="w-6 h-6 text-[#00c8a0]" aria-hidden />
             <h1 className="text-3xl font-cormorant font-semibold">Role Landings</h1>
           </div>
+          <p className="text-[10px] font-mono uppercase tracking-wider text-[#00c8a0]/80">
+            Actor node · Guardian QS domain ontology
+          </p>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
-            Pick a role to get a curated toolkit — daily calculators, the project-scoped
-            pages you live in, and a recommended workflow kit. {ROLE_COUNT} role
-            landings are configured.
+            Each role is a typed lens over the same 274-calculator surface —
+            daily calculators, project-scoped pages, and a recommended workflow
+            kit, resolved through the domain ontology so two engineers see the
+            same project differently without duplicating data.{" "}
+            {ROLE_COUNT} role landings are configured.
           </p>
         </header>
 

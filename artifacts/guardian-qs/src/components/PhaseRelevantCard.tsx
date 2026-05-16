@@ -65,7 +65,12 @@ export function PhaseRelevantCard({ projectId }: { projectId: string }) {
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <CalendarClock className="w-4 h-4 text-[#00c8a0]" aria-hidden />
-          <p className="text-sm font-bold text-foreground">Phase-Relevant Calculators</p>
+          <div>
+            <p className="text-sm font-bold text-foreground">Phase-Relevant Calculators</p>
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/70">
+              Lifecycle-phase node · domain ontology
+            </p>
+          </div>
         </div>
         {data?.activePhase && (
           <span

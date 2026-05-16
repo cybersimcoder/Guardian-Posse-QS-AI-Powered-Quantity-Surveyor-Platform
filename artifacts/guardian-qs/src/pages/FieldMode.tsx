@@ -80,11 +80,16 @@ export default function FieldMode() {
               {online ? "Online" : "Offline"}
             </div>
           </div>
+          <p className="text-[10px] font-mono uppercase tracking-wider text-[#00c8a0]/80">
+            Field-readiness predicate · Guardian QS domain ontology
+          </p>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
-            A curated subset of <span className="font-mono">{FIELD_MODE_COUNT}</span>{" "}
-            calculators verified to run entirely on-device — pure math, ≤5 inputs, no
-            uploads required. Safe for nuclear vaults, remote sites, and crew tablets
-            with intermittent connectivity. Each entry's inclusion rationale is in the
+            The <span className="font-mono">field-ready</span> predicate of the
+            domain ontology, materialized: a curated subset of{" "}
+            <span className="font-mono">{FIELD_MODE_COUNT}</span> calculators
+            verified to run entirely on-device — pure math, ≤5 inputs, no uploads
+            required. Safe for nuclear vaults, remote sites, and crew tablets with
+            intermittent connectivity. Each entry's inclusion rationale is in the
             catalog (audit-trail honest).
           </p>
         </header>

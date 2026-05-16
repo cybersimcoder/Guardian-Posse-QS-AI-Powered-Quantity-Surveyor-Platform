@@ -1154,11 +1154,31 @@ export default function ProjectDetail() {
       {/* ── 3-Week Look-Ahead ─────────────────────────────────────────── */}
       <LookAheadPanel projectId={id!} />
 
-      {/* ── Kojie Tools — Calculator Launch Panel ────────────────────── */}
-      <PinnedCalculatorsCard projectId={id!} />
-      <PhaseRelevantCard projectId={id!} />
-      <WorkflowKitsCard projectId={id!} />
-      <FieldModeCard />
+      {/* ── Domain Ontology — typed knowledge layer over the 274 calcs ── */}
+      <section className="space-y-3" aria-labelledby="domain-ontology-heading">
+        <header className="flex items-baseline justify-between gap-3 flex-wrap pt-2">
+          <div>
+            <h2
+              id="domain-ontology-heading"
+              className="text-xl font-display font-bold text-foreground"
+            >
+              Domain Ontology
+            </h2>
+            <p className="text-xs text-muted-foreground leading-relaxed max-w-2xl mt-1">
+              The typed knowledge layer over the 274 mirrored calculators —
+              pins, lifecycle phases, workflow kits, and field-readiness all
+              resolve against the same project ontology.
+            </p>
+          </div>
+          <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/70 shrink-0">
+            Pins · Phases · Kits · Field
+          </span>
+        </header>
+        <PinnedCalculatorsCard projectId={id!} />
+        <PhaseRelevantCard projectId={id!} />
+        <WorkflowKitsCard projectId={id!} />
+        <FieldModeCard />
+      </section>
 
       <KojieToolsPanel projectId={id!} projectName={project?.name ?? ""} />
 

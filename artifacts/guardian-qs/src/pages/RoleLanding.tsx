@@ -80,7 +80,7 @@ export default function RoleLanding() {
             className="text-[10px] font-mono uppercase tracking-wider"
             style={{ color: role.color }}
           >
-            Role · {role.shortName}
+            Role · {role.shortName} · Actor node in the domain ontology
           </p>
           <h1 className="text-3xl font-cormorant font-semibold">{role.name}</h1>
           <p className="text-sm font-medium text-foreground/80">{role.tagline}</p>
