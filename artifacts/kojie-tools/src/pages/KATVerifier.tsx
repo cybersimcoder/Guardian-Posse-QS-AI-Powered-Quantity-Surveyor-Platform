@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { FileCheck2, Download, ShieldCheck, AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
+import { FileCheck2, Download, ShieldCheck, AlertTriangle, CheckCircle2, XCircle, Upload } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import {
   ALL_SPECS, KEM_SPECS, SIG_SPECS,
@@ -12,8 +12,8 @@ const card = "#0f1316";
 const cardDeep = "#0a0d10";
 const border = "rgba(255,255,255,0.07)";
 const fg = "#eef2f6";
-const muted = "rgba(255,255,255,0.78)";
-const mutedHi = "rgba(255,255,255,0.88)";
+const muted = "rgba(255,255,255,0.92)";
+const mutedHi = "rgba(255,255,255,0.96)";
 const teal = "#00c8a0";
 const gold = "#d4a843";
 const violet = "#a78bfa";
@@ -29,9 +29,43 @@ function downloadText(filename: string, mime: string, text: string) {
 
 function specKey(s: AnySpec) { return `${s.family}|${s.paramSet}`; }
 
+const MAX_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MiB — real CAVP .rsp files are tens of KB; cap protects against pasted blobs
+const ALLOWED_EXTS = [".rsp", ".txt"];
+
 export default function KATVerifier() {
   const [specSel, setSpecSel] = useState<string>(specKey(KEM_SPECS[1])); // ML-KEM-768
   const [text, setText] = useState<string>("");
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  function handleFile(file: File | undefined | null) {
+    setUploadError(null);
+    if (!file) return;
+    const lower = file.name.toLowerCase();
+    if (!ALLOWED_EXTS.some(ext => lower.endsWith(ext))) {
+      setUploadError(`Refused "${file.name}" — only ${ALLOWED_EXTS.join(", ")} files are accepted. The verifier expects a NIST CAVP-style Known-Answer-Test response file.`);
+      return;
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setUploadError(`Refused "${file.name}" — file is ${(file.size / 1024).toFixed(0)} KiB, exceeds the ${(MAX_UPLOAD_BYTES / 1024 / 1024).toFixed(0)} MiB safety cap. CAVP .rsp files are tens of KiB; if yours is larger, paste only the relevant block.`);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => setUploadError(`Could not read "${file.name}". The browser returned a FileReader error.`);
+    reader.onload = () => {
+      const result = reader.result;
+      if (typeof result !== "string") {
+        setUploadError(`"${file.name}" did not decode as UTF-8 text. CAVP .rsp files are plain text.`);
+        return;
+      }
+      // Reject obvious binary by sniffing for NUL bytes — .rsp is plain text only
+      if (result.indexOf("\u0000") !== -1) {
+        setUploadError(`"${file.name}" contains binary (NUL) bytes. Refused — CAVP .rsp files are plain text.`);
+        return;
+      }
+      setText(result);
+    };
+    reader.readAsText(file);
+  }
 
   const spec = ALL_SPECS.find(s => specKey(s) === specSel);
   const specError = spec === undefined
@@ -115,7 +149,7 @@ export default function KATVerifier() {
               FIPS 203/204/205 KAT Structural Verifier
             </h1>
           </div>
-          <p style={{ color: muted, fontSize: 15, lineHeight: 1.55, margin: "0 0 22px", maxWidth: 920 }}>
+          <p style={{ color: muted, fontSize: 16, lineHeight: 1.6, margin: "0 0 22px", maxWidth: 920 }}>
             Paste a NIST CAVP <code style={{ color: gold }}>.rsp</code>-format Known-Answer-Test file emitted by your ML-KEM / ML-DSA / SLH-DSA implementation under test. The
             verifier checks <strong>structural conformance</strong> against FIPS 203 §8 / FIPS 204 §4 / FIPS 205 §11: every mandatory field present, every hex string
             well-formed, every byte length exactly matches the spec, sequential <code>count</code>, and the FIPS 203 §7.1
@@ -137,13 +171,33 @@ export default function KATVerifier() {
               </select>
             </label>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                <label style={{ ...btnGhost, display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
+                  <Upload style={{ width: 14, height: 14 }} aria-hidden="true" />
+                  Upload .rsp
+                  <input
+                    type="file"
+                    accept=".rsp,.txt,text/plain"
+                    onChange={e => { handleFile(e.target.files?.[0]); e.target.value = ""; }}
+                    style={{ position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none" }}
+                    aria-label="Upload a CAVP .rsp Known-Answer-Test file"
+                  />
+                </label>
                 <button onClick={loadDemo} disabled={!spec} style={btnGhost}>Load synthetic demo{spec ? ` for ${spec.paramSet}` : ""}</button>
-                <button onClick={() => setText("")} style={btnGhost}>Clear</button>
+                <button onClick={() => { setText(""); setUploadError(null); }} style={btnGhost}>Clear</button>
                 <span style={{ flex: 1 }} />
                 <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 11, color: muted }}>{spec ? spec.cite : "—"}</span>
               </div>
-              <div style={{ fontSize: 12, color: muted, lineHeight: 1.4 }}>
+              {uploadError && (
+                <div role="alert" style={{ background: "rgba(239,68,68,0.10)", border: "1px solid rgba(239,68,68,0.45)", borderRadius: 8, padding: "8px 10px", color: danger, fontSize: 13 }}>
+                  <AlertTriangle style={{ width: 14, height: 14, display: "inline-block", verticalAlign: "-2px", marginRight: 6 }} aria-hidden="true" />
+                  {uploadError}
+                </div>
+              )}
+              <div style={{ fontSize: 12, color: muted, lineHeight: 1.5 }}>
+                <strong style={{ color: mutedHi }}>File handling:</strong> upload is read entirely in your browser using <code style={{ color: gold }}>FileReader.readAsText</code> — nothing is sent to a server. Accepted extensions: <code>.rsp</code>, <code>.txt</code>. Max size 2 MiB. Binary files and files containing NUL bytes are rejected.
+              </div>
+              <div style={{ fontSize: 13, color: muted, lineHeight: 1.5 }}>
                 Demo fixtures use zero-filled hex at the correct byte lengths so you can see the verifier work end-to-end. They are <strong>not</strong> real cryptographic test vectors.
               </div>
             </div>
@@ -162,7 +216,7 @@ export default function KATVerifier() {
           />
 
           {specError && (
-            <div role="alert" style={{ background: "rgba(239,68,68,0.10)", border: "1px solid rgba(239,68,68,0.45)", borderRadius: 10, padding: 14, color: danger, fontSize: 13.5, marginBottom: 14 }}>
+            <div role="alert" style={{ background: "rgba(239,68,68,0.10)", border: "1px solid rgba(239,68,68,0.45)", borderRadius: 10, padding: 14, color: danger, fontSize: 14.5, marginBottom: 14 }}>
               <AlertTriangle style={{ width: 16, height: 16, display: "inline-block", verticalAlign: "-3px", marginRight: 6 }} aria-hidden="true" />
               {specError}
             </div>
@@ -189,7 +243,7 @@ export default function KATVerifier() {
                     Structural conformance: {report.conformant ? "PASS" : "FAIL"}
                   </strong>
                 </div>
-                <div style={{ color: mutedHi, fontSize: 13.5, lineHeight: 1.5 }}>
+                <div style={{ color: mutedHi, fontSize: 14.5, lineHeight: 1.5 }}>
                   {report.recordCount} record{report.recordCount === 1 ? "" : "s"} parsed · {report.passed} checks passed · {report.warned} warnings · <strong style={{ color: report.failed > 0 ? danger : teal }}>{report.failed} failures</strong>.
                   {!report.conformant && " Each failure is listed below with its record index, count, field, and the FIPS-spec rule violated."}
                 </div>
@@ -209,7 +263,7 @@ export default function KATVerifier() {
                   <ShieldCheck style={{ width: 18, height: 18, color: teal }} aria-hidden="true" />
                   <strong style={{ fontFamily: "'Space Mono', monospace", color: teal, letterSpacing: "0.08em", textTransform: "uppercase", fontSize: 13 }}>Honest disclosures</strong>
                 </div>
-                <ul style={{ margin: 0, paddingLeft: 18, color: mutedHi, fontSize: 13.5, lineHeight: 1.55 }}>
+                <ul style={{ margin: 0, paddingLeft: 18, color: mutedHi, fontSize: 14.5, lineHeight: 1.55 }}>
                   {report.flags.map(f => <li key={f}>{f}</li>)}
                 </ul>
               </div>

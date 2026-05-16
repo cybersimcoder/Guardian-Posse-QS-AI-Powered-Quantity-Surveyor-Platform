@@ -12,8 +12,8 @@ const card = "#0f1316";
 const cardDeep = "#0a0d10";
 const border = "rgba(255,255,255,0.07)";
 const fg = "#eef2f6";
-const muted = "rgba(255,255,255,0.78)";
-const mutedHi = "rgba(255,255,255,0.88)";
+const muted = "rgba(255,255,255,0.92)";
+const mutedHi = "rgba(255,255,255,0.96)";
 const teal = "#00c8a0";
 const gold = "#d4a843";
 const violet = "#a78bfa";
@@ -116,7 +116,7 @@ export default function HNDLAdversaryCost() {
               HNDL Adversary Cost Model
             </h1>
           </div>
-          <p style={{ color: muted, fontSize: 15, lineHeight: 1.55, margin: "0 0 22px", maxWidth: 920 }}>
+          <p style={{ color: muted, fontSize: 16, lineHeight: 1.6, margin: "0 0 22px", maxWidth: 920 }}>
             Quantitative Harvest-Now-Decrypt-Later risk: given a captured ciphertext, what would it cost an adversary to break it once a fault-tolerant quantum computer is
             available, and is that year still inside your data-confidentiality window? Anchored to Gidney &amp; Ekerå 2021 (RSA factoring) and Roetteler-Naehrig-Svore-Lauter
             2017 (ECDLP). Every number cites the source paper and surfaces the assumption stack.

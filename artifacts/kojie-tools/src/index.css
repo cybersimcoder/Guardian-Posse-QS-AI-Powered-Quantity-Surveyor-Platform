@@ -358,6 +358,21 @@ html { scroll-padding-top: var(--bars-h); }
   box-shadow: 0 2px 8px rgba(0,0,0,0.10), 0 1px 3px rgba(0,0,0,0.07);
 }
 
+/* ── Dark dropdown options ───────────────────────────────────────────────
+   The native <option> popup uses OS/browser defaults — typically white on dark
+   themes. Force dark styling on the default (dark) theme; light theme is
+   overridden below to restore the white popup. */
+select option,
+select optgroup {
+  background-color: #0f1316;
+  color: #eef2f6;
+}
+.light select option,
+.light select optgroup {
+  background-color: #ffffff;
+  color: #111111;
+}
+
 /* ── Input fields: clean white with visible border ──────────────────────── */
 .light input[type="text"],
 .light input[type="number"],

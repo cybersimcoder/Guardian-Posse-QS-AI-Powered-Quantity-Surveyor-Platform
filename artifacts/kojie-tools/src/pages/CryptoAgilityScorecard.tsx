@@ -8,8 +8,8 @@ const card = "#0f1316";
 const cardDeep = "#0a0d10";
 const border = "rgba(255,255,255,0.07)";
 const fg = "#eef2f6";
-const muted = "rgba(255,255,255,0.78)";
-const mutedHi = "rgba(255,255,255,0.88)";
+const muted = "rgba(255,255,255,0.92)";
+const mutedHi = "rgba(255,255,255,0.96)";
 const teal = "#00c8a0";
 const gold = "#d4a843";
 const violet = "#a78bfa";
@@ -128,7 +128,7 @@ export default function CryptoAgilityScorecard() {
               Crypto-Agility Scorecard
             </h1>
           </div>
-          <p style={{ color: muted, fontSize: 15, lineHeight: 1.55, margin: "0 0 8px", maxWidth: 920 }}>
+          <p style={{ color: muted, fontSize: 16, lineHeight: 1.6, margin: "0 0 8px", maxWidth: 920 }}>
             Score your organisation's PQC migration readiness across {DIMENSIONS.length} dimensions drawn from NIST IR 8547 IPD §3 (crypto-agility properties),
             NCCoE NIST SP 1800-38B (Migration to PQC), CISA Quantum-Readiness, and ENISA 2021. Five maturity levels per dimension with <em>concrete, observable</em> indicators —
             no vague "do you do X?" questions.

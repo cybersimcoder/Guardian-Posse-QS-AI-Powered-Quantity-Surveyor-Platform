@@ -28,8 +28,8 @@ const card = "#0f1316";
 const cardDeep = "#0a0d10";
 const border = "rgba(255,255,255,0.07)";
 const fg = "#eef2f6";
-const muted = "rgba(255,255,255,0.78)";
-const mutedHi = "rgba(255,255,255,0.88)";
+const muted = "rgba(255,255,255,0.92)";
+const mutedHi = "rgba(255,255,255,0.96)";
 const teal = "#00c8a0";
 const gold = "#d4a843";
 const violet = "#a78bfa";
@@ -278,7 +278,7 @@ export default function PQCMigrationRoadmap() {
               PQC Migration Roadmap
             </h1>
           </div>
-          <p style={{ color: muted, fontSize: 15, lineHeight: 1.55, margin: "0 0 8px", maxWidth: 880 }}>
+          <p style={{ color: muted, fontSize: 16, lineHeight: 1.6, margin: "0 0 8px", maxWidth: 880 }}>
             Sequences your OT cryptographic inventory into four migration waves bounded by the NSA CNSA 2.0
             milestones (2027 prefer, 2030 software/network exclusive, 2033 hardware exclusive),
             OMB M-23-02 inventory cadence, and NIST IR 8547 deprecation/disallow dates.

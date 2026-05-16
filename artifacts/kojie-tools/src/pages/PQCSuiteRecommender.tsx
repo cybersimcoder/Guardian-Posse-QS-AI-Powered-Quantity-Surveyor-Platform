@@ -12,8 +12,8 @@ const card = "#0f1316";
 const cardDeep = "#0a0d10";
 const border = "rgba(255,255,255,0.07)";
 const fg = "#eef2f6";
-const muted = "rgba(255,255,255,0.78)";
-const mutedHi = "rgba(255,255,255,0.88)";
+const muted = "rgba(255,255,255,0.92)";
+const mutedHi = "rgba(255,255,255,0.96)";
 const teal = "#00c8a0";
 const gold = "#d4a843";
 const violet = "#a78bfa";
@@ -126,7 +126,7 @@ export default function PQCSuiteRecommender() {
               PQC Hybrid Suite Recommender
             </h1>
           </div>
-          <p style={{ color: muted, fontSize: 15, lineHeight: 1.55, margin: "0 0 22px", maxWidth: 920 }}>
+          <p style={{ color: muted, fontSize: 16, lineHeight: 1.6, margin: "0 0 22px", maxWidth: 920 }}>
             Rank classical, hybrid, and pure-PQC suites against your <em>actual</em> bandwidth, latency, regime, and hardware constraints. Uses canonical FIPS 203/204/205 byte
             sizes and the same handshake model as <a href="/pqc-bandwidth" style={{ color: teal }}>/pqc-bandwidth</a>. Hard-failed suites are surfaced (not hidden) so you can
             see exactly which constraint they tripped on — that is the HONESTY rule.

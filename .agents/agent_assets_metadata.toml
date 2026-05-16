@@ -318,6 +318,42 @@ uri = "file://artifacts/guardian-qs/public/nuclear-datacenter-hero.png"
 type = "image"
 title = "nuclear data center hero"
 
+[[generated]]
+id = "Vl_pVFeHF1k1IJ0eke4ro"
+uri = "file://attached_assets/generated_images/editorial_dark_themed_hero_f18d.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "bVLD5w4rz-ODLl6wJwi83"
+uri = "file://attached_assets/generated_images/editorial_dark_themed_hero_87ca.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "PslTSJ7seomkmkXV0zIz0"
+uri = "file://attached_assets/generated_images/editorial_dark_themed_hero_a2d4.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "39uUfeufm3uWZ9jR5b8w1"
+uri = "file://attached_assets/generated_images/editorial_dark_themed_hero_168b.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "lt-Z2puQsZYhKUxi4DIfH"
+uri = "file://attached_assets/generated_images/editorial_dark_themed_hero_bfde.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "g73qTt-5eEh9zPp-_1RNg"
+uri = "file://attached_assets/generated_images/editorial_dark_themed_hero_acb0.png"
+type = "image"
+title = "generated_image"
+
 [[outputs]]
 id = "4ZbGlFAvrDV0xRBmd7ig8"
 uri = "file://exports/linkedin-post.md"

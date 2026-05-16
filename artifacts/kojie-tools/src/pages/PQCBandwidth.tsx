@@ -12,8 +12,8 @@ const card = "#0f1316";
 const cardDeep = "#0a0d10";
 const border = "rgba(255,255,255,0.07)";
 const fg = "#eef2f6";
-const muted = "rgba(255,255,255,0.78)";
-const mutedHi = "rgba(255,255,255,0.88)";
+const muted = "rgba(255,255,255,0.92)";
+const mutedHi = "rgba(255,255,255,0.96)";
 const teal = "#00c8a0";
 const gold = "#d4a843";
 const violet = "#a78bfa";
@@ -130,7 +130,7 @@ export default function PQCBandwidth() {
               PQC Bandwidth & Latency Impact
             </h1>
           </div>
-          <p style={{ color: muted, fontSize: 15, lineHeight: 1.55, margin: "0 0 8px", maxWidth: 920 }}>
+          <p style={{ color: muted, fontSize: 16, lineHeight: 1.6, margin: "0 0 8px", maxWidth: 920 }}>
             Quantifies the wire-level impact of FIPS 203 / 204 / 205 on TLS 1.3, IKEv2, and raw OT protocols.
             All algorithm sizes are taken directly from the standards (FIPS 203 Table 3, FIPS 204/205 Table 1) — no rounding.
             Protocol envelopes are derived from RFC 8446 / RFC 7296 with explicit per-message line items.
