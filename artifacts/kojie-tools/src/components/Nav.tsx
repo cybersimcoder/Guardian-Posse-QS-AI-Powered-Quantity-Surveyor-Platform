@@ -47,6 +47,7 @@ export const CATEGORIES = [
       { label: "50.59 Change Screener",    path: "/cfr-5059-screener",             desc: "10 CFR 50.59 — 8-criterion LAR vs. NLAR evaluation" },
       { label: "NFPA 72 Detector Spacing", path: "/nfpa72-detector-spacing",        desc: "Spot heat & smoke — NFPA 72 Table 17.6.3.5.1 · 10 CFR 50 App. R" },
       { label: "Confined Space Classifier", path: "/confined-space-classifier",     desc: "OSHA 1910.146 — PRCS vs. NPCS · atmospheric monitoring · permit checklist" },
+      { label: "Plutonium Shipment Reg Map", path: "/plutonium-shipment-regulatory-map", desc: "6-question scoping tool · 10 CFR 71 · 49 CFR 173 · 10 CFR 73.20/25/26/27 (Cat-I) · §73.67 (Cat-II/III) · §73.72 advance notice · IAEA SSR-6 · INFCIRC/225 · DOE O 461.1C/461.2 · 10 CFR 110/810 · 10 CFR 74 · ANS-8" },
     ],
   },
   {
