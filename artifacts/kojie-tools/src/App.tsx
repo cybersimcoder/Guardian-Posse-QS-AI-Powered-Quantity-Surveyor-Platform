@@ -193,6 +193,7 @@ import MarsSimLanding from "@/pages/MarsSimLanding";
 import GroundwaterDoseModel from "@/pages/GroundwaterDoseModel";
 import DecomCostEstimate from "@/pages/DecomCostEstimate";
 import CFR5059Screener from "@/pages/CFR5059Screener";
+import PlutoniumShipmentRegMap from "@/pages/PlutoniumShipmentRegMap";
 import NFPA72DetectorSpacing from "@/pages/NFPA72DetectorSpacing";
 import ConfinedSpaceClassifier from "@/pages/ConfinedSpaceClassifier";
 import WellheadGasToPower from "@/pages/WellheadGasToPower";
@@ -350,6 +351,7 @@ function Router() {
           <Route path="/nfpa72-detector-spacing" component={NFPA72DetectorSpacing} />
           <Route path="/confined-space-classifier" component={ConfinedSpaceClassifier} />
           <Route path="/transport-index-calculator" component={TransportIndexCalculator} />
+          <Route path="/plutonium-shipment-regulatory-map" component={PlutoniumShipmentRegMap} />
           <Route path="/respiratory-protection-advisor" component={RespiratoryProtectionAdvisor} />
           <Route path="/blog" component={BlogList} />
           <Route path="/blog/:slug" component={BlogPost} />
