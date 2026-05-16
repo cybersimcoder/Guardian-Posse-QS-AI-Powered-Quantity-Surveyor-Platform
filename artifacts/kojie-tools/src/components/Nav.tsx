@@ -276,7 +276,7 @@ export const CATEGORIES = [
       { label: "Harmonic THD (IEEE 519)",    path: "/harmonic-thd",      href: "/autospec/harmonic-thd",     desc: "VFD harmonic current distortion · TDD vs IEEE 519 limits" },
       { label: "Acceleration Time",          path: "/accel-time",        href: "/autospec/accel-time",       desc: "Motor run-up time from WK² · breakdown torque · load torque curve" },
       { label: "Panel Heat Dissipation",     path: "/panel-heat",        href: "/autospec/panel-heat",       desc: "NEMA 12 enclosure Qgen → ΔT rise · fan or A/C sizing (Hoffman method)" },
-      { label: "PID Loop Tuning",            path: "/pid-tuning",        href: "/autospec/pid-tuning",       desc: "FOPDT step test → Z-N · Cohen-Coon · IMC · SIMC · DCS/PLC parameter translation" },
+      { label: "PID Loop Tuning",            path: "/autospec/pid-tuning",        href: "/autospec/pid-tuning",       desc: "FOPDT step test → Z-N · Cohen-Coon · IMC · SIMC · DCS/PLC parameter translation" },
       { label: "Control Valve Cv Sizing",    path: "/control-valve-cv",  href: "/autospec/control-valve-cv", desc: "ANSI/ISA 75.01 liquid · gas · steam · choked flow detection · standard Cv selection" },
       { label: "SIL / PFD Calculator",       path: "/sil-pfd",           href: "/autospec/sil-pfd",          desc: "ISA-61511 PFDavg · 1oo1/1oo2/2oo3 voting · RRF · IEC 61511 architectural constraints" },
       { label: "LOPA Calculator",            path: "/lopa",              href: "/autospec/lopa",             desc: "ISA-61511 §9/§10 layers of protection · IPL credits · SIL demand rate determination" },
@@ -292,6 +292,7 @@ export const CATEGORIES = [
     fullLabel: "Cybersecurity & Network Security",
     twoCol: false,
     tools: [
+      { label: "PQC Inventory & Math-Map",   path: "/pqc-inventory",          desc: "OT/SCADA crypto inventory · Shor/Grover quantum risk · NIST PQC replacement (ML-KEM/ML-DSA/SLH-DSA) · HNDL score · CBOM 1.6 export" },
       { label: "CVSS v3.1 Calculator",       path: "/cvss-calculator",        desc: "Base · temporal · environmental score → severity rating · CVSS vector string" },
       { label: "Password Entropy",           path: "/password-entropy",       desc: "Bits of entropy · crack time estimate · charset analysis · strength tier" },
       { label: "NIST 800-171 Tracker",       path: "/nist-800-171",           desc: "110 controls · compliant/partial/non-compliant status · gap report" },
@@ -548,25 +549,27 @@ export default function Nav() {
                 <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${activeCategory === "pro" ? "rotate-180" : ""}`} />
               </button>
               {activeCategory === "pro" && (
-                <div className="absolute top-full mt-1.5 w-72 right-0 rounded-xl border border-primary/30 bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-50">
-                  <div className="px-3 pt-3 pb-1">
+                <div className="absolute top-full mt-1.5 w-[640px] max-w-[calc(100vw-24px)] right-0 rounded-xl border border-primary/30 bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-50">
+                  <div className="px-3 pt-3 pb-2">
                     <p className="text-[13px] font-mono text-zinc-400 uppercase tracking-widest px-2 pb-2 border-b border-border mb-2">
                       Pro Tools · {PRO_TOOLS.length} premium calculators
                     </p>
-                    {PRO_TOOLS.map(tool => (
-                      <button
-                        key={tool.path}
-                        onClick={() => navigate(tool.path)}
-                        className={`w-full text-left px-3 py-2 rounded-lg transition-all mb-0.5 ${
-                          isToolActive(tool.path)
-                            ? "bg-white/8"
-                            : "hover:bg-muted/60"
-                        }`}
-                      >
-                        <div className="text-xs font-semibold text-white leading-tight">{tool.label}</div>
-                        <div className="text-[13px] text-zinc-300 mt-0.5 leading-tight opacity-80">{tool.desc}</div>
-                      </button>
-                    ))}
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 max-h-[70vh] overflow-y-auto">
+                      {PRO_TOOLS.map(tool => (
+                        <button
+                          key={tool.path}
+                          onClick={() => navigate(tool.path)}
+                          className={`text-left px-3 py-2 rounded-lg transition-all ${
+                            isToolActive(tool.path)
+                              ? "bg-white/8"
+                              : "hover:bg-muted/60"
+                          }`}
+                        >
+                          <div className="text-xs font-semibold text-white leading-tight">{tool.label}</div>
+                          <div className="text-[13px] text-zinc-300 mt-0.5 leading-tight opacity-80">{tool.desc}</div>
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
