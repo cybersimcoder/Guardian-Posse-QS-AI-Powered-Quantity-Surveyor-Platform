@@ -609,6 +609,9 @@ importers:
       '@workspace/i18n':
         specifier: workspace:*
         version: link:../../lib/i18n
+      '@workspace/kojie-tools':
+        specifier: workspace:*
+        version: link:../kojie-tools
       '@workspace/object-storage-web':
         specifier: workspace:*
         version: link:../../lib/object-storage-web

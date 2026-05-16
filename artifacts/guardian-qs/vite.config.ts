@@ -32,10 +32,29 @@ export default defineConfig({
       : []),
   ],
   resolve: {
-    alias: {
-      "@": path.resolve(import.meta.dirname, "src"),
-      "@assets": path.resolve(import.meta.dirname, "..", "..", "attached_assets"),
-    },
+    // Importer-aware alias: kojie-tools page components re-exported via
+    // @workspace/kojie-tools/pages contain bare `@/...` imports that must
+    // resolve to kojie-tools/src, not guardian-qs/src. We inspect the
+    // importer path and route accordingly. All other `@/...` imports
+    // (i.e. originating in guardian-qs source) resolve as before.
+    alias: [
+      {
+        find: /^@\/(.*)$/,
+        replacement: "$1",
+        customResolver(source, importer) {
+          const target = importer && importer.includes(`${path.sep}artifacts${path.sep}kojie-tools${path.sep}`)
+            ? path.resolve(import.meta.dirname, "..", "kojie-tools", "src", source)
+            : path.resolve(import.meta.dirname, "src", source);
+          return this.resolve(target, importer, { skipSelf: true }).then(
+            (resolved) => resolved || { id: target },
+          );
+        },
+      },
+      {
+        find: "@assets",
+        replacement: path.resolve(import.meta.dirname, "..", "..", "attached_assets"),
+      },
+    ],
     dedupe: ["react", "react-dom"],
   },
   root: path.resolve(import.meta.dirname),

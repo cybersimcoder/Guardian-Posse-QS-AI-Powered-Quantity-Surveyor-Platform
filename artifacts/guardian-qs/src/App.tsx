@@ -87,6 +87,14 @@ import Careers from "@/pages/careers";
 import RecruitingModeration from "@/pages/recruiting-moderation";
 import MonthlyReport from "@/pages/project/monthly-report";
 import NotFound from "@/pages/not-found";
+import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
+
+// Surface the parity number once at module load — HONESTY rule: if the
+// mirror script regenerates fewer routes than expected, this is the
+// canonical place a developer sees the count.
+if (typeof console !== "undefined") {
+  console.info(`[guardian-qs] Mirroring ${CALC_ROUTE_COUNT} kojie-tools calculator routes under /calc/*`);
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -199,7 +207,13 @@ function Router() {
         <Route path="/careers" component={Careers} />
         <Route path="/recruiting-moderation" component={RecruitingModeration} />
         <Route path="/admin" component={AdminPanel} />
-        
+
+        {/* Mirrored kojie-tools calculator routes — full parity, /calc/* prefix.
+            Wrapped in a Route with explicit /calc/:rest* matcher so it only
+            handles /calc/* URLs; otherwise wouter's <Switch> would treat the
+            path-less <CalcRoutes /> as a catch-all and suppress NotFound. */}
+        <Route path="/calc/:rest*"><CalcRoutes /></Route>
+
         <Route component={NotFound} />
       </Switch>
     </AppLayout>

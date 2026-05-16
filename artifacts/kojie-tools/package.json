@@ -3,6 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./pages": {
+      "types": "./src/pages-barrel/index.d.ts",
+      "default": "./src/pages-barrel/index.ts"
+    }
+  },
   "scripts": {
     "dev": "vite --config vite.config.ts --host 0.0.0.0",
     "build": "vite build --config vite.config.ts",
