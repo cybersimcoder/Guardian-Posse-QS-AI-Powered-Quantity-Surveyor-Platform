@@ -193,6 +193,7 @@ import {
   PipefitterPipeSlope,
   PipefitterRollingOffset,
   PipelinePressureDrop,
+  PlutoniumShipmentRegMap,
   PoEBudget,
   PortRiskReference,
   PowerFactorCorrection,
@@ -553,6 +554,7 @@ export function CalcRoutes() {
       <Route path="/rs485-bus-design" component={RS485BusDesign} />
       <Route path="/fiber-link-budget" component={FiberLinkBudget} />
       <Route path="/poe-budget" component={PoEBudget} />
+      <Route path="/plutonium-shipment-regulatory-map" component={PlutoniumShipmentRegMap} />
       <Route path="/control-loop-response" component={ControlLoopResponse} />
       <Route path="/scada-tag-bandwidth" component={SCADATagBandwidth} />
       <Route path="/industrial-ethernet" component={IndustrialEthernet} />

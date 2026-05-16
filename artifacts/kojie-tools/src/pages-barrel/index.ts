@@ -192,6 +192,7 @@ export { default as PipefitterPipeSizing } from "../pages/PipefitterPipeSizing";
 export { default as PipefitterPipeSlope } from "../pages/PipefitterPipeSlope";
 export { default as PipefitterRollingOffset } from "../pages/PipefitterRollingOffset";
 export { default as PipelinePressureDrop } from "../pages/PipelinePressureDrop";
+export { default as PlutoniumShipmentRegMap } from "../pages/PlutoniumShipmentRegMap";
 export { default as PoEBudget } from "../pages/PoEBudget";
 export { default as PortRiskReference } from "../pages/PortRiskReference";
 export { default as PowerFactorCorrection } from "../pages/PowerFactorCorrection";

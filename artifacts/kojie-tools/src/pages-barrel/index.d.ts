@@ -193,6 +193,7 @@ export const PipefitterPipeSizing: ComponentType<any>;
 export const PipefitterPipeSlope: ComponentType<any>;
 export const PipefitterRollingOffset: ComponentType<any>;
 export const PipelinePressureDrop: ComponentType<any>;
+export const PlutoniumShipmentRegMap: ComponentType<any>;
 export const PoEBudget: ComponentType<any>;
 export const PortRiskReference: ComponentType<any>;
 export const PowerFactorCorrection: ComponentType<any>;

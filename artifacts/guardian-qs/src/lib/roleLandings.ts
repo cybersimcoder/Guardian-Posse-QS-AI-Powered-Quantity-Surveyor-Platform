@@ -194,6 +194,7 @@ export const ROLE_LANDINGS: readonly RoleLanding[] = [
       { path: "/decom-cost-estimate",        label: "Decom Cost Estimate" },
       { path: "/hot-cell-decommissioning",   label: "Hot Cell Decommissioning" },
       { path: "/transport-index-calculator", label: "Transport Index" },
+      { path: "/plutonium-shipment-regulatory-map", label: "Pu Shipment Reg Map" },
     ],
     projectPages: [
       { path: "/fssr",      label: "Final Status Survey Report" },
