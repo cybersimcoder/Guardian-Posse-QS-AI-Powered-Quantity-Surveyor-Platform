@@ -119,7 +119,7 @@ export default function Dashboard() {
     <>
       <SiteMeta
         title="Guardian QS — MARSSIM Final Status Survey & Nuclear D&D Project Management"
-        description="Guardian QS is the only purpose-built MARSSIM Final Status Survey (FSS) management platform with multi-agent AI verification. Manages DCGL compliance, ALARA dose tracking, photo documentation, progress claims, license termination plans, and risk registers for NRC-regulated decommissioning projects under 10 CFR 20.1402."
+        description="Guardian QS is the only purpose-built MARSSIM Final Status Survey (FSS) management platform with multi-agent AI verification, built on a typed domain ontology that maps lifecycle phases, engineering roles, and field-readiness onto 274 audited calculators. Manages DCGL compliance, ALARA dose tracking, photo documentation, progress claims, license termination plans, and risk registers for NRC-regulated decommissioning projects under 10 CFR 20.1402."
         keywords="MARSSIM FSS software, nuclear decommissioning project management, DCGL compliance tracking, NUREG-1575, 10 CFR 20.1402, license termination plan, ALARA dose tracking, NRC licence termination, multi-agent AI verification"
         path="/"
         jsonLd={[
