@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger,
 } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import {
   listScouts, createScout, getScout, getScoutWeights, getScoutBEM, listScoutRuns,
@@ -61,14 +62,67 @@ function StatusPill({ status }: { status: Scout["status"] }) {
   );
 }
 
+// ACORN test — Gilbert (1978) ch. 6. Five necessary properties of a well-stated
+// accomplishment. The recruiter must attest to each before a Scout brief can be
+// saved. This is a discipline gate, not a server-side field — the point is to
+// force the thinking, not to audit it.
+const ACORN_CHECKS = [
+  {
+    key: "accomplishment" as const,
+    letter: "A",
+    label: "Accomplishment is a noun",
+    helper: "The brief names a deliverable (e.g. 'hired RPS', 'verified shortlist'), not just an activity ('source candidates').",
+  },
+  {
+    key: "control" as const,
+    letter: "C",
+    label: "Within the recruiter's control",
+    helper: "A reasonable recruiter using this brief can actually move the needle — not 'find a unicorn that doesn't exist'.",
+  },
+  {
+    key: "overall" as const,
+    letter: "O",
+    label: "Serves the overall objective",
+    helper: "Ties to the nuclear / decommissioning mission (or a deliberate adjacent placement), not a drive-by role.",
+  },
+  {
+    key: "reconciled" as const,
+    letter: "R",
+    label: "Reconciled with other scouts",
+    helper: "Doesn't poach from or overlap an existing active scout in a way that would burn the same contact pool.",
+  },
+  {
+    key: "numbers" as const,
+    letter: "N",
+    label: "Measurable in numbers",
+    helper: "You'll know when the scout has produced its accomplishment — a count (e.g. '3 verified shortlists' or '1 hire'), not a vibe.",
+  },
+];
+
+type AcornKey = (typeof ACORN_CHECKS)[number]["key"];
+
 function CreateScoutDialog({ onCreated }: { onCreated: (s: Scout) => void }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [roleTitle, setRoleTitle] = useState("");
   const [brief, setBrief] = useState("");
   const [requirements, setRequirements] = useState("");
+  const [acorn, setAcorn] = useState<Record<AcornKey, boolean>>({
+    accomplishment: false,
+    control: false,
+    overall: false,
+    reconciled: false,
+    numbers: false,
+  });
   const { toast } = useToast();
   const qc = useQueryClient();
+
+  const acornPassed = ACORN_CHECKS.every((c) => acorn[c.key]);
+
+  function resetForm() {
+    setName(""); setRoleTitle(""); setBrief(""); setRequirements("");
+    setAcorn({ accomplishment: false, control: false, overall: false, reconciled: false, numbers: false });
+  }
 
   const create = useMutation({
     mutationFn: () => createScout({ name, roleTitle, brief, requirements: requirements || undefined }),
@@ -76,7 +130,7 @@ function CreateScoutDialog({ onCreated }: { onCreated: (s: Scout) => void }) {
       qc.invalidateQueries({ queryKey: ["scouts"] });
       onCreated(sequence);
       setOpen(false);
-      setName(""); setRoleTitle(""); setBrief(""); setRequirements("");
+      resetForm();
       toast({ title: "Scout created", description: `"${sequence.name}" is ready to run.` });
     },
     onError: (err: Error) => {
@@ -84,12 +138,20 @@ function CreateScoutDialog({ onCreated }: { onCreated: (s: Scout) => void }) {
     },
   });
 
+  // Reset on every close (Cancel, Escape, click-outside, or success that
+  // already called resetForm). The pedagogical point of ACORN is that the
+  // recruiter thinks through it on every brief — never carry boxes across.
+  function handleOpenChange(next: boolean) {
+    if (!next) resetForm();
+    setOpen(next);
+  }
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button size="sm" className="gap-1.5"><Plus className="w-4 h-4" />New scout</Button>
       </DialogTrigger>
-      <DialogContent className="max-w-xl">
+      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display">New scout</DialogTitle>
           <DialogDescription>
@@ -113,10 +175,63 @@ function CreateScoutDialog({ onCreated }: { onCreated: (s: Scout) => void }) {
             <Label htmlFor="requirements">Hard requirements <span className="text-muted-foreground text-xs">(optional)</span></Label>
             <Textarea id="requirements" rows={3} placeholder="SQEP, RPA, security clearance, etc." value={requirements} onChange={(e) => setRequirements(e.target.value)} maxLength={8000} />
           </div>
+
+          {/* ── ACORN test — Gilbert (1978) ch. 6 ────────────────────────── */}
+          <fieldset
+            className="rounded-md border border-border bg-background/40 p-3 space-y-2"
+            aria-describedby="acorn-intro"
+          >
+            <legend className="sr-only">ACORN test for a well-stated accomplishment</legend>
+            <div className="flex items-baseline justify-between gap-2" aria-hidden="true">
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                ACORN test · is this a well-stated accomplishment?
+              </div>
+              <span className={`text-[10px] font-mono uppercase tracking-widest ${acornPassed ? "text-primary" : "text-muted-foreground/60"}`}>
+                {ACORN_CHECKS.filter((c) => acorn[c.key]).length} / {ACORN_CHECKS.length}
+              </span>
+            </div>
+            <p id="acorn-intro" className="text-[11px] text-muted-foreground/80 leading-snug">
+              Gilbert (1978): an accomplishment is only worth measuring if it passes all five. Tick each to confirm — and to commit to it.
+            </p>
+            <ul className="space-y-2 pt-1">
+              {ACORN_CHECKS.map((c) => (
+                <li key={c.key} className="flex items-start gap-2.5">
+                  <Checkbox
+                    id={`acorn-${c.key}`}
+                    checked={acorn[c.key]}
+                    onCheckedChange={(v) => setAcorn((prev) => ({ ...prev, [c.key]: v === true }))}
+                    aria-describedby={`acorn-${c.key}-helper`}
+                    className="mt-0.5"
+                  />
+                  <label htmlFor={`acorn-${c.key}`} className="text-sm cursor-pointer flex-1 leading-snug">
+                    <span className="font-mono text-primary mr-1.5">{c.letter}</span>
+                    <span className="font-medium">{c.label}</span>
+                    <span id={`acorn-${c.key}-helper`} className="block text-[11px] text-muted-foreground/80 mt-0.5">
+                      {c.helper}
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </fieldset>
         </div>
-        <DialogFooter>
+        <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0 items-stretch sm:items-center">
+          {!acornPassed && (
+            <p className="text-[11px] text-muted-foreground/70 mr-auto font-mono">
+              Complete the ACORN test to enable Create.
+            </p>
+          )}
           <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button onClick={() => create.mutate()} disabled={create.isPending || !name.trim() || !roleTitle.trim() || brief.trim().length < 10}>
+          <Button
+            onClick={() => create.mutate()}
+            disabled={
+              create.isPending ||
+              !name.trim() ||
+              !roleTitle.trim() ||
+              brief.trim().length < 10 ||
+              !acornPassed
+            }
+          >
             {create.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create scout"}
           </Button>
         </DialogFooter>

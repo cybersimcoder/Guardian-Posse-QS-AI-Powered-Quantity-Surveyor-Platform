@@ -105,6 +105,7 @@ Gilbert's test: name the noun that is left after the verb stops. If you can't, t
 | Now | Landing-page copy reframed in accomplishment language | Motives |
 | Now | Style selector on the Scorecard — Operator / Hunter / Closer / Curator re-weights A and swaps the headline metric | Motives + Incentives |
 | Now | PIP ratio headline (exemplar ÷ median W) and per-Scout Stakes column on the Scorecard | Data + Incentives |
+| Now | ACORN attestation on Scout brief creation — five checkboxes, all required to save | Knowledge + Motives |
 | Next | "Copy from exemplary Scout" action on under-performing Scouts | Knowledge + Capacity |
 | Next | Approve-and-send outreach loop (Inbox + Resend wired) | Instruments |
 | Later | Cross-recruiter PIP banding | Incentives |
@@ -155,7 +156,28 @@ Gilbert's BEM places **Motives** as the person · motivation cell. The bare fact
 
 These are Phase 2 once we have multi-recruiter accounts.
 
-## 10. Definition of done for any Talent Scout feature
+## 10. ACORN test — discipline on what counts as an accomplishment
+
+Gilbert (1978) ch. 6 sets out five necessary properties of any *well-stated* accomplishment. The Scorecard's whole math collapses if the things in the A-ledger aren't really accomplishments — they're just activity dressed up. We therefore gate Scout brief creation on a five-checkbox attestation. The recruiter must tick each box before the **Create scout** button enables.
+
+| Letter | Test | Concretely, for a Scout brief |
+|---|---|---|
+| **A** | **Accomplishment** is a noun, not a verb | "hired RPS at Sellafield" or "verified shortlist of cleared Mechanical Engineers", not "source candidates" |
+| **C** | **Control** — performer can move the needle | A reasonable recruiter with this brief can plausibly produce the accomplishment — no unicorn-hunt briefs |
+| **O** | **Overall objective** — serves the mission | Ties to the nuclear / decommissioning portfolio (or a deliberate adjacent placement), not a drive-by role |
+| **R** | **Reconciled** with other accomplishments | Doesn't poach from or duplicate another active scout in a way that would burn the same contact pool |
+| **N** | **Numbers** — accomplishment is countable | You can state in advance what completion looks like as a count: "3 verified shortlists" or "1 hire", not "feel like we made progress" |
+
+**Why client-side only, not stored on the server:** the attestation is a *discipline gate*, not an audit trail. Gilbert's point in ch. 6 is that the act of thinking through ACORN is what changes the brief — not the record that you ticked the boxes. Persisting the answers would shift the gate from "did you think?" to "did you click yes?". If the recruiter sets ACORN aside today, tomorrow they'll re-encounter it on the next brief.
+
+**Why all five required, not "soft warning":** Gilbert is unambiguous that an accomplishment failing *any* of the five is not an accomplishment. A soft warning lets the recruiter ship a brief that will distort the entire Scorecard math. The cost of one extra moment of thought per brief is trivial against the cost of an entire downstream ledger built on activity dressed as outcome.
+
+**What this does NOT do (yet):**
+- Doesn't apply ACORN to *existing* scouts — only the create flow. A future audit screen could let the recruiter retro-attest existing briefs.
+- Doesn't help the recruiter *write* an ACORN-compliant brief — only forces them to confirm they did. A "rewrite this brief to pass ACORN" copilot is a Phase 2 candidate.
+- Doesn't tag which check failed when a brief later under-performs. The connection between an unticked ACORN box and a flat PIP is left to the recruiter's own reflection.
+
+## 11. Definition of done for any Talent Scout feature
 
 A feature ships only when it can answer:
 
