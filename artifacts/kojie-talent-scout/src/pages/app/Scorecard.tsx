@@ -96,6 +96,15 @@ export default function Scorecard() {
 
   const headlineValue = useMemo(() => style.headline.compute(accomplishments, behavior), [style, accomplishments, behavior]);
 
+  // Global verification rate, used to discount per-Scout "found" into an
+  // estimated verified count. Per-Scout endpoint doesn't expose email
+  // confidence, so without this discount a noisy high-volume Scout would
+  // beat a careful low-volume Scout on W — exactly the wrong incentive.
+  const verifyRate = useMemo(() => {
+    if (accomplishments.totalContacts <= 0) return 1;
+    return accomplishments.verifiedContacts / accomplishments.totalContacts;
+  }, [accomplishments.totalContacts, accomplishments.verifiedContacts]);
+
   const perScout = useMemo(() => {
     return sequences
       .map((s) => {
@@ -103,18 +112,46 @@ export default function Scorecard() {
         const found = myRuns.reduce((acc, r) => acc + n(r.candidatesFound), 0);
         const drafts = myRuns.reduce((acc, r) => acc + n(r.draftsCreated), 0);
         // Re-weight per active style so the PIP exemplar shifts when the recruiter
-        // switches motives. Found contacts use the verifiedContact weight as a
-        // proxy (per-scout endpoint doesn't expose verification confidence).
-        const aScout = found * style.weights.verifiedContact + drafts * style.weights.draftProduced;
+        // switches motives. `found` is discounted by the global verification rate
+        // before being weighted as a verified contact.
+        const estimatedVerified = found * verifyRate;
+        const aScout = estimatedVerified * style.weights.verifiedContact + drafts * style.weights.draftProduced;
         const bScout = found * APOLLO_CREDIT_COST_PER_REVEAL + myRuns.length * 2;
         const wScout = bScout > 0 ? aScout / bScout : 0;
-        return { id: s.id, name: s.name || s.roleTitle || s.id, runs: myRuns.length, found, drafts, w: wScout };
+        return { id: s.id, name: s.name || s.roleTitle || s.id, runs: myRuns.length, found, drafts, a: aScout, b: bScout, w: wScout };
       })
       .sort((a, b) => b.w - a.w);
-  }, [sequences, runs, style]);
+  }, [sequences, runs, style, verifyRate]);
 
   const exemplar = perScout[0];
   const exemplarW = exemplar?.w || 0;
+
+  // Gilbert's PIP headline = exemplary / typical. We use median W as "typical"
+  // so a single outlier doesn't deflate the ratio.
+  const pipRatio = useMemo(() => {
+    const active = perScout.filter((s) => s.w > 0);
+    if (active.length < 2 || exemplarW <= 0) return null;
+    const sorted = [...active].map((s) => s.w).sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    const median = sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+    if (median <= 0) return null;
+    return { ratio: exemplarW / median, median, sampleSize: active.length };
+  }, [perScout, exemplarW]);
+
+  // Per-Scout stakes: cost the recruiter would reclaim if this Scout produced
+  // its current A at exemplar W. Stakes = currentB − A/exemplarW. Units are
+  // credit-minutes (Apollo credits + estimated recruiter minutes, 1:1 weighted).
+  const totalStakes = useMemo(() => {
+    if (exemplarW <= 0) return 0;
+    return perScout
+      .filter((s) => s.id !== exemplar?.id && s.a > 0)
+      .reduce((acc, s) => acc + Math.max(0, s.b - s.a / exemplarW), 0);
+  }, [perScout, exemplar, exemplarW]);
+
+  function scoutStakes(a: number, b: number, isExemplar: boolean): number | null {
+    if (isExemplar || exemplarW <= 0 || a <= 0) return null;
+    return Math.max(0, b - a / exemplarW);
+  }
 
   const bemCells: { cell: string; column: string; question: string; status: "live" | "partial" | "planned" }[] = [
     { cell: "Data", column: "Environment · Information", question: "Live A/B ratio with deltas the recruiter can see", status: "live" },
@@ -280,6 +317,39 @@ export default function Scorecard() {
               </Badge>
             )}
           </div>
+
+          {(pipRatio || totalStakes > 0) && (
+            <div className="grid sm:grid-cols-2 gap-3 mb-4">
+              {pipRatio && (
+                <div className="border border-primary/40 bg-primary/5 rounded-md p-3">
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70 mb-1">
+                    PIP · exemplar ÷ median
+                  </div>
+                  <div className="font-display text-2xl font-bold text-foreground">
+                    {pipRatio.ratio.toFixed(1)}×
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-1">
+                    Your top Scout produces <strong className="text-foreground">{pipRatio.ratio.toFixed(1)}×</strong> the worthy performance of the median Scout
+                    <span className="opacity-70"> (n={pipRatio.sampleSize})</span>.
+                  </div>
+                </div>
+              )}
+              {totalStakes > 0 && (
+                <div className="border border-border bg-background/50 rounded-md p-3">
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70 mb-1">
+                    Stakes · if every Scout matched the exemplar
+                  </div>
+                  <div className="font-display text-2xl font-bold text-foreground">
+                    {Math.round(totalStakes).toLocaleString()} <span className="text-sm font-mono text-muted-foreground">credit-min</span>
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-1">
+                    Cost reclaimed by closing the gap on the Scouts below — Gilbert's call to action.
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {perScout.length === 0 ? (
             <p className="text-sm text-muted-foreground italic">
               No Scouts yet. Create a sourcing brief in <span className="font-mono">/app/scouts</span> to start the ledger.
@@ -290,29 +360,34 @@ export default function Scorecard() {
                 <thead>
                   <tr className="text-left text-[10px] font-mono uppercase tracking-widest text-muted-foreground border-b border-border">
                     <th className="py-2 pr-3">Scout</th>
-                    <th className="py-2 pr-3 text-right">Runs</th>
-                    <th className="py-2 pr-3 text-right">Found</th>
-                    <th className="py-2 pr-3 text-right">Drafts</th>
+                    <th className="py-2 pr-3 text-right hidden sm:table-cell">Runs</th>
+                    <th className="py-2 pr-3 text-right hidden md:table-cell">Found</th>
+                    <th className="py-2 pr-3 text-right hidden md:table-cell">Drafts</th>
                     <th className="py-2 pr-3 text-right">W</th>
                     <th className="py-2 pr-3 text-right">PIP</th>
+                    <th className="py-2 pr-3 text-right" title="Credit-minutes reclaimed if this Scout matched exemplar W">Stakes</th>
                   </tr>
                 </thead>
                 <tbody>
                   {perScout.map((s) => {
                     const pip = s.w > 0 ? exemplarW / s.w : null;
                     const isExemplar = s.id === exemplar?.id;
+                    const stakes = scoutStakes(s.a, s.b, isExemplar);
                     return (
                       <tr key={s.id} className="border-b border-border/40 last:border-0">
                         <td className="py-2 pr-3 font-medium truncate max-w-[280px]" title={s.name}>
                           {isExemplar && <span className="mr-2 text-primary" aria-label="exemplar scout">★</span>}
                           {s.name}
                         </td>
-                        <td className="py-2 pr-3 text-right font-mono">{s.runs}</td>
-                        <td className="py-2 pr-3 text-right font-mono">{s.found}</td>
-                        <td className="py-2 pr-3 text-right font-mono">{s.drafts}</td>
+                        <td className="py-2 pr-3 text-right font-mono hidden sm:table-cell">{s.runs}</td>
+                        <td className="py-2 pr-3 text-right font-mono hidden md:table-cell">{s.found}</td>
+                        <td className="py-2 pr-3 text-right font-mono hidden md:table-cell">{s.drafts}</td>
                         <td className="py-2 pr-3 text-right font-mono">{s.w.toFixed(2)}</td>
                         <td className="py-2 pr-3 text-right font-mono">
                           {isExemplar ? "—" : pip === null ? "∞" : pip.toFixed(2) + "×"}
+                        </td>
+                        <td className="py-2 pr-3 text-right font-mono">
+                          {stakes === null ? "—" : Math.round(stakes).toLocaleString()}
                         </td>
                       </tr>
                     );

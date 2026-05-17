@@ -104,12 +104,34 @@ Gilbert's test: name the noun that is left after the verb stops. If you can't, t
 | Now | Scorecard page (`/app/scorecard`) showing live A, B, W, PIP per Scout | Data + Incentives |
 | Now | Landing-page copy reframed in accomplishment language | Motives |
 | Now | Style selector on the Scorecard — Operator / Hunter / Closer / Curator re-weights A and swaps the headline metric | Motives + Incentives |
+| Now | PIP ratio headline (exemplar ÷ median W) and per-Scout Stakes column on the Scorecard | Data + Incentives |
 | Next | "Copy from exemplary Scout" action on under-performing Scouts | Knowledge + Capacity |
 | Next | Approve-and-send outreach loop (Inbox + Resend wired) | Instruments |
 | Later | Cross-recruiter PIP banding | Incentives |
 | Later | Auto-suggest weight changes from feedback patterns | Knowledge |
 
-## 8. Personality & management styles — adapting the Motives cell
+## 8. PIP ratio and Stakes — closing the loop Gilbert demanded
+
+Gilbert's central diagnostic isn't W in isolation; it's the **PIP ratio** — exemplary performance divided by typical performance — and the **stakes**, the value of closing that gap. A scoreboard that shows W per Scout but doesn't compute the ratio or quantify the prize leaves the recruiter staring at numbers with no call to action.
+
+**PIP ratio headline.** We compute it as `exemplar_W / median_W` across all active Scouts (median, not mean, so a single dead Scout doesn't deflate the denominator). A 3.2× headline tells the recruiter: *your best Scout is over three times more efficient than your typical Scout — and the gap is closable, because at least one Scout has already done it*. This is Gilbert's "stalking the wild competence" — the exemplar is not a theoretical ideal, it is a sitting fact in your own ledger.
+
+Edge cases:
+- Fewer than two active Scouts → no ratio (need at least an exemplar and a comparison point).
+- Median W ≤ 0 → no ratio (all comparison Scouts have produced nothing).
+- Sample size shown as `n=…` so the recruiter can judge the ratio's stability.
+
+**Stakes per Scout.** For every non-exemplar Scout, we display the **credit-minutes reclaimed** if that Scout produced its current A at exemplar W: `stakes = currentB − A/exemplar_W`, floored at zero. The Scorecard also rolls these up into a total — *"X credit-min reclaimed by closing the gap on the Scouts below"*. This is the line that turns a ratio into a decision.
+
+Units: B is denominated in credit-minutes (Apollo credits + estimated recruiter minutes, 1:1 weighted, as defined in §2). One credit ≈ one minute is a deliberately coarse equivalence — it's not a finance figure, it's a "what could I have done with this time" figure.
+
+**Per-Scout B is "attributable B" only.** The Scorecard's headline B (the denominator of the global W) includes manual-search minutes and pipeline-change overhead that can't be cleanly attributed to a specific Scout. The per-Scout B used in the PIP and Stakes columns is therefore narrower: Apollo reveal credits for that Scout's runs, plus a flat 2-minute orchestration cost per run. This understates the absolute Stakes number a little, but it's the honest cost the recruiter could actually shift by intervening on that Scout — Gilbert's "control" criterion from the ACORN test (§9 candidate).
+
+**Per-Scout verification.** The per-Scout endpoint doesn't expose email confidence per candidate. To avoid letting a noisy high-volume Scout beat a careful low-volume Scout on W, we discount each Scout's raw `found` count by the global verification rate (`verifiedContacts / totalContacts`) before weighting it as a verified contact. This is an approximation — it assumes verification rate is roughly uniform across Scouts. The day we want a sharper number, we add a `verifiedFound` field to the run-summary endpoint.
+
+**Why median, not mean:** Gilbert is explicit that the typical performer is the *typical* performer, not the average. The mean is pulled up by exemplars and pulled down by Scouts that haven't run yet. The median is the honest middle.
+
+## 9. Personality & management styles — adapting the Motives cell
 
 Gilbert's BEM places **Motives** as the person · motivation cell. The bare fact: incentives only work when they match what the performer actually values. A scoreboard that celebrates "advances to interview" demotivates a recruiter whose job is pure top-of-funnel sourcing — and vice versa. The Scorecard therefore lets the recruiter pick one of four working styles, which re-weights A, swaps the headline metric, and highlights the BEM cell that style's exemplar leans on hardest.
 
@@ -133,7 +155,7 @@ Gilbert's BEM places **Motives** as the person · motivation cell. The bare fact
 
 These are Phase 2 once we have multi-recruiter accounts.
 
-## 9. Definition of done for any Talent Scout feature
+## 10. Definition of done for any Talent Scout feature
 
 A feature ships only when it can answer:
 
