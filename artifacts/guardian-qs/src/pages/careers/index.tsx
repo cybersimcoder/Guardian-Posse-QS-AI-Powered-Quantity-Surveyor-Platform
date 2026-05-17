@@ -309,7 +309,7 @@ function TopBar() {
         </div>
         <div>
           <div style={{ fontWeight: 700, letterSpacing: 0.5 }}>KOJIE.WORKS</div>
-          <div style={{ fontSize: 9, color: PALETTE.textMuted, letterSpacing: 1.5 }}>VERIFIED AI · NUCLEAR</div>
+          <div style={{ fontSize: 9, color: PALETTE.textMuted, letterSpacing: 1.5 }}>BY GUARDIAN POSSE · VERIFIED AI</div>
         </div>
       </Link>
       <div style={{ display: "flex", gap: 24, alignItems: "center" }}>

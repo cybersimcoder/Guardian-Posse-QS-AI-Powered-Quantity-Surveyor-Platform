@@ -156,7 +156,7 @@ export default function Dashboard() {
       >
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <div className="text-[10px] tracking-[0.2em] text-amber-400 mb-1.5">KOJIE.WORKS · INTELLIGENCE LAYER</div>
+            <div className="text-[10px] tracking-[0.2em] text-amber-400 mb-1.5">KOJIE.WORKS · BY GUARDIAN POSSE · INTELLIGENCE LAYER</div>
             <div className="font-display text-xl text-foreground">
               Engineering reports you can <em className="text-amber-400 not-italic">prove</em>, not just print.
             </div>

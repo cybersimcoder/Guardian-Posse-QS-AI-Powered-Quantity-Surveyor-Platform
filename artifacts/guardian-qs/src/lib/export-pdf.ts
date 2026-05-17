@@ -90,7 +90,7 @@ export function exportClaimPDF(claim: ClaimPDFData) {
   doc.setTextColor(...GOLD_P);
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "bold");
-  doc.text("POWERED BY GUARDIAN POSSE", textX, 27);
+  doc.text("BY GUARDIAN POSSE", textX, 27);
 
   doc.setTextColor(...SLATE);
   doc.setFontSize(6.5);

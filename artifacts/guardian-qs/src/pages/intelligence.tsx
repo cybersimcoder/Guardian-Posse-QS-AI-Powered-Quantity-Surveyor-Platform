@@ -261,7 +261,7 @@ export default function IntelligenceShowcase() {
           fontSize: 11, letterSpacing: "0.18em", color: gold, marginBottom: 28,
         }}>
           <span style={{ width: 6, height: 6, borderRadius: 999, background: gold }} />
-          KOJIE.WORKS · NUCLEAR D&D INTELLIGENCE LAYER
+          KOJIE.WORKS · BY GUARDIAN POSSE · NUCLEAR D&D INTELLIGENCE LAYER
         </div>
 
         <h1 style={{
