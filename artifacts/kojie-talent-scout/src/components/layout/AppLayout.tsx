@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Users, Inbox, Link as LinkIcon, Brain, LogOut, Sun, Moon, Search, GitBranch, Briefcase } from "lucide-react";
+import { Users, Inbox, Link as LinkIcon, Brain, LogOut, Sun, Moon, Search, GitBranch, Briefcase, Gauge } from "lucide-react";
 import { KojieLogo } from "@/components/Logo";
 import { useSession, clearSession } from "@/lib/auth";
 import { useAppTheme } from "@/lib/theme";
@@ -10,6 +10,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useAppTheme();
 
   const navItems = [
+    { href: "/app/scorecard", label: "Scorecard", icon: Gauge },
     { href: "/app/scouts", label: "Scouts", icon: Users },
     { href: "/app/inbox", label: "Inbox", icon: Inbox },
     { href: "/app/sources", label: "Sources", icon: LinkIcon },

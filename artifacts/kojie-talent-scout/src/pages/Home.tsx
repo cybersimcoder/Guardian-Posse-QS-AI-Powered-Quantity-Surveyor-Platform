@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { KojieLogo } from "@/components/Logo";
 import SiteMeta from "@/components/SiteMeta";
-import { CheckCircle2, Shield, ArrowRight, BrainCircuit, Activity, Lock, Layers, ThumbsUp, ThumbsDown } from "lucide-react";
+import { CheckCircle2, Shield, ArrowRight, BrainCircuit, Activity, Lock, Layers, ThumbsUp, Gauge } from "lucide-react";
 
 export default function Home() {
   return (
@@ -50,25 +50,25 @@ export default function Home() {
           <div className="max-w-4xl mx-auto text-center relative z-10">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/10 text-primary text-sm font-medium mb-8">
               <BrainCircuit className="w-4 h-4" />
-              <span>Now in early access for DOE-complex teams</span>
+              <span>Engineered on Gilbert's Worthy Performance · W = A / B</span>
             </div>
-            
+
             <h1 className="text-5xl md:text-7xl font-display font-bold mb-6 leading-tight">
-              An AI scout that learns <br className="hidden md:block" />
-              to recruit for <span className="gold-text italic">your</span> roles.
+              Verified contacts. <br className="hidden md:block" />
+              Staged candidates. <span className="gold-text italic">Audited</span> outcomes.
             </h1>
-            
+
             <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto font-sans leading-relaxed">
-              The plan: replace black-box sourcing with an instrument you can steer.
-              The scout will surface candidates, draft the first touch, and learn
-              from your accept/reject feedback. Early-access scaffold — agent loop
-              and outreach are in active build.
+              Kojie Talent Scout is engineered against Thomas Gilbert's worthy-performance ratio:
+              the durable accomplishments you produce, divided by the credits and minutes spent producing them.
+              Built for nuclear D&amp;D, reactor engineering, and ICS-cybersecurity hiring — extensible to any regulated
+              engineering req.
             </p>
-            
+
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link href="/auth">
                 <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 text-base px-8 h-14 w-full sm:w-auto">
-                  Start Scouting <ArrowRight className="ml-2 w-5 h-5" />
+                  Open my Scorecard <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
               </Link>
               <Link href="#how-it-works">
@@ -80,20 +80,20 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Section 2: Design principles strip — what we are committing to build, not what already ships. */}
+        {/* Section 2: Accomplishment ledger strip */}
         <section className="border-y border-border bg-card/50 py-6 px-6">
           <div className="max-w-7xl mx-auto flex flex-wrap justify-center gap-8 md:gap-16 text-sm font-mono text-muted-foreground">
             <div className="flex items-center gap-2">
-              <Shield className="w-4 h-4 text-primary" />
-              <span>Human-in-the-loop by default</span>
+              <Gauge className="w-4 h-4 text-primary" />
+              <span>Accomplishments &gt; activity</span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-primary" />
-              <span>Every claim shows its source</span>
+              <span>Every verified contact shows its source</span>
             </div>
             <div className="flex items-center gap-2">
               <Lock className="w-4 h-4 text-primary" />
-              <span>No outreach without your approval</span>
+              <span>No conversation opened without your click</span>
             </div>
           </div>
         </section>
@@ -102,10 +102,11 @@ export default function Home() {
         <section id="how-it-works" className="py-24 px-6 bg-background">
           <div className="max-w-7xl mx-auto">
             <div className="mb-16 md:text-center max-w-3xl mx-auto">
-              <h2 className="text-3xl md:text-5xl font-display font-bold mb-6">The Instrument, Not the Oracle.</h2>
+              <h2 className="text-3xl md:text-5xl font-display font-bold mb-6">Engineer the ratio, not the activity.</h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                We believe recruiters should steer the agent, not the other way around. 
-                Every candidate surfaced and every email drafted is fully transparent, auditable, and driven by your feedback.
+                Gilbert (1978): worthy performance is the value of accomplishments produced divided by the
+                cost of producing them. Talent Scout names the noun for every action — a verified contact,
+                a staged candidate, a learned weight, an opened conversation — and shows you the ledger live.
               </p>
             </div>
 
@@ -114,11 +115,11 @@ export default function Home() {
                 <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-6">
                   <Activity className="w-6 h-6 text-primary" />
                 </div>
-                <h3 className="text-xl font-display font-bold mb-3">Apollo Sourcing</h3>
+                <h3 className="text-xl font-display font-bold mb-3">Verified contacts, not "searches"</h3>
                 <p className="text-muted-foreground font-sans leading-relaxed">
-                  Planned: connect your Apollo account so the agent can run targeted
-                  searches and queue a daily review pile. Sourcing UI is scaffolded;
-                  the search loop is the next milestone.
+                  Apollo and Hunter enrichment, scored by email confidence. The accomplishment is the
+                  contact you can write to today — not the query that found them. Lead Finder is live;
+                  scheduled background sourcing is in build.
                 </p>
               </div>
 
@@ -126,12 +127,11 @@ export default function Home() {
                 <div className="w-12 h-12 rounded-lg bg-violet/10 flex items-center justify-center mb-6">
                   <BrainCircuit className="w-6 h-6 violet-text" />
                 </div>
-                <h3 className="text-xl font-display font-bold mb-3">Feedback-Driven Ranking</h3>
+                <h3 className="text-xl font-display font-bold mb-3">Learned weights, not "feedback"</h3>
                 <p className="text-muted-foreground font-sans leading-relaxed">
-                  Planned: thumb-up or thumb-down candidates and the agent re-ranks
-                  the next batch from the same prompt — with the weight changes
-                  visible to you. Feedback capture is built; the ranking model is
-                  in design.
+                  Every accept / reject is captured as a numbered weight that survives the session and
+                  steers the next batch. The weight ledger is the durable artifact — your taste, written
+                  down in a form the agent can read back.
                 </p>
               </div>
 
@@ -139,11 +139,11 @@ export default function Home() {
                 <div className="w-12 h-12 rounded-lg bg-gold/10 flex items-center justify-center mb-6">
                   <Layers className="w-6 h-6 gold-text" />
                 </div>
-                <h3 className="text-xl font-display font-bold mb-3">Reviewed Outreach</h3>
+                <h3 className="text-xl font-display font-bold mb-3">Opened conversations, not "sends"</h3>
                 <p className="text-muted-foreground font-sans leading-relaxed">
-                  Planned: drafts a first touch grounded in the candidate's public
-                  profile. Nothing leaves the inbox without you clicking send.
-                  Resend integration key is connected; the drafting prompt is next.
+                  A draft is an activity; an opened conversation is an accomplishment. Every outreach is
+                  drafted from the candidate's public profile, reviewed by you, and sent only on your
+                  explicit click. Resend is connected; the drafting prompt is next.
                 </p>
               </div>
             </div>
@@ -209,31 +209,31 @@ export default function Home() {
               </div>
               
               <div className="order-1 lg:order-2">
-                <h2 className="text-3xl md:text-5xl font-display font-bold mb-6">A scout designed to learn your taste.</h2>
+                <h2 className="text-3xl md:text-5xl font-display font-bold mb-6">PIP — close the gap to your exemplary Scout.</h2>
                 <p className="text-lg text-muted-foreground leading-relaxed mb-8">
-                  Generic AI sourcing relies on static boolean strings and never improves.
-                  The Talent Scout is being built around a different loop — your accept and
-                  reject decisions feed the next batch. The screen on the left is a mockup
-                  of that loop, not a live capture.
+                  Gilbert's <em>Potential for Improving Performance</em> = exemplary performer / typical performer.
+                  Talent Scout computes it per sourcing brief: your highest-W Scout becomes the exemplar, and every
+                  other Scout's PIP shows the multiplier you'd gain by copying its structure. The screen on the left
+                  is a mockup of the feedback loop that produces the weight ledger.
                 </p>
                 <ul className="space-y-4 font-sans text-muted-foreground">
                   <li className="flex items-start gap-3">
                     <div className="bg-primary/20 p-1 rounded mt-1">
                       <CheckCircle2 className="w-4 h-4 text-primary" />
                     </div>
-                    <span><strong>Re-rank from feedback:</strong> next batch is ordered by what you kept, not what a static prompt guessed.</span>
+                    <span><strong>A / B visible, always:</strong> accomplishments produced, divided by credits and minutes spent — top of the Scorecard.</span>
                   </li>
                   <li className="flex items-start gap-3">
                     <div className="bg-primary/20 p-1 rounded mt-1">
                       <CheckCircle2 className="w-4 h-4 text-primary" />
                     </div>
-                    <span><strong>Learn what to avoid:</strong> rejections matter as much as accepts.</span>
+                    <span><strong>Six BEM cells, not vibes:</strong> Data, Instruments, Incentives, Knowledge, Capacity, Motives — each cell named, scored, and engineered.</span>
                   </li>
                   <li className="flex items-start gap-3">
                     <div className="bg-primary/20 p-1 rounded mt-1">
                       <CheckCircle2 className="w-4 h-4 text-primary" />
                     </div>
-                    <span><strong>Show the reasoning:</strong> see the prompt and weights the agent is using right now.</span>
+                    <span><strong>Environment first:</strong> ~75% of performance comes from tools and feedback, not training. We fix the environment row before asking you to learn anything new.</span>
                   </li>
                 </ul>
               </div>
@@ -245,21 +245,20 @@ export default function Home() {
         <section className="py-24 px-6 bg-background">
           <div className="max-w-4xl mx-auto text-center">
             <Shield className="w-12 h-12 text-primary mx-auto mb-6" />
-            <h2 className="text-3xl md:text-5xl font-display font-bold mb-6">Designed for hard-tech employers.</h2>
+            <h2 className="text-3xl md:text-5xl font-display font-bold mb-6">Designed for nuclear, extensible to every engineering req.</h2>
             <p className="text-lg text-muted-foreground leading-relaxed mb-10">
-              DOE-complex and regulated employers cannot afford black-box AI sending
-              unapproved emails on their behalf. The Talent Scout is being built
-              around two non-negotiable commitments before any outreach ever leaves
-              the platform.
+              DOE-complex and regulated employers cannot afford black-box AI sending unapproved emails on their
+              behalf. Talent Scout produces two accomplishments before any outreach ever leaves the platform:
+              an audit row that reconstructs every decision, and a human click that authorizes every send.
             </p>
             <div className="grid sm:grid-cols-2 gap-4 text-left max-w-2xl mx-auto">
               <div className="p-4 border border-border rounded-lg bg-card/50">
-                <div className="font-bold mb-1">Human-in-the-loop sending</div>
-                <div className="text-sm text-muted-foreground">No email leaves the platform without an explicit click from your team. No background autosends.</div>
+                <div className="font-bold mb-1">Audit row · the accomplishment</div>
+                <div className="text-sm text-muted-foreground">Every draft, edit, send, weight change, and feedback action is logged as a durable row you can show a client, an auditor, or a regulator.</div>
               </div>
               <div className="p-4 border border-border rounded-lg bg-card/50">
-                <div className="font-bold mb-1">Auditable history</div>
-                <div className="text-sm text-muted-foreground">Every draft, edit, send, and feedback action is logged so you can reconstruct exactly what the agent did and why.</div>
+                <div className="font-bold mb-1">Human click · the gate</div>
+                <div className="text-sm text-muted-foreground">No conversation opens without an explicit click from your team. No background autosends, no shadow drafts, no surprise contact.</div>
               </div>
             </div>
           </div>
@@ -270,13 +269,13 @@ export default function Home() {
           <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gold/10 blur-[100px] rounded-full pointer-events-none" />
           
           <div className="max-w-3xl mx-auto text-center relative z-10">
-            <h2 className="text-4xl md:text-5xl font-display font-bold mb-6">Ready to scale your sourcing?</h2>
+            <h2 className="text-4xl md:text-5xl font-display font-bold mb-6">Engineer your sourcing performance.</h2>
             <p className="text-xl text-muted-foreground mb-10 font-sans">
-              Join the technical teams using Kojie to build their engineering pipeline.
+              Open the Scorecard, pick a Scout, watch the ratio move. That's the product.
             </p>
             <Link href="/auth">
               <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 text-lg px-10 h-16 rounded-full shadow-[0_0_40px_rgba(0,200,160,0.3)]">
-                Deploy Your Scout
+                Open my Scorecard
               </Button>
             </Link>
           </div>
