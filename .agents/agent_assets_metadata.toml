@@ -354,6 +354,12 @@ uri = "file://attached_assets/generated_images/editorial_dark_themed_hero_acb0.p
 type = "image"
 title = "generated_image"
 
+[[generated]]
+id = "u0li5shIffBQM0ipXbWTC"
+uri = "file://artifacts/kojie-tools/public/opengraph.png"
+type = "image"
+title = "kojie-tools-og-v2"
+
 [[outputs]]
 id = "4ZbGlFAvrDV0xRBmd7ig8"
 uri = "file://exports/linkedin-post.md"
