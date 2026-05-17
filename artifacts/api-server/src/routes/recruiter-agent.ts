@@ -42,7 +42,7 @@ import {
   type BemCell,
 } from "../services/bem.js";
 import { chatWithFallback } from "../lib/aiClient.js";
-import { composeDraftPrompt, parseDraftResponse } from "../services/scoutDraftPrompt.js";
+import { composeDraftPrompt, parseDraftResponse, SYSTEM_PROMPT, RULES_SUMMARY } from "../services/scoutDraftPrompt.js";
 
 const router: IRouter = Router();
 
@@ -166,6 +166,28 @@ function parseSequenceUpdate(body: unknown): { ok: true; data: Partial<SequenceI
   }
   return { ok: true, data };
 }
+
+// Surface the live outreach prompt + rule summary + budget caps to the
+// Learning page so a recruiter can see exactly what governs the agent
+// without reading the source. This is the auditability lever: the prompt
+// IS the contract, and the contract should be visible to the people who
+// approve its output.
+router.get("/recruiter/active-prompt", handle(async (_req: Request, res: Response) => {
+  const draftCap = Math.max(1, Number(process.env.RECRUITER_LLM_DRAFTS_PER_RUN_MAX ?? 6));
+  res.json({
+    status: "active",
+    statusMessage: "The outreach drafter is live. Each run scores all candidates, then runs the LLM on the top-N by score; everything else gets the deterministic template fallback.",
+    modelCascade: [
+      { provider: "openai",    role: "primary",  reason: "JSON-mode reliability" },
+      { provider: "grok-fast", role: "fallback", reason: "Used only if primary errors or times out" },
+    ],
+    draftCapPerRun: draftCap,
+    perCallTimeoutMs: 12_000,
+    rules: RULES_SUMMARY,
+    systemPrompt: SYSTEM_PROMPT,
+    note: "Per-scout learned weights (the active-learning signal) live on each Scout's detail page. The agent reads them at draft time as 'priority tags' and prefers them in its justification line.",
+  });
+}));
 
 router.get("/recruiter/sequences", handle(async (_req: Request, res: Response) => {
   const rows = await db

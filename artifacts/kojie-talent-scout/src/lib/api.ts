@@ -158,3 +158,18 @@ export async function approveAndSend(messageId: number, edits?: { subject?: stri
 export async function submitFeedback(input: { sequenceId: number; contactId: number; runId?: number | null; signal: "accept" | "reject" | "skip" | "reply"; reason?: string | null }): Promise<{ feedback: unknown; weights: Record<string, number> }> {
   return jsonFetch("recruiter/feedback", { method: "POST", body: JSON.stringify(input) });
 }
+
+export interface ActivePrompt {
+  status: "active" | "scaffold";
+  statusMessage: string;
+  modelCascade: Array<{ provider: string; role: "primary" | "fallback"; reason: string }>;
+  draftCapPerRun: number;
+  perCallTimeoutMs: number;
+  rules: Array<{ n: number; title: string; source: string; oneLiner: string }>;
+  systemPrompt: string;
+  note: string;
+}
+
+export async function fetchActivePrompt(): Promise<ActivePrompt> {
+  return jsonFetch("recruiter/active-prompt");
+}

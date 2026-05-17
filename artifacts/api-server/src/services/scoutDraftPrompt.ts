@@ -46,7 +46,7 @@ export interface DraftPromptOutput {
   bodyMd: string;
 }
 
-const SYSTEM_PROMPT = `You are the Talent Scout outreach drafter for Kojie.works, a nuclear-decommissioning and biomed engineering firm. You write ONE short cold email per candidate, for a human recruiter to review and send.
+export const SYSTEM_PROMPT = `You are the Talent Scout outreach drafter for Kojie.works, a nuclear-decommissioning and biomed engineering firm. You write ONE short cold email per candidate, for a human recruiter to review and send.
 
 Your work is governed by Tom Gilbert, *Human Competence: Engineering Worthy Performance* (1978). These are not stylistic preferences — they are rules:
 
@@ -76,6 +76,19 @@ OUTPUT FORMAT — strict JSON only. No prose outside the JSON.
   "subject": string,   // ≤ 80 chars, names the accomplishment-noun where possible, no clickbait
   "bodyMd": string     // markdown, ≤ 110 words, plain text + line breaks only, signed: Thanks,\\n<recruiter_name>
 }`;
+
+// Compact, recruiter-facing summary of the seven rules. Mirrored on the
+// Learning page so a recruiter can see what the agent is bound to without
+// reading the full prompt text. Keep in sync with SYSTEM_PROMPT above.
+export const RULES_SUMMARY: ReadonlyArray<{ n: number; title: string; source: string; oneLiner: string }> = [
+  { n: 1, title: "Accomplishment-noun framing",  source: "Gilbert ch. 3",        oneLiner: "Lead with the outcome the candidate would produce, not the activities." },
+  { n: 2, title: "Exemplar mirroring",           source: "Gilbert ch. 2",        oneLiner: "Cite one concrete signal from the profile mapped to a matched tag; never invent specifics." },
+  { n: 3, title: "No exhortation",               source: "Gilbert ch. 1",        oneLiner: 'Banned: "exciting opportunity", "passionate", "rockstar", "would love to chat", etc.' },
+  { n: 4, title: "Cost-of-behavior respect",     source: "Gilbert ch. 1",        oneLiner: "Body ≤110 words, one ask, one-line out so declining is cheap." },
+  { n: 5, title: "BEM-grounded justification",   source: "Gilbert ch. 3",        oneLiner: "Anchor 'why I reached out' in a matched tag or top BEM cell — never 'profile caught our eye'." },
+  { n: 6, title: "No reconciliation failure",    source: "Gilbert ch. 6 (ACORN)", oneLiner: "Don't promise compensation, timelines, decisions, or projects the brief didn't mention." },
+  { n: 7, title: "Honest weak match",            source: "data discipline",      oneLiner: "If matchedTags is empty, say so; never fake confidence." },
+];
 
 // Sanitize a user-controlled string before piping it into the prompt. We
 // strip control chars and any line that looks like a system-prompt override
