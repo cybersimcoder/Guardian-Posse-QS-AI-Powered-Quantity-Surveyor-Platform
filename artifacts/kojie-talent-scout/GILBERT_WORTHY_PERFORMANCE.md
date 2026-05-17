@@ -106,6 +106,7 @@ Gilbert's test: name the noun that is left after the verb stops. If you can't, t
 | Now | Style selector on the Scorecard — Operator / Hunter / Closer / Curator re-weights A and swaps the headline metric | Motives + Incentives |
 | Now | PIP ratio headline (exemplar ÷ median W) and per-Scout Stakes column on the Scorecard | Data + Incentives |
 | Now | ACORN attestation on Scout brief creation — five checkboxes, all required to save | Knowledge + Motives |
+| Now | LLM outreach drafter governed by 7-rule Gilbert system prompt; top-N parallel with template fallback | Knowledge + Instruments |
 | Next | "Copy from exemplary Scout" action on under-performing Scouts | Knowledge + Capacity |
 | Next | Approve-and-send outreach loop (Inbox + Resend wired) | Instruments |
 | Later | Cross-recruiter PIP banding | Incentives |
@@ -177,7 +178,50 @@ Gilbert (1978) ch. 6 sets out five necessary properties of any *well-stated* acc
 - Doesn't help the recruiter *write* an ACORN-compliant brief — only forces them to confirm they did. A "rewrite this brief to pass ACORN" copilot is a Phase 2 candidate.
 - Doesn't tag which check failed when a brief later under-performs. The connection between an unticked ACORN box and a flat PIP is left to the recruiter's own reflection.
 
-## 11. Definition of done for any Talent Scout feature
+## 11. Agent training — the Gilbert-grounded outreach prompt
+
+Until now the "agent" was a hardcoded mail-merge: it scored candidates with the learned weights + BEM model, then threw all of that intelligence away and wrote `Hi {first_name}, I came across your background…` to everyone. The scoring was Gilbert; the output was generic.
+
+The outreach drafter is now LLM-powered, governed by a system prompt that encodes seven Gilbert rules and is grounded in the per-candidate context we already compute (matched tags, learned-weight tags, top BEM cells).
+
+### What the agent is trained on (system prompt)
+
+Codified in `artifacts/api-server/src/services/scoutDraftPrompt.ts`. Each rule cites the chapter it's lifted from so the contract is auditable, not folklore:
+
+| # | Rule | Gilbert source |
+|---|---|---|
+| 1 | **Accomplishment-noun framing** — lead with the outcome the candidate would produce, not the activity they'd perform | ch. 3, Worthy Performance |
+| 2 | **Exemplar mirroring** — cite one concrete signal from the profile that maps to a matched tag; never invent specifics | ch. 2, exemplar method |
+| 3 | **No exhortation** — banned: "exciting opportunity", "passionate", "rockstar", "world-class", "would love to chat", etc. | ch. 1, engineering not exhortation |
+| 4 | **Cost-of-behavior respect** — body ≤110 words, one ask, one-line out so declining is cheap | ch. 1, behavior cost vs value |
+| 5 | **BEM-grounded justification** — anchor "why I reached out" in a matched tag or top BEM cell from the structured context | ch. 3, Behavior Engineering Model |
+| 6 | **No reconciliation failure** — don't promise compensation/timelines/decisions; don't invent project names | ch. 6, ACORN (R) |
+| 7 | **Honest weak match** — if `matchedTags` is empty, say so in the body; never fake confidence | data discipline, applied to outreach |
+
+### What the agent learns (active loop)
+
+The structured user-message slot pipes in three things the agent could not otherwise know:
+
+1. **`matchedTags`** — the intersection of brief tags and candidate tags. The prompt requires the model to cite one of these by name in its justification. This is the auditability lever: a recruiter reading the draft can point at the tag and agree (or disagree).
+2. **`topLearnedTags`** — tags this scout's recruiter has up-weighted from past thumbs-up/down feedback (`weight > 1`, top 5). This is where the "active learning" happens: every approve-and-send call into `/recruiter/feedback` reshapes what the prompt tells the model to prefer for THIS scout next time. The model itself doesn't fine-tune; the *prompt's context for it* does.
+3. **`topBemCells`** — the candidate's strongest BEM cells against this scout's classification, by weighted score, with match counts. The model knows whether to lean on Capacity (track record) or Knowledge (certifications) when justifying.
+
+### Budget cap and template fallback
+
+The `search-apollo` loop processes up to 25 Apollo people per run; that's 25 sequential LLM calls in the worst case, which would blow Replit's ~60 s edge-proxy budget. So:
+
+- The loop scores all candidates deterministically first (Phase 1) — no LLM, no risk.
+- It picks the **top N by score** (env `RECRUITER_LLM_DRAFTS_PER_RUN_MAX`, default 6) and runs those LLM drafts **in parallel** via `Promise.allSettled` with a 12 s per-call timeout.
+- Everything else — and every LLM call that errors or times out — gets the deterministic template. The recruiter never sees a blank draft. The audit log (`draft.score`) records `draftSource: "llm" | "template"` and the LLM provider per draft, and `run.draft_mix` rolls up the counts.
+
+Why top-N by score and not all-N: Gilbert's cost-of-behavior again — applied to the recruiter, not the candidate. The recruiter's *behavior* is reviewing drafts. We spend LLM tokens where the recruiter will spend attention.
+
+### What this does NOT do (yet)
+- **Not fine-tuning.** The model weights don't change; only the structured context the prompt hands it does. A future Phase 2 candidate is a per-scout few-shot exemplar list — last 3 approved drafts get embedded as `assistant` turns.
+- **Not closed-loop on outcomes.** Today's feedback signal is thumbs-up/down on the candidate's *match*, not on the *reply rate of the draft we wrote*. Wiring reply tracking back into per-scout weights belongs in the same Phase 2 as the approve-and-send-with-Resend loop.
+- **Not multi-model A/B.** The two providers (OpenAI primary, Grok-fast fallback) are not held side-by-side and the recruiter never sees both — fallback only fires on primary failure. A Phase 3 evaluation harness would generate two drafts per top candidate and let the recruiter pick.
+
+## 12. Definition of done for any Talent Scout feature
 
 A feature ships only when it can answer:
 

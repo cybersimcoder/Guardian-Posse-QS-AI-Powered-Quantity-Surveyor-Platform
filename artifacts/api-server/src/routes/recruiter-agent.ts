@@ -39,7 +39,10 @@ import {
   classifyTags,
   isClassificationFresh,
   scoreCandidateBEM,
+  type BemCell,
 } from "../services/bem.js";
+import { chatWithFallback } from "../lib/aiClient.js";
+import { composeDraftPrompt, parseDraftResponse } from "../services/scoutDraftPrompt.js";
 
 const router: IRouter = Router();
 
@@ -475,11 +478,25 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
     ? cachedClass
     : classifyTags(seqTags).tagToCell;
 
-  let draftsCreated = 0;
+  // ── PHASE 1: score + upsert contacts, collect a working set. No draft
+  //    writes yet — we want to know who the top candidates are before we
+  //    spend LLM tokens on draft composition.
+  interface Scored {
+    p: any;
+    fullName: string;
+    firstName: string | null;
+    contactId: number;
+    cTags: string[];
+    matchedTags: string[];
+    score: number;
+    bem: ReturnType<typeof scoreCandidateBEM>;
+  }
+  const scored: Scored[] = [];
+  const seqTagSet = new Set(seqTags.map((t) => t.toLowerCase()));
+
   for (const p of people) {
     const fullName = (p.name as string) || `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim();
     if (!fullName) continue;
-    // Upsert contact by external_id (Apollo person id) when possible.
     const externalId = (p.id as string) ?? null;
     let contactId: number | null = null;
     if (externalId) {
@@ -514,47 +531,152 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
       summary: p.summary ?? null,
       companyName: p.organization?.name ?? null,
     });
-    // Legacy flat score (kept for backwards compatibility with stored
-    // candidateScore column) AND Gilbert BEM breakdown (returned in response).
+    const matchedTags = cTags.filter((t) => seqTagSet.has(t.toLowerCase()));
     const score = scoreCandidate(cTags, seqTags, weights);
     const bem = scoreCandidateBEM(cTags, seqTags, weights, bemCellWeights, seqClassification);
-    const subject = `${seq.roleTitle} — quick note from Kojie.works`;
-    const bodyMd = [
-      `Hi ${p.first_name ?? fullName.split(" ")[0]},`,
-      ``,
-      `I came across your background ${p.title ? `as ${p.title}` : ""}${p.organization?.name ? ` at ${p.organization.name}` : ""} and wanted to reach out about a ${seq.roleTitle} brief I'm running.`,
-      ``,
-      `${seq.brief.slice(0, 600)}`,
-      ``,
-      `If this isn't a fit, no worries — feel free to ignore. If it could be, would you be open to a 15-minute call this week?`,
-      ``,
-      `Thanks,`,
-      actor(req),
-    ].join("\n");
+    scored.push({ p, fullName, firstName: p.first_name ?? null, contactId, cTags, matchedTags, score, bem });
+  }
+
+  // ── PHASE 2: pick the top-N for LLM drafting, compose prompts in parallel.
+  //    Budget cap (env-tunable) protects the request budget against the
+  //    Replit edge-proxy ~60s timeout. Anything outside top-N gets the
+  //    deterministic template — never blank, never fake.
+  const llmCapRaw = Number(process.env.RECRUITER_LLM_DRAFTS_PER_RUN_MAX);
+  const llmCap = Number.isFinite(llmCapRaw) && llmCapRaw >= 0 ? Math.floor(llmCapRaw) : 6;
+  const sortedIdx = scored
+    .map((s, idx) => ({ idx, score: s.score }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, llmCap)
+    .map((x) => x.idx);
+  const llmTargets = new Set<number>(sortedIdx);
+
+  // Top learned tags (weights > 1, sorted desc) — surface only when the
+  // recruiter has actually given feedback, so the prompt knows what THIS
+  // scout has been trained to value.
+  const topLearnedTags = Object.entries(weights)
+    .filter(([, w]) => w > 1)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([t]) => t);
+
+  const recruiterName = actor(req);
+  const hasLlmKey = !!(process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY ||
+                       process.env.AI_INTEGRATIONS_OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY);
+
+  type DraftOut = { subject: string; bodyMd: string; source: "llm" | "template"; provider?: string };
+  const drafts: Map<number, DraftOut> = new Map();
+
+  if (hasLlmKey && llmTargets.size > 0) {
+    const calls = Array.from(llmTargets).map(async (idx) => {
+      const s = scored[idx];
+      // Top 2 BEM cells by weighted score that the candidate actually hit.
+      const topBemCells = (Object.entries(s.bem.perCellWeighted) as [BemCell, number][])
+        .filter(([cell, w]) => w > 0 && (s.bem.perCellMatches[cell] ?? 0) > 0)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 2)
+        .map(([code, weighted]) => ({ code, weighted, matches: s.bem.perCellMatches[code] ?? 0 }));
+
+      const messages = composeDraftPrompt({
+        sequence: { roleTitle: seq.roleTitle, brief: seq.brief, requirements: seq.requirements ?? null },
+        candidate: {
+          fullName: s.fullName,
+          firstName: s.firstName,
+          title: s.p.title ?? null,
+          companyName: s.p.organization?.name ?? null,
+          location: [s.p.city, s.p.state, s.p.country].filter(Boolean).join(", ") || null,
+          linkedinUrl: s.p.linkedin_url ?? null,
+          headline: s.p.headline ?? null,
+        },
+        matchedTags: s.matchedTags,
+        topLearnedTags,
+        topBemCells,
+        recruiterName,
+      });
+      try {
+        const r = await chatWithFallback(messages, "openai", "grok-fast", {
+          jsonMode: true, temperature: 0.3, maxTokens: 500, timeoutMs: 12_000,
+        });
+        const parsed = parseDraftResponse(r.json);
+        if (!parsed) return { idx, ok: false as const, reason: "json_parse_failed" };
+        return { idx, ok: true as const, draft: { ...parsed, source: "llm" as const, provider: r.provider } };
+      } catch (err) {
+        return { idx, ok: false as const, reason: err instanceof Error ? err.message : String(err) };
+      }
+    });
+    const results = await Promise.allSettled(calls);
+    for (const r of results) {
+      if (r.status === "fulfilled" && r.value.ok) {
+        drafts.set(r.value.idx, r.value.draft);
+      } else if (r.status === "fulfilled") {
+        console.warn(JSON.stringify({
+          ts: new Date().toISOString(), type: "AUDIT", action: "draft.llm_fallback",
+          sequenceId: seq.id, runId, idx: r.value.idx, reason: r.value.reason,
+        }));
+      } else {
+        console.warn(JSON.stringify({
+          ts: new Date().toISOString(), type: "AUDIT", action: "draft.llm_fallback",
+          sequenceId: seq.id, runId, reason: r.reason instanceof Error ? r.reason.message : String(r.reason),
+        }));
+      }
+    }
+  }
+
+  // ── PHASE 3: write all drafts (LLM body if we got one, template otherwise).
+  let draftsCreated = 0;
+  let llmDrafts = 0;
+  for (let i = 0; i < scored.length; i++) {
+    const s = scored[i];
+    const llm = drafts.get(i);
+    let out: DraftOut;
+    if (llm) {
+      out = llm;
+      llmDrafts += 1;
+    } else {
+      const subject = `${seq.roleTitle} — quick note from Kojie.works`;
+      const bodyMd = [
+        `Hi ${s.firstName ?? s.fullName.split(" ")[0]},`,
+        ``,
+        `I came across your background ${s.p.title ? `as ${s.p.title}` : ""}${s.p.organization?.name ? ` at ${s.p.organization.name}` : ""} and wanted to reach out about a ${seq.roleTitle} brief I'm running.`,
+        ``,
+        `${seq.brief.slice(0, 600)}`,
+        ``,
+        `If this isn't a fit, no worries — feel free to ignore. If it could be, would you be open to a 15-minute call this week?`,
+        ``,
+        `Thanks,`,
+        recruiterName,
+      ].join("\n");
+      out = { subject, bodyMd, source: "template" };
+    }
     await db.insert(recruiterMessagesTable).values({
       sequenceId: seq.id,
-      contactId,
+      contactId: s.contactId,
       runId,
       channel: "email",
-      subject,
-      bodyMd,
-      candidateScore: Math.round(score * 100),
+      subject: out.subject,
+      bodyMd: out.bodyMd,
+      candidateScore: Math.round(s.score * 100),
       status: "draft",
     });
-    // Per-draft scoring audit — includes Gilbert BEM breakdown so the run's
-    // log shows WHY each candidate scored where they did, per cell.
     console.info(JSON.stringify({
       ts: new Date().toISOString(),
       type: "AUDIT",
       action: "draft.score",
-      sequenceId: seq.id, runId, contactId,
-      flatScore: score,
-      bemTotal: bem.total,
-      bemPerCellWeighted: bem.perCellWeighted,
-      bemPerCellMatches: bem.perCellMatches,
+      sequenceId: seq.id, runId, contactId: s.contactId,
+      flatScore: s.score,
+      bemTotal: s.bem.total,
+      bemPerCellWeighted: s.bem.perCellWeighted,
+      bemPerCellMatches: s.bem.perCellMatches,
+      draftSource: out.source,
+      llmProvider: out.provider,
     }));
     draftsCreated += 1;
   }
+  console.info(JSON.stringify({
+    ts: new Date().toISOString(), type: "AUDIT", action: "run.draft_mix",
+    sequenceId: seq.id, runId,
+    totalDrafts: draftsCreated, llmDrafts, templateDrafts: draftsCreated - llmDrafts,
+    llmCap, hasLlmKey,
+  }));
 
   await db.update(recruiterAgentRunsTable).set({
     status: "completed",
