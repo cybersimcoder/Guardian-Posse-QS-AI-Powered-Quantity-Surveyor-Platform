@@ -103,12 +103,37 @@ Gilbert's test: name the noun that is left after the verb stops. If you can't, t
 |---|---|---|
 | Now | Scorecard page (`/app/scorecard`) showing live A, B, W, PIP per Scout | Data + Incentives |
 | Now | Landing-page copy reframed in accomplishment language | Motives |
+| Now | Style selector on the Scorecard — Operator / Hunter / Closer / Curator re-weights A and swaps the headline metric | Motives + Incentives |
 | Next | "Copy from exemplary Scout" action on under-performing Scouts | Knowledge + Capacity |
 | Next | Approve-and-send outreach loop (Inbox + Resend wired) | Instruments |
 | Later | Cross-recruiter PIP banding | Incentives |
 | Later | Auto-suggest weight changes from feedback patterns | Knowledge |
 
-## 8. Definition of done for any Talent Scout feature
+## 8. Personality & management styles — adapting the Motives cell
+
+Gilbert's BEM places **Motives** as the person · motivation cell. The bare fact: incentives only work when they match what the performer actually values. A scoreboard that celebrates "advances to interview" demotivates a recruiter whose job is pure top-of-funnel sourcing — and vice versa. The Scorecard therefore lets the recruiter pick one of four working styles, which re-weights A, swaps the headline metric, and highlights the BEM cell that style's exemplar leans on hardest.
+
+| Style | Motive | Headline metric (formula) | A-weight emphasis | BEM lever |
+|---|---|---|---|---|
+| **Operator** *(default)* | Engineer the ratio itself. Drive B down for any A. | W = A / B | Balanced — verified ×3, staged ×2, advanced ×5 | Data |
+| **Hunter** | Net-new doors opened per credit spent. | Contacts per credit = verified / Apollo-credits | Verified ×5 (everything else low) | Instruments |
+| **Closer** | Advance rate from staged to interview-or-better. | Advance rate = advanced / staged | Advanced ×8, drafts ×2 | Incentives |
+| **Curator** | Signal density — share of contacts that clear the bar. | Signal density = verified / total contacts | Staged ×5, advanced ×6, scout ×3 | Knowledge |
+
+**Why per-recruiter, not per-team:** in a boutique or in-house nuclear practice the same person plays all four roles across a week. The style switcher is therefore a one-click control on the Scorecard, persisted per-browser, no admin involvement.
+
+**Why styles, not free-form weights:** Gilbert's First Leisurely Theorem warns that performance gets gamed when the metric is opaque. Four named styles with visible weight tables keep the recruiter honest about which accomplishment they're optimizing today, and let them name the trade-off out loud.
+
+**Cross-style PIP:** because A is re-weighted, the per-Scout W in the PIP table changes when the recruiter switches style. The exemplary Scout for a Hunter is rarely the exemplary Scout for a Closer — and that fact, surfaced on screen, *is the insight*. Don't suppress it; let the recruiter learn from the rotation.
+
+**What this does NOT do (yet):**
+- No team-level rollup that compares styles across recruiters.
+- No automatic style-detection from observed behavior — the recruiter picks.
+- No per-Scout style override — global per-account for now.
+
+These are Phase 2 once we have multi-recruiter accounts.
+
+## 9. Definition of done for any Talent Scout feature
 
 A feature ships only when it can answer:
 

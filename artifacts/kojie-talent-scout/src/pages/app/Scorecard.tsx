@@ -3,7 +3,8 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
-import { Gauge, Layers, ThumbsUp, GitBranch, Mail, BookOpen, Sparkles, Activity } from "lucide-react";
+import { STYLES, STYLE_LIST, loadStyle, saveStyle, weightedA, type StyleId } from "@/lib/recruiterStyles";
+import { Gauge, Layers, ThumbsUp, GitBranch, Mail, BookOpen, Sparkles, Activity, User } from "lucide-react";
 
 type PipelineRow = { id: string; stage?: string; createdAt?: string; updatedAt?: string };
 type Contact = { id: string; email?: string; emailConfidence?: number; createdAt?: string };
@@ -25,6 +26,13 @@ export default function Scorecard() {
   const [sequences, setSequences] = useState<Sequence[]>([]);
   const [runs, setRuns] = useState<Run[]>([]);
   const [loading, setLoading] = useState(true);
+  const [styleId, setStyleId] = useState<StyleId>(() => loadStyle());
+  const style = STYLES[styleId];
+
+  function pickStyle(id: StyleId) {
+    setStyleId(id);
+    saveStyle(id);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -79,20 +87,14 @@ export default function Scorecard() {
     return { apolloCredits, manualSearchMinutes, pipelineMinutes, totalMinutes, totalCost };
   }, [contacts.length, pipeline.length, runs]);
 
-  const A = useMemo(() => {
-    return (
-      accomplishments.verifiedContacts * 3 +
-      accomplishments.stagedCandidates * 2 +
-      accomplishments.advancedCandidates * 5 +
-      accomplishments.scoutsDefined * 1 +
-      accomplishments.draftsProduced * 1
-    );
-  }, [accomplishments]);
+  const A = useMemo(() => weightedA(accomplishments, style), [accomplishments, style]);
 
   const W = useMemo(() => {
     if (behavior.totalCost <= 0) return null;
     return A / behavior.totalCost;
   }, [A, behavior.totalCost]);
+
+  const headlineValue = useMemo(() => style.headline.compute(accomplishments, behavior), [style, accomplishments, behavior]);
 
   const perScout = useMemo(() => {
     return sequences
@@ -100,13 +102,16 @@ export default function Scorecard() {
         const myRuns = runs.filter((r) => r.sequenceId === s.id);
         const found = myRuns.reduce((acc, r) => acc + n(r.candidatesFound), 0);
         const drafts = myRuns.reduce((acc, r) => acc + n(r.draftsCreated), 0);
-        const aScout = found * 2 + drafts * 1;
+        // Re-weight per active style so the PIP exemplar shifts when the recruiter
+        // switches motives. Found contacts use the verifiedContact weight as a
+        // proxy (per-scout endpoint doesn't expose verification confidence).
+        const aScout = found * style.weights.verifiedContact + drafts * style.weights.draftProduced;
         const bScout = found * APOLLO_CREDIT_COST_PER_REVEAL + myRuns.length * 2;
         const wScout = bScout > 0 ? aScout / bScout : 0;
         return { id: s.id, name: s.name || s.roleTitle || s.id, runs: myRuns.length, found, drafts, w: wScout };
       })
       .sort((a, b) => b.w - a.w);
-  }, [sequences, runs]);
+  }, [sequences, runs, style]);
 
   const exemplar = perScout[0];
   const exemplarW = exemplar?.w || 0;
@@ -137,30 +142,70 @@ export default function Scorecard() {
           {loading && <Badge variant="outline" className="font-mono">loading…</Badge>}
         </header>
 
+        <Card className="p-4 bg-card border-border">
+          <div className="flex items-center gap-2 mb-3">
+            <User className="w-4 h-4 text-primary" />
+            <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70">
+              Your recruiting style · weights the ledger to your motives
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Recruiting style">
+            {STYLE_LIST.map((s) => {
+              const active = s.id === styleId;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => pickStyle(s.id)}
+                  aria-pressed={active}
+                  aria-label={`Recruiting style: ${s.label} — ${s.tagline}`}
+                  className={`text-left rounded-md border px-3 py-2 transition-colors flex-1 min-w-[180px] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    active
+                      ? "border-primary/60 bg-primary/10 text-foreground"
+                      : "border-border bg-background/40 text-muted-foreground hover:border-primary/30 hover:text-foreground"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="font-display font-semibold text-sm">{s.label}</div>
+                    {active && <span className="text-[10px] font-mono uppercase tracking-widest text-primary">active</span>}
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-1 leading-snug">{s.tagline}</div>
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-[11px] text-muted-foreground/80 mt-3 leading-relaxed">
+            <strong className="text-foreground">{style.label}'s motive:</strong> {style.motiveQuote} BEM lever: <span className="font-mono">{style.bemLever}</span>.
+          </p>
+        </Card>
+
         <Card className="p-6 bg-card border-border">
           <div className="grid md:grid-cols-3 gap-6">
             <div className="md:col-span-1 flex flex-col justify-center">
               <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70 mb-1">
-                Worthy Performance · W
+                {style.label} headline · {style.headline.label}
               </div>
               <div className="flex items-baseline gap-3">
                 <Gauge className="w-7 h-7 text-primary" />
                 <div className="text-5xl font-display font-bold text-foreground">
-                  {W === null ? "—" : W.toFixed(2)}
+                  {headlineValue === null ? "—" : style.headline.format(headlineValue)}
                 </div>
               </div>
-              <div className="text-xs text-muted-foreground mt-2 font-mono">accomplishment units per credit-minute</div>
+              <div className="text-xs text-muted-foreground mt-2 font-mono">{style.headline.unit}</div>
+              <div className="text-[11px] text-muted-foreground/70 mt-3 border-t border-border pt-2 font-mono">
+                W = {W === null ? "—" : W.toFixed(2)} <span className="opacity-60">A/B always-on</span>
+              </div>
             </div>
             <div>
               <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70 mb-3">
-                A · Accomplishments produced
+                A · Accomplishments produced ({style.label} weights)
               </div>
               <ul className="space-y-2 text-sm">
-                <Row icon={Sparkles} label="Verified contacts (email ≥ 70%)" value={accomplishments.verifiedContacts} weight="×3" />
-                <Row icon={GitBranch} label="Candidates staged" value={accomplishments.stagedCandidates} weight="×2" />
-                <Row icon={ThumbsUp} label="Candidates advanced to interview/hire" value={accomplishments.advancedCandidates} weight="×5" />
-                <Row icon={BookOpen} label="Sourcing briefs defined" value={accomplishments.scoutsDefined} weight="×1" />
-                <Row icon={Mail} label="Outreach drafts produced" value={accomplishments.draftsProduced} weight="×1" />
+                <Row icon={Sparkles} label="Verified contacts (email ≥ 70%)" value={accomplishments.verifiedContacts} weight={`×${style.weights.verifiedContact}`} />
+                <Row icon={GitBranch} label="Candidates staged" value={accomplishments.stagedCandidates} weight={`×${style.weights.stagedCandidate}`} />
+                <Row icon={ThumbsUp} label="Candidates advanced to interview/hire" value={accomplishments.advancedCandidates} weight={`×${style.weights.advancedCandidate}`} />
+                <Row icon={BookOpen} label="Sourcing briefs defined" value={accomplishments.scoutsDefined} weight={`×${style.weights.scoutDefined}`} />
+                <Row icon={Mail} label="Outreach drafts produced" value={accomplishments.draftsProduced} weight={`×${style.weights.draftProduced}`} />
               </ul>
               <div className="text-xs font-mono text-muted-foreground mt-3 border-t border-border pt-2">
                 Weighted A = {A}
@@ -192,16 +237,31 @@ export default function Scorecard() {
             Gilbert: ~75% of performance comes from the environment row. Fix Data / Instruments / Incentives first.
           </p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {bemCells.map((c) => (
-              <div key={c.cell} className="border border-border rounded-md p-3 bg-background/50">
-                <div className="flex items-center justify-between mb-1">
-                  <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{c.column}</div>
-                  <StatusBadge status={c.status} />
+            {bemCells.map((c) => {
+              const isLever = c.cell === style.bemLever;
+              return (
+                <div
+                  key={c.cell}
+                  className={`border rounded-md p-3 transition-colors ${
+                    isLever ? "border-primary bg-primary/10 ring-1 ring-primary/40" : "border-border bg-background/50"
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{c.column}</div>
+                    <div className="flex items-center gap-1">
+                      {isLever && (
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-primary/15 text-primary border border-primary/30">
+                          {style.label} lever
+                        </span>
+                      )}
+                      <StatusBadge status={c.status} />
+                    </div>
+                  </div>
+                  <div className="font-display font-semibold text-sm">{c.cell}</div>
+                  <div className="text-xs text-muted-foreground mt-1 leading-relaxed">{c.question}</div>
                 </div>
-                <div className="font-display font-semibold text-sm">{c.cell}</div>
-                <div className="text-xs text-muted-foreground mt-1 leading-relaxed">{c.question}</div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </Card>
 
