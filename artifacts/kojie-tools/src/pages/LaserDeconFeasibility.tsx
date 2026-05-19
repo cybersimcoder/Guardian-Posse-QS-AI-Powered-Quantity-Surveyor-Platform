@@ -225,7 +225,7 @@ function calculate(p: {
     altWaste_kg_or_L,
     altLabel: alt.label,
     altDFLimit: alt.achievableDF,
-    altMethodAchievable: alt.achievableDF >= requiredDF * 0.9,
+    altMethodAchievable: alt.achievableDF >= requiredDF,
     contam,
   };
 }
@@ -445,7 +445,7 @@ export default function LaserDeconFeasibility() {
               <div className="rounded-xl border border-border bg-card p-4">
                 <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground uppercase tracking-wider"><Trash2 className="w-3 h-3" /> HEPA waste</div>
                 <p className="text-lg font-bold text-foreground mt-1">{fmt(result.hepaWaste_kg, 2)} kg</p>
-                <p className="text-xs text-muted-foreground">Class A LLW per 10 CFR 61.55 (verify Σ Cᵢ/Lᵢ)</p>
+                <p className="text-xs text-muted-foreground">Unclassified — assay required. Run Σ Cᵢ/Lᵢ on captured HEPA media against 10 CFR 61.55 Tables 1 &amp; 2 before disposal class assignment.</p>
               </div>
               <div className="rounded-xl border border-border bg-card p-4">
                 <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground uppercase tracking-wider"><Activity className="w-3 h-3" /> Worker dose</div>

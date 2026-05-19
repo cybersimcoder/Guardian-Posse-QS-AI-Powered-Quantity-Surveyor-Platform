@@ -406,10 +406,21 @@ export default function FissileMassCriticalityScreen() {
     if (!sfRes.ok) return null;
     const sf = sfRes.value;
     const massControl = sofMass.total;
-    // Select the chosen geometric parameter for primary verdict
+    // Select the chosen geometric parameter for primary verdict.
+    // IMPORTANT: the geomSofs limits in this dataset are AQUEOUS-SOLUTION
+    // single-parameter limits from ANSI/ANS-8.1 §6 (water-reflected aqueous
+    // sphere/cylinder/slab/volume). They are NOT valid for metal-form fissile
+    // material — metal mode has its own single-parameter limits (e.g. metal
+    // sphere mass / diameter from LA-10860, ANS-8.1 Table 2 metal column). To
+    // avoid the non-conservative outcome of comparing metal geometry against
+    // aqueous limits, the geometry/concentration SOFs are EXCLUDED from the
+    // verdict in metal mode — only the mass SOF (which has form-specific
+    // limits at line 355) drives the result.
     let geomControl = 0;
     let geomLabel = "";
-    if (geomKind === "cylinder") { geomControl = Math.max(...geomSofs[0].per.map(p => p.frac)); geomLabel = "cyl Ø"; }
+    if (form === "metal") {
+      geomLabel = "n/a (metal — geometry/conc limits not in dataset)";
+    } else if (geomKind === "cylinder") { geomControl = Math.max(...geomSofs[0].per.map(p => p.frac)); geomLabel = "cyl Ø"; }
     else if (geomKind === "slab") { geomControl = Math.max(...geomSofs[1].per.map(p => p.frac)); geomLabel = "slab t"; }
     else if (geomKind === "volume") { geomControl = Math.max(...geomSofs[2].per.map(p => p.frac)); geomLabel = "vol"; }
     else if (geomKind === "concentration") { geomControl = Math.max(...geomSofs[3].per.map(p => p.frac)); geomLabel = "conc"; }

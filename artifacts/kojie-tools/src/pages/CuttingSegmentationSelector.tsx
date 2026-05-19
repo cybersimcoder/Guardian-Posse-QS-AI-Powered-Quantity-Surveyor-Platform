@@ -186,7 +186,7 @@ interface MethodResult {
   airborneMass_kg: number;
   secondarySolid_kg: number;
   secondaryLiquid_L: number;
-  totalSecondary_kg_L: number;
+  totalSecondary_kg: number;
   workerDose_mrem: number;
   cost_usd: number;
   altScore: number;       // composite (lower = better) for ranking
@@ -221,7 +221,13 @@ function evaluateMethod(m: Method, p: {
   const airborneMass_kg = kerfMass_kg * m.airborneFraction * aerosolMult;
   const secondarySolid_kg = (m.secondaryConsumable_kg_per_m * p.cutLength_m) + (kerfMass_kg - airborneMass_kg);
   const secondaryLiquid_L = m.secondaryLiquid_L_per_m * p.cutLength_m;
-  const totalSecondary_kg_L = secondarySolid_kg + secondaryLiquid_L;
+  // Convert aqueous secondary waste to mass-equivalent via ρ_water ≈ 1 kg/L so
+  // solids (kg) and liquids (L) can be summed in consistent units for ranking
+  // and reporting. Previous version added kg + L directly, which was a unit
+  // error. For non-aqueous dielectrics (e.g. EDM oil) this slightly under-
+  // weights mass; flag in note for cases where ρ_liquid ≠ 1 kg/L.
+  const secondaryLiquid_kg = secondaryLiquid_L * 1.0;
+  const totalSecondary_kg = secondarySolid_kg + secondaryLiquid_kg;
 
   // Dose: ambient × time × method dose factor.
   // Clean material gets ambient×time but no contamination contribution.
@@ -233,13 +239,13 @@ function evaluateMethod(m: Method, p: {
 
   // Composite ranking score (lower better) — dose-weighted heavily for ALARA
   const altScore = feasible
-    ? (workerDose_mrem * 10) + (airborneMass_kg * 1000) + (totalSecondary_kg_L * 1) + (cost_usd * 0.001)
+    ? (workerDose_mrem * 10) + (airborneMass_kg * 1000) + (totalSecondary_kg * 1) + (cost_usd * 0.001)
     : Number.POSITIVE_INFINITY;
 
   return {
     method: m, feasible, feasibilityReason: reason,
     cutSpeed_m_per_min: v, processingHours,
-    kerfMass_kg, airborneMass_kg, secondarySolid_kg, secondaryLiquid_L, totalSecondary_kg_L,
+    kerfMass_kg, airborneMass_kg, secondarySolid_kg, secondaryLiquid_L, totalSecondary_kg,
     workerDose_mrem, cost_usd, altScore,
   };
 }
@@ -453,7 +459,7 @@ export default function CuttingSegmentationSelector() {
                       <th className="px-3 py-2 text-right">Time (hr)</th>
                       <th className="px-3 py-2 text-right">Dose (mrem)</th>
                       <th className="px-3 py-2 text-right">Aerosol (g)</th>
-                      <th className="px-3 py-2 text-right">Sec. waste (kg+L)</th>
+                      <th className="px-3 py-2 text-right">Sec. waste (kg, aqueous-eq.)</th>
                       <th className="px-3 py-2 text-right">Cost ($)</th>
                     </tr>
                   </thead>
@@ -472,7 +478,7 @@ export default function CuttingSegmentationSelector() {
                         <td className="px-3 py-2 text-right font-mono text-foreground">{r.feasible ? fmt(r.processingHours, 1) : "—"}</td>
                         <td className="px-3 py-2 text-right font-mono text-foreground">{r.feasible ? fmt(r.workerDose_mrem, 1) : "—"}</td>
                         <td className="px-3 py-2 text-right font-mono text-foreground">{r.feasible ? sci(r.airborneMass_kg * 1000) : "—"}</td>
-                        <td className="px-3 py-2 text-right font-mono text-foreground">{r.feasible ? fmt(r.totalSecondary_kg_L, 1) : "—"}</td>
+                        <td className="px-3 py-2 text-right font-mono text-foreground">{r.feasible ? fmt(r.totalSecondary_kg, 1) : "—"}</td>
                         <td className="px-3 py-2 text-right font-mono text-foreground">{r.feasible ? fmt(r.cost_usd, 0) : "—"}</td>
                       </tr>
                     ))}
@@ -527,7 +533,7 @@ export default function CuttingSegmentationSelector() {
               <button onClick={() => navigate("/waste-classification")} className="rounded-xl border border-border bg-card p-4 text-left hover:border-primary/40 hover:bg-primary/5 transition-all">
                 <p className="text-xs font-mono text-primary uppercase tracking-wider mb-1">Downstream</p>
                 <p className="text-sm font-bold text-foreground">Waste Classification →</p>
-                <p className="text-xs text-muted-foreground mt-0.5">Classify the {fmt(recommended?.totalSecondary_kg_L ?? 0, 1)} kg+L of secondary waste per 10 CFR 61.55.</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Classify the {fmt(recommended?.totalSecondary_kg ?? 0, 1)} kg of secondary waste (solids + aqueous-equivalent) per 10 CFR 61.55.</p>
               </button>
               <button onClick={() => navigate("/alara-dose-budget")} className="rounded-xl border border-border bg-card p-4 text-left hover:border-primary/40 hover:bg-primary/5 transition-all">
                 <p className="text-xs font-mono text-primary uppercase tracking-wider mb-1">ALARA roll-up</p>
@@ -551,7 +557,7 @@ export default function CuttingSegmentationSelector() {
                 processing_hours: recommended.processingHours,
                 worker_dose_mrem: recommended.workerDose_mrem,
                 airborne_aerosol_g: recommended.airborneMass_kg * 1000,
-                secondary_waste_kg_L: recommended.totalSecondary_kg_L,
+                secondary_waste_kg: recommended.totalSecondary_kg,
                 cost_usd: recommended.cost_usd,
                 feasibleMethodCount: feasibleCount,
               } : { feasibleMethodCount: 0, note: "no method feasible — re-check inputs" }}

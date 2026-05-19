@@ -61,14 +61,21 @@ import {
 //   β/γ effective G(H₂) is ~10× smaller in solid organic matrices and is
 //   conservatively neglected here (TRAMPAC §4.3 — α-dominant approximation).
 //
-// Regulatory limits:
-//   WIPP CH-TRAMPAC Rev 4    5 mole-% H₂ at time of shipment (with 25% margin
-//                            below the 4-vol% lower flammability limit in air)
+// Regulatory limits (verify each against current revisions before relying on
+// the values shown — limits below are the screening values used by this tool):
+//   NFPA 497                 Lower flammability limit (LFL) for H₂ in air = 4 vol%
+//   NFPA 69                  Combustible-gas control: working limit ≤ 25% of LFL
+//                            = 1 vol% H₂ in air (the operational margin)
+//   WIPP CH-TRAMPAC Rev 4    Payload-acceptance limit ≈ 5 mol-% H₂ at time of
+//                            shipment in the innermost confinement layer. This
+//                            is the shipment cap, NOT a margin below LFL — it
+//                            allows for continued in-transit ingrowth and is
+//                            applied against post-shipment confinement criteria,
+//                            not directly against the 4-vol% LFL.
 //   10 CFR 71.43(d)          Package shall not contain any explosive substance
 //                            (radiolytic H₂ accumulation is the controlling
 //                             phenomenon for sealed Type-B TRU casks)
 //   49 CFR 173.412           Type A package integrity (HMRs)
-//   NFPA 69                  Combustible gas control standard (5% margin policy)
 // ─────────────────────────────────────────────────────────────────────────────
 
 const LN2 = Math.log(2);
@@ -192,7 +199,7 @@ const STANDARDS = [
   { code: "49 CFR 173.412",           title: "Additional design requirements for Type A packages",             relevance: "DOT companion of NRC 71.43 for transport." },
   { code: "NRC NUREG-1609",           title: "Standard Review Plan for Transportation Packages for Radioactive Material", relevance: "SRP guidance on radiolytic H₂ analysis for SARP." },
   { code: "NRC NUREG-2125",           title: "TRUPACT-II Safety Analysis Report (CoC USA/9218/B(U)F-96)",     relevance: "Reference Type-B TRU package SAR — codifies H₂ analysis methodology." },
-  { code: "NFPA 69",                  title: "Standard on Explosion Prevention Systems",                       relevance: "Establishes 25% margin below LFL (→ 1% H₂ working limit, 5% absolute) — basis for TRAMPAC 5% cap." },
+  { code: "NFPA 69",                  title: "Standard on Explosion Prevention Systems",                       relevance: "Operational working limit ≤ 25% of LFL (= 1 vol% H₂ in air). The WIPP TRAMPAC 5 mol% shipment cap is a separate payload-acceptance number — not a 25%-of-LFL derivation." },
   { code: "NFPA 497",                 title: "Recommended Practice for Classification of Flammable Liquids/Gases", relevance: "LFL of 4 vol% H₂ in air; UFL 74%." },
   { code: "ASTM D6677",               title: "Standard Practice for Sampling of TRU Waste",                    relevance: "Matrix-content characterization basis for G-value selection." },
   { code: "ANSI N14.5",               title: "Leakage Tests on Packages for Shipment of Radioactive Materials", relevance: "Sealed-package leak-test criteria interact with vent design." },
@@ -270,7 +277,31 @@ export default function TruDrumH2Radiolysis() {
   const t_offset_yr = parseFloat(t_offset_yr_str) || 0;
   const horizon_yr = Math.max(1, parseFloat(horizon_yr_str) || 150);
 
-  // Convert input to Bq vector
+  // Detect invalid activity inputs (non-empty, non-"0", but unparseable to a
+  // non-negative finite number). FAIL-CLOSED: a malformed entry must block the
+  // verdict — never silently coerce to 0, because that would let a typo or
+  // unit-pasted text under-report the H₂ inventory and produce a non-
+  // conservative PASS.
+  const activityInputErrors = useMemo(() => {
+    const errs: string[] = [];
+    // Strict numeric: optional sign, digits with optional decimal, optional
+    // scientific exponent — and NOTHING ELSE. Rejects "1,000", "5 Ci",
+    // "1e5kg", etc., which parseFloat would silently truncate to a wrong
+    // smaller number and produce a non-conservative PASS.
+    const STRICT_NUM = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+    for (const n of NUCLIDES) {
+      const raw = (A0Str[n.key] ?? "").trim();
+      if (raw === "" || raw === "0") continue;
+      if (!STRICT_NUM.test(raw)) { errs.push(`${n.key}: "${raw}" is not a valid number (no commas, units, or trailing text)`); continue; }
+      const v = Number(raw);
+      if (!isFinite(v)) { errs.push(`${n.key}: "${raw}" is not finite`); continue; }
+      if (v < 0)        { errs.push(`${n.key}: negative activity not allowed`); continue; }
+    }
+    return errs;
+  }, [A0Str]);
+
+  // Convert input to Bq vector (only called when activityInputErrors is empty;
+  // result useMemo guards on the error list).
   const A0: Record<string, number> = useMemo(() => {
     const out: Record<string, number> = {};
     for (const n of NUCLIDES) {
@@ -332,9 +363,10 @@ export default function TruDrumH2Radiolysis() {
     return { total, per };
   }
 
-  // Full evaluation
+  // Full evaluation — FAIL-CLOSED on any invalid activity input
   const result = useMemo(() => {
     if (!shown) return null;
+    if (activityInputErrors.length > 0) return null;
     const A_now = activityAt(A0, t_offset_yr);
     const now = ndotAt(A_now);
 
@@ -384,7 +416,7 @@ export default function TruDrumH2Radiolysis() {
       totalH2_mol,
       W_alpha_total: now.per.reduce((a, b) => a + b.W_alpha, 0),
     };
-  }, [shown, A0, G_H2, k_filter, t_offset_yr, horizon_yr, N_free_mol]);
+  }, [shown, A0, G_H2, k_filter, t_offset_yr, horizon_yr, N_free_mol, activityInputErrors]);
 
   // Verdict
   const verdict = useMemo(() => {
@@ -398,9 +430,9 @@ export default function TruDrumH2Radiolysis() {
         tag: `SEALED — H₂ reaches LFL (4%) in ${result.t_LFL_s < 3.156e7 ? `${(result.t_LFL_s / 86400).toFixed(1)} days` : `${(result.t_LFL_s / 3.156e7).toFixed(2)} yr`}.  10 CFR 71.43(d) prohibits sealed accumulation — a vent is required.`,
       };
     }
-    if (x >= LFL_H2) return { pass: false, cls: "border-red-500/40 bg-red-500/10 text-red-400", tag: "FAIL — exceeds 4 vol% LFL (NFPA 497)" };
-    if (x >= TRAMPAC_LIMIT) return { pass: false, cls: "border-red-500/40 bg-red-500/10 text-red-400", tag: "FAIL — exceeds 5 mol% TRAMPAC ceiling" };
-    if (x >= 0.01) return { pass: true, cls: "border-yellow-400/40 bg-yellow-400/10 text-yellow-300", tag: "MARGINAL — between 1% and 5% (≥ NFPA 69 working limit)" };
+    if (x >= LFL_H2) return { pass: false, cls: "border-red-500/40 bg-red-500/10 text-red-400", tag: "FAIL — flammable: ≥ 4 vol% LFL in air (NFPA 497). Combustible mixture; not shippable, not safe to handle." };
+    if (x >= TRAMPAC_LIMIT) return { pass: false, cls: "border-red-500/40 bg-red-500/10 text-red-400", tag: "FAIL — exceeds 5 mol% TRAMPAC payload-acceptance limit (WIPP CH-TRAMPAC Rev 4 §4.3). Below LFL but above shipment cap." };
+    if (x >= 0.01) return { pass: true, cls: "border-yellow-400/40 bg-yellow-400/10 text-yellow-300", tag: "MARGINAL — above 1 vol% NFPA 69 working limit (25% of LFL). Below TRAMPAC shipment cap; engineering controls advised." };
     if (x >= 0.001) return { pass: true, cls: "border-green-400/40 bg-green-400/10 text-green-400", tag: "ACCEPTABLE — well within TRAMPAC envelope" };
     return { pass: true, cls: "border-green-400/40 bg-green-400/10 text-green-400", tag: "PASS — negligible H₂ inventory" };
   }, [result]);

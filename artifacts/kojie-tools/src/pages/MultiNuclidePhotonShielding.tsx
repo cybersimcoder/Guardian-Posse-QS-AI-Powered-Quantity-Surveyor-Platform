@@ -503,18 +503,38 @@ export default function MultiNuclidePhotonShielding() {
     };
   }, [vals, unit, distance_m, material, density, thickness_cm, target_uSvh, shown]);
 
-  // ── Verdict thresholds (10 CFR 20)
+  // ── Verdict thresholds (10 CFR 20.1003, 20.1601, 20.1602)
+  // Area-posting verdict MUST be evaluated at the regulatory measurement
+  // distance, not at the user's chosen field-evaluation distance:
+  //   · Radiation Area / High Radiation Area: dose rate measured at 30 cm
+  //     from the source or any surface that radiation penetrates
+  //     (10 CFR 20.1003).
+  //   · Very High Radiation Area: 500 rad/h at 1 m (10 CFR 20.1602).
+  // We rescale the shielded dose by 1/r² (point-source far-field
+  // approximation, valid here because the shield attenuation already includes
+  // GP buildup) from the user-distance to 30 cm and to 1 m, then post the
+  // controlling regulatory area.
   const verdict = useMemo(() => {
     if (!result || !result.anyGamma) return null;
-    const sh = result.totalShielded;  // μSv/h
-    if (sh >= 5_000_000) return { tag: "VERY HIGH RAD AREA (≥5 Gy/h @1m)", cls: "text-red-400 bg-red-400/10 border-red-400/30" };
-    if (sh >= 5000)      return { tag: "Very High Rad Area (≥5 mSv/h @30cm)", cls: "text-red-400 bg-red-400/10 border-red-400/30" };
-    if (sh >= 1000)      return { tag: "High Radiation Area (≥1 mSv/h @30cm)", cls: "text-orange-400 bg-orange-400/10 border-orange-400/30" };
-    if (sh >= 50)        return { tag: "Radiation Area (≥0.05 mSv/h @30cm)", cls: "text-yellow-400 bg-yellow-400/10 border-yellow-400/30" };
-    if (sh >= 20)        return { tag: "Above 2 mrem/h boundary (post controlled area)", cls: "text-yellow-400 bg-yellow-400/10 border-yellow-400/30" };
-    if (sh >= 0.5)       return { tag: "Above public dose-rate guidance (0.5 μSv/h)", cls: "text-primary bg-primary/10 border-primary/30" };
-    return { tag: "Within public area limits", cls: "text-green-400 bg-green-400/10 border-green-400/30" };
-  }, [result]);
+    if (distance_m <= 0) return null;
+    // Inverse-square scale shielded dose from the user-distance to the
+    // regulatory measurement distances. Cap the 30 cm rescale at distance_m
+    // (don't extrapolate INTO the shield) — if the user is closer than 30 cm
+    // already, use the user value directly.
+    const sh_user = result.totalShielded;  // μSv/h at user distance
+    const sh_30cm = sh_user * Math.pow(distance_m / Math.min(distance_m, 0.30), 2);
+    const sh_1m   = sh_user * Math.pow(distance_m / Math.min(distance_m, 1.00), 2);
+    // Convert thresholds (all in μSv/h) and pick controlling area:
+    //   VHRA: ≥ 5,000,000 μSv/h (= 500 rad/h ≈ 5 Gy/h) at 1 m  → 10 CFR 20.1602
+    //   HRA:  ≥ 1,000      μSv/h (= 100 mrem/h) at 30 cm        → 10 CFR 20.1003
+    //   RA:   ≥ 50         μSv/h (=   5 mrem/h) at 30 cm        → 10 CFR 20.1003
+    if (sh_1m   >= 5_000_000) return { tag: `VERY HIGH RAD AREA — ${sh_1m.toExponential(2)} μSv/h @ 1 m (≥ 5 Gy/h, 10 CFR 20.1602)`, cls: "text-red-400 bg-red-400/10 border-red-400/30" };
+    if (sh_30cm >= 1000)      return { tag: `HIGH RADIATION AREA — ${sh_30cm.toFixed(0)} μSv/h @ 30 cm (≥ 1 mSv/h, 10 CFR 20.1003)`, cls: "text-orange-400 bg-orange-400/10 border-orange-400/30" };
+    if (sh_30cm >= 50)        return { tag: `RADIATION AREA — ${sh_30cm.toFixed(1)} μSv/h @ 30 cm (≥ 50 μSv/h, 10 CFR 20.1003)`, cls: "text-yellow-400 bg-yellow-400/10 border-yellow-400/30" };
+    if (sh_user >= 20)        return { tag: `Above 2 mrem/h controlled-area boundary at user distance`, cls: "text-yellow-400 bg-yellow-400/10 border-yellow-400/30" };
+    if (sh_user >= 0.5)       return { tag: `Above public dose-rate guidance (0.5 μSv/h) at user distance`, cls: "text-primary bg-primary/10 border-primary/30" };
+    return { tag: "Within public area limits at all regulatory measurement distances (30 cm & 1 m)", cls: "text-green-400 bg-green-400/10 border-green-400/30" };
+  }, [result, distance_m]);
 
   // SVG chart sizing
   const chartW = 640, chartH = 220, padL = 56, padR = 12, padT = 12, padB = 36;

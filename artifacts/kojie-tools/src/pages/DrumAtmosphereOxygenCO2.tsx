@@ -196,6 +196,14 @@ export default function DrumAtmosphereOxygenCO2() {
   const [tempC, setTempC] = useState<string>("25");
 
   const [horizonDays, setHorizonDays] = useState<string>("3650"); // 10 yr default
+  // Bounded biotic O₂ sink — entered as a per-free-volume volumetric rate so it
+  // is independent of nuclide α-power. Default 0 (radiolysis-only, the original
+  // model). DOE-STD-5506 §6.2 and PNNL-15482 document that microbial
+  // respiration in wet (≥ 5 wt% H₂O) cellulosic CH-TRU can match or exceed
+  // radiolytic O₂ consumption. Typical bounding values: 1e-9 to 1e-7
+  // mol O₂ / (m³ free-volume · s). User MUST set a non-zero value for any
+  // drum with measurable moisture and biotic-degradable matrix.
+  const [bioO2_str, setBioO2] = useState<string>("0");
 
   // Per-nuclide α activity [Bq]
   const [actStr, setActStr] = useState<Record<string, string>>({
@@ -265,6 +273,15 @@ export default function DrumAtmosphereOxygenCO2() {
     return r;
   })();
   const hRes = parsePos(horizonDays, "horizon");
+  const bioRes = (() => {
+    const raw = (bioO2_str ?? "").trim();
+    if (raw === "") return { ok: true, value: 0, reason: undefined as string | undefined };
+    const r = parseStrict(bioO2_str);
+    if (!r.ok) return { ok: false, value: NaN, reason: `biotic O₂ sink: ${r.reason}` };
+    if (r.value < 0) return { ok: false, value: NaN, reason: "biotic O₂ sink: must be ≥ 0 mol/(m³·s)" };
+    if (r.value > 1e-4) return { ok: false, value: NaN, reason: "biotic O₂ sink: > 1e-4 mol/(m³·s) is non-physical for ambient drums (sanity cap)" };
+    return r;
+  })();
 
   const inputErrors = useMemo(() => {
     const errs: { key: string; reason: string }[] = [];
@@ -276,8 +293,9 @@ export default function DrumAtmosphereOxygenCO2() {
     if (!voidRes.ok) errs.push({ key: "void_fraction", reason: voidRes.reason! });
     if (!tRes.ok)    errs.push({ key: "temperature",   reason: tRes.reason! });
     if (!hRes.ok)    errs.push({ key: "horizon",       reason: hRes.reason! });
+    if (!bioRes.ok)  errs.push({ key: "biotic_O2",     reason: bioRes.reason! });
     return errs;
-  }, [actResults, gO2Res, gCO2Res, kRes, volRes, voidRes, tRes, hRes]);
+  }, [actResults, gO2Res, gCO2Res, kRes, volRes, voidRes, tRes, hRes, bioRes]);
 
   // ─── physics ───
   const sim = useMemo(() => {
@@ -307,8 +325,16 @@ export default function DrumAtmosphereOxygenCO2() {
       const r_CO2 =  P_alpha * G_CO2 * RADIOLYSIS_COEFF; // [mol/s] (positive — generation)
       return { key: n.key, A, P_alpha, r_O2, r_CO2 };
     });
-    const r_O2_total  = perNuc.reduce((a, p) => a + p.r_O2,  0);   // [mol/s] (negative)
-    const r_CO2_total = perNuc.reduce((a, p) => a + p.r_CO2, 0);   // [mol/s] (positive)
+    // Radiolysis-only sink/source totals
+    const r_O2_radiol  = perNuc.reduce((a, p) => a + p.r_O2,  0);   // [mol/s] (≤ 0)
+    const r_CO2_radiol = perNuc.reduce((a, p) => a + p.r_CO2, 0);   // [mol/s] (≥ 0)
+    // Biotic respiration sink: volumetric rate [mol O₂/(m³·s)] × free-volume
+    // [m³] → [mol O₂/s]. Treated as a pure O₂ consumption term (CO₂ co-
+    // production from respiration is conservatively neglected for the O₂
+    // verdict — including it would only worsen CO₂, never make O₂ better).
+    const r_O2_biotic = -bioRes.value * V_free_m3;                   // [mol/s] (≤ 0)
+    const r_O2_total  = r_O2_radiol + r_O2_biotic;                   // [mol/s] (≤ 0)
+    const r_CO2_total = r_CO2_radiol;                                // [mol/s] (≥ 0)
 
     // Steady state (vented): x_i,ss = x_in,i + r_gen,i / (k · N_total)
     // For sealed drum (k=0) → no steady state; concentration evolves indefinitely.
@@ -447,7 +473,7 @@ export default function DrumAtmosphereOxygenCO2() {
       verdictTier, verdictMsg, cls, driver,
       violates_71_43d,
     };
-  }, [inputErrors.length, actResults, gO2Res, gCO2Res, kRes, volRes, voidRes, tRes, hRes]);
+  }, [inputErrors.length, actResults, gO2Res, gCO2Res, kRes, volRes, voidRes, tRes, hRes, bioRes]);
 
   return (
     <>
@@ -555,6 +581,11 @@ export default function DrumAtmosphereOxygenCO2() {
               <Label className="text-xs">Horizon [days]</Label>
               <Input type="text" value={horizonDays} onChange={e => setHorizonDays(e.target.value)} className={`bg-background h-9 font-mono ${!hRes.ok ? "border-red-500 text-red-400" : "border-border"}`} title={!hRes.ok ? hRes.reason : undefined} />
               <p className="text-[10px] text-muted-foreground">3650 = 10 yr</p>
+            </div>
+            <div className="space-y-1 sm:col-span-2">
+              <Label className="text-xs">Biotic O₂ sink [mol/(m³·s)]</Label>
+              <Input type="text" value={bioO2_str} onChange={e => setBioO2(e.target.value)} className={`bg-background h-9 font-mono ${!bioRes.ok ? "border-red-500 text-red-400" : "border-border"}`} title={!bioRes.ok ? bioRes.reason : undefined} />
+              <p className="text-[10px] text-muted-foreground">0 = radiolysis-only. Wet cellulosic CH-TRU: 1e-9 to 1e-7 (DOE-STD-5506 §6.2 / PNNL-15482). Required for moist drums.</p>
             </div>
           </div>
 
@@ -820,7 +851,7 @@ export default function DrumAtmosphereOxygenCO2() {
             <div className="rounded-xl border border-border bg-muted/20 p-4 text-xs text-muted-foreground space-y-1.5">
               <p className="text-foreground font-semibold mb-1">Engineering notes</p>
               <p>· <strong>Radiolytic stoichiometry</strong>: G(-O₂) and G(CO₂) are measured "primary radiolytic yields" per 100 eV α energy deposited. The α-power is computed exactly as in the H₂ tool: P_α = A·E_α·1.6022×10⁻¹³ W. Both tools use the same coefficient (1.0366×10⁻⁷ mol·100eV·J⁻¹·molec⁻¹) — derived from N_A and the eV/J conversion.</p>
-              <p>· <strong>Microbial respiration</strong> is NOT modeled here (conservative). DOE-STD-5506 notes microbial O₂ consumption in wet (≥ 5 wt% H₂O) cellulosic waste can equal or exceed radiolytic consumption — characterize separately if drum has measurable water content. PNNL-15482 has rates.</p>
+              <p>· <strong>Microbial respiration</strong> is modeled as a user-input volumetric O₂ sink [mol/(m³ free·s)] applied alongside radiolysis. Default 0 = radiolysis-only (conservative for dry drums; non-conservative for wet cellulosic). DOE-STD-5506 §6.2 and PNNL-15482 give bounding rates of 1e-9 to 1e-7 mol/(m³·s) for moist (≥ 5 wt% H₂O) cellulosic CH-TRU. Characterize per-drum and re-run.</p>
               <p>· <strong>CO production</strong> (LFL = 12.5 vol%) also occurs at G(CO) ≈ 0.1–0.05 — not modeled here but is included in the TRAMPAC 5 mol% non-H₂ flammables limit. If drum CO is a concern, run TRU H₂ tool to bound total non-H₂ gas yield.</p>
               <p>· <strong>Drum gas balance</strong>: well-mixed first-order ODE. For vented drums (k &gt; 0) the analytic solution is x(t) = x_ss + (x₀ − x_ss)·exp(−k·t). For sealed (k = 0) it's linear N_i(t) = N_i(0) + ṅ_i·t until the species is exhausted (O₂ floors at 0).</p>
               <p>· <strong>10 CFR 71.43(d)</strong>: Type B(F) shipping packages require a vent to prevent pressure build-up. Modeling a "sealed" drum here is for legacy-retrieval (drums buried for decades may have plugged filters) — not for shipment.</p>

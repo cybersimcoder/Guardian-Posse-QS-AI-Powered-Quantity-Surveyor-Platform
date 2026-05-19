@@ -143,8 +143,12 @@ function classifyAtYear(A0: Record<string, number>, t_yr: number): {
       sofA_T2 += A_t / n.classA;
       if (n.classB !== null) sofB_T2 += A_t / n.classB;
       sofC_T2 += A_t / n.classC;
-      // 700 Ci/m³ pool — short-lived (T½ < 5 yr OR Co-60/Fe-55 group), excluding Cs/Sr/Ni-63
-      const inPool = (n.key === "Co-60" || n.key === "Fe-55" || n.key === "Eu-152" || n.key === "Eu-154");
+      // 700 Ci/m³ pool — short-lived "all other" nuclides with T½ < 5 yr per
+      // 10 CFR 61.55 Table 2. Co-60 (T½ 5.27 yr) and Fe-55 (2.74 yr) qualify.
+      // Eu-152 (T½ 13.5 yr) and Eu-154 (8.6 yr) do NOT qualify for the <5 yr
+      // pool — they are handled under 61.55(a)(6) as unlisted nuclides
+      // (default Class A unless their specific activity drives reclassification).
+      const inPool = (n.key === "Co-60" || n.key === "Fe-55");
       if (inPool) pool_short += A_t;
     }
 
@@ -289,7 +293,7 @@ const STANDARDS = [
   { code: "10 CFR 61.56",   title: "Waste characteristics — physical & chemical form",          relevance: "Drives the storage container choice for the demotion period (carbon-steel B-25 vs HIC)." },
   { code: "10 CFR 20.2001", title: "Disposal by decay-in-storage (Agreement-State option)",     relevance: "Short-lived medical/lab pathway — for activated D&D mixes, demotion (not exemption) is the play." },
   { code: "10 CFR 20.1003", title: "ALARA — As Low As Reasonably Achievable",                   relevance: "Drives the storage-vs-disposal trade-off: storage avoided Class-B/C burial $ vs storage facility OpEx." },
-  { code: "NRC RG 8.39",    title: "Release of Patients/Materials Containing Radionuclides",    relevance: "Decay-to-background framework; precedent for the multi-year demotion logic implemented here." },
+  { code: "NRC RG 1.143",   title: "Design Guidance for Radioactive Waste Management Systems",  relevance: "Provides design basis for LLW storage during the decay-to-demotion period; relevant for storage-container selection over multi-year/decade holds." },
   { code: "NUREG-1640",     title: "Radiological Assessments for Clearance of Materials",       relevance: "If demotion reaches concentrations below clearance, material can leave the LLW stream entirely." },
   { code: "NUREG/CR-3474",  title: "Long-Lived Activation Products in Reactor Materials",       relevance: "Source for long-lived controllers (Nb-94, Ni-59, Tc-99) that produce no demotion within a 10,000-yr analysis horizon." },
   { code: "IAEA SRS-44",    title: "Derivation of Activity Limits for Disposal of Radioactive Waste in Near Surface Facilities", relevance: "International basis for demotion-storage strategy and pool 700 Ci/m³ short-lived cap." },
@@ -549,7 +553,7 @@ export default function DecayClassDemotion() {
                   <p>· Decay: A(t) = A₀·e<sup>−λt</sup>, λ = ln 2 / T½, t in years. Annual resolution — sufficient for storage-program planning.</p>
                   <p>· <strong>Pu-241 → Am-241 Bateman</strong>: A<sub>Am</sub>(t) = A<sub>Am</sub>(0)·e<sup>−λ<sub>Am</sub>t</sup> + A<sub>Pu</sub>(0)·[λ<sub>Am</sub>/(λ<sub>Pu</sub>−λ<sub>Am</sub>)]·(e<sup>−λ<sub>Am</sub>t</sup>−e<sup>−λ<sub>Pu</sub>t</sup>). Branching factor for Pu-241 β⁻ → Am-241 ≈ 1.0. For T½(Pu-241) = 14.4 yr and T½(Am-241) = 432 yr, Am-241 peaks around year 75–90.</p>
                   <p>· Table 1 (long-lived) verdict: SOF<sub>A</sub> ≤ 0.1 → Class A; SOF<sub>C</sub> ≤ 1 → Class C; else GTCC. No Class B from Table 1.</p>
-                  <p>· Table 2 (short-lived) verdict per 10 CFR 61.55(a)(7): GTCC iff SOF<sub>C</sub> &gt; 1 (any nuclide or the sum exceeds Class-C limits). Class A requires SOF<sub>A</sub> ≤ 1 AND the "&lt; 5 yr T½ all others" short-lived pool ≤ 700 Ci/m³ (covers Co-60, Fe-55, Eu-152/154 here). Otherwise Class B if SOF<sub>B</sub> ≤ 1, else Class C.</p>
+                  <p>· Table 2 (short-lived) verdict per 10 CFR 61.55(a)(7): GTCC iff SOF<sub>C</sub> &gt; 1 (any nuclide or the sum exceeds Class-C limits). Class A requires SOF<sub>A</sub> ≤ 1 AND the "&lt; 5 yr T½ all others" short-lived pool ≤ 700 Ci/m³ (covers Co-60 and Fe-55 in this dataset). Otherwise Class B if SOF<sub>B</sub> ≤ 1, else Class C. <strong className="text-foreground">Note</strong>: Eu-152 (T½ 13.5 yr) and Eu-154 (8.6 yr) do not qualify for the &lt;5 yr pool — they are handled under 61.55(a)(6) as unlisted nuclides.</p>
                   <p>· "Stable demotion" = first year the class is reached AND maintained for the remainder of the {MAX_SEARCH_YR.toLocaleString()}-yr analysis horizon. This is the right metric when Pu-241 → Am-241 ingrowth causes the class to worsen before improving (Am-241 peaks ~year 75).</p>
                   <p>· Long-lived controllers in activated steel that defeat decay storage at any practical timescale: <span className="font-mono">Nb-94</span> (T½ 20.3 ka), <span className="font-mono">Ni-59</span> (76 ka), <span className="font-mono">Tc-99</span> (211 ka), <span className="font-mono">I-129</span> (15.7 Ma). If any of these are above Class C now, the answer is "no demotion within horizon" — disposal pathway is GTCC EIS / 20.2002 / deep geologic.</p>
                   <p>· This is a screening solver. For the binding Class-A/B/C determination at a specific year of disposal, use the formal <button onClick={() => navigate("/waste-classification")} className="text-primary underline">Waste Classification</button> tool with the decayed concentrations from this output.</p>
