@@ -799,6 +799,7 @@ export default function ScheduleSnapshot() {
         onCompare={(fromId, toId) => { setDiff({ fromId, toId }); setChat(null); }}
         onAsk={(sid, cid) => { if (sid) { setChat({ snapshotId: sid, compareWithId: cid ?? null }); setDiff(null); } }}
         onDeleted={(id) => { if (id === snapshotId) { setResult(null); setFilename(""); } }}
+        onProjectCreated={(newProjectId) => { window.location.href = `/projects/${newProjectId}`; }}
       />
 
       {/* Tier 2: Diff results */}

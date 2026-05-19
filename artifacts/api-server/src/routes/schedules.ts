@@ -17,11 +17,12 @@
  * answers reference specific task codes instead of hallucinating.
  */
 import { Router } from "express";
-import { eq, and, desc, inArray } from "drizzle-orm";
+import { eq, and, desc, inArray, isNull } from "drizzle-orm";
 import { db } from "@workspace/db";
 import {
   scheduleSnapshotsTable,
   scheduleActivitiesTable,
+  projectsTable,
   type ScheduleActivity,
 } from "@workspace/db/schema";
 import { getUserEmail, isAdmin } from "../middleware/security.js";
@@ -412,6 +413,110 @@ ${relevant.map(fmt).join("\n")}`;
   } catch (err: any) {
     console.error("[Schedules] ask failed:", err);
     res.status(500).json({ error: "ask_failed", message: err?.message });
+  }
+});
+
+// ── CREATE PROJECT FROM SNAPSHOT ─────────────────────────────────────────────
+// Promote a "global" (project_id IS NULL) snapshot into a brand-new project,
+// pre-populating name / dates from the parsed XER header. The snapshot is
+// atomically re-attached so the new project's in-page Schedule Intelligence
+// card sees it immediately. Re-attaching an already-owned snapshot is
+// rejected (409) — that should be done via an explicit reassignment flow if
+// we ever add one.
+router.post("/schedules/:id/create-project", async (req: any, res: any) => {
+  try {
+    const userEmail = getUserEmail(req);
+    if (!userEmail) return res.status(401).json({ error: "auth_required", message: "Authentication required" });
+
+    const snap = await authorizeSnapshot(req, res, req.params.id);
+    if (!snap) return; // 404 already sent
+    // Tighter check than authorizeSnapshot for this destructive route: a
+    // non-admin caller must be the explicit uploader. Orphaned snapshots
+    // (uploadedBy IS NULL) are admin-only here — we don't want any logged-in
+    // user spinning up a project from somebody else's unowned upload.
+    const { admin } = userScope(req);
+    if (!admin && snap.uploadedBy !== userEmail) {
+      return res.status(404).json({ error: "not_found" });
+    }
+    if (snap.projectId != null) {
+      return res.status(409).json({
+        error: "already_attached",
+        message: "This snapshot is already linked to a project.",
+        projectId: snap.projectId,
+      });
+    }
+
+    const body = (req.body ?? {}) as Partial<{ name: string; address: string; clientName: string; status: string }>;
+    // Name preference: explicit override → XER project name → user label →
+    // filename without extension. Trim and validate so we never insert "".
+    const derivedName = [
+      body.name?.trim(),
+      snap.projectName?.trim(),
+      snap.label?.trim(),
+      snap.filename?.replace(/\.[^.]+$/i, "").trim(),
+    ].find((s): s is string => !!s && s.length > 0);
+
+    if (!derivedName) {
+      return res.status(400).json({ error: "missing_name", message: "Project name is required and could not be derived from the snapshot." });
+    }
+
+    // Concurrency-safe attach: the snapshot UPDATE is conditional on
+    // project_id IS NULL inside the transaction. Two parallel callers both
+    // passing the pre-check above will race here — one's UPDATE affects 1
+    // row, the other's affects 0; we throw on the loser and the whole
+    // transaction (including the project INSERT) rolls back, so we never
+    // leave an orphaned project pointing at nothing.
+    let alreadyAttached = false;
+    let created: typeof projectsTable.$inferSelect | undefined;
+    try {
+      created = await db.transaction(async (tx) => {
+        const [p] = await tx.insert(projectsTable).values({
+          name:        derivedName,
+          address:     body.address?.trim() || null,
+          clientName:  body.clientName?.trim() || null,
+          status:      body.status?.trim() || "active",
+          ownerEmail:  userEmail,
+        }).returning();
+        const updated = await tx.update(scheduleSnapshotsTable)
+          .set({
+            projectId:   p.id,
+            // Keep snapshot's projectName in sync with the project's name when
+            // the XER didn't carry one — otherwise the UI shows "—".
+            projectName: snap.projectName ?? p.name,
+          })
+          .where(and(
+            eq(scheduleSnapshotsTable.id, snap.id),
+            // Compare-and-set: the UPDATE only matches a row that is still
+            // unattached. A concurrent winner will have already flipped
+            // project_id, so this caller's UPDATE affects 0 rows.
+            isNull(scheduleSnapshotsTable.projectId),
+          ))
+          .returning({ id: scheduleSnapshotsTable.id });
+        if (updated.length === 0) {
+          alreadyAttached = true;
+          throw new Error("snapshot_attached_concurrently");
+        }
+        return p;
+      });
+    } catch (e: any) {
+      if (alreadyAttached) {
+        // Re-read so we can hand the caller the winning project_id.
+        const [fresh] = await db.select({ projectId: scheduleSnapshotsTable.projectId })
+          .from(scheduleSnapshotsTable)
+          .where(eq(scheduleSnapshotsTable.id, snap.id)).limit(1);
+        return res.status(409).json({
+          error: "already_attached",
+          message: "This snapshot was attached to a project by a concurrent request.",
+          projectId: fresh?.projectId ?? null,
+        });
+      }
+      throw e;
+    }
+
+    res.status(201).json({ project: created, snapshotId: snap.id });
+  } catch (err: any) {
+    console.error("[Schedules] create-project failed:", err);
+    res.status(500).json({ error: "create_project_failed", message: err?.message });
   }
 });
 

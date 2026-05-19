@@ -14,6 +14,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   X, Star, StarOff, Trash2, GitCompareArrows, Pencil, Check,
   Send, Sparkles, AlertCircle, ArrowRight, Calendar, Users, Link2, Activity,
+  FolderPlus, Loader2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,8 @@ export interface ScheduleSnapshotMeta {
   id:             string;
   label:          string;
   filename:       string;
+  /** FK to qs_projects.id when attached, else NULL = "global" snapshot. */
+  projectId?:     number | null;
   projectName:    string | null;
   planStart:      string | null;
   planEnd:        string | null;
@@ -51,6 +54,7 @@ export function SavedSchedulesPanel({
   onCompare,
   onAsk,
   onDeleted,
+  onProjectCreated,
 }: {
   currentId?: string | null;
   refreshKey?: number;
@@ -59,6 +63,9 @@ export function SavedSchedulesPanel({
   onCompare: (fromId: string, toId: string) => void;
   onAsk:     (snapshotId: string, compareWithId?: string | null) => void;
   onDeleted?: (id: string) => void;
+  /** Called after a new project is spun up from an unattached snapshot.
+   *  The host page typically navigates to /projects/:projectId. */
+  onProjectCreated?: (projectId: number, snapshotId: string) => void;
 }) {
   const [snaps, setSnaps]   = useState<ScheduleSnapshotMeta[]>([]);
   const [loading, setLoad]  = useState(false);
@@ -67,6 +74,46 @@ export function SavedSchedulesPanel({
   const [toId, setTo]       = useState<string>("");
   const [editingId, setEdit] = useState<string | null>(null);
   const [editingLabel, setEditLabel] = useState("");
+  // "Create project from snapshot" modal state — null = closed, else the
+  // snapshot we're promoting. Only shown for snapshots with no projectId.
+  const [promoteSnap, setPromoteSnap] = useState<ScheduleSnapshotMeta | null>(null);
+  const [promoteForm, setPromoteForm] = useState({ name: "", address: "", clientName: "" });
+  const [promoteBusy, setPromoteBusy] = useState(false);
+  const [promoteErr,  setPromoteErr]  = useState("");
+
+  function openPromote(s: ScheduleSnapshotMeta) {
+    setPromoteSnap(s);
+    setPromoteForm({
+      name: s.projectName || s.label || s.filename.replace(/\.[^.]+$/i, ""),
+      address: "",
+      clientName: "",
+    });
+    setPromoteErr("");
+  }
+
+  async function submitPromote() {
+    if (!promoteSnap) return;
+    if (!promoteForm.name.trim()) { setPromoteErr("Project name is required."); return; }
+    setPromoteBusy(true); setPromoteErr("");
+    try {
+      const res = await fetch(`${API_BASE}/api/schedules/${promoteSnap.id}/create-project`, {
+        method: "POST",
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify(promoteForm),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.message || `Create failed (${res.status})`);
+      const newProjectId = Number(data?.project?.id);
+      const snapId = promoteSnap.id;
+      setPromoteSnap(null);
+      await load();
+      if (Number.isFinite(newProjectId) && onProjectCreated) onProjectCreated(newProjectId, snapId);
+    } catch (e: any) {
+      setPromoteErr(e?.message || "Failed to create project.");
+    } finally {
+      setPromoteBusy(false);
+    }
+  }
 
   async function load() {
     setLoad(true); setError("");
@@ -180,9 +227,22 @@ export function SavedSchedulesPanel({
                         </button>
                       </td>
                       <td className="p-2.5 text-right">
-                        <button onClick={() => deleteSnap(s.id)} className="text-muted-foreground hover:text-destructive" title="Delete">
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="inline-flex items-center gap-2">
+                          {/* Only "global" snapshots (not yet tied to a project)
+                              can be promoted into a brand-new project. */}
+                          {s.projectId == null && (
+                            <button
+                              onClick={() => openPromote(s)}
+                              className="text-muted-foreground hover:text-primary"
+                              title="Create project from this schedule"
+                            >
+                              <FolderPlus className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          <button onClick={() => deleteSnap(s.id)} className="text-muted-foreground hover:text-destructive" title="Delete">
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -226,6 +286,75 @@ export function SavedSchedulesPanel({
         <p className="text-xs text-muted-foreground text-center py-6">
           No saved snapshots yet — upload a Primavera XER to begin building your baseline library.
         </p>
+      )}
+
+      {/* ── Create-project-from-snapshot modal ─────────────────────────── */}
+      {promoteSnap && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
+             onClick={() => !promoteBusy && setPromoteSnap(null)}>
+          <div className="bg-card border border-border rounded-xl w-full max-w-md p-5 space-y-4"
+               onClick={e => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+                  <FolderPlus className="w-4 h-4 text-primary" /> New project from schedule
+                </h3>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  Pre-filled from <span className="font-mono">{promoteSnap.filename}</span>. This snapshot
+                  will be attached to the new project automatically.
+                </p>
+              </div>
+              <button onClick={() => !promoteBusy && setPromoteSnap(null)} className="text-muted-foreground hover:text-foreground">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="text-[10px] font-mono text-muted-foreground uppercase block mb-1">Project name *</label>
+                <Input value={promoteForm.name}
+                       onChange={e => setPromoteForm(f => ({ ...f, name: e.target.value }))}
+                       className="h-8 text-xs" disabled={promoteBusy} />
+              </div>
+              <div>
+                <label className="text-[10px] font-mono text-muted-foreground uppercase block mb-1">Site address</label>
+                <Input value={promoteForm.address}
+                       onChange={e => setPromoteForm(f => ({ ...f, address: e.target.value }))}
+                       placeholder="Optional — XER files don't carry this"
+                       className="h-8 text-xs" disabled={promoteBusy} />
+              </div>
+              <div>
+                <label className="text-[10px] font-mono text-muted-foreground uppercase block mb-1">Client name</label>
+                <Input value={promoteForm.clientName}
+                       onChange={e => setPromoteForm(f => ({ ...f, clientName: e.target.value }))}
+                       placeholder="Optional"
+                       className="h-8 text-xs" disabled={promoteBusy} />
+              </div>
+
+              {(promoteSnap.planStart || promoteSnap.planEnd) && (
+                <div className="text-[10px] text-muted-foreground font-mono bg-muted/30 rounded px-2 py-1.5 border border-border/50">
+                  Plan window from XER: {fmtDate(promoteSnap.planStart)} → {fmtDate(promoteSnap.planEnd)} · {promoteSnap.activityCount} activities
+                </div>
+              )}
+
+              {promoteErr && (
+                <div className="text-xs text-destructive flex items-center gap-1.5">
+                  <AlertCircle className="w-3 h-3" /> {promoteErr}
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <Button size="sm" variant="outline" onClick={() => setPromoteSnap(null)} disabled={promoteBusy} className="h-8 text-xs">
+                Cancel
+              </Button>
+              <Button size="sm" onClick={submitPromote} disabled={promoteBusy || !promoteForm.name.trim()} className="h-8 text-xs gap-1">
+                {promoteBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FolderPlus className="w-3.5 h-3.5" />}
+                Create project
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
