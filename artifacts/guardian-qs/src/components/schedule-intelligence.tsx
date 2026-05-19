@@ -47,12 +47,15 @@ function fmtDate(s?: string | null) {
 export function SavedSchedulesPanel({
   currentId,
   refreshKey,
+  projectId,
   onCompare,
   onAsk,
   onDeleted,
 }: {
   currentId?: string | null;
   refreshKey?: number;
+  /** When set, the list is scoped to schedules attached to this project. */
+  projectId?: number | string | null;
   onCompare: (fromId: string, toId: string) => void;
   onAsk:     (snapshotId: string, compareWithId?: string | null) => void;
   onDeleted?: (id: string) => void;
@@ -68,7 +71,10 @@ export function SavedSchedulesPanel({
   async function load() {
     setLoad(true); setError("");
     try {
-      const res = await fetch(`${API_BASE}/api/schedules`, { headers: apiHeaders() });
+      const url = projectId != null && projectId !== ""
+        ? `${API_BASE}/api/schedules?projectId=${encodeURIComponent(String(projectId))}`
+        : `${API_BASE}/api/schedules`;
+      const res = await fetch(url, { headers: apiHeaders() });
       if (!res.ok) throw new Error(`Failed to load schedules (${res.status})`);
       const data = await res.json();
       setSnaps(data.snapshots ?? []);
@@ -76,7 +82,7 @@ export function SavedSchedulesPanel({
     finally { setLoad(false); }
   }
 
-  useEffect(() => { load(); /* eslint-disable-next-line */ }, [refreshKey]);
+  useEffect(() => { load(); /* eslint-disable-next-line */ }, [refreshKey, projectId]);
 
   // Pre-select the most recent upload as "to" once data lands.
   useEffect(() => {

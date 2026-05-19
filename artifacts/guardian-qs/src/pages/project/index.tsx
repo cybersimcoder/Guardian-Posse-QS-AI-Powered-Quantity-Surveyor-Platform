@@ -33,6 +33,7 @@ import TriadPanel from "@/components/TriadPanel";
 import LookAheadPanel from "@/components/LookAheadPanel";
 import EVMBridgePanel from "@/components/EVMBridgePanel";
 import ChangeLogSummaryPanel from "@/components/ChangeLogSummaryPanel";
+import ProjectScheduleCard from "@/components/ProjectScheduleCard";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -1112,6 +1113,9 @@ export default function ProjectDetail() {
       {/* ── EVM S-Curve + Completion Forecast ───────────────────────── */}
       <SCurvePanel projectId={id} />
       <ForecastPanel projectId={id} />
+
+      {/* ── Per-project Schedule Intelligence — drop XER, ask questions ── */}
+      <ProjectScheduleCard projectId={id!} projectName={project?.name ?? ""} />
 
       {/* ── Navigation Cards ─────────────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">

@@ -1368,6 +1368,10 @@ export const scheduleSnapshotsTable = pgTable("qs_schedule_snapshots", {
   id:               text("id").primaryKey(),
   label:            text("label").notNull().default(""),
   filename:         text("filename").notNull(),
+  // Optional FK to qs_projects — snapshots uploaded from inside a project page
+  // carry this so the in-project Schedule Intelligence card can filter to just
+  // this project's schedules. NULL = "global" (legacy /schedule-snapshot uploads).
+  projectId:        integer("project_id"),
   projectName:      text("project_name"),
   planStart:        text("plan_start"),
   planEnd:          text("plan_end"),

@@ -175,6 +175,11 @@ const INDEXES: { name: string; ddl: string }[] = [
   // Calc sessions: lookup by project (cross-platform Kojie Tools → Guardian QS bridge)
   { name: "calc_sessions_project_id_idx",        ddl: "CREATE INDEX IF NOT EXISTS calc_sessions_project_id_idx         ON calc_sessions        (project_id, created_at DESC)" },
   { name: "marssim_rwp_permits_project_id_idx",  ddl: "CREATE INDEX IF NOT EXISTS marssim_rwp_permits_project_id_idx   ON marssim_rwp_permits  (project_id, created_at DESC)" },
+  // Schedule snapshots: per-project filter on the in-project Schedule Intelligence
+  // card. Existing snapshots (project_id IS NULL) remain "global" and continue to
+  // show on the standalone /schedule-snapshot page.
+  { name: "qs_schedule_snapshots_project_id_col", ddl: "ALTER TABLE qs_schedule_snapshots ADD COLUMN IF NOT EXISTS project_id INTEGER" },
+  { name: "qs_schedule_snapshots_project_id_idx", ddl: "CREATE INDEX IF NOT EXISTS qs_schedule_snapshots_project_id_idx ON qs_schedule_snapshots (project_id, uploaded_at DESC)" },
 ];
 
 export async function createIndexes(): Promise<void> {

@@ -9,7 +9,7 @@ import {
   Document, Paragraph, TextRun, HeadingLevel, AlignmentType, Packer,
 } from "docx";
 import { db } from "@workspace/db";
-import { knowledgeBankTable } from "@workspace/db/schema";
+import { knowledgeBankTable, projectsTable } from "@workspace/db/schema";
 import { persistScheduleSnapshot } from "../lib/scheduleStorage.js";
 import { eq, desc, and, isNull } from "drizzle-orm";
 import { getUserEmail, isAdmin } from "../middleware/security.js";
@@ -730,6 +730,32 @@ router.post("/documents/parse-xer", async (req, res) => {
     if (!content || !content.includes("ERMHDR")) {
       return res.status(400).json({ error: "invalid_xer", message: "Not a valid Primavera P6 XER file." });
     }
+
+    // ── Authorization: if the caller asks to attach this snapshot to a
+    // project, verify they actually have access to that project BEFORE we
+    // spend cycles parsing or write anything. Otherwise a non-admin could
+    // attach snapshots to arbitrary project IDs (broken object-level authz).
+    // Same semantics as routes/calc-workflows.ts checkProjectAccess: admin
+    // passes; otherwise owner_email must match the caller. Missing/invalid
+    // projectId stays "global" (NULL) — preserves legacy /schedule-snapshot
+    // uploads.
+    const rawPidPre = req.query.projectId as string | undefined;
+    const requestedProjectId = rawPidPre && /^\d+$/.test(rawPidPre) ? parseInt(rawPidPre, 10) : null;
+    let authorizedProjectId: number | null = null;
+    if (requestedProjectId != null) {
+      const userEmail = getUserEmail(req);
+      const [proj] = await db.select({ id: projectsTable.id, ownerEmail: projectsTable.ownerEmail })
+        .from(projectsTable).where(eq(projectsTable.id, requestedProjectId));
+      if (!proj) {
+        return res.status(404).json({ error: "project_not_found", message: "Project does not exist." });
+      }
+      const allowed = isAdmin(userEmail) || (!!userEmail && proj.ownerEmail === userEmail);
+      if (!allowed) {
+        return res.status(403).json({ error: "forbidden", message: "You don't have access to that project." });
+      }
+      authorizedProjectId = requestedProjectId;
+    }
+
     const tables = parseXER(content);
     const analysis = analyseSchedule(tables);
 
@@ -805,8 +831,11 @@ router.post("/documents/parse-xer", async (req, res) => {
     // analysis response the user is waiting for.
     let scheduleSnapshotId: string | null = null;
     try {
+      // Project association was authorized at the top of the route — see
+      // `authorizedProjectId`. NULL means "global" (legacy snapshot panel).
       scheduleSnapshotId = await persistScheduleSnapshot({
         id, filename, uploadedBy, sizeBytes: content.length, tables, analysis,
+        projectId: authorizedProjectId,
       });
     } catch (e) {
       console.error("[Schedules] snapshot persist failed:", e);

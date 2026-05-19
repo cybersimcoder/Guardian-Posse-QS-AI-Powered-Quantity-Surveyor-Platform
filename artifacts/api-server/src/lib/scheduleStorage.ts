@@ -24,11 +24,13 @@ interface PersistArgs {
   sizeBytes:    number;
   tables:       XerTables;
   analysis:     any;
+  /** Optional FK to qs_projects.id — set when uploaded from within a project. */
+  projectId?:   number | null;
 }
 
 export async function persistScheduleSnapshot(args: PersistArgs): Promise<string> {
   const id = args.id ?? crypto.randomUUID();
-  const { tables, analysis, filename, uploadedBy, sizeBytes, label } = args;
+  const { tables, analysis, filename, uploadedBy, sizeBytes, label, projectId } = args;
 
   const tasks    = tables["TASK"]     ?? [];
   const taskpred = tables["TASKPRED"] ?? [];
@@ -133,6 +135,7 @@ export async function persistScheduleSnapshot(args: PersistArgs): Promise<string
       id,
       label:            label ?? "",
       filename,
+      projectId:        projectId ?? null,
       projectName:      analysis?.project?.name        ?? null,
       planStart:        analysis?.project?.planStart   ?? null,
       planEnd:          analysis?.project?.planEnd     ?? null,

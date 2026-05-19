@@ -64,10 +64,22 @@ function dateDiffDays(a?: string | null, b?: string | null): number | null {
 router.get("/schedules", async (req: any, res: any) => {
   try {
     const { email, admin } = userScope(req);
+
+    // Optional ?projectId= filter — used by the in-project Schedule
+    // Intelligence card to scope the saved list to one project. When missing,
+    // returns all visible snapshots (legacy /schedule-snapshot behavior).
+    const rawPid = req.query.projectId as string | undefined;
+    const projectId = rawPid && /^\d+$/.test(rawPid) ? parseInt(rawPid, 10) : null;
+
+    const conds: any[] = [];
+    if (email && !admin) conds.push(eq(scheduleSnapshotsTable.uploadedBy, email));
+    if (projectId != null) conds.push(eq(scheduleSnapshotsTable.projectId, projectId));
+
     const base = db.select({
       id:             scheduleSnapshotsTable.id,
       label:          scheduleSnapshotsTable.label,
       filename:       scheduleSnapshotsTable.filename,
+      projectId:      scheduleSnapshotsTable.projectId,
       projectName:    scheduleSnapshotsTable.projectName,
       planStart:      scheduleSnapshotsTable.planStart,
       planEnd:        scheduleSnapshotsTable.planEnd,
@@ -77,8 +89,9 @@ router.get("/schedules", async (req: any, res: any) => {
       activityCount:  scheduleSnapshotsTable.activityCount,
       summary:        scheduleSnapshotsTable.summary,
     }).from(scheduleSnapshotsTable);
-    const rows = email && !admin
-      ? await base.where(eq(scheduleSnapshotsTable.uploadedBy, email)).orderBy(desc(scheduleSnapshotsTable.uploadedAt)).limit(200)
+
+    const rows = conds.length > 0
+      ? await base.where(and(...conds)).orderBy(desc(scheduleSnapshotsTable.uploadedAt)).limit(200)
       : await base.orderBy(desc(scheduleSnapshotsTable.uploadedAt)).limit(200);
     res.json({ count: rows.length, snapshots: rows });
   } catch (err: any) {
