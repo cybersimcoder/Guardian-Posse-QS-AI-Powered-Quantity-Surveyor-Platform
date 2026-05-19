@@ -154,7 +154,9 @@ app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 // Only allow large payloads for document/photo upload paths
 app.use("/api/upload",        express.raw({ type: "*/*", limit: "50mb" }));
 app.use("/api-server/upload", express.raw({ type: "*/*", limit: "50mb" }));
-app.use(express.text({ type: ["text/plain", "application/octet-stream", "application/xer"], limit: "10mb" }));
+// Schedule/XER uploads (Primavera P6 exports for large nuclear D&D programs
+// regularly run 20–40 MB). Keep this aligned with /api/upload (50 MB).
+app.use(express.text({ type: ["text/plain", "application/octet-stream", "application/xer"], limit: "50mb" }));
 
 // ── AI rate limiter on expensive endpoints ──────────────────────────────────
 app.use([

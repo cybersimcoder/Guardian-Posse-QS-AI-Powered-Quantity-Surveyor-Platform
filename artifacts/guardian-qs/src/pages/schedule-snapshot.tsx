@@ -493,13 +493,35 @@ export default function ScheduleSnapshot() {
         return;
       }
 
+      // Human-friendly error helper — turns bare HTTP codes into something
+      // the user can actually act on instead of "Parse failed: 413".
+      const explain = async (res: Response): Promise<string> => {
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+        if (res.status === 413) {
+          return `File too large (${sizeMb} MB). The server accepts schedules up to 50 MB. Try exporting only the active WBS branch from Primavera, or compress the XER before uploading.`;
+        }
+        if (res.status === 401 || res.status === 403) {
+          return "Your session expired. Sign in again and re-upload.";
+        }
+        if (res.status === 400) {
+          try {
+            const body = await res.json();
+            return body?.message || body?.error || `Invalid file (${res.status}).`;
+          } catch { return `Invalid file (${res.status}).`; }
+        }
+        if (res.status >= 500) {
+          return `Server error while parsing the schedule (${res.status}). The file may contain an unsupported table. Try a CSV export as a fallback.`;
+        }
+        return `Parse failed: ${res.status}`;
+      };
+
       if (ext === "xer") {
         const text = await file.text();
         const res = await fetch(
           `${API_BASE}/api/documents/parse-xer?filename=${encodeURIComponent(file.name)}`,
           { method: "POST", headers: { ...apiHeaders(), "Content-Type": "text/plain" }, body: text }
         );
-        if (!res.ok) throw new Error(`Parse failed: ${res.status}`);
+        if (!res.ok) throw new Error(await explain(res));
         setResult(await res.json());
       } else if (["csv", "txt"].includes(ext)) {
         const text = await file.text();
@@ -512,7 +534,7 @@ export default function ScheduleSnapshot() {
           headers: apiHeaders(),
           body: fd,
         });
-        if (!res.ok) throw new Error(`Parse failed: ${res.status}`);
+        if (!res.ok) throw new Error(await explain(res));
         const data = await res.json();
         setResult(data);
       }
