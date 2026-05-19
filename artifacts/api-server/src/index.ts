@@ -6,6 +6,7 @@ import { createIndexes } from "./lib/createIndexes.js";
 import { seedCalcWorkflows } from "./lib/seedCalcWorkflows.js";
 import { seedCalcPhaseTags } from "./lib/seedCalcPhaseTags.js";
 import { startRecruitingScheduler } from "./lib/recruitingScheduler.js";
+import { registerDefaultAgents, heartbeat } from "./lib/agentRegistry.js";
 
 async function initStripe() {
   const databaseUrl = process.env.DATABASE_URL;
@@ -44,11 +45,16 @@ async function main() {
   await seedCalcWorkflows();
   await seedCalcPhaseTags();
 
+  // Register the default agent roster so /api/agents/health is populated
+  // before any background worker emits its first heartbeat.
+  registerDefaultAgents();
+
   app.listen(port, () => {
     console.log(`Server listening on port ${port}`);
     // Start the Guardian Posse relay after server is up
     startRelay().catch(err => console.error("[Relay] Start failed (non-fatal):", err));
     startRecruitingScheduler();
+    heartbeat("recruiting-scheduler", { startedAt: new Date().toISOString() });
   });
 }
 

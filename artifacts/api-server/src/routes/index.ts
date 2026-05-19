@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
-import { auditMiddleware, requireAuth, optionalAuth } from "../middleware/security.js";
+import { auditMiddleware, requireAuth, optionalAuth, requireApiKey, requireParentOrigin } from "../middleware/security.js";
+import agentsRouter from "./agents";
 import healthRouter from "./health";
 import projectsRouter from "./projects";
 import storageRouter from "./storage";
@@ -183,6 +184,13 @@ protectedRouter.use(complianceReviewRouter);
 protectedRouter.use(documentAssistRouter);
 protectedRouter.use(demoSeedRouter);
 protectedRouter.use(parseUniversalRouter);
+
+// ── Intelligence layer (agents) ──────────────────────────────────────────────
+// API-key + parent-origin gated. Mounted under an explicit /agents prefix so
+// the requireApiKey / requireParentOrigin middleware ONLY runs for agents
+// routes — never for the JWT-protected APIs below. See routes/agents.ts for
+// the full security model.
+router.use("/agents", requireParentOrigin, requireApiKey, agentsRouter);
 
 router.use(protectedRouter);
 

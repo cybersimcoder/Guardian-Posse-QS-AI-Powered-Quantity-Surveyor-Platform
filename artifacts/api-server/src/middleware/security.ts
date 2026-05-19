@@ -148,6 +148,22 @@ export function requireApiKey(req: Request, res: Response, next: NextFunction): 
   next();
 }
 
+// ── requireParentOrigin middleware ────────────────────────────────────────────
+// Restricts access to the intelligence-layer endpoints to:
+//   • Browser requests from gpcybersecurity.com (or www.) over https
+//   • Server-to-server callers with no Origin header
+// NOTE: the Origin header is trivially set by non-browser clients, so this is
+// a defense-in-depth control layered on top of `requireApiKey`, not a
+// standalone trust boundary.
+const PARENT_ORIGIN_RE = /^https?:\/\/(www\.)?gpcybersecurity\.com$/;
+
+export function requireParentOrigin(req: Request, res: Response, next: NextFunction): void {
+  const origin = req.headers["origin"] as string | undefined;
+  if (!origin) return next(); // server-to-server
+  if (PARENT_ORIGIN_RE.test(origin)) return next();
+  res.status(403).json({ error: "origin_not_allowed" });
+}
+
 // ── Audit middleware ──────────────────────────────────────────────────────────
 
 export function auditMiddleware(req: Request, res: Response, next: NextFunction): void {
