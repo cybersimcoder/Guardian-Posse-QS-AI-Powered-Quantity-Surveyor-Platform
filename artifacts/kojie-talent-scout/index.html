@@ -2,6 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Canonical-host redirect: consolidate kojieai.com / kojak.works / guardianposse.com -> kojie.works. -->
+    <script>
+      (function () {
+        try {
+          var h = location.hostname.replace(/^www\./, "");
+          var aliases = ["kojieai.com", "kojak.works", "guardianposse.com"];
+          if (aliases.indexOf(h) !== -1) {
+            location.replace("https://kojie.works" + location.pathname + location.search + location.hash);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#00c8a0" />
 

@@ -688,6 +688,35 @@ export function PaywallGate({ children }: PaywallGateProps) {
     openBillingPortal,
   }), [email, handleSignOut, openBillingPortal]);
 
+  // Public hub bypass: the root "/" is the kojie.works marketing hub linking
+  // to Tools, Guardian QS dashboard, Talent Scout, and AutoSpec. It must be
+  // visible to unauthenticated visitors (Google, ChatGPT, Claude crawlers) so
+  // domain consolidation and SEO actually take effect. Any link from the hub
+  // into a gated route (/dashboard, /projects/*, etc.) will re-trigger the
+  // paywall normally.
+  //
+  // The bypass is intentionally narrow: it does NOT trigger when auth-intent
+  // query params are present (signin / returnTo / Stripe checkout callbacks),
+  // so existing flows like `/?signin=1` and post-checkout redirects still
+  // render the gate UI on the root path.
+  if (typeof window !== "undefined" && window.location.pathname === "/") {
+    const qs = new URLSearchParams(window.location.search);
+    const hasAuthIntent =
+      qs.has("signin") ||
+      qs.has("returnTo") ||
+      qs.has("checkout") ||
+      qs.has("session_id") ||
+      qs.has("email") ||
+      qs.get("demo") === "1";
+    if (!hasAuthIntent) {
+      return (
+        <AuthContext.Provider value={authValue}>
+          {children}
+        </AuthContext.Provider>
+      );
+    }
+  }
+
   if (step === "granted") {
     return (
       <AuthContext.Provider value={authValue}>

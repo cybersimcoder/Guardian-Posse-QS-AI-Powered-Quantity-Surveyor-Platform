@@ -1,0 +1,203 @@
+import { useEffect } from "react";
+import SiteMeta from "@/components/SiteMeta";
+import {
+  Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
+  Sparkles, CheckCircle2,
+} from "lucide-react";
+
+type Product = {
+  title: string;
+  tagline: string;
+  description: string;
+  href: string;
+  icon: typeof Atom;
+  accent: string;
+  badge?: string;
+  bullets: string[];
+};
+
+const PRODUCTS: Product[] = [
+  {
+    title: "Kojie Tools",
+    tagline: "189 free engineering calculators",
+    description:
+      "Nuclear D&D (DCGL, MARSSIM WRS, ALARA), electrical (arc flash IEEE 1584, NEC), piping (ASME B31.3, API 520), structural, HVAC, project controls (EVM), and ICS cybersecurity. No account required.",
+    href: "/kojie-tools/",
+    icon: Calculator,
+    accent: "text-primary border-primary/30 hover:border-primary",
+    badge: "Free",
+    bullets: ["189 calculators", "178 standards indexed", "No sign-up"],
+  },
+  {
+    title: "Guardian QS",
+    tagline: "MARSSIM Final Status Survey platform",
+    description:
+      "Purpose-built nuclear decommissioning project management with 4-agent AI consensus, DCGL tracking, photo documentation, EVM, Monte Carlo risk, and NRC-ready FSS reports.",
+    href: "/dashboard",
+    icon: Atom,
+    accent: "text-emerald-400 border-emerald-400/30 hover:border-emerald-400",
+    bullets: ["4-agent consensus", "Crypto-signed audit", "NRC-ready FSS"],
+  },
+  {
+    title: "Kojie Talent Scout",
+    tagline: "AI sourcing for engineering recruiting",
+    description:
+      "Public job board aggregating Greenhouse, Lever, Workable, SmartRecruiters, and Ashby — plus a feedback-driven AI scout for nuclear, engineering, and ICS-cybersecurity hiring.",
+    href: "/talent-scout/",
+    icon: Briefcase,
+    accent: "text-cyan-400 border-cyan-400/30 hover:border-cyan-400",
+    badge: "Beta",
+    bullets: ["5 board APIs", "Apollo + Hunter", "AI scout agents"],
+  },
+  {
+    title: "AutoSpec",
+    tagline: "Automation engineering calculators",
+    description:
+      "SIL/PFD, LOPA, hazardous area classification, PSM/RMP, VFD sizing, alarm rationalization (ISA-18.2), robot safety distance, and PID tuning — for process and discrete automation engineers.",
+    href: "/autospec/",
+    icon: Cog,
+    accent: "text-orange-400 border-orange-400/30 hover:border-orange-400",
+    badge: "Free",
+    bullets: ["ISA-61511 SIL", "IEC 62443", "NEC 505 / IEC 60079"],
+  },
+];
+
+export default function Hub() {
+  useEffect(() => {
+    document.title =
+      "Kojie.works — Verified AI Systems for Nuclear, Engineering & Recruiting";
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-background via-background to-background/95">
+      <SiteMeta
+        title="Kojie.works — Verified AI Systems for Nuclear, Engineering & Recruiting"
+        description="Kojie.works is the home of Verified AI Systems by Guardian Posse, LLC. 189 free engineering calculators, Guardian QS MARSSIM nuclear decommissioning, AI talent sourcing, and AutoSpec automation engineering — all built on 4-agent AI verification."
+        canonical="https://kojie.works/"
+      />
+
+      {/* Hero */}
+      <section className="relative overflow-hidden border-b border-border/50">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" />
+        <div className="relative mx-auto max-w-6xl px-6 py-20 sm:py-28 text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-4 py-1.5 text-sm text-primary mb-6">
+            <Sparkles className="h-3.5 w-3.5" />
+            Verified AI Systems · Multi-Agent Consensus
+          </div>
+          <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-foreground">
+            Kojie<span className="text-primary">.works</span>
+          </h1>
+          <p className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+            We eliminate hallucinations in AI using multi-agent verification.
+            Four products serving nuclear decommissioning, engineering, recruiting,
+            and industrial automation — all built on a verified-AI stack by{" "}
+            <span className="text-foreground font-medium">Guardian Posse, LLC</span>.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-4 w-4 text-primary" />
+              189 free calculators
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-4 w-4 text-primary" />
+              178 standards indexed
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-4 w-4 text-primary" />
+              MARSSIM / NUREG-1575
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-4 w-4 text-primary" />
+              4-agent AI consensus
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* Products grid */}
+      <section className="mx-auto max-w-6xl px-6 py-16">
+        <div className="text-center mb-12">
+          <h2 className="text-2xl sm:text-3xl font-semibold text-foreground">
+            Choose your workspace
+          </h2>
+          <p className="mt-3 text-muted-foreground">
+            Four independent products. One verified-AI foundation.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {PRODUCTS.map((p) => {
+            const Icon = p.icon;
+            return (
+              <a
+                key={p.title}
+                href={p.href}
+                className={`group relative block rounded-xl border bg-card/50 backdrop-blur p-7 transition-all hover:bg-card hover:shadow-lg hover:-translate-y-0.5 ${p.accent}`}
+                data-testid={`hub-product-${p.title.toLowerCase().replace(/\s+/g, "-")}`}
+              >
+                {p.badge && (
+                  <span className="absolute top-4 right-4 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-foreground/5 border border-border">
+                    {p.badge}
+                  </span>
+                )}
+                <div className={`inline-flex items-center justify-center h-12 w-12 rounded-lg bg-foreground/5 ${p.accent.split(" ")[0]}`}>
+                  <Icon className="h-6 w-6" />
+                </div>
+                <h3 className="mt-5 text-xl font-semibold text-foreground">
+                  {p.title}
+                </h3>
+                <p className={`mt-1 text-sm font-medium ${p.accent.split(" ")[0]}`}>
+                  {p.tagline}
+                </p>
+                <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
+                  {p.description}
+                </p>
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {p.bullets.map((b) => (
+                    <li
+                      key={b}
+                      className="text-xs px-2 py-1 rounded-md bg-foreground/5 text-muted-foreground border border-border/50"
+                    >
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+                <div className={`mt-6 inline-flex items-center gap-1.5 text-sm font-medium ${p.accent.split(" ")[0]}`}>
+                  Open
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Footer / trust */}
+      <section className="border-t border-border/50">
+        <div className="mx-auto max-w-6xl px-6 py-10 flex flex-col sm:flex-row gap-4 items-center justify-between text-sm text-muted-foreground">
+          <div className="flex items-center gap-2">
+            <Shield className="h-4 w-4 text-primary" />
+            <span>
+              Guardian Posse, LLC · Russellville, AR ·{" "}
+              <a
+                href="mailto:kojie@kojie.works"
+                className="text-foreground hover:text-primary"
+              >
+                kojie@kojie.works
+              </a>
+            </span>
+          </div>
+          <div className="flex items-center gap-4">
+            <a href="/about" className="hover:text-foreground">About</a>
+            <a href="/legal" className="hover:text-foreground">Legal</a>
+            <a href="/trust" className="hover:text-foreground">Trust</a>
+            <a href="https://gpcybersecurity.com" className="hover:text-foreground" rel="noopener">
+              GP Cyber
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

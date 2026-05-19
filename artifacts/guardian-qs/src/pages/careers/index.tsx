@@ -316,7 +316,7 @@ function TopBar() {
         <a href="#what-we-do" style={navLink}>What we do</a>
         <a href="#locations" style={navLink}>Locations</a>
         <a href="#openings" style={navLink}>Openings</a>
-        <Link href="/" style={{ ...navLink, color: PALETTE.teal }}>Platform →</Link>
+        <Link href="/dashboard" style={{ ...navLink, color: PALETTE.teal }}>Platform →</Link>
       </div>
     </div>
   );

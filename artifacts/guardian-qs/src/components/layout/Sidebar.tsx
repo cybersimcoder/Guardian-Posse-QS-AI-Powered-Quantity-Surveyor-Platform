@@ -362,7 +362,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       color: "default",
       items: [
         { name: "How It Works",   path: "/intelligence", icon: Sparkles },
-        { name: "All Projects",   path: "/",            icon: LayoutDashboard },
+        { name: "All Projects",   path: "/dashboard",   icon: LayoutDashboard },
         { name: "System Reports", path: "/reports",     icon: FileText },
         { name: "Project Calendar", path: "/calendar",  icon: CalendarDays },
         { name: "Command Log",    path: "/command-log", icon: NotebookPen },

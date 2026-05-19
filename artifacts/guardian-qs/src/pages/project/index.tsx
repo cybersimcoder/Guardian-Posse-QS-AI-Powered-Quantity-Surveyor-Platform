@@ -676,7 +676,7 @@ export default function ProjectDetail() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
       toast({ title: "Project deleted", description: "The project has been permanently removed." });
-      setLocation("/");
+      setLocation("/dashboard");
     },
     onError: () => {
       toast({ title: "Delete failed", description: "Could not delete project.", variant: "destructive" });
@@ -849,7 +849,7 @@ export default function ProjectDetail() {
             </span>
           </div>
           <button
-            onClick={() => setLocation("/")}
+            onClick={() => setLocation("/dashboard")}
             className="shrink-0 text-xs font-semibold text-primary hover:text-primary/80 flex items-center gap-1 transition-colors"
           >
             Start my project

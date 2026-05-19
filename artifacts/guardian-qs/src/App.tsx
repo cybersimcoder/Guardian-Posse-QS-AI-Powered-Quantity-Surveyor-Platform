@@ -8,6 +8,7 @@ import { logNav } from "@/lib/api";
 
 import { PaywallGate } from "@/components/PaywallGate";
 import Dashboard from "@/pages/dashboard";
+import Hub from "@/pages/hub";
 import IntelligenceShowcase from "@/pages/intelligence";
 import FieldMode from "@/pages/FieldMode";
 import Roles from "@/pages/Roles";
@@ -121,7 +122,8 @@ function Router() {
     <AppLayout>
       <NavLogger />
       <Switch>
-        <Route path="/" component={Dashboard} />
+        <Route path="/" component={Hub} />
+        <Route path="/dashboard" component={Dashboard} />
         {/* Returning-user sign-in deep-link. PaywallGate gates everything; the
             gate detects pathname === "/signin" and routes straight to the OTP
             sign-in step. Falls through to Dashboard once auth completes. */}

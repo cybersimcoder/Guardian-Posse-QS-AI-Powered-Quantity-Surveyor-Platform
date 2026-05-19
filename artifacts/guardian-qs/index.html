@@ -2,14 +2,28 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Canonical-host redirect: consolidate kojieai.com / kojak.works / guardianposse.com -> kojie.works.
+         Runs before anything else so SEO signals and user requests all land on the primary domain. -->
+    <script>
+      (function () {
+        try {
+          var h = location.hostname.replace(/^www\./, "");
+          var aliases = ["kojieai.com", "kojak.works", "guardianposse.com"];
+          if (aliases.indexOf(h) !== -1) {
+            location.replace("https://kojie.works" + location.pathname + location.search + location.hash);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#00ffc8" />
 
     <!-- Public landing/login page is indexable; private /project/ routes are blocked via robots.txt -->
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 
-    <title>Verified AI Systems · Guardian QS — Multi-Agent Verification for Nuclear D&D</title>
-    <meta name="description" content="Verified AI Systems — we eliminate hallucinations in AI using multi-agent verification. Guardian QS applies the verified-AI stack to MARSSIM Final Status Survey management, DCGL tracking, photo documentation, and progress claims. Four independent agents must agree before any number lands in your output." />
+    <title>Kojie.works — Verified AI Systems for Nuclear, Engineering & Recruiting</title>
+    <meta name="description" content="Kojie.works is the home of Verified AI Systems by Guardian Posse, LLC. Four products built on multi-agent AI verification: Kojie Tools (189 free engineering calculators), Guardian QS (MARSSIM nuclear decommissioning), Kojie Talent Scout (AI sourcing), and AutoSpec (automation engineering). We eliminate hallucinations using 4-agent consensus." />
+    <link rel="canonical" href="https://kojie.works/" />
 
     <!-- LLM / AI engine discovery -->
     <link rel="alternate" type="text/plain" href="https://kojie.works/kojie-tools/llms.txt" title="LLM-friendly site overview" />
@@ -18,9 +32,9 @@
 
     <!-- Open Graph (for authorised users sharing the login page) -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://kojie.works/guardian-qs/" />
-    <meta property="og:title" content="Verified AI Systems · Guardian QS — Multi-Agent Verification for Nuclear D&D" />
-    <meta property="og:description" content="We eliminate hallucinations in AI using multi-agent verification. Guardian QS: MARSSIM-native nuclear D&D project management with 4-agent AI consensus, crypto-signed audit trail, DCGL tracking, and NRC-ready FSS reports. A Verified AI Systems product by Guardian Posse, LLC." />
+    <meta property="og:url" content="https://kojie.works/" />
+    <meta property="og:title" content="Kojie.works — Verified AI Systems for Nuclear, Engineering & Recruiting" />
+    <meta property="og:description" content="Four products on a verified-AI foundation: Kojie Tools (189 calculators), Guardian QS (MARSSIM nuclear D&D), Kojie Talent Scout (AI sourcing), and AutoSpec (automation engineering). Multi-agent consensus eliminates AI hallucinations." />
     <meta property="og:image" content="https://kojie.works/opengraph.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -33,8 +47,8 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@KojieWorks" />
     <meta name="twitter:creator" content="@KojieWorks" />
-    <meta name="twitter:title" content="Verified AI Systems · Guardian QS — Multi-Agent Verification for Nuclear D&D" />
-    <meta name="twitter:description" content="We eliminate hallucinations in AI using multi-agent verification. MARSSIM FSS, 4-agent consensus, crypto-signed audit. A Verified AI Systems product." />
+    <meta name="twitter:title" content="Kojie.works — Verified AI Systems for Nuclear, Engineering & Recruiting" />
+    <meta name="twitter:description" content="Four products on a verified-AI foundation: Kojie Tools, Guardian QS, Talent Scout, and AutoSpec. Multi-agent consensus eliminates AI hallucinations." />
     <meta name="twitter:image" content="https://kojie.works/opengraph.jpg" />
     <meta name="twitter:image:alt" content="Guardian QS — AI-powered MARSSIM nuclear decommissioning project management" />
 
