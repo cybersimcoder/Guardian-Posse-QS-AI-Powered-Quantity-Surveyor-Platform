@@ -294,6 +294,14 @@ import FoundationSettlement from "@/pages/FoundationSettlement";
 import SteamPipeSizing from "@/pages/SteamPipeSizing";
 import RegulationsLibrary from "@/pages/RegulationsLibrary";
 import BaselineComparison from "@/pages/BaselineComparison";
+import SitePowerScreener from "@/pages/SitePowerScreener";
+import DataCenterCapexPerMW from "@/pages/DataCenterCapexPerMW";
+import AIRackDensityCoolingSizer from "@/pages/AIRackDensityCoolingSizer";
+import DataCenterSiteRankingComposite from "@/pages/DataCenterSiteRankingComposite";
+import DataCenterNOIValuationBridge from "@/pages/DataCenterNOIValuationBridge";
+import DataCenterIncentiveStack from "@/pages/DataCenterIncentiveStack";
+import DataCenterDiligenceGateTracker from "@/pages/DataCenterDiligenceGateTracker";
+import FiberCarrierProximityScreener from "@/pages/FiberCarrierProximityScreener";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -387,6 +395,14 @@ function Router() {
           <Route path="/data-normalizer" component={NuclearDataNormalizer} />
           <Route path="/decon-method-selector" component={DeconMethodSelector} />
           <Route path="/timeline-estimator" component={TimelineEstimator} />
+          <Route path="/site-power-screener" component={SitePowerScreener} />
+          <Route path="/dc-capex-per-mw" component={DataCenterCapexPerMW} />
+          <Route path="/ai-rack-density-cooling" component={AIRackDensityCoolingSizer} />
+          <Route path="/dc-site-ranking-composite" component={DataCenterSiteRankingComposite} />
+          <Route path="/dc-noi-valuation-bridge" component={DataCenterNOIValuationBridge} />
+          <Route path="/dc-incentive-stack" component={DataCenterIncentiveStack} />
+          <Route path="/dc-diligence-gates" component={DataCenterDiligenceGateTracker} />
+          <Route path="/fiber-carrier-proximity" component={FiberCarrierProximityScreener} />
           <Route path="/pue-calculator" component={PUECalculator} />
           <Route path="/dc-cooling-calculator" component={DCCoolingCalculator} />
           <Route path="/ups-runtime-calculator" component={UPSRuntimeCalculator} />

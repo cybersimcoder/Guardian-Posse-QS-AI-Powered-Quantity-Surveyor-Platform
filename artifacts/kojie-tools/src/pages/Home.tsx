@@ -104,6 +104,14 @@ const ELECTRICAL_TOOLS: ToolDef[] = [
 ];
 
 const DATACENTER_TOOLS: ToolDef[] = [
+  { slug: "site-power-screener",           label: "Site Power Screener (Gate G1)",   desc: "MW certainty score — ISO/RTO queue (PJM/MISO/ERCOT/SPP/CAISO), FERC Order 2023, substation proximity, LGIA, behind-meter gen", icon: <Zap className="w-5 h-5" />, hot: true },
+  { slug: "dc-capex-per-mw",               label: "CapEx per MW (Retrofit vs New)",  desc: "Site, shell, electrical, cooling, white-space, soft costs, contingency — benchmarked to JLL $11.3M/MW new-build baseline", icon: <DollarSign className="w-5 h-5" />, hot: true },
+  { slug: "ai-rack-density-cooling",       label: "AI Rack Density & Cooling Sizer", desc: "kW/rack (H100/H200/GB200/MI300X) → cooling architecture (air→immersion) per ASHRAE TC 9.9 → PUE, WUE, MGD water", icon: <Cpu className="w-5 h-5" />, hot: true },
+  { slug: "dc-site-ranking-composite",     label: "Site Ranking Composite (6-fac)",  desc: "Geometric-mean composite across MW × retrofit × fiber × community × tenant × incentive. WV/KY/PA/OH presets", icon: <BarChart2 className="w-5 h-5" />, hot: true },
+  { slug: "dc-noi-valuation-bridge",       label: "NOI → Valuation Bridge",          desc: "Phased CapEx + lease rate $/kW-mo → stabilized NOI → 3-point cap-rate sensitivity → YOC spread vs market cap", icon: <TrendingUp className="w-5 h-5" />, hot: true },
+  { slug: "dc-incentive-stack",            label: "Incentive Stack (WV/KY/PA/OH)",   desc: "State sales-use exemption, property abatement, income-tax credit — qualification checks + NPV vs project CapEx", icon: <Award className="w-5 h-5" />, hot: true },
+  { slug: "dc-diligence-gates",            label: "Diligence Gate Tracker",          desc: "15 falsifiable pass/fail gates across power, site, cooling, tenant, community, financial, technology — persisted locally", icon: <ClipboardCheck className="w-5 h-5" />, hot: true },
+  { slug: "fiber-carrier-proximity",       label: "Fiber & Carrier Proximity",       desc: "Carrier count + diversity + last-mile + RTT (0.026 ms/mi) to AWS/Azure/GCP cloud anchors (Ashburn, Columbus, Iowa, Oregon, TX)", icon: <Network className="w-5 h-5" />, hot: true },
   { slug: "dc-grid-feasibility",           label: "Grid Feasibility Suite",          desc: "Can your data center connect to the grid? Capacity, voltage, fault kA, PF, and IEEE 519 harmonic compliance", icon: <Zap className="w-5 h-5" />, hot: true },
   { slug: "bess-sizing",                   label: "BESS Sizing",                     desc: "Battery storage MWh, LFP/NMC/NaS/VRFB chemistry, C-rate, container count, and CapEx estimate", icon: <BatteryCharging className="w-5 h-5" />, hot: true },
   { slug: "direct-liquid-cooling",         label: "Direct Liquid Cooling (DLC)",     desc: "GPU rack kW — H100/H200/GB200 — CDU sizing, GPM, cold plate ΔT, rear-door heat exchanger, immersion options", icon: <Thermometer className="w-5 h-5" />, hot: true },
