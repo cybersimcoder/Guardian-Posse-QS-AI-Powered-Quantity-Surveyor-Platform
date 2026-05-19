@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 
 const BASE_URL  = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE  = BASE_URL.replace("/kojie-tools", "/api-server");
+const API_BASE  = import.meta.env.PROD ? "" : BASE_URL.replace("/kojie-tools", "/api-server");
 
 // ── Column roles ──────────────────────────────────────────────────────────────
 const COLUMN_ROLES = [

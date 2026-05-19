@@ -11,7 +11,7 @@ import { MessageCircle, X, Send, Atom, Loader2 } from "lucide-react";
 import { safeFetchJson } from "@/lib/aiFetch";
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
-const API_BASE = BASE.replace("/kojie-tools", "/api-server");
+const API_BASE = import.meta.env.PROD ? "" : BASE.replace("/kojie-tools", "/api-server");
 
 function stripHtml(html: string): string {
   return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();

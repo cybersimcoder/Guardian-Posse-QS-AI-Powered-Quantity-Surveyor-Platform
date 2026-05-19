@@ -11,7 +11,7 @@ import { useEffect, useState, useCallback } from "react";
 
 const KEY = "kojie_gate_v1";
 const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE.replace("/kojie-tools", "/api-server");
+const API_BASE = import.meta.env.PROD ? "" : BASE.replace("/kojie-tools", "/api-server");
 
 export interface GateIdentity {
   username: string;

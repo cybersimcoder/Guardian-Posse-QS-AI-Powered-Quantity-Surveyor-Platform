@@ -5,8 +5,9 @@
  */
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
-export const SESSIONS_API    = BASE.replace("/kojie-tools", "/api-server") + "/api/calc-sessions";
-export const PROJECTS_API    = BASE.replace("/kojie-tools", "/api-server") + "/api/projects";
+const API_PREFIX = import.meta.env.PROD ? "" : BASE.replace("/kojie-tools", "/api-server");
+export const SESSIONS_API    = API_PREFIX + "/api/calc-sessions";
+export const PROJECTS_API    = API_PREFIX + "/api/projects";
 
 export interface GuardianProject {
   id:   number;

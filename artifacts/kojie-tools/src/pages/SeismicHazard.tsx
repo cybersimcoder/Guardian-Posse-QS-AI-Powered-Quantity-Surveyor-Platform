@@ -2,7 +2,7 @@ import { useState } from "react";
 import { MapPin, Search, Printer, AlertTriangle, ExternalLink, Activity } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 
-const API = () => `${window.location.origin}/api-server/api`;
+const API = () => `${window.location.origin}${import.meta.env.PROD ? "/api" : "/api-server/api"}`;
 
 interface SeismicResult {
   edition: string;

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Mountain, Search, Printer, AlertTriangle, ExternalLink, ChevronDown, ChevronUp } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 
-const API = () => `${window.location.origin}/api-server/api`;
+const API = () => `${window.location.origin}${import.meta.env.PROD ? "/api" : "/api-server/api"}`;
 
 interface Horizon {
   name: string;

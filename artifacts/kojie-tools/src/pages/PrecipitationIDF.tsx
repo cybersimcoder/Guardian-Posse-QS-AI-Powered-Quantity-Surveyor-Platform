@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CloudRain, Search, ExternalLink, AlertTriangle, Info, Loader2 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 
-const API = () => `${window.location.origin}/api-server/api`;
+const API = () => `${window.location.origin}${import.meta.env.PROD ? "/api" : "/api-server/api"}`;
 const BASE = import.meta.env.BASE_URL;
 const canonical = `https://kojie.works${BASE}precipitation-idf`;
 

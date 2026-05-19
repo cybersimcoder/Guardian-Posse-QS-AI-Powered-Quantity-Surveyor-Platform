@@ -56,7 +56,7 @@ function getOrCreateSessionId(): string {
 
 // ─── Audit Logger ────────────────────────────────────────────────────────────
 
-const API_BASE = `${window.location.origin}/api-server/api`;
+const API_BASE = `${window.location.origin}${import.meta.env.PROD ? "/api" : "/api-server/api"}`;
 
 async function logForge(eventType: string, meta: Record<string, unknown> = {}) {
   try {

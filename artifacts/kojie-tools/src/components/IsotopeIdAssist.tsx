@@ -14,7 +14,7 @@ import { Atom, Sparkles, AlertTriangle, ChevronDown, ChevronUp, XCircle, Beaker,
 import { safeFetchJson } from "@/lib/aiFetch";
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
-const API_BASE = BASE.replace("/kojie-tools", "/api-server");
+const API_BASE = import.meta.env.PROD ? "" : BASE.replace("/kojie-tools", "/api-server");
 
 interface PeakIn { energyKev: number; netCounts: number; fwhmKev?: number; }
 

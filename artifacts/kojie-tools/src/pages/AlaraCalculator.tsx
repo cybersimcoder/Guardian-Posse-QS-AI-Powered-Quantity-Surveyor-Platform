@@ -113,7 +113,7 @@ type RadnetData = {
   ambientGamma: { avgUremHr: number; mremPerYear: number; note: string | null };
 };
 
-const API_BASE = () => `${window.location.origin}/api-server/api`;
+const API_BASE = () => `${window.location.origin}${import.meta.env.PROD ? "/api" : "/api-server/api"}`;
 
 export default function AlaraCalculator() {
   const params = useCalcParams();

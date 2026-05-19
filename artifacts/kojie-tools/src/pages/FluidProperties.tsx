@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Thermometer, Search, Printer, AlertTriangle, ExternalLink } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 
-const API = () => `${window.location.origin}/api-server/api`;
+const API = () => `${window.location.origin}${import.meta.env.PROD ? "/api" : "/api-server/api"}`;
 
 interface FluidResult {
   fluid: { key: string; name: string; symbol: string };

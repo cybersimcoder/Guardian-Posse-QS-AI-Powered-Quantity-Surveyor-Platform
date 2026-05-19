@@ -7,7 +7,7 @@ import { AlertTriangle, Info, DollarSign, Zap, Loader2, TrendingUp } from "lucid
 
 const BASE = import.meta.env.BASE_URL;
 const canonical = `https://kojie.works${BASE}data-center-tco`;
-const API = () => `${window.location.origin}/api-server/api`;
+const API = () => `${window.location.origin}${import.meta.env.PROD ? "/api" : "/api-server/api"}`;
 
 const US_STATES = [
   ["US","National Avg"],["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],

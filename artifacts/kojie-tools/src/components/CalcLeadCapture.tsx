@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Mail, CheckCircle, Loader2, X } from "lucide-react";
 
 const BASE = (import.meta as any).env?.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE.replace("/kojie-tools", "/api-server");
+const API_BASE = import.meta.env.PROD ? "" : BASE.replace("/kojie-tools", "/api-server");
 
 interface Props {
   hasResult: boolean;

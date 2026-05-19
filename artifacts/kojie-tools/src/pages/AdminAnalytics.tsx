@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 
 const BASE     = import.meta.env.BASE_URL;
-const API_BASE = BASE.replace("/kojie-tools", "/api-server");
+const API_BASE = import.meta.env.PROD ? "" : BASE.replace("/kojie-tools", "/api-server");
 const PLAUSIBLE_URL = "https://plausible.io/kojie.works";
 const SESSION_KEY   = "kojie_admin_key";
 

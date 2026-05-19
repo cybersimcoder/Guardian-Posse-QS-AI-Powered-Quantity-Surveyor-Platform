@@ -11,7 +11,7 @@
 // localStorage. Clearing site data resets the workspace — that's intentional.
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
-export const API_BASE = BASE.replace("/kojie-tools", "/api-server");
+export const API_BASE = import.meta.env.PROD ? "" : BASE.replace("/kojie-tools", "/api-server");
 
 const SESSION_KEY = "kj_recruiting_session";
 

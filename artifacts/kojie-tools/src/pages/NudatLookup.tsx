@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Atom, Search, Printer, AlertTriangle, ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 
-const API = () => `${window.location.origin}/api-server/api`;
+const API = () => `${window.location.origin}${import.meta.env.PROD ? "/api" : "/api-server/api"}`;
 
 interface GammaLine {
   energy_keV: number;

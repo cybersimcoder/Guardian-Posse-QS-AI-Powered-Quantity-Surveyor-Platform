@@ -179,7 +179,8 @@ export default function AirSampleCalculator() {
   async function loadRadnet() {
     setRadnetLoading(true); setRadnetError(""); setRadnetData(null);
     try {
-      const r = await fetch(`${window.location.origin}/api-server/api/epa/radnet?state=${radnetState}`);
+      const apiPrefix = import.meta.env.PROD ? "/api" : "/api-server/api";
+      const r = await fetch(`${window.location.origin}${apiPrefix}/epa/radnet?state=${radnetState}`);
       const j = await r.json();
       if (!r.ok) { setRadnetError(j.error ?? "RadNet lookup failed"); return; }
       setRadnetData(j.ambientGamma ?? null);

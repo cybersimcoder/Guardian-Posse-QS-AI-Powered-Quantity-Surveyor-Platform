@@ -12,8 +12,14 @@
 // later want cross-device persistence we should add talent-scout JWT
 // verification to api-server's recruiting auth resolver.
 
+// See artifacts/kojie-talent-scout/src/lib/api.ts for the full explanation of
+// why this base differs between dev and prod. TL;DR: in dev the workspace
+// proxy strips `/api-server/*`; in prod the api-server is the root service
+// and `/api-server/*` falls through to a SPA static handler returning HTML.
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
-export const API_BASE = BASE.replace("/talent-scout", "/api-server");
+export const API_BASE = (import.meta as any).env?.PROD
+  ? ""
+  : BASE.replace("/talent-scout", "/api-server");
 
 const SESSION_KEY = "ts_recruiting_session";
 

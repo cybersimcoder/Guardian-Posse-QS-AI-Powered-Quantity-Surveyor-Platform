@@ -7,7 +7,7 @@ import { AlertTriangle, Info, DollarSign, TrendingUp, Loader2, RefreshCw } from 
 
 const BASE    = import.meta.env.BASE_URL;
 const canonical = `https://kojie.works${BASE}labor-rate-calculator`;
-const API_BASE  = () => `${window.location.origin}/api-server/api`;
+const API_BASE  = () => `${window.location.origin}${import.meta.env.PROD ? "/api" : "/api-server/api"}`;
 
 type FredData = {
   cpi?:    { value: number; yoyChangePct: number; date: string };

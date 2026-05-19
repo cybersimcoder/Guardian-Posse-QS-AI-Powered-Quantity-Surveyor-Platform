@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { Download, Printer, FileText, Shield, Star, ArrowRight, X, Loader2, CheckCircle2, PlayCircle } from "lucide-react";
 
 const BASE        = import.meta.env.BASE_URL ?? "/kojie-tools/";
-const API_BASE    = BASE.replace(/\/kojie-tools\/?$/, "/api-server");
+const API_BASE    = import.meta.env.PROD ? "" : BASE.replace(/\/kojie-tools\/?$/, "/api-server");
 const SESSION_KEY  = "kojie_user_email";
 const INTENT_KEY   = "dl_gate_intent";
 const INTENT_TTL   = 30 * 60 * 1000; // 30 min
