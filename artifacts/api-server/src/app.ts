@@ -6,6 +6,7 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import router from "./routes";
 import { WebhookHandlers } from "./webhookHandlers";
+import { requireApiKey } from "./middleware/security.js";
 
 const app: Express = express();
 
@@ -192,6 +193,13 @@ app.use([
   "/api/envirofacts",  "/api-server/api/envirofacts",
   "/api/nist",         "/api-server/api/nist",
 ], externalApiLimiter);
+
+// ── API key verification endpoint (uses requireApiKey middleware) ───────────
+const verifyKeyHandler = (_req: Request, res: Response) => {
+  res.json({ ok: true, auth: "api_key", ts: Date.now() });
+};
+app.get("/api/verify-key", requireApiKey, verifyKeyHandler);
+app.get("/api-server/api/verify-key", requireApiKey, verifyKeyHandler);
 
 // ── Application routes ──────────────────────────────────────────────────────
 app.use("/api", router);

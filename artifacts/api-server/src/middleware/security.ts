@@ -118,6 +118,36 @@ export function isAdmin(email: string | null): boolean {
   return !!email && ADMIN_EMAILS.includes(email);
 }
 
+// ── requireApiKey middleware ──────────────────────────────────────────────────
+// Server-to-server / programmatic access gate. Validates the `x-api-key`
+// header against the KOJIE_API_KEY env var using a constant-time comparison.
+// Fail-closed: if KOJIE_API_KEY is unset, every request is rejected.
+const KOJIE_API_KEY = process.env.KOJIE_API_KEY ?? null;
+if (!KOJIE_API_KEY) {
+  console.warn("[security] KOJIE_API_KEY not set — requireApiKey routes will reject all requests.");
+}
+
+function constantTimeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+export function requireApiKey(req: Request, res: Response, next: NextFunction): void {
+  if (!KOJIE_API_KEY) {
+    res.status(503).json({ error: "api_key_not_configured" });
+    return;
+  }
+  const raw = req.headers["x-api-key"];
+  const provided = Array.isArray(raw) ? raw[0] : raw;
+  if (!provided || !constantTimeEqual(provided, KOJIE_API_KEY)) {
+    res.status(401).json({ error: "invalid_api_key" });
+    return;
+  }
+  next();
+}
+
 // ── Audit middleware ──────────────────────────────────────────────────────────
 
 export function auditMiddleware(req: Request, res: Response, next: NextFunction): void {
