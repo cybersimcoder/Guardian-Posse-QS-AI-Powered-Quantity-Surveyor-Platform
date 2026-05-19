@@ -148,7 +148,18 @@ app.post(
   },
 );
 
-// ── Body parsers (tighter limits for JSON) ──────────────────────────────────
+// ── Body parsers ────────────────────────────────────────────────────────────
+// Per-route LARGE JSON parser, mounted BEFORE the global json() so it wins on
+// these paths. Only the Site Intelligence Brief intake endpoint accepts huge
+// extracted-text payloads (whole PDFs read as text from the browser). Every
+// other JSON endpoint is capped at the global 2 MB limit below to keep the
+// abuse / DoS surface tight on public mutating routes (site-brief upsert,
+// relay POSTs, agent results, etc.).
+const intakeJson = express.json({ limit: "10mb" });
+app.use("/api/intake/parse",            intakeJson);
+app.use("/api-server/api/intake/parse", intakeJson);
+
+// Global default — tight 2 MB cap for everything else.
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 // Only allow large payloads for document/photo upload paths

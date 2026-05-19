@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useRef } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import {
   Upload, FileCode2, AlertTriangle, CheckCircle2, Clock, Activity,
   Calendar, GitBranch, ChevronDown, ChevronUp, Search, Filter,
@@ -64,18 +64,29 @@ function HealthRing({ score }: { score: number }) {
   );
 }
 
-function StatBox({ icon: Icon, label, value, color = "text-primary" }: {
+function StatBox({ icon: Icon, label, value, color = "text-primary", onClick, hint }: {
   icon: React.ElementType; label: string; value: string | number; color?: string;
+  onClick?: () => void; hint?: string;
 }) {
-  return (
-    <div className="bg-card border border-border rounded-xl p-4 flex flex-col gap-1">
+  const clickable = !!onClick;
+  const cls = `bg-card border border-border rounded-xl p-4 flex flex-col gap-1 text-left w-full ${
+    clickable ? "hover:border-primary/50 hover:bg-card/80 cursor-pointer transition-all group" : ""
+  }`;
+  const inner = (
+    <>
       <div className="flex items-center gap-2 mb-1">
         <Icon className={`w-3.5 h-3.5 ${color}`} />
         <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">{label}</span>
       </div>
       <p className={`text-2xl font-mono font-bold ${color}`}>{value}</p>
-    </div>
+      {clickable && hint && (
+        <p className="text-[9px] text-muted-foreground/70 font-mono mt-0.5 group-hover:text-primary/80 transition-colors">{hint} →</p>
+      )}
+    </>
   );
+  return clickable
+    ? <button type="button" onClick={onClick} className={cls}>{inner}</button>
+    : <div className={cls}>{inner}</div>;
 }
 
 function StatusBar({ activities }: { activities: any[] }) {
@@ -303,25 +314,55 @@ function MilestoneTracker({ milestones }: { milestones: any[] }) {
   );
 }
 
-function ActivityTable({ activities, onRowClick }: { activities: any[]; onRowClick?: (taskCode: string) => void }) {
+export interface ActivityPreset {
+  search?:        string;
+  statusFilter?:  string;
+  sortKey?:       "name" | "float" | "pct" | "status";
+  sortDir?:       "asc" | "desc";
+  criticalOnly?:  boolean;
+  resetKey?:      number;  // bump to push preset into controls (e.g. metric clicked again)
+}
+
+function ActivityTable({ activities, onRowClick, preset }: {
+  activities: any[]; onRowClick?: (taskCode: string) => void; preset?: ActivityPreset | null;
+}) {
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<"name" | "float" | "pct" | "status">("float");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [criticalOnly, setCriticalOnly] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(50);
   const today = new Date();
+
+  // Apply a preset coming from a metric-card click. We watch resetKey so the
+  // same preset can be re-applied (e.g. user opens, edits filters, then clicks
+  // the metric again to reset back to it).
+  useEffect(() => {
+    if (!preset) return;
+    if (preset.search       !== undefined) setSearch(preset.search);
+    if (preset.statusFilter !== undefined) setStatusFilter(preset.statusFilter);
+    if (preset.sortKey      !== undefined) setSortKey(preset.sortKey);
+    if (preset.sortDir      !== undefined) setSortDir(preset.sortDir);
+    if (preset.criticalOnly !== undefined) setCriticalOnly(preset.criticalOnly);
+    setPage(1);
+  }, [preset?.resetKey]);  // eslint-disable-line
 
   const enriched = useMemo(() => activities.map(a => {
     const end = parseDate(a.end);
     const isLate = a.status !== "TK_Complete" && end && end < today;
-    return { ...a, derivedStatus: isLate ? "LATE" : (a.status ?? "TK_NotStart") };
+    const floatDays = parseFloat(a.float ?? "9999") / 8;
+    const isCrit = isFinite(floatDays) && floatDays <= 0;
+    return { ...a, derivedStatus: isLate ? "LATE" : (a.status ?? "TK_NotStart"), _isCrit: isCrit };
   }), [activities]);
 
   const filtered = useMemo(() => {
     let rows = enriched;
+    if (criticalOnly) rows = rows.filter(a => a._isCrit);
     if (statusFilter !== "all") rows = rows.filter(a => a.derivedStatus === statusFilter);
     if (search.trim()) {
       const q = search.toLowerCase();
-      rows = rows.filter(a => (a.name ?? "").toLowerCase().includes(q));
+      rows = rows.filter(a => (a.name ?? "").toLowerCase().includes(q) || (a.code ?? "").toLowerCase().includes(q));
     }
     rows = [...rows].sort((a, b) => {
       let va: any, vb: any;
@@ -334,7 +375,16 @@ function ActivityTable({ activities, onRowClick }: { activities: any[]; onRowCli
       return 0;
     });
     return rows;
-  }, [enriched, search, sortKey, sortDir, statusFilter]);
+  }, [enriched, search, sortKey, sortDir, statusFilter, criticalOnly]);
+
+  // Reset to page 1 when the filtered set shrinks below our current page.
+  useEffect(() => { setPage(1); }, [search, statusFilter, criticalOnly, sortKey, sortDir, pageSize]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage   = Math.min(page, totalPages);
+  const visible    = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const startIdx   = filtered.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
+  const endIdx     = Math.min(safePage * pageSize, filtered.length);
 
   function toggleSort(key: typeof sortKey) {
     if (sortKey === key) setSortDir(d => d === "asc" ? "desc" : "asc");
@@ -367,7 +417,28 @@ function ActivityTable({ activities, onRowClick }: { activities: any[]; onRowCli
           <option value="TK_NotStart">Not Started</option>
           <option value="LATE">Late</option>
         </select>
-        <span className="text-[10px] text-muted-foreground font-mono ml-1">{filtered.length} activities</span>
+        <button
+          type="button"
+          onClick={() => setCriticalOnly(v => !v)}
+          className={`h-8 px-2.5 rounded-md border text-[11px] font-mono uppercase tracking-wider transition-colors ${
+            criticalOnly
+              ? "bg-orange-500/15 border-orange-500/40 text-orange-400"
+              : "bg-background border-input text-muted-foreground hover:text-foreground"
+          }`}
+          title="Show only zero-float (critical-path) activities"
+        >
+          Critical only
+        </button>
+        <span className="text-[10px] text-muted-foreground font-mono ml-1">{filtered.length.toLocaleString()} activities</span>
+        {(criticalOnly || statusFilter !== "all" || search.trim()) && (
+          <button
+            type="button"
+            onClick={() => { setSearch(""); setStatusFilter("all"); setCriticalOnly(false); }}
+            className="text-[10px] text-muted-foreground hover:text-foreground underline ml-1"
+          >
+            clear
+          </button>
+        )}
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-border">
@@ -391,7 +462,7 @@ function ActivityTable({ activities, onRowClick }: { activities: any[]; onRowCli
             </tr>
           </thead>
           <tbody className="divide-y divide-border/50">
-            {filtered.slice(0, 80).map((a, i) => {
+            {visible.map((a, i) => {
               const m = STATUS_META[a.derivedStatus] ?? STATUS_META.TK_NotStart;
               const float = parseFloat(a.float ?? "9999") / 8;
               const isCrit = isFinite(float) && float <= 0;
@@ -440,23 +511,73 @@ function ActivityTable({ activities, onRowClick }: { activities: any[]; onRowCli
             )}
           </tbody>
         </table>
-        {filtered.length > 80 && (
-          <p className="text-center text-[10px] text-muted-foreground py-2 border-t border-border/50">
-            Showing 80 of {filtered.length} — refine your search to narrow results
-          </p>
-        )}
       </div>
+
+      {/* Pagination footer — always rendered so the controls live in a stable spot */}
+      {filtered.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/50">
+          <p className="text-[10px] text-muted-foreground font-mono">
+            Showing <span className="text-foreground">{startIdx.toLocaleString()}–{endIdx.toLocaleString()}</span> of <span className="text-foreground">{filtered.length.toLocaleString()}</span>
+          </p>
+          <div className="flex items-center gap-1">
+            <select
+              value={pageSize}
+              onChange={e => setPageSize(parseInt(e.target.value, 10))}
+              className="h-7 text-[11px] bg-background border border-input rounded px-1.5 text-foreground"
+              title="Rows per page"
+            >
+              {[25, 50, 100, 200, 500].map(n => <option key={n} value={n}>{n}/page</option>)}
+            </select>
+            <button
+              type="button"
+              onClick={() => setPage(1)}
+              disabled={safePage <= 1}
+              className="h-7 px-2 rounded border border-input text-[11px] text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
+              title="First page"
+            >« First</button>
+            <button
+              type="button"
+              onClick={() => setPage(p => Math.max(1, p - 1))}
+              disabled={safePage <= 1}
+              className="h-7 px-2 rounded border border-input text-[11px] text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
+            >‹ Prev</button>
+            <span className="text-[11px] text-foreground/80 font-mono px-2 min-w-[80px] text-center">
+              Page {safePage} / {totalPages}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+              disabled={safePage >= totalPages}
+              className="h-7 px-2 rounded border border-input text-[11px] text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
+            >Next ›</button>
+            <button
+              type="button"
+              onClick={() => setPage(totalPages)}
+              disabled={safePage >= totalPages}
+              className="h-7 px-2 rounded border border-input text-[11px] text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
+              title="Last page"
+            >Last »</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-function Section({ title, icon: Icon, children, defaultOpen = true, badge }: {
+function Section({ title, icon: Icon, children, defaultOpen = true, badge, controlledOpen, onOpenChange }: {
   title: string; icon: React.ElementType; children: React.ReactNode; defaultOpen?: boolean; badge?: string;
+  controlledOpen?: boolean; onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [internalOpen, setInternalOpen] = useState(defaultOpen);
+  const open = controlledOpen ?? internalOpen;
+  const toggle = () => {
+    const next = !open;
+    if (onOpenChange) onOpenChange(next);
+    if (controlledOpen === undefined) setInternalOpen(next);
+  };
   return (
     <div className="bg-card border border-border rounded-xl overflow-hidden">
-      <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between p-4 hover:bg-muted/20 transition-colors">
+      <button onClick={toggle} className="w-full flex items-center justify-between p-4 hover:bg-muted/20 transition-colors">
         <div className="flex items-center gap-2">
           <Icon className="w-4 h-4 text-primary" />
           <span className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">{title}</span>
@@ -643,6 +764,25 @@ export default function ScheduleSnapshot() {
   const allActivities: any[] = result?.allActivities ?? [];
   const health = result?.summary?.healthScore ?? 0;
 
+  // ── Metric-card → Activity Table wiring ───────────────────────────────────
+  const activityTableRef    = useRef<HTMLDivElement>(null);
+  const milestoneSectionRef = useRef<HTMLDivElement>(null);
+  const [activityTableOpen, setActivityTableOpen] = useState(false);
+  const [activityPreset, setActivityPreset]       = useState<ActivityPreset | null>(null);
+
+  const jumpToActivityTable = useCallback((preset: Omit<ActivityPreset, "resetKey">) => {
+    setActivityPreset({ ...preset, resetKey: Date.now() });
+    setActivityTableOpen(true);
+    // Wait one frame for the Section to expand before scrolling.
+    requestAnimationFrame(() => {
+      activityTableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }, []);
+
+  const jumpToMilestones = useCallback(() => {
+    milestoneSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div>
@@ -774,10 +914,43 @@ export default function ScheduleSnapshot() {
               <p className="text-[10px] text-muted-foreground font-mono mt-3 text-center">Schedule Health Score</p>
             </div>
             <div className="md:col-span-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <StatBox icon={Activity}    label="Total Activities" value={result.summary?.totalActivities ?? allActivities.length} />
-              <StatBox icon={AlertTriangle} label="Critical Path"  value={result.summary?.criticalActivities ?? 0} color="text-orange-400" />
-              <StatBox icon={Flag}        label="Milestones"       value={result.summary?.milestones ?? result.milestoneList?.length ?? 0} color="text-cyan-400" />
-              <StatBox icon={CheckCircle2} label="Avg Completion"  value={`${result.summary?.avgCompletion ?? 0}%`} color="text-green-400" />
+              <StatBox
+                icon={Activity}
+                label="Total Activities"
+                value={result.summary?.totalActivities ?? allActivities.length}
+                hint="View all"
+                onClick={allActivities.length > 0
+                  ? () => jumpToActivityTable({ search: "", statusFilter: "all", criticalOnly: false, sortKey: "float", sortDir: "asc" })
+                  : undefined}
+              />
+              <StatBox
+                icon={AlertTriangle}
+                label="Critical Path"
+                value={result.summary?.criticalActivities ?? 0}
+                color="text-orange-400"
+                hint="View critical"
+                onClick={allActivities.length > 0
+                  ? () => jumpToActivityTable({ search: "", statusFilter: "all", criticalOnly: true, sortKey: "float", sortDir: "asc" })
+                  : undefined}
+              />
+              <StatBox
+                icon={Flag}
+                label="Milestones"
+                value={result.summary?.milestones ?? result.milestoneList?.length ?? 0}
+                color="text-cyan-400"
+                hint={(result.milestoneList?.length ?? 0) > 0 ? "View tracker" : undefined}
+                onClick={(result.milestoneList?.length ?? 0) > 0 ? jumpToMilestones : undefined}
+              />
+              <StatBox
+                icon={CheckCircle2}
+                label="Avg Completion"
+                value={`${result.summary?.avgCompletion ?? 0}%`}
+                color="text-green-400"
+                hint="Sort by % done"
+                onClick={allActivities.length > 0
+                  ? () => jumpToActivityTable({ search: "", statusFilter: "all", criticalOnly: false, sortKey: "pct", sortDir: "asc" })
+                  : undefined}
+              />
             </div>
           </div>
 
@@ -825,27 +998,39 @@ export default function ScheduleSnapshot() {
           )}
 
           {(result.milestoneList?.length ?? 0) > 0 && (
-            <Section title="Milestone Tracker" icon={Flag} defaultOpen={true} badge={`${result.milestoneList.length}`}>
-              <div className="pt-2">
-                <MilestoneTracker milestones={result.milestoneList} />
-              </div>
-            </Section>
+            <div ref={milestoneSectionRef}>
+              <Section title="Milestone Tracker" icon={Flag} defaultOpen={true} badge={`${result.milestoneList.length}`}>
+                <div className="pt-2">
+                  <MilestoneTracker milestones={result.milestoneList} />
+                </div>
+              </Section>
+            </div>
           )}
 
           {allActivities.length > 0 && (
-            <Section title="Activity Status Table" icon={Activity} defaultOpen={false} badge={`${allActivities.length}`}>
-              <div className="pt-2">
-                <ActivityTable
-                  activities={allActivities}
-                  onRowClick={snapshotId ? (code) => setDrilldownCode(code) : undefined}
-                />
-                {snapshotId && (
-                  <p className="text-[10px] text-muted-foreground mt-2 font-mono">
-                    Tip: click any activity to see predecessors, successors, resources, and baseline variance.
-                  </p>
-                )}
-              </div>
-            </Section>
+            <div ref={activityTableRef}>
+              <Section
+                title="Activity Status Table"
+                icon={Activity}
+                defaultOpen={false}
+                badge={`${allActivities.length.toLocaleString()}`}
+                controlledOpen={activityTableOpen}
+                onOpenChange={setActivityTableOpen}
+              >
+                <div className="pt-2">
+                  <ActivityTable
+                    activities={allActivities}
+                    onRowClick={snapshotId ? (code) => setDrilldownCode(code) : undefined}
+                    preset={activityPreset}
+                  />
+                  {snapshotId && (
+                    <p className="text-[10px] text-muted-foreground mt-2 font-mono">
+                      Tip: click any activity to see predecessors, successors, resources, and baseline variance.
+                    </p>
+                  )}
+                </div>
+              </Section>
+            </div>
           )}
 
           {result.context?.keyFindings?.length > 0 && (
