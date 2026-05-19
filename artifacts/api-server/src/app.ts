@@ -160,9 +160,20 @@ app.post(
 // re-encoded as JSON. The cap stays scoped to this single intake route; the
 // global JSON parser further down is still 2mb to keep public mutating routes
 // (site-brief, relay, etc.) protected from oversized payloads.
-const intakeJson = express.json({ limit: "50mb" });
-app.use("/api/intake/parse",            intakeJson);
-app.use("/api-server/api/intake/parse", intakeJson);
+// Routes that legitimately receive multi-MB JSON bodies:
+//   • /api/intake/parse — Site Intelligence Brief, ships extracted PDF text.
+//   • /api/documents/parse-universal — Baseline Compare's "Feed to Document
+//     Intelligence" action base64-encodes XER/XLSX/PDF baselines into a JSON
+//     envelope, which routinely exceeds 10 MB once encoded.
+// 50 MB matches the express.text() cap below so the XER-via-text and
+// XER-via-base64-JSON paths behave the same. Global JSON parser further down
+// stays at 2 MB to keep public mutating routes (site-brief upsert, relay
+// POSTs, agent results) protected from oversized payloads.
+const largeJson = express.json({ limit: "50mb" });
+app.use("/api/intake/parse",                       largeJson);
+app.use("/api-server/api/intake/parse",            largeJson);
+app.use("/api/documents/parse-universal",          largeJson);
+app.use("/api-server/api/documents/parse-universal", largeJson);
 
 // Global default — tight 2 MB cap for everything else.
 app.use(express.json({ limit: "2mb" }));
