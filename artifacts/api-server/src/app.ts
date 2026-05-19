@@ -155,7 +155,12 @@ app.post(
 // other JSON endpoint is capped at the global 2 MB limit below to keep the
 // abuse / DoS surface tight on public mutating routes (site-brief upsert,
 // relay POSTs, agent results, etc.).
-const intakeJson = express.json({ limit: "10mb" });
+// 50mb matches the express.text limit used by /api/documents/parse-xer below
+// — Primavera XER exports for large EPC programs routinely exceed 10mb when
+// re-encoded as JSON. The cap stays scoped to this single intake route; the
+// global JSON parser further down is still 2mb to keep public mutating routes
+// (site-brief, relay, etc.) protected from oversized payloads.
+const intakeJson = express.json({ limit: "50mb" });
 app.use("/api/intake/parse",            intakeJson);
 app.use("/api-server/api/intake/parse", intakeJson);
 
