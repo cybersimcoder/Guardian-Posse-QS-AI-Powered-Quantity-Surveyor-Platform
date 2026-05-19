@@ -358,6 +358,17 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
 
   const globalNavGroups: NavGroup[] = [
     {
+      // Schedules are the primary source-of-truth document for every project.
+      // Keep these three tools surfaced above everything else.
+      label: "Schedules & Programs",
+      color: "emerald",
+      items: [
+        { name: "Program Dashboard",       path: "/program",           icon: Briefcase },
+        { name: "Schedule Snapshot",       path: "/schedule-snapshot", icon: CalendarCheck },
+        { name: "Site Intelligence Brief", path: "/site-intelligence", icon: Brain },
+      ],
+    },
+    {
       label: "Platform",
       color: "default",
       items: [
@@ -617,26 +628,6 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
             Pro Tools
           </h2>
           <nav className="space-y-0.5">
-            {GQS_PRO_FEATURES.map((item) => {
-              const isActive = location === item.path;
-              return (
-                <Link
-                  key={item.path}
-                  href={item.path}
-                  className={cn(
-                    "flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-200 group",
-                    isActive
-                      ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                      : "text-emerald-300 hover:bg-emerald-500/10 hover:text-emerald-200"
-                  )}
-                  title={item.desc}
-                >
-                  <item.icon className={cn("w-3.5 h-3.5 shrink-0", isActive ? "text-emerald-400" : "text-emerald-400/70 group-hover:text-emerald-300")} />
-                  <span className="flex-1 truncate">{item.name}</span>
-                </Link>
-              );
-            })}
-            <div className="border-t border-border/40 my-1.5" />
             {PRO_TOOLS.map((item) => (
               <a
                 key={item.path}
