@@ -2,8 +2,29 @@ import { useEffect } from "react";
 import SiteMeta from "@/components/SiteMeta";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
-  Sparkles, CheckCircle2,
+  Sparkles, CheckCircle2, CalendarDays,
 } from "lucide-react";
+
+const CALENDLY_URL = "https://calendly.com/guardianposse/30min";
+
+function CalendlyInline() {
+  useEffect(() => {
+    const id = "calendly-widget-script";
+    if (document.getElementById(id)) return;
+    const s = document.createElement("script");
+    s.id = id;
+    s.src = "https://assets.calendly.com/assets/external/widget.js";
+    s.async = true;
+    document.body.appendChild(s);
+  }, []);
+  return (
+    <div
+      className="calendly-inline-widget w-full rounded-xl overflow-hidden border border-border/50 bg-background"
+      data-url={`${CALENDLY_URL}?hide_gdpr_banner=1&background_color=0b0f14&text_color=e6edf3&primary_color=f97316`}
+      style={{ minWidth: "320px", height: "720px" }}
+    />
+  );
+}
 
 type Product = {
   title: string;
@@ -170,6 +191,38 @@ export default function Hub() {
               </a>
             );
           })}
+        </div>
+      </section>
+
+      {/* Book a call — Calendly inline */}
+      <section id="book" className="border-t border-border/50 bg-background/50">
+        <div className="mx-auto max-w-6xl px-6 py-16">
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono mb-4">
+              <CalendarDays className="h-3.5 w-3.5" />
+              <span>30-minute intro call</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-bold text-foreground">
+              Book time with Kojie
+            </h2>
+            <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
+              Talk through your MARSSIM project, Guardian QS rollout, AutoSpec
+              calculators, or Talent Scout pilot. Pick any open slot — no forms,
+              no sales pitch.
+            </p>
+          </div>
+          <CalendlyInline />
+          <p className="mt-4 text-center text-xs text-muted-foreground">
+            Trouble loading?{" "}
+            <a
+              href={CALENDLY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              Open the booking page directly →
+            </a>
+          </p>
         </div>
       </section>
 
