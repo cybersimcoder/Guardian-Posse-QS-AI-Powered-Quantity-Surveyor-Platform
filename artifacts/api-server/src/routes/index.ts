@@ -74,6 +74,7 @@ import recruitingRouter from "./recruiting";
 import recruitingPublicRouter from "./recruiting-public";
 import recruiterAgentRouter from "./recruiter-agent";
 import regwatchRouter from "./regwatch";
+import mpsTimerRouter from "./mps-timer";
 
 const router: IRouter = Router();
 
@@ -108,6 +109,11 @@ router.use(recruitingPublicRouter);
 // Regulation watch — public, read-only, cached. No auth required because
 // it's just a proxy onto the public Federal Register API.
 router.use(regwatchRouter);
+// MPS Time Tracker — standalone app with its own auth (email+password).
+// All routes are gated by `requireMpsAuth` inside the router itself, so it
+// mounts on the public router but only `/mps/auth/*` is actually reachable
+// without a token.
+router.use(mpsTimerRouter);
 // Recruiting CRM is now a free, anonymous tool exposed via kojie-tools.
 // Mounted with `optionalAuth` so:
 //   • Signed-in guardian-qs users (Bearer JWT) still resolve to their
