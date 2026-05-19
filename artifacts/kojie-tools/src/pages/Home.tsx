@@ -12,6 +12,7 @@ import {
   Settings, Network, Binary, Rocket, Tag, GitBranch, Code2,
   RefreshCcw, Users, Radio, Wifi, Wrench, Crosshair,
   Camera, MessageSquare, Truck, FileCheck2, Scissors,
+  Award, ClipboardCheck,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import ToolRail from "@/components/ToolRail";
