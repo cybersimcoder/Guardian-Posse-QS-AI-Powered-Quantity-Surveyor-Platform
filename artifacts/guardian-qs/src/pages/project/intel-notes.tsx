@@ -590,7 +590,7 @@ export default function IntelNotesPage() {
                 ))}
               </ol>
               <p className="text-[10px] text-muted-foreground/60 mt-2">
-                Works with Google Workspace accounts (andrew@guardian-qs.local) — App Passwords bypass the need for full OAuth setup.
+                Works with Google Workspace accounts (kojie@kojie.works) — App Passwords bypass the need for full OAuth setup.
               </p>
             </div>
           )}

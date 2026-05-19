@@ -224,7 +224,7 @@ function AddDoseModal({ projectId, onClose, onSaved, prefill }: { projectId: num
             <label className="text-xs font-mono text-muted-foreground uppercase mb-1 block">Logged by (RP / QS) *</label>
             <input value={form.loggedBy} onChange={e => setForm(f => ({ ...f, loggedBy: e.target.value }))} required
               className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
-              placeholder="Andrew Petrov" />
+              placeholder="James Collins" />
           </div>
 
           <div>

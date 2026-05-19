@@ -177,7 +177,7 @@ export function exportLegalPDF(tab: string) {
   doc.setTextColor(...gold);
   doc.setFontSize(7);
   doc.setFont("helvetica", "bold");
-  doc.text("WCOC Elk Creek Generating Station Decommissioning  ·  Guardian Posse Federal / Andrew Petrov", pageW / 2, y + 17, { align: "center" });
+  doc.text("WCOC Elk Creek Generating Station Decommissioning  ·  Guardian Posse Federal / James Collins", pageW / 2, y + 17, { align: "center" });
   doc.setTextColor(...muted);
   doc.setFontSize(7);
   doc.setFont("helvetica", "normal");
@@ -223,7 +223,7 @@ export function exportLegalPDF(tab: string) {
   } else if (tab === "terms") {
     y = addSection(doc, y, "1. Platform Description & Critical Limitations", [
       "Kojie manages MARSSIM radiation surveys for C-14, H-3, Co-60, and Cs-137 across the Elk Creek Generating Station decommissioning (1,200 MWe PWR, ~520 acres, 5 major structures, 84 survey units), quantity surveying, and progress claims for the $487.5M Guardian Posse Federal / WCOC contract.",
-      "CRITICAL: All MARSSIM statistical outputs (Wilcoxon Rank Sum, survey unit pass/fail) and BOQ assessments are decision-support tools. Andrew Petrov / Guardian Posse Federal must independently certify all data before submission to NRC Region IV (10 CFR 50.82, 10 CFR 20.1402) and KDHE (K.A.R. 28-35).",
+      "CRITICAL: All MARSSIM statistical outputs (Wilcoxon Rank Sum, survey unit pass/fail) and BOQ assessments are decision-support tools. James Collins / Guardian Posse Federal must independently certify all data before submission to NRC Region IV (10 CFR 50.82, 10 CFR 20.1402) and KDHE (K.A.R. 28-35).",
     ], pageW, tab);
     y = addSection(doc, y, "2. H-3 Measurement Requirement", [
       "H-3 (Tritium) is NOT detectable by direct scanning. ALL H-3 measurements must use LSC (liquid scintillation counting) exclusively.",
@@ -275,7 +275,7 @@ export function exportLegalPDF(tab: string) {
       "• Manipulating AI inputs to inflate quantity measurements or claim values",
     ], pageW, tab);
     y = addSection(doc, y, "KDHE / NRC Regulatory Obligations", [
-      "All MARSSIM outputs must be reviewed and certified by Andrew Petrov / Guardian Posse Federal as the licensed RPS before submission to KDHE (K.A.R. 28-35) or NRC (10 CFR 20.1402).",
+      "All MARSSIM outputs must be reviewed and certified by James Collins / Guardian Posse Federal as the licensed RPS before submission to KDHE (K.A.R. 28-35) or NRC (10 CFR 20.1402).",
       "Survey designs must comply with NUREG-1575 (MARSSIM Rev. 1) and NUREG-1757 Vol. 2 (C-14 decommissioning guidance).",
       "Hot-room Class 1 designations for Room 3017 (Floor 3) and Room 2007 (Floor 2) are KDHE-approved classifications. Do not reclassify without KDHE approval.",
       "DCGL_W values represent NRC-approved unrestricted release criteria for this facility and may not be substituted.",

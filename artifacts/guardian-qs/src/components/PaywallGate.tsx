@@ -1130,7 +1130,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
               <p className="text-sm text-foreground/70 italic leading-relaxed">
                 "Nuclear D&amp;D consultants bill $150–300/hr. This platform pays for itself in two working hours and eliminates weeks of Excel rework before NRC submission."
               </p>
-              <p className="text-xs text-muted-foreground font-mono mt-2">Andrew Petrov · Guardian Posse Federal</p>
+              <p className="text-xs text-muted-foreground font-mono mt-2">James Collins · Guardian Posse Federal</p>
             </blockquote>
           </div>
 
@@ -1615,7 +1615,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
               <blockquote className="text-sm text-foreground italic leading-relaxed border-l-2 border-primary/40 pl-4">
                 "Nuclear D&D consultants bill $150–300/hr. This platform pays for itself in two working hours and eliminates weeks of Excel rework before NRC submission. The 4-agent AI consensus is the only thing I've seen that actually reduces the back-and-forth with NRC reviewers."
               </blockquote>
-              <p className="text-xs text-muted-foreground">— Andrew Petrov, Guardian Posse Federal · Elk Creek Aux Building, WCOC</p>
+              <p className="text-xs text-muted-foreground">— James Collins, Guardian Posse Federal · Elk Creek Aux Building, WCOC</p>
             </div>
 
             <div className="text-center">
