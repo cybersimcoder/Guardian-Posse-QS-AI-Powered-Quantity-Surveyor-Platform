@@ -1,6 +1,19 @@
 import { authHeaders, clearSession } from "./auth";
 
-export const API_BASE = import.meta.env.BASE_URL.replace("/talent-scout/", "/api-server/api/");
+// In dev the workspace proxy strips `/api-server/*` before forwarding to the
+// api-server artifact on its own port — so the frontend hits
+// `/api-server/api/...` and the request lands on the api-server's `/api/...`
+// router mount. In production the api-server IS the root application
+// service: static artifacts (guardian-qs at `/`, kojie-tools at
+// `/kojie-tools/`, talent-scout at `/talent-scout/`, etc.) are mounted at
+// their own paths, and everything else hits the api-server router which is
+// mounted at `/api/...`. The `/api-server/*` prefix has NO meaning in
+// production — requests fall through to the root SPA static handler and
+// return HTML, which jsonFetch can't parse (the user sees a generic
+// "Failed to send" message). Hence: env-aware base.
+export const API_BASE = import.meta.env.PROD
+  ? "/api/"
+  : import.meta.env.BASE_URL.replace("/talent-scout/", "/api-server/api/");
 
 async function jsonFetch(path: string, init: RequestInit = {}) {
   const res = await fetch(`${API_BASE}${path}`, {
