@@ -1,15 +1,18 @@
 import { Clock, LogOut } from "lucide-react";
+import { useClerk } from "@clerk/react";
 import type { MpsUser } from "../lib/api";
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 interface Props {
   user: MpsUser;
-  onSignOut: () => void;
   view: "employee" | "admin";
   setView: (v: "employee" | "admin") => void;
   canSwitch: boolean;
 }
 
-export function Header({ user, onSignOut, view, setView, canSwitch }: Props) {
+export function Header({ user, view, setView, canSwitch }: Props) {
+  const { signOut } = useClerk();
   return (
     <header className="border-b border-white/5 backdrop-blur-md bg-black/20 sticky top-0 z-30">
       <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
@@ -36,7 +39,10 @@ export function Header({ user, onSignOut, view, setView, canSwitch }: Props) {
               </button>
             </div>
           )}
-          <button onClick={onSignOut} className="mps-btn mps-btn-ghost !py-1.5 !px-3 !text-xs">
+          <button
+            onClick={() => signOut({ redirectUrl: basePath || "/" })}
+            className="mps-btn mps-btn-ghost !py-1.5 !px-3 !text-xs"
+          >
             <LogOut className="w-3.5 h-3.5" />
             Sign out
           </button>

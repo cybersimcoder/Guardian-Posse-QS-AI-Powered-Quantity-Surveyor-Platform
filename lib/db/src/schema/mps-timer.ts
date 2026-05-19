@@ -4,10 +4,14 @@ import { pgTable, serial, text, integer, timestamp, boolean, date, uniqueIndex }
 // Standalone app: own users, own employees, own projects, own time entries.
 // All tables prefixed `mps_` to avoid colliding with kojie-platform tables.
 
+// Local mirror of the Clerk user — `id` holds the Clerk userId (e.g. `user_…`).
+// passwordHash is kept nullable for legacy/seed rows but is no longer used:
+// authentication is owned by Clerk, this table just stores app-level role +
+// the link to mps_employees.
 export const mpsUsersTable = pgTable("mps_users", {
   id: text("id").primaryKey(),
   email: text("email").notNull(),
-  passwordHash: text("password_hash").notNull(),
+  passwordHash: text("password_hash"),
   name: text("name").notNull(),
   role: text("role").notNull().default("employee"), // 'admin' | 'employee'
   createdAt: timestamp("created_at").defaultNow().notNull(),

@@ -24,5 +24,10 @@
     "react-dom": "catalog:",
     "tailwindcss": "catalog:",
     "vite": "catalog:"
+  },
+  "dependencies": {
+    "@clerk/react": "^6.6.4",
+    "@clerk/themes": "^2.4.57",
+    "wouter": "^3.9.0"
   }
 }

@@ -1,4 +1,8 @@
+@layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
+
+/* Make Clerk's input placeholders readable on the dark card background. */
+.cl-formFieldInput::placeholder { color: rgba(203, 213, 225, 0.5); opacity: 1; }
 
 @layer base {
   html, body, #root {

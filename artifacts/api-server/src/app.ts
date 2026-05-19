@@ -4,11 +4,23 @@ import cors from "cors";
 import compression from "compression";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
+import { clerkMiddleware } from "@clerk/express";
+import { publishableKeyFromHost } from "@clerk/shared/keys";
+import {
+  CLERK_PROXY_PATH,
+  clerkProxyMiddleware,
+  getClerkProxyHost,
+} from "./middlewares/clerkProxyMiddleware";
 import router from "./routes";
 import { WebhookHandlers } from "./webhookHandlers";
 import { requireApiKey } from "./middleware/security.js";
 
 const app: Express = express();
+
+// Clerk Frontend API proxy — MUST be mounted before any body parsers because
+// it streams raw bytes upstream to Clerk. No-op in development; only active
+// in production (see clerkProxyMiddleware.ts).
+app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
 
 // Trust the Replit / reverse-proxy X-Forwarded-For header so that
 // express-rate-limit can correctly identify client IPs in production.
@@ -200,6 +212,41 @@ const verifyKeyHandler = (_req: Request, res: Response) => {
 };
 app.get("/api/verify-key", requireApiKey, verifyKeyHandler);
 app.get("/api-server/api/verify-key", requireApiKey, verifyKeyHandler);
+
+// ── Clerk session decoration ────────────────────────────────────────────────
+// Reads the Clerk session cookie (web) or Bearer token (mobile) and attaches
+// the auth state to the request. Does NOT enforce auth — individual routes
+// call `getAuth(req)` and 401 themselves. Used by the MPS Time Tracker routes;
+// other artifacts that don't use Clerk are unaffected.
+app.use(
+  clerkMiddleware((req) => ({
+    publishableKey: publishableKeyFromHost(
+      getClerkProxyHost(req) ?? "",
+      process.env.CLERK_PUBLISHABLE_KEY,
+    ),
+  })),
+);
+
+// ── Same-origin guard for cookie-auth (MPS Time Tracker) ─────────────────────
+// Global CORS allows broad patterns like `*.replit.app` with credentials so
+// other artifacts (which use bearer tokens / x-api-key headers) can call across
+// deployments. Cookie-based Clerk sessions are different: any allowed origin
+// can issue credentialed XHRs with the browser auto-sending our session cookie,
+// which is a CSRF/data-exfil risk. For MPS routes specifically, require that
+// any cross-origin browser request match the request host (Origin → host).
+// Server-to-server and same-origin requests have no Origin header and are
+// allowed through.
+function mpsSameOriginGuard(req: Request, res: Response, next: NextFunction) {
+  const origin = req.headers.origin;
+  if (!origin) return next();
+  try {
+    const originHost = new URL(origin).host.toLowerCase();
+    const reqHost = (getClerkProxyHost(req) ?? req.headers.host ?? "").toLowerCase();
+    if (originHost && reqHost && originHost === reqHost) return next();
+  } catch { /* fall through to deny */ }
+  return res.status(403).json({ error: "cross_origin_forbidden" });
+}
+app.use(["/api/mps", "/api-server/api/mps"], mpsSameOriginGuard);
 
 // ── Application routes ──────────────────────────────────────────────────────
 app.use("/api", router);

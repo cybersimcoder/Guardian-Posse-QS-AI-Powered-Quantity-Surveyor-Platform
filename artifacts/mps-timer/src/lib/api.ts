@@ -1,8 +1,6 @@
-// Thin fetch wrapper. All MPS endpoints live under /api/mps/* on the shared
-// api-server. We prepend the BASE_URL (so dev/proxy paths work) and surface
-// the JSON error envelope as a thrown ApiError.
-
-const TOKEN_KEY = "mps_token";
+// Thin fetch wrapper for MPS endpoints under /api/mps/*.
+// Auth is owned by Clerk (cookies) — no token handling here. `credentials:
+// "include"` ensures the Clerk session cookie is sent on same-origin requests.
 
 export interface MpsUser { id: string; email: string; name: string; role: "admin" | "employee" }
 export interface MpsEmployee { id: string; name: string; email: string }
@@ -46,32 +44,18 @@ export class ApiError extends Error {
   }
 }
 
-export function getToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
-}
-export function setToken(t: string | null): void {
-  if (t) localStorage.setItem(TOKEN_KEY, t);
-  else localStorage.removeItem(TOKEN_KEY);
-}
-
-// API is mounted at /api on the shared server, exposed publicly via the
-// proxy at /api/* (NOT under the artifact base path). We always hit /api
-// relative to the page origin.
 const API_BASE = "/api";
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const token = getToken();
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (token) headers.Authorization = `Bearer ${token}`;
   const res = await fetch(`${API_BASE}${path}`, {
     method,
-    headers,
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
   const text = await res.text();
   const data = text ? safeJson(text) : null;
   if (!res.ok) {
-    if (res.status === 401) setToken(null);
     const msg = (data && (data.message || data.error)) || `HTTP ${res.status}`;
     throw new ApiError(msg, res.status, data?.error);
   }
@@ -81,13 +65,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 function safeJson(text: string): any { try { return JSON.parse(text); } catch { return null; } }
 
 export const api = {
-  signup: (b: { email: string; password: string; name: string; role: "admin" | "employee" }) =>
-    request<{ token: string; user: MpsUser }>("POST", "/mps/auth/signup", b),
-  signin: (b: { email: string; password: string }) =>
-    request<{ token: string; user: MpsUser }>("POST", "/mps/auth/signin", b),
   me: () => request<{ user: MpsUser; employee: MpsEmployee }>("GET", "/mps/me"),
-  changePassword: (b: { currentPassword: string; newPassword: string }) =>
-    request<{ ok: true }>("POST", "/mps/auth/change-password", b),
 
   employees: () => request<MpsEmployee[]>("GET", "/mps/employees"),
 
