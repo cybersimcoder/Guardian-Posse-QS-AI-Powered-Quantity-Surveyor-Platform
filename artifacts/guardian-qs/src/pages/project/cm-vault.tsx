@@ -138,10 +138,11 @@ export default function CMVault() {
     <div className="p-4 sm:p-6 space-y-4 max-w-[1400px] mx-auto">
       {/* Breadcrumb */}
       <div className="flex items-center justify-between">
-        <Link href={`/projects/${projectId}`}>
-          <a className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
-            <ArrowLeft className="w-3 h-3" /> Back to project
-          </a>
+        <Link
+          href={`/projects/${projectId}`}
+          className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+        >
+          <ArrowLeft className="w-3 h-3" /> Back to project
         </Link>
         <a
           href={`${API_BASE}/api/projects/${projectId}/cm/records-export`}
