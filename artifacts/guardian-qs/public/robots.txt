@@ -48,7 +48,10 @@ Disallow: /project/
 Disallow: /projects/
 
 # Sitemaps
-Sitemap: https://kojie.works/guardian-qs/sitemap.xml
+Sitemap: https://kojie.works/sitemap.xml
+Sitemap: https://kojie.works/kojie-tools/sitemap.xml
+Sitemap: https://kojie.works/talent-scout/sitemap.xml
+Sitemap: https://kojie.works/autospec/sitemap.xml
 
 # LLM machine-readable site overview
 # https://kojie.works/llms.txt
