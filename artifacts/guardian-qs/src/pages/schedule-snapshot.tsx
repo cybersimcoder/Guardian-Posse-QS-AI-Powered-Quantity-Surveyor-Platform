@@ -10,6 +10,12 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import { isDemoMode, DEMO_SCHEDULE_SNAPSHOT } from "@/lib/demo-data";
+import {
+  SavedSchedulesPanel,
+  DiffPanel,
+  ActivityDrilldown,
+  SchedulesChat,
+} from "@/components/schedule-intelligence";
 
 const API_BASE = getApiBase();
 
@@ -297,7 +303,7 @@ function MilestoneTracker({ milestones }: { milestones: any[] }) {
   );
 }
 
-function ActivityTable({ activities }: { activities: any[] }) {
+function ActivityTable({ activities, onRowClick }: { activities: any[]; onRowClick?: (taskCode: string) => void }) {
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<"name" | "float" | "pct" | "status">("float");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
@@ -389,12 +395,16 @@ function ActivityTable({ activities }: { activities: any[] }) {
               const m = STATUS_META[a.derivedStatus] ?? STATUS_META.TK_NotStart;
               const float = parseFloat(a.float ?? "9999") / 8;
               const isCrit = isFinite(float) && float <= 0;
+              const clickable = !!(onRowClick && a.code);
               return (
-                <tr key={i} className={`hover:bg-muted/20 transition-colors ${isCrit ? "bg-orange-500/3" : ""}`}>
+                <tr key={i}
+                  onClick={clickable ? () => onRowClick!(a.code) : undefined}
+                  className={`hover:bg-muted/20 transition-colors ${isCrit ? "bg-orange-500/3" : ""} ${clickable ? "cursor-pointer" : ""}`}>
                   <td className="p-3">
                     <div className="flex items-center gap-2">
                       {isCrit && <AlertCircle className="w-3 h-3 text-orange-400 shrink-0" />}
                       <span className="text-foreground/80">{a.name}</span>
+                      {clickable && <span className="text-[9px] font-mono text-muted-foreground/60 ml-1">[{a.code}]</span>}
                     </div>
                   </td>
                   <td className="p-3">
@@ -469,6 +479,18 @@ export default function ScheduleSnapshot() {
   const [dragging, setDragging] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  // Schedule Intelligence state: snapshotId is set ONLY after a successful XER
+  // upload that also persists to the schedule snapshot tables. We deliberately
+  // do NOT fall back to result.id (which is the legacy analysis id) — that
+  // would make drilldown/diff/chat panels call endpoints with a bogus id and
+  // surface confusing 404s. CSV/PDF/legacy paths simply won't unlock the
+  // intelligence panels.
+  const snapshotId: string | null = result?.scheduleSnapshotId ?? null;
+  const [drilldownCode, setDrilldownCode] = useState<string | null>(null);
+  const [diff, setDiff] = useState<{ fromId: string; toId: string } | null>(null);
+  const [chat, setChat] = useState<{ snapshotId: string; compareWithId: string | null } | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+
   const processFiles = useCallback(async (files: File[]) => {
     const file = files[0];
     if (!file) return;
@@ -523,6 +545,7 @@ export default function ScheduleSnapshot() {
         );
         if (!res.ok) throw new Error(await explain(res));
         setResult(await res.json());
+        setRefreshKey(k => k + 1);  // refresh the saved-schedules list
       } else if (["csv", "txt"].includes(ext)) {
         const text = await file.text();
         setResult(parseCsvSchedule(text));
@@ -628,6 +651,26 @@ export default function ScheduleSnapshot() {
           Upload a Primavera XER, CSV, or any schedule document to get an instant visual status snapshot — where every activity sits today.
         </p>
       </div>
+
+      {/* Tier 2: Saved Schedules / Baseline library + Compare picker */}
+      <SavedSchedulesPanel
+        currentId={snapshotId}
+        refreshKey={refreshKey}
+        onCompare={(fromId, toId) => { setDiff({ fromId, toId }); setChat(null); }}
+        onAsk={(sid, cid) => { if (sid) { setChat({ snapshotId: sid, compareWithId: cid ?? null }); setDiff(null); } }}
+        onDeleted={(id) => { if (id === snapshotId) { setResult(null); setFilename(""); } }}
+      />
+
+      {/* Tier 2: Diff results */}
+      {diff && <DiffPanel fromId={diff.fromId} toId={diff.toId} onClose={() => setDiff(null)} />}
+
+      {/* Tier 3: Natural-language Q&A */}
+      {chat && <SchedulesChat snapshotId={chat.snapshotId} compareWithId={chat.compareWithId} onClose={() => setChat(null)} />}
+
+      {/* Tier 1: Activity drilldown drawer */}
+      {drilldownCode && snapshotId && (
+        <ActivityDrilldown snapshotId={snapshotId} taskCode={drilldownCode} onClose={() => setDrilldownCode(null)} />
+      )}
 
       {/* Pipeline context */}
       <div className="flex flex-wrap gap-2 items-center text-xs">
@@ -792,7 +835,15 @@ export default function ScheduleSnapshot() {
           {allActivities.length > 0 && (
             <Section title="Activity Status Table" icon={Activity} defaultOpen={false} badge={`${allActivities.length}`}>
               <div className="pt-2">
-                <ActivityTable activities={allActivities} />
+                <ActivityTable
+                  activities={allActivities}
+                  onRowClick={snapshotId ? (code) => setDrilldownCode(code) : undefined}
+                />
+                {snapshotId && (
+                  <p className="text-[10px] text-muted-foreground mt-2 font-mono">
+                    Tip: click any activity to see predecessors, successors, resources, and baseline variance.
+                  </p>
+                )}
               </div>
             </Section>
           )}

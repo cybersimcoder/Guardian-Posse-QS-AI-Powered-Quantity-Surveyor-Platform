@@ -10,6 +10,7 @@ import {
 } from "docx";
 import { db } from "@workspace/db";
 import { knowledgeBankTable } from "@workspace/db/schema";
+import { persistScheduleSnapshot } from "../lib/scheduleStorage.js";
 import { eq, desc, and, isNull } from "drizzle-orm";
 import { getUserEmail, isAdmin } from "../middleware/security.js";
 
@@ -512,7 +513,7 @@ function analyseSchedule(tables: XerTables) {
       predecessors: taskpred.filter(p => p.task_id === t.task_id).length,
       successors: taskpred.filter(p => p.pred_task_id === t.task_id).length,
     })),
-    allActivities: tasks.slice(0, 150).map(t => ({
+    allActivities: tasks.slice(0, 5000).map(t => ({
       code: t.task_code, name: t.task_name,
       float: t.total_float_hr_cnt,
       start: t.early_start_date || t.act_start_date || t.target_start_date,
@@ -723,7 +724,7 @@ router.get("/documents/marssim-checklist", async (_req, res) => {
 });
 
 // ── Legacy XER route (kept for backward compat) ───────────────────────────────
-router.post("/documents/parse-xer", (req, res) => {
+router.post("/documents/parse-xer", async (req, res) => {
   try {
     const content = typeof req.body === "string" ? req.body : "";
     if (!content || !content.includes("ERMHDR")) {
@@ -799,7 +800,19 @@ router.post("/documents/parse-xer", (req, res) => {
       context: xerContext,
     });
 
-    res.json({ success: true, id, parsedAt: now.toISOString(), sovereign144Hash: xerHash, ...analysis });
+    // ── Persist full schedule (snapshot + per-activity rows) for drilldown, ──
+    // baseline diff, and NL Q&A. Best-effort: a DB hiccup must not block the
+    // analysis response the user is waiting for.
+    let scheduleSnapshotId: string | null = null;
+    try {
+      scheduleSnapshotId = await persistScheduleSnapshot({
+        id, filename, uploadedBy, sizeBytes: content.length, tables, analysis,
+      });
+    } catch (e) {
+      console.error("[Schedules] snapshot persist failed:", e);
+    }
+
+    res.json({ success: true, id, scheduleSnapshotId, parsedAt: now.toISOString(), sovereign144Hash: xerHash, ...analysis });
   } catch (err: any) {
     res.status(500).json({ error: "parse_failed", message: err?.message ?? "XER parsing failed" });
   }

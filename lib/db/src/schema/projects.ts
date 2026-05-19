@@ -1357,3 +1357,62 @@ export const partsTransactionsTable = pgTable("qs_parts_transactions", {
   performedAt:  timestamp("performed_at").defaultNow().notNull(),
   notes:        text("notes").notNull().default(""),
 });
+
+// ── Schedule Intelligence (Primavera P6 snapshots, baselines, drilldown) ─────
+// One row per uploaded XER. `isBaseline` lets users mark named baselines
+// (BL1 As-Bid, BL2 Re-baseline, etc) for diff and Q&A. Per-activity rows live
+// in qs_schedule_activities so the front-end can drill down to any task,
+// search across thousands of activities, and the diff engine can match by
+// task_code across snapshots without re-parsing the raw XER.
+export const scheduleSnapshotsTable = pgTable("qs_schedule_snapshots", {
+  id:               text("id").primaryKey(),
+  label:            text("label").notNull().default(""),
+  filename:         text("filename").notNull(),
+  projectName:      text("project_name"),
+  planStart:        text("plan_start"),
+  planEnd:          text("plan_end"),
+  isBaseline:       boolean("is_baseline").notNull().default(false),
+  uploadedBy:       text("uploaded_by"),
+  uploadedAt:       timestamp("uploaded_at").defaultNow().notNull(),
+  sizeBytes:        integer("size_bytes"),
+  activityCount:    integer("activity_count").notNull().default(0),
+  summary:          jsonb("summary").$type<Record<string, any>>(),
+  agents:           jsonb("agents").$type<any[]>().default([]),
+  consensus:        jsonb("consensus").$type<Record<string, any>>(),
+  wbsSummary:       jsonb("wbs_summary").$type<any[]>().default([]),
+  resourceSummary:  jsonb("resource_summary").$type<any[]>().default([]),
+  milestoneList:    jsonb("milestone_list").$type<any[]>().default([]),
+  sovereign144Hash: text("sovereign_144_hash"),
+});
+
+export const scheduleActivitiesTable = pgTable("qs_schedule_activities", {
+  id:                serial("id").primaryKey(),
+  snapshotId:        text("snapshot_id").notNull().references(() => scheduleSnapshotsTable.id, { onDelete: "cascade" }),
+  taskCode:          text("task_code").notNull(),
+  taskName:          text("task_name").notNull().default(""),
+  wbsId:             text("wbs_id"),
+  wbsPath:           text("wbs_path"),
+  taskType:          text("task_type"),
+  status:            text("status"),
+  pctComplete:       doublePrecision("pct_complete").notNull().default(0),
+  durationDays:      doublePrecision("duration_days").notNull().default(0),
+  startDate:         text("start_date"),
+  endDate:           text("end_date"),
+  baselineStartDate: text("baseline_start_date"),
+  baselineEndDate:   text("baseline_end_date"),
+  actualStartDate:   text("actual_start_date"),
+  actualEndDate:     text("actual_end_date"),
+  totalFloatHours:   doublePrecision("total_float_hours"),
+  isCritical:        boolean("is_critical").notNull().default(false),
+  calendarId:        text("calendar_id"),
+  constraintType:    text("constraint_type"),
+  constraintDate:    text("constraint_date"),
+  predecessors:      jsonb("predecessors").$type<any[]>().default([]),
+  successors:        jsonb("successors").$type<any[]>().default([]),
+  resources:         jsonb("resources").$type<any[]>().default([]),
+});
+
+export type ScheduleSnapshot       = typeof scheduleSnapshotsTable.$inferSelect;
+export type ScheduleActivity       = typeof scheduleActivitiesTable.$inferSelect;
+export type InsertScheduleSnapshot = typeof scheduleSnapshotsTable.$inferInsert;
+export type InsertScheduleActivity = typeof scheduleActivitiesTable.$inferInsert;
