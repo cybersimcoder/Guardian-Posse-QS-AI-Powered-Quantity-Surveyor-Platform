@@ -1419,4 +1419,46 @@ export const scheduleActivitiesTable = pgTable("qs_schedule_activities", {
 export type ScheduleSnapshot       = typeof scheduleSnapshotsTable.$inferSelect;
 export type ScheduleActivity       = typeof scheduleActivitiesTable.$inferSelect;
 export type InsertScheduleSnapshot = typeof scheduleSnapshotsTable.$inferInsert;
+
+// ── Predictive Signals ────────────────────────────────────────────────────────
+// Unified store for agent-generated forward-looking signals across schedule,
+// cost (EVMS), and risk crystallization. Each row is one prediction the user
+// can review, promote to an Intel Note, or dismiss.
+//
+// kind:        which agent produced it — "schedule_slip" | "cost_overrun" | "risk_crystallization"
+// severity:    user-facing urgency — "high" | "medium" | "low"
+// confidence:  signal reliability given input data quality — "high" | "medium" | "low"
+// signal:      plain factual statement of what the data shows
+// rationale:   how the agent reached the conclusion (LLM-polished prose)
+// predictedImpact: what happens if no action is taken
+// recommendedAction: optional suggested next step
+// evidence:    jsonb references to source rows (activity codes, EVM period labels, risk IDs)
+// dataSource:  human-readable list of inputs ("Schedule snapshot abc123 + 6 EVMS periods")
+// status:      "active" | "promoted" | "dismissed"
+// promotedIntelNoteId: when promoted, the resulting intel note's id (for back-traversal)
+// sourceSnapshotId:   when produced from a schedule upload, the snapshot id that triggered it
+export const predictiveSignalsTable = pgTable("qs_predictive_signals", {
+  id:                   serial("id").primaryKey(),
+  projectId:            integer("project_id").notNull(),
+  kind:                 text("kind").notNull(),
+  agentName:            text("agent_name").notNull(),
+  severity:             text("severity").notNull().default("medium"),
+  confidence:           text("confidence").notNull().default("medium"),
+  title:                text("title").notNull(),
+  signal:               text("signal").notNull(),
+  rationale:            text("rationale").notNull().default(""),
+  predictedImpact:      text("predicted_impact").notNull().default(""),
+  recommendedAction:    text("recommended_action").notNull().default(""),
+  evidence:             jsonb("evidence").$type<Record<string, any>>().default({}),
+  dataSource:           text("data_source").notNull().default(""),
+  status:               text("status").notNull().default("active"),
+  promotedIntelNoteId:  integer("promoted_intel_note_id"),
+  sourceSnapshotId:     text("source_snapshot_id"),
+  createdBy:            text("created_by"),
+  createdAt:            timestamp("created_at").defaultNow().notNull(),
+  updatedAt:            timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type PredictiveSignal       = typeof predictiveSignalsTable.$inferSelect;
+export type InsertPredictiveSignal = typeof predictiveSignalsTable.$inferInsert;
 export type InsertScheduleActivity = typeof scheduleActivitiesTable.$inferInsert;

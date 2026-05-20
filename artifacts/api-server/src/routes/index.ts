@@ -182,6 +182,8 @@ protectedRouter.use(autospecAiRouter);
 protectedRouter.use(nuclearAiRouter);
 protectedRouter.use(monteCarloRouter);
 protectedRouter.use(regAssistRouter);
+import predictionsRouter from "./predictions";
+protectedRouter.use(predictionsRouter);
 protectedRouter.use(supplyChainRouter);
 protectedRouter.use(intelNotesRouter);
 protectedRouter.use(baselinesRouter);

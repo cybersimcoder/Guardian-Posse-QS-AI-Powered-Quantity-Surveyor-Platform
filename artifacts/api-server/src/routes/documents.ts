@@ -841,6 +841,21 @@ router.post("/documents/parse-xer", async (req, res) => {
       console.error("[Schedules] snapshot persist failed:", e);
     }
 
+    // Fire-and-forget predictive-signals run when an XER was successfully
+    // persisted against a real project. We do not await — the user gets the
+    // parse response immediately; signals appear when the page polls. A
+    // failure here must never affect the parse response.
+    if (scheduleSnapshotId && authorizedProjectId) {
+      import("../lib/predictionEngine.js")
+        .then(({ runPredictionEngine }) => runPredictionEngine({
+          projectId: authorizedProjectId,
+          userEmail: uploadedBy,
+          snapshotId: scheduleSnapshotId,
+        }))
+        .then(signals => console.log(`[predictions] auto-run for project ${authorizedProjectId} produced ${signals.length} signal(s) from snapshot ${scheduleSnapshotId}`))
+        .catch(e => console.error(`[predictions] auto-run failed for project ${authorizedProjectId}:`, e instanceof Error ? e.message : e));
+    }
+
     res.json({ success: true, id, scheduleSnapshotId, parsedAt: now.toISOString(), sovereign144Hash: xerHash, ...analysis });
   } catch (err: any) {
     res.status(500).json({ error: "parse_failed", message: err?.message ?? "XER parsing failed" });

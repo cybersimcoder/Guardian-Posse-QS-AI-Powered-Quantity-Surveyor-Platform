@@ -443,8 +443,9 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       label: "AI & Intelligence",
       color: "sky",
       items: [
-        { name: "Intelligence Notebook", path: `/projects/${projectId}/intel-notes`, icon: NotebookPen },
-        { name: "Ask Agent",             path: `/projects/${projectId}/ask`,          icon: MessageSquare },
+        { name: "Predictive Signals",    path: `/projects/${projectId}/predictive-signals`, icon: TrendingUp },
+        { name: "Intelligence Notebook", path: `/projects/${projectId}/intel-notes`,        icon: NotebookPen },
+        { name: "Ask Agent",             path: `/projects/${projectId}/ask`,                icon: MessageSquare },
       ],
     },
     {

@@ -21,6 +21,7 @@ import ProgressClaims from "@/pages/project/claims";
 import MarssimSurvey from "@/pages/project/marssim";
 import ALARADashboard from "@/pages/project/alara";
 import RiskRegister from "@/pages/project/risk";
+import PredictiveSignals from "@/pages/project/predictive-signals";
 import IssueLog from "@/pages/project/issue-log";
 import SubmittalRegister from "@/pages/project/submittals";
 import RFILog from "@/pages/project/rfi-log";
@@ -143,6 +144,7 @@ function Router() {
         <Route path="/projects/:id/alara" component={ALARADashboard} />
         <Route path="/projects/:id/timeline" component={ProjectTimeline} />
         <Route path="/projects/:id/risk" component={RiskRegister} />
+        <Route path="/projects/:id/predictive-signals" component={PredictiveSignals} />
         <Route path="/projects/:id/issue-log" component={IssueLog} />
         <Route path="/projects/:id/submittals" component={SubmittalRegister} />
         <Route path="/projects/:id/rfi-log" component={RFILog} />
