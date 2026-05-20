@@ -1,21 +1,22 @@
 import { useState } from "react";
-import { Shield, Lock, Eye, FileText, AlertTriangle, CheckCircle2, ChevronRight, Download, Globe, Cpu, Database, BookOpen, Scale, Zap, Server, Users, Fingerprint, Radiation } from "lucide-react";
+import { Shield, Lock, Eye, FileText, AlertTriangle, CheckCircle2, ChevronRight, Download, Globe, Cpu, Database, BookOpen, Scale, Zap, Server, Users, Fingerprint, Radiation, Cookie } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { exportLegalPDF } from "@/lib/export-legal-pdf";
 
-type Tab = "privacy" | "terms" | "acceptable-use" | "dpa" | "regulation";
+type Tab = "privacy" | "terms" | "cookies" | "acceptable-use" | "dpa" | "regulation";
 
 const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "privacy", label: "Privacy Policy", icon: <Lock className="w-3.5 h-3.5" /> },
   { id: "terms", label: "Terms of Service", icon: <Scale className="w-3.5 h-3.5" /> },
+  { id: "cookies", label: "Cookies & Storage", icon: <Cookie className="w-3.5 h-3.5" /> },
   { id: "acceptable-use", label: "Acceptable Use", icon: <Shield className="w-3.5 h-3.5" /> },
   { id: "dpa", label: "Data Processing", icon: <Database className="w-3.5 h-3.5" /> },
   { id: "regulation", label: "Reg Compliance", icon: <Radiation className="w-3.5 h-3.5" /> },
 ];
 
-const EFFECTIVE_DATE = "3 April 2026";
-const VERSION = "v4.3.0";
+const EFFECTIVE_DATE = "20 May 2026";
+const VERSION = "v4.4.0";
 const COMPANY = "cpwe.biz (Guardian Posse), LLC";
 const PLATFORM = "Kojie.works";
 
@@ -108,6 +109,7 @@ function PrivacyPolicy() {
             { label: "AI Interaction Logs", detail: "Queries submitted to the 4-Agent Consensus Engine (SecuritySentinel/Grok, AiOracle/GPT-4o, DataWizard/Gemini, ComplianceChief/Claude), agent responses, consensus calculations, confidence scores, and Sovereign 144 verification hashes. Retained for audit trail purposes per NRC decommissioning record requirements.", sensitive: false },
             { label: "Account & Usage Data", detail: "Authorised user name, work email, role, organization, and session metadata (browser type, IP address anonymised after 90 days, pages visited, feature usage). Used for platform security, access control, and improvement only.", sensitive: false },
             { label: "Project Site Address (EPA Facility Search)", detail: "When a Guardian QS user clicks the 'EPA Facility Search' button in the New Project modal, the address or ZIP code they have typed is transmitted to two external US government services: (1) the US Census Bureau Geocoder (geocoding.geo.census.gov) to resolve the address to a geographic coordinate, and (2) the EPA ECHO system (echo.epa.gov) to retrieve nearby regulated facility records. No personal identity information accompanies this lookup — only the location (address / ZIP) is transmitted. The facility results returned are displayed in the modal for the user's convenience and are not stored on platform servers unless the user proceeds to save the project. This lookup is initiated solely by the user clicking the EPA button and does not occur automatically.", sensitive: false },
+            { label: "Project Schedules (Primavera P6 XER, CSV, XLSX)", detail: "Schedule files up to 50 MB are accepted by the Schedule Intelligence module. The platform parses the XER tables (PROJECT, TASK, TASKPRED, WBS, RSRC) and persists per-activity records — task codes, names, planned/actual start and finish dates, durations, float, percent complete, WBS path, and any resource assignment labels present in the file. The original parsed text is retained alongside a structured snapshot row. Snapshots may be 'global' (uploader-only access) or attached to a specific project (project access rules apply). Schedule files frequently contain personnel resource names, contractor company names, and facility-specific activity descriptions — uploaders are responsible for ensuring they have authority to share this content with the platform and its AI sub-processors. Schedules can be promoted into a new project (creating a qs_projects row whose owner is the authenticated uploader); no other personal data is derived from the file in that flow.", sensitive: true },
           ].map(({ label, detail, sensitive }) => (
             <div key={label} className="bg-background/50 rounded-lg border border-border p-3">
               <div className="flex items-center gap-2 mb-1.5">
@@ -138,6 +140,11 @@ function PrivacyPolicy() {
         </div>
         <P>Each vision model provider processes data under <Highlight>enterprise API agreements that prohibit training on customer data</Highlight>. Data is transmitted over TLS 1.3, processed in-memory, and not stored by the model provider. Sub-processor agreements include explicit data processing addenda available to the Client and Consultant on request.</P>
         <P>Site photos and survey records are <Highlight>retained on platform infrastructure for 10 years</Highlight> from project completion per NRC decommissioning record requirements (10 CFR 50.75(g)) and applicable state obligations. The Client may request earlier deletion of non-regulatory records at any time.</P>
+
+        <div className="bg-background/50 border border-border rounded-lg p-3 mt-2">
+          <p className="text-xs font-bold text-foreground mb-1.5">Text-mode LLM use (Schedule Q&amp;A, Site Intelligence Brief, document chat)</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">In addition to vision analysis, the Platform uses the same enterprise LLM providers (xAI Grok, OpenAI GPT-4o, Google Gemini, Anthropic Claude) in <Highlight>text mode</Highlight> to answer natural-language questions about uploaded schedules (Primavera P6 XER), the Site Intelligence Brief, and other parsed documents. When a user asks a schedule question, the Platform sends a deterministic, structured context block — project header, summary statistics, schedule diff stats, and the activity rows most relevant to the question (task code, name, dates, float, status) — together with the user's question to the selected provider. The provider returns a text answer that is shown to the user and is <Highlight>not retained in the AI Interaction Log beyond the request</Highlight> unless the user explicitly saves it. The same no-training enterprise contracts apply.</p>
+        </div>
       </SectionBlock>
 
       <SectionBlock title="4. Sovereign 144 Verification" icon={<Fingerprint className="w-4 h-4" />}>
@@ -187,6 +194,7 @@ function PrivacyPolicy() {
               {[
                 { type: "Site Investigation Photos", period: "10 years post-project", basis: "10 CFR 50.75(g) — NRC decommissioning records" },
                 { type: "MARSSIM Survey Data", period: "10 years minimum", basis: "NRC / Agreement State regulatory obligation" },
+                { type: "Schedule Snapshots (XER / CSV / XLSX)", period: "Project lifetime + 24 months (deletable by uploader at any time)", basis: "Contractual necessity — programme intelligence & baseline diff" },
                 { type: "Progress Claims & BOQ", period: "7 years", basis: "Kansas contract law / IRS records (or applicable jurisdiction)" },
                 { type: "Sovereign 144 Hashes", period: "Indefinite (audit trail)", basis: "NRC decommissioning audit requirements" },
                 { type: "AI Consensus Logs", period: "10 years", basis: "NRC decommissioning record requirements" },
@@ -240,6 +248,7 @@ function TermsOfService() {
           "Manages MARSSIM radiation survey data for the isotopes specified in the Client's project scope across the licensed facility",
           "Applies NRC MARSSIM methodology (NUREG-1575) and NUREG-1757 for decommissioning survey design and statistical evaluation",
           "Tracks survey units with Class 1/2/3 designations and enforces project-specific DCGL_W thresholds",
+          "Ingests Primavera P6 XER (and CSV / XLSX) schedules up to 50 MB, produces baseline-vs-current diffs, and answers natural-language schedule questions via the Schedule Intelligence module; schedule snapshots may be promoted into new projects with metadata pre-filled from the XER header",
           "Generates progress claims against the Client contract across agreed payment milestones",
           "Produces Sovereign 144 cryptographic verification hashes for decommissioning audit trail integrity",
         ]} />
@@ -309,6 +318,162 @@ function TermsOfService() {
           "Sovereign 144 audit hashes remain in the immutable audit ledger as required for decommissioning records",
           "Final MARSSIM status survey reports and survey unit records are archived and available for any future NRC compliance audit",
         ]} />
+      </SectionBlock>
+    </div>
+  );
+}
+
+// ── COOKIES & LOCAL STORAGE ────────────────────────────────────────────────
+function CookiePolicy() {
+  return (
+    <div className="space-y-10">
+      <div className="bg-card border border-border rounded-xl p-5 space-y-3">
+        <div className="flex items-center gap-2 mb-4">
+          <Cookie className="w-4 h-4 text-primary" />
+          <p className="text-xs font-mono text-primary uppercase tracking-wider">TL;DR — What we store in your browser</p>
+        </div>
+        <KeyPoint type="green">{PLATFORM} sets <Highlight>one strictly-necessary first-party cookie</Highlight> for UI state (sidebar open/closed). Authentication is held in <Highlight>browser localStorage</Highlight>, not in a session cookie.</KeyPoint>
+        <KeyPoint type="yellow">The public marketing landing page (and only that page) loads the <Highlight>Meta (Facebook) Pixel</Highlight> for conversion measurement. The Pixel sets first-party cookies on <code>kojie.works</code> (<code>_fbp</code>, <code>_fbc</code>) and additional cookies on <code>facebook.com</code> (<code>fr</code>, others), and may report pageview and paywall events. You can opt out via your browser's tracking-protection settings, an ad blocker, or the controls at <code>facebook.com/adpreferences</code>. We use no Google Analytics, Hotjar, Mixpanel, Segment, LinkedIn Insight, or TikTok Pixel.</KeyPoint>
+        <KeyPoint type="blue">We use browser <Highlight>localStorage</Highlight> and <Highlight>sessionStorage</Highlight> for in-app preferences, calculator hand-offs, and your authentication token. These keys stay on your device — they are not transmitted as cookies and are not shared with any third party.</KeyPoint>
+      </div>
+
+      <SectionBlock title="1. Cookies We Set" icon={<Cookie className="w-4 h-4" />}>
+        <P>The Platform itself sets a single first-party cookie. It is <Highlight>strictly necessary</Highlight> for the user interface to remember a layout preference between page loads and does not require consent under the ePrivacy Directive or equivalent state laws.</P>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-border">
+                <th className="text-left py-2 pr-4 text-muted-foreground font-mono uppercase tracking-wider">Cookie Name</th>
+                <th className="text-left py-2 pr-4 text-muted-foreground font-mono uppercase tracking-wider">Set By</th>
+                <th className="text-left py-2 pr-4 text-muted-foreground font-mono uppercase tracking-wider">Purpose</th>
+                <th className="text-left py-2 pr-4 text-muted-foreground font-mono uppercase tracking-wider">Duration</th>
+                <th className="text-left py-2 text-muted-foreground font-mono uppercase tracking-wider">Category</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/40">
+              <tr>
+                <td className="py-2 pr-4 text-foreground font-mono text-[11px]">sidebar_state</td>
+                <td className="py-2 pr-4 text-muted-foreground font-mono text-[10px]">kojie.works (first-party)</td>
+                <td className="py-2 pr-4 text-muted-foreground">Remembers whether the left navigation sidebar is open or collapsed.</td>
+                <td className="py-2 pr-4 text-primary font-mono">7 days</td>
+                <td className="py-2 text-emerald-400 font-mono">Strictly necessary</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <P>The Platform does not set any other cookies. It does not embed Google Tag Manager, Google Analytics, Hotjar, Segment, Mixpanel, LinkedIn Insight, or TikTok Pixel.</P>
+      </SectionBlock>
+
+      <SectionBlock title="2. Meta (Facebook) Pixel — Marketing Landing Page Only" icon={<Eye className="w-4 h-4" />}>
+        <div className="bg-orange-500/5 border border-orange-500/20 rounded-lg p-3 mb-3">
+          <p className="text-xs text-foreground leading-relaxed"><Highlight>Disclosure:</Highlight> the marketing landing page at <code>kojie.works/</code> loads the Meta Pixel (ID <code>877133066350332</code>) from <code>connect.facebook.net</code>. The Pixel fires a <code>PageView</code> on load and additional <code>track</code> events when a visitor interacts with the paywall (e.g. starts checkout). Once you are signed in and using the app, no new Pixel events are fired beyond any further marketing-surface pageviews.</p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-border">
+                <th className="text-left py-2 pr-4 text-muted-foreground font-mono uppercase tracking-wider">Cookie</th>
+                <th className="text-left py-2 pr-4 text-muted-foreground font-mono uppercase tracking-wider">Domain</th>
+                <th className="text-left py-2 pr-4 text-muted-foreground font-mono uppercase tracking-wider">Purpose</th>
+                <th className="text-left py-2 text-muted-foreground font-mono uppercase tracking-wider">Duration</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/40">
+              <tr>
+                <td className="py-2 pr-4 text-foreground font-mono text-[11px]">_fbp</td>
+                <td className="py-2 pr-4 text-muted-foreground font-mono text-[10px]">.kojie.works</td>
+                <td className="py-2 pr-4 text-muted-foreground">Meta Pixel browser identifier — measures ad-driven landing-page visits and paywall conversions.</td>
+                <td className="py-2 text-primary font-mono">90 days</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-4 text-foreground font-mono text-[11px]">_fbc</td>
+                <td className="py-2 pr-4 text-muted-foreground font-mono text-[10px]">.kojie.works</td>
+                <td className="py-2 pr-4 text-muted-foreground">Click identifier — set when the visit originated from a Meta ad click (via <code>fbclid</code> URL parameter).</td>
+                <td className="py-2 text-primary font-mono">90 days</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-4 text-foreground font-mono text-[11px]">fr, sb, datr, others</td>
+                <td className="py-2 pr-4 text-muted-foreground font-mono text-[10px]">.facebook.com</td>
+                <td className="py-2 pr-4 text-muted-foreground">Set by Meta directly when the Pixel script is loaded. Governed entirely by Meta's data policy.</td>
+                <td className="py-2 text-primary font-mono">Varies (Meta)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <P><Highlight>Opt-out options:</Highlight></P>
+        <Ul items={[
+          "Use any tracking-protection mode in Firefox / Brave / Safari, or any standard ad-blocker — the Pixel script will fail to load and no Pixel cookies will be set.",
+          "Configure your Meta ad preferences at facebook.com/adpreferences — opt out of off-Facebook activity sharing with advertisers.",
+          "Send the Global Privacy Control (GPC) signal from your browser; we treat GPC as a do-not-share signal for the Pixel surface (see §5).",
+          "Use the Platform via the authenticated app surfaces — the marketing landing page is the only Pixel-instrumented surface.",
+        ]} />
+        <P>Meta is acting as an independent data controller for Pixel data. Meta's own cookie disclosures are at <code>facebook.com/policies/cookies/</code> and its data policy at <code>facebook.com/privacy/policy/</code>.</P>
+      </SectionBlock>
+
+      <SectionBlock title="3. Browser Storage (localStorage / sessionStorage)" icon={<Database className="w-4 h-4" />}>
+        <P>The Platform stores authentication, in-app preferences, and inter-tool calculator hand-offs in your browser's <Highlight>localStorage</Highlight> and <Highlight>sessionStorage</Highlight>. These keys never travel as cookies, are scoped to the <Highlight>kojie.works</Highlight> origin, and are deleted when you clear site data.</P>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-border">
+                <th className="text-left py-2 pr-4 text-muted-foreground font-mono uppercase tracking-wider">Key</th>
+                <th className="text-left py-2 pr-4 text-muted-foreground font-mono uppercase tracking-wider">Surface</th>
+                <th className="text-left py-2 text-muted-foreground font-mono uppercase tracking-wider">What it stores</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/40">
+              {[
+                { k: "kojie_user_email", area: "localStorage", desc: "Authenticated user's work email. Sent as the X-User-Email request header on every API call to identify the session." },
+                { k: "kojie_session_token", area: "localStorage", desc: "Bearer token issued at sign-in. Sent as the Authorization: Bearer … header. Cleared on sign-out; can also be cleared manually via browser site-data controls (you will be signed out)." },
+                { k: "kojie_lang", area: "localStorage", desc: "Selected interface language for the i18n layer (defaults to en)." },
+                { k: "gqs_theme", area: "localStorage", desc: "Theme preference (dark / light) set by the ThemeProvider." },
+                { k: "kojie_knowledge_bank", area: "localStorage", desc: "User's local 'Knowledge Bank' — files and notes added to the in-app document library and read across pages (Documents, Calendar, Dashboard, New Project modal)." },
+                { k: "kojie_agent_config", area: "localStorage", desc: "Per-user enable/disable state for each of the four consensus agents (SecuritySentinel, AiOracle, DataWizard, ComplianceChief), set in Settings." },
+                { k: "kojie_community_identity", area: "localStorage", desc: "Display name + handle the user chose for the in-app Community page. Local only — there is no community account system." },
+                { k: "kojie_bridge_*", area: "localStorage", desc: "Read-only inter-tool bridges from the Kojie Tools calculator suite (e.g. kojie_bridge_cfr_part11, _evm, _compliance, _arc_flash, _mtbf, _dose_rate, _hotspot, _air_sample, _alara, _waste_manifest, _hanger_schedule). Each is the last result handed off by the corresponding free calculator; cleared with one click from the relevant bridge panel." },
+                { k: "gqs-dce-prefill", area: "localStorage", desc: "Last cost-estimate inputs from the Decommissioning Cost Estimator, prefilled into the Funding Plan page." },
+                { k: "gqs-risk-emv-*", area: "localStorage", desc: "Per-project Expected Monetary Value handoff from the Risk Register to the Funding Plan (portfolio rollup). Project-scoped key suffix." },
+                { k: "gqs-dfp-coverage", area: "localStorage", desc: "Decommissioning Funding Plan coverage ratio summary, surfaced on the Program Dashboard." },
+                { k: "gqs-bd-pipeline, gqs-bd-analytics", area: "localStorage", desc: "Business-development pipeline and analytics snapshot used by the Leads and Program Dashboard pages." },
+                { k: "gqs-lookahead-*", area: "localStorage", desc: "Per-project 6-week look-ahead schedule cached for the LookAhead panel. Project-scoped key suffix." },
+                { k: "gqs_demo_mode", area: "sessionStorage", desc: "Tab-scoped flag set when the visitor enters demo mode via ?demo=1, so SPA navigation keeps demo mode active without re-adding the param." },
+                { k: "guardian_dismiss_kojie_alara_bridge", area: "sessionStorage", desc: "Tab-scoped flag — remembers that the user dismissed the ALARA bridge notice on the project page for this tab session." },
+              ].map(row => (
+                <tr key={row.k}>
+                  <td className="py-2 pr-4 text-foreground font-mono text-[11px]">{row.k}</td>
+                  <td className="py-2 pr-4 text-primary font-mono text-[10px]">{row.area}</td>
+                  <td className="py-2 text-muted-foreground">{row.desc}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <P>Clearing these keys (via your browser's site-data controls or in private/incognito mode) will sign you out and reset the corresponding UI preferences, but will not affect any project, survey, schedule, or claim data — those records live on the Platform's servers under your authenticated account.</P>
+      </SectionBlock>
+
+      <SectionBlock title="4. Authentication Storage Note" icon={<Server className="w-4 h-4" />}>
+        <P>Authentication is currently held in browser <Highlight>localStorage</Highlight> as the <code>kojie_user_email</code> and <code>kojie_session_token</code> entries described above. We do not set an HTTP-only session cookie. This makes it trivial for the user to fully sign out by clearing site data, and means the session is never transmitted as a Cookie header.</P>
+        <P>You should be aware that localStorage-held bearer tokens are <Highlight>readable by any script that runs on the page</Highlight>; we mitigate this with strict third-party-script discipline (only the Meta Pixel on the public landing page, no other third-party scripts on the authenticated app surfaces) and by binding tokens to the issuing user account. The token is sent over TLS 1.3 to platform-controlled infrastructure only.</P>
+      </SectionBlock>
+
+      <SectionBlock title="5. Do Not Track & Global Privacy Control" icon={<Shield className="w-4 h-4" />}>
+        <P>The Platform performs no behavioural advertising, no cross-site profile-building, and no sale of personal data, so DNT / GPC signals have nothing to suppress on the Platform itself.</P>
+        <P>For the Meta Pixel on the marketing landing page: when a browser sends the Global Privacy Control (<Highlight>GPC</Highlight>) header, we treat that as an opt-out signal for the Pixel surface. We will continue to honour this for Pixel calls going forward and recommend tracking-protection / ad-blocker tools as the most reliable opt-out.</P>
+      </SectionBlock>
+
+      <SectionBlock title="6. Sub-processor Cookies & Hosted Embeds" icon={<Globe className="w-4 h-4" />}>
+        <P>Beyond the Meta Pixel disclosed above, we do not embed third-party iframes, widgets, fonts, or scripts that set cookies on Platform pages:</P>
+        <Ul items={[
+          "No Google Fonts loader (fonts are self-hosted or system fonts).",
+          "No embedded YouTube / Vimeo / Loom players that set cookies.",
+          "No social-media share widgets (Twitter, Facebook share button, LinkedIn) on any Platform page.",
+          "Stripe Checkout, when invoked for subscription payment, runs on Stripe-hosted pages and is governed by Stripe's own cookie policy at stripe.com/cookies-policy.",
+          "External US government APIs (EPA ECHO, US Census Geocoder, BLS, EIA, US Treasury, NY Fed) are called server-to-server from our backend — your browser does not contact them directly and they receive no cookies from your browser.",
+        ]} />
+      </SectionBlock>
+
+      <SectionBlock title="7. Changes & Contact" icon={<BookOpen className="w-4 h-4" />}>
+        <P>If we introduce any new cookie, browser-storage key, or third-party script, this page will be updated and the document version (top right) will be bumped before that change ships. Questions about cookies or browser storage on the Platform: <Highlight>kojie@kojie.works</Highlight>.</P>
       </SectionBlock>
     </div>
   );
@@ -932,6 +1097,7 @@ export default function Legal() {
   const tabContent: Record<Tab, React.ReactNode> = {
     privacy: <PrivacyPolicy />,
     terms: <TermsOfService />,
+    cookies: <CookiePolicy />,
     "acceptable-use": <AcceptableUse />,
     dpa: <DataProcessingAgreement />,
     regulation: <RegulatoryCompliance />,
