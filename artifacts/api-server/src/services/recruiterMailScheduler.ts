@@ -236,7 +236,25 @@ async function pollOnce(): Promise<void> {
       await client.logout().catch(() => {});
     }
   } catch (err) {
-    console.warn("[mail-poll] poll failed:", err instanceof Error ? err.message : err);
+    // imapflow throws Error objects with `.responseText` / `.code` /
+    // `.authenticationFailed` that carry the actual reason — surface them.
+    const anyErr = err as any;
+    const detail = {
+      message: err instanceof Error ? err.message : String(err),
+      code: anyErr?.code ?? null,
+      responseText: anyErr?.responseText ?? null,
+      authFailed: anyErr?.authenticationFailed ?? false,
+      serverResponseCode: anyErr?.serverResponseCode ?? null,
+    };
+    console.warn("[mail-poll] poll failed:", JSON.stringify(detail));
+    if (detail.authFailed || /AUTH|LOGIN|password/i.test(detail.responseText ?? "") || /AUTH|LOGIN/i.test(detail.message)) {
+      console.warn(
+        "[mail-poll] auth check: verify (1) GMAIL_EMAIL matches the account that owns the App Password, " +
+        "(2) IMAP is enabled at https://mail.google.com/mail/u/0/#settings/fwdandpop , " +
+        "(3) for Google Workspace, the admin allows 'Less secure apps / App passwords' for this user, " +
+        "(4) App password was generated for THIS account (App passwords are per-account, not per-domain)."
+      );
+    }
   } finally {
     pollInflight = false;
   }
