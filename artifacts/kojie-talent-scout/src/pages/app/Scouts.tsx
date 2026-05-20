@@ -18,6 +18,7 @@ import {
   type Scout, type BemCellCode,
 } from "@/lib/api";
 import { Sparkles } from "lucide-react";
+import { Link } from "wouter";
 
 // Cell colour mapping. Individual cells take the brand teal family;
 // Environment cells take the gold family — visually reinforces Gilbert's
@@ -464,15 +465,34 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
             {drafts.slice(0, 5).map((m) => (
               <li key={m.id} className="py-2 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="font-medium truncate">{m.subject}</div>
-                  <div className="text-xs text-muted-foreground font-mono">contact #{m.contactId} · score {m.candidateScore ?? 0} · {formatRelative(m.createdAt)}</div>
+                  <div className="font-medium truncate">
+                    {m.contactFullName ?? "Unknown candidate"}
+                    {m.contactTitle && <span className="text-muted-foreground font-normal"> · {m.contactTitle}</span>}
+                  </div>
+                  <div className="text-xs text-muted-foreground truncate">{m.subject}</div>
+                  <div className="text-[11px] text-muted-foreground/70 font-mono">
+                    {m.contactCompanyName ?? "—"} · score {m.candidateScore ?? 0} · {formatRelative(m.createdAt)}
+                  </div>
                 </div>
+                <Link
+                  to={`/app/inbox?scoutId=${scoutId}&messageId=${m.id}`}
+                  className="text-xs font-mono uppercase tracking-wider text-primary hover:underline shrink-0"
+                >
+                  Review →
+                </Link>
               </li>
             ))}
-            {drafts.length > 5 && (
-              <li className="pt-2 text-xs text-muted-foreground italic">+{drafts.length - 5} more — review them in the Inbox.</li>
-            )}
           </ul>
+        )}
+        {drafts.length > 0 && (
+          <div className="mt-3 pt-3 border-t border-border/60">
+            <Link
+              to={`/app/inbox?scoutId=${scoutId}`}
+              className="text-xs font-mono uppercase tracking-wider text-primary hover:underline inline-flex items-center gap-1"
+            >
+              Open {drafts.length} draft{drafts.length === 1 ? "" : "s"} in Inbox →
+            </Link>
+          </div>
         )}
       </div>
     </div>

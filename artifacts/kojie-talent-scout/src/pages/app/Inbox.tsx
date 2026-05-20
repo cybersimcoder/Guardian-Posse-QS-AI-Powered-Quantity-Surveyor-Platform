@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSearch, useLocation } from "wouter";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -50,11 +51,12 @@ function StatusPill({ status }: { status: ScoutMessage["status"] }) {
 }
 
 function MessageCard({
-  msg, onApprove, isApproving,
+  msg, onApprove, isApproving, highlighted,
 }: {
   msg: ScoutMessage;
   onApprove?: () => void;
   isApproving?: boolean;
+  highlighted?: boolean;
 }) {
   const candidate = msg.contactFullName ?? "Unknown candidate";
   const company = msg.contactCompanyName ?? "—";
@@ -66,7 +68,10 @@ function MessageCard({
     ? msg.bodyMd.slice(0, 360) + "…"
     : msg.bodyMd;
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div
+      data-message-id={msg.id}
+      className={`rounded-xl border bg-card p-4 transition-colors ${highlighted ? "border-primary ring-2 ring-primary/30" : "border-border"}`}
+    >
       <div className="flex items-start justify-between gap-3 mb-2">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
@@ -136,25 +141,48 @@ export default function Inbox() {
   const { toast } = useToast();
   const [approvingId, setApprovingId] = useState<number | null>(null);
 
+  // Deep-link support: /app/inbox?scoutId=N&messageId=M — Scouts page links
+  // here with the scout filter pre-applied so recruiters land directly on
+  // the drafts they were just looking at instead of the global queue.
+  const search = useSearch();
+  const [, navigate] = useLocation();
+  const params = useMemo(() => new URLSearchParams(search), [search]);
+  const scoutIdParam = params.get("scoutId");
+  const scoutIdFilter = scoutIdParam !== null && /^\d+$/.test(scoutIdParam)
+    ? Number(scoutIdParam) : null;
+  const highlightMessageId = params.get("messageId");
+
   // Single query, all statuses. Auto-refresh every 30s so the Replies column
   // surfaces inbound mail without a manual refresh (poller runs every 5min).
+  // When scoutId is supplied we still fetch all (200 cap is plenty) and
+  // filter client-side — keeps the auto-refresh cache shared across views.
   const messagesQ = useQuery({
     queryKey: ["inbox", "all"],
     queryFn: () => listMessages().then((r) => r.messages),
     refetchInterval: 30_000,
   });
 
-  const { pending, sent, replies } = useMemo(() => {
+  // Scroll the highlighted message into view once it's rendered.
+  useEffect(() => {
+    if (!highlightMessageId) return;
+    const el = document.querySelector(`[data-message-id="${highlightMessageId}"]`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [highlightMessageId, messagesQ.data]);
+
+  const { pending, sent, replies, scoutName } = useMemo(() => {
     const all = messagesQ.data ?? [];
+    const filtered = scoutIdFilter !== null
+      ? all.filter((m) => m.sequenceId === scoutIdFilter)
+      : all;
     return {
-      pending: all.filter((m) => m.status === "draft"),
-      // Sent column shows outbound only — exclude inbound rows (which sit in Replies)
-      // and exclude drafts. 'replied' status (outbound that got a response) still
-      // belongs here because the outbound itself was sent.
-      sent: all.filter((m) => m.status === "sent" || m.status === "replied" || m.status === "bounced" || m.status === "failed"),
-      replies: all.filter((m) => m.status === "inbound"),
+      pending: filtered.filter((m) => m.status === "draft"),
+      sent: filtered.filter((m) => m.status === "sent" || m.status === "replied" || m.status === "bounced" || m.status === "failed"),
+      replies: filtered.filter((m) => m.status === "inbound"),
+      scoutName: scoutIdFilter !== null
+        ? (filtered[0]?.scoutName ?? `Scout #${scoutIdFilter}`)
+        : null,
     };
-  }, [messagesQ.data]);
+  }, [messagesQ.data, scoutIdFilter]);
 
   const approve = useMutation({
     mutationFn: (id: number) => approveAndSend(id),
@@ -177,6 +205,20 @@ export default function Inbox() {
           <p className="text-muted-foreground mt-1 max-w-2xl">
             Drafts the agent wrote, outbound emails, and candidate replies. Approving a draft sends a real email via Gmail and advances the pipeline to <code className="text-xs font-mono">contacted</code>; replies advance it to <code className="text-xs font-mono">replied</code>.
           </p>
+          {scoutIdFilter !== null && (
+            <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-3 py-1 text-xs">
+              <span className="text-muted-foreground">Filtered to scout:</span>
+              <span className="font-mono">{scoutName}</span>
+              <button
+                type="button"
+                onClick={() => navigate("/app/inbox")}
+                className="text-muted-foreground hover:text-foreground"
+                aria-label="Clear scout filter"
+              >
+                ×
+              </button>
+            </div>
+          )}
         </div>
         <Button
           variant="outline" size="sm"
@@ -234,6 +276,7 @@ export default function Inbox() {
                   msg={m}
                   onApprove={() => approve.mutate(m.id)}
                   isApproving={approvingId === m.id}
+                  highlighted={highlightMessageId === String(m.id)}
                 />
               ))
             )}
@@ -247,7 +290,7 @@ export default function Inbox() {
                 body="Approve a draft to send it. Outbound emails appear here with delivery status and reply state."
               />
             ) : (
-              sent.map((m) => <MessageCard key={m.id} msg={m} />)
+              sent.map((m) => <MessageCard key={m.id} msg={m} highlighted={highlightMessageId === String(m.id)} />)
             )}
           </TabsContent>
 
@@ -259,7 +302,7 @@ export default function Inbox() {
                 body="When a candidate replies to an outbound email, the Gmail inbox poller picks it up within 5 minutes and surfaces it here — and advances the pipeline stage to 'replied'."
               />
             ) : (
-              replies.map((m) => <MessageCard key={m.id} msg={m} />)
+              replies.map((m) => <MessageCard key={m.id} msg={m} highlighted={highlightMessageId === String(m.id)} />)
             )}
           </TabsContent>
         </Tabs>
