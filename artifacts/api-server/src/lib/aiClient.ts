@@ -29,15 +29,22 @@ function cfg(provider: AiProvider): ProviderConfig {
       return {
         baseUrl: process.env.AI_INTEGRATIONS_OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1",
         apiKey:  process.env.AI_INTEGRATIONS_OPENROUTER_API_KEY  ?? process.env.OPENROUTER_API_KEY ?? "",
-        model:   process.env.GROK_MODEL ?? "x-ai/grok-4",
-        label:   "grok-4",
+        // xAI deprecated grok-4 and the entire grok-4-fast line in May 2026;
+        // grok-4.3 is the current OpenRouter model id. Env override
+        // GROK_MODEL still wins if ops needs to pin a specific revision.
+        model:   process.env.GROK_MODEL ?? "x-ai/grok-4.3",
+        label:   "grok-4.3",
       };
     case "grok-fast":
       return {
         baseUrl: process.env.AI_INTEGRATIONS_OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1",
         apiKey:  process.env.AI_INTEGRATIONS_OPENROUTER_API_KEY  ?? process.env.OPENROUTER_API_KEY ?? "",
-        model:   process.env.GROK_FAST_MODEL ?? "x-ai/grok-4-fast",
-        label:   "grok-4-fast",
+        // grok-4-fast was deprecated alongside grok-4 — xAI consolidated to
+        // grok-4.3 (no separate "fast" SKU at present). We keep the
+        // "grok-fast" provider key so callers don't need to change, but it
+        // now resolves to the same model as `grok` until a new fast SKU ships.
+        model:   process.env.GROK_FAST_MODEL ?? "x-ai/grok-4.3",
+        label:   "grok-4.3",
       };
     case "openai":
     default:

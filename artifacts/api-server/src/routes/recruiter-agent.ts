@@ -447,8 +447,9 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
   }
 
   // Build Apollo query from the sequence brief.
+  // Apollo requires the API key in the `X-Api-Key` header (not the JSON body).
+  // Passing it in the body returns HTTP 422 INVALID_API_KEY_LOCATION.
   const body = {
-    api_key: apiKey,
     q_keywords: `${seq.roleTitle} ${seq.brief}`.slice(0, 500),
     person_titles: [seq.roleTitle],
     page: 1,
@@ -457,9 +458,17 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
 
   let apolloJson: any;
   try {
-    const r = await fetch("https://api.apollo.io/v1/mixed_people/search", {
+    // Apollo deprecated `/v1/mixed_people/search` for API callers in 2025 and
+    // replaced it with `/api/v1/mixed_people/search` (a.k.a.
+    // `mixed_people/api_search`). Old path returns HTTP 422 even with a valid
+    // X-Api-Key. See https://docs.apollo.io/reference/people-api-search.
+    const r = await fetch("https://api.apollo.io/api/v1/mixed_people/search", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Cache-Control": "no-cache" },
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-cache",
+        "X-Api-Key": apiKey,
+      },
       body: JSON.stringify(body),
     });
     if (!r.ok) {

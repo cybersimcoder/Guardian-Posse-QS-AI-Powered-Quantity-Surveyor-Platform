@@ -376,7 +376,12 @@ async function polishWithLLM(draft: DraftSignal): Promise<{ rationale: string; p
         })},
       ],
       "grok-fast", "openai",
-      { jsonMode: true, temperature: 0.2, maxTokens: 400, timeoutMs: 20_000 },
+      // grok-4.3 (current xAI model after grok-4-fast was deprecated) is a
+      // heavier reasoning model and routinely needs >10 s for a polish call.
+      // 45 s total budget → ~22 s primary, ~22 s fallback, leaving headroom
+      // under the 55 s edge-proxy cutoff. Polish failures are non-fatal
+      // (we return the heuristic fallback) so the budget is safe to widen.
+      { jsonMode: true, temperature: 0.2, maxTokens: 400, timeoutMs: 45_000 },
     );
     const j = result.json;
     if (j && typeof j.rationale === "string" && typeof j.predicted_impact === "string") {
