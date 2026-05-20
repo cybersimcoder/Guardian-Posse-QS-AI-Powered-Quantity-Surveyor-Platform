@@ -472,8 +472,9 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
   // NOTE: we deliberately do NOT pass `person_titles`. Apollo's title filter
   // is near-exact (verified empirically 2026-05-20: searching `person_titles:
   // ["Project Controls Engineer"]` returns 0 candidates while the same
-  // keywords with no title filter return 5+). LANL-style job grades like
-  // "Project Controls Engineer 4" don't exist verbatim on LinkedIn profiles,
+  // keywords with no title filter return 5+). DOE-contractor-style job
+  // grades like "Project Controls Engineer 4" don't exist verbatim on
+  // LinkedIn profiles,
   // and even normalised forms collapse the result set to empty because of
   // sparse overlap with the keyword pool. Our in-app BEM scoring pass
   // re-ranks the keyword hits using profile title/headline overlap anyway,

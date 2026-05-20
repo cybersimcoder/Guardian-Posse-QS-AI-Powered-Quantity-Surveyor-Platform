@@ -386,7 +386,7 @@ export const REGULATIONS: Record<string, Regulation> = {
     section: "EVMS Guideline Scalability Guide",
     title: "EVMS Guideline Scalability Guide",
     summary:
-      "Industry guidance on tailoring the 32 ANSI/EIA-748 guidelines to project size, complexity, and risk — referenced by LANL when scaling EVMS rigor below the DOE-mandated threshold.",
+      "Industry guidance on tailoring the 32 ANSI/EIA-748 guidelines to project size, complexity, and risk — commonly referenced by DOE contractors when scaling EVMS rigor below the DOE-mandated threshold.",
     url: "https://www.ndia.org/divisions/ipmd",
     domains: ["earned-value", "project-organization"],
   },

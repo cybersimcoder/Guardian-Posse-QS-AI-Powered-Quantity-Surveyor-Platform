@@ -30,7 +30,7 @@ const STOPWORDS = new Set([
   "any","all","more","less","most","least","new","good","bad","high","low","both",
   "must","should","will","would","can","could","may","might","do","does","did",
   "have","has","had","who","what","when","where","why","how","yes","no",
-  // Job-description boilerplate — these flood the top of LANL/DOE/SOW-style
+  // Job-description boilerplate — these flood the top of DOE/SOW-style
   // briefs and were drowning out real signal tags (evms, primavera, etc.) in
   // q_keywords. They carry zero matching value on Apollo because every JD
   // contains them.

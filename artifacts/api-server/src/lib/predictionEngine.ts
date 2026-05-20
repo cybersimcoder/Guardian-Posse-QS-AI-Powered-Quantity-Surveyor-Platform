@@ -253,7 +253,7 @@ async function costForecastAgent(projectId: number): Promise<DraftSignal[]> {
       severity: "medium", confidence: "medium",
       title: "Cost efficiency declining over last 3 periods",
       signal: `Actual-cost growth is outpacing earned-value growth in the last three EVMS periods. CPI trend is declining.`,
-      predictedImpact: "If the trend persists for two more periods, EAC (estimate at completion) will likely exceed BAC and trigger an EVMS variance threshold breach (per LANL EVMS Description Section 6.4 — 10 % CPI variance).",
+      predictedImpact: "If the trend persists for two more periods, EAC (estimate at completion) will likely exceed BAC and trigger an EVMS variance threshold breach (per DOE Order 413.3B EVMS guidance — 10 % CPI variance).",
       recommendedAction: "Run a root-cause CAR on the worst CA(s), validate hour reporting, and check for unbooked commitments.",
       evidence: { trendWindow: periods.slice(-3).map(p => ({ period: p.periodLabel, ev: p.earnedPct, ac: p.actualCost })) },
       dataSource: source,

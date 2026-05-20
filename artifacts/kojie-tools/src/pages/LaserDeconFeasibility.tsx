@@ -71,7 +71,7 @@ const CONTAM: Record<ContamType, {
     oxideThickness_um: 30,
     ablationRate_cm2_per_min_per_100W: 30,
     baseFluence_J_per_cm2: 4.5,
-    note: "Lower DF per pass — actinide oxides have higher boiling point; LANL/Sellafield campaigns required 4–6 passes for DF 10⁴.",
+    note: "Lower DF per pass — actinide oxides have higher boiling point; Sellafield and comparable actinide campaigns required 4–6 passes for DF 10⁴.",
   },
 };
 

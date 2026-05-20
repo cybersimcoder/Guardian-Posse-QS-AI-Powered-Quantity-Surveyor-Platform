@@ -818,7 +818,7 @@ export default function PlutoniumShipmentRegMap() {
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="unknown">Unknown / not yet specified</SelectItem>
-                    <SelectItem value="doe-site">DOE site (LANL, SRS, INL, PANTEX, …)</SelectItem>
+                    <SelectItem value="doe-site">DOE site (SRS, INL, PANTEX, ORNL, …)</SelectItem>
                     <SelectItem value="doe-contractor-lab">DOE M&O contractor lab</SelectItem>
                     <SelectItem value="nrc-licensed-facility">NRC-licensed commercial facility</SelectItem>
                     <SelectItem value="foreign-state">Foreign state recipient</SelectItem>
