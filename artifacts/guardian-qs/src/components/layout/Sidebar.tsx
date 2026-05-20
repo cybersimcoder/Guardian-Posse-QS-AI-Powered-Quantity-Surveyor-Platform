@@ -435,7 +435,8 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       label: `Project #${projectId}`,
       color: "default",
       items: [
-        { name: "Project Overview", path: `/projects/${projectId}`, icon: HardHat },
+        { name: "CMII Vault",       path: `/projects/${projectId}/cm-vault`, icon: Layers },
+        { name: "Project Overview", path: `/projects/${projectId}`,          icon: HardHat },
       ],
     },
     {
@@ -500,7 +501,6 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Supply Chain Intel",   path: `/projects/${projectId}/supply-chain`,     icon: Network },
         { name: "Baseline Management",  path: `/projects/${projectId}/baselines`,        icon: Layers },
         { name: "Baseline Comparison",  path: `/projects/${projectId}/baseline-compare`, icon: ArrowRightLeft },
-        { name: "CMII Vault",           path: `/projects/${projectId}/cm-vault`,         icon: Layers },
         { name: "Calculation Report",   path: `/projects/${projectId}/report`,           icon: FileText },
       ],
     },
