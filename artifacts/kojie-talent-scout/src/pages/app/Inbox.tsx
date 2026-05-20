@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import {
-  Inbox as InboxIcon, Loader2, Send, AlertCircle, MessageSquare, CheckCircle2, RefreshCw, MailX,
+  Inbox as InboxIcon, Loader2, Send, AlertCircle, MessageSquare, CheckCircle2, RefreshCw, MailX, Sparkles,
 } from "lucide-react";
-import { listMessages, approveAndSend, type ScoutMessage } from "@/lib/api";
+import { listMessages, approveAndSend, revealSequenceEmails, type ScoutMessage } from "@/lib/api";
 
 // Inbox model:
 //   • Pending — drafts the agent wrote that need recruiter approval.
@@ -169,11 +169,24 @@ export default function Inbox() {
     if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [highlightMessageId, messagesQ.data]);
 
-  const { pending, sent, replies, scoutName } = useMemo(() => {
+  const { pending, sent, replies, scoutName, emaillessByScout } = useMemo(() => {
     const all = messagesQ.data ?? [];
     const filtered = scoutIdFilter !== null
       ? all.filter((m) => m.sequenceId === scoutIdFilter)
       : all;
+    // Group emailless draft contacts by scout so we can offer per-scout
+    // bulk reveal even in the unfiltered view. Dedupe by contactId — one
+    // contact can have multiple drafts but counts as one Apollo credit.
+    const byScout = new Map<number, { name: string; contactIds: Set<number> }>();
+    for (const m of all) {
+      if (m.status !== "draft" || m.contactEmail) continue;
+      let entry = byScout.get(m.sequenceId);
+      if (!entry) {
+        entry = { name: m.scoutName ?? `Scout #${m.sequenceId}`, contactIds: new Set() };
+        byScout.set(m.sequenceId, entry);
+      }
+      entry.contactIds.add(m.contactId);
+    }
     return {
       pending: filtered.filter((m) => m.status === "draft"),
       sent: filtered.filter((m) => m.status === "sent" || m.status === "replied" || m.status === "bounced" || m.status === "failed"),
@@ -181,6 +194,7 @@ export default function Inbox() {
       scoutName: scoutIdFilter !== null
         ? (filtered[0]?.scoutName ?? `Scout #${scoutIdFilter}`)
         : null,
+      emaillessByScout: byScout,
     };
   }, [messagesQ.data, scoutIdFilter]);
 
@@ -194,6 +208,36 @@ export default function Inbox() {
     },
     onError: (err: Error) => {
       toast({ title: "Could not send", description: err.message, variant: "destructive" });
+    },
+  });
+
+  // Per-scout bulk email reveal. Apollo charges per successful reveal so we
+  // confirm before firing and surface revealed/missing counts on completion.
+  const reveal = useMutation({
+    mutationFn: (sequenceId: number) => revealSequenceEmails(sequenceId),
+    onSuccess: (r) => {
+      qc.invalidateQueries({ queryKey: ["inbox"] });
+      if (r.fatalError) {
+        // Apollo auth failure — surface loudly; per-row errorSamples won't
+        // help the operator and would be misleading as "candidate-level."
+        toast({
+          title: "Apollo authentication failed",
+          description: `Check the APOLLO_API_KEY secret. Upstream said: ${r.fatalError}`,
+          variant: "destructive",
+        });
+        return;
+      }
+      const more = r.remaining > 0 ? ` ${r.remaining} still missing — click again to reveal more.` : "";
+      toast({
+        title: `Revealed ${r.revealed} of ${r.checked} emails`,
+        description: r.revealed > 0
+          ? `${r.stillMissing} candidates had no public email on Apollo.${more}`
+          : `Apollo returned no email for any of the ${r.checked} candidates in this batch.${more}`,
+        variant: r.revealed > 0 ? "default" : "destructive",
+      });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Reveal failed", description: err.message, variant: "destructive" });
     },
   });
 
@@ -263,6 +307,54 @@ export default function Inbox() {
           </TabsList>
 
           <TabsContent value="pending" className="space-y-3">
+            {/* Reveal banner: surfaces every scout that has emailless drafts so
+                the operator can opt-in to spending Apollo credits per batch.
+                One row per scout (even in unfiltered view) so each costs are
+                attributable to a specific brief. */}
+            {emaillessByScout.size > 0 && (
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-3">
+                <div className="flex items-start gap-2.5">
+                  <MailX className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" />
+                  <div className="text-sm">
+                    <div className="font-medium text-amber-200">Some drafts are missing emails</div>
+                    <div className="text-xs text-muted-foreground mt-1 max-w-2xl">
+                      Apollo's people-search returns names but withholds personal emails until you ask
+                      for them via the enrich endpoint. Each successful reveal consumes one Apollo
+                      credit. Reveals run in batches of up to 25.
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  {Array.from(emaillessByScout.entries())
+                    .filter(([sid]) => scoutIdFilter === null || sid === scoutIdFilter)
+                    .map(([sid, entry]) => {
+                      const isPending = reveal.isPending && reveal.variables === sid;
+                      return (
+                        <div key={sid} className="flex items-center justify-between gap-3 rounded-lg bg-card/60 border border-border/60 px-3 py-2">
+                          <div className="min-w-0">
+                            <div className="text-sm font-medium truncate">{entry.name}</div>
+                            <div className="text-[11px] text-muted-foreground font-mono">
+                              {entry.contactIds.size} candidate{entry.contactIds.size === 1 ? "" : "s"} without email
+                            </div>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => reveal.mutate(sid)}
+                            disabled={reveal.isPending}
+                            className="gap-1.5 shrink-0"
+                          >
+                            {isPending
+                              ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              : <Sparkles className="w-3.5 h-3.5" />}
+                            Reveal {Math.min(entry.contactIds.size, 25)} email{entry.contactIds.size === 1 ? "" : "s"}
+                          </Button>
+                        </div>
+                      );
+                    })}
+                </div>
+              </div>
+            )}
             {pending.length === 0 ? (
               <EmptyState
                 icon={InboxIcon}

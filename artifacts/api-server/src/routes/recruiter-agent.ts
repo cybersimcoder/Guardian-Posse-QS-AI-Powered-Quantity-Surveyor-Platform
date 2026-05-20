@@ -863,6 +863,148 @@ router.get("/recruiter/messages", handle(async (req: Request, res: Response) => 
   res.json({ messages: rows });
 }));
 
+// ── Apollo email-reveal for emailless drafts ───────────────────────────────
+//
+// Apollo's people-search endpoint returns names + LinkedIn but withholds
+// personal emails — those only come back from the `/people/match` enrichment
+// endpoint with `reveal_personal_emails: true`, which consumes one credit
+// per successful reveal. We expose a bulk endpoint scoped to a single scout
+// so the operator can opt-in to spending credits *after* seeing the candidate
+// shortlist, not before.
+//
+// Hard cap of 25 reveals per call so a stray click can't drain the Apollo
+// quota. The Inbox UI surfaces the cap in the confirmation prompt.
+const REVEAL_EMAILS_MAX_PER_CALL = 25;
+
+router.post("/recruiter/sequences/:id/reveal-emails", handle(async (req: Request, res: Response) => {
+  const sequenceId = Number(req.params.id);
+  if (!Number.isInteger(sequenceId) || sequenceId <= 0) {
+    res.status(400).json({ error: "Bad sequenceId" }); return;
+  }
+  const apiKey = process.env.APOLLO_API_KEY || process.env.APOLLO_KEY;
+  if (!apiKey) {
+    res.status(503).json({ error: "Apollo not configured", detail: "Set APOLLO_API_KEY to enable email reveals." });
+    return;
+  }
+  const [seq] = await db.select().from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, sequenceId)).limit(1);
+  if (!seq) { res.status(404).json({ error: "Scout not found" }); return; }
+
+  // Distinct contacts that have an active draft for this scout AND no email.
+  // We dedupe by contact_id (one contact can have multiple drafts) so we
+  // never charge twice for the same person.
+  const rows = await db.execute<{ id: number; external_id: string | null; full_name: string; first_name: string | null; last_name: string | null; company_name: string | null; linkedin_url: string | null }>(sql`
+    SELECT DISTINCT ON (c.id)
+      c.id, c.external_id, c.full_name, c.first_name, c.last_name, c.company_name, c.linkedin_url
+    FROM recruiting_contacts c
+    JOIN recruiter_messages m ON m.contact_id = c.id
+    WHERE m.sequence_id = ${sequenceId}
+      AND m.status = 'draft'
+      AND (c.email IS NULL OR c.email = '')
+    ORDER BY c.id ASC
+    LIMIT ${REVEAL_EMAILS_MAX_PER_CALL}
+  `);
+  const candidates = (rows as any).rows ?? rows;
+  if (!Array.isArray(candidates) || candidates.length === 0) {
+    res.json({ checked: 0, revealed: 0, stillMissing: 0, remaining: 0, capped: false });
+    return;
+  }
+
+  // Sequential calls (not parallel) so we respect Apollo's per-key rate limit
+  // and stop early if auth fails. 25 calls × ~400ms ≈ 10s — well under the
+  // edge-proxy timeout. Each failure is captured per-row, never aborts the batch.
+  let revealed = 0;
+  let stillMissing = 0;
+  const errors: { contactId: number; reason: string }[] = [];
+  // Set to a non-null reason string if Apollo returns 401/403 — surfaces a
+  // systemic-failure signal at the top level so the UI doesn't bury the
+  // problem in `errorSamples` when no reveals succeed.
+  let fatalError: string | null = null;
+
+  for (const c of candidates) {
+    // Prefer Apollo id (most reliable). Fall back to name + LinkedIn URL +
+    // company. If we have nothing identifying, skip.
+    const matchBody: Record<string, unknown> = { reveal_personal_emails: true };
+    if (c.external_id) matchBody.id = c.external_id;
+    else if (c.linkedin_url) matchBody.linkedin_url = c.linkedin_url;
+    else if (c.first_name && c.last_name && c.company_name) {
+      matchBody.first_name = c.first_name;
+      matchBody.last_name = c.last_name;
+      matchBody.organization_name = c.company_name;
+    } else {
+      stillMissing += 1;
+      errors.push({ contactId: c.id, reason: "no_identifier" });
+      continue;
+    }
+
+    try {
+      const r = await fetch("https://api.apollo.io/api/v1/people/match", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-cache",
+          "X-Api-Key": apiKey,
+        },
+        body: JSON.stringify(matchBody),
+      });
+      if (!r.ok) {
+        const text = await r.text().catch(() => "");
+        const reason = `apollo_http_${r.status}: ${text.slice(0, 120)}`;
+        stillMissing += 1;
+        errors.push({ contactId: c.id, reason });
+        // 401/403 = bad/expired key, no point continuing. Flag at top level.
+        if (r.status === 401 || r.status === 403) { fatalError = reason; break; }
+        continue;
+      }
+      const j: any = await r.json();
+      const p = j?.person ?? {};
+      // Apollo returns email under `email` (work) and personal emails in
+      // `personal_emails[]`. Prefer personal for cold outreach so we don't
+      // hit corporate spam filters; fall back to the primary email.
+      const personal = Array.isArray(p.personal_emails) && p.personal_emails.length > 0
+        ? String(p.personal_emails[0])
+        : null;
+      const email = personal || (typeof p.email === "string" && !p.email.includes("email_not_unlocked") ? p.email : null);
+
+      if (!email) {
+        stillMissing += 1;
+        errors.push({ contactId: c.id, reason: "apollo_returned_no_email" });
+        continue;
+      }
+      await db.update(recruitingContactsTable).set({
+        email,
+        emailConfidence: p.email_status === "verified" ? 95 : p.email_status === "likely_to_engage" ? 70 : 50,
+        updatedAt: new Date(),
+      }).where(eq(recruitingContactsTable.id, c.id));
+      revealed += 1;
+    } catch (err) {
+      stillMissing += 1;
+      errors.push({ contactId: c.id, reason: err instanceof Error ? err.message : String(err) });
+    }
+  }
+
+  // Were there more candidates than the cap? If so, hint that another click
+  // will reveal the next batch.
+  const [{ remaining }] = (await db.execute<{ remaining: number }>(sql`
+    SELECT COUNT(DISTINCT c.id)::int AS remaining
+    FROM recruiting_contacts c
+    JOIN recruiter_messages m ON m.contact_id = c.id
+    WHERE m.sequence_id = ${sequenceId}
+      AND m.status = 'draft'
+      AND (c.email IS NULL OR c.email = '')
+  `) as any).rows;
+
+  audit({ action: "sequence.reveal-emails", actor: actor(req), sequenceId, checked: candidates.length, revealed, stillMissing, fatalError });
+  res.json({
+    checked: candidates.length,
+    revealed,
+    stillMissing,
+    remaining,
+    capped: candidates.length >= REVEAL_EMAILS_MAX_PER_CALL,
+    fatalError,
+    errorSamples: errors.slice(0, 5),
+  });
+}));
+
 function parseApproveSend(body: unknown): { ok: true; data: { subject?: string; bodyMd?: string } } | { ok: false; error: string } {
   const b = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
   const out: { subject?: string; bodyMd?: string } = {};

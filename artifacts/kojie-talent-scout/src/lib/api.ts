@@ -185,6 +185,22 @@ export async function approveAndSend(messageId: number, edits?: { subject?: stri
   return jsonFetch(`recruiter/messages/${messageId}/approve-and-send`, { method: "POST", body: JSON.stringify(edits ?? {}) });
 }
 
+export interface RevealEmailsResult {
+  checked: number;
+  revealed: number;
+  stillMissing: number;
+  remaining: number;
+  capped: boolean;
+  /** Non-null if Apollo returned 401/403 (bad/expired API key) — surfaces
+   *  systemic failure at the top level so the UI can present it loudly
+   *  rather than burying it in errorSamples. */
+  fatalError?: string | null;
+  errorSamples?: { contactId: number; reason: string }[];
+}
+export async function revealSequenceEmails(sequenceId: number): Promise<RevealEmailsResult> {
+  return jsonFetch(`recruiter/sequences/${sequenceId}/reveal-emails`, { method: "POST", body: JSON.stringify({}) });
+}
+
 export async function submitFeedback(input: { sequenceId: number; contactId: number; runId?: number | null; signal: "accept" | "reject" | "skip" | "reply"; reason?: string | null }): Promise<{ feedback: unknown; weights: Record<string, number> }> {
   return jsonFetch("recruiter/feedback", { method: "POST", body: JSON.stringify(input) });
 }
