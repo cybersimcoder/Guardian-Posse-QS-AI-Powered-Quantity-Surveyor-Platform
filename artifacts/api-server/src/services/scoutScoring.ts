@@ -12,14 +12,59 @@ export type WeightMap = Record<string, number>;
 export type FeedbackSignal = "accept" | "reject" | "skip" | "reply";
 
 const STOPWORDS = new Set([
+  // Core English function words
   "a","an","and","or","but","the","of","in","on","at","to","for","with","by",
   "is","are","was","were","be","been","being","this","that","these","those",
   "it","its","as","from","into","over","under","than","then","so","very","not",
   "we","you","they","i","our","your","their","my","me","us","them","he","she",
-  "his","her","one","two","three","up","down","out","also","just","like","such",
-  "any","all","more","less","most","least","new","good","bad","high","low",
+  "his","her","one","two","three","four","five","six","seven","eight","nine","ten",
+  "eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen",
+  "nineteen","twenty","thirty","forty","fifty","hundred","thousand",
+  "related","relating","relates","relate","post","pre","prior","previous","former",
+  "current","currently","present","upcoming","ongoing","past","future","near",
+  "while","whether","whom","whose","whichever","whenever","wherever","therefore",
+  "however","because","since","although","though","unless","until","across","along",
+  "among","amongst","between","through","throughout","within","without","outside",
+  "inside","upon","onto","off","via","per","versus","vs","plus","minus",
+  "up","down","out","also","just","like","such","other","another","each","every",
+  "any","all","more","less","most","least","new","good","bad","high","low","both",
   "must","should","will","would","can","could","may","might","do","does","did",
   "have","has","had","who","what","when","where","why","how","yes","no",
+  // Job-description boilerplate — these flood the top of LANL/DOE/SOW-style
+  // briefs and were drowning out real signal tags (evms, primavera, etc.) in
+  // q_keywords. They carry zero matching value on Apollo because every JD
+  // contains them.
+  "position","positions","role","roles","candidate","candidates","applicant",
+  "applicants","incumbent","employee","staff","team","teams","department",
+  "organization","company","client","customer",
+  "typically","required","requires","requirement","requirements","require","needed",
+  "preferred","desired","expected","ability","able","capable","capability",
+  "responsible","responsibility","responsibilities","duties","duty","tasks","task",
+  "perform","performs","performing","performed","provides","provide","providing","provided",
+  "supports","support","supporting","supported","supervises","supervise","supervising",
+  "supervised","supervisor","supervisory","manages","manage","managing","managed",
+  "prepares","prepare","preparing","preparation","reviews","review","reviewing","reviewed",
+  "identifies","identify","identified","identifying","ensure","ensures","ensuring",
+  "develop","develops","developing","developed","development","maintains","maintain",
+  "maintaining","maintenance","monitor","monitors","monitoring","monitored",
+  "coordinates","coordinate","coordinating","coordinated","assists","assist","assisted",
+  "bachelor","bachelors","master","masters","degree","diploma","ged","graduate",
+  "undergraduate","education","educational","major","majors","accredited",
+  "year","years","minimum","maximum","entry","mid","senior","junior","level","levels",
+  "experience","experienced","equivalent","combination","background","skill","skills",
+  "knowledge","understanding","proficient","proficiency","familiar","familiarity",
+  "course","courses","coursework","training","trained","certification","certified",
+  "work","working","worked","job","jobs","career","field","fields","industry","industries",
+  "discipline","disciplines","function","functions","functional","operational",
+  "general","specific","various","numerous","multiple","several","significant",
+  "non-routine","routine","standard","standards","applicable","appropriate",
+  "essential","critical","key","primary","secondary","independent","independently",
+  "effectively","efficiently","accurately","timely","direction","directions","direct",
+  "directed","oversight","attention","trend","trends","activities","activity",
+  "scope","scopes","aspect","aspects","item","items","matter","matters",
+  // Tokens the extractor produces from punctuation-glued phrases — they're
+  // never real keywords and we don't want them in q_keywords.
+  "and/or","etc","incl","ie","eg",
 ]);
 
 const TAG_MIN_LEN = 3;
@@ -47,9 +92,17 @@ export function extractTags(brief: string, requirements?: string | null): string
   // Words OR multi-word phrases up to 3 tokens are not extracted yet — keep
   // it to single tokens. This is a foundation; richer phrase extraction is a
   // future iteration.
-  const tokens = text.split(/[^a-z0-9+#./-]+/);
+  //
+  // We keep `+`, `#`, and `-` *inside* tokens because they carry real
+  // signal: `sec+`, `c#`, `iso-27001`, `osha-510`. We DO split on `.` and `/`
+  // because briefs constantly produce punctuation-glued compounds like
+  // `expected.support`, `and/or`, `planning/scheduling`, `analysis/control`
+  // — every one of those is a tokenizer artifact, not a real keyword, and
+  // splitting them lets the individual halves either survive (if they're
+  // signal: `planning`, `scheduling`) or get caught by STOPWORDS.
+  const tokens = text.split(/[^a-z0-9+#-]+/);
   for (const raw of tokens) {
-    const t = raw.replace(/^[.\-/]+|[.\-/]+$/g, "");
+    const t = raw.replace(/^[-]+|[-]+$/g, "");
     if (t.length < TAG_MIN_LEN) continue;
     if (STOPWORDS.has(t)) continue;
     if (seen.has(t)) continue;

@@ -449,9 +449,37 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
   // Build Apollo query from the sequence brief.
   // Apollo requires the API key in the `X-Api-Key` header (not the JSON body).
   // Passing it in the body returns HTTP 422 INVALID_API_KEY_LOCATION.
+  //
+  // q_keywords MUST stay tight. Apollo's matcher is AND-ish across whitespace
+  // tokens, so stuffing the full 500-char brief in here returns 0 hits even
+  // for common roles. We use the already-extracted tag list (curated 5-15
+  // meaningful terms from the brief, surfaced in the BEM rubric) capped at
+  // the top 4 (see Apollo AND-narrowing note below), and fall back to the
+  // role title when a scout has no tags yet (legacy rows / brand-new scouts
+  // before extractTags ran).
+  const seqTagsForQuery = asTagList(seq.tagsJson);
+  // Apollo's q_keywords is AND-ish: each extra token narrows results
+  // multiplicatively. Empirically (probed 2026-05-20):
+  //   "earned value management evms"               -> 5 hits
+  //   "earned value management system evms"        -> 2 hits
+  //   "earned value management system evms project"-> 0 hits
+  // Top-4 is the sweet spot — enough signal to filter junk, few enough
+  // tokens to keep the result set non-empty. The in-app BEM scorer
+  // re-ranks against the full tag list afterwards.
+  const kwTerms = seqTagsForQuery.length > 0
+    ? seqTagsForQuery.slice(0, 4).join(" ")
+    : seq.roleTitle;
+  // NOTE: we deliberately do NOT pass `person_titles`. Apollo's title filter
+  // is near-exact (verified empirically 2026-05-20: searching `person_titles:
+  // ["Project Controls Engineer"]` returns 0 candidates while the same
+  // keywords with no title filter return 5+). LANL-style job grades like
+  // "Project Controls Engineer 4" don't exist verbatim on LinkedIn profiles,
+  // and even normalised forms collapse the result set to empty because of
+  // sparse overlap with the keyword pool. Our in-app BEM scoring pass
+  // re-ranks the keyword hits using profile title/headline overlap anyway,
+  // so we get the same precision without the empty result problem.
   const body = {
-    q_keywords: `${seq.roleTitle} ${seq.brief}`.slice(0, 500),
-    person_titles: [seq.roleTitle],
+    q_keywords: kwTerms,
     page: 1,
     per_page: APOLLO_PER_PAGE_CAP,
   };

@@ -13,7 +13,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/app/scorecard", label: "Scorecard", icon: Gauge },
     { href: "/app/scouts", label: "Scouts", icon: Users },
     { href: "/app/inbox", label: "Inbox", icon: Inbox },
-    { href: "/app/sources", label: "Sources", icon: LinkIcon },
+    // Sources tab hidden 2026-05-20 — route still mounted so existing
+    // deep-links don't 404, just removed from the visible left nav.
     { href: "/app/feedback", label: "Learning", icon: Brain },
     { href: "/app/finder", label: "Lead Finder", icon: Search },
     { href: "/app/pipeline", label: "Pipeline", icon: GitBranch },
