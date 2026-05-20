@@ -1,0 +1,1493 @@
+DOCUMENT NUMBER:
+EFFECTIVE DATE:
+
+AP-354-04, R0
+02/17/2022
+
+SUPERSEDES:
+
+None
+
+Accounting
+
+Title:
+Name
+
+Organization
+
+Douglas Marbourg
+
+PPS-DO
+
+Date
+
+01/26/22
+
+Douglas C
+Marbourg
+
+Digitally signed by Douglas C Marbourg
+DN: c=US, o=U.S. Government, ou=Department of
+Energy, ou=Los Alamos National Laboratory,
+ou=People, serialNumber=115011, cn=Douglas C
+Marbourg
+Date: 2022.01.26 16:27:04 -07'00'
+
+01/27/22
+
+MAXWELL
+HAMMOND (Affiliate)
+
+Digitally signed by MAXWELL HAMMOND (Affiliate)
+DN: c=US, o=U.S. Government, ou=Department of
+Energy, 0.9.2342.19200300.100.1.1=89001004107454,
+cn=MAXWELL HAMMOND (Affiliate)
+Date: 2022.01.27 08:51:12 -07'00'
+
+01/27/22
+
+DAVID PESIRI
+(Affiliate)
+
+Digitally signed by DAVID PESIRI (Affiliate)
+DN: c=US, o=U.S. Government, ou=Department of
+Energy, 0.9.2342.19200300.100.1.1=89001000486319,
+cn=DAVID PESIRI (Affiliate)
+Date: 2022.01.27 09:10:48 -07'00'
+
+Kathye A Segala
+
+Digitally signed by Kathye A Segala
+DN: c=US, o=U.S. Government, ou=Department of Energy,
+ou=Los Alamos National Laboratory, ou=People,
+serialNumber=333556, cn=Kathye A Segala
+Date: 2022.01.26 15:08:31 -07'00'
+
+DOCUMENT SME/AUTHOR
+
+Maxwell Hammond
+
+PC-DO
+
+DOCUMENT SME
+
+David Pesiri
+
+PMCR
+
+Signature
+
+OWNER/APPROVER
+
+Kathye Segala
+
+ALDCP
+
+01/26/22
+
+ISSUING AUTHORITY
+
+CLASSIFICATION REVIEW
+Crystal L
+Lucero
+
+Digitally signed by Crystal
+L Lucero
+Date: 2022.01.26
+12:51:39 -07'00'
+
+(Reviewed by)
+
+174701
+
+1/26/2
+
+N/A - Nontechnical AP
+
+(Z#)
+
+(Date)
+
+(Classification)
+
+Accounting
+
+REVISION RECORD
+Revision
+
+Date
+
+0
+
+02/17/2022
+
+Summary
+Initial Issuance
+
+Accounting
+
+TABLE OF CONTENTS
+1.0
+
+Purpose and Applicability.............................................................................................................4
+
+2.0
+
+Precautions and Limitations .........................................................................................................4
+
+3.0
+
+Requirements ..............................................................................................................................4
+
+4.0
+
+Roles and Responsibilities ............................................................................................................6
+
+5.0
+
+Accounting Policy and System ......................................................................................................7
+5.1.
+5.2.
+5.3.
+5.4.
+5.5.
+5.6.
+5.7.
+
+Cost Collection Structures and Processes ............................................................................ 10
+Opening/Closing Control Accounts & Charge Codes............................................................ 11
+Direct Cost Accumulation & Reporting ................................................................................ 12
+Validating Actual Costs ......................................................................................................... 15
+Resolving Incorrect Charges ................................................................................................. 16
+Direct EOC Resource Types .................................................................................................. 16
+Special Topics ....................................................................................................................... 17
+
+6.0
+
+Scalability and Tailoring Options ................................................................................................19
+
+7.0
+
+Exceptions or Variance...............................................................................................................19
+
+8.0
+
+Acronyms & Abbreviations.........................................................................................................20
+
+9.0
+
+References .................................................................................................................................23
+
+10.0
+
+Records......................................................................................................................................23
+
+11.0
+
+Appendices ................................................................................................................................23
+
+12.0
+
+Attachments ..............................................................................................................................23
+
+LIST OF TABLES
+Table 1 – EIA-748 Guidelines for Accounting Considerations ........................................................................... 4
+Table 2 – LANL EVMS Requirements................................................................................................................. 5
+Table 3 - Charge Code Structure ..................................................................................................................... 10
+Table 4 - LANL Direct EOC Resource Types ..................................................................................................... 16
+Table 5 - Scalability and Tailoring Options ..................................................................................................... 19
+
+LIST OF FIGURES
+Figure 1 – Sample Accounting Calendar ........................................................................................................... 9
+Figure 2 – Example Charge Code String Mapping .......................................................................................... 11
+Figure 3 - Direct Cost Accumulation Data Flow Process ................................................................................. 12
+Figure 4 - Electronic Time Card Example ........................................................................................................ 13
+Figure 5 – Example Weekly Labor Report....................................................................................................... 14
+Figure 6 – Example Reconciliation between Accounting System & EVMS Cost Processor ............................. 15
+Figure 7 – Example CAM Weekly Review Report............................................................................................ 16
+
+AP-354-04, R0
+
+Page 3 of 23
+
+Accounting
+1.0
+
+PURPOSE AND APPLICABILITY
+
+The purpose of this document is to describe the processes for Accounting Considerations for projects
+implementing earned value management in accordance with SD354 Earned Value Management System
+Description (EVMSD).
+This Administrative Procedure (AP) addresses EVMS requirements that meet the intent of the Electronic
+Industries Alliance (EIA)-748 guidelines for Accounting Considerations. See Table 1 – EIA-748 Guidelines for
+Accounting Considerations.
+
+Guideline
+16
+17
+18
+
+Description
+Record Direct Costs from Accounting System
+Summarize Direct Costs by WBS Elements
+Summarize Direct Costs by OBS Elements
+
+Table 1 – EIA-748 Guidelines for Accounting Considerations
+
+2.0
+
+PRECAUTIONS AND LIMITATIONS
+
+This AP describes the Los Alamos National Laboratory (LANL) Accounting framework and methodology. The
+processes defined in this document are requirements for all LANL projects that must implement and maintain
+an EIA-748 compliant EVMS, unless an exception is noted. For all other LANL projects, these EVMS
+procedures can be scaled and tailored as described in Section 6.0, Scalability and Tailoring Options.
+Procedures for managing indirect costs, categorization and management of rates, elements of cost, etc., and
+disclosure statements are maintained by the Finance division and are outside the scope of this AP.
+
+3.0
+
+REQUIREMENTS
+
+A Department of Energy (DOE) certified EVMS shall be maintained and applied to capital asset acquisitions in
+excess of $100M (those subject to DOE Order (DOE O) 413.3B, Program & Project Management for the
+Acquisition of Capital Assets). For Life Extension Programs (LEP) and Alteration (ALT) weapons programs
+designated as Enhanced Management A by the National Nuclear Security Administration (NNSA) Defense
+Programs (DP) Program Execution Guide (PEI), tailored compliance in meeting the intent of the EIA-748
+guidelines is required.
+For other LANL programs, tailored or scaled compliance to EIA-748 shall be a risk and opportunity-based
+determination by the Program Manager (PM) and in accordance with the customer project reporting
+requirements. See Table 2 – LANL EVMS Requirements.
+
+AP-354-04, R0
+
+Page 4 of 23
+
+Accounting
+
+Government
+Compliance
+Authority and
+Requirements
+Criteria
+
+Administrati
+ve Procedure
+Requirement
+
+Project Type
+
+Total Project
+Cost (TPC)
+
+EVMS
+Requirements
+
+DOE O 413.3B Capital
+Asset Projects
+
+>= $100M
+
+Certified
+
+DOE O 413.3B Capital
+Asset Projects
+
+>=$50M and
+<$100M
+
+EIA-748 Compliant
+
+Weapons Programs, ALDW
+and ALDWP, LEPs and ALTs
+(NNSA Enhanced
+Management “A”)
+
+NA
+
+EIA-748 Compliant
+
+ALDWP Equipment and
+Programmatic Projects
+
+NA
+
+EIA-748 Compliant
+
+NA
+
+Tailored
+
+Other/Small Projects
+
+NA
+
+EIA-748 Compliant
+
+NA
+
+Tailored
+
+Firm Fixed Price, T&M,
+Level-of-Effort, and
+Fiscal Year Planned
+Projects
+
+NA
+
+None
+
+NA
+
+Tailored
+
+DOE PM30/ECRSOP,
+Appendix A CAG
+DOE PM30/ECRSOP,
+Appendix A CAG
+
+NNSA Federal
+Program Office
+(FPO) EVMS
+Requirements
+
+All
+
+All
+
+Tailored
+
+Table 2 – LANL EVMS Requirements
+
+AP-354-04, R0
+
+Page 5 of 23
+
+Accounting
+4.0
+
+ROLES AND RESPONSIBILITIES
+Responsible Role
+Finance (FIN)
+
+Action
+x
+x
+x
+x
+x
+x
+x
+x
+x
+
+Program Performance
+x
+Services (PPS) Division Office x
+(DO) Manager
+
+Establishes project(s)/task(s) in the accounting system and opens and closes
+charge codes as communicated by PCE/CAMs.
+Issues charging practices guidance to assist employees with allocating time
+appropriately to projects.
+Provides the CAMs with weekly cost reports for their review and confirmation of
+charging direction.
+Enters performance to date information on subcontracts into the accounting
+system for monthly accruals.
+Processes cost corrections at the direction of the CAM and or PCE.
+Provides standard reports and downloads used by Project Controls (PC) to input
+actual cost data into the EVMS cost processor.
+Reconciles downloaded accounting system data with the EVMS cost processor to
+ensure system differences are understood and accounted for.
+Maintains the accounting system to record all project direct and indirect costs.
+Publishes an annual accounting calendar which provides a common planning
+basis for all project users. This calendar is used by the CAMs and PCEs when
+preparing the time phased budget spreads.
+Responsible for developing, revising, and implementing this AP.
+Documents completion of the annual review within the System Surveillance
+Officer’s (SSO) annual report, as required.
+
+Project Controls Group
+Leader
+
+x
+
+Responsible for ensuring that individual projects and Project Control Engineer
+(PCEs) interpret and apply the appropriate LANL accounting processes.
+
+Program Manager (PM)
+
+x
+
+Responsible for approving and overseeing the project WBS and charge number
+structure before implementation into the accounting system.
+Ensures the use of accurate and valid charging practices on the project.
+Ensures actual costs for the project can be summarized by both WBS and OBS.
+Reviews and understands the impact of direct and indirect costs on the project.
+
+x
+x
+x
+Control Account Manager
+(CAM)
+
+x
+
+x
+x
+x
+x
+x
+
+AP-354-04, R0
+
+Coordinates with the PCE and FIN for the opening of charge codes in conjunction
+with the start of specific Control Account (CA) / Work Package (WP) activity;
+notifies FIN when effort related to a charge number has been completed and the
+charge code may be closed.
+Provide appropriate charge codes to employees and vendors as soon as they are
+directed to work on a project.
+Ensures that all project costs (via review of weekly cost reports provided by FIN)
+are being recorded in compliance with the charge structure and ask FIN to
+initiate cost corrections if necessary.
+Reviews and approves invoices in accordance with project authorization
+authorities.
+Provides cumulative performance to date information for accruals monthly to
+FIN.
+Works with the Subcontract Technical Representative (STR) to estimate
+appropriate estimated cost performance to-date amounts for subcontracts;
+provides this information for accruals monthly to FIN.
+Page 6 of 23
+
+Accounting
+
+Responsible Role
+Project Controls Engineer
+(PCE)
+
+Action
+x
+x
+x
+x
+x
+
+x
+x
+
+5.0
+
+Establishes a cost collection methodology that addresses all elements of the
+WBS, OBS, and required internal and external reporting requirements.
+Communicates to the FIN Financial Business Analyst the project’s code structure
+so that they can enter it into the accounting system.
+Maintains mapping of charge numbers to the WBS and communicates that
+information to the project team members and PPS-PC Group Core Team.
+Coordinates with the FIN Financial Business Analyst to open and close charge
+codes on the project.
+Ensures that the direct rates reflected in the scheduling tool and EVMS cost
+processor tool are in accordance with current approved Master Resource
+Dictionary (MRD) rates, as required.
+Reviews accruals monthly to ensure FIN accrues the cost of any invoices that
+have not been booked into the accounting system.
+Monitors and implements estimated (manual accruals in the cost tool) for Actual
+Cost of Work Performed (ACWP) to account for current period and cumulative
+corrections, adjustments, and updates, as required.
+
+ACCOUNTING POLICY AND SYSTEM
+
+All financial cost transactions are documented, approved, and recorded in the financial system on a
+consistent and timely basis and in accordance with the Cost Accounting Standards (CAS) Disclosure Statement
+and Finance (FIN) policies and procedures. The FIN organization must obtain approval from the Los Alamos
+Site Office (LASO) Contracting Officer in advance for any change in the accounting policy or procedure that
+might have a material effect on the distribution of costs to final cost objectives. Additionally, FIN is delegated
+the authority to define, direct, and monitor generally accepted accounting principles to ensure compliance
+with all applicable laws and regulations. This authority includes interpreting and providing consistency for all
+of the recorded and/or reported cost data, whether the accounting is for internal business information or for
+external requirements such as reporting to government agencies.
+Reference to “actual cost” in this AP includes the direct dollar amounts booked into the accounting system
+as well as associated indirect burden cost and allocated costs, taxes, accruals, cost classification identifiers,
+quantities associated with the cost (labor hours, etc.), organization identifiers, and job function codes. The
+accounting system is the system of record for this data and the EVMS will extract it exactly as it exists in the
+accounting system (Oracle). Open commitments are downloaded from the accounting system for
+management information but they are not part of Actual Cost of Work Performed (ACWP) in the EVMS.
+The accounting system provides for the recording of all allowable direct and indirect costs applicable to the
+project. For all work authorized by an initial Control Account (CA) Work Authorization Document (WAD) or
+by an approved Baseline Change Proposal (BCP), unique charge numbers will be established within the
+accounting system that map each accounting entry for the project to the appropriate cost objective and
+ultimately to CA a Work Package (WP). No work may begin without first completing the work authorization
+process and then establishing a charge code for collecting associated actuals. See AP-354-03: Budget and
+Work Authorization.
+AP-354-04, R0
+
+Page 7 of 23
+
+Accounting
+
+The categories of indirect (i.e., Overhead, General and Administrative) and direct costs (labor, material, other
+direct costs (ODC)) are defined in the CAS Disclosure Statement. This categorization provides for the
+segregation of work by Element of Cost (EOC) in the Accounting and Earned Value Management Systems.
+Section 5.6, Direct EOC Resource Types provides additional information on LANL Direct EOC Resource Types.
+The accounting system and the EVMS enable summarization of all allowable costs incurred by EOC.
+Summarization begins at the level at which costs are applied to the project and continues throughout the
+WBS and OBS hierarchies without allocation of a single CA to two or more WBS elements or organizational
+elements.
+When actual costs are recorded in the EVMS, they shall be recorded a) on the same basis in which budgets
+are established and in accordance with the fiscal accounting periods as defined by the FIN organization, and,
+b) in the same accounting period that Budgeted Cost of Work Performed (BCWP) is earned, enabling a valid
+comparison of ACWP to BCWP for the same work in the same accounting period. In the event BCWP is earned
+but actual costs have not been recorded in the EVMS, accruals/estimated actual cost of work performed
+should be used as described in Section 5.7.3, Managing Accruals. The fiscal calendar is shown in Figure 1 –
+Sample Accounting Calendar.
+CAMs are responsible for analyzing cost variances, initiating cost corrections, and following through to
+completion should costs be recorded incorrectly (reference Sections 5.4: Validating Actual Costs and 5.5:
+Resolving Incorrect Charges.) Retroactive changes to direct costs are prohibited in both the accounting
+system and the EVMS cost processor tool with the exception of those changes as described in AP-354-09,
+Baseline Change Management. Examples of allowable retroactive changes made in the current period would
+be normal accounting adjustments, reversal of accruals, and corrections for errors. All cost adjustments are
+accomplished according to accounting procedures acceptable to DOE National Nuclear Security
+Administration-Office of Finance Field Management (NNSA-OFFM). Sections 5.1 through 5.6.5 address the
+following items:
+x
+
+Cost collection structures and processes.
+
+x
+
+Opening, closing, and maintaining charge code strings (charge numbers).
+
+x
+
+Processes for direct cost accumulation and reporting.
+
+x
+
+Categories and elements of cost.
+
+x
+
+Validation and reconciliation of actual costs.
+
+x
+
+Resolving incorrect charges.
+
+x
+
+Accruals and Estimated Actual Cost of Work Performed
+
+AP-354-04, R0
+
+Page 8 of 23
+
+Accounting
+
+Figure 1 – Sample Accounting Calendar
+
+AP-354-04, R0
+
+Page 9 of 23
+
+Accounting
+
+5.1.
+
+COST COLLECTION STRUCTURES AND PROCESSES
+
+A structured approach to cost charging and collection methods and a disciplined approach to the extraction
+of cost data from the accounting systems is required for planning and executing work in the EVMS. The term
+“cost collection structures” refers to the use of charge codes and the summation logic residing in both the
+accounting system and the EVMS cost tool to properly collect project costs and subsequently provide all
+required cost reporting necessary to meet the institutional, customer, and project needs.
+The foundation of the cost collection methodology is the charge code structure. For all work authorized
+either initially by an approved CA WAD, or subsequently by an approved Baseline Change Proposal (BCP),
+charge codes are established in the accounting system to collect and record actual costs. Charge codes will
+be assigned at the WP level and charge numbers can only be assigned to one WP.
+5.1.1. Establishing the Charge Code Structure
+All direct labor, direct material, subcontractors, ODCs, and indirect costs are charged directly to the charge
+codes (i.e., charge numbers) that are assigned at the WP level. These charge numbers consist of fourteen
+(14) alpha-numeric characters. All costs booked to a project also include a designator for the organization
+that generated the cost. See Table 3 - Charge Code Structure.
+
+Charge Code String
+Organization Code
+Cost Center
+(1)
+XXXXXX
+
+Charge Code
+Project Code
+Task Code
+(2)
+(3)
+XXXXXX
+XXXXXXXX
+
+Table 3 - Charge Code Structure
+(1)
+
+Organization Code Field: The six-character alpha-numeric field identifies the cost center/
+organization that generated the costs.
+
+(2)
+
+Project Code Field: The six-character alpha-numeric field identifies the activities (i.e., projects)
+within the budget and reporting structure. The last two characters are always “00”. Laboratory
+budgets are established at the project code and/or task level, providing an internal control level for
+costs.
+
+(3)
+
+Task Code Field: The eight-character alpha-numeric field represents a subset of a project code used
+for capturing costs at a lower level of detail than is provided at the project code level. This field is
+user definable by the PM. Typically, the task code represents identifiers for the CA and WP.
+Additionally, intelligence can also be coded into the Task Code as desired by the Project.
+
+The CAM, working with the PCE, establishes the charge code strings that will form the cost collection
+structure. The cost collection structure is provided to the FIN Financial Business Analyst for set up in the
+accounting system. The PCE maintains mapping of charge numbers to the WBS in the CAM notebook and
+communicates that information to the Integrated Project Team (IPT) or project team members. The PCE also
+communicates the mapping to the appropriate PC Group Core Team for their use in maintaining the
+download of actual cost process from the accounting system (Oracle). An example of charge code mapping
+
+AP-354-04, R0
+
+Page 10 of 23
+
+Accounting
+
+is shown in Figure 2 – Example Charge Code String Mapping. As a project progresses, the CAM, through the
+PCE, may request the FIN Financial Business Analyst(s) to open or close charge codes to control project cost,
+as required.
+
+Figure 2 – Example Charge Code String Mapping
+
+5.2.
+
+OPENING/CLOSING CONTROL ACCOUNTS & CHARGE CODES
+
+Charge codes are opened prior to the start of work and closed by FIN at the request of the CAM or PCE.
+Within a CA, the actual/scheduled start and actual/scheduled completion dates of WPs within the Integrated
+Master Schedule (IMS) have the effect of opening and closing the CA. When actuals are charged to the WPs
+or when the schedule start date of the earliest WP is actualized, the CA is considered open. The completion
+and closing of the last WP will close the CA. A WP is considered complete when all three of the criteria below
+are met:
+1) 100% of its budget has been earned as the Budgeted Cost of Work Performed (BCWP),
+2) The finish date of the latest scheduled WP is complete, and
+3) There is no remaining Estimate to Complete (ETC) forecasted.
+Working with individual CAMs, the FIN Financial Business Analyst establishes the required projects and tasks
+as well as their start and end dates in the accounting system. The PM or the CAM is responsible for providing
+appropriate charge codes via written communication to employees, including Acquisition Services
+Management (ASM) as soon as they are directed to work on a project. Project team members and their
+managers are responsible for recording labor and non-labor time using the correct charge code string. PMs
+and CAMs are responsible for reviewing charges based on the project business rhythm calendar to ensure
+employees have used the correct charge codes.
+
+AP-354-04, R0
+
+Page 11 of 23
+
+Accounting
+
+(A)
+
+Charge codes are aligned to individual WPs within a CA. The CAM should request closure of the charge
+code when the scope of the WP has completed and all applicable charges have been recorded.
+
+(B)
+
+When a charge code is closed, no further time/labor charges can be recorded. In addition, no further
+purchases or recharge costs will be allowed. However, additional costs may accrue against a closed
+charge code for final close out costs, final audits, and approved changes to previous reporting periods.
+
+It is also the CAM’s responsibility to provide notification to the applicable resources when charge code strings
+are no longer open, including the effective date to cease charging. ASM shall notify all affected vendors and
+subcontractors of same.
+
+5.3.
+
+DIRECT COST ACCUMULATION & REPORTING
+
+5.3.1. Direct Cost Accumulation and Reporting Data Flow Process
+An overview of the data flow for direct cost accumulation is shown in Figure 3 - Direct Cost Accumulation
+Data Flow Process.
+
+Figure 3 - Direct Cost Accumulation Data Flow Process
+
+AP-354-04, R0
+
+Page 12 of 23
+
+Accounting
+
+5.3.2. Accumulation of Expended Hours
+The purpose of FIN procedure P765, Employee Time and Labor, is to describe how employees will report their
+time and labor. Accurate recording of time charges must be done to enable collection of labor costs to the
+proper CAs or WPs. The Oracle Time and Labor (OTL) module of the accounting systems is used for recording
+and reporting employee time/hours worked. Time should be entered daily as a best practice; however, it is
+not a requirement. Time reports must be submitted weekly on the employee’s last scheduled work day
+unless early time entry for holidays or system maintenance is communicated by FIN.
+5.3.3. Labor Costs
+An electronic time keeping system (OTL) is used to record direct labor charges. Each employee accesses the
+system weekly, at a minimum, or daily if an employee chooses, and records their time worked by the
+appropriate charge code(s). See Figure 4 - Electronic Time Card Example. The EVMS cost processor links the
+charge codes contained within the accounting system to a CA or WP. Employees also record authorized
+absences such as sick leave, vacations, and holidays in OTL, but absence time is not charged to the project.
+
+Figure 4 - Electronic Time Card Example
+The individual’s standard labor rate, which incorporates both salary and fringe benefits components, is used
+to cost hours. Labor costs are accumulated in the accounting system on a weekly basis and reported to the
+EVMS monthly in accordance with the accounting calendar. The FIN Financial Business Analyst provides cost
+reports to the CAM weekly and the CAM uses the cost report to confirm charging accuracy and notifies the
+FIN Financial Business Analyst of any required corrections (reference Section 5.5, Resolving Incorrect
+Charges.) An example of a weekly cost report is shown in Figure 5 – Example Weekly Labor Report.
+
+AP-354-04, R0
+
+Page 13 of 23
+
+Accounting
+
+Figure 5 – Example Weekly Labor Report
+5.3.4. Material Cost
+Materials drawn from inventory are earned (i.e., BCWP) and costed (i.e., ACWP) upon withdrawal. Non
+inventory material (i.e., material expected to be consumed within 30-60 days or uniquely identified with
+appropriate markings) are earned and costed upon receipt and acceptance of the materials.
+5.3.5. Other Direct Costs
+Other Direct Costs (ODCs) represent costs that are not otherwise classified as labor, service, material items,
+or overhead. Principal items included in this category are consultants, supplies, service (recharge) centers
+(Section 5.7.2, Service Centers), and travel.
+5.3.6. Service Cost
+As used in this document, the term “services” refers to subcontracted efforts. Subcontract efforts are further
+defined in AP-354-08 - Subcontract Management, as being either a major subcontract (i.e., subcontract
+requiring EVMS flow-down) or non-major subcontract (i.e., no EVMS flow-down required).
+ACWP reported in the accounting system is based on the amount the vendor has invoiced plus any accruals
+entered in the accounting system. At the end of each month, each vendor must submit their cumulative
+performance to date as of the end of the fiscal month to the CAM and STR. The CAM will then provide that
+number to the FIN Financial Business Analyst, who enters the estimate in the Performance Based Accrual
+System (PBAS). PBAS calculates the accrual amount by taking the cumulative performance to date less
+invoices received.
+After the actuals are passed to the EVMS cost processor, adjusted entries may be added in the cost processor
+tool to match the subcontractor’s Integrated Program Management Report (IPMR) ACWP amounts, if there
+are errors. Adjustments made in the cost processor tool are documented as part of the ACWP validation and
+explained in IPMR Format 5. See Section 5.4, Validating Actual Costs.
+
+AP-354-04, R0
+
+Page 14 of 23
+
+Accounting
+
+5.4.
+
+VALIDATING ACTUAL COSTS
+
+Actual cost data (ACWP) is available the day after the monthly close to be downloaded from the accounting
+system, validated by PC, and made available in project files for import into the EVMS cost processor database.
+See Figure 6 – Example Reconciliation between Accounting System & EVMS Cost Processor. These downloads
+are performed in support of the monthly accounting calendar thus ensuring timely support of project needs.
+PPS-PC imports to the EVMS cost processor and validates the actuals by EOC for current and cumulative to
+date periods. Corrections of prior costs, if any, to actuals imported from the general ledger are reconciled,
+documented, and approved by Project Controls. The costs in the EVMS cost processor are always reconcilable
+to Oracle, the system of record, and with IPMR and PARSII ACWP reported data, as applicable.
+There may be occurrences where changes to ACWP in previous reporting periods are required (i.e., rate
+changes, normal accounting adjustments or correction of an error). If, or when, this occurs, all changes are
+to be reflected in the current reporting period and the reason for these changes must be documented in the
+Integrated Program Management Report (IPMR) Executive Summary by the PM and approved before their
+incorporation. Any ACWP, BCWP, or BCWS adjustments made during the reporting period are to be explained
+in the IPMR Format 5. Retroactive changes to previously reported values for ACWP are prohibited with the
+exception of routine accounting adjustments and the correction of errors as allowed per AP-354-09, Baseline
+Change Management.
+
+Figure 6 – Example Reconciliation between Accounting System & EVMS Cost Processor
+
+AP-354-04, R0
+
+Page 15 of 23
+
+Accounting
+
+5.5.
+
+RESOLVING INCORRECT CHARGES
+
+Each CAM is responsible for ensuring that costs are correctly charged to the WP. The CAM will review weekly
+cost details for incorrect charges and ask FIN to initiate cost corrections. Cost corrections must be approved
+and entered into the accounting system per established accounting procedures. See Figure 7 – Example CAM
+Weekly Review Report Until the accounting system correction is recorded, incorrect charges will be explained
+as Cost Variances (CVs) if a Variance Analysis Report (VAR) threshold has been breached.
+Any actual cost corrections made in the current period ensure reconciliation between the financial
+accounting system and the CA cumulative ACWP in the EVMS cost processor tool.
+
+Figure 7 – Example CAM Weekly Review Report
+
+5.6.
+
+DIRECT EOC RESOURCE TYPES
+
+The EOC identifiers shown in Table 4 - LANL Direct EOC Resource Types are used to map direct costs for all
+resource types in the accounting system. This mapping allows for cost accumulation and allocation by project
+and at the appropriate WBS and OBS levels for performance reporting in the EVMS.
+ID
+
+Resource Type
+
+Description
+
+DDL
+
+Direct Labor
+
+Labor
+
+DCL
+
+Craft Labor
+
+Labor
+
+DSL
+
+Student Labor
+
+Labor
+
+DS
+
+Services PO
+
+Non-Labor / Subcontractor
+
+DM
+
+Material
+
+Non-Labor / Material
+
+DO
+
+Other Direct Cost
+
+Non-Labor / ODC
+
+Table 4 - LANL Direct EOC Resource Types
+AP-354-04, R0
+
+Page 16 of 23
+
+Accounting
+5.7.
+
+SPECIAL TOPICS
+
+5.7.1. Fringe Benefits
+Although labor-related fringe benefits are considered to be an indirect cost, they are assigned to salary and
+wage costs for determination of standard direct labor rates. Projects are charged based on actual (i.e., work)
+hours multiplied by these standard labor rates. These labor-related fringe benefits consist of employee
+insurance programs, death benefits, workers’ compensation, displaced worker benefits, pension and
+retirement, and payroll taxes. Costs for vacation, sick leave, and other paid time off are also factored into
+the calculation of standard labor rates. It is these rates, inclusive of fringe benefits, that are used to price out
+actual direct labor hours.
+5.7.2. Service Centers
+Service centers (i.e., recharges) are departments or other functional organizations that perform specific
+technical or administrative services primarily for the benefit of other organizations. Examples of service
+centers are illustration services, Quality Assurance (QA) on calibrations, Human Reliability Program, and
+communication services. Costs incurred by these service centers are charged or allocated as ODCs using a
+predetermined billing or costing rate and are referred to as “recharge” costs.
+5.7.3. Managing Accruals
+Exclusive of labor and non-labor efforts planned and measured as LOE, accruals are posted when services are
+performed, received, or accepted, (but not yet paid) as required by “generally accepted accounting
+principles”. Accruals must be used to align costs with the performance period in which the service was
+performed. Specifically, once BCWP is determined in a given accounting period, ACWP must also be reported.
+If an invoice has not been accrued, estimated ACWP must be used to align BCWP and ACWP. Accruals are
+included in ACWP and therefore are part of cost performance calculations.
+Accruals record costs based on constructive receipt of services in the time period to which they relate, rather
+than when invoices are received or paid.
+There are two methods used to record an accrual for use with the EVMS.
+1)
+
+Performance-Based Accruals System (PBAS) – an Oracle custom module for service accruals is used to
+record accrual performance data, including all subcontract accruals. Cumulative performance/incurred
+to-date is entered by the FIN Financial Business Analyst into the PBAS. PBAS then calculates the
+necessary accrual amount by taking performance to date less invoices received.
+
+2)
+
+Estimated ACWP – ACWP adjustments (manual accrual) may be posted directly into the EVMS cost
+processor, as necessary by the PCE, for ensuring ACWP is directly related to BCWP. This occurs due to
+unusual circumstances or conditions in the normal monthly business cycle. Estimated ACWP requires
+the approval of the PC Lead and are reversed at the beginning of each month, and re-accrued as
+necessary in the subsequent month(s) until the conditions that caused them are resolved.
+
+Some conditions require the use of permanent ACWP adjustments (e.g. Finance journal entries.) These will
+be identified as such and will not be reversed at the beginning of each month. Regardless of the conditions,
+all estimated ACWP adjustments will be documented and annotated/explained in the monthly ACWP
+
+AP-354-04, R0
+
+Page 17 of 23
+
+Accounting
+
+reconciliation log. The monthly ACWP reconciliation log must then be provided to the FIN Financial Business
+Analyst for the monthly ACWP reconciliation.
+The CAM works with the Subcontract Technical Representative (STR) to estimate appropriate performance
+to date amounts and PCE takes action to provide the information to the FIN financial business analysts so
+that accruals can be posted as described above. PCE reviews accruals monthly to ensure FIN will accrue the
+cost again if all invoices have not been received.
+5.7.4. Managing Open Commitments
+Open commitment amounts are an important element in analyzing cash flow and funding position on a
+project. They do not affect the current month or cumulative EVMS performance measurement information,
+but do affect the EAC. The PCE gathers commitment data from the monthly accounting system download
+and displays it on standard or custom reports for use by the IPT.
+The PCE, only with concurrence of the PM and working in concert with the Acquisition Services Management
+(ASM) Subcontract Administrator (i.e., to modify the open commitment value in the accounting system’s
+iProcurement) may make adjustments to the Estimate to Complete (ETC) in the EVMS cost processor tool
+based on open commitments to improve accuracy and timeliness of information (such as a change in the
+value of the Purchase Order (PO) or a change in vendor resulting in a commitment change).
+5.7.5. Recurring/Non-Recurring Costs
+Recurring costs are typically associated with production, procurement, maintenance and support, and testing
+activities, etc. Non-recurring costs are typically associated with product design and development, tooling,
+pre-production/pre-maintenance, and design/development of support equipment. Where required by the
+Project Execution Plan (PEP) or Program Requirements Document (PRD) for capital projects, recurring and
+non-recurring efforts will be identified and their associated costs appropriately segregated by:
+1) Accounting for recurring costs within a specific element of the WBS, or
+2) The assignment of unique charge codes to allow for subsequent cost collection and segregation.
+When projects include production or operations components, and, PEP/PRD reporting requirements
+dictate, costs will be collected in a manner that will allow cost reporting of unit costs, equivalent unit
+or lot costs for labor, material, and Other Direct Costs (ODCs).
+When a project requires segregation of recurring/non-recurring costs, CAs are coded as representing
+recurring or nonrecurring effort. When actual costs are incurred against these CAs, the identity of these costs
+is designated as recurring or nonrecurring. When nonrecurring efforts are authorized on a project that is
+primarily recurring, separate CAs will be set up and identified as nonrecurring to enhance the ability to
+identify these costs.
+
+AP-354-04, R0
+
+Page 18 of 23
+
+Accounting
+6.0
+
+SCALABILITY AND TAILORING OPTIONS
+
+Scalability refers to the capacity to size or scale something in proportional dimensions. For example, one can
+“scale up” or “scale down” a particular system. Tailoring implies you are customizing or adapting something
+for a particular purpose or application. In tailoring Accounting Considerations processes, it could mean you
+are modifying attributes and / or the rigor of the implementation requirements.
+Both scalability and tailoring can be used when implementing EVM based on requirements and/or
+management needs. Unless specified in advance by the customer requirements, scaling or tailoring of the
+requirements as described in this document must be negotiated and agreed to by the customer and LANL
+program / project management.
+Projects scale their EVMS implementation processes based upon customer requirements, project scope, size,
+risk, complexity, and management needs. Options for scaling program EVM requirements are shown in Table
+5 - Scalability and Tailoring Options. Scaling and tailoring should be performed in accordance with the NDIA
+EVMS Scalability Guide referenced in Section 9.0, References.
+
+Program Type
+
+Total Project
+Cost (TPC)
+
+EVMS Requirement
+
+AP Scalability Options
+
+DOE O 413.3B Capital
+Asset Projects
+
+>= $100M
+
+Certified
+
+Intent of all requirements in AP must
+be met.
+
+DOE O 413.3B Capital
+Asset Projects
+
+>=$50M and
+<$100M
+
+EIA-748 Compliant
+
+Intent of all requirements in AP must
+be met.
+
+Weapons Programs
+ALDW & ALDWP
+LEPs and ALTs
+(NNSA Enhanced
+Management A)
+
+NA
+
+All Other Projects
+
+NA
+
+EIA-748 Compliant
+(Tailored)
+
+Intent of all requirements in AP must
+be met. Tailoring allowed as
+applicable and approved for all
+other aspects of AP.
+
+Tailored
+
+Allowed
+
+Table 5 - Scalability and Tailoring Options
+
+7.0
+
+EXCEPTIONS OR VARIANCE
+
+Form 2179, Request for Variance or Alternate Method, may be used to obtain exception or variance to this
+SD, as well as any variance to the APs. Approval for a specific project is not applicable or transferable to any
+other project.
+
+AP-354-04, R0
+
+Page 19 of 23
+
+Accounting
+
+8.0
+
+ACRONYMS & ABBREVIATIONS
+Definition
+
+Term
+AC
+
+Actual Cost
+
+ACWP
+
+Actual Cost of Work Performed
+
+AKA
+
+Also Known As
+
+ALDCP
+
+Associate Laboratory Director Capital Projects
+
+ALDWP
+
+Associate Laboratory Director Weapons Programs
+
+ALDW
+
+Associate Laboratory Director Weapons
+
+AP
+
+Administrative Procedure
+
+BA
+
+Budget Authority
+
+BAC
+
+Budget At-Completion
+
+BCP
+
+Baseline Change Proposal
+
+BCWP
+
+Budgeted Cost for Work Performed
+
+BCWS
+
+Budgeted Cost for Work Scheduled
+
+CA
+
+Control Account
+
+CADS
+
+Cost Accounting Disclosure Statement
+
+CAG
+
+Compliance Assessment Guidance
+
+CAM
+
+Control Account Manager
+
+CAS
+
+Cost Accounting Standards
+
+CBB
+
+Contract Budget Base
+
+CCB
+
+Change Control Board
+
+CD
+
+Critical Decision
+
+Cobra
+
+Deltek Cobra® EVMS Cost processor
+
+CPR
+
+Contract Performance Report
+
+DOE
+
+Department of Energy
+
+DOE O
+
+DOE Order
+
+DOE-OAPM
+
+DOE Office of Acquisition & Project Management
+
+EAC
+
+Estimate At-Completion
+
+EIA
+
+Electronic Industries Alliance
+
+AP-354-04, R0
+
+Page 20 of 23
+
+Accounting
+
+Definition
+
+Term
+ECRSOP
+
+EVMS Compliance Review Standard Operating Procedure
+
+EDRMS
+
+Electronic Document and Records Management System
+
+EOC
+
+Element of Cost
+
+ETC
+
+Estimate To-Completion
+
+EV
+
+Earned Value
+
+EVM
+
+Earned Value Management
+
+EVMS
+
+Earned Value Management System
+
+EVT
+
+Earned Value Technique
+
+FIN
+
+Finance
+
+FPD
+
+Federal Project Director (DOE)
+
+FPO
+
+Federal Program Office (NNSA)
+
+FPM
+
+Federal Program Manager (NNSA)
+
+FTE
+
+Full Time Equivalent
+
+FY
+
+Fiscal Year
+
+G&A
+
+General & Administrative
+
+GL
+
+Guideline
+
+IMS
+
+Integrated Master Schedule
+
+IPMR
+
+Integrated Program Management Report
+
+IPT
+
+Integrated Project Team
+
+LANL
+
+Los Alamos National Laboratory
+
+LASO
+
+Los Alamos Site Office (DOE)
+
+LOE
+
+Level of Effort
+
+MRD
+
+Master Resource Dictionary
+
+NNSA
+
+National Nuclear Security Administration
+
+NTE
+
+Not-To-Exceed
+
+OBS
+
+Organizational Breakdown Structure
+
+OBI
+
+Oracle Business Intelligence
+
+ODC
+
+Other Direct Cost
+
+AP-354-04, R0
+
+Page 21 of 23
+
+Accounting
+
+Definition
+
+Term
+P6
+
+Oracle Primavera P6® Scheduling Tool
+
+PARS
+
+Project Assessment and Reporting System (DOE)
+
+PB
+
+Performance Baseline
+
+PC
+
+Project Controls
+
+PCE
+
+Project Controls Engineer
+
+PCP
+
+Project Controls Plan
+
+PEI
+
+Project Execution Instruction (NNSA)
+
+PEP
+
+Project Execution Plan
+
+PM
+
+Program Manager
+
+PMB
+
+Performance Measurement Baseline
+
+PO
+
+Purchase Order
+
+PP
+
+Planning Package
+
+PPS
+
+Program Performance Services
+
+PRD
+
+Program Requirements Document
+
+PV
+
+Planned Value
+
+QA
+
+Quality Assurance
+
+QBD
+
+Quantifiable Backup Data
+
+RAM
+
+Responsibility Assignment Matrix
+
+SD
+
+System Description
+
+SSO
+
+System Surveillance Officer
+
+SV
+
+Schedule Variance
+
+T&M
+
+Time & Material
+
+TCPI
+
+To-Completion Performance Index
+
+TEC
+
+Total Estimated Cost
+
+TPC
+
+Total Project Cost
+
+UB
+
+Undistributed Budget
+
+UV
+
+Usage Variance
+
+VAC
+
+Variance At-Completion
+
+VAR
+
+Variance Analysis Report
+
+AP-354-04, R0
+
+Page 22 of 23
+
+Accounting
+
+Definition
+
+Term
+WAD
+
+Work Authorization Document
+
+WBS
+
+Work Breakdown Structure
+
+WI
+
+Work Instruction
+
+WP
+
+Work Package
+
+9.0
+
+REFERENCES
+x
+x
+x
+x
+x
+x
+x
+x
+
+10.0
+
+SD-354, Earned Value Management System Description (EVMSD), latest revision
+o AP-354-03, Budgeting and Work Authorization
+DOE Office of Project Management (PM-30), EVMS Compliance Review Standard Operating
+Procedure (ECRSOP), latest revision
+DOE, Compliance Assessment Guidance (CAG), PM-30 EVMS Compliance Review Standard Operating
+Procedure (ECRSOP), latest version
+DOE Order (DOE O), 413.3B, Program & Project Management for the Acquisition of Capital Assets,
+latest revision
+National Defense Industrial Association (NDIA), Integrated Program Management Division (IPMD)
+EIA-748-D Intent Guide – 8.28.2018
+Electronic Industries Alliance (EIA-748), Earned Value Management System Guidelines, latest revision
+NDIA, EVMS Guideline Scalability Guide – 1.29.2020
+NNSA Defense Program Programs (DP), Program Execution Guide (PEI) – June 2019
+NNSA Defense Programs Office of Stockpile Modernization NA-12 Federal Program Office (FPO)
+EVMS requirements
+
+RECORDS
+
+Records generated in the course of performing this procedure must be maintained and managed in
+accordance with P1020-1, Laboratory Records Management.
+
+11.0
+
+APPENDICES
+
+None
+
+12.0
+
+ATTACHMENTS
+
+None
+
+AP-354-04, R0
+
+Page 23 of 23
+
+

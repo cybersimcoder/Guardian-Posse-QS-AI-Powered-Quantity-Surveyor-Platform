@@ -1,0 +1,1865 @@
+DOCUMENT NUMBER:
+
+INFRASTRUCTURE AND CAPITAL
+PROJECTS
+
+AP-354-07, R1
+
+EFFECTIVE DATE:
+
+08/07/2023
+
+SUPERSEDES:
+
+N/A
+
+Material Management
+
+Title:
+
+Name
+
+Organization
+
+PMRCEVMS
+
+Douglas Marbourg
+DOCUMENT SME/AUTHOR
+
+Maxwell Hammond
+
+PC-DO
+
+Date
+
+07/31/2023
+
+08/04/2023
+
+Signature
+DOUGLAS MARBOURG
+(Affiliate)
+
+Digitally signed by DOUGLAS MARBOURG (Affiliate)
+DN: c=US, o=U.S. Government, ou=Department of Energy,
+0.9.2342.19200300.100.1.1=89001000462529, cn=DOUGLAS
+MARBOURG (Affiliate)
+Date: 2023.07.31 15:12:15 -06'00'
+
+MAXWELL HAMMOND
+(Affiliate)
+
+Digitally signed by MAXWELL
+HAMMOND (Affiliate)
+Date: 2023.08.04 13:48:17 -06'00'
+
+MAXWELL HAMMOND
+(Affiliate)
+
+Digitally signed by MAXWELL
+HAMMOND (Affiliate)
+Date: 2023.08.04 14:01:04 -06'00'
+
+David Teter
+
+Digitally signed by David Teter
+Date: 2023.08.07 17:39:27 -06'00'
+
+DOCUMENT SME
+
+David Pesiri
+
+PMRC
+
+08/04/2023
+
+OWNER/APPROVER
+
+Dave Teter
+
+ALDICP
+
+08/07/2023
+
+ISSUING AUTHORITY
+
+CLASSIFICATION REVIEW
+ROSY REVIEWED – Vance Niles
+(Reviewed by)
+
+178598
+
+05/18/2023
+
+Unclassified
+
+(Z#)
+
+(Date)
+
+(Classification)
+
+Material Management
+
+REVISION RECORD
+Revision
+
+Date
+
+Summary
+
+0
+
+0ϭ/Ϯϳ/ϮϬϮ2
+
+Initial Release
+
+1
+
+0ϳ/Ϯϴ/2023
+
+Added instruction for categorizing material based on HDV, LDV, CI; added clarification
+for segregation of material from other Elements of Cost; removed use of “apportioned
+effort” as an EVT; revised content for performing material price/usage analysis
+
+2
+
+00/00/0000
+
+Material Management
+
+TABLE OF CONTENTS
+1.0
+
+Purpose and Applicability.............................................................................................................4
+
+2.0
+
+Precautions and Limitations .........................................................................................................4
+
+3.0
+
+Requirements ..............................................................................................................................5
+
+4.0
+
+Roles and Responsibilities ............................................................................................................6
+
+5.0
+
+Material Management .................................................................................................................8
+5.1.
+5.2.
+5.3.
+5.4.
+5.5.
+
+Material Planning and Control ............................................................................................. 10
+Material Cost and Schedule Variances ................................................................................. 17
+Developing an Estimate at Completion for Material............................................................ 20
+Material Control Account Revisions ..................................................................................... 20
+Material Inventory Management and Control ..................................................................... 21
+
+6.0
+
+Scalability and Tailoring Options ................................................................................................23
+
+7.0
+
+Exceptions or Variance...............................................................................................................23
+
+8.0
+
+Acronyms and Abbreviations .....................................................................................................24
+
+9.0
+
+References .................................................................................................................................27
+
+10.0
+
+Records......................................................................................................................................27
+
+11.0
+
+Appendices ................................................................................................................................27
+
+12.0
+
+Attachments ..............................................................................................................................27
+
+LIST OF TABLES
+Table 1 - EIA-748 Guidelines for Material Management.................................................................................. 4
+Table 2 - LANL EVMS Requirements ................................................................................................................. 5
+Table 3 – Material Cost Variance Formulas.................................................................................................... 19
+Table 4 - Scalability and Tailoring Options ..................................................................................................... 23
+
+LIST OF FIGURES
+Figure 1 – Material Management Process ....................................................................................................... 9
+Figure 2 – 80/20 Rule High/Low Dollar Value Determination Example ......................................................... 12
+Figure 3 – Example Planning Fragnet for Material......................................................................................... 14
+Figure 4 – Generally Accepted Points for Performance Measurement .......................................................... 17
+Figure 5 - Material Price/Usage Variance Example........................................................................................ 19
+Figure 6 – Example Price/Usage Analysis Report ........................................................................................... 19
+
+AP-354-07, R1
+
+Infrastructure and Capital Projects
+
+Page 3 of 27
+
+Material Management
+1.0
+
+PURPOSE AND APPLICABILITY
+
+The purpose of this document is to describe the processes for Material Management for projects
+implementing earned value management in accordance with SD354 Earned Value Management System
+Description (EVMSD).
+This Administrative Procedure (AP) addresses EVMS requirements that meet the intent of the EIA-748
+guidelines for Material Management. See Table 1 - EIA-748 Guidelines for Material Management. Note:
+Guidelines 6, 9, 10, and 16 are referenced only as they apply to material.
+
+Guideline
+
+Description
+
+Primary
+Guideline
+
+Secondary
+Guideline
+
+6
+
+Scheduling Work
+
+X
+
+9
+
+Authorize and Budget by Cost Elements
+
+X
+
+10
+
+Determine Discrete Work and Objective
+Measures
+
+X
+
+16
+
+Record Direct Costs
+
+X
+
+20
+
+Identify Unit and Lot Costs
+
+X
+
+21
+
+Track and Report Material Cost/Quantities
+
+X
+
+Table 1 - EIA-748 Guidelines for Material Management
+
+2.0
+
+PRECAUTIONS AND LIMITATIONS
+
+This AP describes the Los Alamos National Laboratory (LANL) Material Management framework and
+methodology. The processes defined in this document are requirements for all LANL projects that must
+implement and maintain an EIA-748 compliant EVMS, unless an exception is noted. For all other LANL
+projects, these EVMS procedures can be scaled and tailored as described in Section 6, Scalability and Tailoring
+Options. Procedures for managing Subcontract efforts are outside the scope of this AP. The management
+and planning of subcontract efforts are discussed in AP-354-08, Subcontract Management.
+
+AP-354-07, R1
+
+Infrastructure and Capital Projects
+
+Page 4 of 27
+
+Material Management
+3.0
+
+REQUIREMENTS
+
+A Department of Energy (DOE) certified EVMS shall be maintained and applied to capital asset acquisitions in
+excess of $100M (those subject to DOE Order (DOE O) 413.3B, Program & Project Management for the
+Acquisition of Capital Assets). For Life Extension Programs (LEP) and Alteration (ALT) weapons programs
+designated as Enhanced Management A by the National Nuclear Security Administration (NNSA) Defense
+Programs (DP) Program Execution Guide (PEI), tailored compliance in meeting the intent of the EIA-748
+guidelines is required.
+For other LANL programs, tailored or scaled compliance to EIA-748 shall be a risk and opportunity-based
+determination by the Program Manager (PM) and in accordance with the customer project reporting
+requirements. See Table 2 - LANL EVMS Requirements.
+Government
+Compliance
+Authority and
+Requirements
+Criteria
+
+Administrative
+Procedure
+(AP)
+Requirements
+
+Total Project Cost
+(TPC)
+
+EVMS
+Requirements
+
+DOE O 413.3B Capital Asset
+Projects
+
+>= $100M
+
+Certified
+
+DOE PM-30/ECRSOP
+Appendix A CAG
+
+All
+
+DOE O 413.3B Capital Asset
+Projects
+
+>=$50M and
+<$100M
+
+EIA-748 Compliant
+
+DOE PM-30/ECRSOP
+Appendix A CAG
+
+All
+
+Weapons Programs, ALDW
+and ALDWP, LEPs and ALTs
+(NNSA Enhanced
+Management “A”)
+
+NA
+
+EIA-748 Compliant
+
+NNSA Federal Program
+Office (FPO) EVMS
+Requirements
+
+Tailored
+
+ALDWP Equipment and
+Programmatic Projects
+
+NA
+
+EIA-748 Compliant
+
+NA
+
+Tailored
+
+Other/Small Projects
+
+NA
+
+EIA-748 Compliant
+
+NA
+
+Tailored
+
+Firm Fixed Price, T&M,
+Level-of-Effort, and Fiscal
+Year Planned Projects
+
+NA
+
+None
+
+NA
+
+Tailored
+
+Project Type
+
+Table 2 - LANL EVMS Requirements
+
+AP-354-07, R1
+
+Infrastructure and Capital Projects
+
+Page 5 of 27
+
+Material Management
+4.0
+
+ROLES AND RESPONSIBILITIES
+Responsible Role
+
+Action
+
+Project Controls (PC)
+Group Manager
+
+x
+
+Responsible for ensuring that individual projects and Project Control Engineer
+(PCEs) interpret and apply the appropriate LANL Material Management processes.
+
+Program Manager (PM)
+
+x
+
+Issues to the project, via a project directive, the High-Dollar Value (HDV)
+Critical Item (CI) material planning guidance.
+
+x
+x
+
+Approves Control Account Plans (CAPs).
+Reviews and understands the impact of material direct and indirect costs on the
+project.
+
+Control Account Manager x
+(CAM)
+
+AP-354-07, R1
+
+Based upon an analysis of the material estimate, provides
+recommendations on what will constitute HDV/CI material items to the
+PCE and PM.
+
+x
+
+Develops detail planning in accordance with the appropriate planning
+methods for the applicable material category.
+
+x
+
+Provides equipment and material “need dates” per the project schedule
+to the PCE; allocates the appropriate budget from the Planning Package
+(PP) to the WP for material required in support of the Control Account
+(CA) scope through the Baseline Change Control (BCP) process.
+
+x
+
+Prepares the technical basis for all material requisitions.
+
+x
+
+Initiates Purchase Requisitions (PRs) and when requested, assists
+procurement in the bid analysis and award process.
+
+x
+
+Reviews and approves Purchase Orders (POs) and monitors schedule and
+cost performance for all assigned material.
+
+x
+
+Submits material progress and ETC updates into CA status.
+
+x
+
+Analyzes material price/usage.
+
+x
+
+Provide Finance accrual values based on receipt of materials and status
+of inspection reports. Validates accounts payable accruals and
+reconciliation of estimated ACWP.
+
+x
+
+Maintains adequate files to ensure accountability for all material
+purchased for which responsibility has been assigned.
+
+Infrastructure and Capital Projects
+
+Page 6 of 27
+
+Material Management
+Responsible Role
+
+Action
+
+Project Controls Engineer x
+(PCE)
+
+Assists the CAM with developing recommendations for HDV/CI material
+for the PM.
+
+x
+
+Assists the CAMs in developing schedule and budgets for each CA and in
+the determination of the “need dates” for material and ensuring PR, PO,
+and “need/receipt dates” for HDV/CI material are accurately
+incorporated into the scheduling tool and Performance Measurement
+Baseline (PMB) in the cost tool.
+
+x
+
+Ensures that proper planning techniques are applied for the appropriate
+material category including confirmation that appropriate cost codes
+appear on material requisitions and invoices.
+
+x
+
+Verifies budget and funding availability on Purchase Order (PO)
+documentation and subsequent changes.
+
+x
+
+Assists the CAMs in assessing monthly material performance, forecast,
+and in variance analysis and reporting including the reporting of accruals
+and/or estimated ACWP to ensure same period reporting of BCWP and
+associated ACWP for HDV/CI material.
+
+x
+
+Along with Finance (FIN), provides CAMs with visibility into material Price
+Variances (PV) and Usage Variance (UV).
+
+x
+
+Procures materials in accordance with procurement procedures and
+processes the initial PO and change documentation for appropriate review
+and approval before modification of a PO.
+
+x
+
+Receives materials and enters into inventory system.
+
+x
+
+Process all material disposition (i.e., spares, excess, failed inspections).
+
+x
+
+Assists CAM in developing BCWP value based on rules of performance.
+
+x
+
+Determine the need to conduct progress reviews with vendors.
+
+x
+
+Provide timely receipt, storage, security, control and issuance of material
+and equipment from the warehouse.
+
+Maintenance & Site
+Services (MSS)
+
+x
+
+Conducts material inspections, as required and prepares material
+receiving reports and maintains inventory including disposition of all
+residual inventory.
+
+Finance (FIN)
+
+x
+
+Processes accruals based upon CAM direction.
+
+x
+
+Provides reports on the costs of materials charged to the project and
+maintains project financial records.
+
+x
+
+In concert with the PCE, provides CAMs with visibility into PVs/UVs for
+HDV/Cis via ad-hoc reporting.
+
+Acquisition Services
+Management (ASM)
+
+AP-354-07, R1
+
+Page 7 of 27
+
+Material Management
+5.0
+
+MATERIAL MANAGEMENT
+
+The processes described in this AP apply to purchased material, equipment, and manufactured equipment.
+For performance measurement purposes, material efforts are managed and planned differently than
+subcontracted efforts. The management and planning of subcontract efforts are discussed in AP-354-08,
+Subcontract Management. The budget, by material type, is initially estimated in aggregate terms and may
+be carried in Planning Packages (PP), Control Accounts (CA), or in Summary Level Planning Packages (SLPP).
+As the design proceeds or as specific materials or equipment items become more defined, Work Packages
+(WP) are established for these material items.
+Internal systems and processes have been established for material control and procurement that integrate
+material performance into the scheduling and cost tools for tracking High Dollar Value (HDV), Critical Item
+(CI), and Low Dollar Value (LDV) materials. Consideration should also be given for the need to discretely track
+material items that may be identified as LDV, but are CIs deemed critical to project objectives and plans. CIs
+shall be planned and managed similar to HDV material.
+Significant procurement activities shall have logic embedded in the project Integrated Master Schedule (IMS)
+with interdependencies that create the sequence of the work. This logic network will lead to the completion
+of the packages, design deliverables, required procurements, and the construction activities as well as
+managing the acquisition process for each activity from beginning to end. Long lead procurement equipment
+items (e.g., glove boxes, fume hoods, X-Ray Diodes (XRDs), and miscellaneous instruments) are planned in
+the schedule in accordance with the estimated lead times and need dates. The added level of detail allows
+earned value to be taken at a lower level than may be contained in the material WP.
+The accounting system and cost tool provide the basis for evaluating material price and usage variances as
+described in Section 5.2.1, Material Price and Usage Variances. The material management process is
+depicted in Figure 1 – Material Management Process and provides for full accountability of all materials
+purchased for use on the project.
+
+AP-354-07, R1
+
+Infrastructure and Capital Projects
+
+Page 8 of 27
+
+Material Management
+
+Figure 1 – Material Management Process
+
+AP-354-07, R1
+
+Page 9 of 27
+
+Material Management
+5.1.
+
+MATERIAL PLANNING AND CONTROL
+
+Material planning initially begins during the proposal stage of the project with the determination of needed
+materials (e.g., quality and quantity). Material needs may be identified using one of the following
+approaches:
+1. A summarized part number listing that captures part number, total quantity needed including
+planned usage, scrap, test rejections, unanticipated test quantities, unit price, extended price,
+nonrecurring charges, and any other pertinent data for each part (e.g., vendor, vendor lead times.)
+2. A summarized ABC listing that captures the material part numbers in order of extended price for
+each part from high to low and contains essentially the same data as the summarized part number
+listing. "A" items are those which typically comprise approximately 80 percent of the contract's
+material value. The remaining parts are considered "B" and "C" items.
+3. A material cost estimating report, or, “Bill of Materials (BOM)”, may be generated during the
+proposal process establishing material estimates for each part where possible. “Similar-to” items
+may be used where design is not mature. Prior to final contract negotiations the BOM is
+substantiated with supplier quotations where possible.
+Material planning is based upon categorizing all items identified in the project Bill of Material (BOM) as being
+either HDV, CI or LDV material. In order to accomplish this, the material estimate is evaluated to identify
+potential HDV/CI items. Assuming the Pareto distribution model, 80% of the material value will be contained
+within 20% of the material items. These material items will be classified as HDV material items and will be
+discretely planned and tracked using a report such as the example provided in Section 5.2.1, Material Price
+and Usage Variances, Figure 6 – Example Price/Usage Analysis Report. Expressed another way, 80% of the
+material budget estimate will be discretely planned and tracked.
+The balance of the material will be classified as LDV material and will be planned in the most
+appropriate/practical manner warranted. Certain items, regardless of their value, may be identified as “CI”
+material. Those items identified as CI during initial baseline planning will be discretely planned and
+monitored, as well. Over the lifecycle of the project some LDV material items may become critical, these
+items should be reflected in the forecast IMS as an “ETC Only” activity. The PM will notify the project, via
+Project Directive (I.e., memo), which specific material items are considered HDV/CI or what the minimum
+dollar threshold will be above which all items will be considered HDV/CI material. HDV items would be
+included on the Material Price/Usage Analysis Report (See Figure 5 - Material Price/Usage/Cost Variance.) In
+this manner, the project material budgets will always remain consistent with the project BOM. The process
+for determining high versus low dollar value material is further explained in Section 5.1.2, Categorizing High
+Dollar Value (HDV) and Low Dollar Value (LDV) Material.
+Some material or equipment will be “made to order” and require progress payments be made during the
+fabrication or assembly process. In these cases, a subcontract will be used and the EVM methods described
+in AP-354-08, Subcontract Management applied. However, because these are material or equipment items,
+special handling of the scheduling and budgeting is in order. At least 20% of the budgeted value for each
+item will be withheld pending receipt of the items.
+5.1.1. Material Planning and Control Requirements
+The requirements for the control and analysis of materials purchased for LANL managed projects
+implementing an EIA-748 compliant EVMS include:
+
+AP-354-07, R1
+
+Infrastructure and Capital Projects
+
+Page 10 of 27
+
+Material Management
+1.
+
+The ability to plan material budgets to the CA level using the Work Breakdown Structure (WBS)
+and Organization Breakdown Structure (OBS) in a manner that is consistent with the authorized
+scope of work and schedule.
+
+2.
+
+The ability to segregate HDV from LDV material and other Elements of Cost (EOC) to perform
+price/usage analysis as well as analyze cost and schedule performance.
+
+3.
+
+Ensuring the planning and time-phasing of material budgets within CAs is consistent with when
+the material is expected to be received, consumed, or paid per predefined progress payments.
+
+4.
+
+The ability to identify, segregate, status, and analyze Budgeted Cost of Work Performed (BCWP)
+against the Budgeted Cost of Work Scheduled (BCWS).
+
+5.
+
+The ability to recognize performance (BCWP) and Actual Cost of Work Performed (ACWP),
+typically, at the time purchased materials are either received, issued for fabrication, and/or when
+fabricated materials are issued for assembly in order to report the most accurate performance
+status in the EVMS. Occasionally, the BCWP and ACWP will be aligned with predefined progress
+payment milestones.
+
+6.
+
+Ensuring incurred material costs (ACWP) are recorded in the same period that earned value
+performance (BCWP) is reported using acceptable costing techniques and material
+accountability.
+
+7.
+
+The ability to recognize material cost commitments (encumbrances) at the time an approved
+Purchase Order (PO) is placed in the financial accounting system.
+
+8.
+
+Ensuring that explanations for cost, schedule, or At-Completion variances for material budgets
+against the plan, their impacts, and corrective actions can be determined and reported.
+
+9.
+
+The ability to provide accurate Estimates to Complete (ETC)/Estimates at Complete (EAC) for
+material CAs, WPs, and PPs for contract performance reporting.
+
+Capabilities of the material accounting system include:
+1.
+
+The ability to segregate, identify, and analyze the Price Variance (PV) and Usage Variance (UV)
+for all materials.
+
+2.
+
+The ability to determine price variance by comparing planned (estimated material value) versus
+actual commitments and actual costs.
+
+3.
+
+The determination of the usage component of the material cost variance through scrap, rework,
+repair, and inventory records.
+
+4.
+
+The ability to provide unit or lot cost based on lot or shop order charges in the cost accounting
+system, and/or equivalent unit calculations, as applicable or required.
+
+5.
+
+Full accountability of all materials bought, including any residual material inventory.
+
+5.1.2. Categorizing High Dollar Value (HDV) and Low Dollar Value (LDV) Material
+As stated in Section 5.1, Material Planning and Control, planning and performance measurement is based on
+the classification of the material as “high” or “low dollar value” material items. HDV material generally
+consists of, but not limited to, items such as tanks, columns, modules, or chillers and LDV material is typically,
+AP-354-07, R1
+
+Page 11 of 27
+
+Material Management
+again not limited to, material that is raw stock, composites materials, construction field material, etc. In
+some cases, while there may be material that would be considered LDV, this material may be critical to
+completing the scope of work. As such, this material is classified as CI material. The classification of HDV, CI,
+LDV material is ultimately determined, and documented, based upon a detailed analysis and ranking of the
+material.
+Classification occurs during initial project planning; however, as the project progresses, certain LDV material
+items may need to be reclassified. For example, material initially classified as LDV may require reclassification
+to CI due to supplier or manufacturing issues. Depending on the reason for reclassification, it may be
+appropriate to reclassify the material via the baseline change procedure versus reflecting the reclassification
+as an “ETC Only” activity. Baseline changes are made in accordance with AP-354-09, Revisions and Data
+Maintenance. The determination to reclassify material should be performed during the project’s monthly
+status cycle with the impact reflected in an updated PD and the project schedule.
+The method used to determine the HDV versus LDV versus CI material is to develop a list of material items
+(or Bill of Materials [BOM]) based on extended values of the materials identified. Place the highest extended
+value material item at the top of the list and continue in descending order through the lowest extended value
+material item. The sum of the extended values gives the total material budget. Taking 80 percent of the
+total yields the dollar target for the 80/20 cut-off process. Adding the extended values, starting at the top of
+the list until that 80 percent target value is reached or exceeded determines the HDV material items. The
+remainder of the material items would be the LDV items. Once the ranking has been completed, a
+determination must be made to identify any LDV material that should be categorized as a CI such that it can
+be planned and managed in the same manner as HDV material. An example of a ranking worksheet is shown
+in Figure 2 – 80/20 Rule High/Low Dollar Value Determination Example.
+Material Item
+Item #1
+Item #2
+Item #3
+Item #4
+Item #5
+Item #6
+Item #7
+Item #8
+
+Dollar
+Value
+$ 24,000
+$ 21,000
+$ 15,000
+$ 10,000
+$ 6,000
+$ 4,000
+$ 3,000
+$ 2,000
+
+% of
+Total
+28%
+25%
+18%
+12%
+7%
+5%
+4%
+2%
+
+Running Running
+Total
+Total %
+$ 24,000 28%
+$ 45,000 53%
+$ 60,000 71%
+$ 70,000 82%
+$ 76,000 89%
+$ 80,000 94%
+$ 83,000 98%
+$ 85,000 100%
+
+Material Value
+
+HDV Point
+
+Critical Item
+
+High Value
+High Value
+High Value
+High Value
+Low Value
+Low Value
+Low Value
+Low Value
+
+Material
+Item
+Item #1
+Item #2
+Item #3
+Item #4
+Item #5
+Item #6
+Item #7
+Item #8
+
+Total Material Value
+$ 85,000 100%
+80% Calculated HDV Threshold $ 68,000
+
+Figure 2 – 80/20 Rule High/Low Dollar Value Determination Example
+
+AP-354-07, R1
+
+Infrastructure and Capital Projects
+
+Page 12 of 27
+
+Material Management
+Additionally, the PM may elect to place some limitations on the 80/20 rule determination by specifying other
+requirements on discretely tracked items. For example:
+x
+
+“…material items having an extended dollar value less than $10,000.00 will not be considered ‘HDV,’
+or,
+
+x
+
+“…material items having a unit price less than $500.00 will not be considered ‘HDV.’”
+
+Upon completion of the analysis and ranking of material, the PM will issue a Project Directive that specifies
+which material items are classified as HDV, LDV, or CI material. The directive will include any limitations to
+the 80/20 rule, and, the documented analysis and ranking results.
+HDV/CI material items are segregated at the WP level, discretely planned and performance measurement is
+taken at the individual part number level based on material receipt. While HDV material typically makes up
+80 percent of the material budget, it normally represents only 20 percent of the part number items.
+LDV material items, sometimes referred to as “Non-Critical Item (NCI)” material, may utilize any appropriate
+Earned Value Technique (EVT) for calculating performance measurement at the WP level. LDV material
+typically makes up 20 percent of the material budget and normally represents 80 percent of the part number
+items. LDV material may be planned in aggregate or homogeneous groupings (e.g., bulk, raw materials) into
+a single WP for each CA.
+
+5.1.2.1.
+
+Planning & Control of High-Dollar Value/Critical Item Material
+
+Initially, the scope and budget associated with HDV/CI material are planned in a PP(s), segregated from other
+EOCs, until it is practical to detail plan the material items into one or more WPs. This conversion from PP(s)
+to WP(s) is an iterative process with the conversion continuing until all the material items have been detail
+planned. Reference AP-354-09, Revisions and Data Maintenance.
+Control Account Managers (CAMs) may plan HDV/CI material items in WPs created by:
+(1) Part Number, or
+(2) Homogeneous groupings of like items (e.g., most permanent plant bulk materials, temporary
+buildings, welding rods, and scaffolding). Separate WPs will be used based on size of items being
+procured, value, number of shipments, complexity of fabrication/assembly, and significance of
+impact on the critical path should late delivery material occur.
+The HDV/CI material items are time-phased in the IMS within the WPs in support of schedule requirements.
+Inclusion of material items in the project schedule allows the CAM to identify and expedite material items
+that are on or near the critical path. Key events to include in the schedule for HDV/CI material include
+Purchase Requisition (PR) date, PO date, need/receipt date, and receipt/inspection/acceptance date. Unit
+prices used in preparing the budget must be captured and recorded to ensure the ability to calculate price
+variances during work execution. The BCWS is time-phased based upon required need/receipt dates in
+accordance with the appropriate supporting schedule. Back-up data may be used to augment the visibility
+into material planning and for reporting performance. See Figure 3 – Example Planning Fragnet for Material.
+The BCWP for HDV/CI material is earned when the item is reported as being received and accepted, or based
+on achievement of predefined progress payment milestones. The amount of BCWP credit earned is normally
+equal to the received quantity multiplied by the budgeted price Not-To-Exceed (NTE), the total budgeted
+quantity, or dollar amount. If the awarded quantity is different than the budgeted value, the BCWP is based
+
+AP-354-07, R1
+
+Page 13 of 27
+
+Material Management
+on a ratioed percentage of received quantity divided by the ordered quantity, then multiplied by the
+budgeted price.
+ACWP for high dollar and critical material items is recorded in the accounting system upon receipt of invoice
+or based upon CAM request for an accrual, based on the terms of acceptance. Most HDV/CI items are not
+credited as received until inspection and acceptance has occurred. To ensure that ACWP is recognized in the
+same period as BCWP is taken, the CAM will review and verify the corresponding ACWP has been posted for
+HDV/CI items. If the ACWP has not been posted, the CAM will request an ACWP adjustment every month
+(i.e., positive or negative accrual or estimated ACWP) until the invoice is received and posted to the project.
+In some instances (e.g., work performed at a sister site) actual costs may be recorded in the accounting
+system without performance being earned. In these cases, any actual costs without corresponding
+performance (BCWP) recorded in the current period must be adjusted accordingly (positive or negative
+accrual, estimated ACWP) in the accounting system or the EVMS.
+
+Figure 3 – Example Planning Fragnet for Material
+
+AP-354-07, R1
+
+Infrastructure and Capital Projects
+
+Page 14 of 27
+
+Material Management
+5.1.2.2.
+
+Material Planning & Control of Low-Dollar Value/Non-Critical Item Material
+
+LDV/NCI material normally represents 20% of the total material estimate; therefore, the same rigorous
+management requirements associated with HDV/CI material do not apply. LDV/NCI material should be
+planned in the most appropriate and practical manner for the type of material.
+Like HDV/CI material, the scope and budget associated with LDV/NCI material may initially be planned in a
+PP until it is practical to plan the material items into one or more WPs. This conversion from PP to WP(s) is
+an iterative process with the conversion continuing until all the material items have been detail planned.
+LDV/NCI material items are planned in WPs by:
+(1) Homogeneous groupings of like items (i.e., chemicals, electrical, consumables, etc.), or
+(2) In total (i.e., LDV/NCI material). Unit prices used in preparing the budget will be captured and
+recorded to provide the ability to calculate price variances during work execution. The time-phasing
+of the BCWS is based upon the effort that it supports.
+The BCWP for LDV material is earned using a discrete or LOE EVT in accordance with the EVTs explained in
+AP-354-03, Budgeting and Work Authorization. For accurate reporting, the BCWP must be earned using the
+same technique as the BCWS was planned. For example, if planned as discrete, BCWP may not be recorded
+as LOE, it must be recorded using discrete measurement criteria. The ACWP for LDV/NCI is recorded in the
+accounting system upon receipt like HDV/CIs.
+If the EVT selected for performance measurement on LDV is discrete, the Program Evaluation and Review
+Technique (PERT) cost method may be used to calculate the BCWP. Since material planning is based on
+quantities, this method factors the actual received quantities into a cumulative BCWP value which allows for
+a more accurate forecast and calculation of cost and/or schedule variance. When using this method, the
+material is discretely planned as a PC activity in Primavera P6 and requires quantifiable backup data in which
+the CAM will document the criteria for calculating the percent using PERT.
+The formula for calculating BCWP using quantities is:
+‫= ݉ݑܹܿܲܥܤ‬
+
+ܶ‫݁ݐܽܦ ݋ݐ ݀݁ݒܴ݅݁ܿ݁ ݕݐ݅ݐ݊ܽݑܳ ݈ܽݐ݋‬
+‫ܥܣܤ כ‬
+ܶ‫ݕݐ݅ݐ݊ܽݑܳ ݐݏܽܿ݁ݎ݋ܨ ݈ܽݐ݋‬
+
+The formula for calculating BCWP using dollars is:
+‫= ݉ݑܹܿܲܥܤ‬
+
+‫݉ݑܹܿܲܥܣ‬
+‫ܥܣܤ כ‬
+‫ܥܣܧ‬
+
+While using PERT for performance measurement is a useful alternative to LOE, the following cautions must
+be considered:
+x
+
+The PERT-cost method may never be used on any HDV material or any material activity on the critical
+path.
+
+x
+
+PERT may only be used for LDV WPs that are a firm fixed price WP.
+
+x
+
+Proper use of the PERT method is critical to ensuring the integrity of the cost and schedule
+performance data; therefore, careful attention must be paid to managing the BAC and EAC.
+
+AP-354-07, R1
+
+Page 15 of 27
+
+Material Management
+5.1.2.3.
+
+Point of Receipt Versus Point of Usage
+
+For most projects, both HDV/CI and LDV/NCI material are planned to be received and consumed in either a
+very short time (i.e., within 60 days of receipt) or are uniquely identified and tied to a specific location or
+application. For example, in a construction environment, certain types of materials such as rebar, valves,
+pipe, etc. are also planned and earned at point of receipt and stored in a lay-down yard location for
+subsequent use. As a result, most projects plan both HDV/CI and LDV)/NCI material at point of receipt and
+acceptance.
+However, there are occurrences in a line-item construction environment when material will be bought to
+inventory and subsequently withdrawn, when required. In this case, material may be planned at point of
+usage based upon the need dates associated with the applicable supporting construction or installation
+schedules.
+Schedule activities and resource estimates for material and equipment procurements are prepared by the
+CAM based on independent evaluations of the procurement effort or formal quotations provided by the
+vendors. The CAM uses this information to establish the CA/WP time-phased budget and associated
+milestones used for progress measurement. Vendor activities are integrated into the direct work sequence
+as Zero Budget Activities (ZBAs) succeeded by cost loaded progress/delivery activities based on how the work
+will be executed. Reference AP-354-02, Planning and Scheduling for additional information on ZBAs. This
+produces a time-phased cost plan that can be loaded directly into the EVMS engine.
+If the approved budget differs from the negotiated vendor price and was not because of a change in the
+vendor scope or schedule, the difference will be reflected in a revised EAC only. No “true-up” is allowed.
+Unit prices used in preparing the budget must be captured and recorded to ensure the ability to calculate
+price variances during the work execution. If the budget difference was caused by a change in the vendor
+scope, technical, quality requirements or delivery terms then a “true-up” Baseline Change Proposal (BCP)
+may be prepared and processed in accordance with AP-354-09, Revisions and Data Maintenance. Unit prices
+used in preparing the BCP budget change must be captured and recorded to ensure the ability to calculate
+price variances during the work execution.
+The time-phased BCWS for material is initially based on the expected need dates. If significant changes to
+the initial need dates are negotiated with the vendor at the award of a PO, a BCP is generally prepared and
+processed in accordance with AP-354-09, Revisions and Data Maintenance, in order to align the baseline
+schedule with the negotiated delivery dates.
+For vendors that will receive progress payments, the responsible CAM determines the most appropriate EVT
+for measuring vendor progress. The performance earned (BCWP) will be based on the same basis that budget
+was established. Earned value is based on actual deliveries or on the vendor schedule of milestones achieved
+during the month. The underlying process requires that at the end of each reporting period, vendors provide
+status to the project for each task in their vendor schedule(s) that started, completed, or progressed during
+the reporting period. The CAM, together with the Acquisition Services Management (ASM) representative
+and the vendor, develops a BCWP value based on the rules of performance for the vendor’s effort that was
+completed during the reporting period.
+ACWP for material/equipment is recorded in the accounting system based upon receipt of invoice or when
+Finance is notified by the CAM to accrue the costs. The accrued value will be automatically reversed the
+following month by Finance. The CAM will continue to request the accrued value until the invoice is received.
+There may be instances that ACWP for material are recorded in the accounting system prior to the earning
+
+AP-354-07, R1
+
+Infrastructure and Capital Projects
+
+Page 16 of 27
+
+Material Management
+of BCWP. In this case, the CAM will request a negative accrual to back out the ACWP until the BCWP can be
+earned.
+At least monthly, analysis of material/equipment procurement progress and reporting will be conducted in
+accordance with AP-354-06, Analysis and Management Reporting. The frequency of vendor reporting will be
+determined by the Procurement Specialist (PS) and ASM representative. The ASM representative will
+determine the need for conducting progress review meetings with the vendor. The purpose of the progress
+review meetings is to evaluate vendor progress; review and update schedules; discuss past, current, and
+potential problems; coordinate personnel interfaces; resolve conflicts; and discuss the status of vendor
+changes, submittals, and open correspondence.
+5.1.3. Acceptable Planning and Performance Measurement Points
+Planning and performance measurement for material does not have a “one-size fits all” approach for
+determining the time-phasing of BCWS and when BCWP should be taken for material. The approach is
+determined based on whether the material is for engineering or production (manufacturing) projects and
+HDV/CI versus LDV.
+HDV/CI material BCWS/BCWP for engineering projects is typically based on “point of receipt” or per
+predefined progress payment milestones. For production projects, it is typically when placed in inventory,
+issued from inventory to work in progress, or at its final disposition or return to scrap. Figure 4 – Generally
+Accepted Points for Performance Measurement demonstrates the most common and generally accepted
+measurement points for HDV/CI material. Actual cost (ACWP) is likewise recorded, typically accrued, and
+reported at the point of receipt. See AP-354-04, Accounting. These types of material require discrete earned
+value technique (EVT) methods for performance measurement.
+LDV materials are planned (BCWS) and typically earn (BCWP) at the point of issuance to work in-progress.
+Section 5.1.2.2, Material Planning & Control of Low-Dollar Value/Non-Critical Item Material describes the
+acceptable EVTs for LDV/NCI WPs.
+
+Figure 4 – Generally Accepted Points for Performance Measurement
+
+5.2.
+
+MATERIAL COST AND SCHEDULE VARIANCES
+
+The CAM is responsible for managing cost and schedule performance for material within their assigned CAs.
+Planning and performance measurement data (i.e., BCWS, BCWP, ACWP, BAC, EAC) for material cost analysis
+AP-354-07, R1
+
+Page 17 of 27
+
+Material Management
+is available to the CAM and PCE each reporting period. If there are cost and/or schedule variances, the CAM
+determines what corrective action can be taken to eliminate or reduce the effect of the variance and any
+impact to the overall total project cost and schedule. AP354-06, Analysis and Management Reporting
+describes the full variance analysis process. Variance analysis for material includes the standard cost and
+schedule analyses plus an analysis of material price and usage. The analyses should be triggered based on
+the variance analysis thresholds defined in the project’s PCP or SOW.
+5.2.1. Material Price and Usage Variances
+Material CV is typically the result of a change in price or usage (quantity based). The price and usage
+components that have contributed to the CV are used by the CAM in determining the material cost
+variance(s), including identifying root cause and corrective actions with each reporting period. Formal
+price/usage analysis and reporting shall be performed for all HDV material and maintained in the CAM
+Notebook. (See Figure 6 – Example Price/Usage Analysis Report). The price/usage analysis will also be
+included in the Variance Analysis Report (VAR) when a VAR is required for the control account. The overall
+requirements for performing and reporting variance analysis can be found in AP-354-06, Analysis and
+Management Reporting.
+It is possible that a single material CV may trip a project’s internal variance thresholds, requiring the CAM to
+analyze the root causes for at least a portion of the overall material variances. This information is used by
+the CAM in documenting the cost variances explanation, impact, and corrective actions in variance analysis
+reporting, as required.
+When the actual costs for material exceed the budget, the fault can normally be traced to some combination
+of two causes:
+1. The articles purchased cost more than was planned, called a “price variance.”
+2. More articles were consumed than were planned, called a “usage variance.”
+A price variance may initially be identified upon award of the PO when the unit price awarded differs from
+the budget unit price and there is no scope change to the budgeted effort. Price variance may also be affected
+by such factors as vendor claims for expediting expenses, delays, and storage.
+Three formulas are used to understand the overall material cost variance. One for price, one for usage, and
+one for the overall material cost variance. The formulas are shown in Table 3 – Material Cost Variance
+Formulas. A material cost variance example is shown in Figure 5 - Material Price/Usage Variance.
+Variance Type
+
+Variance Formula
+
+Price Variance
+
+(Earned Unit Price – Actual Unit Price) x Actual Quantity
+
+Usage Variance
+
+(Earned Quantity – Actual Quantity) x Earned Unit Price
+
+Material Variance
+
+Price Variance + Usage Variance
+
+AP-354-07, R1
+
+Infrastructure and Capital Projects
+
+Page 18 of 27
+
+Material Management
+Table 3 – Material Cost Variance Formulas
+
+Material Price and Usage Variance Example
+Budget:
+Earned:
+Actual:
+
+Units
+10
+10
+12
+
+Unit Cost Total
+$
+5 $
+50
+$
+5 $
+50
+$
+6 $
+72
+
+Price Variance =
+
+(Earned Unit Price – Actual Unit Price) x Actual Quantity
+($5 - $6) X 12 = -$12
+
+Usage Variance =
+
+(Earned Quantity - Actual Quantity) x Earned Unit Price
+(10-12) * $5 per unit = -$10
+
+Material Cost Variance = Price Variance + Usage Variance
+=-12 + -10 = -22
+
+Figure 5 - Material Price/Usage Variance Example
+The accounting system and cost tool reports provide data that can be used to analyze the material price and
+usage variance components. For material detail planned in WPs by part number, the price/usage variance
+components are readily available. For material detail planned in WPs by homogeneous groupings, additional
+accounting detail may be required to isolate the price/usage components by item/part number. Analysis of
+price/usage variance is performed based on the project’s business rhythm calendar and when converting
+material PPs to WPs as well as part of the EAC update process. Figure 6 – Example Price/Usage Analysis
+Report is an example of the report available for performing price/usage analysis.
+
+Figure 6 – Example Price/Usage Analysis Report
+5.2.2. Material Variance Analysis Reporting
+Significant current and cumulative-to-date cost, schedule, and at-completion variances require narrative
+analysis upon breaching pre-defined thresholds to isolate and document the true quantitative cause of the
+variance. This analysis is performed and documented by the CAM using the Variance Analysis Report (VAR)
+or Integrated Program Management Report (IMPR) Format 5. See AP-354-06, Analysis and Management
+Reporting.
+AP-354-07, R1
+
+Page 19 of 27
+
+Material Management
+Performance data, BCWS, BCWP, ACWP, BAC and Estimate at Completion (EAC), and the related cost and
+schedule variances are available each accounting period to the CAM via the performance measurement
+reporting system (cost tool). These reports are segregated by element of cost (EOC), which assists the CAM
+with determining the main contributors to the cost and schedule variances.
+First, the CAM identifies, determines, and reports the cause of significant cost and schedule variances
+between work accomplished and work planned. Next the CAM determines the impact of the variances on
+the CA as well as to the total project. Finally, the CAM determines what corrective actions can be taken to
+eliminate or reduce the effect of the variance. The variance analysis will be developed by the CAM, with
+assistance from the PCE, then reviewed and approved by the CAM and Program Manager (PM).
+
+5.3.
+
+DEVELOPING AN ESTIMATE AT COMPLETION FOR MATERIAL
+
+After awarding a PO, the CAM will update the EAC value to normally equal the fully burdened value of the
+PO. As the work progresses, the CAM must review the EAC to ensure it reflects the latest projected cost.
+When developing an EAC for material, the CAM considers material receive/issue dates, ACWP, open
+requirements and open commitments. Additionally, consideration is given to price and usage variances
+experienced to date (actual and committed) to determine future cost impacts.
+The CAM verifies the accuracy of the ACWP and, with the assistance of the PCE, reviews and updates the
+Estimate to Complete (ETC) at each reporting period (typically monthly.) Updates to the ETC will be
+submitted to the PM as required and implemented in the CA data after approved, or as dictated by the PM
+and/or customer. A comprehensive EAC, at a minimum, is performed annually, or as required by the PM. All
+EAC changes and updates are performed in accordance with AP-354-06, Analysis and Management
+Reporting.
+
+5.4.
+
+MATERIAL CONTROL ACCOUNT REVISIONS
+
+It may be necessary to re-plan a CA as a result of changes in the material volume or complexity. Frequently,
+engineering projects are bid and budgeted from a BOM for “similar to” material. In addition, material
+requirements may change as the design progresses.
+The CAM must continually monitor their material performance (BCWP), open commitments, and EAC. Based
+on these inputs, the CAM should assess the overall validity of the time-phased BCWS for known material
+requirements as well as the forecasted ETC. The CAM initiates the appropriate actions to re-plan the WP or
+revise the EAC, depending on the results of this analysis.
+If the scope of the material requirement(s) has changed from the original BOM/PR, the CAM, with support
+from the PCE, prepares a BCP to reflect the change in scope and any associated budget impact to
+Management Reserve (MR), as appropriate. The BCP is submitted to the PM for review and approval, prior
+to implementation of the BCP or issuance of a PR/PO.
+MR also may be used to increase the budget for PO modifications or for replacement material that was
+required as the result of design changes or test failures. MR may not be used to cover price/usage variances
+unless they are caused by a change in scope.
+If the PM approves the use of MR, the budget change is entered into the PMB, and the PR is authorized. If
+the PR is authorized and the use of MR is not, then the CAM must revise the EAC which will result in a cost
+variance.
+
+AP-354-07, R1
+
+Infrastructure and Capital Projects
+
+Page 20 of 27
+
+Material Management
+5.5.
+
+MATERIAL INVENTORY MANAGEMENT AND CONTROL
+
+All materials charged to a project, including excess/scrap materials and residual inventories, are administered
+and controlled in accordance with operational procedures. The Property Management Manual addresses
+management of stockrooms, work-in-process inventory, and residual inventory.
+The material warehouse’s function is to provide the timely receipt, storage, security, control and issuance of
+all materials and equipment delivered to the work site. The Warehouse Manager is responsible for the
+control of equipment and material at the work site or other storage locations.
+Responsibilities include receiving, issuing, storage, inventory control, physical security, disposal of surplus
+material, and reporting of material status.
+Disposition of government-furnished property and subcontractor-acquired property is governed by Policy
+P821, Government Property.
+5.5.1. Excess, Residual, and Scrap Material
+Excess/residual material is the material that was purchased based on the “as-planned” design that was in
+place at time of procurement, but not consumed in the final product (“as-built”). Residual material may also
+be due to minimum buy quantities imposed by a vendor. Scrap material is typically the result of attrition
+related to breakage during construction build and/or product assembly or manufacturing processes.
+Any material purchased for customer funded projects is considered owned by the customer. These materials
+still have actual costs on the project and are subject to the customer’s dispositioning instructions. Depending
+on the disposition instruction, LANL will:
+a) Store in inventory and transfer at an “Average Unit Price” to future work as needed/consumed,
+b) Deliver the material to the customer,
+c) Seek other purchasers for the material (See Section 5.5.2, Material Transfers), or
+d) Scrap the material for the best price that can be obtained.
+Whatever the disposition, the amount LANL receives will be used to offset the project’s ACWP and traceability
+of the material will be in accordance with the Property Management Manual.
+5.5.2. Material Transfers
+Material may be transferred from one project to another or to common stock at cost with proper approval.
+Typically, the CAM/PCE will initiate and approve a request for material transfer. In the event an unplanned
+material transfer has occurred; the CAM/PCE is responsible for ensuring corrections are implemented within
+two fiscal accounting periods. The type of transfer determines when ACWP, BCWP, and BCWS must be
+updated on the giving and receiving programs.
+x
+
+Transfer of surplus material
+
+AP-354-07, R1
+
+o
+
+Surplus material is generally the result of a change in scope, minimum buys or less attrition
+than expected
+
+o
+
+Giving program reduces the scope per the baseline change management process
+
+o
+
+BCWS, BCWP, and ACWP are reduced upon approval to descope utilizing a current period
+adjustment in order to maintain history.
+
+Page 21 of 27
+
+Material Management
+o
+x
+
+Receiving program establishes baseline plan following normal processes for planning and
+setting the PMB, taking BCWP, and capturing ACWP
+
+Transfer of material still in scope to the program
+
+AP-354-07, R1
+
+o
+
+May require customer approval
+
+o
+
+ACWP is moved from the giving program to the receiving program
+
+o
+
+The giving program will regress BCWP commensurate with the BCWP recorded for the
+transferred material
+
+o
+
+BCWS remains the same on the giving program and will reflect a negative schedule variance
+until the material transfer has been reversed
+
+o
+
+Receiving program establishes baseline plan following normal processes for planning and
+setting the PMB, taking BCWP, and capturing ACWP
+
+Infrastructure and Capital Projects
+
+Page 22 of 27
+
+Material Management
+6.0
+
+SCALABILITY AND TAILORING OPTIONS
+
+Scalability refers to the capacity to size or scale something in proportional dimensions. For example, one can
+“scale up” or “scale down” a particular system. Tailoring implies you are customizing or adapting something
+for a particular purpose or application. In tailoring Material Management processes, it could mean you are
+modifying attributes and/or the rigor of the implementation requirements.
+Both scalability and tailoring can be used when implementing EVM based on requirements and/or
+management needs. Unless specified in advance by the customer requirements, scaling or tailoring of the
+requirements as described in this document must be negotiated and agreed to by the customer and LANL
+program / project management.
+Projects scale their EVMS implementation processes based upon customer requirements, project scope, size,
+risk, complexity, and management needs. Options for scaling program EVM requirements are shown in Table
+4 - Scalability and Tailoring Options. Scaling and tailoring should be performed in accordance with the NDIA
+EVMS Scalability Guide referenced in Section 9: References.
+
+Program Type
+
+Total Project
+Cost (TPC)
+
+EVMS Requirement
+
+AP Scalability Options
+
+DOE O 413.3B Capital
+Asset Projects
+
+>= $100M
+
+Certified
+
+Intent of all requirements in AP
+must be met.
+
+DOE O 413.3B Capital
+Asset Projects
+
+>=$50M and
+<$100M
+
+EIA-748 Compliant
+
+Intent of all requirements in AP
+must be met.
+
+EIA-748 Compliant
+
+Intent of all requirements in AP
+must be met. Tailoring allowed
+
+(Tailored)
+
+as applicable and approved for
+all other aspects of AP.
+
+Tailored
+
+Allowed
+
+Weapons Programs
+ALDW & ALDWP
+LEPs and ALTs
+(NNSA Enhanced
+Management A)
+
+NA
+
+All Other Projects
+
+NA
+
+Table 4 - Scalability and Tailoring Options
+
+7.0
+
+EXCEPTIONS OR VARIANCE
+
+Form 2179, Request for Variance or Alternate Method, may be used to obtain exception or variance to this
+SD, as well as any variance to the APs. Approval for a specific project is not applicable or transferable to any
+other project.
+
+AP-354-07, R1
+
+Page 23 of 27
+
+Material Management
+8.0
+
+ACRONYMS AND ABBREVIATIONS
+
+Acronym
+
+Description
+
+ACWP
+
+Actual Cost of Work Performed
+
+AKA
+
+Also Known As
+
+ALDCP
+
+Associate Laboratory Director Capital Projects
+
+ALDWP
+
+Associate Laboratory Director Weapons Production
+
+ALDWE
+
+Associate Laboratory Director Weapons Engineering
+
+AP
+
+Administrative Procedure
+
+BA
+
+Budget Authority
+
+BAC
+
+Budget At-Completion
+
+BCP
+
+Baseline Change Proposal
+
+BCWP
+
+Budgeted Cost for Work Performed
+
+BCWS
+
+Budgeted Cost for Work Scheduled
+
+CA
+
+Control Account
+
+CADS
+
+Cost Accounting Standard Disclosure Statement
+
+CAG
+
+Compliance Assessment Guidance
+
+CAM
+
+Control Account Manager
+
+CAS
+
+Cost Accounting Standards
+
+CBB
+
+Contract Budget Base
+
+CCB
+
+Change Control Board
+
+CD
+
+Critical Decision
+
+CI
+
+Critical Item
+
+CPR
+
+Contract Performance Report
+
+DOE
+
+Department of Energy
+
+DOE O
+
+DOE Order
+
+DOE-OAPM
+
+DOE Office of Acquisition & Project Management
+
+EAC
+
+Estimate At-Completion
+
+EIA
+
+Electronic Industries Alliance
+
+ECRSOP
+
+EVMS Compliance Review Standard Operating Procedure
+
+AP-354-07, R1
+
+Infrastructure and Capital Projects
+
+Page 24 of 27
+
+Material Management
+Acronym
+
+Description
+
+EDRMS
+
+Electronic Document and Records Management System
+
+EOC
+
+Element of Cost
+
+ETC
+
+Estimate To-Completion
+
+EVM
+
+Earned Value Management
+
+EVMS
+
+Earned Value Management System
+
+ETC
+
+Estimate to Complete
+
+EVT
+
+Earned Value Technique
+
+FIN
+
+Finance
+
+FPD
+
+Federal Project Director (DOE)
+
+FPO
+
+Federal Program Office (NNSA)
+
+FPM
+
+Federal Program Manager (NNSA)
+
+FTE
+
+Full Time Equivalent
+
+FY
+
+Fiscal Year
+
+G&A
+
+General & Administrative
+
+GL
+
+Guideline
+
+HDV
+
+High-Dollar Value
+
+IMS
+
+Integrated Master Schedule
+
+IPMR
+
+Integrated Program Management Report
+
+IPT
+
+Integrated Project Team
+
+LANL
+
+Los Alamos National Laboratory
+
+LASO
+
+Los Alamos Site Office (DOE)
+
+LOE
+
+Level of Effort
+
+NCI
+
+Non-critical item
+
+NNSA
+
+National Nuclear Security Administration
+
+NTE
+
+Not-To-Exceed
+
+OBS
+
+Organizational Breakdown Structure
+
+ODC
+
+Other Direct Cost
+
+PB
+
+Performance Baseline
+
+PCE
+
+Project Controls Engineer
+
+AP-354-07, R1
+
+Page 25 of 27
+
+Material Management
+Acronym
+
+Description
+
+PCP
+
+Project Controls Plan
+
+PEI
+
+Project Execution Instruction (NNSA)
+
+PEP
+
+Project Execution Plan
+
+PM
+
+Program Manager
+
+PMB
+
+Performance Measurement Baseline
+
+PO
+
+Purchase Order
+
+PP
+
+Planning Package
+
+PPS
+
+Program Performance Services
+
+PR
+
+Purchase Requisition
+
+PRD
+
+Program Requirements Document
+
+PV
+
+Price Variance
+
+QBD
+
+Quantifiable Backup Data
+
+RAM
+
+Responsibility Assignment Matrix
+
+SD
+
+System Description
+
+SSO
+
+System Surveillance Officer
+
+SV
+
+Schedule Variance
+
+TPC
+
+Total Project Cost
+
+UB
+
+Undistributed Budget
+
+UV
+
+Usage Variance
+
+VAC
+
+Variance At-Completion
+
+VAR
+
+Variance Analysis Report
+
+WAD
+
+Work Authorization Document
+
+WBS
+
+Work Breakdown Structure
+
+WP
+
+Work Package
+
+AP-354-07, R1
+
+Infrastructure and Capital Projects
+
+Page 26 of 27
+
+Material Management
+9.0
+x
+
+x
+x
+x
+x
+x
+x
+x
+x
+
+REFERENCES
+SD-354, Earned Value Management System Description (EVMSD), latest revision
+o AP-354-03, Budgeting and Work Authorization
+o AP-354-04, Accounting
+o AP-354-06, Analysis and Management Reporting
+o AP-354-08, Subcontract Management
+o AP-354-09, Revisions and Data Maintenance
+DOE Office of Project Management (PM-30), EVMS Compliance Review Standard Operating Procedure
+(ECRSOP), latest revision
+DOE, Compliance Assessment Guidance (CAG), PM-30 EVMS Compliance Review Standard Operating
+Procedure (ECRSOP), latest version
+DOE Order (DOE O), 413.3B, Program & Project Management for the Acquisition of Capital Assets, latest
+revision
+National Defense Industrial Association (NDIA), Integrated Program Management Division (IPMD) EIA748-D Intent Guide – 8.28.2018
+Electronic Industries Alliance (EIA-748), Earned Value Management System Guidelines, latest revision
+NDIA, EVMS Guideline Scalability Guide – 1.29.2020
+NNSA Defense Program Programs (DP), Program Execution Guide (PEI) – June 2019
+NNSA Defense Programs Office of Stockpile Modernization NA-12 Federal Program Office (FPO) EVMS
+requirements
+
+10.0
+
+RECORDS
+
+Records generated while performing this procedure must be maintained and managed in accordance with
+P1020-1, Laboratory Records Management.
+
+11.0
+
+APPENDICES
+
+None
+
+12.0
+
+ATTACHMENTS
+
+None
+
+AP-354-07, R1
+
+Infrastructure and Capital Projects
+
+Page 27 of 27
+
+

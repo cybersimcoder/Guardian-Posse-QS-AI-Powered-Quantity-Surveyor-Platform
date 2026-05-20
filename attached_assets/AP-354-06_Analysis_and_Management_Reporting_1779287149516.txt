@@ -1,0 +1,2595 @@
+DOCUMENT NUMBER:
+EFFECTIVE DATE:
+
+INFRASTRUCTURE AND CAPITAL
+PROJECTS
+
+Title:
+
+AP-354-06, R1
+08/07/2023
+
+SUPERSEDES:
+
+Analysis and Management Reporting
+
+Name
+
+Organization
+
+Date
+
+PMRCEVMS
+
+07/31/2023
+
+PC-DO
+
+08/04/2023
+
+PMRC
+
+08/04/2023
+
+ALDICP
+
+08/07/2023
+
+Doug Marbourg
+
+Signature
+DOUGLAS MARBOURG
+(Affiliate)
+
+Digitally signed by DOUGLAS MARBOURG (Affiliate)
+DN: c=US, o=U.S. Government, ou=Department of Energy,
+0.9.2342.19200300.100.1.1=89001000462529, cn=DOUGLAS
+MARBOURG (Affiliate)
+Date: 2023.07.31 15:11:41 -06'00'
+
+MAXWELL HAMMOND
+(Affiliate)
+
+Digitally signed by MAXWELL
+HAMMOND (Affiliate)
+Date: 2023.08.04 13:47:49 -06'00'
+
+MAXWELL HAMMOND
+(Affiliate)
+
+Digitally signed by MAXWELL
+HAMMOND (Affiliate)
+Date: 2023.08.04 14:00:35 -06'00'
+
+David Teter
+
+Digitally signed by David Teter
+Date: 2023.08.07 17:39:15 -06'00'
+
+DOCUMENT SME/AUTHOR
+
+Maxwell Hammond
+DOCUMENT SME
+
+David R. Pesiri
+OWNER/APPROVER
+
+Dave Teter
+ISSUING AUTHORITY
+
+CLASSIFICATION REVIEW
+ROSY REVIEWED – Vance Niles
+(Reviewed by)
+
+178598
+
+05/18/2023
+
+Unclassified
+
+(Z#)
+
+(Date)
+
+(Classification)
+
+Analysis and Management Reporting
+
+REVISION RECORD
+Revision
+
+Date
+
+Summary
+
+0
+
+ϬϭͬϮϳͬϮϬϮ2
+
+Initial Issuance of Analysis and Management Reports for SD354.
+
+1
+
+0ϳ/Ϯϴ/2023
+
+Minor clarification updates. Corrected name of procedure; added clarification content
+to Section 5.2.2 for evaluating PP conversions during recurring status operations;
+corrected Risk Management procedure reference in Section 5.3; corrected process area
+reference in Section 6.0.
+
+Analysis and Management Reporting
+
+TABLE OF CONTENTS
+1.0
+
+Purpose and Applicability.............................................................................................................5
+
+2.0
+
+Precautions and Limitations .........................................................................................................5
+
+3.0
+
+Requirements ..............................................................................................................................5
+
+4.0
+
+Roles and Responsibilities ............................................................................................................7
+
+5.0
+
+Analysis and Management Reporting ...........................................................................................8
+5.1.
+
+Data Update Process .............................................................................................................. 8
+5.1.1.
+5.1.2.
+
+5.2.
+
+Performance Measurement, Analysis, and Reporting ......................................................... 10
+5.2.1.
+5.2.2.
+5.2.3.
+5.2.4.
+5.2.5.
+5.2.6.
+5.2.7.
+5.2.8.
+5.2.9.
+5.2.10.
+5.2.11.
+5.2.12.
+5.2.13.
+5.2.14.
+5.2.15.
+5.2.16.
+5.2.17.
+5.2.18.
+5.2.19.
+5.2.20.
+5.2.21.
+5.2.22.
+5.2.23.
+5.2.24.
+
+5.3.
+
+AP-354-06, R1
+
+Process and Data Flow Map..........................................................................................9
+Monthly Business Rhythm ............................................................................................9
+
+Incorporate Approved Baseline Changes....................................................................10
+Status the Forecast Schedule at Least Monthly..........................................................10
+Schedule Performance Analysis ..................................................................................12
+Forecast Schedule Quality...........................................................................................12
+Integration of Schedule Data ......................................................................................12
+Integration of Actual Costs..........................................................................................12
+Review and Update the Estimate-To-Complete .........................................................13
+Calculate Current and Cumulative Cost and Schedule Variances ...............................13
+Cost Variance Analysis ................................................................................................15
+Maintain Estimates at Completion .............................................................................16
+Comprehensive EAC ....................................................................................................17
+Accounting Period Monthly EAC Assessment .............................................................19
+Performance Factors...................................................................................................20
+Statistical or Independent EACs ..................................................................................21
+EAC Reasonableness ...................................................................................................22
+EAC Range Estimates...................................................................................................24
+Calculate Variances-at-Completion.............................................................................24
+Analyze Significant Variances......................................................................................25
+Variance Reporting Thresholds...................................................................................25
+Variance Analysis Reports ...........................................................................................26
+Identify Variances Between Budgeted and Actual Indirect Costs...............................29
+Summarize Performance Data and Variances for Management Reporting ...............29
+Generate Reports, Provide Access to and Distribute Performance Data ...................30
+Earned Value Data Quality Assurance (QA) ................................................................31
+
+Management Analysis and Corrective Actions..................................................................... 31
+
+Infrastructure and Capital Projects
+
+Page 3 of 36
+
+Analysis and Management Reporting
+
+TABLE OF CONTENTS
+(continued)
+6.0
+
+Scalability and Tailoring Options ................................................................................................32
+
+7.0
+
+Exceptions or Variance...............................................................................................................32
+
+8.0
+
+Acronyms & Abbreviations.........................................................................................................32
+
+9.0
+
+References .................................................................................................................................34
+
+10.0
+
+Records......................................................................................................................................34
+
+11.0
+
+Appendices ................................................................................................................................34
+
+12.0
+
+Attachments ..............................................................................................................................34
+
+LIST OF TABLES
+Table 1, EIA-748 Guidelines for Analysis and Management Reporting ............................................................ 5
+Table 2, EVMS Requirements............................................................................................................................ 6
+Table 3, Roles and Responsibilities ................................................................................................................... 8
+Table 4, Cost and Schedule Variance Formulas .............................................................................................. 14
+Table 5, Earned Value Variances and Interpretation...................................................................................... 14
+Table 6, Rate and Usage Variance Formulas.................................................................................................. 16
+Table 7, CPI and SPI Performance Factor Equations....................................................................................... 20
+Table 8, IEAC Calculations............................................................................................................................... 22
+Table 9, To Complete Performance Index (TCPI) ............................................................................................ 23
+Table 10, Variance at Completion (VAC) ........................................................................................................ 25
+Table 11, Variance Analysis Thresholds.......................................................................................................... 26
+Table 12, Scalability and Tailoring Options .................................................................................................... 32
+
+LIST OF FIGURES
+Figure 1, Project Status and Management Reporting Process Flow................................................................. 9
+Figure 2, Example Business Rhythm Calendar ................................................................................................ 10
+Figure 3, Cost Variance and Schedule Variance Trend Chart.......................................................................... 15
+Figure 4, CEAC Process Flow ........................................................................................................................... 19
+Figure 5, SPI and CPI Trend Chart ................................................................................................................... 21
+Figure 6, CPI to TCPI Chart .............................................................................................................................. 23
+Figure 7, EAC Realism Chart ........................................................................................................................... 24
+Figure 8, Sample IPMR Format 5 .................................................................................................................... 27
+Figure 9, Sample Variance Explanations......................................................................................................... 28
+
+LIST OF ATTACHMENTS
+Attachment 1 , DOE Gold Card ....................................................................................................................... 35
+Attachment 2 , DOE VAR Checklist ................................................................................................................. 36
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 4 of 36
+
+Analysis and Management Reporting
+1.0
+
+PURPOSE AND APPLICABILITY
+
+The purpose of this document is to describe the processes for managing and controlling baseline changes for
+projects implementing earned value management in accordance with SD354 Earned Value Management
+System Description (EVMSD).
+This Administrative Procedure (AP) addresses EVMS requirements that meet the intent of the Electronic
+Industries Alliance (EIA) 748 guidelines for the Analysis and Management Reporting processes. See Table 1,
+EIA-748 Guidelines for Analysis and Management Reporting.
+Guideline
+
+Description
+
+22
+
+Calculate Schedule Variance and Cost Variance
+
+23
+
+Analyze Significant Variances
+
+24
+
+Analyze Indirect Cost Variances
+
+25
+
+Summarize Performance Data and Variances for Management Reporting
+
+26
+
+Implement Corrective Actions
+
+27
+
+Maintain Estimates at Completion (EAC)
+
+Table 1, EIA-748 Guidelines for Analysis and Management Reporting
+
+2.0
+
+PRECAUTIONS AND LIMITATIONS
+
+This AP describes the Los Alamos National Laboratory (LANL) Analysis and Management Reporting processes
+framework and methodology. The processes defined in this document are requirements for all LANL projects
+that must implement and maintain an EIA-748 compliant EVMS, unless an exception is noted. For all other
+LANL projects, these EVMS procedures can be scaled and tailored as described in 6.0, Scalability and Tailoring
+Options.
+
+3.0
+
+REQUIREMENTS
+
+A Department of Energy (DOE) certified EVMS shall be maintained and applied to capital asset acquisitions in
+excess of $100M (those subject to DOE Order (DOE O) 413.3B, Program & Project Management for the
+Acquisition of Capital Assets). For Life Extension Programs (LEP) and Alteration (ALT) weapons programs
+designated as Enhanced Management A by the National Nuclear Security Administration (NNSA) Defense
+Programs (DP) Program Execution Guide (PEI), tailored compliance in meeting the intent of the EIA-748
+guidelines is required.
+For other LANL programs, tailored or scaled compliance to EIA-748 shall be a risk and opportunity-based
+determination by the Program Manager (PM) and in accordance with the customer project reporting
+requirements. See Table 2, EVMS Requirements.
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 5 of 36
+
+Analysis and Management Reporting
+
+Project Type
+
+Total Project
+Cost (TPC)
+
+EVMS
+Requirements
+
+Government
+Compliance
+Authority and
+Requirements
+Criteria
+
+DOE O 413.3B Capital
+Asset Projects
+
+>= $100M
+
+Certified
+
+DOE PM-30/ECRSOP
+Appendix A CAG
+
+All
+
+DOE O 413.3B Capital
+Asset Projects
+
+>=$50M and
+<$100M
+
+EIA-748 Compliant
+
+DOE PM-30/ECRSOP
+Appendix A CAG
+
+All
+
+Weapons Programs, ALDW
+and ALDWP, LEPs and ALTs
+(NNSA Enhanced
+Management “A”)
+
+NA
+
+EIA-748 Compliant
+
+NNSA FPO EVMS
+Requirements
+
+Tailored
+
+ALDWP Equipment and
+Programmatic Projects
+
+NA
+
+EIA-748 Compliant
+
+NA
+
+Tailored
+
+Other/Small Projects
+
+NA
+
+EIA-748 Compliant
+
+NA
+
+Tailored
+
+Firm Fixed Price,
+T&M, Level-of-Effort, and
+Fiscal Year Planned
+Projects
+
+NA
+
+None
+
+NA
+
+Tailored
+
+Application
+Procedure
+(AP)
+
+Table 2, EVMS Requirements
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 6 of 36
+
+Analysis and Management Reporting
+4.0
+
+ROLES AND RESPONSIBILITIES
+
+Responsible
+Role
+
+Action
+
+Program
+Performance
+Services (PPS)
+Division Office
+(DO) Manager
+
+x
+x
+
+Responsible for developing, revising, and implementing this AP.
+Documents completion of the annual review within the System Surveillance Officer’s (SSO)
+annual report, as required.
+
+Project Controls
+Group Leader
+
+x
+
+Responsible for ensuring that individual projects and Project Control Engineer (PCEs)
+interpret and apply the appropriate LANL Analysis and Management Reporting processes.
+
+x
+x
+
+Ensures that Baseline Changes are implemented in a timely and accurate manner
+Provides overall Estimates at Complete (EACs), including 1) Best Case, 2) Worst Case, and 3)
+Most likely Case for inclusion in Cost Performance and other reports
+Provides monthly schedule status updates for work packages and forecasts to complete
+Ensures the reported earned value (EV) performance is based on appropriate Earned Value
+Technique (EVT).
+Updates Estimate to Complete (ETC) and Estimate at Completion (EAC) monthly
+Maintains facts, figures, and reasoning for EAC changes, validates the EAC using statistical
+models such as “To-Complete Performance Index” or “Independent Estimate at Complete”
+Develops comprehensive EAC as required
+Reviews and analyzes monthly schedule and earned value performance data at the Control
+Account (CA) level
+Reviews and approves all resources and costs charged to the CA and ensures their accuracy
+Prepares CA variance analysis reports
+Develops, implements, and manages corrective actions, as required
+Uses the EV and performance information to manage the work
+Supports all PM and customer reporting, meetings, and data requests pertaining to the CA
+Responsible for the generation of and all technical input within the VAR
+
+x
+x
+x
+x
+Control Account
+Manager (CAM)
+
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+
+Program Manager
+(PM)
+
+x
+x
+x
+x
+
+AP-354-06, R1
+
+Ensures the timely disposition of Baseline Changes in order to allow their implementation
+into the baseline
+Reviews performance data and attends the internal project review meetings to gain a full
+understanding of the project status, trends, variances, risks, impacts, and corrective actions
+Ensures compliance with variance analysis reporting thresholds
+Reviews and analyzes the monthly project status report, EAC and supporting rationale,
+ongoing or pending changes to the baseline, project schedule, critical path, risks, and EV
+performance reports
+Approves all external reporting deliverables
+Uses the EV and performance information to help manage the project
+
+Infrastructure and Capital Projects
+
+Page 7 of 36
+
+Analysis and Management Reporting
+Responsible
+Role
+
+Action
+x
+x
+
+Project Controls
+Engineer (PCE)
+
+x
+x
+x
+x
+x
+x
+
+Implements approved BC prior to the monthly schedule update
+Prepares internal and customer cost and schedule performance reports in accordance with
+the approved project reporting cycle calendar
+Validates actual costs and performance data in the EVMS reporting system
+Ensures data integrity and accuracy of schedule status, the validity of the forecast to
+complete data, and all performance reporting metrics
+Assists the project team by coordinating variance analysis reporting, corrective action
+development, and monitoring of corrective action measures
+Archives all performance data and reporting monthly
+Supports project status reviews internal and external
+Supports CAM and PM in completing all applicable responsible actions
+
+Table 3, Roles and Responsibilities
+
+5.0
+
+ANALYSIS AND MANAGEMENT REPORTING
+
+LANL has implemented a graded approach to its application of EVM across the institutional portfolio of
+project types in accordance with the tailored EVMS requirements defined in Table 2, EVMS Requirements.
+Projects scale their EVMS implementation processes for Analysis and Management Reporting based upon
+customer requirements, project scope, size, risk, complexity, and management needs.
+The objective of the management and analysis process is to provide accurate and timely information needed
+by both LANL and the customer to manage the project cost, schedule, and work scope. Four project
+management applications (i.e., the scheduling tool, the cost tool, the EVMS analytical tool, and the
+accounting system) form the foundation of the LANL EVMS. The integration of these software tools enables
+the distribution of information and reports from which performance can be measured to effectively analyze
+cost and schedule variance and management decisions can be made. Internal and external performance
+measurement reports are generated from the same database and support reporting with WBS elements and
+OBS elements.
+Analysis of schedule and cost information, and the ability to determine project performance against the
+baseline plan, is achievable with the use of the EVMS. Identifying and analyzing variances provides vital
+information about the causes behind deviations from the project plan and assists management in the
+evaluation and forecasting of final project performance against project targets. As a result of internal
+variance analysis, project management’s ability to take appropriate action to resolve issues and effectively
+manage remaining work is enhanced. Management uses the EVMS data to determine project status, identify
+reasons for potentially significant variances and impacts to the project, and initiate timely corrective action
+for effective management and control.
+
+5.1.
+
+DATA UPDATE PROCESS
+
+At least monthly, or at each financial reporting period, a routine update of each Work Package (WP) up
+through the Control Account (CA) is performed to input the most current status information to the
+Performance Measurement Baseline (PMB) to initiate the performance analysis and reporting process. To
+summarize the basic update process, each month the CAMs provide schedule and earned value performance
+status against the time-phased PMB, which is compared with the actual costs and revised Estimate-toComplete (ETC) data to show cost and schedule performance-to-date and projections of future performance.
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 8 of 36
+
+Analysis and Management Reporting
+The CAMs are responsible for maintaining the PMB, recording progress using earned value, monitoring
+performance, actual costs, and updating the Estimate at Completion (EAC). The Project Controls Engineer
+(PCE) and the CAM are responsible for compiling the updated information, validating the input, and
+overseeing the generation and distribution of EVMS reports.
+CAMs work together with their PC support to determine work accomplished during the accounting month.
+The BCWP value for the WP is based on the EVT/TLSM selected during the work/budget authorization
+process. Subsequently, for discrete work, schedule status is updated to calculate EV. BCWP and ACWP are
+accumulated for the accounting month. This data accumulation results in the ability to provide monthly
+performance reports for the evaluation of project performance and ensures that cost and schedule
+performance measurement is done in a consistent, systematic manner. VARs are then generated for CAs
+exceeding established thresholds. Subsequent analysis is reviewed internally and reported externally to the
+customer on the Integrated Program Management Report (IPMR.)
+The EVMS reporting system can generate performance reports for any level of the Work Breakdown Structure
+(WBS) and Organizational Breakdown Structure (OBS) for both current period and cumulative-to-date
+performance data, as well as other defined coding requirements. The primary performance measurement
+data elements including Planned Value (PV) or Budgeted Cost of Work Scheduled (BCWS), Earned Value (EV)
+or Budgeted Cost of Work Performed (BCWP), Actual Cost (AC) or Actual Cost of Work Performed (ACWP),
+Budget at Completion (BAC), EAC and their related variances, originate at the WP level and flow upward to
+CA and higher levels of the WBS and OBS, to the total project level.
+5.1.1. Process and Data Flow Map
+The LANL monthly project status and management reporting process flow is depicted in Figure 1, Project
+Status and Management Reporting Process Flow.
+
+Incorporate
+Baseline Changes
+to Schedule
+
+Status and
+Forecast Data
+
+ETC Forecast
+Update Tool
+(Optional)
+
+Update Schedule
+Status
+
+P6
+Database
+
+Actual and
+Commitment
+Costs
+
+Baseline, Status, and
+Forecast Updates
+
+Perform
+Schedule Health
+Checks
+
+EV Cost
+Processor
+Tool
+
+Perform Variance
+Analysis Reporting
+(VAR)
+
+Generate
+Reports and
+EV Metrics
+
+Implement
+Corrective Actions
+as required
+
+Data Analysis
+and Management
+Reporting
+
+Internal and
+External
+Reports
+
+EAC
+Updates
+
+Figure 1, Project Status and Management Reporting Process Flow
+5.1.2. Monthly Business Rhythm
+The EVMS operates on a monthly business rhythm tied to the LANL accounting calendar. The monthly
+business rhythm is published and communicated by project controls identifying completion dates and
+submittal requirements for the following inputs, processes, and outputs. An example Business Rhythm
+Calendar is shown in Figure 2, Example Business Rhythm Calendar.
+•
+
+Baseline change processing and approval
+
+•
+
+Schedule status, ETC, EAC updates
+
+•
+
+Availability of actual cost data including accruals and estimated actuals
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 9 of 36
+
+Analysis and Management Reporting
+•
+
+Data input and validation, integration across EVMS system toolsets
+
+•
+
+Initial report generation and variance analysis reporting
+
+•
+
+Final report generation and submittal to internal and external customers
+
+Figure 2, Example Business Rhythm Calendar
+
+5.2.
+
+PERFORMANCE MEASUREMENT, ANALYSIS, AND REPORTING
+
+This section of the AP describes the progression of the monthly project control update processes performed
+within the framework of the EIA-748 guidelines for performance measurement, analysis, and reporting. A
+quick reference guide for the EVM metric formulas and acronyms can be found in Attachment 1, DOE Gold
+Card .
+5.2.1. Incorporate Approved Baseline Changes
+Prior to initiating the current period status and reporting cycle, the PCE ensures all approved baseline changes
+since the close of the prior reporting period have been incorporated into both the baseline and current status
+schedule of the PMB. A current approved baseline schedule, AKA the Integrated Master Schedule (IMS), is
+always maintained for comparison to the current status schedule in the scheduling tool (E.g., Primavera P6).
+Refer to AP-354-09, Revisions and Data Maintenance.
+5.2.2. Status the Forecast Schedule at Least Monthly
+At the end of each accounting period, or at other pre-established intervals, a “snapshot” of all progress to
+date is required. The CAM, helped by the PCE, is responsible for recording actual start and finish dates, or
+forecast start and finish dates, for all activities and milestones in the schedule as of the current reporting
+period status date. Additionally, the statusing steps include looking ahead to identify any PPs, including
+QBDs, that require detail planning per the project’s rolling wave periods, or, future WPs that should be
+replanned within the project’s period of performance. Refer to AP-354-09, Revisions and Data Maintenance
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 10 of 36
+
+Analysis and Management Reporting
+for replanning requirements. The CAM determines what, if any, activities have slipped relative to the baseline
+dates and what impact this may have on the overall CA in addition to project level key milestone dates. Of
+importance is how the critical path has been affected by the most current completed status of the schedule.
+If required, a CAM may need to construct recovery or work around plans that address corrective actions in
+order to get their activities back on track to the baseline.
+How physical status of the schedule is conducted can vary, but generally it requires face-to-face meetings
+between the CAM and the PCE schedule analyst; or in some cases, it can be transmitted electronically, either
+in a report or email from the CAM to PCE.
+The status of an activity is defined as either (1) not started (planned), (2) started, but not completed (inprogress), or (3) completed, in accordance with the following criteria:
+•
+
+Not started, when the scheduled start date is past due, the activity has not started, and charges have
+not been recorded.
+
+•
+
+Started but not complete, when work has begun and not yet complete
+
+•
+
+Completed, when the completion criteria of the activity have been fully satisfied and no further
+charges (except for accounting adjustments/corrections) occur.
+
+Status information, which is collected at the activity level, includes:
+•
+
+Actual start dates for activities started in the reporting period.
+
+•
+
+Actual finish dates for activities finished in the reporting period.
+
+•
+
+Actual start/finish dates for milestone activities, (E.g., zero duration activities)
+
+•
+
+Remaining duration and forecasted finish dates for activities started, but not yet complete.
+
+
+For discrete and apportioned activities, this includes an estimate of physical percent complete
+based on pre-established earned value techniques (EVTs); and for discrete activities longer than
+two reporting periods, objective percentage complete accomplishment criteria, such as P6 Steps,
+Quantifiable Backup Data (QBD) or rules of credit are required. For level of effort (LOE) activity
+types this is not required. Refer to AP-354-02, Planning and Scheduling.
+
+•
+
+Forecasted start dates, duration, and finish dates for activities not started and planned in the future,
+for which a change to the scheduled dates is forecast, and
+
+•
+
+Forecasted finish dates for milestones, which are currently scheduled in the future, and for which a
+change is foreseen.
+
+Once status of the schedule is complete, the scheduling engine will calculate a revised forecast of activity
+start and finish dates, free float, total float, and the project critical path based upon:
+•
+
+The schedule status date,
+
+•
+
+Remaining durations for in-progress activities,
+
+•
+
+Durations for future planned activities,
+
+•
+
+The schedule network logic (predecessor and successor ties), and
+
+•
+
+Any imposed activity soft constraints.
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 11 of 36
+
+Analysis and Management Reporting
+5.2.3. Schedule Performance Analysis
+Schedule performance, including the critical path and risk shall be analyzed with each status update.
+Analyzing schedule variances is dependent on the CAMs knowledge of the technical work being performed
+and the associated issues with that work. The CAM must understand:
+1.
+
+Why is the work being performed later or earlier than planned and budgeted?
+
+2.
+
+What impact to the critical path does the variance present?
+
+3.
+
+Does the status impact other control accounts?
+
+Schedule variances will be analyzed using the IMS status schedule, IMS baseline schedule and other
+supporting detail as appropriate. CAMs will identify the specific tasks that were planned to be
+accomplished that were not accomplished as scheduled in the IMS baseline, both ahead of and behind
+schedule. Current reporting period SVs will be analyzed separately from inception to-date SVs.
+The CAM shall identify each specific condition or circumstance that caused the task(s) to be delayed or
+accelerated. Current reporting period conditions as well as CA inception to-date conditions will be
+considered. Segregate duration variances (baseline duration – current duration) from schedule variances
+(baseline finish – actual (or projected/early finish)). Duration-based variances will be addressed in terms of
+weeks including any float impacts.
+Critical path analysis and work around solutions are also performed using the scheduling software. The
+“XXX-CP” code (Reference the P6 Master Coding Data Dictionary) represents and identifies critical paths.
+This code facilitates grouping of float paths into primary, secondary, and tertiary critical paths. Driving
+paths will also be identified using this code. Analysis should include an assessment of changes to the critical
+path month over month. Excessive change is an indicator that the schedule logic is potentially flawed and
+may require adjustments. The performing organizations supporting the projects shall be informed of all
+schedule issues that affect the critical path or delay another organization’s activities.
+5.2.4. Forecast Schedule Quality
+Once the schedule has been updated with the latest forecast, the schedule should be evaluated for data
+integrity and quality assurance purposes. Data integrity and overall schedule quality is validated by
+performing all schedule health and quality assessments in accordance with NNSA, DOE OPM EPASOP
+requirements. Additionally, a Schedule Risk Assessment (SRA) may be required for projects with formal
+reporting requirements as specified in the DOE IPMR Data Item Description. Reference AP354-02, Planning
+and Scheduling.
+5.2.5. Integration of Schedule Data
+After status of the schedule is completed, projects that report earned value performance using a cost tool,
+will integrate the schedule data with the cost tool to transfer actual start and finish dates, forecast start and
+finish dates, and physical percent complete to calculate earned value performance metrics.
+5.2.6. Integration of Actual Costs
+Correlation of actual cost and schedule status data is ensured by reporting costs and schedule performance
+data at the end of each accounting period in accordance with the LANL financial accounting calendar. Direct
+and indirect actual costs are collected and assigned to WPs on the same basis as budgets were established
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 12 of 36
+
+Analysis and Management Reporting
+and earned value performance recorded. The relationship of the WP WBS to the charge number(s) provides
+the link between the BCWS, BCWP, ACWP, BAC, and the EAC for a given WP and CA.
+The LANL Oracle financial accounting system ensures the timely collection of direct and indirect overhead
+costs incurred, plus accrued costs derived from the Performance Based Accrual System (PBAS), which are
+mapped to the correct project cost code structure and resources associated with the project WPs. Accrued
+costs are costs for goods and services LANL has received, but not yet invoiced or paid. Accrued costs
+automatically reverse in Oracle at month end, and get re-accrued and integrated to the cost tool every status
+period until such time the invoice is paid and AC is costed in the financial accounting system.
+On an exception basis, when AC from the accounting system needs adjustment or is unavailable, an accrual
+can be manually entered directly into the cost tool. Manually entered accrual transactions must be reversed
+manually at month end and re-accrued into the accounting system until such time the AC is costed in the
+financial accounting system. Manual accruals must be recorded in a log to maintain traceability.
+Normally, three days after the accounting period close date, Project Controls is notified that actual cost data
+is ready and available for download from the financial accounting system as ACWP. Prior to import into the
+earned value cost tool, the ACWP import file is validated by the PCE for completeness, accuracy, and to ensure
+reconciliation of the EVMS reporting data with financial accounting system records.
+5.2.7. Review and Update the Estimate-To-Complete
+As part of the monthly status cycle, the CAM is responsible for reviewing and updating the ETC for the
+remaining and authorized scope in each CA. This involves an update to the ETC by resource, and EOC, for all
+in-progress and planned activities in the WP as well as PPs as required. The CAM will work with the
+Responsible Line Managers (RLM) to ensure the staffing required to complete the remaining efforts
+contained within the authorized scope of work can be fulfilled. Two methods are available for the CAM to
+update the ETC. First, the CAM will update the ETC in the forecast schedule by adjusting labor hours, nonlabor units, and/or dollars for remaining effort according to the forecast dates by activity, in order to prepare
+a time-phased ETC. Updates to the ETC are then transferred to the cost tool to be costed and incorporated
+into the EAC. Second, the PCE will export current ETC values from the cost tool, modify the remaining labor
+hours and non-labor values to reflect the to-go work per the CAM, then import the data into the cost tool for
+pricing. Time phasing will occur based on forecasted dates by activity.
+The CAM must be able to verify that the ETC captures the entire scope of the remaining work, including
+ongoing workaround efforts, while taking into consideration resource requirements, escalation of rates,
+expected future commitment costs, resource constraints, and estimated costs for known and potential
+unmitigated risks.
+The LANL ETC update process used is varied across directorates and project types through use of alternative
+toolsets, methods, and application of scaled EVMS requirements. Refer to WI and DI documentation for ETC
+development tools and process details.
+5.2.8. Calculate Current and Cumulative Cost and Schedule Variances
+On a monthly basis, cost and schedule variances for the CA can be calculated at all levels of the WBS, OBS,
+and other project code structures. These calculations allow for a comparison of the amount of planned
+budget and the budget earned for work accomplished to provide the Schedule Variance (SV); and comparison
+of the amount of budget earned and the actual costs for the same work to provide the Cost Variance (CV).
+Table 4, Cost and Schedule Variance Formulas displays the formula equations for computing earned value
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 13 of 36
+
+Analysis and Management Reporting
+cost and schedule variances. Table 5, Earned Value Variances and Interpretation is an interpretation guide
+to the meaning of the variance calculations and Figure 3, Cost Variance and Schedule Variance Trend Chart is
+a common graphical representation of the CV and SV over time.
+Name
+
+Formula
+
+Cost Variance (CV)
+
+= BCWP – ACWP, or, = EV-AC
+
+Cost Variance % (CV %)
+
+= (CV/BCWP) *100, or, = (CV/EV) *100
+
+Schedule Variance (SV)
+
+= BCWP – BCWS, or, = EV - PV
+
+Schedule Variance % (SV %)
+
+= (SV/BCWS) *100, or, = (SV/PV) *100
+
+Table 4, Cost and Schedule Variance Formulas
+Budget
+
+Earned
+
+Actual
+
+BCWP
+ACWP
+BCWS
+(Budgeted Cost (Budgeted Cost (Actual Cost
+of Work
+of Work
+of Work
+Performed)
+Performed)
+Scheduled)
+
+Cost Variance
+(CV) BCWPACWP
+
+(PV) Planned
+Value
+
+(EV) Earned
+Value
+
+(AC) Actual
+Cost
+
+Cost Variance
+(CV) EV-AC
+
+$100
+$100
+$120
+$100
+$100
+$120
+$120
+$100
+$140
+
+$100
+$120
+$100
+$100
+$120
+$100
+$120
+$120
+$120
+
+$100
+$120
+$100
+$120
+$140
+$120
+$100
+$100
+$100
+
+$0
+$0
+$0
+($20)
+($20)
+($20)
+$20
+$20
+$20
+
+Schedule
+Variance (SV)
+BCWP-BCWS
+Schedule
+Variance (SV)
+EV-PV
+$0
+$20
+($20)
+$0
+$20
+($20)
+$0
+$20
+($20)
+
+Interpretation
+
+On Schedule, On Cost
+Ahead of Schedule, On Cost
+Behind Schedule, On Cost
+On Schedule, Over Cost
+Ahead of Schedule, Over Cost
+Behind Schedule, Over Cost
+On Schedule, Under Cost
+Ahead of Schedule, Under Cost
+Behind Schedule, Under Cost
+
+Table 5, Earned Value Variances and Interpretation
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 14 of 36
+
+Analysis and Management Reporting
+
+Figure 3, Cost Variance and Schedule Variance Trend Chart
+5.2.9. Cost Variance Analysis
+The CV can be further broken down into six components for purposes of analysis at the EOC level for labor
+hours, rate, and material usage levels:
+x
+x
+x
+x
+x
+x
+
+Labor Rate Variance
+Labor Hour or Efficiency Variance
+Material Price Variance
+Material Usage Variance
+Labor Overhead Rate Variance
+Material Overhead Rate Variance
+
+Table 6, Rate and Usage Variance Formulas displays the calculation for each of the rate and usage variances:
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 15 of 36
+
+Analysis and Management Reporting
+
+Labor
+
+Equation
+
+Labor Rate Variance
+
+(Earned Rate – Actual Rate) x Actual Hours
+
+Labor Efficiency Variance
+
+(Earned Hours – Actual Hours) x Earned Rate
+
+Labor Cost Variance
+
+Labor Rate Variance + Labor Efficiency Variance
+
+Material
+
+Equation
+
+Price Variance
+
+(Earned Unit Price – Actual Unit Price) x Actual Quantity
+
+Usage Variance
+
+(Earned Quantity – Actual Quantity) x Earned Unit Price
+
+Material Cost Variance
+
+Price Variance + Usage Variance
+
+Overhead
+
+Equation
+
+Labor O/H Rate Variance
+
+(Earned Rate – Actual Rate) x Actual Hours
+
+Material O/H Rate Variance
+
+(Earned Rate – Actual Rate) x Actual Quantity
+
+Table 6, Rate and Usage Variance Formulas
+5.2.10. Maintain Estimates at Completion
+The EAC is the value, expressed in either dollars and/or hours, representing the projected final cost of the
+work at project completion. The EAC equals the cumulative actual costs incurred, plus the estimated costs
+for completing the remaining work on the project. The basic EAC is calculated as EAC = ACWPcum + ETC.
+The primary objective in preparing an EAC is to provide an accurate projection of the final cost at project
+completion. The EAC is also called the Latest Revised Estimate (LRE).
+At the start of the project when the PMB is established, the EAC is equal to the BAC for each CA. Once project
+execution begins, the EAC is updated monthly for all EOCs in the CA based on performance to date,
+cumulative direct and indirect actual costs to date, estimates for remaining work, including consideration of
+required future performance, known and emerging risks and opportunities, expected economic escalations,
+material commitments, and the remaining cost to be committed.
+All remaining effort is evaluated by the CAM to determine if resource requirements need to be adjusted to
+achieve the ETC consistent with resource availability and staffing demands. In the event adjustments to
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 16 of 36
+
+Analysis and Management Reporting
+staffing are required, it is the CAM’s responsibility to coordinate the adjustments with the responsible RLM
+to ensure the staffing requirements can be fulfilled. An estimate of the costs associated with completing
+the effort is developed according to the current schedule dates and project risks/opportunities. This
+method entails re-estimating all remaining scope on the project to determine the ETC and adding it to
+cumulative ACWP. The results of this analysis will be documented in the project Trend Register.
+For projects with major and/or non-major subcontracts, it is the CAM's responsibility to incorporate the
+subcontract EV (BCWP, BCWS, ACWP, ETC, EAC) data into the EVMS at the WBS level specified in the
+projects PMP. The CAM shall also perform applicable variance analysis as described in this AP. Validation
+of the Subcontractor EAC must be performed using TCPI at a minimum. The reported subcontract EAC will
+reflect the CAM’s independently developed EAC value and must be supportable by the CAM. If there are
+significant pending or potential changes affecting a subcontract price or schedule, the CAM should include a
+discussion of the change or changes in their VAR. The details for managing subcontracts and their
+associated cost & schedule data are included in AP-354-08, Subcontracts.
+The CAM is expected to reflect actual costs, performance and efficiencies to date, projections of future
+work performance, including work-around(s) and corrective actions, economic escalation, approved
+indirect rates, and material commitments to forecast a best estimate of the final cost to accomplish the CA
+work scope. CAMs also identify future schedule and cost risks and opportunities and the likelihood of their
+occurrence.
+It is also the CAM’s responsibility to validate the reasonableness of the EAC for their control accounts
+whenever the EAC is updated. The EACs can be validated using the “To Complete Performance Index”
+(TCPI) and statistical IEACs. The EACs shall be tested, at a minimum, using the TCPI. When a difference
+exceeding .05 occurs, the CAM will review the ETC/EAC and describe the corrective actions needed to
+maintain the current reported EAC. When the difference between TCPIEAC and CPICUM is greater than +/.10 (and the CA is greater than 10% complete) the EAC must be evaluated and updated if it cannot be
+justified. Reference Section 5.2.15.1, To Complete Performance Index and Section 5.2.14, Statistical or
+Independent EACs.
+The PM is expected to evaluate the consolidated CAM EACs, the risks and opportunities shown in the Risk
+Register, unresolved trends, and other emerging issues and develop a range of EACs for the project; a “Best
+Case” or lowest cost to the customer, a “Worst Case” or highest cost to the customer, and a “Most Likely
+case” EAC. These are developed and reported monthly in the IPMR Format 1 with the rationale of the EACs
+explained in the Format 5 (or equivalent) summary narrative.
+While the EAC is not constrained by funding, negotiated contract costs or factored budgets, the projected
+EAC must be evaluated against current funding levels. In the event the EAC/ETC exceeds the available project
+funding profile, the customer must be notified in advance of any forecasted funding breach. Upon
+notification, alternatives to either adjust the EAC or the funding profile should be discussed and agreed upon
+between LANL and the customer.
+5.2.11. Comprehensive EAC
+A “bottom-up” or Comprehensive EAC (CEAC) shall be performed at least annually. The PM or the
+customer may determine there is a need for a CEAC more often than annually due to unique circumstances
+or current performance indicators. The PM initiates the CEAC with a kick-off package or memorandum
+directing all CAMs and technical leads, as applicable, to prepare a CEAC. The memo includes the “ETC as-of
+date”, ground rules, assumptions, or facts to be used in developing the ETC. These instructions must also
+contain:
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 17 of 36
+
+Analysis and Management Reporting
+x
+
+Current funding and funding assumptions
+
+x
+
+The authorized work to be included/considered
+
+x
+
+Any potential process improvements
+
+x
+
+Schedule for accomplishing the CEAC
+
+x
+
+Current risk and opportunities contained in the risk register
+
+x
+
+Specific guidance on how labor, material and other direct costs forecasts are to be developed, and
+the requirement for documenting the BOE
+
+The CEAC shall be developed at the WP level by EOC, time-phased, and summarized to the total project
+level for review, update, and PM approval of the final CEAC values. All CAs, SLPPs, and UB will be included
+in the CEAC.
+CAMs, PCEs, and the PPS-PC Group Core Team validate the status of outstanding commitments and
+performance to date for material, subcontracts, services, ODCs, and indirect costs. The most current set of
+indirect rates shall be used to develop the indirect cost ETC. Analyses of anticipated changing economic
+conditions are conducted to determine changes in ETC escalation rates. All remaining effort is evaluated by
+the CAM to determine if resource requirements need to be adjusted to achieve the ETC consistent with
+resource availability and staffing demands. As with the monthly EAC/ETC updates, any changes to staffing
+needs must be coordinated with the responsible RLM to ensure the staffing requirements can be fulfilled.
+An estimate of the costs associated with completing the effort is developed according to the current
+schedule dates and project risks/opportunities. This method entails re-estimating all remaining scope on
+the project to determine the ETC and adding it to cumulative ACWP. The results of this analysis will be
+documented in the project Trend Register. Similar to the monthly EAC update process, the CA and project
+level CEACs will be tested for reasonableness using the TCPI and IEAC formulas. An overview of the process
+for developing the Comprehensive EAC is illustrated in Figure 4, CEAC Process Flow.
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 18 of 36
+
+Analysis and Management Reporting
+
+Figure 4, CEAC Process Flow
+5.2.12. Accounting Period Monthly EAC Assessment
+On a monthly basis, the CAM shall analyze and update the ETC at the WP and PP level. The sum of the CAM’s
+WP and PP ETCs are added to the AC at the CA level, at a minimum, to develop the CA EAC. The ETC update
+is time-phased by period in accordance with the forecast schedule dates for remaining scope. The CA EAC is
+then summarized through the WBS, OBS, and to the project level for reporting purposes. When a WP or CA
+is closed, the EAC will equal the cumulative AC and no longer needs to be adjusted.
+The EAC is evaluated for reasonableness using statistically generated EACs; and the CAM and, ultimately the
+PM, approves the EAC. The approved EAC then becomes the official, reported EAC for the project to the
+customer.
+This type of EAC is often referred to as the “CAM EAC.”
+The monthly CAM EAC assessment is less rigorous and time consuming than the CEAC and is also an input to
+the variance analysis process.
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 19 of 36
+
+Analysis and Management Reporting
+5.2.13. Performance Factors
+Cost and schedule Performance Factors (PF) are used to show historical project efficiency trends. The Cost
+Performance Index (CPI) and the Schedule Performance Index (SPI) are two of the most valuable tools used
+in performance measurement.
+The CPI is the ratio of work accomplishment to cost incurred for a specified time period; it represents the
+value of work accomplished for every dollar spent. A CPI of 0.92 indicates that 92 cents of work was
+accomplished for every one dollar spent.
+The SPI is the ratio of work accomplishment to work planned for a specified time period; it represents the
+value of work accomplished for every dollar planned. A SPI of 0.92 indicates that for every one dollar of work
+planned, 92 cents of work was accomplished. However, the work accomplished may not be the same work
+that was planned. Therefore, the index must be reviewed with other performance measurements such as,
+the baseline and status schedule, and actual cost reports.
+The CPI and SPI indices are generally more meaningful when calculated on a cumulative basis as current
+period values can fluctuate from month to month. The equations for CPI and SPI, and their meaning is shown
+in Table 7, CPI and SPI Performance Factor Equations.
+Acronym
+
+Name
+
+Equation
+
+Interpretation
+
+CPI
+
+Cost Performance Index
+
+= BCWP/ACWP
+= EV/AC
+
+> 1 = underrun/favorable
+< 1 = overrun/unfavorable
+1 = on cost
+
+SPI
+
+Schedule Performance Index
+
+= BCWP/BCWS
+= EV/PV
+
+> 1 = ahead of schedule/favorable
+< 1 = behind schedule/unfavorable
+1 = on schedule
+
+Table 7, CPI and SPI Performance Factor Equations
+Figure 5, SPI and CPI Trend Chart depicts a typical CPI and SPI trend chart over time.
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 20 of 36
+
+Analysis and Management Reporting
+
+Figure 5, SPI and CPI Trend Chart
+5.2.14. Statistical or Independent EACs
+A statistical or Independent EAC (IEAC) is a statistically computed forecast based on past project
+performance, and the mathematical projection of the final cost at completion using a PF against the
+remaining authorized effort. Table 8, IEAC Calculations contains a listing of the most common IEAC formulas
+and their meaning. The purpose of the IEAC calculations is to independently predict the final cost of the
+project. CPI and SPI are the two basic building blocks of the IEAC calculations. The components and basic
+formula for the IEAC calculations are:
+Budgeted Cost of Work Remaining (BCWR) = (BAC – BCWPcum)
+IEAC = ACWPcum + (BCWR/Performance Factor) or IEAC = ACWPcum + BCWR/PF
+#
+IEAC1
+
+IEAC
+
+Notes
+x
+x
+
+ACWPcum + BCWR/CPIcum
+
+x
+IEAC2
+
+ACWPcum + BCWR/(CPIcum x SPIcum)
+
+x
+x
+x
+x
+
+IEAC3
+
+ACWPcum + BCWR
+
+x
+x
+
+IEAC4
+
+ACWPcum + BCWR/CPI3MO.AVG
+
+AP-354-06, R1
+
+x
+
+CPI CUM method, best used early in the project.
+Assumes future cost efficiency will be the same
+as all past cost performance.
+Yields “best case” IEAC when CPI is <1.0 and
+“worst case” IEAC when CPI is >1.0.
+Composite method.
+Best used early or middle of project.
+Assumes future cost performance will be
+influenced by past schedule performance.
+Yields the “worst case” IEAC when SPI and CPI are
+less than 1.0.
+Assumes remaining work will be performed as
+planned.
+Not typically a good predictor of the EAC unless
+the project is performing on or better than the
+plan.
+Similar to IEAC1 but uses a 3-month average
+variation.
+
+Infrastructure and Capital Projects
+
+Page 21 of 36
+
+Analysis and Management Reporting
+
+#
+
+IEAC
+
+Notes
+
+IEAC5
+
+ACWPcum + BCWR/CPI6MO.AVG
+
+x
+
+Similar to IEAC1 & 4 but uses a 6-month average
+variation.
+
+IEAC6
+
+ACWPcum + BCWR/((0.8 x CPIcum) + (0.2 x SPIcum))
+
+x
+
+Assumes future cost efficiency will be the same
+as it was in the past, adjusted for the schedule
+efficiency.
+This formula weights the CPI more heavily (0.8)
+than the SPI (0.2); therefore, more reliable late in
+the project.
+
+x
+
+IEAC7
+
+x
+
+ACWPcum + BCWR/SPIcum
+
+x
+x
+
+Assumes future cost performance will be
+influenced by past schedule performance.
+Used with caution as SPI may be diluted by LOE
+and loses accuracy over the last third of the
+project.
+Best used early or in the middle of the project as
+the formula loses its predictive value toward the
+end of the project. (SPI will be approaching 1.0
+and all budgeted cost will be earned.)
+
+Table 8, IEAC Calculations
+5.2.15. EAC Reasonableness
+On a monthly basis, the CAM EAC should be validated for reasonableness and accuracy. Any significant
+changes must be analyzed and understood based on individual thresholds set by that program. This same
+validation is also performed whenever the Comprehensive EAC is updated. There are several tools one can
+use to validate the reasonableness of the EAC.
+
+5.2.15.1. To Complete Performance Index
+The “To Complete Performance Index (TCPI)” metric computes the future required cost efficiency needed to
+achieve a target goal. Based on the formula used, the target is either the EAC or BAC. The TCPI represents
+the future return on the dollar. The higher the TCPI, the greater the predicted efficiency required. The TCPI
+is compared to the cumulative CPI. When the delta between the TCPI and CPI is greater than ± 0.10, the CAM
+and PCE is alerted to review the EAC or BAC target to understand and explain the difference. The explanation
+must be documented in the Variance Analysis Report where one is required.
+The TCPI index formulas are shown in Table 9, To Complete Performance Index (TCPI).
+
+AP-354-06, R1
+
+Metric
+
+Name
+
+Equation
+
+TCPI EAC
+
+TCPI EAC
+
+= (BAC – EVcum)/(EAC – ACcum)
+
+TCPI BAC
+
+TCPI BAC
+
+= (BAC – EVcum)/(BAC – ACcum)
+
+Infrastructure and Capital Projects
+
+Page 22 of 36
+
+Analysis and Management Reporting
+
+Metric
+
+Name
+
+CPI to EAC (or BAC)
+
+CPI to TCPI delta
+(Subtract TCPI from cum CPI)
+
+Equation
+= CPIcum – TCPI
+
+Table 9, To Complete Performance Index (TCPI)
+For the CPI to EAC (or CPI to BAC) metric, the following inferences can be made to determine whether or not
+the current EAC or BAC is achievable given performance to date and future remaining work. These data
+points assume we are using the TCPI EAC formula.
+•
+
+If the TCPI is 0.10 or greater than the CPI, the EAC is overly optimistic (too low) and should be
+evaluated for validity and accuracy.
+
+•
+
+If the TCPI is -0.10 or less than the CPI, the EAC is overly pessimistic (too high) and should be evaluated
+for validity and accuracy.
+
+Figure 6, CPI to TCPI Chart below provides an example of the CPI to TCPI comparison and its utility in
+performance management analysis.
+
+Figure 6, CPI to TCPI Chart
+Through analysis of the CPI to TCPI data in the chart, the TCPI-EAC indicates that to achieve the EAC, every
+dollar expended in the future will have to earn 1.121 dollars of value. Since the CPI for performance to date
+is only 0.862, the EAC appears to be overly optimistic (too low). The TCPI subtracted from the CPI equals 0.260 indicating that efficiency on work remaining must improve by 26% to achieve the current EAC. The PM
+and CAM should adjust and correct the reported EAC, or justify the discrepancy in the VAR narrative.
+
+5.2.15.2. EAC Realism Chart
+Another reliable method to validate the monthly CAM EAC is to compare it to a variety of the IEAC forecast
+estimates. This comparison is commonly achieved in an EAC Realism Chart or in a similar tabular report. An
+example of the EAC Realism Chart is shown in Figure 7, EAC Realism Chart.
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 23 of 36
+
+Analysis and Management Reporting
+
+Figure 7, EAC Realism Chart
+5.2.16. EAC Range Estimates
+The official, contractor EAC is reported in column 15 of the IPMR each reporting period. However, the PM
+should also establish a range of EAC’s to provide greater assurance the final project cost projection on the
+IPMR is accurate. The EACs used for the IPMR should be the most accurate assessment of project
+performance while considering current and expected trends and assumptions. Three types of EAC’s are
+commonly considered in this process and appear in box 6 of the IPMR-1 report. The values for these range
+estimates are manually entered by the PCE in the cost tool.
+•
+
+Best Case – Lowest overall project cost that is based on the most favorable outcome of all risk
+assumptions and circumstances. This type of EAC is considered “unofficial” and would be used for
+informational purposes only. It can be a calculated IEAC.
+
+•
+
+Worst Case – Highest overall project cost that is based on the least favorable outcomes of all risk
+assumptions and circumstances. This type of EAC is also considered “unofficial” and would be used
+for informational purposes only. It can be a calculated IEAC.
+
+•
+
+Most Likely – This is the official EAC and takes precedence over the other two EAC types. This is the
+projected final cost that is considered the most realistic based on current performance trends and
+reasonable expectations regarding risk assumptions. It should equal the contractor EAC provided in
+column 15 of the CPR/IPMR Format1/2 Reports; however, if they do not match, any difference should
+be explained in a CPR/IPMR Format 5 variance report (or equivalent).
+
+5.2.17. Calculate Variances-at-Completion
+The Variance at Completion (VAC) is calculated by subtracting the EAC from the BAC (the total budget for the
+project minus the estimated total cost). This metric shows the PM and CAM whether the project scope of
+work remaining will finish under or over budget. A positive value indicates a favorable (underrun) position
+and a negative value indicates an unfavorable (overrun) condition. Formulas for the VAC are shown in Table
+10, Variance at Completion (VAC).
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 24 of 36
+
+Analysis and Management Reporting
+
+Acronym
+
+Name
+
+Equation
+
+VAC
+
+Variance at Completion
+
+= BAC – EAC
+
+VAC%
+
+Variance at Completion %
+
+= VAC / BAC
+
+Table 10, Variance at Completion (VAC)
+5.2.18. Analyze Significant Variances
+A key output of the EVMS performance reporting system is the Variance Analysis Report (VAR) or IPMR
+Format 5. Each reporting period, after variances are calculated, out-of-tolerance variances are analyzed using
+a “management by exception” methodology. The objective of variance analysis is to identify and determine
+the root cause(s) of cost and/or schedule performance deviating from the baseline plan beyond preestablished management thresholds. Additionally, variance analysis reporting ensures that management is
+alerted to significant cost and schedule variances to enable proactive decision making and corrective action.
+While reporting is typically performed at the CA level, it is important to note that performance at the WP
+level also needs to be analyzed in order to ensure a full understanding of the CA level variance.
+5.2.19. Variance Reporting Thresholds
+Cost and schedule variance thresholds are established by the PM, customer, or by negotiation between the
+two parties, so that only significant variances require analysis and reporting. Other factors affecting the
+threshold levels established include project size, risk, cost, and complexity.
+Typically, for EIA-748 compliant EVMS reporting requirements, the CA is the minimum VAR reporting level
+required.
+Thresholds are based on an absolute dollar value amounts (e.g., ±$100,000), on a variance percentage (e.g.,
+±10%), or both (and) the dollar and percentage value. Thresholds established using “and” mean both the
+dollar and percentage criteria must be met to trigger a VAR. The “or” criterion means at least one of the two
+criteria must be met to trigger a VAR. The “or” criterion is more restrictive than the “and” criterion, for
+example, there may be more VARs triggered for reporting.
+Two alternative threshold methods are technical criticality and “top ten.” Technical criticality analyzes all
+variances associated with technical work or critical activities that are most important to the project mission.
+The “top ten” approach analyzes variances based on absolute dollar and/or percentages, regardless of
+variance size.
+Table 11, Variance Analysis Thresholds provides a notional example of project variance analysis thresholds.
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 25 of 36
+
+Analysis and Management Reporting
+
+Variance Analysis Reporting Thresholds
+
+Current Period
+
++/- $50K and 15%
+
+Cumulative
+
++/- $100K and 10%
+
+Variance at Complete (VAC)
+
++/- $100K and 10%
+
+Table 11, Variance Analysis Thresholds
+5.2.20. Variance Analysis Reports
+A Variance Analysis Report (VAR) is prepared for each CA that exceeds a pre-determined internal threshold
+value (whether favorable or unfavorable). Written analysis for variances exceeding thresholds is required for
+all CAs with a current period or cumulative schedule, cost, or Variance At-Completion (VAC). The variance
+analysis is required to include an explanation of the nature and root cause of the variance, the impact on the
+CA, and any corrective actions to be taken, if necessary. Current period, cumulative to-date, and at
+completion periods variances are calculated for cost and schedule in the cost tool. The VAR should quantify
+and document the amount of the SV or CV attributed to each causal factor such that 80% or more of the total
+SV or CV (current period and inception to-date) have been identified. Significant anomalies at the WP level
+should also be reported and explained in CA VAR. Variance analysis is performed monthly and reported to
+project management and the customer in accordance with established project requirements.
+Variance analysis reports (IPMR Format 5) are generated at the end of each accounting period. VARs can be
+completed using a variety of tools and methods depending on the EVMS system implementation. Figure 8,
+Sample IPMR Format 5 is an example of the IPMR Format 5. There are three sections that are standard to
+EIA-748 VAR report formats.
+•
+
+Explanation of the Variance and Description of the Problem (root cause)
+
+•
+
+Impact
+
+•
+
+Forecasted Recovery and Corrective Action
+
+The following sections provide highlights for what type of information is contained in each of these areas of
+the VAR or IPMR Format 5. Refer to LANL EVMS training and Work Instruction (WI) documentation for further
+detail.
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 26 of 36
+
+Analysis and Management Reporting
+Classified
+
+1. CONTRACTOR
+a. NAME
+
+2. CONTRACT
+a. NAME
+
+Deltek
+
+SpaceShuttle
+
+CLASSIFICATION (When Filled In)
+INTEGRATED PROGRAM MANAGEMENT REPORT
+FORMAT 5 - Explanations and Problem Analysis
+3. PROGRAM
+a. NAME
+Space Shuttle
+
+b. LOCATION (Address and ZIP Code) b. NUMBER
+Herndon, Virginia
+
+b. PHASE
+
+453-587B4
+
+c. TYPE
+
+2015 / 11 / 01
+
+b. TO (YYYYMMDD)
+
+1
+
+d. SHARE RATIO c. EVMS ACCEPTANCE
+1:1
+NO
+
+Cost Plus
+
+PENDING UPDATE TO
+OMB No. 0704-0188
+4. REPORT PERIOD
+a. FROM (YYYYMMDD)
+
+X
+
+YES
+
+(YYYYMMDD)
+
+2014 / 06 / 12
+
+2015 / 11 / 30
+
+5. Evaluation
+
+1.1.1 Exterior
+Budget
+Current:
+Cumulative:
+
+Earned
+47,890
+279,727
+
+BAC
+At Complete:
+
+Actuals
+90,486
+203,094
+
+EAC
+350,823
+
+SV in $
+1,732
+131,676
+
+VAC in $
+140,416
+
+SV in %
+
+CV in $
+
+42,596
+
+89%
+
+-76,632
+
+VAC in %
+210,407
+
+-27%
+
+TCPI to BAC
+60%
+
+CV in %
+
+SPI
+
+CPI
+
+88,753
+
+98%
+
+1.89
+
+52.24
+
+71,418
+
+35%
+
+0.73
+
+1.54
+
+TCPI to EAC
+0.67
+
+16.90
+
+Explanation of Variance/Description of Problem:
+
+Impact:
+
+Corrective Action:
+
+Monthly Summary (to include technical causes of VARs, Impacts) and Corrective Action(s):
+
+Prepared by:
+
+Date:
+
+Approved by:
+
+Date:
+
+Figure 8, Sample IPMR Format 5
+
+5.2.20.1. Explanation of the Variance and Description of the Problem
+x
+
+Identify and address each variance by magnitude and type:
+o
+o
+o
+
+The $1M cumulative schedule variance is attributable to…
+The $1M cumulative cost variance is attributable to…
+The $100M VAC is due to….
+
+x
+
+Use clear statements and complete sentences.
+
+x
+
+Identify the Root Cause(s), not just the symptoms.
+
+x
+
+Be sure to discuss the primary and significant drivers, problems, and abnormal conditions causing
+the variances.
+
+x
+
+Be specific, not general.
+
+x
+
+Use the 5-Why’s Approach or fishbone diagrams to fully explain the root cause(s).
+
+x
+
+Use the VAR checklist (See Attachment 2, DOE VAR Checklist) and attach to the VAR. Note: The
+checklist is required for DOE O 413.3B projects and recommended as a best practice for other
+projects.
+
+x
+
+For cumulative variances, be sure to update or separate past or already stated root cause
+explanations from the most current information.
+
+x
+
+In the cost variance analysis, separate and quantify the variances by element of cost for labor,
+material, equipment, subcontracts, Other Direct Costs (ODCs). Use rate and usage variance
+calculations as necessary to quantify the variance by EOC. See Section 5.2.9, Cost Variance Analysis.
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 27 of 36
+
+Analysis and Management Reporting
+Figure 9, Sample Variance Explanations contains examples of leading statements for schedule and cost root
+cause explanations.
+
+Figure 9, Sample Variance Explanations
+
+5.2.20.2. Impact
+x
+
+Address impacts to the CA objectives for scope, cost, schedule, critical path, milestones, deliverables,
+and completion dates, as applicable.
+
+x
+
+If there are impacts to external schedules and deliverables, identify them.
+
+x
+
+If the variance is a result of risk mitigation or a trend, identify such and state the impact on the EAC
+and a schedule completion date.
+
+x
+
+If the EAC is impacted, quantify the impact. Cost overruns rarely, if ever, improve after 15%-20% of
+project completion.
+
+x
+
+Be realistic in impact statements, rather than overly optimistic.
+
+5.2.20.3. Forecasted Recovery and Corrective Action
+The goal of this section of the VAR is for the CAM to outline the corrective action(s) to resolve or mitigate
+the variance indicating what is to be done, when it should be completed, and by which performing
+organization (who). To document quality recovery or corrective action plans:
+x
+
+Use performance trends and metrics to forecast cost and schedule recovery dates.
+
+x
+
+Ensure corrective actions correlate to impacts.
+
+x
+
+Explain scope, cost, and schedule tradeoffs, if any.
+
+x
+
+State if cost/schedule impacts are irrecoverable or beyond one’s control and why.
+
+x
+
+Maintain a corrective action item log to resolution and closure.
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 28 of 36
+
+Analysis and Management Reporting
+x
+
+Document clear, concise, and informative corrective action statements. Avoid statements such
+as:
+o
+
+None required.
+
+o
+
+We will work harder.
+
+o
+
+We will make up for it downstream.
+
+o
+
+It will be resolved next fiscal year.
+
+5.2.21. Identify Variances Between Budgeted and Actual Indirect Costs
+Required only for capital, line-item projects under DOE O 413.3B with an EIA-748 compliant EVMS
+requirement.
+The objective of this requirement is to identify budget and actual indirect cost variances at the level and
+frequency needed by management for effective control, along with an understanding of the reasons for any
+significant variances.
+Indirect cost analysis compares budgeted versus actual indirect costs at the EOC and resource category level
+by charge number, WBS element, or functional organization.
+The calculations to determine indirect rate variances can be performed using data and reports from the
+Deltek Cobra® cost tool where budget, earned, and actual costs are integrated at the appropriate EOC and
+resource levels to separate direct from indirect cost.
+•
+
+See Section 5.2.9, Cost Variance Analysis for indirect (overhead) rate variance calculations.
+
+•
+
+Refer to AP-354-04, Accounting and AP-354-05 Indirect Cost
+
+5.2.22. Summarize Performance Data and Variances for Management Reporting
+Summarize project earned value performance data by the program WBS and OBS structures to support
+internal management and external customer reporting requirements. This information is normally
+submitted, if required, using the standard government IPMR reports formats 1 through 7. The IPMR reports
+are the primary means of documenting the ongoing communication between the contractor and the PM to
+report current period, cumulative-to-date, and at-completion cost and schedule performance. DOE and
+NNSA requirements for the IPMR are found in the IPMR Data Item Description (DID) DOE Version.
+The integrated program management report seven formats include:
+x
+
+Format 1 – Work Breakdown Structure
+
+x
+
+Format 2 – Organizational Elements
+
+x
+
+Format 3 – Baseline
+
+x
+
+Format 4 – Staffing (Hours or FTEs)
+
+x
+
+Format 5 – Explanations and Problem Analysis
+
+x
+
+Format 6 – The Integrated Master Schedule
+
+x
+
+Format 7 – Electronic History and Forecast File
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 29 of 36
+
+Analysis and Management Reporting
+The DOE IPMR DID describes in detail what must be included in each format. For EIA-748 compliant EVMS
+reporting requirements, any tailoring of the IPMR reporting requirements must be approved by the
+customer. Unless specified otherwise, external customer reporting requirements are typically submitted in
+electronic machine-readable formats. Internal LANL reporting may tailor the format and type of
+performance reporting differently than the IPMR standard based on project specific requirements and PC
+management direction.
+5.2.23. Generate Reports, Provide Access to and Distribute Performance Data
+The goal of performance reporting is to provide each level of management, both LANL and the customer, as
+appropriate, with the information required to exercise management control. Reporting should support early
+detection of project risks and problems affecting the accomplishment of technical, cost, and schedule
+objectives, but also communicate work accomplishment, schedule status, performance metrics, and forecast
+to completion data.
+When all inputs to the EVMS reporting system are complete, PCE generates and distributes the final cost and
+schedule performance reports and data according to a Monthly Business Rhythm Calendar. See Figure 2,
+Example Business Rhythm Calendar.
+In addition, the CAM, PM, and PCE may have Monthly Project Status Reporting, Quarterly Project Reviews,
+or other project review responsibilities. Customer and project specific reporting requirements should
+describe the format and content for these reports.
+
+5.2.23.1. Types of Reports
+Technology has afforded great advances in earned value performance reporting. Nearly all of EVMS status
+and performance metrics can now be accessible via web-based applications and dashboards rather than hard
+copy or emailed reports. The following is representative sampling of typical tabular and graphic report data
+that can be made available to the project team using the cost tool (Cobra) or EV analytics tool (Empower).
+Refer to customer reporting requirements and WIs for additional details and information on performance
+reporting procedures.
+x
+
+Tabular and Narrative
+
+AP-354-06, R1
+
+o
+
+IPMR
+
+o
+
+Time-phased PMB Reports (E.g., Control Account Plans)
+
+o
+
+Six and Twelve Period Summary Reports with all EV metrics
+
+o
+
+EV Data Quality Indicators (DQI) (Empower)
+
+o
+
+Schedule Health Assessments
+
+o
+
+Schedule Reports, Milestones, Critical Path, Summary Schedules
+
+o
+
+BCWS and ETC Volatility Reports
+
+o
+
+Element of Cost EV Metrics
+
+o
+
+VAR Narratives
+
+o
+
+Action Items
+
+o
+
+Executive Summary Reports
+
+Infrastructure and Capital Projects
+
+Page 30 of 36
+
+Analysis and Management Reporting
+x
+
+Charts and Graphics
+o
+
+Line Charts: Performance S-Curves, Efficiency Charts, Trend Charts, Moving Average Charts
+
+o
+
+Histogram and Bar Charts
+
+o
+
+Gauge Charts
+
+o
+
+Pie Charts and XY Scatter Charts
+
+5.2.24. Earned Value Data Quality Assurance (QA)
+LANL EIA-748 compliant EVMS implementations regularly perform earned value data quality and data
+anomaly checks in accordance with applicable NNSA, DOE OPM EPASOP, or WI procedures as required.
+Empower® is the official LANL earned value analytics reporting tool that has automated functionality to
+perform many of these checks.
+
+5.3.
+
+MANAGEMENT ANALYSIS AND CORRECTIVE ACTIONS
+
+Internal and external project management reviews must be conducted in accordance with the project's
+monthly business rhythm and/or customer reporting requirements. Reviews should include pertinent
+earned value performance data, including corrective actions, to ensure leadership and customer decisionmaking is based on reliable and accurate data.
+Corrective actions must be based on the results of the root cause analysis for the variance(s), address
+mitigation details, include assigned ownership, due date for closure, and actual closure dates. The
+corrective actions shall be documented in a corrective action log that is maintained current with each
+reporting cycle to ensure actions are driven to closure. When documenting corrective action plans in the
+Variance Analysis Report (VAR), the VAR shall include an assessment of risk, with mitigation steps, as well as
+the corrective action information from the corrective action log. Any variance where corrective action is
+not possible, an explanation as to why and the impact must also be included in the VAR. Any new risks
+identified shall also be documented in the project's risk register and continuously monitored per the
+project's risk management plan.
+Overall risk management and mitigation shall be performed in accordance with AP-350-204, Risk
+Management; however, either as part of the monthly business rhythm or comprehensive EAC, risks and
+opportunities shall be evaluated and updated as appropriate when an EAC is updated. Risk evaluation shall
+include cost, schedule, and technical risk, and, assess past, current, and future conditions. Risk(s) may not be
+incorporated into the EAC unless realized. Once realized it becomes an event and its respective cost and
+schedule impacts, with approval by the PM, must be included in the EAC. If during the EAC update, a risk
+with a high probability of occurrence has been identified, the PM may agree to allocate budget from MR to
+add the scope, cost, and schedule for the risk into the PMB through the baseline change process. Once the
+EAC and/or BAC have been updated based on the realized risk, the risk is closed.
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 31 of 36
+
+Analysis and Management Reporting
+6.0
+
+SCALABILITY AND TAILORING OPTIONS
+
+Scalability refers to the capacity to size or scale something in proportional dimensions. For example, one can
+“scale up” or “scale down” a particular system. Tailoring implies you are customizing or adapting something
+for a particular purpose or application. In tailoring Analysis and Management Reporting processes, it could
+mean you are modifying attributes and / or the rigor of the implementation requirements.
+Both scalability and tailoring can be used when implementing EVM based on requirements and/or
+management needs. Unless specified in advance by the customer requirements, scaling or tailoring of the
+requirements as described in this document must be negotiated and agreed to by the customer and LANL
+program / project management.
+Projects scale their EVMS implementation processes based upon customer requirements, project scope, size,
+risk, complexity, and management needs. Options for scaling program EVM requirements are shown in Table
+12, Scalability and Tailoring Options. Scaling and tailoring should be performed in accordance with the NDIA
+EVMS Scalability Guide referenced in Section 9.0, References.
+Total Project
+Cost (TPC)
+
+EVMS Requirement
+
+AP Scalability Options
+
+DOE O 413.3B Capital
+Asset Projects
+
+>= $100M
+
+Certified
+
+Intent of all requirements in AP must be met,
+tailoring allowed as applicable.
+
+DOE O 413.3B Capital
+Asset Projects
+
+>=$50M and
+<$100M
+
+EIA-748 Compliant
+
+Intent of all requirements in AP must be met.
+
+Weapons Programs
+ALDW & ALDWP
+LEPs and ALTs
+(NNSA Enhanced
+Management A)
+
+NA
+
+EIA-748 Compliant
+(Tailored)
+
+Intent of all requirements in AP must be met,
+except GL 24 – Analyze Indirect Cost Variances
+is not applicable. Tailoring allowed as
+applicable and approved for all other aspects
+of AP.
+
+All Other
+Programs/Projects
+
+NA
+
+Tailored
+
+Allowed
+
+Program Type
+
+Table 12, Scalability and Tailoring Options
+
+7.0
+
+EXCEPTIONS OR VARIANCE
+
+Form 2179, Request for Variance or Alternate Method, may be used to obtain exception or variance to this
+SD, as well as any variance to the APs. Approval for a specific project is not applicable or transferable to any
+other project.
+
+8.0
+
+ACRONYMS & ABBREVIATIONS
+Acronym
+
+Definition
+
+AC
+
+Actual Cost
+
+ACWP
+
+Actual Cost of Work Performed
+
+AKA
+
+Also Known As
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 32 of 36
+
+Analysis and Management Reporting
+Acronym
+
+Definition
+
+ALDCP
+
+Associate Laboratory Director Capital Projects
+
+ALDWP
+
+Associate Laboratory Director Weapons Programs
+
+BAC
+
+Budget at Completion
+
+BCWP
+
+Budgeted Cost of Work Performed
+
+BCWR
+
+Budgeted Cost of Work Remaining
+
+BCWS
+
+Budgeted Cost of Work Scheduled
+
+CA
+
+Control Account
+
+CAM
+
+Control Account Manager
+
+Cobra®
+
+Deltek Cobra, EVM cost tool
+
+CPI
+
+Cost Performance Index
+
+CPR
+
+Cost Performance Report
+
+CV
+
+Cost Variance
+
+DI
+
+Desktop Instruction
+
+DOE
+
+Department of Energy
+
+EOC
+
+Element of Cost
+
+EAC
+
+Estimate at Completion
+
+Empower®
+
+Encore Analytics Empower (EV analysis and reporting tool)
+
+ETC
+
+Estimate to Complete
+
+EVT
+
+Earned Value Technique
+
+EV
+
+Earned Value
+
+EVM
+
+Earned Value Management
+
+EVMS
+
+Earned Value Management System
+
+FTE
+
+Full Time Equivalent
+
+IEAC
+
+Independent EAC
+
+IMS
+
+Integrated Master Schedule
+
+IPMR
+
+Integrated Program Management Report
+
+LOE
+
+Level of Effort
+
+LRE
+
+Latest Revised Estimate
+
+NNSA
+
+National Nuclear Security Administration
+
+OBS
+
+Organization Breakdown Structure
+
+PARS
+
+Project Assessment and Reporting System (DOE)
+
+P6
+
+Oracle P6® (scheduling, critical path, and resource management software)
+
+PB
+
+Performance Baseline
+
+PF
+
+Performance Factor
+
+PC
+
+Project Controls
+
+PM
+
+Program Manager
+
+PMB
+
+Performance Measurement Baseline
+
+PP
+
+Planning Package
+
+PV
+
+Planned Value
+
+PV
+
+Price Variance
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 33 of 36
+
+Analysis and Management Reporting
+Acronym
+
+Definition
+
+RLS
+
+Resource Loaded Schedule
+
+SPI
+
+Schedule Performance Index
+
+SV
+
+Schedule Variance
+
+TAB
+
+Total Allocated Budget
+
+TCPI
+
+To Complete Performance Index
+
+TEC
+
+Total Estimated Cost
+
+TPC
+
+Total Project Cost
+
+UB
+
+Undistributed Budget
+
+VAC
+
+Variance at Completion
+
+WI
+
+Work Instruction
+
+WP
+
+Work Package
+
+WR
+
+Work Remaining (See BCWR)
+
+WBS
+
+Work Breakdown Structure
+
+9.0
+
+REFERENCES
+SD354, Earned Value Management System Description (EVMSD)
+AP-354-02, Planning and Scheduling
+AP-354-04, Accounting
+AP-354-05, Indirect Cost
+AP-354-09, Revisions and Data Maintenance
+DOE Office of Project Management (PM) EVMS Project Analysis Standard Operating Procedure (EPASOP)
+1.14.2020
+DOE Integrated Program Management Report (IPMR) Data Item Description
+National Defense Industrial Association (NDIA) EVMS Guideline Scalability Guide 1.29.2020
+
+10.0
+
+RECORDS
+
+Records generated in the course of performing this procedure must be maintained and managed in
+accordance with P1020-1, Laboratory Records Management.
+
+11.0
+
+APPENDICES
+
+12.0
+
+ATTACHMENTS
+
+Attachment A, DOE Gold Card
+Attachment 2, DOE VAR Checklist
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 34 of 36
+
+Analysis and Management Reporting
+
+Attachment 1, DOE Gold Card
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 35 of 36
+
+Analysis and Management Reporting
+
+Attachment 2, DOE VAR Checklist
+
+VAR Checklist with
+Explanations.xlsx
+
+AP-354-06, R1
+
+Infrastructure and Capital Projects
+
+Page 36 of 36
+
+

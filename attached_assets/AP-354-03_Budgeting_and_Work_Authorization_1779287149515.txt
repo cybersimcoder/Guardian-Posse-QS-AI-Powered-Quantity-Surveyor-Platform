@@ -1,0 +1,4012 @@
+DOCUMENT NUMBER:
+
+AP-354-03, R1
+
+EFFECTIVE DATE:
+
+08/07/2023
+
+SUPERSEDES:
+
+N/A
+
+INFRASTRUCTURE AND CAPITAL PROJECTS
+
+Title:
+
+Budgeting and Work Authorization
+
+Name
+
+Organization
+
+Doug Marbourg
+
+Date
+
+PMRCEVMS
+
+07/31/2023
+
+PC-DO
+
+08/04/2023
+
+Signature
+DOUGLAS MARBOURG
+(Affiliate)
+
+Digitally signed by DOUGLAS MARBOURG (Affiliate)
+DN: c=US, o=U.S. Government, ou=Department of Energy,
+0.9.2342.19200300.100.1.1=89001000462529, cn=DOUGLAS
+MARBOURG (Affiliate)
+Date: 2023.07.31 15:11:13 -06'00'
+
+MAXWELL HAMMOND
+(Affiliate)
+
+Digitally signed by MAXWELL
+HAMMOND (Affiliate)
+Date: 2023.08.04 13:47:21 -06'00'
+
+MAXWELL HAMMOND
+(Affiliate)
+
+Digitally signed by MAXWELL
+HAMMOND (Affiliate)
+Date: 2023.08.04 14:00:06 -06'00'
+
+David Teter
+
+Digitally signed by David Teter
+Date: 2023.08.07 17:39:03 -06'00'
+
+DOCUMENT SME/AUTHOR
+
+Maxwell Hammond
+DOCUMENT SME
+
+PMRC
+
+08/04/2023
+
+ALDICP
+
+08/07/2023
+
+David Pesiri
+OWNER/APPROVER
+
+Dave Teter
+ISSUING AUTHORITY
+
+CLASSIFICATION REVIEW
+ROSY REVIEWED – Vance Niles
+(Reviewed by)
+
+178598
+
+05/18/2023
+
+Unclassified
+
+(Z#)
+
+(Date)
+
+(Classification)
+
+Budgeting and Work Authorization
+
+REVISION RECORD
+Revision
+
+Date
+
+Summary
+
+0
+
+ϬϭͬϮϳͬϮϬϮ2
+
+Initial issuance.
+
+1
+
+0ϳ/Ϯϴ/2023
+
+Major revision: Removed “Apportioned Effort” and “Weighted Milestones” as
+EVTs/TLSMs; added clarifications for when QBDs are to be in place; added clarification
+for identification/segregation by “Element of Cost”; added references to SD354 for
+maximum work package durations; clarified durations as accounting periods vs days;
+updated EVT/TLSM Decision Trees; added clarification that QBDs are under
+configuration control.
+
+2
+
+00/00/0000
+
+Budgeting and Work Authorization
+
+TABLE OF CONTENTS
+1.0
+
+Purpose and Applicability.............................................................................................................5
+
+2.0
+
+Precautions and Limitations .........................................................................................................5
+
+3.0
+
+Requirements ..............................................................................................................................6
+
+4.0
+
+Roles and Responsibilities ............................................................................................................7
+
+5.0
+
+Budgeting and Work Authorization ..............................................................................................9
+5.1.
+
+Budgeting.............................................................................................................................. 11
+5.1.1.
+5.1.2.
+5.1.3.
+5.1.4.
+5.1.5.
+5.1.6.
+5.1.7.
+5.1.8.
+5.1.9.
+5.1.10.
+5.1.11.
+5.1.12.
+5.1.13.
+5.1.14.
+5.1.15.
+5.1.16.
+
+5.2.
+
+Budget Hierarchy ........................................................................................................11
+Total Project Cost or Performance Baseline ...............................................................12
+DOE/NNSA Contingency..............................................................................................12
+DOE/NNSA Other Direct Cost......................................................................................12
+Contract Price..............................................................................................................12
+Total Allocated Budget................................................................................................12
+Over Target Budget .....................................................................................................13
+Contract Budget Base/ Project Budget Base...............................................................13
+Negotiated Contract Cost............................................................................................13
+Authorized Unpriced Work .........................................................................................13
+Management Reserve .................................................................................................13
+Performance Measurement Baseline .........................................................................14
+Earned Value Techniques............................................................................................17
+Rolling Wave Planning.................................................................................................21
+Budget Versus Funds...................................................................................................22
+Budget Artifacts ..........................................................................................................23
+
+Work Authorization .............................................................................................................. 27
+5.2.1.
+5.2.2.
+5.2.3.
+
+Project Directive..........................................................................................................28
+Interim Work Authorization........................................................................................28
+Control Account Authorization ...................................................................................28
+
+6.0
+
+Scalability and Tailoring Options ................................................................................................30
+
+7.0
+
+Exceptions or Variance...............................................................................................................30
+
+8.0
+
+Acronyms And Abbreviations .....................................................................................................31
+
+9.0
+
+References .................................................................................................................................33
+
+10.0
+
+Records......................................................................................................................................33
+
+11.0
+
+Appendices ................................................................................................................................33
+
+12.0
+
+Attachments ..............................................................................................................................33
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 3 of 33
+
+Budgeting and Work Authorization
+
+LIST OF TABLES
+Table 1, EIA-748 Guidelines for Budgeting and Work Authorization................................................................ 5
+Table 2, LANL EVMS Requirements................................................................................................................... 6
+Table 3, Scalability Options............................................................................................................................. 30
+
+LIST OF FIGURES
+Figure 1, Budget and Work Authorization Process ......................................................................................... 10
+Figure 2, Budget Hierarchy ............................................................................................................................. 11
+Figure 3, EVMS Budget Element Hierarchy..................................................................................................... 12
+Figure 4, Time-phased PMB Relationship to the CBB ..................................................................................... 14
+Figure 5, Work Package EVT Guidance........................................................................................................... 19
+Figure 6, TLSM Guidance ................................................................................................................................ 20
+Figure 7, Rolling Wave Planning Concept....................................................................................................... 21
+Figure 8, Funding (BA) and Budget................................................................................................................. 23
+Figure 9, Example 1 CAP (Plan and Status Report) ......................................................................................... 24
+Figure 10, Example 2 CAP (COBRA) ................................................................................................................ 24
+Figure 11, Dollarized RAM Example................................................................................................................ 25
+Figure 12, Example CBB Log and Budget Reconciliation ................................................................................ 27
+Figure 13, Example Work Authorization Document ....................................................................................... 29
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 4 of 33
+
+Budgeting and Work Authorization
+1.0
+
+PURPOSE AND APPLICABILITY
+
+The purpose of this document is to describe the processes for Budgeting and Work Authorization for projects
+implementing earned value management in accordance with SD354 Earned Value Management System
+Description (EVMSD).
+This Administrative Procedure (AP) addresses EVMS requirements that meet the intent of the Electronic
+Industries Alliance (EIA)-748 guidelines for the Budgeting and Work Authorization processes. See Table 1,
+EIA-748 Guidelines for Budgeting and Work Authorization.
+Guideline
+
+Description
+
+8
+
+Establish the Performance Measurement Baseline
+
+9
+
+Authorize and Budget by Cost Element
+
+10
+
+Determine Discrete Work and Objective Measures
+
+11
+
+Sum WP/PP Budgets to CA
+
+12
+
+Level of Effort (LOE) Planning and Control
+
+14
+
+Identify MR and UB
+
+15
+
+Reconcile to Target Costs
+Table 1, EIA-748 Guidelines for Budgeting and Work Authorization
+
+2.0
+
+PRECAUTIONS AND LIMITATIONS
+
+This AP describes the Los Alamos National Laboratory (LANL) Budgeting and Work Authorization framework
+and methodology. The processes defined in this document are requirements for all LANL projects that must
+implement and maintain an EIA-748 compliant EVMS, unless an exception is noted. For all other LANL
+projects, these EVMS procedures can be scaled and tailored as described in Section 6.0, Scalability and
+Tailoring Options.
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 5 of 33
+
+Budgeting and Work Authorization
+3.0
+
+REQUIREMENTS
+
+A Department of Energy (DOE) certified EVMS shall be maintained and applied to capital asset acquisitions in
+excess of $100M (those subject to DOE Order (DOE O) 413.3B, Program & Project Management for the
+Acquisition of Capital Assets). For Life Extension Programs (LEP) and Alteration (ALT) weapons programs
+designated as Enhanced Management A by the National Nuclear Security Administration (NNSA) Defense
+Programs (DP) Program Execution Guide (PEI), tailored compliance in meeting the intent of the EIA-748
+guidelines is required.
+For other LANL projects, tailored or scaled compliance to EIA-748 shall be a risk and opportunity-based
+determination by the cognizant Associate Laboratory Director (ALD and the assigned Program Manager (PM)
+and in accordance with customer requirements. See Table 2, LANL EVMS Requirements.
+
+Project Type
+
+Total
+Project
+Cost (TPC)
+
+EVMS
+Requirements
+
+Government
+Compliance
+Authority and
+Requirements
+Criteria
+
+DOE O 413.3B Capital
+Asset Projects
+
+>= $100M
+
+Certified
+
+DOE PM-30/ECRSOP,
+Appendix A CAG
+
+All
+
+DOE O 413.3B Capital
+Asset Projects
+
+>=$50M and
+<$100M
+
+EIA-748 Compliant
+
+DOE PM-30/ECRSOP,
+Appendix A CAG
+
+All
+
+Administrative
+Procedure
+(AP)
+Requirements
+
+Weapons Programs, ALDW
+and ALDWP, LEPs and ALTs
+(NNSA Enhanced
+Management “A”)
+ALDWP Equipment and
+Programmatic Projects
+
+NA
+
+EIA-748 Compliant
+
+NNSA FPO EVMS
+Requirements
+
+Tailored
+
+NA
+
+EIA-748 Compliant
+
+NA
+
+Tailored
+
+Other/Small Projects
+
+NA
+
+EIA-748 Compliant
+
+NA
+
+Tailored
+
+Firm Fixed Price, T&M,
+Level-of-Effort, and
+Fiscal Year Planned
+Projects
+
+NA
+
+None
+
+NA
+
+Tailored
+
+Table 2, LANL EVMS Requirements
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 6 of 33
+
+Budgeting and Work Authorization
+
+4.0
+
+ROLES AND RESPONSIBILITIES
+Responsible Role
+
+Action
+x
+
+Works with the PM to establish and approve the Total Project Cost (TPC) and the
+Contract Budget Base (CBB) plus any incentive fees.
+
+x
+
+Manages TPC, including authorization of new work scope, suspension of work
+scope, or termination of work scope, including allocation of contingency budgets
+to the contractors.
+
+x
+
+Provides written direction to as authorization to initiate a project and begin
+collecting costs in the accounting system.
+
+x
+
+The Project Controls Group Leader is responsible for developing, revising, and
+implementing this process.
+
+x
+
+Annually, ensures that this procedure is reviewed for adequacy and compliance
+with procedure SD354, Earned Value Management System Description (EVMSD)
+requirements. Completion of the annual review shall be documented in the
+System Surveillance Officer’s (SSO) annual report.
+
+x
+
+The PM authorizes the initial work scope, schedule, and budget through issuing
+the project directive and providing an interim authorization to the project
+team.
+
+Customer
+
+Project Controls Group
+Leader
+
+Program Manager (PM)
+
+x
+
+Establishes the MR budget target for planning purposes.
+
+x
+
+Reviews and approves the Work Authorization Document (WAD) and the
+Control Account Plan (CAP).
+
+x
+
+Signs and maintains current the WAD document as authorization of the CAM to
+manage a defined work scope within the budget and agreed-upon period of
+performance.
+
+x
+
+Understands the budget hierarchy components.
+
+x
+
+A functional manager who supports their assigned CAMs in the technical,
+schedule and budget planning process. Applicable to DOE O 413.3B, Program &
+Project Management for the Acquisition of Capital Assets or similar agency
+requirement
+
+x
+
+Ensures CAs are manageable subdivisions of the total effort, the WP duration is
+consistent with the work to be performed, and the Earned Value Technique
+(EVT) used will accurately measures performance. Review rules of performance
+credit per functional procedures.
+
+x
+
+Reviews the proposed CAP, including schedules and detail resource
+requirements, with the CAM to ensure planning reflects the actual way in
+which work is expected to be accomplished, and that appropriate staffing and
+other resource requirements are identified to complete the work scope in the
+scheduled timeframe; concur with the CAM's detail planning by initialing the
+first page of the CAP.
+
+Responsible Line Manager
+(RLM)
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 7 of 33
+
+Budgeting and Work Authorization
+
+Responsible Role
+
+Control Account Manager
+(CAM)
+
+AP-354-03, R1
+
+Action
+x
+
+Organizes and subdivides the Control Account (CA) effort into Work Packages
+(WP) for detail planning of work scope in the near future and Planning Packages
+(PPs) for summary planning or work scope in the more distant future using
+rolling wave planning.
+
+x
+
+Converts PPs into WPs in sufficient time to avoid violation of freeze period
+requirements.
+
+x
+
+Segregates Level of Effort (LOE) from discretely measurable effort; uses Figure
+5, Work Package EVT Guidance to correctly determine the EVT for the WPs and
+proper assignment to discrete activities in the Integrated Master Schedule
+(IMS).
+
+x
+
+Determine the WP level EVT
+
+x
+
+Establishes objective performance measurement criteria (i.e., rules of
+performance) for each activity assigned a Task Level Statusing Method (TLSM).
+
+x
+
+Documents Quantifiable Backup Data (QBD), ensures QBD is in place prior to
+the start of work and placed under configuration control.
+
+x
+
+Creates and maintains the CAM Notebook (as required by project)
+
+x
+
+Documents appropriate detailed criteria and duration for completion of
+technical objectives and the budget associated with each before work begins
+on a WP.
+
+x
+
+Ensures baseline changes are controlled once the baseline budget has been
+established.
+
+x
+
+Reviews the proposed CAP including schedules and detail resource
+requirements, with the RLM to ensure appropriate commitment to work
+sequences, staffing and other resource requirements.
+
+x
+
+Requests cost codes to be opened in the accounting system.
+
+x
+
+Maintains an up to-date and signed WAD incorporating all approved changes,
+consistent with the approved CA work scope, schedule, and Element of Cost
+(EOC) budgets.
+
+x
+
+Understands the budget hierarchy components.
+
+Infrastructure and Capital Projects
+
+Page 8 of 33
+
+Budgeting and Work Authorization
+
+Responsible Role
+
+Action
+x
+
+Responsible for implementing and administering the budget and work
+authorization processes and tools on the project in support of the PM, CAM,
+and other project stakeholders, as documented in this AP.
+
+x
+
+Assists the CAMs in developing, documenting and maintaining detail planning;
+ensure the planning correlates to the approved WBS work scope, baseline
+schedule, element of cost structure, and is consistent with approved funding.
+
+x
+
+Enters CAM developed planning into the scheduling tool and the cost tool;
+maintains accurate and up to-date schedule, budget, and cost baseline and
+status in the scheduling and cost tools.
+
+x
+
+Ensures accurate and reconcilable cost, schedule and budget integration across
+all aspects of the project baseline.
+
+x
+
+Ensures EVMS data is integrated between the cost and schedule tools:
+
+Project Controls Engineer
+(PCE)
+
+5.0
+
+o
+
+Work scope for CA is consistent with approved parent WBS Dictionary
+(WBSD) work scope.
+
+o
+
+WPs and PPs represent the entire CA work scope.
+
+o
+
+WPs and PPs are distinguishable from each other and have appropriate
+completion criteria.
+
+o
+
+WPs and PPs are scheduled in sufficient detail with appropriate duration to
+accurately trace efforts among CAs.
+
+o
+
+WP and PP budgets are organized into EOCs and appropriate indirect rates
+are applied.
+
+o
+
+WP and PP budgets are time-phased in monthly increments according to
+the approved financial periods for forward planning.
+
+o
+
+Time-phased budgets for each WP and PP occur within the period of
+performance defined by the IMS or LOE planning horizon for the respective
+WP and PP.
+
+o
+
+Sum of all WP and PP time-phased budgets is equal to the WP and PP total
+budgets.
+
+o
+
+Sum of all WP and PP budgets (monthly and total) is equal to the approved
+CA budget.
+
+x
+
+Ensures data traceability between WBS, baseline IMS, CAP, and WAD; updates
+all artifacts for approved changes.
+
+x
+
+Prepares the CAP and WAD documents for CAM and PM signatures; maintains
+the historical archive of all signed WADs and CAPs.
+
+x
+
+Updates the dollarized RAM to reflect the correct CA budgets.
+
+x
+
+Assigns and issues one or more cost codes to the performing organizations;
+ensures valid use of cost codes; facilitates correction of invalid charges.
+
+x
+
+Updates and maintains the CBB log to reflect the impact of approved initial and
+subsequent budget authorization activity; ensures the sum of all distributed
+budgets, UB, and MR equals the CBB and reconciles to Total Allocated Budget
+(TAB)
+
+BUDGETING AND WORK AUTHORIZATION
+
+Establishing project budgets and work authorization is required for all LANL projects prior to the start of scope
+execution and incurring of costs. It is one of the most important steps in implementing a performance
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 9 of 33
+
+Budgeting and Work Authorization
+
+measurement system. The budget and work authorization processes may be tailored in its application based
+on project and customer requirements for weapons programs. Refer to Section 6.0, Scalability and Tailoring
+Options for additional guidance on tailoring.
+The budget is an estimate of the planned cost to complete an activity or project for a specified amount of
+time. Work authorization is the management process involved in assigning scope, budget, and schedule to
+the individual responsible for each activity; and approving and controlling the work from the project level
+down to the Control Account (CA) and Work Package (WP) level. The concept of work authorization
+represents a bilateral commitment to perform and manage the work within the agreed upon budget and
+schedule. Planning and scheduling the project work provides the basis for developing time-phased budgets
+and work authorizations.
+The Control Account Manager (CAM) and Project Controls Engineer (PCE) have the primary responsibility for
+establishing and maintaining the budgets for all authorized work in the EVMS. Using the WBS as the
+framework, detailed budgets are established and authorized with separate identification of Elements of Cost
+(EOCs) (i.e., labor, material/equipment, services/ subcontracts, Other Direct Costs (ODC) and indirect costs).
+The budgeting and work authorization process is continuous throughout the life of the project. This process
+begins after planning and scheduling is complete and occurs as part of establishing the Performance
+Measurement Baseline (PMB). Figure 1, Budget and Work Authorization Process summarizes the budget and
+work authorization process flow.
+Validate
+Budget Allocation
+
+WBS
+OBS
+RAM
+
+Organization,
+Planning and
+Scheduling
+
+IMS
+
+CAP
+
+Dollarized RAM
+
+Establish
+PMB
+
+CBB Log
+
+Establish
+Charge Number
+
+Start
+Work
+
+WAD
+
+BOE
+
+Establish
+MR
+Revisions
+and Data
+Maintenance
+
+Analysis and
+Management
+Reporting
+
+Figure 1, Budget and Work Authorization Process
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 10 of 33
+
+Budgeting and Work Authorization
+5.1. BUDGETING
+The purpose of budgeting in the Earned Value Management System (EVMS) is to establish the baseline plan
+to measure and control the work on the project to accomplish technical, schedule, and cost objectives. Initial
+budgets are determined using the Basis of Estimates (BOE) provided by the functional organizations during
+the project baseline development phase. As work is progressively defined in greater detail, budgets for
+planned and scheduled work shall be assigned to the Control Account Managers (CAMs) in accordance with
+the Responsibility Assignment Matrix (RAM).
+Budgets for the Control Account (CA), Work Package (WP), Planning Package (PP) and Summary Level
+Planning Package (SLPP) may be stated either in dollars, labor hours, or other measurable units and shall be
+identifiable by EOC as described in Section 5.1.12, Performance Measurement Baseline. In general, the
+budgeting system shall provide for:
+x
+
+Allocation of direct budgets to the organizations responsible for performing the work scope identified
+in the Work Breakdown Structure (WBS) elements,
+
+x
+
+Allocation of indirect budgets to specific organizations having responsibility for controlling indirect
+costs,
+
+x
+
+Separate identification of any Management Reserve (MR) budget and Undistributed Budget (UB), as
+applicable,
+
+x
+
+The total of direct and indirect budgets, including MR and UB, summarizing to the current negotiated
+contract cost, plus the estimated cost of Authorized Unpriced Work (AUW).
+
+5.1.1. Budget Hierarchy
+Budgeting is the process of distributing or allocating cost targets to segments of work and by designated
+purpose. Strict budget element relationships must always exist to assure that the sum of the parts is equal
+to the whole. The common standard for the budget elements as defined in the EIA-748 Standard for EVMS
+is illustrated in Figure 2, Budget Hierarchy.
+
+Figure 2, Budget Hierarchy
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 11 of 33
+
+Budgeting and Work Authorization
+
+The CBB/PBB portion of the budget element hierarchy represents the value of all authorized work managed
+in the EVMS. Figure 3, EVMS Budget Element Hierarchy depicts the detail summations of distributed
+budgets that define the time-phased (PMB), undistributed budget, and management reserve, which
+reconcile to the CBB.
+
+Figure 3, EVMS Budget Element Hierarchy
+5.1.2. Total Project Cost or Performance Baseline
+The Total Project Cost (TPC) or Performance Baseline (PB) is the sum of the contractor’s PMB + MR +
+Profit/Fee + DOE held Contingency + DOE ODC. The TPC is the level at which the DOE/NNSA tracks and
+manages the program. The TPC also reflects DOE’s commitment to Congress.
+5.1.3. DOE/NNSA Contingency
+DOE/NNSA contingency is developed to address risks not covered by contractor contingencies. These include
+any additional scope required to meet the Key Performance Parameters (KPP), risk events defined as outside
+the contractor’s scope, and funding for potential contractor overruns. Contingency is both funds and budget
+authority designated and set aside by DOE/NNSA to cover these contingencies which are not part of the CBB.
+DOE/NNSA approval through the change control process is required for use of contingency budget.
+5.1.4. DOE/NNSA Other Direct Cost
+DOE and NNSA Other Direct Costs (ODCs) are non-contractor costs that are needed for the project, such as
+government staffing, government furnished services and administration, items and equipment, taxes, etc.
+5.1.5. Contract Price
+The contract price (CP) includes the CBB plus any profit/fee associated with the contract. The customer issues
+budget authority equivalent to the contract price via the project budget authorization process.
+5.1.6. Total Allocated Budget
+The Total Allocated Budget (TAB) is the sum of all budgets allocated to the contract. The TAB normally
+reconciles directly to the CBB. In the unusual situation where an Over Target Budget (OTB) and revised TPC
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 12 of 33
+
+Budgeting and Work Authorization
+
+is authorized by the DOE customer (specific to projects under DOE 413.3B only), the TAB would equal the
+CBB plus any recognized OTB.
+5.1.7. Over Target Budget
+An Over Target Budget (OTB) is implemented when there is a requirement for a comprehensive replanning
+of the remaining work in the PMB resulting in a total budget (and schedule) that exceeds the desired or
+contractual objectives of the project. A cost overrun that results in an OTB establishes a new baseline for the
+project that includes the sum of the CBB plus the OTB. Approval of an OTB would be specific to DOE O 413.3B,
+Program & Project Management for the Acquisition of Capital Assets of TPC >=$50M. The requirements for
+implementing an OTB are described in AP-354-09, Revisions and Data Maintenance.
+5.1.8. Contract Budget Base/ Project Budget Base
+The Contract Budget Base (CBB), or Project Budget Base (PBB) is the sum of the Negotiated Contract Cost
+(NCC) plus the estimated cost of AUW. This represents the sum of the PMB plus MR. The CBB can only be
+changed through the formal baseline change control process.
+5.1.9. Negotiated Contract Cost
+The Negotiated Contract Cost (NCC) is the cost negotiated and authorized for the project. It does not contain
+profit or fee, nor does it include the estimated value of any undefinitized change orders known as Authorized
+Unpriced Work (AUW). The NCC is sometimes referred to as the contract target cost.
+5.1.10. Authorized Unpriced Work
+AUW represents a contract scope change which has been directed by the customer, but has not yet been
+fully negotiated or definitized. It typically includes a Not-to-Exceed (NTE) scope and value, excluding fee or
+profit. Notification of AUW from the customer enables the contractor to proceed with work while the scope,
+schedule, and budget are negotiated. Verbal DOE/NNSA or contracting officer direction is not sufficient
+authority to start work or incur costs. Verbal direction must be followed by written authorization and BA
+limit (i.e., NTE scope and value) until negotiations are complete. See Figure 12, Example CBB Log and Budget
+Reconciliation transaction example.
+AUW is tracked in the CBB Log and allocated to the PMB through the change control process. As the AUW is
+negotiated and approved in the CBB, the AUW budget decrements in the CBB Log and eventually reverts to
+zero becoming part of the NCC.
+5.1.11. Management Reserve
+Management Reserve (MR) is an amount of the CBB withheld for management control purposes rather than
+designated for the accomplishment of a specific task or set of tasks. MR is not part of the PMB, but setup
+and used for unforeseen in-scope cost growth and risk impacts associated with the project. The amount of
+MR set aside is based on a process of risk identification, impact and probability quantification, a Monte Carlo
+Schedule Risk Simulation, or can be derived as a percentage of the total project budget. See AP-354-02 –
+Planning and Scheduling and AP-354-10 – Risk Management. The MR budget is established for uncertainties,
+unforeseen conditions, and risk events that are referred to as “known unknowns.” As such, MR is a part of
+the original intended scope of work. MR is not to be used as a financial reserve, to cover cost overruns due
+to poor planning or poor productivity, and is not used for new scope. See AP-354-09 – Revisions and Data
+Maintenance for allowable and unallowable uses of MR. During project execution, allocation of MR to and
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 13 of 33
+
+Budgeting and Work Authorization
+
+from the PMB requires the use of a Baseline Change Proposal (BCP), and it is logged and tracked in the CBB
+log.
+Only the PM has authority and control over the discretionary use of MR budget, unless otherwise limited or
+specified by customer requirements. Additionally, any established MR on a project may or may not be funded
+(i.e., have budget authority) for a given fiscal year.
+5.1.12. Performance Measurement Baseline
+The Performance Measurement Baseline (PMB) represents the time-phased integration of cost, scope, and
+schedule. It forms the budget plan that is used to measure project performance. The PMB includes all
+distributed budgets assigned to Control Accounts (CAs) or Summary Level Planning Packages (SLPPs), if any,
+and Undistributed Budget (UB); it does not include Management Reserve (MR). The “at-completion” value
+of the time-phased budget is known as Budget At-Completion (BAC) which is the total authorized budget for
+executing the scope of work, including the UB. MR and Profit/Fee are not included in the BAC. Figure 4,
+Time-phased PMB Relationship to the CBB displays graphically the relationship of the PMB and budget
+hierarchy components described in the preceding sections. Note: UB and MR are not time-phased, but
+represented at the end of the graph above the cumulative PMB line.
+
+Figure 4, Time-phased PMB Relationship to the CBB
+The time-phased budget distribution of the PMB is accomplished through establishment of time-phased
+resources within CAs and SLPPs in the Integrated Master Schedule (IMS). See AP-354-02 – Planning and
+Scheduling. Budgets are estimated and resources assigned to work packages and identifiable by Element of
+Cost (EOC) for labor, material, independent subcontracts, services, and ODCs.
+Budgeted costs are derived from budgeted labor hours (or non-labor budgeted units) multiplied by the most
+current forward pricing rates in the IMS Master Resource Dictionary (MRD). The MRD rates are fully
+burdened (i.e., direct and indirect) costs including escalation. The cost tool calculates the budgeted cost from
+the time-phased budgeted labor hours or non-labor units received from the IMS at the resource level,
+including segregation of direct from indirect costs in the PMB. The cost tool maintains the official PMB and
+is the source for EVMS performance reporting. Prior to establishing the PMB, validation should be performed
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 14 of 33
+
+Budgeting and Work Authorization
+
+to ensure the PMB is equal to the sum of the CA budgets plus the sum of the SLPP budgets and the sum of
+the budget allocated to UB. (See Section 5.1.1, Budget Hierarchy).
+
+5.1.12.1. Distributed Budget
+Distributed budgets are budgets that are allocated to CAMs to perform defined effort. The portion of the
+PMB not held in Undistributed Budget (UB) is the distributed budget. The distributed budget is applied to
+CAs where work is further defined as WPs, PPs, or in SLPPs. Distributed budgets must be time-phased by
+fiscal accounting month.
+
+5.1.12.2. Control Accounts
+As described in AP-354-01, Project Organization, the intersection of the WBS and the Organization
+Breakdown Structure (OBS) is called the Control Account (CA). The CA has a specified scope of work, a
+detailed schedule, and a time-phased budget. Capital Asset projects shall be substantiated with a Basis of
+Estimate (BOE) for each CA, Work Package (WP) and Planning Packages (PP). The CA is a management control
+point at which budgets (i.e., resource plans) and actual costs are accumulated and compared to earned value
+for management control purposes. A CA is a natural management point for planning and control, since it
+represents the work assigned to one responsible organizational element (or work team) for a single project
+WBS element. The sum of the budgets distributed to WPs and PPs must equal the sum of the CA allocated
+budget.
+
+5.1.12.3. Work Packages
+The Work Package (WP) is a natural subdivision of a CA. A WP is the point at which work is planned, progress
+is measured, and earned value is assessed. As performance is earned differently, independent subcontracts
+and “High-dollar Value” (HDV) and “Critical Item” (CI) material are planned separately from other EOCs in
+dedicated WPs.
+A work package has the following characteristics:
+x
+
+It represents units of work at levels where work is performed.
+
+x
+
+It represents an activity, or group of activities that are a distinguishable subdivision of the WP with
+each activity having mutually exclusive scope and a unique title/ID in the Integrated Master Schedule
+(IMS).
+
+x
+
+It must have a minimum of one unique charge code assigned to collect ACWP.
+
+x
+
+It is clearly distinguishable from all other work packages and may consist of a single activity or
+multiple activities from the resource loaded schedule.
+
+x
+
+It is assignable to a single organizational element.
+
+x
+
+It has scheduled start and completion dates, and possibly intermediate or interim milestones that
+are representative of physical accomplishment.
+
+x
+
+It has a budget expressed in dollars, work hours, or other measurable units.
+
+x
+
+Its baseline duration is limited to a relatively short span of time (two fiscal accounting months) or is
+subdivided by discrete value milestones to facilitate the objective measurement of work performed
+and does not exceed 6 fiscal accounting months. Reference SD354, Section 5.16, Work Packages and
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 15 of 33
+
+Budgeting and Work Authorization
+
+AP-354-02, Section 5.3.5, Activities, Activity Durations for work package and activity baseline
+duration parameters.
+x
+
+It has a single Earned Value Technique (EVT) for earning value.
+
+x
+
+Each IMS activity assigned to a discrete WP will have a TLSM assigned.
+
+x
+
+It has budgeted cost identifiable by EOC(EOC).
+
+x
+
+WPs for services effort is consistent with and reconcilable to subcontract project plans
+
+x
+
+The sum of work package budgets (plus planning packages), equals the control account budget.
+
+5.1.12.4. Planning Package
+If far-term effort in a CA cannot be subdivided into detailed WPs, it may be identified and summarized in
+Planning Packages (PPs) for baseline control purposes. The budget for a PP is identified specifically to the
+work that is intended, is time-phased to the extent possible, and has controls which prevent its use in
+performance of other work. As with WPs, independent subcontracts and HDV/CI material may not be
+comingled in a PP with other EOCs. Eventually, all work in PPs will be planned to the appropriate level of
+detail in WPs before that work commences. A PP does not earn value or receive actual costs.
+Conversion from a PP to a WP occurs based on the project’s rolling wave period (see Section 5.1.14, Rolling
+Wave Planning); however, conversion must occur ahead of the freeze period before work is scheduled or
+forecasted to begin. Conversion must include the development of QBD(s), when applicable based on the WP
+duration and EVT/TLSM. Reference AP-354-09, Revisions and Data Maintenance, for additional guidance on
+freeze periods and converting PPs to WPs. If it is not practical to detail the entire PP because of unknowns,
+the scope, schedule, and budget remaining in the PP are adjusted accordingly and rescheduled to complete
+within the CA’s baseline period of performance. Conversion of multiple PPs into WPs may be consolidated
+into a single BCP with backup at the PP/WP EOC level of detail.
+PPs must be converted to WPs ahead of the freeze period before work is scheduled or forecasted to begin.
+
+5.1.12.5. Summary Level Planning Package
+The Summary Level Planning Package (SLPP) is an aggregation of work for far-term efforts, not yet identified
+to the CA level, but assigned to a higher level in the WBS (and is, therefore, not UB). As with PPs and WPs,
+HDV/CI material and independent subcontracts may not be comingled in the same SLPP. This scope is
+managed at the Program Manager level until planned into CAs. These efforts have work scope, budget, a
+period of performance, and are planned in CAs as soon as practicable. The budgets in a SLPP must be planned
+consistent with upper-level milestones and time-phased by fiscal accounting month.
+SLPPs must be converted to WPs prior to the start of the work. Conversion occurs based on the project’s
+rolling wave period (see Section 5.1.14, Rolling Wave Planning) and the freeze period, but no less than one
+accounting month prior to the start of work. Reference AP-354-09, Revisions and Data Maintenance, for
+additional guidance on freeze periods and converting SLPPs to WPs. If it is not practical to detail the entire
+PP because of unknowns, the scope, schedule, and budget remaining in the PP are adjusted accordingly and
+rescheduled to complete within the CA’s baseline period of performance. Conversion of multiple SLPPs into
+WPs may be consolidated into a single BCP with backup at the PP/WP EOC level of detail.
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 16 of 33
+
+Budgeting and Work Authorization
+
+5.1.12.6. Undistributed Budget
+Undistributed Budget (UB) is the budget and its associated Statement of Work (SOW) in the PMB for work
+not yet definable to the lowest level of the WBS. At the time of project authorization or when baseline
+changes are made, all or part of the PMB may not be readily defined to the lowest level of the WBS or
+organizational elements required for detailed planning. UB provides a transitory budget until the detailed
+budgets are authorized and distributed to the CAM for planning and time-phasing in CAs. For projects with
+formal IPMR/CPR reporting requirements, content of UB and changes in the reporting period shall be
+described in Format 5. The purpose and characteristics of UB include:
+x
+x
+x
+x
+x
+x
+x
+x
+x
+
+x
+
+UB is a temporary PMB holding account for scope and budget not yet distributed to CAs.
+UB is used to maintain visibility of scope and budget until a change action is complete or until scope
+and budget are distributed to CAs.
+UB is used as a means of accounting for recent scope and budget changes (e.g., AUW directed
+changes).
+UB should be distributed to CAs within two fiscal accounting months or once scope/budget are
+negotiated.
+Balances maintained in UB longer than two fiscal accounting months must be approved by the
+customer.
+UB is not time-phased in the PMB and not allocated to a WBS.
+UB has a SOW and is tied to its intended scope.
+UB cannot be consumed nor scope performed unless distributed to a CA via an approved baseline
+change.
+UB is used as temporary holding account for scope and budget removed from a CA due to a StopWork Order (SWO) or for scope no longer to be performed until the customer directs the contractor
+for disposition of the budget. UB is not MR and can only be moved to MR if its associated scope is
+eliminated and the DOE / NNSA approves.
+o UB associated with cancelled scope may be returned to DOE / NNSA Contingency, including the
+potential for a corresponding reduction in allocated budget authority (i.e., funding) depending
+on customer disposition of the change.
+UB is tracked and traceable to the CBB log.
+
+5.1.13. Earned Value Techniques
+Key to performance measurement is selecting the appropriate Earned Value Technique (EVT) for each WP.
+The selection of the EVT depends on the end-product, technical performance goal, or service to be
+measured. It is the CAM’s responsibility, with guidance from the PCE, to select the appropriate EVT. Once
+selected, this EVT will be used to report status in the EVMS reporting system.
+A WP may only be assigned a single EVT and it implies that all activities in the WP utilize the same EVT for
+earning value during status updates. EVTs are categorized as either “Discrete” or “LOE.” Each IMS activity
+assigned to a WP will have a “Task Level Statusing Method” (TLSM). The TLSM assigned is commensurate
+with the EVT selected for the WP. Figure 5, Work Package EVT Guidance provides guidance on selecting the
+EVT and Figure 6, TLSM Guidance provides guidance for selecting the TLSM.
+1. Discrete WPs– Encompass one or more activities which are quantifiable to individual work products
+or predetermined tangible measurement. There are different types of discrete effort EVTs/TLSMs:
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 17 of 33
+
+Budgeting and Work Authorization
+
+a. Physical Percent Complete: This method is based on predetermined documented completion
+criteria known as Quantifiable Backup Data [QBD]). This EVT/TLSM can be used on discrete WPs
+longer than two fiscal accounting months in duration, but QBD is required. Reference SD354,
+Section 5.16, Work Packages and AP-354-02, Section 5.3.5, Activities, Activity Durations for work
+package and activity baseline duration parameters.
+b. 0-100: This method is used for discrete WPs only one fiscal accounting month in duration. This
+is a milestone based EVT/TLSM, as you do not record any earned value (Budgeted Cost of Work
+Performed [BCWP]) until the task is complete, regardless of progress.
+c. 50-50: This method is used for discrete WPs only two fiscal accounting months in duration. This
+EVT/TLSM recognizes 50% of value when the task is started and 50% when completed.
+d. Units Complete and Equivalent Units – This EVT/TLSM is a status method used when physical
+counts of products or completed outputs are the measurement of completion, such as cubic
+yards of concrete, lineal feet of pipe, and feet of cable. Objective performance measurement
+data (e.g., QBD) is maintained in the CAM Notebook to define progress to be earned for units
+completed
+2. Level of Effort (LOE) – LOE activities do not produce tangible outcomes or products that can be
+measured objectively and are typically supportive in nature. These activities consume resources and
+are included in the PMB in the cost tool for performance measurement, however, depending on
+individual project tailoring, may not be required to be included in the baseline or forecast schedule,
+since LOE activities do not drive discrete activities, nor shall they ever be on the critical path. Earned
+value for LOE WPs is automatically credited with the passage of time; therefore, LOE WPs will never
+have a schedule variance. However, LOE WPs may have a cost variance.
+As LOE scope yields little value into evaluating actual project performance, its use must be minimized
+and controlled by the PM and CAM as much as possible given consideration of the performing
+organization and type of scope. The use of LOE as an EVT should be predicated on the nature of the
+work (i.e., purely supportive versus yielding a deliverable) rather than imposing a specific threshold
+that cannot be exceeded. When planning and budgeting LOE scope, the following requirements
+apply:
+x
+
+It must be held to the lowest level practical (as a percentage of the overall project total budget).
+
+x
+
+It must be segregated and isolated from discrete effort in distinct WPs.
+
+x
+
+It must be evaluated separately from discrete WPs.
+
+x
+
+It is planned and time-phased in accordance with the discrete scope it supports.
+
+x
+
+LOE budgets are substantiated and planned as direct labor, material, services, or ODC EOC.
+
+x
+
+If LOE WPs are comingled with discrete WPs in the same CA, controls must be in place to limit
+the percentage of LOE budget to the total CA budget to ensure masking or distortion of earned
+value performance for the CA does not occur. If there is comingling of LOE and discrete effort in
+the same CA, customer requirements shall dictate any percentage limitation for LOE, or if LOE
+WPs must be planned in a separate CA. Typically, when comingling of LOE and discrete scope is
+allowed, the LOE portion of the CA cannot exceed 15%.
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 18 of 33
+
+Budgeting and Work Authorization
+
+Figure 5, Work Package EVT Guidance
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 19 of 33
+
+Budgeting and Work Authorization
+
+Task Level Status Method (TLSM) Guidance
+
+Discrete or
+LOE work
+package?
+
+Review work
+package scope
+
+LOE
+
+TLSM is LOE
+
+DISCRETE
+
+Task duration
+longer than 2
+accounting
+periods?
+
+Can the work
+be planned in
+smaller
+increments?
+
+YES
+
+YES
+
+Break into seperate tasks,
+restart this evaluation.
+
+NO
+
+Is the task a
+procurement
+or subcontract
+effort?
+
+YES
+
+Use ZBAs with 0/100 tasks to
+match the schedule of
+values/payment structure.
+
+NO
+
+NO
+
+Is the task
+Shared
+Services
+support?
+
+Task duration
+2 accounting
+periods?
+
+Use SSAs aligned with the
+discrete activity the SSA
+supports.
+
+YES
+
+50/50 is Appropriate
+
+NO
+
+Does task yield
+physical counts
+of product?
+
+NO
+
+Task duration
+1 accounting
+period?
+
+YES
+
+YES
+
+0/100 is Appropriate
+
+YES
+
+NO
+
+Units Complete is appropriate.
+(QBD w/unit completion
+points is required.)
+
+Percent Complete is
+appropriate.
+(QBD w/technical progress
+points is required.)
+
+Figure 6, TLSM Guidance
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 20 of 33
+
+Budgeting and Work Authorization
+
+5.1.13.1. Quantifiable Back-up Data
+Any Work Package, or TLSM, that uses “Physical % Complete” for performance measurement shall have
+Quantifiable Back-up Data (QBD) that documents the weighting and value of each accomplishment criteria.
+The accomplishments taken in the QBD shall be aligned with the BCWP recorded for the WP in the cost tool
+and the IMS. The form/type of QBD is at the discretion of the project team; however, consistency shall be
+maintained across the program. The QBD shall be in place prior to the baseline or actual start of the Work
+Package and identify the objective criteria that will be used to take accomplishments for performance
+measurement. As with the IMS and cost data, the QBD falls under configuration control. Baseline change
+documentation for any WP or activity will include before/after versions of the QBD when the change impacts
+the detailed performance measurement criteria contained within the QBD.
+The QBD is not required for WPs or activities using the “0/100”, “50/50”, or “LOE” EVTs/TLSMs. It is
+important; however, to model significant events, triggers, or actions such as giver/receiver tasks that affect
+short term Work Packages in the IMS to ensure clear visibility of the project critical path.
+5.1.14. Rolling Wave Planning
+Rolling wave planning is the progressive refinement of detailed work definition of future planned effort by
+continuous subdivision of planning packages into work packages. Rolling wave planning is typically
+performed in six-month periods; however, the project team may tailor the rolling wave period as appropriate
+for the type/duration of the project. For example, a project may specify the near term to be the current year
++1 (2 year rolling wave period). Budget and schedule planning details are developed for the near term and
+more summary allocations are made for future periods. Detail is developed for the future work as
+information becomes available. Conversion of PPs into WPs using rolling wave planning requires a baseline
+change to the PMB and must meet the requirements for WPs, (Section 5.1.12.3 Work Packages), PPs (Section
+5.1.12.4, Planning Package), and SLPPs (Section 5.1.12.5, Summary Level Planning Package) as defined in the
+noted sections. Figure 7, Rolling Wave Planning Concept depicts the rolling wave concept.
+
+Figure 7, Rolling Wave Planning Concept
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 21 of 33
+
+Budgeting and Work Authorization
+
+Rolling wave planning is also essential for schedule development when the complete details of how scope
+will be executed are not fully understood. This approach balances the need for planning detailed activities
+in the short term with the fact that plans and approaches change over time. Guidelines for establishing
+activities:
+x
+
+Discrete WPs are always planned to their logical conclusion and not arbitrarily stopped at the end of
+the current rolling wave period. Thus, it is likely that discrete WPs will extend beyond the current
+rolling wave period. Work that is not already detail planned in WPs beyond the planning horizon will
+be held in PPs until they can be detail planned.
+
+x
+
+PCEs will conduct, on a monthly basis, a 90-day look-ahead of the IMS with CAMs to review upcoming
+PPs for conversion to WPs through the change control process.
+
+x
+
+PPs scheduled to start within the next 90 days must be converted into WP(s) or pushed out to a later
+date in the future and documented with an approved BCP.
+
+x
+
+PPs must contain enough detail to allow for hand-offs, deliverables, and critical path development
+until the complete details are known.
+
+x
+
+PPs are exceptions to the schedule health metrics and select scheduling analysis tool (Acumen Fuse)
+assessments (i.e., high duration, etc.) until the detail is planned.
+
+x
+
+PPs can be converted into multiple WPs, as necessary.
+
+x
+
+PPs must not have EVTs/TLSMs, can never be allowed to report active status, and cannot be
+associated with open charge codes.
+
+x
+
+When LOE is first planned in detail, it can be planned to completion without regard to the rolling
+wave planning process because LOE is usually relatively long in duration and the logical conclusion of
+support tasks is independent of rolling wave periods.
+
+5.1.15. Budget Versus Funds
+Budget is an estimate of planned costs to complete an activity or project for a specified time period. It is a
+value that represents the upper limit of project budget allocated to accomplish the authorized work scope,
+expressed in dollars, hours, or other measurable units. Budget is a metric used to both estimate the cost of
+the work and measure project performance. As such, budget cannot be spent.
+Funds and budget are not the same. Funds are real dollars being spent and real dollars forecasted to be
+spent. It should be noted that funds are never provided directly to LANL by the government, but rather the
+Budget Authority (BA). Similar to a credit card limit, BA is the amount of budget DOE/NNSA authorizes LANL
+to obligate or spend in a fiscal year (FY) to accomplish contract scope. Budget authority is appropriated by
+Congress and authorized to DOE/NNSA to pay the costs associated with programs and projects.
+Funding is allocated and received prior to cost being incurred, typically by fiscal year and current funding may
+not be equal to the total authorized budget. Figure 8, Funding (BA) and Budget depicts a notional example of
+the relationship between funding and budget over time.
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 22 of 33
+
+Budgeting and Work Authorization
+
+Figure 8, Funding (BA) and Budget
+5.1.16. Budget Artifacts
+There are three budget artifacts used to demonstrate objective evidence of the budgeting process for LANL
+projects with an EIA-748 compliant EVMS requirement. They include the Control Account Plan (CAP), the
+dollarized Responsibility Assignment Matrix (RAM), and the Contract Budget Base (CBB) log. Other projects
+may scale the application and use of these artifacts in accordance with Section 6.0, Scalability and Tailoring
+Options.
+
+5.1.16.1. Control Account Plan
+The Control Account Plan (CAP) is the detailed plan prepared by the CAM and PCE showing time-phased
+planning of tasks, by element of cost, and the associated budgets for all work packages and planning packages
+within a control account. The CAP is reflective of the PMB data contained within the EVMS and revised
+whenever a baseline change is approved and incorporated into the PMB. Two examples of a CAP are shown
+in Figure 9, Example 1 CAP (Plan and Status Report) and Figure 10, Example 2 CAP (COBRA).
+The CAP format may vary by EVMS project requirements and the LANL tools used to generate the report.
+The minimum data attributes for the CAP include the following:
+x
+
+The CAP WP/PP plans and individual resource budgets are time-phased by fiscal accounting month
+and summarized by EOC
+
+x
+
+CAM Name
+
+x
+
+Control Account ID
+
+x
+
+Baseline, Forecast, and Actual Dates
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 23 of 33
+
+Budgeting and Work Authorization
+
+Figure 9, Example 1 CAP (Plan and Status Report)
+
+Figure 10, Example 2 CAP (COBRA)
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 24 of 33
+
+Budgeting and Work Authorization
+
+5.1.16.2. Dollarized Responsibility Assignment Matrix
+After the PMB has been set, the RAM developed during the project organization process is updated to show
+assigned budgets and “dollarized.” The dollarized RAM summarizes the project budget by WBS element
+and responsible organization/CAM. The RAM is updated as the project budget changes. The RAM shall
+include any major subcontracts listed as OBS elements under a CAM. For projects with formal IPMR/CPR
+reporting requirements, the dollarized RAM WBS budget totals should align with the CPR Format 1 and
+Format 2 BAC dollar values for the same WBS (excluding UB and MR from CPR Format 1). The minimum
+data in the dollarized RAM includes:
+x
+
+Control Account ID
+
+x
+
+Control Account Description
+
+x
+
+OBS
+
+x
+
+CAM Name
+
+x
+
+Dollars by control account and grand total dollars by WBS
+
+An example RAM is shown in Figure 11, Dollarized RAM Example.
+Responsibility Assignment Matrix
+Control
+Account
+
+OBS
+
+Description
+
+WBS Id
+01.01.01.01
+01.01.01.02
+01.01.01.03
+
+Name
+REI2 Infrastructure Modifications
+REI2 TA50 West Trailer LANS Installed
+REI2 TA50 West Trailer Management/Tech Support
+
+01.01.01.04
+01.01.02.01
+01.01.02.02
+01.01.02.03
+01.01.02.04
+01.01.03.01
+01.01.03.02
+01.01.03.03
+01.01.03.04
+01.01.04.01
+01.01.04.02
+01.01.04.03
+01.01.04.04
+01.01.04.05
+01.01.04.06
+
+REI2 Infrastructure Modifications RIM Demo
+REI2 Equipment Procurement
+REI2 Equipment Installation
+REI2 Utility Installation
+REI2 CMR Instrument Relocation
+REI2 Operational Start-Up Planning and Support
+REI2 Commissioning
+REI2 MSA Execution
+REI2 Operational Testing and Method Validation
+REI2 RIM Design
+REI2 Conceptual Design
+REI2 Design Management and Support
+REI2 Design
+REI2 Design Services During Construction
+REI2 Design Services during Transition to Operations
+
+01.01.04.07
+01.01.05.01
+01.01.05.02
+01.01.05.03
+01.01.05.04
+01.01.05.05
+01.01.05.06
+01.01.06.01
+01.01.07.02
+01.01.08.02
+01.01.09.01
+01.01.09.02
+01.01.10.01
+01.01.10.02
+01.01.11.01
+01.01.11.02
+01.01.12.01
+01.01.12.02
+01.01.13.01
+01.01.13.02
+01.01.14.01
+
+REI2 Design Engineering Title III FHE & DCF Closeouts
+REI2 Project Administration during Conceptual Design
+REI2 Project Administration during Design
+REI2 Project Administration during Procurement and
+Construction
+REI2 Project Administration during Transition to Operations
+REI2 Field Management
+REI2 Program Support
+REI2 Legacy System Upgrades
+REI2 Lab 1111 Equipment Installation
+REI2 Labs 1124/1125 Equipment Installation
+REI2 Labs 1113/1114 Equipment Procurement
+REI2 Labs 1113/1114 Equipment Installation
+REI2 Lab 1126 Equipment Procurement
+REI2 Lab 1126 Equipment Installation
+REI2 Lab 1123 Equipment Procurement
+REI2 Lab 1123 Equipment Installation
+REI2 Lab 1122 Equipment Procurement
+REI2 Lab 1122 Equipment Installation
+REI2 Labs 1109/1110 Equipment Procurement
+REI2 Labs 1109/1110 Equipment Installation
+REI2 Labs 1101/1102/1103 Equipment Procurement
+
+01.01.14.02
+
+REI2 Labs 1101/1102/1103 Equipment Installation
+
+Project Total
+
+CN
+A Soderberg
+J Griffin
+
+COMM
+M Foster
+
+ENG
+M Myatt
+
+C Figley
+
+$
+$
+
+-
+
+$
+$
+
+5,131
+-
+
+$
+$
+
+-
+
+$
+$
+
+-
+
+$
+$
+
+-
+
+$
+$
+
+-
+
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+
+-
+
+$
+$
+483
+$
+$ 8,242
+$ 16,479
+$
+32
+$
+$
+$
+$
+$
+$
+$
+$
+$
+-
+
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+
+2,857
+-
+
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$ 555
+$ 2,663
+$ 6,924
+$ 9,342
+$ 18,884
+
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+
+-
+
+$
+$
+$
+$
+
+-
+
+$
+$
+$
+$
+
+$
+$
+$
+$
+
+-
+
+$ 5,192
+$ 1,957
+$
+$
+-
+
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+
+801
+-
+
+$
+$
+$ 83,624
+$
+$
+$
+32
+$
+18
+$
+$ 4,564
+$
+$ 3,750
+$
+$ 3,428
+$
+$ 2,804
+$
+$ 6,823
+
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+
+-
+
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+
+$
+
+-
+
+$
+
+$
+$
+
+2,857
+
+-
+
+$
+
+-
+
+$
+
+$
+$
+
+801
+
+$ 8,155
+$ 143,567
+
+-
+
+PM
+PROC
+TRCL
+D Apodaca M Bullock R Sarwal G Dozhier
+
+9
+
+$
+$
+
+-
+
+$
+$
+
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+
+439
+-
+
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+
+-
+
+$
+$
+$ 1,883
+$ 26,106
+
+$
+$
+$
+$
+
+-
+
+$
+$
+$
+$
+
+-
+
+-
+
+$ 53,813
+$ 14,157
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+-
+
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+
+-
+
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$ 4,162
+$
+$
+$
+-
+
+-
+
+$
+
+-
+
+$
+
+-
+
+$
+
+$
+$ 95,959
+
+$
+$
+
+448
+
+$
+$ 45,518
+
+-
+
+Grand Total
+
+-
+
+$
+$
+
+5,131
+9
+
+$
+$
+$ 9,762
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+-
+
+$
+$
+$
+$
+$
+$
+$ 7,847
+$
+$ 7,745
+$ 5,426
+$
+$
+$
+$
+$
+-
+
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+
+439
+483
+9,762
+8,242
+16,479
+32
+7,847
+2,857
+7,745
+5,426
+555
+2,663
+6,924
+9,342
+18,884
+
+$
+$
+$
+$
+
+$
+$
+$
+$
+
+-
+
+$
+$
+$
+$
+
+5,192
+1,957
+1,883
+26,106
+
+$
+$
+$
+$
+$
+$
+$
+$ 5,242
+$
+$ 4,056
+$
+$ 5,740
+$
+$
+$
+$ 11,272
+$
+-
+
+$
+$
+$
+$ 35,170
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+-
+
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+$
+
+53,813
+14,157
+83,624
+35,170
+801
+32
+18
+5,242
+4,564
+4,056
+3,750
+5,740
+3,428
+4,162
+2,804
+11,272
+6,823
+
+-
+
+$ 11,667
+
+$
+
+-
+
+$
+
+11,667
+
+$
+$ 4,162
+
+$
+$ 47,737
+
+$
+$ 56,188
+
+$
+$
+
+8,155
+397,237
+
+-
+
+$
+$
+
+Figure 11, Dollarized RAM Example
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 25 of 33
+
+Budgeting and Work Authorization
+
+5.1.16.3. Contract Budget Base Log
+All revisions (changes) to the CBB / PBB must be formally documented. The proper documentation of changes
+is accomplished using control logs and change control procedures as described in AP-354-09 – Revisions and
+Data Maintenance. As changes occur, the original budget and schedule baselines are revised. Revisions to
+the budgets resulting from changes to the authorized work and/or internal replanning must remain
+reconcilable to the original budgets for WBS items specified for reporting. Any such revision that affects the
+CBB/PBB, PMB, UB, AUW, and/or MR must have the transaction noted in the appropriate logs. Project
+control logs shall include:
+x
+
+MR (showing month end values, any debits or credit transactions from sources and applied to CAs
+within the accounting period; and the current value).
+
+x
+
+UB (showing month end values, any debits or credit transactions from sources and applied to CAs
+within the accounting period; and the current value).
+
+x
+
+PMB (showing month end values, monthly changes resulting from debits or credits to MR or UB
+within the accounting period; and the current value).
+
+x
+
+CBB (showing month end values, monthly changes identifying contract changes to the NCC or AUW
+within the accounting period; and the current value) reconciled with the PMB plus MR.
+
+x
+
+TAB reconciled to the CBB and any recognized OTB.
+
+Figure 12, Example CBB Log and Budget Reconciliation provides a sample CBB Log and project budget
+reconciliation. The PCE maintains and administers the CBB Log. The log may be generated automatically by
+the cost tool or other computer database system.
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 26 of 33
+
+AP-354-03, R1
+
+Redistribution of LOE Design Support during Comm
+
+Correction to WADs to fix Control Account finish da
+
+BCAREI2-1091
+
+Apr 2020 CPR
+
+Apr-20
+
+Apr-20
+
+Infrastructure and Capital Projects
+
+BCAREI2-1099
+
+BCAREI2-1100
+
+Jul 2020 CPR
+
+Jul-20
+
+BCAREI2-1098
+
+Jul-20
+
+Jul-20
+
+Jun 2020 CPR
+
+Jun-20
+
+Jul-20
+
+BCAREI2-1095
+
+BCAREI2-1097
+
+Jun-20
+
+Ending Balance
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+0
+
+0
+
+0
+
+$480,712,051 $7,065,000
+
+Remove 2 SVT Activities for HVAC 5-Fan Final Accep
+
+Administrative BCA to Correct Percent Complete Ty
+
+0
+
+0
+
+0
+
+$480,712,051 $7,065,000
+
+Replan LOE Work Packages for Engineering, TTO, an
+
+Ending Balance
+
+0
+
+0
+
+0
+
+$480,712,051 $7,065,000
+
+Replan Project Administration during Construction a
+
+New Solenoid Valves, Labs 1126 and 1109/10, and
+
+Add Life Safety Scope to REI2 Baseline
+
+Jun-20
+
+Ending Balance
+
+0
+
+0
+
+0
+
+BCAREI2-1093
+
+0
+
+$480,712,051 $7,065,000
+
+0
+
+Incorporate risk mitigation assignments into the ba
+
+Jun-20
+
+0
+
+0
+
+$480,712,051 $7,065,000
+
+0
+
+0
+
+$480,712,051 $7,065,000
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+May-20 AUW-EMAIL 4-23 Life Safety Authorized Unpriced Work
+
+May-20 May 2020 CPR
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+$480,712,051 $7,065,000
+
+May-20 BCAREI2-1094
+
+Vent Valve Replacement - ref. FCR REI20-00533
+
+Ending Balance
+
+Ending Balance
+
+May-20 BCAREI2-1092
+
+REI2 - Define KPP Discrete Activities and Add CD4 P
+
+Mar-20 BCAREI2-1082
+
+Ending Balance
+
+TEM Sound Attenuation Curtain Lab 1109-10
+
+Redistribution of LOE Non Manual Support for Con
+
+Mar-20 Mar 2020 CPR
+
+Feb 2020 CPR
+
+Feb-20
+
+Ending Balance
+
+Replan Error Correction for 1109/1110 Laser Ablati
+
+Missed equipment and materials due to estimate o
+
+BCAREI2-1076
+
+Feb-20
+
+0
+0
+
+0
+
+0
+
+0
+
+0
+
+Return of MR - Duplication of activity - A/E Design S
+
+LOE Correction
+
+0
+
+0
+
+0
+
+0
+
+0
+
+Fee (FEE)
+
+$480,712,051 $7,065,000
+
+Correction of Error - Delete secondary activity for L
+
+Budget Reallocation - Correction of Error
+
+Mar-20 BCAREI2-1069
+
+BCAREI2-1073
+
+BCAREI2-1072
+
+Feb-20
+
+BCAREI2-1074
+
+Jan 2020 CPR
+
+Jan-20
+
+Feb-20
+
+BCAREI2-1071
+
+Jan-20
+
+Feb-20
+
+BCAREI2-1070
+
+BCAREI2-1065
+
+BCAREI2-1066
+
+Jan-20
+
+Jan-20
+
+BCAREI2-1067
+
+BCA to Change REI2 TTO CAM
+
+BCAREI2-1061
+
+Jan-20
+
+Jan-20
+
+Ending Balance
+
+Dec-19 Dec 2019 CPR
+
+Jan-20
+
+Correction of error related to BCA 1056 (LOE)
+
+Dec-19 BCAREI2-1063
+
+Error Correction - Return Budget for PPMS Procure
+
+Add Argon Line / Misc Piping Changes to Equipment
+0
+
+0
+0
+
+Budget Alignment for Glovebox Filters
+
+Dec-19 BCAREI2-1057
+
+Dec-19 BCAREI2-1060
+
+$532,665,961
+
+Negotiated
+Cost (NEG)
+
+0
+
+Performance Baseline Implementation - REI2
+
+Description
+
+Pre-existing Quality Issues impacting PMB date
+
+BCP-001
+
+Authorizing
+Document
+
+Dec-19 BCAREI2-1056
+
+Feb-17
+
+Month
+
+0
+
+($54,626)
+
+0
+
+$0
+
+($283,388)
+
+0
+
+$27,038
+
+$568,693
+
+$461,043
+
+0
+
+0
+
+0
+
+0
+
+0
+
+$121,501
+
+0
+
+0
+
+0
+
+$1,494
+
+$219,129
+
+$6,385,931
+
+0
+
+0
+
+0
+
+0
+
+0
+
+$568,633
+
+$487,777,051 $10,000,000 $412,987,908
+
+0
+
+0
+
+0
+
+$487,777,051 $10,000,000 $412,419,275
+
+0
+
+0
+
+0
+
+$1,896,687
+
+0
+
+0
+
+0
+
+$1,896,687
+
+0
+
+0
+
+($8,103,313)
+
+$10,000,000
+
+0
+
+$10,000,000
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0 $405,691,221
+
+0
+
+0
+0
+
+$763
+
+0 $405,691,221
+
+0
+
+0
+
+0
+0
+
+$348
+
+($199,116)
+
+0 $404,661,484
+
+0
+
+0
+
+0
+
+0
+
+0 $404,832,452
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+$487,777,051 $10,000,000 $405,812,722
+
+0
+
+$12
+
+$54,811
+
+$9,640
+
+$6,706,581
+
+0 $405,170,466
+
+0
+
+0
+
+0
+
+0
+
+0 $440,665,961
+
+$414,884,595
+
+0
+
+0
+
+$568,633
+
+$414,315,962
+
+$1,494
+
+$219,129
+
+($1,717,382)
+
+$415,812,722
+
+0
+
+$10,000,000
+
+$121,501
+
+$405,691,221
+
+0
+
+$405,691,221
+
+$568,693
+
+$461,043
+
+$404,661,484
+
+$27,038
+
+$763
+
+$348
+
+($199,116)
+
+$404,832,452
+
+0
+
+($54,626)
+
+0
+
+$0
+
+($283,388)
+
+0
+
+$405,170,466
+
+$12
+
+$54,811
+
+$9,640
+
+$6,706,581
+
+$440,665,961
+
+$75,827,455
+
+0
+
+0
+
+($568,633)
+
+$76,396,088
+
+($1,494)
+
+($219,129)
+
+$1,717,382
+
+$74,899,329
+
+0
+
+0
+
+($121,501)
+
+$75,020,830
+
+0
+
+$75,020,830
+
+($568,693)
+
+($461,043)
+
+$76,050,566
+
+($27,038)
+
+($763)
+
+($348)
+
+$199,116
+
+$75,879,599
+
+0
+
+$54,626
+
+0
+
+($0)
+
+$283,388
+
+0
+
+$75,541,584
+
+($12)
+
+($54,811)
+
+($9,640)
+
+($6,706,581)
+
+$92,000,000
+
+$490,712,051
+
+0
+
+0
+
+0
+
+$490,712,051
+
+0
+
+0
+
+0
+
+$490,712,051
+
+0
+
+$10,000,000
+
+0
+
+$480,712,051
+
+0
+
+$480,712,051
+
+0
+
+0
+
+$480,712,051
+
+0
+
+0
+
+0
+
+0
+
+$480,712,051
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+$480,712,051
+
+0
+
+0
+
+0
+
+0
+
+$532,665,961
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+$490,712,051
+
+0
+
+0
+
+0
+
+$490,712,051
+
+0
+
+0
+
+0
+
+$490,712,051
+
+0
+
+$10,000,000
+
+0
+
+$480,712,051
+
+0
+
+$480,712,051
+
+0
+
+0
+
+$480,712,051
+
+0
+
+0
+
+0
+
+0
+
+$480,712,051
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+$480,712,051
+
+0
+
+0
+
+0
+
+0
+
+$532,665,961
+
+$51,447,550
+
+0
+
+0
+
+0
+
+$51,447,550
+
+0
+
+0
+
+0
+
+$51,447,550
+
+0
+
+0
+
+0
+
+$51,447,550
+
+0
+
+$51,447,550
+
+0
+
+0
+
+$51,447,550
+
+0
+
+0
+
+0
+
+0
+
+$51,447,550
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+$51,447,550
+
+0
+
+0
+
+0
+
+0
+
+$52,339,000
+
+$94,025,402
+
+0
+
+0
+
+0
+
+$94,025,402
+
+0
+
+0
+
+0
+
+$94,025,402
+
+0
+
+0
+
+0
+
+$94,025,402
+
+0
+
+$94,025,402
+
+0
+
+0
+
+$94,025,402
+
+0
+
+0
+
+0
+
+0
+
+$94,025,402
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+$94,025,402
+
+0
+
+0
+
+0
+
+0
+
+$48,235,040
+
+$643,250,002
+
+0
+
+0
+
+0
+
+$643,250,002
+
+0
+
+0
+
+0
+
+$643,250,002
+
+0
+
+$10,000,000
+
+0
+
+$633,250,002
+
+0
+
+$633,250,002
+
+0
+
+0
+
+$633,250,002
+
+0
+
+0
+
+0
+
+0
+
+$633,250,002
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+$633,250,002
+
+0
+
+0
+
+0
+
+0
+
+$633,240,001
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+Over Total Allocated
+Delta
+Authorized Distributed
+Performance
+Total Project Cost
+Undistributed
+Management Reserve Contract Budget Base Target
+Budget
+Other Direct Costs DOE Contingency
+(0=TAB-OTBUnpriced
+Budget
+Measurement Baseline
+(TPC=TAB+DOEODC
+Budget (UB)
+AUW(MR)
+(CBB=PMB+MR)
+Baseline (TAB=CBB+OTB
+(DOEODC)
+(CONT)
+Work (AUW) (CA+SLPP)
+(PMB=CA+SLPP+UB)
++CONT+FEE)
+CP+FEE)
+(OTB)
+)
+
+0 $10,000,000
+
+0
+
+$487,777,051
+
+0
+
+$487,777,051
+
+0
+
+0
+
+$487,777,051
+
+0
+
+0
+
+0
+
+0
+
+$487,777,051
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+$487,777,051
+
+0
+
+0
+
+0
+
+0
+
+$532,665,961
+
+Contract Price
+(CP=NEG+FEE)
+
+Budgeting and Work Authorization
+
+Figure 12, Example CBB Log and Budget Reconciliation
+
+5.2. WORK AUTHORIZATION
+
+Page 27 of 33
+
+Budgeting and Work Authorization
+
+The concept of work authorization, as practiced at LANL, begins with contract authorization by the DOE/NNSA
+customer which serves as the direction to initiate the project in the financial accounting system. Upon receipt
+of written customer direction, the PM will issue interim planning guidance and direction to the project team
+via a project directive.
+The purpose of work authorization in the EVMS is to document and authorize the work statement, schedule,
+budget, assumptions, and constraints prior to start of execution and before incurring the Actual Cost of Work
+Performed (ACWP) — this includes work delegated to subcontractors, and inter-site agreements.
+The Authorization to Proceed (ATP) with work can occur just prior to the actual start of the planned work,
+but no work shall proceed without a properly executed Work Authorization Document (WAD). Additionally,
+no work may be performed for the scope of work identified for SLPPs and or PPs without the scope and
+corresponding budget being distributed and planned to a control account or work package. During program
+execution, the WAD may be modified affecting either the scope, schedule, and/or budget as a resultant action
+of the baseline change control process.
+5.2.1. Project Directive
+A Project Directive (PD) is the preferred method for the PM to formally communicate key or significant project
+related information. Examples of items often issued under a project directive include the list of authorized
+charge numbers, identification of “target budgets” and “target dates” for planning purposes, identification
+of High Dollar Value (HDV)/Critical Items (CI) and Low Dollar Value (LDV)/non-critical material items, external
+and internal reporting requirements, and other project deliverables.
+5.2.2. Interim Work Authorization
+The interim WADs allow planning efforts or near-term work to proceed with minimal planning into CAs.
+Authority and discretion for issuing interim WADs lies solely with the PM and will be documented and
+communicated via the project directive. The interim WAD allows the PCE to assign and issue one or more
+cost codes to the performing organizations before the work scope is fully planned. See AP-354-04, Accounting
+for details on establishing cost codes.
+Interim WADs are provided for a short period of time (i.e., 30-60 days), and detail planning documentation
+for the authorized scope must be completed and in place within that time frame. Budgets for interim WADs
+are based on proposal data or budgetary estimates. The interim WAD will constitute the initial WAD for the
+CAs until the final CA WADs are completed.
+5.2.3. Control Account Authorization
+The interim WAD contained in the PD allows the CAMs to develop their detail planning in the CAs. Once
+detail planning has been developed for each CA in the scheduling and cost tools, the PCE will generate the
+CAP (see Section 5.1.16.1, Control Account Plan) and the CA WAD. The issuance and acceptance of a CA WAD
+by the PM to the CAM represents a bilateral commitment to perform and manage the work within the agreed
+upon budget and schedule. The responsible CAM signature denotes approval and concurrence in the
+underlying planning contained in the IMS and PMB. An example WAD is shown in Figure 13, Example Work
+Authorization Document.
+The standard WAD used at LANL, at a minimum, contains the following components:
+x
+
+A comprehensive description of the scope and associated deliverables consistent with the WBS
+Dictionary.
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 28 of 33
+
+Budgeting and Work Authorization
+x
+
+The baseline period of performance traceable to the IMS baseline.
+
+x
+
+Budget by EOC for the CA stated in dollars, hours, or other measurable units.
+
+x
+
+Revision number.
+
+x
+
+Budget change traceability
+
+x
+
+Appropriate signature approvals
+
+Figure 13, Example Work Authorization Document
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 29 of 33
+
+Budgeting and Work Authorization
+6.0
+
+SCALABILITY AND TAILORING OPTIONS
+
+Scalability refers to the capacity to size or scale something in proportional dimensions. For example, one can
+“scale up” or “scale down” a particular system. Tailoring implies you are customizing or adapting something
+for a particular purpose or application. In tailoring Accounting Considerations processes, it could mean you
+are modifying attributes and / or the rigor of the implementation requirements.
+Both scalability and tailoring can be used when implementing EVM based on requirements and/or
+management needs. Unless specified in advance by the customer requirements, scaling or tailoring of the
+requirements as described in this document must be negotiated and agreed to by the customer and LANL
+program / project management.
+Projects scale their EVMS implementation processes based upon customer requirements, project scope, size,
+risk, complexity, and management needs. Options for scaling program EVM requirements are shown in Table
+3, Scalability Options Scaling and tailoring should be performed in accordance with the NDIA EVMS Scalability
+Guide referenced in Section 9.0: References.
+Program Type
+
+Total Project
+Cost (TPC)
+
+EVMS
+Requirement
+
+DOE O 413.3B Capital Asset
+Projects
+
+>= $100M
+
+Certified
+
+Intent of all requirements in AP
+must be met.
+
+DOE O 413.3B Capital Asset
+Projects
+
+>=$50M and
+<$100M
+
+EIA-748
+Compliant
+
+Intent of all requirements in AP
+must be met.
+
+AP Scalability Options
+
+Weapons Programs ALDW &
+ALDWP
+LEPs and ALTs
+(NNSA Enhanced
+Management A)
+
+NA
+
+EIA-748
+Compliant
+(Tailored)
+
+Intent of all requirements in AP
+must be met, with the exception for
+establishing overhead Budgets,
+which is N/A. Tailoring allowed as
+applicable and approved for all
+other aspects of AP.
+
+All Other Projects
+
+NA
+
+Tailored
+
+Allowed
+
+Table 3, Scalability Options
+
+7.0
+
+EXCEPTIONS OR VARIANCE
+
+Form 2179, Request for Variance or Alternate Method, may be used to obtain exception or variance to this
+SD, as well as any variance to the APs. Approval for a specific project is not applicable or transferable to any
+other project.
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 30 of 33
+
+Budgeting and Work Authorization
+8.0
+
+ACRONYMS AND ABBREVIATIONS
+Term
+
+Definition
+
+AC
+
+Actual Cost
+
+ACWP
+
+Actual Cost of Work Performed
+
+AFP
+
+Approved Funding Plan
+
+ALDCP
+
+Associate Laboratory Director Capital Projects
+
+ALDWP
+
+Associate Laboratory Director Weapons Programs
+
+AP
+
+Administrative Procedure
+
+BA
+
+Budget Authority
+
+BAC
+
+Budget at Completion
+
+BCWS
+
+Budgeted Cost of Work Scheduled
+
+BOE
+
+Basis of Estimate
+
+CA
+
+Control Account
+
+CAM
+
+Control Account Manager
+
+CAP
+
+Control Account Plan
+
+CBB
+
+Contract Budget Base
+
+DI
+
+Desktop Instruction
+
+DOE
+
+Department of Energy
+
+EAC
+
+Estimate at Complete
+
+EIA
+
+Electronic Industries Alliance
+
+EOC
+
+Element of Cost
+
+EVM
+
+Earned Value Management
+
+EVMS
+
+Earned Value Management System
+
+EVT
+
+Earned Value Technique
+
+FPD
+
+Federal Project Director
+
+FPM
+
+Federal Program Manager
+
+FY
+
+Fiscal Year
+
+G&A
+
+General & Administrative
+
+GL
+
+Guideline (EIA-748 EVMS 32 guidelines)
+
+ICO
+
+Inter-contract Change Order
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 31 of 33
+
+Budgeting and Work Authorization
+
+Term
+
+Definition
+
+IMS
+
+Integrated Master Schedule
+
+LOE
+
+Level of Effort
+
+MRD
+
+Master Resource Dictionary
+
+NNSA
+
+National Nuclear Security Administration
+
+OBS
+
+Organization Breakdown Structure
+
+ODC
+
+Other Direct Cost
+
+OTB
+
+Over Target Budget
+
+PB
+
+Performance Baseline
+
+PCE
+
+Project Controls Engineer
+
+PM
+
+Program Manager
+
+PMB
+
+Performance Measurement Baseline
+
+PP
+
+Planning Package
+
+PRD
+
+Program Requirements Document
+
+PPS
+
+Program Performance Services
+
+PSMS
+
+Project Summary Master Schedule
+
+PV
+
+Planned Value
+
+QBD
+
+Quantifiable Backup Data
+
+RAM
+
+Responsibility Assignment Matrix
+
+SD
+
+System Description
+
+SLPP
+
+Summary Level Planning Package
+
+SOW
+
+Statement of Work
+
+TAB
+
+Total Allocated Budget
+
+TPC
+
+Total Project Cost | Performance Baseline
+
+WAD
+
+Work Authorization Document
+
+WI
+
+Work Instruction
+
+WP
+
+Work Package
+
+WBS
+
+Work Breakdown Structure
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 32 of 33
+
+Budgeting and Work Authorization
+
+9.0
+
+REFERENCES
+SD-354 –Earned Value Management System Description (SD)
+o AP-354-01 – Project Organization
+o AP-354-02 – Planning and Scheduling
+o AP-354-04 – Accounting
+o AP-354-09 – Revisions and Data Maintenance
+Electronic Industries Alliance (EIA-748) Standard for Earned Value Management Systems (EVMS)
+DOE Order 413.3B – Program and Project Management for the Acquisition of Capital Assets 4.12.2018
+NNSA Defense Programs (DP) Program Execution Instruction (PEI), 6.2019
+DOE Office of Project Management (PM-30) EVMS Compliance Review Standard Operating Procedure
+(ECRSOP) 8.31.2018
+National Defense Industrial Association (NDIA) Integrated Program Management Division (IPMD) EIA748-D Intent Guide – 8.28.2018
+NDIA EVMS Guideline Scalability Guide – 1.29.2020
+P1020-1, Laboratory Records Management
+
+10.0
+
+RECORDS
+
+Records generated while performing this procedure must be maintained and managed in accordance with
+P1020-1, Laboratory Records Management.
+
+11.0
+
+APPENDICES
+
+None
+
+12.0
+
+ATTACHMENTS
+
+None
+
+AP-354-03, R1
+
+Infrastructure and Capital Projects
+
+Page 33 of 33
+
+

@@ -1,0 +1,1434 @@
+DOCUMENT NUMBER:
+EFFECTIVE DATE:
+
+AP-354-05, R0
+02/17/2022
+
+SUPERSEDES:
+
+None
+
+Indirect Costs
+
+Title:
+Name
+
+Organization
+
+Douglas Marbourg
+
+PPS-DO
+
+Date
+
+01/26/2022
+
+Douglas C
+Marbourg
+
+Digitally signed by Douglas C Marbourg
+DN: c=US, o=U.S. Government, ou=Department of
+Energy, ou=Los Alamos National Laboratory,
+ou=People, serialNumber=115011, cn=Douglas C
+Marbourg
+Date: 2022.01.26 16:26:14 -07'00'
+
+01/27/2022
+
+MAXWELL
+HAMMOND (Affiliate)
+
+Digitally signed by MAXWELL HAMMOND (Affiliate)
+DN: c=US, o=U.S. Government, ou=Department of
+Energy, 0.9.2342.19200300.100.1.1=89001004107454,
+cn=MAXWELL HAMMOND (Affiliate)
+Date: 2022.01.27 08:51:40 -07'00'
+
+01/27/2022
+
+DAVID PESIRI
+(Affiliate)
+
+Digitally signed by DAVID PESIRI (Affiliate)
+DN: c=US, o=U.S. Government, ou=Department of
+Energy, 0.9.2342.19200300.100.1.1=89001000486319,
+cn=DAVID PESIRI (Affiliate)
+Date: 2022.01.27 09:11:52 -07'00'
+
+01/26/2022
+
+Kathye A Segala
+
+Digitally signed by Kathye A Segala
+DN: c=US, o=U.S. Government, ou=Department of Energy,
+ou=Los Alamos National Laboratory, ou=People,
+serialNumber=333556, cn=Kathye A Segala
+Date: 2022.01.26 15:09:26 -07'00'
+
+DOCUMENT SME/AUTHOR
+
+Maxwell Hammond
+
+PC-DO
+
+DOCUMENT SME
+
+David Pesiri
+
+PMCR
+
+Signature
+
+OWNER/APPROVER
+
+Kathye Segala
+
+ALDCP
+
+ISSUING AUTHORITY
+
+CLASSIFICATION REVIEW
+Crystal L
+Lucero
+
+Digitally signed by Crystal
+L Lucero
+Date: 2022.01.26
+12:53:35 -07'00'
+
+(Reviewed by)
+
+174701
+
+1/26/22
+
+N/A - Nontechnical AP
+
+(Z#)
+
+(Date)
+
+(Classification)
+
+Indirect Costs
+
+REVISION RECORD
+Revision
+
+Date
+
+0
+
+02/17/2022
+
+Summary
+Initial Issuance
+
+Indirect Costs
+
+TABLE OF CONTENTS
+1.0
+
+Purpose and Applicability.............................................................................................................4
+
+2.0
+
+Precautions and Limitations .........................................................................................................4
+
+3.0
+
+Requirements ..............................................................................................................................4
+
+4.0
+
+Roles and Responsibilities ............................................................................................................6
+
+5.0
+
+Indirect Costs ...............................................................................................................................8
+5.1.
+5.2.
+5.3.
+5.4.
+
+Indirect Management............................................................................................................. 8
+Responsibility........................................................................................................................ 10
+Indirect Cost Planning........................................................................................................... 10
+Indirect Cost Accumulation & Allocation ............................................................................. 15
+
+6.0
+
+Scalability and Tailoring Options ................................................................................................21
+
+7.0
+
+Exceptions or Variance...............................................................................................................22
+
+8.0
+
+Acronyms & Abbreviations.........................................................................................................22
+
+9.0
+
+References .................................................................................................................................25
+
+10.0
+
+Records......................................................................................................................................25
+
+11.0
+
+Appendices ................................................................................................................................25
+
+12.0
+
+Attachments ..............................................................................................................................25
+
+LIST OF TABLES
+Table 1 - EIA-748 Guidelines for Indirect Costs ................................................................................................. 4
+Table 2 - LANL EVMS Requirements ................................................................................................................. 5
+Table 3 - Indirect Overhead Allocation Basis .................................................................................................. 16
+Table 4 - Indirect G&A Allocation Basis .......................................................................................................... 17
+Table 5 - Scalability and Tailoring Options ..................................................................................................... 21
+
+LIST OF FIGURES
+Figure 1 – Example Cost Accounting Disclosure Statement ............................................................................. 9
+Figure 2 - Indirect Responsibility Organization Chart ..................................................................................... 11
+Figure 3 - Annual Indirect Budget Process Flow ............................................................................................. 12
+Figure 4 - Indirect Budget Call Memo ............................................................................................................. 13
+Figure 5 – NNSA-NA-MB Email ....................................................................................................................... 14
+Figure 6 - Recognized FY Pricing Rate............................................................................................................. 15
+Figure 7 - Indirect Recovery Analysis Example................................................................................................ 18
+Figure 8 - Monthly Overhead Cost Analysis Example ..................................................................................... 19
+
+AP-354-05, R0
+
+Page 3 of 25
+
+Indirect Costs
+1.0
+
+PURPOSE AND APPLICABILITY
+
+The purpose of this document is to describe the processes for Indirect Cost Management for projects
+implementing earned value management in accordance with SD354 Earned Value Management System
+Description (EVMSD).
+This Administrative Procedure (AP) addresses EVMS requirements that meet the intent of the EIA-748
+guidelines for Accounting Considerations. See Table 1 - EIA-748 Guidelines for Indirect Costs.
+
+Category
+
+Guideline
+
+Description
+
+Organization
+
+4
+
+Identify Organization or Function Responsible for Controlling
+Overhead (indirect costs)
+
+13
+
+Establish Overhead Budgets by Organization Element
+
+19
+
+Record / Allocate Indirect Costs
+
+24
+
+Identify and Explain Indirect Cost Variances
+
+Planning, Budgeting, &
+Scheduling
+Accounting
+Considerations
+Analysis and
+Management Reports
+
+Table 1 - EIA-748 Guidelines for Indirect Costs
+In addition to this AP, LANL Finance (FIN) maintains a complete set of procedures for setup, maintenance,
+auditing, and reconciliation of the accounting system for management and control of indirect budgets and
+actual costs.
+
+2.0
+
+PRECAUTIONS AND LIMITATIONS
+
+This AP describes the Los Alamos National Laboratory (LANL) Indirect Costs framework and methodology.
+The processes defined in this document are requirements for all LANL projects that must implement and
+maintain an EIA-748 compliant EVMS, unless an exception is noted. For all other LANL projects, these EVMS
+procedures can be scaled and tailored as described in Section 6.0, Scalability and Tailoring Options.
+Procedures for managing indirect costs, categorization of rates, elements of cost, etc., and disclosure
+statements are maintained by the Finance division and are outside the scope of this AP.
+
+3.0
+
+REQUIREMENTS
+
+A Department of Energy (DOE) certified EVMS shall be maintained and applied to capital asset acquisitions in
+excess of $100M (those subject to DOE Order (DOE O) 413.3B, Program & Project Management for the
+Acquisition of Capital Assets). For Life Extension Programs (LEP) and Alteration (ALT) weapons programs
+designated as Enhanced Management A by the National Nuclear Security Administration (NNSA) Defense
+Programs (DP) Program Execution Guide (PEI), tailored compliance in meeting the intent of the EIA-748
+guidelines is required.
+For other LANL programs, tailored or scaled compliance to EIA-748 shall be a risk and opportunity-based
+determination by the Program Manager (PM) and in accordance with the customer project reporting
+requirements. See Table 2 - LANL EVMS Requirements.
+
+AP-354-05, R0
+
+Page 4 of 25
+
+Indirect Costs
+
+Project Type
+
+Total Project
+Cost (TPC)
+
+EVMS
+Requirements
+
+Government
+Compliance
+Authority and
+Requirements
+Criteria
+
+DOE O 413.3B Capital
+Asset Projects
+
+>= $100M
+
+Certified
+
+DOE PM-30/ECRSOP,
+Appendix A CAG
+
+All
+
+DOE O 413.3B Capital
+Asset Projects
+
+>=$50M and
+<$100M
+
+EIA-748 Compliant
+
+DOE PM-30/ECRSOP,
+Appendix A CAG
+
+All
+
+Weapons Programs, ALDW
+and ALDWP, LEPs and ALTs
+(NNSA Enhanced
+Management “A”)
+
+NA
+
+EIA-748 Compliant
+
+NNSA Federal Program
+Office (FPO) EVMS
+Requirements
+
+Tailored
+
+ALDWP Equipment and
+Programmatic Projects
+
+NA
+
+EIA-748 Compliant
+
+NA
+
+Tailored
+
+Other/Small Projects
+
+NA
+
+EIA-748 Compliant
+
+NA
+
+Tailored
+
+Firm Fixed Price, T&M,
+Level-of-Effort, and Fiscal
+Year Planned Projects
+
+NA
+
+None
+
+NA
+
+Tailored
+
+Administrative
+Procedure
+Requirements
+
+Table 2 - LANL EVMS Requirements
+
+AP-354-05, R0
+
+Page 5 of 25
+
+Indirect Costs
+4.0
+
+ROLES AND RESPONSIBILITIES
+Responsible Role
+Laboratory Director
+
+Action
+x
+x
+x
+x
+
+Finance (FIN) Budget Officer
+
+x
+x
+x
+
+FIN Business Managers
+
+x
+x
+
+FIN Cost Accounting Team
+(CAT)
+
+x
+x
+x
+x
+
+Ensures Laboratory-wide indirect budgets are established and monitored.
+Provides top level guidance on annual spending levels for indirect base activities
+and institutional one-time investments.
+Negotiates and approves final annual indirect budget estimated amounts.
+Approves indirect.
+Develops the annual indirect planning rates; provides the approved indirect
+rates to be used for budgeting and actual cost reporting.
+Manages, controls, and analyzes indirect cost performance by pool for the
+following organizational elements: Director’s Office (DIR) and Deputy Directors
+(DDs).
+Advises the Laboratory Director on the status of indirect cost variances and
+corrective actions deemed necessary.
+Monitors and reports the monthly indirect cost status to the Deputy Director
+(DD) they support.
+Reports back to the FIN Budget Officer and Finance Division Cost Accounting
+Team (FIN-CAT) FIN CAT any issues and corrective actions needed for the
+indirect costs or budgets for the DD they support.
+Based upon Laboratory Director’s guidance, develops annual indirect budget
+target amounts and distributes same to the Senior Leadership Team (Deputy
+Laboratory Directors (DLD) and the Director Laboratory Staff (DLS).
+Compiles the SLT inputs and facilitates the derivation of the final proposed
+annual rates.
+Submits and vets the proposed rates with NNSA-NA-MB and, once determined
+to be complete by NNSA-NA-MB, issues the final approved/concurred indirect
+rates.
+Analyzes monthly indirect cost status against approved thresholds and reports
+to SLT members and the Budget Officer.
+
+Senior Leadership Team
+(SLT)
+
+x
+
+Responsible for developing their annual direct and indirect budgets, reviewing
+and negotiating any over target amounts, and monitoring/analyzing
+performance against the subsequent approved budget amounts for their
+respective organizations.
+
+Project Controls (PC) Group
+Manager
+
+x
+
+Responsible for ensuring that individual projects and Project Control Engineers
+(PCEs) interpret and apply the appropriate LANL indirect cost processes.
+
+Program (PM)
+
+x
+
+Responsible for approving and overseeing the project WBS and charge number
+structure before implementation into the accounting system.
+Ensures the use of accurate and valid charging practices on the project.
+Ensures actual costs for the project can be summarized by both WBS and OBS.
+Reviews and understands the impact of direct and indirect costs on the project.
+
+x
+x
+x
+
+AP-354-05, R0
+
+Page 6 of 25
+
+Indirect Costs
+
+Responsible Role
+Control Account Manager
+(CAM)
+
+Action
+x
+
+x
+x
+x
+x
+x
+
+Project Controls Engineer
+(PCE)
+
+x
+x
+x
+x
+x
+
+x
+x
+
+AP-354-05, R0
+
+Coordinates with the PCE and FIN for the opening of cost codes in conjunction
+with the start of specific Control Account (CA) / Work Package (WP) activity;
+notifies FIN when effort related to a charge number has been completed and the
+cost code may be closed.
+Provide appropriate cost codes to employees and vendors as soon as they are
+directed to work on a project.
+Ensures that labor (via review of weekly labor reports provided by FIN) and nonlabor charges are being recorded in compliance with the charge structure and
+ask FIN to initiate cost corrections.
+Reviews and approves invoices in accordance with project authorization
+authorities.
+Provides cumulative performance to date information for accruals monthly to
+FIN.
+Works with the Subcontract Technical Representative (STR) to estimate
+appropriate estimated cost performance to-date amounts for subcontracts;
+provides this information for accruals monthly to FIN.
+Establishes a cost collection methodology that addresses all elements of the
+WBS, OBS, and required internal and external reporting requirements.
+Communicates to the FIN Financial Business Analyst the project’s code structure
+so that they can enter it into the accounting system.
+Maintains mapping of charge numbers to the WBS and communicates that
+information to the project team members and PC Group Core Team.
+Coordinates with the FIN Financial Business Analyst to open and close cost codes
+on the project.
+Ensures that the direct rates reflected in the scheduling tool and EVMS cost tool
+are in accordance with current approved Master Resource Dictionary (MRD)
+rates, as required.
+Reviews accruals monthly to ensure FIN accrues the cost of any invoices that
+have not been booked and/or not paid into the accounting system.
+Monitors and implements estimated (manual accruals in the cost tool) for Actual
+Cost of Work Performed (ACWP) to account for current period and cumulative
+corrections, adjustments, and updates, as required.
+
+Page 7 of 25
+
+Indirect Costs
+5.0
+
+INDIRECT COSTS
+
+Certain types of expenses are incurred that cannot be attributed readily to any one project. The activities
+that cause those expenses are, however, necessary to the overall operation of LANL. These “indirect”
+expenses are collected in various expense pools, including Overhead (OH), which represent Site and Program
+Support, and General and Administrative (G&A). Additionally, there are special allocation indirect cost pools
+such as, Laboratory Directed Research and Development (LDRD), New Mexico Gross Receipts Tax (GRT),
+Safeguards and Security Offset (SSO), Work for Others (WFO) Offset, DOE Fee and SPP (Strategic Partnership
+Projects) Fee.
+Costs accumulated in these pools are recovered (charged to projects) by allocation against certain direct costs
+that have a relationship to the indirect cost being allocated. In making the allocation, the ratios of indirect
+to direct expense are established and become the “indirect expense rates” (sometimes referred to as “burden
+rates”). These rates are proprietary.
+For the purposes of this AP, “overhead” refers to Site Support, Program Office support, G&A, Gross Tax
+Receipts (GRT), and Fee.
+Exceptions and exclusions for indirect costs include:
+x
+x
+x
+
+5.1.
+
+Service Centers are not part of overhead.
+Fringe benefits are not broken out from direct costs, but included in the Standard Labor Rates (SLR).
+LDRD costs are part of overhead specific to Other Project Cost (OPC) funded effort.
+
+INDIRECT MANAGEMENT
+
+The objective of indirect cost management is to provide the mechanisms for planning and controlling the
+indirect costs that will be allocated to projects and to ensure that the collection and assignment of these
+costs is in conformance with the Federal Acquisition Regulations (FARs), Cost Accounting Standard (CAS), the
+Cost Accounting Disclosure Statement (CADS), and Generally Accepted Accounting Principles (GAAP). While
+direct costs trend towards variable, indirect costs trend towards fixed and periodic. As stated in the CADS,
+overhead represents the two pools of Site Support and Program Office support.
+The current CADS is approved by NNSA-Los Alamos Field Office (NNSA-LAFO). The complete indirect rate
+costing system, as documented in the CADS, is reviewed by NNSA-NA-MB (Office of Management and Budget)
+for acceptance in project use. The Contracting Officer (CO) retains final approval authority for changes to the
+CADS. See Figure 1 – Example Cost Accounting Disclosure Statement for an example Disclosure Statement.
+
+AP-354-05, R0
+
+Page 8 of 25
+
+Indirect Costs
+
+Figure 1 – Example Cost Accounting Disclosure Statement
+
+AP-354-05, R0
+
+Page 9 of 25
+
+Indirect Costs
+
+5.2.
+
+RESPONSIBILITY
+
+The Laboratory Director is ultimately responsible for ensuring Laboratory-wide indirect budgets are
+established and monitored. However, responsibility for developing the annual indirect planning rates has
+been delegated to the Finance (FIN) Budget Officer by the Laboratory Director. Accordingly, the FIN has
+established procedures for administration of all aspects of indirect cost management.
+The direct and indirect management processes reflect the Management & Operating (M&O) nature of the
+majority of the efforts performed at LANL. These M&O efforts are characterized by a stable indirect and
+direct work bases and work scopes. Capital line projects tend to be less predictable but represent a relatively
+small portion (typically less than 5%) of the overall effort. Further, the direct and indirect processes and their
+subsequent revisions are heavily influenced by available FY funding as determined by Congress and DOE. As
+a result, changes in FY funding availability may potentially result in budget and rate revisions.
+
+5.3.
+
+INDIRECT COST PLANNING
+
+The Department of Energy (DOE) Management & Operating (M&O) contract workforce and associated
+indirect expenses tend to be relatively stable with no significant swings other than those required to
+accommodate revised annual funding amounts provided by DOE. Planning estimates are developed annually
+rather than on a multi-year basis. The annual overhead budget is prepared in accordance with disclosed
+accounting practices as contained in its CADS.
+While the Laboratory Director has the final responsibility for indirect costs, the Director delegates the
+authority for managing indirect costs and recovery rates to the Senior Leadership Team (SLT). The SLT is
+made up of the Deputy Laboratory Directors (DLD) and the Director Laboratory Staff (DLS) who are assisted
+by the Budget Officer and the Finance Division Cost Accounting Team (FIN-CAT).
+The FIN-CAT provides monthly indirect cost and variance analysis to assess the status of indirect cost pools.
+The Finance Division business managers monitor and report indirect cost status and communicate this
+information to the SLT. In the event that the SLT believes that corrective actions are necessary, the business
+managers will assist in the implementation of those actions. The business managers report to the Budget
+Officer any issues and corrective actions needed for indirect costs or budgets.
+Overall responsibility for managing indirect cost execution and recovery resides with the Laboratory Director,
+who delegates this authority to the SLT. The Budget Officer and business managers assist the SLT by providing
+reports and analysis of indirect cost and recovery and communicating issues as identified or anticipated.
+Additionally, the SLT relies on input from organizational managers (i.e., Associate Laboratory Directors (ALDs),
+division leaders and group leaders) who are responsible for formulating their budget requirements for
+indirect costs, controlling costs that are incurred to stay within approved budgets and reviewing and
+requesting budget adjustments, as required. See Figure 2 - Indirect Responsibility Organization Chart.
+
+AP-354-05, R0
+
+Page 10 of 25
+
+Indirect Costs
+
+Figure 2 - Indirect Responsibility Organization Chart
+Although costs against the indirect cost pools are formally managed at the SLT level, indirect performance
+data exist at a detail level allowing for the identification of developing trends and implementation of
+corrective actions, as appropriate.
+As stated previously, the FIN Budget Officer has been delegated primary responsibility for developing the
+annual indirect planning rates. The FIN organization follows a defined process from which the indirect rates
+are developed before the new FY. The Annual Indirect Budget Process (See Figure 3 - Annual Indirect Budget
+Process Flow) begins with the Laboratory Director’s vision of what should be spent on support functions and
+investments in the Laboratory facilities and systems. These include overhead costs, provision for internal
+services (also called re-charges), and other indirect costs required for Laboratory operations and contractual
+obligations. Based upon the Director’s guidance contained in the Indirect Budget Call Memorandum (See
+AP-354-05, R0
+
+Page 11 of 25
+
+Indirect Costs
+
+Figure 4 - Indirect Budget Call Memo), the FIN CAT formulates indirect budget targets by the organizations
+managed by the SLT members and by indirect cost pools. The major cost pools include:
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+
+Fringe Benefits
+Program Office
+Site Support
+Line Support
+Centralized Services
+General Purpose Facilities
+Radiological Protection
+Direct Recharge
+General & Administrative (G&A)
+New Mexico Gross Receipts Tax (NMGRT)
+Laboratory Directed Research and Development (LDRD)
+LANL Management Fee
+
+Figure 3 - Annual Indirect Budget Process Flow
+
+AP-354-05, R0
+
+Page 12 of 25
+
+Indirect Costs
+
+Figure 4 - Indirect Budget Call Memo
+
+AP-354-05, R0
+
+Page 13 of 25
+
+Indirect Costs
+
+Indirect budget targets are formulated and distributed to the SLT who then has approximately 6 to 8 weeks
+to generate staffing plans, determine facility needs, establish procurement estimates and identify any
+investments needs for their organizations. These budget estimates are developed by Element of Cost (EOC).
+These EOCs are further defined in part 1 of the CADS.
+These estimates are compared against the provided budget targets to determine if there are any over target
+requests (i.e., items not within the parameters of the budget target but are requested by an organization).
+Core and field finance teams accumulate and analyze this information and report it to the Director and SLT
+so decisions regarding over-target requests can be made. Once over-target decisions and final indirect
+budget decisions are made, the CAT uses that information to develop the budget for indirect cost pools as
+well as the requisite rates using the assumed direct base for combined M&O and capital line projects
+portfolio.
+The indirect estimates for the next FY, along with supporting rationale, are submitted to NNSA-NA-MB as a
+forward pricing rate proposal. NNSA-NA-MB then performs an adequacy review. Any changes to the
+base/rates assumptions are resolved and reflected in the pricing rate proposal. The NNSA-NA-MB provides
+recognition of the pricing rates via an email and the referenced pricing rates become available for use. See
+Figure 5 – NNSA-NA-MB Email; and, Figure 6 - Recognized FY Pricing Rate.
+
+Figure 5 – NNSA-NA-MB Email
+
+AP-354-05, R0
+
+Page 14 of 25
+
+Indirect Costs
+
+Figure 6 - Recognized FY Pricing Rate
+Based on the detailed allocation guidance provided by the owning DDs, budgets are uploaded in to the
+financial system. Indirect budgets are approved in annual increments by the responsible SLT members and
+reviewed by the Laboratory Director. Subsequent budget changes are managed and controlled through a
+formal change control process administered by Finance.
+The planned indirect budgets that are applicable to the projects result from applying the indirect planning
+rates to the appropriate estimated direct base budgets (resource budgets) that make up the Control Account
+(CA) Budget at Completion (BAC). The planned overhead budget is derived by applying the planned overhead
+rate against the benefiting estimated direct labor dollar base. The planned G&A budget is derived by applying
+the planned G&A rate against the benefitting estimated total cost dollar base (i.e., direct burden labor and
+direct material, subcontracts, ODC, and overhead).
+The indirect (overhead and G&A) planning rates are applied against escalated base costs for pricing out
+capital line projects with multi-year periods of performance.
+
+5.4.
+
+INDIRECT COST ACCUMULATION & ALLOCATION
+
+All indirect costs are accumulated against their associated charge codes in the accounting system for
+subsequent allocation to the projects. The indirect costs that are allocated to the projects are determined
+by using the indirect planning rates applied against the appropriate benefitting direct bases. The allocation
+to the various direct or intermediate project costs is based on the resources in each indirect pool. This is
+accomplished through analysis and development of formal rates which are reflected in the institutional
+Master Resource Dictionary (MRD) used by the accounting, cost and scheduling tools. The indirect rates are
+applied to the time-phased budgets and forecasts at the resource level that make up the budgeted costs on
+a project.
+
+AP-354-05, R0
+
+Page 15 of 25
+
+Indirect Costs
+
+Indirect costs are allocated to commercial work at the same rate as they are allocated to government work
+with an additional safeguards and security offset applied.
+The various cost pools and methods used for the allocations of the indirect expense of overhead and G&A
+are explained in the CADS and have been summarized below.
+5.4.1. Overhead
+Indirect costs are administered using two overhead pools: Site Support and Program Office as illustrated in
+Table 3 - Indirect Overhead Allocation Basis. These pools accumulate overhead costs (by labor, material,
+services and other allocated costs) for subsequent disposition as applied burden on specific direct base
+dollars.
+Overhead Pools
+
+Allocation Base*
+
+Site Support: Indirect labor, materials, services,
+and other allocated costs.
+
+Direct Labor $ (Internal/Contractor)
+Direct Labor $ (Students/Postdocs)
+
+Program Office Support: Indirect labor, materials,
+services, and other allocated costs to manage,
+support, and maintain its program offices.
+
+Direct Labor $ (Internal/Contractor)
+
+*Direct Labor $ = productive hours x Stand Labor Rate (SLR). The SLR includes an amount for
+fringe.
+Table 3 - Indirect Overhead Allocation Basis
+5.4.2. G&A and Special Allocations
+As summarized in Table 4 - Indirect G&A Allocation Basis, G&A expenses are planned and accumulated for
+subsequent application against the benefitting time phased total cost dollar base. There are three additional
+total cost-based pools: S&S, GRT, and LDRD.
+G&A Pool and Special Allocations
+General and Administrative (G&A):
+x
+x
+x
+x
+x
+x
+
+Allocation Base*
+Total Cost $
+
+Management: Executive level, Company Office, and Prime Contract
+Management Labor
+Procurement: Purchasing, subcontracts, warehousing, and procurementrelated Quality Assurance (QA) activities
+Administration: FIN operations, Human Resources (HR), Legal, QA, and other
+central administrative services
+Education and External Relations Costs: Outreach activities, community and
+governmental relations, etc.
+Program Development and Management: Management and Administration
+of Centers of Excellence, misc. program initiatives, etc.
+Fee: Payments for the M&O of LANL
+
+AP-354-05, R0
+
+Page 16 of 25
+
+Indirect Costs
+
+G&A Pool and Special Allocations
+
+Allocation Base*
+
+Safeguards and Security (S&S) Offset: Pro rate share of S&S costs attributable to
+WFO sponsors
+
+Total Cost $
+
+Fee: All costs associated with the fee for the M&O
+
+Total Cost $
+
+Gross Receipt Tax (GRT): All costs associated with GRT liabilities to the state of
+New Mexico
+
+Total Cost $
+
+Laboratory-Directed Research and Development (LDRD): All costs associated
+with the internally directed R&D funding at LANL
+
+Total Cost $
+
+*Total Cost $ = Direct Labor $ + Overhead + Direct Material $, Direct Subcontract $, and Other Direct
+Cost $
+Table 4 - Indirect G&A Allocation Basis
+5.4.3. Indirect Cost Variance Analysis
+To ensure accurate indirect cost forecasting and proposal pricing and that overhead rates are set to provide
+for adequate cost recovery, indirect costs and rates are analyzed monthly. Indirect rates may be adjusted
+when necessary to ensure proper cost allocation to projects. When indirect rates must be adjusted as a result
+of either changes in the cost allocation base, indirect pools, or changes in the cost model structure, an
+amendment to the previously recognized Fiscal Year (FY) budgets/rates is prepared and submitted to the
+NNSA-NA-MB for their review. Upon approval by the Laboratory Director, rates are updated and published
+for the projects’ subsequent planning use.
+The FIN Budget Office produces two suites of reports to monitor indirect cost and recovery performance and
+the project year-end labor (including fringe benefits), overhead, and G&A variances. These report suites are
+the monthly indirect variance analysis and indirect cost and revenue projections.
+The purpose of these reports is to provide a means of identifying deviations from plans that could ultimately
+result in institutional rate changes or, if not addressed, significant year-end variances. If the analysis indicates
+the need for an indirect rate change, notification is provided to the PMs, PPS-PC management for inclusion
+in the managerial analysis section of customer external reports.
+The indirect cost and revenue projections analysis package (Figure 7 - Indirect Recovery Analysis Example) is
+prepared jointly by the budget officer and the FIN Cost Accounting Team (CAT) to monitor and predict
+revenue recovery and resultant cost to recovery variances. Analysis is performed on standard labor rates
+and overhead rates. Understanding the performance of these indirect rates, the budget officer can inform
+the director and SLT members if and when rate changes become necessary.
+The monthly indirect variance analysis package (Figure 8 - Monthly Overhead Cost Analysis Example) is
+prepared by the FIN CAT using information from the indirect costs and revenue projection analysis as well as
+information gathered from FIN managers supporting the Director’s Office (DIR), Deputy Laboratory Directors
+(DLD), and the Deputy Directors (DD). These reports compare budgeted costs to forecasted costs, budgeted
+costs to forecasted recoveries, and forecasted costs to forecasted recoveries by organization and major
+indirect cost pool. As variances occur, responsible SLT members update their forecast estimated cost at
+completion. Forecast costs include performance to date, anticipated management improvements, economic
+AP-354-05, R0
+
+Page 17 of 25
+
+Indirect Costs
+
+escalation factors and changes in anticipated business volume. Variance thresholds (expressed as a
+percentage difference) are established for each pool by the FIN Budget Officer. These thresholds will be
+established annually by the FIN Budget Officer. Thresholds may vary by month within the year to
+accommodate typical timing differences, with later months having tighter thresholds. Differences that
+exceed the threshold amounts require explanation of the issue(s) and, when necessary, a description of the
+corrective action(s) to be undertaken. Reference the Finance procedure CFO-B3044: Monthly Indirect
+Variance Analysis for additional details on Indirect Cost Variance Analysis.
+
+Figure 7 - Indirect Recovery Analysis Example
+
+AP-354-05, R0
+
+Page 18 of 25
+
+Indirect Costs
+
+Figure 8 - Monthly Overhead Cost Analysis Example
+
+AP-354-05, R0
+
+Page 19 of 25
+
+Indirect Costs
+
+5.4.4. Indirect Cost Forecast
+The annually approved indirect budgets are monitored monthly against actual recorded costs to maintain an
+accurate projection of revenue versus the cost position. The rates used for allocating indirect costs to the
+projects are updated as necessary to ensure a realistic monthly allocation of indirect costs without significant
+year-end adjustments. Rate adjustments, if required, may impact closed and in-process CAs in order to
+properly reflect the rate adjustment impact.
+As described earlier, current year annual rates are applied against escalated base costs for pricing of out years
+for capital line projects with multi-year periods of performance. The process for developing the next annual
+series of rates considers historical experience, contemplated management improvements, projected
+economic escalation and anticipated direct base volume. It is the most current annual rates that are used for
+ETC costing purposes. When rate adjustments are required, FIN will notify the PC Group Manager of the rate
+change and effective date. The PC Group Manager will conduct a coordinated Trend analysis to assess the
+cost impact on each ongoing project as well as any proposed projects. The results of this analysis will be
+reported to the DD and each PM. As discussed in AP-354-09; Baseline Change Management, Management
+Reserve (MR), may be used to budget rate changes; however, the PM may decide to not use MR and recognize
+any rate difference(s) as a cost variance. If MR is used, a standalone Baseline Change Proposal (BCP) will be
+required to ensure the budget reconciliation exists between the prior and current indirect rates applied to
+future planning efforts.
+5.4.5. Retroactive Changes
+Retroactive adjustments of previously reported indirect cost values are prohibited. The correction of errors
+and routine accounting adjustments, including entries to adjust for overhead rate changes, must be shown
+as adjustments within the current reporting period and the reason for these changes must be documented
+in the Integrated Program Management Report (IPMR) Executive Summary by the PM and approved before
+their incorporation. Adjustments to the financial records, when necessary, are accomplished according to
+accounting procedures acceptable to NNSA-NA-MB, processed through the General Ledger and recorded
+during the current accounting month in the EVM system. See AP-354-04: Accounting and AP-354-09: Baseline
+Change Management.
+
+AP-354-05, R0
+
+Page 20 of 25
+
+Indirect Costs
+6.0
+
+SCALABILITY AND TAILORING OPTIONS
+
+Scalability refers to the capacity to size or scale something in proportional dimensions. For example, one can
+“scale up” or “scale down” a particular system. Tailoring implies you are customizing or adapting something
+for a particular purpose or application. In tailoring Accounting Considerations processes, it could mean you
+are modifying attributes and / or the rigor of the implementation requirements. Both scalability and tailoring
+can be used when implementing EVM based on requirements and/or management needs. Unless specified
+in advance by the customer requirements, scaling or tailoring of the requirements as described in this
+document must be negotiated and agreed to by the customer and LANL program / project management.
+Projects scale their EVMS implementation processes based upon customer requirements, project scope, size,
+risk, complexity, and management needs. Options for scaling program EVM requirements are shown in Table
+5 - Scalability and Tailoring Options. Scaling and tailoring should be performed in accordance with the NDIA
+EVMS Scalability Guide referenced in Section 9: References.
+
+Program Type
+
+Total Project
+Cost (TPC)
+
+EVMS Requirement
+
+AP Scalability Options
+
+DOE O 413.3B Capital
+Asset Projects
+
+>= $100M
+
+Certified
+
+Intent of all requirements in AP must
+be met.
+
+DOE O 413.3B Capital
+Asset Projects
+
+>=$50M and
+<$100M
+
+EIA-748 Compliant
+
+Intent of all requirements in AP must
+be met.
+
+Weapons Programs
+ALDW & ALDWP
+LEPs and ALTs
+(NNSA Enhanced
+Management A)
+
+NA
+
+EIA-748 Compliant
+(Tailored)
+
+The indirect guidelines addressed in
+this AP are not applicable to NNSA
+Enhanced Management A Defense
+Programs. The NNSA customer has
+specified in their EVMS requirements
+that the M&O contractors are not
+required to provide indirect cost
+variance analysis or report indirect
+costs separate from direct costs.
+However, the indirect guidelines are
+still applicable and required
+internally for the accounting system
+in accordance with SD-354.
+
+All Other Projects
+
+NA
+
+Tailored
+
+Allowable
+
+Table 5 - Scalability and Tailoring Options
+
+AP-354-05, R0
+
+Page 21 of 25
+
+Indirect Costs
+
+7.0
+
+EXCEPTIONS OR VARIANCE
+
+Form 2179, Request for Variance or Alternate Method, may be used to obtain exception or variance to this
+SD, as well as any variance to the APs. Approval for a specific project is not applicable or transferable to any
+other project.
+
+8.0
+
+ACRONYMS & ABBREVIATIONS
+
+Term
+
+Definition
+
+AC
+
+Actual Cost
+
+ACWP
+
+Actual Cost of Work Performed
+
+AKA
+
+Also Known As
+
+ALDCP
+
+Associate Laboratory Director Capital Projects
+
+ALDWP
+
+Associate Laboratory Director Weapons Programs
+
+ALDW
+
+Associate Laboratory Director Weapons
+
+AP
+
+Administrative Procedure
+
+BAC
+
+Budget At-Completion
+
+BCP
+
+Baseline Change Proposal
+
+CA
+
+Control Account
+
+CADS
+
+Cost Accounting Standard Disclosure Statement
+
+CAG
+
+Compliance Assessment Guidance
+
+CAM
+
+Control Account Manager
+
+CAS
+
+Cost Accounting Standards
+
+CAT
+
+Cost Accounting Team
+
+DLD
+
+Deputy Laboratory Director
+
+DOE
+
+Department of Energy
+
+DOE O
+
+DOE Order
+
+DOE-OAPM
+
+DOE Office of Acquisition & Project Management
+
+EAC
+
+Estimate At-Completion
+
+EIA
+
+Electronic Industries Alliance
+
+ECRSOP
+
+EVMS Compliance Review Standard Operating Procedure
+
+EDRMS
+
+Electronic Document and Records Management System
+
+AP-354-05, R0
+
+Page 22 of 25
+
+Indirect Costs
+
+Term
+
+Definition
+
+EOC
+
+Element of Cost
+
+ETC
+
+Estimate To-Completion
+
+EV
+
+Earned Value
+
+EVM
+
+Earned Value Management
+
+EVMS
+
+Earned Value Management System
+
+EVT
+
+Earned Value Technique
+
+FIN
+
+Finance
+
+FAR
+
+Federal Acquisition Requirements
+
+FIN
+
+Finance
+
+FPD
+
+Federal Project Director (DOE)
+
+FPO
+
+Federal Program Office (NNSA)
+
+FPM
+
+Federal Program Manager (NNSA)
+
+FTE
+
+Full Time Equivalent
+
+FY
+
+Fiscal Year
+
+GAAP
+
+Generally Accepted Accounting Principles
+
+G&A
+
+General & Administrative
+
+GL
+
+Guideline
+
+GRT
+
+Gross Receipts Tax
+
+IMS
+
+Integrated Master Schedule
+
+IPMR
+
+Integrated Program Management Report
+
+IPT
+
+Integrated Project Team
+
+LANL
+
+Los Alamos National Laboratory
+
+LDRD
+
+Laboratory Directed Research & Development
+
+LASO
+
+Los Alamos Site Office (DOE)
+
+M&O
+
+Management & Operating
+
+MR
+
+Management Reserve
+
+MRD
+
+Master Resource Dictionary
+
+NNSA
+
+National Nuclear Security Administration
+
+OBS
+
+Organizational Breakdown Structure
+
+AP-354-05, R0
+
+Page 23 of 25
+
+Indirect Costs
+
+Term
+
+Definition
+
+OBI
+
+Oracle Business Intelligence
+
+ODC
+
+Other Direct Cost
+
+OH
+
+Overhead
+
+OPC
+
+Other Project Cost
+
+PC
+
+Project Controls
+
+PCE
+
+Project Controls Engineer
+
+PCP
+
+Project Controls Plan
+
+PEI
+
+Project Execution Instruction (NNSA)
+
+PEP
+
+Project Execution Plan
+
+PM
+
+Program
+
+PMB
+
+Performance Measurement Baseline
+
+PO
+
+Purchase Order
+
+PP
+
+Planning Package
+
+PPS
+
+Program Performance Services
+
+PRD
+
+Program Requirements Document
+
+PV
+
+Planned Value
+
+QA
+
+Quality Assurance
+
+QBD
+
+Quantifiable Backup Data
+
+RAM
+
+Responsibility Assignment Matrix
+
+SD
+
+System Description
+
+S&S
+
+Safeguards & Security
+
+SSO
+
+System Surveillance Officer
+
+STL
+
+Senior Leadership Team
+
+WFO
+
+Work for Others
+
+WBS
+
+Work Breakdown Structure
+
+WP
+
+Work Package
+
+AP-354-05, R0
+
+Page 24 of 25
+
+Indirect Costs
+
+9.0
+
+REFERENCES
+x
+x
+x
+x
+x
+x
+x
+x
+x
+
+10.0
+
+SD-354, Earned Value Management System Description (EVMSD), latest revision
+o AP-354-04, Accounting, latest revision
+CFO-B3044, Monthly Indirect Variance Analysis, latest revision
+DOE Office of Project Management (PM-30), EVMS Compliance Review Standard Operating
+Procedure (ECRSOP), latest revision
+DOE, Compliance Assessment Guidance (CAG), PM-30 EVMS Compliance Review Standard Operating
+Procedure (ECRSOP), latest version
+DOE Order (DOE O), 413.3B, Program & Project Management for the Acquisition of Capital Assets,
+latest revision
+National Defense Industrial Association (NDIA), Integrated Program Management Division (IPMD)
+EIA-748-D Intent Guide
+Electronic Industries Alliance (EIA-748), Earned Value Management System Guidelines, latest revision
+NDIA, EVMS Guideline Scalability Guide – 1.29.2020
+NNSA Defense Program Programs (DP), Program Execution Guide (PEI) – June 2019
+
+RECORDS
+
+Records generated in the course of performing this procedure must be maintained and managed in
+accordance with P1020-1, Laboratory Records Management.
+
+11.0
+
+APPENDICES
+
+None
+
+12.0
+
+ATTACHMENTS
+
+None
+
+AP-354-05, R0
+
+Page 25 of 25
+
+

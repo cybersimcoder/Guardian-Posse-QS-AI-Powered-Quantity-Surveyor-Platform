@@ -28,6 +28,10 @@ export type RegulationFramework =
   | "NRC_RG"
   | "NFPA"
   | "DOE_O"
+  | "DOE_G"
+  | "ANSI_EIA"
+  | "NDIA_IPMD"
+  | "GAO"
   | "ISO"
   | "IEC"
   | "IEEE";
@@ -59,6 +63,15 @@ export interface Regulation {
     | "design-control"
     | "training"
     | "cybersecurity"
+    | "earned-value"
+    | "scheduling"
+    | "cost-management"
+    | "change-control"
+    | "subcontract-management"
+    | "indirect-rates"
+    | "baseline-management"
+    | "material-management"
+    | "project-organization"
   >;
 }
 
@@ -328,6 +341,69 @@ export const REGULATIONS: Record<string, Regulation> = {
     domains: ["configuration-control", "qa-records"],
   },
 
+  // ─── DOE G — Department of Energy Guides (non-mandatory implementation aids) ─
+  "doe-g-413-3-15a": {
+    id: "doe-g-413-3-15a",
+    framework: "DOE_G",
+    frameworkLabel: "DOE G 413.3-15A",
+    section: "Whole guide",
+    title: "Department of Energy Earned Value Management System (EVMS)",
+    summary:
+      "DOE's implementation guidance for ANSI/EIA-748 across capital-asset acquisition projects; defines how the 32 guidelines are interpreted, surveilled, and reviewed at DOE sites.",
+    url: "https://www.directives.doe.gov/directives-documents/400-series/0413.3-EGuide-15a",
+    domains: ["earned-value", "cost-management", "scheduling", "baseline-management"],
+  },
+  "doe-g-413-3-20": {
+    id: "doe-g-413-3-20",
+    framework: "DOE_G",
+    frameworkLabel: "DOE G 413.3-20",
+    section: "Whole guide",
+    title: "Change Control Management Guide",
+    summary:
+      "DOE guidance on baseline change control thresholds, replanning vs. reprogramming, OTB/OTS treatment, and CCB authority levels for capital projects.",
+    url: "https://www.directives.doe.gov/directives-documents/400-series/0413.3-EGuide-20",
+    domains: ["change-control", "baseline-management", "configuration-control"],
+  },
+
+  // ─── ANSI/EIA — Industry consensus standards ────────────────────────────
+  "ansi-eia-748": {
+    id: "ansi-eia-748",
+    framework: "ANSI_EIA",
+    frameworkLabel: "ANSI/EIA-748-D",
+    section: "32 Guidelines",
+    title: "Earned Value Management Systems",
+    summary:
+      "The 32-guideline industry standard defining the minimum criteria for an Earned Value Management System (organization, planning/scheduling/budgeting, accounting, analysis/reporting, revisions/data maintenance).",
+    url: "https://www.sae.org/standards/content/eia748d/",
+    domains: ["earned-value", "cost-management", "scheduling", "baseline-management", "project-organization"],
+  },
+
+  // ─── NDIA IPMD — Industry community-of-practice guides ──────────────────
+  "ndia-ipmd-scalability": {
+    id: "ndia-ipmd-scalability",
+    framework: "NDIA_IPMD",
+    frameworkLabel: "NDIA IPMD",
+    section: "EVMS Guideline Scalability Guide",
+    title: "EVMS Guideline Scalability Guide",
+    summary:
+      "Industry guidance on tailoring the 32 ANSI/EIA-748 guidelines to project size, complexity, and risk — referenced by LANL when scaling EVMS rigor below the DOE-mandated threshold.",
+    url: "https://www.ndia.org/divisions/ipmd",
+    domains: ["earned-value", "project-organization"],
+  },
+
+  // ─── GAO — Government accountability standards ──────────────────────────
+  "gao-20-195g": {
+    id: "gao-20-195g",
+    framework: "GAO",
+    frameworkLabel: "GAO-20-195G",
+    section: "Whole guide",
+    title: "Cost Estimating and Assessment Guide",
+    summary:
+      "GAO's authoritative best-practices guide for developing, validating, and updating cost estimates supporting federal capital projects; cited in SD354 for estimate quality and EAC discipline.",
+    url: "https://www.gao.gov/products/gao-20-195g",
+    domains: ["cost-management", "earned-value"],
+  },
+
   // ─── ISO ────────────────────────────────────────────────────────────────
   "iso-9001-7-5": {
     id: "iso-9001-7-5",
@@ -383,6 +459,24 @@ export const COMPLIANCE_BUNDLES = {
   INVENTORY_LEDGER: ["nqa1-r17", "iso-9001-7-5", "nqa1-r16"] as RegulationId[],
   /** A configuration-impacting change (50.59 screen territory). */
   CONFIG_CHANGE: ["10cfr50-59", "nqa1-r3", "doe-413-3b"] as RegulationId[],
+
+  // ── EVMS bundles (DOE capital-asset projects, AP-354 suite) ──────────────
+  /** Project organization, OBS↔WBS, RAM (AP-354-01). */
+  EVMS_ORGANIZATION: ["ansi-eia-748", "doe-413-3b", "doe-g-413-3-15a", "ndia-ipmd-scalability"] as RegulationId[],
+  /** IMS development, network logic, critical path (AP-354-02). */
+  EVMS_PLANNING_SCHEDULING: ["ansi-eia-748", "doe-413-3b", "doe-g-413-3-15a"] as RegulationId[],
+  /** Time-phased budgeting, CA opening, WA documents (AP-354-03). */
+  EVMS_BUDGETING_WORK_AUTH: ["ansi-eia-748", "doe-413-3b", "doe-g-413-3-15a"] as RegulationId[],
+  /** Direct/indirect cost collection, ACWP reconciliation (AP-354-04, AP-354-05). */
+  EVMS_ACCOUNTING: ["ansi-eia-748", "doe-413-3b", "doe-g-413-3-15a"] as RegulationId[],
+  /** CV/SV/CPI/SPI analysis, variance thresholds, EAC (AP-354-06). */
+  EVMS_ANALYSIS_REPORTING: ["ansi-eia-748", "doe-413-3b", "doe-g-413-3-15a", "gao-20-195g"] as RegulationId[],
+  /** Material commitments, ETC, inventory (AP-354-07). */
+  EVMS_MATERIAL: ["ansi-eia-748", "doe-413-3b", "doe-g-413-3-15a"] as RegulationId[],
+  /** Subcontract EV reporting, flowdown (AP-354-08). */
+  EVMS_SUBCONTRACT: ["ansi-eia-748", "doe-413-3b", "doe-g-413-3-15a"] as RegulationId[],
+  /** Baseline change control, replanning, OTB/OTS (AP-354-09). */
+  EVMS_REVISIONS: ["ansi-eia-748", "doe-413-3b", "doe-g-413-3-20", "doe-g-413-3-15a"] as RegulationId[],
 } as const;
 
 export type ComplianceBundleKey = keyof typeof COMPLIANCE_BUNDLES;

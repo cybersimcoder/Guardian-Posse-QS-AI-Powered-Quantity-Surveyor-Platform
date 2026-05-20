@@ -1,0 +1,2509 @@
+DOCUMENT NUMBER:
+
+INFRASTRUCTURE AND CAPITAL
+PROJECTS
+
+Title:
+
+AP-354-09, R1
+
+EFFECTIVE DATE:
+
+08/07/2023
+
+SUPERSEDES:
+
+N/A
+
+Revisions and Data Maintenance
+
+Name
+
+Organization
+
+PMRCEVMS
+
+Douglas Marbourg
+
+Date
+
+07/31/2023
+
+Signature
+DOUGLAS MARBOURG
+(Affiliate)
+
+Digitally signed by DOUGLAS MARBOURG (Affiliate)
+DN: c=US, o=U.S. Government, ou=Department of Energy,
+0.9.2342.19200300.100.1.1=89001000462529, cn=DOUGLAS
+MARBOURG (Affiliate)
+Date: 2023.07.31 15:13:09 -06'00'
+
+MAXWELL HAMMOND
+(Affiliate)
+
+Digitally signed by MAXWELL
+HAMMOND (Affiliate)
+Date: 2023.08.04 13:48:43 -06'00'
+
+MAXWELL HAMMOND
+(Affiliate)
+
+Digitally signed by MAXWELL
+HAMMOND (Affiliate)
+Date: 2023.08.04 14:01:57 -06'00'
+
+David Teter
+
+Digitally signed by David Teter
+Date: 2023.08.07 17:39:50 -06'00'
+
+DOCUMENT SME/AUTHOR
+
+Maxwell Hammond
+
+PC-DO
+
+08/04/2023
+
+PMRC
+
+08/04/2023
+
+ALDICP
+
+08/07/2023
+
+DOCUMENT SME
+
+David Pesiri
+OWNER/APPROVER
+
+Dave Teter
+ISSUING AUTHORITY
+
+CLASSIFICATION REVIEW
+ROSY REVIEWED – Vance Niles
+(Reviewed by)
+
+178598
+
+05/18/2023
+
+Unclassified
+
+(Z#)
+
+(Date)
+
+(Classification)
+
+Revisions and Data Maintenance
+
+REVISION RECORD
+Revision
+
+Date
+
+Summary
+
+0
+
+ϬϭͬϮϳͬϮϬϮ2
+
+Initial issuance.
+
+1
+
+0ϳ/Ϯϴ/2023
+
+Major revision. Added requirements for change control of “Quantifiable Back-up Data
+(QBD).
+
+2
+
+00/00/0000
+
+Revisions and Data Maintenance
+
+TABLE OF CONTENTS
+1.0
+
+Purpose and Applicability.............................................................................................................4
+
+2.0
+
+Precautions and Limitations .........................................................................................................4
+
+3.0
+
+Requirements ..............................................................................................................................4
+
+4.0
+
+Roles and Responsibilities ............................................................................................................6
+
+5.0
+
+Baseline Change Management .....................................................................................................9
+5.1.
+5.2.
+5.3.
+5.4.
+5.5.
+5.6.
+5.7.
+5.8.
+
+Baseline Change Management Process.................................................................................. 9
+Reprogramming.................................................................................................................... 24
+Administrative Changes........................................................................................................ 26
+Document Changes to the PMB ........................................................................................... 26
+Reconcile Budgets and Data Traceability ............................................................................. 27
+Prevent Unauthorized Changes............................................................................................ 27
+Baseline Change Proposal Form ........................................................................................... 27
+Change Authorities ............................................................................................................... 27
+
+6.0
+
+Scalability and Tailoring Options ................................................................................................28
+
+7.0
+
+Exceptions or Variance...............................................................................................................29
+
+8.0
+
+Acronyms and Abbreviations .....................................................................................................29
+
+9.0
+
+References .................................................................................................................................33
+
+10.0
+
+Records......................................................................................................................................33
+
+11.0
+
+Appendices ................................................................................................................................33
+
+12.0
+
+Attachments ..............................................................................................................................33
+
+LIST OF TABLES
+Table 1 - EIA-748 Guidelines for Revisions and Data Maintenance.................................................................. 4
+Table 2 - LANL EVMS Requirements ................................................................................................................. 5
+Table 3 - Allowable and Unallowable Use of MR............................................................................................ 17
+Table 4 – Scalability and Tailoring Options .................................................................................................... 28
+
+LIST OF FIGURES
+Figure 1 - Internal Change Control Process .................................................................................................... 10
+Figure 2 - Internal Re-Planning: Change to Time-Phasing of PMB ................................................................. 12
+Figure 3 - Internal Re-Planning: Allocation of MR to PMB ............................................................................. 12
+Figure 4 - Notional Freeze Period ................................................................................................................... 14
+Figure 5 - Example CBB/PBB Log .................................................................................................................... 15
+Figure 6 - External Change Control Process.................................................................................................... 21
+
+LIST OF ATTACHMENTS
+Attachment 1 - Baseline Change Proposal Form............................................................................................ 34
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 3 of 38
+
+Revisions and Data Maintenance
+1.0
+
+PURPOSE AND APPLICABILITY
+
+The purpose of this document is to describe the processes for managing and controlling baseline changes for
+projects implementing earned value management in accordance with SD354 Earned Value Management
+System Description (EVMSD).
+This Admirative Procedure (AP) addresses EVMS requirements that meet the intent of the Electronic
+Industries Alliance (EIA)-748 guidelines for baseline change management shown in Table 1 - EIA-748
+Guidelines for Revisions and Data Maintenance.
+Guideline
+
+Description
+
+28
+
+Incorporate Changes in a Timely Manner
+
+29
+
+Maintain Baseline and Reconcile Budgets
+
+30
+
+Control Retroactive Changes
+
+31
+
+Prevent Unauthorized Revisions
+
+32
+
+Document Changes to the PMB
+
+Table 1 - EIA-748 Guidelines for Revisions and Data Maintenance
+
+2.0
+
+PRECAUTIONS AND LIMITATIONS
+
+This AP describes the Los Alamos National Laboratory (LANL) Revisions and Data Maintenance framework
+and methodology. The processes defined in this document are requirements for all LANL projects that must
+implement and maintain an EIA 748 compliant EVMS, unless an exception is noted. For all other LANL
+projects, these EVMS procedures can be scaled and tailored as appropriate as described in Section 6.0,
+Scalability and Tailoring Options.
+
+3.0
+
+REQUIREMENTS
+
+A Department of Energy (DOE) certified EVMS shall be maintained and applied to capital asset acquisitions in
+excess of $100M (those subject to DOE Order (DOE O) 413.3B, Program & Project Management for the
+Acquisition of Capital Assets). For Life Extension Program (LEP) and Alteration (ALT) weapons programs
+designated as Enhanced Management A by the National Nuclear Security Administration (NNSA) Defense
+Program Programs (DP) Program Execution Guide (PEI), tailored compliance in meeting the intent of the EIA748 guidelines is required.
+For other LANL projects, tailored or scaled compliance to EIA-748 shall be a risk and opportunity-based
+determination by the Program Manager (PM) and in accordance with customer requirements. See Table 2 LANL EVMS Requirements.
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 4 of 38
+
+Revisions and Data Maintenance
+
+Project Type
+
+Total Project
+Cost (TPC)
+
+EVMS
+Requirements
+
+Government
+Compliance
+Authority and
+Requirements
+Criteria
+
+DOE O 413.3B Capital
+Asset Projects
+
+>= $100M
+
+Certified
+
+DOE PM-30/ECRSOP
+Appendix A CAG
+
+All
+
+DOE O 413.3B Capital
+Asset Projects
+
+>=$50M and
+<$100M
+
+EIA-748 Compliant
+
+DOE PM-30/ECRSOP
+Appendix A CAG
+
+All
+
+NA
+
+EIA-748 Compliant
+
+NNSA Federal Program
+Office (FPO) EVMS
+Requirements
+
+Tailored
+
+ALDWP Equipment and
+Programmatic Projects
+
+NA
+
+EIA-748 Compliant
+
+NA
+
+Tailored
+
+Other/Small Projects
+
+NA
+
+EIA-748 Compliant
+
+NA
+
+Tailored
+
+Firm Fixed Price, T&M,
+Level-of-Effort, and Fiscal
+Year Planned Projects
+
+NA
+
+None
+
+NA
+
+Tailored
+
+Weapons Programs, ALDW
+and ALDWP, LEPs and ALTs
+(NNSA Enhanced
+Management “A”)
+
+Administrative
+Procedure
+Requirements
+
+Table 2 - LANL EVMS Requirements
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 5 of 38
+
+Revisions and Data Maintenance
+4.0
+
+ROLES AND RESPONSIBILITIES
+Responsible Role
+
+DOE/NNSA
+Customer
+
+Program Performance
+Services (PPS) Division
+Office (DO) Manager
+
+Action
+x
+
+Work with the Program Manager (PM) to negotiate, establish, and
+approve the LANL Project Budget Base (PBB)/Contract Budget Base (CBB).
+
+x
+
+Manages the Total Project Cost (TPC) / Performance Baseline (PB),
+including authorization and allocation of budget authority (funds) to LANL,
+new work scope, suspension or termination of work scope, allocation of
+contingency budgets to LANL projects, as applicable; or directing a return
+of budget authority from the LANL project back to contingency, which
+reduces the PBB/CBB.
+
+x
+
+Provides written direction as authorization to initiate a project or new
+scope on an existing project and begin collecting costs in the accounting
+system, such as Authorized Unpriced Work (AUW).
+
+x
+
+For Enhanced Management A weapons programs, the NNSA Federal
+Program Manager (FPM) establishes baseline change levels and thresholds
+for scope, schedule, or cost that would require FPM approval, as well as
+mandating the use of any specified Baseline Change Proposal (BCP) form
+for such changes per NNSA EVMS requirements.
+
+x
+
+Responsible for developing, revising, and implementing this AP.
+
+x
+
+Documents completion of the annual review within the System
+Surveillance Officer’s (SSO) annual report, as required.
+
+x
+
+Responsible for ensuring that individual projects and Project Control
+Engineers interpret and apply the appropriate change management
+processes in this AP.
+
+x
+
+The BCCB is an internally, or customer, administered group of project
+team members that meet regularly to approve / disapprove potential
+and proposed changes to the technical, cost, or schedule baseline.
+
+Project Controls
+(PC) Group
+Manager
+
+Baseline Change
+Control Board (BCCB)
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 6 of 38
+
+Revisions and Data Maintenance
+Responsible Role
+
+Action
+x
+Ensures all changes to the baseline are properly initiated, documented,
+and approved.
+x
+Establishes Management Reserve (MR) to be applied to internal
+changes, rate changes, and other known or unknown risks that are within
+the project scope of work.
+x
+
+Determines if proposed technical baseline changes are within the
+project scope of work and, if appropriate, allocates budget from MR.
+Program Manager
+(PM)
+
+x
+Reviews new projects and any project changes that exceed the BCCB
+approval thresholds; and obtains BCCB concurrence before those changes
+are implemented.
+x
+
+Reviews, approves, and signs all internal re-planning changes using the
+Baseline Change Proposal (BCP) procedures.
+
+x
+
+Approves updates to affected artifacts of a baseline change, as
+applicable.
+
+Control Account
+Manager (CAM)
+
+AP-354-09, R1
+
+x
+
+Approves rolling wave planning.
+
+x
+
+Ensures unauthorized changes are not incorporated in the baseline.
+
+x
+
+Ensures change management disciplines are followed.
+
+x
+
+Reviews and approves all changes to assigned control accounts (CA).
+
+x
+
+Documents changes to assigned Earned Value Techniques (EVTs) on
+unopened work packages (WP) in a BCP and for other Administrative
+Changes to the CA.
+
+x
+
+Evaluates impact of funding changes to the PMB for each open and
+future WP that may be affected; develops supportive planning
+approaches, including estimates to support funding changes.
+
+x
+
+Coordinates resource requirements with Responsible Line Manager (RLM),
+as applicable.
+
+x
+
+Ensures approved changes within their CAs are properly implemented in
+the Integrated Master Schedule (IMS) and EVMS cost processor tools.
+
+x
+
+Ensures no unauthorized work is allowed in the CA.
+
+x
+
+Revises CA resource loaded schedules to reflect approved baseline
+changes.
+
+x
+
+Ensures updates to all affected artifacts resulting from a baseline change
+occur in a timely manner.
+
+x
+
+Initiates and conducts rolling wave planning.
+
+x
+
+Ensures change management disciplines for this AP are followed.
+
+Infrastructure and Capital Projects
+
+Page 7 of 38
+
+Revisions and Data Maintenance
+Responsible Role
+Project Controls
+Engineer (PCE)
+
+AP-354-09, R1
+
+Action
+x
+
+Ensures change control criteria are met before work is authorized, and,
+that no changes to prior reporting periods are made on historical data
+except for the correction of errors, omissions, accounting adjustments,
+or where approved by the customer.
+
+x
+
+Reviews all internal changes to ensure that re-planning or conversion of
+planning packages (PP) does not result in the application of budget to
+near term effort that was intended for future work.
+
+x
+
+Advises the PM of the budget, schedule, and Statement of Work (SOW)
+impact of any submitted BCPs.
+
+x
+
+Supports the PM and CAMs with all aspects of change control process.
+
+x
+
+Reviews all proposed changes to determine the impact on the WBS/WBS
+Dictionary, baseline/forecast schedule(s), Quantifiable Back-up Data
+(QBD), Contract Budget Base (CBB), Performance Measurement Baseline
+(PMB), Management Reserve (MR), and Undistributed Budget (UB), as
+necessary.
+
+x
+
+Assists CAMs in preparation of backup material and properly
+documenting internal and external change requests on the approved
+forms; supports subsequent review by the PM.
+
+x
+
+Establishes and maintains the Contract Budget Base (CBB) log and any
+subsidiary logs established by the project in order to track current
+disposition of all BCPs and Administrative Changes.
+
+x
+
+Implements any management approved changes to the WBS Dictionary,
+baseline schedule, Contract Budget Base (CBB) Log (aka Project Budget
+Base [PBB] Log), Performance Measurement Baseline (PMB),
+Management Reserve (MR), and Undistributed Budget (UB), as
+necessary.
+
+x
+
+Verifies approved changes are properly implemented in the IMS
+scheduling tool and in the EVMS cost processor tools.
+
+x
+
+Issues revised CA Work Authorization Documents (WADs), Control
+Account Plans (CAPs), and other affected artifacts, monthly to align with
+approved BCPs.
+
+x
+
+Verifies change documentation is accurate and complete.
+
+x
+
+Ensures rolling wave planning is implemented in the IMS and EVMS cost
+processor tool.
+
+x
+
+Reconciles baseline changes with prior budgets.
+
+x
+
+Validates that change management disciplines are followed.
+
+Infrastructure and Capital Projects
+
+Page 8 of 38
+
+Revisions and Data Maintenance
+5.0
+
+BASELINE CHANGE MANAGEMENT
+
+As projects are executed, there may be changes in scope, schedule, or budget that are customer directed or
+internally driven. A formal and disciplined approach for managing changes is necessary to maintain an
+accurate and reliable Contract Budget Base (CBB) and Performance Measurement Baseline (PMB).
+Maintaining the integrity of the PMB and corresponding EVMS data ensures the cost and schedule baseline
+reflects the most current plan for accomplishing the effort and provides credible performance measurement
+data. Changes to the baseline may not be implemented without proper authorization.
+Revisions driven by internal conditions that necessitate changes to the PMB shall be within the scope of the
+Contract Budget Base (CBB) / Project Budget Base (PBB).
+The change control procedures described in this AP are intended to control re-planning of the remaining
+future work. Changes to the PMB must never be used as a means to modify historical performance and
+progress information. Moreover, changes to previously reported progress data are strictly prohibited unless
+it is to make routine accounting adjustments, or for the correction of errors and omissions, to improve the
+accuracy of performance information. All changes to the PMB, whether internally or externally driven, are
+formally documented.
+The primary objectives in controlling revisions to the baseline are to:
+
+5.1.
+
+•
+
+Maintain a baseline that accurately represents the work to be performed,
+
+•
+
+Maintain performance trends from the historical baseline
+
+•
+
+Incorporate baseline changes with clear traceability to the approved baseline,
+
+•
+
+Incorporate changes in a timely manner,
+
+•
+
+Incorporate only those changes that are authorized and reviewed, and
+
+•
+
+Document all the effects of the changes.
+
+BASELINE CHANGE MANAGEMENT PROCESS
+
+Baseline change management is a continuous process throughout the life of the project that identifies and
+documents approved changes to the CBB/PBB.
+There are three basic types of baseline changes:
+1. Re-planning
+2. Reprogramming
+3. Accounting Adjustments and Corrections of Errors
+Re-planning is a change in the existing plan to meet the customer requirements; reprogramming is a plan to
+exceed the cost or schedule requirements of the CBB/PBB when the available budgets and schedule for the
+remaining work are decidedly insufficient, such as in the occurrence of an Over Target Baseline (OTB) and
+Over Target Schedule (OTS); and, accounting adjustments or corrections that are retroactive changes made
+to correct errors in previously reported performance data, which when approved, are made in the current
+period.
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 9 of 38
+
+Revisions and Data Maintenance
+5.1.1. Internal Re-Planning
+Internal re-planning is a change to the original plan that remains within the scope of the authorized CBB/PBB.
+The budget remains within the target cost, and the schedule plan remains within the schedule requirements
+of the project baseline. This is caused by the need to compensate for cost, schedule, and/or technical issues
+that have made the original plan (PMB) not reflective of the current execution strategy. Figure 1 - Internal
+Change Control Process, shows the overall internal change control process.
+
+Figure 1 - Internal Change Control Process
+The objective of internal re-planning is to always reflect the most accurate, realistic plan against which
+performance is measured. Conditions for internal replanning include:
+x
+
+A reorganization of work or personnel in order to increase the efficiency for accomplishing the effort.
+
+x
+
+Remaining work planning (rolling wave planning – conversion of Summary Level Planning Packages
+(SLPP) or Planning Packages (PPs), to Work Packages (WPs), including the development of QBDs when
+required.
+
+x
+
+Allocations and use of Management Reserve (MR) (see Section 5.1.6, Use of Management Reserve).
+
+x
+
+Re-planning of future, unopened discrete WPs beyond the designated freeze period (includes
+approved allocations of MR).
+
+x
+
+Creation of a new WP with budget from MR, if work scope is within project scope, but out of scope,
+(i.e., unforeseen or unplanned) to the Control Account (CA).
+
+x
+
+The transfer of scope and budget from one CA to another CA or to another CAM.
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 10 of 38
+
+Revisions and Data Maintenance
+x
+
+Changes to the work approach that changes the CA scope or the BAC (e.g., changes to Element- ofCost (EOC) budgets because of a change in execution strategy).
+
+x
+
+Re-planning of future, unopened discrete WPs beyond the freeze period, without a change to total
+budget.
+
+x
+
+Re-planning of future PPs beyond the freeze period, without a change to total budget. See AP 35402, Planning and Scheduling and AP-354-03, Budgeting and Work Authorization for additional
+information on rolling wave planning.
+
+x
+
+Re-planning of open or future Level-of-Effort (LOE) WPs when the work is beyond the freeze period.
+
+x
+
+Make/ buy changes (although all make/ buy changes may not affect scope or budget).
+
+Re-planning actions designed to reduce costs, improve or reflect improved efficiency of operations, or
+otherwise enhance the completion of the project are encouraged. Minor modifications to WPs and CAs are
+discouraged and should be documented as variances in the IPMR-5 variance analysis reports, as applicable.
+Internal re-planning within the scope of the CBB/PBB is authorized by the PM and when appropriate, with
+concurrence by the customer. An approved Baseline Change Proposal (BCP) is the instrument that authorizes
+the CAM to implement the re-planned activities. All internal re-planning changes are documented as
+described in Section 5.7, Baseline Change Proposal Form.
+Throughout the change control process, budget and scope always move together. The project monthly
+Business Rhythm Calendar defines the change control process as it relates to the monthly timeline (cutoff
+dates) for generating, approving, and incorporating baseline changes to the PMB. See AP-354-06, Analysis
+and Management Reporting for discussion of the project monthly Business Rhythm Calendar.
+Approved changes are incorporated into the baseline as soon as practicable, which is normally prior to the
+end of the next accounting period, or within 30 calendar days, following approval of the change
+Figure 2 - Internal Re-Planning: Change to Time-Phasing of PMB and Figure 3 - Internal Re-Planning: Allocation
+of MR to PMB provide two graphical examples of internal re-planning changes to the PMB. Figure 2 depicts
+a baseline change where the PMB is re-phased without changing the total BAC or project end date. In Figure
+3, the PMB is increased through the allocation of MR.
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 11 of 38
+
+Revisions and Data Maintenance
+
+Figure 2 - Internal Re-Planning: Change to Time-Phasing of PMB
+
+Figure 3 - Internal Re-Planning: Allocation of MR to PMB
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 12 of 38
+
+Revisions and Data Maintenance
+5.1.2. Internal Re-Planning Restrictions for Enhanced Management A Weapons Programs
+For ALDWP and ALDW Enhanced Management “A” weapons programs, prior customer approval or
+advisement by the FPM/Federal Program Office (FPO) may be required for certain types of internal replanning in accordance with NNSA project requirements. These changes may also require use of a standard
+BCP form specified by the FPO EVMS requirements. Examples of these types of changes include:
+x
+
+Retroactive changes or changes within the required freeze period above a dollar threshold established
+by the NNSA FPO.
+
+x
+
+Any Single Point Adjustment (SPA) to close non-started or in-progress WPs to re-plan the PMB or a
+selected portion of the PMB.
+
+x
+
+Changes that impact major milestone dates.
+
+x
+
+Changes to LOE WPs for current reporting periods where the LOE WP has incurred charges (actual costs).
+
+x
+
+Net-zero changes for movement of future planned budgets above a dollar threshold established by the
+NNSA Federal program office.
+
+x
+
+Cancellation of scope above a dollar threshold established by the NNSA FPO.
+
+x
+
+Use of MR above a dollar threshold established by the NNSA FPO.
+
+x
+
+Transfer of scope and budget from LANL to (and from) another contractor site.
+
+5.1.3. Internal Re-Planning Freeze Period
+Due to the importance of maintaining a valid baseline for performance measurement, internal re-planning
+shall be accomplished in a systematic and timely manner. Adequate controls for internal re-planning must
+exist to ensure forward planning discipline and proper baseline change control practices are followed. As
+such, a “freeze period” is established to indicate a restrictive period for baseline changes. The intent of the
+freeze period is to limit, or control, the baseline changes made in reaction to project performance so that replanning of WP budgets is not being used to mask legitimate cost or schedule variances. Allowable changes
+in the freeze period are limited to the following:
+x
+
+Customer approved and directed actions;
+
+x
+
+For time critical and emergent work that must be executed immediately, e.g., emerging risks, risk
+mitigation plans, approved allocation of MR, and/or Authorized Unpriced Work (AUW);
+
+x
+
+Rate changes; economic price adjustments; and
+
+x
+
+Approved changes for accounting adjustments and/or corrections of errors, which are made in the
+current period with an adjusting entry.
+
+The freeze period is, at a minimum, the current period (time now) plus the next accounting period. Figure 4
+- Notional Freeze Period depicts a notional freeze period where changes to the PMB are restricted and/or
+limited to maintain the integrity of the baseline and performance reporting results.
+Note: The duration of the freeze period will vary based on the approved schedule start of work, which
+supports the data date as compared to the accounting period end as shown in Figure 4.
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 13 of 38
+
+Revisions and Data Maintenance
+RETROACTIVE CHANGE PERIOD
+Prior Periods
+
+FREEZE PERIOD
+Current Period
+
+Next Period
+
+PLANNING PERIOD
+Future Periods
+
+April
+
+May
+
+June
+
+July
+
+August
+
+September
+
+Time Now - 2…n
+
+Time Now - 1
+
+Time Now
+
+Time Now + 1
+
+Time Now + 2
+
+Time Now + 3…n
+
+Changes Not Permitted
+
+Changes Permitted By Exception
+
+Changes Permitted
+
+GL 28 - Incorporate Changes in a Timely Manner
+GL 29 - Reconcile Budgets with Prior Budgets
+
+GL 30 - Control Retroactive Changes
+
+Figure 4 - Notional Freeze Period
+5.1.4. Re-Planning of Work In-Progress
+A type of re-planning requiring additional discipline and control is when in-progress work scope in a CA must
+be closed and re-planned. The following types of conditions can precipitate a baseline change where an inprogress WP is closed and re-planned to a future period:
+•
+
+When changes to the quantifiable basis for measuring earned value performance is required.
+
+•
+
+Authorization for new/additional in scope effort that was previously unplanned
+
+•
+
+When scope is cancelled or a Stop Work Order (SWO) is received (either internally or from external
+customer direction).
+
+•
+
+When the time-phased budget of the WP, including the performance data, are no longer a usable or
+reliable measure of how the work is actually being performed, and the WP must be re-planned.
+
+•
+
+For in-progress LOE WPs, prior period BCWS may be re-planned and time-phased into the future
+using a single point adjustment. See Section 5.1.10.1, Implementing a Re-plan Using a Single Point
+Adjustment, for explanation of this type of re-plan.
+
+In these instances, the preferred method for replanning an open WP is to set cumulative Budgeted Cost of
+Work Scheduled (BCWS) equal to cumulative Budgeted Cost of Work Performed (BCWP), which is the same
+as setting your cumulative to-date budget equal to the cumulative to-date amount of earned value. This will
+eliminate the to-date schedule variance (SV), but retain the historical cost for performing the work. Closing
+the WP is performed with adjusting entries in the current period. Cumulative Actual Cost of Work Performed
+(ACWP) is unchanged in this process, and any Cost Variance (CV) remains with the closed WP. A new WP for
+the revised scope and budget is then planned with the Budgeted Cost of Work Remaining (BCWR), or the
+total WP BAC less cumulative BCWP. The BCWR in the new WP equates to the new BAC value. Section
+5.1.10.1, Implementing a Re-plan Using a Single Point Adjustment describes the re-planning process of
+cleaving the WP using a “Single Point Adjustment.”
+In cases of cancelled scope or a SWO, the BCWR and associated Statement of Work (SOW) is moved to
+Undistributed Budget (UB), and then moved to contingency. If the SOW is eliminated, the corresponding
+budget in UB is removed from the project baseline, which reduces the CBB/PBB and contract target cost. All
+of the above transactions are documented in the BCP and in the CBB/PBB log. An example CBB/PBB Log is
+shown in Figure 5 - Example CBB/PBB Log.
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 14 of 38
+
+Revisions and Data Maintenance
+
+Figure 5 - Example CBB/PBB Log
+Capital line-item projects may have instances where additional work scope is required for an open work
+package (e.g., additional quantities of like items). In these instances, provided the performance
+measurement basis is the same, a baseline change may be made to the open work package using the
+following parameters:
+•
+
+Calculate the budget for additional quantities (hours/ units) using direct and indirect rates
+
+•
+
+Update the IMS baseline durations to reflect additional quantities
+
+•
+
+Link/relink activities in the IMS as appropriate and realistic
+
+•
+
+Add additional budget to appropriate IMS baseline activity budgets
+
+•
+
+Recalculate IMS activity physical percent complete relative to the revised budgets
+
+•
+
+Identify and document any change to cumulative BCWP in the BCP
+
+5.1.5. General Re-Planning Restrictions and Cautions
+The following general restrictions apply to any type of internally or externally driven re-planning:
+•
+
+Retroactive changes are prohibited: Exceptions to this rule would be for situations where changes or
+corrections are required for data submitted in previous reporting periods. If changes to previously
+reported BCWP, ACWP are authorized, the exceptions must be justified, documented, and approved
+before the adjustment is made. Any negative adjustment to BCWS, BCWP, and ACWP signifies that an
+unusual event has occurred requiring correction to previously reported progress. Further, any
+adjustment to BCWS, BCWP, and ACWP requires that an explanation be documented in the Project Status
+Report and explained, when applicable by project, in the IPMR Format 5. These changes, when
+authorized, must be made via a current period adjustment within the freeze period, generally the current
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 15 of 38
+
+Revisions and Data Maintenance
+period. For example, changes to previously reported BCWP for correction of errors or omissions, if
+required, must be justified, documented, and approved by the PM with customer notification before the
+adjustment being made. Other examples of allowable retroactive changes made in the current period
+would be normal accounting adjustments, reversal of accruals, and corrections for errors.
+•
+
+Changes to budgets for closed CAs or WPs are prohibited.
+
+•
+
+Closed WPs should not be reopened once BCWP is recorded at 100% complete: Exceptions to reopening
+may include, but not limited to, closed work packages include corrections to erroneously reported data
+or changes resulting from negotiations related to completed undefinitized work. Any changes must be
+explained in the variance analysis report or in the Format 5 of the IPMR for those programs with the IPMR
+requirement.
+
+•
+
+Only the future portion of in-progress WPs and/or future unopened WPs and Planning Packages (PPs)
+may be re-planned: To ensure forward planning discipline and incorporation of baseline changes in a
+timely manner, normal baseline changes such as converting PPs (including QBDs when required) into WPs
+shall occur in the planning periods beyond the freeze period as denoted in Figure 4 - Notional Freeze
+Period. Section 5.1.3, Internal Re-Planning Freeze Period lists the exceptions for allowable changes in the
+freeze period.
+
+5.1.6. Use of Management Reserve
+As described in AP-354-03, Budgeting and Work Authorization, Management Reserve (MR) is the portion of
+the CBB/PBB withheld by the PM for management control purposes, risk, and uncertainty. MR budget is
+maintained and controlled by the PM. (Note: MR may never have a negative balance.) The budget is derived
+by determining a cost associated with risks, both known and unknown.
+Any request for use of MR will be documented in a BCP and approved by the PM. The initial MR amount and
+any subsequent changes will be documented and tracked in the CBB/PBB Log. It is possible, some portion of
+a project’s MR may remain at the end of the project.
+The allowable and unallowable uses for MR are shown in Table 3 - Allowable and Unallowable Use of MR.
+Projects with formal cost reporting per the IPMR Data Item Description shall reflect all MR transactions in
+Formats 1, 2, and 3, and explain in the Format 5 summary narratives.
+Allowable Uses of MR
+
+Unallowable Uses of MR
+
+To provide budget for unplanned, unexpected,
+future work within the currently authorized
+scope of the project
+
+To cover overruns because of poor planning or
+poor productivity. MR is budget and not funds or
+financial reserve.
+
+To explore technical alternatives and special
+studies related to the current project scope not
+previously planned in the control account.
+
+Harvesting MR is prohibited. (Receiving budget
+transfers from CAs (closed or open) that have
+cost underruns resulting from better than
+anticipated productivity or CAs that have
+underspent
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 16 of 38
+
+Revisions and Data Maintenance
+
+Allowable Uses of MR
+
+Unallowable Uses of MR
+
+Realized risks (as described in the risk register,
+or, trends), risk mitigation activities, unplanned
+in scope effort.
+
+To cover new project scope that has not been
+submitted to the Government and formally
+authorized through the baseline change
+management process.
+
+Changes in work execution approach such as
+resequencing activities to reduce future risk or
+to gain opportunities.
+
+Subsequent negotiations of budget for
+subcontracts (services) that are different from
+the approved budgeted costs when no scope
+change has been identified.
+
+Changes in the work execution approach that
+result in transfers of work scope between selfperforming and subcontract.
+
+Allocating budget due to external changes
+resulting from contract modifications; e.g.,
+effects of changes as a result of funding or
+contingency allocations.
+
+To manage unanticipated direct or indirect
+cost rate changes on future planned work
+packages to the PMB with corresponding MR
+adjustments. (These can be either upward or
+downward adjustments for rate changes.)
+Adjustments to negotiated scope/budget for
+subcontracts can be made, if the initial
+subcontract was awarded at a different value
+than first estimated.
+Table 3 - Allowable and Unallowable Use of MR
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 17 of 38
+
+Revisions and Data Maintenance
+5.1.7. Allocating Undistributed Budget
+Undistributed Budget (UB) provides a transitory budget until the detailed budgets are approved for allocation
+to CAs. In the instance of a stop work order, the budget and its associated SOW can be transferred from the
+CA to UB until final disposition of the SOW is completed. As discussed in AP-354-03 – Budget and Work
+Authorization, UB has an associated SOW that can only be used for that purpose. The PCE must maintain a
+record of all UB transactions in a UB Log (or equivalent) to ensure UB is tracked and recorded properly by
+SOW, and reconcilable to its correct destination (or source) WBS element. Normally, the UB is distributed to
+CAs within sixty days or two accounting periods, however this rule may vary based on customer approved
+exceptions and/or specific project requirements. Projects with formal cost reporting per the IPMR Data Item
+Description shall reflect all UB transactions in Formats 1, 2, and 3, and explained in the Format 5 summary
+narratives.
+Baseline change types that would require a BCP for UB include:
+1. The approval of Negotiated Contract Cost (NCC) - Initial contract budgets transit through UB prior to
+allocation to CAs. Additionally, when all or part of the PMB is not readily definable to the lowest level
+of the Work Breakdown Structure (WBS) and organizational elements required for detailed planning,
+the budgets are retained in UB until more detailed planning can occur. Additionally, it can be planned
+into a PP or SLPPs.
+2. Customer directed changes that have been approved by the government contracting officer but have
+not yet been fully negotiated - Typically, the government issues a Not-to-Exceed (NTE) amount to
+begin work for a portion of the AUW budget. This amount is distributed to CAs, and the remainder
+of the estimated budget is put in UB. This is necessary to ensure the full scope of the proposed new
+work is identified in the PMB. The CBB/PBB and UB logs detail the transactions between AUW, the
+distributed and undistributed budgets of the PMB, and any MR set aside for the AUW, as applicable.
+o
+
+If there is a loss or reduction of the original AUW estimate after final negotiations are complete,
+the amount of remaining UB representing the unapproved AUW is removed from UB (and
+CBB/PBB).
+
+o
+
+Notification to proceed with AUW scope must be in writing from the contracting officer for lineitem capital projects under DOE O 413.3B.
+
+o
+
+For weapons programs under Enhanced Management A, notification in writing from the NNSA
+Federal Program Manager (FPM) is typically sufficient authorization to start work prior to a BCP
+being developed and approved for the AUW. (See NNSA FPO baseline change requirements.)
+
+3. Removal/reduction of work scope due to a SWO – Budget associated with the scope reduction is
+removed from the control account and transferred to UB until such a time the customer provides
+disposition of that budget. The budget associated with a reduction or removal of scope due to a SWO
+may not be transferred to MR unless the customer directs the transfer.
+4. Re-planning between CAs - The transfer of scope, budget, and schedule from one CA to another CA
+will transit through UB.
+5.1.8. Other Types of Internal Re-Planning
+
+5.1.8.1.
+
+Rate Changes
+
+During the life of a project, the PM may decide, with federal approval where needed, to adjust budgets to
+implement labor or indirect rate changes when they are substantial enough to warrant a change to CA
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 18 of 38
+
+Revisions and Data Maintenance
+budgets. Revised rates are used to update the future budgets, or, plans may be developed to improve labor
+efficiency for work accomplishment and the accuracy of performance measurement.
+The PM may allocate MR for a significant, across-the-board rate increase to the future baseline. Conversely,
+in the event a rate decrease significantly reduces the future budgets for a CA(s), the excess budget shall be
+returned to MR. Changes to the PMB as a result of rate changes, whether an increase or decrease, are
+recorded in the PBB/CBB Log.
+
+5.1.8.2.
+
+Converting PPs into WPs
+
+Project efforts shall be planned as far into the future as the project scope of work and schedule definition
+permit. Tasks are planned and budgeted in either WPs or PPs.
+A BCP will be prepared when converting a PP to a WP. WP planning will be accomplished per AP-354-03,
+Budgeting and Work Authorization. In the event the conversion results in the need for a QBD for performance
+measurement, the QBD will be included with the BCP. CA plans are revised to reflect the new time-phased
+BCWS of both the PP and WP. Conversions of PPs and subsequent documentation are reviewed by the PCE
+to ensure the change is properly implemented.
+Conversion of PPs to WPs is continuous and must be accomplished before the freeze period. See Rolling
+Wave Planning, in AP-354-02, Planning and Scheduling and AP-354-03, Budget and Work Authorization.
+
+5.1.8.3.
+
+Changes in Make or Buy Determination
+
+Strategic decisions regarding make (i.e., self-performed) or buy (i.e., procured services) are made and
+estimated before the project authorization. During project execution, there may be a need to revise these
+decisions by processing an internal change and re-planning the Control Account. Re-planning is executed by
+determining the value of BCWP, setting BCWS equal to BCWP, and transferring the remaining budget to UB.
+The budget is then transferred from UB to the appropriate CAs to make or buy the items. If the result of the
+make or buy decision shows a budget that is different from the original budget, the difference in budget is
+added to, or removed, from MR and recorded in the MR Log.
+
+5.1.8.4.
+
+Changes in Funding Profiles
+
+Changes in project funding (Budget Authority) that are significant can impact existing schedules and plans,
+causing them to be unrealistic. A customer-directed change is sometimes issued to align the authorized work
+to the funding profile. This can result in a re-plan of all or part of the project, which is strictly controlled and
+documented in the EVMS.
+Given direction by the PM, it is the CAM’s responsibility to examine each of the open WPs affected by the
+change. For open WPs that are affected, the WPs are closed by setting BCWS equal to BCWP with no change
+in ACWP. Any remaining budget plus unopened affected WPs and PPs are changed. The work scope changes
+or additions within a CA are recorded in the CBB Log. See Section 5.1.9, External Re-Planning.
+
+5.1.8.5.
+
+Changes in Elements of Cost
+
+Once a WP has been baselined with a specific Element of Cost (EOC), it is possible that actual costs may be
+incurred by a different EOC. This unto itself does not necessarily warrant a change to the cost or schedule
+baseline; therefore, there is no expectation that the baseline be changed if an EOC is not charged or charged
+differently than planned. The CAM should understand and verify the charges by EOC and be able to explain
+the differences in variance analysis. If the EOC variances are significantly distorting the performance of the
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 19 of 38
+
+Revisions and Data Maintenance
+CA, the CAM has the option to change the future budget planning beyond the freeze period. However, if a
+change in the execution strategy occurs (e.g., self-performed effort is now subcontracted), a BCP will be
+prepared to convert some or all of the authorized EOC budget into the newly identified EOC budget with
+EOCs segregated by work package as described in AP-354-03, Budgeting and Work Authorization.
+
+5.1.8.6.
+
+Field Required Changes/Urgent Work – Capital Projects
+
+Field required changes may represent programmatic risks such as unforeseen work conditions, inability to
+access the work site, and other scope-related issues, including those of subcontractors, beyond the
+authorized work scope of the CA. For both internal and external changes, a BCP with the change impact to
+cost and schedule must be processed and approved in accordance with this AP. Changes affecting the project
+baseline are normally incorporated into the detailed project planning within one accounting period or as soon
+as practicable after approval of the change. Detailed records and logs are maintained to ensure traceability
+to the original baseline and to provide the source data for preparation of customer reports.
+If expedited effort is time sensitive, and the need for an internal baseline change has only been recently
+discovered, then the customer may approve baseline changes within the freeze period. In the case of urgent
+work, which is time critical, but in scope to the project, and, where significant impact or damage will occur
+to people (i.e., health/safety), environment, property or equipment if action is not taken within a 24-hour
+period, the work may commence immediately upon written authorization to proceed from PM.
+For work that is out of scope to the project the PM shall coordinate approval with the customer to proceed.
+An express written request for AUW will be generated by the PM in the form of an AUW directive letter of
+authorization that the customer will sign which includes an explanation of urgency, scope, schedule, budget
+and charging practice. This request will be accompanied by a Contingency Allocation request. All charges
+prior to written approval will be assigned to a unique charge code and will be collected until AUW directive
+letter is signed by customer. Upon receipt of AUW directive letter, the budget can be allocated with specified
+Contingency Allocation amount or up to the NTE amount. Charges will then be moved into the control
+account/billable charge codes at that time.
+Unexpected changing circumstances in the field specific to construction projects that may warrant exceptions
+to the freeze period parameters include the following:
+•
+•
+•
+•
+•
+•
+•
+
+Design changes for work in process required for continued constructability or that cause
+immediate delays in the mobilization of construction;
+Change in execution strategy;
+Changing and unanticipated site conditions because of weather, unknown underground
+conditions, and other unexpected “as found” on-site conditions;
+Safety concerns resulting from hazardous material or dangerous/faulty construction;
+Material substitutions;
+Changing from Government-Furnished Equipment (GFE) to subcontract; and
+Quality issues.
+
+Field required changes by a subcontractor resulting from changing conditions in the field that require
+immediate management decision by the Field Manager are accomplished consistent with the direction
+received from the Subcontract technical representative.
+Other acceptable current period changes concerning field work include administrative changes as outlined in
+Section 5.3, Administrative Changes.
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 20 of 38
+
+Revisions and Data Maintenance
+5.1.9. External Re-Planning
+External re-planning is a result of a customer directed change(s) to the contract. Externally driven changes
+to the contract can impact virtually all of the internal planning and control systems, including the WBS, work
+authorization budgets, the IMS, PMB, MR, and Estimates at Completion (EACs). Figure 6 - External Change
+Control Process shows the overall external change control process.
+
+Figure 6 - External Change Control Process
+External customer-directed changes, including AUW, are to be incorporated into the CBB and PMB in a timely
+manner, normally within the same accounting period as receipt of change approval occurs. Reference Section
+5.4, Document Changes to the PMB. Any delay beyond one accounting period after receipt of approval
+requires approval of the cognizant FPD for projects that are subject to DOE Order (DOE O) 413.3B, Program
+& Project Management for the Acquisition of Capital Assets. Customer-directed changes shall be placed into
+UB for subsequent distribution into CAs using a BCP.
+External baseline changes that impact the CBB can only be authorized by the customer. An external change
+may impact the TPC/PB or just the CBB. Additional information on the Budget Hierarchy can be found in AP354-03 – Budget and Work Authorization. External changes are accomplished through one of four change
+methods:
+x
+
+Baseline Change Proposal
+
+AP-354-09, R1
+
+o
+
+Negotiated/Definitized Contract Changes
+
+o
+
+Scope addition/deletion
+
+o
+
+Schedule change (e.g., extend/compress schedule)
+Infrastructure and Capital Projects
+
+Page 21 of 38
+
+Revisions and Data Maintenance
+o
+x
+
+Authorized Unpriced Work (AUW)
+o
+
+x
+
+AUW scope changes occur when there is formal authorization by the DOE to proceed with
+work that is outside the agreed CBB scope, but for which a BCP or contingency allocation has
+not been prepared. For AUW changes, the amount recorded as UB represents the current
+estimate to accomplish the change. AUW changes will be maintained in UB until a BCP or CA
+has been prepared and the amount agreed to with the customer. Until the BCP or CA is
+agreed to by the customer, interim time-phased budgets will be issued as needed for work
+that must start immediately, or work that must continue. Once the customer agrees with
+the BCP or CA and provides authorization, the remainder of the agreed to value will be
+distributed within one full accounting period following negotiation. Adjustments may be
+made to UB, MR, and WPs within CAs, or any combination of these to compensate for any
+difference lost or gained. As with MR, UB can never be a negative budget value. For any
+AUW agreed at a lower amount, the resulting customer change reflects that lower amount,
+the remainder is removed from the CBB Log, and is returned to the customer contingency.
+
+Contingency Allocations
+o
+
+x
+
+Change to the funding plan or allocation
+
+Approved changes to the project CBB/PBB that use project contingency and do not change
+the PB/TPC. Contingency is the portion of PB/TPC withheld by the DOE/NNSA customer for
+any future event or condition arising from presently known or unknown causes, within the
+defined project scope. Any request for customer cost or schedule contingency is
+documented per formal change control action or in a “Request for Equitable Adjustment”.
+
+Internally Initiated
+o
+
+Suggested change to the project scope initiated by the project trend system.
+
+
+Such changes cannot result in a baseline change without formal NNSA/DOE approval
+or EM-LA.
+
+
+
+All subsequent UB distributions must be reconcilable down to the SLPP, CA, WP and
+PP levels by change.
+
+5.1.10. Single Point Adjustments to the PMB
+A “Single Point Adjustment (SPA)” may be necessary when the current cost and schedule baseline are no
+longer representative of a realistic plan. (Note: The SPA may also sometimes be referred to as a “replan” or
+“rebaseline”.) This condition typically occurs when actual cost and schedule performance have deviated from
+the plan to the point where performance measurement information is no longer meaningful or valid. The
+need to perform a SPA could be for one or more WPs, CAs or at the total project level. The SPA may be driven
+internally or as directed by the customer. It is the PM’s responsibility to determine the need for the SPA and
+obtain customer approval as appropriate to the contractual terms and conditions.
+The following conditions are typical indicators a SPA is warranted:
+•
+
+Initial planning was overly optimistic or conservative
+
+•
+
+Inadequate or volatile requirements definition
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 22 of 38
+
+Revisions and Data Maintenance
+•
+
+Assumptions for the original time-phasing of budgets have been rendered obsolete (E.g.,
+changes in technical requirements or risks, negotiation loss or gain, major subcontractor
+performance)
+
+•
+
+Re-direction of work priorities and execution plans
+
+•
+
+Wrong performance measurement method used
+
+5.1.10.1. Implementing a Re-plan Using a Single Point Adjustment
+A re-plan associated with a Single Point Adjustment (SPA) is accomplished following the same requirements
+for implementing a baseline change as defined in Section 5.1, Baseline Change Management Process, 5.1.3,
+Internal Re-Planning Freeze Period, and 5.1.4, Re-Planning of Work In-Progress. The SPA may be performed
+on unopened or in-progress WPs with either a positive or negative adjustment to previously reported data
+and the remaining scope and budget replanned to a future period.
+Prior to implementation of a SPA there should be a clear understanding of the remaining work scope and
+impacts on deliverables, as well as an assessment of future risks/assumptions. It is the PM’s responsibility to
+ensure all stakeholders have approved the SPA and all members of the project team (CAMs, PCEs, etc.)
+understand the objectives and impacts of the SPA, for such as:
+x
+
+Are all CAs and WPs affected? If not, which are included/excluded?
+
+x
+
+Are customer milestones affected, if so, how?
+
+x
+
+Are changes only being made to historical baselines, or, is future also affected?
+
+x
+
+What is the expected date for implementation?
+
+The SPA is the process whereby existing project cost and/or schedule variances are set to zero, accompanied
+by a re-plan of the remaining effort with the goal of completing the project on schedule and within budget.
+Thus, a baseline change of this type does not reduce the PBB/CBB, but closes the affected WPs and re-plans
+the remaining effort while maintaining the original contract target cost and schedule commitments. Once
+the SPA has been approved for implementation, the EAC becomes the forecast for the revised BCWS/BAC;
+therefore, it is incumbent upon the CAM to ensure the ETC going into the SPA is accurate and reflective of
+the remaining effort.
+There are three types of re-plans that may implemented using a SPA
+1. Eliminate Schedule Variances (SV)
+2. Eliminate both the Schedule Variances and Cost Variances (CV)
+3. Eliminate Cost Variances (CV)
+Option 1 is the most preferred method whereby cumulative BCWS is set equal to cumulative BCWP which
+eliminates the schedule variance and sets the Schedule Performance Index (SPI) equal to 1.0 while preserving
+historical cost variance.
+Option 2 is less preferred; however, conditions may indicate it is necessary to having usable cost/schedule
+metrics for making effective decisions in the future. In this method the cumulative BCWP and BCWS is set
+equal to the cumulative Actual Cost of Work Performed (ACWP). This sets both the SV and CV equal to zero,
+and both the SPI and Cost Performance Index (CPI) are set equal to 1.0. This option does result in losing
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 23 of 38
+
+Revisions and Data Maintenance
+valuable historical data related to how much it actually costs to perform the work. It is better to maintain
+the relationship between work accomplishment and actual cost whenever possible.
+Option 3 is the least preferred and highly discouraged. This method is a replan whereby cumulative BCWP is
+set equal to ACWP. This type of replan might be used when the schedule information is considered valid,
+although it is an unlikely approach.
+With any replanning using a SPA, previously reported performance data remains unchanged. Moreover,
+actual costs are never changed, nor moved from the period in which they were incurred and recorded. A replan using a SPA should be implemented only when absolutely necessary to maintain the integrity of the PMB
+and EVMS performance data. A SPA always requires proper justification, authorization, and approval from
+the customer, including “before and after” schedule and cost baselines as part of the BCP supporting
+documentation.
+
+5.2.
+
+REPROGRAMMING
+
+Formal reprogramming is the comprehensive re-planning of the remaining performance management
+baseline that results in a total budget and/or total schedule in excess of contractual requirements.
+Reprogramming could occur when available contract budgets and schedule for the remaining work are
+decidedly insufficient resulting in unrealistic performance measurement. When reprogramming involves a
+contractual overrun, it would result in a new budget allocation in excess of the CBB/PBB called an Over Target
+Baseline (OTB); however, an OTB only increases the baseline budget. It does not allow for modifying the
+work scope or technical constraints of the project.
+An Over-Target Schedule (OTS) is a rescheduling of the remaining effort on the project that extends beyond
+the project milestones or delivery dates. Approval of an OTS does not constitute a change to the project
+milestone completion dates. It simply establishes a new target date for management of the remaining work.
+It exists when the planned completion date for all remaining project work results in a date beyond the project
+completion date. While it is possible to have an OTS without a corresponding increase in cost an OTS is
+normally accompanied by increased costs resulting in an OTB.
+The primary purpose of formal reprogramming is to establish realistic budgets and a PMB that allows for
+meaningful performance measurement of remaining work. The process of implementing an OTB/OTS
+typically requires a re-plan of the PMB (as discussed in Section 5.1.10, Single Point Adjustments to the PMB
+and 5.1.10.1, Implementing a Re-plan Using a Single Point Adjustment) with management focus being
+diverted to the EAC for the remaining effort.
+Formal reprogramming is only applicable to currently authorized work and within DOE’s internally approved
+funding for the project. Reprogramming is not performed on ALDW or ALDWP programs; however, it could
+occur for an ALDCP line-item construction project managed under 413.3B. Once the project team has
+determined a distribution of budgets in excess of the CBB and/or period of performance is necessary, the PM
+may prepare and submit a request to the customer to implement an OTB and/or OTS. An OTB or OTS is a
+major management decision requiring DOE/NNSA approval or EM-LA at the start of the process. It requires
+comprehensive reprogramming of the effort remaining which results in revised TAB that exceeds the CBB or
+an established schedule that extends beyond the project milestones or delivery dates. The PM and the
+customer must agree to the OTB/OTS before it can be finalized and incorporated into the program’s baseline.
+Once the program receives written authorization to proceed, an OTB and/or OTS may be implemented. The
+following should be evaluated to determine whether benefit to implementing an OTB outweighs the cost to
+implement:
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 24 of 38
+
+Revisions and Data Maintenance
+•
+
+The project is at least 20% or more complete.
+
+•
+
+At least 18 months or more project work remains.
+
+•
+
+The ETC is greater than the BCWR by 15%.
+
+•
+
+MR is at or near zero.
+
+•
+
+All other management corrective actions have been executed.
+
+The reprogramming approach is based on the circumstance(s) but must still adhere to the implementation
+requirements defined in Section 5.1.10, Single Point Adjustments to the PMB and 5.1.10.1, Implementing a
+Re-plan Using a Single Point Adjustment. Generally, BCWS and BCWP are set to equal cumulative ACWP
+and the remaining budget is moved to UB. The new budgets are then allocated at the CBB or OTB approved
+levels. A single point adjustment is made in the fiscal period in which the reprogramming is implemented
+for reporting purposes. When implementing the OTB/OTS, the following requirements apply:
+x
+
+The PM shall submit a formal request to the customer.
+
+x
+
+The PM and the Customer shall agree to the timeline and interim reporting requirements prior to
+executing the OTB/OTS – Note: at a minimum ACWP shall be reported during implementation.
+
+x
+
+A baseline change proposal shall be submitted for approval, including the supporting data for the
+was/is conditions.
+
+x
+
+A schedule risk analysis shall be performed prior to processing the OTB/OTS.
+
+x
+
+The IMS shall be updated with the approved schedule change data.
+
+x
+
+Quantifiable Backup Data shall be updated as applicable.
+
+x
+
+The cost system shall be updated with the approved, time-phased budget data.
+
+x
+
+Work Authorizations shall be updated and reissued.
+
+x
+
+The change(s) to the baseline shall be documented in the CBB and baseline change logs.
+
+x
+
+Reconciliation and traceability between the CBB and OTB shall be maintained.
+
+For those projects with formal reporting requirements per the DOE Integrated Program Management
+Report (IPMR) Data Item Description (DID), the OTB/OTS data shall be reflected in accordance with the DID.
+1. IPMR Format 1 - The date the last OTB or OTS was implemented and the increased values to the
+CBB
+2. IPMR Format 3 - The difference between the CBB and OTB shall be explained in Format 5 for the
+reporting period the value appears and subsequently for any changes in the difference between
+CBB and the TAB.
+3. IPMR Format 5 (or equivalent) – Discuss:
+
+AP-354-09, R1
+
+o
+
+The authorization and who approved.
+
+o
+
+Reason for the OTB/OTS.
+
+o
+
+How the change affected reporting (e.g., impact to MR, adjustments made to eliminate
+cost/schedule variances.
+
+o
+
+The new TAB value, extension to period of performance, impact to milestones.
+
+Infrastructure and Capital Projects
+
+Page 25 of 38
+
+Revisions and Data Maintenance
+Additional information on reprogramming can be found in the following guides:
+
+5.3.
+
+•
+
+DOE G 413.3-20, Change Control Management Guide
+https://www.directives.doe.gov/directives-documents/400-series/0413.3-EGuide-20
+
+•
+
+Department of Defense (DoD), Over Target Baseline & Over Target Schedule Guide, 11.8.2012
+
+•
+
+https://www.acq.osd.mil/evm/assets/docs/OTB-OTS_Guide_121205.pdf
+
+•
+
+DOE PM-30 Snippet 1-5A, Why Implement an Over Target Budget (OTB) or Over Target
+Schedule (OTS)?
+
+•
+
+https://www.energy.gov/search/site/snippets?page=1
+
+ADMINISTRATIVE CHANGES
+
+Some changes are strictly administrative in nature and do not affect scope, schedule, or budget in the PMB.
+To ensure traceability, these changes should be managed and documented by project controls. Change
+request forms and control logs that track and record administrative changes shall be maintained. Examples
+of typical administrative changes include:
+
+5.4.
+
+•
+
+Changes to CA and WP titles and identifiers
+
+•
+
+Changes to CAM and WP Manager names
+
+•
+
+Corrections of data entry errors or omissions
+
+•
+
+Changes to the mix of resource assignments in WP that do not impact the BAC
+
+•
+
+Changes to the EVT as a result of re-planning a future or unopened WP
+
+•
+
+Changes to codes in the scheduling or cost tools
+
+DOCUMENT CHANGES TO THE PMB
+
+All revisions (changes) to the baseline must be formally documented. The proper documentation of changes
+is accomplished through use of control logs that record the changes to the PMB, as well as reflecting those
+changes in the supporting tools and artifacts in the EVMS. Authorized changes must be incorporated into all
+affected budgets, schedules, QBDs, work authorizations, and other program documentation prior to
+performing that work. Field required changes, or urgent work, that is time critical out of scope work where
+significant impact or damage will occur to people (i.e., health/safety), environment, property, or equipment
+if action is not taken within a 24 period, the work may commence immediately upon written authorization
+to proceed from PM. In these cases, it is acceptable to implement the authorized changes within the current
+or next accounting period.
+Typical artifacts and information systems updated as the result of an approved BCP include:
+x
+x
+x
+x
+x
+x
+x
+x
+AP-354-09, R1
+
+IMS (baseline, forecast schedules, and QBDs)
+Time-phased PMB
+WBS and WBS Dictionary
+Work Authorization Documents
+CAP
+CBB, MR, UB, and and/or BCP Logs
+Trend and Risk Register Logs
+Schedule Contingency Logs, as applicable
+Infrastructure and Capital Projects
+
+Page 26 of 38
+
+Revisions and Data Maintenance
+x
+
+5.5.
+
+Project status and IPMR reports
+
+RECONCILE BUDGETS AND DATA TRACEABILITY
+
+The PCE shall ensure the above artifacts are archived by accounting period, and that changed documents
+include revision numbers, references to approved BCPs, and there is data traceability between all integrated
+artifacts and EVMS data resulting from changes. For example, all data items in WADs, CAP report, and the
+WBS Index and Dictionary must reconcile to the baseline schedule and PMB. In addition, the accounting
+period ending balances of all components in the CBB/PBB log for AUW, PMB, UB, and MR, must reconcile to
+the totals on IPMR reports.
+
+5.6.
+
+PREVENT UNAUTHORIZED CHANGES
+
+It is critical to the integrity of all aspects of the EVMS that the baseline change control process is consistently
+and systematically applied and only authorized changes to the baseline are allowed. The CBB/PBB is a
+controlled value and cannot be changed by LANL projects except as a result of customer directed contract
+actions. To ensure the CBB/PBB is not inadvertently exceeded, unauthorized revisions are prohibited and
+authorized changes shall be controlled in accordance with this AP.
+
+5.7.
+
+BASELINE CHANGE PROPOSAL FORM
+
+The Baseline Change Proposal (BCP) form is the primary instrument used to document and approve changes
+to the baseline. The BCP form documentation includes, at a minimum, attachments (copies) of before and
+after versions for schedules, QBDs, and time-phased budget reports. In the change description section of the
+BCP, changes to budgets are clearly indicated by WBS, summarized by Element of Cost (EOC) and fiscal year
+(FY), as applicable, displaying both before and after totals, including deltas of the changes to the budgets.
+The BCP form is included in this document as Attachment 1.
+
+5.8.
+
+CHANGE AUTHORITIES
+
+The customer has the sole authority over changes to the project TPC and the LANL CBB value. All changes by
+the customer must be documented in writing and approved by the LASO Contracting Officer (CO). (e.g., an
+approved BCP, Contingency Allocation, or AUW letter).
+The LANL PM has the authority over changes to the project PMB, or MR within the thresholds defined in the
+PEP. The PM will approve and sign all internal changes using the BCP form (See Attachment 1). The cognizant
+CAM will also approve and sign for all changes made to their control account, regardless of the nature of the
+change. Only the approved form, without modification, will be used to document and approve the change.
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 27 of 38
+
+Revisions and Data Maintenance
+6.0
+
+SCALABILITY AND TAILORING OPTIONS
+
+Scalability refers to the capacity to size or scale something in proportional dimensions. For example, one can
+“scale up” or “scale down” a particular system. Tailoring implies you are customizing or adapting something
+for a particular purpose or application. In tailoring Baseline Change Management processes, it could mean
+you are modifying attributes and / or the rigor of the implementation requirements.
+Both scalability and tailoring can be used when implementing EVM based on requirements and/or
+management needs. Unless specified in advance by the customer requirements, scaling or tailoring of the
+requirements as described in this document must be negotiated and agreed to by the customer and LANL
+program / project management.
+Projects scale their EVMS implementation processes based upon customer requirements, project scope, size,
+risk, complexity, and management needs. Options for scaling program EVM requirements are shown in Table
+4 – Scalability and Tailoring Options. Scaling and tailoring should be performed in accordance with the NDIA
+EVMS Scalability Guide referenced in Section 9.0, References.
+Total Project
+Cost (TPC)
+
+EVMS
+Requirement
+
+DOE O 413.3B Capital
+Asset Projects
+
+>= $100M
+
+Certified
+
+DOE O 413.3B Capital
+Asset Projects
+
+>=$50M
+and
+<$100M
+
+EIA-748
+Compliant
+
+Weapons Programs
+ALDW & ALDWP
+LEPs and ALTs
+(NNSA Enhanced
+Management A
+Programs)
+
+NA
+
+EIA-748
+
+All Other Projects
+
+NA
+
+Program Type
+
+Complia
+nt
+(Tailore
+d)
+
+AP Scalability Options
+
+Intent of all requirements in AP must be
+met.
+
+Intent of all requirements in AP must be
+met.
+
+Intent of all requirements in AP must be
+met. See also NNSA FPO program change
+control requirements, which are provided
+as a standard practice. Tailoring allowed
+as applicable and approved for all other
+aspects of AP
+
+Tailored
+
+Allowed
+
+Table 4 – Scalability and Tailoring Options
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 28 of 38
+
+Revisions and Data Maintenance
+
+7.0
+
+EXCEPTIONS OR VARIANCE
+
+Form 2179, Request for Variance or Alternate Method, may be used to obtain exception or variance to this
+SD, as well as any variance to the APs. Approval for a specific project is not applicable or transferable to any
+other project.
+
+8.0
+
+ACRONYMS AND ABBREVIATIONS
+
+Term
+
+Definition
+
+AC
+
+Actual Cost
+
+ACWP
+
+Actual Cost of Work Performed
+
+AKA
+
+Also Known As
+
+ALDCP
+
+Associate Laboratory Director Capital Projects
+
+ALDWP
+
+Associate Laboratory Director Weapons Production
+
+ALDW
+
+Associate Laboratory Director Weapons
+
+ALT
+
+Alteration
+
+AP
+
+Administrative Procedure
+
+AUW
+
+Authorized Unpriced Work
+
+BA
+
+Budget Authority
+
+BAC
+
+Budget At-Completion
+
+BCCB
+
+Baseline Change Control Board
+
+BCP
+
+Baseline Change Proposal
+
+BCWP
+
+Budgeted Cost for Work Performed
+
+BCWR
+
+Budgeted Cost of Work Remaining
+
+BCWS
+
+Budgeted Cost for Work Scheduled
+
+CA
+
+Control Account
+
+CAG
+
+Compliance Assessment Guidance
+
+CAM
+
+Control Account Manager
+
+CAP
+
+Control Account Plan
+
+CBB
+
+Contract Budget Base (see PBB)
+
+CCB
+
+Change Control Board
+
+CD
+
+Critical Decision
+
+Cobra
+
+Deltek Cobra® EVMS Engine
+
+CPI
+
+Cost Performance Index
+
+CPM
+
+Critical Path Method
+
+CPR
+
+Contract Performance Report
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 29 of 38
+
+Revisions and Data Maintenance
+Term
+
+Definition
+
+CV
+
+Cost Variance
+
+CWBS
+
+Contract Work Breakdown Structure (see Work
+Breakdown Structure)
+
+DI
+
+Desktop Instruction
+
+DOE
+
+Department of Energy
+
+DOE O
+
+DOE Order
+
+DOE-OAPM
+
+DOE Office of Acquisition & Project Management
+
+EAC
+
+Estimate At-Completion
+
+EIA
+
+Electronic Industries Alliance
+
+ECRSOP
+
+EVMS Compliance Review Standard Operating Procedure
+
+EDRMS
+
+Electronic Document and Records Management System
+
+EOC
+
+Element of Cost
+
+EP
+
+Environmental Programs
+
+ETC
+
+Estimate To-Completion
+
+EV
+
+Earned Value
+
+EVM
+
+Earned Value Management
+
+EVMS
+
+Earned Value Management System
+
+EVT
+
+Earned Value Technique
+
+F&A
+
+Finance & Accounting
+
+FPD
+
+Federal Project Director (DOE)
+
+FPO
+
+Federal Program Office (NNSA)
+
+FPM
+
+Federal Program Manager (NNSA)
+
+FTE
+
+Full Time Equivalent
+
+FY
+
+Fiscal Year
+
+G&A
+
+General & Administrative
+
+GL
+
+Guideline
+
+ICO
+
+Inter-contract Change Order
+
+IEAC
+
+Independent EAC
+
+IMS
+
+Integrated Master Schedule IPR
+
+Independent Project Review
+IPMR
+
+Integrated Program Management Report
+
+IPT
+
+Integrated Project Team
+
+LANL
+
+Los Alamos National Laboratory
+
+LEP
+
+Life Extension Program
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 30 of 38
+
+Revisions and Data Maintenance
+Term
+
+Definition
+
+LOE
+
+Level of Effort
+
+LRE
+
+Latest Revised Estimate
+
+MR
+
+Management Reserve
+
+MRD
+
+Master Resource Dictionary
+
+NNSA
+
+National Nuclear Security Administration
+
+NTE
+
+Not-To-Exceed
+
+OBS
+
+Organizational Breakdown Structure
+
+OTB
+
+Over Target Baseline
+
+OTS
+
+Over Target Schedule
+
+PBB
+
+Project Budget Base (see CBB)
+
+P6
+
+Oracle Primavera P6® Scheduling Tool
+
+PARS
+
+Project Assessment and Reporting System (DOE)
+
+PB
+
+Performance Baseline
+
+PC
+
+Project Controls
+
+PCE
+
+Project Controls Engineer
+
+PCP
+
+Project Controls Plan
+
+PEI
+
+Project Execution Instruction (NNSA)
+
+PEP
+
+Project Execution Plan
+
+PM
+
+Program Manager
+
+PMB
+
+Performance Measurement Baseline
+
+PO
+
+Purchase Order
+
+PP
+
+Planning Package
+
+PPS
+
+Program Performance Services
+
+PSMS
+
+Project Summary Master Schedule
+
+PV
+
+Planned Value
+
+PV
+
+Price Variance
+
+QBD
+
+Quantifiable Backup Data
+
+RAM
+
+Responsibility Assignment Matrix
+
+RLS
+
+Resource Loaded Schedule
+
+SD
+
+System Description
+
+SLPP
+
+Summary Level Planning Package
+
+SOW
+
+Statement of Work
+
+SPA
+
+Single Point Adjustment
+
+SPI
+
+Schedule Performance Index
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 31 of 38
+
+Revisions and Data Maintenance
+Term
+
+Definition
+
+SSO
+
+System Surveillance Officer
+
+SV
+
+Schedule Variance
+
+SVT
+
+Schedule Visibility Tasks
+
+SWO
+
+Stop Work Order
+
+T&M
+
+Time & Material
+
+TAB
+
+Total Allocated Budget
+
+TCPI
+
+To-Completion Performance Index
+
+TEC
+
+Total Estimated Cost
+
+TPC
+
+Total Project Cost
+
+UB
+
+Undistributed Budget
+
+UV
+
+Usage Variance
+
+VAC
+
+Variance At-Completion
+
+VAR
+
+Variance Analysis Report
+
+WAD
+
+Work Authorization Document
+
+WBS
+
+Work Breakdown Structure
+
+WI
+
+Work Instruction
+
+WP
+
+Work Package
+
+WR
+
+Work Remaining (see BCWR)
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 32 of 38
+
+Revisions and Data Maintenance
+
+9.0
+
+REFERENCES
+SD-354, Earned Value Management System Description (EVMSD), latest revision
+ AP-354-02, Planning and Scheduling, latest revision
+ AP-354-03, Budget and Work Authorization, latest revision
+ AP-354-06, Analysis and Management Reporting
+DOE Office of Project Management (PM-30), EVMS Compliance Review Standard Operating Procedure
+(ECRSOP), latest revision
+DOE, Compliance Assessment Guidance (CAG), PM-30 EVMS Compliance Review Standard Operating
+Procedure (ECRSOP), latest version
+DOE Order (DOE O), 413.3B, Program & Project Management for the Acquisition of Capital Assets, latest
+revision
+DOE G 413.3-20, Change Control Management Guide
+Department of Defense (DoD), Over Target Baseline & Over Target Schedule Guide – 11.8.2012
+DOE PM-30 Snippet 1-5A, Why Implement an Over Target Budget (OTB) or Over Target Schedule (OTS)?
+Electronic Industries Alliance (EIA-748), Earned Value Management System Guidelines, latest revision
+NDIA, EVMS Guideline Scalability Guide – 1.29.2020
+NNSA Defense Program Programs (DP), Program Execution Guide (PEI) – June 2019
+
+10.0
+
+RECORDS
+
+Records generated in the course of performing this procedure must be maintained and managed in
+accordance with P1020-1, Laboratory Records Management.
+
+11.0
+
+APPENDICES
+
+None
+
+12.0
+
+ATTACHMENTS
+
+Attachment 1, Baseline Change Control Form
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 33 of 38
+
+Revisions and Data Maintenance
+
+Attachment 1 - Baseline Change Proposal Form
+
+00- Master fromBCPr6.xlsx
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+Attachment 1
+
+Page 34 of 38
+
+Revisions and Data Maintenance
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 35 of 38
+
+Revisions and Data Maintenance
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 36 of 38
+
+Revisions and Data Maintenance
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 37 of 38
+
+Revisions and Data Maintenance
+
+AP-354-09, R1
+
+Infrastructure and Capital Projects
+
+Page 38 of 38
+
+

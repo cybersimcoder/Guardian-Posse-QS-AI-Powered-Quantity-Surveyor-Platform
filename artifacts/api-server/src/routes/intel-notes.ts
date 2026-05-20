@@ -115,17 +115,26 @@ router.post("/projects/:id/intel-notes", async (req, res) => {
     const projectId = Number(req.params.id);
     if (isNaN(projectId)) return res.status(400).json({ error: "Invalid project ID" });
 
-    const { title, body, noteType, industry, tags, linkedVendors, linkedDocs, isPrivate, userEmail } = req.body;
+    const { title, body, noteType, industry, tags, linkedVendors, linkedDocs, isPrivate,
+            rationale, confidence, predictedImpact, dataSource } = req.body;
     if (!title || !body) return res.status(400).json({ error: "title and body are required" });
+
+    // Authorship is derived from the verified session — never trust a body-supplied
+    // userEmail (would allow trivial authorship spoofing).
+    const authorEmail = (req as any).verifiedEmail as string | undefined;
 
     const cleanTitle = title.replace(/<[^>]{0,200}>/g, "").trim().slice(0, 200);
     const cleanBody  = sanitizeNoteBody(body);
 
     if (!cleanBody) return res.status(400).json({ error: "Note body is empty after sanitization" });
 
+    // Bound the optional reasoning fields (free-text). confidence is an enum.
+    const allowedConfidence = ["high", "medium", "low"] as const;
+    const cleanConfidence = allowedConfidence.includes(confidence) ? confidence : "medium";
+
     const [note] = await db.insert(intelNotesTable).values({
       projectId,
-      userEmail:     userEmail ?? null,
+      userEmail:     authorEmail ?? null,
       title:         cleanTitle,
       body:          cleanBody,
       noteType:      noteType ?? "observation",
@@ -134,6 +143,10 @@ router.post("/projects/:id/intel-notes", async (req, res) => {
       linkedVendors: Array.isArray(linkedVendors) ? linkedVendors.map(Number) : [],
       linkedDocs:    Array.isArray(linkedDocs) ? linkedDocs.map(String) : [],
       isPrivate:     Boolean(isPrivate),
+      rationale:       typeof rationale === "string"       ? rationale.trim().slice(0, 4000)       : null,
+      confidence:      cleanConfidence,
+      predictedImpact: typeof predictedImpact === "string" ? predictedImpact.trim().slice(0, 4000) : null,
+      dataSource:      typeof dataSource === "string"      ? dataSource.trim().slice(0, 2000)      : null,
     }).returning();
 
     res.json(note);
@@ -160,6 +173,12 @@ router.patch("/projects/:id/intel-notes/:nid", async (req, res) => {
     if (raw.linkedDocs !== undefined)   updates.linkedDocs   = Array.isArray(raw.linkedDocs) ? raw.linkedDocs.map(String) : [];
     if (raw.pinned !== undefined)       updates.pinned       = Boolean(raw.pinned);
     if (raw.isPrivate !== undefined)    updates.isPrivate    = Boolean(raw.isPrivate);
+    if (raw.rationale !== undefined)       updates.rationale       = raw.rationale       == null ? null : String(raw.rationale).trim().slice(0, 4000);
+    if (raw.predictedImpact !== undefined) updates.predictedImpact = raw.predictedImpact == null ? null : String(raw.predictedImpact).trim().slice(0, 4000);
+    if (raw.dataSource !== undefined)      updates.dataSource      = raw.dataSource      == null ? null : String(raw.dataSource).trim().slice(0, 2000);
+    if (raw.confidence !== undefined && ["high","medium","low"].includes(raw.confidence)) {
+      updates.confidence = raw.confidence;
+    }
 
     const [updated] = await db.update(intelNotesTable)
       .set(updates)
