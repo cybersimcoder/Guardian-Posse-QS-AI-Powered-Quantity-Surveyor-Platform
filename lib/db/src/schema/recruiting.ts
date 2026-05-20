@@ -240,6 +240,13 @@ export const recruiterMessagesTable = pgTable("recruiter_messages", {
   sentAt: timestamp("sent_at"),
   resendMessageId: text("resend_message_id"),
   failureReason: text("failure_reason"),
+  // RFC 2822 In-Reply-To header value for inbound rows (status='inbound'),
+  // matched against an earlier outbound's resend_message_id so we can flip
+  // the original draft's status to 'replied' and advance the pipeline.
+  inReplyToId: text("in_reply_to_id"),
+  // Gmail IMAP UID for inbound messages — used as a dedup key so the
+  // poller never imports the same inbox message twice.
+  gmailUid: text("gmail_uid"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (t) => ({
   seqIdx: index("recruiter_messages_seq_idx").on(t.sequenceId),

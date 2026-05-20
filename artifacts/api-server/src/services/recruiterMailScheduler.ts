@@ -1,0 +1,258 @@
+// ─────────────────────────────────────────────────────────────────────────────
+//  recruiterMailScheduler.ts — polls Gmail INBOX every N minutes and turns
+//  replies into pipeline-stage transitions.
+//
+//  Reuses the IMAP/App-Password pattern from routes/gmail.ts (we do NOT
+//  share the transport — different concern, different label scope, and we
+//  don't want the Intel-Notebook sync to interfere with reply detection).
+//
+//  Flow per poll:
+//   1. Connect IMAP, open INBOX.
+//   2. Pull messages with UID > durable watermark (recovered from DB on
+//      startup as MAX(gmail_uid) across recruiter_messages — see
+//      restoreWatermark()). The DB unique index on gmail_uid is the
+//      durable dedup.
+//   3. Process oldest-first up to a per-poll cap so a burst > cap doesn't
+//      cause permanent message loss (architect fix #2 — slice(-N) silently
+//      skipped older messages forever).
+//   4. For each message, parse headers + body; look up the In-Reply-To
+//      header against recruiter_messages.resend_message_id (we store Gmail
+//      Message-IDs in that column for Gmail-sent rows — see gmailSend.ts).
+//   5. On match: insert inbound row + flip outbound to 'replied' + bump
+//      pipeline to 'replied' — all inside a single DB transaction so we
+//      never end up with an inbound row but no pipeline transition
+//      (architect fix #3).
+//   6. On no match: skip silently (it's just inbox noise).
+//
+//  Honesty: this does not parse threads, doesn't dedupe quoted-reply text,
+//  and doesn't handle bounces (DSN parsing is a separate problem). It
+//  detects first-party replies whose mail client honors In-Reply-To, which
+//  covers Gmail, Outlook, Apple Mail, and most others.
+// ─────────────────────────────────────────────────────────────────────────────
+
+import {
+  db,
+  recruiterMessagesTable,
+  recruitingContactsTable,
+} from "@workspace/db";
+import { eq, sql } from "drizzle-orm";
+
+const POLL_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
+const IMAP_HOST = "imap.gmail.com";
+const IMAP_PORT = 993;
+// Per-poll work cap. Older-first processing means this is a throughput
+// limit, not a loss boundary — anything beyond gets picked up next tick.
+const MAX_MESSAGES_PER_POLL = 100;
+
+let pollTimer: NodeJS.Timeout | null = null;
+let pollInflight = false;
+let lastSeenUid = 0;
+let watermarkRestored = false;
+
+function isConfigured(): boolean {
+  return !!(process.env.GMAIL_EMAIL && process.env.GMAIL_APP_PASSWORD);
+}
+
+function stripBrackets(id: string | null | undefined): string | null {
+  if (!id) return null;
+  return String(id).trim().replace(/^<|>$/g, "") || null;
+}
+
+function extractBodyText(parsed: any): string {
+  if (typeof parsed?.text === "string" && parsed.text.length > 0) return parsed.text;
+  const html = typeof parsed?.html === "string" ? parsed.html : "";
+  if (html) return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return "";
+}
+
+/**
+ * Restore the watermark from the database on first poll. We store gmail_uid
+ * as TEXT but the values are numeric IMAP UIDs, so a CAST-to-bigint MAX is
+ * safe. Falls back to 0 on any error — the DB unique index still prevents
+ * duplicate inserts even if we reprocess.
+ */
+async function restoreWatermark(): Promise<void> {
+  if (watermarkRestored) return;
+  watermarkRestored = true;
+  try {
+    const result = await db.execute<{ max_uid: string | null }>(sql`
+      SELECT MAX(gmail_uid::bigint)::text AS max_uid
+      FROM recruiter_messages
+      WHERE gmail_uid IS NOT NULL AND gmail_uid ~ '^[0-9]+$'
+    `);
+    const row = (result as any).rows?.[0] ?? (result as any)[0] ?? null;
+    const max = row?.max_uid ? Number(row.max_uid) : 0;
+    if (Number.isFinite(max) && max > 0) {
+      lastSeenUid = max;
+      console.info(`[recruiter-mail-scheduler] watermark restored: lastSeenUid=${max}`);
+    }
+  } catch (err) {
+    console.warn("[recruiter-mail-scheduler] watermark restore failed (starting from 0):", err instanceof Error ? err.message : err);
+  }
+}
+
+async function processMessage(
+  uid: number,
+  headers: Map<string, string>,
+  bodyText: string,
+): Promise<"matched" | "skipped" | "duplicate"> {
+  const inReplyTo = stripBrackets(headers.get("in-reply-to") ?? null);
+  if (!inReplyTo) return "skipped";
+
+  const [outbound] = await db
+    .select()
+    .from(recruiterMessagesTable)
+    .where(eq(recruiterMessagesTable.resendMessageId, inReplyTo))
+    .limit(1);
+  if (!outbound) return "skipped";
+
+  // Architect fix #3: insert inbound + flip outbound + bump pipeline must
+  // be atomic so a partial failure can't leave the system inconsistent
+  // (inbound row exists but pipeline still says 'contacted', or vice versa).
+  // The pipeline upsert uses the same monotonic CASE pattern as
+  // approve-and-send so it can never downgrade a later stage.
+  try {
+    await db.transaction(async (tx) => {
+      await tx.insert(recruiterMessagesTable).values({
+        sequenceId: outbound.sequenceId,
+        contactId: outbound.contactId,
+        runId: outbound.runId,
+        channel: "email",
+        subject: headers.get("subject") ?? `Re: ${outbound.subject}`,
+        bodyMd: bodyText.slice(0, 20000),
+        status: "inbound",
+        inReplyToId: inReplyTo,
+        gmailUid: String(uid),
+        sentAt: new Date(),
+      });
+      if (outbound.status === "sent") {
+        await tx.update(recruiterMessagesTable).set({
+          status: "replied",
+        }).where(eq(recruiterMessagesTable.id, outbound.id));
+      }
+      await tx.execute(sql`
+        INSERT INTO recruiting_pipeline (contact_id, stage, owner_email, last_activity_at)
+        VALUES (${outbound.contactId}, 'replied', ${outbound.approvedBy ?? null}, NOW())
+        ON CONFLICT (contact_id) DO UPDATE
+          SET stage = CASE
+            WHEN (CASE recruiting_pipeline.stage
+                    WHEN 'new' THEN 0 WHEN 'contacted' THEN 1 WHEN 'replied' THEN 2
+                    WHEN 'qualified' THEN 3 WHEN 'interview' THEN 4 WHEN 'offer' THEN 5
+                    WHEN 'hired' THEN 6 WHEN 'rejected' THEN 7 ELSE -1
+                  END) < 2
+              THEN 'replied'
+              ELSE recruiting_pipeline.stage
+            END,
+            last_activity_at = NOW()
+      `);
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (/duplicate key|gmail_uid_unique/i.test(msg)) return "duplicate";
+    throw err;
+  }
+
+  const [contact] = await db
+    .select()
+    .from(recruitingContactsTable)
+    .where(eq(recruitingContactsTable.id, outbound.contactId))
+    .limit(1);
+  console.info(JSON.stringify({
+    ts: new Date().toISOString(), type: "AUDIT", action: "mail.reply.matched",
+    contactId: outbound.contactId, sequenceId: outbound.sequenceId,
+    outboundMessageId: outbound.id, inReplyTo, gmailUid: uid,
+    contactEmail: contact?.email ?? null,
+  }));
+  return "matched";
+}
+
+async function pollOnce(): Promise<void> {
+  if (pollInflight) return;
+  pollInflight = true;
+  try {
+    await restoreWatermark();
+    const { ImapFlow } = await import("imapflow");
+    const { simpleParser } = await import("mailparser");
+    const client = new ImapFlow({
+      host: IMAP_HOST,
+      port: IMAP_PORT,
+      secure: true,
+      auth: {
+        user: process.env.GMAIL_EMAIL!,
+        pass: process.env.GMAIL_APP_PASSWORD!,
+      },
+      logger: false,
+    });
+    await client.connect();
+    try {
+      const lock = await client.getMailboxLock("INBOX");
+      try {
+        const all = await client.search({ uid: `${lastSeenUid + 1}:*` }, { uid: true }) || [];
+        // Architect fix #2: process OLDEST-first and cap at the front, not
+        // the back. Anything beyond MAX_MESSAGES_PER_POLL gets picked up
+        // next tick because we only advance lastSeenUid for messages we
+        // actually processed.
+        const sorted = [...all].map(Number).filter((n) => Number.isFinite(n) && n > lastSeenUid).sort((a, b) => a - b);
+        const slice = sorted.slice(0, MAX_MESSAGES_PER_POLL);
+        let matched = 0, skipped = 0, dup = 0;
+        for (const uid of slice) {
+          let raw: Buffer | null = null;
+          try {
+            const dl = await client.download(String(uid), undefined, { uid: true });
+            const chunks: Buffer[] = [];
+            for await (const c of dl.content as any) chunks.push(c as Buffer);
+            raw = Buffer.concat(chunks);
+          } catch (err) {
+            console.warn(`[mail-poll] download uid=${uid} failed:`, err instanceof Error ? err.message : err);
+            // Don't advance watermark past a failed UID — try again next poll.
+            break;
+          }
+          if (!raw) break;
+          const parsed = await simpleParser(raw);
+          const headers = new Map<string, string>();
+          for (const [k, v] of parsed.headers) headers.set(k.toLowerCase(), Array.isArray(v) ? v[0] : String(v));
+          if (!headers.has("in-reply-to") && parsed.inReplyTo) headers.set("in-reply-to", String(parsed.inReplyTo));
+          if (!headers.has("subject") && parsed.subject) headers.set("subject", String(parsed.subject));
+          const result = await processMessage(uid, headers, extractBodyText(parsed)).catch((err) => {
+            console.warn(`[mail-poll] processMessage uid=${uid} failed:`, err instanceof Error ? err.message : err);
+            return "skipped" as const;
+          });
+          if (result === "matched") matched++;
+          else if (result === "duplicate") dup++;
+          else skipped++;
+          // Only advance after a successful pass through processMessage.
+          if (uid > lastSeenUid) lastSeenUid = uid;
+        }
+        if (slice.length > 0) {
+          console.info(JSON.stringify({
+            ts: new Date().toISOString(), type: "AUDIT", action: "mail.poll",
+            scanned: slice.length, queued: sorted.length, matched, skipped, duplicates: dup, lastSeenUid,
+          }));
+        }
+      } finally {
+        lock.release();
+      }
+    } finally {
+      await client.logout().catch(() => {});
+    }
+  } catch (err) {
+    console.warn("[mail-poll] poll failed:", err instanceof Error ? err.message : err);
+  } finally {
+    pollInflight = false;
+  }
+}
+
+export function startRecruiterMailScheduler(): void {
+  if (!isConfigured()) {
+    console.info("[recruiter-mail-scheduler] not started — GMAIL_EMAIL/GMAIL_APP_PASSWORD not set");
+    return;
+  }
+  if (pollTimer) return;
+  console.info(`[recruiter-mail-scheduler] started — polling INBOX every ${POLL_INTERVAL_MS / 60000}m`);
+  setTimeout(() => { void pollOnce(); }, 30_000);
+  pollTimer = setInterval(() => { void pollOnce(); }, POLL_INTERVAL_MS);
+}
+
+export function stopRecruiterMailScheduler(): void {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}

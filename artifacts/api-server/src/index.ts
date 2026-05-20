@@ -6,6 +6,7 @@ import { createIndexes } from "./lib/createIndexes.js";
 import { seedCalcWorkflows } from "./lib/seedCalcWorkflows.js";
 import { seedCalcPhaseTags } from "./lib/seedCalcPhaseTags.js";
 import { startRecruitingScheduler } from "./lib/recruitingScheduler.js";
+import { startRecruiterMailScheduler } from "./services/recruiterMailScheduler.js";
 import { registerDefaultAgents, heartbeat } from "./lib/agentRegistry.js";
 
 async function initStripe() {
@@ -55,6 +56,9 @@ async function main() {
     startRelay().catch(err => console.error("[Relay] Start failed (non-fatal):", err));
     startRecruitingScheduler();
     heartbeat("recruiting-scheduler", { startedAt: new Date().toISOString() });
+    // Recruiter Gmail inbox poller — turns replies into pipeline 'replied'
+    // transitions. No-op when GMAIL_EMAIL / GMAIL_APP_PASSWORD aren't set.
+    startRecruiterMailScheduler();
   });
 }
 

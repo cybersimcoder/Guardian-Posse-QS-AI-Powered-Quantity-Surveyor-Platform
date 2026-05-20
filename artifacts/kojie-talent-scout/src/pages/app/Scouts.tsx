@@ -13,10 +13,11 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import {
-  listScouts, createScout, getScout, getScoutWeights, getScoutBEM, listScoutRuns,
+  listScouts, createScout, seedSampleScout, getScout, getScoutWeights, getScoutBEM, listScoutRuns,
   createScoutRun, searchApolloForRun, listMessages,
   type Scout, type BemCellCode,
 } from "@/lib/api";
+import { Sparkles } from "lucide-react";
 
 // Cell colour mapping. Individual cells take the brand teal family;
 // Environment cells take the gold family — visually reinforces Gilbert's
@@ -478,6 +479,38 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
   );
 }
 
+function SeedScoutButton({
+  onSeeded, variant = "outline",
+}: {
+  onSeeded: (s: Scout) => void;
+  variant?: "outline" | "default";
+}) {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const seed = useMutation({
+    mutationFn: seedSampleScout,
+    onSuccess: ({ sequence, alreadyExisted }) => {
+      qc.invalidateQueries({ queryKey: ["scouts"] });
+      onSeeded(sequence);
+      toast({
+        title: alreadyExisted ? "Sample scout already exists" : "Sample scout created",
+        description: alreadyExisted
+          ? `Selected the existing "${sequence.name}".`
+          : `"${sequence.name}" is ready to run.`,
+      });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Could not seed sample scout", description: err.message, variant: "destructive" });
+    },
+  });
+  return (
+    <Button size="sm" variant={variant} onClick={() => seed.mutate()} disabled={seed.isPending} className="gap-1.5">
+      {seed.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+      Seed sample scout
+    </Button>
+  );
+}
+
 export default function Scouts() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const scoutsQ = useQuery({
@@ -496,7 +529,10 @@ export default function Scouts() {
             A scout is a saved sourcing brief — role, must-haves, deal-breakers — that the agent searches against. Drafts are never sent without your approval.
           </p>
         </div>
-        <CreateScoutDialog onCreated={(s) => setSelectedId(s.id)} />
+        <div className="flex items-center gap-2">
+          <SeedScoutButton onSeeded={(s) => setSelectedId(s.id)} />
+          <CreateScoutDialog onCreated={(s) => setSelectedId(s.id)} />
+        </div>
       </div>
 
       {scoutsQ.isLoading ? (
@@ -518,9 +554,12 @@ export default function Scouts() {
           </div>
           <h3 className="text-xl font-display font-bold mb-2">No scouts yet</h3>
           <p className="text-muted-foreground max-w-md mx-auto mb-6">
-            Create your first scout to brief the agent on a role you're sourcing.
+            Create your first scout to brief the agent on a role you're sourcing — or seed a sample DOE-decommissioning Project Controls scout to try the pipeline in one click.
           </p>
-          <CreateScoutDialog onCreated={(s) => setSelectedId(s.id)} />
+          <div className="flex items-center justify-center gap-2">
+            <SeedScoutButton onSeeded={(s) => setSelectedId(s.id)} />
+            <CreateScoutDialog onCreated={(s) => setSelectedId(s.id)} />
+          </div>
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,18rem)_1fr]">

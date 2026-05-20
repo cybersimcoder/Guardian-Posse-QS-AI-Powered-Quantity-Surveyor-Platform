@@ -39,6 +39,11 @@ export interface DraftPromptInput {
   topLearnedTags: string[];     // weights > 1.0, sorted desc, capped
   topBemCells: Array<{ code: BemCell; weighted: number; matches: number }>;
   recruiterName: string;
+  // Optional domain-vocabulary excerpts retrieved from the JD knowledge bank
+  // (see services/jdKnowledge.ts). When present, the prompt asks the model
+  // to mirror DOE-decommissioning phrasing from these entries — it does NOT
+  // ask the model to quote them or pretend the candidate has done them.
+  jdSnippets?: Array<{ title: string; excerpt: string }>;
 }
 
 export interface DraftPromptOutput {
@@ -120,7 +125,7 @@ function sanitizeForPrompt(raw: string | null | undefined, maxLen: number): stri
 
 /** Build the {system, user} message pair for a single candidate draft. */
 export function composeDraftPrompt(input: DraftPromptInput): ChatMessage[] {
-  const { sequence, candidate, matchedTags, topLearnedTags, topBemCells, recruiterName } = input;
+  const { sequence, candidate, matchedTags, topLearnedTags, topBemCells, recruiterName, jdSnippets } = input;
 
   const bemBlock = topBemCells.length === 0
     ? "(no cell coverage — flag as weak match in the body)"
@@ -173,6 +178,15 @@ ${topLearnedTags.length > 0 ? topLearnedTags.join(", ") : "(no feedback yet — 
 
 BEM CELL FIT (Gilbert behavior-engineering rubric — strongest cells for this candidate against this scout)
 ${bemBlock}
+
+DOMAIN VOCABULARY (DOE-decommissioning JD entries that overlap this scout's tags — use these to phrase the role naturally, do NOT quote them and do NOT claim the candidate has done them)
+${
+  jdSnippets && jdSnippets.length > 0
+    ? jdSnippets
+        .map((s, i) => `  [${i + 1}] ${sanitizeForPrompt(s.title, 200)}: ${sanitizeForPrompt(s.excerpt, 500)}`)
+        .join("\n")
+    : "(no overlapping JD entries — rely on the brief alone)"
+}
 
 RECRUITER SIGN-OFF
 Name: ${s.recruiter}

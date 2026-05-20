@@ -180,6 +180,22 @@ const INDEXES: { name: string; ddl: string }[] = [
   // show on the standalone /schedule-snapshot page.
   { name: "qs_schedule_snapshots_project_id_col", ddl: "ALTER TABLE qs_schedule_snapshots ADD COLUMN IF NOT EXISTS project_id INTEGER" },
   { name: "qs_schedule_snapshots_project_id_idx", ddl: "CREATE INDEX IF NOT EXISTS qs_schedule_snapshots_project_id_idx ON qs_schedule_snapshots (project_id, uploaded_at DESC)" },
+  // Recruiter messages: reply-tracking + Gmail inbox dedup columns (T003/T004).
+  // in_reply_to_id stores RFC 2822 In-Reply-To from inbound rows so we can
+  // match replies to the outbound draft whose Message-ID equals it.
+  // gmail_uid is the IMAP UID of an inbound message — unique-indexed so the
+  // poller never imports the same inbox message twice.
+  { name: "recruiter_messages_in_reply_to_id_col", ddl: "ALTER TABLE recruiter_messages ADD COLUMN IF NOT EXISTS in_reply_to_id TEXT" },
+  { name: "recruiter_messages_gmail_uid_col",      ddl: "ALTER TABLE recruiter_messages ADD COLUMN IF NOT EXISTS gmail_uid TEXT" },
+  { name: "recruiter_messages_gmail_uid_unique",   ddl: "CREATE UNIQUE INDEX IF NOT EXISTS recruiter_messages_gmail_uid_unique ON recruiter_messages (gmail_uid) WHERE gmail_uid IS NOT NULL" },
+  { name: "recruiter_messages_in_reply_to_id_idx", ddl: "CREATE INDEX IF NOT EXISTS recruiter_messages_in_reply_to_id_idx ON recruiter_messages (in_reply_to_id) WHERE in_reply_to_id IS NOT NULL" },
+  // Architect fix #1: enforce one pipeline row per contact so the
+  // approve-and-send path can use a single atomic ON CONFLICT upsert with a
+  // monotonic stage guard (see recruiter-agent.ts). Without this, two
+  // concurrent sends for the same contact could both insert duplicate rows,
+  // or a slower send could overwrite a more-advanced stage written by a
+  // faster one (read-then-write race).
+  { name: "recruiting_pipeline_contact_unique", ddl: "CREATE UNIQUE INDEX IF NOT EXISTS recruiting_pipeline_contact_unique ON recruiting_pipeline (contact_id)" },
 ];
 
 export async function createIndexes(): Promise<void> {

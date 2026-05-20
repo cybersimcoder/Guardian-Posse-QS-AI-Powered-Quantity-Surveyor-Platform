@@ -82,6 +82,9 @@ export interface ScoutRun {
   createdAt: string;
 }
 
+export type ScoutMessageStatus =
+  | "draft" | "approved" | "sent" | "failed" | "cancelled" | "bounced" | "replied" | "inbound";
+
 export interface ScoutMessage {
   id: number;
   sequenceId: number;
@@ -91,11 +94,21 @@ export interface ScoutMessage {
   subject: string;
   bodyMd: string;
   candidateScore: number | null;
-  status: "draft" | "approved" | "sent" | "failed" | "cancelled";
+  status: ScoutMessageStatus;
   approvedBy: string | null;
   approvedAt: string | null;
   sentAt: string | null;
+  resendMessageId: string | null;
+  inReplyToId: string | null;
   createdAt: string;
+  // Joined-on-server fields (server side adds these via leftJoin so the UI
+  // can render candidate cards without N+1 roundtrips).
+  contactFullName: string | null;
+  contactEmail: string | null;
+  contactTitle: string | null;
+  contactCompanyName: string | null;
+  scoutName: string | null;
+  scoutRoleTitle: string | null;
 }
 
 export async function listScouts(): Promise<{ sequences: Scout[] }> {
@@ -104,6 +117,10 @@ export async function listScouts(): Promise<{ sequences: Scout[] }> {
 
 export async function createScout(input: { name: string; roleTitle: string; brief: string; requirements?: string }): Promise<{ sequence: Scout }> {
   return jsonFetch("recruiter/sequences", { method: "POST", body: JSON.stringify(input) });
+}
+
+export async function seedSampleScout(): Promise<{ sequence: Scout; alreadyExisted: boolean }> {
+  return jsonFetch("recruiter/sequences/seed", { method: "POST", body: JSON.stringify({}) });
 }
 
 export async function getScout(id: number): Promise<{ sequence: Scout }> {

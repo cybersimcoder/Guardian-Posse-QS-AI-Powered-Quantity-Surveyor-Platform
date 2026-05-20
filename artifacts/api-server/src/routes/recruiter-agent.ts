@@ -23,6 +23,7 @@ import {
 import { and, desc, eq, sql } from "drizzle-orm";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { sendEmail, isEmailConfigured } from "../emailService.js";
+import { sendGmail, isGmailSendConfigured } from "../services/gmailSend.js";
 import {
   extractTags,
   profileToTags,
@@ -43,6 +44,7 @@ import {
 } from "../services/bem.js";
 import { chatWithFallback } from "../lib/aiClient.js";
 import { composeDraftPrompt, parseDraftResponse, SYSTEM_PROMPT, RULES_SUMMARY } from "../services/scoutDraftPrompt.js";
+import { pickRelevantJdSnippets } from "../services/jdKnowledge.js";
 
 const router: IRouter = Router();
 
@@ -196,6 +198,57 @@ router.get("/recruiter/sequences", handle(async (_req: Request, res: Response) =
     .orderBy(desc(recruiterSequencesTable.updatedAt))
     .limit(200);
   res.json({ sequences: rows });
+}));
+
+// ── Seed sample scout ──────────────────────────────────────────────────────
+// One-click bootstrap so a fresh prod deploy isn't a blank Scouts page. We
+// create a generic-but-realistic DOE-decommissioning Project Controls scout
+// (the most common ask in this domain) using a stable name so repeat clicks
+// are idempotent — we return the existing row rather than creating duplicates.
+router.post("/recruiter/sequences/seed", handle(async (req: Request, res: Response) => {
+  const SEED_NAME = "Sample · Project Controls Engineer (DOE Decommissioning)";
+  const existing = await db
+    .select()
+    .from(recruiterSequencesTable)
+    .where(eq(recruiterSequencesTable.name, SEED_NAME))
+    .limit(1);
+  if (existing.length > 0) {
+    res.json({ sequence: existing[0], alreadyExisted: true });
+    return;
+  }
+  const roleTitle = "Project Controls Engineer";
+  const brief =
+    "Sourcing a senior Project Controls Engineer to support a DOE-funded " +
+    "nuclear decommissioning project. The role owns Earned Value Management " +
+    "System (EVMS) reporting per ANSI/EIA-748 — control account planning, " +
+    "schedule integration in Primavera P6, cost performance index (CPI) and " +
+    "schedule performance index (SPI) trend analysis, variance root cause " +
+    "narratives, and estimate at completion (EAC) forecasting. Comfortable " +
+    "with DOE Order 413.3B reporting cadence and contractor performance " +
+    "reviews. Must have hands-on experience on actinide or legacy waste " +
+    "facility scopes (e.g. plutonium operations, glove-box D&D, tank " +
+    "remediation) — not just commercial construction.";
+  const requirements =
+    "EVMS · ANSI/EIA-748 · Primavera P6 · cost engineering · DOE 413.3B · " +
+    "actinide / D&D experience · US person preferred for cleared site access.";
+  const tags = extractTags(brief, requirements);
+  const { tagToCell } = classifyTags(tags);
+  const [row] = await db
+    .insert(recruiterSequencesTable)
+    .values({
+      name: SEED_NAME,
+      roleTitle,
+      brief,
+      requirements,
+      tagsJson: tags,
+      weightsJson: {},
+      bemClassificationJson: tagToCell,
+      bemCellWeightsJson: DEFAULT_BEM_CELL_WEIGHTS,
+      createdBy: actor(req),
+    })
+    .returning();
+  console.info(JSON.stringify({ ts: new Date().toISOString(), type: "AUDIT", action: "scout.seed", actor: actor(req), sequenceId: row!.id }));
+  res.status(201).json({ sequence: row, alreadyExisted: false });
 }));
 
 router.post("/recruiter/sequences", handle(async (req: Request, res: Response) => {
@@ -624,6 +677,18 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
   const hasLlmKey = !!(process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY ||
                        process.env.AI_INTEGRATIONS_OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY);
 
+  // RAG-lite: pull up to 3 DOE-decommissioning JD entries whose tokens
+  // overlap this scout's brief tags. Shared across all candidates in the
+  // run (the brief is the same), so we fetch once. Returns [] on any error.
+  const jdSnippets = await pickRelevantJdSnippets(seqTags, { limit: 3, minOverlap: 2 });
+  if (jdSnippets.length > 0) {
+    console.info(JSON.stringify({
+      ts: new Date().toISOString(), type: "AUDIT", action: "run.jd_rag",
+      sequenceId: sequence.id, runId, snippetCount: jdSnippets.length,
+      titles: jdSnippets.map((s) => s.title),
+    }));
+  }
+
   type DraftOut = { subject: string; bodyMd: string; source: "llm" | "template"; provider?: string };
   const drafts: Map<number, DraftOut> = new Map();
 
@@ -652,6 +717,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
         topLearnedTags,
         topBemCells,
         recruiterName,
+        jdSnippets,
       });
       try {
         const r = await chatWithFallback(messages, "openai", "grok-fast", {
@@ -762,8 +828,35 @@ router.get("/recruiter/messages", handle(async (req: Request, res: Response) => 
     conditions.push(eq(recruiterMessagesTable.sequenceId, sequenceId));
   }
   if (status) conditions.push(eq(recruiterMessagesTable.status, status));
+  // Left-join contact + scout so the Inbox UI can render candidate name,
+  // company and scout title without an N+1 client roundtrip.
   const rows = await db
-    .select().from(recruiterMessagesTable)
+    .select({
+      id: recruiterMessagesTable.id,
+      sequenceId: recruiterMessagesTable.sequenceId,
+      contactId: recruiterMessagesTable.contactId,
+      runId: recruiterMessagesTable.runId,
+      channel: recruiterMessagesTable.channel,
+      subject: recruiterMessagesTable.subject,
+      bodyMd: recruiterMessagesTable.bodyMd,
+      status: recruiterMessagesTable.status,
+      candidateScore: recruiterMessagesTable.candidateScore,
+      approvedBy: recruiterMessagesTable.approvedBy,
+      approvedAt: recruiterMessagesTable.approvedAt,
+      sentAt: recruiterMessagesTable.sentAt,
+      resendMessageId: recruiterMessagesTable.resendMessageId,
+      inReplyToId: recruiterMessagesTable.inReplyToId,
+      createdAt: recruiterMessagesTable.createdAt,
+      contactFullName: recruitingContactsTable.fullName,
+      contactEmail: recruitingContactsTable.email,
+      contactTitle: recruitingContactsTable.title,
+      contactCompanyName: recruitingContactsTable.companyName,
+      scoutName: recruiterSequencesTable.name,
+      scoutRoleTitle: recruiterSequencesTable.roleTitle,
+    })
+    .from(recruiterMessagesTable)
+    .leftJoin(recruitingContactsTable, eq(recruitingContactsTable.id, recruiterMessagesTable.contactId))
+    .leftJoin(recruiterSequencesTable, eq(recruiterSequencesTable.id, recruiterMessagesTable.sequenceId))
     .where(conditions.length ? and(...conditions) : undefined)
     .orderBy(desc(recruiterMessagesTable.createdAt))
     .limit(200);
@@ -787,8 +880,15 @@ function parseApproveSend(body: unknown): { ok: true; data: { subject?: string; 
 router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) { res.status(400).json({ error: "Bad id" }); return; }
-  if (!isEmailConfigured()) {
-    res.status(503).json({ error: "Email not configured", detail: "RESEND_API_KEY is not set on the server." });
+  // Outbound is Gmail SMTP (so replies land in the recruiter's inbox where
+  // recruiterMailScheduler.ts can detect them). Resend is no longer used
+  // for recruiter outreach — different sender = different reply path.
+  const useGmail = isGmailSendConfigured();
+  if (!useGmail && !isEmailConfigured()) {
+    res.status(503).json({
+      error: "Email not configured",
+      detail: "Set GMAIL_EMAIL + GMAIL_APP_PASSWORD (preferred for recruiter outreach so replies are tracked), or RESEND_API_KEY as fallback.",
+    });
     return;
   }
   const parsed = parseApproveSend(req.body ?? {});
@@ -808,24 +908,38 @@ router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Reque
   const html = bodyMd
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/\n/g, "<br>");
+  const wrappedHtml = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;line-height:1.6;color:#0f1316">${html}</div>`;
 
-  let resendId: string | null = null;
+  let providerMessageId: string | null = null;
+  let provider: "gmail" | "resend" = useGmail ? "gmail" : "resend";
   try {
-    const r = await sendEmail({
-      to: contact.email,
-      subject,
-      html: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;line-height:1.6;color:#0f1316">${html}</div>`,
-      text: bodyMd,
-      replyTo: actor(req),
-      fromName: "Kojie Talent Scout",
-    });
-    resendId = r.id;
+    if (useGmail) {
+      const r = await sendGmail({
+        to: contact.email,
+        subject,
+        html: wrappedHtml,
+        text: bodyMd,
+        replyTo: actor(req),
+        fromName: "Kojie Talent Scout",
+      });
+      providerMessageId = r.messageId;
+    } else {
+      const r = await sendEmail({
+        to: contact.email,
+        subject,
+        html: wrappedHtml,
+        text: bodyMd,
+        replyTo: actor(req),
+        fromName: "Kojie Talent Scout",
+      });
+      providerMessageId = r.id;
+    }
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
     await db.update(recruiterMessagesTable).set({
       status: "failed", failureReason: reason,
     }).where(eq(recruiterMessagesTable.id, id));
-    audit({ action: "message.send.fail", actor: actor(req), status: "fail", messageId: id, contactId: msg.contactId, error: reason });
+    audit({ action: "message.send.fail", actor: actor(req), status: "fail", messageId: id, contactId: msg.contactId, error: reason, provider });
     res.status(502).json({ error: "Send failed", detail: reason });
     return;
   }
@@ -834,14 +948,52 @@ router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Reque
     status: "sent",
     subject,
     bodyMd,
-    bodyHtml: html,
+    bodyHtml: wrappedHtml,
     approvedBy: actor(req),
     approvedAt: new Date(),
     sentAt: new Date(),
-    resendMessageId: resendId,
+    // resendMessageId is the canonical "provider message id" column —
+    // historically Resend, now reused for Gmail's RFC 2822 Message-ID so
+    // recruiterMailScheduler.ts can match In-Reply-To against it.
+    resendMessageId: providerMessageId,
   }).where(eq(recruiterMessagesTable.id, id)).returning();
 
-  console.info(JSON.stringify({ ts: new Date().toISOString(), type: "AUDIT", action: "message.send", actor: actor(req), messageId: id, contactId: msg.contactId, resendMessageId: resendId }));
+  // Pipeline transition: atomic monotonic upsert.
+  //
+  // Architect fix #1: previously this was a read-then-write that could (a)
+  // create duplicate rows when racing another send for the same contact, or
+  // (b) downgrade a more-advanced stage written by a faster concurrent
+  // worker. With the unique index on (contact_id) added in createIndexes.ts
+  // we can do a single statement that:
+  //   - INSERTs at 'contacted' if no row exists, OR
+  //   - UPDATEs stage only if the existing stage is earlier in STAGE_ORDER
+  //     (otherwise keeps current stage; always bumps last_activity_at).
+  //
+  // The CASE block encodes STAGE_ORDER directly in SQL so the comparison
+  // happens under the row lock acquired by ON CONFLICT. Failure to update
+  // the pipeline must NOT block the send (the email already went out).
+  try {
+    await db.execute(sql`
+      INSERT INTO recruiting_pipeline (contact_id, stage, owner_email, last_activity_at)
+      VALUES (${msg.contactId}, 'contacted', ${actor(req)}, NOW())
+      ON CONFLICT (contact_id) DO UPDATE
+        SET stage = CASE
+          WHEN (CASE recruiting_pipeline.stage
+                  WHEN 'new' THEN 0 WHEN 'contacted' THEN 1 WHEN 'replied' THEN 2
+                  WHEN 'qualified' THEN 3 WHEN 'interview' THEN 4 WHEN 'offer' THEN 5
+                  WHEN 'hired' THEN 6 WHEN 'rejected' THEN 7 ELSE -1
+                END) < 1
+            THEN 'contacted'
+            ELSE recruiting_pipeline.stage
+          END,
+          last_activity_at = NOW(),
+          owner_email = COALESCE(recruiting_pipeline.owner_email, EXCLUDED.owner_email)
+    `);
+  } catch (pipeErr) {
+    console.warn("[recruiter] pipeline upsert failed (send succeeded):", pipeErr instanceof Error ? pipeErr.message : pipeErr);
+  }
+
+  console.info(JSON.stringify({ ts: new Date().toISOString(), type: "AUDIT", action: "message.send", actor: actor(req), messageId: id, contactId: msg.contactId, provider, providerMessageId }));
   res.json({ message: updated });
 }));
 
