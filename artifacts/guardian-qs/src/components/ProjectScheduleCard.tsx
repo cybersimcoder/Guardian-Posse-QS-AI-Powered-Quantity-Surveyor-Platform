@@ -81,8 +81,11 @@ export default function ProjectScheduleCard({ projectId, projectName }: Props) {
     if (!files || files.length === 0) return;
     const file = files[0];
     const ext  = file.name.toLowerCase().split(".").pop();
-    if (ext !== "xer") {
-      setError("Only .xer files are supported in the in-project uploader. Use the full Schedule Snapshot page for CSV/PDF.");
+    // Accept Primavera XER and Deltek Cobra CSV exports. The backend
+    // auto-detects the format from the file body; we just gate on extension
+    // here to give a fast, clear error before sending megabytes over the wire.
+    if (ext !== "xer" && ext !== "csv" && ext !== "txt") {
+      setError("Upload a Primavera .xer or a Deltek Cobra .csv export. For .xlsx, save as CSV in Excel first.");
       return;
     }
     setError(""); setUploading(true); setLastParse(null);
@@ -131,8 +134,9 @@ export default function ProjectScheduleCard({ projectId, projectName }: Props) {
             Schedule Intelligence
           </h2>
           <p className="text-xs text-muted-foreground leading-relaxed max-w-2xl mt-1">
-            Drop a Primavera XER below to attach it to this project. The full schedule —
-            activities, predecessors, resources, milestones — becomes queryable in plain English.
+            Drop a Primavera <span className="font-mono text-foreground/80">.xer</span> or a
+            Deltek Cobra <span className="font-mono text-foreground/80">.csv</span> export below to attach it to this project.
+            The full schedule — activities, predecessors, resources, milestones — becomes queryable in plain English.
             Snapshots uploaded here are scoped to <span className="font-mono text-foreground/80">{projectName || `project ${projectId}`}</span>.
           </p>
         </div>
@@ -157,12 +161,12 @@ export default function ProjectScheduleCard({ projectId, projectName }: Props) {
           ${dragOver ? "border-primary bg-primary/10" : "border-border bg-background/30 hover:border-primary/50 hover:bg-primary/5"}
           ${uploading ? "pointer-events-none opacity-70" : ""}`}
         role="button"
-        aria-label="Drop XER file to attach to project"
+        aria-label="Drop XER or Cobra CSV file to attach to project"
       >
         <input
           ref={fileRef}
           type="file"
-          accept=".xer"
+          accept=".xer,.csv,.txt"
           className="hidden"
           onChange={(e) => onFiles(e.target.files)}
         />
@@ -176,9 +180,9 @@ export default function ProjectScheduleCard({ projectId, projectName }: Props) {
             <div className="p-2 rounded-lg bg-primary/10">
               <Upload className="w-5 h-5 text-primary" />
             </div>
-            <p className="text-sm font-medium text-foreground">Drop XER here or click to browse</p>
+            <p className="text-sm font-medium text-foreground">Drop XER or Cobra CSV here, or click to browse</p>
             <p className="text-[11px] text-muted-foreground font-mono">
-              .xer · Primavera P6 export
+              .xer · Primavera P6  ·  .csv · Deltek Cobra
             </p>
           </div>
         )}

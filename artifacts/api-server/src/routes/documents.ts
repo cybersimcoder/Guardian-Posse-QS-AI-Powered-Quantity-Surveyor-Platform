@@ -11,6 +11,7 @@ import {
 import { db } from "@workspace/db";
 import { knowledgeBankTable, projectsTable } from "@workspace/db/schema";
 import { persistScheduleSnapshot } from "../lib/scheduleStorage.js";
+import { detectCobra, parseCobra } from "../lib/cobraParser.js";
 import { eq, desc, and, isNull } from "drizzle-orm";
 import { getUserEmail, isAdmin } from "../middleware/security.js";
 
@@ -723,13 +724,27 @@ router.get("/documents/marssim-checklist", async (_req, res) => {
   }
 });
 
-// ── Legacy XER route (kept for backward compat) ───────────────────────────────
+// ── Schedule upload route — accepts Primavera P6 XER *or* Deltek Cobra CSV ───
+// Kept on the historical /parse-xer path so every existing client keeps working
+// without a frontend deploy. We auto-detect the format from the file body and
+// dispatch; the Cobra parser produces XerTables-shaped data so the analysis
+// and persistence pipelines downstream are unchanged.
 router.post("/documents/parse-xer", async (req, res) => {
   try {
     const content = typeof req.body === "string" ? req.body : "";
-    if (!content || !content.includes("ERMHDR")) {
-      return res.status(400).json({ error: "invalid_xer", message: "Not a valid Primavera P6 XER file." });
+    if (!content) {
+      return res.status(400).json({ error: "empty_body", message: "Upload body was empty." });
     }
+    const isXer = content.includes("ERMHDR");
+    const cobraDetection = isXer ? null : detectCobra(content);
+    const isCobra = !isXer && cobraDetection?.isCobra === true;
+    if (!isXer && !isCobra) {
+      return res.status(400).json({
+        error: "unrecognized_schedule",
+        message: `Not a valid Primavera P6 XER file (no ERMHDR header) and not a recognized Deltek Cobra CSV export. ${cobraDetection?.reason ?? ""}`.trim(),
+      });
+    }
+    const sourceFormat: "xer" | "cobra" = isXer ? "xer" : "cobra";
 
     // ── Authorization: if the caller asks to attach this snapshot to a
     // project, verify they actually have access to that project BEFORE we
@@ -756,8 +771,25 @@ router.post("/documents/parse-xer", async (req, res) => {
       authorizedProjectId = requestedProjectId;
     }
 
-    const tables = parseXER(content);
+    // Dispatch on detected format. Cobra parser returns the same XerTables
+    // shape so analyseSchedule() doesn't need to know which path produced it.
+    const filenameForParse = (req.query.filename as string | undefined) || (isCobra ? `cobra-${Date.now()}.csv` : `schedule-${Date.now()}.xer`);
+    let tables: ReturnType<typeof parseXER>;
+    let cobraExtras: { evmsRows: any[]; columnsMatched: string[]; rowCount: number } | null = null;
+    if (isCobra) {
+      const out = parseCobra(content, filenameForParse);
+      tables = out.tables;
+      cobraExtras = { evmsRows: out.evmsRows, columnsMatched: out.columnsMatched, rowCount: out.rowCount };
+    } else {
+      tables = parseXER(content);
+    }
     const analysis = analyseSchedule(tables);
+    // Tag the analysis with the source so the UI and downstream agents can
+    // surface it ("Cobra export · 142 activities · 87 with EVMS rows").
+    (analysis as any).sourceFormat = sourceFormat;
+    if (cobraExtras) {
+      (analysis as any).cobra = cobraExtras;
+    }
 
     // Respect the ?agents= query param — comma-separated list of enabled agent names
     const agentsParam = req.query.agents as string | undefined;
@@ -776,12 +808,13 @@ router.post("/documents/parse-xer", async (req, res) => {
       }
     }
 
-    // ── Persist XER to Knowledge Bank DB (Fix 1: XER was never saved to DB) ──
-    const filename = (req.query.filename as string | undefined) || `schedule-${Date.now()}.xer`;
+    // ── Persist to Knowledge Bank DB ────────────────────────────────────────
+    const filename = filenameForParse;
     const id = crypto.randomUUID();
     const now = new Date();
-    const xerHash = analysis.consensus?.sovereign144Hash ?? `S144-XER-${crypto.randomUUID().toUpperCase().slice(0, 16)}`;
+    const xerHash = analysis.consensus?.sovereign144Hash ?? `S144-${sourceFormat.toUpperCase()}-${crypto.randomUUID().toUpperCase().slice(0, 16)}`;
     const xerFindings = [
+      `Source: ${sourceFormat === "cobra" ? "Deltek Cobra CSV" : "Primavera P6 XER"}`,
       `Activities: ${analysis.summary?.totalActivities ?? 0}`,
       `Milestones: ${analysis.summary?.milestones ?? 0}`,
       `Critical path: ${analysis.summary?.criticalActivities ?? 0} activities`,
@@ -789,12 +822,13 @@ router.post("/documents/parse-xer", async (req, res) => {
       analysis.summary?.inProgress > 0 ? `In Progress: ${analysis.summary.inProgress}` : null,
       analysis.summary?.completed > 0 ? `Completed: ${analysis.summary.completed}` : null,
       analysis.project?.planStart ? `Baseline: ${analysis.project.planStart} → ${analysis.project.planEnd ?? "TBD"}` : null,
+      cobraExtras && cobraExtras.evmsRows.length > 0 ? `EVMS rows captured: ${cobraExtras.evmsRows.length}` : null,
     ].filter(Boolean) as string[];
-    const xerSummary = `Schedule / P6 document parsed from "${filename}". Project: ${analysis.project?.name ?? "Unknown"}. ${analysis.summary?.totalActivities ?? 0} activities, ${analysis.summary?.criticalActivities ?? 0} critical path.`;
+    const xerSummary = `${sourceFormat === "cobra" ? "Cobra cost/schedule" : "Schedule / P6"} document parsed from "${filename}". Project: ${analysis.project?.name ?? "Unknown"}. ${analysis.summary?.totalActivities ?? 0} activities, ${analysis.summary?.criticalActivities ?? 0} critical path.`;
     const xerContext = {
       summary: xerSummary,
       keyFindings: xerFindings,
-      documentCategory: "Schedule / P6",
+      documentCategory: sourceFormat === "cobra" ? "Schedule / Cobra" : "Schedule / P6",
       projectType: "construction",
       suggestedName: analysis.project?.name ?? undefined,
     };
@@ -803,10 +837,10 @@ router.post("/documents/parse-xer", async (req, res) => {
     db.insert(knowledgeBankTable).values({
       id,
       filename,
-      fileType: "xer",
+      fileType: sourceFormat === "cobra" ? "cobra-csv" : "xer",
       sizeBytes: content.length,
       pages: null,
-      documentCategory: "Schedule / P6",
+      documentCategory: sourceFormat === "cobra" ? "Schedule / Cobra" : "Schedule / P6",
       summary: xerSummary,
       extractedText: content.slice(0, 8000),
       keyFindings: xerFindings,
@@ -814,15 +848,15 @@ router.post("/documents/parse-xer", async (req, res) => {
       sovereign144Hash: xerHash,
       uploadedBy,
       parsedAt: now,
-    }).onConflictDoNothing().catch(err => console.error("[KnowledgeBank] XER DB insert failed:", err));
+    }).onConflictDoNothing().catch(err => console.error(`[KnowledgeBank] ${sourceFormat.toUpperCase()} DB insert failed:`, err));
 
     knowledgeBank.push({
       id,
       filename,
-      fileType: "xer",
+      fileType: sourceFormat === "cobra" ? "cobra-csv" : "xer",
       parsedAt: now.toISOString(),
       extractedText: content.slice(0, 8000),
-      metadata: { sizeBytes: content.length },
+      metadata: { sizeBytes: content.length, sourceFormat },
       context: xerContext,
     });
 
