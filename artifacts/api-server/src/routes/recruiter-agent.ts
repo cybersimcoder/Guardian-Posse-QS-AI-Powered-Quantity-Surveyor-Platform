@@ -459,10 +459,11 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
   let apolloJson: any;
   try {
     // Apollo deprecated `/v1/mixed_people/search` for API callers in 2025 and
-    // replaced it with `/api/v1/mixed_people/search` (a.k.a.
-    // `mixed_people/api_search`). Old path returns HTTP 422 even with a valid
-    // X-Api-Key. See https://docs.apollo.io/reference/people-api-search.
-    const r = await fetch("https://api.apollo.io/api/v1/mixed_people/search", {
+    // replaced it with the new endpoint `/v1/mixed_people/api_search`. The
+    // *endpoint name* changed (not the path prefix). The old path returns
+    // HTTP 422 even with a valid X-Api-Key in the header.
+    // See https://docs.apollo.io/reference/people-api-search.
+    const r = await fetch("https://api.apollo.io/v1/mixed_people/api_search", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

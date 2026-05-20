@@ -129,9 +129,9 @@ Identify the most likely radionuclides present. List candidates ordered by confi
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user",   content: userMsg },
       ],
-      // Use grok-fast (x-ai/grok-4-fast) — full grok-4 hangs upstream at
-      // OpenRouter and pushes us past the edge-proxy timeout. GPT-4o
-      // remains the fallback so any provider outage degrades gracefully.
+      // Use grok-fast (now x-ai/grok-4.3 after xAI deprecated the grok-4-fast
+      // SKU in May 2026). GPT-4o remains the fallback so any provider outage
+      // degrades gracefully.
       "grok-fast",
       "openai",
       // Same split-budget pattern as lead-on-pipe-ai: cap primary so the

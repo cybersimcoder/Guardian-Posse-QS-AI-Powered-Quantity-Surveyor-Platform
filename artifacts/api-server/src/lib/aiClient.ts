@@ -3,8 +3,9 @@
  *
  * Routes can call `chatJson()` or `chatText()` and pick a provider per call:
  *   "openai"     → GPT-4o via Replit AI Integrations (default)
- *   "grok"       → x-ai/grok-4 via OpenRouter (reasoning, long context)
- *   "grok-fast"  → x-ai/grok-4-fast via OpenRouter (cheaper, faster)
+ *   "grok"       → x-ai/grok-4.3 via OpenRouter (reasoning, long context)
+ *   "grok-fast"  → x-ai/grok-4.3 via OpenRouter (separate "fast" SKU was
+ *                  deprecated by xAI in May 2026 and consolidated into 4.3)
  *
  * Per-route default can be overridden globally with env AI_PROVIDER_DEFAULT
  * (useful for "try Grok everywhere" experiments without code changes).
@@ -15,6 +16,24 @@
 import { fetchWithTimeout } from "./aiUtils.js";
 
 export type AiProvider = "openai" | "grok" | "grok-fast";
+
+/**
+ * xAI deprecated the entire pre-4.3 model lineup in May 2026. If ops has
+ * pinned a now-404ing model id via GROK_MODEL / GROK_FAST_MODEL, every Grok
+ * call will fail upstream and (if a fallback is configured) silently degrade
+ * to OpenAI. Warn loudly at startup so the misconfiguration is visible.
+ */
+const DEPRECATED_GROK_MODELS = new Set([
+  "x-ai/grok-4", "x-ai/grok-4-fast", "x-ai/grok-4-fast-reasoning",
+  "x-ai/grok-4-fast-non-reasoning", "x-ai/grok-code-fast-1",
+  "x-ai/grok-3", "x-ai/grok-3-mini",
+]);
+for (const envKey of ["GROK_MODEL", "GROK_FAST_MODEL"] as const) {
+  const pinned = process.env[envKey];
+  if (pinned && DEPRECATED_GROK_MODELS.has(pinned)) {
+    console.warn(`[aiClient] WARN ${envKey}="${pinned}" is a DEPRECATED xAI model (will 404). Unset it to use the current default (x-ai/grok-4.3) or pin the new id explicitly.`);
+  }
+}
 
 interface ProviderConfig {
   baseUrl: string;

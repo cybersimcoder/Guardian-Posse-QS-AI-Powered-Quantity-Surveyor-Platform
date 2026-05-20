@@ -141,11 +141,9 @@ Review this design. Identify margin concerns, missing checks, and the next concr
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user",   content: userMsg },
       ],
-      // grok-4-fast (xAI Grok-4 Fast via OpenRouter) is what we actually run
-      // here — full grok-4 has been observed to hang upstream at OpenRouter
-      // for >60 s, which makes the edge proxy return its own HTML 5xx page.
-      // grok-4-fast answers in ~2-5 s with the same reasoning quality for
-      // bounded engineering review prompts. GPT-4o stays as the fallback.
+      // grok-fast (now x-ai/grok-4.3 after xAI deprecated the grok-4-fast SKU
+      // in May 2026) via OpenRouter. GPT-4o stays as the fallback so any
+      // provider outage degrades gracefully.
       "grok-fast",
       "openai",
       // 50 s total budget: primary 22 s, fallback ≥ 28 s. Both stay under
