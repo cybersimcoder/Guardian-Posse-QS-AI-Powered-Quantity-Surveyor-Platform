@@ -859,28 +859,89 @@ router.post("/recruiting/contacts/domain-search", async (req, res) => {
 });
 
 // ── PIPELINE (per-owner) ─────────────────────────────────────────────────────
+// Enriched payload: each row carries the candidate's best BEM score, the
+// scout's role title, the top-2 overlapping tags between contact and scout,
+// and the status of the most recent message — so the kanban cards aren't
+// blank chrome anymore. All joins are LEFT so a pipeline row without an
+// associated message/scout still renders (legacy rows, hand-added contacts).
 router.get("/recruiting/pipeline", async (req, res) => {
   try {
     const owner = ownerOf(req);
     if (!owner) return res.status(401).json({ error: "auth_required" });
-    const rows = await db.select({
-      id: recruitingPipelineTable.id,
-      contactId: recruitingPipelineTable.contactId,
-      jobId: recruitingPipelineTable.jobId,
-      stage: recruitingPipelineTable.stage,
-      ownerEmail: recruitingPipelineTable.ownerEmail,
-      lastActivityAt: recruitingPipelineTable.lastActivityAt,
-      contactName: recruitingContactsTable.fullName,
-      contactCompany: recruitingContactsTable.companyName,
-      contactTitle: recruitingContactsTable.title,
-      contactEmail: recruitingContactsTable.email,
-    })
-    .from(recruitingPipelineTable)
-    .leftJoin(recruitingContactsTable, eq(recruitingPipelineTable.contactId, recruitingContactsTable.id))
-    .where(eq(recruitingPipelineTable.ownerEmail, owner))
-    .orderBy(desc(recruitingPipelineTable.lastActivityAt))
-    .limit(500);
-    return res.json(rows);
+
+    // One SQL round-trip. Both CTEs are tenant-scoped: we restrict
+    // `recruiter_messages` to those whose contact is owned by the caller, so
+    // a guessed contact_id from another owner can't leak message subjects,
+    // statuses, or scout names through this endpoint (architect-flagged).
+    //
+    // `latest_msg` picks truly the most recent message per contact —
+    // COALESCE(sent_at, created_at) DESC means a brand-new draft created
+    // after the previous sent message wins, which matches the operator's
+    // mental model (last thing that happened). `best_score` is the max
+    // BEM candidate_score across all the contact's messages.
+    const result = await db.execute<any>(sql`
+      WITH owned_contacts AS (
+        SELECT id FROM recruiting_contacts WHERE owner_email = ${owner}
+      ),
+      latest_msg AS (
+        SELECT DISTINCT ON (m.contact_id)
+          m.contact_id, m.sequence_id, m.status, m.candidate_score, m.subject, m.sent_at
+        FROM recruiter_messages m
+        WHERE m.contact_id IN (SELECT id FROM owned_contacts)
+        ORDER BY m.contact_id, COALESCE(m.sent_at, m.created_at) DESC, m.id DESC
+      ),
+      best_score AS (
+        SELECT contact_id, MAX(candidate_score) AS best
+        FROM recruiter_messages
+        WHERE candidate_score IS NOT NULL
+          AND contact_id IN (SELECT id FROM owned_contacts)
+        GROUP BY contact_id
+      )
+      SELECT
+        p.id, p.contact_id AS "contactId", p.job_id AS "jobId", p.stage,
+        p.owner_email AS "ownerEmail", p.last_activity_at AS "lastActivityAt",
+        c.full_name AS "contactName", c.company_name AS "contactCompany",
+        c.title AS "contactTitle", c.email AS "contactEmail",
+        c.linkedin_url AS "linkedinUrl",
+        s.id AS "sequenceId", s.name AS "sequenceName", s.role_title AS "roleTitle",
+        s.tags_json AS "seqTags",
+        lm.status AS "lastMsgStatus", lm.subject AS "lastMsgSubject", lm.sent_at AS "lastMsgSentAt",
+        bs.best AS "bemScore"
+      FROM recruiting_pipeline p
+      LEFT JOIN recruiting_contacts c ON c.id = p.contact_id
+      LEFT JOIN latest_msg lm ON lm.contact_id = p.contact_id
+      LEFT JOIN recruiter_sequences s ON s.id = lm.sequence_id
+      LEFT JOIN best_score bs ON bs.contact_id = p.contact_id
+      WHERE p.owner_email = ${owner}
+      ORDER BY p.last_activity_at DESC NULLS LAST
+      LIMIT 500
+    `);
+
+    const rawRows = (result as { rows?: any[] }).rows ?? (result as any[]);
+
+    // Compute `topTags` (≤2) per row: intersection of scout's tag list with
+    // tokens from the contact's title/company. Pure JS — same tokenizer
+    // semantics we already use elsewhere (lowercased word-chars). Keeps
+    // the SQL above simple and the surface visible/debuggable from the UI.
+    const tokenize = (s: string | null | undefined): Set<string> =>
+      new Set((s ?? "").toLowerCase().match(/[a-z0-9]+/g) ?? []);
+
+    const enriched = rawRows.map((r: any) => {
+      const seqTags: string[] = Array.isArray(r.seqTags) ? r.seqTags : [];
+      const haystack = tokenize(`${r.contactTitle ?? ""} ${r.contactCompany ?? ""}`);
+      const topTags = seqTags
+        .filter((t) => typeof t === "string")
+        .filter((t) => {
+          const parts = t.toLowerCase().split(/\s+/);
+          return parts.every((p) => haystack.has(p));
+        })
+        .slice(0, 2);
+      // Drop the heavy seqTags array from the wire — UI only needs topTags.
+      const { seqTags: _drop, ...rest } = r;
+      return { ...rest, topTags };
+    });
+
+    return res.json(enriched);
   } catch (err: any) {
     return res.status(500).json({ error: safeErrorMessage(err, "list_failed") });
   }

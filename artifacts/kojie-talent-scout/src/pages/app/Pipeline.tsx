@@ -9,6 +9,18 @@ import {
 
 const STAGES = ["new", "contacted", "qualified", "interview", "offer", "hired", "rejected"];
 
+function relTime(iso: string | Date | null | undefined): string {
+  if (!iso) return "";
+  const t = typeof iso === "string" ? Date.parse(iso) : iso.getTime();
+  if (!Number.isFinite(t)) return "";
+  const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
+  if (s < 60) return `${s}s`;
+  if (s < 3600) return `${Math.floor(s / 60)}m`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h`;
+  if (s < 86400 * 30) return `${Math.floor(s / 86400)}d`;
+  return new Date(t).toISOString().slice(0, 10);
+}
+
 function csvEscape(v: any): string {
   if (v == null) return "";
   const s = String(v);
@@ -191,9 +203,61 @@ function Pipeline() {
                       onFocus={(e) => { e.currentTarget.style.boxShadow = `0 0 0 2px ${teal}`; }}
                       onBlur={(e) => { e.currentTarget.style.boxShadow = "none"; }}
                     >
-                      <div style={{ fontSize: 12.5, fontWeight: 600 }}>{r.contactName}</div>
-                      <div style={{ fontSize: 11, color: muted, marginTop: 2 }}>
-                        {[r.contactTitle, r.contactCompany].filter(Boolean).join(" · ")}
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 6 }}>
+                        <div style={{ fontSize: 12.5, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.contactName || "Unnamed"}</div>
+                        {typeof r.bemScore === "number" && (
+                          <span
+                            title={`BEM fit score: ${r.bemScore} — pure math: tag-overlap × role-cell weights, higher = better fit, no LLM`}
+                            style={{
+                              fontFamily: "ui-monospace, monospace", fontSize: 10, fontWeight: 700,
+                              padding: "1px 6px", borderRadius: 999, flexShrink: 0,
+                              color: r.bemScore >= 60 ? "#0a0e10" : (r.bemScore >= 30 ? gold : muted),
+                              background: r.bemScore >= 60 ? teal : (r.bemScore >= 30 ? "#3a2f12" : "#1a1f24"),
+                              border: r.bemScore >= 60 ? "none" : `1px solid ${border}`,
+                            }}
+                          >{r.bemScore}</span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: 11, color: muted, marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {[r.contactTitle, r.contactCompany].filter(Boolean).join(" · ") || "—"}
+                      </div>
+                      {r.roleTitle && (
+                        <div style={{ fontSize: 10, color: teal, marginTop: 3, letterSpacing: "0.04em", textTransform: "uppercase", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+                             title={`Scout: ${r.sequenceName || r.roleTitle}`}>
+                          ↳ {r.roleTitle}
+                        </div>
+                      )}
+                      {Array.isArray(r.topTags) && r.topTags.length > 0 && (
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 3, marginTop: 5 }}>
+                          {r.topTags.slice(0, 2).map((t: string) => (
+                            <span key={t} title="Tag matched between scout brief and this contact's title/company"
+                              style={{ fontSize: 9, padding: "1px 5px", borderRadius: 3, background: "#0d1316", color: muted, border: `1px solid ${border}`, fontFamily: "ui-monospace, monospace" }}>
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 5, gap: 6 }}>
+                        {r.lastMsgStatus && (
+                          <span title={r.lastMsgSubject ? `Last subject: ${r.lastMsgSubject}` : ""}
+                            style={{
+                              fontSize: 9, fontFamily: "ui-monospace, monospace", padding: "1px 5px", borderRadius: 3,
+                              color: r.lastMsgStatus === "sent" ? teal
+                                : r.lastMsgStatus === "replied" ? "#7dd3fc"
+                                : r.lastMsgStatus === "failed" ? "#f87171"
+                                : r.lastMsgStatus === "inbound" ? "#7dd3fc"
+                                : gold,
+                              border: `1px solid ${border}`,
+                            }}>
+                            {r.lastMsgStatus}
+                          </span>
+                        )}
+                        {r.lastActivityAt && (
+                          <span style={{ fontSize: 9, color: muted, fontFamily: "ui-monospace, monospace" }}
+                            title={new Date(r.lastActivityAt).toLocaleString()}>
+                            {relTime(r.lastActivityAt)}
+                          </span>
+                        )}
                       </div>
                       <div style={{ display: "flex", gap: 4, marginTop: 6, alignItems: "center" }}>
                         <button
