@@ -276,6 +276,31 @@ export async function getMessageBrief(messageId: number): Promise<ProspectBrief>
   return jsonFetch(`recruiter/messages/${messageId}/brief`);
 }
 
+// Patch a contact record. Powers the editable Contact card in the Inbox
+// prospect drawer — recruiters fix typos in email, swap a stale LinkedIn URL,
+// correct title/company after a candidate moves, etc. Server-side route
+// (/recruiting/contacts/:id PATCH) strips ownerEmail and scopes the update
+// by owner so cross-account writes are impossible.
+export interface ContactPatch {
+  fullName?: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  title?: string | null;
+  email?: string | null;
+  emailConfidence?: number | null;
+  linkedinUrl?: string | null;
+  companyName?: string | null;
+  location?: string | null;
+  headline?: string | null;
+  summary?: string | null;
+}
+export async function updateContact(contactId: number, patch: ContactPatch): Promise<unknown> {
+  return jsonFetch(`recruiting/contacts/${contactId}`, {
+    method: "PATCH",
+    body: JSON.stringify(patch),
+  });
+}
+
 export interface RevealEmailsResult {
   checked: number;
   revealed: number;

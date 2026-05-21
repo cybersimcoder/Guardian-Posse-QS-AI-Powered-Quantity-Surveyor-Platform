@@ -10,7 +10,11 @@ import {
   Mail, Linkedin, MapPin, Building2, Target, Tag, FileText, ExternalLink,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { listMessages, approveAndSend, revealSequenceEmails, getMessageBrief, triageMessage, type ScoutMessage, type ProspectBrief, type IntentLabel } from "@/lib/api";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Pencil, Save, X } from "lucide-react";
+import { listMessages, approveAndSend, revealSequenceEmails, getMessageBrief, triageMessage, updateContact, type ScoutMessage, type ProspectBrief, type IntentLabel, type ContactPatch } from "@/lib/api";
 import { InterviewPackDialog } from "@/components/InterviewPackDialog";
 
 // Inbox model:
@@ -279,9 +283,11 @@ function ProspectDetailDialog({
   messageId: number | null;
   open: boolean;
   onClose: () => void;
-  onApprove: (id: number) => void;
+  onApprove: (id: number, edits?: { subject?: string; bodyMd?: string }) => void;
   isApproving: boolean;
 }) {
+  const qc = useQueryClient();
+  const { toast } = useToast();
   const briefQ = useQuery({
     queryKey: ["message-brief", messageId],
     queryFn: () => getMessageBrief(messageId!),
@@ -293,6 +299,59 @@ function ProspectDetailDialog({
   // contact, message) is always coherent with whichever card the recruiter
   // just opened.
   const [interviewOpen, setInterviewOpen] = useState(false);
+
+  // ── Editable contact card ────────────────────────────────────────────────
+  // Toggled per-drawer-open. We initialise from server data inside an effect
+  // so re-opening on a different prospect resets the form. Save calls the
+  // /recruiting/contacts/:id PATCH route (owner-scoped) and refetches both
+  // the brief (drawer) and the inbox list (so the MessageCard title /
+  // company / email pill update without a manual refresh).
+  const [editContact, setEditContact] = useState(false);
+  const [contactForm, setContactForm] = useState<ContactPatch>({});
+  useEffect(() => {
+    if (!data?.contact) return;
+    setContactForm({
+      fullName: data.contact.fullName,
+      title: data.contact.title,
+      email: data.contact.email,
+      linkedinUrl: data.contact.linkedinUrl,
+      companyName: data.contact.companyName,
+      location: data.contact.location,
+      headline: data.contact.headline,
+    });
+    setEditContact(false);
+  }, [data?.contact?.id]);
+  const saveContact = useMutation({
+    mutationFn: () => updateContact(data!.contact!.id, contactForm),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["message-brief", messageId] });
+      qc.invalidateQueries({ queryKey: ["inbox"] });
+      toast({ title: "Contact updated" });
+      setEditContact(false);
+    },
+    onError: (err: Error) => {
+      toast({ title: "Could not update contact", description: err.message, variant: "destructive" });
+    },
+  });
+
+  // ── Editable draft email ─────────────────────────────────────────────────
+  // Only drafts are editable — sent/replied/bounced messages render
+  // read-only since they're historical record. Edits flow through
+  // approveAndSend (already accepts {subject, bodyMd}); the server persists
+  // them and dispatches via Gmail in a single transaction.
+  const [editEmail, setEditEmail] = useState(false);
+  const [subject, setSubject] = useState("");
+  const [bodyMd, setBodyMd] = useState("");
+  useEffect(() => {
+    if (!data?.message) return;
+    setSubject(data.message.subject);
+    setBodyMd(data.message.bodyMd);
+    setEditEmail(false);
+  }, [data?.message?.id]);
+  const isDraft = data?.message.status === "draft";
+  const emailDirty = data
+    ? subject !== data.message.subject || bodyMd !== data.message.bodyMd
+    : false;
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
@@ -324,49 +383,160 @@ function ProspectDetailDialog({
 
         {data && (
           <div className="space-y-5">
-            {/* Contact info card */}
+            {/* Contact info card — read mode + inline edit mode. Edit mode
+                exposes every field a recruiter realistically corrects:
+                name/title/company for stale data, email for typo fixes
+                (Apollo and LinkedIn both occasionally return wrong
+                addresses), location/LinkedIn for source-of-truth swaps,
+                headline as freeform context. */}
             <section className="rounded-lg border border-border bg-card/40 p-4 space-y-2">
-              <h4 className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
-                <Building2 className="w-3.5 h-3.5" /> Contact
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
-                {data.contact?.email ? (
-                  <div className="flex items-center gap-2">
-                    <Mail className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                    <a href={`mailto:${data.contact.email}`} className="truncate hover:underline">{data.contact.email}</a>
-                    {data.contact.emailConfidence !== null && (
-                      <span className="text-[10px] font-mono text-muted-foreground">({data.contact.emailConfidence}%)</span>
-                    )}
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2 text-destructive text-xs">
-                    <MailX className="w-3.5 h-3.5" /> no email on file
-                  </div>
-                )}
-                {data.contact?.linkedinUrl && (
-                  <div className="flex items-center gap-2">
-                    <Linkedin className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                    <a href={data.contact.linkedinUrl} target="_blank" rel="noopener noreferrer" className="truncate hover:underline inline-flex items-center gap-1">
-                      LinkedIn <ExternalLink className="w-3 h-3" />
-                    </a>
-                  </div>
-                )}
-                {data.contact?.location && (
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                    <span className="truncate">{data.contact.location}</span>
-                  </div>
-                )}
-                {data.contact?.source && (
-                  <div className="text-[11px] text-muted-foreground font-mono">
-                    source: {data.contact.source}
-                  </div>
+              <div className="flex items-center justify-between mb-2">
+                <h4 className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <Building2 className="w-3.5 h-3.5" /> Contact
+                </h4>
+                {data.contact && !editContact && (
+                  <Button size="sm" variant="ghost" className="h-6 px-2 gap-1 text-[11px]" onClick={() => setEditContact(true)}>
+                    <Pencil className="w-3 h-3" /> Edit
+                  </Button>
                 )}
               </div>
-              {data.contact?.headline && (
-                <p className="text-xs text-muted-foreground italic pt-2 border-t border-border/40">
-                  "{data.contact.headline}"
-                </p>
+
+              {data.contact && editContact ? (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Full name</Label>
+                      <Input
+                        value={contactForm.fullName ?? ""}
+                        onChange={(e) => setContactForm((f) => ({ ...f, fullName: e.target.value }))}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Title</Label>
+                      <Input
+                        value={contactForm.title ?? ""}
+                        onChange={(e) => setContactForm((f) => ({ ...f, title: e.target.value || null }))}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Company</Label>
+                      <Input
+                        value={contactForm.companyName ?? ""}
+                        onChange={(e) => setContactForm((f) => ({ ...f, companyName: e.target.value || null }))}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Email</Label>
+                      <Input
+                        type="email"
+                        value={contactForm.email ?? ""}
+                        onChange={(e) => setContactForm((f) => ({ ...f, email: e.target.value || null }))}
+                        placeholder="name@company.com"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">LinkedIn URL</Label>
+                      <Input
+                        value={contactForm.linkedinUrl ?? ""}
+                        onChange={(e) => setContactForm((f) => ({ ...f, linkedinUrl: e.target.value || null }))}
+                        placeholder="https://linkedin.com/in/…"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Location</Label>
+                      <Input
+                        value={contactForm.location ?? ""}
+                        onChange={(e) => setContactForm((f) => ({ ...f, location: e.target.value || null }))}
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Headline</Label>
+                    <Textarea
+                      rows={2}
+                      value={contactForm.headline ?? ""}
+                      onChange={(e) => setContactForm((f) => ({ ...f, headline: e.target.value || null }))}
+                    />
+                  </div>
+                  <div className="flex items-center justify-end gap-2 pt-1">
+                    <Button
+                      size="sm" variant="ghost" className="gap-1.5"
+                      onClick={() => {
+                        // Discard local edits — reset the form to the
+                        // currently-persisted server values before leaving
+                        // edit mode so re-opening edit shows ground truth,
+                        // not stale unsaved input.
+                        if (data.contact) {
+                          setContactForm({
+                            fullName: data.contact.fullName,
+                            title: data.contact.title,
+                            email: data.contact.email,
+                            linkedinUrl: data.contact.linkedinUrl,
+                            companyName: data.contact.companyName,
+                            location: data.contact.location,
+                            headline: data.contact.headline,
+                          });
+                        }
+                        setEditContact(false);
+                      }}
+                      disabled={saveContact.isPending}
+                    >
+                      <X className="w-3.5 h-3.5" /> Cancel
+                    </Button>
+                    <Button
+                      size="sm" className="gap-1.5"
+                      onClick={() => saveContact.mutate()}
+                      disabled={saveContact.isPending}
+                    >
+                      {saveContact.isPending
+                        ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        : <Save className="w-3.5 h-3.5" />}
+                      Save contact
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                    {data.contact?.email ? (
+                      <div className="flex items-center gap-2">
+                        <Mail className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                        <a href={`mailto:${data.contact.email}`} className="truncate hover:underline">{data.contact.email}</a>
+                        {data.contact.emailConfidence !== null && (
+                          <span className="text-[10px] font-mono text-muted-foreground">({data.contact.emailConfidence}%)</span>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2 text-destructive text-xs">
+                        <MailX className="w-3.5 h-3.5" /> no email on file
+                      </div>
+                    )}
+                    {data.contact?.linkedinUrl && (
+                      <div className="flex items-center gap-2">
+                        <Linkedin className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                        <a href={data.contact.linkedinUrl} target="_blank" rel="noopener noreferrer" className="truncate hover:underline inline-flex items-center gap-1">
+                          LinkedIn <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    )}
+                    {data.contact?.location && (
+                      <div className="flex items-center gap-2">
+                        <MapPin className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                        <span className="truncate">{data.contact.location}</span>
+                      </div>
+                    )}
+                    {data.contact?.source && (
+                      <div className="text-[11px] text-muted-foreground font-mono">
+                        source: {data.contact.source}
+                      </div>
+                    )}
+                  </div>
+                  {data.contact?.headline && (
+                    <p className="text-xs text-muted-foreground italic pt-2 border-t border-border/40">
+                      "{data.contact.headline}"
+                    </p>
+                  )}
+                </>
               )}
             </section>
 
@@ -416,15 +586,63 @@ function ProspectDetailDialog({
               </section>
             )}
 
-            {/* Draft body */}
+            {/* Draft email — editable for drafts, read-only for everything
+                else (sent / replied / bounced are historical record). Edits
+                are NOT auto-saved on toggle; they piggyback on Approve & Send
+                so the recruiter sees exactly one network call and there's
+                no half-edited state to recover from later. */}
             <section className="rounded-lg border border-border bg-card/40 p-4 space-y-2">
-              <h4 className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <MessageSquare className="w-3.5 h-3.5" /> Draft outreach
-              </h4>
-              <div className="text-sm font-medium">{data.message.subject}</div>
-              <div className="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed">
-                {data.message.bodyMd}
+              <div className="flex items-center justify-between">
+                <h4 className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <MessageSquare className="w-3.5 h-3.5" /> {isDraft ? "Draft outreach" : "Email"}
+                </h4>
+                {isDraft && !editEmail && (
+                  <Button size="sm" variant="ghost" className="h-6 px-2 gap-1 text-[11px]" onClick={() => setEditEmail(true)}>
+                    <Pencil className="w-3 h-3" /> Edit
+                  </Button>
+                )}
+                {isDraft && editEmail && (
+                  <Button
+                    size="sm" variant="ghost" className="h-6 px-2 gap-1 text-[11px]"
+                    onClick={() => {
+                      setSubject(data.message.subject);
+                      setBodyMd(data.message.bodyMd);
+                      setEditEmail(false);
+                    }}
+                  >
+                    <X className="w-3 h-3" /> Revert
+                  </Button>
+                )}
               </div>
+              {isDraft && editEmail ? (
+                <div className="space-y-3">
+                  <div className="space-y-1">
+                    <Label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Subject</Label>
+                    <Input value={subject} onChange={(e) => setSubject(e.target.value)} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Body</Label>
+                    <Textarea
+                      rows={12}
+                      value={bodyMd}
+                      onChange={(e) => setBodyMd(e.target.value)}
+                      className="font-mono text-xs leading-relaxed"
+                    />
+                  </div>
+                  {emailDirty && (
+                    <p className="text-[11px] text-amber-300 font-mono">
+                      Unsaved edits — Approve &amp; Send will persist and dispatch in one step.
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <div className="text-sm font-medium">{data.message.subject}</div>
+                  <div className="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed">
+                    {data.message.bodyMd}
+                  </div>
+                </>
+              )}
             </section>
 
             {/* Footer CTA — always offer the structured interview launcher
@@ -447,7 +665,10 @@ function ProspectDetailDialog({
               {data.message.status === "draft" && (
                 <Button
                   size="sm"
-                  onClick={() => onApprove(data.message.id)}
+                  onClick={() => onApprove(
+                    data.message.id,
+                    emailDirty ? { subject, bodyMd } : undefined,
+                  )}
                   disabled={isApproving || !data.contact?.email}
                   className="gap-1.5"
                 >
@@ -552,12 +773,18 @@ export default function Inbox() {
     };
   }, [messagesQ.data, scoutIdFilter]);
 
+  // approve accepts an optional `edits` payload so the prospect drawer can
+  // send subject/body changes the recruiter made inline — the
+  // approveAndSend backend already accepts and persists these edits before
+  // dispatch via Gmail.
   const approve = useMutation({
-    mutationFn: (id: number) => approveAndSend(id),
-    onMutate: (id) => setApprovingId(id),
+    mutationFn: ({ id, edits }: { id: number; edits?: { subject?: string; bodyMd?: string } }) =>
+      approveAndSend(id, edits),
+    onMutate: ({ id }) => setApprovingId(id),
     onSettled: () => setApprovingId(null),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["inbox"] });
+      qc.invalidateQueries({ queryKey: ["message-brief"] });
       toast({ title: "Email sent", description: "Pipeline stage advanced to contacted." });
     },
     onError: (err: Error) => {
@@ -752,7 +979,7 @@ export default function Inbox() {
                 <MessageCard
                   key={m.id}
                   msg={m}
-                  onApprove={() => approve.mutate(m.id)}
+                  onApprove={() => approve.mutate({ id: m.id })}
                   isApproving={approvingId === m.id}
                   highlighted={highlightMessageId === String(m.id)}
                   onSelect={setSelectedMessageId}
@@ -800,8 +1027,8 @@ export default function Inbox() {
         messageId={selectedMessageId}
         open={selectedMessageId !== null}
         onClose={() => setSelectedMessageId(null)}
-        onApprove={(id) => {
-          approve.mutate(id, {
+        onApprove={(id, edits) => {
+          approve.mutate({ id, edits }, {
             onSuccess: () => setSelectedMessageId(null),
           });
         }}
