@@ -14,6 +14,7 @@
 import { db, recruiterSequencesTable } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import { ingestJdKnowledge } from "../scripts/ingest-jd-knowledge.js";
+import { importSamplePCE4 } from "./importSamplePCE4.js";
 import { extractTags } from "../services/scoutScoring.js";
 import { classifyTags, DEFAULT_BEM_CELL_WEIGHTS } from "../services/bem.js";
 
@@ -68,5 +69,11 @@ export async function seedRecruiterData(): Promise<void> {
     console.log(`[seed-recruiter] sample-scout: ${sc.created ? "created" : "skipped (scouts exist)"}`);
   } catch (err) {
     console.error("[seed-recruiter] sample-scout seed failed (non-fatal):", err);
+  }
+  try {
+    const pce4 = await importSamplePCE4();
+    console.log(`[seed-recruiter] pce4-import: ${pce4.status}${pce4.reason ? ` (${pce4.reason})` : ""} seqId=${pce4.seqId ?? "-"} contacts=${pce4.contacts ?? 0} messages=${pce4.messages ?? 0}`);
+  } catch (err) {
+    console.error("[seed-recruiter] pce4 import failed (non-fatal):", err);
   }
 }
