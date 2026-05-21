@@ -49,13 +49,31 @@ type TrainingInsights = {
   topObjections: Array<{ label: string; count: number }>;
 };
 
+// Defensive parse: backend normalizes before persist, but we still guard
+// here so a row written by an older codepath (or future schema drift)
+// cannot crash the render path. Returns null when the payload isn't a
+// recognizable insights object — UI then falls back to "no insights yet".
 function parseInsights(aiSummary: string | null): Insights | null {
   if (!aiSummary) return null;
-  try {
-    const o = JSON.parse(aiSummary);
-    if (!o || typeof o !== "object" || o.raw) return null;
-    return o as Insights;
-  } catch { return null; }
+  let o: any;
+  try { o = JSON.parse(aiSummary); } catch { return null; }
+  if (!o || typeof o !== "object" || o.raw) return null;
+  const s = String(o.sentiment ?? "").toLowerCase();
+  const sentiment: Insights["sentiment"] =
+    s === "positive" || s === "negative" ? s : "neutral";
+  const iN = Number(o.interest_level);
+  return {
+    sentiment,
+    interest_level: Number.isFinite(iN) ? Math.max(0, Math.min(10, Math.round(iN))) : 0,
+    key_topics: Array.isArray(o.key_topics)
+      ? o.key_topics.map((x: unknown) => String(x ?? "").trim()).filter(Boolean)
+      : [],
+    objections: Array.isArray(o.objections)
+      ? o.objections.map((x: unknown) => String(x ?? "").trim()).filter(Boolean)
+      : [],
+    next_action: String(o.next_action ?? "").trim(),
+    summary: String(o.summary ?? "").trim(),
+  };
 }
 
 const DEFAULT_OPENER =

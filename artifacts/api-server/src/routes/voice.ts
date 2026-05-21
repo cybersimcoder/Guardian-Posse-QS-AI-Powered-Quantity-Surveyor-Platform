@@ -491,7 +491,7 @@ async function analyzeCall(id: number): Promise<void> {
 
   const user = `Opener: ${row.openerScript}\n\nCandidate reply (transcript): ${transcript}`;
 
-  const result = await chat<CallInsights>(
+  const result = await chat<unknown>(
     [
       { role: "system", content: system },
       { role: "user", content: user },
@@ -499,15 +499,64 @@ async function analyzeCall(id: number): Promise<void> {
     { provider: "openai", jsonMode: true, temperature: 0.2, maxTokens: 500, timeoutMs: 25_000 },
   );
 
-  // Persist the raw JSON string so consumers (UI + aggregator) can parse it
-  // back. We deliberately store JSON-in-text rather than adding a new jsonb
-  // column to avoid a schema migration for a phase-1 feature.
-  const payload = result.json
-    ? JSON.stringify(result.json)
-    : JSON.stringify({ raw: result.content });
+  // Normalize + clamp the model output before persist so downstream readers
+  // (Calls.tsx, /voice/training/insights) can trust the shape. Models do
+  // drift — they'll sometimes return interest_level as a string, objections
+  // as a single string, sentiment as "very positive", etc. Doing the
+  // coercion here means a malformed response never reaches the UI.
+  const normalized = normalizeInsights(result.json);
+  const payload = normalized
+    ? JSON.stringify(normalized)
+    : JSON.stringify({ raw: result.content.slice(0, 2000) });
   await db.update(recruiterCallsTable)
     .set({ aiSummary: payload })
     .where(eq(recruiterCallsTable.id, id));
+}
+
+function normalizeInsights(raw: unknown): CallInsights | null {
+  if (!raw || typeof raw !== "object") return null;
+  const o = raw as Record<string, unknown>;
+
+  // sentiment → strict enum, coerce common variants
+  const sRaw = String(o.sentiment ?? "").toLowerCase().trim();
+  const sentiment: CallInsights["sentiment"] =
+    sRaw.includes("positive") ? "positive" :
+    sRaw.includes("negative") ? "negative" : "neutral";
+
+  // interest_level → integer 0..10
+  const iRaw = Number(o.interest_level);
+  const interest_level = Number.isFinite(iRaw)
+    ? Math.max(0, Math.min(10, Math.round(iRaw)))
+    : 0;
+
+  // arrays of short strings, capped at 8, deduped, non-empty
+  const toStrArr = (v: unknown): string[] => {
+    const arr = Array.isArray(v) ? v : (typeof v === "string" && v.trim() ? [v] : []);
+    const out: string[] = [];
+    const seen = new Set<string>();
+    for (const item of arr) {
+      const s = String(item ?? "").trim().slice(0, 160);
+      if (!s) continue;
+      const k = s.toLowerCase();
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push(s);
+      if (out.length >= 8) break;
+    }
+    return out;
+  };
+
+  const next_action = String(o.next_action ?? "").trim().slice(0, 400);
+  const summary = String(o.summary ?? "").trim().slice(0, 800);
+
+  return {
+    sentiment,
+    interest_level,
+    key_topics: toStrArr(o.key_topics),
+    objections: toStrArr(o.objections),
+    next_action,
+    summary,
+  };
 }
 
 // Manual re-analysis trigger — useful when re-tuning the prompt, or to
