@@ -576,6 +576,95 @@ router.post("/recruiter/jd-writer/draft", handle(async (req, res) => {
 }));
 
 // ─────────────────────────────────────────────────────────────────────────────
+//  AI-assisted JD Writer (file) — same proposal contract as /jd-writer/draft
+//  but the seed comes from an uploaded JD file (PDF/DOCX/TXT/MD). Extracts
+//  text server-side using the same pdf-parse / mammoth stack the postings
+//  parser uses, then passes the extracted text as `seedNotes` into the
+//  llmJdWriter so the operator gets a finished scout brief in one click.
+//
+//  Read-only: never writes to recruiter_sequences. The dialog calls this,
+//  the operator clicks "Use this draft" in JdWriterDialog, ACORN + Create
+//  remain the gate.
+// ─────────────────────────────────────────────────────────────────────────────
+router.post("/recruiter/jd-writer/parse-file", handle(async (req, res) => {
+  const body = req.body ?? {};
+  const filename = typeof body.filename === "string" ? body.filename : "";
+  const mimeType = typeof body.mimeType === "string" ? body.mimeType : "";
+  const content = typeof body.content === "string" ? body.content : "";
+  const seedRoleTitle = typeof body.seedRoleTitle === "string" ? body.seedRoleTitle : "";
+  const seedRequirements = typeof body.seedRequirements === "string" ? body.seedRequirements : "";
+  if (!filename || !content) {
+    res.status(400).json({ error: "missing_fields", detail: "filename and content (base64) are required" });
+    return;
+  }
+  if (seedRoleTitle.length > 400 || seedRequirements.length > 8000) {
+    res.status(400).json({ error: "Seed too large", detail: "seedRoleTitle ≤400, seedRequirements ≤8000." });
+    return;
+  }
+  const buffer = Buffer.from(content, "base64");
+  if (buffer.length > 20 * 1024 * 1024) {
+    res.status(400).json({ error: "file_too_large", detail: "Max 20 MB; for larger files, paste the JD text instead." });
+    return;
+  }
+
+  // Identical extraction logic to /recruiter/postings/parse-file so a JD
+  // that parses there will also parse here. If we ever change one we
+  // should refactor both into a shared helper — kept inline for now to
+  // avoid premature abstraction.
+  const ext = filename.split(".").pop()?.toLowerCase() ?? "";
+  const lowerMime = mimeType.toLowerCase();
+  let extracted = "";
+  try {
+    if (ext === "pdf" || lowerMime.includes("pdf")) {
+      const { createRequire } = await import("module");
+      const _req = createRequire(import.meta.url);
+      const pdfParse: (b: Buffer) => Promise<{ text: string }> = _req("pdf-parse");
+      const pdf = await pdfParse(buffer);
+      extracted = (pdf.text ?? "").trim();
+    } else if (ext === "docx" || lowerMime.includes("wordprocessingml") || lowerMime.includes("msword")) {
+      const mammoth = (await import("mammoth")).default;
+      const r = await mammoth.extractRawText({ buffer });
+      extracted = (r.value ?? "").trim();
+    } else if (["txt", "md"].includes(ext) || lowerMime.startsWith("text/")) {
+      extracted = buffer.toString("utf8").trim();
+    } else {
+      res.status(415).json({ error: "unsupported_type", detail: `Unsupported file type ".${ext}". Supported: .pdf, .docx, .txt, .md` });
+      return;
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    audit({ action: "selection.jd_writer_parse_file", actor: actor(req), status: "fail",
+      filename: filename.slice(0, 120), step: "extract", error: msg });
+    res.status(422).json({ error: "extraction_failed", detail: `Could not extract text from "${filename}". ${msg}` });
+    return;
+  }
+
+  if (extracted.length < 120) {
+    res.status(422).json({ error: "no_text", detail: `Extracted only ${extracted.length} chars from "${filename}" — likely a scanned PDF with no text layer. Paste the JD instead.` });
+    return;
+  }
+
+  // Cap at 8000 chars to match the seedNotes contract on /jd-writer/draft —
+  // the LLM truncates anything longer anyway and we want the limit visible
+  // to the operator rather than silently dropped.
+  const seedNotes = extracted.length > 8000 ? extracted.slice(0, 8000) : extracted;
+  try {
+    const { draftJobDescriptionWithAi } = await import("../services/llmJdWriter.js");
+    const proposal = await draftJobDescriptionWithAi({ seedRoleTitle, seedNotes, seedRequirements });
+    audit({ action: "selection.jd_writer_parse_file", actor: actor(req),
+      filename: filename.slice(0, 120), bytes: buffer.length, extractedLen: extracted.length,
+      truncated: extracted.length > 8000, sources: proposal.sourceTitles.length });
+    res.json({ proposal, extractedChars: extracted.length, truncated: extracted.length > 8000 });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    audit({ action: "selection.jd_writer_parse_file", actor: actor(req), status: "fail",
+      filename: filename.slice(0, 120), step: "llm", error: msg });
+    const status = msg.startsWith("Seed too thin") ? 400 : 502;
+    res.status(status).json({ error: status === 400 ? "Seed too thin" : "Draft failed", detail: msg });
+  }
+}));
+
+// ─────────────────────────────────────────────────────────────────────────────
 //  Job Posting bridge — turn arbitrary JD text or an uploaded JD file into
 //  posting-shaped fields for the Job Board "New posting" form.
 //

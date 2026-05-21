@@ -495,6 +495,39 @@ export async function draftJdWithAi(input: {
   });
 }
 
+// Upload a JD file (PDF / DOCX / TXT / MD) and get back a finished scout-brief
+// proposal. Server extracts text using the same pdf-parse + mammoth stack the
+// postings parser uses, then runs the extracted text through the same
+// llmJdWriter as draftJdWithAi. Caller still has to click "Use this draft"
+// to populate the parent form — the upload itself never writes to the DB.
+export async function draftJdFromFile(input: {
+  file: File;
+  seedRoleTitle?: string;
+  seedRequirements?: string;
+}): Promise<{ proposal: JdWriterProposal; extractedChars: number; truncated: boolean }> {
+  const content = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      // strip "data:<mime>;base64," prefix
+      const comma = result.indexOf(",");
+      resolve(comma >= 0 ? result.slice(comma + 1) : result);
+    };
+    reader.onerror = () => reject(new Error("Could not read file"));
+    reader.readAsDataURL(input.file);
+  });
+  return jsonFetch("recruiter/jd-writer/parse-file", {
+    method: "POST",
+    body: JSON.stringify({
+      filename: input.file.name,
+      mimeType: input.file.type,
+      content,
+      seedRoleTitle: input.seedRoleTitle ?? "",
+      seedRequirements: input.seedRequirements ?? "",
+    }),
+  });
+}
+
 // ── Job Posting bridge: turn JD text / file / scout brief into posting fields
 // Read-only proposal surface — the dialog renders the proposal and the
 // operator clicks "Use this" to fill the New Posting form. Server never

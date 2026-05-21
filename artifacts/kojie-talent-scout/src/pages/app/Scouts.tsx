@@ -144,6 +144,26 @@ function JdWriterDialog({
     },
   });
 
+  // File upload path — same llmJdWriter on the server, just seeded from the
+  // extracted text of an uploaded PDF/DOCX/TXT instead of a paste. Surfaces
+  // a "truncated to 8k chars" notice when the source was longer so the
+  // operator knows the model didn't see the full document.
+  const fromFile = useMutation({
+    mutationFn: (file: File) => draftJdFromFile({ file, seedRoleTitle, seedRequirements }),
+    onSuccess: (r) => {
+      setProposal(r.proposal);
+      toast({
+        title: `Parsed ${r.extractedChars.toLocaleString()} chars`,
+        description: r.truncated
+          ? "Source was longer than 8,000 chars — the model only saw the first 8k. Re-draft after editing if needed."
+          : "Review the proposed brief below, then Use this draft.",
+      });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Couldn't parse that file", description: err.message, variant: "destructive" });
+    },
+  });
+
   function handleOpenChange(next: boolean) {
     if (!next) reset();
     onOpenChange(next);
@@ -201,10 +221,10 @@ function JdWriterDialog({
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <Button
               onClick={() => draft.mutate()}
-              disabled={!seedReady || draft.isPending}
+              disabled={!seedReady || draft.isPending || fromFile.isPending}
               className="gap-1.5"
             >
               {draft.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
@@ -215,6 +235,46 @@ function JdWriterDialog({
                 Add a role title or 30+ chars of notes.
               </span>
             )}
+          </div>
+
+          {/* ── File upload path ─────────────────────────────────────
+              An alternative seed: drop in an existing JD (PDF/DOCX/
+              TXT/MD) and the server extracts the text and runs the
+              same llmJdWriter the paste-in path uses. No DB write —
+              still a read-only proposal until "Use this draft". */}
+          <div className="rounded-md border border-dashed border-border/60 bg-background/40 p-2.5 space-y-1.5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="text-xs leading-snug">
+                <div className="font-mono uppercase tracking-widest text-muted-foreground text-[10px]">
+                  Or upload a JD file
+                </div>
+                <div className="text-muted-foreground/80 mt-0.5 text-[11px]">
+                  PDF, DOCX, TXT, MD — max 20 MB. The role title / hard constraints above are still applied.
+                </div>
+              </div>
+              <label className="shrink-0">
+                <input
+                  type="file"
+                  accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"
+                  className="hidden"
+                  disabled={fromFile.isPending || draft.isPending}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) fromFile.mutate(f);
+                    // Reset so picking the same file twice still fires onChange
+                    e.target.value = "";
+                  }}
+                />
+                <Button asChild size="sm" variant="outline" className="gap-1.5" disabled={fromFile.isPending || draft.isPending}>
+                  <span className="cursor-pointer">
+                    {fromFile.isPending
+                      ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      : <FileUp className="w-3.5 h-3.5" />}
+                    {fromFile.isPending ? "Parsing…" : "Upload JD"}
+                  </span>
+                </Button>
+              </label>
+            </div>
           </div>
         </div>
 
