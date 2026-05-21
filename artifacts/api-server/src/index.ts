@@ -5,6 +5,7 @@ import { startRelay } from "./lib/guardianPosseRelay.js";
 import { createIndexes } from "./lib/createIndexes.js";
 import { seedCalcWorkflows } from "./lib/seedCalcWorkflows.js";
 import { seedCalcPhaseTags } from "./lib/seedCalcPhaseTags.js";
+import { seedRecruiterData } from "./lib/seedRecruiterData.js";
 import { startRecruitingScheduler } from "./lib/recruitingScheduler.js";
 import { startRecruiterMailScheduler } from "./services/recruiterMailScheduler.js";
 import { registerDefaultAgents, heartbeat } from "./lib/agentRegistry.js";
@@ -45,6 +46,7 @@ async function main() {
   await createIndexes();
   await seedCalcWorkflows();
   await seedCalcPhaseTags();
+  await seedRecruiterData();
 
   // Register the default agent roster so /api/agents/health is populated
   // before any background worker emits its first heartbeat.
