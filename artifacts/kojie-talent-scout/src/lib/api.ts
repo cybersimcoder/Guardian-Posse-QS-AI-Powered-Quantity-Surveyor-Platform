@@ -470,6 +470,64 @@ export async function draftJdWithAi(input: {
   });
 }
 
+// ── Job Posting bridge: turn JD text / file / scout brief into posting fields
+// Read-only proposal surface — the dialog renders the proposal and the
+// operator clicks "Use this" to fill the New Posting form. Server never
+// writes to the jobs table.
+export interface PostingProposal {
+  title: string;
+  department?: string;
+  location?: string;
+  workType?: "remote" | "hybrid" | "onsite";
+  employmentType?: "full-time" | "contract" | "part-time";
+  description: string;
+  requirements: string;
+  compensationMin?: number;
+  compensationMax?: number;
+  applyUrl?: string;
+  rationale: string;
+}
+export async function parsePostingFromText(text: string, sourceLabel?: string): Promise<{ proposal: PostingProposal }> {
+  return jsonFetch("recruiter/postings/parse-text", {
+    method: "POST", body: JSON.stringify({ text, sourceLabel }),
+  });
+}
+export async function parsePostingFromFile(file: File): Promise<{ proposal: PostingProposal; extractedChars: number }> {
+  // Read the file as base64 in the browser. Matches the envelope used by
+  // /documents/parse-universal so we don't need multer or a streaming
+  // upload path on the server.
+  const buf = await file.arrayBuffer();
+  let bin = ""; const bytes = new Uint8Array(buf);
+  // Chunked to avoid the "Maximum call stack" trap for large files.
+  const CHUNK = 0x8000;
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK) as unknown as number[]);
+  }
+  const content = btoa(bin);
+  return jsonFetch("recruiter/postings/parse-file", {
+    method: "POST",
+    body: JSON.stringify({ filename: file.name, mimeType: file.type, content }),
+  });
+}
+// Lightweight scout list for the "From scout" launcher — reuses the
+// existing recruiter/sequences endpoint, narrows to the fields the
+// posting form needs.
+export interface ScoutForPosting {
+  id: number; name: string; roleTitle: string; brief: string;
+  requirements: string | null;
+}
+export async function listScoutsForPosting(): Promise<ScoutForPosting[]> {
+  const r = await jsonFetch("recruiter/sequences");
+  const rows = Array.isArray(r?.sequences) ? r.sequences : [];
+  return rows.map((s: any) => ({
+    id: Number(s.id),
+    name: String(s.name ?? ""),
+    roleTitle: String(s.roleTitle ?? s.role_title ?? ""),
+    brief: String(s.brief ?? ""),
+    requirements: s.requirements ?? null,
+  }));
+}
+
 export interface ForcedChoicePair { a: number; b: number; }
 export interface QualPairsResponse {
   qualifications: { id: number; outputNoun: string; weight: number }[];

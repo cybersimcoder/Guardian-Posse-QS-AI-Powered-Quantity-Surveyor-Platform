@@ -575,6 +575,116 @@ router.post("/recruiter/jd-writer/draft", handle(async (req, res) => {
   }
 }));
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  Job Posting bridge — turn arbitrary JD text or an uploaded JD file into
+//  posting-shaped fields for the Job Board "New posting" form.
+//
+//  Two entry points, both read-only proposal surfaces (no DB writes):
+//    • POST /recruiter/postings/parse-text  — {text, sourceLabel?}
+//        Used by the "Draft with AI" → "Use this for a posting" path, the
+//        "Paste a JD" path, and the "From scout" path (client sends the
+//        scout's brief as text).
+//    • POST /recruiter/postings/parse-file  — {filename, mimeType, content: base64}
+//        Used by the "Upload JD" path. Server-side extracts text from
+//        PDF / DOCX / TXT, then parses. Mirrors /api/documents/parse-
+//        universal's envelope so the client uses one upload pattern
+//        everywhere. Mounted under largeJson (50mb) in app.ts.
+//
+//  The operator clicks "Use this draft" in the dialog and the parent
+//  posting form fills; Create + admin moderation remain the gate.
+// ─────────────────────────────────────────────────────────────────────────────
+router.post("/recruiter/postings/parse-text", handle(async (req, res) => {
+  const body = req.body ?? {};
+  const text = typeof body.text === "string" ? body.text : "";
+  const sourceLabel = typeof body.sourceLabel === "string" ? body.sourceLabel : "";
+  // 30k cap — sanitizer caps to 20k anyway, but reject oversized bodies
+  // at the boundary so a 100kb paste doesn't tie up the JSON parser.
+  if (text.length > 30_000 || sourceLabel.length > 200) {
+    res.status(400).json({ error: "Input too large", detail: "Text must be ≤30,000 chars; trim and try again." });
+    return;
+  }
+  try {
+    const { parsePostingFromText } = await import("../services/llmJdParser.js");
+    const proposal = await parsePostingFromText(text, sourceLabel || undefined);
+    audit({ action: "selection.posting_parse_text", actor: actor(req),
+      textLen: text.length, source: sourceLabel.slice(0, 80) || "(unlabeled)" });
+    res.json({ proposal });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    audit({ action: "selection.posting_parse_text", actor: actor(req), status: "fail", error: msg });
+    const status = msg.startsWith("Source too thin") || msg.startsWith("Model produced no title") ? 400 : 502;
+    res.status(status).json({ error: status === 400 ? "Source too thin" : "Parse failed", detail: msg });
+  }
+}));
+
+router.post("/recruiter/postings/parse-file", handle(async (req, res) => {
+  const body = req.body ?? {};
+  const filename = typeof body.filename === "string" ? body.filename : "";
+  const mimeType = typeof body.mimeType === "string" ? body.mimeType : "";
+  const content = typeof body.content === "string" ? body.content : "";
+  if (!filename || !content) {
+    res.status(400).json({ error: "missing_fields", detail: "filename and content (base64) are required" });
+    return;
+  }
+  // Cap raw decoded size at 20 MB. Anything larger is almost certainly a
+  // scan-only PDF that won't yield text anyway — fail loud, not silent.
+  const buffer = Buffer.from(content, "base64");
+  if (buffer.length > 20 * 1024 * 1024) {
+    res.status(400).json({ error: "file_too_large", detail: "Max 20 MB; for larger files, paste the JD text instead." });
+    return;
+  }
+
+  // Extract text. Reuse the same parsers /documents/parse-universal uses
+  // so behavior is identical: pdf-parse for .pdf, mammoth for .docx,
+  // utf8 for .txt/.md. Unknown types → 415.
+  const ext = filename.split(".").pop()?.toLowerCase() ?? "";
+  const lowerMime = mimeType.toLowerCase();
+  let extracted = "";
+  try {
+    if (ext === "pdf" || lowerMime.includes("pdf")) {
+      const { createRequire } = await import("module");
+      const _req = createRequire(import.meta.url);
+      const pdfParse: (b: Buffer) => Promise<{ text: string }> = _req("pdf-parse");
+      const pdf = await pdfParse(buffer);
+      extracted = (pdf.text ?? "").trim();
+    } else if (ext === "docx" || lowerMime.includes("wordprocessingml") || lowerMime.includes("msword")) {
+      const mammoth = (await import("mammoth")).default;
+      const r = await mammoth.extractRawText({ buffer });
+      extracted = (r.value ?? "").trim();
+    } else if (["txt", "md"].includes(ext) || lowerMime.startsWith("text/")) {
+      extracted = buffer.toString("utf8").trim();
+    } else {
+      res.status(415).json({ error: "unsupported_type", detail: `Unsupported file type ".${ext}". Supported: .pdf, .docx, .txt, .md` });
+      return;
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    audit({ action: "selection.posting_parse_file", actor: actor(req), status: "fail",
+      filename: filename.slice(0, 120), step: "extract", error: msg });
+    res.status(422).json({ error: "extraction_failed", detail: `Could not extract text from "${filename}". ${msg}` });
+    return;
+  }
+
+  if (extracted.length < 120) {
+    res.status(422).json({ error: "no_text", detail: `Extracted only ${extracted.length} chars from "${filename}" — likely a scanned PDF with no text layer. Paste the JD instead.` });
+    return;
+  }
+
+  try {
+    const { parsePostingFromText } = await import("../services/llmJdParser.js");
+    const proposal = await parsePostingFromText(extracted, filename);
+    audit({ action: "selection.posting_parse_file", actor: actor(req),
+      filename: filename.slice(0, 120), bytes: buffer.length, extractedLen: extracted.length });
+    res.json({ proposal, extractedChars: extracted.length });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    audit({ action: "selection.posting_parse_file", actor: actor(req), status: "fail",
+      filename: filename.slice(0, 120), step: "llm", error: msg });
+    const status = msg.startsWith("Source too thin") || msg.startsWith("Model produced no title") ? 400 : 502;
+    res.status(status).json({ error: status === 400 ? "Source too thin" : "Parse failed", detail: msg });
+  }
+}));
+
 // Read missing-musts written by the run handler onto a recruiter_messages row.
 router.get("/recruiter/messages/:id/missing-musts", handle(async (req, res) => {
   const id = Number(req.params.id);

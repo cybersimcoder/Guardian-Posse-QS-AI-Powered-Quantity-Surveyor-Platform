@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import {
   Briefcase, Search, RefreshCw, Plus, ExternalLink, ArrowRight, Shield,
+  Sparkles, Upload, FileText, Loader2, CheckCircle2,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { KojieLogo } from "@/components/Logo";
@@ -13,11 +14,18 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
+} from "@/components/ui/dialog";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
 import {
   guessDomainFromJob, FINDER_PREFILL_KEY,
   type LeadFinderPrefill,
 } from "@/lib/jobsShared";
+import {
+  parsePostingFromText, parsePostingFromFile, listScoutsForPosting,
+  type PostingProposal, type ScoutForPosting,
+} from "@/lib/api";
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Public Job Board (Greenhouse / Lever / Workable / SmartRecruiters / Ashby
@@ -425,13 +433,70 @@ function MyPostingsTab() {
     alert("Posting submitted! It will appear on the public board after an admin approves it.");
   };
 
+  // Bridge state — which launcher dialog is open, and which proposal (if
+  // any) is in flight. Closing a launcher just nulls the state; applying a
+  // proposal fills the form, opens the editor, and lets the operator
+  // review every field before Create.
+  const [launcher, setLauncher] = useState<null | "scout" | "ai" | "upload">(null);
+  const applyProposal = (p: PostingProposal) => {
+    setForm({
+      title: p.title ?? "",
+      department: p.department ?? "",
+      location: p.location ?? "",
+      workType: p.workType ?? "remote",
+      employmentType: p.employmentType ?? "full-time",
+      description: p.description ?? "",
+      requirements: p.requirements ?? "",
+      compensationMin: p.compensationMin ? String(p.compensationMin) : "",
+      compensationMax: p.compensationMax ? String(p.compensationMax) : "",
+      status: "draft", // pre-filled drafts START as draft so operator promotes only after review
+      applyUrl: p.applyUrl ?? "",
+    });
+    setLauncher(null);
+    setShowForm(true);
+  };
+
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button onClick={() => setShowForm(!showForm)} className="gap-1.5">
-          <Plus className="w-3.5 h-3.5" /> {showForm ? "Cancel" : "New posting"}
-        </Button>
-      </div>
+      {!showForm ? (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <span className="text-xs text-muted-foreground mr-auto">Start a posting from:</span>
+          <Button variant="outline" size="sm" onClick={() => setLauncher("scout")} className="gap-1.5">
+            <Briefcase className="w-3.5 h-3.5" /> From scout
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setLauncher("ai")} className="gap-1.5">
+            <Sparkles className="w-3.5 h-3.5" /> Draft with AI
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setLauncher("upload")} className="gap-1.5">
+            <Upload className="w-3.5 h-3.5" /> Upload JD
+          </Button>
+          <Button onClick={() => { setForm(initForm); setShowForm(true); }} className="gap-1.5">
+            <Plus className="w-3.5 h-3.5" /> Blank form
+          </Button>
+        </div>
+      ) : (
+        <div className="flex justify-end">
+          <Button variant="outline" onClick={() => { setShowForm(false); setForm(initForm); }} className="gap-1.5">
+            Cancel
+          </Button>
+        </div>
+      )}
+
+      <FromScoutDialog
+        open={launcher === "scout"}
+        onClose={() => setLauncher(null)}
+        onPick={applyProposal}
+      />
+      <AiDraftDialog
+        open={launcher === "ai"}
+        onClose={() => setLauncher(null)}
+        onApply={applyProposal}
+      />
+      <UploadJdDialog
+        open={launcher === "upload"}
+        onClose={() => setLauncher(null)}
+        onApply={applyProposal}
+      />
 
       {showForm && (
         <div className="rounded-xl border border-border bg-card p-5 grid gap-3">
@@ -521,6 +586,268 @@ function MyPostingsTab() {
           );
         })}
       </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Launcher dialogs — three ways to start a posting without typing 11 fields.
+//  All three converge on the same `PostingProposal` shape so the parent's
+//  applyProposal() mapping is identical across launchers.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// From scout: pick an existing scout sequence; roleTitle → title,
+// brief → description, requirements → requirements. No LLM call — direct
+// 1:1 mapping. The operator still reviews + edits before Create.
+function FromScoutDialog(props: {
+  open: boolean; onClose: () => void; onPick: (p: PostingProposal) => void;
+}) {
+  const [scouts, setScouts] = useState<ScoutForPosting[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [filter, setFilter] = useState("");
+  useEffect(() => {
+    if (!props.open) return;
+    setLoading(true); setErr(null);
+    listScoutsForPosting()
+      .then(setScouts)
+      .catch((e) => setErr(e instanceof Error ? e.message : String(e)))
+      .finally(() => setLoading(false));
+  }, [props.open]);
+
+  const filtered = filter.trim()
+    ? scouts.filter((s) =>
+        (s.name + " " + s.roleTitle).toLowerCase().includes(filter.toLowerCase()))
+    : scouts;
+
+  const pick = (s: ScoutForPosting) => {
+    props.onPick({
+      title: s.roleTitle || s.name,
+      description: s.brief,
+      requirements: s.requirements ?? "",
+      rationale: `Sourced from scout "${s.name}" (#${s.id}). Title, description, and requirements copied verbatim from the scout brief.`,
+    });
+  };
+
+  return (
+    <Dialog open={props.open} onOpenChange={(v) => { if (!v) props.onClose(); }}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Briefcase className="w-4 h-4" /> Start from a scout</DialogTitle>
+          <DialogDescription>
+            Pick a scout — its role, brief, and requirements fill the posting form. You can edit everything before Create.
+          </DialogDescription>
+        </DialogHeader>
+        <Input placeholder="Filter scouts…" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <div className="max-h-[400px] overflow-y-auto space-y-1.5 mt-2">
+          {loading && <div className="py-8 text-center text-sm text-muted-foreground"><Loader2 className="w-4 h-4 inline animate-spin mr-2" />Loading scouts…</div>}
+          {err && <div className="py-4 text-sm text-destructive">Error: {err}</div>}
+          {!loading && !err && filtered.length === 0 && (
+            <div className="py-8 text-center text-sm text-muted-foreground">
+              {scouts.length === 0 ? "No scouts yet — create one in the Scouts tab first." : "No scouts match that filter."}
+            </div>
+          )}
+          {filtered.map((s) => (
+            <button
+              key={s.id}
+              onClick={() => pick(s)}
+              className="w-full text-left rounded-lg border border-border bg-card hover:border-primary/50 hover:bg-card/80 p-3 transition-colors"
+            >
+              <div className="font-medium text-sm">{s.roleTitle || s.name}</div>
+              {s.name && s.name !== s.roleTitle && (
+                <div className="text-xs text-muted-foreground mt-0.5">{s.name}</div>
+              )}
+              {s.brief && (
+                <div className="text-xs text-muted-foreground/80 mt-1.5 line-clamp-2">{s.brief.slice(0, 200)}</div>
+              )}
+            </button>
+          ))}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// Draft with AI: operator pastes/types a JD or seed; LLM extracts posting
+// fields. Two-step: enter text → review proposal → "Use this".
+function AiDraftDialog(props: {
+  open: boolean; onClose: () => void; onApply: (p: PostingProposal) => void;
+}) {
+  const [text, setText] = useState("");
+  const [label, setLabel] = useState("");
+  const [proposal, setProposal] = useState<PostingProposal | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => { if (!props.open) { setText(""); setLabel(""); setProposal(null); setErr(null); } }, [props.open]);
+
+  const run = async () => {
+    if (text.trim().length < 120) { setErr("Paste at least 120 characters of JD text."); return; }
+    setLoading(true); setErr(null);
+    try {
+      const r = await parsePostingFromText(text, label || undefined);
+      setProposal(r.proposal);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally { setLoading(false); }
+  };
+
+  return (
+    <Dialog open={props.open} onOpenChange={(v) => { if (!v) props.onClose(); }}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Sparkles className="w-4 h-4" /> Draft posting with AI</DialogTitle>
+          <DialogDescription>
+            Paste a job description (or a rough seed — bullets, scope notes). The model maps it onto the 11 posting fields. You review everything before Create.
+          </DialogDescription>
+        </DialogHeader>
+
+        {!proposal ? (
+          <div className="space-y-3">
+            <Input placeholder="Source label (optional — e.g. 'Hanford PCE rev3')" value={label} onChange={(e) => setLabel(e.target.value)} />
+            <Textarea
+              placeholder="Paste the JD or seed text here…"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              className="min-h-[260px] font-mono text-xs"
+            />
+            <div className="text-xs text-muted-foreground">{text.length.toLocaleString()} chars {text.length < 120 && "(need ≥120)"}</div>
+            {err && <div className="text-xs text-destructive">Error: {err}</div>}
+            <DialogFooter>
+              <Button variant="outline" onClick={props.onClose}>Cancel</Button>
+              <Button onClick={run} disabled={loading || text.trim().length < 120} className="gap-1.5">
+                {loading ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Parsing…</> : <><Sparkles className="w-3.5 h-3.5" /> Parse</>}
+              </Button>
+            </DialogFooter>
+          </div>
+        ) : (
+          <ProposalReview proposal={proposal} onBack={() => setProposal(null)} onApply={() => props.onApply(proposal)} />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// Upload JD: operator picks a PDF/DOCX/TXT; server extracts text then runs
+// the same parser as AiDraftDialog. Same review step before apply.
+function UploadJdDialog(props: {
+  open: boolean; onClose: () => void; onApply: (p: PostingProposal) => void;
+}) {
+  const [file, setFile] = useState<File | null>(null);
+  const [proposal, setProposal] = useState<PostingProposal | null>(null);
+  const [extractedChars, setExtractedChars] = useState<number>(0);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => { if (!props.open) { setFile(null); setProposal(null); setErr(null); setExtractedChars(0); } }, [props.open]);
+
+  const run = async () => {
+    if (!file) return;
+    setLoading(true); setErr(null);
+    try {
+      const r = await parsePostingFromFile(file);
+      setProposal(r.proposal);
+      setExtractedChars(r.extractedChars);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally { setLoading(false); }
+  };
+
+  return (
+    <Dialog open={props.open} onOpenChange={(v) => { if (!v) props.onClose(); }}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Upload className="w-4 h-4" /> Upload JD document</DialogTitle>
+          <DialogDescription>
+            Upload a PDF, DOCX, or text file. Server extracts the text, the model maps it onto the posting fields. Max 20 MB. Scanned PDFs without a text layer will be rejected.
+          </DialogDescription>
+        </DialogHeader>
+
+        {!proposal ? (
+          <div className="space-y-3">
+            <label className="block rounded-lg border border-dashed border-border bg-card/40 p-6 text-center cursor-pointer hover:border-primary/50 transition-colors">
+              <input
+                type="file"
+                accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                className="hidden"
+              />
+              <FileText className="w-6 h-6 mx-auto text-muted-foreground" />
+              <div className="mt-2 text-sm">
+                {file ? <span className="text-foreground">{file.name} <span className="text-muted-foreground">· {(file.size / 1024).toFixed(0)} KB</span></span> : <span className="text-muted-foreground">Click to select a file</span>}
+              </div>
+              <div className="text-xs text-muted-foreground/70 mt-1">PDF · DOCX · TXT · MD</div>
+            </label>
+            {err && <div className="text-xs text-destructive">Error: {err}</div>}
+            <DialogFooter>
+              <Button variant="outline" onClick={props.onClose}>Cancel</Button>
+              <Button onClick={run} disabled={!file || loading} className="gap-1.5">
+                {loading ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Parsing…</> : <><Upload className="w-3.5 h-3.5" /> Extract & parse</>}
+              </Button>
+            </DialogFooter>
+          </div>
+        ) : (
+          <ProposalReview
+            proposal={proposal}
+            sourceNote={extractedChars > 0 ? `Extracted ${extractedChars.toLocaleString()} chars from "${file?.name ?? "file"}"` : undefined}
+            onBack={() => setProposal(null)}
+            onApply={() => props.onApply(proposal)}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// Shared review pane — preview the parsed proposal before it fills the form.
+function ProposalReview(props: {
+  proposal: PostingProposal; sourceNote?: string; onBack: () => void; onApply: () => void;
+}) {
+  const p = props.proposal;
+  const Row = ({ label, value }: { label: string; value: string | number | undefined }) => (
+    value === undefined || value === "" || value === null ? null : (
+      <div className="grid grid-cols-[110px_1fr] gap-2 text-xs">
+        <div className="text-muted-foreground">{label}</div>
+        <div className="text-foreground break-words">{String(value)}</div>
+      </div>
+    )
+  );
+  return (
+    <div className="space-y-3">
+      <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 space-y-1.5">
+        <Row label="Title" value={p.title} />
+        <Row label="Department" value={p.department} />
+        <Row label="Location" value={p.location} />
+        <Row label="Work type" value={p.workType} />
+        <Row label="Employment" value={p.employmentType} />
+        <Row label="Comp min" value={p.compensationMin ? `$${p.compensationMin.toLocaleString()}` : undefined} />
+        <Row label="Comp max" value={p.compensationMax ? `$${p.compensationMax.toLocaleString()}` : undefined} />
+        <Row label="Apply URL" value={p.applyUrl} />
+      </div>
+      <div>
+        <div className="text-xs text-muted-foreground mb-1">Description ({p.description.length} chars)</div>
+        <div className="rounded-lg border border-border bg-card p-3 text-xs whitespace-pre-wrap max-h-[180px] overflow-y-auto">
+          {p.description}
+        </div>
+      </div>
+      {p.requirements && (
+        <div>
+          <div className="text-xs text-muted-foreground mb-1">Requirements</div>
+          <div className="rounded-lg border border-border bg-card p-3 text-xs whitespace-pre-wrap max-h-[120px] overflow-y-auto">
+            {p.requirements}
+          </div>
+        </div>
+      )}
+      <div className="rounded-lg border border-border bg-muted/20 p-2.5 text-xs text-muted-foreground">
+        <span className="font-medium text-foreground">How this was mapped:</span> {p.rationale}
+        {props.sourceNote && <div className="mt-1 text-muted-foreground/80">{props.sourceNote}</div>}
+      </div>
+      <DialogFooter>
+        <Button variant="outline" onClick={props.onBack}>Back</Button>
+        <Button onClick={props.onApply} className="gap-1.5">
+          <CheckCircle2 className="w-3.5 h-3.5" /> Use this draft
+        </Button>
+      </DialogFooter>
     </div>
   );
 }

@@ -174,6 +174,11 @@ app.use("/api/intake/parse",                       largeJson);
 app.use("/api-server/api/intake/parse",            largeJson);
 app.use("/api/documents/parse-universal",          largeJson);
 app.use("/api-server/api/documents/parse-universal", largeJson);
+// JD-file upload for the Job Board "Upload JD" launcher (base64-in-JSON,
+// same envelope as parse-universal). 50 MB matches the route's 20 MB
+// internal cap with envelope headroom.
+app.use("/api/recruiter/postings/parse-file",          largeJson);
+app.use("/api-server/api/recruiter/postings/parse-file", largeJson);
 
 // Global default — tight 2 MB cap for everything else.
 app.use(express.json({ limit: "2mb" }));
@@ -221,6 +226,13 @@ app.use([
   "/api-server/api/projects/:id/monte-carlo",
   "/api/data/normalize",
   "/api-server/api/data/normalize",
+  // Job-posting bridge — LLM extraction from JD text / uploaded PDF/DOCX.
+  // Parity with sibling LLM endpoints so a runaway client can't burn
+  // tokens by replaying the parse-text or parse-file routes.
+  "/api/recruiter/postings/parse-text",
+  "/api/recruiter/postings/parse-file",
+  "/api-server/api/recruiter/postings/parse-text",
+  "/api-server/api/recruiter/postings/parse-file",
 ], aiLimiter);
 
 // External API proxy rate limiter
