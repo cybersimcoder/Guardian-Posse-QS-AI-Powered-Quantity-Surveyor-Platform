@@ -7,13 +7,15 @@ import {
   recruitingCompaniesTable,
   recruitingPipelineTable,
   recruitingNotesTable,
+  recruiterMessagesTable,
+  recruiterSequencesTable,
   insertRecruitingJobSchema,
   insertRecruitingContactSchema,
   insertRecruitingCompanySchema,
   insertRecruitingPipelineSchema,
   insertRecruitingNoteSchema,
 } from "@workspace/db";
-import { desc, eq, and, notInArray, sql } from "drizzle-orm";
+import { desc, eq, and, notInArray, sql, inArray } from "drizzle-orm";
 
 const router = Router();
 
@@ -134,6 +136,50 @@ router.get("/recruiting/jobs", async (req, res) => {
   } catch (err: any) {
     console.error("[recruiting] list jobs failed:", err);
     return res.status(500).json({ error: safeErrorMessage(err, "list_failed") });
+  }
+});
+
+// ── Cross-app navigation stats ───────────────────────────────────────────────
+// Single endpoint that powers the RecruitingNav strip rendered on three
+// surfaces (guardian-qs Moderation, talent-scout AppLayout, public Jobs).
+// Returns the six counts that describe the end-to-end recruiting funnel so
+// every surface shows the same numbers and the user can see where work is
+// pooling — "by the math".
+//
+//   pendingModeration → public submissions awaiting admin review
+//   approvedJobs      → jobs visible on the public board
+//   activeScouts      → recruiter_sequences with status=active
+//   inboxPending      → recruiter_messages.status = draft (awaiting approval)
+//   inboxSent         → recruiter_messages.status in (sent, replied) (out the door)
+//   inboxReplies      → recruiter_messages.status = inbound (real candidate replies)
+//
+// Public on purpose — no PII leaks, just counts. Cheap (6 COUNT queries) but
+// frontends should still cache with react-query / a short interval.
+router.get("/recruiting/nav-stats", async (_req, res) => {
+  try {
+    const cnt = () => sql<number>`cast(count(*) as int)`.as("c");
+    const [
+      [{ c: pendingModeration = 0 } = { c: 0 }],
+      [{ c: approvedJobs = 0 } = { c: 0 }],
+      [{ c: activeScouts = 0 } = { c: 0 }],
+      [{ c: inboxPending = 0 } = { c: 0 }],
+      [{ c: inboxSent = 0 } = { c: 0 }],
+      [{ c: inboxReplies = 0 } = { c: 0 }],
+    ] = await Promise.all([
+      db.select({ c: cnt() }).from(recruitingJobsTable).where(eq(recruitingJobsTable.moderationStatus, "pending")),
+      db.select({ c: cnt() }).from(recruitingJobsTable).where(eq(recruitingJobsTable.moderationStatus, "approved")),
+      db.select({ c: cnt() }).from(recruiterSequencesTable).where(eq(recruiterSequencesTable.status, "active")),
+      db.select({ c: cnt() }).from(recruiterMessagesTable).where(eq(recruiterMessagesTable.status, "draft")),
+      db.select({ c: cnt() }).from(recruiterMessagesTable).where(inArray(recruiterMessagesTable.status, ["sent", "replied"])),
+      db.select({ c: cnt() }).from(recruiterMessagesTable).where(eq(recruiterMessagesTable.status, "inbound")),
+    ]);
+    res.json({
+      pendingModeration, approvedJobs, activeScouts,
+      inboxPending, inboxSent, inboxReplies,
+    });
+  } catch (err: any) {
+    console.error("[recruiting] nav-stats failed:", err);
+    res.status(500).json({ error: safeErrorMessage(err, "stats_failed") });
   }
 });
 

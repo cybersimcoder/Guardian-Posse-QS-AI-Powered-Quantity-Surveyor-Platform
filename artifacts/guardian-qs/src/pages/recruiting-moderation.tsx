@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, XCircle, RefreshCw, ExternalLink } from "lucide-react";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { RecruitingNav } from "@/components/RecruitingNav";
 
 const API_BASE = getApiBase();
 
@@ -79,6 +80,7 @@ export default function RecruitingModeration() {
 
   return (
     <div className="p-4 sm:p-6 max-w-5xl mx-auto">
+      <RecruitingNav current="moderation" />
       <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
         <div>
           <div className="text-[11px] tracking-[0.18em] text-amber-400/90 font-mono">RECRUITING & TALENT</div>

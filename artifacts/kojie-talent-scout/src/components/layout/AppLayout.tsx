@@ -1,11 +1,20 @@
 import { Link, useLocation } from "wouter";
 import { Users, Inbox, Link as LinkIcon, Brain, LogOut, Sun, Moon, Search, GitBranch, Briefcase, Gauge } from "lucide-react";
 import { KojieLogo } from "@/components/Logo";
+import { RecruitingNav } from "@/components/RecruitingNav";
 import { useSession, clearSession } from "@/lib/auth";
 import { useAppTheme } from "@/lib/theme";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
+  // Map current page → which chip in the cross-app nav should be highlighted.
+  // Only one chip lights up so the user always knows where they are in the
+  // recruiting funnel without reading the URL.
+  const currentChip: "scouts" | "inbox" | "board" | undefined =
+    location.startsWith("/app/scouts")  ? "scouts"
+  : location.startsWith("/app/inbox")   ? "inbox"
+  : location.startsWith("/jobs")        ? "board"
+  : undefined;
   const session = useSession();
   const [theme, setTheme] = useAppTheme();
 
@@ -98,6 +107,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/30 blur-[120px] rounded-full" />
         </div>
         <div className="p-8 max-w-5xl mx-auto relative z-10">
+          <RecruitingNav current={currentChip} />
           {children}
         </div>
       </main>

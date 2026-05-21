@@ -4,6 +4,7 @@ import {
   Briefcase, Search, RefreshCw, Plus, ExternalLink, ArrowRight,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import { RecruitingNav } from "@/components/RecruitingNav";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
 import {
   teal, gold, bg, card, border, muted, text,
@@ -96,6 +97,14 @@ export default function Jobs() {
         ]}
       />
       <div style={{ maxWidth: 1240, margin: "0 auto" }}>
+        {/* Cross-app recruiting nav — same chips visible on Moderation,
+            AppLayout, and here so users can see at a glance how many jobs
+            are pending review vs live on this board. Wrapped in a div so
+            the Tailwind classes inside RecruitingNav render correctly even
+            though this page uses inline styles. */}
+        <div style={{ marginBottom: 18 }}>
+          <RecruitingNav current="board" />
+        </div>
         <div style={{ marginBottom: 18 }}>
           <div style={{ fontSize: 11, letterSpacing: "0.2em", color: teal, marginBottom: 6 }}>
             JOBS &middot; PUBLIC BOARD
