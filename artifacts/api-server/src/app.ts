@@ -179,6 +179,11 @@ app.use("/api-server/api/documents/parse-universal", largeJson);
 // internal cap with envelope headroom.
 app.use("/api/recruiter/postings/parse-file",          largeJson);
 app.use("/api-server/api/recruiter/postings/parse-file", largeJson);
+// Same envelope for the scout-creation JD upload path — the route caps the
+// raw buffer at 20 MB internally; this just stops the global 2 MB JSON
+// parser from rejecting the envelope before our handler sees it.
+app.use("/api/recruiter/jd-writer/parse-file",          largeJson);
+app.use("/api-server/api/recruiter/jd-writer/parse-file", largeJson);
 
 // Global default — tight 2 MB cap for everything else.
 app.use(express.json({ limit: "2mb" }));

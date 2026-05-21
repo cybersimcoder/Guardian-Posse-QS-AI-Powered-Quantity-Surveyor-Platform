@@ -14,10 +14,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import {
   listScouts, createScout, seedSampleScout, getScout, getScoutWeights, getScoutBEM, listScoutRuns,
-  createScoutRun, searchApolloForRun, listMessages, draftJdWithAi,
+  createScoutRun, searchApolloForRun, listMessages, draftJdWithAi, draftJdFromFile,
   type Scout, type BemCellCode, type JdWriterProposal,
 } from "@/lib/api";
-import { Sparkles, Wand2, BookOpen } from "lucide-react";
+import { Sparkles, Wand2, BookOpen, FileUp } from "lucide-react";
 import { Link } from "wouter";
 
 // Cell colour mapping. Individual cells take the brand teal family;
