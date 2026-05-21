@@ -777,26 +777,34 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
               const prevScore = prev?.candidateScore ?? 0;
               if (!prev || score > prevScore) byContact.set(m.contactId, m);
             }
-            const prospects = Array.from(byContact.values())
+            const candidates = Array.from(byContact.values())
               .sort((a, b) => (b.candidateScore ?? 0) - (a.candidateScore ?? 0));
+            // The toast after a run reports `r.candidatesFound` — the raw
+            // Apollo result count for THAT run. To make this badge match
+            // the same accounting (cumulative across every run on this
+            // scout), sum candidatesFound across all runs. Falls back to
+            // the deduped roster size if no runs are loaded yet, so the
+            // badge is never falsely zero.
+            const totalFound = runs.reduce((sum, r) => sum + (r.candidatesFound ?? 0), 0);
+            const badgeCount = totalFound > 0 ? totalFound : candidates.length;
             return (
               <div className="mt-4 pt-4 border-t border-border/60">
                 <h4 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
-                  <Users className="w-3 h-3" /> Prospects found
-                  {prospects.length > 0 && (
-                    <span className="text-[10px] font-mono text-muted-foreground/70">· {prospects.length}</span>
+                  <Users className="w-3 h-3" /> Candidates found
+                  {badgeCount > 0 && (
+                    <span className="text-[10px] font-mono text-muted-foreground/70">· {badgeCount}</span>
                   )}
                 </h4>
                 {prospectsQ.isLoading ? (
                   <p className="text-xs text-muted-foreground"><Loader2 className="w-3 h-3 animate-spin inline mr-1.5" />Loading…</p>
-                ) : prospects.length === 0 ? (
+                ) : candidates.length === 0 ? (
                   <p className="text-xs text-muted-foreground italic">
-                    No prospects yet. Click "Run now" to source candidates from Apollo.
+                    No candidates yet. Click "Run now" to source candidates from Apollo.
                   </p>
                 ) : (
                   <>
                     <ul className="text-sm divide-y divide-border/60 max-h-80 overflow-y-auto -mx-1 px-1">
-                      {prospects.slice(0, 12).map((m) => (
+                      {candidates.slice(0, 12).map((m) => (
                         <li key={m.contactId} className="py-1.5">
                           <Link
                             to={`/app/inbox?scoutId=${scoutId}&messageId=${m.id}`}
@@ -817,12 +825,12 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
                         </li>
                       ))}
                     </ul>
-                    {prospects.length > 12 && (
+                    {candidates.length > 12 && (
                       <Link
                         to={`/app/inbox?scoutId=${scoutId}`}
                         className="text-[11px] font-mono uppercase tracking-wider text-primary hover:underline inline-flex items-center gap-1 mt-2"
                       >
-                        See all {prospects.length} in Inbox →
+                        See all {candidates.length} in Inbox →
                       </Link>
                     )}
                   </>
