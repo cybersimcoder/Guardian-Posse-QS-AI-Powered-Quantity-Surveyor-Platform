@@ -15,8 +15,8 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "regulation", label: "Reg Compliance", icon: <Radiation className="w-3.5 h-3.5" /> },
 ];
 
-const EFFECTIVE_DATE = "20 May 2026";
-const VERSION = "v4.4.0";
+const EFFECTIVE_DATE = "21 May 2026";
+const VERSION = "v4.5.0";
 const COMPANY = "cpwe.biz (Guardian Posse), LLC";
 const PLATFORM = "Kojie.works";
 
@@ -635,6 +635,9 @@ function DataProcessingAgreement() {
                 { name: "EPA ECHO (Environmental Compliance History Online)", purpose: "Public API — Regulated facility lookup for the Guardian QS New Project modal. When the user clicks 'EPA Facility Search', their entered address or ZIP code is transmitted to retrieve nearby EPA-regulated facilities. See Privacy Policy §2 for full disclosure.", location: "US Government (echo.epa.gov)" },
                 { name: "US Census Bureau Geocoder", purpose: "Public API — Address-to-coordinate geocoding used to resolve user-entered project addresses before querying EPA ECHO. The address entered by the user is transmitted. Used only when 'EPA Facility Search' is triggered. No personal data stored.", location: "US Government (census.gov)" },
                 { name: "US Energy Information Administration (EIA)", purpose: "Public API (key required) — Commercial and industrial electricity rates by US state, displayed in Data Center TCO Calculator. No user data transmitted; only state and sector code requested.", location: "US Government (eia.gov)" },
+                { name: "Greenhouse / Lever / Workable / SmartRecruiters / Ashby / BambooHR", purpose: "Public job-board APIs polled by Kojie Talent Scout on operator request. Only the operator-configured board token (slug/subdomain) is sent; no recruiter or candidate PII is transmitted. Postings are stored to display on the operator's board.", location: "Respective board operators (US/EU)" },
+                { name: "Workday (myworkdayjobs.com CXS)", purpose: "Public Workday careers API polled by Kojie Talent Scout. For Cloudflare-fronted tenants the platform performs a priming HTTPS GET on the public careers page to obtain a bot-management cookie, then replays it on the listing POST. No recruiter or candidate PII is transmitted.", location: "Respective Workday tenants (US)" },
+                { name: "USAJobs.gov (Search API)", purpose: "Federal job-board API polled by Kojie Talent Scout. Per federal API terms, the operator-configured contact email (USAJOBS_USER_AGENT_EMAIL) is transmitted as the User-Agent header to identify the API consumer. No candidate or recruiter PII is transmitted; only the configured search keyword and the identifying header.", location: "US Government (usajobs.gov)" },
               ].map(row => (
                 <tr key={row.name}>
                   <td className="py-2 pr-4 text-foreground font-medium">{row.name}</td>

@@ -290,6 +290,7 @@ export default function Home() {
             <span>An auditable AI systems product · <span className="text-foreground">Kojie family</span></span>
           </div>
           <div className="flex flex-wrap justify-center gap-6 text-sm font-mono">
+            <Link href="/legal" className="text-muted-foreground hover:text-primary transition-colors">Legal</Link>
             <a href="/kojie-tools/" className="text-muted-foreground hover:text-primary transition-colors">Kojie Tools</a>
             <a href="/" className="text-muted-foreground hover:text-primary transition-colors">Guardian QS</a>
             <a href="/autospec/" className="text-muted-foreground hover:text-primary transition-colors">AutoSpec</a>

@@ -7,6 +7,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import Auth from "@/pages/Auth";
 import Jobs from "@/pages/Jobs";
+import Legal from "@/pages/legal";
 import Scouts from "@/pages/app/Scouts";
 import ScoutDetail from "@/pages/app/ScoutDetail";
 import Inbox from "@/pages/app/Inbox";
@@ -47,6 +48,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/auth" component={Auth} />
       <Route path="/jobs" component={Jobs} />
+      <Route path="/legal" component={Legal} />
       <Route path="/app">{() => <Protected><Scouts /></Protected>}</Route>
       <Route path="/app/scouts">{() => <Protected><Scouts /></Protected>}</Route>
       <Route path="/app/scouts/:id">{(params) => <Protected><ScoutDetail id={Number(params.id)} /></Protected>}</Route>
