@@ -905,6 +905,9 @@ export default function Home() {
             <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
               {t("hero.subtext")}
             </p>
+            <p className="mt-4 text-xs font-mono uppercase tracking-[0.18em] text-muted-foreground/80 max-w-2xl mx-auto">
+              A working <span className="text-primary">nuclear-decommissioning ontology</span> — isotopes, instruments, regs, and survey units all resolve through one typed model so every calculator speaks the same language.
+            </p>
 
             {/* CTA row — wraps to 2×2 on small phones */}
             <div className="flex flex-wrap justify-center gap-3 mt-8">

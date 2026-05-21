@@ -218,6 +218,9 @@ export default function Home() {
         <p className="text-muted-foreground text-base border-l-2 border-primary pl-4 py-1 leading-relaxed">
           {t("autospec.tagline")}
         </p>
+        <p className="mt-3 text-xs font-mono uppercase tracking-[0.18em] text-muted-foreground/80 border-l-2 border-primary/40 pl-4 py-1">
+          Built on a typed <span className="text-primary">automation-engineering ontology</span> — every tool resolves drive, load, code, and standard through the same model.
+        </p>
       </div>
 
       {/* Stats strip */}

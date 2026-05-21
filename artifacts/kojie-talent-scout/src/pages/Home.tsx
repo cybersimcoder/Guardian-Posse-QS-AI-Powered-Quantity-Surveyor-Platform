@@ -61,8 +61,9 @@ export default function Home() {
             <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto font-sans leading-relaxed">
               Kojie Talent Scout is engineered against Thomas Gilbert's worthy-performance ratio:
               the durable accomplishments you produce, divided by the credits and minutes spent producing them.
-              Built for nuclear D&amp;D, reactor engineering, and ICS-cybersecurity hiring — extensible to any regulated
-              engineering req.
+              Built on a shared <span className="text-primary font-medium">domain ontology</span> for nuclear D&amp;D,
+              reactor engineering, and ICS-cybersecurity hiring — every role, skill, and accomplishment
+              resolves through the same typed model so two recruiters see the same candidate the same way.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

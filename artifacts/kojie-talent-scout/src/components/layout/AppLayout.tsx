@@ -85,8 +85,18 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </p>
         </div>
       </aside>
-      <main className="flex-1 overflow-y-auto">
-        <div className="p-8 max-w-5xl mx-auto">
+      <main className="flex-1 overflow-y-auto relative">
+        {/* Brand-teal splash decoration — mirrors the marketing-page hero so
+            the logged-in workspace feels visually continuous instead of a
+            stark "app" surface. Two soft radial blurs (top-right + bottom-
+            left) keep the cards readable while adding color. Fixed so it
+            sits behind every page rendered through AppLayout without each
+            page needing its own background. */}
+        <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden -z-0">
+          <div className="absolute -top-32 -right-32 w-[600px] h-[600px] bg-primary/15 blur-[140px] rounded-full" />
+          <div className="absolute -bottom-40 -left-32 w-[500px] h-[500px] bg-primary/10 blur-[120px] rounded-full" />
+        </div>
+        <div className="p-8 max-w-5xl mx-auto relative z-10">
           {children}
         </div>
       </main>

@@ -22,6 +22,7 @@ export function Header({ user, view, setView, canSwitch }: Props) {
           </div>
           <div>
             <h1 className="text-base font-bold text-white leading-tight">MPS Time Tracker</h1>
+            <p className="text-[10px] uppercase tracking-[0.18em] text-violet-300/60 leading-tight font-mono">Shift ontology · clock · payroll</p>
             <p className="text-xs text-violet-300/70 leading-tight">{user.name} · {user.role}</p>
           </div>
         </div>
