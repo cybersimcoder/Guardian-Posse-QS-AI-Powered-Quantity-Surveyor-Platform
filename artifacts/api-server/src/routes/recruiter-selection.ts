@@ -496,6 +496,48 @@ router.get("/recruiter/contacts/:id/profile-tags", handle(async (req, res) => {
   res.json({ tags });
 }));
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  Auto-fill Performance Description from a scout's job description.
+//
+//  Read-only LLM proposal — never writes to the DB. The operator reviews the
+//  shape in a dialog and explicitly applies the bits they want via the
+//  existing create endpoints (POST .../accomplishments, .../qualifications,
+//  PATCH .../performance-description). Returning 502 on bad LLM output is
+//  intentional: the failure is upstream, not in this handler.
+// ─────────────────────────────────────────────────────────────────────────────
+router.post("/recruiter/sequences/:id/auto-perf-desc", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) { res.status(400).json({ error: "Bad sequence id" }); return; }
+  const [seq] = await db
+    .select({
+      id: recruiterSequencesTable.id,
+      roleTitle: recruiterSequencesTable.roleTitle,
+      brief: recruiterSequencesTable.brief,
+      requirements: recruiterSequencesTable.requirements,
+    })
+    .from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, id)).limit(1);
+  if (!seq) { res.status(404).json({ error: "Scout not found" }); return; }
+  if (!seq.brief?.trim()) {
+    res.status(409).json({ error: "Scout has no brief", detail: "Add a brief to the scout before auto-filling — the LLM needs the JD as input." });
+    return;
+  }
+  try {
+    const { autoProposePerformanceDescription } = await import("../services/llmAutoQualify.js");
+    const proposal = await autoProposePerformanceDescription({
+      roleTitle: seq.roleTitle,
+      brief: seq.brief,
+      requirements: seq.requirements,
+    });
+    audit({ action: "selection.auto_perf_desc", actor: actor(req), sequenceId: id,
+      counts: { accomplishments: proposal.accomplishments.length, qualifications: proposal.qualifications.length } });
+    res.json({ sequenceId: id, proposal });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    audit({ action: "selection.auto_perf_desc", actor: actor(req), status: "fail", sequenceId: id, error: msg });
+    res.status(502).json({ error: "Auto-fill failed", detail: msg });
+  }
+}));
+
 // Read missing-musts written by the run handler onto a recruiter_messages row.
 router.get("/recruiter/messages/:id/missing-musts", handle(async (req, res) => {
   const id = Number(req.params.id);

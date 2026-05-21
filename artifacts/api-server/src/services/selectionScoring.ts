@@ -174,6 +174,46 @@ export function computeInterviewScore(
 }
 
 /**
+ * Pre-interview "preview" score against Desired qualifications (Task: inline
+ * candidate preview in Inbox). Pure signal-tag overlap — NOT a substitute for
+ * the real interview score above. We report:
+ *   hitWeight  — Σ weight of Desired quals whose signal tokens hit at least
+ *                one candidate tag
+ *   maxWeight  — Σ weight of ALL Desired quals that have a non-empty
+ *                signalPattern (quals with no detector are excluded from
+ *                the denominator — they can never "hit" so counting them
+ *                would artificially deflate the score for every candidate)
+ *   pct        — 0..100, hitWeight/maxWeight × 100; 0 when maxWeight=0
+ *   hits       — qualIds that fired (UI can tooltip them)
+ *   misses     — qualIds with detectors that did NOT fire
+ *
+ * Intentionally cheap (set-intersection per qual) so we can compute it for
+ * every row in the Inbox list response without an N+1 LLM call.
+ */
+export function computeDesiredPreview(
+  candidateTags: string[],
+  quals: QualLite[],
+): { hitWeight: number; maxWeight: number; pct: number; hits: number[]; misses: number[] } {
+  const candidateSet = new Set(candidateTags.map((t) => t.toLowerCase()));
+  let hitWeight = 0;
+  let maxWeight = 0;
+  const hits: number[] = [];
+  const misses: number[] = [];
+  for (const q of quals) {
+    if (q.kind !== "desired") continue;
+    const tokens = parseSignalTokens(q.signalPattern);
+    if (tokens.size === 0) continue; // no detector → excluded from denominator
+    const w = q.weight > 0 ? q.weight : 1;
+    maxWeight += w;
+    let hit = false;
+    for (const tok of tokens) { if (candidateSet.has(tok)) { hit = true; break; } }
+    if (hit) { hitWeight += w; hits.push(q.id); } else { misses.push(q.id); }
+  }
+  const pct = maxWeight > 0 ? Math.round((hitWeight / maxWeight) * 100) : 0;
+  return { hitWeight, maxWeight, pct, hits, misses };
+}
+
+/**
  * Suggested recommendation bucket from a normalized score (0..100).
  * Operator-overridable in the UI — this is just the default the dialog
  * pre-selects so the obvious cases (clear top, clear reject) don't require

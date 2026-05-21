@@ -290,6 +290,22 @@ export const recruiterMessagesTable = pgTable("recruiter_messages", {
   //   • UI threading — show "follow-up of msg #N" in the inbox.
   //   • Stop generating once the parent flips to 'replied'.
   followupOfId: integer("followup_of_id"),
+  // ── Reply triage (inbound only) ──────────────────────────────────────────
+  // Filled by services/llmReplyTriage.ts either on-demand (UI button) or
+  // best-effort right after recruiterMailScheduler.ts ingests an inbound
+  // row. We never block the inbound insert on the LLM — if triage fails
+  // these stay null and the UI shows an "Untriaged" pill + retry button.
+  //   intentLabel    — one of interested | not_interested | out_of_office |
+  //                    referral | question | other
+  //   intentConfidence — 0..100 (model's self-rated certainty)
+  //   intentRationale — one-sentence WHY (auditable, shown on hover)
+  //   suggestedReplyMd — markdown draft the recruiter can edit + send
+  //   triagedAt      — when the triage ran; null = never triaged
+  intentLabel: text("intent_label"),
+  intentConfidence: integer("intent_confidence"),
+  intentRationale: text("intent_rationale"),
+  suggestedReplyMd: text("suggested_reply_md"),
+  triagedAt: timestamp("triaged_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (t) => ({
   seqIdx: index("recruiter_messages_seq_idx").on(t.sequenceId),

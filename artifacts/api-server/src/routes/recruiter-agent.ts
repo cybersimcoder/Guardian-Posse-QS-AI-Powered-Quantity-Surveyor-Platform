@@ -33,7 +33,8 @@ import {
   applyFeedback,
   type FeedbackSignal,
 } from "../services/scoutScoring.js";
-import { evaluateMustGate } from "../services/selectionScoring.js";
+import { evaluateMustGate, computeDesiredPreview } from "../services/selectionScoring.js";
+import { triageReply, INTENT_LABELS, type IntentLabel } from "../services/llmReplyTriage.js";
 import { recruiterQualificationsTable } from "@workspace/db";
 import {
   BEM_CELLS,
@@ -960,10 +961,17 @@ router.get("/recruiter/messages", handle(async (req: Request, res: Response) => 
       failureReason: recruiterMessagesTable.failureReason,
       missingMustsJson: recruiterMessagesTable.missingMustsJson,
       createdAt: recruiterMessagesTable.createdAt,
+      // Triage fields (inbound only — null for drafts/sent/etc).
+      intentLabel: recruiterMessagesTable.intentLabel,
+      intentConfidence: recruiterMessagesTable.intentConfidence,
+      intentRationale: recruiterMessagesTable.intentRationale,
+      suggestedReplyMd: recruiterMessagesTable.suggestedReplyMd,
+      triagedAt: recruiterMessagesTable.triagedAt,
       contactFullName: recruitingContactsTable.fullName,
       contactEmail: recruitingContactsTable.email,
       contactTitle: recruitingContactsTable.title,
       contactCompanyName: recruitingContactsTable.companyName,
+      contactEnrichmentRaw: recruitingContactsTable.enrichmentRaw,
       scoutName: recruiterSequencesTable.name,
       scoutRoleTitle: recruiterSequencesTable.roleTitle,
     })
@@ -973,8 +981,129 @@ router.get("/recruiter/messages", handle(async (req: Request, res: Response) => 
     .where(conditions.length ? and(...conditions) : undefined)
     .orderBy(desc(recruiterMessagesTable.createdAt))
     .limit(200);
-  res.json({ messages: rows });
+
+  // ── Inline Desired-hit preview ──────────────────────────────────────────
+  // Cheap per-row tag-overlap score so the Inbox can show "60% of Desired"
+  // next to each card BEFORE the operator interviews. Batched fetch of all
+  // qualifications for the sequences present in this response (one query)
+  // so we don't N+1 the DB no matter how full the inbox is.
+  const seqIds = Array.from(new Set(rows.map((r) => r.sequenceId)));
+  const qualRows = seqIds.length
+    ? await db.select({
+        id: recruiterQualificationsTable.id,
+        sequenceId: recruiterQualificationsTable.sequenceId,
+        kind: recruiterQualificationsTable.kind,
+        outputNoun: recruiterQualificationsTable.outputNoun,
+        signalPattern: recruiterQualificationsTable.signalPattern,
+        weight: recruiterQualificationsTable.weight,
+      }).from(recruiterQualificationsTable)
+        .where(sql`${recruiterQualificationsTable.sequenceId} = ANY(${seqIds})`)
+    : [];
+  const qualsBySeq = new Map<number, typeof qualRows>();
+  for (const q of qualRows) {
+    const arr = qualsBySeq.get(q.sequenceId) ?? [];
+    arr.push(q); qualsBySeq.set(q.sequenceId, arr);
+  }
+
+  const messages = rows.map((r) => {
+    const enrich = (r.contactEnrichmentRaw ?? {}) as any;
+    const cTags = profileToTags({
+      title: enrich.title ?? r.contactTitle ?? null,
+      headline: enrich.headline ?? null,
+      skills: Array.isArray(enrich.skills) ? enrich.skills : null,
+      summary: enrich.summary ?? null,
+      companyName: enrich.organization?.name ?? r.contactCompanyName ?? null,
+    });
+    const quals = (qualsBySeq.get(r.sequenceId) ?? []).map((q) => ({
+      id: q.id, kind: q.kind as "must" | "desired",
+      outputNoun: q.outputNoun, signalPattern: q.signalPattern ?? "",
+      weight: typeof q.weight === "number" ? q.weight : 1,
+    }));
+    const previewDesired = computeDesiredPreview(cTags, quals);
+    // Strip the heavy enrichment payload from the response shape — it was
+    // only needed for the per-row preview computation above.
+    const { contactEnrichmentRaw: _drop, ...clean } = r;
+    return { ...clean, previewDesired };
+  });
+  res.json({ messages });
 }));
+
+// ── Reply triage (on-demand) ────────────────────────────────────────────────
+// Mail scheduler triages inbound automatically (best-effort); this endpoint
+// lets the operator manually re-run triage if the auto run failed or if
+// they want to refresh after editing the scout brief. Idempotent — always
+// overwrites prior intent/suggestion. Only valid on status='inbound' rows.
+router.post("/recruiter/messages/:id/triage", handle(async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) { res.status(400).json({ error: "Bad message id" }); return; }
+
+  const [inbound] = await db.select().from(recruiterMessagesTable).where(eq(recruiterMessagesTable.id, id)).limit(1);
+  if (!inbound) { res.status(404).json({ error: "Message not found" }); return; }
+  if (inbound.status !== "inbound") {
+    res.status(409).json({ error: "Triage only valid on inbound replies", detail: `Message is ${inbound.status}.` });
+    return;
+  }
+
+  // Find the parent outbound (the message the candidate replied to) by
+  // matching In-Reply-To header → outbound resendMessageId.
+  let outboundSubject = inbound.subject?.replace(/^Re:\s*/i, "") ?? "";
+  let outboundBodyMd = "";
+  if (inbound.inReplyToId) {
+    const [outbound] = await db.select({
+      subject: recruiterMessagesTable.subject,
+      bodyMd: recruiterMessagesTable.bodyMd,
+    }).from(recruiterMessagesTable)
+      .where(eq(recruiterMessagesTable.resendMessageId, inbound.inReplyToId)).limit(1);
+    if (outbound) { outboundSubject = outbound.subject; outboundBodyMd = outbound.bodyMd; }
+  }
+
+  const [seq] = await db.select({ roleTitle: recruiterSequencesTable.roleTitle, brief: recruiterSequencesTable.brief })
+    .from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, inbound.sequenceId)).limit(1);
+  const [contact] = await db.select().from(recruitingContactsTable)
+    .where(eq(recruitingContactsTable.id, inbound.contactId)).limit(1);
+  if (!seq || !contact) { res.status(404).json({ error: "Scout or contact missing" }); return; }
+
+  try {
+    const triaged = await triageReply({
+      inboundBodyMd: inbound.bodyMd,
+      outboundSubject,
+      outboundBodyMd,
+      scout: { roleTitle: seq.roleTitle, brief: seq.brief ?? "" },
+      candidate: {
+        fullName: contact.fullName,
+        firstName: contact.fullName.split(" ")[0] ?? null,
+        title: contact.title ?? null,
+        companyName: contact.companyName ?? null,
+      },
+      recruiterName: actor(req),
+    });
+    const [updated] = await db.update(recruiterMessagesTable).set({
+      intentLabel: triaged.intent,
+      intentConfidence: triaged.confidence,
+      intentRationale: triaged.rationale,
+      suggestedReplyMd: triaged.suggestedReplyMd,
+      triagedAt: new Date(),
+    }).where(eq(recruiterMessagesTable.id, id)).returning();
+    console.info(JSON.stringify({ ts: new Date().toISOString(), type: "AUDIT", action: "message.triage",
+      actor: actor(req), messageId: id, intent: triaged.intent, confidence: triaged.confidence }));
+    res.json({
+      messageId: id,
+      intent: updated.intentLabel,
+      confidence: updated.intentConfidence,
+      rationale: updated.intentRationale,
+      suggestedReplyMd: updated.suggestedReplyMd,
+      triagedAt: updated.triagedAt,
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn(JSON.stringify({ ts: new Date().toISOString(), type: "AUDIT", action: "message.triage",
+      status: "fail", actor: actor(req), messageId: id, error: msg }));
+    res.status(502).json({ error: "Triage failed", detail: msg });
+  }
+}));
+
+// Re-export INTENT_LABELS for any callers needing the canonical list.
+export { INTENT_LABELS, type IntentLabel };
 
 // ── Prospect brief: contact + why-chosen for a single draft ────────────────
 //

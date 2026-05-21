@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -17,8 +17,11 @@ import {
   updatePerformanceDescription, EMPTY_PERF_DESC,
   getQualPairs, applyForcedChoice,
   listQuestions, createQuestion, deleteQuestion,
+  autoProposePerfDesc,
   type PerformanceDescription, type Qualification, type QualKind,
+  type AutoPerfDescProposal,
 } from "@/lib/api";
+import { Wand2 } from "lucide-react";
 
 // ScoutDetail — the ExPerT selection workbench for a single scout.
 // Three tabs:
@@ -129,8 +132,36 @@ function PerfDescTab({ sequenceId, initial }: { sequenceId: number; initial: Per
 
   const totalPct = accs.reduce((s, a) => s + (a.timePct ?? 0), 0);
 
+  const [autoOpen, setAutoOpen] = useState(false);
+
   return (
     <div className="grid gap-4 lg:grid-cols-2">
+      {/* Auto-fill banner — single CTA at the top of the perf-desc tab.
+          Opens a dialog that asks the LLM to PROPOSE a Gilbert-grounded
+          shape (accomplishments + WR/conditions + Must/Desired qualifications)
+          from the scout's existing brief; nothing is persisted until the
+          operator ticks the items they want and clicks Apply. */}
+      <section className="rounded-lg border border-primary/30 bg-primary/5 p-4 lg:col-span-2 flex items-start gap-3">
+        <Wand2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+        <div className="flex-1 min-w-0">
+          <div className="font-display font-semibold text-sm">Auto-fill from job description</div>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Draft accomplishments, work relationships, conditions and starter qualifications from the brief. You review every item before anything is saved.
+          </p>
+        </div>
+        <Button size="sm" onClick={() => setAutoOpen(true)} className="gap-1.5 shrink-0">
+          <Wand2 className="w-3.5 h-3.5" /> Auto-fill
+        </Button>
+      </section>
+
+      <AutoFillDialog
+        sequenceId={sequenceId}
+        open={autoOpen}
+        onClose={() => setAutoOpen(false)}
+        currentPd={pd}
+        onApplyPd={(next) => setPd(next)}
+      />
+
       {/* Accomplishments */}
       <section className="rounded-lg border border-border bg-card p-4 space-y-3 lg:col-span-2">
         <div className="flex items-center justify-between">
@@ -225,6 +256,272 @@ function PerfDescTab({ sequenceId, initial }: { sequenceId: number; initial: Per
         </Button>
       </div>
     </div>
+  );
+}
+
+// ── Auto-fill dialog ─────────────────────────────────────────────────────────
+// Fetches an LLM proposal once on first open. Renders three sections with
+// per-row checkboxes (default = checked) so the operator can deselect items
+// they don't want. WR/conditions are applied as a single block via the
+// parent `onApplyPd` callback — they replace whatever's in the form
+// (the operator can hand-edit afterwards before clicking Save in the
+// outer PerfDescTab). Accomplishments + qualifications are applied via
+// the existing POST endpoints, batched in parallel with Promise.allSettled
+// so a single bad row doesn't roll back the others — partial application
+// is the honest UX here.
+function AutoFillDialog({
+  sequenceId, open, onClose, currentPd, onApplyPd,
+}: {
+  sequenceId: number;
+  open: boolean;
+  onClose: () => void;
+  currentPd: PerformanceDescription;
+  onApplyPd: (pd: PerformanceDescription) => void;
+}) {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  // Only fetch when the dialog opens; refetch is manual so we don't burn
+  // LLM credits when the operator re-opens the dialog to look at the same
+  // proposal again.
+  const proposalQ = useQuery({
+    queryKey: ["auto-perf-desc", sequenceId],
+    queryFn: () => autoProposePerfDesc(sequenceId).then((r) => r.proposal),
+    enabled: open,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
+  const proposal: AutoPerfDescProposal | null = proposalQ.data ?? null;
+
+  // Per-row selection. Default everything checked when a new proposal
+  // arrives — the operator deselects what they don't want.
+  const [accSel, setAccSel] = useState<Set<number>>(new Set());
+  const [qualSel, setQualSel] = useState<Set<number>>(new Set());
+  const [applyPd, setApplyPd] = useState(true);
+  // Initialise selection state when proposal first lands. useEffect (not
+  // useMemo) because we're triggering side effects — under StrictMode
+  // useMemo can re-run without applying state, leaving the dialog empty.
+  const proposalKey = proposal ? `${proposal.accomplishments.length}:${proposal.qualifications.length}` : "";
+  useEffect(() => {
+    if (!proposal) return;
+    setAccSel(new Set(proposal.accomplishments.map((_, i) => i)));
+    setQualSel(new Set(proposal.qualifications.map((_, i) => i)));
+    setApplyPd(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [proposalKey]);
+
+  const [applying, setApplying] = useState(false);
+
+  async function handleApply() {
+    if (!proposal) return;
+    setApplying(true);
+    try {
+      // 1. WR + conditions → push into the parent form state (operator saves it).
+      if (applyPd) {
+        onApplyPd({
+          workRelationships: proposal.workRelationships,
+          conditions: proposal.conditions,
+        });
+      }
+      // 2. Accomplishments + 3. Qualifications — POST in parallel. We
+      // track per-index success so a Retry doesn't re-submit anything
+      // we've already persisted (the existing create endpoints have no
+      // dedupe key, so a naive retry would double-write the successes).
+      const accIdx = [...accSel];
+      const qualIdx = [...qualSel];
+      const accPromises = accIdx.map((i) => {
+        const a = proposal.accomplishments[i];
+        return createAccomplishment(sequenceId, { name: a.name, timePct: a.timePct });
+      });
+      const qualPromises = qualIdx.map((i) => {
+        const q = proposal.qualifications[i];
+        return createQualification(sequenceId, {
+          kind: q.kind, outputNoun: q.outputNoun,
+          signalPattern: q.signalPattern, proficiency: q.proficiency,
+        });
+      });
+      const [accResults, qualResults] = await Promise.all([
+        Promise.allSettled(accPromises),
+        Promise.allSettled(qualPromises),
+      ]);
+      const accOk = accResults.filter((r) => r.status === "fulfilled").length;
+      const qualOk = qualResults.filter((r) => r.status === "fulfilled").length;
+      const accFail = accResults.length - accOk;
+      const qualFail = qualResults.length - qualOk;
+      qc.invalidateQueries({ queryKey: ["scout-accomplishments", sequenceId] });
+      qc.invalidateQueries({ queryKey: ["scout-qualifications", sequenceId] });
+
+      // Idempotent retry: deselect the rows we successfully created so a
+      // second Apply only retries the failures. PD is a single overwrite
+      // and there's nothing to retry there.
+      const accFailSet = new Set<number>();
+      accResults.forEach((r, k) => { if (r.status === "rejected") accFailSet.add(accIdx[k]); });
+      const qualFailSet = new Set<number>();
+      qualResults.forEach((r, k) => { if (r.status === "rejected") qualFailSet.add(qualIdx[k]); });
+      setAccSel(accFailSet);
+      setQualSel(qualFailSet);
+
+      if (accFail === 0 && qualFail === 0) {
+        toast({
+          title: "Applied",
+          description: `Added ${accOk} accomplishments and ${qualOk} qualifications. ${applyPd ? "Don't forget to Save the perf description below." : ""}`,
+        });
+        onClose();
+      } else {
+        toast({
+          title: "Partially applied",
+          description: `${accOk}/${accResults.length} accomplishments and ${qualOk}/${qualResults.length} qualifications saved. The remaining failures are still checked — click Apply to retry just those.`,
+          variant: "destructive",
+        });
+      }
+    } finally {
+      setApplying(false);
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Wand2 className="w-4 h-4 text-primary" />Auto-fill from job description</DialogTitle>
+          <DialogDescription>
+            Generated from this scout's brief. Tick what you want to apply; nothing is saved until you click Apply selected.
+          </DialogDescription>
+        </DialogHeader>
+
+        {proposalQ.isLoading && (
+          <div className="py-16 text-center text-sm text-muted-foreground">
+            <Loader2 className="w-5 h-5 animate-spin inline mr-2" />Drafting proposal — this takes 20-40 seconds…
+          </div>
+        )}
+        {proposalQ.error && (
+          <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive flex gap-3">
+            <AlertCircle className="w-5 h-5 mt-0.5 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <div className="font-medium">Could not generate proposal</div>
+              <div className="text-xs mt-1 font-mono break-all">{(proposalQ.error as Error).message}</div>
+              <Button size="sm" variant="outline" className="mt-3" onClick={() => proposalQ.refetch()}>
+                Retry
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {proposal && (
+          <div className="space-y-5">
+            {/* Accomplishments */}
+            <section className="rounded-lg border border-border bg-card/40 p-4">
+              <h4 className="font-display font-semibold mb-2 flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-primary" />
+                Accomplishments
+                <span className="text-[11px] font-mono text-muted-foreground ml-auto">{accSel.size}/{proposal.accomplishments.length} selected</span>
+              </h4>
+              {proposal.accomplishments.length === 0 && <div className="text-xs italic text-muted-foreground">None proposed.</div>}
+              <div className="space-y-2">
+                {proposal.accomplishments.map((a, i) => (
+                  <label key={i} className="flex items-start gap-2 rounded-md border border-border bg-background/50 p-2 cursor-pointer hover:border-primary/40">
+                    <input
+                      type="checkbox" checked={accSel.has(i)}
+                      onChange={(e) => {
+                        const next = new Set(accSel);
+                        if (e.target.checked) next.add(i); else next.delete(i);
+                        setAccSel(next);
+                      }}
+                      className="mt-1"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="font-medium text-sm">{a.name} <span className="text-[11px] font-mono text-muted-foreground">· {a.timePct}% time</span></div>
+                      {a.rationale && <div className="text-xs text-muted-foreground italic mt-0.5">{a.rationale}</div>}
+                    </div>
+                  </label>
+                ))}
+              </div>
+            </section>
+
+            {/* Qualifications */}
+            <section className="rounded-lg border border-border bg-card/40 p-4">
+              <h4 className="font-display font-semibold mb-2 flex items-center gap-2">
+                <ListChecks className="w-4 h-4 text-primary" />
+                Qualifications
+                <span className="text-[11px] font-mono text-muted-foreground ml-auto">{qualSel.size}/{proposal.qualifications.length} selected</span>
+              </h4>
+              {proposal.qualifications.length === 0 && <div className="text-xs italic text-muted-foreground">None proposed.</div>}
+              <div className="space-y-2">
+                {proposal.qualifications.map((q, i) => (
+                  <label key={i} className="flex items-start gap-2 rounded-md border border-border bg-background/50 p-2 cursor-pointer hover:border-primary/40">
+                    <input
+                      type="checkbox" checked={qualSel.has(i)}
+                      onChange={(e) => {
+                        const next = new Set(qualSel);
+                        if (e.target.checked) next.add(i); else next.delete(i);
+                        setQualSel(next);
+                      }}
+                      className="mt-1"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className={`inline-block text-[10px] font-mono uppercase px-1.5 py-0.5 rounded border ${q.kind === "must" ? "bg-rose-500/15 text-rose-300 border-rose-500/30" : "bg-primary/15 text-primary border-primary/30"}`}>
+                          {q.kind}
+                        </span>
+                        <span className="font-medium text-sm">{q.outputNoun}</span>
+                        {q.proficiency && <span className="text-[11px] font-mono text-muted-foreground">· {q.proficiency}</span>}
+                      </div>
+                      {q.signalPattern && (
+                        <div className="text-[11px] font-mono text-muted-foreground mt-1">
+                          signals: <span className="text-foreground/80">{q.signalPattern}</span>
+                        </div>
+                      )}
+                      {q.rationale && <div className="text-xs text-muted-foreground italic mt-0.5">{q.rationale}</div>}
+                    </div>
+                  </label>
+                ))}
+              </div>
+            </section>
+
+            {/* WR + conditions — single toggle (it's a block, not items) */}
+            <section className="rounded-lg border border-border bg-card/40 p-4">
+              <label className="flex items-start gap-2 cursor-pointer">
+                <input type="checkbox" checked={applyPd} onChange={(e) => setApplyPd(e.target.checked)} className="mt-1" />
+                <div className="flex-1 min-w-0">
+                  <div className="font-display font-semibold text-sm">Replace work-relationships + conditions form</div>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Overwrites the textareas in the form below. You'll still need to click <b>Save performance description</b> after the dialog closes.
+                  </p>
+                  {applyPd && (
+                    <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                      {Object.entries(proposal.workRelationships).map(([k, v]) => (
+                        <div key={k} className="rounded border border-border/60 bg-background/40 p-2">
+                          <div className="font-mono uppercase tracking-wider text-muted-foreground">{k}</div>
+                          <div className="text-foreground/80 line-clamp-3">{v || "—"}</div>
+                        </div>
+                      ))}
+                      {Object.entries(proposal.conditions).map(([k, v]) => (
+                        <div key={k} className="rounded border border-border/60 bg-background/40 p-2">
+                          <div className="font-mono uppercase tracking-wider text-muted-foreground">{k}</div>
+                          <div className="text-foreground/80 line-clamp-3">{v || "—"}</div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </label>
+            </section>
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button
+            onClick={handleApply}
+            disabled={!proposal || applying || (accSel.size === 0 && qualSel.size === 0 && !applyPd)}
+            className="gap-1.5"
+          >
+            {applying ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+            Apply selected
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

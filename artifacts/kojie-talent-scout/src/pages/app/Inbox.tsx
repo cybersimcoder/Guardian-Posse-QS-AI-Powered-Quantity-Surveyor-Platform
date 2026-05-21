@@ -10,7 +10,7 @@ import {
   Mail, Linkedin, MapPin, Building2, Target, Tag, FileText, ExternalLink,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { listMessages, approveAndSend, revealSequenceEmails, getMessageBrief, type ScoutMessage, type ProspectBrief } from "@/lib/api";
+import { listMessages, approveAndSend, revealSequenceEmails, getMessageBrief, triageMessage, type ScoutMessage, type ProspectBrief, type IntentLabel } from "@/lib/api";
 import { InterviewPackDialog } from "@/components/InterviewPackDialog";
 
 // Inbox model:
@@ -57,14 +57,39 @@ function StatusPill({ status }: { status: ScoutMessage["status"] }) {
   );
 }
 
+// Visual treatment per intent — colours match the StatusPill family so the
+// two badges read as part of the same vocabulary without conflicting.
+const INTENT_PILL: Record<IntentLabel, { label: string; cls: string }> = {
+  interested:     { label: "Interested",      cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" },
+  not_interested: { label: "Not interested",  cls: "bg-rose-500/15 text-rose-300 border-rose-500/30" },
+  out_of_office:  { label: "OOO",             cls: "bg-muted text-muted-foreground border-border" },
+  referral:       { label: "Referral",        cls: "bg-sky-500/15 text-sky-300 border-sky-500/30" },
+  question:       { label: "Question",        cls: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
+  other:          { label: "Other",           cls: "bg-muted text-muted-foreground border-border" },
+};
+
+function IntentPill({ label, confidence, rationale }: { label: IntentLabel; confidence: number | null | undefined; rationale: string | null | undefined }) {
+  const c = INTENT_PILL[label] ?? INTENT_PILL.other;
+  return (
+    <span
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-mono uppercase tracking-wider ${c.cls}`}
+      title={rationale ?? "no rationale"}
+    >
+      {c.label}{typeof confidence === "number" ? <span className="opacity-70">·{confidence}%</span> : null}
+    </span>
+  );
+}
+
 function MessageCard({
-  msg, onApprove, isApproving, highlighted, onSelect,
+  msg, onApprove, isApproving, highlighted, onSelect, onTriage, isTriaging,
 }: {
   msg: ScoutMessage;
   onApprove?: () => void;
   isApproving?: boolean;
   highlighted?: boolean;
   onSelect?: (id: number) => void;
+  onTriage?: (id: number) => void;
+  isTriaging?: boolean;
 }) {
   const candidate = msg.contactFullName ?? "Unknown candidate";
   const company = msg.contactCompanyName ?? "—";
@@ -75,6 +100,21 @@ function MessageCard({
   const bodyPreview = msg.bodyMd.length > 360
     ? msg.bodyMd.slice(0, 360) + "…"
     : msg.bodyMd;
+  // Desired-hit preview: render only when the scout has Desired quals
+  // with non-empty detectors (maxWeight > 0). Below 33% = rose; 33-66% =
+  // amber; 67%+ = emerald — matches the urgency colour grammar used
+  // elsewhere in the app.
+  const preview = msg.previewDesired ?? null;
+  const showPreview = preview && preview.maxWeight > 0;
+  const previewCls = !showPreview
+    ? ""
+    : preview!.pct >= 67
+      ? "text-emerald-300 border-emerald-500/30 bg-emerald-500/10"
+      : preview!.pct >= 33
+        ? "text-amber-300 border-amber-500/30 bg-amber-500/10"
+        : "text-rose-300 border-rose-500/30 bg-rose-500/10";
+  const isInbound = msg.status === "inbound";
+  const [replyOpen, setReplyOpen] = useState(false);
   // When clickable, expose button semantics + Enter/Space keyboard activation
   // so screen-reader and keyboard users can open the prospect drawer the
   // same way mouse users can.
@@ -101,6 +141,20 @@ function MessageCard({
           <div className="flex items-center gap-2 flex-wrap">
             <div className="font-medium truncate">{candidate}</div>
             <StatusPill status={msg.status} />
+            {/* Intent pill — inbound only. If triage hasn't completed yet
+                or it failed, show an "Untriaged" pill so the operator
+                knows a manual retry is possible. */}
+            {isInbound && msg.intentLabel && (
+              <IntentPill label={msg.intentLabel} confidence={msg.intentConfidence} rationale={msg.intentRationale} />
+            )}
+            {isInbound && !msg.intentLabel && (
+              <span
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground"
+                title="Reply hasn't been triaged yet — click Triage to classify intent and draft a response."
+              >
+                Untriaged
+              </span>
+            )}
             {msg.status === "rejected" && (msg.missingMustsJson?.length ?? 0) > 0 && (
               <span
                 className="inline-flex items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/10 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-rose-300"
@@ -119,9 +173,17 @@ function MessageCard({
             </div>
           )}
         </div>
-        <div className="text-right shrink-0">
+        <div className="text-right shrink-0 space-y-0.5">
           <div className="text-[11px] text-muted-foreground/70 font-mono">BEM {score}</div>
-          <div className="text-[11px] text-muted-foreground/70 mt-0.5">
+          {showPreview && (
+            <div
+              className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-wider ${previewCls}`}
+              title={`Desired-qualification preview: ${preview!.hits.length} of ${preview!.hits.length + preview!.misses.length} signals hit (weight ${preview!.hitWeight.toFixed(1)} / ${preview!.maxWeight.toFixed(1)}).`}
+            >
+              {preview!.pct}% desired
+            </div>
+          )}
+          <div className="text-[11px] text-muted-foreground/70">
             {formatRelative(msg.sentAt ?? msg.createdAt)}
           </div>
         </div>
@@ -130,6 +192,56 @@ function MessageCard({
       <div className="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed mb-3">
         {bodyPreview}
       </div>
+
+      {/* Suggested-reply preview — inbound only, collapsed by default so the
+          inbox stays scannable. Toggle reveals the LLM draft with a clear
+          "you must review before sending" affordance. */}
+      {isInbound && msg.suggestedReplyMd !== null && msg.suggestedReplyMd !== undefined && msg.suggestedReplyMd.length > 0 && (
+        <div className="mt-2 mb-2 rounded-md border border-primary/20 bg-primary/[0.04]">
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setReplyOpen(!replyOpen); }}
+            className="w-full flex items-center justify-between gap-2 px-3 py-2 text-[11px] font-mono uppercase tracking-wider text-primary hover:bg-primary/10"
+          >
+            <span className="inline-flex items-center gap-1.5"><Sparkles className="w-3 h-3" /> Suggested reply</span>
+            <span className="text-muted-foreground">{replyOpen ? "hide" : "show"}</span>
+          </button>
+          {replyOpen && (
+            <div className="px-3 pb-3 pt-1 text-sm text-foreground/90 whitespace-pre-wrap leading-relaxed border-t border-primary/10">
+              {msg.suggestedReplyMd}
+              <div className="mt-2 text-[11px] text-muted-foreground italic">
+                Review before sending. Copy into your reply, edit, then send through Gmail.
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Inbound row footer: manual triage / retriage button. The scheduler
+          fires triage automatically on inbound but operators may want to
+          re-run it after editing the scout brief, or kick it off when the
+          automatic call failed. */}
+      {isInbound && onTriage && (
+        <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/60">
+          {msg.triagedAt && (
+            <span className="text-[11px] text-muted-foreground font-mono mr-auto">
+              triaged {formatRelative(msg.triagedAt)}
+            </span>
+          )}
+          <Button
+            size="sm" variant="outline"
+            onClick={(e) => { e.stopPropagation(); onTriage(msg.id); }}
+            disabled={isTriaging}
+            className="gap-1.5"
+          >
+            {isTriaging
+              ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              : <Sparkles className="w-3.5 h-3.5" />}
+            {msg.triagedAt ? "Re-triage" : "Triage"}
+          </Button>
+        </div>
+      )}
+
       {onApprove && (
         <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/60">
           {msg.contactEmail ? (
@@ -380,6 +492,7 @@ export default function Inbox() {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [approvingId, setApprovingId] = useState<number | null>(null);
+  const [triagingId, setTriagingId] = useState<number | null>(null);
   const [selectedMessageId, setSelectedMessageId] = useState<number | null>(null);
 
   // Deep-link support: /app/inbox?scoutId=N&messageId=M — Scouts page links
@@ -449,6 +562,24 @@ export default function Inbox() {
     },
     onError: (err: Error) => {
       toast({ title: "Could not send", description: err.message, variant: "destructive" });
+    },
+  });
+
+  // Manual triage / retriage for inbound replies. The mail scheduler fires
+  // triage automatically on inbound but operators may want to re-run it
+  // after editing the scout brief, or kick it off when the automatic call
+  // failed (rate limit / network). Successful triage updates intentLabel +
+  // suggestedReplyMd inline via the cached query.
+  const triage = useMutation({
+    mutationFn: (id: number) => triageMessage(id),
+    onMutate: (id) => setTriagingId(id),
+    onSettled: () => setTriagingId(null),
+    onSuccess: (r) => {
+      qc.invalidateQueries({ queryKey: ["inbox"] });
+      toast({ title: "Triage complete", description: `Intent: ${r.intent} (${r.confidence}% confidence).` });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Triage failed", description: err.message, variant: "destructive" });
     },
   });
 
@@ -650,7 +781,16 @@ export default function Inbox() {
                 body="When a candidate replies to an outbound email, the Gmail inbox poller picks it up within 5 minutes and surfaces it here — and advances the pipeline stage to 'replied'."
               />
             ) : (
-              replies.map((m) => <MessageCard key={m.id} msg={m} highlighted={highlightMessageId === String(m.id)} onSelect={setSelectedMessageId} />)
+              replies.map((m) => (
+                <MessageCard
+                  key={m.id}
+                  msg={m}
+                  highlighted={highlightMessageId === String(m.id)}
+                  onSelect={setSelectedMessageId}
+                  onTriage={(id) => triage.mutate(id)}
+                  isTriaging={triagingId === m.id}
+                />
+              ))
             )}
           </TabsContent>
         </Tabs>

@@ -89,6 +89,24 @@ export type ScoutMessageStatus =
   // who got filtered without ever drafting outreach.
   | "rejected";
 
+// Reply-triage intent taxonomy — mirrors INTENT_LABELS in
+// services/llmReplyTriage.ts. Kept in lock-step so adding a new label
+// is a single source of truth.
+export type IntentLabel =
+  | "interested" | "not_interested" | "out_of_office"
+  | "referral"   | "question"       | "other";
+
+// Per-message inline preview score (cheap signal-tag overlap against the
+// scout's Desired qualifications). Server-computed in /recruiter/messages
+// so the Inbox can render a pre-interview ranking without N+1 calls.
+export interface DesiredPreview {
+  hitWeight: number;
+  maxWeight: number;
+  pct: number;       // 0..100
+  hits: number[];    // qualification IDs that fired
+  misses: number[];  // qualification IDs whose detector did NOT fire
+}
+
 export interface ScoutMessage {
   id: number;
   sequenceId: number;
@@ -107,6 +125,12 @@ export interface ScoutMessage {
   failureReason?: string | null;
   missingMustsJson?: { id: number; outputNoun: string }[] | null;
   createdAt: string;
+  // Reply triage (inbound only — null for drafts/sent/etc).
+  intentLabel?: IntentLabel | null;
+  intentConfidence?: number | null;
+  intentRationale?: string | null;
+  suggestedReplyMd?: string | null;
+  triagedAt?: string | null;
   // Joined-on-server fields (server side adds these via leftJoin so the UI
   // can render candidate cards without N+1 roundtrips).
   contactFullName: string | null;
@@ -115,6 +139,18 @@ export interface ScoutMessage {
   contactCompanyName: string | null;
   scoutName: string | null;
   scoutRoleTitle: string | null;
+  previewDesired?: DesiredPreview | null;
+}
+
+// Manually re-trigger reply triage on a single inbound message. Used when
+// the auto triage in recruiterMailScheduler.ts failed (rate limit, etc.) or
+// when the operator wants to refresh after editing the scout brief.
+export async function triageMessage(messageId: number): Promise<{
+  messageId: number; intent: IntentLabel;
+  confidence: number; rationale: string;
+  suggestedReplyMd: string; triagedAt: string;
+}> {
+  return jsonFetch(`recruiter/messages/${messageId}/triage`, { method: "POST", body: JSON.stringify({}) });
 }
 
 export async function listScouts(): Promise<{ sequences: Scout[] }> {
@@ -383,6 +419,31 @@ export async function updateQualification(
 }
 export async function deleteQualification(id: number): Promise<{ ok: true }> {
   return jsonFetch(`recruiter/qualifications/${id}`, { method: "DELETE" });
+}
+
+// ── Auto-fill Performance Description from JD ───────────────────────────────
+// LLM proposal surface. The server NEVER writes to the DB from this call —
+// the client renders the proposal in a dialog and the operator explicitly
+// applies the items they want via the existing create endpoints.
+export interface AutoQualProposal {
+  kind: QualKind;
+  outputNoun: string;
+  signalPattern: string;
+  proficiency: string;
+  rationale: string;
+}
+export interface AutoPerfDescProposal {
+  accomplishments: { name: string; timePct: number; rationale: string }[];
+  workRelationships: PerformanceDescription["workRelationships"];
+  conditions: PerformanceDescription["conditions"];
+  qualifications: AutoQualProposal[];
+}
+export async function autoProposePerfDesc(sequenceId: number): Promise<{
+  sequenceId: number; proposal: AutoPerfDescProposal;
+}> {
+  return jsonFetch(`recruiter/sequences/${sequenceId}/auto-perf-desc`, {
+    method: "POST", body: JSON.stringify({}),
+  });
 }
 
 export interface ForcedChoicePair { a: number; b: number; }

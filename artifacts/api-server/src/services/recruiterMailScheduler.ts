@@ -163,7 +163,100 @@ async function processMessage(
     outboundMessageId: outbound.id, inReplyTo, gmailUid: uid,
     contactEmail: contact?.email ?? null,
   }));
+
+  // Best-effort triage: classify intent + draft a suggested reply for the
+  // newly-inserted inbound. We deliberately:
+  //  • do this OUTSIDE the transaction (LLM latency must not extend the DB tx
+  //    or block other inbound messages in this poll batch),
+  //  • swallow all failures (rate limits, network) — the recruiter UI shows
+  //    an "Untriaged" pill + manual retry button if these stay null,
+  //  • fire-and-forget at the bottom of handleMessage so failures here can't
+  //    affect the matched/duplicate/skipped return value.
+  // Heavy import is dynamic so cold-start of the poller isn't penalised when
+  // there are no inbound replies to triage.
+  void triageInboundBestEffort({
+    outboundId: outbound.id,
+    inboundUid: uid,
+    sequenceId: outbound.sequenceId,
+    contactId: outbound.contactId,
+    inboundBody: bodyText.slice(0, 20000),
+    outboundSubject: outbound.subject,
+    outboundBodyMd: outbound.bodyMd,
+    contactFullName: contact?.fullName ?? "the candidate",
+    contactFirstName: (contact?.fullName ?? "").split(" ")[0] ?? null,
+    contactTitle: contact?.title ?? null,
+    contactCompany: contact?.companyName ?? null,
+    recruiterName: outbound.approvedBy ?? "the recruiter",
+  });
+
   return "matched";
+}
+
+async function triageInboundBestEffort(args: {
+  outboundId: number;
+  inboundUid: number;
+  sequenceId: number;
+  contactId: number;
+  inboundBody: string;
+  outboundSubject: string;
+  outboundBodyMd: string;
+  contactFullName: string;
+  contactFirstName: string | null;
+  contactTitle: string | null;
+  contactCompany: string | null;
+  recruiterName: string;
+}): Promise<void> {
+  try {
+    const { triageReply } = await import("./llmReplyTriage.js");
+    const { recruiterSequencesTable } = await import("@workspace/db");
+    const [seq] = await db
+      .select({ roleTitle: recruiterSequencesTable.roleTitle, brief: recruiterSequencesTable.brief })
+      .from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, args.sequenceId)).limit(1);
+    if (!seq) return;
+
+    const triaged = await triageReply({
+      inboundBodyMd: args.inboundBody,
+      outboundSubject: args.outboundSubject,
+      outboundBodyMd: args.outboundBodyMd,
+      scout: { roleTitle: seq.roleTitle, brief: seq.brief ?? "" },
+      candidate: {
+        fullName: args.contactFullName,
+        firstName: args.contactFirstName,
+        title: args.contactTitle,
+        companyName: args.contactCompany,
+      },
+      recruiterName: args.recruiterName,
+    });
+
+    // Write-once: only persist if no triage exists yet (triagedAt IS NULL).
+    // The recruiter may have manually triaged from the inbox UI while this
+    // best-effort call was in flight — in that case the manual result is
+    // authoritative and we must NOT overwrite it with a possibly stale
+    // proposal generated against an older scout brief.
+    const { isNull, and } = await import("drizzle-orm");
+    await db.update(recruiterMessagesTable).set({
+      intentLabel: triaged.intent,
+      intentConfidence: triaged.confidence,
+      intentRationale: triaged.rationale,
+      suggestedReplyMd: triaged.suggestedReplyMd,
+      triagedAt: new Date(),
+    }).where(and(
+      eq(recruiterMessagesTable.gmailUid, String(args.inboundUid)),
+      isNull(recruiterMessagesTable.triagedAt),
+    ));
+
+    console.info(JSON.stringify({
+      ts: new Date().toISOString(), type: "AUDIT", action: "mail.reply.triaged",
+      outboundMessageId: args.outboundId, gmailUid: args.inboundUid,
+      intent: triaged.intent, confidence: triaged.confidence,
+    }));
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn(JSON.stringify({
+      ts: new Date().toISOString(), type: "AUDIT", action: "mail.reply.triage_failed",
+      outboundMessageId: args.outboundId, gmailUid: args.inboundUid, error: msg,
+    }));
+  }
 }
 
 type PollResult =
