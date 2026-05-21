@@ -228,12 +228,26 @@ export default function Inbox() {
         return;
       }
       const more = r.remaining > 0 ? ` ${r.remaining} still missing — click again to reveal more.` : "";
+      // Summarize per-row reasons so the operator knows WHY Apollo returned
+      // nothing — most common is `apollo_returned_no_email` (profile has no
+      // public/personal email on file). Not an error, just a data gap.
+      const reasonCounts = (r.errorSamples ?? []).reduce<Record<string, number>>((acc, e) => {
+        const key = e.reason.split(":")[0]; // strip HTTP body for apollo_http_*
+        acc[key] = (acc[key] ?? 0) + 1;
+        return acc;
+      }, {});
+      const reasonStr = Object.entries(reasonCounts)
+        .map(([k, n]) => `${k}×${n}`)
+        .join(", ");
+      const hasUpstreamFailure = Object.keys(reasonCounts).some(k => k.startsWith("apollo_http_"));
       toast({
         title: `Revealed ${r.revealed} of ${r.checked} emails`,
         description: r.revealed > 0
           ? `${r.stillMissing} candidates had no public email on Apollo.${more}`
-          : `Apollo returned no email for any of the ${r.checked} candidates in this batch.${more}`,
-        variant: r.revealed > 0 ? "default" : "destructive",
+          : `Apollo had no email for any of the ${r.checked} candidates in this batch${reasonStr ? ` (${reasonStr})` : ""}.${more} Try Hunter as a fallback or check the contact's LinkedIn URL.`,
+        // Only destructive when Apollo itself failed (HTTP error). "no email
+        // on file" is an information signal, not an app error.
+        variant: hasUpstreamFailure ? "destructive" : "default",
       });
     },
     onError: (err: Error) => {
