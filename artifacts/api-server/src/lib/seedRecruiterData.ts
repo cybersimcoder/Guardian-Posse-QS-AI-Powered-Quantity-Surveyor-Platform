@@ -4,8 +4,8 @@
  *
  *   1. Ingests the bundled DOE-decommissioning JD rate-schedule into
  *      knowledge_bank under category "Recruiter JDs" (only if zero rows).
- *   2. Creates the "Sample · Project Controls Engineer (DOE Decommissioning)"
- *      scout if no recruiter_sequences exist yet.
+ *   2. Creates the "Project Controls Engineer (DOE Decommissioning)" scout
+ *      if no recruiter_sequences exist yet.
  *
  * Both steps are no-ops once data is present, so this is safe to call on
  * every boot in dev and prod.
@@ -18,7 +18,7 @@ import { importSamplePCE4 } from "./importSamplePCE4.js";
 import { extractTags } from "../services/scoutScoring.js";
 import { classifyTags, DEFAULT_BEM_CELL_WEIGHTS } from "../services/bem.js";
 
-const SEED_SCOUT_NAME = "Sample · Project Controls Engineer (DOE Decommissioning)";
+const SEED_SCOUT_NAME = "Project Controls Engineer (DOE Decommissioning)";
 
 async function seedSampleScout(): Promise<{ created: boolean }> {
   const [{ count }] = await db
@@ -57,8 +57,8 @@ async function seedSampleScout(): Promise<{ created: boolean }> {
   return { created: true };
 }
 
-// ── Example nuclear scouts ───────────────────────────────────────────────────
-// A curated set of example scouts drawn from the ingested DOE rate-schedule
+// ── Starter nuclear scouts ───────────────────────────────────────────────────
+// A curated set of starter scouts drawn from the ingested DOE rate-schedule
 // JDs — covering health physics, safety basis, RCT, TRU waste, nuclear
 // materials, environmental cleanup, and industrial hygiene. Intentionally
 // excludes cybersecurity / IT roles and any LANL-specific framing — the
@@ -68,7 +68,7 @@ async function seedSampleScout(): Promise<{ created: boolean }> {
 //
 // Each entry is inserted only if a scout with the same name doesn't already
 // exist — per-row idempotent, safe to call on every boot.
-const EXAMPLE_NUCLEAR_SCOUTS: Array<{
+const STARTER_NUCLEAR_SCOUTS: Array<{
   name: string;
   roleTitle: string;
   brief: string;
@@ -341,13 +341,13 @@ const EXAMPLE_NUCLEAR_SCOUTS: Array<{
   },
 ];
 
-async function seedExampleNuclearScouts(): Promise<{
+async function seedStarterNuclearScouts(): Promise<{
   created: number;
   skipped: number;
 }> {
   let created = 0;
   let skipped = 0;
-  for (const ex of EXAMPLE_NUCLEAR_SCOUTS) {
+  for (const ex of STARTER_NUCLEAR_SCOUTS) {
     // Per-row idempotency: skip if a scout with this exact name already exists.
     // We match on name (not id) so a re-deploy with new content can update the
     // brief in a follow-up migration without duplicating rows.
@@ -368,7 +368,7 @@ async function seedExampleNuclearScouts(): Promise<{
       weightsJson: {},
       bemClassificationJson: tagToCell,
       bemCellWeightsJson: DEFAULT_BEM_CELL_WEIGHTS,
-      createdBy: "boot-seed-examples",
+      createdBy: "boot-seed-starters",
     });
     created++;
   }
@@ -395,9 +395,9 @@ export async function seedRecruiterData(): Promise<void> {
     console.error("[seed-recruiter] pce4 import failed (non-fatal):", err);
   }
   try {
-    const ex = await seedExampleNuclearScouts();
-    console.log(`[seed-recruiter] example-nuclear-scouts: created=${ex.created} skipped(existing)=${ex.skipped}`);
+    const ex = await seedStarterNuclearScouts();
+    console.log(`[seed-recruiter] starter-nuclear-scouts: created=${ex.created} skipped(existing)=${ex.skipped}`);
   } catch (err) {
-    console.error("[seed-recruiter] example-nuclear-scouts seed failed (non-fatal):", err);
+    console.error("[seed-recruiter] starter-nuclear-scouts seed failed (non-fatal):", err);
   }
 }

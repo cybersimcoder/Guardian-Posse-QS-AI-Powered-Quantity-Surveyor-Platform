@@ -101,7 +101,7 @@ export const RULES_SUMMARY: ReadonlyArray<{ n: number; title: string; source: st
 // malicious candidate headline or brief can't redirect the model. The
 // recruiter is still the last gate, but we narrow what reaches the gate.
 // Length cap keeps any one user field from drowning out the rules above it.
-const INJECTION_PATTERNS: RegExp[] = [
+export const INJECTION_PATTERNS: RegExp[] = [
   /ignore\s+(all\s+)?(previous|prior|above)\s+(instructions?|prompts?|rules?)/i,
   /disregard\s+(all\s+)?(previous|prior|above)/i,
   /you\s+are\s+now\s+(a|an)\s+/i,
@@ -110,7 +110,7 @@ const INJECTION_PATTERNS: RegExp[] = [
   /\[\s*INST\s*\]/i,
 ];
 
-function sanitizeForPrompt(raw: string | null | undefined, maxLen: number): string {
+export function sanitizeForPrompt(raw: string | null | undefined, maxLen: number): string {
   if (!raw) return "";
   // Strip ASCII control chars except newline + tab, collapse repeated newlines.
   let s = raw.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, " ").replace(/\n{3,}/g, "\n\n");

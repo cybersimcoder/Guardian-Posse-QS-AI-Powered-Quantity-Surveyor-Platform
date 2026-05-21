@@ -14,10 +14,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import {
   listScouts, createScout, seedSampleScout, getScout, getScoutWeights, getScoutBEM, listScoutRuns,
-  createScoutRun, searchApolloForRun, listMessages,
-  type Scout, type BemCellCode,
+  createScoutRun, searchApolloForRun, listMessages, draftJdWithAi,
+  type Scout, type BemCellCode, type JdWriterProposal,
 } from "@/lib/api";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Wand2, BookOpen } from "lucide-react";
 import { Link } from "wouter";
 
 // Cell colour mapping. Individual cells take the brand teal family;
@@ -103,6 +103,190 @@ const ACORN_CHECKS = [
 
 type AcornKey = (typeof ACORN_CHECKS)[number]["key"];
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  JD Writer dialog — AI-assisted Job Description drafter.
+//
+//  The agent is grounded in three things, all visible to the operator in
+//  this dialog so they understand what it's "trained on":
+//    • Gilbert (1978) house tone — same rules as outreach drafting + PD
+//      auto-fill, listed in the footer for transparency.
+//    • The uploaded JD corpus (~550 DOE-decommissioning entries) — the
+//      proposal's "Sources" pill lists which titles informed this draft.
+//    • The 4 most-recent scouts on this tenant — used as in-context
+//      exemplars of "what a finished brief looks like here".
+//
+//  Read-only: clicking "Use this draft" fills the parent CreateScoutDialog
+//  form fields and closes this sub-dialog. ACORN + Create are still the
+//  gate to actually persisting a scout.
+// ─────────────────────────────────────────────────────────────────────────────
+function JdWriterDialog({
+  open, onOpenChange, onUse,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  onUse: (p: JdWriterProposal) => void;
+}) {
+  const { toast } = useToast();
+  const [seedRoleTitle, setSeedRoleTitle] = useState("");
+  const [seedNotes, setSeedNotes] = useState("");
+  const [seedRequirements, setSeedRequirements] = useState("");
+  const [proposal, setProposal] = useState<JdWriterProposal | null>(null);
+
+  function reset() {
+    setSeedRoleTitle(""); setSeedNotes(""); setSeedRequirements(""); setProposal(null);
+  }
+
+  const draft = useMutation({
+    mutationFn: () => draftJdWithAi({ seedRoleTitle, seedNotes, seedRequirements }).then((r) => r.proposal),
+    onSuccess: (p) => setProposal(p),
+    onError: (err: Error) => {
+      toast({ title: "Couldn't draft a JD", description: err.message, variant: "destructive" });
+    },
+  });
+
+  function handleOpenChange(next: boolean) {
+    if (!next) reset();
+    onOpenChange(next);
+  }
+
+  // Seed must have either a role title OR ≥30 chars of notes — same gate
+  // the server enforces, mirrored here so the button disables instead of
+  // 400-ing on click.
+  const seedReady = seedRoleTitle.trim().length > 0 || seedNotes.trim().length >= 30;
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="font-display flex items-center gap-2">
+            <Wand2 className="w-4 h-4 text-primary" />
+            AI-assisted JD Writer
+          </DialogTitle>
+          <DialogDescription>
+            Sketch the role in a sentence and the agent drafts a finished brief in the platform's Gilbert tone, grounded in the uploaded DOE-decommissioning JD corpus and your recent scouts.
+          </DialogDescription>
+        </DialogHeader>
+
+        {/* ── Seed inputs ──────────────────────────────────────────── */}
+        <div className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="jd-seed-role">Role title <span className="text-muted-foreground text-xs">(optional if notes are detailed)</span></Label>
+            <Input
+              id="jd-seed-role"
+              placeholder="e.g. Senior Decommissioning Project Engineer"
+              value={seedRoleTitle}
+              onChange={(e) => setSeedRoleTitle(e.target.value)}
+              maxLength={400}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="jd-seed-notes">Notes / paste-in <span className="text-muted-foreground text-xs">(min 30 chars if no role title)</span></Label>
+            <Textarea
+              id="jd-seed-notes"
+              rows={4}
+              placeholder="Bullets, a paragraph, or paste another JD here. The agent mirrors phrasing from the uploaded corpus and your recent scouts — it won't invent site names or certs you didn't mention."
+              value={seedNotes}
+              onChange={(e) => setSeedNotes(e.target.value)}
+              maxLength={8000}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="jd-seed-reqs">Hard constraints <span className="text-muted-foreground text-xs">(optional — clearance, site, years)</span></Label>
+            <Input
+              id="jd-seed-reqs"
+              placeholder="e.g. DOE Q clearance eligible, Hanford or SRS, 8+ yrs"
+              value={seedRequirements}
+              onChange={(e) => setSeedRequirements(e.target.value)}
+              maxLength={400}
+            />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={() => draft.mutate()}
+              disabled={!seedReady || draft.isPending}
+              className="gap-1.5"
+            >
+              {draft.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+              {proposal ? "Re-draft" : "Draft with AI"}
+            </Button>
+            {!seedReady && (
+              <span className="text-[11px] text-muted-foreground/70 font-mono">
+                Add a role title or 30+ chars of notes.
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* ── Proposal panel ───────────────────────────────────────── */}
+        {proposal && (
+          <div className="rounded-md border border-primary/30 bg-primary/5 p-4 space-y-3 mt-2">
+            <div className="flex items-baseline justify-between gap-2">
+              <div className="text-xs font-mono uppercase tracking-widest text-primary">
+                Proposed brief
+              </div>
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                {proposal.brief.length} chars · {proposal.sourceTitles.length} sources
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Name</div>
+              <div className="text-sm font-medium">{proposal.name}</div>
+            </div>
+            <div className="space-y-1.5">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Role title</div>
+              <div className="text-sm">{proposal.roleTitle}</div>
+            </div>
+            <div className="space-y-1.5">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Brief</div>
+              <div className="text-sm whitespace-pre-wrap leading-relaxed bg-background/60 rounded p-2.5 border border-border/60">
+                {proposal.brief}
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Hard requirements</div>
+              <div className="text-xs font-mono leading-relaxed bg-background/60 rounded p-2.5 border border-border/60">
+                {proposal.requirements || <span className="text-muted-foreground italic">(none proposed)</span>}
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Why this draft</div>
+              <div className="text-xs text-muted-foreground italic leading-snug">{proposal.rationale}</div>
+            </div>
+            {proposal.sourceTitles.length > 0 && (
+              <div className="space-y-1.5 pt-1 border-t border-primary/20">
+                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-1">
+                  <BookOpen className="w-3 h-3" /> Grounded in
+                </div>
+                <ul className="flex flex-wrap gap-1.5">
+                  {proposal.sourceTitles.map((t, i) => (
+                    <li key={i}>
+                      <Badge variant="outline" className="text-[10px] font-mono">{t}</Badge>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+
+        <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0 items-stretch sm:items-center">
+          <p className="text-[10px] text-muted-foreground/70 mr-auto font-mono leading-snug max-w-md">
+            Tone is governed by Gilbert (1978) — accomplishment-noun framing, no exhortation, BEM-grounded. ACORN check still runs on Create.
+          </p>
+          <Button variant="ghost" onClick={() => handleOpenChange(false)}>Cancel</Button>
+          <Button
+            onClick={() => { if (proposal) { onUse(proposal); handleOpenChange(false); } }}
+            disabled={!proposal}
+          >
+            Use this draft
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function CreateScoutDialog({ onCreated }: { onCreated: (s: Scout) => void }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -116,8 +300,25 @@ function CreateScoutDialog({ onCreated }: { onCreated: (s: Scout) => void }) {
     reconciled: false,
     numbers: false,
   });
+  const [jdWriterOpen, setJdWriterOpen] = useState(false);
   const { toast } = useToast();
   const qc = useQueryClient();
+
+  // Apply a JD-Writer proposal into the form. We deliberately RESET the
+  // ACORN ticks: the operator just got a new brief, they need to re-think
+  // it through ACORN before committing — that's the entire point of the
+  // gate. Carrying ticks across a re-draft would defeat Gilbert ch. 6.
+  function applyJdProposal(p: JdWriterProposal) {
+    setName(p.name);
+    setRoleTitle(p.roleTitle);
+    setBrief(p.brief);
+    setRequirements(p.requirements);
+    setAcorn({ accomplishment: false, control: false, overall: false, reconciled: false, numbers: false });
+    toast({
+      title: "Draft applied",
+      description: "Review the brief, run ACORN, then Create when you're committed.",
+    });
+  }
 
   const acornPassed = ACORN_CHECKS.every((c) => acorn[c.key]);
 
@@ -160,6 +361,23 @@ function CreateScoutDialog({ onCreated }: { onCreated: (s: Scout) => void }) {
             A scout is a saved sourcing brief. The agent will extract keywords from your brief, search Apollo on demand, and draft outreach for your approval.
           </DialogDescription>
         </DialogHeader>
+
+        {/* ── AI-assisted JD writer entry point ────────────────────── */}
+        <div className="flex items-center justify-between gap-3 rounded-md border border-primary/30 bg-primary/5 p-2.5 -mb-1">
+          <div className="text-xs leading-snug">
+            <div className="font-mono uppercase tracking-widest text-primary text-[10px]">
+              Don't have a brief yet?
+            </div>
+            <div className="text-muted-foreground mt-0.5">
+              Draft one with the AI — trained on the platform's Gilbert tone and the uploaded JD corpus.
+            </div>
+          </div>
+          <Button size="sm" variant="outline" className="gap-1.5 shrink-0" onClick={() => setJdWriterOpen(true)}>
+            <Wand2 className="w-3.5 h-3.5" />
+            Draft with AI
+          </Button>
+        </div>
+
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="name">Internal name</Label>
@@ -238,6 +456,7 @@ function CreateScoutDialog({ onCreated }: { onCreated: (s: Scout) => void }) {
           </Button>
         </DialogFooter>
       </DialogContent>
+      <JdWriterDialog open={jdWriterOpen} onOpenChange={setJdWriterOpen} onUse={applyJdProposal} />
     </Dialog>
   );
 }

@@ -270,7 +270,7 @@ router.post("/recruiter/followup/run-now", handle(async (req: Request, res: Resp
 // (the most common ask in this domain) using a stable name so repeat clicks
 // are idempotent — we return the existing row rather than creating duplicates.
 router.post("/recruiter/sequences/seed", handle(async (req: Request, res: Response) => {
-  const SEED_NAME = "Sample · Project Controls Engineer (DOE Decommissioning)";
+  const SEED_NAME = "Project Controls Engineer (DOE Decommissioning)";
   const existing = await db
     .select()
     .from(recruiterSequencesTable)

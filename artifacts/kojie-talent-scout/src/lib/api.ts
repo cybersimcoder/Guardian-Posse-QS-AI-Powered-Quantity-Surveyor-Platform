@@ -446,6 +446,30 @@ export async function autoProposePerfDesc(sequenceId: number): Promise<{
   });
 }
 
+// ── AI-assisted JD Writer ────────────────────────────────────────────────────
+// Drafts a complete scout brief (name, role, brief, requirements) from a
+// seed. Server NEVER writes to the DB — the dialog renders the proposal
+// and the operator clicks "Use this" to fill the CreateScoutDialog form
+// (ACORN + Create remain the gate).
+export interface JdWriterProposal {
+  name: string;
+  roleTitle: string;
+  brief: string;
+  requirements: string;
+  rationale: string;
+  sourceTitles: string[];
+}
+export async function draftJdWithAi(input: {
+  seedRoleTitle?: string;
+  seedNotes?: string;
+  seedRequirements?: string;
+}): Promise<{ proposal: JdWriterProposal }> {
+  return jsonFetch("recruiter/jd-writer/draft", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
 export interface ForcedChoicePair { a: number; b: number; }
 export interface QualPairsResponse {
   qualifications: { id: number; outputNoun: string; weight: number }[];

@@ -538,6 +538,43 @@ router.post("/recruiter/sequences/:id/auto-perf-desc", handle(async (req, res) =
   }
 }));
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  AI-assisted JD Writer — draft a fresh scout brief from a seed.
+//
+//  Read-only proposal surface, identical contract style to auto-perf-desc
+//  above: never writes to recruiter_sequences. The dialog calls this, the
+//  operator clicks "Use this", the parent CreateScoutDialog form fills,
+//  ACORN + Create remain the gate. 400 on bad input (thin seed), 502 on
+//  bad LLM output — the failure is upstream, not in this handler.
+// ─────────────────────────────────────────────────────────────────────────────
+router.post("/recruiter/jd-writer/draft", handle(async (req, res) => {
+  const body = req.body ?? {};
+  const seedRoleTitle = typeof body.seedRoleTitle === "string" ? body.seedRoleTitle : "";
+  const seedNotes = typeof body.seedNotes === "string" ? body.seedNotes : "";
+  const seedRequirements = typeof body.seedRequirements === "string" ? body.seedRequirements : "";
+  // Length caps mirror the create-sequence validator (8000 chars on each
+  // text field). Reject oversized seeds at the boundary so the LLM call
+  // never sees them.
+  if (seedRoleTitle.length > 400 || seedNotes.length > 8000 || seedRequirements.length > 8000) {
+    res.status(400).json({ error: "Seed too large", detail: "Each seed field has a per-field cap; trim and try again." });
+    return;
+  }
+  try {
+    const { draftJobDescriptionWithAi } = await import("../services/llmJdWriter.js");
+    const proposal = await draftJobDescriptionWithAi({ seedRoleTitle, seedNotes, seedRequirements });
+    audit({ action: "selection.jd_writer_draft", actor: actor(req),
+      seedLen: { title: seedRoleTitle.length, notes: seedNotes.length, reqs: seedRequirements.length },
+      sources: proposal.sourceTitles.length });
+    res.json({ proposal });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    audit({ action: "selection.jd_writer_draft", actor: actor(req), status: "fail", error: msg });
+    // "Seed too thin" is the user's fault → 400, everything else upstream → 502.
+    const status = msg.startsWith("Seed too thin") ? 400 : 502;
+    res.status(status).json({ error: status === 400 ? "Seed too thin" : "Draft failed", detail: msg });
+  }
+}));
+
 // Read missing-musts written by the run handler onto a recruiter_messages row.
 router.get("/recruiter/messages/:id/missing-musts", handle(async (req, res) => {
   const id = Number(req.params.id);
