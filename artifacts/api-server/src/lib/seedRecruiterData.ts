@@ -209,6 +209,136 @@ const EXAMPLE_NUCLEAR_SCOUTS: Array<{
       "monitoring · DOE site experience (Rocky Flats legacy, Y-12, Hanford, " +
       "SRS, Pantex).",
   },
+  {
+    name: "Example · D&D Construction Manager (Nuclear Demolition)",
+    roleTitle: "D&D Construction Manager",
+    brief:
+      "Sourcing a Construction Manager to lead deactivation, " +
+      "decontamination, and decommissioning (D&D) of legacy nuclear " +
+      "facilities — glovebox lines, hot cells, reactor support " +
+      "buildings, tank farms ancillary structures. Owns field " +
+      "execution: subcontractor management, daily plan-of-the-day " +
+      "(POD), pre-job briefs, and integration with Radiological " +
+      "Control, Safety Basis, and Waste Management. Drives schedule " +
+      "and cost performance per the contractor Performance Evaluation " +
+      "and Measurement Plan (PEMP). Manages size-reduction, " +
+      "fixative application, asbestos / lead / Cr(VI) abatement, and " +
+      "low-level / TRU waste packaging campaigns.",
+    requirements:
+      "15+ yrs nuclear D&D · OSHA 30 / HAZWOPER 40 · DOE-STD-1120 " +
+      "decommissioning · subcontractor management · prior site experience: " +
+      "Rocky Flats, Fernald, Hanford River Corridor, SRS, Oak Ridge ETTP / " +
+      "K-25, Idaho · PMP or equivalent preferred · US person.",
+  },
+  {
+    name: "Example · Criticality Safety Engineer (CSE)",
+    roleTitle: "Criticality Safety Engineer",
+    brief:
+      "Sourcing a Criticality Safety Engineer (CSE) for a Category I/II " +
+      "fissile-material facility. Performs Nuclear Criticality Safety " +
+      "Evaluations (NCSEs) per ANSI/ANS-8.1, .3, .7, .15, .19 and " +
+      "DOE-STD-3007. Models systems in MCNP, SCALE/KENO, or COG to " +
+      "derive subcritical limits, then translates limits into Criticality " +
+      "Safety Approvals (CSAs) and posted controls. Performs CAAS " +
+      "(criticality accident alarm system) coverage analyses, " +
+      "double-contingency reviews, and supports infraction investigations.",
+    requirements:
+      "BS / MS Nuclear Engineering · MCNP · SCALE / KENO · ANSI/ANS-8 " +
+      "series · DOE-STD-3007 · NCSE authoring · prior facility: Pantex, " +
+      "Y-12, SRS, LANL legacy, Idaho CPP, NFS Erwin · DOE Q clearance " +
+      "eligible.",
+  },
+  {
+    name: "Example · NQA-1 Quality Assurance Engineer",
+    roleTitle: "Nuclear Quality Assurance Engineer",
+    brief:
+      "Sourcing a Quality Assurance Engineer to own the NQA-1-2008/1a-2009 " +
+      "(or later) QA program for a DOE nuclear contractor. Implements " +
+      "10 CFR 830 Subpart A Quality Assurance Requirements, " +
+      "DOE O 414.1D, and ASME NQA-1 Part I/II. Performs supplier " +
+      "qualification (CGD — Commercial Grade Dedication), audits and " +
+      "surveillances, NCR / CAR management, and supports DOE QA " +
+      "Program approval. Mentors procurement and engineering on " +
+      "safety-related vs. general-service classification.",
+    requirements:
+      "ASME NQA-1 · 10 CFR 830 Subpart A · DOE O 414.1D · CGD process · " +
+      "supplier audits · lead auditor certification preferred · " +
+      "ASQ CQE / CQA · DOE site experience.",
+  },
+  {
+    name: "Example · Decommissioning Engineer (Reactor / Facility)",
+    roleTitle: "Decommissioning Engineer",
+    brief:
+      "Sourcing a Decommissioning Engineer to develop end-state " +
+      "characterization, decommissioning plans, and final status " +
+      "surveys (MARSSIM / MARSAME) for retired nuclear facilities and " +
+      "shutdown research reactors. Performs source-term and waste " +
+      "estimating, segmentation and removal sequencing, and " +
+      "regulator interface (NRC Subpart E or DOE-STD-1120 path, as " +
+      "applicable). Develops engineering bases for size-reduction " +
+      "technologies (diamond wire, plasma arc, mechanical shearing) " +
+      "and remote tooling for high-dose-rate environments.",
+    requirements:
+      "BS Nuclear / Mechanical Engineering · MARSSIM · DOE-STD-1120 · " +
+      "characterization · source-term · prior projects: SAFSTOR / DECON " +
+      "reactor, Rocky Flats, Hanford 100/300 area, SRS, Oak Ridge ETTP · " +
+      "PE preferred · DOE Q clearance eligible.",
+  },
+  {
+    name: "Example · Conduct of Operations Coordinator",
+    roleTitle: "Conduct of Operations Coordinator",
+    brief:
+      "Sourcing a Conduct of Operations (ConOps) Coordinator for a " +
+      "Hazard Category 2/3 nuclear facility. Owns implementation of " +
+      "DOE Order 422.1 Conduct of Operations — shift turnover, " +
+      "logkeeping, operator rounds, control of equipment status, " +
+      "tagout/lockout discipline, control room professionalism, and " +
+      "communication standards (3-way, phonetic). Drives observation " +
+      "and coaching program, performs operations performance trending, " +
+      "and supports ORR / Management Self-Assessment readiness.",
+    requirements:
+      "DOE O 422.1 · prior nuclear operations (Navy NR, commercial " +
+      "reactor, DOE Cat 2/3 facility) · SRO / RO background a strong " +
+      "plus · ORR / MSA experience · DOE Q clearance eligible.",
+  },
+  {
+    name: "Example · Mechanical Engineer (Glovebox / Hot Cell Design)",
+    roleTitle: "Mechanical Engineer",
+    brief:
+      "Sourcing a Mechanical Engineer to design and modify " +
+      "containment-grade gloveboxes and hot cells for plutonium, " +
+      "actinide, and high-dose research operations. Performs " +
+      "structural and seismic qualification per DOE-STD-1020, " +
+      "ASME AG-1 ventilation design, leak-tightness analysis, and " +
+      "shielding integration with health physics. Generates fabrication " +
+      "and inspection packages under NQA-1, and supports vendor " +
+      "first-article inspection and field installation. Coordinates " +
+      "with safety basis on confinement function classification.",
+    requirements:
+      "BS / MS Mechanical Engineering · DOE-STD-1020 (seismic) · ASME " +
+      "AG-1 / N509 (HEPA / ventilation) · NQA-1 · SolidWorks or Creo · " +
+      "ANSYS · glovebox / hot-cell project experience · PE preferred · " +
+      "DOE Q clearance eligible.",
+  },
+  {
+    name: "Example · Senior Cost Estimator (Nuclear / D&D)",
+    roleTitle: "Senior Cost Estimator",
+    brief:
+      "Sourcing a Senior Cost Estimator to develop bottom-up and " +
+      "parametric cost estimates for nuclear D&D, environmental " +
+      "remediation, and capital line-item projects under DOE Order " +
+      "413.3B. Estimate classes per AACE International RP 18R-97 " +
+      "(Class 5 through Class 1), with risk-based contingency derived " +
+      "from Monte Carlo / @RISK or Crystal Ball. Builds Basis of " +
+      "Estimate (BOE) documents, supports Independent Cost Estimate " +
+      "(ICE) / Independent Cost Review (ICR), and integrates with " +
+      "Primavera P6 and Cobra for EVMS baseline.",
+    requirements:
+      "DOE Order 413.3B · AACE RP 18R-97 · CCP / CEP certification " +
+      "preferred · @RISK or Crystal Ball · Primavera P6 · Cobra · BOE " +
+      "authoring · nuclear D&D / EM project experience · ICE / ICR " +
+      "participation.",
+  },
 ];
 
 async function seedExampleNuclearScouts(): Promise<{
