@@ -161,7 +161,8 @@ const isDirectRun = (() => {
 })();
 
 if (isDirectRun) {
-  console.log(`[ingest-jd] reading ${XLSX_PATH}`);
+  const resolved = findXlsx();
+  console.log(`[ingest-jd] reading ${resolved ?? "(no xlsx found in candidates: " + XLSX_CANDIDATES.join(", ") + ")"}`);
   ingestJdKnowledge({ force: true })
     .then((r) => {
       console.log(`[ingest-jd] ${r.status} — inserted=${r.inserted} priorExisting=${r.existing}`);

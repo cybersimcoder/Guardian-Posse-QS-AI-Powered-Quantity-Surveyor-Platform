@@ -231,13 +231,39 @@ async function pollOnce(): Promise<PollResult> {
           if (!raw) break;
           const parsed = await simpleParser(raw);
           const headers = new Map<string, string>();
-          for (const [k, v] of parsed.headers) headers.set(k.toLowerCase(), Array.isArray(v) ? v[0] : String(v));
+          for (const [k, v] of parsed.headers) {
+            // mailparser yields raw string for most headers but `StructuredHeader`
+            // objects (with `.value` and `.params`) for Content-Type / Disposition.
+            // We only consume textual headers (in-reply-to, subject); coerce
+            // safely so TS doesn't see the union as a `string`.
+            const val = Array.isArray(v) ? v[0] : v;
+            const str = typeof val === "string"
+              ? val
+              : (val && typeof (val as any).value === "string" ? (val as any).value : String(val));
+            headers.set(k.toLowerCase(), str);
+          }
           if (!headers.has("in-reply-to") && parsed.inReplyTo) headers.set("in-reply-to", String(parsed.inReplyTo));
           if (!headers.has("subject") && parsed.subject) headers.set("subject", String(parsed.subject));
-          const result = await processMessage(uid, headers, extractBodyText(parsed)).catch((err) => {
-            console.warn(`[mail-poll] processMessage uid=${uid} failed:`, err instanceof Error ? err.message : err);
-            return "skipped" as const;
-          });
+          // Architect fix: distinguish a real processing exception (DB tx
+          // failure, network blip during the inbound insert) from a clean
+          // "no match" skip. On a real failure we must NOT advance the
+          // watermark — that would silently lose the message forever.
+          // Instead, stop this poll cycle and let the next tick retry.
+          let result: "matched" | "skipped" | "duplicate" | "errored" = "skipped";
+          try {
+            result = await processMessage(uid, headers, extractBodyText(parsed));
+          } catch (err) {
+            console.warn(`[mail-poll] processMessage uid=${uid} failed (will retry next poll):`, err instanceof Error ? err.message : err);
+            result = "errored";
+          }
+          if (result === "errored") {
+            // Audit the retry-pending state so operators can spot stuck UIDs.
+            console.info(JSON.stringify({
+              ts: new Date().toISOString(), type: "AUDIT", action: "mail.poll.retry_pending",
+              uid, lastSeenUid,
+            }));
+            break;
+          }
           if (result === "matched") matched++;
           else if (result === "duplicate") dup++;
           else skipped++;

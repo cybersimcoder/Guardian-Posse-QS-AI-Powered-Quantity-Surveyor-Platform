@@ -15,12 +15,21 @@
 //                     entry was just cleared so the source calc can re-save)
 // ─────────────────────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useState } from "react";
-import { Network, ArrowRight, Activity, RefreshCw } from "lucide-react";
+import { Network, ArrowRight, Activity, RefreshCw, Info, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   introspectBridges, BRIDGE_REGISTRY_COUNT,
   type BridgeIntrospection, type BridgeStatus,
 } from "@/lib/bridgeReaders";
+
+// Cross-app sibling URLs. The bridges in this card are populated *only* by
+// these apps writing to shared localStorage keys (kojie_bridge_*,
+// autospec_bridge_*). Schedule Snapshots, EVM periods entered inside
+// Guardian, project metadata, etc. all live in Guardian's own DB and feed
+// the EVM / Schedule / Risk panels directly — they do NOT pass through this
+// bridge mechanism, which is the most common point of operator confusion.
+const KOJIE_BASE = typeof window !== "undefined" ? `${window.location.origin}/kojie-tools` : "/kojie-tools";
+const AUTOSPEC_BASE = typeof window !== "undefined" ? `${window.location.origin}/autospec` : "/autospec";
 
 function fmtAge(ms: number | null): string {
   if (ms == null) return "—";
@@ -105,6 +114,49 @@ export default function ActiveBridgesCard() {
           </span>
         )}
       </div>
+
+      {/* Empty-state explainer — only shows when literally zero bridges are
+          active. Common point of confusion: users upload a schedule (which
+          lives in Guardian's own DB and drives the EVM/Schedule panels via
+          API), then expect these tiles to flip to "Active". They won't —
+          these tiles fire only when a Kojie Tools or AutoSpec *calculator*
+          runs and writes its result. The banner explains that distinction
+          and gives the user a one-click jump to the source apps. */}
+      {stats.valid === 0 && (
+        <div className="mb-4 p-3 rounded-md border border-amber-500/30 bg-amber-500/5 text-[11px] text-foreground/90 leading-relaxed">
+          <div className="flex items-start gap-2">
+            <Info className="w-3.5 h-3.5 text-amber-400 mt-0.5 shrink-0" />
+            <div className="space-y-2">
+              <p>
+                <span className="font-semibold text-amber-400">No bridges populated yet.</span>{" "}
+                These tiles only fill when a calculator in <span className="font-mono">Kojie Tools</span>
+                {" "}or <span className="font-mono">AutoSpec</span> runs and saves its result —
+                schedule uploads, EVM periods, and project metadata entered inside Guardian
+                feed the Program Dashboard EVM / Schedule / Risk panels directly and do not
+                pass through this bridge layer.
+              </p>
+              <div className="flex flex-wrap gap-3 pt-0.5">
+                <a
+                  href={KOJIE_BASE}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-primary hover:underline font-mono"
+                >
+                  Open Kojie Tools <ExternalLink className="w-2.5 h-2.5" />
+                </a>
+                <a
+                  href={AUTOSPEC_BASE}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-amber-400 hover:underline font-mono"
+                >
+                  Open AutoSpec <ExternalLink className="w-2.5 h-2.5" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Rows */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">

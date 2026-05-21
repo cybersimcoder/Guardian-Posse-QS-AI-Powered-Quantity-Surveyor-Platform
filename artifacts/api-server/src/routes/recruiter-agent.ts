@@ -231,7 +231,14 @@ router.post("/recruiter/mail/poll-now", handle(async (req: Request, res: Respons
   }
   if (result.reason === "inflight") { res.status(409).json({ ok: false, reason: "inflight" }); return; }
   if (result.reason === "not_configured") { res.status(503).json({ ok: false, reason: "not_configured" }); return; }
-  res.status(503).json({ ok: false, reason: "failed", error: result.error });
+  // After narrowing out "inflight" and "not_configured" the only remaining
+  // variant is the "failed" one which carries `error`. The discriminator is
+  // on `reason`, so check it explicitly so TS narrows the union correctly.
+  if (result.reason === "failed") {
+    res.status(503).json({ ok: false, reason: "failed", error: result.error });
+    return;
+  }
+  res.status(500).json({ ok: false, reason: "unknown" });
 }));
 
 // ── Manual follow-up sequencer trigger ────────────────────────────────────
