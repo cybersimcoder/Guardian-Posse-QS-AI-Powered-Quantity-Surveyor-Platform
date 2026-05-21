@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, Search, Loader2, Play, AlertCircle, Mail, Activity } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -14,10 +14,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import {
   listScouts, createScout, seedSampleScout, getScout, getScoutWeights, getScoutBEM, listScoutRuns,
-  createScoutRun, searchApolloForRun, listMessages, draftJdWithAi, draftJdFromFile,
+  createScoutRun, searchApolloForRun, listMessages, draftJdWithAi, draftJdFromFile, updateScout,
   type Scout, type BemCellCode, type JdWriterProposal,
 } from "@/lib/api";
-import { Sparkles, Wand2, BookOpen, FileUp } from "lucide-react";
+import { Sparkles, Wand2, BookOpen, FileUp, Pencil, Save, X, Users } from "lucide-react";
 import { Link } from "wouter";
 
 // Cell colour mapping. Individual cells take the brand teal family;
@@ -249,7 +249,7 @@ function JdWriterDialog({
                   Or upload a JD file
                 </div>
                 <div className="text-muted-foreground/80 mt-0.5 text-[11px]">
-                  PDF, DOCX, TXT, MD — max 20 MB. The role title / hard constraints above are still applied.
+                  PDF, DOCX, TXT, MD — max 50 MB. The role title / hard constraints above are still applied.
                 </div>
               </div>
               <label className="shrink-0">
@@ -545,6 +545,59 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
     queryKey: ["scout-drafts", scoutId],
     queryFn: () => listMessages({ sequenceId: scoutId, status: "draft" }).then((r) => r.messages),
   });
+  // All messages for this scout (no status filter) — used to dedupe into a
+  // "Prospects found" roster shown right under Learned weights so the
+  // recruiter can scan the people their scout has surfaced without
+  // bouncing to the Inbox. Dedup by contactId; keep the highest-scoring
+  // message per contact as the deeplink target.
+  const prospectsQ = useQuery({
+    queryKey: ["scout-prospects", scoutId],
+    queryFn: () => listMessages({ sequenceId: scoutId }).then((r) => r.messages),
+  });
+
+  // ── Editable brief ──────────────────────────────────────────────────────
+  // Toggle between read mode (the existing Brief card) and edit mode with
+  // Input(name + roleTitle) + Textarea(brief + requirements). Save calls
+  // the existing PATCH /recruiter/sequences/:id via updateScout. We
+  // initialise form state from server data inside an effect keyed on
+  // scout.id so switching scouts in the left rail resets the form.
+  const [editBrief, setEditBrief] = useState(false);
+  const [briefForm, setBriefForm] = useState<{ name: string; roleTitle: string; brief: string; requirements: string }>({
+    name: "", roleTitle: "", brief: "", requirements: "",
+  });
+  useEffect(() => {
+    if (!scoutQ.data) return;
+    setBriefForm({
+      name: scoutQ.data.name,
+      roleTitle: scoutQ.data.roleTitle,
+      brief: scoutQ.data.brief,
+      requirements: scoutQ.data.requirements ?? "",
+    });
+    setEditBrief(false);
+  }, [scoutQ.data?.id]);
+  const saveBrief = useMutation({
+    mutationFn: () => updateScout(scoutId, {
+      name: briefForm.name,
+      roleTitle: briefForm.roleTitle,
+      brief: briefForm.brief,
+      requirements: briefForm.requirements.trim() === "" ? null : briefForm.requirements,
+    }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["scout", scoutId] });
+      qc.invalidateQueries({ queryKey: ["scouts"] });
+      // Brief edits change the keyword set the agent extracts, so the BEM
+      // rubric and learned weights are now stale relative to the new
+      // brief. Force a refetch so the operator sees the new classification
+      // immediately rather than after the next page reload.
+      qc.invalidateQueries({ queryKey: ["scout-bem", scoutId] });
+      qc.invalidateQueries({ queryKey: ["scout-weights", scoutId] });
+      toast({ title: "Brief updated", description: "Next run will use the new brief." });
+      setEditBrief(false);
+    },
+    onError: (err: Error) => {
+      toast({ title: "Could not update brief", description: err.message, variant: "destructive" });
+    },
+  });
 
   const runMut = useMutation({
     mutationFn: async () => {
@@ -560,6 +613,7 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
       });
       qc.invalidateQueries({ queryKey: ["scout-runs", scoutId] });
       qc.invalidateQueries({ queryKey: ["scout-drafts", scoutId] });
+      qc.invalidateQueries({ queryKey: ["scout-prospects", scoutId] });
       qc.invalidateQueries({ queryKey: ["scout-weights", scoutId] });
     },
     onError: (err: Error) => {
@@ -604,12 +658,87 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="rounded-lg border border-border bg-card p-4">
-          <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">Brief</h3>
-          <p className="text-sm whitespace-pre-wrap leading-relaxed">{scout.brief}</p>
-          {scout.requirements && (
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Brief</h3>
+            {!editBrief ? (
+              <Button size="sm" variant="ghost" className="h-6 px-2 gap-1 text-[11px]" onClick={() => setEditBrief(true)}>
+                <Pencil className="w-3 h-3" /> Edit
+              </Button>
+            ) : (
+              <div className="flex items-center gap-1">
+                <Button
+                  size="sm" variant="ghost" className="h-6 px-2 gap-1 text-[11px]"
+                  onClick={() => {
+                    // Discard local edits — snap back to server values
+                    // before leaving edit mode so reopening shows ground
+                    // truth, not stale unsaved input.
+                    setBriefForm({
+                      name: scout.name,
+                      roleTitle: scout.roleTitle,
+                      brief: scout.brief,
+                      requirements: scout.requirements ?? "",
+                    });
+                    setEditBrief(false);
+                  }}
+                  disabled={saveBrief.isPending}
+                >
+                  <X className="w-3 h-3" /> Cancel
+                </Button>
+                <Button
+                  size="sm" className="h-6 px-2 gap-1 text-[11px]"
+                  onClick={() => saveBrief.mutate()}
+                  disabled={saveBrief.isPending || briefForm.brief.trim().length === 0 || briefForm.roleTitle.trim().length === 0}
+                >
+                  {saveBrief.isPending
+                    ? <Loader2 className="w-3 h-3 animate-spin" />
+                    : <Save className="w-3 h-3" />}
+                  Save
+                </Button>
+              </div>
+            )}
+          </div>
+          {editBrief ? (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Internal name</Label>
+                <Input value={briefForm.name} onChange={(e) => setBriefForm((f) => ({ ...f, name: e.target.value }))} maxLength={120} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Role title</Label>
+                <Input value={briefForm.roleTitle} onChange={(e) => setBriefForm((f) => ({ ...f, roleTitle: e.target.value }))} maxLength={160} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Brief</Label>
+                <Textarea
+                  rows={8}
+                  value={briefForm.brief}
+                  onChange={(e) => setBriefForm((f) => ({ ...f, brief: e.target.value }))}
+                  maxLength={8000}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Hard requirements</Label>
+                <Textarea
+                  rows={4}
+                  value={briefForm.requirements}
+                  onChange={(e) => setBriefForm((f) => ({ ...f, requirements: e.target.value }))}
+                  maxLength={8000}
+                  placeholder="(optional — clearance, site, years, etc.)"
+                />
+              </div>
+              <p className="text-[10px] text-muted-foreground/70 font-mono leading-snug">
+                Saving will re-classify tags into the BEM rubric and refresh learned weights on the next run.
+              </p>
+            </div>
+          ) : (
             <>
-              <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-4 mb-2">Hard requirements</h3>
-              <p className="text-sm whitespace-pre-wrap leading-relaxed">{scout.requirements}</p>
+              <p className="text-sm whitespace-pre-wrap leading-relaxed">{scout.brief}</p>
+              {scout.requirements && (
+                <>
+                  <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-4 mb-2">Hard requirements</h3>
+                  <p className="text-sm whitespace-pre-wrap leading-relaxed">{scout.requirements}</p>
+                </>
+              )}
             </>
           )}
         </div>
@@ -632,6 +761,75 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
           {weightsQ.data?.note && (
             <p className="text-[11px] text-muted-foreground/70 mt-3 leading-relaxed">{weightsQ.data.note}</p>
           )}
+
+          {/* ── Prospects found ──────────────────────────────────────
+              Deduped roster of every contact this scout has surfaced
+              (any status). Sits under Learned weights so the recruiter
+              can see WHO the weights are learning from without
+              clicking into the Inbox. Top 12 by candidate score; click
+              a row to jump to that specific message in the Inbox. */}
+          {(() => {
+            const all = prospectsQ.data ?? [];
+            const byContact = new Map<number, typeof all[number]>();
+            for (const m of all) {
+              const prev = byContact.get(m.contactId);
+              const score = m.candidateScore ?? 0;
+              const prevScore = prev?.candidateScore ?? 0;
+              if (!prev || score > prevScore) byContact.set(m.contactId, m);
+            }
+            const prospects = Array.from(byContact.values())
+              .sort((a, b) => (b.candidateScore ?? 0) - (a.candidateScore ?? 0));
+            return (
+              <div className="mt-4 pt-4 border-t border-border/60">
+                <h4 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
+                  <Users className="w-3 h-3" /> Prospects found
+                  {prospects.length > 0 && (
+                    <span className="text-[10px] font-mono text-muted-foreground/70">· {prospects.length}</span>
+                  )}
+                </h4>
+                {prospectsQ.isLoading ? (
+                  <p className="text-xs text-muted-foreground"><Loader2 className="w-3 h-3 animate-spin inline mr-1.5" />Loading…</p>
+                ) : prospects.length === 0 ? (
+                  <p className="text-xs text-muted-foreground italic">
+                    No prospects yet. Click "Run now" to source candidates from Apollo.
+                  </p>
+                ) : (
+                  <>
+                    <ul className="text-sm divide-y divide-border/60 max-h-80 overflow-y-auto -mx-1 px-1">
+                      {prospects.slice(0, 12).map((m) => (
+                        <li key={m.contactId} className="py-1.5">
+                          <Link
+                            to={`/app/inbox?scoutId=${scoutId}&messageId=${m.id}`}
+                            className="block group"
+                          >
+                            <div className="flex items-baseline justify-between gap-2">
+                              <span className="font-medium text-sm truncate group-hover:text-primary transition-colors">
+                                {m.contactFullName ?? "Unknown candidate"}
+                              </span>
+                              <span className="text-[11px] font-mono text-muted-foreground shrink-0">
+                                {(m.candidateScore ?? 0)}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-muted-foreground truncate">
+                              {m.contactTitle ?? "—"}{m.contactCompanyName ? ` · ${m.contactCompanyName}` : ""}
+                            </div>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    {prospects.length > 12 && (
+                      <Link
+                        to={`/app/inbox?scoutId=${scoutId}`}
+                        className="text-[11px] font-mono uppercase tracking-wider text-primary hover:underline inline-flex items-center gap-1 mt-2"
+                      >
+                        See all {prospects.length} in Inbox →
+                      </Link>
+                    )}
+                  </>
+                )}
+              </div>
+            );
+          })()}
         </div>
       </div>
 

@@ -602,8 +602,8 @@ router.post("/recruiter/jd-writer/parse-file", handle(async (req, res) => {
     return;
   }
   const buffer = Buffer.from(content, "base64");
-  if (buffer.length > 20 * 1024 * 1024) {
-    res.status(400).json({ error: "file_too_large", detail: "Max 20 MB; for larger files, paste the JD text instead." });
+  if (buffer.length > 50 * 1024 * 1024) {
+    res.status(400).json({ error: "file_too_large", detail: "Max 50 MB; for larger files, paste the JD text instead." });
     return;
   }
 
@@ -718,8 +718,8 @@ router.post("/recruiter/postings/parse-file", handle(async (req, res) => {
   // Cap raw decoded size at 20 MB. Anything larger is almost certainly a
   // scan-only PDF that won't yield text anyway — fail loud, not silent.
   const buffer = Buffer.from(content, "base64");
-  if (buffer.length > 20 * 1024 * 1024) {
-    res.status(400).json({ error: "file_too_large", detail: "Max 20 MB; for larger files, paste the JD text instead." });
+  if (buffer.length > 50 * 1024 * 1024) {
+    res.status(400).json({ error: "file_too_large", detail: "Max 50 MB; for larger files, paste the JD text instead." });
     return;
   }
 
