@@ -14,6 +14,33 @@ import { pool } from "@workspace/db";
 // CREATE TABLE IF NOT EXISTS is safe on every boot — additive only.
 const TABLES: { name: string; ddl: string }[] = [
   {
+    name: "recruiter_calls",
+    ddl: `CREATE TABLE IF NOT EXISTS recruiter_calls (
+      id              SERIAL PRIMARY KEY,
+      contact_id      INTEGER REFERENCES recruiting_contacts(id),
+      sequence_id     INTEGER,
+      twilio_call_sid TEXT,
+      direction       TEXT NOT NULL DEFAULT 'outbound',
+      status          TEXT NOT NULL DEFAULT 'queued',
+      from_number     TEXT,
+      to_number       TEXT NOT NULL,
+      started_at      TIMESTAMP,
+      answered_at     TIMESTAMP,
+      ended_at        TIMESTAMP,
+      duration_sec    INTEGER,
+      recording_url   TEXT,
+      recording_sid   TEXT,
+      transcript      JSONB,
+      ai_summary      TEXT,
+      opener_script   TEXT NOT NULL,
+      opener_audio    BYTEA,
+      voice_id        TEXT,
+      voice_provider  TEXT,
+      created_by      TEXT,
+      created_at      TIMESTAMP NOT NULL DEFAULT NOW()
+    )`,
+  },
+  {
     name: "qs_project_calc_pins",
     ddl: `CREATE TABLE IF NOT EXISTS qs_project_calc_pins (
       id          SERIAL PRIMARY KEY,

@@ -1,6 +1,13 @@
-import { pgTable, serial, text, integer, timestamp, jsonb, uniqueIndex, index } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, timestamp, jsonb, uniqueIndex, index, customType } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
+
+// Postgres bytea ↔ Node Buffer. Used for storing pre-generated TTS audio
+// for outbound voice calls so Twilio can fetch the MP3 from our endpoint
+// even if the api-server is restarted between dial and audio fetch.
+const bytea = customType<{ data: Buffer; default: false }>({
+  dataType() { return "bytea"; },
+});
 
 // ── Companies (pivot for contacts and external job sources) ─────────────────
 export const recruitingCompaniesTable = pgTable("recruiting_companies", {
@@ -307,3 +314,40 @@ export const insertRecruiterFeedbackSchema = createInsertSchema(recruiterFeedbac
   .omit({ id: true, createdAt: true });
 export type InsertRecruiterFeedback = z.infer<typeof insertRecruiterFeedbackSchema>;
 export type RecruiterFeedback = typeof recruiterFeedbackTable.$inferSelect;
+
+// ── Outbound voice calls (Twilio + ElevenLabs) ──────────────────────────────
+// One row per dialing attempt. `openerAudio` holds the pre-generated MP3
+// bytes so Twilio can fetch them from our public TwiML endpoint even after
+// an api-server restart between dial and audio fetch.
+export const recruiterCallsTable = pgTable("recruiter_calls", {
+  id: serial("id").primaryKey(),
+  contactId: integer("contact_id").references(() => recruitingContactsTable.id),
+  sequenceId: integer("sequence_id"),
+  twilioCallSid: text("twilio_call_sid"),
+  direction: text("direction").notNull().default("outbound"),
+  status: text("status").notNull().default("queued"),
+  // queued|initiated|ringing|in-progress|completed|busy|failed|no-answer|canceled
+  fromNumber: text("from_number"),
+  toNumber: text("to_number").notNull(),
+  startedAt: timestamp("started_at"),
+  answeredAt: timestamp("answered_at"),
+  endedAt: timestamp("ended_at"),
+  durationSec: integer("duration_sec"),
+  recordingUrl: text("recording_url"),
+  recordingSid: text("recording_sid"),
+  transcript: jsonb("transcript"),
+  aiSummary: text("ai_summary"),
+  openerScript: text("opener_script").notNull(),
+  openerAudio: bytea("opener_audio"),
+  voiceId: text("voice_id"),
+  voiceProvider: text("voice_provider"), // elevenlabs|twilio-say
+  createdBy: text("created_by"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => ({
+  callSidUnique: uniqueIndex("recruiter_calls_twilio_sid_unique")
+    .on(t.twilioCallSid),
+  contactIdx: index("recruiter_calls_contact_idx").on(t.contactId),
+  createdByIdx: index("recruiter_calls_created_by_idx").on(t.createdBy),
+}));
+
+export type RecruiterCall = typeof recruiterCallsTable.$inferSelect;

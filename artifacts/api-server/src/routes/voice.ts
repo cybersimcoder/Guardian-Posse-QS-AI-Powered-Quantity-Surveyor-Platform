@@ -1,0 +1,440 @@
+// Outbound voice calls for Kojie Talent Scout — Twilio + ElevenLabs.
+//
+// Phase-1 scope: dial a number, play a pre-generated opener (ElevenLabs MP3
+// or Twilio <Say> fallback), record the candidate's reply, surface the
+// recording + duration in the Calls page. No bidirectional WebSocket Media
+// Streams or LLM dialog loop yet — that's phase-2.
+//
+// Security: mounted under `optionalAuth` like the rest of recruiting, but the
+// mutating route `POST /api/voice/calls` additionally requires an admin
+// email (same allowlist as stripe.ts). TwiML callback endpoints accept
+// unauthenticated POSTs from Twilio — they only mutate the row whose `:id`
+// is in the URL and they don't return any sensitive data.
+
+import { Router, type IRouter } from "express";
+import { db } from "@workspace/db";
+import { recruiterCallsTable, recruitingContactsTable } from "@workspace/db";
+import { eq, desc, sql } from "drizzle-orm";
+import {
+  getTwilioClient,
+  getTwilioFromNumber,
+  getTwilioCreds,
+  synthesizeOpener,
+  listElevenLabsVoices,
+  getPublicApiBase,
+  verifyTwilioSignature,
+} from "../lib/voiceClient.js";
+import { ADMIN_EMAILS, getUserEmail } from "../middleware/security.js";
+
+const router: IRouter = Router();
+
+function isAdminReq(req: any): boolean {
+  const email = getUserEmail(req);
+  return !!email && ADMIN_EMAILS.includes(email);
+}
+
+// ── Voices for the picker ────────────────────────────────────────────────────
+router.get("/voice/voices", async (_req, res) => {
+  try {
+    const voices = await listElevenLabsVoices();
+    res.json({ voices, connected: voices.length > 0 });
+  } catch (err: any) {
+    res.json({ voices: [], connected: false, error: err?.message });
+  }
+});
+
+// ── List calls (admin only) ──────────────────────────────────────────────────
+router.get("/voice/calls", async (req, res) => {
+  if (!isAdminReq(req)) return res.status(403).json({ error: "Admin only" });
+  try {
+    const contactId = req.query.contactId ? Number(req.query.contactId) : null;
+    const limit = Math.min(Number(req.query.limit) || 100, 500);
+    // Explicit column projection — never SELECT the opener_audio BYTEA
+    // blob, which can be hundreds of KB per row. Listing 100 rows with the
+    // blob included would pull tens of MB from Postgres on every poll.
+    const cols = {
+      id: recruiterCallsTable.id,
+      contactId: recruiterCallsTable.contactId,
+      sequenceId: recruiterCallsTable.sequenceId,
+      twilioCallSid: recruiterCallsTable.twilioCallSid,
+      direction: recruiterCallsTable.direction,
+      status: recruiterCallsTable.status,
+      fromNumber: recruiterCallsTable.fromNumber,
+      toNumber: recruiterCallsTable.toNumber,
+      startedAt: recruiterCallsTable.startedAt,
+      answeredAt: recruiterCallsTable.answeredAt,
+      endedAt: recruiterCallsTable.endedAt,
+      durationSec: recruiterCallsTable.durationSec,
+      recordingUrl: recruiterCallsTable.recordingUrl,
+      recordingSid: recruiterCallsTable.recordingSid,
+      transcript: recruiterCallsTable.transcript,
+      aiSummary: recruiterCallsTable.aiSummary,
+      openerScript: recruiterCallsTable.openerScript,
+      voiceId: recruiterCallsTable.voiceId,
+      voiceProvider: recruiterCallsTable.voiceProvider,
+      createdBy: recruiterCallsTable.createdBy,
+      createdAt: recruiterCallsTable.createdAt,
+    };
+    const rows = contactId
+      ? await db.select(cols).from(recruiterCallsTable)
+          .where(eq(recruiterCallsTable.contactId, contactId))
+          .orderBy(desc(recruiterCallsTable.createdAt)).limit(limit)
+      : await db.select(cols).from(recruiterCallsTable)
+          .orderBy(desc(recruiterCallsTable.createdAt)).limit(limit);
+    res.json({ calls: rows });
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message || "Failed to list calls" });
+  }
+});
+
+router.get("/voice/calls/:id", async (req, res) => {
+  if (!isAdminReq(req)) return res.status(403).json({ error: "Admin only" });
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id)) return res.status(400).json({ error: "Bad id" });
+    // Same projection as list — never expose the audio BYTEA over JSON.
+    const [row] = await db.select({
+      id: recruiterCallsTable.id,
+      contactId: recruiterCallsTable.contactId,
+      sequenceId: recruiterCallsTable.sequenceId,
+      twilioCallSid: recruiterCallsTable.twilioCallSid,
+      direction: recruiterCallsTable.direction,
+      status: recruiterCallsTable.status,
+      fromNumber: recruiterCallsTable.fromNumber,
+      toNumber: recruiterCallsTable.toNumber,
+      startedAt: recruiterCallsTable.startedAt,
+      answeredAt: recruiterCallsTable.answeredAt,
+      endedAt: recruiterCallsTable.endedAt,
+      durationSec: recruiterCallsTable.durationSec,
+      recordingUrl: recruiterCallsTable.recordingUrl,
+      recordingSid: recruiterCallsTable.recordingSid,
+      transcript: recruiterCallsTable.transcript,
+      aiSummary: recruiterCallsTable.aiSummary,
+      openerScript: recruiterCallsTable.openerScript,
+      voiceId: recruiterCallsTable.voiceId,
+      voiceProvider: recruiterCallsTable.voiceProvider,
+      createdBy: recruiterCallsTable.createdBy,
+      createdAt: recruiterCallsTable.createdAt,
+    }).from(recruiterCallsTable)
+      .where(eq(recruiterCallsTable.id, id)).limit(1);
+    if (!row) return res.status(404).json({ error: "Not found" });
+    res.json({ call: row });
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message || "Failed to fetch call" });
+  }
+});
+
+// ── Place outbound call ──────────────────────────────────────────────────────
+router.post("/voice/calls", async (req, res) => {
+  if (!isAdminReq(req)) return res.status(403).json({ error: "Admin only" });
+  try {
+    const { to, openerScript, voiceId, contactId, sequenceId } = req.body ?? {};
+    if (!to || typeof to !== "string") {
+      return res.status(400).json({ error: "Missing 'to' phone number" });
+    }
+    if (!openerScript || typeof openerScript !== "string" || openerScript.length < 3) {
+      return res.status(400).json({ error: "Missing 'openerScript'" });
+    }
+    // Twilio requires E.164. Best-effort guard: must start with '+' and >=8 digits.
+    const cleanTo = to.trim();
+    if (!/^\+[0-9]{8,15}$/.test(cleanTo.replace(/[ \-()]/g, ""))) {
+      return res.status(400).json({ error: "Phone must be E.164 (e.g. +14155551234)" });
+    }
+    const normalizedTo = cleanTo.replace(/[ \-()]/g, "");
+
+    const fromNumber = await getTwilioFromNumber();
+    if (!fromNumber) return res.status(503).json({ error: "Twilio phone number not configured on the connector" });
+
+    // Try ElevenLabs TTS; fall back to Twilio's <Say> verb so the system is
+    // usable even before ElevenLabs OAuth is completed.
+    let openerAudio: Buffer | null = null;
+    let voiceProvider: "elevenlabs" | "twilio-say" = "twilio-say";
+    let resolvedVoiceId: string | null = null;
+    if (voiceId && typeof voiceId === "string" && voiceId !== "twilio-say") {
+      try {
+        const synth = await synthesizeOpener(openerScript, voiceId);
+        if (synth) {
+          openerAudio = synth.audio;
+          voiceProvider = "elevenlabs";
+          resolvedVoiceId = voiceId;
+        }
+      } catch (err: any) {
+        // Log and fall through to <Say>.
+        console.warn("[voice] ElevenLabs TTS failed, falling back to <Say>:", err?.message);
+      }
+    }
+
+    const createdBy = getUserEmail(req);
+    const [inserted] = await db.insert(recruiterCallsTable).values({
+      contactId: contactId ? Number(contactId) : null,
+      sequenceId: sequenceId ? Number(sequenceId) : null,
+      toNumber: normalizedTo,
+      fromNumber,
+      status: "queued",
+      openerScript,
+      openerAudio,
+      voiceId: resolvedVoiceId,
+      voiceProvider,
+      createdBy,
+    }).returning({ id: recruiterCallsTable.id });
+
+    const callId = inserted.id;
+    const base = getPublicApiBase();
+    const twimlUrl = `${base}/voice/twiml/connect/${callId}`;
+    const statusCb = `${base}/voice/twiml/status/${callId}`;
+    const recordingCb = `${base}/voice/twiml/recording/${callId}`;
+
+    const client = await getTwilioClient();
+    // NOTE: we deliberately do NOT set `record: true` on the call itself.
+    // Full-call recording would race with the TwiML <Record> verb (which
+    // captures only the candidate's reply segment) and overwrite
+    // `recordingUrl` non-deterministically. Keeping only the in-TwiML
+    // <Record> ensures the saved recording is exactly what we said it is:
+    // the candidate's 60s reply to the opener.
+    void recordingCb; // recordingCb is wired into the TwiML <Record> verb instead.
+    const call = await client.calls.create({
+      to: normalizedTo,
+      from: fromNumber,
+      url: twimlUrl,
+      method: "GET",
+      statusCallback: statusCb,
+      statusCallbackMethod: "POST",
+      statusCallbackEvent: ["initiated", "ringing", "answered", "completed"],
+    });
+
+    await db.update(recruiterCallsTable)
+      .set({ twilioCallSid: call.sid, status: call.status || "queued" })
+      .where(eq(recruiterCallsTable.id, callId));
+
+    res.json({ id: callId, callSid: call.sid, status: call.status });
+  } catch (err: any) {
+    console.error("[voice] POST /calls failed:", err);
+    res.status(500).json({ error: err?.message || "Failed to place call" });
+  }
+});
+
+// ── TwiML: opener audio bytes (served back to Twilio) ────────────────────────
+router.get("/voice/twiml/audio/:id.mp3", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id)) return res.status(400).end();
+    const [row] = await db.select({ audio: recruiterCallsTable.openerAudio })
+      .from(recruiterCallsTable).where(eq(recruiterCallsTable.id, id)).limit(1);
+    if (!row?.audio) return res.status(404).end();
+    res.setHeader("Content-Type", "audio/mpeg");
+    res.setHeader("Cache-Control", "no-store");
+    res.send(row.audio);
+  } catch (err: any) {
+    console.error("[voice] audio fetch failed:", err);
+    res.status(500).end();
+  }
+});
+
+// ── TwiML: connect (Twilio fetches this when the call is answered) ──────────
+router.get("/voice/twiml/connect/:id", twimlConnectHandler);
+router.post("/voice/twiml/connect/:id", twimlConnectHandler);
+
+async function twimlConnectHandler(req: any, res: any) {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id)) {
+      return sendTwiml(res, `<Response><Say>Sorry, this call could not be connected.</Say></Response>`);
+    }
+    const [row] = await db.select().from(recruiterCallsTable)
+      .where(eq(recruiterCallsTable.id, id)).limit(1);
+    if (!row) {
+      return sendTwiml(res, `<Response><Say>Sorry, this call could not be connected.</Say></Response>`);
+    }
+    const base = getPublicApiBase();
+    const recordingCb = `${base}/voice/twiml/recording/${id}`;
+
+    const speakBlock = row.openerAudio
+      ? `<Play>${base}/voice/twiml/audio/${id}.mp3</Play>`
+      : `<Say voice="Polly.Joanna">${escapeXml(row.openerScript)}</Say>`;
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<Response>
+  ${speakBlock}
+  <Pause length="1"/>
+  <Say voice="Polly.Joanna">Please share a brief reply after the tone, then hang up.</Say>
+  <Record maxLength="60" playBeep="true" trim="trim-silence" recordingStatusCallback="${recordingCb}" recordingStatusCallbackEvent="completed"/>
+  <Say voice="Polly.Joanna">Thank you. Goodbye.</Say>
+</Response>`;
+    return sendTwiml(res, xml);
+  } catch (err: any) {
+    console.error("[voice] TwiML connect failed:", err);
+    return sendTwiml(res, `<Response><Say>Sorry, an error occurred.</Say></Response>`);
+  }
+}
+
+function sendTwiml(res: any, xml: string) {
+  res.setHeader("Content-Type", "text/xml");
+  res.send(xml);
+}
+
+function escapeXml(s: string): string {
+  return s.replace(/[<>&'"]/g, (c) =>
+    c === "<" ? "&lt;" :
+    c === ">" ? "&gt;" :
+    c === "&" ? "&amp;" :
+    c === "'" ? "&apos;" : "&quot;"
+  );
+}
+
+// Twilio webhook authenticity gate: validates X-Twilio-Signature against the
+// exact callback URL + body. Also binds the request to the stored CallSid so
+// even a properly-signed Twilio request (e.g. from another customer's call)
+// can't mutate a row that doesn't belong to it. Fail-closed.
+async function authenticateTwilioCallback(
+  req: any,
+  res: any,
+  id: number,
+): Promise<{ row: typeof recruiterCallsTable.$inferSelect } | null> {
+  const sig = req.headers["x-twilio-signature"] as string | undefined;
+  // Reconstruct the exact URL Twilio used. Inside this mounted router
+  // req.path is e.g. "/voice/twiml/status/:id", and getPublicApiBase() ends
+  // in "/api-server/api", so fullUrl matches the URL we registered with
+  // Twilio when placing the call. If you ever start passing query params on
+  // the callback URL, update this — validateRequest needs the full URL.
+  const fullUrl = `${getPublicApiBase()}${req.path}`;
+  const ok = await verifyTwilioSignature({ signature: sig, url: fullUrl, params: req.body ?? {} });
+  if (!ok) {
+    console.warn("[voice] Rejected unsigned/invalid Twilio callback for id=", id);
+    res.status(403).end();
+    return null;
+  }
+  const [row] = await db.select().from(recruiterCallsTable)
+    .where(eq(recruiterCallsTable.id, id)).limit(1);
+  if (!row) { res.status(404).end(); return null; }
+  const incomingSid = String(req.body?.CallSid || "");
+  if (row.twilioCallSid && incomingSid && row.twilioCallSid !== incomingSid) {
+    console.warn("[voice] CallSid mismatch: row=", row.twilioCallSid, "incoming=", incomingSid);
+    res.status(403).end();
+    return null;
+  }
+  return { row };
+}
+
+// ── TwiML: status callback ───────────────────────────────────────────────────
+router.post("/voice/twiml/status/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id)) return res.status(400).end();
+    const auth = await authenticateTwilioCallback(req, res, id);
+    if (!auth) return;
+    const body = req.body ?? {};
+    const status = String(body.CallStatus || "").toLowerCase();
+    const callDuration = body.CallDuration ? Number(body.CallDuration) : null;
+    const set: any = {};
+    if (status) set.status = status;
+    if (status === "in-progress") set.answeredAt = new Date();
+    if (status === "ringing" && !set.startedAt) set.startedAt = new Date();
+    if (status === "completed" || status === "failed" || status === "busy" || status === "no-answer" || status === "canceled") {
+      set.endedAt = new Date();
+      if (callDuration != null) set.durationSec = callDuration;
+    }
+    if (Object.keys(set).length) {
+      await db.update(recruiterCallsTable).set(set).where(eq(recruiterCallsTable.id, id));
+    }
+    res.status(204).end();
+  } catch (err: any) {
+    console.error("[voice] status callback failed:", err);
+    res.status(204).end(); // Always 2xx so Twilio doesn't retry forever.
+  }
+});
+
+// Only accept recording URLs that Twilio itself would issue. Without this an
+// attacker who somehow forged a signed callback (or a future signature
+// regression) could plant an attacker-controlled URL that we'd later fetch
+// with Twilio Basic auth — leaking the account credentials. Twilio recording
+// URLs are always under api.twilio.com.
+function isTrustedRecordingUrl(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && u.hostname === "api.twilio.com";
+  } catch { return false; }
+}
+
+// ── TwiML: recording-ready callback ──────────────────────────────────────────
+router.post("/voice/twiml/recording/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id)) return res.status(400).end();
+    const auth = await authenticateTwilioCallback(req, res, id);
+    if (!auth) return;
+    const body = req.body ?? {};
+    const rawUrl = body.RecordingUrl ? String(body.RecordingUrl) : "";
+    const recordingSid = body.RecordingSid ? String(body.RecordingSid) : null;
+    if (!rawUrl || !isTrustedRecordingUrl(rawUrl)) {
+      console.warn("[voice] Rejected untrusted RecordingUrl:", rawUrl.slice(0, 100));
+      return res.status(400).end();
+    }
+    await db.update(recruiterCallsTable)
+      .set({ recordingUrl: `${rawUrl}.mp3`, recordingSid })
+      .where(eq(recruiterCallsTable.id, id));
+    res.status(204).end();
+  } catch (err: any) {
+    console.error("[voice] recording callback failed:", err);
+    res.status(204).end();
+  }
+});
+
+// ── Recording proxy (Twilio recordings require Basic auth) ──────────────────
+// The browser <audio> tag can't supply Basic auth, so we proxy through here.
+router.get("/voice/recordings/:id.mp3", async (req, res) => {
+  if (!isAdminReq(req)) return res.status(403).end();
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id)) return res.status(400).end();
+    const [row] = await db.select({ url: recruiterCallsTable.recordingUrl })
+      .from(recruiterCallsTable).where(eq(recruiterCallsTable.id, id)).limit(1);
+    if (!row?.url) return res.status(404).end();
+    const { accountSid, authToken, apiKey, apiKeySecret } = await getTwilioCreds();
+    // Prefer authToken (account-level); fall back to API key pair.
+    const basic = Buffer.from(
+      `${accountSid}:${authToken || apiKeySecret}`,
+      "utf8",
+    ).toString("base64");
+    const upstream = await fetch(row.url, {
+      headers: { Authorization: `Basic ${basic}` },
+    });
+    if (!upstream.ok || !upstream.body) {
+      return res.status(upstream.status || 502).end();
+    }
+    res.setHeader("Content-Type", "audio/mpeg");
+    res.setHeader("Cache-Control", "no-store");
+    const ab = await upstream.arrayBuffer();
+    res.send(Buffer.from(ab));
+  } catch (err: any) {
+    console.error("[voice] recording proxy failed:", err);
+    res.status(500).end();
+  }
+});
+
+// ── Stats for the Calls page header ──────────────────────────────────────────
+router.get("/voice/stats", async (req, res) => {
+  if (!isAdminReq(req)) return res.status(403).json({ error: "Admin only" });
+  try {
+    const r = await db.execute(sql`
+      SELECT
+        COUNT(*)::int AS total,
+        COUNT(*) FILTER (WHERE created_at::date = CURRENT_DATE)::int AS today,
+        COALESCE(AVG(duration_sec)::int, 0) AS avg_duration_sec,
+        COUNT(*) FILTER (WHERE status = 'completed')::int AS completed,
+        COUNT(*) FILTER (WHERE recording_url IS NOT NULL)::int AS with_recording
+      FROM recruiter_calls
+    `);
+    const row = (r as any).rows?.[0] || (r as any)[0] || {};
+    res.json({
+      total: Number(row.total || 0),
+      today: Number(row.today || 0),
+      avgDurationSec: Number(row.avg_duration_sec || 0),
+      completed: Number(row.completed || 0),
+      withRecording: Number(row.with_recording || 0),
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message || "Failed to fetch stats" });
+  }
+});
+
+export default router;

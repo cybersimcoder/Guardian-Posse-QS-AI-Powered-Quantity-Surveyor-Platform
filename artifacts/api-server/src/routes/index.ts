@@ -74,6 +74,7 @@ import parseUniversalRouter from "./parse-universal";
 import recruitingRouter from "./recruiting";
 import recruitingPublicRouter from "./recruiting-public";
 import recruiterAgentRouter from "./recruiter-agent";
+import voiceRouter from "./voice";
 import regwatchRouter from "./regwatch";
 import mpsTimerRouter from "./mps-timer";
 
@@ -132,6 +133,13 @@ router.use(optionalAuth, recruitingRouter);
 // requireAdmin chained inside the router itself. Mounted at the top level
 // because the gate is enforced inside, not by mounting position.
 router.use(recruiterAgentRouter);
+
+// Outbound voice calls (Twilio + ElevenLabs). The TwiML status/recording
+// callback POSTs from Twilio are unauthenticated and the in-router handlers
+// only mutate the row whose `:id` is in the URL. The mutating POST /calls
+// route enforces admin server-side. `optionalAuth` runs so the admin email
+// is resolved from the Bearer token when present.
+router.use(optionalAuth, voiceRouter);
 
 // Kojie Tools public access gate — POST /api/kojie-gate/claim + GET /verify.
 // Must stay PUBLIC: it's the front door for anonymous visitors.

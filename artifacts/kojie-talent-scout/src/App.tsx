@@ -14,6 +14,7 @@ import Feedback from "@/pages/app/Feedback";
 import Finder from "@/pages/app/Finder";
 import Pipeline from "@/pages/app/Pipeline";
 import Scorecard from "@/pages/app/Scorecard";
+import Calls from "@/pages/app/Calls";
 import { useSession, clearSession } from "@/lib/auth";
 
 const queryClient = new QueryClient();
@@ -53,6 +54,7 @@ function Router() {
       <Route path="/app/finder">{() => <Protected><Finder /></Protected>}</Route>
       <Route path="/app/pipeline">{() => <Protected><Pipeline /></Protected>}</Route>
       <Route path="/app/scorecard">{() => <Protected><Scorecard /></Protected>}</Route>
+      <Route path="/app/calls">{() => <Protected><Calls /></Protected>}</Route>
       <Route component={NotFound} />
     </Switch>
   );
