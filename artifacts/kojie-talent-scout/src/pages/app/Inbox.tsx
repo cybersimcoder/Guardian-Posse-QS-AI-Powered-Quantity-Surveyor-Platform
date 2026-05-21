@@ -7,8 +7,10 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import {
   Inbox as InboxIcon, Loader2, Send, AlertCircle, MessageSquare, CheckCircle2, RefreshCw, MailX, Sparkles,
+  Mail, Linkedin, MapPin, Building2, Target, Tag, FileText, ExternalLink,
 } from "lucide-react";
-import { listMessages, approveAndSend, revealSequenceEmails, type ScoutMessage } from "@/lib/api";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { listMessages, approveAndSend, revealSequenceEmails, getMessageBrief, type ScoutMessage, type ProspectBrief } from "@/lib/api";
 
 // Inbox model:
 //   • Pending — drafts the agent wrote that need recruiter approval.
@@ -51,12 +53,13 @@ function StatusPill({ status }: { status: ScoutMessage["status"] }) {
 }
 
 function MessageCard({
-  msg, onApprove, isApproving, highlighted,
+  msg, onApprove, isApproving, highlighted, onSelect,
 }: {
   msg: ScoutMessage;
   onApprove?: () => void;
   isApproving?: boolean;
   highlighted?: boolean;
+  onSelect?: (id: number) => void;
 }) {
   const candidate = msg.contactFullName ?? "Unknown candidate";
   const company = msg.contactCompanyName ?? "—";
@@ -67,10 +70,26 @@ function MessageCard({
   const bodyPreview = msg.bodyMd.length > 360
     ? msg.bodyMd.slice(0, 360) + "…"
     : msg.bodyMd;
+  // When clickable, expose button semantics + Enter/Space keyboard activation
+  // so screen-reader and keyboard users can open the prospect drawer the
+  // same way mouse users can.
+  const clickProps = onSelect ? {
+    role: "button" as const,
+    tabIndex: 0,
+    onClick: () => onSelect(msg.id),
+    onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onSelect(msg.id);
+      }
+    },
+    "aria-label": `Open prospect detail for ${candidate}`,
+  } : {};
   return (
     <div
       data-message-id={msg.id}
-      className={`rounded-xl border bg-card p-4 transition-colors ${highlighted ? "border-primary ring-2 ring-primary/30" : "border-border"}`}
+      {...clickProps}
+      className={`rounded-xl border bg-card p-4 transition-colors ${onSelect ? "cursor-pointer hover:border-primary/50 hover:bg-card/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50" : ""} ${highlighted ? "border-primary ring-2 ring-primary/30" : "border-border"}`}
     >
       <div className="flex items-start justify-between gap-3 mb-2">
         <div className="min-w-0">
@@ -109,7 +128,7 @@ function MessageCard({
           )}
           <Button
             size="sm"
-            onClick={onApprove}
+            onClick={(e) => { e.stopPropagation(); onApprove?.(); }}
             disabled={isApproving || !msg.contactEmail}
             className="gap-1.5"
           >
@@ -121,6 +140,189 @@ function MessageCard({
         </div>
       )}
     </div>
+  );
+}
+
+// Prospect detail drawer — opens when a recruiter clicks a MessageCard.
+// Shows the full contact card, the scout brief, and the "why chosen" tag
+// breakdown (matched tags + learned weights) so the operator can sanity-check
+// the agent's reasoning BEFORE approving outreach. Approve & Send is still
+// available in the footer so the drawer is a strict superset of the card UI.
+function ProspectDetailDialog({
+  messageId, open, onClose, onApprove, isApproving,
+}: {
+  messageId: number | null;
+  open: boolean;
+  onClose: () => void;
+  onApprove: (id: number) => void;
+  isApproving: boolean;
+}) {
+  const briefQ = useQuery({
+    queryKey: ["message-brief", messageId],
+    queryFn: () => getMessageBrief(messageId!),
+    enabled: open && messageId !== null,
+  });
+  const data = briefQ.data;
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>
+            {data?.contact?.fullName ?? "Prospect detail"}
+          </DialogTitle>
+          <DialogDescription>
+            {data?.contact?.title ?? "—"}{data?.contact?.companyName ? ` · ${data.contact.companyName}` : ""}
+          </DialogDescription>
+        </DialogHeader>
+
+        {briefQ.isLoading && (
+          <div className="py-12 text-center text-sm text-muted-foreground">
+            <Loader2 className="w-5 h-5 animate-spin inline mr-2" />Loading prospect…
+          </div>
+        )}
+
+        {briefQ.error && (
+          <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive flex gap-3">
+            <AlertCircle className="w-5 h-5 mt-0.5 shrink-0" />
+            <div>
+              <div className="font-medium">Could not load prospect</div>
+              <div className="text-xs mt-1 font-mono">{(briefQ.error as Error).message}</div>
+            </div>
+          </div>
+        )}
+
+        {data && (
+          <div className="space-y-5">
+            {/* Contact info card */}
+            <section className="rounded-lg border border-border bg-card/40 p-4 space-y-2">
+              <h4 className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
+                <Building2 className="w-3.5 h-3.5" /> Contact
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                {data.contact?.email ? (
+                  <div className="flex items-center gap-2">
+                    <Mail className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                    <a href={`mailto:${data.contact.email}`} className="truncate hover:underline">{data.contact.email}</a>
+                    {data.contact.emailConfidence !== null && (
+                      <span className="text-[10px] font-mono text-muted-foreground">({data.contact.emailConfidence}%)</span>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2 text-destructive text-xs">
+                    <MailX className="w-3.5 h-3.5" /> no email on file
+                  </div>
+                )}
+                {data.contact?.linkedinUrl && (
+                  <div className="flex items-center gap-2">
+                    <Linkedin className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                    <a href={data.contact.linkedinUrl} target="_blank" rel="noopener noreferrer" className="truncate hover:underline inline-flex items-center gap-1">
+                      LinkedIn <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                )}
+                {data.contact?.location && (
+                  <div className="flex items-center gap-2">
+                    <MapPin className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                    <span className="truncate">{data.contact.location}</span>
+                  </div>
+                )}
+                {data.contact?.source && (
+                  <div className="text-[11px] text-muted-foreground font-mono">
+                    source: {data.contact.source}
+                  </div>
+                )}
+              </div>
+              {data.contact?.headline && (
+                <p className="text-xs text-muted-foreground italic pt-2 border-t border-border/40">
+                  "{data.contact.headline}"
+                </p>
+              )}
+            </section>
+
+            {/* Why-chosen / scoring breakdown */}
+            <section className="rounded-lg border border-border bg-card/40 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <Target className="w-3.5 h-3.5" /> Why this prospect was chosen
+                </h4>
+                <div className="text-[11px] font-mono text-muted-foreground">
+                  BEM score <span className="text-foreground">{data.scoring.liveScore.toFixed(2)}</span>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {data.scoring.matchedCount} of {data.scoring.scoutTagCount} scout signals matched against {data.scoring.candidateTagCount} candidate signals.
+                {data.scoring.storedScore !== null && data.scoring.storedScore !== data.scoring.liveScore && (
+                  <span className="ml-1 italic">(scored {data.scoring.storedScore.toFixed(2)} at draft time — weights have since been retrained)</span>
+                )}
+              </p>
+              {data.scoring.matchedTags.length === 0 ? (
+                <p className="text-xs text-muted-foreground italic">No tag overlap — this draft was likely created by the deterministic fallback template.</p>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {data.scoring.matchedTags.slice(0, 30).map((m) => (
+                    <span
+                      key={m.tag}
+                      className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] font-mono"
+                      title={`learned weight: ${m.weight.toFixed(2)}`}
+                    >
+                      <Tag className="w-2.5 h-2.5" />
+                      {m.tag}
+                      <span className="text-muted-foreground/80">{m.weight.toFixed(1)}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* Scout brief excerpt */}
+            {data.scout && (
+              <section className="rounded-lg border border-border bg-card/40 p-4 space-y-2">
+                <h4 className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5" /> Scout brief — {data.scout.name}
+                </h4>
+                <div className="text-xs text-muted-foreground font-medium">{data.scout.roleTitle}</div>
+                <p className="text-sm whitespace-pre-wrap leading-relaxed line-clamp-6">{data.scout.brief}</p>
+              </section>
+            )}
+
+            {/* Draft body */}
+            <section className="rounded-lg border border-border bg-card/40 p-4 space-y-2">
+              <h4 className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <MessageSquare className="w-3.5 h-3.5" /> Draft outreach
+              </h4>
+              <div className="text-sm font-medium">{data.message.subject}</div>
+              <div className="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed">
+                {data.message.bodyMd}
+              </div>
+            </section>
+
+            {/* Footer CTA — only for drafts with a deliverable address */}
+            {data.message.status === "draft" && (
+              <div className="flex items-center justify-end gap-2 pt-1">
+                {!data.contact?.email && (
+                  <span className="text-[11px] text-destructive font-mono mr-auto inline-flex items-center gap-1">
+                    <MailX className="w-3 h-3" /> reveal email before sending
+                  </span>
+                )}
+                <Button variant="outline" size="sm" onClick={onClose}>Close</Button>
+                <Button
+                  size="sm"
+                  onClick={() => onApprove(data.message.id)}
+                  disabled={isApproving || !data.contact?.email}
+                  className="gap-1.5"
+                >
+                  {isApproving
+                    ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    : <Send className="w-3.5 h-3.5" />}
+                  Approve & Send
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -140,6 +342,7 @@ export default function Inbox() {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [approvingId, setApprovingId] = useState<number | null>(null);
+  const [selectedMessageId, setSelectedMessageId] = useState<number | null>(null);
 
   // Deep-link support: /app/inbox?scoutId=N&messageId=M — Scouts page links
   // here with the scout filter pre-applied so recruiters land directly on
@@ -383,6 +586,7 @@ export default function Inbox() {
                   onApprove={() => approve.mutate(m.id)}
                   isApproving={approvingId === m.id}
                   highlighted={highlightMessageId === String(m.id)}
+                  onSelect={setSelectedMessageId}
                 />
               ))
             )}
@@ -396,7 +600,7 @@ export default function Inbox() {
                 body="Approve a draft to send it. Outbound emails appear here with delivery status and reply state."
               />
             ) : (
-              sent.map((m) => <MessageCard key={m.id} msg={m} highlighted={highlightMessageId === String(m.id)} />)
+              sent.map((m) => <MessageCard key={m.id} msg={m} highlighted={highlightMessageId === String(m.id)} onSelect={setSelectedMessageId} />)
             )}
           </TabsContent>
 
@@ -408,11 +612,23 @@ export default function Inbox() {
                 body="When a candidate replies to an outbound email, the Gmail inbox poller picks it up within 5 minutes and surfaces it here — and advances the pipeline stage to 'replied'."
               />
             ) : (
-              replies.map((m) => <MessageCard key={m.id} msg={m} highlighted={highlightMessageId === String(m.id)} />)
+              replies.map((m) => <MessageCard key={m.id} msg={m} highlighted={highlightMessageId === String(m.id)} onSelect={setSelectedMessageId} />)
             )}
           </TabsContent>
         </Tabs>
       )}
+
+      <ProspectDetailDialog
+        messageId={selectedMessageId}
+        open={selectedMessageId !== null}
+        onClose={() => setSelectedMessageId(null)}
+        onApprove={(id) => {
+          approve.mutate(id, {
+            onSuccess: () => setSelectedMessageId(null),
+          });
+        }}
+        isApproving={approve.isPending}
+      />
     </AppLayout>
   );
 }

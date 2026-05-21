@@ -14,7 +14,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   X, Star, StarOff, Trash2, GitCompareArrows, Pencil, Check,
   Send, Sparkles, AlertCircle, ArrowRight, Calendar, Users, Link2, Activity,
-  FolderPlus, Loader2,
+  FolderPlus, FolderOpen, Loader2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,8 @@ export function SavedSchedulesPanel({
   currentId,
   refreshKey,
   projectId,
+  initialFromId,
+  initialToId,
   onCompare,
   onAsk,
   onDeleted,
@@ -60,6 +62,10 @@ export function SavedSchedulesPanel({
   refreshKey?: number;
   /** When set, the list is scoped to schedules attached to this project. */
   projectId?: number | string | null;
+  /** Seed the compare picker when the page is opened with ?from=…&to=… in
+   *  the URL so the dropdowns reflect the reopened diff. */
+  initialFromId?: string | null;
+  initialToId?: string | null;
   onCompare: (fromId: string, toId: string) => void;
   onAsk:     (snapshotId: string, compareWithId?: string | null) => void;
   onDeleted?: (id: string) => void;
@@ -70,8 +76,8 @@ export function SavedSchedulesPanel({
   const [snaps, setSnaps]   = useState<ScheduleSnapshotMeta[]>([]);
   const [loading, setLoad]  = useState(false);
   const [error, setError]   = useState("");
-  const [fromId, setFrom]   = useState<string>("");
-  const [toId, setTo]       = useState<string>("");
+  const [fromId, setFrom]   = useState<string>(initialFromId ?? "");
+  const [toId, setTo]       = useState<string>(initialToId ?? "");
   const [editingId, setEdit] = useState<string | null>(null);
   const [editingLabel, setEditLabel] = useState("");
   // "Create project from snapshot" modal state — null = closed, else the
@@ -136,6 +142,25 @@ export function SavedSchedulesPanel({
     if (snaps.length > 0 && !toId)   setTo(currentId ?? snaps[0].id);
     if (snaps.length > 1 && !fromId) setFrom(snaps.find(s => s.id !== (currentId ?? snaps[0].id))?.id ?? snaps[1].id);
   }, [snaps, currentId]);  // eslint-disable-line
+
+  // URL → picker sync: when the parent page's URL changes (browser back/
+  // forward, or shareable link reopened) the picker must follow. Also
+  // discard IDs that don't exist in the loaded snapshot list so a stale
+  // URL can't fire a compare request against deleted snapshots.
+  useEffect(() => {
+    if (initialFromId !== undefined && initialFromId !== null && initialFromId !== fromId) {
+      setFrom(initialFromId);
+    }
+    if (initialToId !== undefined && initialToId !== null && initialToId !== toId) {
+      setTo(initialToId);
+    }
+  }, [initialFromId, initialToId]);  // eslint-disable-line
+  useEffect(() => {
+    if (snaps.length === 0) return;
+    const ids = new Set(snaps.map(s => s.id));
+    if (fromId && !ids.has(fromId)) setFrom("");
+    if (toId   && !ids.has(toId))   setTo("");
+  }, [snaps]);  // eslint-disable-line
 
   async function patchSnap(id: string, patch: { label?: string; isBaseline?: boolean }) {
     try {
@@ -228,6 +253,16 @@ export function SavedSchedulesPanel({
                       </td>
                       <td className="p-2.5 text-right">
                         <div className="inline-flex items-center gap-2">
+                          {/* Open = reload this snapshot into the page (URL
+                              gains ?ask=<id> so the view is bookmarkable and
+                              survives navigation away). */}
+                          <button
+                            onClick={() => onAsk(s.id, null)}
+                            className="text-muted-foreground hover:text-primary"
+                            title="Open this snapshot"
+                          >
+                            <FolderOpen className="w-3.5 h-3.5" />
+                          </button>
                           {/* Only "global" snapshots (not yet tied to a project)
                               can be promoted into a brand-new project. */}
                           {s.projectId == null && (

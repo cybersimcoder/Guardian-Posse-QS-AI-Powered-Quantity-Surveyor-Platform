@@ -185,6 +185,55 @@ export async function approveAndSend(messageId: number, edits?: { subject?: stri
   return jsonFetch(`recruiter/messages/${messageId}/approve-and-send`, { method: "POST", body: JSON.stringify(edits ?? {}) });
 }
 
+// Prospect detail brief — contact info + "why chosen" matched-tag breakdown.
+// Powers the Inbox detail drawer that opens when a recruiter clicks a card.
+export interface ProspectBrief {
+  message: {
+    id: number;
+    sequenceId: number;
+    contactId: number;
+    subject: string;
+    bodyMd: string;
+    status: ScoutMessageStatus;
+    candidateScore: number | null;
+    sentAt: string | null;
+    createdAt: string;
+  };
+  contact: {
+    id: number;
+    fullName: string;
+    firstName: string | null;
+    lastName: string | null;
+    title: string | null;
+    email: string | null;
+    emailConfidence: number | null;
+    linkedinUrl: string | null;
+    companyName: string | null;
+    location: string | null;
+    source: string | null;
+    headline: string | null;
+    summary: string | null;
+  } | null;
+  scout: {
+    id: number;
+    name: string;
+    roleTitle: string;
+    brief: string;
+    requirements: string | null;
+  } | null;
+  scoring: {
+    matchedTags: { tag: string; weight: number }[];
+    matchedCount: number;
+    candidateTagCount: number;
+    scoutTagCount: number;
+    liveScore: number;
+    storedScore: number | null;
+  };
+}
+export async function getMessageBrief(messageId: number): Promise<ProspectBrief> {
+  return jsonFetch(`recruiter/messages/${messageId}/brief`);
+}
+
 export interface RevealEmailsResult {
   checked: number;
   revealed: number;

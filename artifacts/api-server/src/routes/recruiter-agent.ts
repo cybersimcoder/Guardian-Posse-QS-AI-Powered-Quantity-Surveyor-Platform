@@ -924,6 +924,105 @@ router.get("/recruiter/messages", handle(async (req: Request, res: Response) => 
   res.json({ messages: rows });
 }));
 
+// ── Prospect brief: contact + why-chosen for a single draft ────────────────
+//
+// Powers the Inbox prospect-detail drawer. The matched-tag breakdown here is
+// a CURRENT-state recompute, not a replay of what was scored at draft time:
+// we re-derive candidate tags from the contact row's enrichment payload and
+// intersect them with the scout's *current* tag set + weights. If either
+// the enrichment row or the scout's weights have changed since the draft
+// was written, this view shows the new reasoning, not the historical one.
+// `storedScore` is surfaced alongside `liveScore` so the UI can flag drift.
+router.get("/recruiter/messages/:id/brief", handle(async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) { res.status(400).json({ error: "Bad message id" }); return; }
+  const [row] = await db
+    .select({
+      msg: recruiterMessagesTable,
+      contact: recruitingContactsTable,
+      seq: recruiterSequencesTable,
+    })
+    .from(recruiterMessagesTable)
+    .leftJoin(recruitingContactsTable, eq(recruitingContactsTable.id, recruiterMessagesTable.contactId))
+    .leftJoin(recruiterSequencesTable, eq(recruiterSequencesTable.id, recruiterMessagesTable.sequenceId))
+    .where(eq(recruiterMessagesTable.id, id))
+    .limit(1);
+  if (!row || !row.msg) { res.status(404).json({ error: "Not found" }); return; }
+
+  const contact = row.contact;
+  const seq = row.seq;
+  const seqTags = seq ? asTagList(seq.tagsJson) : [];
+  const weights = seq ? asWeightMap(seq.weightsJson) : {};
+  const seqTagSet = new Set(seqTags.map((t) => t.toLowerCase()));
+
+  // Reconstruct candidate tags from the enrichment payload. Mirror the
+  // exact shape used at scoring time (recruiter-agent.ts line 702) so the
+  // brief is faithful to how this draft was actually scored.
+  const enrich = (contact?.enrichmentRaw ?? {}) as any;
+  const cTags = contact
+    ? profileToTags({
+        title: enrich.title ?? contact.title ?? null,
+        headline: enrich.headline ?? null,
+        skills: Array.isArray(enrich.skills) ? enrich.skills : null,
+        summary: enrich.summary ?? null,
+        companyName: enrich.organization?.name ?? contact.companyName ?? null,
+      })
+    : [];
+
+  // Matched tags = candidate ∩ scout, each annotated with its learned
+  // weight (or DEFAULT_WEIGHT=1.0 if untrained). Sorted by contribution
+  // descending so the top "why chosen" reasons render first.
+  const matched = cTags
+    .filter((t) => seqTagSet.has(t.toLowerCase()))
+    .map((tag) => ({ tag, weight: typeof weights[tag] === "number" ? weights[tag]! : 1.0 }))
+    .sort((a, b) => b.weight - a.weight);
+  const liveScore = matched.reduce((s, m) => s + m.weight, 0);
+
+  res.json({
+    message: {
+      id: row.msg.id,
+      sequenceId: row.msg.sequenceId,
+      contactId: row.msg.contactId,
+      subject: row.msg.subject,
+      bodyMd: row.msg.bodyMd,
+      status: row.msg.status,
+      candidateScore: row.msg.candidateScore,
+      sentAt: row.msg.sentAt,
+      createdAt: row.msg.createdAt,
+    },
+    contact: contact ? {
+      id: contact.id,
+      fullName: contact.fullName,
+      firstName: contact.firstName,
+      lastName: contact.lastName,
+      title: contact.title,
+      email: contact.email,
+      emailConfidence: contact.emailConfidence,
+      linkedinUrl: contact.linkedinUrl,
+      companyName: contact.companyName,
+      location: contact.location,
+      source: contact.source,
+      headline: enrich.headline ?? null,
+      summary: enrich.summary ?? null,
+    } : null,
+    scout: seq ? {
+      id: seq.id,
+      name: seq.name,
+      roleTitle: seq.roleTitle,
+      brief: seq.brief,
+      requirements: seq.requirements,
+    } : null,
+    scoring: {
+      matchedTags: matched,
+      matchedCount: matched.length,
+      candidateTagCount: cTags.length,
+      scoutTagCount: seqTags.length,
+      liveScore: Math.round(liveScore * 100) / 100,
+      storedScore: row.msg.candidateScore !== null ? row.msg.candidateScore / 100 : null,
+    },
+  });
+}));
+
 // ── Apollo email-reveal for emailless drafts ───────────────────────────────
 //
 // Apollo's people-search endpoint returns names + LinkedIn but withholds

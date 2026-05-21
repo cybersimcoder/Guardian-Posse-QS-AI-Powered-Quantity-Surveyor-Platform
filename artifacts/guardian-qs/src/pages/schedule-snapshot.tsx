@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
+import { useSearch, useLocation } from "wouter";
 import {
   Upload, FileCode2, AlertTriangle, CheckCircle2, Clock, Activity,
   Calendar, GitBranch, ChevronDown, ChevronUp, Search, Filter,
@@ -608,8 +609,45 @@ export default function ScheduleSnapshot() {
   // intelligence panels.
   const snapshotId: string | null = result?.scheduleSnapshotId ?? null;
   const [drilldownCode, setDrilldownCode] = useState<string | null>(null);
-  const [diff, setDiff] = useState<{ fromId: string; toId: string } | null>(null);
-  const [chat, setChat] = useState<{ snapshotId: string; compareWithId: string | null } | null>(null);
+
+  // Compare-picker and chat selection are persisted to the URL so leaving
+  // the page and coming back (or sharing the link) reopens the same diff or
+  // standalone snapshot view. URL is the single source of truth — we keep
+  // `diff`/`chat` derived from it via useMemo rather than holding parallel
+  // local state that could drift out of sync.
+  const search = useSearch();
+  const [, navigate] = useLocation();
+  const urlParams = useMemo(() => new URLSearchParams(search), [search]);
+  const urlFrom = urlParams.get("from");
+  const urlTo   = urlParams.get("to");
+  const urlAsk  = urlParams.get("ask");
+  const urlWith = urlParams.get("with");
+  const diff  = (urlFrom && urlTo && urlFrom !== urlTo) ? { fromId: urlFrom, toId: urlTo } : null;
+  const chat  = urlAsk ? { snapshotId: urlAsk, compareWithId: urlWith || null } : null;
+
+  // Push (not replace) so each Open/Compare/Close lands in browser history.
+  // Pressing Back then closes the overlay — the natural expectation for any
+  // panel-style UI that's already URL-addressable.
+  const setDiff = useCallback((d: { fromId: string; toId: string } | null) => {
+    const p = new URLSearchParams(search);
+    p.delete("ask"); p.delete("with");
+    if (d) { p.set("from", d.fromId); p.set("to", d.toId); }
+    else   { p.delete("from"); p.delete("to"); }
+    const qs = p.toString();
+    navigate(qs ? `?${qs}` : "/schedule-snapshot");
+  }, [search, navigate]);
+
+  const setChat = useCallback((c: { snapshotId: string; compareWithId: string | null } | null) => {
+    const p = new URLSearchParams(search);
+    p.delete("from"); p.delete("to");
+    if (c) {
+      p.set("ask", c.snapshotId);
+      if (c.compareWithId) p.set("with", c.compareWithId); else p.delete("with");
+    } else { p.delete("ask"); p.delete("with"); }
+    const qs = p.toString();
+    navigate(qs ? `?${qs}` : "/schedule-snapshot");
+  }, [search, navigate]);
+
   const [refreshKey, setRefreshKey] = useState(0);
 
   const processFiles = useCallback(async (files: File[]) => {
@@ -796,8 +834,10 @@ export default function ScheduleSnapshot() {
       <SavedSchedulesPanel
         currentId={snapshotId}
         refreshKey={refreshKey}
-        onCompare={(fromId, toId) => { setDiff({ fromId, toId }); setChat(null); }}
-        onAsk={(sid, cid) => { if (sid) { setChat({ snapshotId: sid, compareWithId: cid ?? null }); setDiff(null); } }}
+        initialFromId={urlFrom}
+        initialToId={urlTo}
+        onCompare={(fromId, toId) => setDiff({ fromId, toId })}
+        onAsk={(sid, cid) => { if (sid) setChat({ snapshotId: sid, compareWithId: cid ?? null }); }}
         onDeleted={(id) => { if (id === snapshotId) { setResult(null); setFilename(""); } }}
         onProjectCreated={(newProjectId) => { window.location.href = `/projects/${newProjectId}`; }}
       />
