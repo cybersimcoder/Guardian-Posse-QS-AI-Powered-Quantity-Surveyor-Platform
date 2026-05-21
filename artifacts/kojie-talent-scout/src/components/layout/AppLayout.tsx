@@ -86,15 +86,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
       <main className="flex-1 overflow-y-auto relative">
-        {/* Brand-teal splash decoration — mirrors the marketing-page hero so
-            the logged-in workspace feels visually continuous instead of a
-            stark "app" surface. Two soft radial blurs (top-right + bottom-
-            left) keep the cards readable while adding color. Fixed so it
-            sits behind every page rendered through AppLayout without each
-            page needing its own background. */}
+        {/* Brand-teal splash decoration — centered lighting pattern. One
+            large outer halo for ambient color across the whole canvas, plus a
+            tighter inner hotspot so the eye reads a defined light source in
+            the middle of the workspace instead of a flat wash. Bumped from
+            primary/15+/10 corners to primary/30+/25 centered so the green
+            actually reads against the dark background. Fixed positioning
+            keeps it behind every AppLayout page without per-page wiring. */}
         <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden -z-0">
-          <div className="absolute -top-32 -right-32 w-[600px] h-[600px] bg-primary/15 blur-[140px] rounded-full" />
-          <div className="absolute -bottom-40 -left-32 w-[500px] h-[500px] bg-primary/10 blur-[120px] rounded-full" />
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[1200px] h-[1200px] bg-primary/25 blur-[180px] rounded-full" />
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/30 blur-[120px] rounded-full" />
         </div>
         <div className="p-8 max-w-5xl mx-auto relative z-10">
           {children}

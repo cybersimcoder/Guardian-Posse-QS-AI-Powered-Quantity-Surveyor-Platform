@@ -7,7 +7,15 @@ import {
   inpStyle, selStyle, btnPrimary, btnSecondary,
 } from "@/lib/jobsShared";
 
-const STAGES = ["new", "contacted", "qualified", "interview", "offer", "hired", "rejected"];
+// Order matches the server's monotonic-stage guard in recruiter-agent.ts.
+// `replied` was missing here, so rows flipped by the mail-scheduler when an
+// inbound reply landed had no column to render in and disappeared from the UI.
+const STAGES = ["new", "contacted", "replied", "qualified", "interview", "offer", "hired", "rejected"];
+
+// Server flips stages in the background (recruiter-mail-scheduler every 5m,
+// follow-up sequencer every 24h). Without a poll the board only updates on
+// manual reload, which is exactly what the user reported.
+const POLL_MS = 15_000;
 
 function relTime(iso: string | Date | null | undefined): string {
   if (!iso) return "";
@@ -54,7 +62,18 @@ function Pipeline() {
     fetch(`${API_BASE}/api/recruiting/pipeline`, { headers: apiHeaders() }).then((r) => r.json()).then((d) => setRows(Array.isArray(d) ? d : [])).catch(() => {});
     fetch(`${API_BASE}/api/recruiting/contacts`, { headers: apiHeaders() }).then((r) => r.json()).then((d) => setContacts(Array.isArray(d) ? d : [])).catch(() => {});
   };
-  useEffect(() => { reload(); }, []);
+  useEffect(() => {
+    reload();
+    const id = window.setInterval(reload, POLL_MS);
+    // Also refresh whenever the tab regains focus — common case is the user
+    // approves a draft in another tab and switches back expecting fresh data.
+    const onVis = () => { if (document.visibilityState === "visible") reload(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, []);
 
   const grouped: Record<string, any[]> = Object.fromEntries(STAGES.map((s) => [s, []]));
   rows.forEach((r) => { (grouped[r.stage] || (grouped[r.stage] = [])).push(r); });
