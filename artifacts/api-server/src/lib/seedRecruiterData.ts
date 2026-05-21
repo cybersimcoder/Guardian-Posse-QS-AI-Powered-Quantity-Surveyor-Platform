@@ -75,7 +75,7 @@ const EXAMPLE_NUCLEAR_SCOUTS: Array<{
   requirements: string;
 }> = [
   {
-    name: "Example · Senior Health Physicist (DOE EM)",
+    name: "Senior Health Physicist (DOE EM)",
     roleTitle: "Senior Health Physicist",
     brief:
       "Sourcing a Senior Health Physicist to lead radiation-protection " +
@@ -95,7 +95,7 @@ const EXAMPLE_NUCLEAR_SCOUTS: Array<{
       "Pantex / Y-12 / WIPP.",
   },
   {
-    name: "Example · Safety Basis Analyst (DSA / TSR)",
+    name: "Safety Basis Analyst (DSA / TSR)",
     roleTitle: "Safety Basis Analyst",
     brief:
       "Sourcing a Safety Basis Analyst to author and maintain Documented " +
@@ -116,7 +116,7 @@ const EXAMPLE_NUCLEAR_SCOUTS: Array<{
       "plus.",
   },
   {
-    name: "Example · Radiation Control Technician — Lead",
+    name: "Radiation Control Technician — Lead",
     roleTitle: "Radiation Control Technician (Lead)",
     brief:
       "Sourcing a Lead Radiation Control Technician (Lead RCT) for " +
@@ -134,7 +134,7 @@ const EXAMPLE_NUCLEAR_SCOUTS: Array<{
       "Y-12, Pantex, Portsmouth/Paducah, WIPP · US person.",
   },
   {
-    name: "Example · TRU Waste Certification Specialist (WIPP)",
+    name: "TRU Waste Certification Specialist (WIPP)",
     roleTitle: "TRU Waste Certification Specialist",
     brief:
       "Sourcing a TRU Waste Certification Specialist to certify " +
@@ -152,7 +152,7 @@ const EXAMPLE_NUCLEAR_SCOUTS: Array<{
       "DOT 49 CFR 173 Subpart I familiarity · DOE Q clearance eligible.",
   },
   {
-    name: "Example · Nuclear Materials Specialist (MC&A)",
+    name: "Nuclear Materials Specialist (MC&A)",
     roleTitle: "Nuclear Materials Specialist",
     brief:
       "Sourcing a Nuclear Materials Control & Accountability (MC&A) " +
@@ -172,7 +172,7 @@ const EXAMPLE_NUCLEAR_SCOUTS: Array<{
       "(Pantex, Y-12, SRS, Idaho, Hanford).",
   },
   {
-    name: "Example · Environmental Project Engineer (CERCLA / RCRA)",
+    name: "Environmental Project Engineer (CERCLA / RCRA)",
     roleTitle: "Environmental Project Engineer",
     brief:
       "Sourcing an Environmental Project Engineer for soil and " +
@@ -191,7 +191,7 @@ const EXAMPLE_NUCLEAR_SCOUTS: Array<{
       "Portsmouth, Paducah) · PE preferred.",
   },
   {
-    name: "Example · Industrial Hygiene & Safety Professional (Nuclear)",
+    name: "Industrial Hygiene & Safety Professional (Nuclear)",
     roleTitle: "Industrial Hygiene & Safety Professional",
     brief:
       "Sourcing an Industrial Hygiene & Safety Professional for a DOE " +
@@ -210,7 +210,7 @@ const EXAMPLE_NUCLEAR_SCOUTS: Array<{
       "SRS, Pantex).",
   },
   {
-    name: "Example · D&D Construction Manager (Nuclear Demolition)",
+    name: "D&D Construction Manager (Nuclear Demolition)",
     roleTitle: "D&D Construction Manager",
     brief:
       "Sourcing a Construction Manager to lead deactivation, " +
@@ -231,7 +231,7 @@ const EXAMPLE_NUCLEAR_SCOUTS: Array<{
       "K-25, Idaho · PMP or equivalent preferred · US person.",
   },
   {
-    name: "Example · Criticality Safety Engineer (CSE)",
+    name: "Criticality Safety Engineer (CSE)",
     roleTitle: "Criticality Safety Engineer",
     brief:
       "Sourcing a Criticality Safety Engineer (CSE) for a Category I/II " +
@@ -249,7 +249,7 @@ const EXAMPLE_NUCLEAR_SCOUTS: Array<{
       "eligible.",
   },
   {
-    name: "Example · NQA-1 Quality Assurance Engineer",
+    name: "NQA-1 Quality Assurance Engineer",
     roleTitle: "Nuclear Quality Assurance Engineer",
     brief:
       "Sourcing a Quality Assurance Engineer to own the NQA-1-2008/1a-2009 " +
@@ -266,7 +266,7 @@ const EXAMPLE_NUCLEAR_SCOUTS: Array<{
       "ASQ CQE / CQA · DOE site experience.",
   },
   {
-    name: "Example · Decommissioning Engineer (Reactor / Facility)",
+    name: "Decommissioning Engineer (Reactor / Facility)",
     roleTitle: "Decommissioning Engineer",
     brief:
       "Sourcing a Decommissioning Engineer to develop end-state " +
@@ -285,7 +285,7 @@ const EXAMPLE_NUCLEAR_SCOUTS: Array<{
       "PE preferred · DOE Q clearance eligible.",
   },
   {
-    name: "Example · Conduct of Operations Coordinator",
+    name: "Conduct of Operations Coordinator",
     roleTitle: "Conduct of Operations Coordinator",
     brief:
       "Sourcing a Conduct of Operations (ConOps) Coordinator for a " +
@@ -302,7 +302,7 @@ const EXAMPLE_NUCLEAR_SCOUTS: Array<{
       "plus · ORR / MSA experience · DOE Q clearance eligible.",
   },
   {
-    name: "Example · Mechanical Engineer (Glovebox / Hot Cell Design)",
+    name: "Mechanical Engineer (Glovebox / Hot Cell Design)",
     roleTitle: "Mechanical Engineer",
     brief:
       "Sourcing a Mechanical Engineer to design and modify " +
@@ -321,7 +321,7 @@ const EXAMPLE_NUCLEAR_SCOUTS: Array<{
       "DOE Q clearance eligible.",
   },
   {
-    name: "Example · Senior Cost Estimator (Nuclear / D&D)",
+    name: "Senior Cost Estimator (Nuclear / D&D)",
     roleTitle: "Senior Cost Estimator",
     brief:
       "Sourcing a Senior Cost Estimator to develop bottom-up and " +

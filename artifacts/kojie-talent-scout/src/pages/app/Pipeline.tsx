@@ -180,7 +180,7 @@ function Pipeline() {
                 if (row && row.stage !== stage) setStage(id, stage);
               }}
               style={{
-                background: isDropTarget ? "#00c8a008" : card,
+                background: isDropTarget ? "#2da58a08" : card,
                 border: `1px solid ${isDropTarget ? teal : border}`,
                 borderRadius: 12, padding: 12, minHeight: 200,
                 transition: "border-color 120ms, background 120ms",

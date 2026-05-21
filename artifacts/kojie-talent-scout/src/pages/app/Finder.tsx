@@ -311,7 +311,7 @@ function LeadFinder() {
           {mode === "apollo-search" && (() => {
             const obfCount = results.filter((p: any) => p.lastNameObfuscated && p.firstName).length;
             return (
-              <div style={{ padding: "10px 12px", borderRadius: 8, background: "#00c8a012", border: "1px solid #00c8a033", color: muted, fontSize: 11.5, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+              <div style={{ padding: "10px 12px", borderRadius: 8, background: "#2da58a12", border: "1px solid #2da58a33", color: muted, fontSize: 11.5, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
                 <span style={{ flex: 1, minWidth: 240 }}>
                   Apollo Search returns discovery records — last names obfuscated, contact details hidden. Use the bulk reveal button or switch to <strong>Apollo · match person</strong> / <strong>Hunter · find email</strong>.
                 </span>

@@ -47,7 +47,7 @@
   --clr-warning:        #ffd43b;
   --clr-warning-bg:     rgba(255,212,59,.08);
   --clr-warning-border: rgba(255,212,59,.30);
-  --clr-ok:             #00c8a0;
+  --clr-ok:             #2da58a;
   --clr-ok-bg:          rgba(0,200,160,.08);
   --clr-gold:           #d4a843;
   --clr-gold-bg:        rgba(212,168,67,.12);
@@ -136,5 +136,5 @@
 
 .teal-glow { box-shadow: 0 0 40px rgba(0, 200, 160, 0.10); }
 .gold-text { color: #d4a843; }
-.teal-text { color: #00c8a0; }
+.teal-text { color: #2da58a; }
 .violet-text { color: #a78bfa; }

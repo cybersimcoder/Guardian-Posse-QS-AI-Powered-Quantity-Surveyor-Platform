@@ -2,7 +2,11 @@ import type { CSSProperties } from "react";
 
 // Locked palette tokens — same hex used across the Kojie products so the
 // migrated Jobs UI keeps its visual continuity inside Talent Scout.
-export const teal = "#00c8a0";
+// Brand teal — toned down from the original neon mint (#00c8a0) to a
+// slightly desaturated, demo-friendly tone that doesn't compete with text
+// or pull the eye on every accent. Same hue family so all existing UI
+// (pills, buttons, status indicators) stays cohesive.
+export const teal = "#2da58a";
 export const gold = "#d4a843";
 export const bg = "#080b0d";
 export const card = "#0f1316";
