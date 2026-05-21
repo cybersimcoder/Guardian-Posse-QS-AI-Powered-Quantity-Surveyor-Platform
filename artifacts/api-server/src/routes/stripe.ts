@@ -120,4 +120,39 @@ router.get('/stripe/subscribers', async (_req, res) => {
   }
 });
 
+// One-shot repair for a half-built stripe schema in production.
+// Symptom: `relation "stripe.accounts" does not exist` after runMigrations
+// reports success. Cause: stripe-replit-sync's reset path was interrupted, or
+// _migrations table was populated without all migrations actually running.
+//
+// This drops the whole stripe schema (CASCADE) so the next process restart
+// rebuilds it from scratch via runMigrations.
+//
+// Auth: requires ?email=<admin> matching ADMIN_EMAILS. No-op safety: returns
+// the current state (table_exists, dropped) so you can verify before restart.
+router.post('/stripe/admin/reset-schema', async (req, res) => {
+  const email = String((req.query.email ?? req.body?.email ?? '') as string).toLowerCase();
+  if (!ADMIN_EMAILS.includes(email)) {
+    return res.status(403).json({ error: 'admin_only' });
+  }
+  try {
+    const before = await db.execute(
+      sql`SELECT to_regclass('stripe.accounts') IS NOT NULL AS exists`
+    );
+    const existedBefore = Boolean((before.rows[0] as { exists?: boolean } | undefined)?.exists);
+
+    await db.execute(sql`DROP SCHEMA IF EXISTS "stripe" CASCADE`);
+
+    return res.json({
+      ok: true,
+      accountsTableExistedBefore: existedBefore,
+      schemaDropped: true,
+      nextStep: 'Restart the api-server (or redeploy). On boot, runMigrations will rebuild the schema from scratch.',
+    });
+  } catch (err: any) {
+    console.error('[Stripe] reset-schema failed:', err?.message ?? err);
+    return res.status(500).json({ error: 'reset_failed', message: err?.message ?? String(err) });
+  }
+});
+
 export default router;

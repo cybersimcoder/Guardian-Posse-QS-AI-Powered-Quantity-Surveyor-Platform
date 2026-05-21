@@ -1,5 +1,7 @@
 import { runMigrations } from 'stripe-replit-sync';
 import { getStripeSync } from './stripeClient';
+import { db } from "@workspace/db";
+import { sql } from "drizzle-orm";
 import app from "./app";
 import { startRelay } from "./lib/guardianPosseRelay.js";
 import { createIndexes } from "./lib/createIndexes.js";
@@ -21,6 +23,23 @@ async function initStripe() {
     console.log('Initializing Stripe schema...');
     await runMigrations({ databaseUrl });
     console.log('Stripe schema ready');
+
+    // Defensive: stripe-replit-sync can report migrations succeeded while
+    // leaving the schema half-built (e.g. _migrations table populated but
+    // accounts table missing). Verify the table actually exists before we
+    // try to use it, otherwise syncBackfill() crashes loudly on every boot.
+    const checkResult = await db.execute(
+      sql`SELECT to_regclass('stripe.accounts') IS NOT NULL AS exists`
+    );
+    const exists = Boolean((checkResult.rows[0] as { exists?: boolean } | undefined)?.exists);
+    if (!exists) {
+      console.error(
+        '[Stripe] Schema appears half-built (stripe.accounts missing after migrations). ' +
+        'Skipping webhook setup and syncBackfill. ' +
+        'To repair: POST /api/stripe/admin/reset-schema (auth required) — drops and rebuilds the stripe schema.'
+      );
+      return;
+    }
 
     const stripeSync = await getStripeSync();
 

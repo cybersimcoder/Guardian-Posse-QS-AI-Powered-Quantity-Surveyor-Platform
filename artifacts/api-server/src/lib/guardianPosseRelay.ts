@@ -89,7 +89,14 @@ async function register(): Promise<void> {
       console.log(`[Relay] Registered with Guardian Posse. relay_id=${relayState.relayId}`);
     } else {
       const body = await res.text().catch(() => "");
-      console.warn(`[Relay] Registration returned HTTP ${res.status} — ${body.slice(0, 120)}`);
+      // Common expected case: remote platform Fleet API not yet enabled.
+      // Treat as INFO (single line) rather than WARN spam — local-only mode
+      // is the documented graceful fallback.
+      if (res.status === 403 && /fleet api not configured/i.test(body)) {
+        console.log("[Relay] Local-only mode — Guardian Posse Fleet API not configured remotely (HTTP 403). Heartbeat suppressed.");
+      } else {
+        console.warn(`[Relay] Registration returned HTTP ${res.status} — ${body.slice(0, 120)}`);
+      }
       relayState.online = true; // run locally even if platform registration failed
     }
   } catch (err: any) {
