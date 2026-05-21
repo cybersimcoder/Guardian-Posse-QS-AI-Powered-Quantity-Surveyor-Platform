@@ -230,7 +230,7 @@ function StatusPill({ name, ok, openApi }: { name: string; ok: boolean; openApi?
 }
 
 // ── JOB BOARD TAB ──────────────────────────────────────────────────────────
-type Source = "greenhouse" | "lever" | "workable" | "smartrecruiters" | "ashby";
+type Source = "greenhouse" | "lever" | "workable" | "smartrecruiters" | "ashby" | "workday" | "usajobs" | "bamboohr";
 
 function JobBoardTab({ onFindPeople }: { onFindPeople: (job: any) => void }) {
   const [aggJobs, setAggJobs] = useState<any[]>([]);
@@ -288,6 +288,9 @@ function JobBoardTab({ onFindPeople }: { onFindPeople: (job: any) => void }) {
     workable:        { placeholder: "Workable subdomain (e.g. 'shopify', 'remote')",          hint: <>Find the slug at <code className="font-mono text-foreground/70">apply.workable.com/&lt;slug&gt;</code>.</> },
     smartrecruiters: { placeholder: "SmartRecruiters company name (e.g. 'BWXTechnologies')",  hint: <>Use the company name as it appears at <code className="font-mono text-foreground/70">careers.smartrecruiters.com/&lt;name&gt;</code>.</> },
     ashby:           { placeholder: "Ashby company slug (e.g. 'radiant', 'notion')",          hint: <>Find the slug at <code className="font-mono text-foreground/70">jobs.ashbyhq.com/&lt;slug&gt;</code>.</> },
+    workday:         { placeholder: "Workday host/site (e.g. 'bechtel.wd1/Bechtel_Careers')", hint: <>Format is <code className="font-mono text-foreground/70">&lt;host-prefix&gt;/&lt;site&gt;</code>. Examples for D&amp;D primes: <code className="font-mono">bechtel.wd1/Bechtel_Careers</code>, <code className="font-mono">fluor.wd5/Fluor_External</code>, <code className="font-mono">amentum.wd1/Amentum_Careers</code>, <code className="font-mono">jacobs.wd1/Jacobs</code>. The host-prefix is the subdomain before <code>.myworkdayjobs.com</code>.</> },
+    usajobs:         { placeholder: "Keyword (e.g. 'nuclear decommissioning', 'MARSSIM')",    hint: <>Federal jobs from <code className="font-mono text-foreground/70">USAJobs.gov</code> — NRC, DOE, Army Corps, Navy reactors. The token here is a search keyword, not a slug. Requires <code className="font-mono">USAJOBS_API_KEY</code> + <code className="font-mono">USAJOBS_USER_AGENT_EMAIL</code> server secrets (free at <code className="font-mono">developer.usajobs.gov</code>).</> },
+    bamboohr:        { placeholder: "BambooHR subdomain (e.g. 'ovivo', 'studsvik')",          hint: <>Find the slug at <code className="font-mono text-foreground/70">&lt;slug&gt;.bamboohr.com/careers</code>. Mid-market firms (under ~1,000 employees) often run BambooHR — useful for the smaller D&amp;D specialty shops.</> },
   };
   const meta = SOURCE_META[source];
 
@@ -309,6 +312,9 @@ function JobBoardTab({ onFindPeople }: { onFindPeople: (job: any) => void }) {
               <SelectItem value="workable">Workable</SelectItem>
               <SelectItem value="smartrecruiters">SmartRecruiters</SelectItem>
               <SelectItem value="ashby">Ashby</SelectItem>
+              <SelectItem value="workday">Workday</SelectItem>
+              <SelectItem value="usajobs">USAJobs.gov</SelectItem>
+              <SelectItem value="bamboohr">BambooHR</SelectItem>
             </SelectContent>
           </Select>
           <Input

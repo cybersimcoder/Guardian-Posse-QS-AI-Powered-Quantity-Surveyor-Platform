@@ -290,6 +290,21 @@ router.get("/recruiting/jobs/aggregated", async (_req, res) => {
   }
 });
 
+// Workday list endpoint returns relative posted-on strings like "Posted 3 Days Ago",
+// "Posted Today", "Posted Yesterday", or "Posted 30+ Days Ago". Parse defensively
+// — if we can't read it, return null rather than a bogus date.
+function parseWorkdayPostedOn(s: string): Date | null {
+  const now = new Date();
+  const m = String(s).trim().toLowerCase();
+  if (/today/.test(m)) return now;
+  if (/yesterday/.test(m)) return new Date(now.getTime() - 86_400_000);
+  const days = m.match(/(\d+)\+?\s*day/);
+  if (days) return new Date(now.getTime() - Number(days[1]) * 86_400_000);
+  const months = m.match(/(\d+)\+?\s*month/);
+  if (months) return new Date(now.getTime() - Number(months[1]) * 30 * 86_400_000);
+  return null;
+}
+
 type NormalizedJob = {
   externalId: string; title: string; department?: string | null; location?: string | null;
   workType?: string | null; applyUrl: string; description?: string | null;
@@ -393,8 +408,162 @@ router.post("/recruiting/jobs/aggregate", async (req, res) => {
         raw: it,
         postedAt: it.publishedAt ? new Date(it.publishedAt) : (it.updatedAt ? new Date(it.updatedAt) : null),
       }));
+    } else if (source === "workday") {
+      // Workday Customer Experience (CXS) public search. boardToken format:
+      //   "<host-prefix>/<site>"   e.g. "bechtel.wd1/Bechtel_Careers"
+      //                                    "fluor.wd5/Fluor_External"
+      //                                    "amentum.wd1/Amentum_Careers"
+      //                                    "jacobs.wd1/Jacobs"
+      // The first segment of host-prefix is the tenant id. Workday returns
+      // a job list with externalPath; description requires a per-job call
+      // we deliberately skip (200 jobs × 1 fetch = rate-limit risk). Users
+      // can click the apply URL to read the full JD, and the JD parser /
+      // scout-bridge dialogs accept the URL or paste downstream.
+      const [hostPrefix, site] = String(boardToken).split("/").map((s: string) => s.trim());
+      if (!hostPrefix || !site) {
+        return res.status(400).json({
+          error: "workday_token_format",
+          detail: 'Workday token must be "<host-prefix>/<site>" (e.g. "bechtel.wd1/Bechtel_Careers"). The host-prefix is the subdomain before .myworkdayjobs.com; the site is the path segment after it.',
+        });
+      }
+      const tenant = hostPrefix.split(".")[0];
+      const base = `https://${hostPrefix}.myworkdayjobs.com`;
+      const apiUrl = `${base}/wday/cxs/${encodeURIComponent(tenant)}/${encodeURIComponent(site)}/jobs`;
+      const careersUrl = `${base}/${site}`;
+      // Most D&D primes (Bechtel, Amentum, Fluor, Jacobs) front Workday with
+      // Cloudflare bot-management. The CXS API rejects a cold POST with HTTP
+      // 422 unless we first GET the careers page to acquire __cf_bm and
+      // wday_vps_cookie, then replay them on the POST. Plain Workday tenants
+      // (NVIDIA, etc.) accept the POST without priming — the prime is cheap
+      // when not needed, mandatory when it is. We also send a browser-style
+      // User-Agent because both Cloudflare and Workday gate on UA.
+      const UA = "Mozilla/5.0 (compatible; KojieTalentScout/1.0; +recruiter)";
+      const prime = await fetchWithRetry(careersUrl, {
+        method: "GET",
+        headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml" },
+        redirect: "follow",
+      }, "workday:prime");
+      // Aggregate every Set-Cookie into a single Cookie header for the POST.
+      // node fetch returns a single comma-joined string; split on the
+      // ", <name>=" boundary so we don't shred the comma-bearing Expires=.
+      const raw = prime.headers.get("set-cookie") ?? "";
+      const cookieHeader = raw
+        .split(/,(?=\s*[A-Za-z0-9_\-]+=)/)
+        .map((c: string) => c.split(";")[0].trim())
+        .filter(Boolean)
+        .join("; ");
+      const r = await fetchWithRetry(apiUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          "User-Agent": UA,
+          Referer: careersUrl,
+          Origin: base,
+          ...(cookieHeader ? { Cookie: cookieHeader } : {}),
+        },
+        body: JSON.stringify({ appliedFacets: {}, limit: 50, offset: 0, searchText: "" }),
+      }, "workday");
+      if (!r.ok) {
+        const detail = r.status === 422 || r.status === 403
+          ? "Workday rejected the request. The tenant/site may be wrong, or the firm has tightened bot-protection beyond simple cookie priming. Verify the URL works in a browser; if it does, the careers page may now require JavaScript execution."
+          : `Workday returned HTTP ${r.status}.`;
+        return res.status(502).json({ error: `workday_error_${r.status}`, detail });
+      }
+      const j: any = await r.json();
+      normalized = (j.jobPostings || []).map((it: any): NormalizedJob => ({
+        externalId: String(it.bulletFields?.[0] ?? it.externalPath ?? it.title),
+        title: String(it.title ?? "Untitled role"),
+        department: null, // Workday doesn't surface department on the list endpoint
+        location: it.locationsText || null,
+        workType: null,   // Workday hides employment type behind the detail endpoint
+        applyUrl: it.externalPath ? `${careersUrl}${it.externalPath}` : careersUrl,
+        description: null,
+        companyName: tenant,
+        raw: it,
+        postedAt: it.postedOn ? parseWorkdayPostedOn(it.postedOn) : null,
+      }));
+    } else if (source === "usajobs") {
+      // USAJobs.gov Search API (the federal source of truth — NRC, DOE,
+      // Army Corps, Navy reactors). boardToken is the search keyword
+      // (e.g. "nuclear decommissioning", "radiation protection",
+      // "MARSSIM"). Requires two env vars; without them we fail fast
+      // with explicit setup instructions rather than 500-ing.
+      const apiKey = process.env.USAJOBS_API_KEY;
+      const userAgent = process.env.USAJOBS_USER_AGENT_EMAIL;
+      if (!apiKey || !userAgent) {
+        return res.status(400).json({
+          error: "usajobs_not_configured",
+          detail: "USAJobs requires two env vars: USAJOBS_API_KEY (register free at developer.usajobs.gov) and USAJOBS_USER_AGENT_EMAIL (the email you registered with — sent as User-Agent per their TOS).",
+        });
+      }
+      const url = `https://data.usajobs.gov/api/Search?Keyword=${encodeURIComponent(boardToken)}&ResultsPerPage=100`;
+      const r = await fetchWithRetry(url, {
+        headers: {
+          Host: "data.usajobs.gov",
+          "User-Agent": userAgent,
+          "Authorization-Key": apiKey,
+          Accept: "application/json",
+        },
+      }, "usajobs");
+      if (!r.ok) return res.status(502).json({ error: `usajobs_error_${r.status}` });
+      const j: any = await r.json();
+      const items: any[] = j?.SearchResult?.SearchResultItems ?? [];
+      normalized = items.map((it: any): NormalizedJob => {
+        const d = it.MatchedObjectDescriptor ?? {};
+        const locs: any[] = Array.isArray(d.PositionLocation) ? d.PositionLocation : [];
+        const summary: string = d?.UserArea?.Details?.JobSummary ?? "";
+        return {
+          externalId: String(it.MatchedObjectId ?? d.PositionID ?? ""),
+          title: String(d.PositionTitle ?? "Untitled position"),
+          department: d.DepartmentName || d.OrganizationName || null,
+          location: locs.map((l) => l.LocationName).filter(Boolean).join(" · ") || null,
+          workType: Array.isArray(d.PositionScheduleType) ? d.PositionScheduleType[0]?.Name ?? null : null,
+          applyUrl: d.PositionURI || d.ApplyURI?.[0] || "",
+          description: summary ? summary.slice(0, 5000) : null,
+          companyName: d.OrganizationName || "USAJobs",
+          raw: it,
+          postedAt: d.PublicationStartDate ? new Date(d.PublicationStartDate) : null,
+        };
+      });
+    } else if (source === "bamboohr") {
+      // BambooHR public careers list. boardToken = the company subdomain
+      // (e.g. "ovivo" → ovivo.bamboohr.com/careers). The list endpoint
+      // returns job metadata; full descriptions need a per-job fetch we
+      // skip for the same rate-limit reason as Workday. The applyUrl
+      // points at BambooHR's hosted job page where the operator can read
+      // the full JD and trigger the "Make scout from this" bridge.
+      const url = `https://${encodeURIComponent(boardToken)}.bamboohr.com/careers/list`;
+      const r = await fetchWithRetry(url, {
+        headers: { Accept: "application/json" },
+      }, "bamboohr");
+      if (!r.ok) return res.status(502).json({ error: `bamboohr_error_${r.status}` });
+      const j: any = await r.json();
+      const items: any[] = Array.isArray(j?.result) ? j.result : (Array.isArray(j) ? j : []);
+      normalized = items
+        // Filter out non-open postings — BambooHR returns drafts and closed roles.
+        .filter((it: any) => !it.jobOpeningStatus || /open/i.test(String(it.jobOpeningStatus)))
+        .map((it: any): NormalizedJob => {
+          const loc = [it.locationCity, it.locationState, it.locationCountry].filter(Boolean).join(", ");
+          return {
+            externalId: String(it.id ?? it.jobOpeningId ?? ""),
+            title: String(it.jobOpeningName ?? "Untitled role"),
+            department: it.departmentLabel || null,
+            location: loc || null,
+            workType: it.employmentStatusLabel || null,
+            applyUrl: it.atsCareerSiteJobUrl
+              ?? `https://${boardToken}.bamboohr.com/careers/${it.id}`,
+            description: null,
+            companyName: boardToken,
+            raw: it,
+            postedAt: it.datePosted ? new Date(it.datePosted) : null,
+          };
+        });
     } else {
-      return res.status(400).json({ error: "unsupported_source", supported: ["greenhouse", "lever", "workable", "smartrecruiters", "ashby"] });
+      return res.status(400).json({
+        error: "unsupported_source",
+        supported: ["greenhouse", "lever", "workable", "smartrecruiters", "ashby", "workday", "usajobs", "bamboohr"],
+      });
     }
 
     let upserted = 0;
