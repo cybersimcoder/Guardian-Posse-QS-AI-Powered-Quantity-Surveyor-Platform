@@ -20,7 +20,7 @@ import {
   type RecruiterSequence,
   type RecruiterMessage,
 } from "@workspace/db";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { sendEmail, isEmailConfigured } from "../emailService.js";
 import { sendGmail, isGmailSendConfigured } from "../services/gmailSend.js";
@@ -997,7 +997,7 @@ router.get("/recruiter/messages", handle(async (req: Request, res: Response) => 
         signalPattern: recruiterQualificationsTable.signalPattern,
         weight: recruiterQualificationsTable.weight,
       }).from(recruiterQualificationsTable)
-        .where(sql`${recruiterQualificationsTable.sequenceId} = ANY(${seqIds})`)
+        .where(inArray(recruiterQualificationsTable.sequenceId, seqIds))
     : [];
   const qualsBySeq = new Map<number, typeof qualRows>();
   for (const q of qualRows) {
