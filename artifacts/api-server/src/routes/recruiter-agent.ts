@@ -684,7 +684,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
   if (jdSnippets.length > 0) {
     console.info(JSON.stringify({
       ts: new Date().toISOString(), type: "AUDIT", action: "run.jd_rag",
-      sequenceId: sequence.id, runId, snippetCount: jdSnippets.length,
+      sequenceId: seq.id, runId, snippetCount: jdSnippets.length,
       titles: jdSnippets.map((s) => s.title),
     }));
   }

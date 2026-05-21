@@ -183,6 +183,19 @@ async function pollOnce(): Promise<void> {
       },
       logger: false,
     });
+    // ImapFlow emits asynchronous 'error' events from its underlying TLSSocket
+    // (e.g. socket timeouts after auth-failed disconnects). Without a listener
+    // Node turns that into an uncaught 'error' event and crashes the whole
+    // api-server process — which happened in prod after the App-Password auth
+    // fail. Attach a no-op handler that logs at warn level so any post-connect
+    // socket issue stays soft.
+    client.on("error", (err: unknown) => {
+      const anyErr = err as any;
+      console.warn("[mail-poll] client error event:", JSON.stringify({
+        message: err instanceof Error ? err.message : String(err),
+        code: anyErr?.code ?? null,
+      }));
+    });
     await client.connect();
     try {
       const lock = await client.getMailboxLock("INBOX");
