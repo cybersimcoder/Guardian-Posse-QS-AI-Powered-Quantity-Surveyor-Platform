@@ -7,6 +7,7 @@ import {
   AlertTriangle, Brain, FolderOpen, Upload, Wifi, Shield,
   Zap, FileText, Atom, Building2, Droplets, Code2, FactoryIcon,
   Gauge, Cog, ExternalLink, Server, Network, TrendingUp, Cpu, Rocket, Settings,
+  ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -313,20 +314,24 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Discipline Quick Start */}
-      <div className="pt-8 border-t border-border/40">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h2 className="text-xl font-display font-bold text-foreground">Engineering Quick Start</h2>
-            <p className="text-xs text-muted-foreground mt-0.5 font-mono">216+ free calculators across 22 engineering domains — click any card to open that category</p>
-          </div>
+      {/* Discipline Quick Start — collapsed by default to keep the post-login
+          view focused on Active Projects. Operators who want to jump into a
+          calculator catalog can expand; the preference is persisted in
+          localStorage so it sticks across visits. */}
+      <CollapsibleSection
+        storageKey="dashboard.section.disciplines"
+        titleNode={<h2 className="text-xl font-display font-bold text-foreground">Engineering Quick Start</h2>}
+        subtitleNode={<p className="text-xs text-muted-foreground mt-0.5 font-mono">216+ free calculators across 22 engineering domains — click any card to open that category</p>}
+        rightSlot={(
           <a
             href={KOJIE_BASE}
             className="text-xs text-primary hover:underline font-mono flex items-center gap-1"
+            onClick={(e) => e.stopPropagation()}
           >
             All tools <ExternalLink className="w-3 h-3" />
           </a>
-        </div>
+        )}
+      >
         <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2">
           {DISCIPLINES.map(d => (
             <a
@@ -351,22 +356,23 @@ export default function Dashboard() {
             </a>
           ))}
         </div>
-      </div>
+      </CollapsibleSection>
 
       {/* ── Cyber Governance & AI Compliance ─────────────────────────────────── */}
-      <div className="pt-6 border-t border-border/40">
-        <div className="flex items-center justify-between mb-3">
-          <div>
-            <h2 className="text-sm font-bold text-foreground font-mono uppercase tracking-widest">Cyber Governance &amp; AI Compliance</h2>
-            <p className="text-xs text-muted-foreground mt-0.5 font-mono">NIST CSF 2.0 · IEC 62443 · NIST AI RMF · 10 CFR 73.54 · ISO 42001 · EO 14110 — regulation-grounded assessors</p>
-          </div>
+      <CollapsibleSection
+        storageKey="dashboard.section.cyber"
+        titleNode={<h2 className="text-sm font-bold text-foreground font-mono uppercase tracking-widest">Cyber Governance &amp; AI Compliance</h2>}
+        subtitleNode={<p className="text-xs text-muted-foreground mt-0.5 font-mono">NIST CSF 2.0 · IEC 62443 · NIST AI RMF · 10 CFR 73.54 · ISO 42001 · EO 14110 — regulation-grounded assessors</p>}
+        rightSlot={(
           <a
             href={`${KOJIE_BASE}/#cybersecurity`}
             className="text-xs text-emerald-400 hover:underline font-mono flex items-center gap-1"
+            onClick={(e) => e.stopPropagation()}
           >
             All Cyber tools <ExternalLink className="w-3 h-3" />
           </a>
-        </div>
+        )}
+      >
         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
           {CYBER_GOV_TOOLS.map(t => (
             <a
@@ -386,24 +392,25 @@ export default function Dashboard() {
             </a>
           ))}
         </div>
-      </div>
+      </CollapsibleSection>
 
       {/* ── AutoSpec Cross-Platform Section ──────────────────────────────────── */}
-      <div className="pt-6 border-t border-border/40">
-        <div className="flex items-center justify-between mb-3">
-          <div>
-            <h2 className="text-sm font-bold text-foreground font-mono uppercase tracking-widest">AutoSpec — Automation Engineering</h2>
-            <p className="text-xs text-muted-foreground mt-0.5 font-mono">Process safety, functional safety, drives, robotics & controls — 28+ calculators</p>
-          </div>
+      <CollapsibleSection
+        storageKey="dashboard.section.autospec"
+        titleNode={<h2 className="text-sm font-bold text-foreground font-mono uppercase tracking-widest">AutoSpec — Automation Engineering</h2>}
+        subtitleNode={<p className="text-xs text-muted-foreground mt-0.5 font-mono">Process safety, functional safety, drives, robotics &amp; controls — 28+ calculators</p>}
+        rightSlot={(
           <a
             href={AUTOSPEC_BASE}
             target="_blank"
             rel="noopener noreferrer"
             className="text-xs text-amber-400 hover:underline font-mono flex items-center gap-1"
+            onClick={(e) => e.stopPropagation()}
           >
             Open AutoSpec <ExternalLink className="w-3 h-3" />
           </a>
-        </div>
+        )}
+      >
         <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2">
           {AUTOSPEC_TOOLS.map(t => (
             <a
@@ -425,7 +432,7 @@ export default function Dashboard() {
             </a>
           ))}
         </div>
-      </div>
+      </CollapsibleSection>
 
       <Dialog open={!!deleteTarget} onOpenChange={(v) => { if (!v) setDeleteTarget(null); }}>
         <DialogContent className="bg-card border-border max-w-sm">
@@ -566,6 +573,69 @@ function EmptyState({
           All API calls are logged and audited in real time by Guardian Posse Security.
         </span>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Collapsible accordion section used to fold the colored tool catalogs
+ * (Disciplines, Cyber Gov, AutoSpec) below the white-text Active Projects
+ * region. Defaults to collapsed; the per-section open/closed state is
+ * persisted in localStorage under `storageKey` so the operator's preference
+ * survives page reloads. The header is a real <button> for keyboard/AT
+ * accessibility, with `aria-expanded` and `aria-controls` wired to the
+ * panel id. Anchor children inside `rightSlot` stop propagation so clicking
+ * "All tools →" does NOT also toggle the section.
+ */
+function CollapsibleSection({
+  storageKey,
+  titleNode,
+  subtitleNode,
+  rightSlot,
+  children,
+}: {
+  storageKey: string;
+  titleNode: React.ReactNode;
+  subtitleNode?: React.ReactNode;
+  rightSlot?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(storageKey) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const toggle = () => {
+    setOpen((prev) => {
+      const next = !prev;
+      try { localStorage.setItem(storageKey, next ? "1" : "0"); } catch { /* private mode */ }
+      return next;
+    });
+  };
+  const panelId = `${storageKey}-panel`;
+  return (
+    <div className="pt-6 border-t border-border/40">
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={open}
+        aria-controls={panelId}
+        className="w-full flex items-center justify-between gap-4 mb-3 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-md"
+      >
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <ChevronDown
+            className={`w-4 h-4 text-muted-foreground shrink-0 transition-transform duration-200 ${open ? "rotate-0" : "-rotate-90"}`}
+          />
+          <div className="min-w-0">
+            {titleNode}
+            {subtitleNode}
+          </div>
+        </div>
+        {rightSlot && <div className="shrink-0">{rightSlot}</div>}
+      </button>
+      {open && <div id={panelId}>{children}</div>}
     </div>
   );
 }
