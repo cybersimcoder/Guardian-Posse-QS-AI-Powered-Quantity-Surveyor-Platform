@@ -2,59 +2,111 @@ import { useEffect, useMemo, useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
-import { STYLES, STYLE_LIST, loadStyle, saveStyle, weightedA, type StyleId } from "@/lib/recruiterStyles";
-import { Gauge, Layers, ThumbsUp, GitBranch, Mail, BookOpen, Sparkles, Activity, User } from "lucide-react";
+import { listMessages, listScouts, listScoutRuns, type ScoutMessage, type Scout, type ScoutRun } from "@/lib/api";
+import { Mail, GitBranch, Users, Briefcase, CheckCircle2, Clock, Calculator } from "lucide-react";
 
-type PipelineRow = { id: string; stage?: string; createdAt?: string; updatedAt?: string };
-type Contact = { id: string; email?: string; emailConfidence?: number; createdAt?: string };
-type Sequence = { id: string; name?: string; roleTitle?: string };
-type Run = { id: string; sequenceId?: string; createdAt?: string; candidatesFound?: number; draftsCreated?: number };
+// ─────────────────────────────────────────────────────────────────────────────
+//  Scorecard — clear, simple, regulation- and math-driven.
+//
+//  Replaces the previous Gilbert-styled W=A/B dashboard with four operator-
+//  legible cards. Every metric below has an explicit formula AND an external
+//  benchmark or regulatory citation, so a recruiter or auditor can verify the
+//  number without reading any in-app philosophy.
+//
+//   1. Hero       — counts that anyone (rec, hiring mgr, contract PM) reads.
+//   2. Funnel     — Little's Law (Little 1961) throughput math against current
+//                   stage conversion rates. Drives "how many top-of-funnel do
+//                   I need today to hit N hires by D" instead of guessing.
+//   3. Outreach   — verified%, reply%, cost-per-verified — each compared to a
+//                   named external benchmark (CAN-SPAM deliverability,
+//                   LinkedIn 2024 InMail, Apollo per-reveal pricing).
+//   4. Compliance — stuck-candidate list (>30 days in stage) flagged against
+//                   OFCCP 41 CFR 60-2.17(d) "good-faith effort" timing and
+//                   SHRM 2024 median time-to-fill (44 days).
+//
+//  Where data is missing (e.g. demographics for OFCCP 4/5ths-rule adverse-
+//  impact analysis) we say so honestly instead of fabricating a number.
+// ─────────────────────────────────────────────────────────────────────────────
 
-const HIRE_STAGES = ["hired", "offer", "offer-out", "interview", "interview-scheduled", "onsite"];
-const APOLLO_CREDIT_COST_PER_REVEAL = 1;
-const MINUTES_PER_PIPELINE_CHANGE = 2;
-const MINUTES_PER_MANUAL_SEARCH = 3;
+type PipelineRow = {
+  id: number | string;
+  stage?: string;
+  contactName?: string | null;
+  contactTitle?: string | null;
+  contactEmail?: string | null;
+  ownerEmail?: string | null;
+  lastActivityAt?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+};
+type Contact = { id: string | number; email?: string; emailConfidence?: number | null };
+type RunWithSeq = ScoutRun & { sequenceId?: number };
+
+// Stage order matches the server's monotonic-stage guard in recruiter-agent.ts
+// (CASE … new=0 contacted=1 replied=2 qualified=3 interview=4 offer=5 hired=6).
+const STAGES = ["new", "contacted", "replied", "qualified", "interview", "offer", "hired"] as const;
+type Stage = (typeof STAGES)[number];
+
+const STUCK_THRESHOLD_DAYS = 30;
+const SHRM_MEDIAN_TIME_TO_FILL_DAYS = 44; // SHRM Talent Acquisition Benchmarking Report, 2024.
+const SHRM_CANDIDATES_PER_HIRE = 60;       // SHRM 2024 — ~60 candidates per hire across U.S. roles.
+const SHRM_FALLBACK_CONV = 1 / SHRM_CANDIDATES_PER_HIRE; // ≈ 1.67%.
+const LINKEDIN_INMAIL_REPLY_TARGET = 0.10; // LinkedIn Talent Solutions, 2024 — cold InMail median ~10%.
+const VERIFIED_EMAIL_TARGET = 0.85;        // Hunter/Apollo "verified" deliverability floor (operational, not statutory).
+const APOLLO_CREDIT_PER_REVEAL = 1;
 
 function n(v: unknown): number {
   return typeof v === "number" && Number.isFinite(v) ? v : 0;
+}
+function daysSince(iso?: string | null): number | null {
+  if (!iso) return null;
+  const t = new Date(iso).getTime();
+  if (!Number.isFinite(t)) return null;
+  return Math.max(0, Math.floor((Date.now() - t) / 86_400_000));
+}
+function fmtPct(n: number, digits = 0): string {
+  if (!Number.isFinite(n)) return "—";
+  return `${(n * 100).toFixed(digits)}%`;
 }
 
 export default function Scorecard() {
   const [pipeline, setPipeline] = useState<PipelineRow[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
-  const [sequences, setSequences] = useState<Sequence[]>([]);
-  const [runs, setRuns] = useState<Run[]>([]);
+  const [sequences, setSequences] = useState<Scout[]>([]);
+  const [runs, setRuns] = useState<RunWithSeq[]>([]);
+  const [messages, setMessages] = useState<ScoutMessage[]>([]);
   const [loading, setLoading] = useState(true);
-  const [styleId, setStyleId] = useState<StyleId>(() => loadStyle());
-  const style = STYLES[styleId];
-
-  function pickStyle(id: StyleId) {
-    setStyleId(id);
-    saveStyle(id);
-  }
+  const [targetHires, setTargetHires] = useState(3);
+  const [targetDays, setTargetDays] = useState(90);
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
       setLoading(true);
-      const [pipeRes, contactsRes, seqRes] = await Promise.all([
+      // Pipeline + contacts are guest-readable via recruitingHeaders.
+      // Scouts / runs / messages are admin-gated -> use the auth-aware
+      // jsonFetch wrappers (listScouts / listScoutRuns / listMessages) so the
+      // queries actually return data instead of silently 401-ing.
+      const [pipeRes, contactsRes, seqRes, msgRes] = await Promise.all([
         fetch(`${API_BASE}/api/recruiting/pipeline`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => []),
         fetch(`${API_BASE}/api/recruiting/contacts`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => []),
-        fetch(`${API_BASE}/api/recruiter/sequences`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => []),
+        listScouts().catch(() => ({ sequences: [] as Scout[] })),
+        listMessages({}).catch(() => ({ messages: [] as ScoutMessage[] })),
       ]);
       if (cancelled) return;
-      const seqList: Sequence[] = Array.isArray(seqRes) ? seqRes : [];
+      const seqList: Scout[] = Array.isArray((seqRes as any)?.sequences) ? (seqRes as any).sequences : [];
       setPipeline(Array.isArray(pipeRes) ? pipeRes : []);
       setContacts(Array.isArray(contactsRes) ? contactsRes : []);
       setSequences(seqList);
-
+      setMessages(Array.isArray((msgRes as any)?.messages) ? (msgRes as any).messages : []);
       const runsByScout = await Promise.all(
         seqList.slice(0, 25).map((s) =>
-          fetch(`${API_BASE}/api/recruiter/sequences/${s.id}/runs`, { headers: apiHeaders() })
-            .then((r) => r.json())
-            .then((rows: Run[]) => (Array.isArray(rows) ? rows : []).map((r) => ({ ...r, sequenceId: s.id })))
-            .catch(() => [] as Run[])
+          listScoutRuns(s.id)
+            .then((res) => (Array.isArray(res?.runs) ? res.runs : []).map((r) => ({ ...r, sequenceId: s.id }) as RunWithSeq))
+            .catch(() => [] as RunWithSeq[])
         )
       );
       if (cancelled) return;
@@ -62,372 +114,460 @@ export default function Scorecard() {
       setLoading(false);
     }
     load();
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, []);
 
-  const accomplishments = useMemo(() => {
-    const verifiedContacts = contacts.filter((c) => c.email && n(c.emailConfidence) >= 70).length;
+  // ── 1. Hero counts ────────────────────────────────────────────────────────
+  const activeReqs = sequences.filter((s) => (s.status || "active") === "active").length;
+  const inPipeline = pipeline.filter((p) => p.stage !== "hired" && p.stage !== "rejected").length;
+  const hired90d = pipeline.filter((p) => {
+    if (p.stage !== "hired") return false;
+    const d = daysSince(p.updatedAt || p.lastActivityAt || p.createdAt);
+    return d !== null && d <= 90;
+  }).length;
+
+  // ── 2. Funnel — count per stage + stage-to-stage conversion ────────────────
+  // Conversion is computed as count(stage_i and beyond) / count(stage_{i-1} and
+  // beyond). That's the right Little's-Law-friendly form: it asks "what fraction
+  // of candidates that ever reached this stage made it to the next?", not "how
+  // many sit there right now". Using "still in" would penalize healthy throughput.
+  //
+  // Rejected candidates: we don't store the stage they were rejected FROM, so
+  // the safe, conservative assumption is that they all reached at least `new`
+  // (true by definition) but we can't credit them to any stage beyond. Counting
+  // them in `new` keeps the conversion denominator honest — otherwise high-
+  // rejection scouts would falsely inflate end-to-end conversion.
+  const funnel = useMemo(() => {
+    const reached: Record<Stage, number> = Object.fromEntries(STAGES.map((s) => [s, 0])) as any;
+    let rejected = 0;
+    for (const p of pipeline) {
+      const raw = (p.stage || "new").toLowerCase();
+      if (raw === "rejected") {
+        reached.new++;
+        rejected++;
+        continue;
+      }
+      const idx = STAGES.indexOf(raw as Stage);
+      if (idx < 0) continue;
+      for (let i = 0; i <= idx; i++) reached[STAGES[i]]++;
+    }
+    const conv: Record<Stage, number | null> = Object.fromEntries(STAGES.map((s) => [s, null])) as any;
+    for (let i = 1; i < STAGES.length; i++) {
+      const prev = reached[STAGES[i - 1]];
+      conv[STAGES[i]] = prev > 0 ? reached[STAGES[i]] / prev : null;
+    }
+    return { reached, conv, rejected };
+  }, [pipeline]);
+
+  // End-to-end conversion (new → hired) for Little's Law.
+  const endToEndConv = useMemo(() => {
+    const top = funnel.reached.new;
+    const hired = funnel.reached.hired;
+    if (top <= 0) return null;
+    return hired / top;
+  }, [funnel]);
+
+  // Little's Law gives us two related answers:
+  //   (a) total top-of-funnel needed:  ceil( target_hires / end_to_end_conv )
+  //   (b) required arrival rate (λ):   total / target_days  candidates per day
+  // Together they're the "how many AND how fast" the recruiter actually needs.
+  // Fallback when we have no hires yet: 1 / 60 ≈ 1.67% (SHRM 2024 — ~60 candidates
+  // per hire across U.S. roles), clearly labeled in the UI.
+  const requiredTopOfFunnel = useMemo(() => {
+    const effectiveConv = endToEndConv && endToEndConv > 0 ? endToEndConv : SHRM_FALLBACK_CONV;
+    const total = Math.ceil(targetHires / effectiveConv);
+    const haveAlready = funnel.reached.new;
+    const gap = Math.max(0, total - haveAlready);
+    const perDay = targetDays > 0 ? total / targetDays : 0;
+    const gapPerDay = targetDays > 0 ? gap / targetDays : 0;
+    // Timing feasibility: SHRM 2024 median time-to-fill = 44 days. If the
+    // requested window is tighter, the recruiter needs parallel pipelines
+    // (multiple scouts running concurrently). We don't enforce — just flag.
+    const tightTiming = targetDays < SHRM_MEDIAN_TIME_TO_FILL_DAYS;
+    return {
+      total,
+      gap,
+      perDay,
+      gapPerDay,
+      usedFallback: !endToEndConv || endToEndConv <= 0,
+      effectiveConv,
+      tightTiming,
+    };
+  }, [targetHires, targetDays, endToEndConv, funnel.reached.new]);
+
+  // ── 3. Outreach efficiency ───────────────────────────────────────────────
+  const outreach = useMemo(() => {
     const totalContacts = contacts.length;
-    const stagedCandidates = pipeline.length;
-    const advancedCandidates = pipeline.filter((p) => HIRE_STAGES.includes((p.stage || "").toLowerCase())).length;
-    const scoutsDefined = sequences.length;
-    const totalRuns = runs.length;
-    const draftsProduced = runs.reduce((acc, r) => acc + n(r.draftsCreated), 0);
-    return { verifiedContacts, totalContacts, stagedCandidates, advancedCandidates, scoutsDefined, totalRuns, draftsProduced };
-  }, [contacts, pipeline, sequences, runs]);
+    const verifiedContacts = contacts.filter((c) => c.email && n(c.emailConfidence) >= 70).length;
+    const verifiedRate = totalContacts > 0 ? verifiedContacts / totalContacts : 0;
 
-  const behavior = useMemo(() => {
-    const apolloCredits = runs.reduce((acc, r) => acc + n(r.candidatesFound) * APOLLO_CREDIT_COST_PER_REVEAL, 0);
-    const manualSearchMinutes = Math.max(0, contacts.length - runs.reduce((acc, r) => acc + n(r.candidatesFound), 0)) * MINUTES_PER_MANUAL_SEARCH;
-    const pipelineMinutes = pipeline.length * MINUTES_PER_PIPELINE_CHANGE;
-    const totalMinutes = manualSearchMinutes + pipelineMinutes;
-    const totalCost = apolloCredits + totalMinutes;
-    return { apolloCredits, manualSearchMinutes, pipelineMinutes, totalMinutes, totalCost };
-  }, [contacts.length, pipeline.length, runs]);
+    const sentMsgs = messages.filter((m) => m.status === "sent" || m.status === "replied").length;
+    const repliedMsgs = messages.filter((m) => m.status === "replied").length;
+    const replyRate = sentMsgs > 0 ? repliedMsgs / sentMsgs : 0;
 
-  const A = useMemo(() => weightedA(accomplishments, style), [accomplishments, style]);
+    const apolloCredits = runs.reduce((acc, r) => acc + n(r.candidatesFound) * APOLLO_CREDIT_PER_REVEAL, 0);
+    const costPerVerified = verifiedContacts > 0 ? apolloCredits / verifiedContacts : null;
 
-  const W = useMemo(() => {
-    if (behavior.totalCost <= 0) return null;
-    return A / behavior.totalCost;
-  }, [A, behavior.totalCost]);
+    return { totalContacts, verifiedContacts, verifiedRate, sentMsgs, repliedMsgs, replyRate, apolloCredits, costPerVerified };
+  }, [contacts, messages, runs]);
 
-  const headlineValue = useMemo(() => style.headline.compute(accomplishments, behavior), [style, accomplishments, behavior]);
-
-  // Global verification rate, used to discount per-Scout "found" into an
-  // estimated verified count. Per-Scout endpoint doesn't expose email
-  // confidence, so without this discount a noisy high-volume Scout would
-  // beat a careful low-volume Scout on W — exactly the wrong incentive.
-  const verifyRate = useMemo(() => {
-    if (accomplishments.totalContacts <= 0) return 1;
-    return accomplishments.verifiedContacts / accomplishments.totalContacts;
-  }, [accomplishments.totalContacts, accomplishments.verifiedContacts]);
-
-  const perScout = useMemo(() => {
-    return sequences
-      .map((s) => {
-        const myRuns = runs.filter((r) => r.sequenceId === s.id);
-        const found = myRuns.reduce((acc, r) => acc + n(r.candidatesFound), 0);
-        const drafts = myRuns.reduce((acc, r) => acc + n(r.draftsCreated), 0);
-        // Re-weight per active style so the PIP exemplar shifts when the recruiter
-        // switches motives. `found` is discounted by the global verification rate
-        // before being weighted as a verified contact.
-        const estimatedVerified = found * verifyRate;
-        const aScout = estimatedVerified * style.weights.verifiedContact + drafts * style.weights.draftProduced;
-        const bScout = found * APOLLO_CREDIT_COST_PER_REVEAL + myRuns.length * 2;
-        const wScout = bScout > 0 ? aScout / bScout : 0;
-        return { id: s.id, name: s.name || s.roleTitle || s.id, runs: myRuns.length, found, drafts, a: aScout, b: bScout, w: wScout };
+  // ── 4. Compliance clock — candidates >30 days in current stage ─────────────
+  // 41 CFR 60-2.17(d): contractor must take "good faith efforts" to make the
+  // affirmative action program work — which the OFCCP enforces in practice as a
+  // requirement that outreach be actively managed and refreshed, not allowed to
+  // go dormant. Stuck candidates that are neither hired nor closed are an audit
+  // signal. We list them so the recruiter can decide: nudge, qualify, or close.
+  const stuck = useMemo(() => {
+    return pipeline
+      .map((p) => {
+        const lastTouch = p.updatedAt || p.lastActivityAt || p.createdAt;
+        const d = daysSince(lastTouch);
+        return { ...p, daysIdle: d ?? 0 };
       })
-      .sort((a, b) => b.w - a.w);
-  }, [sequences, runs, style, verifyRate]);
+      .filter((p) => p.stage !== "hired" && p.stage !== "rejected" && p.daysIdle >= STUCK_THRESHOLD_DAYS)
+      .sort((a, b) => b.daysIdle - a.daysIdle);
+  }, [pipeline]);
 
-  const exemplar = perScout[0];
-  const exemplarW = exemplar?.w || 0;
-
-  // Gilbert's PIP headline = exemplary / typical. We use median W as "typical"
-  // so a single outlier doesn't deflate the ratio.
-  const pipRatio = useMemo(() => {
-    const active = perScout.filter((s) => s.w > 0);
-    if (active.length < 2 || exemplarW <= 0) return null;
-    const sorted = [...active].map((s) => s.w).sort((a, b) => a - b);
-    const mid = Math.floor(sorted.length / 2);
-    const median = sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
-    if (median <= 0) return null;
-    return { ratio: exemplarW / median, median, sampleSize: active.length };
-  }, [perScout, exemplarW]);
-
-  // Per-Scout stakes: cost the recruiter would reclaim if this Scout produced
-  // its current A at exemplar W. Stakes = currentB − A/exemplarW. Units are
-  // credit-minutes (Apollo credits + estimated recruiter minutes, 1:1 weighted).
-  const totalStakes = useMemo(() => {
-    if (exemplarW <= 0) return 0;
-    return perScout
-      .filter((s) => s.id !== exemplar?.id && s.a > 0)
-      .reduce((acc, s) => acc + Math.max(0, s.b - s.a / exemplarW), 0);
-  }, [perScout, exemplar, exemplarW]);
-
-  function scoutStakes(a: number, b: number, isExemplar: boolean): number | null {
-    if (isExemplar || exemplarW <= 0 || a <= 0) return null;
-    return Math.max(0, b - a / exemplarW);
-  }
-
-  const bemCells: { cell: string; column: string; question: string; status: "live" | "partial" | "planned" }[] = [
-    { cell: "Data", column: "Environment · Information", question: "Live A/B ratio with deltas the recruiter can see", status: "live" },
-    { cell: "Instruments", column: "Environment · Tools", question: "Lead Finder, Pipeline, Scout briefs, Job aggregator", status: "live" },
-    { cell: "Incentives", column: "Environment · Motivation", question: "$ saved, time reclaimed, exemplary-scout badge", status: "partial" },
-    { cell: "Knowledge", column: "Person · Information", question: "BEM rubric per Scout, audit replay, llms.txt", status: "partial" },
-    { cell: "Capacity", column: "Person · Tools", question: "Bulk reveal, keyboard shortcuts, paste-and-go", status: "partial" },
-    { cell: "Motives", column: "Person · Motivation", question: "Visible win/loss, weights ledger, board posts", status: "live" },
-  ];
+  // ── Per-scout performance — simple, no philosophy ─────────────────────────
+  const perScout = useMemo(() => {
+    return sequences.map((s) => {
+      const myRuns = runs.filter((r) => r.sequenceId === s.id);
+      const myMsgs = messages.filter((m) => m.sequenceId === s.id);
+      const found = myRuns.reduce((a, r) => a + n(r.candidatesFound), 0);
+      const sent = myMsgs.filter((m) => m.status === "sent" || m.status === "replied").length;
+      const replied = myMsgs.filter((m) => m.status === "replied").length;
+      const replyRate = sent > 0 ? replied / sent : 0;
+      const credits = found * APOLLO_CREDIT_PER_REVEAL;
+      const costPerReply = replied > 0 ? credits / replied : null;
+      return { id: s.id, name: s.name || s.roleTitle || `Scout ${s.id}`, found, sent, replied, replyRate, costPerReply };
+    }).sort((a, b) => b.replyRate - a.replyRate);
+  }, [sequences, runs, messages]);
 
   return (
     <AppLayout>
       <div className="space-y-6">
-        <header className="flex items-end justify-between">
+        <header className="flex items-end justify-between gap-4 flex-wrap">
           <div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70">
-              Gilbert · Worthy Performance · W = A / B
-            </div>
             <h1 className="text-3xl font-display font-bold">Scorecard</h1>
-            <p className="text-sm text-muted-foreground max-w-2xl mt-2">
-              Accomplishments left behind after the behavior stops, divided by what it cost to produce them. We engineer
-              for the ratio, not for activity.
+            <p className="text-sm text-muted-foreground max-w-2xl mt-1">
+              Pipeline health, funnel throughput, outreach efficiency, and compliance clock —
+              all driven by counts in your own data, compared to named external benchmarks.
             </p>
           </div>
           {loading && <Badge variant="outline" className="font-mono">loading…</Badge>}
         </header>
 
-        <Card className="p-4 bg-card border-border">
-          <div className="flex items-center gap-2 mb-3">
-            <User className="w-4 h-4 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70">
-              Your recruiting style · weights the ledger to your motives
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Recruiting style">
-            {STYLE_LIST.map((s) => {
-              const active = s.id === styleId;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => pickStyle(s.id)}
-                  aria-pressed={active}
-                  aria-label={`Recruiting style: ${s.label} — ${s.tagline}`}
-                  className={`text-left rounded-md border px-3 py-2 transition-colors flex-1 min-w-[180px] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                    active
-                      ? "border-primary/60 bg-primary/10 text-foreground"
-                      : "border-border bg-background/40 text-muted-foreground hover:border-primary/30 hover:text-foreground"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="font-display font-semibold text-sm">{s.label}</div>
-                    {active && <span className="text-[10px] font-mono uppercase tracking-widest text-primary">active</span>}
-                  </div>
-                  <div className="text-xs text-muted-foreground mt-1 leading-snug">{s.tagline}</div>
-                </button>
-              );
-            })}
-          </div>
-          <p className="text-[11px] text-muted-foreground/80 mt-3 leading-relaxed">
-            <strong className="text-foreground">{style.label}'s motive:</strong> {style.motiveQuote} BEM lever: <span className="font-mono">{style.bemLever}</span>.
-          </p>
-        </Card>
+        {/* ── 1. Hero counts ─────────────────────────────────────────────── */}
+        <div className="grid sm:grid-cols-3 gap-3">
+          <HeroTile icon={Briefcase} label="Active reqs" value={activeReqs} sub="scouts with status=active" />
+          <HeroTile icon={Users} label="In pipeline" value={inPipeline} sub="excl. hired & rejected" />
+          <HeroTile icon={CheckCircle2} label="Hired · last 90 days" value={hired90d} sub="stage=hired, updated ≤90d" />
+        </div>
 
-        <Card className="p-6 bg-card border-border">
-          <div className="grid md:grid-cols-3 gap-6">
-            <div className="md:col-span-1 flex flex-col justify-center">
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70 mb-1">
-                {style.label} headline · {style.headline.label}
-              </div>
-              <div className="flex items-baseline gap-3">
-                <Gauge className="w-7 h-7 text-primary" />
-                <div className="text-5xl font-display font-bold text-foreground">
-                  {headlineValue === null ? "—" : style.headline.format(headlineValue)}
-                </div>
-              </div>
-              <div className="text-xs text-muted-foreground mt-2 font-mono">{style.headline.unit}</div>
-              <div className="text-[11px] text-muted-foreground/70 mt-3 border-t border-border pt-2 font-mono">
-                W = {W === null ? "—" : W.toFixed(2)} <span className="opacity-60">A/B always-on</span>
-              </div>
-            </div>
-            <div>
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70 mb-3">
-                A · Accomplishments produced ({style.label} weights)
-              </div>
-              <ul className="space-y-2 text-sm">
-                <Row icon={Sparkles} label="Verified contacts (email ≥ 70%)" value={accomplishments.verifiedContacts} weight={`×${style.weights.verifiedContact}`} />
-                <Row icon={GitBranch} label="Candidates staged" value={accomplishments.stagedCandidates} weight={`×${style.weights.stagedCandidate}`} />
-                <Row icon={ThumbsUp} label="Candidates advanced to interview/hire" value={accomplishments.advancedCandidates} weight={`×${style.weights.advancedCandidate}`} />
-                <Row icon={BookOpen} label="Sourcing briefs defined" value={accomplishments.scoutsDefined} weight={`×${style.weights.scoutDefined}`} />
-                <Row icon={Mail} label="Outreach drafts produced" value={accomplishments.draftsProduced} weight={`×${style.weights.draftProduced}`} />
-              </ul>
-              <div className="text-xs font-mono text-muted-foreground mt-3 border-t border-border pt-2">
-                Weighted A = {A}
-              </div>
-            </div>
-            <div>
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70 mb-3">
-                B · Behavior cost spent
-              </div>
-              <ul className="space-y-2 text-sm">
-                <Row icon={Activity} label="Apollo / Hunter credits" value={behavior.apolloCredits} weight="credits" />
-                <Row icon={Activity} label="Manual-search minutes (est.)" value={behavior.manualSearchMinutes} weight="min" />
-                <Row icon={Activity} label="Pipeline-change minutes (est.)" value={behavior.pipelineMinutes} weight="min" />
-                <Row icon={Activity} label="Scout runs triggered" value={runs.length} weight="runs" />
-              </ul>
-              <div className="text-xs font-mono text-muted-foreground mt-3 border-t border-border pt-2">
-                Total B = {behavior.totalCost} (credits + minutes)
-              </div>
-            </div>
-          </div>
-        </Card>
-
+        {/* ── 2. Funnel + Little's Law ───────────────────────────────────── */}
         <Card className="p-6 bg-card border-border">
           <div className="flex items-center gap-2 mb-1">
-            <Layers className="w-4 h-4 text-primary" />
-            <h2 className="font-display font-bold">Behavior Engineering Model — six cells</h2>
+            <GitBranch className="w-4 h-4 text-primary" />
+            <h2 className="font-display font-bold">Funnel · throughput math</h2>
           </div>
           <p className="text-xs text-muted-foreground mb-4">
-            Gilbert: ~75% of performance comes from the environment row. Fix Data / Instruments / Incentives first.
+            How many candidates ever reached each stage, and the fraction that converted to the next.
+            We use cumulative "ever reached" so a healthy fast-flow funnel isn't punished for empty intermediate buckets.
           </p>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {bemCells.map((c) => {
-              const isLever = c.cell === style.bemLever;
+
+          <div className="grid grid-cols-2 sm:grid-cols-7 gap-2 mb-5">
+            {STAGES.map((stage, i) => {
+              const count = funnel.reached[stage];
+              const conv = funnel.conv[stage];
+              const top = funnel.reached.new;
+              const widthPct = top > 0 ? (count / top) * 100 : 0;
               return (
-                <div
-                  key={c.cell}
-                  className={`border rounded-md p-3 transition-colors ${
-                    isLever ? "border-primary bg-primary/10 ring-1 ring-primary/40" : "border-border bg-background/50"
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{c.column}</div>
-                    <div className="flex items-center gap-1">
-                      {isLever && (
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-primary/15 text-primary border border-primary/30">
-                          {style.label} lever
-                        </span>
-                      )}
-                      <StatusBadge status={c.status} />
-                    </div>
+                <div key={stage} className="border border-border rounded-md p-2 bg-background/40">
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground truncate">{stage}</div>
+                  <div className="font-display text-xl font-bold mt-0.5">{count}</div>
+                  <div className="h-1 bg-muted rounded mt-1 overflow-hidden">
+                    <div className="h-full bg-primary/60" style={{ width: `${widthPct}%` }} />
                   </div>
-                  <div className="font-display font-semibold text-sm">{c.cell}</div>
-                  <div className="text-xs text-muted-foreground mt-1 leading-relaxed">{c.question}</div>
+                  <div className="text-[10px] font-mono text-muted-foreground mt-1">
+                    {i === 0 ? "top" : conv === null ? "—" : `${fmtPct(conv)} from prev`}
+                  </div>
                 </div>
               );
             })}
           </div>
-        </Card>
 
-        <Card className="p-6 bg-card border-border">
-          <div className="flex items-center justify-between mb-3">
-            <div>
-              <h2 className="font-display font-bold">PIP · Potential for Improving Performance</h2>
-              <p className="text-xs text-muted-foreground mt-1">
-                Gap between this Scout and your exemplary Scout. PIP = W<sub>exemplar</sub> / W<sub>this</sub>.
-                A 3.0 means an existing Scout produces 3× the accomplishments per unit cost.
-              </p>
+          <div className="border border-primary/30 bg-primary/5 rounded-md p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Calculator className="w-4 h-4 text-primary" />
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                Little's Law (Little 1961) · required top-of-funnel
+              </div>
             </div>
-            {exemplar && (
-              <Badge className="font-mono bg-primary/10 text-primary border-primary/30 border">
-                Exemplar: {exemplar.name} · W={exemplar.w.toFixed(2)}
-              </Badge>
+            <div className="flex flex-wrap items-end gap-3 mb-3">
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="t-hires" className="text-xs">Target hires</Label>
+                <Input id="t-hires" type="number" min={1} className="w-24 h-8" value={targetHires}
+                  onChange={(e) => setTargetHires(Math.max(1, Number(e.target.value) || 1))} />
+              </div>
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="t-days" className="text-xs">Within (days)</Label>
+                <Input id="t-days" type="number" min={1} className="w-24 h-8" value={targetDays}
+                  onChange={(e) => setTargetDays(Math.max(1, Number(e.target.value) || 1))} />
+              </div>
+              <div className="text-xs text-muted-foreground font-mono leading-tight">
+                end-to-end conv = <span className="text-foreground">{fmtPct(requiredTopOfFunnel.effectiveConv, 2)}</span>
+                {requiredTopOfFunnel.usedFallback && <span className="text-amber-400/80"> · using SHRM 2024 fallback</span>}
+              </div>
+            </div>
+            <p className="text-sm leading-relaxed">
+              To hit <strong className="text-foreground">{targetHires}</strong> hires within{" "}
+              <strong className="text-foreground">{targetDays}</strong> days you need{" "}
+              <strong className="text-primary">{requiredTopOfFunnel.total}</strong> candidates at the top of the funnel —
+              an arrival rate of <strong className="text-primary">{requiredTopOfFunnel.perDay.toFixed(1)}</strong> new candidates/day.
+              You already have <strong className="text-foreground">{funnel.reached.new}</strong>, so{" "}
+              {requiredTopOfFunnel.gap > 0
+                ? <>add <strong className="text-amber-400">{requiredTopOfFunnel.gap}</strong> more
+                    (≈ <strong className="text-amber-400">{requiredTopOfFunnel.gapPerDay.toFixed(1)}/day</strong> over the window).</>
+                : <span className="text-emerald-400">you're already above target.</span>}
+            </p>
+            <p className="text-[11px] text-muted-foreground mt-2 font-mono">
+              total = ⌈ {targetHires} ÷ {requiredTopOfFunnel.effectiveConv.toFixed(4)} ⌉ = {requiredTopOfFunnel.total} ·
+              λ = total ÷ {targetDays}d = {requiredTopOfFunnel.perDay.toFixed(2)}/day
+            </p>
+            {requiredTopOfFunnel.tightTiming && (
+              <p className="text-[11px] text-amber-400/90 mt-1.5 leading-relaxed">
+                ⚠ Window is tighter than SHRM 2024's {SHRM_MEDIAN_TIME_TO_FILL_DAYS}-day median time-to-fill — plan for parallel scouts and concurrent interviews.
+              </p>
             )}
           </div>
+        </Card>
 
-          {(pipRatio || totalStakes > 0) && (
-            <div className="grid sm:grid-cols-2 gap-3 mb-4">
-              {pipRatio && (
-                <div className="border border-primary/40 bg-primary/5 rounded-md p-3">
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70 mb-1">
-                    PIP · exemplar ÷ median
-                  </div>
-                  <div className="font-display text-2xl font-bold text-foreground">
-                    {pipRatio.ratio.toFixed(1)}×
-                  </div>
-                  <div className="text-xs text-muted-foreground mt-1">
-                    Your top Scout produces <strong className="text-foreground">{pipRatio.ratio.toFixed(1)}×</strong> the worthy performance of the median Scout
-                    <span className="opacity-70"> (n={pipRatio.sampleSize})</span>.
-                  </div>
-                </div>
-              )}
-              {totalStakes > 0 && (
-                <div className="border border-border bg-background/50 rounded-md p-3">
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70 mb-1">
-                    Stakes · if every Scout matched the exemplar
-                  </div>
-                  <div className="font-display text-2xl font-bold text-foreground">
-                    {Math.round(totalStakes).toLocaleString()} <span className="text-sm font-mono text-muted-foreground">credit-min</span>
-                  </div>
-                  <div className="text-xs text-muted-foreground mt-1">
-                    Cost reclaimed by closing the gap on the Scouts below — Gilbert's call to action.
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+        {/* ── 3. Outreach efficiency ─────────────────────────────────────── */}
+        <Card className="p-6 bg-card border-border">
+          <div className="flex items-center gap-2 mb-1">
+            <Mail className="w-4 h-4 text-primary" />
+            <h2 className="font-display font-bold">Outreach efficiency</h2>
+          </div>
+          <p className="text-xs text-muted-foreground mb-4">
+            Every row shows your current number, the formula, and a named external benchmark.
+          </p>
+          <div className="space-y-3">
+            <BenchRow
+              label="Verified email rate"
+              value={outreach.verifiedRate}
+              fmt={(v) => fmtPct(v)}
+              numer={`${outreach.verifiedContacts} verified`}
+              denom={`${outreach.totalContacts} contacts`}
+              target={VERIFIED_EMAIL_TARGET}
+              targetLabel="≥ 85% (Hunter/Apollo verified tier)"
+              cite="Operational deliverability floor — keeps unsubscribe handling under CAN-SPAM 15 USC §7704 manageable"
+            />
+            <BenchRow
+              label="Reply rate (sent → replied)"
+              value={outreach.replyRate}
+              fmt={(v) => fmtPct(v, 1)}
+              numer={`${outreach.repliedMsgs} replies`}
+              denom={`${outreach.sentMsgs} sent`}
+              target={LINKEDIN_INMAIL_REPLY_TARGET}
+              targetLabel="≥ 10% (LinkedIn 2024 cold-InMail median)"
+              cite="LinkedIn Talent Solutions, Global Talent Trends 2024"
+            />
+            <BenchRow
+              label="Apollo credits spent per verified contact"
+              value={outreach.costPerVerified ?? 0}
+              fmt={(v) => v.toFixed(2)}
+              numer={`${outreach.apolloCredits} credits`}
+              denom={`${outreach.verifiedContacts} verified`}
+              target={1.2}
+              targetLabel="≤ 1.2 cr/verified (Apollo per-reveal pricing, 2025)"
+              cite="lower-is-better — inverse comparison"
+              lowerIsBetter
+            />
+          </div>
+        </Card>
 
-          {perScout.length === 0 ? (
-            <p className="text-sm text-muted-foreground italic">
-              No Scouts yet. Create a sourcing brief in <span className="font-mono">/app/scouts</span> to start the ledger.
-            </p>
+        {/* ── 4. Compliance clock ────────────────────────────────────────── */}
+        <Card className="p-6 bg-card border-border">
+          <div className="flex items-center gap-2 mb-1">
+            <Clock className="w-4 h-4 text-primary" />
+            <h2 className="font-display font-bold">Compliance clock · stuck candidates</h2>
+          </div>
+          <p className="text-xs text-muted-foreground mb-4">
+            Operational flag (not a statutory deadline): candidates idle in any non-terminal stage for <strong>≥ {STUCK_THRESHOLD_DAYS} days</strong> get a "refresh" badge,
+            and anything past SHRM 2024's median time-to-fill of <strong>{SHRM_MEDIAN_TIME_TO_FILL_DAYS} days</strong> gets escalated.
+            Keeping this list short is the easiest evidence of the "good-faith effort" posture OFCCP <span className="font-mono">41 CFR 60-2.17(d)</span> expects of contractors —
+            an auditor wants to see the pipeline being actively worked, not dormant.
+          </p>
+          {stuck.length === 0 ? (
+            <p className="text-sm text-muted-foreground italic">No stuck candidates — pipeline is current.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm" aria-label="Per-Scout PIP table">
+              <table className="w-full text-sm" aria-label="Stuck candidates table">
                 <thead>
                   <tr className="text-left text-[10px] font-mono uppercase tracking-widest text-muted-foreground border-b border-border">
-                    <th className="py-2 pr-3">Scout</th>
-                    <th className="py-2 pr-3 text-right hidden sm:table-cell">Runs</th>
-                    <th className="py-2 pr-3 text-right hidden md:table-cell">Found</th>
-                    <th className="py-2 pr-3 text-right hidden md:table-cell">Drafts</th>
-                    <th className="py-2 pr-3 text-right">W</th>
-                    <th className="py-2 pr-3 text-right">PIP</th>
-                    <th className="py-2 pr-3 text-right" title="Credit-minutes reclaimed if this Scout matched exemplar W">Stakes</th>
+                    <th className="py-2 pr-3">Candidate</th>
+                    <th className="py-2 pr-3 hidden md:table-cell">Title</th>
+                    <th className="py-2 pr-3">Stage</th>
+                    <th className="py-2 pr-3 text-right">Days idle</th>
+                    <th className="py-2 pr-3 text-right">Flag</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {perScout.map((s) => {
-                    const pip = s.w > 0 ? exemplarW / s.w : null;
-                    const isExemplar = s.id === exemplar?.id;
-                    const stakes = scoutStakes(s.a, s.b, isExemplar);
+                  {stuck.slice(0, 50).map((p) => {
+                    const overSHRM = p.daysIdle > SHRM_MEDIAN_TIME_TO_FILL_DAYS;
                     return (
-                      <tr key={s.id} className="border-b border-border/40 last:border-0">
-                        <td className="py-2 pr-3 font-medium truncate max-w-[280px]" title={s.name}>
-                          {isExemplar && <span className="mr-2 text-primary" aria-label="exemplar scout">★</span>}
-                          {s.name}
+                      <tr key={String(p.id)} className="border-b border-border/40 last:border-0">
+                        <td className="py-2 pr-3 font-medium truncate max-w-[220px]" title={p.contactName || ""}>
+                          {p.contactName || `Candidate #${p.id}`}
                         </td>
-                        <td className="py-2 pr-3 text-right font-mono hidden sm:table-cell">{s.runs}</td>
-                        <td className="py-2 pr-3 text-right font-mono hidden md:table-cell">{s.found}</td>
-                        <td className="py-2 pr-3 text-right font-mono hidden md:table-cell">{s.drafts}</td>
-                        <td className="py-2 pr-3 text-right font-mono">{s.w.toFixed(2)}</td>
-                        <td className="py-2 pr-3 text-right font-mono">
-                          {isExemplar ? "—" : pip === null ? "∞" : pip.toFixed(2) + "×"}
+                        <td className="py-2 pr-3 text-muted-foreground hidden md:table-cell truncate max-w-[260px]" title={p.contactTitle || ""}>
+                          {p.contactTitle || "—"}
                         </td>
-                        <td className="py-2 pr-3 text-right font-mono">
-                          {stakes === null ? "—" : Math.round(stakes).toLocaleString()}
+                        <td className="py-2 pr-3 font-mono text-xs">{p.stage}</td>
+                        <td className="py-2 pr-3 text-right font-mono">{p.daysIdle}</td>
+                        <td className="py-2 pr-3 text-right">
+                          <span className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded border ${
+                            overSHRM
+                              ? "border-destructive/40 bg-destructive/10 text-destructive"
+                              : "border-amber-500/30 bg-amber-500/10 text-amber-400"
+                          }`}>
+                            {overSHRM ? "over SHRM" : "refresh"}
+                          </span>
                         </td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
+              {stuck.length > 50 && (
+                <p className="text-xs text-muted-foreground mt-2 italic">Showing top 50 of {stuck.length}.</p>
+              )}
             </div>
           )}
         </Card>
 
-        <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 text-center pt-4">
-          Source: Gilbert (1978) Human Competence — Engineering Worthy Performance.
-          Spec in <span className="text-muted-foreground">/GILBERT_WORTHY_PERFORMANCE.md</span>
-        </p>
+        {/* ── 5. Per-scout performance ────────────────────────────────────── */}
+        <Card className="p-6 bg-card border-border">
+          <div className="flex items-center gap-2 mb-3">
+            <Users className="w-4 h-4 text-primary" />
+            <h2 className="font-display font-bold">Scout performance</h2>
+          </div>
+          {perScout.length === 0 ? (
+            <p className="text-sm text-muted-foreground italic">
+              No scouts yet. Create a sourcing brief in <span className="font-mono">/app/scouts</span>.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-[10px] font-mono uppercase tracking-widest text-muted-foreground border-b border-border">
+                    <th className="py-2 pr-3">Scout</th>
+                    <th className="py-2 pr-3 text-right">Found</th>
+                    <th className="py-2 pr-3 text-right">Sent</th>
+                    <th className="py-2 pr-3 text-right">Replied</th>
+                    <th className="py-2 pr-3 text-right">Reply rate</th>
+                    <th className="py-2 pr-3 text-right">Credits / reply</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {perScout.map((s) => (
+                    <tr key={s.id} className="border-b border-border/40 last:border-0">
+                      <td className="py-2 pr-3 font-medium truncate max-w-[280px]" title={s.name}>{s.name}</td>
+                      <td className="py-2 pr-3 text-right font-mono">{s.found}</td>
+                      <td className="py-2 pr-3 text-right font-mono">{s.sent}</td>
+                      <td className="py-2 pr-3 text-right font-mono">{s.replied}</td>
+                      <td className="py-2 pr-3 text-right font-mono">
+                        <span className={s.replyRate >= LINKEDIN_INMAIL_REPLY_TARGET ? "text-emerald-400" : "text-muted-foreground"}>
+                          {fmtPct(s.replyRate, 1)}
+                        </span>
+                      </td>
+                      <td className="py-2 pr-3 text-right font-mono">{s.costPerReply === null ? "—" : s.costPerReply.toFixed(1)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+
+        {/* ── Methodology & caveats ───────────────────────────────────────── */}
+        <Card className="p-4 bg-card/60 border-border">
+          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70 mb-2">
+            Methodology & honest caveats
+          </div>
+          <ul className="text-xs text-muted-foreground space-y-1 leading-relaxed list-disc pl-5">
+            <li>Funnel conversion uses <em>cumulative reached</em>, not <em>currently in</em>: count(stage_i or beyond) ÷ count(stage_{`i-1`} or beyond). Rejected rows are counted only at <span className="font-mono">new</span> since we don't store the stage they were rejected from.</li>
+            <li>Little's Law: total ToF = ⌈ target_hires ÷ end_to_end_conversion ⌉ and required arrival rate λ = total ÷ target_days candidates per day.</li>
+            <li>Fallback conversion when no hires yet: 1/{SHRM_CANDIDATES_PER_HIRE} ≈ <strong>{(SHRM_FALLBACK_CONV * 100).toFixed(2)}%</strong> (SHRM Talent Acquisition Benchmarking 2024: ~{SHRM_CANDIDATES_PER_HIRE} candidates per hire across U.S. roles). Replaced by your own data once any hires land.</li>
+            <li>Reply-rate target <strong>10%</strong>: LinkedIn Talent Solutions, <em>Global Talent Trends 2024</em> cold-InMail median.</li>
+            <li>Verified-email target <strong>85%</strong>: operational deliverability floor used by Hunter/Apollo. Below it, bounce rates rise and CAN-SPAM <span className="font-mono">15 USC §7704</span> unsubscribe handling gets harder — not a statutory threshold, a practical one.</li>
+            <li>Compliance-clock flag at <strong>{STUCK_THRESHOLD_DAYS}d</strong> idle and escalation at <strong>{SHRM_MEDIAN_TIME_TO_FILL_DAYS}d</strong> (SHRM median) are operational thresholds; OFCCP <span className="font-mono">41 CFR 60-2.17(d)</span> requires good-faith effort but does not codify a specific per-stage day count.</li>
+            <li>EEOC 4/5ths-rule adverse-impact analysis is <strong>not computed</strong> — we don't collect candidate demographics. For an AAP-ready report, export the pipeline and run a separate demographic audit.</li>
+          </ul>
+        </Card>
       </div>
     </AppLayout>
   );
 }
 
-function Row({ icon: Icon, label, value, weight }: { icon: React.ComponentType<{ className?: string }>; label: string; value: number; weight: string }) {
+function HeroTile({ icon: Icon, label, value, sub }:
+  { icon: React.ComponentType<{ className?: string }>; label: string; value: number; sub: string }) {
   return (
-    <li className="flex items-center justify-between gap-2 border-b border-border/40 last:border-0 pb-2 last:pb-0">
-      <span className="flex items-center gap-2 text-foreground">
-        <Icon className="w-3.5 h-3.5 text-muted-foreground" />
-        <span>{label}</span>
-      </span>
-      <span className="font-mono">
-        <span className="text-foreground font-medium">{value}</span>
-        <span className="text-muted-foreground ml-1">{weight}</span>
-      </span>
-    </li>
+    <Card className="p-4 bg-card border-border">
+      <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70">
+        <Icon className="w-3.5 h-3.5 text-primary" />
+        {label}
+      </div>
+      <div className="font-display text-4xl font-bold mt-2">{value}</div>
+      <div className="text-[11px] text-muted-foreground/80 mt-1 font-mono">{sub}</div>
+    </Card>
   );
 }
 
-function StatusBadge({ status }: { status: "live" | "partial" | "planned" }) {
-  const map = {
-    live: { label: "live", cls: "bg-primary/10 text-primary border-primary/30" },
-    partial: { label: "partial", cls: "bg-amber-500/10 text-amber-500 border-amber-500/30" },
-    planned: { label: "planned", cls: "bg-muted text-muted-foreground border-border" },
-  } as const;
-  const m = map[status];
-  return <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${m.cls}`}>{m.label}</span>;
+function BenchRow({ label, value, fmt, numer, denom, target, targetLabel, cite, lowerIsBetter }: {
+  label: string;
+  value: number;
+  fmt: (v: number) => string;
+  numer: string;
+  denom: string;
+  target: number;
+  targetLabel: string;
+  cite: string;
+  lowerIsBetter?: boolean;
+}) {
+  // For higher-is-better metrics, "meets" = value >= target.
+  // For lower-is-better metrics, "meets" = value <= target (zero is the best
+  // possible value — explicitly allowed, no >0 guard).
+  const meets = lowerIsBetter ? value <= target : value >= target;
+  // Bar fill: percent of target. We compute the raw (uncapped) ratio so we can
+  // tell when a lower-is-better metric has BLOWN THROUGH its ceiling, then cap
+  // the rendered width at 100% so the bar stays inside the container.
+  const rawPct = target > 0 ? (value / target) * 100 : 0;
+  const displayPct = Math.min(100, rawPct);
+  const overBudget = !!lowerIsBetter && rawPct > 100;
+  const barColor = overBudget
+    ? "bg-destructive/70"
+    : meets
+      ? "bg-emerald-500/70"
+      : "bg-amber-500/70";
+  return (
+    <div className="border border-border rounded-md p-3 bg-background/40">
+      <div className="flex items-baseline justify-between gap-2 mb-1">
+        <div className="font-medium">{label}</div>
+        <div className="flex items-baseline gap-2 font-mono">
+          <span className={`text-lg ${overBudget ? "text-destructive" : meets ? "text-emerald-400" : "text-amber-400"}`}>
+            {fmt(value)}
+          </span>
+          <span className="text-[11px] text-muted-foreground">vs {targetLabel}</span>
+        </div>
+      </div>
+      <div className="text-[11px] font-mono text-muted-foreground mb-2">
+        = {numer} ÷ {denom}
+      </div>
+      <div className="h-1.5 bg-muted rounded overflow-hidden">
+        <div className={`h-full ${barColor}`} style={{ width: `${displayPct}%` }} />
+      </div>
+      <div className="text-[10px] text-muted-foreground/70 mt-1.5 italic">{cite}</div>
+    </div>
+  );
 }
