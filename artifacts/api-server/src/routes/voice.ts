@@ -25,6 +25,7 @@ import {
   verifyTwilioSignature,
 } from "../lib/voiceClient.js";
 import { ADMIN_EMAILS, getUserEmail } from "../middleware/security.js";
+import { chat } from "../lib/aiClient.js";
 
 const router: IRouter = Router();
 
@@ -247,17 +248,25 @@ async function twimlConnectHandler(req: any, res: any) {
     }
     const base = getPublicApiBase();
     const recordingCb = `${base}/voice/twiml/recording/${id}`;
+    const transcriptionCb = `${base}/voice/twiml/transcription/${id}`;
 
     const speakBlock = row.openerAudio
       ? `<Play>${base}/voice/twiml/audio/${id}.mp3</Play>`
       : `<Say voice="Polly.Joanna">${escapeXml(row.openerScript)}</Say>`;
 
+    // transcribe="true" + transcribeCallback enables Twilio's built-in
+    // English speech-to-text (free, async — Twilio POSTs the result minutes
+    // after the recording is ready). Once the transcript lands we kick off
+    // an AI analysis pass to populate aiSummary with structured training
+    // intelligence (sentiment, interest, objections, next action).
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <Response>
   ${speakBlock}
   <Pause length="1"/>
   <Say voice="Polly.Joanna">Please share a brief reply after the tone, then hang up.</Say>
-  <Record maxLength="60" playBeep="true" trim="trim-silence" recordingStatusCallback="${recordingCb}" recordingStatusCallbackEvent="completed"/>
+  <Record maxLength="60" playBeep="true" trim="trim-silence"
+    recordingStatusCallback="${recordingCb}" recordingStatusCallbackEvent="completed"
+    transcribe="true" transcribeCallback="${transcriptionCb}"/>
   <Say voice="Polly.Joanna">Thank you. Goodbye.</Say>
 </Response>`;
     return sendTwiml(res, xml);
@@ -408,6 +417,172 @@ router.get("/voice/recordings/:id.mp3", async (req, res) => {
   } catch (err: any) {
     console.error("[voice] recording proxy failed:", err);
     res.status(500).end();
+  }
+});
+
+// ── TwiML: transcription-ready callback ─────────────────────────────────────
+// Twilio's free built-in transcription is async — they POST here minutes
+// after the recording is ready. We store the transcript, then fire-and-forget
+// an AI analysis pass that populates `aiSummary` with structured insights.
+router.post("/voice/twiml/transcription/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id)) return res.status(400).end();
+    const auth = await authenticateTwilioCallback(req, res, id);
+    if (!auth) return;
+    const body = req.body ?? {};
+    const status = String(body.TranscriptionStatus || "").toLowerCase();
+    const text = String(body.TranscriptionText || "").trim();
+    if (status === "completed" && text) {
+      await db.update(recruiterCallsTable)
+        .set({ transcript: text })
+        .where(eq(recruiterCallsTable.id, id));
+      // Fire-and-forget — Twilio doesn't care if analysis takes 10s.
+      void analyzeCall(id).catch((err) =>
+        console.error("[voice] analyzeCall failed for id=", id, err?.message),
+      );
+    } else if (status === "failed") {
+      // Persist a marker so the UI can show "transcription failed" rather
+      // than spinning forever on "awaiting transcript".
+      await db.update(recruiterCallsTable)
+        .set({ transcript: "[transcription failed]" })
+        .where(eq(recruiterCallsTable.id, id));
+    }
+    res.status(204).end();
+  } catch (err: any) {
+    console.error("[voice] transcription callback failed:", err);
+    res.status(204).end();
+  }
+});
+
+// ── AI analysis ──────────────────────────────────────────────────────────────
+// Takes the stored opener + transcript and asks an LLM for structured
+// training intelligence. Stored as JSON-encoded string in `aiSummary`.
+type CallInsights = {
+  sentiment: "positive" | "neutral" | "negative";
+  interest_level: number;       // 0–10
+  key_topics: string[];
+  objections: string[];
+  next_action: string;
+  summary: string;
+};
+
+async function analyzeCall(id: number): Promise<void> {
+  const [row] = await db.select({
+    openerScript: recruiterCallsTable.openerScript,
+    transcript: recruiterCallsTable.transcript,
+  }).from(recruiterCallsTable).where(eq(recruiterCallsTable.id, id)).limit(1);
+  if (!row) return;
+  const transcript = String(row.transcript ?? "").trim();
+  if (!transcript || transcript.startsWith("[")) return;
+
+  const system = [
+    "You are a recruiting call analyst. The recruiter played a short opener,",
+    "and the candidate replied. Score the candidate's reply for training intelligence.",
+    "Be concise and grounded — do not invent objections or topics that aren't in the transcript.",
+    "Respond with ONLY a JSON object using these exact keys:",
+    "  sentiment       — one of: positive, neutral, negative",
+    "  interest_level  — integer 0..10 (0=hostile/no, 10=actively excited)",
+    "  key_topics      — array of 1–5 short topic strings actually discussed",
+    "  objections      — array of explicit concerns/objections raised (may be [])",
+    "  next_action     — one short recruiter-facing recommendation",
+    "  summary         — one or two sentences",
+  ].join(" ");
+
+  const user = `Opener: ${row.openerScript}\n\nCandidate reply (transcript): ${transcript}`;
+
+  const result = await chat<CallInsights>(
+    [
+      { role: "system", content: system },
+      { role: "user", content: user },
+    ],
+    { provider: "openai", jsonMode: true, temperature: 0.2, maxTokens: 500, timeoutMs: 25_000 },
+  );
+
+  // Persist the raw JSON string so consumers (UI + aggregator) can parse it
+  // back. We deliberately store JSON-in-text rather than adding a new jsonb
+  // column to avoid a schema migration for a phase-1 feature.
+  const payload = result.json
+    ? JSON.stringify(result.json)
+    : JSON.stringify({ raw: result.content });
+  await db.update(recruiterCallsTable)
+    .set({ aiSummary: payload })
+    .where(eq(recruiterCallsTable.id, id));
+}
+
+// Manual re-analysis trigger — useful when re-tuning the prompt, or to
+// backfill an older call whose transcript landed before this endpoint
+// existed. Admin only; safely idempotent (overwrites aiSummary).
+router.post("/voice/calls/:id/analyze", async (req, res) => {
+  if (!isAdminReq(req)) return res.status(403).json({ error: "Admin only" });
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id)) return res.status(400).json({ error: "Bad id" });
+    const [row] = await db.select({
+      transcript: recruiterCallsTable.transcript,
+    }).from(recruiterCallsTable).where(eq(recruiterCallsTable.id, id)).limit(1);
+    if (!row) return res.status(404).json({ error: "Not found" });
+    const t = String(row.transcript ?? "");
+    if (!t || t.startsWith("[")) {
+      return res.status(409).json({ error: "No transcript yet — wait for Twilio to deliver it." });
+    }
+    await analyzeCall(id);
+    const [updated] = await db.select({ aiSummary: recruiterCallsTable.aiSummary })
+      .from(recruiterCallsTable).where(eq(recruiterCallsTable.id, id)).limit(1);
+    res.json({ ok: true, aiSummary: updated?.aiSummary ?? null });
+  } catch (err: any) {
+    console.error("[voice] manual analyze failed:", err);
+    res.status(500).json({ error: err?.message || "Analysis failed" });
+  }
+});
+
+// Aggregate training intelligence across all analyzed calls — powers the
+// "Training intelligence" panel on the Calls page. Pure read; admin only.
+router.get("/voice/training/insights", async (req, res) => {
+  if (!isAdminReq(req)) return res.status(403).json({ error: "Admin only" });
+  try {
+    const rows = await db.select({
+      aiSummary: recruiterCallsTable.aiSummary,
+    }).from(recruiterCallsTable);
+    let analyzed = 0;
+    const sentimentCounts = { positive: 0, neutral: 0, negative: 0 };
+    const topicCounts: Record<string, number> = {};
+    const objectionCounts: Record<string, number> = {};
+    let interestSum = 0;
+    let interestN = 0;
+    for (const r of rows) {
+      if (!r.aiSummary) continue;
+      let parsed: any;
+      try { parsed = JSON.parse(r.aiSummary); } catch { continue; }
+      if (!parsed || typeof parsed !== "object" || parsed.raw) continue;
+      analyzed += 1;
+      const s = String(parsed.sentiment || "").toLowerCase();
+      if (s === "positive" || s === "neutral" || s === "negative") sentimentCounts[s] += 1;
+      if (typeof parsed.interest_level === "number") {
+        interestSum += parsed.interest_level;
+        interestN += 1;
+      }
+      for (const t of Array.isArray(parsed.key_topics) ? parsed.key_topics : []) {
+        const k = String(t).trim().toLowerCase();
+        if (k) topicCounts[k] = (topicCounts[k] || 0) + 1;
+      }
+      for (const o of Array.isArray(parsed.objections) ? parsed.objections : []) {
+        const k = String(o).trim().toLowerCase();
+        if (k) objectionCounts[k] = (objectionCounts[k] || 0) + 1;
+      }
+    }
+    const topN = (m: Record<string, number>, n: number) =>
+      Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, n)
+        .map(([label, count]) => ({ label, count }));
+    res.json({
+      analyzed,
+      avgInterest: interestN ? Number((interestSum / interestN).toFixed(1)) : 0,
+      sentiment: sentimentCounts,
+      topTopics: topN(topicCounts, 8),
+      topObjections: topN(objectionCounts, 8),
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message || "Failed to aggregate insights" });
   }
 });
 

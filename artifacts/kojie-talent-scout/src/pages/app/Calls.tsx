@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
-import { teal, gold, card, border, muted, text as textColor, btnPrimary, inpStyle } from "@/lib/jobsShared";
-import { Phone, Mic, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
+import { teal, gold, card, border, muted, text as textColor, btnPrimary, btnSecondary, inpStyle } from "@/lib/jobsShared";
+import { Phone, Mic, Loader2, AlertCircle, CheckCircle2, ChevronDown, ChevronUp, Sparkles, MessageSquare, Brain } from "lucide-react";
 
 type Voice = { id: string; name: string; category?: string };
 
@@ -14,6 +14,8 @@ type Call = {
   status: string;
   durationSec: number | null;
   recordingUrl: string | null;
+  transcript: string | null;
+  aiSummary: string | null;
   openerScript: string;
   voiceProvider: string | null;
   voiceId: string | null;
@@ -30,6 +32,32 @@ type Stats = {
   withRecording: number;
 };
 
+type Insights = {
+  sentiment: "positive" | "neutral" | "negative";
+  interest_level: number;
+  key_topics: string[];
+  objections: string[];
+  next_action: string;
+  summary: string;
+};
+
+type TrainingInsights = {
+  analyzed: number;
+  avgInterest: number;
+  sentiment: { positive: number; neutral: number; negative: number };
+  topTopics: Array<{ label: string; count: number }>;
+  topObjections: Array<{ label: string; count: number }>;
+};
+
+function parseInsights(aiSummary: string | null): Insights | null {
+  if (!aiSummary) return null;
+  try {
+    const o = JSON.parse(aiSummary);
+    if (!o || typeof o !== "object" || o.raw) return null;
+    return o as Insights;
+  } catch { return null; }
+}
+
 const DEFAULT_OPENER =
   "Hi, this is Kojie reaching out from Guardian Posse about a nuclear decommissioning role that fits your background. Do you have thirty seconds for me to share the highlights?";
 
@@ -38,6 +66,7 @@ export default function Calls() {
   const [elevenConnected, setElevenConnected] = useState(false);
   const [calls, setCalls] = useState<Call[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
+  const [training, setTraining] = useState<TrainingInsights | null>(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
 
@@ -53,10 +82,11 @@ export default function Calls() {
     setErr(null);
     try {
       const headers = apiHeaders();
-      const [vRes, cRes, sRes] = await Promise.all([
+      const [vRes, cRes, sRes, tRes] = await Promise.all([
         fetch(`${API_BASE}/api/voice/voices`, { headers }),
         fetch(`${API_BASE}/api/voice/calls?limit=100`, { headers }),
         fetch(`${API_BASE}/api/voice/stats`, { headers }),
+        fetch(`${API_BASE}/api/voice/training/insights`, { headers }),
       ]);
       const vBody = await vRes.json().catch(() => ({}));
       setVoices(Array.isArray(vBody?.voices) ? vBody.voices : []);
@@ -70,6 +100,10 @@ export default function Calls() {
       if (sRes.ok) {
         const sBody = await sRes.json().catch(() => null);
         if (sBody) setStats(sBody);
+      }
+      if (tRes.ok) {
+        const tBody = await tRes.json().catch(() => null);
+        if (tBody) setTraining(tBody);
       }
     } catch (e: any) {
       setErr(e?.message || "Failed to load calls");
@@ -182,6 +216,28 @@ export default function Calls() {
           </form>
         </section>
 
+        {/* Training intelligence */}
+        {training && training.analyzed > 0 && (
+          <section style={{ ...section, marginTop: 20 }}>
+            <h2 style={{ ...h2, display: "flex", alignItems: "center", gap: 8 }}>
+              <Brain size={16} color={teal} /> Training intelligence
+              <span style={{ color: muted, fontSize: 12, fontWeight: 400, marginLeft: 6 }}>
+                across {training.analyzed} analyzed call{training.analyzed === 1 ? "" : "s"}
+              </span>
+            </h2>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 16 }}>
+              <MiniStat label="Avg interest" value={`${training.avgInterest} / 10`} />
+              <MiniStat label="Positive" value={training.sentiment.positive} accent="#2da58a" />
+              <MiniStat label="Neutral" value={training.sentiment.neutral} accent={muted} />
+              <MiniStat label="Negative" value={training.sentiment.negative} accent="#ff7766" />
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <TagList title="Top topics" items={training.topTopics} accent={teal} />
+              <TagList title="Top objections" items={training.topObjections} accent={gold} />
+            </div>
+          </section>
+        )}
+
         {/* History */}
         <section style={{ ...section, marginTop: 20 }}>
           <h2 style={h2}>History</h2>
@@ -193,7 +249,7 @@ export default function Calls() {
             <div style={{ color: muted, padding: 16 }}>No calls placed yet.</div>
           ) : (
             <div style={{ display: "grid", gap: 10 }}>
-              {calls.map((c) => <CallRow key={c.id} call={c} />)}
+              {calls.map((c) => <CallRow key={c.id} call={c} onChange={loadAll} />)}
             </div>
           )}
         </section>
@@ -202,7 +258,11 @@ export default function Calls() {
   );
 }
 
-function CallRow({ call }: { call: Call }) {
+function CallRow({ call, onChange }: { call: Call; onChange: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analyzeErr, setAnalyzeErr] = useState<string | null>(null);
+
   const recUrl = call.recordingUrl
     ? `${API_BASE}/api/voice/recordings/${call.id}.mp3`
     : null;
@@ -210,43 +270,258 @@ function CallRow({ call }: { call: Call }) {
     ? `${Math.floor(call.durationSec / 60)}:${String(call.durationSec % 60).padStart(2, "0")}`
     : "—";
   const when = new Date(call.createdAt).toLocaleString();
+  const transcript = (call.transcript || "").trim();
+  const transcriptFailed = transcript.startsWith("[");
+  const insights = parseInsights(call.aiSummary);
+  const hasTranscript = !!transcript && !transcriptFailed;
+
+  async function rerunAnalysis() {
+    setAnalyzeErr(null);
+    setAnalyzing(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/voice/calls/${call.id}/analyze`, {
+        method: "POST",
+        headers: apiHeaders(),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body?.error || `HTTP ${res.status}`);
+      onChange();
+    } catch (e: any) {
+      setAnalyzeErr(e?.message || "Analysis failed");
+    } finally {
+      setAnalyzing(false);
+    }
+  }
+
   return (
-    <div style={{
-      background: card, border: `1px solid ${border}`, borderRadius: 8, padding: 14,
-      display: "grid", gridTemplateColumns: "160px 1fr 220px", gap: 14, alignItems: "center",
-    }}>
-      <div>
-        <div style={{ fontWeight: 600 }}>{call.toNumber}</div>
-        <div style={{ color: muted, fontSize: 12 }}>{when}</div>
-        <StatusBadge status={call.status} />
-      </div>
-      <div>
-        <div style={{ color: muted, fontSize: 12, marginBottom: 4 }}>
-          {call.voiceProvider === "elevenlabs"
-            ? `ElevenLabs voice ${call.voiceId ?? ""}`
-            : "Twilio Polly fallback"}
+    <div style={{ background: card, border: `1px solid ${border}`, borderRadius: 8 }}>
+      <div style={{
+        padding: 14,
+        display: "grid", gridTemplateColumns: "160px 1fr 220px 36px", gap: 14, alignItems: "center",
+      }}>
+        <div>
+          <div style={{ fontWeight: 600 }}>{call.toNumber}</div>
+          <div style={{ color: muted, fontSize: 12 }}>{when}</div>
+          <StatusBadge status={call.status} />
         </div>
+        <div>
+          <div style={{ color: muted, fontSize: 12, marginBottom: 4, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+            <span>
+              {call.voiceProvider === "elevenlabs"
+                ? `ElevenLabs voice ${call.voiceId ?? ""}`
+                : "Twilio Polly fallback"}
+            </span>
+            {insights && <InsightPill insights={insights} />}
+            {!insights && hasTranscript && (
+              <span style={{ color: muted, fontSize: 11 }}>· transcript ready · AI pending</span>
+            )}
+            {!hasTranscript && call.status === "completed" && (
+              <span style={{ color: muted, fontSize: 11 }}>· awaiting transcript</span>
+            )}
+          </div>
+          <div style={{
+            fontSize: 13, lineHeight: 1.4,
+            maxHeight: 40, overflow: "hidden",
+            display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical",
+          }}>
+            {call.openerScript}
+          </div>
+        </div>
+        <div style={{ textAlign: "right" }}>
+          <div style={{ color: muted, fontSize: 12, marginBottom: 6 }}>Duration: {dur}</div>
+          {recUrl ? (
+            <audio controls preload="none" src={recUrl} style={{ width: 200, height: 32 }} />
+          ) : (
+            <span style={{ color: muted, fontSize: 12 }}>
+              {call.status === "completed" ? "Awaiting recording…" : "No recording yet"}
+            </span>
+          )}
+        </div>
+        <button
+          aria-label={open ? "Collapse details" : "Expand details"}
+          onClick={() => setOpen((v) => !v)}
+          style={{
+            background: "transparent", border: `1px solid ${border}`, borderRadius: 6,
+            color: textColor, cursor: "pointer", padding: 6,
+            display: "inline-flex", alignItems: "center", justifyContent: "center",
+          }}
+        >
+          {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+        </button>
+      </div>
+
+      {open && (
         <div style={{
-          fontSize: 13, lineHeight: 1.4,
-          maxHeight: 60, overflow: "hidden",
-          display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical",
+          borderTop: `1px solid ${border}`,
+          padding: 14,
+          display: "grid", gap: 14,
+          gridTemplateColumns: "1fr 1fr",
         }}>
-          {call.openerScript}
+          {/* Transcript */}
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, color: muted, fontSize: 12, marginBottom: 6 }}>
+              <MessageSquare size={12} /> Transcript
+            </div>
+            {transcriptFailed ? (
+              <div style={{ color: "#ff7766", fontSize: 13 }}>Twilio could not transcribe this recording.</div>
+            ) : hasTranscript ? (
+              <div style={{ fontSize: 13, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{transcript}</div>
+            ) : (
+              <div style={{ color: muted, fontSize: 13 }}>
+                {call.status === "completed"
+                  ? "Awaiting Twilio transcription (usually 1–3 minutes after the call ends)…"
+                  : "Will appear after the call completes."}
+              </div>
+            )}
+            <div style={{ marginTop: 10, fontSize: 11, color: muted }}>
+              Opener: <span style={{ color: textColor }}>{call.openerScript}</span>
+            </div>
+          </div>
+
+          {/* AI insights */}
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, color: muted, fontSize: 12, marginBottom: 6, justifyContent: "space-between" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <Sparkles size={12} /> AI training insights
+              </span>
+              {hasTranscript && (
+                <button
+                  onClick={rerunAnalysis}
+                  disabled={analyzing}
+                  style={{ ...btnSecondary, padding: "4px 10px", fontSize: 11, opacity: analyzing ? 0.6 : 1 }}
+                >
+                  {analyzing
+                    ? <><Loader2 size={11} className="animate-spin" /> Analyzing…</>
+                    : insights ? "Re-analyze" : "Analyze now"}
+                </button>
+              )}
+            </div>
+            {insights ? (
+              <InsightsPanel insights={insights} />
+            ) : (
+              <div style={{ color: muted, fontSize: 13 }}>
+                {hasTranscript
+                  ? "Click \"Analyze now\" to generate sentiment + objections + recommended next step."
+                  : "Insights are generated automatically once the transcript arrives."}
+              </div>
+            )}
+            {analyzeErr && (
+              <div style={{ color: "#ff7766", fontSize: 12, marginTop: 8 }}>{analyzeErr}</div>
+            )}
+          </div>
         </div>
-      </div>
-      <div style={{ textAlign: "right" }}>
-        <div style={{ color: muted, fontSize: 12, marginBottom: 6 }}>Duration: {dur}</div>
-        {recUrl ? (
-          <audio controls preload="none" src={recUrl} style={{ width: 200, height: 32 }} />
-        ) : (
-          <span style={{ color: muted, fontSize: 12 }}>
-            {call.status === "completed" ? "Awaiting recording…" : "No recording yet"}
-          </span>
-        )}
-      </div>
+      )}
     </div>
   );
 }
+
+function InsightPill({ insights }: { insights: Insights }) {
+  const color =
+    insights.sentiment === "positive" ? teal :
+    insights.sentiment === "negative" ? "#ff7766" : muted;
+  return (
+    <span style={{
+      display: "inline-flex", alignItems: "center", gap: 4,
+      padding: "2px 8px", borderRadius: 999,
+      border: `1px solid ${color}55`, color,
+      fontSize: 11, textTransform: "uppercase", letterSpacing: 0.4,
+    }}>
+      <Sparkles size={10} /> {insights.sentiment} · interest {insights.interest_level}/10
+    </span>
+  );
+}
+
+function InsightsPanel({ insights }: { insights: Insights }) {
+  return (
+    <div style={{ display: "grid", gap: 10, fontSize: 13 }}>
+      <div style={{ lineHeight: 1.5 }}>{insights.summary}</div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+        <KVBlock label="Sentiment" value={insights.sentiment} />
+        <KVBlock label="Interest" value={`${insights.interest_level} / 10`} />
+      </div>
+      {insights.key_topics?.length > 0 && (
+        <div>
+          <div style={{ color: muted, fontSize: 11, marginBottom: 4 }}>Key topics</div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {insights.key_topics.map((t, i) => (
+              <span key={i} style={chipStyle(teal)}>{t}</span>
+            ))}
+          </div>
+        </div>
+      )}
+      {insights.objections?.length > 0 && (
+        <div>
+          <div style={{ color: muted, fontSize: 11, marginBottom: 4 }}>Objections raised</div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {insights.objections.map((t, i) => (
+              <span key={i} style={chipStyle(gold)}>{t}</span>
+            ))}
+          </div>
+        </div>
+      )}
+      {insights.next_action && (
+        <div style={{
+          padding: "8px 10px", borderRadius: 6,
+          background: `${teal}12`, border: `1px solid ${teal}33`,
+        }}>
+          <div style={{ color: muted, fontSize: 11, marginBottom: 2 }}>Recommended next action</div>
+          <div style={{ color: textColor }}>{insights.next_action}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function KVBlock({ label, value }: { label: string; value: string }) {
+  return (
+    <div style={{ background: `${border}`, borderRadius: 6, padding: "6px 10px" }}>
+      <div style={{ color: muted, fontSize: 11 }}>{label}</div>
+      <div style={{ fontSize: 13, textTransform: "capitalize" }}>{value}</div>
+    </div>
+  );
+}
+
+function chipStyle(color: string): React.CSSProperties {
+  return {
+    padding: "2px 8px", borderRadius: 999,
+    background: `${color}12`, color, border: `1px solid ${color}44`,
+    fontSize: 11,
+  };
+}
+
+function MiniStat({ label, value, accent }: { label: string; value: string | number; accent?: string }) {
+  return (
+    <div style={{ background: bg2, border: `1px solid ${border}`, borderRadius: 8, padding: 10 }}>
+      <div style={{ color: muted, fontSize: 11, marginBottom: 2 }}>{label}</div>
+      <div style={{ fontSize: 18, fontWeight: 600, color: accent || textColor }}>{value}</div>
+    </div>
+  );
+}
+
+function TagList({ title, items, accent }: { title: string; items: Array<{ label: string; count: number }>; accent: string }) {
+  return (
+    <div>
+      <div style={{ color: muted, fontSize: 12, marginBottom: 6 }}>{title}</div>
+      {items.length === 0 ? (
+        <div style={{ color: muted, fontSize: 12 }}>None yet.</div>
+      ) : (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          {items.map((it) => (
+            <span key={it.label} style={{
+              ...chipStyle(accent),
+              display: "inline-flex", gap: 6, alignItems: "center",
+            }}>
+              {it.label}
+              <span style={{ color: muted, fontSize: 10 }}>×{it.count}</span>
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const bg2 = "rgba(255,255,255,0.02)";
 
 function ConnPill({ ok, label }: { ok: boolean; label: string }) {
   return (
