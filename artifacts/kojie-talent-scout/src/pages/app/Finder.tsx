@@ -107,7 +107,21 @@ function LeadFinder() {
 
       const r = await fetch(url, { method: "POST", headers: apiHeaders(), body: JSON.stringify(body) });
       const j = await r.json();
-      if (!r.ok) setError(j.message || j.error || `HTTP ${r.status}`);
+      if (!r.ok) {
+        // For Hunter upstream errors the api-server now surfaces the parsed
+        // upstream payload — show id + details + remediation hint so the
+        // operator can tell "bad key" from "quota exhausted" from "rate limit".
+        if (j.error === "hunter_upstream_error") {
+          const u = j.upstream || {};
+          const parts = [`Hunter ${j.status ?? r.status}`];
+          if (u.id) parts.push(u.id);
+          if (u.details) parts.push(`— ${u.details}`);
+          if (j.hint) parts.push(`\n${j.hint}`);
+          setError(parts.join(" "));
+        } else {
+          setError(j.message || j.error || `HTTP ${r.status}`);
+        }
+      }
       else {
         if (mode === "apollo-search")  setResults(j.people || []);
         if (mode === "apollo-match")   setResults(j.person ? [j.person] : []);

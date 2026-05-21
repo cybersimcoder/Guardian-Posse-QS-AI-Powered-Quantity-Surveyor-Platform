@@ -812,7 +812,30 @@ router.post("/recruiting/contacts/domain-search", async (req, res) => {
   try {
     const r = await fetchWithRetry(`https://api.hunter.io/v2/domain-search?${params}`, {}, "hunter/domain-search");
     if (!r.ok) {
-      return res.status(502).json({ error: "hunter_upstream_error", status: r.status });
+      // Pull the body so the operator can see *why* Hunter rejected us
+      // (invalid key, quota exhausted, plan limit, etc). Hunter returns a
+      // structured `errors[]` array with `id` + `details` we can surface.
+      let bodyText = "";
+      try { bodyText = (await r.text()).slice(0, 800); } catch { /* noop */ }
+      let upstream: { id?: string; code?: number; details?: string } | null = null;
+      try {
+        const parsed = JSON.parse(bodyText);
+        const e = parsed?.errors?.[0];
+        if (e) upstream = { id: e.id, code: e.code, details: e.details };
+      } catch { /* not json */ }
+      const keyTail = HUNTER_KEY ? HUNTER_KEY.slice(-4) : "none";
+      console.error(`[recruiting] hunter domain-search ${r.status} for ${domain} (keyTail=${keyTail}): ${bodyText || "<empty body>"}`);
+      return res.status(502).json({
+        error: "hunter_upstream_error",
+        status: r.status,
+        upstream,
+        // Helpful hint when the deployed key has gone stale relative to dev.
+        hint: upstream?.id === "invalid_api_key" || upstream?.id === "wrong_auth"
+          ? "Hunter rejected the deployed API key. Update HUNTER_API_KEY in the Deployments → Secrets pane and re-deploy."
+          : upstream?.id === "usage_exceeded"
+          ? "Hunter monthly quota exhausted on this plan."
+          : undefined,
+      });
     }
     const j: any = await r.json();
     const d = j.data || {};
