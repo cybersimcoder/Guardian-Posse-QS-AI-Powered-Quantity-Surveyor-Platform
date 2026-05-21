@@ -883,7 +883,7 @@ router.post("/documents/parse-xer", async (req, res) => {
       import("../lib/predictionEngine.js")
         .then(({ runPredictionEngine }) => runPredictionEngine({
           projectId: authorizedProjectId,
-          userEmail: uploadedBy,
+          userEmail: uploadedBy ?? undefined,
           snapshotId: scheduleSnapshotId,
         }))
         .then(signals => console.log(`[predictions] auto-run for project ${authorizedProjectId} produced ${signals.length} signal(s) from snapshot ${scheduleSnapshotId}`))

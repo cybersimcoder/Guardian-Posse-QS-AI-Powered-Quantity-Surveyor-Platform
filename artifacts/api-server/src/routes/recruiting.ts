@@ -67,9 +67,9 @@ function safeErrorMessage(err: any, fallback: string): string {
 // - Honors Retry-After header (seconds or HTTP-date)
 // - Capped exponential backoff with jitter
 // - Max 3 attempts total
-async function fetchWithRetry(url: string, init: RequestInit, label: string): Promise<Response> {
+async function fetchWithRetry(url: string, init: RequestInit, label: string): Promise<globalThis.Response> {
   const maxAttempts = 3;
-  let lastResp: Response | null = null;
+  let lastResp: globalThis.Response | null = null;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const r = await fetch(url, init);
     if (r.ok) return r;
@@ -91,7 +91,7 @@ async function fetchWithRetry(url: string, init: RequestInit, label: string): Pr
     console.warn(`[recruiting] ${label} returned ${r.status}; retry ${attempt}/${maxAttempts - 1} in ${waitMs}ms`);
     await new Promise((res) => setTimeout(res, waitMs));
   }
-  return lastResp as Response;
+  return lastResp as globalThis.Response;
 }
 
 // Integration status moved to recruiting-public.ts so frontend can read it
