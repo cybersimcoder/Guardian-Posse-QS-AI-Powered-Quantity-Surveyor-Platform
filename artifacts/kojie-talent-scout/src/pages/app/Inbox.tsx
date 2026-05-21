@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { listMessages, approveAndSend, revealSequenceEmails, getMessageBrief, type ScoutMessage, type ProspectBrief } from "@/lib/api";
+import { InterviewPackDialog } from "@/components/InterviewPackDialog";
 
 // Inbox model:
 //   • Pending — drafts the agent wrote that need recruiter approval.
@@ -43,6 +44,10 @@ function StatusPill({ status }: { status: ScoutMessage["status"] }) {
     failed:    { label: "Failed",    cls: "bg-destructive/15 text-destructive border-destructive/30" },
     bounced:   { label: "Bounced",   cls: "bg-destructive/15 text-destructive border-destructive/30" },
     cancelled: { label: "Cancelled", cls: "bg-muted text-muted-foreground border-border" },
+    // ExPerT must-gate verdict — candidate missed a hard requirement and was
+    // filtered before LLM drafting. Distinct visual treatment from "failed"
+    // (which is a delivery failure) and from "cancelled" (operator action).
+    rejected:  { label: "Gated",     cls: "bg-rose-500/15 text-rose-300 border-rose-500/30" },
   };
   const c = cfg[status] ?? cfg.cancelled;
   return (
@@ -96,6 +101,14 @@ function MessageCard({
           <div className="flex items-center gap-2 flex-wrap">
             <div className="font-medium truncate">{candidate}</div>
             <StatusPill status={msg.status} />
+            {msg.status === "rejected" && (msg.missingMustsJson?.length ?? 0) > 0 && (
+              <span
+                className="inline-flex items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/10 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-rose-300"
+                title={`Missing: ${msg.missingMustsJson!.map((m) => m.outputNoun).join("; ")}`}
+              >
+                <AlertCircle className="w-2.5 h-2.5" /> {msg.missingMustsJson!.length} must gap{msg.missingMustsJson!.length === 1 ? "" : "s"}
+              </span>
+            )}
           </div>
           <div className="text-xs text-muted-foreground mt-0.5 truncate">
             {title} · {company}
@@ -163,6 +176,11 @@ function ProspectDetailDialog({
     enabled: open && messageId !== null,
   });
   const data = briefQ.data;
+  // Local state for the ExPerT structured interview launcher. We keep it
+  // nested in the prospect detail dialog so the launch context (scout,
+  // contact, message) is always coherent with whichever card the recruiter
+  // just opened.
+  const [interviewOpen, setInterviewOpen] = useState(false);
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
@@ -297,15 +315,24 @@ function ProspectDetailDialog({
               </div>
             </section>
 
-            {/* Footer CTA — only for drafts with a deliverable address */}
-            {data.message.status === "draft" && (
-              <div className="flex items-center justify-end gap-2 pt-1">
-                {!data.contact?.email && (
-                  <span className="text-[11px] text-destructive font-mono mr-auto inline-flex items-center gap-1">
-                    <MailX className="w-3 h-3" /> reveal email before sending
-                  </span>
-                )}
-                <Button variant="outline" size="sm" onClick={onClose}>Close</Button>
+            {/* Footer CTA — always offer the structured interview launcher
+                (it's the ExPerT scoring path for ANY prospect, including
+                replied/sent ones); show approve-and-send only for live
+                drafts with a deliverable address. */}
+            <div className="flex items-center justify-end gap-2 pt-1 flex-wrap">
+              {data.message.status === "draft" && !data.contact?.email && (
+                <span className="text-[11px] text-destructive font-mono mr-auto inline-flex items-center gap-1">
+                  <MailX className="w-3 h-3" /> reveal email before sending
+                </span>
+              )}
+              <Button
+                variant="outline" size="sm" className="gap-1.5"
+                onClick={() => setInterviewOpen(true)}
+              >
+                <Sparkles className="w-3.5 h-3.5" /> Start interview
+              </Button>
+              <Button variant="outline" size="sm" onClick={onClose}>Close</Button>
+              {data.message.status === "draft" && (
                 <Button
                   size="sm"
                   onClick={() => onApprove(data.message.id)}
@@ -317,9 +344,20 @@ function ProspectDetailDialog({
                     : <Send className="w-3.5 h-3.5" />}
                   Approve & Send
                 </Button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
+        )}
+
+        {data && (
+          <InterviewPackDialog
+            open={interviewOpen}
+            onClose={() => setInterviewOpen(false)}
+            sequenceId={data.message.sequenceId}
+            contactId={data.message.contactId}
+            messageId={data.message.id}
+            contactName={data.contact?.fullName ?? null}
+          />
         )}
       </DialogContent>
     </Dialog>

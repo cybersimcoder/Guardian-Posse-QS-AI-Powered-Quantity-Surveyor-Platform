@@ -193,6 +193,30 @@ export const recruiterSequencesTable = pgTable("recruiter_sequences", {
   // defaults on next update. Backwards compatible by construction.
   bemClassificationJson: jsonb("bem_classification_json").$type<Record<string, string>>().default({}).notNull(),
   bemCellWeightsJson: jsonb("bem_cell_weights_json").$type<Record<string, number>>().default({}).notNull(),
+  // ExPerT Task C — Performance Description: work relationships and
+  // performance conditions captured as a structured blob. Accomplishments
+  // get their own normalized table (`recruiter_accomplishments`) because
+  // they're queried/joined per-qualification.
+  performanceDescriptionJson: jsonb("performance_description_json")
+    .$type<{
+      workRelationships?: {
+        supervisors?: string;
+        subordinates?: string;
+        customers?: string;
+      };
+      conditions?: {
+        careerPath?: string;
+        workNature?: string;
+        schedule?: string;
+        tools?: string;
+        environment?: string;
+        security?: "low" | "medium" | "high" | "";
+        salary?: "below" | "average" | "above" | "";
+        benefits?: "below" | "average" | "above" | "";
+      };
+    }>()
+    .default({})
+    .notNull(),
   status: text("status").notNull().default("active"), // active|paused|archived
   createdBy: text("created_by").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -254,6 +278,11 @@ export const recruiterMessagesTable = pgTable("recruiter_messages", {
   // Gmail IMAP UID for inbound messages — used as a dedup key so the
   // poller never imports the same inbox message twice.
   gmailUid: text("gmail_uid"),
+  // ExPerT must-gate (recruiter-selection): when a candidate fails one or
+  // more 'must' qualifications, the run handler writes the draft as
+  // status='rejected' with the failing qualification IDs + their output
+  // nouns here so the inbox can surface WHY without re-running the gate.
+  missingMustsJson: jsonb("missing_musts_json").$type<{ id: number; outputNoun: string }[]>(),
   // Follow-up sequencer: when followupSequencer.ts auto-drafts a nudge for a
   // sent message that hasn't received a reply after 3 business days, the new
   // draft's followup_of_id points at the parent sent row. Lets us:
@@ -296,6 +325,7 @@ export const insertRecruiterSequenceSchema = createInsertSchema(recruiterSequenc
     id: true, createdAt: true, updatedAt: true,
     weightsJson: true, tagsJson: true,
     bemClassificationJson: true, bemCellWeightsJson: true,
+    performanceDescriptionJson: true,
   });
 export type InsertRecruiterSequence = z.infer<typeof insertRecruiterSequenceSchema>;
 export type RecruiterSequence = typeof recruiterSequencesTable.$inferSelect;
@@ -314,6 +344,136 @@ export const insertRecruiterFeedbackSchema = createInsertSchema(recruiterFeedbac
   .omit({ id: true, createdAt: true });
 export type InsertRecruiterFeedback = z.infer<typeof insertRecruiterFeedbackSchema>;
 export type RecruiterFeedback = typeof recruiterFeedbackTable.$inferSelect;
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  ExPerT Selection Layer — Tasks C, D, F.9-10, H
+//
+//  Adds first-class Performance Description (Accomplishments) + Selection
+//  Criteria (Must/Desired qualifications) + Structured Interview Kit
+//  (questions, sessions, responses). Layered ON TOP of recruiter_sequences.
+//  Everything here is admin-gated through the same /recruiter router prefix.
+// ═════════════════════════════════════════════════════════════════════════════
+
+// ── Major Accomplishments produced by the targeted job (ExPerT Task C) ─────
+export const recruiterAccomplishmentsTable = pgTable("recruiter_accomplishments", {
+  id: serial("id").primaryKey(),
+  sequenceId: integer("sequence_id").notNull().references(() => recruiterSequencesTable.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),                        // output noun (e.g. "Accurate turbine diagnoses")
+  timePct: integer("time_pct"),                        // estimated % time spent producing
+  // ExPerT criteria categories: cost_materials, cost_supervision, cost_labor,
+  // accuracy, novelty, class, timeliness, rate, volume
+  criteriaCategoriesJson: jsonb("criteria_categories_json").$type<string[]>().default([]).notNull(),
+  criteriaText: text("criteria_text"),                 // free-form per-output standards
+  orderIdx: integer("order_idx").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (t) => ({
+  seqIdx: index("recruiter_accomplishments_seq_idx").on(t.sequenceId),
+}));
+
+// ── Selection Criteria — Must vs Desired qualifications (ExPerT Task D) ────
+export const recruiterQualificationsTable = pgTable("recruiter_qualifications", {
+  id: serial("id").primaryKey(),
+  sequenceId: integer("sequence_id").notNull().references(() => recruiterSequencesTable.id, { onDelete: "cascade" }),
+  accomplishmentId: integer("accomplishment_id").references(() => recruiterAccomplishmentsTable.id, { onDelete: "set null" }),
+  kind: text("kind").notNull(),                        // "must" | "desired"
+  outputNoun: text("output_noun").notNull(),           // what the candidate must produce
+  proficiency: text("proficiency"),                    // entry-level standard
+  bemCell: text("bem_cell"),                           // K|C|M|I|T|E (nullable for legacy/unknown)
+  // Detection pattern for the must-gate. Comma-separated lowercase tag list:
+  // a candidate's profile-tag set must contain AT LEAST ONE of these for a
+  // 'must' qualification to count as satisfied. For 'desired' quals this is
+  // optional metadata; scoring uses the interview rating instead.
+  signalPattern: text("signal_pattern"),
+  // Operator-elicited weight from the forced-choice matrix (Task H.1).
+  // Defaults to 1; range typically 1..N where N = qual count + 1.
+  weight: integer("weight").notNull().default(1),
+  orderIdx: integer("order_idx").default(0).notNull(),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (t) => ({
+  seqIdx: index("recruiter_qualifications_seq_idx").on(t.sequenceId),
+  accomplishmentIdx: index("recruiter_qualifications_accomplishment_idx").on(t.accomplishmentId),
+}));
+
+// ── Interview question bank tied to a qualification (ExPerT Task F.10) ─────
+export const recruiterInterviewQuestionsTable = pgTable("recruiter_interview_questions", {
+  id: serial("id").primaryKey(),
+  qualificationId: integer("qualification_id").notNull().references(() => recruiterQualificationsTable.id, { onDelete: "cascade" }),
+  prompt: text("prompt").notNull(),
+  // Behaviorally-anchored rating scale. Stored as [{score, anchor}] where
+  // score is 1..5 and anchor is the observable behavior that earns that score.
+  ratingAnchorsJson: jsonb("rating_anchors_json")
+    .$type<{ score: number; anchor: string }[]>()
+    .default([])
+    .notNull(),
+  orderIdx: integer("order_idx").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => ({
+  qualIdx: index("recruiter_interview_questions_qual_idx").on(t.qualificationId),
+}));
+
+// ── Interview sessions — one per (contact, sequence) interview event ───────
+export const recruiterInterviewSessionsTable = pgTable("recruiter_interview_sessions", {
+  id: serial("id").primaryKey(),
+  sequenceId: integer("sequence_id").notNull().references(() => recruiterSequencesTable.id, { onDelete: "cascade" }),
+  contactId: integer("contact_id").notNull().references(() => recruitingContactsTable.id, { onDelete: "cascade" }),
+  messageId: integer("message_id").references(() => recruiterMessagesTable.id, { onDelete: "set null" }),
+  interviewerEmail: text("interviewer_email").notNull(),
+  status: text("status").notNull().default("in_progress"), // in_progress|completed
+  // ExPerT Task F.7 four-bucket recommendation
+  recommendation: text("recommendation"),                  // top|possible|reject|other_position
+  // Deterministic final score: Σ (qualification.weight × response.rating)
+  // stored ×100 for integer fidelity. Null until finalize.
+  finalScore: integer("final_score"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  completedAt: timestamp("completed_at"),
+}, (t) => ({
+  seqIdx: index("recruiter_interview_sessions_seq_idx").on(t.sequenceId),
+  contactIdx: index("recruiter_interview_sessions_contact_idx").on(t.contactId),
+  msgIdx: index("recruiter_interview_sessions_msg_idx").on(t.messageId),
+}));
+
+// ── Captured per-question ratings ──────────────────────────────────────────
+export const recruiterInterviewResponsesTable = pgTable("recruiter_interview_responses", {
+  id: serial("id").primaryKey(),
+  sessionId: integer("session_id").notNull().references(() => recruiterInterviewSessionsTable.id, { onDelete: "cascade" }),
+  questionId: integer("question_id").notNull().references(() => recruiterInterviewQuestionsTable.id, { onDelete: "cascade" }),
+  rating: integer("rating").notNull(),                      // 1..5
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => ({
+  sessionQuestionUnique: uniqueIndex("recruiter_interview_responses_sq_unique").on(t.sessionId, t.questionId),
+  sessionIdx: index("recruiter_interview_responses_session_idx").on(t.sessionId),
+}));
+
+// ── Insert schemas + types for the selection layer ─────────────────────────
+export const insertRecruiterAccomplishmentSchema = createInsertSchema(recruiterAccomplishmentsTable)
+  .omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertRecruiterAccomplishment = z.infer<typeof insertRecruiterAccomplishmentSchema>;
+export type RecruiterAccomplishment = typeof recruiterAccomplishmentsTable.$inferSelect;
+
+export const insertRecruiterQualificationSchema = createInsertSchema(recruiterQualificationsTable)
+  .omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertRecruiterQualification = z.infer<typeof insertRecruiterQualificationSchema>;
+export type RecruiterQualification = typeof recruiterQualificationsTable.$inferSelect;
+
+export const insertRecruiterInterviewQuestionSchema = createInsertSchema(recruiterInterviewQuestionsTable)
+  .omit({ id: true, createdAt: true });
+export type InsertRecruiterInterviewQuestion = z.infer<typeof insertRecruiterInterviewQuestionSchema>;
+export type RecruiterInterviewQuestion = typeof recruiterInterviewQuestionsTable.$inferSelect;
+
+export const insertRecruiterInterviewSessionSchema = createInsertSchema(recruiterInterviewSessionsTable)
+  .omit({ id: true, createdAt: true, completedAt: true, finalScore: true });
+export type InsertRecruiterInterviewSession = z.infer<typeof insertRecruiterInterviewSessionSchema>;
+export type RecruiterInterviewSession = typeof recruiterInterviewSessionsTable.$inferSelect;
+
+export const insertRecruiterInterviewResponseSchema = createInsertSchema(recruiterInterviewResponsesTable)
+  .omit({ id: true, createdAt: true });
+export type InsertRecruiterInterviewResponse = z.infer<typeof insertRecruiterInterviewResponseSchema>;
+export type RecruiterInterviewResponse = typeof recruiterInterviewResponsesTable.$inferSelect;
 
 // ── Outbound voice calls (Twilio + ElevenLabs) ──────────────────────────────
 // One row per dialing attempt. `openerAudio` holds the pre-generated MP3

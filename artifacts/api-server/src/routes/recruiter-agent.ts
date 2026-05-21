@@ -33,6 +33,8 @@ import {
   applyFeedback,
   type FeedbackSignal,
 } from "../services/scoutScoring.js";
+import { evaluateMustGate } from "../services/selectionScoring.js";
+import { recruiterQualificationsTable } from "@workspace/db";
 import {
   BEM_CELLS,
   BEM_CELL_META,
@@ -643,6 +645,22 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
   const people: any[] = Array.isArray(apolloJson?.people) ? apolloJson.people : [];
   const seqTags = asTagList(seq.tagsJson);
   const weights = asWeightMap(seq.weightsJson);
+
+  // ExPerT must-gate: load this sequence's Must qualifications once. Each
+  // candidate's profile-tag set is evaluated against every Must's
+  // signalPattern (comma-separated tag tokens). A failure means the
+  // candidate becomes a `rejected` draft with `missingMustsJson` populated
+  // — still visible in the inbox (so the operator sees who was filtered
+  // out) but never composed for outreach.
+  const mustQuals = await db.select({
+    id: recruiterQualificationsTable.id,
+    kind: recruiterQualificationsTable.kind,
+    outputNoun: recruiterQualificationsTable.outputNoun,
+    signalPattern: recruiterQualificationsTable.signalPattern,
+    weight: recruiterQualificationsTable.weight,
+  }).from(recruiterQualificationsTable).where(
+    and(eq(recruiterQualificationsTable.sequenceId, seq.id), eq(recruiterQualificationsTable.kind, "must")),
+  );
   // BEM context — honor the cached classification, recomputing as a one-time
   // fallback if this scout predates the column (legacy back-fill on read).
   const bemCellWeights = asBemCellWeights(seq.bemCellWeightsJson);
@@ -706,6 +724,38 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
       summary: p.summary ?? null,
       companyName: p.organization?.name ?? null,
     });
+
+    // ExPerT must-gate. If this scout defines any Must qualifications with
+    // signalPatterns and the candidate's tags don't satisfy them all, we
+    // write a `rejected` draft instead of continuing to scoring/LLM. Honest
+    // about the filter: the row is still visible in the inbox so the
+    // operator can audit who was gated out and tune the Must patterns.
+    if (mustQuals.length > 0) {
+      const gate = evaluateMustGate(cTags, mustQuals);
+      if (!gate.passed) {
+        const missing = mustQuals
+          .filter((q) => gate.missingMustIds.includes(q.id))
+          .map((q) => ({ id: q.id, outputNoun: q.outputNoun }));
+        await db.insert(recruiterMessagesTable).values({
+          sequenceId: seq.id,
+          contactId,
+          runId,
+          channel: "email",
+          subject: `[gated] ${seq.roleTitle} — missing must qualifications`,
+          bodyMd: `Candidate gated out by ${missing.length} unmet Must qualification(s): ${missing.map((m) => m.outputNoun).join("; ")}.`,
+          status: "rejected",
+          failureReason: `missing_must:${missing.map((m) => m.id).join(",")}`,
+          missingMustsJson: missing,
+        });
+        console.info(JSON.stringify({
+          ts: new Date().toISOString(), type: "AUDIT", action: "run.must_gate.reject",
+          sequenceId: seq.id, runId, contactId,
+          missingMustIds: gate.missingMustIds,
+        }));
+        continue;
+      }
+    }
+
     const matchedTags = cTags.filter((t) => seqTagSet.has(t.toLowerCase()));
     const score = scoreCandidate(cTags, seqTags, weights);
     const bem = scoreCandidateBEM(cTags, seqTags, weights, bemCellWeights, seqClassification);
@@ -907,6 +957,8 @@ router.get("/recruiter/messages", handle(async (req: Request, res: Response) => 
       sentAt: recruiterMessagesTable.sentAt,
       resendMessageId: recruiterMessagesTable.resendMessageId,
       inReplyToId: recruiterMessagesTable.inReplyToId,
+      failureReason: recruiterMessagesTable.failureReason,
+      missingMustsJson: recruiterMessagesTable.missingMustsJson,
       createdAt: recruiterMessagesTable.createdAt,
       contactFullName: recruitingContactsTable.fullName,
       contactEmail: recruitingContactsTable.email,

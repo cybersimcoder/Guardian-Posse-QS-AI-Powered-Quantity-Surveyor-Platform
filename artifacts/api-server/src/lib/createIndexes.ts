@@ -230,6 +230,84 @@ const INDEXES: { name: string; ddl: string }[] = [
   // or a slower send could overwrite a more-advanced stage written by a
   // faster one (read-then-write race).
   { name: "recruiting_pipeline_contact_unique", ddl: "CREATE UNIQUE INDEX IF NOT EXISTS recruiting_pipeline_contact_unique ON recruiting_pipeline (contact_id)" },
+  // ExPerT Selection Layer (Tasks C, D, F.9-10, H).
+  // Performance Description blob on sequence + four new normalized tables
+  // (accomplishments, qualifications, interview questions, interview sessions
+  // + responses) + their lookup indexes. All additive — legacy scouts keep
+  // working with {} performance_description_json and no qualifications.
+  { name: "recruiter_sequences_perf_desc_col", ddl: "ALTER TABLE recruiter_sequences ADD COLUMN IF NOT EXISTS performance_description_json JSONB NOT NULL DEFAULT '{}'::jsonb" },
+  { name: "recruiter_accomplishments", ddl: `CREATE TABLE IF NOT EXISTS recruiter_accomplishments (
+    id SERIAL PRIMARY KEY,
+    sequence_id INTEGER NOT NULL REFERENCES recruiter_sequences(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    time_pct INTEGER,
+    criteria_categories_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+    criteria_text TEXT,
+    order_idx INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+  )` },
+  { name: "recruiter_accomplishments_seq_idx", ddl: "CREATE INDEX IF NOT EXISTS recruiter_accomplishments_seq_idx ON recruiter_accomplishments (sequence_id, order_idx)" },
+  { name: "recruiter_qualifications", ddl: `CREATE TABLE IF NOT EXISTS recruiter_qualifications (
+    id SERIAL PRIMARY KEY,
+    sequence_id INTEGER NOT NULL REFERENCES recruiter_sequences(id) ON DELETE CASCADE,
+    accomplishment_id INTEGER REFERENCES recruiter_accomplishments(id) ON DELETE SET NULL,
+    kind TEXT NOT NULL,
+    output_noun TEXT NOT NULL,
+    proficiency TEXT,
+    bem_cell TEXT,
+    signal_pattern TEXT,
+    weight INTEGER NOT NULL DEFAULT 1,
+    order_idx INTEGER NOT NULL DEFAULT 0,
+    notes TEXT,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+  )` },
+  { name: "recruiter_qualifications_seq_idx", ddl: "CREATE INDEX IF NOT EXISTS recruiter_qualifications_seq_idx ON recruiter_qualifications (sequence_id, kind, order_idx)" },
+  { name: "recruiter_qualifications_acc_idx", ddl: "CREATE INDEX IF NOT EXISTS recruiter_qualifications_acc_idx ON recruiter_qualifications (accomplishment_id)" },
+  { name: "recruiter_interview_questions", ddl: `CREATE TABLE IF NOT EXISTS recruiter_interview_questions (
+    id SERIAL PRIMARY KEY,
+    qualification_id INTEGER NOT NULL REFERENCES recruiter_qualifications(id) ON DELETE CASCADE,
+    prompt TEXT NOT NULL,
+    rating_anchors_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+    order_idx INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
+  )` },
+  { name: "recruiter_interview_questions_qual_idx", ddl: "CREATE INDEX IF NOT EXISTS recruiter_interview_questions_qual_idx ON recruiter_interview_questions (qualification_id, order_idx)" },
+  { name: "recruiter_interview_sessions", ddl: `CREATE TABLE IF NOT EXISTS recruiter_interview_sessions (
+    id SERIAL PRIMARY KEY,
+    sequence_id INTEGER NOT NULL REFERENCES recruiter_sequences(id) ON DELETE CASCADE,
+    contact_id INTEGER NOT NULL REFERENCES recruiting_contacts(id) ON DELETE CASCADE,
+    message_id INTEGER REFERENCES recruiter_messages(id) ON DELETE SET NULL,
+    interviewer_email TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'in_progress',
+    recommendation TEXT,
+    final_score INTEGER,
+    notes TEXT,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    completed_at TIMESTAMP
+  )` },
+  { name: "recruiter_interview_sessions_seq_idx", ddl: "CREATE INDEX IF NOT EXISTS recruiter_interview_sessions_seq_idx ON recruiter_interview_sessions (sequence_id, created_at DESC)" },
+  { name: "recruiter_interview_sessions_contact_idx", ddl: "CREATE INDEX IF NOT EXISTS recruiter_interview_sessions_contact_idx ON recruiter_interview_sessions (contact_id, created_at DESC)" },
+  { name: "recruiter_interview_sessions_msg_idx", ddl: "CREATE INDEX IF NOT EXISTS recruiter_interview_sessions_msg_idx ON recruiter_interview_sessions (message_id) WHERE message_id IS NOT NULL" },
+  // Partial unique index — at most one in-progress session per (sequence, contact).
+  // Lets POST /recruiter/interviews use INSERT ... ON CONFLICT DO NOTHING to be race-safe.
+  { name: "recruiter_interview_sessions_inprog_unique", ddl: "CREATE UNIQUE INDEX IF NOT EXISTS recruiter_interview_sessions_inprog_unique ON recruiter_interview_sessions (sequence_id, contact_id) WHERE status = 'in_progress'" },
+  { name: "recruiter_interview_responses", ddl: `CREATE TABLE IF NOT EXISTS recruiter_interview_responses (
+    id SERIAL PRIMARY KEY,
+    session_id INTEGER NOT NULL REFERENCES recruiter_interview_sessions(id) ON DELETE CASCADE,
+    question_id INTEGER NOT NULL REFERENCES recruiter_interview_questions(id) ON DELETE CASCADE,
+    rating INTEGER NOT NULL,
+    notes TEXT,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
+  )` },
+  { name: "recruiter_interview_responses_sq_unique", ddl: "CREATE UNIQUE INDEX IF NOT EXISTS recruiter_interview_responses_sq_unique ON recruiter_interview_responses (session_id, question_id)" },
+  { name: "recruiter_interview_responses_session_idx", ddl: "CREATE INDEX IF NOT EXISTS recruiter_interview_responses_session_idx ON recruiter_interview_responses (session_id)" },
+  // Must-gate audit columns on recruiter_messages: rejected drafts that fail
+  // a 'must' qualification land with status='rejected' and a structured
+  // failureReason. We surface the missing-must list on the prospect detail
+  // dialog so the operator can see WHY the gate fired.
+  { name: "recruiter_messages_missing_musts_col", ddl: "ALTER TABLE recruiter_messages ADD COLUMN IF NOT EXISTS missing_musts_json JSONB" },
 ];
 
 export async function createIndexes(): Promise<void> {

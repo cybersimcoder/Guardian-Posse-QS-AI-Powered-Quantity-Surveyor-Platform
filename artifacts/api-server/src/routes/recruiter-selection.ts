@@ -1,0 +1,512 @@
+// ─────────────────────────────────────────────────────────────────────────────
+//  Talent Scout — Selection Layer API (ExPerT Tasks C, D, F.10, H)
+//
+//  Admin-gated CRUD for Performance Description (accomplishments + work-
+//  relationships/conditions JSON), Selection Criteria (Must/Desired
+//  qualifications), the forced-choice weight matrix, and the Structured
+//  Interview Kit (question bank + sessions + responses + finalize).
+//
+//  Same conventions as recruiter-agent.ts: every handler wrapped in `handle`,
+//  every mutation audited, every failure mode explicit.
+// ─────────────────────────────────────────────────────────────────────────────
+
+import { Router, type Request, type Response, type IRouter } from "express";
+import { db } from "@workspace/db";
+import {
+  recruiterSequencesTable,
+  recruiterAccomplishmentsTable,
+  recruiterQualificationsTable,
+  recruiterInterviewQuestionsTable,
+  recruiterInterviewSessionsTable,
+  recruiterInterviewResponsesTable,
+  recruiterMessagesTable,
+  recruitingContactsTable,
+} from "@workspace/db";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { requireAuth, requireAdmin } from "../middleware/security.js";
+import {
+  computeForcedChoiceWeights,
+  computeInterviewScore,
+  enumeratePairs,
+  suggestRecommendation,
+} from "../services/selectionScoring.js";
+import { profileToTags } from "../services/scoutScoring.js";
+
+const router: IRouter = Router();
+router.use("/recruiter", requireAuth, requireAdmin);
+
+function actor(req: Request): string {
+  return ((req as any).verifiedEmail as string | undefined) ?? "unknown";
+}
+function audit(event: { action: string; actor: string; status?: "ok" | "fail"; [k: string]: unknown }) {
+  console.info(JSON.stringify({ ts: new Date().toISOString(), type: "AUDIT", status: event.status ?? "ok", ...event }));
+}
+function handle(fn: (req: Request, res: Response) => Promise<void>) {
+  return async (req: Request, res: Response) => {
+    try { await fn(req, res); }
+    catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      audit({ action: "selection.unhandled_error", actor: actor(req), status: "fail", path: req.path, method: req.method, error: msg });
+      if (!res.headersSent) res.status(500).json({ error: "Internal error", detail: msg });
+    }
+  };
+}
+
+async function sequenceExists(id: number): Promise<boolean> {
+  const [row] = await db.select({ id: recruiterSequencesTable.id })
+    .from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, id)).limit(1);
+  return !!row;
+}
+
+// ── Performance Description (Task C) ────────────────────────────────────────
+
+router.patch("/recruiter/sequences/:id/performance-description", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  if (!await sequenceExists(id)) { res.status(404).json({ error: "sequence_not_found" }); return; }
+  const body = (req.body ?? {}) as { workRelationships?: Record<string, string>; conditions?: Record<string, string> };
+  const payload = {
+    workRelationships: {
+      supervisors: body.workRelationships?.supervisors ?? "",
+      subordinates: body.workRelationships?.subordinates ?? "",
+      customers: body.workRelationships?.customers ?? "",
+    },
+    conditions: {
+      careerPath: body.conditions?.careerPath ?? "",
+      workNature: body.conditions?.workNature ?? "",
+      schedule: body.conditions?.schedule ?? "",
+      tools: body.conditions?.tools ?? "",
+      environment: body.conditions?.environment ?? "",
+      security: (body.conditions?.security ?? "") as any,
+      salary: (body.conditions?.salary ?? "") as any,
+      benefits: (body.conditions?.benefits ?? "") as any,
+    },
+  };
+  await db.update(recruiterSequencesTable)
+    .set({ performanceDescriptionJson: payload, updatedAt: new Date() })
+    .where(eq(recruiterSequencesTable.id, id));
+  audit({ action: "selection.perfdesc.update", actor: actor(req), sequenceId: id });
+  res.json({ ok: true, performanceDescription: payload });
+}));
+
+// ── Accomplishments ─────────────────────────────────────────────────────────
+
+router.get("/recruiter/sequences/:id/accomplishments", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  const rows = await db.select().from(recruiterAccomplishmentsTable)
+    .where(eq(recruiterAccomplishmentsTable.sequenceId, id))
+    .orderBy(asc(recruiterAccomplishmentsTable.orderIdx), asc(recruiterAccomplishmentsTable.id));
+  res.json({ accomplishments: rows });
+}));
+
+router.post("/recruiter/sequences/:id/accomplishments", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  if (!await sequenceExists(id)) { res.status(404).json({ error: "sequence_not_found" }); return; }
+  const b = req.body ?? {};
+  const name = typeof b.name === "string" ? b.name.trim() : "";
+  if (!name) { res.status(400).json({ error: "name_required" }); return; }
+  const [row] = await db.insert(recruiterAccomplishmentsTable).values({
+    sequenceId: id,
+    name,
+    timePct: typeof b.timePct === "number" ? b.timePct : null,
+    criteriaCategoriesJson: Array.isArray(b.criteriaCategories) ? b.criteriaCategories : [],
+    criteriaText: typeof b.criteriaText === "string" ? b.criteriaText : null,
+    orderIdx: typeof b.orderIdx === "number" ? b.orderIdx : 0,
+  }).returning();
+  audit({ action: "selection.accomplishment.create", actor: actor(req), sequenceId: id, id: row?.id });
+  res.status(201).json({ accomplishment: row });
+}));
+
+router.patch("/recruiter/accomplishments/:id", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  const b = req.body ?? {};
+  const patch: Record<string, unknown> = { updatedAt: new Date() };
+  if (typeof b.name === "string") patch.name = b.name.trim();
+  if (typeof b.timePct === "number" || b.timePct === null) patch.timePct = b.timePct;
+  if (Array.isArray(b.criteriaCategories)) patch.criteriaCategoriesJson = b.criteriaCategories;
+  if (typeof b.criteriaText === "string" || b.criteriaText === null) patch.criteriaText = b.criteriaText;
+  if (typeof b.orderIdx === "number") patch.orderIdx = b.orderIdx;
+  const [row] = await db.update(recruiterAccomplishmentsTable).set(patch)
+    .where(eq(recruiterAccomplishmentsTable.id, id)).returning();
+  if (!row) { res.status(404).json({ error: "not_found" }); return; }
+  audit({ action: "selection.accomplishment.update", actor: actor(req), id });
+  res.json({ accomplishment: row });
+}));
+
+router.delete("/recruiter/accomplishments/:id", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  await db.delete(recruiterAccomplishmentsTable).where(eq(recruiterAccomplishmentsTable.id, id));
+  audit({ action: "selection.accomplishment.delete", actor: actor(req), id });
+  res.json({ ok: true });
+}));
+
+// ── Qualifications (Must/Desired) ───────────────────────────────────────────
+
+router.get("/recruiter/sequences/:id/qualifications", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  const rows = await db.select().from(recruiterQualificationsTable)
+    .where(eq(recruiterQualificationsTable.sequenceId, id))
+    .orderBy(asc(recruiterQualificationsTable.kind), asc(recruiterQualificationsTable.orderIdx), asc(recruiterQualificationsTable.id));
+  res.json({ qualifications: rows });
+}));
+
+router.post("/recruiter/sequences/:id/qualifications", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  if (!await sequenceExists(id)) { res.status(404).json({ error: "sequence_not_found" }); return; }
+  const b = req.body ?? {};
+  const kind = b.kind === "must" || b.kind === "desired" ? b.kind : null;
+  const outputNoun = typeof b.outputNoun === "string" ? b.outputNoun.trim() : "";
+  if (!kind || !outputNoun) { res.status(400).json({ error: "kind_and_output_noun_required" }); return; }
+  const [row] = await db.insert(recruiterQualificationsTable).values({
+    sequenceId: id, kind, outputNoun,
+    accomplishmentId: typeof b.accomplishmentId === "number" ? b.accomplishmentId : null,
+    proficiency: typeof b.proficiency === "string" ? b.proficiency : null,
+    bemCell: typeof b.bemCell === "string" ? b.bemCell : null,
+    signalPattern: typeof b.signalPattern === "string" ? b.signalPattern : null,
+    weight: typeof b.weight === "number" ? Math.max(1, Math.floor(b.weight)) : 1,
+    orderIdx: typeof b.orderIdx === "number" ? b.orderIdx : 0,
+    notes: typeof b.notes === "string" ? b.notes : null,
+  }).returning();
+  audit({ action: "selection.qualification.create", actor: actor(req), sequenceId: id, id: row?.id, kind });
+  res.status(201).json({ qualification: row });
+}));
+
+router.patch("/recruiter/qualifications/:id", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  const b = req.body ?? {};
+  const patch: Record<string, unknown> = { updatedAt: new Date() };
+  if (b.kind === "must" || b.kind === "desired") patch.kind = b.kind;
+  if (typeof b.outputNoun === "string") patch.outputNoun = b.outputNoun.trim();
+  if ("accomplishmentId" in b) patch.accomplishmentId = typeof b.accomplishmentId === "number" ? b.accomplishmentId : null;
+  if ("proficiency" in b) patch.proficiency = b.proficiency ?? null;
+  if ("bemCell" in b) patch.bemCell = b.bemCell ?? null;
+  if ("signalPattern" in b) patch.signalPattern = b.signalPattern ?? null;
+  if (typeof b.weight === "number") patch.weight = Math.max(1, Math.floor(b.weight));
+  if (typeof b.orderIdx === "number") patch.orderIdx = b.orderIdx;
+  if ("notes" in b) patch.notes = b.notes ?? null;
+  const [row] = await db.update(recruiterQualificationsTable).set(patch)
+    .where(eq(recruiterQualificationsTable.id, id)).returning();
+  if (!row) { res.status(404).json({ error: "not_found" }); return; }
+  audit({ action: "selection.qualification.update", actor: actor(req), id });
+  res.json({ qualification: row });
+}));
+
+router.delete("/recruiter/qualifications/:id", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  await db.delete(recruiterQualificationsTable).where(eq(recruiterQualificationsTable.id, id));
+  audit({ action: "selection.qualification.delete", actor: actor(req), id });
+  res.json({ ok: true });
+}));
+
+// ── Forced-choice weighting (Task H.1) ──────────────────────────────────────
+
+router.get("/recruiter/sequences/:id/qualifications/pairs", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  // Forced-choice runs only on Desired qualifications — Musts are hard
+  // filters, not weighted. Returns pair list + current weights so the UI
+  // can resume a partially-completed matrix.
+  const quals = await db.select().from(recruiterQualificationsTable).where(
+    and(eq(recruiterQualificationsTable.sequenceId, id), eq(recruiterQualificationsTable.kind, "desired")),
+  ).orderBy(asc(recruiterQualificationsTable.orderIdx), asc(recruiterQualificationsTable.id));
+  const ids = quals.map((q) => q.id);
+  res.json({
+    qualifications: quals.map((q) => ({ id: q.id, outputNoun: q.outputNoun, weight: q.weight })),
+    pairs: enumeratePairs(ids),
+  });
+}));
+
+router.post("/recruiter/sequences/:id/qualifications/forced-choice", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  const picks = Array.isArray(req.body?.picks) ? req.body.picks as { a: number; b: number; winner: number }[] : [];
+  const desired = await db.select({ id: recruiterQualificationsTable.id }).from(recruiterQualificationsTable).where(
+    and(eq(recruiterQualificationsTable.sequenceId, id), eq(recruiterQualificationsTable.kind, "desired")),
+  );
+  const ids = desired.map((d) => d.id);
+  const weights = computeForcedChoiceWeights(ids, picks);
+  // Apply weights inside a single DB transaction so a mid-loop failure
+  // doesn't leave the matrix in a half-applied state. If picks don't cover
+  // a qual it gets weight=1 (the wins+1 default from
+  // computeForcedChoiceWeights).
+  await db.transaction(async (tx) => {
+    for (const [qid, w] of weights) {
+      await tx.update(recruiterQualificationsTable).set({ weight: w, updatedAt: new Date() })
+        .where(eq(recruiterQualificationsTable.id, qid));
+    }
+  });
+  audit({ action: "selection.forced_choice.apply", actor: actor(req), sequenceId: id, picks: picks.length, qualCount: ids.length });
+  res.json({ ok: true, weights: Object.fromEntries(weights) });
+}));
+
+// ── Interview question bank ─────────────────────────────────────────────────
+
+router.get("/recruiter/qualifications/:id/questions", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  const rows = await db.select().from(recruiterInterviewQuestionsTable)
+    .where(eq(recruiterInterviewQuestionsTable.qualificationId, id))
+    .orderBy(asc(recruiterInterviewQuestionsTable.orderIdx), asc(recruiterInterviewQuestionsTable.id));
+  res.json({ questions: rows });
+}));
+
+router.post("/recruiter/qualifications/:id/questions", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  const b = req.body ?? {};
+  const prompt = typeof b.prompt === "string" ? b.prompt.trim() : "";
+  if (!prompt) { res.status(400).json({ error: "prompt_required" }); return; }
+  const anchors = Array.isArray(b.ratingAnchors)
+    ? (b.ratingAnchors as any[]).filter((a) => a && typeof a.score === "number" && typeof a.anchor === "string")
+        .map((a) => ({ score: Math.max(1, Math.min(5, Math.floor(a.score))), anchor: String(a.anchor) }))
+    : [];
+  const [row] = await db.insert(recruiterInterviewQuestionsTable).values({
+    qualificationId: id, prompt, ratingAnchorsJson: anchors,
+    orderIdx: typeof b.orderIdx === "number" ? b.orderIdx : 0,
+  }).returning();
+  audit({ action: "selection.question.create", actor: actor(req), qualificationId: id, id: row?.id });
+  res.status(201).json({ question: row });
+}));
+
+router.patch("/recruiter/questions/:id", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  const b = req.body ?? {};
+  const patch: Record<string, unknown> = {};
+  if (typeof b.prompt === "string") patch.prompt = b.prompt.trim();
+  if (Array.isArray(b.ratingAnchors)) {
+    patch.ratingAnchorsJson = (b.ratingAnchors as any[])
+      .filter((a) => a && typeof a.score === "number" && typeof a.anchor === "string")
+      .map((a) => ({ score: Math.max(1, Math.min(5, Math.floor(a.score))), anchor: String(a.anchor) }));
+  }
+  if (typeof b.orderIdx === "number") patch.orderIdx = b.orderIdx;
+  const [row] = await db.update(recruiterInterviewQuestionsTable).set(patch)
+    .where(eq(recruiterInterviewQuestionsTable.id, id)).returning();
+  if (!row) { res.status(404).json({ error: "not_found" }); return; }
+  audit({ action: "selection.question.update", actor: actor(req), id });
+  res.json({ question: row });
+}));
+
+router.delete("/recruiter/questions/:id", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  await db.delete(recruiterInterviewQuestionsTable).where(eq(recruiterInterviewQuestionsTable.id, id));
+  audit({ action: "selection.question.delete", actor: actor(req), id });
+  res.json({ ok: true });
+}));
+
+// ── Interview sessions ──────────────────────────────────────────────────────
+
+router.post("/recruiter/interviews", handle(async (req, res) => {
+  const b = req.body ?? {};
+  const sequenceId = Number(b.sequenceId);
+  const contactId = Number(b.contactId);
+  if (!Number.isFinite(sequenceId) || !Number.isFinite(contactId)) {
+    res.status(400).json({ error: "sequence_and_contact_required" }); return;
+  }
+  const messageId = typeof b.messageId === "number" ? b.messageId : null;
+  // Reuse an existing in-progress session if one exists for this trio so a
+  // double-click on "Start Interview" doesn't generate duplicates. We rely
+  // on the partial unique index `recruiter_interview_sessions_inprog_unique`
+  // (see createIndexes.ts) to guarantee at most one in-progress row per
+  // (sequence, contact) — so even a concurrent racing request will land
+  // here, hit the conflict, and fall through to the SELECT path below.
+  const inserted = await db.execute(sql`
+    INSERT INTO recruiter_interview_sessions (sequence_id, contact_id, message_id, interviewer_email, status)
+    VALUES (${sequenceId}, ${contactId}, ${messageId}, ${actor(req)}, 'in_progress')
+    ON CONFLICT DO NOTHING
+    RETURNING *
+  `);
+  let session: any = (inserted as any).rows?.[0];
+  if (!session) {
+    const [existing] = await db.select().from(recruiterInterviewSessionsTable).where(
+      and(
+        eq(recruiterInterviewSessionsTable.sequenceId, sequenceId),
+        eq(recruiterInterviewSessionsTable.contactId, contactId),
+        eq(recruiterInterviewSessionsTable.status, "in_progress"),
+      ),
+    ).orderBy(desc(recruiterInterviewSessionsTable.id)).limit(1);
+    session = existing;
+  } else {
+    audit({ action: "selection.interview.create", actor: actor(req), id: session.id, sequenceId, contactId });
+  }
+  res.status(201).json({ session });
+}));
+
+router.get("/recruiter/interviews/:id", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  const [session] = await db.select().from(recruiterInterviewSessionsTable)
+    .where(eq(recruiterInterviewSessionsTable.id, id)).limit(1);
+  if (!session) { res.status(404).json({ error: "not_found" }); return; }
+
+  // Build the interview pack: ALL Desired qualifications for the sequence
+  // (Musts are pre-filtered, not interviewed) + their questions + any
+  // ratings the operator already captured.
+  const quals = await db.select().from(recruiterQualificationsTable).where(
+    and(eq(recruiterQualificationsTable.sequenceId, session.sequenceId), eq(recruiterQualificationsTable.kind, "desired")),
+  ).orderBy(asc(recruiterQualificationsTable.orderIdx), asc(recruiterQualificationsTable.id));
+  const qualIds = quals.map((q) => q.id);
+  const questions = qualIds.length
+    ? await db.select().from(recruiterInterviewQuestionsTable)
+        .where(inArray(recruiterInterviewQuestionsTable.qualificationId, qualIds))
+        .orderBy(asc(recruiterInterviewQuestionsTable.orderIdx), asc(recruiterInterviewQuestionsTable.id))
+    : [];
+  const responses = await db.select().from(recruiterInterviewResponsesTable)
+    .where(eq(recruiterInterviewResponsesTable.sessionId, id));
+
+  // Contact identity for the dialog header.
+  const [contact] = await db.select({
+    id: recruitingContactsTable.id,
+    fullName: recruitingContactsTable.fullName,
+    title: recruitingContactsTable.title,
+    companyName: recruitingContactsTable.companyName,
+    email: recruitingContactsTable.email,
+  }).from(recruitingContactsTable).where(eq(recruitingContactsTable.id, session.contactId)).limit(1);
+
+  res.json({ session, contact, qualifications: quals, questions, responses });
+}));
+
+router.post("/recruiter/interviews/:id/responses", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  const items = Array.isArray(req.body?.responses) ? req.body.responses as { questionId: number; rating: number; notes?: string }[] : [];
+  if (items.length === 0) { res.json({ ok: true, written: 0 }); return; }
+
+  // Upsert on (sessionId, questionId) — the unique index lets ON CONFLICT
+  // handle the resume-an-in-progress-interview case without explicit
+  // existence checks. Ratings are clamped server-side too (defense in depth).
+  let written = 0;
+  for (const it of items) {
+    if (!Number.isFinite(it.questionId) || !Number.isFinite(it.rating)) continue;
+    const rating = Math.max(1, Math.min(5, Math.floor(it.rating)));
+    await db.execute(sql`
+      INSERT INTO recruiter_interview_responses (session_id, question_id, rating, notes)
+      VALUES (${id}, ${it.questionId}, ${rating}, ${it.notes ?? null})
+      ON CONFLICT (session_id, question_id) DO UPDATE
+        SET rating = EXCLUDED.rating, notes = EXCLUDED.notes
+    `);
+    written += 1;
+  }
+  audit({ action: "selection.interview.responses", actor: actor(req), id, written });
+  res.json({ ok: true, written });
+}));
+
+router.post("/recruiter/interviews/:id/finalize", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  const [session] = await db.select().from(recruiterInterviewSessionsTable)
+    .where(eq(recruiterInterviewSessionsTable.id, id)).limit(1);
+  if (!session) { res.status(404).json({ error: "not_found" }); return; }
+
+  const quals = await db.select().from(recruiterQualificationsTable).where(
+    and(eq(recruiterQualificationsTable.sequenceId, session.sequenceId), eq(recruiterQualificationsTable.kind, "desired")),
+  );
+  const qualIds = quals.map((q) => q.id);
+  const questions = qualIds.length
+    ? await db.select().from(recruiterInterviewQuestionsTable)
+        .where(inArray(recruiterInterviewQuestionsTable.qualificationId, qualIds))
+    : [];
+  const responses = await db.select().from(recruiterInterviewResponsesTable)
+    .where(eq(recruiterInterviewResponsesTable.sessionId, id));
+
+  const score = computeInterviewScore(
+    quals.map((q) => ({ id: q.id, weight: q.weight })),
+    questions.map((q) => ({ id: q.id, qualificationId: q.qualificationId })),
+    responses.map((r) => ({ questionId: r.questionId, rating: r.rating })),
+  );
+  const body = req.body ?? {};
+  const recommendation = body.recommendation && ["top","possible","reject","other_position"].includes(body.recommendation)
+    ? body.recommendation as string
+    : suggestRecommendation(score.normalized);
+  const notes = typeof body.notes === "string" ? body.notes : session.notes ?? null;
+
+  const [updated] = await db.update(recruiterInterviewSessionsTable).set({
+    status: "completed",
+    recommendation,
+    finalScore: Math.round(score.normalized * 100),  // store ×100 for integer fidelity
+    notes,
+    completedAt: new Date(),
+  }).where(eq(recruiterInterviewSessionsTable.id, id)).returning();
+
+  audit({ action: "selection.interview.finalize", actor: actor(req), id, recommendation, normalized: score.normalized });
+  res.json({ session: updated, score });
+}));
+
+// List interview sessions for a contact (for inbox detail badge/history).
+router.get("/recruiter/contacts/:id/interviews", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  const rows = await db.select().from(recruiterInterviewSessionsTable)
+    .where(eq(recruiterInterviewSessionsTable.contactId, id))
+    .orderBy(desc(recruiterInterviewSessionsTable.createdAt));
+  res.json({ interviews: rows });
+}));
+
+// Re-evaluate the must-gate for an already-stored candidate's profile tags
+// against the current quals — used by the inbox detail dialog to show WHY a
+// 'rejected' draft was rejected. Stateless — no DB writes.
+router.post("/recruiter/sequences/:id/must-gate/preview", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  const tags = Array.isArray(req.body?.tags) ? req.body.tags as string[] : [];
+  const quals = await db.select().from(recruiterQualificationsTable).where(
+    and(eq(recruiterQualificationsTable.sequenceId, id), eq(recruiterQualificationsTable.kind, "must")),
+  );
+  const tokensByQual = quals.map((q) => ({
+    id: q.id, outputNoun: q.outputNoun, signalPattern: q.signalPattern,
+  }));
+  const candidateSet = new Set(tags.map((t) => t.toLowerCase()));
+  const results = tokensByQual.map((q) => {
+    const toks = (q.signalPattern ?? "").toLowerCase().split(",").map((t) => t.trim()).filter(Boolean);
+    const matched = toks.filter((t) => candidateSet.has(t));
+    return {
+      qualificationId: q.id, outputNoun: q.outputNoun,
+      tokens: toks, matched,
+      passed: toks.length === 0 || matched.length > 0,
+    };
+  });
+  res.json({ results, allPassed: results.every((r) => r.passed) });
+}));
+
+// Profile-tag passthrough helper for the inbox: turn a contact's enrichmentRaw
+// into the same tag set the scoring path uses. Lets the UI show "why
+// rejected" without re-implementing the extractor.
+router.get("/recruiter/contacts/:id/profile-tags", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  const [row] = await db.select().from(recruitingContactsTable).where(eq(recruitingContactsTable.id, id)).limit(1);
+  if (!row) { res.status(404).json({ error: "not_found" }); return; }
+  const p = (row.enrichmentRaw as any) ?? {};
+  const tags = profileToTags({
+    title: row.title ?? p.title ?? null,
+    headline: p.headline ?? null,
+    skills: Array.isArray(p.skills) ? p.skills : null,
+    summary: p.summary ?? null,
+    companyName: row.companyName ?? p.organization?.name ?? null,
+  });
+  res.json({ tags });
+}));
+
+// Read missing-musts written by the run handler onto a recruiter_messages row.
+router.get("/recruiter/messages/:id/missing-musts", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  const [row] = await db.select({
+    id: recruiterMessagesTable.id,
+    status: recruiterMessagesTable.status,
+    missingMustsJson: (recruiterMessagesTable as any).missingMustsJson,
+  }).from(recruiterMessagesTable).where(eq(recruiterMessagesTable.id, id)).limit(1);
+  if (!row) { res.status(404).json({ error: "not_found" }); return; }
+  res.json({ messageId: row.id, status: row.status, missingMusts: row.missingMustsJson ?? null });
+}));
+
+export default router;

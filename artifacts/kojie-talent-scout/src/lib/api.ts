@@ -83,7 +83,11 @@ export interface ScoutRun {
 }
 
 export type ScoutMessageStatus =
-  | "draft" | "approved" | "sent" | "failed" | "cancelled" | "bounced" | "replied" | "inbound";
+  | "draft" | "approved" | "sent" | "failed" | "cancelled" | "bounced" | "replied" | "inbound"
+  // ExPerT must-gate: candidates failing a hard-must qualification land here
+  // (failureReason starts with "missing_must:") so the inbox can surface
+  // who got filtered without ever drafting outreach.
+  | "rejected";
 
 export interface ScoutMessage {
   id: number;
@@ -100,6 +104,8 @@ export interface ScoutMessage {
   sentAt: string | null;
   resendMessageId: string | null;
   inReplyToId: string | null;
+  failureReason?: string | null;
+  missingMustsJson?: { id: number; outputNoun: string }[] | null;
   createdAt: string;
   // Joined-on-server fields (server side adds these via leftJoin so the UI
   // can render candidate cards without N+1 roundtrips).
@@ -267,4 +273,227 @@ export interface ActivePrompt {
 
 export async function fetchActivePrompt(): Promise<ActivePrompt> {
   return jsonFetch("recruiter/active-prompt");
+}
+
+// ── ExPerT Selection Layer ───────────────────────────────────────────────────
+// Performance Description, Selection Criteria (Must/Desired qualifications),
+// forced-choice weight matrix, and Structured Interview Kit. All endpoints
+// are admin-gated server-side. See artifacts/api-server/src/routes/
+// recruiter-selection.ts for the request/response contracts.
+
+export interface PerformanceDescription {
+  workRelationships: { supervisors: string; subordinates: string; customers: string };
+  conditions: {
+    careerPath: string; workNature: string; schedule: string;
+    tools: string; environment: string;
+    security: string; salary: string; benefits: string;
+  };
+}
+export const EMPTY_PERF_DESC: PerformanceDescription = {
+  workRelationships: { supervisors: "", subordinates: "", customers: "" },
+  conditions: {
+    careerPath: "", workNature: "", schedule: "",
+    tools: "", environment: "",
+    security: "", salary: "", benefits: "",
+  },
+};
+
+export async function updatePerformanceDescription(
+  sequenceId: number, payload: PerformanceDescription,
+): Promise<{ ok: true; performanceDescription: PerformanceDescription }> {
+  return jsonFetch(`recruiter/sequences/${sequenceId}/performance-description`, {
+    method: "PATCH", body: JSON.stringify(payload),
+  });
+}
+
+// Field names mirror the DB schema verbatim (timePct, criteriaCategoriesJson,
+// criteriaText) so wire format ↔ DB ↔ UI all use the same vocabulary.
+export interface Accomplishment {
+  id: number;
+  sequenceId: number;
+  name: string;
+  timePct: number | null;
+  criteriaCategoriesJson: string[];
+  criteriaText: string | null;
+  orderIdx: number;
+  createdAt: string;
+  updatedAt: string;
+}
+export async function listAccomplishments(sequenceId: number): Promise<{ accomplishments: Accomplishment[] }> {
+  return jsonFetch(`recruiter/sequences/${sequenceId}/accomplishments`);
+}
+export async function createAccomplishment(
+  sequenceId: number,
+  input: { name: string; timePct?: number | null; criteriaCategories?: string[]; criteriaText?: string | null; orderIdx?: number },
+): Promise<{ accomplishment: Accomplishment }> {
+  return jsonFetch(`recruiter/sequences/${sequenceId}/accomplishments`, {
+    method: "POST", body: JSON.stringify(input),
+  });
+}
+export async function updateAccomplishment(
+  id: number,
+  patch: Partial<{ name: string; timePct: number | null; criteriaCategories: string[]; criteriaText: string | null; orderIdx: number }>,
+): Promise<{ accomplishment: Accomplishment }> {
+  return jsonFetch(`recruiter/accomplishments/${id}`, { method: "PATCH", body: JSON.stringify(patch) });
+}
+export async function deleteAccomplishment(id: number): Promise<{ ok: true }> {
+  return jsonFetch(`recruiter/accomplishments/${id}`, { method: "DELETE" });
+}
+
+export type QualKind = "must" | "desired";
+export type BemCellCode4 = "K" | "C" | "M" | "I" | "T" | "E";
+export interface Qualification {
+  id: number;
+  sequenceId: number;
+  accomplishmentId: number | null;
+  kind: QualKind;
+  outputNoun: string;
+  proficiency: string | null;
+  bemCell: BemCellCode4 | null;
+  signalPattern: string | null;
+  weight: number;
+  orderIdx: number;
+  createdAt: string;
+  updatedAt: string;
+}
+export async function listQualifications(sequenceId: number): Promise<{ qualifications: Qualification[] }> {
+  return jsonFetch(`recruiter/sequences/${sequenceId}/qualifications`);
+}
+export async function createQualification(
+  sequenceId: number,
+  input: {
+    kind: QualKind; outputNoun: string;
+    proficiency?: string | null; bemCell?: BemCellCode4 | null;
+    signalPattern?: string | null; weight?: number;
+    accomplishmentId?: number | null; orderIdx?: number;
+  },
+): Promise<{ qualification: Qualification }> {
+  return jsonFetch(`recruiter/sequences/${sequenceId}/qualifications`, {
+    method: "POST", body: JSON.stringify(input),
+  });
+}
+export async function updateQualification(
+  id: number, patch: Partial<{
+    kind: QualKind; outputNoun: string;
+    proficiency: string | null; bemCell: BemCellCode4 | null;
+    signalPattern: string | null; weight: number; orderIdx: number;
+  }>,
+): Promise<{ qualification: Qualification }> {
+  return jsonFetch(`recruiter/qualifications/${id}`, { method: "PATCH", body: JSON.stringify(patch) });
+}
+export async function deleteQualification(id: number): Promise<{ ok: true }> {
+  return jsonFetch(`recruiter/qualifications/${id}`, { method: "DELETE" });
+}
+
+export interface ForcedChoicePair { a: number; b: number; }
+export interface QualPairsResponse {
+  qualifications: { id: number; outputNoun: string; weight: number }[];
+  pairs: ForcedChoicePair[];
+}
+export async function getQualPairs(sequenceId: number): Promise<QualPairsResponse> {
+  return jsonFetch(`recruiter/sequences/${sequenceId}/qualifications/pairs`);
+}
+export async function applyForcedChoice(
+  sequenceId: number, picks: { a: number; b: number; winner: number }[],
+): Promise<{ ok: true; weights: Record<string, number> }> {
+  return jsonFetch(`recruiter/sequences/${sequenceId}/qualifications/forced-choice`, {
+    method: "POST", body: JSON.stringify({ picks }),
+  });
+}
+
+export interface InterviewQuestion {
+  id: number;
+  qualificationId: number;
+  prompt: string;
+  ratingAnchorsJson: { score: number; anchor: string }[];
+  orderIdx: number;
+  createdAt: string;
+}
+export async function listQuestions(qualificationId: number): Promise<{ questions: InterviewQuestion[] }> {
+  return jsonFetch(`recruiter/qualifications/${qualificationId}/questions`);
+}
+export async function createQuestion(
+  qualificationId: number,
+  input: { prompt: string; ratingAnchors?: { score: number; anchor: string }[]; orderIdx?: number },
+): Promise<{ question: InterviewQuestion }> {
+  return jsonFetch(`recruiter/qualifications/${qualificationId}/questions`, {
+    method: "POST", body: JSON.stringify(input),
+  });
+}
+export async function updateQuestion(
+  id: number,
+  patch: Partial<{ prompt: string; ratingAnchors: { score: number; anchor: string }[]; orderIdx: number }>,
+): Promise<{ question: InterviewQuestion }> {
+  return jsonFetch(`recruiter/questions/${id}`, { method: "PATCH", body: JSON.stringify(patch) });
+}
+export async function deleteQuestion(id: number): Promise<{ ok: true }> {
+  return jsonFetch(`recruiter/questions/${id}`, { method: "DELETE" });
+}
+
+export type InterviewStatus = "in_progress" | "completed" | "abandoned";
+export type InterviewRecommendation = "top" | "possible" | "reject" | "other_position" | null;
+export interface InterviewSession {
+  id: number;
+  sequenceId: number;
+  contactId: number;
+  messageId: number | null;
+  interviewerEmail: string | null;
+  status: InterviewStatus;
+  recommendation: InterviewRecommendation;
+  finalScore: number | null;
+  notes: string | null;
+  createdAt: string;
+  completedAt: string | null;
+}
+export interface InterviewResponse {
+  id: number;
+  sessionId: number;
+  questionId: number;
+  rating: number;
+  notes: string | null;
+}
+export interface InterviewPack {
+  session: InterviewSession;
+  contact: { id: number; fullName: string; title: string | null; companyName: string | null; email: string | null } | null;
+  qualifications: Qualification[];
+  questions: InterviewQuestion[];
+  responses: InterviewResponse[];
+}
+export async function createInterview(input: { sequenceId: number; contactId: number; messageId?: number | null }): Promise<{ session: InterviewSession }> {
+  return jsonFetch("recruiter/interviews", { method: "POST", body: JSON.stringify(input) });
+}
+export async function getInterview(id: number): Promise<InterviewPack> {
+  return jsonFetch(`recruiter/interviews/${id}`);
+}
+export async function saveInterviewResponses(
+  id: number, responses: { questionId: number; rating: number; notes?: string }[],
+): Promise<{ ok: true; written: number }> {
+  return jsonFetch(`recruiter/interviews/${id}/responses`, { method: "POST", body: JSON.stringify({ responses }) });
+}
+// Mirrors computeInterviewScore() in api-server/src/services/selectionScoring.ts.
+// `normalized` is on a 0..100 scale (NOT 0..1) — display directly without
+// further multiplication.
+export interface FinalizeInterviewResult {
+  session: InterviewSession;
+  score: {
+    raw: number;
+    max: number;
+    normalized: number; // 0..100
+    perQualification: { qualId: number; weight: number; ratingSum: number; ratingCount: number; contribution: number }[];
+    unanswered: number;
+  };
+}
+export async function finalizeInterview(
+  id: number, input: { recommendation?: "top" | "possible" | "reject" | "other_position"; notes?: string } = {},
+): Promise<FinalizeInterviewResult> {
+  return jsonFetch(`recruiter/interviews/${id}/finalize`, { method: "POST", body: JSON.stringify(input) });
+}
+
+export interface MissingMustsResponse {
+  messageId: number;
+  status: ScoutMessageStatus;
+  missingMusts: { id: number; outputNoun: string }[] | null;
+}
+export async function getMissingMusts(messageId: number): Promise<MissingMustsResponse> {
+  return jsonFetch(`recruiter/messages/${messageId}/missing-musts`);
 }

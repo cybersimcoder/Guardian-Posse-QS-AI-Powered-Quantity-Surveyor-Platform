@@ -307,10 +307,15 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-3 mb-1">
-            <h2 className="text-2xl font-display font-bold">{scout.name}</h2>
+            <Link href={`/app/scouts/${scout.id}`} className="text-2xl font-display font-bold hover:text-primary transition-colors">
+              {scout.name}
+            </Link>
             <StatusPill status={scout.status} />
           </div>
           <p className="text-sm text-muted-foreground font-mono uppercase tracking-wider">{scout.roleTitle}</p>
+          <Link href={`/app/scouts/${scout.id}`} className="text-[11px] font-mono text-primary hover:underline">
+            Open selection workbench →
+          </Link>
         </div>
         <Button onClick={() => runMut.mutate()} disabled={runMut.isPending || scout.status !== "active"} className="gap-1.5">
           {runMut.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}

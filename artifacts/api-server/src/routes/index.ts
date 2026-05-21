@@ -74,6 +74,7 @@ import parseUniversalRouter from "./parse-universal";
 import recruitingRouter from "./recruiting";
 import recruitingPublicRouter from "./recruiting-public";
 import recruiterAgentRouter from "./recruiter-agent";
+import recruiterSelectionRouter from "./recruiter-selection";
 import voiceRouter from "./voice";
 import regwatchRouter from "./regwatch";
 import mpsTimerRouter from "./mps-timer";
@@ -133,6 +134,7 @@ router.use(optionalAuth, recruitingRouter);
 // requireAdmin chained inside the router itself. Mounted at the top level
 // because the gate is enforced inside, not by mounting position.
 router.use(recruiterAgentRouter);
+router.use(recruiterSelectionRouter);
 
 // Outbound voice calls (Twilio + ElevenLabs). The TwiML status/recording
 // callback POSTs from Twilio are unauthenticated and the in-router handlers
