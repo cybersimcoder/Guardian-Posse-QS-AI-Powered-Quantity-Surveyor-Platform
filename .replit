@@ -20,7 +20,7 @@ runButton = "Project"
 [agent]
 stack = "PNPM_WORKSPACE"
 expertMode = true
-integrations = ["google-mail:1.0.0", "twilio:1.0.0"]
+integrations = ["google-mail:1.0.0", "twilio:1.0.0", "elevenlabs:1.0.0"]
 
 [postMerge]
 path = "scripts/post-merge.sh"
