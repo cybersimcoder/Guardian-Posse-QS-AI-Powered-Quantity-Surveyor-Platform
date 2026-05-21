@@ -25,6 +25,7 @@ import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { sendEmail, isEmailConfigured } from "../emailService.js";
 import { sendGmail, isGmailSendConfigured } from "../services/gmailSend.js";
 import { triggerPollOnce } from "../services/recruiterMailScheduler.js";
+import { triggerFollowupRun } from "../services/followupSequencer.js";
 import {
   extractTags,
   profileToTags,
@@ -231,6 +232,26 @@ router.post("/recruiter/mail/poll-now", handle(async (req: Request, res: Respons
   if (result.reason === "inflight") { res.status(409).json({ ok: false, reason: "inflight" }); return; }
   if (result.reason === "not_configured") { res.status(503).json({ ok: false, reason: "not_configured" }); return; }
   res.status(503).json({ ok: false, reason: "failed", error: result.error });
+}));
+
+// ── Manual follow-up sequencer trigger ────────────────────────────────────
+// Admin-gated. Forces the follow-up sequencer to run NOW instead of waiting
+// for the daily tick. Same per-actor 15s cooldown as the mail-poll trigger so
+// it can't be used to thrash the DB.
+const lastManualFollowupByActor = new Map<string, number>();
+router.post("/recruiter/followup/run-now", handle(async (req: Request, res: Response) => {
+  const who = actor(req);
+  const now = Date.now();
+  const last = lastManualFollowupByActor.get(who) ?? 0;
+  const waitMs = POLL_COOLDOWN_MS - (now - last);
+  if (waitMs > 0) {
+    res.status(409).json({ ok: false, reason: "cooldown", retryAfterMs: waitMs });
+    return;
+  }
+  lastManualFollowupByActor.set(who, now);
+  const result = await triggerFollowupRun();
+  if (result.ran) { res.json({ ok: true, ...result }); return; }
+  res.status(409).json({ ok: false, reason: result.reason });
 }));
 
 // ── Seed sample scout ──────────────────────────────────────────────────────

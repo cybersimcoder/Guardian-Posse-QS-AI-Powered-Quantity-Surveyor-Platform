@@ -189,6 +189,13 @@ const INDEXES: { name: string; ddl: string }[] = [
   { name: "recruiter_messages_gmail_uid_col",      ddl: "ALTER TABLE recruiter_messages ADD COLUMN IF NOT EXISTS gmail_uid TEXT" },
   { name: "recruiter_messages_gmail_uid_unique",   ddl: "CREATE UNIQUE INDEX IF NOT EXISTS recruiter_messages_gmail_uid_unique ON recruiter_messages (gmail_uid) WHERE gmail_uid IS NOT NULL" },
   { name: "recruiter_messages_in_reply_to_id_idx", ddl: "CREATE INDEX IF NOT EXISTS recruiter_messages_in_reply_to_id_idx ON recruiter_messages (in_reply_to_id) WHERE in_reply_to_id IS NOT NULL" },
+  // Follow-up sequencer (T-followup): followup_of_id links an auto-generated
+  // follow-up draft back to its parent sent message. The partial unique index
+  // is the hard idempotency guarantee — even if the scheduler runs twice
+  // concurrently or a manual trigger races a scheduled tick, only one
+  // follow-up per parent can ever exist.
+  { name: "recruiter_messages_followup_of_id_col",    ddl: "ALTER TABLE recruiter_messages ADD COLUMN IF NOT EXISTS followup_of_id INTEGER" },
+  { name: "recruiter_messages_followup_of_id_unique", ddl: "CREATE UNIQUE INDEX IF NOT EXISTS recruiter_messages_followup_of_id_unique ON recruiter_messages (followup_of_id) WHERE followup_of_id IS NOT NULL" },
   // Architect fix #1: enforce one pipeline row per contact so the
   // approve-and-send path can use a single atomic ON CONFLICT upsert with a
   // monotonic stage guard (see recruiter-agent.ts). Without this, two
@@ -201,17 +208,27 @@ const INDEXES: { name: string; ddl: string }[] = [
 export async function createIndexes(): Promise<void> {
   const client = await pool.connect();
   try {
+    // Per-item try/catch (architect-flagged): a single failing DDL must not
+    // abort the rest of the loop. Without this, a regression in one early
+    // index could silently skip later schema/index additions (e.g. the
+    // followup_of_id unique index that the follow-up sequencer relies on
+    // for storage-level idempotency).
     for (const { name, ddl } of TABLES) {
-      await client.query(ddl);
-      console.log(`[DB] table ready: ${name}`);
+      try {
+        await client.query(ddl);
+        console.log(`[DB] table ready: ${name}`);
+      } catch (err: any) {
+        console.warn(`[DB] table failed: ${name}:`, err?.message);
+      }
     }
     for (const { name, ddl } of INDEXES) {
-      await client.query(ddl);
-      console.log(`[DB] index ready: ${name}`);
+      try {
+        await client.query(ddl);
+        console.log(`[DB] index ready: ${name}`);
+      } catch (err: any) {
+        console.warn(`[DB] index failed: ${name}:`, err?.message);
+      }
     }
-  } catch (err: any) {
-    // Non-fatal — log and continue. App still works; just without the index.
-    console.warn("[DB] index creation warning:", err?.message);
   } finally {
     client.release();
   }

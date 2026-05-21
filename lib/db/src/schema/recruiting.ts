@@ -247,6 +247,13 @@ export const recruiterMessagesTable = pgTable("recruiter_messages", {
   // Gmail IMAP UID for inbound messages — used as a dedup key so the
   // poller never imports the same inbox message twice.
   gmailUid: text("gmail_uid"),
+  // Follow-up sequencer: when followupSequencer.ts auto-drafts a nudge for a
+  // sent message that hasn't received a reply after 3 business days, the new
+  // draft's followup_of_id points at the parent sent row. Lets us:
+  //   • Idempotency — skip generating a 2nd follow-up if one already exists.
+  //   • UI threading — show "follow-up of msg #N" in the inbox.
+  //   • Stop generating once the parent flips to 'replied'.
+  followupOfId: integer("followup_of_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (t) => ({
   seqIdx: index("recruiter_messages_seq_idx").on(t.sequenceId),

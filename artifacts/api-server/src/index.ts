@@ -8,6 +8,7 @@ import { seedCalcPhaseTags } from "./lib/seedCalcPhaseTags.js";
 import { seedRecruiterData } from "./lib/seedRecruiterData.js";
 import { startRecruitingScheduler } from "./lib/recruitingScheduler.js";
 import { startRecruiterMailScheduler } from "./services/recruiterMailScheduler.js";
+import { startFollowupSequencer } from "./services/followupSequencer.js";
 import { registerDefaultAgents, heartbeat } from "./lib/agentRegistry.js";
 
 async function initStripe() {
@@ -61,6 +62,7 @@ async function main() {
     // Recruiter Gmail inbox poller — turns replies into pipeline 'replied'
     // transitions. No-op when GMAIL_EMAIL / GMAIL_APP_PASSWORD aren't set.
     startRecruiterMailScheduler();
+    startFollowupSequencer();
   });
 }
 
