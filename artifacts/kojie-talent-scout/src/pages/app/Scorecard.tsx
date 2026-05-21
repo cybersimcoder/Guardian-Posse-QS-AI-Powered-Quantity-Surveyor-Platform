@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
 import { listMessages, listScouts, listScoutRuns, type ScoutMessage, type Scout, type ScoutRun } from "@/lib/api";
-import { Mail, GitBranch, Users, Briefcase, CheckCircle2, Clock, Calculator } from "lucide-react";
+import { Mail, GitBranch, Users, Briefcase, CheckCircle2, Clock, Calculator, ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
+import { Link, useLocation } from "wouter";
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Scorecard — clear, simple, regulation- and math-driven.
@@ -229,8 +230,25 @@ export default function Scorecard() {
   }, [pipeline]);
 
   // ── Per-scout performance — simple, no philosophy ─────────────────────────
+  // Sort key + direction live in component state so column headers can
+  // toggle them. Default sort matches the prior dead-table behavior
+  // (reply rate desc) so nothing visually shifts on first load.
+  type PerScoutSortKey = "name" | "found" | "sent" | "replied" | "replyRate" | "costPerReply";
+  const [sortKey, setSortKey] = useState<PerScoutSortKey>("replyRate");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+  const toggleSort = (key: PerScoutSortKey) => {
+    if (sortKey === key) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      // Numeric columns default to descending (bigger is more
+      // interesting); the name column defaults to ascending.
+      setSortDir(key === "name" ? "asc" : "desc");
+    }
+  };
+
   const perScout = useMemo(() => {
-    return sequences.map((s) => {
+    const rows = sequences.map((s) => {
       const myRuns = runs.filter((r) => r.sequenceId === s.id);
       const myMsgs = messages.filter((m) => m.sequenceId === s.id);
       const found = myRuns.reduce((a, r) => a + n(r.candidatesFound), 0);
@@ -240,8 +258,26 @@ export default function Scorecard() {
       const credits = found * APOLLO_CREDIT_PER_REVEAL;
       const costPerReply = replied > 0 ? credits / replied : null;
       return { id: s.id, name: s.name || s.roleTitle || `Scout ${s.id}`, found, sent, replied, replyRate, costPerReply };
-    }).sort((a, b) => b.replyRate - a.replyRate);
-  }, [sequences, runs, messages]);
+    });
+    const dir = sortDir === "asc" ? 1 : -1;
+    rows.sort((a, b) => {
+      if (sortKey === "name") return a.name.localeCompare(b.name) * dir;
+      // costPerReply is nullable — push nulls to the bottom regardless
+      // of sort direction so an empty row never claims "best" rank.
+      if (sortKey === "costPerReply") {
+        const av = a.costPerReply;
+        const bv = b.costPerReply;
+        if (av === null && bv === null) return 0;
+        if (av === null) return 1;
+        if (bv === null) return -1;
+        return (av - bv) * dir;
+      }
+      return ((a[sortKey] as number) - (b[sortKey] as number)) * dir;
+    });
+    return rows;
+  }, [sequences, runs, messages, sortKey, sortDir]);
+
+  const [, navigate] = useLocation();
 
   return (
     <AppLayout>
@@ -452,6 +488,9 @@ export default function Scorecard() {
             <Users className="w-4 h-4 text-primary" />
             <h2 className="font-display font-bold">Scout performance</h2>
           </div>
+          <p className="text-xs text-muted-foreground mb-3">
+            Click any column header to sort. Click a row to open that scout's brief, learned weights, and recent runs.
+          </p>
           {perScout.length === 0 ? (
             <p className="text-sm text-muted-foreground italic">
               No scouts yet. Create a sourcing brief in <span className="font-mono">/app/scouts</span>.
@@ -461,18 +500,42 @@ export default function Scorecard() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-[10px] font-mono uppercase tracking-widest text-muted-foreground border-b border-border">
-                    <th className="py-2 pr-3">Scout</th>
-                    <th className="py-2 pr-3 text-right">Found</th>
-                    <th className="py-2 pr-3 text-right">Sent</th>
-                    <th className="py-2 pr-3 text-right">Replied</th>
-                    <th className="py-2 pr-3 text-right">Reply rate</th>
-                    <th className="py-2 pr-3 text-right">Credits / reply</th>
+                    <SortHeader label="Scout"          col="name"         align="left"  sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
+                    <SortHeader label="Found"          col="found"        align="right" sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
+                    <SortHeader label="Sent"           col="sent"         align="right" sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
+                    <SortHeader label="Replied"        col="replied"      align="right" sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
+                    <SortHeader label="Reply rate"     col="replyRate"    align="right" sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
+                    <SortHeader label="Credits / reply" col="costPerReply" align="right" sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
                   </tr>
                 </thead>
                 <tbody>
                   {perScout.map((s) => (
-                    <tr key={s.id} className="border-b border-border/40 last:border-0">
-                      <td className="py-2 pr-3 font-medium truncate max-w-[280px]" title={s.name}>{s.name}</td>
+                    <tr
+                      key={s.id}
+                      className="border-b border-border/40 last:border-0 cursor-pointer hover:bg-primary/5 transition-colors"
+                      onClick={() => navigate(`/app/scouts/${s.id}`)}
+                      tabIndex={0}
+                      role="link"
+                      aria-label={`Open ${s.name}`}
+                      onKeyDown={(e) => {
+                        // Keyboard parity with the click handler so the
+                        // row is reachable for screen-reader / keyboard
+                        // users. Space/Enter both fire navigation.
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          navigate(`/app/scouts/${s.id}`);
+                        }
+                      }}
+                    >
+                      <td className="py-2 pr-3 font-medium truncate max-w-[280px]" title={s.name}>
+                        <Link
+                          href={`/app/scouts/${s.id}`}
+                          className="hover:text-primary transition-colors"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {s.name}
+                        </Link>
+                      </td>
                       <td className="py-2 pr-3 text-right font-mono">{s.found}</td>
                       <td className="py-2 pr-3 text-right font-mono">{s.sent}</td>
                       <td className="py-2 pr-3 text-right font-mono">{s.replied}</td>
@@ -507,6 +570,37 @@ export default function Scorecard() {
         </Card>
       </div>
     </AppLayout>
+  );
+}
+
+// Sortable column header for the Scout-performance table. Renders the
+// label + an arrow icon that reflects current sort state (idle / asc /
+// desc) and fires `onClick(col)` when activated. Kept local to the file
+// because it's the only table with sortable columns right now.
+function SortHeader<K extends string>({
+  label, col, align, sortKey, sortDir, onClick,
+}: {
+  label: string;
+  col: K;
+  align: "left" | "right";
+  sortKey: K;
+  sortDir: "asc" | "desc";
+  onClick: (col: K) => void;
+}) {
+  const active = sortKey === col;
+  const Icon = !active ? ArrowUpDown : sortDir === "asc" ? ArrowUp : ArrowDown;
+  return (
+    <th className={`py-2 pr-3 ${align === "right" ? "text-right" : "text-left"}`}>
+      <button
+        type="button"
+        onClick={() => onClick(col)}
+        aria-label={`Sort by ${label}${active ? ` (${sortDir === "asc" ? "ascending" : "descending"})` : ""}`}
+        className={`inline-flex items-center gap-1 hover:text-foreground transition-colors ${active ? "text-foreground" : ""} ${align === "right" ? "flex-row-reverse" : ""}`}
+      >
+        <span>{label}</span>
+        <Icon className={`w-3 h-3 ${active ? "opacity-100" : "opacity-40"}`} />
+      </button>
+    </th>
   );
 }
 
