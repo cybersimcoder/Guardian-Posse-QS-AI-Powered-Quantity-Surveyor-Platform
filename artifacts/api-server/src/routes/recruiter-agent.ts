@@ -1022,21 +1022,19 @@ function parseApproveSend(body: unknown): { ok: true; data: { subject?: string; 
 router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) { res.status(400).json({ error: "Bad id" }); return; }
-  // Outbound preference: Resend first (currently the only working provider),
-  // Gmail SMTP only if Resend isn't configured AND Gmail is. Replies sent to
-  // the recruiter's Gmail still flow through recruiterMailScheduler.ts as long
-  // as `replyTo` is set to the recruiter's email below — Resend honors that
-  // header so replies land in the right inbox even though we didn't send via
-  // SMTP. To force Gmail (for thread-Message-ID continuity) set
-  // RECRUITER_FORCE_GMAIL=1.
+  // Outbound preference: Gmail SMTP first (so the outbound Message-ID is
+  // owned by Gmail and the IMAP poller in recruiterMailScheduler.ts can
+  // match In-Reply-To on inbound replies → flip pipeline to 'replied').
+  // Resend is used only when Gmail isn't configured. Escape hatch:
+  // RECRUITER_FORCE_RESEND=1 forces Resend even when Gmail is available.
   const resendOk = isEmailConfigured();
   const gmailOk = isGmailSendConfigured();
-  const forceGmail = process.env.RECRUITER_FORCE_GMAIL === "1";
-  const useGmail = forceGmail ? gmailOk : (!resendOk && gmailOk);
+  const forceResend = process.env.RECRUITER_FORCE_RESEND === "1";
+  const useGmail = forceResend ? false : gmailOk;
   if (!resendOk && !gmailOk) {
     res.status(503).json({
       error: "Email not configured",
-      detail: "Set RESEND_API_KEY (preferred), or GMAIL_EMAIL + GMAIL_APP_PASSWORD as fallback.",
+      detail: "Set GMAIL_EMAIL + GMAIL_APP_PASSWORD (preferred so replies are auto-tracked), or RESEND_API_KEY as fallback.",
     });
     return;
   }
