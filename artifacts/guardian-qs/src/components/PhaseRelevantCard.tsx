@@ -106,7 +106,7 @@ export function PhaseRelevantCard({ projectId }: { projectId: string }) {
           </p>
           <button
             type="button"
-            onClick={() => navigate(`/projects/${projectId}/phases`)}
+            onClick={() => navigate(`/projects/${projectId}/timeline`)}
             className="text-xs font-mono uppercase tracking-wider px-2.5 py-1 rounded border border-border hover:border-[#00c8a0] hover:text-[#00c8a0] transition-colors"
             data-testid="button-define-phases"
           >
