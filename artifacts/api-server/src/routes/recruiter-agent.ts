@@ -965,17 +965,69 @@ router.post("/recruiter/sequences/:id/reveal-emails", handle(async (req: Request
         : null;
       const email = personal || (typeof p.email === "string" && !p.email.includes("email_not_unlocked") ? p.email : null);
 
-      if (!email) {
+      let finalEmail = email;
+      let finalConfidence = p.email_status === "verified" ? 95 : p.email_status === "likely_to_engage" ? 70 : 50;
+      let provider: "apollo" | "hunter" = "apollo";
+
+      // ── Hunter fallback ──
+      // Apollo returned no email. Try Hunter email-finder if we have a
+      // hunter key + enough identity (first + last name + company). Hunter
+      // accepts `company=` when domain is unknown, but quality is lower —
+      // we only accept matches with score ≥ 50 (Hunter's own "good guess"
+      // threshold). One Hunter credit per attempt regardless of result.
+      if (!finalEmail) {
+        const hunterKey = process.env.HUNTER_API_KEY;
+        const orgDomain = (p.organization && typeof p.organization === "object" && "primary_domain" in p.organization)
+          ? String((p.organization as any).primary_domain ?? "").trim().toLowerCase()
+          : "";
+        const companyForHunter = orgDomain || c.company_name || "";
+        if (hunterKey && c.first_name && c.last_name && companyForHunter) {
+          const hunterParams = new URLSearchParams({
+            first_name: c.first_name,
+            last_name: c.last_name,
+            api_key: hunterKey,
+          });
+          // Prefer domain (more precise); fall back to company name.
+          if (orgDomain) hunterParams.set("domain", orgDomain);
+          else hunterParams.set("company", companyForHunter);
+          try {
+            const hr = await fetch(`https://api.hunter.io/v2/email-finder?${hunterParams}`);
+            if (hr.ok) {
+              const hj: any = await hr.json();
+              const hEmail = typeof hj?.data?.email === "string" ? hj.data.email : null;
+              const hScore = Number(hj?.data?.score ?? 0);
+              if (hEmail && hScore >= 50) {
+                finalEmail = hEmail;
+                finalConfidence = hScore;
+                provider = "hunter";
+              }
+            } else {
+              // Don't surface Hunter's status code in errors (URL contains
+              // api_key) — log a sanitized note instead.
+              console.warn(`[reveal] hunter fallback http ${hr.status} for contact ${c.id}`);
+            }
+          } catch {
+            console.warn(`[reveal] hunter fallback network error for contact ${c.id}`);
+          }
+        }
+      }
+
+      if (!finalEmail) {
         stillMissing += 1;
         errors.push({ contactId: c.id, reason: "apollo_returned_no_email" });
         continue;
       }
       await db.update(recruitingContactsTable).set({
-        email,
-        emailConfidence: p.email_status === "verified" ? 95 : p.email_status === "likely_to_engage" ? 70 : 50,
+        email: finalEmail,
+        emailConfidence: finalConfidence,
         updatedAt: new Date(),
       }).where(eq(recruitingContactsTable.id, c.id));
       revealed += 1;
+      if (provider === "hunter") {
+        // Tag the per-row error array with a positive-outcome marker so the
+        // UI can show "X via Apollo, Y via Hunter". Not an error.
+        errors.push({ contactId: c.id, reason: "revealed_via_hunter" });
+      }
     } catch (err) {
       stillMissing += 1;
       errors.push({ contactId: c.id, reason: err instanceof Error ? err.message : String(err) });
