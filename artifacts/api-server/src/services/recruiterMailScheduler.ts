@@ -166,9 +166,16 @@ async function processMessage(
   return "matched";
 }
 
-async function pollOnce(): Promise<void> {
-  if (pollInflight) return;
+type PollResult =
+  | { ran: true; lastSeenUid: number; scanned: number; matched: number }
+  | { ran: false; reason: "inflight" | "not_configured" }
+  | { ran: false; reason: "failed"; error: string };
+
+async function pollOnce(): Promise<PollResult> {
+  if (pollInflight) return { ran: false, reason: "inflight" };
+  if (!isConfigured()) return { ran: false, reason: "not_configured" };
   pollInflight = true;
+  let scanned = 0, matched = 0;
   try {
     await restoreWatermark();
     const { ImapFlow } = await import("imapflow");
@@ -207,7 +214,8 @@ async function pollOnce(): Promise<void> {
         // actually processed.
         const sorted = [...all].map(Number).filter((n) => Number.isFinite(n) && n > lastSeenUid).sort((a, b) => a - b);
         const slice = sorted.slice(0, MAX_MESSAGES_PER_POLL);
-        let matched = 0, skipped = 0, dup = 0;
+        scanned = slice.length;
+        let skipped = 0, dup = 0;
         for (const uid of slice) {
           let raw: Buffer | null = null;
           try {
@@ -248,6 +256,7 @@ async function pollOnce(): Promise<void> {
     } finally {
       await client.logout().catch(() => {});
     }
+    return { ran: true, lastSeenUid, scanned, matched };
   } catch (err) {
     // imapflow throws Error objects with `.responseText` / `.code` /
     // `.authenticationFailed` that carry the actual reason — surface them.
@@ -268,9 +277,19 @@ async function pollOnce(): Promise<void> {
         "(4) App password was generated for THIS account (App passwords are per-account, not per-domain)."
       );
     }
+    return { ran: false, reason: "failed", error: detail.message };
   } finally {
     pollInflight = false;
   }
+}
+
+// Manual trigger — used by the admin-only POST /recruiter/mail/poll-now
+// endpoint so an operator (or a roundtrip test) can force a poll without
+// waiting up to 5 minutes for the next scheduled tick. Returns the full
+// PollResult so the route can return useful status codes (200 ran / 409
+// inflight / 503 failed).
+export async function triggerPollOnce(): Promise<PollResult> {
+  return pollOnce();
 }
 
 export function startRecruiterMailScheduler(): void {

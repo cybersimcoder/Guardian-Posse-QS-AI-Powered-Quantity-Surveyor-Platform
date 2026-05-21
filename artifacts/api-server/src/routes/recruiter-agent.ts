@@ -24,6 +24,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { sendEmail, isEmailConfigured } from "../emailService.js";
 import { sendGmail, isGmailSendConfigured } from "../services/gmailSend.js";
+import { triggerPollOnce } from "../services/recruiterMailScheduler.js";
 import {
   extractTags,
   profileToTags,
@@ -198,6 +199,38 @@ router.get("/recruiter/sequences", handle(async (_req: Request, res: Response) =
     .orderBy(desc(recruiterSequencesTable.updatedAt))
     .limit(200);
   res.json({ sequences: rows });
+}));
+
+// ── Manual mail-poll trigger ──────────────────────────────────────────────
+// Admin-gated escape hatch so an operator (or a roundtrip test) can force
+// the IMAP poller to run without waiting up to 5 minutes for the next tick.
+// Useful after sending a test draft to verify the reply path end-to-end.
+//
+// Hardening (architect-flagged):
+//   • 15s per-admin cooldown so a noisy operator can't hammer Gmail IMAP.
+//   • Distinct HTTP codes — 200 ran, 409 already in flight or rate-limited,
+//     503 IMAP/auth failure — so callers can react instead of treating every
+//     response as success.
+const POLL_COOLDOWN_MS = 15_000;
+const lastManualPollByActor = new Map<string, number>();
+router.post("/recruiter/mail/poll-now", handle(async (req: Request, res: Response) => {
+  const who = actor(req);
+  const now = Date.now();
+  const last = lastManualPollByActor.get(who) ?? 0;
+  const waitMs = POLL_COOLDOWN_MS - (now - last);
+  if (waitMs > 0) {
+    res.status(409).json({ ok: false, reason: "cooldown", retryAfterMs: waitMs });
+    return;
+  }
+  lastManualPollByActor.set(who, now);
+  const result = await triggerPollOnce();
+  if (result.ran) {
+    res.json({ ok: true, ...result });
+    return;
+  }
+  if (result.reason === "inflight") { res.status(409).json({ ok: false, reason: "inflight" }); return; }
+  if (result.reason === "not_configured") { res.status(503).json({ ok: false, reason: "not_configured" }); return; }
+  res.status(503).json({ ok: false, reason: "failed", error: result.error });
 }));
 
 // ── Seed sample scout ──────────────────────────────────────────────────────
