@@ -276,7 +276,7 @@ function StatusPill({ name, ok, openApi }: { name: string; ok: boolean; openApi?
 }
 
 // ── JOB BOARD TAB ──────────────────────────────────────────────────────────
-type Source = "greenhouse" | "lever" | "workable" | "smartrecruiters" | "ashby" | "workday" | "bamboohr" | "usajobs";
+type Source = "greenhouse" | "lever" | "workable" | "smartrecruiters" | "ashby" | "workday" | "bamboohr" | "usajobs" | "google_jobs" | "jooble";
 
 function JobBoardTab({ onFindPeople }: { onFindPeople: (job: any) => void }) {
   const [aggJobs, setAggJobs] = useState<any[]>([]);
@@ -337,6 +337,8 @@ function JobBoardTab({ onFindPeople }: { onFindPeople: (job: any) => void }) {
     workday:         { placeholder: "Workday host/site (e.g. 'bechtel.wd1/Bechtel_Careers')", hint: <>Format is <code className="font-mono text-foreground/70">&lt;host-prefix&gt;/&lt;site&gt;</code>. Examples for D&amp;D primes: <code className="font-mono">bechtel.wd1/Bechtel_Careers</code>, <code className="font-mono">fluor.wd5/Fluor_External</code>, <code className="font-mono">amentum.wd1/Amentum_Careers</code>, <code className="font-mono">jacobs.wd1/Jacobs</code>. The host-prefix is the subdomain before <code>.myworkdayjobs.com</code>.</> },
     bamboohr:        { placeholder: "BambooHR subdomain (e.g. 'ovivo', 'studsvik')",          hint: <>Find the slug at <code className="font-mono text-foreground/70">&lt;slug&gt;.bamboohr.com/careers</code>. Mid-market firms (under ~1,000 employees) often run BambooHR — useful for the smaller D&amp;D specialty shops.</> },
     usajobs:         { placeholder: "Search keyword (e.g. 'criticality safety')",             hint: <>Federal-wide search via <code className="font-mono text-foreground/70">data.usajobs.gov</code>. Type a keyword and we'll pull up to 100 matching open postings across every agency — try <code className="font-mono">criticality safety</code>, <code className="font-mono">decommissioning engineer</code>, <code className="font-mono">health physicist</code>, <code className="font-mono">nuclear materials</code>. The federal job market is keyword-led; agency-scoping will follow once we ship a verified department code picker.</> },
+    google_jobs:     { placeholder: "Search query (e.g. 'criticality safety engineer')",     hint: <>Google Jobs panel via SerpAPI — aggregates Indeed, LinkedIn, Glassdoor, ZipRecruiter and direct careers pages with Google's own de-dup. Best for niche queries: <code className="font-mono">criticality safety engineer</code>, <code className="font-mono">decommissioning engineer Hanford</code>, <code className="font-mono">health physicist clearance</code>. Include a location in the query to narrow geographically.</> },
+    jooble:          { placeholder: "Search query (e.g. 'nuclear engineer remote')",         hint: <>Global aggregator via <code className="font-mono text-foreground/70">jooble.org</code>. Higher recall than Google Jobs but noisier — good for casting a wide net on broad titles. Apply links bounce through Jooble's redirect to the original posting. Try <code className="font-mono">radiological control technician</code> or <code className="font-mono">D&amp;D project manager</code>.</> },
   };
   const meta = SOURCE_META[source];
 
@@ -361,6 +363,8 @@ function JobBoardTab({ onFindPeople }: { onFindPeople: (job: any) => void }) {
               <SelectItem value="workday">Workday</SelectItem>
               <SelectItem value="bamboohr">BambooHR</SelectItem>
               <SelectItem value="usajobs">USAJOBS (federal)</SelectItem>
+              <SelectItem value="google_jobs">Google Jobs (SerpAPI)</SelectItem>
+              <SelectItem value="jooble">Jooble</SelectItem>
             </SelectContent>
           </Select>
           <Input

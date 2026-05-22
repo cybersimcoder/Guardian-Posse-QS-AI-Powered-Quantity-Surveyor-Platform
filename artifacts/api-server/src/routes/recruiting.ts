@@ -644,11 +644,17 @@ router.post("/recruiting/jobs/aggregate", async (req, res) => {
       const url = `https://serpapi.com/search.json?${params.toString()}`;
       const r = await fetchWithRetry(url, { headers: { Accept: "application/json" } }, "google_jobs");
       if (!r.ok) {
-        const body = await r.text().catch(() => "");
-        return res.status(502).json({
-          error: `google_jobs_error_${r.status}`,
-          detail: body.slice(0, 300),
-        });
+        // Never echo SerpAPI's raw response body — the request URL (which
+        // includes api_key as a querystring param) is sometimes reflected
+        // back in error payloads. Return a sanitized message keyed on
+        // status code with operator guidance for the common cases.
+        const detail =
+          r.status === 401 || r.status === 403
+            ? "SERPAPI_API_KEY rejected. Verify the key at https://serpapi.com/manage-api-key and re-save the secret."
+            : r.status === 429
+              ? "SerpAPI rate limit / monthly quota exhausted — check usage at https://serpapi.com/dashboard."
+              : `SerpAPI returned HTTP ${r.status}. Retry shortly; if persistent, check https://serpapi.com/status.`;
+        return res.status(502).json({ error: `google_jobs_error_${r.status}`, detail });
       }
       const j: any = await r.json();
       // SerpAPI returns a top-level "error" string when the query is valid
@@ -680,10 +686,80 @@ router.post("/recruiting/jobs/aggregate", async (req, res) => {
           };
         });
       }
+    } else if (source === "jooble") {
+      // Jooble — global job-aggregator API. Free tier is generous (per-key
+      // rate-limited, not per-call quota). Auth = path-segment API key
+      // (POST https://jooble.org/api/<key>). boardToken = the search keyword.
+      // We could split keyword + location, but keeping boardToken as a single
+      // free-text query matches the USAJOBS / google_jobs pattern and lets
+      // operators write "criticality safety Hanford" naturally.
+      const apiKey = process.env.JOOBLE_API_KEY ?? "";
+      if (!apiKey) {
+        return res.status(503).json({
+          error: "jooble_unconfigured",
+          detail: "JOOBLE_API_KEY must be set. Request a free key at https://jooble.org/api/about.",
+        });
+      }
+      const keyword = String(boardToken).trim().replace(/\s+/g, " ").toLowerCase();
+      if (!keyword) {
+        return res.status(400).json({
+          error: "jooble_empty_query",
+          detail: 'Provide a search query (e.g. "criticality safety", "decommissioning engineer Hanford").',
+        });
+      }
+      boardToken = keyword;
+      const r = await fetchWithRetry(
+        `https://jooble.org/api/${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ keywords: keyword }),
+        },
+        "jooble",
+      );
+      if (!r.ok) {
+        // Never echo Jooble's raw response body — the request URL embeds
+        // JOOBLE_API_KEY as a path segment and could be reflected back in
+        // error payloads. Sanitize.
+        const detail =
+          r.status === 401 || r.status === 403
+            ? "JOOBLE_API_KEY rejected. Verify the key at https://jooble.org/api/about and re-save the secret."
+            : r.status === 429
+              ? "Jooble rate limit hit — slow down and retry shortly."
+              : `Jooble returned HTTP ${r.status}. Retry shortly; if persistent, the API may be down.`;
+        return res.status(502).json({ error: `jooble_error_${r.status}`, detail });
+      }
+      const j: any = await r.json();
+      const items: any[] = Array.isArray(j?.jobs) ? j.jobs : [];
+      normalized = items.map((it: any): NormalizedJob => {
+        // Jooble `updated` is an ISO timestamp string.
+        const postedAt = typeof it.updated === "string" ? new Date(it.updated) : null;
+        return {
+          // Jooble `id` is numeric & stable for the lifetime of the posting.
+          // Fall back to the redirect link if id is missing (rare).
+          externalId: String(it.id ?? it.link ?? `${it.title}|${it.company}|${it.location}`),
+          title: String(it.title ?? "Untitled role"),
+          department: null,
+          location: it.location ? String(it.location) : null,
+          workType: it.type ? String(it.type) : null,
+          // Jooble links go through their redirect; that's fine — it bounces
+          // to the original posting and tracks attribution. Fall back to a
+          // deterministic Jooble search URL because applyUrl is NOT NULL in
+          // recruiting_aggregated_jobs and a missing link would otherwise
+          // cause the row to be silently dropped at insert time.
+          applyUrl: it.link
+            ? String(it.link)
+            : `https://jooble.org/SearchResult?ukw=${encodeURIComponent(keyword)}`,
+          description: typeof it.snippet === "string" ? it.snippet.slice(0, 5000) : null,
+          companyName: it.company ? String(it.company) : null,
+          raw: it,
+          postedAt: postedAt && !isNaN(postedAt.getTime()) ? postedAt : null,
+        };
+      });
     } else {
       return res.status(400).json({
         error: "unsupported_source",
-        supported: ["greenhouse", "lever", "workable", "smartrecruiters", "ashby", "workday", "bamboohr", "usajobs", "google_jobs"],
+        supported: ["greenhouse", "lever", "workable", "smartrecruiters", "ashby", "workday", "bamboohr", "usajobs", "google_jobs", "jooble"],
       });
     }
 
