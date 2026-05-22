@@ -316,7 +316,9 @@ router.post("/recruiting/jobs/aggregate", async (req, res) => {
   // Require an owner key (auth or X-Recruiting-Session) so anonymous bots
   // can't burn external API quota or flood the shared aggregated cache.
   if (!ownerOf(req)) return res.status(401).json({ error: "auth_required" });
-  const { source, boardToken } = req.body || {};
+  // boardToken is `let` so source branches (currently usajobs) can canonicalize
+  // it before the shared upsert loop keys cache rows on it.
+  let { source, boardToken } = req.body || {};
   if (!source || !boardToken) {
     return res.status(400).json({ error: "missing_source_or_token" });
   }
@@ -517,10 +519,101 @@ router.post("/recruiting/jobs/aggregate", async (req, res) => {
             postedAt: it.datePosted ? new Date(it.datePosted) : null,
           };
         });
+    } else if (source === "usajobs") {
+      // USAJOBS.gov — the federal job board. Unlike the per-company sources
+      // above, USAJOBS is searched by KEYWORD across all agencies, so we
+      // overload `boardToken` to carry the search term. Example tokens:
+      //   "criticality safety"
+      //   "decommissioning engineer"
+      //   "health physicist"
+      //
+      // Agency-scoping is intentionally NOT exposed yet. USAJOBS's
+      // `HiringAgencyCodes` 2-letter parameter does NOT map to cabinet
+      // departments the way the public list suggests (verified: `DE`
+      // returns VA/DoD/HHS postings, not DOE). Filtering by Department of
+      // Energy requires the 4-char `Organization` codes (DN* family),
+      // which differ by sub-agency. Defer until we ship the verified
+      // sub-element code table.
+      //
+      // Auth: USAJOBS requires BOTH an Authorization-Key AND a registered
+      // contact email sent as the User-Agent. Either missing → 401/403.
+      const apiKey = process.env.USAJOBS_API_KEY ?? "";
+      const userAgent = process.env.USAJOBS_USER_AGENT_EMAIL ?? "";
+      if (!apiKey || !userAgent) {
+        return res.status(503).json({
+          error: "usajobs_unconfigured",
+          detail: "USAJOBS_API_KEY and USAJOBS_USER_AGENT_EMAIL must both be set. Register at developer.usajobs.gov to obtain credentials.",
+        });
+      }
+      // Canonicalize the keyword before persisting: trim outer whitespace,
+      // collapse internal runs, lowercase. USAJOBS keyword search is case-
+      // insensitive on the wire, so this prevents direct callers (curl,
+      // scripts) from fragmenting the cache into "Criticality Safety" vs
+      // "criticality safety" vs " criticality  safety " partitions that all
+      // hold the same upstream results. boardToken is also the upsert key
+      // — canonicalizing once at the edge is the only safe place.
+      const keyword = String(boardToken).trim().replace(/\s+/g, " ").toLowerCase();
+      if (!keyword) {
+        return res.status(400).json({
+          error: "usajobs_empty_query",
+          detail: 'Provide a search keyword (e.g. "criticality safety", "decommissioning engineer", "health physicist").',
+        });
+      }
+      // Reflect the canonical token back to the caller + downstream upsert
+      // so the cache row is keyed on it, not the raw input.
+      boardToken = keyword;
+      const params = new URLSearchParams({ ResultsPerPage: "100", Keyword: keyword });
+      const url = `https://data.usajobs.gov/api/Search?${params.toString()}`;
+      const r = await fetchWithRetry(url, {
+        headers: {
+          Host: "data.usajobs.gov",
+          "User-Agent": userAgent,
+          "Authorization-Key": apiKey,
+          Accept: "application/json",
+        },
+      }, "usajobs");
+      if (!r.ok) {
+        const body = await r.text().catch(() => "");
+        return res.status(502).json({
+          error: `usajobs_error_${r.status}`,
+          detail: r.status === 401 || r.status === 403
+            ? "USAJOBS rejected the credentials. Verify USAJOBS_API_KEY matches the key in your developer.usajobs.gov profile and USAJOBS_USER_AGENT_EMAIL is the email registered with that key."
+            : body.slice(0, 300),
+        });
+      }
+      const j: any = await r.json();
+      const items: any[] = j?.SearchResult?.SearchResultItems ?? [];
+      normalized = items.map((it: any): NormalizedJob => {
+        const d = it?.MatchedObjectDescriptor ?? {};
+        const loc = Array.isArray(d.PositionLocation) && d.PositionLocation.length > 0
+          ? (d.PositionLocation[0].LocationName ?? null)
+          : (d.PositionLocationDisplay ?? null);
+        const applyUrl = (Array.isArray(d.ApplyURI) && d.ApplyURI[0]) || d.PositionURI || "";
+        const summary = d?.UserArea?.Details?.JobSummary;
+        return {
+          // PositionID is USAJOBS's stable announcement number; survives
+          // re-postings within an open vacancy window.
+          externalId: String(d.PositionID ?? it?.MatchedObjectId ?? applyUrl),
+          title: String(d.PositionTitle ?? "Untitled federal role"),
+          department: d.OrganizationName ?? d.DepartmentName ?? null,
+          location: loc,
+          // PositionSchedule = e.g. "Full-time", "Part-time", "Multiple Schedules"
+          workType: Array.isArray(d.PositionSchedule) && d.PositionSchedule.length > 0
+            ? (d.PositionSchedule[0].Name ?? null)
+            : null,
+          applyUrl: applyUrl || `https://www.usajobs.gov/Search/Results?k=${encodeURIComponent(keyword)}`,
+          description: typeof summary === "string" ? summary.slice(0, 5000) : null,
+          // companyName is the cabinet-level department for federal roles,
+          // falling back to the sub-agency if Department is absent.
+          companyName: d.DepartmentName ?? d.OrganizationName ?? null,
+          raw: it,
+          postedAt: d.PublicationStartDate ? new Date(d.PublicationStartDate) : null,
+        };
+      });
     } else {
       return res.status(400).json({
         error: "unsupported_source",
-        supported: ["greenhouse", "lever", "workable", "smartrecruiters", "ashby", "workday", "bamboohr"],
+        supported: ["greenhouse", "lever", "workable", "smartrecruiters", "ashby", "workday", "bamboohr", "usajobs"],
       });
     }
 
