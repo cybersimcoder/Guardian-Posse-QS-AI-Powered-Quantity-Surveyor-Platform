@@ -208,11 +208,24 @@ async function triageInboundBestEffort(args: {
 }): Promise<void> {
   try {
     const { triageReply } = await import("./llmReplyTriage.js");
+    const { fetchReplyFactCheck } = await import("./recruiterWebSignal.js");
     const { recruiterSequencesTable } = await import("@workspace/db");
     const [seq] = await db
       .select({ roleTitle: recruiterSequencesTable.roleTitle, brief: recruiterSequencesTable.brief })
       .from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, args.sequenceId)).limit(1);
     if (!seq) return;
+
+    // Grounded fact-check runs in parallel with NOTHING (it's the first
+    // dependency the triage needs). It's fail-soft: returns null on any
+    // upstream error and the triage proceeds without it. We deliberately
+    // do NOT short-circuit the triage on a fact-check failure — losing
+    // an inbound classification because Gemini quota is exhausted would
+    // be worse than losing the fact-check.
+    const factCheck = await fetchReplyFactCheck({
+      inboundBodyMd: args.inboundBody,
+      candidate: { fullName: args.contactFullName, companyName: args.contactCompany },
+      sequence: { roleTitle: seq.roleTitle },
+    });
 
     const triaged = await triageReply({
       inboundBodyMd: args.inboundBody,
@@ -226,6 +239,7 @@ async function triageInboundBestEffort(args: {
         companyName: args.contactCompany,
       },
       recruiterName: args.recruiterName,
+      factCheck,
     });
 
     // Write-once: only persist if no triage exists yet (triagedAt IS NULL).

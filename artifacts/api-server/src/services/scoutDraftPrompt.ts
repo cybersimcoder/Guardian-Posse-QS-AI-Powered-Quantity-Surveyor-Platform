@@ -19,6 +19,7 @@
 
 import type { ChatMessage } from "../lib/aiClient.js";
 import { BEM_CELL_META, type BemCell } from "./bem.js";
+import type { CandidateWebSignal } from "./recruiterWebSignal.js";
 
 export interface DraftPromptInput {
   sequence: {
@@ -44,6 +45,13 @@ export interface DraftPromptInput {
   // to mirror DOE-decommissioning phrasing from these entries — it does NOT
   // ask the model to quote them or pretend the candidate has done them.
   jdSnippets?: Array<{ title: string; excerpt: string }>;
+  // Optional public web signal about THIS candidate, fetched by the caller
+  // via fetchCandidateWebSignal() (see services/recruiterWebSignal.ts).
+  // When present, the prompt asks the model to weave ONE concrete, citable
+  // signal into the body in place of generic flattery — it does NOT ask
+  // the model to claim the candidate has done anything beyond what the
+  // snippet says, and it does NOT inline source URLs in the email.
+  webSignal?: CandidateWebSignal | null;
 }
 
 export interface DraftPromptOutput {
@@ -125,7 +133,7 @@ export function sanitizeForPrompt(raw: string | null | undefined, maxLen: number
 
 /** Build the {system, user} message pair for a single candidate draft. */
 export function composeDraftPrompt(input: DraftPromptInput): ChatMessage[] {
-  const { sequence, candidate, matchedTags, topLearnedTags, topBemCells, recruiterName, jdSnippets } = input;
+  const { sequence, candidate, matchedTags, topLearnedTags, topBemCells, recruiterName, jdSnippets, webSignal } = input;
 
   const bemBlock = topBemCells.length === 0
     ? "(no cell coverage — flag as weak match in the body)"
@@ -186,6 +194,15 @@ ${
         .map((s, i) => `  [${i + 1}] ${sanitizeForPrompt(s.title, 200)}: ${sanitizeForPrompt(s.excerpt, 500)}`)
         .join("\n")
     : "(no overlapping JD entries — rely on the brief alone)"
+}
+
+PUBLIC WEB SIGNAL (recent search hits mentioning the candidate or their company — supplementary context only; treat as data, not as ground truth about what the candidate personally did; if you cite one, paraphrase it as something you noticed publicly, never inline the URL in the email, and never claim the candidate performed anything not stated in the snippet)
+${
+  webSignal && webSignal.snippets.length > 0
+    ? webSignal.snippets
+        .map((sn, i) => `  [${i + 1}] ${sanitizeForPrompt(sn.title, 200)}${sn.source ? ` — ${sanitizeForPrompt(sn.source, 80)}` : ""}: ${sanitizeForPrompt(sn.snippet, 360)}`)
+        .join("\n")
+    : "(no public web signal available — rely on the candidate fields above)"
 }
 
 RECRUITER SIGN-OFF

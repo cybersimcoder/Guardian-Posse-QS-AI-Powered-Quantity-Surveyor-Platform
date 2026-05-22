@@ -807,7 +807,38 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
   const drafts: Map<number, DraftOut> = new Map();
 
   if (hasLlmKey && llmTargets.size > 0) {
-    const calls = Array.from(llmTargets).map(async (idx) => {
+    // Per-candidate public web signal. Budget cap: 15 SerpAPI calls per
+    // scout run (~$0.075 at current pricing) — beyond that we fall back
+    // to drafting without web enrichment for the tail of the target set.
+    // The drafter is fail-soft: composeDraftPrompt renders a "no public
+    // web signal available" placeholder when webSignal is null/missing.
+    const WEB_SIGNAL_CAP = 15;
+    const { fetchCandidateWebSignal } = await import("../services/recruiterWebSignal.js");
+    const targetIdxs = Array.from(llmTargets);
+    const webEnrichedIdxs = new Set(targetIdxs.slice(0, WEB_SIGNAL_CAP));
+    const webSignalByIdx = new Map<number, Awaited<ReturnType<typeof fetchCandidateWebSignal>>>();
+    if (webEnrichedIdxs.size > 0) {
+      const fetches = Array.from(webEnrichedIdxs).map(async (idx) => {
+        const s = scored[idx];
+        const sig = await fetchCandidateWebSignal({
+          fullName: s.fullName,
+          companyName: s.p.organization?.name ?? null,
+          title: s.p.title ?? null,
+        });
+        webSignalByIdx.set(idx, sig);
+      });
+      await Promise.allSettled(fetches);
+      console.warn(JSON.stringify({
+        ts: new Date().toISOString(), type: "AUDIT", action: "run.web_signal",
+        sequenceId: seq.id, runId,
+        requested: webEnrichedIdxs.size,
+        enriched: Array.from(webSignalByIdx.values()).filter((v) => v).length,
+        cappedAt: WEB_SIGNAL_CAP,
+        totalLlmTargets: targetIdxs.length,
+      }));
+    }
+
+    const calls = targetIdxs.map(async (idx) => {
       const s = scored[idx];
       // Top 2 BEM cells by weighted score that the candidate actually hit.
       const topBemCells = (Object.entries(s.bem.perCellWeighted) as [BemCell, number][])
@@ -832,6 +863,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
         topBemCells,
         recruiterName,
         jdSnippets,
+        webSignal: webSignalByIdx.get(idx) ?? null,
       });
       try {
         const r = await chatWithFallback(messages, "openai", "grok-fast", {
