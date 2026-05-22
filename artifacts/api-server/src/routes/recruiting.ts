@@ -3,6 +3,7 @@ import {
   db,
   recruitingJobsTable,
   recruitingAggregatedJobsTable,
+  recruitingContractLeadsTable,
   recruitingContactsTable,
   recruitingCompaniesTable,
   recruitingPipelineTable,
@@ -819,6 +820,173 @@ router.post("/recruiting/jobs/aggregate", async (req, res) => {
   } catch (err: any) {
     console.error("[recruiting] aggregate failed:", err);
     return res.status(500).json({ error: safeErrorMessage(err, "aggregate_failed") });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  CONTRACT LEADS — federal award intelligence (Tier 3)
+//
+//  USASpending.gov publishes every federal contract action as it's recorded.
+//  For Kojie-Talent-Scout the play is: surface companies that just won a
+//  DOE / NNSA / EM decommissioning contract → those companies are about to
+//  hire → operator clicks "Search jobs" to jump to a Google careers search
+//  and feed the slug back into the existing per-company aggregator.
+//
+//  USASpending is unauthenticated. SAM.gov (upcoming RFPs) will plug into
+//  the same table with source='samgov' once its API key arrives.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// GET /api/recruiting/contract-leads — list cached leads (newest first).
+// Optional ?keyword= to narrow to a specific sourcing pass.
+router.get("/recruiting/contract-leads", async (req, res) => {
+  try {
+    const kw = typeof req.query.keyword === "string" ? req.query.keyword.trim().toLowerCase() : "";
+    const base = db.select().from(recruitingContractLeadsTable);
+    const rows = await (kw
+      ? base.where(eq(recruitingContractLeadsTable.searchKeyword, kw))
+      : base
+    )
+      .orderBy(desc(recruitingContractLeadsTable.actionDate))
+      .limit(500);
+    return res.json(rows);
+  } catch (err: any) {
+    console.error("[recruiting] contract-leads list failed:", err);
+    return res.status(500).json({ error: safeErrorMessage(err, "list_failed") });
+  }
+});
+
+// POST /api/recruiting/contract-leads/fetch — pull a fresh batch from
+// USASpending.gov and upsert. Body: { keyword?: string, agency?: string,
+// monthsBack?: number }.
+//
+//   keyword     — full-text keyword filter (default "decommissioning")
+//   agency      — toptier awarding agency name (default "Department of Energy")
+//   monthsBack  — how far back to look (default 24, max 60)
+//
+// USASpending limits to 100 results per page and 10 pages (1k results) per
+// query; we pull the first page sorted by Action Date desc, which is what
+// matters for "who just won and is hiring next."
+router.post("/recruiting/contract-leads/fetch", async (req, res) => {
+  if (!ownerOf(req)) return res.status(401).json({ error: "auth_required" });
+  try {
+    const keyword = String(req.body?.keyword ?? "decommissioning").trim().replace(/\s+/g, " ").toLowerCase() || "decommissioning";
+    const agency  = String(req.body?.agency  ?? "Department of Energy").trim() || "Department of Energy";
+    const monthsBackRaw = Number(req.body?.monthsBack ?? 24);
+    const monthsBack = Number.isFinite(monthsBackRaw) ? Math.min(60, Math.max(1, Math.floor(monthsBackRaw))) : 24;
+
+    // Build [start, today] range. USASpending requires both ends.
+    const today = new Date();
+    const startD = new Date(today);
+    startD.setMonth(startD.getMonth() - monthsBack);
+    const fmt = (d: Date) => d.toISOString().slice(0, 10);
+
+    const body = {
+      filters: {
+        // A|B|C|D = federal contract action codes (BPA call, purchase order,
+        // delivery order, definitive contract). Skips grants/loans/IDVs.
+        award_type_codes: ["A", "B", "C", "D"],
+        agencies: [{ type: "awarding", tier: "toptier", name: agency }],
+        time_period: [{ start_date: fmt(startD), end_date: fmt(today) }],
+        keywords: [keyword],
+      },
+      // USASpending field names are case- and space-sensitive label strings.
+      fields: [
+        "Award ID", "Recipient Name", "Recipient UEI", "Award Amount",
+        "Description", "Period of Performance Start Date",
+        "Period of Performance Current End Date",
+        "Awarding Agency", "Awarding Sub Agency", "Award Type",
+        "NAICS", "Action Date", "generated_internal_id",
+      ],
+      page: 1,
+      limit: 100,
+      sort: "Award Amount",
+      order: "desc",
+    };
+
+    const r = await fetchWithRetry(
+      "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(body),
+      },
+      "usaspending",
+    );
+    if (!r.ok) {
+      const txt = await r.text().catch(() => "");
+      return res.status(502).json({
+        error: `usaspending_error_${r.status}`,
+        detail: safeErrorMessage(new Error(txt || `HTTP ${r.status}`), `USASpending returned HTTP ${r.status}. Retry shortly.`),
+      });
+    }
+    const j: any = await r.json();
+    const results: any[] = Array.isArray(j?.results) ? j.results : [];
+
+    const toDate = (s: any): Date | null => {
+      if (!s || typeof s !== "string") return null;
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? null : d;
+    };
+
+    let upserted = 0;
+    for (const row of results) {
+      // generated_internal_id is the only stable unique handle; fall back to
+      // Award ID + recipient if missing (rare but seen on older records).
+      const awardId = String(
+        row.generated_internal_id ?? row["Award ID"] ?? `${row["Recipient Name"]}|${row["Action Date"]}`,
+      );
+      const recipient = String(row["Recipient Name"] ?? "Unknown recipient");
+      try {
+        await db.insert(recruitingContractLeadsTable).values({
+          source: "usaspending",
+          awardId,
+          recipientName: recipient,
+          recipientUei: row["Recipient UEI"] ? String(row["Recipient UEI"]) : null,
+          awardingAgency: row["Awarding Agency"] ? String(row["Awarding Agency"]) : null,
+          awardingSubAgency: row["Awarding Sub Agency"] ? String(row["Awarding Sub Agency"]) : null,
+          // Amount can be a float of $billions — store as text so we never
+          // lose precision or overflow int4. UI parses to display.
+          awardAmount: row["Award Amount"] != null ? String(row["Award Amount"]) : null,
+          awardType: row["Award Type"] ? String(row["Award Type"]) : null,
+          naicsCode: row["NAICS"]?.code ? String(row["NAICS"].code) : (typeof row["NAICS"] === "string" ? row["NAICS"] : null),
+          description: typeof row["Description"] === "string" ? row["Description"].slice(0, 5000) : null,
+          actionDate: toDate(row["Action Date"]),
+          popStartDate: toDate(row["Period of Performance Start Date"]),
+          popEndDate: toDate(row["Period of Performance Current End Date"]),
+          searchKeyword: keyword,
+          raw: row,
+        }).onConflictDoUpdate({
+          target: [recruitingContractLeadsTable.source, recruitingContractLeadsTable.awardId],
+          set: {
+            recipientName: recipient,
+            // Re-pulls refresh financial fields in case of mods/de-obligations.
+            awardAmount: row["Award Amount"] != null ? String(row["Award Amount"]) : null,
+            naicsCode: row["NAICS"]?.code ? String(row["NAICS"].code) : (typeof row["NAICS"] === "string" ? row["NAICS"] : null),
+            description: typeof row["Description"] === "string" ? row["Description"].slice(0, 5000) : null,
+            actionDate: toDate(row["Action Date"]),
+            popEndDate: toDate(row["Period of Performance Current End Date"]),
+            searchKeyword: keyword,
+            raw: row,
+            fetchedAt: new Date(),
+          },
+        });
+        upserted++;
+      } catch (rowErr: any) {
+        console.warn("[recruiting] contract-lead upsert skipped:", rowErr?.message);
+      }
+    }
+
+    return res.json({
+      source: "usaspending",
+      keyword,
+      agency,
+      monthsBack,
+      fetched: results.length,
+      upserted,
+    });
+  } catch (err: any) {
+    console.error("[recruiting] contract-leads fetch failed:", err);
+    return res.status(500).json({ error: safeErrorMessage(err, "contract_leads_fetch_failed") });
   }
 });
 

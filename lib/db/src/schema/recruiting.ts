@@ -103,6 +103,43 @@ export const recruitingAggregatedJobsTable = pgTable("recruiting_aggregated_jobs
     .on(t.source, t.boardToken, t.externalId),
 }));
 
+// ── Federal contract leads (USASpending.gov / SAM.gov) ─────────────────────
+// Distinct from aggregated_jobs: these are CONTRACT AWARDS, not job postings.
+// Strategic value for nuclear D&D recruiting: a company that just won a
+// DOE-EM / NNSA decommissioning prime contract is about to staff up — this
+// table is the "who's hiring next" signal that feeds straight back into the
+// per-company Greenhouse/Lever/Workday slugs we already aggregate.
+//
+// Unique key is (source, awardId) so we can re-pull idempotently across
+// keyword/agency searches without dup'ing rows. Source is currently always
+// "usaspending"; "samgov" reserved for the upcoming-solicitations layer.
+export const recruitingContractLeadsTable = pgTable("recruiting_contract_leads", {
+  id: serial("id").primaryKey(),
+  source: text("source").notNull(),                  // usaspending|samgov
+  awardId: text("award_id").notNull(),               // USASpending's generated_internal_id
+  recipientName: text("recipient_name").notNull(),   // the company we'd want to target
+  recipientUei: text("recipient_uei"),               // SAM Unique Entity ID (12 chars)
+  awardingAgency: text("awarding_agency"),           // e.g. "Department of Energy"
+  awardingSubAgency: text("awarding_sub_agency"),    // e.g. "Office of Environmental Management"
+  awardAmount: text("award_amount"),                 // stored as text — values exceed int4 ($B contracts)
+  awardType: text("award_type"),                     // A|B|C|D contract type codes
+  naicsCode: text("naics_code"),
+  description: text("description"),                  // brief contract description
+  actionDate: timestamp("action_date"),              // when the award was made
+  popStartDate: timestamp("pop_start_date"),         // period of performance
+  popEndDate: timestamp("pop_end_date"),
+  // Free-text "search" used to discover this lead (e.g. "decommissioning",
+  // "environmental management"). Lets the UI filter to leads from a
+  // particular sourcing pass.
+  searchKeyword: text("search_keyword"),
+  raw: jsonb("raw"),
+  fetchedAt: timestamp("fetched_at").defaultNow().notNull(),
+}, (t) => ({
+  sourceAwardUnique: uniqueIndex("recruiting_contract_leads_source_award_unique")
+    .on(t.source, t.awardId),
+  recipientIdx: index("recruiting_contract_leads_recipient_idx").on(t.recipientName),
+}));
+
 // ── Pipeline (contact → stage assignment, optionally tied to a job) ─────────
 export const recruitingPipelineTable = pgTable("recruiting_pipeline", {
   id: serial("id").primaryKey(),

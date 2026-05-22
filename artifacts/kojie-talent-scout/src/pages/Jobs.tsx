@@ -37,8 +37,8 @@ import {
 //  unchanged from the legacy inline-styled version.
 // ─────────────────────────────────────────────────────────────────────────────
 
-type SubTab = "board" | "postings";
-const TABS: SubTab[] = ["board", "postings"];
+type SubTab = "board" | "postings" | "leads";
+const TABS: SubTab[] = ["board", "postings", "leads"];
 
 function readTabFromUrl(): SubTab {
   if (typeof window === "undefined") return "board";
@@ -234,6 +234,9 @@ export default function Jobs() {
               <TabsTrigger value="postings" className="gap-2 data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
                 <Plus className="w-3.5 h-3.5" /> My Postings
               </TabsTrigger>
+              <TabsTrigger value="leads" className="gap-2 data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
+                <Sparkles className="w-3.5 h-3.5" /> Contract Leads
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="board" className="mt-0">
@@ -241,6 +244,9 @@ export default function Jobs() {
             </TabsContent>
             <TabsContent value="postings" className="mt-0">
               <MyPostingsTab />
+            </TabsContent>
+            <TabsContent value="leads" className="mt-0">
+              <ContractLeadsTab />
             </TabsContent>
           </Tabs>
         </div>
@@ -904,6 +910,174 @@ function ProposalReview(props: {
           <CheckCircle2 className="w-3.5 h-3.5" /> Use this draft
         </Button>
       </DialogFooter>
+    </div>
+  );
+}
+
+// ── CONTRACT LEADS TAB ─────────────────────────────────────────────────────
+// USASpending.gov: federal contract awards filtered for decommissioning /
+// remediation work. Each row = a recipient company that just won DOE money
+// and is therefore actively staffing up. "Pull their jobs" opens a Google
+// `<company> careers` search in a new tab — the user can then drop the
+// careers URL back into the Job Board tab (Greenhouse/Lever/etc) to ingest
+// open roles, or click "Find people" on any role they spot.
+function ContractLeadsTab() {
+  const [rows, setRows] = useState<any[]>([]);
+  const [keyword, setKeyword] = useState("decommissioning");
+  const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+
+  const load = async (kw?: string) => {
+    setLoading(true);
+    const q = (kw ?? keyword).trim();
+    const url = `${API_BASE}/api/recruiting/contract-leads${q ? `?keyword=${encodeURIComponent(q)}` : ""}`;
+    try {
+      const r = await fetch(url, { headers: apiHeaders() });
+      const d = await r.json().catch(() => null);
+      if (!r.ok) {
+        setRows([]);
+        setMsg({ tone: "err", text: (d && d.error) ? String(d.error) : `Load failed (HTTP ${r.status}).` });
+        return;
+      }
+      setRows(Array.isArray(d) ? d : []);
+    } catch (e: any) {
+      setRows([]);
+      setMsg({ tone: "err", text: e?.message || "Load failed." });
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => { load(); /* eslint-disable-next-line */ }, []);
+
+  const refresh = async () => {
+    setRefreshing(true);
+    setMsg(null);
+    try {
+      const r = await fetch(`${API_BASE}/api/recruiting/contract-leads/fetch`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...apiHeaders() },
+        body: JSON.stringify({ keyword: keyword.trim() || "decommissioning", monthsBack: 24 }),
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data?.error || `HTTP ${r.status}`);
+      setMsg({ tone: "ok", text: `Fetched ${data.fetched ?? 0}, saved ${data.upserted ?? 0}.` });
+      load();
+    } catch (e: any) {
+      setMsg({ tone: "err", text: e?.message || "Refresh failed." });
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const fmtUSD = (v: string | number | null | undefined) => {
+    const n = typeof v === "string" ? Number(v) : (v ?? null);
+    if (n == null || !Number.isFinite(n)) return "—";
+    if (n >= 1e9) return `$${(n / 1e9).toFixed(2)}B`;
+    if (n >= 1e6) return `$${(n / 1e6).toFixed(1)}M`;
+    if (n >= 1e3) return `$${(n / 1e3).toFixed(0)}K`;
+    return `$${n.toFixed(0)}`;
+  };
+
+  const pullJobs = (company: string) => {
+    const url = `https://www.google.com/search?q=${encodeURIComponent(`${company} careers`)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl border border-border bg-card p-5">
+        <div className="flex items-start gap-3 mb-4">
+          <div className="shrink-0 w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
+            <Sparkles className="w-4 h-4 text-primary" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-primary mb-1">
+              Federal contract awards · USASpending.gov
+            </div>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Companies that just won DOE decommissioning / remediation contracts are actively
+              staffing up. Click <span className="text-foreground font-medium">Pull their jobs</span> to
+              open a Google careers search for that recipient in a new tab.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2 items-end">
+          <div className="flex-1 min-w-[200px]">
+            <label className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground mb-1.5 block">
+              Keyword filter
+            </label>
+            <Input
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              placeholder="decommissioning"
+              onKeyDown={(e) => { if (e.key === "Enter") load(); }}
+            />
+          </div>
+          <Button variant="outline" onClick={() => load()} disabled={loading} className="gap-1.5">
+            <Search className="w-3.5 h-3.5" /> Filter
+          </Button>
+          <Button onClick={refresh} disabled={refreshing} className="gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90">
+            {refreshing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+            Refresh from USASpending
+          </Button>
+        </div>
+
+        {msg && (
+          <div className={`mt-3 text-xs font-mono ${msg.tone === "ok" ? "text-primary" : "text-destructive"}`}>
+            {msg.text}
+          </div>
+        )}
+      </div>
+
+      <div className="rounded-xl border border-border bg-card overflow-hidden">
+        {loading ? (
+          <div className="p-8 text-center text-sm text-muted-foreground">
+            <Loader2 className="w-4 h-4 animate-spin inline mr-2" /> Loading leads…
+          </div>
+        ) : rows.length === 0 ? (
+          <div className="p-8 text-center text-sm text-muted-foreground">
+            No contract leads cached yet. Click <span className="text-foreground font-medium">Refresh from USASpending</span> to pull the latest awards.
+          </div>
+        ) : (
+          <div className="divide-y divide-border">
+            {rows.map((r) => (
+              <div key={r.id} className="p-4 hover:bg-muted/20 transition-colors flex flex-wrap items-start gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-baseline gap-2 mb-1">
+                    <h4 className="font-display font-semibold text-base truncate">{r.recipientName || "Unknown recipient"}</h4>
+                    <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-gold/10 text-gold border border-gold/30">
+                      {fmtUSD(r.awardAmount)}
+                    </span>
+                    {r.naicsCode && (
+                      <span className="text-[11px] font-mono text-muted-foreground">NAICS {r.naicsCode}</span>
+                    )}
+                  </div>
+                  <div className="text-xs text-muted-foreground mb-1 truncate">
+                    {r.awardingAgency || "—"}
+                    {r.awardingSubAgency && r.awardingSubAgency !== r.awardingAgency ? ` · ${r.awardingSubAgency}` : ""}
+                    {r.actionDate ? ` · awarded ${new Date(r.actionDate).toLocaleDateString()}` : ""}
+                  </div>
+                  {r.description && (
+                    <p className="text-xs text-foreground/80 leading-relaxed line-clamp-2">{r.description}</p>
+                  )}
+                </div>
+                <div className="shrink-0 flex flex-col gap-1.5">
+                  <Button
+                    size="sm"
+                    onClick={() => pullJobs(r.recipientName || "")}
+                    disabled={!r.recipientName}
+                    className="gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" /> Pull their jobs
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
