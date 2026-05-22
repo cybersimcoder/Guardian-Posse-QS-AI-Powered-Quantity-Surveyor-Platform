@@ -13,6 +13,7 @@ import { getApiBase, apiHeaders } from "@/lib/api";
 import { isDemoMode, DEMO_SCHEDULE_SNAPSHOT } from "@/lib/demo-data";
 import { exportScheduleBriefing, exportScheduleLogicSweep } from "@/lib/briefing-export";
 import { runScheduleLogicSweep, normalizeActivitiesForSweep, type SweepResult } from "@/lib/schedule-logic-sweep";
+import { VerificationPanel } from "@/components/VerificationPanel";
 import { ShieldCheck, FileSearch } from "lucide-react";
 import {
   SavedSchedulesPanel,
@@ -1238,6 +1239,31 @@ export default function ScheduleSnapshot() {
               badge={`${sweep.integrityScore} · ${sweep.grade}`}
             >
               <div className="pt-2"><LogicSweepPanel sweep={sweep} /></div>
+            </Section>
+          )}
+
+          {allActivities.length > 0 && (
+            <Section
+              title="RDF / SHACL Verification"
+              icon={ShieldCheck}
+              defaultOpen={false}
+              badge="parallel engine"
+            >
+              <div className="pt-2">
+                <VerificationPanel
+                  meta={{
+                    id: result.scheduleSnapshotId ?? `local-${filename || "snapshot"}`,
+                    filename: filename || null,
+                    projectName: result.project?.name ?? null,
+                    planStart: result.project?.planStart ?? null,
+                    planEnd:   result.project?.planEnd   ?? null,
+                    dataDate:  result.project?.dataDate  ?? result.uploadedAt ?? null,
+                    uploadedAt: result.uploadedAt ?? null,
+                  }}
+                  activities={normalizeActivitiesForSweep(allActivities)}
+                  sweep={sweep}
+                />
+              </div>
             </Section>
           )}
 
