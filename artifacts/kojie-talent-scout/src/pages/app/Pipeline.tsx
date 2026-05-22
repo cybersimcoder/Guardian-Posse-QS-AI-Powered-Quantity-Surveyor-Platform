@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Sparkles } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { MoodBoardDialog } from "@/components/MoodBoardDialog";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
 import {
   teal, gold, bg, card, border, muted, text,
@@ -57,6 +58,7 @@ function Pipeline() {
   const [draggingId, setDraggingId] = useState<number | null>(null);
   const [dragOverStage, setDragOverStage] = useState<string | null>(null);
   const [announce, setAnnounce] = useState("");
+  const [moodBoard, setMoodBoard] = useState<{ contactId: number; contactName: string; scoutId: number | null } | null>(null);
 
   const reload = () => {
     fetch(`${API_BASE}/api/recruiting/pipeline`, { headers: apiHeaders() }).then((r) => r.json()).then((d) => setRows(Array.isArray(d) ? d : [])).catch(() => {});
@@ -301,6 +303,12 @@ function Pipeline() {
                           style={{ ...btnSecondary, padding: "2px 6px", fontSize: 11, opacity: canMoveRight ? 1 : 0.3 }}
                           title="Next stage (→ key)"
                         >›</button>
+                        <button
+                          onClick={(e) => { e.stopPropagation(); setMoodBoard({ contactId: r.contactId, contactName: r.contactName || "Candidate", scoutId: r.sequenceId ?? null }); }}
+                          aria-label={`Open AI mood board for ${r.contactName || "candidate"}`}
+                          style={{ ...btnSecondary, padding: "2px 6px", fontSize: 11, color: gold, borderColor: gold }}
+                          title="Mood board — fast AI synthesis (Apollo + optional web)"
+                        ><Sparkles size={11} /></button>
                       </div>
                     </div>
                   );
@@ -310,6 +318,13 @@ function Pipeline() {
           );
         })}
       </div>
+      <MoodBoardDialog
+        open={moodBoard !== null}
+        onClose={() => setMoodBoard(null)}
+        contactId={moodBoard?.contactId ?? null}
+        contactName={moodBoard?.contactName ?? null}
+        scoutId={moodBoard?.scoutId ?? null}
+      />
     </div>
   );
 }

@@ -796,3 +796,35 @@ export interface MissingMustsResponse {
 export async function getMissingMusts(messageId: number): Promise<MissingMustsResponse> {
   return jsonFetch(`recruiter/messages/${messageId}/missing-musts`);
 }
+
+// ── Mood-board card ─────────────────────────────────────────────────────────
+// Fast AI candidate synthesis. Two flavours behind one endpoint:
+//   • source="apollo": Gemini over Apollo enrichmentRaw, no web (~2s, free).
+//   • source="web":    Gemini + Google Search grounding (~10s), with sources[].
+// Optional scoutId scopes fitFlags against an active scout's must/desired quals.
+export interface MoodBoardCard {
+  headline: string;
+  workingStyle: string;
+  recentThemes: string[];
+  signalHeadlines: string[];
+  conversationStarters: string[];
+  fitFlags: Array<{ label: string; direction: "match" | "gap" | "neutral"; note: string }>;
+  sources?: Array<{ title: string; url: string }>;
+}
+export interface MoodBoardResponse {
+  contactId: number;
+  scoutId: number | null;
+  source: "apollo" | "web";
+  generatedAt: string;
+  durationMs: number;
+  card: MoodBoardCard;
+}
+export async function synthesizeMoodBoard(
+  contactId: number, opts: { web?: boolean; scoutId?: number | null } = {},
+): Promise<MoodBoardResponse> {
+  const qs = new URLSearchParams();
+  if (opts.web) qs.set("web", "true");
+  if (opts.scoutId) qs.set("scoutId", String(opts.scoutId));
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return jsonFetch(`recruiter/contacts/${contactId}/mood-board${suffix}`, { method: "POST", body: JSON.stringify({}) });
+}

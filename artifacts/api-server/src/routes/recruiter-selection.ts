@@ -1197,6 +1197,81 @@ router.get("/recruiter/bias-audit", handle(async (req, res) => {
   });
 }));
 
+// Mood-board card — fast AI synthesis of a candidate for the operator.
+// POST /recruiter/contacts/:id/mood-board          → Apollo + Gemini, ~2s
+// POST /recruiter/contacts/:id/mood-board?web=true → + Google Search grounding, ~10s
+// No DB cache yet — React Query on the client side. Optional ?scoutId=N adds
+// the active scout's brief + must/desired quals to the prompt so fitFlags
+// can score against the role we're hiring for. 502 on bad LLM output keeps
+// the failure visible rather than handing the operator a blank card.
+router.post("/recruiter/contacts/:id/mood-board", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id) || id <= 0) { res.status(400).json({ error: "bad_id" }); return; }
+  const useWeb = String(req.query.web ?? req.body?.web ?? "") === "true";
+  const scoutId = Number(req.query.scoutId ?? req.body?.scoutId ?? 0) || null;
+
+  const [contact] = await db.select().from(recruitingContactsTable)
+    .where(eq(recruitingContactsTable.id, id)).limit(1);
+  if (!contact) { res.status(404).json({ error: "contact_not_found" }); return; }
+
+  let scoutCtx: { roleTitle: string | null; brief: string | null; mustHaves: string[]; desired: string[] } | undefined;
+  if (scoutId) {
+    const [seq] = await db.select({
+      roleTitle: recruiterSequencesTable.roleTitle,
+      brief: recruiterSequencesTable.brief,
+    }).from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, scoutId)).limit(1);
+    if (seq) {
+      const quals = await db.select({
+        kind: recruiterQualificationsTable.kind,
+        outputNoun: recruiterQualificationsTable.outputNoun,
+      }).from(recruiterQualificationsTable)
+        .where(eq(recruiterQualificationsTable.sequenceId, scoutId));
+      scoutCtx = {
+        roleTitle: seq.roleTitle,
+        brief: seq.brief,
+        mustHaves: quals.filter((q) => q.kind === "must").map((q) => q.outputNoun),
+        desired:   quals.filter((q) => q.kind === "desired").map((q) => q.outputNoun),
+      };
+    }
+  }
+
+  try {
+    const { synthesizeMoodBoard, synthesizeMoodBoardWithWeb } = await import("../services/llmMoodBoard.js");
+    const input = {
+      contact: {
+        fullName: contact.fullName ?? null,
+        title: contact.title ?? null,
+        companyName: contact.companyName ?? null,
+        location: contact.location ?? null,
+        linkedinUrl: contact.linkedinUrl ?? null,
+        enrichmentRaw: contact.enrichmentRaw,
+      },
+      scout: scoutCtx,
+    };
+    const result = useWeb ? await synthesizeMoodBoardWithWeb(input) : await synthesizeMoodBoard(input);
+    if (!result.ok) {
+      audit({ action: "moodBoard.synth", actor: actor(req), status: "fail", contactId: id, scoutId, useWeb, error: result.error });
+      res.status(502).json({ error: result.error, detail: result.detail ?? null });
+      return;
+    }
+    audit({ action: "moodBoard.synth", actor: actor(req), contactId: id, scoutId, useWeb,
+      source: result.source, durationMs: result.durationMs,
+      sourceCount: result.card.sources?.length ?? 0 });
+    res.json({
+      contactId: id,
+      scoutId: scoutId ?? null,
+      source: result.source,
+      generatedAt: new Date(result.generatedAtMs).toISOString(),
+      durationMs: result.durationMs,
+      card: result.card,
+    });
+  } catch (err: any) {
+    audit({ action: "moodBoard.synth", actor: actor(req), status: "fail", contactId: id, scoutId, useWeb,
+      error: err?.message ?? String(err) });
+    res.status(502).json({ error: "moodboard_failed", detail: err?.message ?? String(err) });
+  }
+}));
+
 // Read missing-musts written by the run handler onto a recruiter_messages row.
 router.get("/recruiter/messages/:id/missing-musts", handle(async (req, res) => {
   const id = Number(req.params.id);
