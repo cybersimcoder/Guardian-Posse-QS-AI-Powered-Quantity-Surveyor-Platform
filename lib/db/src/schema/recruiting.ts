@@ -140,6 +140,38 @@ export const recruitingContractLeadsTable = pgTable("recruiting_contract_leads",
   recipientIdx: index("recruiting_contract_leads_recipient_idx").on(t.recipientName),
 }));
 
+// ── Mood Boards (per-owner BDM intel briefs on a target company) ───────────
+// A persistent "everything the LLM knows about this account" page for the
+// BDM/AE about to walk into a meeting. Generated on-demand from a Gemini
+// synthesis + Hunter domain-search + raw homepage fetch. Keyed by owner so
+// each operator gets their own private brief; unique on (ownerKey, lower(
+// companyName)) so re-running for the same company refreshes the existing
+// row instead of duplicating.
+export const recruitingMoodBoardsTable = pgTable("recruiting_mood_boards", {
+  id: serial("id").primaryKey(),
+  ownerKey: text("owner_key").notNull(),               // verified email OR guest:<uuid>
+  companyName: text("company_name").notNull(),
+  companyNameKey: text("company_name_key").notNull(),  // lower(trim(companyName)) for uniqueness
+  domain: text("domain"),                              // e.g. "smartgridintegrations.com"
+  homepageUrl: text("homepage_url"),                   // canonical https URL
+  contactId: integer("contact_id").references(() => recruitingContactsTable.id), // optional bridge
+  status: text("status").notNull().default("ready"),   // generating|ready|error
+  errorMessage: text("error_message"),
+  summary: text("summary"),                            // markdown — Gemini synthesis
+  bdmAngle: text("bdm_angle"),                         // markdown — "how to win this account"
+  decisionMakers: jsonb("decision_makers"),            // [{ name, title, email, linkedin, confidence }]
+  pointsOfInterest: jsonb("points_of_interest"),       // [{ label, value, source }]
+  websiteIntel: jsonb("website_intel"),                // { title, description, headings, techStack? }
+  tags: jsonb("tags"),                                 // string[] — industry, region, focus areas
+  raw: jsonb("raw"),                                   // full upstream payloads for debug/replay
+  generatedAt: timestamp("generated_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (t) => ({
+  ownerCompanyUnique: uniqueIndex("recruiting_mood_boards_owner_company_unique")
+    .on(t.ownerKey, t.companyNameKey),
+  ownerIdx: index("recruiting_mood_boards_owner_idx").on(t.ownerKey),
+}));
+
 // ── Pipeline (contact → stage assignment, optionally tied to a job) ─────────
 export const recruitingPipelineTable = pgTable("recruiting_pipeline", {
   id: serial("id").primaryKey(),

@@ -27,6 +27,20 @@ export type LeadFinderPrefill = {
 
 export const FINDER_PREFILL_KEY = "ts_finder_prefill";
 
+// Bridge payload sent from Lead Finder (or Job Board) → Mood Boards. Carries
+// just enough to spin up a persistent brief without a second click — the
+// consumer auto-fires POST /recruiting/mood-boards/generate if no board
+// already exists for (ownerKey, lower(companyName)).
+export type MoodBoardPrefill = {
+  companyName: string;
+  domain?: string;
+  contactId?: number;        // optional pivot to the saved contact this came from
+  source: string;            // "finder" | "job-board" | "manual"
+  ts: number;
+};
+
+export const MOODBOARD_PREFILL_KEY = "ts_moodboard_prefill";
+
 // Build a LinkedIn people-search deep-link for an Apollo-obfuscated row.
 // We CANNOT claim to have found the person — Apollo Search redacts last
 // names and never returns linkedin_url for discovery records. Honest

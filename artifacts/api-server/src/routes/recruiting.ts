@@ -6,6 +6,7 @@ import {
   recruitingContractLeadsTable,
   recruitingContactsTable,
   recruitingCompaniesTable,
+  recruitingMoodBoardsTable,
   recruitingPipelineTable,
   recruitingNotesTable,
   recruiterMessagesTable,
@@ -1792,6 +1793,475 @@ router.get("/recruiting/search", async (req: Request, res: Response) => {
     errors: Object.keys(errors).length ? errors : undefined,
     capabilities: webSearchCapabilities(),
   });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MOOD BOARDS — persistent, per-owner BDM intel briefs on a target company.
+// ─────────────────────────────────────────────────────────────────────────────
+// A mood board is "everything the LLM knows" about a single company, kept
+// fresh on demand. Three upstream signals fan out in parallel inside
+// /generate so the first paint is one round-trip:
+//   1. Gemini synthesis (grounded if SERPAPI is set, otherwise dry LLM)
+//   2. Hunter domain-search → decision makers (best-effort, only if domain)
+//   3. Homepage fetch + lightweight DOM scrape → website mood/intel
+//
+// Idempotency: unique (owner_key, lower(trim(company_name))). A repeat POST
+// for the same company updates the existing row in-place — never duplicates.
+// Status field tracks generating|ready|error so the UI can poll if needed.
+
+function normalizeCompanyKey(name: string): string {
+  return String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function normalizeDomain(input?: string | null): string | null {
+  if (!input) return null;
+  const s = String(input).trim().toLowerCase();
+  if (!s) return null;
+  // Strip protocol, path, trailing slash, leading www.
+  const noProto = s.replace(/^https?:\/\//, "").split("/")[0];
+  const noWww = noProto.replace(/^www\./, "");
+  // Basic domain shape: at least one dot, no spaces, alnum + dashes + dots
+  if (!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(noWww)) return null;
+  return noWww;
+}
+
+// Very small HTML → text extractor used to mine homepage signal without
+// pulling in cheerio. We only care about <title>, meta description, og:*,
+// and the first few <h1>/<h2> for "what does this company say it does".
+function extractWebsiteIntel(html: string): {
+  title: string | null;
+  description: string | null;
+  ogImage: string | null;
+  headings: string[];
+} {
+  const pick = (re: RegExp): string | null => {
+    const m = html.match(re);
+    return m && m[1] ? m[1].trim().replace(/\s+/g, " ").slice(0, 400) : null;
+  };
+  const title = pick(/<title[^>]*>([^<]+)<\/title>/i);
+  const description =
+    pick(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i) ||
+    pick(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i);
+  const ogImage = pick(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i);
+
+  const headings: string[] = [];
+  const hRe = /<h([12])[^>]*>([\s\S]*?)<\/h\1>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = hRe.exec(html)) !== null && headings.length < 8) {
+    const txt = m[2].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+    if (txt && txt.length <= 200 && !headings.includes(txt)) headings.push(txt);
+  }
+  return { title, description, ogImage, headings };
+}
+
+// Block any address that points at our own infrastructure, internal cloud
+// metadata services, or generally non-public space. Belt-and-suspenders SSRF
+// guard since the domain string is user-controlled and we follow redirects.
+function isBlockedIp(ip: string): boolean {
+  // IPv6: block ::1 (loopback), fc00::/7 (ULA), fe80::/10 (link-local), ::ffff:0:0/96 (mapped v4)
+  if (ip.includes(":")) {
+    const lower = ip.toLowerCase();
+    if (lower === "::1" || lower === "::" || lower.startsWith("fc") || lower.startsWith("fd") || lower.startsWith("fe80")) return true;
+    // IPv4-mapped IPv6 (::ffff:a.b.c.d) — recurse on the v4 part
+    const mapped = lower.match(/^::ffff:([\d.]+)$/);
+    if (mapped) return isBlockedIp(mapped[1]);
+    return false;
+  }
+  const parts = ip.split(".").map((n) => parseInt(n, 10));
+  if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n) || n < 0 || n > 255)) return true;
+  const [a, b] = parts;
+  if (a === 10) return true;                          // 10.0.0.0/8
+  if (a === 127) return true;                         // 127.0.0.0/8 loopback
+  if (a === 0) return true;                           // 0.0.0.0/8
+  if (a === 169 && b === 254) return true;            // 169.254.0.0/16 link-local (AWS/GCP metadata!)
+  if (a === 172 && b >= 16 && b <= 31) return true;   // 172.16.0.0/12
+  if (a === 192 && b === 168) return true;            // 192.168.0.0/16
+  if (a === 100 && b >= 64 && b <= 127) return true;  // 100.64.0.0/10 CGNAT
+  if (a >= 224) return true;                          // multicast + reserved
+  return false;
+}
+
+async function isHostnameSafe(hostname: string): Promise<boolean> {
+  // Refuse anything that's already a raw IP literal — we want named hosts.
+  if (/^[\d.]+$/.test(hostname) || hostname.includes(":")) return !isBlockedIp(hostname);
+  const dns = await import("node:dns/promises");
+  try {
+    const addrs = await dns.lookup(hostname, { all: true });
+    if (!addrs.length) return false;
+    return addrs.every((a) => !isBlockedIp(a.address));
+  } catch {
+    return false;
+  }
+}
+
+// SSRF-safe homepage fetcher. Manually walks redirects (max 4 hops) and
+// re-validates the resolved IP at every hop so an attacker can't bounce us
+// onto internal infrastructure (e.g. 169.254.169.254 metadata) via a 30x.
+async function fetchHomepage(domain: string): Promise<{ url: string; html: string } | null> {
+  const MAX_HOPS = 4;
+  const tryUrls = [`https://${domain}/`, `https://www.${domain}/`];
+  for (const startUrl of tryUrls) {
+    let currentUrl = startUrl;
+    try {
+      for (let hop = 0; hop < MAX_HOPS; hop++) {
+        const parsed = new URL(currentUrl);
+        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") break;
+        if (!(await isHostnameSafe(parsed.hostname))) break;
+        const r = await fetch(currentUrl, {
+          headers: {
+            "user-agent": "Mozilla/5.0 (compatible; KojieTalentScoutBot/1.0; +mood-board)",
+            accept: "text/html,application/xhtml+xml",
+          },
+          redirect: "manual",
+          signal: AbortSignal.timeout(8000),
+        });
+        // 3xx → follow manually after re-validating the next hop.
+        if (r.status >= 300 && r.status < 400) {
+          const loc = r.headers.get("location");
+          if (!loc) break;
+          currentUrl = new URL(loc, currentUrl).toString();
+          continue;
+        }
+        if (!r.ok) break;
+        // Refuse non-HTML payloads — we're not a generic file downloader.
+        const ct = (r.headers.get("content-type") || "").toLowerCase();
+        if (ct && !ct.includes("html") && !ct.includes("text/plain")) break;
+        const html = (await r.text()).slice(0, 200_000); // cap at 200KB
+        return { url: currentUrl, html };
+      }
+    } catch {
+      // try next variant
+    }
+  }
+  return null;
+}
+
+// GET /recruiting/mood-boards — list all boards owned by caller, newest first.
+router.get("/recruiting/mood-boards", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+    const rows = await db
+      .select({
+        id: recruitingMoodBoardsTable.id,
+        companyName: recruitingMoodBoardsTable.companyName,
+        domain: recruitingMoodBoardsTable.domain,
+        homepageUrl: recruitingMoodBoardsTable.homepageUrl,
+        status: recruitingMoodBoardsTable.status,
+        errorMessage: recruitingMoodBoardsTable.errorMessage,
+        tags: recruitingMoodBoardsTable.tags,
+        generatedAt: recruitingMoodBoardsTable.generatedAt,
+        updatedAt: recruitingMoodBoardsTable.updatedAt,
+      })
+      .from(recruitingMoodBoardsTable)
+      .where(eq(recruitingMoodBoardsTable.ownerKey, owner))
+      .orderBy(desc(recruitingMoodBoardsTable.updatedAt));
+    return res.json(rows);
+  } catch (err: any) {
+    console.error("[recruiting] mood-boards list failed:", err?.message);
+    return res.status(500).json({ error: safeErrorMessage(err, "list_failed") });
+  }
+});
+
+// GET /recruiting/mood-boards/:id — full detail (owner-scoped).
+router.get("/recruiting/mood-boards/:id", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id)) return res.status(400).json({ error: "bad_id" });
+    const [row] = await db
+      .select()
+      .from(recruitingMoodBoardsTable)
+      .where(and(
+        eq(recruitingMoodBoardsTable.id, id),
+        eq(recruitingMoodBoardsTable.ownerKey, owner),
+      ))
+      .limit(1);
+    if (!row) return res.status(404).json({ error: "not_found" });
+    return res.json(row);
+  } catch (err: any) {
+    console.error("[recruiting] mood-board get failed:", err?.message);
+    return res.status(500).json({ error: safeErrorMessage(err, "get_failed") });
+  }
+});
+
+// DELETE /recruiting/mood-boards/:id — owner-scoped, idempotent.
+router.delete("/recruiting/mood-boards/:id", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id)) return res.status(400).json({ error: "bad_id" });
+    await db
+      .delete(recruitingMoodBoardsTable)
+      .where(and(
+        eq(recruitingMoodBoardsTable.id, id),
+        eq(recruitingMoodBoardsTable.ownerKey, owner),
+      ));
+    return res.json({ ok: true });
+  } catch (err: any) {
+    console.error("[recruiting] mood-board delete failed:", err?.message);
+    return res.status(500).json({ error: safeErrorMessage(err, "delete_failed") });
+  }
+});
+
+// POST /recruiting/mood-boards/generate
+// body: { companyName: string, domain?: string, contactId?: number, refresh?: boolean }
+//
+// Upserts a board for (owner, lower(companyName)). If a fresh row already
+// exists and !refresh, returns it as-is (cheap path). Otherwise fans out
+// Gemini + Hunter + homepage fetch in parallel and writes the result.
+router.post("/recruiting/mood-boards/generate", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+
+    const companyName = String(req.body?.companyName || "").trim();
+    if (!companyName || companyName.length > 200) {
+      return res.status(400).json({ error: "company_name_required" });
+    }
+    const companyNameKey = normalizeCompanyKey(companyName);
+    const domain = normalizeDomain(req.body?.domain);
+    const contactIdRaw = req.body?.contactId;
+    let contactId: number | null = Number.isFinite(Number(contactIdRaw)) ? Number(contactIdRaw) : null;
+    const refresh = !!req.body?.refresh;
+
+    // Validate that contactId actually belongs to this owner so we never
+    // cross-link to another account's contact. (recruiting_contacts uses
+    // owner_email for emails; guest sessions can't own contacts today, so
+    // any guest-supplied contactId is dropped.)
+    if (contactId != null) {
+      if (owner.startsWith("guest:")) {
+        contactId = null;
+      } else {
+        const [c] = await db
+          .select({ id: recruitingContactsTable.id })
+          .from(recruitingContactsTable)
+          .where(and(
+            eq(recruitingContactsTable.id, contactId),
+            eq(recruitingContactsTable.ownerEmail, owner),
+          ))
+          .limit(1);
+        if (!c) contactId = null;
+      }
+    }
+
+    // Fresh-cache hit: short-circuit before any write so the cheap path
+    // returns the existing row as-is without races. (Errored rows fall
+    // through and re-generate.)
+    if (!refresh) {
+      const [existing] = await db
+        .select()
+        .from(recruitingMoodBoardsTable)
+        .where(and(
+          eq(recruitingMoodBoardsTable.ownerKey, owner),
+          eq(recruitingMoodBoardsTable.companyNameKey, companyNameKey),
+        ))
+        .limit(1);
+      if (existing && existing.status === "ready") {
+        return res.json({ board: existing, cached: true });
+      }
+    }
+
+    // Atomic upsert: removes the read-then-insert race that could cause
+    // two concurrent /generate calls for the same (owner, company) to
+    // collide on the unique index. The returning clause gives us the id
+    // regardless of whether we inserted or updated.
+    const [upserted] = await db
+      .insert(recruitingMoodBoardsTable)
+      .values({
+        ownerKey: owner,
+        companyName,
+        companyNameKey,
+        domain,
+        contactId,
+        status: "generating",
+      })
+      .onConflictDoUpdate({
+        target: [recruitingMoodBoardsTable.ownerKey, recruitingMoodBoardsTable.companyNameKey],
+        set: {
+          status: "generating",
+          errorMessage: null,
+          // Keep newer signal but don't clobber prior data with nulls.
+          domain: sql`coalesce(${domain ?? null}, ${recruitingMoodBoardsTable.domain})`,
+          contactId: sql`coalesce(${contactId ?? null}, ${recruitingMoodBoardsTable.contactId})`,
+          updatedAt: new Date(),
+        },
+      })
+      .returning({ id: recruitingMoodBoardsTable.id });
+    const boardId = upserted.id;
+
+    // ── Parallel fan-out ──────────────────────────────────────────────────
+    // We don't fail the whole board if one upstream call fails. Each branch
+    // resolves to either a result object or null, and the synthesis text
+    // is just summarized from whatever we got.
+    const homepageP: Promise<{ url: string; html: string } | null> = domain
+      ? fetchHomepage(domain)
+      : Promise.resolve(null);
+
+    const decisionMakersP: Promise<any[] | null> = (async () => {
+      if (!domain || !HUNTER_KEY) return null;
+      try {
+        const params = new URLSearchParams({ domain, api_key: HUNTER_KEY, limit: "10" });
+        const r = await fetchWithRetry(
+          `https://api.hunter.io/v2/domain-search?${params}`,
+          {},
+          "hunter/domain-search/mood-board",
+        );
+        if (!r.ok) return null;
+        const j: any = await r.json();
+        const emails: any[] = Array.isArray(j?.data?.emails) ? j.data.emails : [];
+        // Keep the senior signal — anything matching exec / leadership patterns
+        // bubbles up first; the rest are kept for completeness.
+        const SENIOR = /(chief|c[ef]o|founder|owner|president|vp|vice president|head of|director|principal|partner)/i;
+        const ranked = emails
+          .map((e: any) => ({
+            name: [e.first_name, e.last_name].filter(Boolean).join(" ") || null,
+            firstName: e.first_name || null,
+            lastName: e.last_name || null,
+            title: e.position || null,
+            email: e.value || null,
+            linkedinUrl: e.linkedin || null,
+            twitter: e.twitter || null,
+            confidence: typeof e.confidence === "number" ? e.confidence : null,
+            seniority: e.seniority || null,
+            department: e.department || null,
+          }))
+          .sort((a: any, b: any) => {
+            const aSr = SENIOR.test(a.title || "") ? 1 : 0;
+            const bSr = SENIOR.test(b.title || "") ? 1 : 0;
+            if (aSr !== bSr) return bSr - aSr;
+            return (b.confidence ?? 0) - (a.confidence ?? 0);
+          });
+        return ranked;
+      } catch (err: any) {
+        console.warn("[recruiting] mood-board hunter failed:", err?.message);
+        return null;
+      }
+    })();
+
+    const [homepage, decisionMakers] = await Promise.all([homepageP, decisionMakersP]);
+
+    const websiteIntel = homepage
+      ? { homepageUrl: homepage.url, ...extractWebsiteIntel(homepage.html) }
+      : null;
+
+    // Build the Gemini prompt with whatever real signal we just gathered so
+    // the model can't fabricate facts — it has to lean on the website text
+    // and (when available) the Hunter people list.
+    const intelLines: string[] = [];
+    if (websiteIntel?.title) intelLines.push(`Homepage <title>: ${websiteIntel.title}`);
+    if (websiteIntel?.description) intelLines.push(`Meta description: ${websiteIntel.description}`);
+    if (websiteIntel?.headings?.length) {
+      intelLines.push(`Homepage headings: ${websiteIntel.headings.slice(0, 6).join(" | ")}`);
+    }
+    if (decisionMakers && decisionMakers.length) {
+      const peopleSnip = decisionMakers
+        .slice(0, 8)
+        .map((p: any) => [p.name, p.title].filter(Boolean).join(" — "))
+        .filter(Boolean)
+        .join("; ");
+      if (peopleSnip) intelLines.push(`Known people at the company: ${peopleSnip}`);
+    }
+    const intelBlock = intelLines.length ? `\n\nGround your answer in these real signals:\n${intelLines.join("\n")}\n` : "";
+
+    const summaryQuery = [
+      `Company: ${companyName}${domain ? ` (${domain})` : ""}`,
+      "",
+      "Write a BDM-grade brief for an account executive walking into a first meeting.",
+      "Cover: (1) what this company does in plain English, (2) the markets and",
+      "customers they serve, (3) recent strategic signals or projects worth name-dropping,",
+      "(4) likely pain points or initiatives a full-service automation/integration partner",
+      "could land. Keep it tight — 5-8 sentences total, no preamble, no headings.",
+      intelBlock,
+    ].join("\n");
+
+    const bdmQuery = [
+      `Company: ${companyName}${domain ? ` (${domain})` : ""}`,
+      "",
+      "You are advising a BDM about to pitch full-service implementation (we will",
+      "design, build, and operate the solution end-to-end). Give a 4-bullet",
+      "go-to-market angle, each bullet ≤ 25 words: (a) opening line / hook,",
+      "(b) the question that exposes their biggest gap, (c) the proof point we lead",
+      "with, (d) the conservative ask for a follow-up meeting. Use real verticals,",
+      "not generic platitudes.",
+      intelBlock,
+    ].join("\n");
+
+    const [summaryRes, bdmRes] = await Promise.all([
+      synthesize(summaryQuery, { temperature: 0.4, maxOutputTokens: 800 }),
+      synthesize(bdmQuery,     { temperature: 0.55, maxOutputTokens: 700 }),
+    ]);
+
+    const summaryText = summaryRes.ok ? summaryRes.data.text : null;
+    const bdmText     = bdmRes.ok     ? bdmRes.data.text     : null;
+    const sources = [
+      ...(summaryRes.ok ? summaryRes.data.sources : []),
+      ...(bdmRes.ok ? bdmRes.data.sources : []),
+    ];
+
+    // Points of interest = whatever we actually surfaced, surfaced honestly.
+    const pointsOfInterest: Array<{ label: string; value: string; source: string }> = [];
+    if (websiteIntel?.title)       pointsOfInterest.push({ label: "Tagline", value: websiteIntel.title, source: "homepage" });
+    if (websiteIntel?.description) pointsOfInterest.push({ label: "Positioning", value: websiteIntel.description, source: "homepage meta" });
+    (websiteIntel?.headings || []).slice(0, 4).forEach((h: string) => {
+      pointsOfInterest.push({ label: "Homepage signal", value: h, source: "homepage h1/h2" });
+    });
+    sources.slice(0, 5).forEach((s) => {
+      pointsOfInterest.push({ label: s.title?.slice(0, 80) || "Source", value: s.url, source: "gemini-grounded" });
+    });
+
+    // Tags = light enrichment from the title/description (no LLM hallucination).
+    const tags: string[] = [];
+    const blob = `${websiteIntel?.title || ""} ${websiteIntel?.description || ""}`.toLowerCase();
+    [
+      ["smart grid", "smart grid"], ["substation", "substation"], ["utility", "utilities"],
+      ["energy", "energy"], ["nuclear", "nuclear"], ["scada", "SCADA"],
+      ["automation", "automation"], ["integration", "integration"], ["renewable", "renewables"],
+      ["transmission", "transmission"], ["distribution", "distribution"], ["microgrid", "microgrid"],
+    ].forEach(([needle, tag]) => { if (blob.includes(needle)) tags.push(tag); });
+
+    // If literally everything failed (no homepage, no Hunter, no Gemini) we
+    // still write a row but mark it errored so the user sees an honest state
+    // rather than an empty board pretending to be ready.
+    const everythingFailed = !summaryText && !bdmText && !websiteIntel && !(decisionMakers && decisionMakers.length);
+
+    await db
+      .update(recruitingMoodBoardsTable)
+      .set({
+        status: everythingFailed ? "error" : "ready",
+        errorMessage: everythingFailed ? "no_upstream_signal" : null,
+        homepageUrl: websiteIntel?.homepageUrl || null,
+        summary: summaryText,
+        bdmAngle: bdmText,
+        decisionMakers: decisionMakers || null,
+        pointsOfInterest: pointsOfInterest.length ? pointsOfInterest : null,
+        websiteIntel: websiteIntel || null,
+        tags: tags.length ? tags : null,
+        raw: {
+          summarySource: summaryRes.ok ? "gemini" : { error: summaryRes.error, detail: summaryRes.detail },
+          bdmSource: bdmRes.ok ? "gemini" : { error: bdmRes.error, detail: bdmRes.detail },
+          hunterUsed: !!(decisionMakers && decisionMakers.length),
+          homepageFetched: !!websiteIntel,
+          sources,
+        },
+        generatedAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(recruitingMoodBoardsTable.id, boardId));
+
+    const [board] = await db
+      .select()
+      .from(recruitingMoodBoardsTable)
+      .where(eq(recruitingMoodBoardsTable.id, boardId))
+      .limit(1);
+
+    return res.json({ board, cached: false });
+  } catch (err: any) {
+    console.error("[recruiting] mood-board generate failed:", err?.message);
+    return res.status(500).json({ error: safeErrorMessage(err, "generate_failed") });
+  }
 });
 
 export default router;

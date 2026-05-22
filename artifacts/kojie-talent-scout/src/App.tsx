@@ -17,6 +17,8 @@ import Finder from "@/pages/app/Finder";
 import Pipeline from "@/pages/app/Pipeline";
 import Scorecard from "@/pages/app/Scorecard";
 import Calls from "@/pages/app/Calls";
+import MoodBoards from "@/pages/app/MoodBoards";
+import MoodBoard from "@/pages/app/MoodBoard";
 import { useSession, clearSession } from "@/lib/auth";
 
 const queryClient = new QueryClient();
@@ -59,6 +61,8 @@ function Router() {
       <Route path="/app/pipeline">{() => <Protected><Pipeline /></Protected>}</Route>
       <Route path="/app/scorecard">{() => <Protected><Scorecard /></Protected>}</Route>
       <Route path="/app/calls">{() => <Protected><Calls /></Protected>}</Route>
+      <Route path="/app/mood-boards">{() => <Protected><MoodBoards /></Protected>}</Route>
+      <Route path="/app/mood-boards/:id">{(params) => <Protected><MoodBoard id={Number(params.id)} /></Protected>}</Route>
       <Route component={NotFound} />
     </Switch>
   );

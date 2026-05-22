@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { Search, Mail, AlertCircle, ExternalLink } from "lucide-react";
+import { Search, Mail, AlertCircle, ExternalLink, Sparkles } from "lucide-react";
+import { useLocation } from "wouter";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
 import {
   teal, gold, bg, card, border, muted, text,
   inpStyle, btnPrimary, btnSecondary,
-  linkedInSearchUrl, FINDER_PREFILL_KEY,
-  type LeadFinderPrefill,
+  linkedInSearchUrl, FINDER_PREFILL_KEY, MOODBOARD_PREFILL_KEY,
+  type LeadFinderPrefill, type MoodBoardPrefill,
 } from "@/lib/jobsShared";
 
 type Mode = "apollo-search" | "apollo-match" | "hunter-find" | "hunter-domain";
@@ -18,6 +19,7 @@ export default function FinderPage() {
 }
 
 function LeadFinder() {
+  const [, navigate] = useLocation();
   const [apolloOk, setApolloOk] = useState(false);
   const [hunterOk, setHunterOk] = useState(false);
   const [mode, setMode] = useState<Mode>("apollo-search");
@@ -166,6 +168,26 @@ function LeadFinder() {
       setBulkSummary(`Hunter resolved ${j.summary.matched} of ${j.summary.total} from ${j.summary.hunterCalls} domain search${j.summary.hunterCalls === 1 ? "" : "es"}.`);
     } catch (e: any) { setError(e.message); }
     finally { setBulkLoading(false); }
+  };
+
+  // Bridge to /app/mood-boards: stash a small payload that the MoodBoards
+  // page picks up on mount and auto-fires /generate against. Mirrors the
+  // FINDER_PREFILL_KEY pattern so the two bridges behave identically.
+  const createMoodBoard = (p: any) => {
+    const companyName = String(p.companyName || "").trim();
+    if (!companyName) {
+      alert("This row has no company name — can't build a mood board without one.");
+      return;
+    }
+    const domainHint = String(p.companyDomain || domain || "").trim().toLowerCase();
+    const payload: MoodBoardPrefill = {
+      companyName,
+      domain: domainHint || undefined,
+      source: "finder",
+      ts: Date.now(),
+    };
+    try { sessionStorage.setItem(MOODBOARD_PREFILL_KEY, JSON.stringify(payload)); } catch {}
+    navigate("/app/mood-boards");
   };
 
   const saveContact = async (p: any) => {
@@ -380,17 +402,28 @@ function LeadFinder() {
                     </div>
                   )}
                 </div>
-                {!obfuscated ? (
-                  <button onClick={() => saveContact(p)} style={{ ...btnSecondary, flex: "0 0 auto" }}>Save contact</button>
-                ) : (
-                  <button
-                    onClick={() => { setMode("hunter-domain"); setDomain((p.companyDomain || domain || "").toString()); setResults([]); }}
-                    style={{ ...btnSecondary, flex: "0 0 auto" }}
-                    title="Switch to Hunter domain-search to enumerate every email at this company (Hunter requires last names that Apollo redacts, so per-person lookup isn't possible — this is the closest viable path)."
-                  >
-                    Search company emails
-                  </button>
-                )}
+                <div style={{ display: "flex", gap: 6, flex: "0 0 auto", flexWrap: "wrap", justifyContent: "flex-end" }}>
+                  {!obfuscated ? (
+                    <button onClick={() => saveContact(p)} style={{ ...btnSecondary }}>Save contact</button>
+                  ) : (
+                    <button
+                      onClick={() => { setMode("hunter-domain"); setDomain((p.companyDomain || domain || "").toString()); setResults([]); }}
+                      style={{ ...btnSecondary }}
+                      title="Switch to Hunter domain-search to enumerate every email at this company (Hunter requires last names that Apollo redacts, so per-person lookup isn't possible — this is the closest viable path)."
+                    >
+                      Search company emails
+                    </button>
+                  )}
+                  {p.companyName && (
+                    <button
+                      onClick={() => createMoodBoard(p)}
+                      style={{ ...btnPrimary, background: `${teal}22`, color: teal, border: `1px solid ${teal}55`, padding: "8px 12px" }}
+                      title="Generate a persistent BDM brief for this company — Gemini synthesis, decision makers, and homepage mood. Refreshes if one already exists."
+                    >
+                      <Sparkles size={11} /> Create mood board
+                    </button>
+                  )}
+                </div>
               </div>
             );
           })}
