@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { auditMiddleware, requireAuth, optionalAuth, requireApiKey, requireParentOrigin } from "../middleware/security.js";
 import agentsRouter from "./agents";
+import partnerRouter from "./partner";
 import healthRouter from "./health";
 import projectsRouter from "./projects";
 import storageRouter from "./storage";
@@ -209,6 +210,11 @@ protectedRouter.use(parseUniversalRouter);
 // routes — never for the JWT-protected APIs below. See routes/agents.ts for
 // the full security model.
 router.use("/agents", requireParentOrigin, requireApiKey, agentsRouter);
+
+// ── Partner bridge (gpcybersecurity.com careers push/pull) ───────────────────
+// Same security posture as /agents: api-key + parent-origin gated. See
+// routes/partner.ts for the full contract.
+router.use("/partner", requireParentOrigin, requireApiKey, partnerRouter);
 
 router.use(protectedRouter);
 
