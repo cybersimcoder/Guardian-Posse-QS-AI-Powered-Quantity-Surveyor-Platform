@@ -491,6 +491,194 @@ router.post("/recruiter/sequences/:id/runs", handle(async (req: Request, res: Re
 const APOLLO_PER_PAGE_CAP = 25;
 const APOLLO_RATE_LIMIT_SECONDS = 60;
 
+// ── Sourcing-query hygiene ─────────────────────────────────────────────────
+// Apollo's q_keywords is AND-ish: every extra token narrows the result set
+// multiplicatively. Two distinct problems made every recent scout run come
+// back with 0 people:
+//
+//   (1) Brief-template bleed-through. Every scout brief opens with
+//       "Sourcing a <role>...", so `extractTags` ranks "sourcing" as tag #1
+//       on every sequence. Joining the top 4 tags into q_keywords yields
+//       queries like `"sourcing decommissioning engineer end-state"` —
+//       essentially no LinkedIn profile contains the word "sourcing", so
+//       Apollo returns 0 hits and the whole pipeline (incl. the SerpAPI /
+//       Gemini web-signal enrichment) never executes.
+//
+//   (2) Over-narrow top-4. Even after stripping junk, four esoteric DOE
+//       tokens AND-ed together (e.g. "marssim safstor decommissioning
+//       segmentation") still routinely return 0.
+//
+// Fix: strip a curated list of template-language tokens from the q_keywords
+// build set ONLY (tagsJson stays intact for scoring/drafting), then try a
+// graceful-degrade ladder: top-4 → top-2 → role title. First non-empty
+// Apollo response wins. If the whole ladder comes up empty, fall back to
+// SerpAPI candidate discovery (below) before giving up.
+const QUERY_STOP_TOKENS = new Set([
+  // Template-opener artifacts ("Sourcing a...")
+  "sourcing",
+  // Brief-prose verbs that never appear on LinkedIn profile titles/headlines
+  "owns", "drives", "leads", "performs", "implements", "manages", "integrates",
+  "develops", "designs", "modifies", "supports", "authoring", "estimating",
+  "generates", "participation", "oversight", "responsible", "building",
+  "mentors", "translates", "documents", "executes",
+  // Generic nouns that bloat the AND-filter without adding precision
+  "site", "program", "programs", "facility", "facilities", "operations",
+  "environments", "projects", "evolutions", "activities",
+  // Filler from years-of-experience phrases ("15+ yrs")
+  "yrs", "plus", "later", "earlier", "across",
+]);
+
+function filterQueryTokens(tags: string[]): string[] {
+  return tags.filter((t) => !QUERY_STOP_TOKENS.has(t));
+}
+
+function buildApolloKeywordLadder(tags: string[], roleTitle: string): string[] {
+  const clean = filterQueryTokens(tags);
+  const ladder: string[] = [];
+  if (clean.length >= 4) ladder.push(clean.slice(0, 4).join(" "));
+  if (clean.length >= 2) ladder.push(clean.slice(0, 2).join(" "));
+  const rt = roleTitle.trim();
+  if (rt) ladder.push(rt);
+  // Dedup adjacent identical entries (1-tag scout, role-title overlap, etc).
+  return Array.from(new Set(ladder));
+}
+
+/**
+ * Last-resort candidate discovery via SerpAPI when Apollo is empty across
+ * the full keyword ladder. Scrapes public LinkedIn profile snippets via
+ * Google search and parses Name / Title / Company out of LinkedIn's
+ * canonical title format ("<Name> - <Title> - <Company> | LinkedIn").
+ *
+ * Returns records shaped like Apollo's `people[]` so the downstream
+ * upsert/score/draft loop runs unchanged. Email is null — the operator
+ * still reveals via Hunter later.
+ *
+ * Fail-soft: any SerpAPI error returns []. Caller decides what to do
+ * with an empty fallback (see the "no candidates" failure path below).
+ */
+async function serpDiscoverCandidates(
+  roleTitle: string,
+  topTechTags: string[],
+): Promise<any[]> {
+  const rt = roleTitle.trim();
+  if (!rt) return [];
+  const { serp } = await import("../lib/webSearch.js");
+  const tagPart = filterQueryTokens(topTechTags).slice(0, 2).join(" ");
+  const query = `site:linkedin.com/in "${rt}" ${tagPart}`.trim().slice(0, 200);
+  const r = await serp(query, { num: 10 });
+  if (!r.ok) return [];
+
+  const out: any[] = [];
+  const seen = new Set<string>();
+  for (const hit of r.data.organic) {
+    if (!hit.link || seen.has(hit.link)) continue;
+    if (!/linkedin\.com\/in\//i.test(hit.link)) continue;
+    const parsed = parseLinkedinHit(hit.title ?? "", hit.link);
+    if (!parsed) continue;
+    seen.add(hit.link);
+    out.push({
+      // Stable external_id so re-running the scout upserts the same row.
+      id: `serp:${hit.link}`,
+      name: parsed.fullName,
+      first_name: parsed.firstName,
+      last_name: parsed.lastName,
+      title: parsed.title,
+      headline: hit.snippet ?? null,
+      email: null,
+      email_status: null,
+      linkedin_url: hit.link,
+      organization: parsed.companyName ? { name: parsed.companyName } : null,
+      city: null, state: null, country: null,
+      skills: null,
+      summary: hit.snippet ?? null,
+    });
+  }
+  return out;
+}
+
+/**
+ * Parse a LinkedIn SERP hit into a candidate record. Two-stage strategy so we
+ * don't silently discard valid profiles when Google's snippet doesn't follow
+ * the canonical "<Name> - <Title> - <Company> | LinkedIn" format:
+ *
+ *   Stage 1: Split the title on " | LinkedIn" then on " - " /" – " /" · ".
+ *     Segments are: [name, title?, company?]. This is lenient about
+ *     hyphenated names ("Anne-Marie Doe"), em-dashes, mid-dot separators,
+ *     and titles that contain dashes ("Sr. Engineer - Decommissioning").
+ *
+ *   Stage 2: If the title is missing/garbled, derive the name from the URL
+ *     slug (`/in/jane-doe-12345` → "Jane Doe"). We still emit the candidate
+ *     so the downstream scoring loop can rank them — title is just null.
+ *
+ * Either stage must produce a name with ≥2 word components, else we skip
+ * (single-word names are almost always usernames, not real people).
+ */
+function parseLinkedinHit(rawTitle: string, url: string): {
+  fullName: string;
+  firstName: string;
+  lastName: string | null;
+  title: string | null;
+  companyName: string | null;
+} | null {
+  const t = rawTitle.replace(/\s+/g, " ").trim();
+
+  // Stage 1: structured title parse — only attempted when Google actually
+  // gave us a canonical LinkedIn-shaped title (suffix "| LinkedIn"). Without
+  // this guard, an off-format snippet would get parsed as a name.
+  let fullName: string | null = null;
+  let title: string | null = null;
+  let companyName: string | null = null;
+  // Anchored to end-of-string so a stray '| LinkedIn' appearing mid-snippet
+  // (e.g. inside a quoted post excerpt) doesn't fool us into treating an
+  // off-format title as canonical.
+  const linkedinSuffixMatch = t.match(/^(.*?)\s*\|\s*LinkedIn\s*$/i);
+  const titleWithoutSuffix = linkedinSuffixMatch ? linkedinSuffixMatch[1].trim() : "";
+  if (titleWithoutSuffix) {
+    // Split on ASCII hyphen surrounded by whitespace, en-dash, em-dash, or
+    // middle dot. Hyphens INSIDE a token ("Anne-Marie") are preserved.
+    const segments = titleWithoutSuffix.split(/\s+[-–—·]\s+/).map((s) => s.trim()).filter(Boolean);
+    if (segments.length >= 1 && segments[0].split(/\s+/).length >= 2) {
+      fullName = segments[0];
+      title = segments[1] ?? null;
+      companyName = segments[2] ?? null;
+    }
+  }
+
+  // Stage 2: URL-slug fallback.
+  if (!fullName) {
+    const slugMatch = url.match(/\/in\/([^/?#]+)/i);
+    if (slugMatch) {
+      // Strip the trailing numeric/hex disambiguator LinkedIn appends, then
+      // split on hyphens and title-case each part. Skip if we can't recover
+      // at least two name tokens (single-word slugs are usually handles).
+      // `decodeURIComponent` throws on malformed percent-escapes — catch
+      // and fall back to the raw slug so a single bad URL doesn't abort
+      // the whole fallback batch.
+      let raw: string;
+      try { raw = decodeURIComponent(slugMatch[1]); }
+      catch { raw = slugMatch[1]; }
+      const slugWords = raw
+        .replace(/-?[0-9a-f]{6,}$/i, "")
+        .split("-")
+        .filter((w) => w.length > 0 && /^[a-z]/i.test(w));
+      if (slugWords.length >= 2) {
+        fullName = slugWords.map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+      }
+    }
+  }
+
+  if (!fullName) return null;
+  const parts = fullName.split(/\s+/);
+  if (parts.length < 2) return null;
+  return {
+    fullName,
+    firstName: parts[0],
+    lastName: parts.slice(1).join(" ") || null,
+    title: title || null,
+    companyName: companyName || null,
+  };
+}
+
 router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res: Response) => {
   const runId = Number(req.params.id);
   if (!Number.isInteger(runId)) { res.status(400).json({ error: "Bad id" }); return; }
@@ -577,75 +765,147 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
   // role title when a scout has no tags yet (legacy rows / brand-new scouts
   // before extractTags ran).
   const seqTagsForQuery = asTagList(seq.tagsJson);
-  // Apollo's q_keywords is AND-ish: each extra token narrows results
-  // multiplicatively. Empirically (probed 2026-05-20):
-  //   "earned value management evms"               -> 5 hits
-  //   "earned value management system evms"        -> 2 hits
-  //   "earned value management system evms project"-> 0 hits
-  // Top-4 is the sweet spot — enough signal to filter junk, few enough
-  // tokens to keep the result set non-empty. The in-app BEM scorer
-  // re-ranks against the full tag list afterwards.
-  const kwTerms = seqTagsForQuery.length > 0
-    ? seqTagsForQuery.slice(0, 4).join(" ")
-    : seq.roleTitle;
   // NOTE: we deliberately do NOT pass `person_titles`. Apollo's title filter
   // is near-exact (verified empirically 2026-05-20: searching `person_titles:
   // ["Project Controls Engineer"]` returns 0 candidates while the same
   // keywords with no title filter return 5+). DOE-contractor-style job
   // grades like "Project Controls Engineer 4" don't exist verbatim on
-  // LinkedIn profiles,
-  // and even normalised forms collapse the result set to empty because of
-  // sparse overlap with the keyword pool. Our in-app BEM scoring pass
-  // re-ranks the keyword hits using profile title/headline overlap anyway,
-  // so we get the same precision without the empty result problem.
-  const body = {
-    q_keywords: kwTerms,
-    page: 1,
-    per_page: APOLLO_PER_PAGE_CAP,
-  };
+  // LinkedIn profiles, and even normalised forms collapse the result set
+  // to empty because of sparse overlap with the keyword pool. Our in-app
+  // BEM scoring pass re-ranks the keyword hits using profile title/headline
+  // overlap anyway, so we get the same precision without the empty result
+  // problem.
+  //
+  // Build the q_keywords ladder (top-4 → top-2 → role title), with brief-
+  // template junk tokens stripped. See `buildApolloKeywordLadder` above for
+  // the full rationale on why each rung exists.
+  const apolloLadder = buildApolloKeywordLadder(seqTagsForQuery, seq.roleTitle);
 
-  let apolloJson: any;
-  try {
-    // Apollo deprecated `/v1/mixed_people/search` for API callers in 2025 and
-    // replaced it with the new endpoint `/v1/mixed_people/api_search`. The
-    // *endpoint name* changed (not the path prefix). The old path returns
-    // HTTP 422 even with a valid X-Api-Key in the header.
-    // See https://docs.apollo.io/reference/people-api-search.
-    const r = await fetch("https://api.apollo.io/v1/mixed_people/api_search", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Cache-Control": "no-cache",
-        "X-Api-Key": apiKey,
-      },
-      body: JSON.stringify(body),
-    });
-    if (!r.ok) {
-      const text = await r.text().catch(() => "");
-      // Don't echo the upstream body verbatim — it can include sensitive
-      // diagnostics. Surface only HTTP status + a short generic detail to the
-      // client, but keep the full text in the run.error column for operator
-      // forensics.
+  let apolloJson: any = null;
+  let people: any[] = [];
+  let sourceTag: "apollo" | "serpapi" = "apollo";
+  let lastApolloError: string | null = null;
+  let lastApolloHttpStatus: number | null = null;
+  // Tracks whether Apollo errored at the network/transport layer (DNS, TLS,
+  // fetch timeout). Distinct from HTTP errors (which set lastApolloHttpStatus)
+  // and from clean empty results (neither set). A network failure must NOT be
+  // masked as "no candidates" if SerpAPI also returns empty — that would hide
+  // a real Apollo outage as market emptiness. See the post-fallback branch
+  // below for how this is surfaced.
+  let apolloNetworkErrored = false;
+  const ladderTrace: Array<{ kw: string; hits: number }> = [];
+
+  for (const kw of apolloLadder) {
+    const body = { q_keywords: kw, page: 1, per_page: APOLLO_PER_PAGE_CAP };
+    try {
+      // Apollo deprecated `/v1/mixed_people/search` for API callers in 2025
+      // and replaced it with the new endpoint `/v1/mixed_people/api_search`.
+      // The *endpoint name* changed (not the path prefix). The old path
+      // returns HTTP 422 even with a valid X-Api-Key in the header.
+      // See https://docs.apollo.io/reference/people-api-search.
+      const r = await fetch("https://api.apollo.io/v1/mixed_people/api_search", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-cache",
+          "X-Api-Key": apiKey,
+        },
+        body: JSON.stringify(body),
+      });
+      if (!r.ok) {
+        const text = await r.text().catch(() => "");
+        // Upstream auth/quota errors are fatal for the whole ladder — no
+        // point retrying with a narrower query if the API key is bad.
+        lastApolloError = `Apollo HTTP ${r.status}: ${text.slice(0, 500)}`;
+        lastApolloHttpStatus = r.status;
+        audit({ action: "run.search-apollo.upstream_error", actor: actor(req), status: "fail", sequenceId: seq.id, runId, httpStatus: r.status, kw });
+        break;
+      }
+      const json: any = await r.json();
+      const got: any[] = Array.isArray(json?.people) ? json.people : [];
+      ladderTrace.push({ kw, hits: got.length });
+      console.info(JSON.stringify({
+        ts: new Date().toISOString(), type: "AUDIT", action: "run.search-apollo.attempt",
+        sequenceId: seq.id, runId, kw, hits: got.length,
+      }));
+      if (got.length > 0) {
+        apolloJson = json;
+        people = got;
+        break;
+      }
+    } catch (err) {
+      lastApolloError = err instanceof Error ? err.message : String(err);
+      apolloNetworkErrored = true;
+      audit({ action: "run.search-apollo.network_error", actor: actor(req), status: "fail", sequenceId: seq.id, runId, kw, error: lastApolloError });
+      break;
+    }
+  }
+
+  // SerpAPI candidate-discovery fallback. Triggers whenever Apollo returned
+  // 0 people — whether from clean empty results across the ladder OR from a
+  // transport-layer error. We still try the fallback on a network error so a
+  // transient Apollo blip doesn't deny the recruiter every candidate, but
+  // we KEEP `apolloNetworkErrored` set so the final failure path below can
+  // tell "Apollo had nothing" from "Apollo was down".
+  if (people.length === 0 && lastApolloHttpStatus === null) {
+    const discovered = await serpDiscoverCandidates(seq.roleTitle, seqTagsForQuery);
+    console.info(JSON.stringify({
+      ts: new Date().toISOString(), type: "AUDIT", action: "run.serpapi_fallback",
+      sequenceId: seq.id, runId,
+      hits: discovered.length,
+      apolloLadder, apolloError: lastApolloError, apolloNetworkErrored,
+    }));
+    if (discovered.length > 0) {
+      people = discovered;
+      sourceTag = "serpapi";
+    }
+  }
+
+  // Honest no-candidate failure path. Three sub-cases, each surfaced
+  // distinctly so monitoring and the operator UI can tell them apart:
+  //   (a) Apollo HTTP error (bad key, quota) → 502, run failed.
+  //   (b) Apollo network error + Serp also empty → 502 degraded, run failed.
+  //       (If Serp DID find people we proceed normally; only the truly
+  //        unrecoverable case bubbles up as 502.)
+  //   (c) Clean empty from both → 200 completed-but-empty with a clear
+  //       reason for the operator to tune brief tags.
+  if (people.length === 0) {
+    if (lastApolloHttpStatus !== null) {
       await db.update(recruiterAgentRunsTable).set({
         status: "failed", completedAt: new Date(),
-        error: `Apollo HTTP ${r.status}: ${text.slice(0, 500)}`,
+        error: lastApolloError ?? `Apollo HTTP ${lastApolloHttpStatus}`,
+        summaryJson: { provider: "none", apollo_ladder: apolloLadder, ladder_trace: ladderTrace, apollo_http_status: lastApolloHttpStatus },
       }).where(eq(recruiterAgentRunsTable.id, runId));
-      audit({ action: "run.search-apollo.upstream_error", actor: actor(req), status: "fail", sequenceId: seq.id, runId, httpStatus: r.status });
-      res.status(502).json({ error: "Apollo upstream error", status: r.status, detail: `Apollo returned HTTP ${r.status}. See run #${runId} error log for upstream details.` });
+      res.status(502).json({
+        error: "Apollo upstream error",
+        status: lastApolloHttpStatus,
+        detail: `Apollo returned HTTP ${lastApolloHttpStatus}. See run #${runId} error log for upstream details.`,
+      });
       return;
     }
-    apolloJson = await r.json();
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
+    if (apolloNetworkErrored) {
+      const reason = `Apollo transport error (${lastApolloError}); SerpAPI fallback also returned 0. Treating as degraded — retry the run after upstream recovery.`;
+      await db.update(recruiterAgentRunsTable).set({
+        status: "failed", completedAt: new Date(),
+        error: reason,
+        summaryJson: { provider: "none", apollo_ladder: apolloLadder, ladder_trace: ladderTrace, apollo_network_errored: true },
+      }).where(eq(recruiterAgentRunsTable.id, runId));
+      audit({ action: "run.search-apollo.degraded", actor: actor(req), status: "fail", sequenceId: seq.id, runId, reason: lastApolloError });
+      res.status(502).json({ error: "Apollo network error", detail: reason });
+      return;
+    }
+    const reason = `No candidates from Apollo across ${apolloLadder.length} keyword variants (${apolloLadder.join(" | ")}) and SerpAPI fallback also returned 0. Tune the brief tags or broaden the role title.`;
     await db.update(recruiterAgentRunsTable).set({
-      status: "failed", completedAt: new Date(), error: `Apollo fetch failed: ${msg}`,
+      status: "completed", completedAt: new Date(),
+      candidatesFound: 0, draftsCreated: 0,
+      error: reason,
+      summaryJson: { provider: "none", apollo_ladder: apolloLadder, ladder_trace: ladderTrace },
     }).where(eq(recruiterAgentRunsTable.id, runId));
-    audit({ action: "run.search-apollo.network_error", actor: actor(req), status: "fail", sequenceId: seq.id, runId, error: msg });
-    res.status(502).json({ error: "Apollo network error", detail: msg });
+    audit({ action: "run.search-apollo.no_candidates", actor: actor(req), sequenceId: seq.id, runId, ladder: apolloLadder });
+    res.json({ ok: true, candidatesFound: 0, draftsCreated: 0, provider: "none", reason: "no_candidates", detail: reason, apolloLadder });
     return;
   }
 
-  const people: any[] = Array.isArray(apolloJson?.people) ? apolloJson.people : [];
   const seqTags = asTagList(seq.tagsJson);
   const weights = asWeightMap(seq.weightsJson);
 
@@ -698,7 +958,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
     if (externalId) {
       const [existing] = await db.select({ id: recruitingContactsTable.id })
         .from(recruitingContactsTable)
-        .where(and(eq(recruitingContactsTable.source, "apollo"), eq(recruitingContactsTable.externalId, externalId)))
+        .where(and(eq(recruitingContactsTable.source, sourceTag), eq(recruitingContactsTable.externalId, externalId)))
         .limit(1);
       if (existing) contactId = existing.id;
     }
@@ -712,7 +972,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
         linkedinUrl: p.linkedin_url ?? null,
         companyName: p.organization?.name ?? null,
         location: [p.city, p.state, p.country].filter(Boolean).join(", ") || null,
-        source: "apollo",
+        source: sourceTag,
         externalId,
         emailConfidence: p.email_status === "verified" ? 95 : p.email_status === "guessed" ? 50 : null,
         enrichmentRaw: p,
@@ -956,11 +1216,17 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
     completedAt: new Date(),
     candidatesFound: people.length,
     draftsCreated,
-    summaryJson: { apollo_total: apolloJson?.pagination?.total_entries ?? null, page: 1, per_page: APOLLO_PER_PAGE_CAP },
+    summaryJson: {
+      provider: sourceTag,
+      apollo_total: apolloJson?.pagination?.total_entries ?? null,
+      apollo_ladder: apolloLadder,
+      ladder_trace: ladderTrace,
+      page: 1, per_page: APOLLO_PER_PAGE_CAP,
+    },
   }).where(eq(recruiterAgentRunsTable.id, runId));
 
-  audit({ action: "run.search-apollo.complete", actor: actor(req), sequenceId: seq.id, runId, candidatesFound: people.length, draftsCreated });
-  res.json({ ok: true, candidatesFound: people.length, draftsCreated });
+  audit({ action: "run.search-apollo.complete", actor: actor(req), sequenceId: seq.id, runId, candidatesFound: people.length, draftsCreated, provider: sourceTag });
+  res.json({ ok: true, candidatesFound: people.length, draftsCreated, provider: sourceTag });
 }));
 
 // ── Messages (drafts → approved → sent) ────────────────────────────────────
