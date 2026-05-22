@@ -4,13 +4,14 @@ import {
   Upload, FileCode2, AlertTriangle, CheckCircle2, Clock, Activity,
   Calendar, GitBranch, ChevronDown, ChevronUp, Search, Filter,
   ArrowUpDown, Info, BarChart3, Flag, AlertCircle, X, RefreshCw,
-  FileSpreadsheet, FileText
+  FileSpreadsheet, FileText, Printer
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import { isDemoMode, DEMO_SCHEDULE_SNAPSHOT } from "@/lib/demo-data";
+import { exportScheduleBriefing } from "@/lib/briefing-export";
 import {
   SavedSchedulesPanel,
   DiffPanel,
@@ -941,12 +942,21 @@ export default function ScheduleSnapshot() {
                 </p>
               </div>
             </div>
-            <button
-              onClick={() => { setResult(null); setFilename(""); setError(""); }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-all"
-            >
-              <RefreshCw className="w-3.5 h-3.5" /> New file
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => exportScheduleBriefing(result, filename)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/40 bg-primary/10 text-xs text-primary hover:bg-primary/20 hover:border-primary/60 transition-all font-medium"
+                title="Open a print-ready intelligence briefing (cover sheet, KPIs, Gantt, critical path, milestones, AI findings)"
+              >
+                <Printer className="w-3.5 h-3.5" /> Export Briefing
+              </button>
+              <button
+                onClick={() => { setResult(null); setFilename(""); setError(""); }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-all"
+              >
+                <RefreshCw className="w-3.5 h-3.5" /> New file
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
