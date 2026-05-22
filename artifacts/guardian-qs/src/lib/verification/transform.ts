@@ -145,6 +145,14 @@ export function scheduleToRdf(
     }
 
     // Constraint — instantiate an anonymous constraint of the right subclass.
+    // We also emit the raw P6 code as a literal on the activity so Phase 4
+    // shapes can use a single-line `sh:in (...)` check instead of having to
+    // dereference the constraint sub-resource. Both representations are kept
+    // (typed sub-resource + raw code literal) — the sub-resource is the
+    // semantically meaningful one, the literal is the SHACL convenience.
+    if (a.constraintType) {
+      addStr(store, aIri, SCHED("constraintCode"), a.constraintType);
+    }
     if (a.constraintType && CONSTRAINT_MAP[a.constraintType]) {
       const cIri = namedNode(`${aIri.value}/constraint`);
       store.addQuad(quad(cIri, RDF("type"), SCHED(CONSTRAINT_MAP[a.constraintType])));

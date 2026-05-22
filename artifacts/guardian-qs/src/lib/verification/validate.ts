@@ -84,18 +84,96 @@ function dcmaShapes(): Store {
   return _dcmaShapes;
 }
 
-/** Build a map from inline anonymous PropertyShape (blank-node id) to its
- *  parent NodeShape IRI. SHACL violation reports point `sh:sourceShape` at
- *  whichever shape directly carried the failing constraint — for our shape
- *  design that's usually the inline `sh:property [...]`, whose IRI is a
- *  blank node like `_:n3-2`. We resolve up to the named NodeShape so the
- *  UI can bucket findings by human-meaningful check names. */
-function buildParentShapeMap(shapesGraph: Store): Map<string, string> {
+/** Build a map from any anonymous (blank-node) shape reachable from a named
+ *  NodeShape to that NodeShape's IRI. SHACL violation reports point
+ *  `sh:sourceShape` at whichever shape directly carried the failing
+ *  constraint — which can be:
+ *    • the inline `sh:property [...]` block,         (Phase 2 shapes)
+ *    • a member of an `sh:and/or/xone` RDF list,     (Phase 4 shapes)
+ *    • an inline `sh:sparql [...]` constraint,        (Phase 4C shapes)
+ *    • or a nested combination of all of the above.
+ *  We DFS from every named subject in the shapes graph, walking through
+ *  every shape-carrier predicate AND through RDF list cons cells, recording
+ *  every blank node we visit → the root named ancestor. A visited-set
+ *  guards against malformed shape cycles. */
+export function buildParentShapeMap(shapesGraph: Store): Map<string, string> {
+  const SH = "http://www.w3.org/ns/shacl#";
+  const RDF_FIRST = "http://www.w3.org/1999/02/22-rdf-syntax-ns#first";
+  const RDF_REST  = "http://www.w3.org/1999/02/22-rdf-syntax-ns#rest";
+  const RDF_NIL   = "http://www.w3.org/1999/02/22-rdf-syntax-ns#nil";
+  // Predicates whose object is itself a SHACL shape (or, for and/or/xone, an
+  // RDF list of shapes). Following these from a named NodeShape transitively
+  // enumerates every blank-node shape "owned" by that named shape.
+  const SHAPE_CARRIERS = new Set([
+    SH + "property", SH + "node", SH + "not",
+    SH + "and", SH + "or", SH + "xone",
+    SH + "qualifiedValueShape", SH + "sparql",
+  ]);
+
+  const RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
+  const SHAPE_TYPES = new Set([SH + "NodeShape", SH + "PropertyShape", SH + "Shape"]);
+  // Predicates that, when present on a NamedNode subject, declare it a SHACL
+  // shape (target-* predicates imply NodeShape per SHACL spec §2.1.3.3).
+  const SHAPE_DECLARING_PREDS = new Set([
+    SH + "targetClass", SH + "targetNode",
+    SH + "targetSubjectsOf", SH + "targetObjectsOf",
+  ]);
+
   const map = new Map<string, string>();
-  const SH_PROPERTY = "http://www.w3.org/ns/shacl#property";
+  // Roots = NamedNodes that are EITHER explicitly typed as a SHACL shape OR
+  // carry a sh:target* predicate. Previously we used any subject of any
+  // sh:* predicate — that fan-out would mis-attribute blank-node ownership
+  // once shape libraries start sharing named helper components.
+  const roots = new Set<string>();
   for (const q of shapesGraph) {
-    if (q.predicate.value === SH_PROPERTY) {
-      map.set(q.object.value, q.subject.value);
+    if (q.subject.termType !== "NamedNode") continue;
+    if (q.predicate.value === RDF_TYPE && q.object.termType === "NamedNode" && SHAPE_TYPES.has(q.object.value)) {
+      roots.add(q.subject.value);
+    } else if (SHAPE_DECLARING_PREDS.has(q.predicate.value)) {
+      roots.add(q.subject.value);
+    }
+  }
+
+  // Pre-build a subject-keyed adjacency list. We can't pass blank-node
+  // `.value` strings to N3.Store.getQuads() — N3 indexes blank nodes by
+  // their internal id (`_:` + value) which differs from the plain value,
+  // and string-keyed lookup silently misses every blank-node subject.
+  // Grouping all quads once is also strictly faster than per-node lookups.
+  const bySubject = new Map<string, typeof shapesGraph extends Iterable<infer Q> ? Q[] : never>();
+  for (const q of shapesGraph) {
+    const k = q.subject.termType === "BlankNode" ? `_:${q.subject.value}` : q.subject.value;
+    let bucket = bySubject.get(k);
+    if (!bucket) { bucket = []; bySubject.set(k, bucket); }
+    bucket.push(q as any);
+  }
+  const keyOf = (o: { termType: string; value: string }) =>
+    o.termType === "BlankNode" ? `_:${o.value}` : o.value;
+
+  for (const root of roots) {
+    const stack: string[] = [root];
+    const visited = new Set<string>([root]);
+    while (stack.length) {
+      const node = stack.pop()!;
+      const quads = bySubject.get(node);
+      if (!quads) continue;
+      for (const q of quads) {
+        const isCarrier = SHAPE_CARRIERS.has(q.predicate.value);
+        const isListEdge = q.predicate.value === RDF_FIRST || q.predicate.value === RDF_REST;
+        if (!isCarrier && !isListEdge) continue;
+        const o = q.object;
+        if (o.termType !== "BlankNode" && o.termType !== "NamedNode") continue;
+        if (o.termType === "NamedNode" && o.value === RDF_NIL) continue;
+        const oKey = keyOf(o);
+        if (visited.has(oKey)) continue;
+        visited.add(oKey);
+        // Only blank nodes need bucketing — named shapes are already roots
+        // and resolve to themselves. We index by the plain .value (no `_:`)
+        // because that's what rdf-validate-shacl reports in sourceShape.
+        if (o.termType === "BlankNode" && !map.has(o.value)) {
+          map.set(o.value, root);
+        }
+        stack.push(oKey);
+      }
     }
   }
   return map;

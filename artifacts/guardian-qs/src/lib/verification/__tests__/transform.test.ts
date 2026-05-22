@@ -4,6 +4,8 @@
 //   1. Triples are produced and counts reconcile with the input.
 //   2. Round-trip: serialize to Turtle, reparse, assert isomorphic size.
 //   3. Stable IRIs: re-running the transformer twice gives the same triples.
+// Phase 4A note: also asserts the new sched:constraintCode literal that
+// Phase 4B's Hard-Constraints shape will consume via sh:in.
 import { describe, it, expect } from "vitest";
 import { scheduleToRdf, storeToTurtle, parseTurtle, storeStats, SCHED } from "..";
 import type { SweepActivity } from "../../schedule-logic-sweep";
@@ -85,5 +87,13 @@ describe("scheduleToRdf — Phase 1.3", () => {
     expect(milestones.length).toBe(1);
     const mso = store.getQuads(null, null, SCHED("MSO"), null);
     expect(mso.length).toBe(1); // A1010's constraint typed as MSO
+  });
+
+  it("emits sched:constraintCode literal alongside the typed constraint sub-resource (Phase 4A)", () => {
+    const { store } = scheduleToRdf(META, ACTIVITIES);
+    const codes = store.getQuads(null, SCHED("constraintCode"), null, null);
+    expect(codes.length).toBe(1);                          // only A1010 carries a constraint
+    expect(codes[0].object.value).toBe("CS_MSO");
+    expect(codes[0].object.termType).toBe("Literal");
   });
 });
