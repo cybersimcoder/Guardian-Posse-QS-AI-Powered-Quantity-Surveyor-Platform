@@ -11,12 +11,89 @@
  * every boot in dev and prod.
  */
 
-import { db, recruiterSequencesTable } from "@workspace/db";
+import { db, recruiterSequencesTable, pool } from "@workspace/db";
 import { eq, sql } from "drizzle-orm";
 import { ingestJdKnowledge } from "../scripts/ingest-jd-knowledge.js";
 import { importSamplePCE4 } from "./importSamplePCE4.js";
 import { extractTags } from "../services/scoutScoring.js";
 import { classifyTags, DEFAULT_BEM_CELL_WEIGHTS } from "../services/bem.js";
+
+/**
+ * Heal historical seed-data prefixes that shipped to production before the
+ * rename in commit fad1bf5 ("Sample · X" / "Example · X" → "X"). The old
+ * seeders were name-based-idempotent, so the prefixed rows still exist in
+ * any prod database that booted on an older deploy and the new seeder
+ * (which keys off the new clean name) never touches them — leaving a
+ * Scouts page littered with "Example ·" titles forever.
+ *
+ * This migration is a per-row UPDATE that:
+ *   1. Strips a known historical prefix.
+ *   2. Refuses to rename a row if a clean-named row already exists (we
+ *      can't safely merge two scouts — their runs/messages/drafts diverged
+ *      after the deploy), and instead leaves the prefixed row alone and
+ *      logs a warning so an operator can decide manually.
+ *   3. Also normalizes the stale `created_by = 'boot-seed-examples'` audit
+ *      tag to the current `'boot-seed-starters'` for grep-ability.
+ *
+ * Safe on every boot — the WHERE clauses naturally no-op once the rows
+ * have been renamed.
+ */
+const HISTORICAL_PREFIXES = ["Example · ", "Sample · "] as const;
+
+async function healHistoricalScoutPrefixes(): Promise<{
+  renamed: number;
+  skippedConflict: number;
+  createdByNormalized: number;
+}> {
+  const client = await pool.connect();
+  let renamed = 0;
+  let skippedConflict = 0;
+  let createdByNormalized = 0;
+  try {
+    for (const prefix of HISTORICAL_PREFIXES) {
+      // Find rows that still carry the prefix.
+      const { rows: prefixed } = await client.query<{ id: number; name: string }>(
+        `SELECT id, name FROM recruiter_sequences WHERE name LIKE $1`,
+        [`${prefix}%`],
+      );
+      for (const row of prefixed) {
+        const cleanName = row.name.slice(prefix.length);
+        // Conflict guard: only rename if no row already owns the clean
+        // name. If both exist we leave the prefixed row alone — merging
+        // two scouts that have independent runs/messages would silently
+        // lose data.
+        const { rows: conflict } = await client.query<{ id: number }>(
+          `SELECT id FROM recruiter_sequences WHERE name = $1 AND id <> $2 LIMIT 1`,
+          [cleanName, row.id],
+        );
+        if (conflict.length > 0) {
+          skippedConflict++;
+          console.warn(
+            `[seed-recruiter] heal-prefix: refusing to rename id=${row.id} ` +
+            `"${row.name}" → "${cleanName}" — id=${conflict[0]!.id} already owns the clean name. ` +
+            `Resolve manually (delete one, or pick which carries the run history).`,
+          );
+          continue;
+        }
+        await client.query(
+          `UPDATE recruiter_sequences SET name = $1, updated_at = NOW() WHERE id = $2`,
+          [cleanName, row.id],
+        );
+        renamed++;
+      }
+    }
+    // Normalize the audit tag in the same transaction window so the rename
+    // and the tag fix can't end up half-applied across crashes.
+    const { rowCount } = await client.query(
+      `UPDATE recruiter_sequences SET created_by = 'boot-seed-starters'
+         WHERE created_by = 'boot-seed-examples'`,
+    );
+    createdByNormalized = rowCount ?? 0;
+  } finally {
+    client.release();
+  }
+  return { renamed, skippedConflict, createdByNormalized };
+}
 
 const SEED_SCOUT_NAME = "Project Controls Engineer (DOE Decommissioning)";
 
@@ -375,29 +452,101 @@ async function seedStarterNuclearScouts(): Promise<{
   return { created, skipped };
 }
 
+// Cluster-wide advisory lock key for the boot-time seed+heal sequence.
+// Two-arg pg_try_advisory_lock(classid, objid) — `942101` is the namespace
+// we reserve for the recruiter subsystem (predictionEngine already uses
+// 942100), `1` is the boot-seed slot. Held by ONE instance at a time across
+// the whole autoscale pool, so we never get two boots racing the per-row
+// healer's select+update or the seeders' name-idempotency check.
+const SEED_LOCK_CLASSID = 942101;
+const SEED_LOCK_OBJID = 1;
+
 export async function seedRecruiterData(): Promise<void> {
+  // Acquire the lock-holder client inside the try guard so a transient pool
+  // exhaustion at boot (autoscale cold-start, DB connection-budget pressure)
+  // degrades to a logged skip rather than crashing the process via the
+  // unhandled rejection in main()'s top-level await. Architect-flagged.
+  let lockClient: Awaited<ReturnType<typeof pool.connect>> | null = null;
+  let acquired = false;
   try {
-    const jd = await ingestJdKnowledge();
-    console.log(`[seed-recruiter] jd-knowledge: ${jd.status} inserted=${jd.inserted} priorExisting=${jd.existing}`);
-  } catch (err) {
-    console.error("[seed-recruiter] jd-knowledge ingest failed (non-fatal):", err);
-  }
-  try {
-    const sc = await seedSampleScout();
-    console.log(`[seed-recruiter] sample-scout: ${sc.created ? "created" : "skipped (scouts exist)"}`);
-  } catch (err) {
-    console.error("[seed-recruiter] sample-scout seed failed (non-fatal):", err);
-  }
-  try {
-    const pce4 = await importSamplePCE4();
-    console.log(`[seed-recruiter] pce4-import: ${pce4.status}${pce4.reason ? ` (${pce4.reason})` : ""} seqId=${pce4.seqId ?? "-"} contacts=${pce4.contacts ?? 0} messages=${pce4.messages ?? 0}`);
-  } catch (err) {
-    console.error("[seed-recruiter] pce4 import failed (non-fatal):", err);
-  }
-  try {
-    const ex = await seedStarterNuclearScouts();
-    console.log(`[seed-recruiter] starter-nuclear-scouts: created=${ex.created} skipped(existing)=${ex.skipped}`);
-  } catch (err) {
-    console.error("[seed-recruiter] starter-nuclear-scouts seed failed (non-fatal):", err);
+    try {
+      lockClient = await pool.connect();
+    } catch (err) {
+      console.error("[seed-recruiter] could not acquire DB client for boot seed; skipping (will retry on next boot):", err);
+      return;
+    }
+    const r = await lockClient.query<{ locked: boolean }>(
+      `SELECT pg_try_advisory_lock($1, $2) AS locked`,
+      [SEED_LOCK_CLASSID, SEED_LOCK_OBJID],
+    );
+    acquired = r.rows[0]?.locked === true;
+    if (!acquired) {
+      // Another instance is already running the boot seed. Skip — when this
+      // instance starts serving traffic the other will have finished and the
+      // DB will already be in the desired state.
+      console.log("[seed-recruiter] another instance holds the boot-seed lock; skipping");
+      return;
+    }
+
+    // Run the historical-prefix heal FIRST so the per-name idempotency check
+    // in seedSampleScout/seedStarterNuclearScouts sees the clean names. If
+    // it ran after, an old prod row "Example · Senior Health Physicist (DOE EM)"
+    // would coexist with a fresh insert "Senior Health Physicist (DOE EM)"
+    // and the heal would then skip the rename to avoid the conflict — locking
+    // the bad data in forever.
+    //
+    // The heal is now a GATE on downstream seeding: if it throws (e.g.
+    // schema drift, DB connectivity), we abort instead of producing the
+    // permanent-duplicate state described above. Architect-flagged.
+    try {
+      const heal = await healHistoricalScoutPrefixes();
+      if (heal.renamed || heal.skippedConflict || heal.createdByNormalized) {
+        console.log(
+          `[seed-recruiter] heal-prefix: renamed=${heal.renamed} skippedConflict=${heal.skippedConflict} createdByNormalized=${heal.createdByNormalized}`,
+        );
+      }
+    } catch (err) {
+      console.error("[seed-recruiter] heal-prefix failed — aborting downstream seeders to avoid creating permanent name duplicates:", err);
+      return;
+    }
+    try {
+      const jd = await ingestJdKnowledge();
+      console.log(`[seed-recruiter] jd-knowledge: ${jd.status} inserted=${jd.inserted} priorExisting=${jd.existing}`);
+    } catch (err) {
+      console.error("[seed-recruiter] jd-knowledge ingest failed (non-fatal):", err);
+    }
+    try {
+      const sc = await seedSampleScout();
+      console.log(`[seed-recruiter] sample-scout: ${sc.created ? "created" : "skipped (scouts exist)"}`);
+    } catch (err) {
+      console.error("[seed-recruiter] sample-scout seed failed (non-fatal):", err);
+    }
+    try {
+      const pce4 = await importSamplePCE4();
+      console.log(`[seed-recruiter] pce4-import: ${pce4.status}${pce4.reason ? ` (${pce4.reason})` : ""} seqId=${pce4.seqId ?? "-"} contacts=${pce4.contacts ?? 0} messages=${pce4.messages ?? 0}`);
+    } catch (err) {
+      console.error("[seed-recruiter] pce4 import failed (non-fatal):", err);
+    }
+    try {
+      const ex = await seedStarterNuclearScouts();
+      console.log(`[seed-recruiter] starter-nuclear-scouts: created=${ex.created} skipped(existing)=${ex.skipped}`);
+    } catch (err) {
+      console.error("[seed-recruiter] starter-nuclear-scouts seed failed (non-fatal):", err);
+    }
+  } finally {
+    // Always release the advisory lock + connection. Unlock on the SAME
+    // connection that took the lock — pg_advisory_unlock is connection-
+    // scoped, and releasing the client back to the pool also drops any
+    // locks held on that session as a safety net.
+    if (lockClient) {
+      if (acquired) {
+        try {
+          await lockClient.query(`SELECT pg_advisory_unlock($1, $2)`, [SEED_LOCK_CLASSID, SEED_LOCK_OBJID]);
+        } catch (err) {
+          console.error("[seed-recruiter] pg_advisory_unlock failed (lock will release on client close):", err);
+        }
+      }
+      lockClient.release();
+    }
   }
 }
