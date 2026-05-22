@@ -5,7 +5,15 @@
 // validation graph. Aggregates per-shape so the dashboard can render one
 // row per check, mirroring the DCMA-14 layout.
 import SHACLValidator from "rdf-validate-shacl";
-import rdf from "@zazuko/env";
+// IMPORTANT: import the `/web` entry, not the default.
+// `@zazuko/env` (default) pulls in `lib/DatasetFactoryExt.js` →
+// `lib/serialize.js` → Node-only `stream` + `get-stream`. That works
+// under Vite dev (silent externalization) but breaks `vite build` with
+// `"Transform" is not exported by "__vite-browser-external"`.
+// `@zazuko/env/web` uses the non-Ext dataset and skips the serialize
+// path entirely. The Environment surface we touch (dataset(), quad(),
+// namedNode(), literal(), blankNode(), termMap, clownface) is identical.
+import rdf from "@zazuko/env/web";
 import type { Store } from "n3";
 import { parseTurtle } from "./store";
 import dcmaShapesTtl from "./shapes/dcma.ttl?raw";
