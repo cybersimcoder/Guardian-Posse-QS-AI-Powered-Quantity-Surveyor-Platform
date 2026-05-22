@@ -55,6 +55,7 @@ export function SavedSchedulesPanel({
   initialToId,
   onCompare,
   onAsk,
+  onOpen,
   onDeleted,
   onProjectCreated,
 }: {
@@ -68,6 +69,9 @@ export function SavedSchedulesPanel({
   initialToId?: string | null;
   onCompare: (fromId: string, toId: string) => void;
   onAsk:     (snapshotId: string, compareWithId?: string | null) => void;
+  /** Load a saved snapshot back into the main dashboard view (re-renders KPIs,
+   *  Gantt, status, activities — everything the original upload produced). */
+  onOpen?:   (snapshotId: string) => void;
   onDeleted?: (id: string) => void;
   /** Called after a new project is spun up from an unattached snapshot.
    *  The host page typically navigates to /projects/:projectId. */
@@ -253,15 +257,25 @@ export function SavedSchedulesPanel({
                       </td>
                       <td className="p-2.5 text-right">
                         <div className="inline-flex items-center gap-2">
-                          {/* Open = reload this snapshot into the page (URL
-                              gains ?ask=<id> so the view is bookmarkable and
-                              survives navigation away). */}
+                          {/* Open = re-hydrate this snapshot's full dashboard
+                              (KPIs, Gantt, status, activities, milestones)
+                              into the page without re-uploading the file. */}
+                          {onOpen && (
+                            <button
+                              onClick={() => onOpen(s.id)}
+                              className="text-muted-foreground hover:text-primary"
+                              title="Open dashboard for this snapshot"
+                            >
+                              <FolderOpen className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          {/* Ask AI about this snapshot in a chat overlay. */}
                           <button
                             onClick={() => onAsk(s.id, null)}
                             className="text-muted-foreground hover:text-primary"
-                            title="Open this snapshot"
+                            title="Ask AI about this snapshot"
                           >
-                            <FolderOpen className="w-3.5 h-3.5" />
+                            <Sparkles className="w-3.5 h-3.5" />
                           </button>
                           {/* Only "global" snapshots (not yet tied to a project)
                               can be promoted into a brand-new project. */}

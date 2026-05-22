@@ -10,6 +10,8 @@
  * dependency on the host page. Works offline.
  */
 
+import type { SweepResult, SweepCheck } from "./schedule-logic-sweep";
+
 type Activity = {
   name?: string;
   code?: string;
@@ -185,8 +187,95 @@ function statusBreakdown(activities: Activity[]): string {
   `;
 }
 
+// ── DCMA-14 sweep rendering helpers (shared by both exporters) ──────────────
+function sweepStatusMeta(s: SweepCheck["status"]) {
+  if (s === "pass")         return { label: "PASS",   color: "#10b981", bg: "#10b9811a" };
+  if (s === "warn")         return { label: "WARN",   color: "#f59e0b", bg: "#f59e0b1a" };
+  if (s === "fail")         return { label: "FAIL",   color: "#ef4444", bg: "#ef44441a" };
+  return                           { label: "N/A",    color: "#64748b", bg: "#64748b1a" };
+}
+
+function sweepGradeColor(score: number): string {
+  if (score >= 85) return "#10b981";
+  if (score >= 65) return "#f59e0b";
+  return "#ef4444";
+}
+
+function renderSweepScorecard(sweep: SweepResult): string {
+  const gc = sweepGradeColor(sweep.integrityScore);
+  return `
+    <div class="kpis" style="grid-template-columns:1.4fr repeat(4,1fr);">
+      <div class="kpi health-card" style="border-color:${gc}66;">
+        <div class="health-score" style="color:${gc};">${sweep.integrityScore}</div>
+        <div class="health-label" style="color:${gc};">Grade ${sweep.grade}</div>
+        <div class="muted mono" style="font-size:7.5pt;">DCMA Integrity Score</div>
+      </div>
+      <div class="kpi"><div class="kpi-label">Pass</div><div class="kpi-value green">${sweep.counts.pass}</div></div>
+      <div class="kpi"><div class="kpi-label">Warn</div><div class="kpi-value" style="color:#f59e0b;">${sweep.counts.warn}</div></div>
+      <div class="kpi"><div class="kpi-label">Fail</div><div class="kpi-value orange" style="color:#ef4444;">${sweep.counts.fail}</div></div>
+      <div class="kpi"><div class="kpi-label">N/A</div><div class="kpi-value" style="color:#64748b;">${sweep.counts.inconclusive}</div></div>
+    </div>
+  `;
+}
+
+function renderSweepChecksTable(sweep: SweepResult): string {
+  const rows = sweep.checks.map(c => {
+    const m = sweepStatusMeta(c.status);
+    return `
+      <tr>
+        <td style="width:42%;">
+          <div style="font-weight:600;color:#0f172a;">${esc(c.name)}</div>
+          <div class="muted" style="font-size:8.5pt;margin-top:2pt;">${esc(c.description)}</div>
+          ${c.note ? `<div class="mono" style="color:#64748b;font-size:8pt;margin-top:3pt;">↳ ${esc(c.note)}</div>` : ""}
+        </td>
+        <td class="mono right" style="white-space:nowrap;">${esc(c.value)}</td>
+        <td class="mono" style="font-size:8.5pt;color:#475569;">${esc(c.target)}</td>
+        <td style="text-align:center;white-space:nowrap;">
+          <span class="pill" style="background:${m.bg};color:${m.color};border-color:${m.color}55;">${m.label}</span>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  return `
+    <table>
+      <thead><tr>
+        <th>Check</th>
+        <th class="right">Measured</th>
+        <th>Target</th>
+        <th style="text-align:center;">Result</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+function renderSweepOffenders(sweep: SweepResult): string {
+  const failed = sweep.checks.filter(c => (c.status === "fail" || c.status === "warn") && (c.offenders?.length ?? 0) > 0);
+  if (failed.length === 0) return "";
+  return failed.map(c => {
+    const rows = (c.offenders ?? []).map(o => `
+      <tr>
+        <td class="mono" style="font-size:8.5pt;">${esc(o.code ?? "—")}</td>
+        <td>${esc(o.name ?? "—")}</td>
+        <td class="muted" style="font-size:8.5pt;">${esc(o.detail ?? "")}</td>
+      </tr>
+    `).join("");
+    return `
+      <div class="avoid-break" style="margin-top:14pt;">
+        <h3 style="margin-bottom:4pt;">${esc(c.name)} — offending activities</h3>
+        <p class="muted" style="font-size:9pt;margin:0 0 4pt 0;">Showing first ${Math.min(25, (c.offenders ?? []).length)} of ${(c.offenders ?? []).length}.</p>
+        <table>
+          <thead><tr><th style="width:18%;">Activity Code</th><th>Name</th><th style="width:34%;">Detail</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }).join("");
+}
+
 /** Main entry — opens new tab with print-ready briefing. */
-export function exportScheduleBriefing(result: ScheduleResult, filename: string): void {
+export function exportScheduleBriefing(result: ScheduleResult, filename: string, sweep?: SweepResult): void {
   const today = new Date();
   const activities = result.allActivities ?? [];
   const summary = result.summary ?? {};
@@ -463,9 +552,21 @@ export function exportScheduleBriefing(result: ScheduleResult, filename: string)
     </section>
     ` : ""}
 
+    ${sweep ? `
+    <section class="page-break">
+      <h2>3 · Schedule Logic Sweep — DCMA 14-Point Assessment</h2>
+      <p class="muted" style="font-size:9.5pt;">Defense Contract Management Agency 14-point schedule health battery. Targets per DCMA-EA PAM 200.1; also referenced by GAO-16-89G and DOE Order 413.3B. Computed against data date ${esc(sweep.dataDate)}.</p>
+      <div class="panel">
+        ${renderSweepScorecard(sweep)}
+        ${renderSweepChecksTable(sweep)}
+      </div>
+      ${renderSweepOffenders(sweep)}
+    </section>
+    ` : ""}
+
     ${critical.length > 0 ? `
     <section class="page-break">
-      <h2>3 · Critical Path Exposure</h2>
+      <h2>${sweep ? "4" : "3"} · Critical Path Exposure</h2>
       <p class="muted" style="font-size:9.5pt;">Activities at or below zero float — any slip translates day-for-day into project completion delay.</p>
       <table>
         <thead><tr>
@@ -478,7 +579,7 @@ export function exportScheduleBriefing(result: ScheduleResult, filename: string)
 
     ${milestones.length > 0 ? `
     <section style="margin-top:18pt;" class="avoid-break">
-      <h2>4 · Milestone Runway</h2>
+      <h2>${sweep ? "5" : "4"} · Milestone Runway</h2>
       <table>
         <thead><tr><th>Milestone</th><th>Target Date</th><th>Status</th></tr></thead>
         <tbody>${milestoneRows}</tbody>
@@ -488,14 +589,14 @@ export function exportScheduleBriefing(result: ScheduleResult, filename: string)
 
     ${(result.agents?.length ?? 0) > 0 ? `
     <section style="margin-top:18pt;">
-      <h2>5 · Multi-Agent Analysis</h2>
+      <h2>${sweep ? "6" : "5"} · Multi-Agent Analysis</h2>
       ${agentBlocks}
     </section>
     ` : ""}
 
     ${findings.length > 0 ? `
     <section style="margin-top:18pt;" class="avoid-break">
-      <h2>${(result.agents?.length ?? 0) > 0 ? "6" : "5"} · AI-Extracted Key Findings</h2>
+      <h2>${(sweep ? 1 : 0) + ((result.agents?.length ?? 0) > 0 ? 6 : 5)} · AI-Extracted Key Findings</h2>
       ${findingsBlock}
     </section>
     ` : ""}
@@ -520,6 +621,142 @@ export function exportScheduleBriefing(result: ScheduleResult, filename: string)
     alert("Pop-up blocked. Please allow pop-ups for this site to export the briefing.");
     return;
   }
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+}
+
+// ── Standalone Logic Sweep exporter ──────────────────────────────────────────
+/**
+ * Emit a focused, print-ready report containing ONLY the DCMA 14-point
+ * schedule logic sweep. Useful when handing the assessment to QA, an Owner,
+ * or a regulator who doesn't need the full briefing context.
+ */
+export function exportScheduleLogicSweep(
+  sweep: SweepResult,
+  filename: string,
+  projectName?: string,
+): void {
+  const today = new Date();
+  const generated = today.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  const gc = sweepGradeColor(sweep.integrityScore);
+  const totals = sweep.totals;
+
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>DCMA 14-Point Schedule Logic Sweep — ${esc(filename)}</title>
+<style>
+  @page { size: Letter; margin: 0.6in 0.55in; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#111827; background:#f8fafc; font-size:11pt; line-height:1.45; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .sheet { background:#fff; max-width:8.5in; margin:0 auto; padding:0.5in; }
+  .cover { padding:0.5in 0; border-bottom:3px solid #111827; margin-bottom:0.3in; }
+  .brand { font-size:9pt; letter-spacing:0.18em; text-transform:uppercase; color:#6b7280; font-family:ui-monospace,"SF Mono",Menlo,monospace; margin-bottom:0.2in; }
+  .cover h1 { font-size:26pt; line-height:1.1; margin:0 0 0.1in 0; font-weight:800; color:#0f172a; }
+  .cover .sub { font-size:12pt; color:#475569; margin:0.05in 0 0.25in 0; }
+  .cover-meta { display:grid; grid-template-columns:repeat(2,1fr); gap:0.1in 0.3in; font-size:10pt; }
+  .cover-meta dt { color:#6b7280; font-family:ui-monospace,monospace; font-size:8.5pt; text-transform:uppercase; letter-spacing:0.1em; }
+  .cover-meta dd { margin:0 0 0.05in 0; color:#111827; font-weight:600; }
+  h2 { font-size:13pt; margin:0.3in 0 0.12in 0; padding-bottom:4pt; border-bottom:1.5px solid #111827; color:#0f172a; }
+  h3 { font-size:11pt; margin:0.18in 0 0.08in 0; color:#1e293b; }
+  p { margin:0 0 0.08in 0; }
+  .muted { color:#6b7280; }
+  .mono { font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5pt; }
+  .right { text-align:right; }
+  .kpis { display:grid; grid-template-columns:1.4fr repeat(4,1fr); gap:8pt; margin-bottom:0.2in; }
+  .kpi { border:1px solid #e5e7eb; border-radius:6pt; padding:10pt; background:#fff; }
+  .health-card { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4pt; }
+  .health-score { font-size:28pt; font-weight:800; line-height:1; font-family:ui-monospace,monospace; }
+  .health-label { font-size:8pt; text-transform:uppercase; letter-spacing:0.12em; font-family:ui-monospace,monospace; font-weight:700; }
+  .kpi-label { font-size:8pt; text-transform:uppercase; letter-spacing:0.1em; color:#6b7280; font-family:ui-monospace,monospace; }
+  .kpi-value { font-size:20pt; font-weight:800; font-family:ui-monospace,monospace; margin-top:4pt; }
+  .kpi-value.green { color:#10b981; }
+  .kpi-value.orange { color:#ea580c; }
+  .panel { border:1px solid #e5e7eb; border-radius:6pt; padding:12pt; margin-top:8pt; background:#fff; }
+  table { width:100%; border-collapse:collapse; font-size:9.5pt; margin-top:6pt; }
+  thead th { text-align:left; padding:6pt 8pt; background:#f1f5f9; border-bottom:1.5px solid #cbd5e1; font-size:8pt; text-transform:uppercase; letter-spacing:0.08em; color:#475569; font-family:ui-monospace,monospace; }
+  tbody td { padding:6pt 8pt; border-bottom:1px solid #f1f5f9; vertical-align:top; }
+  tbody tr:nth-child(even) { background:#fafbfc; }
+  .pill { display:inline-block; padding:1pt 6pt; border-radius:999pt; font-size:8pt; font-weight:600; border:1px solid; font-family:ui-monospace,monospace; text-transform:uppercase; letter-spacing:0.04em; }
+  .footer { margin-top:0.4in; padding-top:8pt; border-top:1px solid #e5e7eb; font-size:8pt; color:#6b7280; font-family:ui-monospace,monospace; display:flex; justify-content:space-between; }
+  .page-break { page-break-before:always; }
+  .avoid-break { page-break-inside:avoid; }
+  .toolbar { position:sticky; top:0; z-index:10; background:#0f172a; color:#fff; padding:10pt 14pt; display:flex; align-items:center; gap:10pt; border-bottom:1px solid #1e293b; }
+  .toolbar button { background:#10b981; color:#021410; border:0; font-weight:700; padding:6pt 14pt; border-radius:4pt; cursor:pointer; font-size:10pt; }
+  .toolbar button.secondary { background:#334155; color:#fff; }
+  .toolbar .tip { margin-left:auto; font-size:9pt; color:#94a3b8; font-family:ui-monospace,monospace; }
+  @media print { .toolbar { display:none !important; } body { background:#fff; } .sheet { padding:0; max-width:none; } }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <button onclick="window.print()">Print / Save as PDF</button>
+    <button class="secondary" onclick="window.close()">Close</button>
+    <span class="tip">Tip: enable “Background graphics” in the print dialog for color.</span>
+  </div>
+  <div class="sheet">
+    <header class="cover">
+      <div class="brand">Project Controls · DCMA 14-Point Schedule Logic Sweep</div>
+      <h1>${esc(projectName || filename || "Schedule Logic Sweep")}</h1>
+      <p class="sub">Independent assessment of schedule logic, constraints, float, and execution integrity per the Defense Contract Management Agency 14-point battery (DCMA-EA PAM 200.1).</p>
+      <dl class="cover-meta">
+        <div><dt>Source File</dt><dd>${esc(filename || "—")}</dd></div>
+        <div><dt>Generated</dt><dd>${esc(generated)}</dd></div>
+        <div><dt>Data Date</dt><dd>${esc(sweep.dataDate)}</dd></div>
+        <div><dt>Activities Assessed</dt><dd>${totals.activities.toLocaleString()} (${totals.relationships.toLocaleString()} relationships)</dd></div>
+      </dl>
+    </header>
+
+    <section class="avoid-break">
+      <h2>1 · Schedule Integrity Scorecard</h2>
+      <div class="panel">
+        ${renderSweepScorecard(sweep)}
+        <p class="muted" style="font-size:9pt;margin-top:6pt;">
+          Score weighting: <b>Pass</b> = 1.0 · <b>Warn</b> = 0.5 · <b>Fail</b> = 0.0. Inconclusive checks are excluded from the denominator so that an upload missing baseline data is not unfairly penalised. Grade scale: A ≥ 93, B ≥ 85, C ≥ 75, D ≥ 65, otherwise F.
+        </p>
+      </div>
+      <div class="panel" style="margin-top:10pt;">
+        <h3 style="margin-top:0;">Activity Census</h3>
+        <div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:0;">
+          <div class="kpi"><div class="kpi-label">Complete</div><div class="kpi-value green">${totals.completed.toLocaleString()}</div></div>
+          <div class="kpi"><div class="kpi-label">In Progress</div><div class="kpi-value" style="color:#0ea5e9;">${totals.inProgress.toLocaleString()}</div></div>
+          <div class="kpi"><div class="kpi-label">Not Started</div><div class="kpi-value" style="color:#64748b;">${totals.notStarted.toLocaleString()}</div></div>
+          <div class="kpi"><div class="kpi-label">Milestones</div><div class="kpi-value" style="color:#0891b2;">${totals.milestones.toLocaleString()}</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-break">
+      <h2>2 · The 14 Checks</h2>
+      <div class="panel">
+        ${renderSweepChecksTable(sweep)}
+      </div>
+    </section>
+
+    ${renderSweepOffenders(sweep) ? `
+    <section class="page-break">
+      <h2>3 · Offending Activities by Check</h2>
+      <p class="muted" style="font-size:9.5pt;">Detailed line-item evidence behind each failing or warning check. Use the activity codes to locate items in Primavera or the Schedule Snapshot Activity Status Table.</p>
+      ${renderSweepOffenders(sweep)}
+    </section>
+    ` : ""}
+
+    <footer class="footer">
+      <span>Guardian Posse QS · DCMA 14-Point Schedule Logic Sweep</span>
+      <span>Generated ${esc(today.toISOString().slice(0, 19).replace("T", " "))} UTC</span>
+    </footer>
+  </div>
+  <script>
+    window.addEventListener("load", function () { setTimeout(function () { try { window.focus(); window.print(); } catch (e) {} }, 350); });
+  </script>
+</body>
+</html>`;
+
+  const win = window.open("", "_blank");
+  if (!win) { alert("Pop-up blocked. Please allow pop-ups for this site to export the sweep."); return; }
   win.document.open();
   win.document.write(html);
   win.document.close();

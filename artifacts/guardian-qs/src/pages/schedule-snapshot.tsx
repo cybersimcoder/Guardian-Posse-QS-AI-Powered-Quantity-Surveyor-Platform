@@ -11,7 +11,9 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import { isDemoMode, DEMO_SCHEDULE_SNAPSHOT } from "@/lib/demo-data";
-import { exportScheduleBriefing } from "@/lib/briefing-export";
+import { exportScheduleBriefing, exportScheduleLogicSweep } from "@/lib/briefing-export";
+import { runScheduleLogicSweep, normalizeActivitiesForSweep, type SweepResult } from "@/lib/schedule-logic-sweep";
+import { ShieldCheck, FileSearch } from "lucide-react";
 import {
   SavedSchedulesPanel,
   DiffPanel,
@@ -566,6 +568,110 @@ function ActivityTable({ activities, onRowClick, preset }: {
   );
 }
 
+function SweepBadge({ status }: { status: "pass" | "warn" | "fail" | "inconclusive" }) {
+  const map = {
+    pass:         { label: "PASS", cls: "bg-green-500/15 text-green-400 border-green-500/30" },
+    warn:         { label: "WARN", cls: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
+    fail:         { label: "FAIL", cls: "bg-red-500/15 text-red-400 border-red-500/30" },
+    inconclusive: { label: "N/A",  cls: "bg-slate-500/15 text-slate-400 border-slate-500/30" },
+  } as const;
+  const m = map[status];
+  return <span className={`inline-block px-2 py-0.5 rounded text-[9px] font-mono font-bold border ${m.cls}`}>{m.label}</span>;
+}
+
+function LogicSweepPanel({ sweep }: { sweep: SweepResult }) {
+  const gradeColor =
+    sweep.integrityScore >= 85 ? "text-green-400" :
+    sweep.integrityScore >= 65 ? "text-amber-300"  : "text-red-400";
+  const ringColor =
+    sweep.integrityScore >= 85 ? "#10b981" :
+    sweep.integrityScore >= 65 ? "#f59e0b" : "#ef4444";
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+        <div className="md:col-span-1 flex flex-col items-center justify-center bg-background/50 border border-border rounded-xl p-4">
+          <div className={`text-4xl font-mono font-extrabold ${gradeColor}`} style={{ color: ringColor }}>
+            {sweep.integrityScore}
+          </div>
+          <div className="text-[10px] font-mono uppercase tracking-wider mt-1" style={{ color: ringColor }}>
+            Grade {sweep.grade}
+          </div>
+          <div className="text-[9px] text-muted-foreground font-mono mt-1">DCMA Integrity</div>
+        </div>
+        <div className="md:col-span-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="bg-background/50 border border-border rounded-xl p-3">
+            <div className="text-[9px] font-mono uppercase text-muted-foreground">Pass</div>
+            <div className="text-xl font-mono font-bold text-green-400">{sweep.counts.pass}</div>
+          </div>
+          <div className="bg-background/50 border border-border rounded-xl p-3">
+            <div className="text-[9px] font-mono uppercase text-muted-foreground">Warn</div>
+            <div className="text-xl font-mono font-bold text-amber-300">{sweep.counts.warn}</div>
+          </div>
+          <div className="bg-background/50 border border-border rounded-xl p-3">
+            <div className="text-[9px] font-mono uppercase text-muted-foreground">Fail</div>
+            <div className="text-xl font-mono font-bold text-red-400">{sweep.counts.fail}</div>
+          </div>
+          <div className="bg-background/50 border border-border rounded-xl p-3">
+            <div className="text-[9px] font-mono uppercase text-muted-foreground">N/A</div>
+            <div className="text-xl font-mono font-bold text-slate-400">{sweep.counts.inconclusive}</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto rounded-lg border border-border">
+        <table className="w-full text-xs min-w-[640px]">
+          <thead className="bg-muted/30">
+            <tr>
+              <th className="text-left p-2.5 font-mono text-[10px] text-muted-foreground uppercase">Check</th>
+              <th className="text-right p-2.5 font-mono text-[10px] text-muted-foreground uppercase">Measured</th>
+              <th className="text-left p-2.5 font-mono text-[10px] text-muted-foreground uppercase">Target</th>
+              <th className="text-center p-2.5 font-mono text-[10px] text-muted-foreground uppercase">Result</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border/50">
+            {sweep.checks.map(c => (
+              <tr key={c.id} className="hover:bg-muted/10 align-top">
+                <td className="p-2.5">
+                  <div className="text-foreground font-medium">{c.name}</div>
+                  <div className="text-[10px] text-muted-foreground mt-0.5 leading-snug">{c.description}</div>
+                  {c.note && <div className="text-[10px] text-muted-foreground/80 font-mono mt-1">↳ {c.note}</div>}
+                  {(c.offenders?.length ?? 0) > 0 && (c.status === "fail" || c.status === "warn") && (
+                    <details className="mt-1.5">
+                      <summary className="text-[10px] font-mono text-primary cursor-pointer hover:underline">
+                        Show {c.offenders!.length} offending activit{c.offenders!.length === 1 ? "y" : "ies"}
+                      </summary>
+                      <div className="mt-1 space-y-0.5 max-h-40 overflow-y-auto pl-2 border-l border-border">
+                        {c.offenders!.map((o, i) => (
+                          <div key={i} className="text-[10px] text-foreground/80 leading-tight">
+                            <span className="font-mono text-muted-foreground">{o.code ?? "—"}</span>
+                            {" · "}{o.name ?? "—"}
+                            {o.detail && <span className="text-muted-foreground"> — {o.detail}</span>}
+                          </div>
+                        ))}
+                      </div>
+                    </details>
+                  )}
+                </td>
+                <td className="p-2.5 text-right font-mono text-foreground/80 whitespace-nowrap">{c.value}</td>
+                <td className="p-2.5 font-mono text-[10px] text-muted-foreground">{c.target}</td>
+                <td className="p-2.5 text-center"><SweepBadge status={c.status} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <p className="text-[10px] text-muted-foreground font-mono leading-relaxed">
+        Reference: DCMA 14-Point Schedule Assessment (DCMA-EA PAM 200.1) · also adopted by GAO-16-89G and DOE O 413.3B.
+        Computed against data date <span className="text-foreground">{sweep.dataDate}</span>. Inconclusive checks are
+        excluded from the score so a CSV upload isn't unfairly penalised for missing baseline data — upload an XER
+        with a baseline to populate them.
+      </p>
+    </div>
+  );
+}
+
 function Section({ title, icon: Icon, children, defaultOpen = true, badge, controlledOpen, onOpenChange }: {
   title: string; icon: React.ElementType; children: React.ReactNode; defaultOpen?: boolean; badge?: string;
   controlledOpen?: boolean; onOpenChange?: (open: boolean) => void;
@@ -650,6 +756,99 @@ export default function ScheduleSnapshot() {
   }, [search, navigate]);
 
   const [refreshKey, setRefreshKey] = useState(0);
+
+  // ── Re-hydrate a saved snapshot back into the dashboard view ──────────────
+  // The user clicked "Open" on a row in SavedSchedulesPanel (or arrived via a
+  // shareable ?open=<id> URL). Pull the snapshot header + persisted activities
+  // from the API and map them into the same `result` shape that fresh uploads
+  // produce so every downstream component (KPIs, Gantt, status bar, activity
+  // table, milestones) renders identically.
+  const loadSavedSnapshot = useCallback(async (id: string) => {
+    setLoading(true); setError(""); setResult(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/schedules/${id}`, { headers: apiHeaders() });
+      if (!res.ok) throw new Error(`Failed to load snapshot (${res.status})`);
+      const { snapshot, activities } = await res.json();
+      // Map DB-shape activities → UI-shape used by the rest of the page.
+      const mapped = (activities ?? []).map((a: any) => ({
+        name:          a.taskName,
+        code:          a.taskCode,
+        start:         a.startDate,
+        end:           a.endDate,
+        pct:           String(a.pctComplete ?? 0),
+        float:         a.totalFloatHours != null ? String(a.totalFloatHours) : "9999",
+        status:        a.status ?? "TK_NotStart",
+        predecessors:  a.predecessors ?? 0,
+        successors:    a.successors ?? 0,
+        durationDays:  a.durationDays ?? 0,
+        // Pass-through DCMA-relevant fields so the sweep can use them.
+        baselineStartDate: a.baselineStartDate,
+        baselineEndDate:   a.baselineEndDate,
+        actualStartDate:   a.actualStartDate,
+        actualEndDate:     a.actualEndDate,
+        totalFloatHours:   a.totalFloatHours,
+        isCritical:        a.isCritical,
+        constraintType:    a.constraintType,
+        constraintDate:    a.constraintDate,
+        taskType:          a.taskType,
+        wbsPath:           a.wbsPath,
+      }));
+      setResult({
+        scheduleSnapshotId: snapshot.id,
+        filename: snapshot.filename,
+        fileType: "saved",
+        project: {
+          name:      snapshot.projectName ?? snapshot.label ?? snapshot.filename,
+          planStart: snapshot.planStart,
+          planEnd:   snapshot.planEnd,
+        },
+        uploadedAt:     snapshot.uploadedAt,
+        summary:        snapshot.summary        ?? {},
+        agents:         snapshot.agents         ?? [],
+        consensus:      snapshot.consensus      ?? {},
+        wbsSummary:     snapshot.wbsSummary     ?? [],
+        resourceSummary: snapshot.resourceSummary ?? [],
+        milestoneList:  snapshot.milestoneList  ?? [],
+        allActivities:  mapped,
+        criticalActivities: mapped.filter((a: any) => parseFloat(a.float) / 8 <= 0),
+      });
+      setFilename(snapshot.filename ?? "");
+    } catch (e: any) {
+      setError(e?.message ?? "Failed to open snapshot");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Auto-load on ?open=<id> so the URL is shareable / bookmarkable.
+  const urlOpen = urlParams.get("open");
+  useEffect(() => {
+    if (urlOpen && urlOpen !== snapshotId) {
+      loadSavedSnapshot(urlOpen);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlOpen]);
+
+  // ── DCMA 14-Point Logic Sweep — memoized, runs whenever activities change ─
+  // Use the snapshot's own data date (XER lastRecalcDate, or the upload date
+  // for saved snapshots) so reopened historical snapshots produce stable
+  // results — without this, checks 9/11/13/14 drift every time the page loads.
+  const sweep: SweepResult | null = useMemo(() => {
+    if (!result?.allActivities || result.allActivities.length === 0) return null;
+    const dataDate =
+      result.project?.lastRecalcDate ??
+      result.project?.dataDate ??
+      result.uploadedAt ??
+      null;
+    return runScheduleLogicSweep(
+      normalizeActivitiesForSweep(result.allActivities),
+      {
+        planStart: result.project?.planStart,
+        planEnd:   result.project?.planEnd,
+        dataDate,
+      },
+    );
+  }, [result]);
 
   const processFiles = useCallback(async (files: File[]) => {
     const file = files[0];
@@ -839,6 +1038,14 @@ export default function ScheduleSnapshot() {
         initialToId={urlTo}
         onCompare={(fromId, toId) => setDiff({ fromId, toId })}
         onAsk={(sid, cid) => { if (sid) setChat({ snapshotId: sid, compareWithId: cid ?? null }); }}
+        onOpen={(sid) => {
+          // Just update the URL — the urlOpen effect below owns the actual
+          // fetch so we have a single load path and no duplicate requests.
+          const p = new URLSearchParams(search);
+          p.delete("from"); p.delete("to"); p.delete("ask"); p.delete("with");
+          p.set("open", sid);
+          navigate(`?${p.toString()}`);
+        }}
         onDeleted={(id) => { if (id === snapshotId) { setResult(null); setFilename(""); } }}
         onProjectCreated={(newProjectId) => { window.location.href = `/projects/${newProjectId}`; }}
       />
@@ -944,12 +1151,21 @@ export default function ScheduleSnapshot() {
             </div>
             <div className="flex items-center gap-2">
               <button
-                onClick={() => exportScheduleBriefing(result, filename)}
+                onClick={() => exportScheduleBriefing(result, filename, sweep ?? undefined)}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/40 bg-primary/10 text-xs text-primary hover:bg-primary/20 hover:border-primary/60 transition-all font-medium"
-                title="Open a print-ready intelligence briefing (cover sheet, KPIs, Gantt, critical path, milestones, AI findings)"
+                title="Open a print-ready intelligence briefing (cover sheet, KPIs, Gantt, DCMA 14-point sweep, critical path, milestones, AI findings)"
               >
                 <Printer className="w-3.5 h-3.5" /> Export Briefing
               </button>
+              {sweep && (
+                <button
+                  onClick={() => exportScheduleLogicSweep(sweep, filename, result.project?.name)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 text-xs text-amber-300 hover:bg-amber-500/20 hover:border-amber-500/60 transition-all font-medium"
+                  title="Open a print-ready DCMA 14-Point Schedule Logic Sweep (scorecard + offending activities by check)"
+                >
+                  <FileSearch className="w-3.5 h-3.5" /> Export Logic Sweep
+                </button>
+              )}
               <button
                 onClick={() => { setResult(null); setFilename(""); setError(""); }}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-all"
@@ -1012,6 +1228,17 @@ export default function ScheduleSnapshot() {
               </p>
               <StatusBar activities={allActivities} />
             </div>
+          )}
+
+          {sweep && (
+            <Section
+              title="Schedule Logic Sweep — DCMA 14-Point"
+              icon={ShieldCheck}
+              defaultOpen={true}
+              badge={`${sweep.integrityScore} · ${sweep.grade}`}
+            >
+              <div className="pt-2"><LogicSweepPanel sweep={sweep} /></div>
+            </Section>
           )}
 
           {result.agents?.length > 0 && (
