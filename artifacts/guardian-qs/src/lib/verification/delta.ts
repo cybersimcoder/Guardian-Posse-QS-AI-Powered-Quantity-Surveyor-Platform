@@ -38,6 +38,11 @@ export interface CheckDelta {
   /** DCMA spec number — used for table grouping/headers. */
   dcmaNumber: number;
   label:     string;
+  /** Comparison mode. Set-equality means shaclOffenders is populated;
+   *  count-only means we only compare totals (no per-activity enumeration).
+   *  Persisted to history → required for snapshot-diff to interpret old
+   *  records correctly even if the SPECS table changes shape later. */
+  mode:      "set" | "count";
   status:    DeltaStatus;
   tsCount:   number | null;     // null = TS reported inconclusive / not run
   shaclCount: number;
@@ -45,6 +50,12 @@ export interface CheckDelta {
   onlyTs?:    string[];
   /** Activity codes flagged by SHACL but not TS (set-equality checks only). */
   onlyShacl?: string[];
+  /** Phase 5: full sorted list of SHACL-flagged activity codes for this
+   *  check. Set-equality mode only (count-mode checks emit per-edge
+   *  findings with no meaningful per-activity enumeration). Used by
+   *  snapshot-diff to compute added/removed between consecutive
+   *  snapshots without re-deriving from raw findings. */
+  shaclOffenders?: string[];
   note?:     string;
 }
 
@@ -182,8 +193,12 @@ export function computeEngineDelta(sweep: SweepResult, shacl: ShaclReport): Engi
       const shown = spec.mode === "set" ? shaclCodes.size : shaclRawCount;
       checks.push({
         id: spec.id, dcmaNumber: spec.dcmaNumber, label: spec.label,
+        mode: spec.mode,
         status: shown > 0 ? "shacl-only" : "inconclusive",
         tsCount: null, shaclCount: shown,
+        // Set-mode inconclusive rows still expose the offender list so
+        // snapshot-diff can compute added/removed against them.
+        ...(spec.mode === "set" ? { shaclOffenders: [...shaclCodes].sort() } : {}),
         note: ts.note ?? "TS engine reported inconclusive — SHACL ran independently.",
       });
       continue;
@@ -196,6 +211,7 @@ export function computeEngineDelta(sweep: SweepResult, shacl: ShaclReport): Engi
       const expected = tsCount ?? 0;
       checks.push({
         id: spec.id, dcmaNumber: spec.dcmaNumber, label: spec.label,
+        mode: "count",
         status: expected === shaclRawCount ? "agree" : "disagree",
         tsCount: expected, shaclCount: shaclRawCount,
       });
@@ -226,12 +242,14 @@ export function computeEngineDelta(sweep: SweepResult, shacl: ShaclReport): Engi
     }
     checks.push({
       id: spec.id, dcmaNumber: spec.dcmaNumber, label: spec.label,
+      mode: "set",
       status,
       // Set-mode: display unique-offender counts so the row's two columns
       // are on the same unit (activities) — matches what onlyTs/onlyShacl
       // enumerate. A Logic activity failing both subshapes is counted ONCE.
       tsCount: tsTotal, shaclCount: shaclUniqueCount,
       onlyTs, onlyShacl,
+      shaclOffenders: [...shaclCodes].sort(),
       note: tsCapped
         ? "TS offender list capped at 25 — set diff suppressed; comparison is by count only."
         : undefined,

@@ -20,6 +20,8 @@ import {
   scheduleToRdf,
   storeToTurtle,
   verifySchedule,
+  canonicalHash,
+  buildAuditData,
   type RdfSnapshotMeta,
   type ShaclReport,
   type ShaclSeverity,
@@ -27,6 +29,7 @@ import {
 } from "../lib/verification";
 import { shaclReportToTurtle } from "../lib/verification/report-turtle";
 import { computeEngineDelta, shaclLabelsForCheck, type CheckDelta, type EngineDelta } from "../lib/verification/delta";
+import { SnapshotHistorySection } from "./SnapshotHistorySection";
 
 interface Props {
   /** Snapshot identity + dates — used to mint stable IRIs. */
@@ -40,7 +43,12 @@ interface Props {
 type RunState =
   | { kind: "idle" }
   | { kind: "running" }
-  | { kind: "done"; report: ShaclReport; turtle: string; reportTurtle: string; snapshotIRI: string }
+  | { kind: "done"; report: ShaclReport; turtle: string; reportTurtle: string;
+      snapshotIRI: string;
+      /** Content-addressable SHA-256 of the canonical N-Quads with the
+       *  snapshot IRI excluded — used as the history key so re-uploading
+       *  the same activity content collapses to one row. */
+      snapshotKey: string }
   | { kind: "error"; message: string };
 
 export function VerificationPanel({ meta, activities, sweep }: Props) {
@@ -68,12 +76,34 @@ export function VerificationPanel({ meta, activities, sweep }: Props) {
     try {
       const { store, snapshotIRI } = scheduleToRdf(meta, activities);
       const report = await verifySchedule(store);
-      const [turtle, reportTurtle] = await Promise.all([
+      // Compute the content key in parallel with the turtle serializations.
+      // excludeSubjects strips the snapshot node's metadata triples
+      // (uploadedAt, filename, generated id) so identical activity content
+      // hashes the same across uploads — the basis for idempotent history.
+      // Content-addressable key. Two normalizations are needed for
+      // idempotency across re-uploads:
+      //   • excludeSubjects drops the snapshot node's volatile metadata
+      //     triples (uploadedAt, filename, dataDate, etc.).
+      //   • normalizeIris rewrites the snapshot-scoped segment of every
+      //     entity IRI (`.../snapshot/<id>/activity/<code>` →
+      //     `.../snapshot/__/activity/<code>`). Without this, the same
+      //     schedule uploaded twice with different meta.id values
+      //     produces fully disjoint graphs (every subject IRI differs),
+      //     so the SHA over canonical N-Quads diverges and the history
+      //     gets duplicate rows. The matching segment includes the
+      //     trailing slash so the bare snapshot IRI (which is dropped
+      //     by excludeSubjects anyway) cannot accidentally match.
+      const snapshotIdSegment = `/snapshot/${encodeURIComponent(meta.id)}/`;
+      const [turtle, reportTurtle, snapshotKey] = await Promise.all([
         storeToTurtle(store),
         shaclReportToTurtle(report, { snapshotIRI }),
+        canonicalHash(store, {
+          excludeSubjects: [snapshotIRI],
+          normalizeIris: [{ search: snapshotIdSegment, replaceWith: "/snapshot/__/" }],
+        }),
       ]);
       if (myRun !== runId.current) return;     // a newer run superseded us.
-      setState({ kind: "done", report, turtle, reportTurtle, snapshotIRI });
+      setState({ kind: "done", report, turtle, reportTurtle, snapshotIRI, snapshotKey });
     } catch (e: any) {
       if (myRun !== runId.current) return;
       setState({ kind: "error", message: e?.message ?? "SHACL run failed" });
@@ -118,6 +148,17 @@ export function VerificationPanel({ meta, activities, sweep }: Props) {
               filename={`${slugify(meta.filename || meta.id)}.shacl-report.ttl`}
               content={state.reportTurtle}
             />
+            {delta && (
+              <ExportAuditPdfBtn
+                meta={meta}
+                sweep={sweep!}
+                report={state.report}
+                delta={delta}
+                snapshotIRI={state.snapshotIRI}
+                snapshotKey={state.snapshotKey}
+                filename={`${slugify(meta.filename || meta.id)}.audit.pdf`}
+              />
+            )}
             <button
               onClick={run}
               className="text-[10px] font-mono px-2 py-1 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors"
@@ -150,6 +191,14 @@ export function VerificationPanel({ meta, activities, sweep }: Props) {
           {delta
             ? <DcmaTable report={state.report} delta={delta} />
             : <BucketTable report={state.report} />}
+          {delta && (
+            <SnapshotHistorySection
+              meta={meta}
+              snapshotKey={state.snapshotKey}
+              delta={delta}
+              report={state.report}
+            />
+          )}
           <Footnote report={state.report} snapshotIRI={state.snapshotIRI} />
         </>
       )}
@@ -424,6 +473,67 @@ function Footnote({ report, snapshotIRI }: { report: ShaclReport; snapshotIRI: s
       <span className="text-foreground/80"> sh:SPARQLConstraintComponent</span>) — the SPARQL spec lives in the shape
       stub's turtle comment as the single source of truth.
     </p>
+  );
+}
+
+/** "Export Audit PDF" — lazy-loads @react-pdf/renderer + the AuditReport
+ *  document on first click so the heavy PDF chunk doesn't sit in the
+ *  initial bundle. The data projection (buildAuditData) runs synchronously
+ *  in this component and is passed verbatim to AuditReport — guarantees
+ *  numbers on the PDF match the panel exactly (no recomputation). */
+function ExportAuditPdfBtn({
+  meta, sweep, report, delta, snapshotIRI, snapshotKey, filename,
+}: {
+  meta:        RdfSnapshotMeta;
+  sweep:       SweepResult;
+  report:      ShaclReport;
+  delta:       EngineDelta;
+  snapshotIRI: string;
+  snapshotKey: string;
+  filename:    string;
+}) {
+  const [busy,  setBusy]  = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function onClick() {
+    setBusy(true); setError(null);
+    try {
+      const data = buildAuditData({ meta, sweep, shaclReport: report, delta, snapshotIRI, snapshotKey });
+      const [{ pdf }, { AuditReport }] = await Promise.all([
+        import("@react-pdf/renderer"),
+        import("../lib/verification/pdf/AuditReport"),
+      ]);
+      const blob = await pdf(<AuditReport data={data} />).toBlob();
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    } catch (e: any) {
+      setError(e?.message ?? "PDF export failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col items-end">
+      <button
+        onClick={onClick}
+        disabled={busy}
+        title="Generate signed audit PDF (chain-of-custody anchor in footer)"
+        className="text-[10px] font-mono px-2 py-1 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors flex items-center gap-1 disabled:opacity-50"
+      >
+        {busy
+          ? <Loader2 className="w-3 h-3 animate-spin" />
+          : <Download className="w-3 h-3" />}
+        Audit PDF
+      </button>
+      {error && (
+        <span className="text-[9px] font-mono text-red-300 mt-0.5">{error}</span>
+      )}
+    </div>
   );
 }
 
