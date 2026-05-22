@@ -223,6 +223,19 @@ export const recruiterSequencesTable = pgTable("recruiter_sequences", {
     .default({})
     .notNull(),
   status: text("status").notNull().default("active"), // active|paused|archived
+  // Sovereign144 / Platt calibration of raw score → P(reply). Refit on
+  // demand from historic sent/replied pairs. Null until first calibration.
+  calibrationJson: jsonb("calibration_json").$type<{
+    A: number;
+    B: number;
+    n: number;
+    positives: number;
+    scoreMin: number;
+    scoreMax: number;
+    trustworthy: boolean;
+    trainLogLoss: number;
+    fittedAt: string;
+  } | null>(),
   createdBy: text("created_by").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),

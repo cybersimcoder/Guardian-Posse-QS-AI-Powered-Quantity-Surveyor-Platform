@@ -1187,6 +1187,10 @@ router.get("/recruiter/messages/:id/brief", handle(async (req: Request, res: Res
       source: contact.source,
       headline: enrich.headline ?? null,
       summary: enrich.summary ?? null,
+      // Sovereign144 / LL144 self-reported demographics. May be null on
+      // legacy rows. The drawer edit-mode reads this to prefill the
+      // optional Self-ID form.
+      selfReportedDemographicsJson: (contact as any).selfReportedDemographicsJson ?? null,
     } : null,
     scout: seq ? {
       id: seq.id,

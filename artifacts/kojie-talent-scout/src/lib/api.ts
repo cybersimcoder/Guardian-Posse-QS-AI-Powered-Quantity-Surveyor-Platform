@@ -255,6 +255,7 @@ export interface ProspectBrief {
     source: string | null;
     headline: string | null;
     summary: string | null;
+    selfReportedDemographicsJson: SelfReportedDemographics | null;
   } | null;
   scout: {
     id: number;
@@ -293,12 +294,83 @@ export interface ContactPatch {
   location?: string | null;
   headline?: string | null;
   summary?: string | null;
+  // Sovereign144 / LL144 self-reported demographics. Optional and free-
+  // form so the deploying employer owns the category vocabulary — the
+  // intake form on the prospect drawer offers EEO-1 short codes by
+  // default but accepts whatever the contact wants to record.
+  selfReportedDemographicsJson?: SelfReportedDemographics | null;
+}
+export interface SelfReportedDemographics {
+  sex?: string | null;
+  race?: string | null;
+  ethnicity?: string | null;
+  group_override?: string | null;
+  prefer_not_to_say?: boolean;
 }
 export async function updateContact(contactId: number, patch: ContactPatch): Promise<unknown> {
   return jsonFetch(`recruiting/contacts/${contactId}`, {
     method: "PATCH",
     body: JSON.stringify(patch),
   });
+}
+
+// ── Sovereign144 — bias audit + Platt calibration ──────────────────────────
+export interface BiasAuditGroupCount { n: number; selected: number }
+export interface BiasAuditReport {
+  stage: string;
+  selectionRates: Record<string, number | null>;
+  impact: {
+    referenceGroup: string | null;
+    referenceRate: number | null;
+    worstRatio: number | null;
+    perGroup: Record<string, { ratio: number | null; flagged: boolean; smallSample: boolean }>;
+  };
+  sensitivity: Record<string, { additionalSelectionsToClearFourFifths: number | null; smallSample: boolean }>;
+  averageScore: Record<string, { mean: number | null; n: number }>;
+  fishersExact: { pValue: number | null; note?: string } | null;
+  counts: Record<string, BiasAuditGroupCount>;
+  notes: string[];
+}
+export interface BiasAuditResponse {
+  generatedAt: string;
+  windowDays: number;
+  sequenceId: number | null;
+  cohort: {
+    poolSize: number;
+    contactedSize: number;
+    interviewedSize: number;
+    definition: Record<string, string>;
+  };
+  citations: { ll144: string; uniformGuidelines: string };
+  reports: { contacted: BiasAuditReport; interviewed: BiasAuditReport };
+}
+export async function getBiasAudit(opts: { windowDays?: number; sequenceId?: number | null } = {}): Promise<BiasAuditResponse> {
+  const qs = new URLSearchParams();
+  if (opts.windowDays) qs.set("windowDays", String(opts.windowDays));
+  if (opts.sequenceId != null) qs.set("sequenceId", String(opts.sequenceId));
+  return jsonFetch(`recruiter/bias-audit${qs.toString() ? `?${qs.toString()}` : ""}`);
+}
+
+export interface PlattFit {
+  A: number; B: number; n: number; positives: number;
+  scoreMin: number; scoreMax: number;
+  trustworthy: boolean; trainLogLoss: number | null;
+  fittedAt?: string;
+}
+export interface CalibrationResponse {
+  sequenceId: number;
+  fit: PlattFit | null;
+  curve: Array<{ score: number; p: number }> | null;
+  eligibleSamples: { n: number; positives: number };
+  notes: { source: string; method: string; threshold: string };
+}
+export async function getCalibration(sequenceId: number): Promise<CalibrationResponse> {
+  return jsonFetch(`recruiter/sequences/${sequenceId}/calibration`);
+}
+export async function runCalibrate(sequenceId: number): Promise<CalibrationResponse & {
+  sampleProbe: { at50: number; at100: number; at150: number };
+}> {
+  return jsonFetch(`recruiter/sequences/${sequenceId}/calibrate`, { method: "POST", body: "{}" });
 }
 
 export interface RevealEmailsResult {

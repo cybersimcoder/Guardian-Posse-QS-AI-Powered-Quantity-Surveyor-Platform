@@ -696,14 +696,44 @@ router.post("/recruiting/contacts", async (req, res) => {
   }
 });
 
+// Explicit allowlist of patchable columns. Previously this was a spread of
+// `req.body` minus ownerEmail — that meant a malicious client could rewrite
+// any column on the row (enrichment provenance, scores, audit fields). We
+// now name every patchable field explicitly. selfReportedDemographicsJson
+// is included for the Sovereign144 LL144 self-ID intake on the prospect
+// drawer. Adding new patchable columns requires a deliberate edit here.
+const CONTACT_PATCH_ALLOWLIST = new Set([
+  "fullName", "firstName", "lastName",
+  "title", "email", "emailConfidence",
+  "linkedinUrl", "companyName", "location",
+  "headline", "summary",
+  "selfReportedDemographicsJson",
+]);
+
 router.patch("/recruiting/contacts/:id", async (req, res) => {
   try {
     const owner = ownerOf(req);
     if (!owner) return res.status(401).json({ error: "auth_required" });
     const id = Number(req.params.id);
     if (!id) return res.status(400).json({ error: "invalid_id" });
-    // Strip any attempt to reassign owner via patch
-    const { ownerEmail: _ignore, ...patch } = req.body || {};
+    const body = (req.body && typeof req.body === "object") ? req.body : {};
+    const patch: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(body)) {
+      if (CONTACT_PATCH_ALLOWLIST.has(k)) patch[k] = v;
+    }
+    // Lightweight shape validation for the demographics blob — we accept
+    // any object (LL144 leaves the vocabulary to the deploying employer)
+    // but never accept a non-object, since the audit math reads optional
+    // fields and would silently treat a string as "prefer_not_to_say".
+    if ("selfReportedDemographicsJson" in patch) {
+      const d = patch.selfReportedDemographicsJson;
+      if (d !== null && (typeof d !== "object" || Array.isArray(d))) {
+        return res.status(400).json({ error: "demographics_must_be_object_or_null" });
+      }
+    }
+    if (Object.keys(patch).length === 0) {
+      return res.status(400).json({ error: "no_patchable_fields" });
+    }
     const [row] = await db.update(recruitingContactsTable)
       .set({ ...patch, updatedAt: new Date() })
       .where(and(

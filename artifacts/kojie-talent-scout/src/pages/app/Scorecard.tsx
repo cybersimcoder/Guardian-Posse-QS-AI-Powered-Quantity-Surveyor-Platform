@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
-import { listMessages, listScouts, listScoutRuns, type ScoutMessage, type Scout, type ScoutRun } from "@/lib/api";
-import { Mail, GitBranch, Users, Briefcase, CheckCircle2, Clock, Calculator, ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
+import { listMessages, listScouts, listScoutRuns, getBiasAudit, getCalibration, runCalibrate, type ScoutMessage, type Scout, type ScoutRun } from "@/lib/api";
+import { Mail, GitBranch, Users, Briefcase, CheckCircle2, Clock, Calculator, ArrowUp, ArrowDown, ArrowUpDown, Scale, Activity, Loader2 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -34,6 +36,7 @@ import { Link, useLocation } from "wouter";
 
 type PipelineRow = {
   id: number | string;
+  contactId?: number | null;
   stage?: string;
   contactName?: string | null;
   contactTitle?: string | null;
@@ -218,16 +221,75 @@ export default function Scorecard() {
   // requirement that outreach be actively managed and refreshed, not allowed to
   // go dormant. Stuck candidates that are neither hired nor closed are an audit
   // signal. We list them so the recruiter can decide: nudge, qualify, or close.
+  // Latest message per contactId — used to derive a root cause for each
+  // stuck candidate. Messages are already loaded; we just index them
+  // newest-first by createdAt and pick the first hit per contact.
+  const latestMsgByContact = useMemo(() => {
+    const byContact = new Map<number, ScoutMessage>();
+    const sorted = [...messages].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    for (const m of sorted) {
+      if (!byContact.has(m.contactId)) byContact.set(m.contactId, m);
+    }
+    return byContact;
+  }, [messages]);
+
+  // Derive a short, operator-actionable root cause from the latest message.
+  // Order of checks matches what a recruiter would look at first:
+  //   1. Missing must-qualifications (the must-gate fired — never even sent).
+  //   2. Bounced / failed delivery (email is bad).
+  //   3. No email on file (couldn't send at all).
+  //   4. Sent but no reply (the most common case — just needs a nudge).
+  //   5. Reply triaged "not interested" / "out of office" / etc.
+  function stuckReason(p: PipelineRow, msg: ScoutMessage | undefined): { label: string; tone: "info" | "warn" | "bad" } {
+    if (msg?.missingMustsJson && msg.missingMustsJson.length > 0) {
+      const noun = msg.missingMustsJson[0].outputNoun || "must qualification";
+      const extra = msg.missingMustsJson.length > 1 ? ` (+${msg.missingMustsJson.length - 1})` : "";
+      return { label: `must-gate: ${noun}${extra}`, tone: "bad" };
+    }
+    if (msg?.status === "bounced" || msg?.status === "failed") {
+      return { label: `email ${msg.status}`, tone: "bad" };
+    }
+    if (!p.contactEmail) {
+      return { label: "no email on file", tone: "warn" };
+    }
+    if (msg?.intentLabel === "not_interested") return { label: "reply: not interested", tone: "bad" };
+    if (msg?.intentLabel === "out_of_office") return { label: "reply: OOO", tone: "warn" };
+    if (msg?.intentLabel === "referral")      return { label: "reply: referral", tone: "info" };
+    if (msg?.status === "sent" || msg?.status === "approved")     return { label: "sent · no reply", tone: "warn" };
+    if (msg?.status === "draft")              return { label: "draft pending approval", tone: "warn" };
+    if (!msg)                                  return { label: "never contacted", tone: "warn" };
+    return { label: msg.status, tone: "info" };
+  }
+
   const stuck = useMemo(() => {
     return pipeline
       .map((p) => {
         const lastTouch = p.updatedAt || p.lastActivityAt || p.createdAt;
         const d = daysSince(lastTouch);
-        return { ...p, daysIdle: d ?? 0 };
+        // p.id is the pipeline row id (NOT contact id). Messages are keyed by
+        // contactId — use that. Architect-flagged: previously this used p.id
+        // and silently mis-attributed every root cause.
+        const contactIdNum = typeof p.contactId === "number"
+          ? p.contactId
+          : Number(p.contactId);
+        const msg = Number.isFinite(contactIdNum) ? latestMsgByContact.get(contactIdNum) : undefined;
+        const reason = stuckReason(p, msg);
+        return { ...p, daysIdle: d ?? 0, reason };
       })
       .filter((p) => p.stage !== "hired" && p.stage !== "rejected" && p.daysIdle >= STUCK_THRESHOLD_DAYS)
       .sort((a, b) => b.daysIdle - a.daysIdle);
-  }, [pipeline]);
+  }, [pipeline, latestMsgByContact]);
+
+  // ── Sovereign144 · LL144 bias audit ─────────────────────────────────────
+  // Per-scout (or org-wide) selection-rate report from the server's
+  // biasAudit service. Fetched lazily — only when the panel is mounted —
+  // and refetched when the user changes the scope.
+  const [biasScope, setBiasScope] = useState<"all" | number>("all");
+  const biasAuditQ = useQuery({
+    queryKey: ["bias-audit", biasScope],
+    queryFn: () => getBiasAudit({ windowDays: 90, sequenceId: biasScope === "all" ? null : biasScope }),
+    staleTime: 60_000,
+  });
 
   // ── Per-scout performance — simple, no philosophy ─────────────────────────
   // Sort key + direction live in component state so column headers can
@@ -444,6 +506,7 @@ export default function Scorecard() {
                     <th className="py-2 pr-3">Candidate</th>
                     <th className="py-2 pr-3 hidden md:table-cell">Title</th>
                     <th className="py-2 pr-3">Stage</th>
+                    <th className="py-2 pr-3">Root cause</th>
                     <th className="py-2 pr-3 text-right">Days idle</th>
                     <th className="py-2 pr-3 text-right">Flag</th>
                   </tr>
@@ -451,6 +514,10 @@ export default function Scorecard() {
                 <tbody>
                   {stuck.slice(0, 50).map((p) => {
                     const overSHRM = p.daysIdle > SHRM_MEDIAN_TIME_TO_FILL_DAYS;
+                    const reasonClass =
+                      p.reason.tone === "bad"  ? "border-destructive/40 bg-destructive/10 text-destructive" :
+                      p.reason.tone === "warn" ? "border-amber-500/30 bg-amber-500/10 text-amber-400" :
+                                                 "border-border bg-muted/30 text-muted-foreground";
                     return (
                       <tr key={String(p.id)} className="border-b border-border/40 last:border-0">
                         <td className="py-2 pr-3 font-medium truncate max-w-[220px]" title={p.contactName || ""}>
@@ -460,6 +527,11 @@ export default function Scorecard() {
                           {p.contactTitle || "—"}
                         </td>
                         <td className="py-2 pr-3 font-mono text-xs">{p.stage}</td>
+                        <td className="py-2 pr-3">
+                          <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${reasonClass}`}>
+                            {p.reason.label}
+                          </span>
+                        </td>
                         <td className="py-2 pr-3 text-right font-mono">{p.daysIdle}</td>
                         <td className="py-2 pr-3 text-right">
                           <span className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded border ${
@@ -482,7 +554,18 @@ export default function Scorecard() {
           )}
         </Card>
 
-        {/* ── 5. Per-scout performance ────────────────────────────────────── */}
+        {/* ── 5. Sovereign144 · LL144 bias audit ─────────────────────────── */}
+        <BiasAuditCard
+          scope={biasScope}
+          onScope={setBiasScope}
+          sequences={sequences}
+          query={biasAuditQ}
+        />
+
+        {/* ── 6. Score calibration (Platt) ───────────────────────────────── */}
+        <CalibrationCard sequences={sequences} />
+
+        {/* ── 7. Per-scout performance ────────────────────────────────────── */}
         <Card className="p-6 bg-card border-border">
           <div className="flex items-center gap-2 mb-3">
             <Users className="w-4 h-4 text-primary" />
@@ -565,7 +648,8 @@ export default function Scorecard() {
             <li>Reply-rate target <strong>10%</strong>: LinkedIn Talent Solutions, <em>Global Talent Trends 2024</em> cold-InMail median.</li>
             <li>Verified-email target <strong>85%</strong>: operational deliverability floor used by Hunter/Apollo. Below it, bounce rates rise and CAN-SPAM <span className="font-mono">15 USC §7704</span> unsubscribe handling gets harder — not a statutory threshold, a practical one.</li>
             <li>Compliance-clock flag at <strong>{STUCK_THRESHOLD_DAYS}d</strong> idle and escalation at <strong>{SHRM_MEDIAN_TIME_TO_FILL_DAYS}d</strong> (SHRM median) are operational thresholds; OFCCP <span className="font-mono">41 CFR 60-2.17(d)</span> requires good-faith effort but does not codify a specific per-stage day count.</li>
-            <li>EEOC 4/5ths-rule adverse-impact analysis is <strong>not computed</strong> — we don't collect candidate demographics. For an AAP-ready report, export the pipeline and run a separate demographic audit.</li>
+            <li>EEOC 4/5ths-rule adverse-impact analysis is computed from candidate Self-ID (voluntary, set in the Inbox prospect drawer). Groups with fewer than 30 cohort members are flagged "small sample" and excluded from the worst-ratio impact flag. Fisher's exact p-value reported when both classes are present in a 2×2 collapse vs the majority group.</li>
+            <li>Per-scout Platt calibration (Platt 1999 §2.2 smoothed MLE) fits P(reply | raw score) from historical sent/replied pairs. Requires n ≥ 20 sent AND ≥ 3 replies; otherwise the panel reports "not enough data" and the predictor falls back to the empirical positive rate.</li>
           </ul>
         </Card>
       </div>
@@ -601,6 +685,263 @@ function SortHeader<K extends string>({
         <Icon className={`w-3 h-3 ${active ? "opacity-100" : "opacity-40"}`} />
       </button>
     </th>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  BiasAuditCard — Sovereign144 / LL144 selection-rate report.
+//
+//  Renders the 4/5ths-rule impact ratios per demographic group at two
+//  funnel stages (contacted and interviewed). Worst-ratio + per-group
+//  flag come straight from the server; we don't recompute the math
+//  here. We DO surface Fisher's exact p when present, and "small sample"
+//  pills for groups below the threshold so the operator never reads a
+//  flagged ratio without seeing the n it was computed from.
+// ─────────────────────────────────────────────────────────────────────────────
+function BiasAuditCard({ scope, onScope, sequences, query }: {
+  scope: "all" | number;
+  onScope: (s: "all" | number) => void;
+  sequences: Scout[];
+  query: ReturnType<typeof useQuery<import("@/lib/api").BiasAuditResponse>>;
+}) {
+  const data = query.data;
+  return (
+    <Card className="p-6 bg-card border-border">
+      <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
+        <div className="flex items-center gap-2">
+          <Scale className="w-4 h-4 text-primary" />
+          <h2 className="font-display font-bold">LL144 bias audit · 4/5ths-rule selection ratios</h2>
+        </div>
+        <div className="flex items-center gap-2">
+          <Label htmlFor="bias-scope" className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Scope</Label>
+          <select
+            id="bias-scope"
+            className="h-8 px-2 rounded-md border border-border bg-background text-sm font-mono"
+            value={scope === "all" ? "all" : String(scope)}
+            onChange={(e) => onScope(e.target.value === "all" ? "all" : Number(e.target.value))}
+          >
+            <option value="all">All scouts</option>
+            {sequences.map((s) => (
+              <option key={s.id} value={s.id}>{s.name || s.roleTitle || `Scout ${s.id}`}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground mb-4">
+        90-day window. Selection rate = (advanced to next stage) ÷ (eligible in this stage). Impact ratio compares each group to the
+        highest-rate group; ratios below 0.80 trigger the EEOC 4/5ths flag (29 CFR §1607.4(D)). Self-ID is voluntary — recorded in
+        the Inbox prospect drawer.
+      </p>
+      {query.isLoading && (
+        <div className="text-sm text-muted-foreground italic flex items-center gap-2">
+          <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading audit…
+        </div>
+      )}
+      {query.error && (
+        <div className="text-sm text-destructive font-mono">Audit failed: {(query.error as Error).message}</div>
+      )}
+      {data && (
+        <div className="space-y-4">
+          <div className="text-[11px] font-mono text-muted-foreground">
+            cohort · pool {data.cohort.poolSize} · contacted {data.cohort.contactedSize} · interviewed {data.cohort.interviewedSize}
+            {" · "}generated {new Date(data.generatedAt).toLocaleString()}
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <BiasStagePanel stage="Pool → Contacted" report={data.reports.contacted} />
+            <BiasStagePanel stage="Contacted → Interviewed" report={data.reports.interviewed} />
+          </div>
+          <div className="text-[10px] font-mono text-muted-foreground/80 leading-snug">
+            cite: {data.citations.ll144} · {data.citations.uniformGuidelines}
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function BiasStagePanel({ stage, report }: { stage: string; report: import("@/lib/api").BiasAuditReport }) {
+  const groups = Object.keys(report.counts);
+  const ref = report.impact.referenceGroup;
+  return (
+    <div className="border border-border rounded-md p-3 bg-background/40">
+      <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">{stage}</div>
+      {groups.length === 0 ? (
+        <p className="text-xs text-muted-foreground italic">No demographic data in cohort.</p>
+      ) : (
+        <table className="w-full text-xs">
+          <thead>
+            <tr className="text-left text-[10px] font-mono uppercase tracking-widest text-muted-foreground border-b border-border/60">
+              <th className="py-1 pr-2">Group</th>
+              <th className="py-1 pr-2 text-right">n</th>
+              <th className="py-1 pr-2 text-right">selected</th>
+              <th className="py-1 pr-2 text-right">rate</th>
+              <th className="py-1 pr-2 text-right">ratio vs ref</th>
+              <th className="py-1 pr-2 text-right">flag</th>
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map((g) => {
+              const c = report.counts[g];
+              const rate = report.selectionRates[g];
+              const ig = report.impact.perGroup[g];
+              const isRef = g === ref;
+              return (
+                <tr key={g} className="border-b border-border/30 last:border-0">
+                  <td className="py-1 pr-2 font-mono">
+                    {g}{isRef && <span className="ml-1 text-[9px] text-primary">REF</span>}
+                  </td>
+                  <td className="py-1 pr-2 text-right font-mono">{c.n}</td>
+                  <td className="py-1 pr-2 text-right font-mono">{c.selected}</td>
+                  <td className="py-1 pr-2 text-right font-mono">{rate === null ? "—" : `${(rate * 100).toFixed(1)}%`}</td>
+                  <td className="py-1 pr-2 text-right font-mono">{ig?.ratio === null || ig?.ratio === undefined ? "—" : ig.ratio.toFixed(2)}</td>
+                  <td className="py-1 pr-2 text-right">
+                    {ig?.smallSample ? (
+                      <span className="text-[9px] font-mono px-1 py-0.5 rounded border border-muted-foreground/30 text-muted-foreground">small n</span>
+                    ) : ig?.flagged ? (
+                      <span className="text-[9px] font-mono px-1 py-0.5 rounded border border-destructive/40 bg-destructive/10 text-destructive">&lt; 0.80</span>
+                    ) : isRef ? (
+                      <span className="text-[9px] font-mono text-muted-foreground">—</span>
+                    ) : (
+                      <span className="text-[9px] font-mono px-1 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">ok</span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+      <div className="text-[10px] font-mono text-muted-foreground mt-2 leading-snug">
+        worst ratio: <span className="text-foreground">{report.impact.worstRatio === null ? "—" : report.impact.worstRatio.toFixed(2)}</span>
+        {report.fishersExact && report.fishersExact.pValue !== null && (
+          <> · Fisher's exact p = <span className="text-foreground">{report.fishersExact.pValue.toFixed(4)}</span></>
+        )}
+        {report.fishersExact?.note && <> · <span className="italic">{report.fishersExact.note}</span></>}
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  CalibrationCard — Platt score → P(reply) per scout.
+// ─────────────────────────────────────────────────────────────────────────────
+function CalibrationCard({ sequences }: { sequences: Scout[] }) {
+  const [seqId, setSeqId] = useState<number | null>(sequences[0]?.id ?? null);
+  useEffect(() => { if (seqId === null && sequences[0]) setSeqId(sequences[0].id); }, [sequences, seqId]);
+  const qc = useQueryClient();
+  const calQ = useQuery({
+    queryKey: ["calibration", seqId],
+    queryFn: () => getCalibration(seqId!),
+    enabled: seqId !== null,
+    staleTime: 60_000,
+  });
+  const refit = useMutation({
+    mutationFn: () => runCalibrate(seqId!),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["calibration", seqId] }); },
+  });
+  const fit = calQ.data?.fit;
+  const eligible = calQ.data?.eligibleSamples;
+  return (
+    <Card className="p-6 bg-card border-border">
+      <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
+        <div className="flex items-center gap-2">
+          <Activity className="w-4 h-4 text-primary" />
+          <h2 className="font-display font-bold">Score calibration · P(reply | raw score)</h2>
+        </div>
+        <div className="flex items-center gap-2">
+          <Label htmlFor="cal-scope" className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Scout</Label>
+          <select
+            id="cal-scope"
+            className="h-8 px-2 rounded-md border border-border bg-background text-sm font-mono max-w-[280px] truncate"
+            value={seqId ?? ""}
+            onChange={(e) => setSeqId(Number(e.target.value))}
+          >
+            {sequences.map((s) => (
+              <option key={s.id} value={s.id}>{s.name || s.roleTitle || `Scout ${s.id}`}</option>
+            ))}
+          </select>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={seqId === null || refit.isPending}
+            onClick={() => refit.mutate()}
+          >
+            {refit.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Refit"}
+          </Button>
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground mb-3">
+        Platt scaling (Platt 1999 §2.2) fits σ(A·x + B) from historical sent vs replied. The raw score is a ranking signal —
+        this turns it into a probability the inbox and Little's-Law math can consume directly.
+      </p>
+      {calQ.isLoading && (
+        <div className="text-sm text-muted-foreground italic flex items-center gap-2">
+          <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading…
+        </div>
+      )}
+      {calQ.error && (
+        <div className="text-sm text-destructive font-mono">Load failed: {(calQ.error as Error).message}</div>
+      )}
+      {calQ.data && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="border border-border rounded-md p-3 bg-background/40">
+            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Sample</div>
+            <div className="font-mono text-sm">
+              {eligible?.n ?? 0} sent · {eligible?.positives ?? 0} replies
+            </div>
+            <div className="text-[10px] font-mono text-muted-foreground mt-1">
+              empirical rate {eligible && eligible.n > 0 ? `${((eligible.positives / eligible.n) * 100).toFixed(1)}%` : "—"}
+            </div>
+          </div>
+          <div className="border border-border rounded-md p-3 bg-background/40">
+            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Fit</div>
+            {!fit ? (
+              <div className="text-sm text-muted-foreground italic">Not yet calibrated — press <strong>Refit</strong>.</div>
+            ) : (
+              <>
+                <div className="font-mono text-sm">A = {fit.A.toFixed(4)}, B = {fit.B.toFixed(3)}</div>
+                <div className="text-[10px] font-mono text-muted-foreground mt-1">
+                  {fit.trustworthy ? (
+                    <span className="text-emerald-400">trustworthy</span>
+                  ) : (
+                    <span className="text-amber-400">low-confidence (n &lt; 20 or replies &lt; 3)</span>
+                  )}
+                  {fit.fittedAt && <> · {new Date(fit.fittedAt).toLocaleString()}</>}
+                </div>
+              </>
+            )}
+          </div>
+          <div className="border border-border rounded-md p-3 bg-background/40">
+            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Worked example</div>
+            {!fit ? (
+              <div className="text-sm text-muted-foreground italic">—</div>
+            ) : (
+              <CalibrationProbes fit={fit} />
+            )}
+          </div>
+        </div>
+      )}
+      {refit.error && (
+        <div className="text-xs text-destructive font-mono mt-2">Refit failed: {(refit.error as Error).message}</div>
+      )}
+    </Card>
+  );
+}
+
+function CalibrationProbes({ fit }: { fit: import("@/lib/api").PlattFit }) {
+  // Mirror server-side stable sigmoid so the worked example stays accurate
+  // even when fit.A·score blows up at the extremes of the observed range.
+  const sigmoid = (z: number) => z >= 0 ? 1 / (1 + Math.exp(-z)) : Math.exp(z) / (1 + Math.exp(z));
+  const probe = (x: number) => sigmoid(fit.A * x + fit.B);
+  const lo = fit.scoreMin;
+  const mid = (fit.scoreMin + fit.scoreMax) / 2;
+  const hi = fit.scoreMax;
+  return (
+    <div className="font-mono text-xs space-y-0.5">
+      <div>score {lo.toFixed(1)} → <span className="text-foreground">{(probe(lo) * 100).toFixed(1)}%</span></div>
+      <div>score {mid.toFixed(1)} → <span className="text-foreground">{(probe(mid) * 100).toFixed(1)}%</span></div>
+      <div>score {hi.toFixed(1)} → <span className="text-foreground">{(probe(hi) * 100).toFixed(1)}%</span></div>
+    </div>
   );
 }
 

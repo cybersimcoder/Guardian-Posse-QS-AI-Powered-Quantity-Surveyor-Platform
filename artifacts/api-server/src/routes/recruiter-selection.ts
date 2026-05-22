@@ -23,8 +23,9 @@ import {
   recruitingContactsTable,
   recruitingPipelineTable,
 } from "@workspace/db";
-import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { generateAuditReport, type GroupKey, type GroupCount } from "../services/biasAudit.js";
+import { fitPlatt, plattCurve, plattPredict, type CalibrationSample } from "../services/plattCalibration.js";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import {
   computeForcedChoiceWeights,
@@ -815,6 +816,104 @@ function bucketDemographic(raw: unknown): GroupKey {
   if (sex) return sex;
   return "prefer_not_to_say";
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Platt calibration — score → P(reply) per scout.
+//
+//  GET  /recruiter/sequences/:id/calibration  — return current fit + curve.
+//  POST /recruiter/sequences/:id/calibrate    — refit from historic data.
+//
+//  Source of truth for (score, outcome) pairs: recruiter_messages rows
+//  where the AEDT actually *sent* a draft to the candidate. We exclude
+//  status='draft' (never sent), 'rejected' (must-gate fail, the model
+//  never had a chance to be tested), and 'failed'/'bounced' (delivery
+//  failure unrelated to candidate fit). Outcome = (status === 'replied').
+//  Score = recruiter_messages.candidate_score / 100 (the table stores
+//  the score *100 as an integer per the schema comment).
+// ─────────────────────────────────────────────────────────────────────────────
+
+async function loadCalibrationSamples(sequenceId: number): Promise<CalibrationSample[]> {
+  // Exclude follow-up messages (followupOfId IS NOT NULL). Architect-flagged:
+  // a follow-up copies the parent's candidate_score and shares a candidate
+  // with the parent row, so counting both double-counts the outcome and
+  // biases the curve toward non-reply (typical follow-up behavior). One
+  // sample per candidate-contact per sequence — keep only the originating
+  // message (followup_of_id IS NULL).
+  const rows = await db
+    .select({
+      score: recruiterMessagesTable.candidateScore,
+      status: recruiterMessagesTable.status,
+    })
+    .from(recruiterMessagesTable)
+    .where(and(
+      eq(recruiterMessagesTable.sequenceId, sequenceId),
+      inArray(recruiterMessagesTable.status, ["sent", "replied"]),
+      isNull(recruiterMessagesTable.followupOfId),
+    ));
+  const out: CalibrationSample[] = [];
+  for (const r of rows) {
+    // Skip rows where the score wasn't persisted at draft time — those
+    // are pre-feature historical rows and would skew the fit toward 0.
+    if (r.score === null || r.score === undefined) continue;
+    out.push({ score: r.score / 100, replied: r.status === "replied" });
+  }
+  return out;
+}
+
+router.get("/recruiter/sequences/:id/calibration", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  if (!(await sequenceExists(id))) { res.status(404).json({ error: "sequence_not_found" }); return; }
+  const [row] = await db
+    .select({ calibrationJson: (recruiterSequencesTable as any).calibrationJson })
+    .from(recruiterSequencesTable)
+    .where(eq(recruiterSequencesTable.id, id))
+    .limit(1);
+  const fit = row?.calibrationJson ?? null;
+  // Always include the eligible sample count so the UI can say
+  // "47 sent · 6 replies — refit available" even before first calibration.
+  const samples = await loadCalibrationSamples(id);
+  const positives = samples.filter((s) => s.replied).length;
+  res.json({
+    sequenceId: id,
+    fit,
+    curve: fit && fit.A !== undefined ? plattCurve(fit as any, 25) : null,
+    eligibleSamples: { n: samples.length, positives },
+    notes: {
+      source: "recruiter_messages where status in (sent, replied) AND candidate_score IS NOT NULL",
+      method: "Platt 1999 §2.2 smoothed MLE, Newton's method",
+      threshold: "fit marked trustworthy when n >= 20 AND positives >= 3 AND both classes present",
+    },
+  });
+}));
+
+router.post("/recruiter/sequences/:id/calibrate", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  if (!(await sequenceExists(id))) { res.status(404).json({ error: "sequence_not_found" }); return; }
+  const samples = await loadCalibrationSamples(id);
+  const fit = fitPlatt(samples);
+  const stamped = { ...fit, fittedAt: new Date().toISOString() };
+  await db.update(recruiterSequencesTable)
+    .set({ calibrationJson: stamped as any, updatedAt: new Date() } as any)
+    .where(eq(recruiterSequencesTable.id, id));
+  audit({
+    action: "recruiter.calibration.fit", actor: actor(req),
+    sequenceId: id, n: fit.n, positives: fit.positives,
+    trustworthy: fit.trustworthy, A: fit.A, B: fit.B,
+  });
+  res.json({
+    sequenceId: id,
+    fit: stamped,
+    curve: plattCurve(fit, 25),
+    sampleProbe: {
+      // Worked example for the operator — what does a score of 50 / 100 / 150 mean?
+      at50: plattPredict(fit, 50),
+      at100: plattPredict(fit, 100),
+      at150: plattPredict(fit, 150),
+    },
+  });
+}));
 
 router.get("/recruiter/bias-audit", handle(async (req, res) => {
   const windowDays = Math.max(1, Math.min(3650, Number(req.query.windowDays ?? 365)));

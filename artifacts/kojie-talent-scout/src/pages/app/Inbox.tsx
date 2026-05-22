@@ -318,6 +318,7 @@ function ProspectDetailDialog({
       companyName: data.contact.companyName,
       location: data.contact.location,
       headline: data.contact.headline,
+      selfReportedDemographicsJson: data.contact.selfReportedDemographicsJson ?? null,
     });
     setEditContact(false);
   }, [data?.contact?.id]);
@@ -458,6 +459,87 @@ function ProspectDetailDialog({
                       onChange={(e) => setContactForm((f) => ({ ...f, headline: e.target.value || null }))}
                     />
                   </div>
+                  {/* ── Sovereign144 / LL144 Self-ID ─────────────────────────────────
+                      Optional, candidate-self-reported demographics. We store
+                      free-form strings so the deploying employer owns the
+                      category vocabulary; defaults below follow EEO-1 short
+                      codes for convenience. Marked clearly as voluntary —
+                      LL144 §5-301 reporting and 4/5ths-rule adverse-impact
+                      analysis both depend on this data, but recording it is
+                      always the candidate's choice. */}
+                  <div className="rounded-md border border-border/60 bg-background/40 p-3 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                        Self-ID (voluntary)
+                      </div>
+                      <label className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground cursor-pointer">
+                        <input
+                          type="checkbox"
+                          className="rounded border-border"
+                          checked={!!contactForm.selfReportedDemographicsJson?.prefer_not_to_say}
+                          onChange={(e) => setContactForm((f) => ({
+                            ...f,
+                            selfReportedDemographicsJson: {
+                              ...(f.selfReportedDemographicsJson || {}),
+                              prefer_not_to_say: e.target.checked,
+                              ...(e.target.checked ? { sex: null, race: null, ethnicity: null } : {}),
+                            },
+                          }))}
+                        />
+                        Prefer not to say
+                      </label>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Sex</Label>
+                        <Input
+                          disabled={!!contactForm.selfReportedDemographicsJson?.prefer_not_to_say}
+                          placeholder="M / F / X"
+                          value={contactForm.selfReportedDemographicsJson?.sex ?? ""}
+                          onChange={(e) => setContactForm((f) => ({
+                            ...f,
+                            selfReportedDemographicsJson: {
+                              ...(f.selfReportedDemographicsJson || {}),
+                              sex: e.target.value || null,
+                            },
+                          }))}
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Race</Label>
+                        <Input
+                          disabled={!!contactForm.selfReportedDemographicsJson?.prefer_not_to_say}
+                          placeholder="EEO-1 code"
+                          value={contactForm.selfReportedDemographicsJson?.race ?? ""}
+                          onChange={(e) => setContactForm((f) => ({
+                            ...f,
+                            selfReportedDemographicsJson: {
+                              ...(f.selfReportedDemographicsJson || {}),
+                              race: e.target.value || null,
+                            },
+                          }))}
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Ethnicity</Label>
+                        <Input
+                          disabled={!!contactForm.selfReportedDemographicsJson?.prefer_not_to_say}
+                          placeholder="Hisp. / Non-Hisp."
+                          value={contactForm.selfReportedDemographicsJson?.ethnicity ?? ""}
+                          onChange={(e) => setContactForm((f) => ({
+                            ...f,
+                            selfReportedDemographicsJson: {
+                              ...(f.selfReportedDemographicsJson || {}),
+                              ethnicity: e.target.value || null,
+                            },
+                          }))}
+                        />
+                      </div>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground italic leading-snug">
+                      Used only for LL144 §5-301 reports and 4/5ths-rule adverse-impact analysis. Never sent to the candidate; never used in scoring.
+                    </p>
+                  </div>
                   <div className="flex items-center justify-end gap-2 pt-1">
                     <Button
                       size="sm" variant="ghost" className="gap-1.5"
@@ -475,6 +557,7 @@ function ProspectDetailDialog({
                             companyName: data.contact.companyName,
                             location: data.contact.location,
                             headline: data.contact.headline,
+                            selfReportedDemographicsJson: data.contact.selfReportedDemographicsJson ?? null,
                           });
                         }
                         setEditContact(false);

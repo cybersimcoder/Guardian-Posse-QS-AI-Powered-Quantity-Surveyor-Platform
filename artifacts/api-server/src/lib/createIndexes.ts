@@ -315,6 +315,12 @@ const INDEXES: { name: string; ddl: string }[] = [
   // the deploying employer, not us, owns the category vocabulary. Reading
   // routes treat missing/empty as "prefer_not_to_say" for audit math.
   { name: "recruiting_contacts_demographics_col", ddl: "ALTER TABLE recruiting_contacts ADD COLUMN IF NOT EXISTS self_reported_demographics_json JSONB" },
+  // Sovereign144 / Platt calibration coefficients per scout. Shape:
+  // { A: number, B: number, n: number, positives: number, scoreMin: number,
+  //   scoreMax: number, trustworthy: boolean, trainLogLoss: number,
+  //   fittedAt: ISO8601 }. Computed by services/plattCalibration.ts and
+  // refit on demand via POST /api/recruiter/sequences/:id/calibrate.
+  { name: "recruiter_sequences_calibration_col", ddl: "ALTER TABLE recruiter_sequences ADD COLUMN IF NOT EXISTS calibration_json JSONB" },
 ];
 
 export async function createIndexes(): Promise<void> {
