@@ -757,10 +757,103 @@ router.post("/recruiting/jobs/aggregate", async (req, res) => {
           postedAt: postedAt && !isNaN(postedAt.getTime()) ? postedAt : null,
         };
       });
+    } else if (source === "adzuna") {
+      // Adzuna — job-board aggregator with country-scoped endpoints. Auth =
+      // query params `app_id` + `app_key`. boardToken = the search keyword
+      // (optionally "keyword | location" to scope to a city/region). We pin
+      // country=us as the default; operators searching UK/AU/etc. can pass
+      // boardToken="keyword|location|country" in the future. results_per_page
+      // capped at 50 (Adzuna's hard limit).
+      const appId = process.env.ADZUNA_APP_ID ?? "";
+      const appKey = process.env.ADZUNA_API_KEY ?? "";
+      if (!appId || !appKey) {
+        return res.status(503).json({
+          error: "adzuna_unconfigured",
+          detail: "ADZUNA_APP_ID and ADZUNA_API_KEY must both be set. Register at https://developer.adzuna.com.",
+        });
+      }
+      const raw = String(boardToken).trim().replace(/\s+/g, " ");
+      if (!raw) {
+        return res.status(400).json({
+          error: "adzuna_empty_query",
+          detail: 'Provide a search query (e.g. "decommissioning engineer" or "criticality safety | Hanford").',
+        });
+      }
+      // Split on "|" into exactly 3 positional slots: keyword | location |
+      // country. Empty slots are preserved (so "kw||gb" correctly means
+      // UK-wide), country defaults to "us". Canonical boardToken is ALWAYS
+      // "keyword|location|country" so equivalent queries collapse to one
+      // cache key for stale-reconcile (e.g. "kw|loc" and "kw|loc|us" hash
+      // identically).
+      const slots = raw.split("|").map((s) => s.trim());
+      const keyword = (slots[0] ?? "").toLowerCase();
+      const where = slots[1] ?? "";
+      const country = (slots[2] ?? "us").toLowerCase() || "us";
+      if (!keyword) {
+        return res.status(400).json({
+          error: "adzuna_empty_query",
+          detail: 'Provide a search query (e.g. "decommissioning engineer" or "criticality safety | Hanford").',
+        });
+      }
+      if (!/^[a-z]{2}$/.test(country)) {
+        return res.status(400).json({
+          error: "adzuna_bad_country",
+          detail: 'Country code must be 2 letters (e.g. "us", "gb", "au", "ca").',
+        });
+      }
+      boardToken = `${keyword}|${where}|${country}`;
+      const qs = new URLSearchParams({
+        app_id: appId,
+        app_key: appKey,
+        results_per_page: "50",
+        what: keyword,
+        "content-type": "application/json",
+      });
+      if (where) qs.set("where", where);
+      const r = await fetchWithRetry(
+        `https://api.adzuna.com/v1/api/jobs/${encodeURIComponent(country)}/search/1?${qs.toString()}`,
+        { headers: { Accept: "application/json" } },
+        "adzuna",
+      );
+      if (!r.ok) {
+        // Never echo Adzuna's raw response body — the request URL embeds
+        // ADZUNA_APP_ID + ADZUNA_API_KEY as query params and the body can
+        // reflect them back. Sanitize.
+        const detail =
+          r.status === 401 || r.status === 403
+            ? "ADZUNA_APP_ID/ADZUNA_API_KEY rejected. Verify both at https://developer.adzuna.com and re-save the secrets."
+            : r.status === 429
+              ? "Adzuna rate limit hit — slow down and retry shortly."
+              : `Adzuna returned HTTP ${r.status}. Retry shortly; if persistent, the API may be down.`;
+        return res.status(502).json({ error: `adzuna_error_${r.status}`, detail });
+      }
+      const j: any = await r.json();
+      const items: any[] = Array.isArray(j?.results) ? j.results : [];
+      normalized = items.map((it: any): NormalizedJob => {
+        const postedAt = typeof it.created === "string" ? new Date(it.created) : null;
+        return {
+          // Adzuna `id` is numeric & stable.
+          externalId: String(it.id ?? it.redirect_url ?? `${it.title}|${it.company?.display_name}|${it.location?.display_name}`),
+          title: String(it.title ?? "Untitled role"),
+          department: it.category?.label ? String(it.category.label) : null,
+          location: it.location?.display_name ? String(it.location.display_name) : null,
+          workType: it.contract_time ? String(it.contract_time) : null,
+          // redirect_url bounces through Adzuna with attribution; fall back to
+          // the search results page so the row is never silently dropped at
+          // insert time (applyUrl is NOT NULL).
+          applyUrl: it.redirect_url
+            ? String(it.redirect_url)
+            : `https://www.adzuna.com/search?q=${encodeURIComponent(keyword)}`,
+          description: typeof it.description === "string" ? it.description.slice(0, 5000) : null,
+          companyName: it.company?.display_name ? String(it.company.display_name) : null,
+          raw: it,
+          postedAt: postedAt && !isNaN(postedAt.getTime()) ? postedAt : null,
+        };
+      });
     } else {
       return res.status(400).json({
         error: "unsupported_source",
-        supported: ["greenhouse", "lever", "workable", "smartrecruiters", "ashby", "workday", "bamboohr", "usajobs", "google_jobs", "jooble"],
+        supported: ["greenhouse", "lever", "workable", "smartrecruiters", "ashby", "workday", "bamboohr", "usajobs", "google_jobs", "jooble", "adzuna"],
       });
     }
 

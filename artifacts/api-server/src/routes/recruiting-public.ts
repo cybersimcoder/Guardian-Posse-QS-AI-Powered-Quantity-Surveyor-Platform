@@ -79,6 +79,10 @@ router.get("/recruiting/integrations/status", (_req, res) => {
     hunter: { configured: !!process.env.HUNTER_API_KEY },
     resend: { configured: !!process.env.RESEND_API_KEY },
     boards: { greenhouse: true, lever: true, workable: true, smartrecruiters: true, ashby: true },
+    usajobs: { configured: !!process.env.USAJOBS_API_KEY && !!process.env.USAJOBS_USER_AGENT_EMAIL },
+    google_jobs: { configured: !!process.env.SERPAPI_API_KEY },
+    jooble: { configured: !!process.env.JOOBLE_API_KEY },
+    adzuna: { configured: !!process.env.ADZUNA_APP_ID && !!process.env.ADZUNA_API_KEY },
   });
 });
 

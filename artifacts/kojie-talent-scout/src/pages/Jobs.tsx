@@ -282,7 +282,7 @@ function StatusPill({ name, ok, openApi }: { name: string; ok: boolean; openApi?
 }
 
 // ── JOB BOARD TAB ──────────────────────────────────────────────────────────
-type Source = "greenhouse" | "lever" | "workable" | "smartrecruiters" | "ashby" | "workday" | "bamboohr" | "usajobs" | "google_jobs" | "jooble";
+type Source = "greenhouse" | "lever" | "workable" | "smartrecruiters" | "ashby" | "workday" | "bamboohr" | "usajobs" | "google_jobs" | "jooble" | "adzuna";
 
 function JobBoardTab({ onFindPeople }: { onFindPeople: (job: any) => void }) {
   const [aggJobs, setAggJobs] = useState<any[]>([]);
@@ -345,6 +345,7 @@ function JobBoardTab({ onFindPeople }: { onFindPeople: (job: any) => void }) {
     usajobs:         { placeholder: "Search keyword (e.g. 'criticality safety')",             hint: <>Federal-wide search via <code className="font-mono text-foreground/70">data.usajobs.gov</code>. Type a keyword and we'll pull up to 100 matching open postings across every agency — try <code className="font-mono">criticality safety</code>, <code className="font-mono">decommissioning engineer</code>, <code className="font-mono">health physicist</code>, <code className="font-mono">nuclear materials</code>. The federal job market is keyword-led; agency-scoping will follow once we ship a verified department code picker.</> },
     google_jobs:     { placeholder: "Search query (e.g. 'criticality safety engineer')",     hint: <>Google Jobs panel via SerpAPI — aggregates Indeed, LinkedIn, Glassdoor, ZipRecruiter and direct careers pages with Google's own de-dup. Best for niche queries: <code className="font-mono">criticality safety engineer</code>, <code className="font-mono">decommissioning engineer Hanford</code>, <code className="font-mono">health physicist clearance</code>. Include a location in the query to narrow geographically.</> },
     jooble:          { placeholder: "Search query (e.g. 'nuclear engineer remote')",         hint: <>Global aggregator via <code className="font-mono text-foreground/70">jooble.org</code>. Higher recall than Google Jobs but noisier — good for casting a wide net on broad titles. Apply links bounce through Jooble's redirect to the original posting. Try <code className="font-mono">radiological control technician</code> or <code className="font-mono">D&amp;D project manager</code>.</> },
+    adzuna:          { placeholder: "keyword | location | country (e.g. 'decommissioning engineer | Aiken, SC')", hint: <>Adzuna aggregator via <code className="font-mono text-foreground/70">api.adzuna.com</code>. Pipe-separated <code className="font-mono">keyword | location | country</code> — country defaults to <code className="font-mono">us</code> (also <code>gb</code>, <code>au</code>, <code>ca</code>, etc.). Pulls up to 50 results per call. Try <code className="font-mono">criticality safety | Oak Ridge, TN</code> or <code className="font-mono">nuclear decommissioning | | gb</code> for UK-only.</> },
   };
   const meta = SOURCE_META[source];
 
@@ -371,6 +372,7 @@ function JobBoardTab({ onFindPeople }: { onFindPeople: (job: any) => void }) {
               <SelectItem value="usajobs">USAJOBS (federal)</SelectItem>
               <SelectItem value="google_jobs">Google Jobs (SerpAPI)</SelectItem>
               <SelectItem value="jooble">Jooble</SelectItem>
+              <SelectItem value="adzuna">Adzuna</SelectItem>
             </SelectContent>
           </Select>
           <Input
