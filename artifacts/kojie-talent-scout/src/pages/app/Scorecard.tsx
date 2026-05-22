@@ -812,8 +812,8 @@ function BiasStagePanel({ stage, report }: { stage: string; report: import("@/li
         </table>
       )}
       <div className="text-[10px] font-mono text-muted-foreground mt-2 leading-snug">
-        worst ratio: <span className="text-foreground">{report.impact.worstRatio === null ? "—" : report.impact.worstRatio.toFixed(2)}</span>
-        {report.fishersExact && report.fishersExact.pValue !== null && (
+        worst ratio: <span className="text-foreground">{typeof report.impact.worstRatio === "number" ? report.impact.worstRatio.toFixed(2) : "—"}</span>
+        {report.fishersExact && typeof report.fishersExact.pValue === "number" && (
           <> · Fisher's exact p = <span className="text-foreground">{report.fishersExact.pValue.toFixed(4)}</span></>
         )}
         {report.fishersExact?.note && <> · <span className="italic">{report.fishersExact.note}</span></>}
