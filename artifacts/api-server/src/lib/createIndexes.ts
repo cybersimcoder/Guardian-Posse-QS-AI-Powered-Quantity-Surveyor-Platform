@@ -321,6 +321,14 @@ const INDEXES: { name: string; ddl: string }[] = [
   //   fittedAt: ISO8601 }. Computed by services/plattCalibration.ts and
   // refit on demand via POST /api/recruiter/sequences/:id/calibrate.
   { name: "recruiter_sequences_calibration_col", ddl: "ALTER TABLE recruiter_sequences ADD COLUMN IF NOT EXISTS calibration_json JSONB" },
+  // Architect-flagged: enforce one contact row per (source, external_id) so
+  // the scout's Apollo/SerpAPI upsert is a single atomic ON CONFLICT instead
+  // of a select-then-insert race. Partial index — `external_id IS NOT NULL`
+  // — because manually-created contacts (source='manual', external_id=null)
+  // are legitimately allowed to share null externals. Verified zero existing
+  // duplicates on 2026-05-22 before introducing the constraint.
+  { name: "recruiting_contacts_source_extid_unique",
+    ddl: "CREATE UNIQUE INDEX IF NOT EXISTS recruiting_contacts_source_extid_unique ON recruiting_contacts (source, external_id) WHERE external_id IS NOT NULL" },
 ];
 
 export async function createIndexes(): Promise<void> {

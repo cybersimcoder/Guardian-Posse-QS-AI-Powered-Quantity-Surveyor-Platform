@@ -571,14 +571,22 @@ async function serpDiscoverCandidates(
   const out: any[] = [];
   const seen = new Set<string>();
   for (const hit of r.data.organic) {
-    if (!hit.link || seen.has(hit.link)) continue;
+    if (!hit.link) continue;
     if (!/linkedin\.com\/in\//i.test(hit.link)) continue;
+    // Canonicalize before dedupe/id-build. Google returns the same LinkedIn
+    // profile with drifting tracking params, trailing slashes, and
+    // www-vs-bare host across runs — if we used the raw URL the unique
+    // index (source, external_id) would never fire and we'd accumulate one
+    // duplicate per re-run. canonicalLinkedinUrl is total, never throws.
+    const canonical = canonicalLinkedinUrl(hit.link);
+    if (seen.has(canonical)) continue;
     const parsed = parseLinkedinHit(hit.title ?? "", hit.link);
     if (!parsed) continue;
-    seen.add(hit.link);
+    seen.add(canonical);
     out.push({
-      // Stable external_id so re-running the scout upserts the same row.
-      id: `serp:${hit.link}`,
+      // Stable external_id keyed on the canonical URL so re-running the
+      // scout upserts the same row rather than inserting a near-duplicate.
+      id: `serp:${canonical}`,
       name: parsed.fullName,
       first_name: parsed.firstName,
       last_name: parsed.lastName,
@@ -586,7 +594,7 @@ async function serpDiscoverCandidates(
       headline: hit.snippet ?? null,
       email: null,
       email_status: null,
-      linkedin_url: hit.link,
+      linkedin_url: canonical,
       organization: parsed.companyName ? { name: parsed.companyName } : null,
       city: null, state: null, country: null,
       skills: null,
@@ -594,6 +602,30 @@ async function serpDiscoverCandidates(
     });
   }
   return out;
+}
+
+/**
+ * Reduce a LinkedIn profile URL to a stable canonical form for dedupe + id
+ * use. Drops scheme variance (we always emit https), www vs bare host,
+ * trailing slash, query string, and hash fragment; lower-cases the slug
+ * since LinkedIn treats `/in/Jane-Doe` and `/in/jane-doe` as the same
+ * profile. Total function — on any parse failure returns the input
+ * unchanged so a single weird URL never aborts the SerpAPI fallback batch.
+ */
+function canonicalLinkedinUrl(raw: string): string {
+  try {
+    const u = new URL(raw.trim());
+    let host = u.hostname.toLowerCase();
+    if (host.startsWith("www.")) host = host.slice(4);
+    // Keep only /in/<slug> — strip any /in/<slug>/<detail> sub-paths
+    // (LinkedIn detail pages like /detail/contact-info reuse the profile).
+    const m = u.pathname.match(/^\/in\/([^/]+)/i);
+    if (!m) return raw;
+    const slug = decodeURIComponent(m[1]).toLowerCase().replace(/\/+$/, "");
+    return `https://${host}/in/${slug}`;
+  } catch {
+    return raw;
+  }
 }
 
 /**
@@ -954,30 +986,55 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
     const fullName = (p.name as string) || `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim();
     if (!fullName) continue;
     const externalId = (p.id as string) ?? null;
+    const contactValues = {
+      fullName,
+      firstName: p.first_name ?? null,
+      lastName: p.last_name ?? null,
+      title: p.title ?? null,
+      email: p.email ?? null,
+      linkedinUrl: p.linkedin_url ?? null,
+      companyName: p.organization?.name ?? null,
+      location: [p.city, p.state, p.country].filter(Boolean).join(", ") || null,
+      source: sourceTag,
+      externalId,
+      emailConfidence: p.email_status === "verified" ? 95 : p.email_status === "guessed" ? 50 : null,
+      enrichmentRaw: p,
+      ownerEmail: actor(req),
+    };
     let contactId: number | null = null;
     if (externalId) {
-      const [existing] = await db.select({ id: recruitingContactsTable.id })
-        .from(recruitingContactsTable)
-        .where(and(eq(recruitingContactsTable.source, sourceTag), eq(recruitingContactsTable.externalId, externalId)))
-        .limit(1);
-      if (existing) contactId = existing.id;
-    }
-    if (contactId === null) {
-      const [inserted] = await db.insert(recruitingContactsTable).values({
-        fullName,
-        firstName: p.first_name ?? null,
-        lastName: p.last_name ?? null,
-        title: p.title ?? null,
-        email: p.email ?? null,
-        linkedinUrl: p.linkedin_url ?? null,
-        companyName: p.organization?.name ?? null,
-        location: [p.city, p.state, p.country].filter(Boolean).join(", ") || null,
-        source: sourceTag,
-        externalId,
-        emailConfidence: p.email_status === "verified" ? 95 : p.email_status === "guessed" ? 50 : null,
-        enrichmentRaw: p,
-        ownerEmail: actor(req),
-      }).returning({ id: recruitingContactsTable.id });
+      // Atomic upsert against the recruiting_contacts_source_extid_unique
+      // partial index. On conflict we refresh enrichment + title/company in
+      // case Apollo returned a more recent profile, but keep the original
+      // owner and email-confidence (email can disappear from a free Apollo
+      // re-fetch — don't downgrade what Hunter has already verified).
+      const [upserted] = await db.insert(recruitingContactsTable)
+        .values(contactValues)
+        .onConflictDoUpdate({
+          target: [recruitingContactsTable.source, recruitingContactsTable.externalId],
+          // Partial-index inference: the conflict target predicate MUST match
+          // the index's WHERE clause, otherwise Postgres throws
+          // "no unique or exclusion constraint matching the ON CONFLICT
+          // specification". Mirror recruiting_contacts_source_extid_unique.
+          targetWhere: sql`external_id IS NOT NULL`,
+          set: {
+            fullName: contactValues.fullName,
+            firstName: contactValues.firstName,
+            lastName: contactValues.lastName,
+            title: contactValues.title,
+            linkedinUrl: contactValues.linkedinUrl,
+            companyName: contactValues.companyName,
+            location: contactValues.location,
+            enrichmentRaw: contactValues.enrichmentRaw,
+            updatedAt: new Date(),
+          },
+        })
+        .returning({ id: recruitingContactsTable.id });
+      contactId = upserted!.id;
+    } else {
+      const [inserted] = await db.insert(recruitingContactsTable)
+        .values(contactValues)
+        .returning({ id: recruitingContactsTable.id });
       contactId = inserted!.id;
     }
     const cTags = profileToTags({
