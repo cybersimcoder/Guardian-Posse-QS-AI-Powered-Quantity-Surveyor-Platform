@@ -2,4 +2,6 @@
 // Phase 1.1: loadOntology + stats only.
 // Subsequent phases will add scheduleToRdf, verifySchedule, exportTurtle.
 export { loadOntology, parseTurtle, storeStats } from "./store";
+export { scheduleToRdf, storeToTurtle } from "./transform";
+export type { RdfSnapshotMeta, RdfTransformResult } from "./transform";
 export * from "./namespaces";
