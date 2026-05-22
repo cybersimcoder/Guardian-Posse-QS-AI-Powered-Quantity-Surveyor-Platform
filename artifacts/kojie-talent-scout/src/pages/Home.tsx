@@ -72,11 +72,16 @@ export default function Home() {
                   Open my Scorecard <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
               </Link>
-              <Link href="#how-it-works">
-                <Button size="lg" variant="outline" className="text-base px-8 h-14 bg-card w-full sm:w-auto">
-                  Read the spec
-                </Button>
-              </Link>
+              <Button
+                size="lg"
+                variant="outline"
+                className="text-base px-8 h-14 bg-card w-full sm:w-auto"
+                onClick={() => {
+                  document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+              >
+                Read the spec
+              </Button>
             </div>
           </div>
         </section>
