@@ -18,8 +18,10 @@ import {
   getQualPairs, applyForcedChoice,
   listQuestions, createQuestion, deleteQuestion,
   autoProposePerfDesc,
+  autoProposeQualifications, autoProposeQuestions,
   type PerformanceDescription, type Qualification, type QualKind,
-  type AutoPerfDescProposal,
+  type AutoPerfDescProposal, type AutoQuestionProposal,
+  type AutoQualProposal,
 } from "@/lib/api";
 import { Wand2 } from "lucide-react";
 
@@ -576,9 +578,24 @@ function QualificationsTab({ sequenceId }: { sequenceId: number }) {
   });
 
   const [fcOpen, setFcOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
 
   return (
     <div className="space-y-4">
+      {/* AI suggest banner — grounds proposals in the current Performance
+          Description and skips anything that overlaps existing quals. */}
+      <div className="rounded-lg border border-primary/40 bg-primary/5 p-3 flex items-center justify-between gap-3">
+        <div className="flex items-start gap-2 min-w-0">
+          <Wand2 className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+          <div className="text-xs text-muted-foreground">
+            <span className="text-foreground font-medium">Suggest with AI</span> — reads this scout's Performance Description and proposes additional Must / Desired qualifications you may have missed.
+          </div>
+        </div>
+        <Button size="sm" variant="outline" className="gap-1.5 shrink-0" onClick={() => setAiOpen(true)}>
+          <Sparkles className="w-3.5 h-3.5" /> Suggest qualifications
+        </Button>
+      </div>
+
       <section className="rounded-lg border border-border bg-card p-4 space-y-3">
         <h3 className="font-display font-semibold flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-destructive" />Must qualifications (hard gate)</h3>
         <p className="text-xs text-muted-foreground">
@@ -645,7 +662,151 @@ function QualificationsTab({ sequenceId }: { sequenceId: number }) {
         sequenceId={sequenceId} open={fcOpen} onClose={() => setFcOpen(false)}
         onApplied={() => qc.invalidateQueries({ queryKey: ["scout-qualifications", sequenceId] })}
       />
+
+      <SuggestQualsDialog
+        sequenceId={sequenceId} open={aiOpen} onClose={() => setAiOpen(false)}
+        onApplied={() => qc.invalidateQueries({ queryKey: ["scout-qualifications", sequenceId] })}
+      />
     </div>
+  );
+}
+
+// ── Suggest qualifications dialog ───────────────────────────────────────────
+// Same proposal-then-checkbox pattern as AutoFillDialog: fetch once on open,
+// let the operator tick what they want, apply selected via createQualification
+// in parallel. Empty-proposal is a legit response ("nothing missing"), shown
+// as a benign empty state instead of an error.
+function SuggestQualsDialog({
+  sequenceId, open, onClose, onApplied,
+}: { sequenceId: number; open: boolean; onClose: () => void; onApplied: () => void }) {
+  const { toast } = useToast();
+  const proposalQ = useQuery({
+    queryKey: ["auto-quals", sequenceId, open],
+    queryFn: () => autoProposeQualifications(sequenceId).then((r) => r.proposal),
+    enabled: open,
+    staleTime: 5 * 60_000, gcTime: 5 * 60_000, retry: false,
+    refetchOnWindowFocus: false, refetchOnMount: false,
+  });
+  const proposal = proposalQ.data;
+
+  const [sel, setSel] = useState<Set<number>>(new Set());
+  const proposalKey = proposal ? String(proposal.qualifications.length) : "";
+  useEffect(() => {
+    if (!proposal) return;
+    setSel(new Set(proposal.qualifications.map((_, i) => i)));
+  }, [proposalKey]);
+
+  const applyMut = useMutation({
+    mutationFn: async () => {
+      if (!proposal) return { applied: 0, failed: 0, firstError: null as string | null };
+      const picks = Array.from(sel).map((i) => proposal.qualifications[i]).filter(Boolean);
+      // allSettled — a single bad row (e.g. unique-constraint clash) should
+      // not torch the entire batch. Surface per-item failure count to the
+      // operator so they can decide whether to retry or hand-edit.
+      const results = await Promise.allSettled(picks.map((q) => createQualification(sequenceId, {
+        kind: q.kind, outputNoun: q.outputNoun,
+        proficiency: q.proficiency || null,
+        signalPattern: q.signalPattern || null,
+      })));
+      const applied = results.filter((r) => r.status === "fulfilled").length;
+      const failed = results.length - applied;
+      const firstError = results.find((r): r is PromiseRejectedResult => r.status === "rejected")?.reason;
+      return { applied, failed, firstError: firstError ? (firstError as Error).message ?? String(firstError) : null };
+    },
+    onSettled: () => {
+      // Always refresh — even on partial failure, some rows may have
+      // landed and the list MUST reflect reality.
+      onApplied();
+    },
+    onSuccess: ({ applied, failed, firstError }) => {
+      if (failed === 0) {
+        toast({ title: "Qualifications added", description: `${applied} new qualification${applied === 1 ? "" : "s"} applied.` });
+        onClose(); setSel(new Set());
+      } else if (applied > 0) {
+        toast({ title: `Applied ${applied}, ${failed} failed`, description: firstError ?? "Some rows did not save.", variant: "destructive" });
+      } else {
+        toast({ title: "Apply failed", description: firstError ?? "No rows saved.", variant: "destructive" });
+      }
+    },
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); setSel(new Set()); } }}>
+      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Wand2 className="w-4 h-4 text-primary" />AI-suggested qualifications</DialogTitle>
+          <DialogDescription>
+            Grounded in this scout's Performance Description; already-listed qualifications are excluded.
+          </DialogDescription>
+        </DialogHeader>
+
+        {proposalQ.isLoading && (
+          <div className="py-10 text-center text-sm text-muted-foreground">
+            <Loader2 className="w-5 h-5 animate-spin inline mr-2" />Drafting proposal — this takes 20-40 seconds…
+          </div>
+        )}
+        {proposalQ.error && (
+          <div className="rounded-md border border-destructive/40 bg-destructive/5 p-4 text-sm">
+            <div className="font-medium">Could not generate proposal</div>
+            <div className="text-xs mt-1 font-mono break-all">{(proposalQ.error as Error).message}</div>
+            <Button size="sm" variant="outline" className="mt-3" onClick={() => proposalQ.refetch()}>Retry</Button>
+          </div>
+        )}
+        {proposal && proposal.qualifications.length === 0 && (
+          <div className="py-8 text-center text-sm text-muted-foreground italic">
+            Nothing missing — your current set already covers everything the AI would suggest.
+          </div>
+        )}
+        {proposal && proposal.qualifications.length > 0 && (
+          <div className="space-y-2">
+            <div className="text-[11px] font-mono text-muted-foreground">
+              {sel.size}/{proposal.qualifications.length} selected
+            </div>
+            {proposal.qualifications.map((q: AutoQualProposal, i: number) => {
+              const checked = sel.has(i);
+              return (
+                <label key={i} className="flex items-start gap-3 rounded-md border border-border bg-background/50 p-3 cursor-pointer hover:bg-background">
+                  <input
+                    type="checkbox" checked={checked}
+                    onChange={(e) => {
+                      const next = new Set(sel);
+                      if (e.target.checked) next.add(i); else next.delete(i);
+                      setSel(next);
+                    }}
+                    className="mt-1"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded ${q.kind === "must" ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"}`}>{q.kind}</span>
+                      <span className="font-medium text-sm">{q.outputNoun}</span>
+                      {q.proficiency && <span className="text-[11px] font-mono text-muted-foreground">{q.proficiency}</span>}
+                    </div>
+                    {q.signalPattern && (
+                      <div className="text-[11px] font-mono text-muted-foreground mt-1">tokens: {q.signalPattern}</div>
+                    )}
+                    {q.rationale && (
+                      <div className="text-xs text-muted-foreground mt-1 italic">{q.rationale}</div>
+                    )}
+                  </div>
+                </label>
+              );
+            })}
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button
+            onClick={() => applyMut.mutate()}
+            disabled={!proposal || sel.size === 0 || applyMut.isPending}
+            className="gap-1.5"
+          >
+            {applyMut.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+            Apply {sel.size} selected
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -825,12 +986,23 @@ function QualQuestionEditor({ qual }: { qual: Qualification }) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["qual-questions", qual.id] }),
   });
 
+  const [aiOpen, setAiOpen] = useState(false);
+
   return (
     <section className="rounded-lg border border-border bg-card p-4 space-y-3">
-      <div className="flex items-baseline justify-between">
+      <div className="flex items-baseline justify-between gap-2">
         <h3 className="font-display font-semibold">{qual.outputNoun}</h3>
-        <span className="text-[11px] font-mono text-muted-foreground">weight {qual.weight} · {qual.proficiency ?? "—"}</span>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-[11px] font-mono text-muted-foreground">weight {qual.weight} · {qual.proficiency ?? "—"}</span>
+          <Button size="sm" variant="outline" className="gap-1.5 h-7 px-2" onClick={() => setAiOpen(true)}>
+            <Sparkles className="w-3.5 h-3.5" /> Suggest questions
+          </Button>
+        </div>
       </div>
+      <SuggestQuestionsDialog
+        qual={qual} open={aiOpen} onClose={() => setAiOpen(false)}
+        onApplied={() => qc.invalidateQueries({ queryKey: ["qual-questions", qual.id] })}
+      />
       <div className="space-y-2">
         {questions.length === 0 && <div className="text-xs italic text-muted-foreground">No questions yet.</div>}
         {questions.map((q) => (
@@ -869,5 +1041,141 @@ function QualQuestionEditor({ qual }: { qual: Qualification }) {
         </Button>
       </div>
     </section>
+  );
+}
+
+// ── Suggest interview questions dialog ──────────────────────────────────────
+// Per-qualification proposal surface. Fetches once on open, applies selected
+// questions in parallel via createQuestion. Anchors that the LLM omitted are
+// dropped (server already coerced shape) — operator can hand-edit later.
+function SuggestQuestionsDialog({
+  qual, open, onClose, onApplied,
+}: { qual: Qualification; open: boolean; onClose: () => void; onApplied: () => void }) {
+  const { toast } = useToast();
+  const proposalQ = useQuery({
+    queryKey: ["auto-questions", qual.id, open],
+    queryFn: () => autoProposeQuestions(qual.id).then((r) => r.proposal),
+    enabled: open,
+    staleTime: 5 * 60_000, gcTime: 5 * 60_000, retry: false,
+    refetchOnWindowFocus: false, refetchOnMount: false,
+  });
+  const proposal = proposalQ.data;
+
+  const [sel, setSel] = useState<Set<number>>(new Set());
+  const proposalKey = proposal ? String(proposal.questions.length) : "";
+  useEffect(() => {
+    if (!proposal) return;
+    setSel(new Set(proposal.questions.map((_, i) => i)));
+  }, [proposalKey]);
+
+  const applyMut = useMutation({
+    mutationFn: async () => {
+      if (!proposal) return { applied: 0, failed: 0, firstError: null as string | null };
+      const picks = Array.from(sel).map((i) => proposal.questions[i]).filter(Boolean);
+      const results = await Promise.allSettled(picks.map((q: AutoQuestionProposal) => createQuestion(qual.id, {
+        prompt: q.prompt,
+        ratingAnchors: q.ratingAnchors.map((a) => ({ score: a.score, anchor: a.anchor })),
+      })));
+      const applied = results.filter((r) => r.status === "fulfilled").length;
+      const failed = results.length - applied;
+      const firstError = results.find((r): r is PromiseRejectedResult => r.status === "rejected")?.reason;
+      return { applied, failed, firstError: firstError ? (firstError as Error).message ?? String(firstError) : null };
+    },
+    onSettled: () => { onApplied(); },
+    onSuccess: ({ applied, failed, firstError }) => {
+      if (failed === 0) {
+        toast({ title: "Questions added", description: `${applied} new question${applied === 1 ? "" : "s"} applied to "${qual.outputNoun}".` });
+        onClose(); setSel(new Set());
+      } else if (applied > 0) {
+        toast({ title: `Applied ${applied}, ${failed} failed`, description: firstError ?? "Some prompts did not save.", variant: "destructive" });
+      } else {
+        toast({ title: "Apply failed", description: firstError ?? "No prompts saved.", variant: "destructive" });
+      }
+    },
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => { if (!o) { onClose(); setSel(new Set()); } }}>
+      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Wand2 className="w-4 h-4 text-primary" />AI-suggested questions</DialogTitle>
+          <DialogDescription>
+            BARS-style behavioral prompts for <span className="font-medium text-foreground">{qual.outputNoun}</span>, with 1/3/5 anchors. Already-saved prompts are excluded.
+          </DialogDescription>
+        </DialogHeader>
+
+        {proposalQ.isLoading && (
+          <div className="py-10 text-center text-sm text-muted-foreground">
+            <Loader2 className="w-5 h-5 animate-spin inline mr-2" />Drafting proposal — this takes 20-40 seconds…
+          </div>
+        )}
+        {proposalQ.error && (
+          <div className="rounded-md border border-destructive/40 bg-destructive/5 p-4 text-sm">
+            <div className="font-medium">Could not generate proposal</div>
+            <div className="text-xs mt-1 font-mono break-all">{(proposalQ.error as Error).message}</div>
+            <Button size="sm" variant="outline" className="mt-3" onClick={() => proposalQ.refetch()}>Retry</Button>
+          </div>
+        )}
+        {proposal && proposal.questions.length === 0 && (
+          <div className="py-8 text-center text-sm text-muted-foreground italic">
+            Nothing new — your current question set already covers what the AI would suggest.
+          </div>
+        )}
+        {proposal && proposal.questions.length > 0 && (
+          <div className="space-y-2">
+            <div className="text-[11px] font-mono text-muted-foreground">
+              {sel.size}/{proposal.questions.length} selected
+            </div>
+            {proposal.questions.map((q: AutoQuestionProposal, i: number) => {
+              const checked = sel.has(i);
+              return (
+                <label key={i} className="flex items-start gap-3 rounded-md border border-border bg-background/50 p-3 cursor-pointer hover:bg-background">
+                  <input
+                    type="checkbox" checked={checked}
+                    onChange={(e) => {
+                      const next = new Set(sel);
+                      if (e.target.checked) next.add(i); else next.delete(i);
+                      setSel(next);
+                    }}
+                    className="mt-1"
+                  />
+                  <div className="flex-1 min-w-0 space-y-2">
+                    <div className="text-sm leading-snug">{q.prompt}</div>
+                    {q.ratingAnchors.length > 0 && (
+                      <div className="grid grid-cols-3 gap-2 text-[11px] font-mono text-muted-foreground">
+                        {([1, 3, 5] as const).map((s) => {
+                          const a = q.ratingAnchors.find((x) => x.score === s);
+                          return (
+                            <div key={s} className="rounded border border-border/60 bg-background/60 p-1.5">
+                              <div className="text-foreground">{s}</div>
+                              <div className="text-[10px] leading-snug">{a?.anchor ?? "—"}</div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                    {q.rationale && (
+                      <div className="text-xs text-muted-foreground italic">{q.rationale}</div>
+                    )}
+                  </div>
+                </label>
+              );
+            })}
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button
+            onClick={() => applyMut.mutate()}
+            disabled={!proposal || sel.size === 0 || applyMut.isPending}
+            className="gap-1.5"
+          >
+            {applyMut.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+            Apply {sel.size} selected
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -543,6 +543,32 @@ export async function autoProposePerfDesc(sequenceId: number): Promise<{
   });
 }
 
+// Suggest additional Must / Desired qualifications grounded in the scout's
+// current Performance Description. Pure proposal — caller picks which to
+// apply via createQualification().
+export async function autoProposeQualifications(sequenceId: number): Promise<{
+  sequenceId: number; proposal: { qualifications: AutoQualProposal[] };
+}> {
+  return jsonFetch(`recruiter/sequences/${sequenceId}/auto-qualifications`, {
+    method: "POST", body: JSON.stringify({}),
+  });
+}
+
+// Suggest BARS interview questions for one qualification. Caller applies
+// the chosen ones via createQuestion(qualId, …).
+export interface AutoQuestionProposal {
+  prompt: string;
+  ratingAnchors: { score: 1 | 3 | 5; anchor: string }[];
+  rationale: string;
+}
+export async function autoProposeQuestions(qualificationId: number): Promise<{
+  qualificationId: number; proposal: { questions: AutoQuestionProposal[] };
+}> {
+  return jsonFetch(`recruiter/qualifications/${qualificationId}/auto-questions`, {
+    method: "POST", body: JSON.stringify({}),
+  });
+}
+
 // ── AI-assisted JD Writer ────────────────────────────────────────────────────
 // Drafts a complete scout brief (name, role, brief, requirements) from a
 // seed. Server NEVER writes to the DB — the dialog renders the proposal

@@ -508,6 +508,139 @@ router.get("/recruiter/contacts/:id/profile-tags", handle(async (req, res) => {
 //  PATCH .../performance-description). Returning 502 on bad LLM output is
 //  intentional: the failure is upstream, not in this handler.
 // ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+//  Auto-suggest additional qualifications from an existing Performance Desc.
+//
+//  Operator is sitting on the Qualifications tab; this endpoint reads the
+//  scout's perf-desc JSON + accomplishments + existing quals, and asks the
+//  LLM what's missing. Pure proposal — never writes. Empty `qualifications`
+//  array is a valid response ("you've covered everything").
+// ─────────────────────────────────────────────────────────────────────────────
+router.post("/recruiter/sequences/:id/auto-qualifications", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) { res.status(400).json({ error: "Bad sequence id" }); return; }
+  const [seq] = await db
+    .select({
+      roleTitle: recruiterSequencesTable.roleTitle,
+      brief: recruiterSequencesTable.brief,
+      requirements: recruiterSequencesTable.requirements,
+      perfDesc: recruiterSequencesTable.performanceDescriptionJson,
+    })
+    .from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, id)).limit(1);
+  if (!seq) { res.status(404).json({ error: "Scout not found" }); return; }
+  if (!seq.brief?.trim()) {
+    res.status(409).json({ error: "Scout has no brief", detail: "Add a brief before suggesting — the LLM grounds proposals in the JD." });
+    return;
+  }
+  const pd = (seq.perfDesc as any) ?? {};
+  const accomplishments = await db
+    .select({ name: recruiterAccomplishmentsTable.name, timePct: recruiterAccomplishmentsTable.timePct })
+    .from(recruiterAccomplishmentsTable)
+    .where(eq(recruiterAccomplishmentsTable.sequenceId, id));
+  const existing = await db
+    .select({ kind: recruiterQualificationsTable.kind, outputNoun: recruiterQualificationsTable.outputNoun })
+    .from(recruiterQualificationsTable)
+    .where(eq(recruiterQualificationsTable.sequenceId, id));
+  try {
+    const { autoProposeAdditionalQualifications } = await import("../services/llmAutoQualify.js");
+    const proposal = await autoProposeAdditionalQualifications({
+      roleTitle: seq.roleTitle,
+      brief: seq.brief,
+      requirements: seq.requirements,
+      perfDesc: {
+        accomplishments: accomplishments.map((a) => ({ name: a.name, timePct: a.timePct })),
+        workRelationships: {
+          supervisors: String(pd?.workRelationships?.supervisors ?? ""),
+          subordinates: String(pd?.workRelationships?.subordinates ?? ""),
+          customers: String(pd?.workRelationships?.customers ?? ""),
+        },
+        conditions: {
+          careerPath: String(pd?.conditions?.careerPath ?? ""),
+          workNature: String(pd?.conditions?.workNature ?? ""),
+          schedule: String(pd?.conditions?.schedule ?? ""),
+          tools: String(pd?.conditions?.tools ?? ""),
+          environment: String(pd?.conditions?.environment ?? ""),
+          security: String(pd?.conditions?.security ?? ""),
+          salary: String(pd?.conditions?.salary ?? ""),
+          benefits: String(pd?.conditions?.benefits ?? ""),
+        },
+      },
+      existing: existing.map((q) => ({ kind: q.kind as "must" | "desired", outputNoun: q.outputNoun })),
+    });
+    audit({ action: "selection.auto_qualifications", actor: actor(req), sequenceId: id,
+      proposed: proposal.qualifications.length, existingCount: existing.length });
+    res.json({ sequenceId: id, proposal });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    audit({ action: "selection.auto_qualifications", actor: actor(req), status: "fail", sequenceId: id, error: msg });
+    res.status(502).json({ error: "Suggest failed", detail: msg });
+  }
+}));
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Auto-suggest BARS interview questions for one qualification.
+// ─────────────────────────────────────────────────────────────────────────────
+router.post("/recruiter/qualifications/:id/auto-questions", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) { res.status(400).json({ error: "Bad qualification id" }); return; }
+  const [qual] = await db
+    .select({
+      id: recruiterQualificationsTable.id,
+      sequenceId: recruiterQualificationsTable.sequenceId,
+      outputNoun: recruiterQualificationsTable.outputNoun,
+      proficiency: recruiterQualificationsTable.proficiency,
+      signalPattern: recruiterQualificationsTable.signalPattern,
+    })
+    .from(recruiterQualificationsTable)
+    .where(eq(recruiterQualificationsTable.id, id)).limit(1);
+  if (!qual) { res.status(404).json({ error: "Qualification not found" }); return; }
+  const [seq] = await db
+    .select({
+      roleTitle: recruiterSequencesTable.roleTitle,
+      brief: recruiterSequencesTable.brief,
+      perfDesc: recruiterSequencesTable.performanceDescriptionJson,
+    })
+    .from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, qual.sequenceId)).limit(1);
+  if (!seq || !seq.brief?.trim()) {
+    res.status(409).json({ error: "Scout has no brief", detail: "Add a brief before suggesting questions." });
+    return;
+  }
+  const pd = (seq.perfDesc as any) ?? {};
+  const accs = await db
+    .select({ name: recruiterAccomplishmentsTable.name })
+    .from(recruiterAccomplishmentsTable)
+    .where(eq(recruiterAccomplishmentsTable.sequenceId, qual.sequenceId));
+  const existingQs = await db
+    .select({ prompt: recruiterInterviewQuestionsTable.prompt })
+    .from(recruiterInterviewQuestionsTable)
+    .where(eq(recruiterInterviewQuestionsTable.qualificationId, id));
+  try {
+    const { autoProposeInterviewQuestions } = await import("../services/llmAutoQualify.js");
+    const proposal = await autoProposeInterviewQuestions({
+      roleTitle: seq.roleTitle,
+      brief: seq.brief,
+      qual: {
+        outputNoun: qual.outputNoun,
+        proficiency: qual.proficiency,
+        signalPattern: qual.signalPattern,
+      },
+      perfDesc: {
+        accomplishments: accs.map((a) => ({ name: a.name })),
+        workNature: pd?.conditions?.workNature ? String(pd.conditions.workNature) : null,
+        tools: pd?.conditions?.tools ? String(pd.conditions.tools) : null,
+      },
+      existingPrompts: existingQs.map((q) => q.prompt),
+    });
+    audit({ action: "selection.auto_questions", actor: actor(req), qualificationId: id,
+      proposed: proposal.questions.length, existingCount: existingQs.length });
+    res.json({ qualificationId: id, proposal });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    audit({ action: "selection.auto_questions", actor: actor(req), status: "fail", qualificationId: id, error: msg });
+    res.status(502).json({ error: "Suggest failed", detail: msg });
+  }
+}));
+
 router.post("/recruiter/sequences/:id/auto-perf-desc", handle(async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) { res.status(400).json({ error: "Bad sequence id" }); return; }

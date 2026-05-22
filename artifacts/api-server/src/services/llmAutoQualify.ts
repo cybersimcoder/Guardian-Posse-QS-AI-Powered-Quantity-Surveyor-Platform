@@ -134,6 +134,268 @@ export async function autoProposePerformanceDescription(
   return normalizeProposal(result.json);
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  Add-on 1: propose ADDITIONAL qualifications from a Performance Description.
+//
+//  Different shape from auto-perf-desc above: this assumes the operator has
+//  already built (or auto-filled) the perf desc, and is now sitting on the
+//  Qualifications tab asking "what am I missing?". We send the full perf
+//  desc + existing quals (so the model doesn't propose duplicates) and ask
+//  for a focused list of new Must/Desired items.
+// ─────────────────────────────────────────────────────────────────────────────
+export interface AutoQualSuggestInput {
+  roleTitle: string;
+  brief: string;
+  requirements: string | null;
+  perfDesc: {
+    accomplishments: { name: string; timePct: number | null }[];
+    workRelationships: AutoPerfDescProposal["workRelationships"];
+    conditions: AutoPerfDescProposal["conditions"];
+  };
+  existing: { kind: "must" | "desired"; outputNoun: string }[];
+}
+
+const QUAL_SUGGEST_SYSTEM = `You are an ExPerT performance-engineering assistant for Kojie Talent Scout. The operator has already built a Performance Description for a role and now wants you to PROPOSE additional Must / Desired qualifications they may have missed.
+
+Rules:
+
+1. NEVER propose a qualification whose outputNoun is a near-duplicate of one in the "existing" list. Compare case-insensitively and ignore minor wording differences. If everything important is already covered, return an empty array.
+
+2. Ground each new qualification in the perf-desc accomplishments or work conditions. The rationale must reference the specific accomplishment / condition that justifies it.
+
+3. MUST vs DESIRED — same Gilbert-grounded rules as the auto-perf-desc surface:
+   • MUST = hard gate (legally/safely non-negotiable). At most 1–2 new Musts.
+   • DESIRED = scored, weighted later via forced-choice. Propose 3–6 new Desireds.
+
+4. SIGNAL TOKENS — 2–6 comma-separated lowercase keyword tokens drawn from real industry vocabulary (NRC license tiers, MARSSIM, EVMS, P6, RPS, ANSI/ISA-99, NEI 08-09, etc.). No generic phrases.
+
+5. PROFICIENCY — short level descriptor ("Expert", "Working", "5+ years", "Principal").
+
+Output STRICT JSON only, matching this schema. No prose, no markdown fences:
+
+{
+  "qualifications": [
+    {
+      "kind": "must" | "desired",
+      "outputNoun": "<noun phrase>",
+      "signalPattern": "<token1, token2, token3>",
+      "proficiency": "<level>",
+      "rationale": "<one sentence tying back to a perf-desc element>"
+    }
+  ]
+}`;
+
+function qualSuggestUserPrompt(input: AutoQualSuggestInput): string {
+  const reqs = input.requirements?.trim() ? `\n\nRequirements:\n${input.requirements.trim()}` : "";
+  const acc = input.perfDesc.accomplishments.length
+    ? input.perfDesc.accomplishments.map((a) => `  • ${a.name} (${a.timePct ?? "?"}%)`).join("\n")
+    : "  (none recorded)";
+  const wr = input.perfDesc.workRelationships;
+  const c = input.perfDesc.conditions;
+  const existing = input.existing.length
+    ? input.existing.map((q) => `  • [${q.kind}] ${q.outputNoun}`).join("\n")
+    : "  (none yet — wide open)";
+  return `Job title: ${input.roleTitle}
+
+Job description / brief:
+${input.brief.trim()}${reqs}
+
+Performance Description:
+Accomplishments:
+${acc}
+
+Work relationships:
+  supervisors: ${wr.supervisors || "—"}
+  subordinates: ${wr.subordinates || "—"}
+  customers: ${wr.customers || "—"}
+
+Conditions:
+  career path: ${c.careerPath || "—"}
+  nature of work: ${c.workNature || "—"}
+  schedule: ${c.schedule || "—"}
+  tools: ${c.tools || "—"}
+  environment: ${c.environment || "—"}
+  security: ${c.security || "—"}
+  salary: ${c.salary || "—"}
+  benefits: ${c.benefits || "—"}
+
+Existing qualifications (do not duplicate):
+${existing}
+
+Propose any ADDITIONAL Must / Desired qualifications that the existing set is missing, grounded in the Performance Description above.`;
+}
+
+export async function autoProposeAdditionalQualifications(
+  input: AutoQualSuggestInput,
+): Promise<{ qualifications: AutoQualProposal[] }> {
+  if (!input.roleTitle?.trim() || !input.brief?.trim()) {
+    throw new Error("roleTitle and brief are required");
+  }
+  const messages: ChatMessage[] = [
+    { role: "system", content: QUAL_SUGGEST_SYSTEM },
+    { role: "user",   content: qualSuggestUserPrompt(input) },
+  ];
+  const result = await chatWithFallback<{ qualifications: any[] }>(
+    messages, "openai", "grok",
+    { jsonMode: true, maxTokens: 1500, temperature: 0.2, timeoutMs: 45_000 },
+  );
+  if (!result.json) {
+    throw new Error(`Model returned non-JSON or unparseable response (provider=${result.provider}, ${result.content.slice(0, 200)})`);
+  }
+  // De-dupe against the existing set as a belt-and-braces guard — the LLM
+  // sometimes ignores rule #1 when the perf desc is light on signal.
+  const existingSet = new Set(input.existing.map((q) => q.outputNoun.toLowerCase().trim()));
+  const normalized = normalizeProposal({
+    accomplishments: [], workRelationships: {}, conditions: {},
+    qualifications: Array.isArray(result.json?.qualifications) ? result.json.qualifications : [],
+  }).qualifications.filter((q) => !existingSet.has(q.outputNoun.toLowerCase().trim()));
+  return { qualifications: normalized };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Add-on 2: propose Behaviorally-Anchored Rating-Scale (BARS) interview
+//  questions for a single qualification.
+//
+//  Per-qualification rather than per-scout so the operator can iterate one
+//  competency at a time. Each question carries 1/3/5 anchors (Smith & Kendall
+//  1963 — the canonical 5-point BARS structure) so the structured-interview
+//  scorer has concrete evidence to ground each rating.
+// ─────────────────────────────────────────────────────────────────────────────
+export interface AutoQuestionSuggestInput {
+  roleTitle: string;
+  brief: string;
+  qual: {
+    outputNoun: string;
+    proficiency: string | null;
+    signalPattern: string | null;
+  };
+  perfDesc: {
+    accomplishments: { name: string }[];
+    workNature: string | null;
+    tools: string | null;
+  };
+  existingPrompts: string[];
+}
+
+const QUESTION_SUGGEST_SYSTEM = `You are a structured-interview design assistant for Kojie Talent Scout. The operator has selected ONE qualification and wants you to PROPOSE behaviorally-anchored interview questions for it.
+
+Rules:
+
+1. BEHAVIORAL, not hypothetical. Each prompt asks the candidate to describe a SPECIFIC PAST EXAMPLE ("Tell me about a time when…", "Walk me through the most recent time you…"). Avoid "How would you handle…" framings.
+
+2. 1/3/5 ANCHORS (BARS — Smith & Kendall 1963). For every question provide three concrete behavioral anchors so the interviewer can score reliably:
+   • score 1 — weak / novice / red-flag evidence.
+   • score 3 — solid / competent / journeyman evidence.
+   • score 5 — exceptional / principal-level / standard-setting evidence.
+   Each anchor describes OBSERVABLE behavior, not adjectives. Example for "MARSSIM survey lead":
+     1: "Can name MARSSIM but cannot describe Class 1 vs Class 2 area decisions."
+     3: "Has led a Class 2 survey end-to-end; can explain DCGL derivation and gamma-walkover spacing."
+     5: "Owned a Class 1 final-status survey accepted by the NRC; rewrote the site's MARSSIM SOP."
+
+3. AVOID DUPLICATING the existingPrompts list (case-insensitive). If everything is already covered, return an empty questions array.
+
+4. COUNT: propose 2–4 questions. Quality over quantity.
+
+Output STRICT JSON only, matching this schema. No prose, no markdown fences:
+
+{
+  "questions": [
+    {
+      "prompt": "<question text>",
+      "ratingAnchors": [
+        { "score": 1, "anchor": "<observable behavior>" },
+        { "score": 3, "anchor": "<observable behavior>" },
+        { "score": 5, "anchor": "<observable behavior>" }
+      ],
+      "rationale": "<one sentence tying the question back to the qualification or role context>"
+    }
+  ]
+}`;
+
+function questionSuggestUserPrompt(input: AutoQuestionSuggestInput): string {
+  const accs = input.perfDesc.accomplishments.length
+    ? input.perfDesc.accomplishments.map((a) => `  • ${a.name}`).join("\n")
+    : "  (none recorded)";
+  const existing = input.existingPrompts.length
+    ? input.existingPrompts.map((p) => `  • ${p}`).join("\n")
+    : "  (none yet)";
+  return `Job title: ${input.roleTitle}
+
+Brief excerpt:
+${input.brief.trim().slice(0, 1200)}
+
+Target qualification:
+  outputNoun: ${input.qual.outputNoun}
+  proficiency: ${input.qual.proficiency ?? "—"}
+  signal tokens: ${input.qual.signalPattern ?? "—"}
+
+Role accomplishments (context):
+${accs}
+
+Nature of work: ${input.perfDesc.workNature ?? "—"}
+Tools / systems: ${input.perfDesc.tools ?? "—"}
+
+Existing question prompts for THIS qualification (do not duplicate):
+${existing}
+
+Propose 2–4 BARS interview questions for this qualification.`;
+}
+
+export interface AutoQuestionProposal {
+  prompt: string;
+  ratingAnchors: { score: 1 | 3 | 5; anchor: string }[];
+  rationale: string;
+}
+
+export async function autoProposeInterviewQuestions(
+  input: AutoQuestionSuggestInput,
+): Promise<{ questions: AutoQuestionProposal[] }> {
+  if (!input.qual.outputNoun?.trim()) {
+    throw new Error("qualification outputNoun is required");
+  }
+  const messages: ChatMessage[] = [
+    { role: "system", content: QUESTION_SUGGEST_SYSTEM },
+    { role: "user",   content: questionSuggestUserPrompt(input) },
+  ];
+  const result = await chatWithFallback<{ questions: any[] }>(
+    messages, "openai", "grok",
+    { jsonMode: true, maxTokens: 1500, temperature: 0.3, timeoutMs: 45_000 },
+  );
+  if (!result.json) {
+    throw new Error(`Model returned non-JSON or unparseable response (provider=${result.provider}, ${result.content.slice(0, 200)})`);
+  }
+  const raw = Array.isArray(result.json?.questions) ? result.json.questions : [];
+  // Drop duplicates of existing prompts (case-insensitive, whitespace-normalised)
+  // and shape-coerce each anchor. Cap at 4 to bound LLM enthusiasm.
+  const seen = new Set(input.existingPrompts.map((p) => normalisePrompt(p)));
+  const out: AutoQuestionProposal[] = [];
+  for (const q of raw) {
+    const prompt = String(q?.prompt ?? "").trim().slice(0, 500);
+    if (!prompt) continue;
+    const key = normalisePrompt(prompt);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const anchors = Array.isArray(q?.ratingAnchors) ? q.ratingAnchors : [];
+    const cleanedAnchors = anchors
+      .map((a: any) => ({
+        score: ([1, 3, 5] as const).find((s) => Number(a?.score) === s) ?? null,
+        anchor: String(a?.anchor ?? "").trim().slice(0, 400),
+      }))
+      .filter((a: { score: 1 | 3 | 5 | null; anchor: string }): a is { score: 1 | 3 | 5; anchor: string } => a.score !== null && a.anchor.length > 0);
+    out.push({
+      prompt,
+      ratingAnchors: cleanedAnchors,
+      rationale: String(q?.rationale ?? "").trim().slice(0, 280),
+    });
+    if (out.length >= 4) break;
+  }
+  return { questions: out };
+}
+
+function normalisePrompt(p: string): string {
+  return p.toLowerCase().replace(/\s+/g, " ").trim();
+}
+
 /**
  * Clamp + coerce the model's output to our exact contract. Defends against
  * common LLM drift (extra fields, missing nested keys, weights as strings).
