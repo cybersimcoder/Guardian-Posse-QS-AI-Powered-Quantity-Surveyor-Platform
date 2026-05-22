@@ -31,8 +31,10 @@ import {
   profileToTags,
   scoreCandidate,
   applyFeedback,
+  applyCellFeedback,
   type FeedbackSignal,
 } from "../services/scoutScoring.js";
+import { auditLogsTable } from "@workspace/db";
 import { evaluateMustGate, computeDesiredPreview } from "../services/selectionScoring.js";
 import { triageReply, INTENT_LABELS, type IntentLabel } from "../services/llmReplyTriage.js";
 import { recruiterQualificationsTable } from "@workspace/db";
@@ -1564,8 +1566,8 @@ router.post("/recruiter/feedback", handle(async (req: Request, res: Response) =>
   if (!parsed.ok) { res.status(400).json({ error: "Invalid feedback", detail: parsed.error }); return; }
   const { sequenceId, contactId, runId, signal, reason } = parsed.data;
 
-  const [seq] = await db.select().from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, sequenceId)).limit(1);
-  if (!seq) { res.status(404).json({ error: "Sequence not found" }); return; }
+  // Contact read is independent of the sequence and never mutated here —
+  // safe to do outside the transaction.
   const [contact] = await db.select().from(recruitingContactsTable).where(eq(recruitingContactsTable.id, contactId)).limit(1);
   if (!contact) { res.status(404).json({ error: "Contact not found" }); return; }
 
@@ -1576,21 +1578,88 @@ router.post("/recruiter/feedback", handle(async (req: Request, res: Response) =>
       ? (contact.enrichmentRaw as any).headline
       : null,
   });
-  const { weights: nextWeights, delta } = applyFeedback(asWeightMap(seq.weightsJson), signal, cTags);
 
-  await db.update(recruiterSequencesTable).set({
-    weightsJson: nextWeights, updatedAt: new Date(),
-  }).where(eq(recruiterSequencesTable.id, sequenceId));
+  // Transactional read-modify-write with row lock on the sequence.
+  // Architect-flagged 2026-05: prior implementation was a classic lost-
+  // update race — two concurrent feedback POSTs for the same sequence
+  // would each read the same baseline weights, compute next, and the
+  // last UPDATE would silently drop the other's delta. SELECT … FOR
+  // UPDATE serializes the critical section per-sequence; concurrent
+  // feedback against different sequences still proceeds in parallel.
+  //
+  // The feedback row insert and audit row insert live inside the same
+  // transaction so either all three writes commit or none do — the
+  // weight trajectory reconstructable from qs_audit_logs cannot diverge
+  // from the actual weights on the sequence.
+  type FeedbackTxResult = {
+    nextWeights: typeof asWeightMap extends (x: unknown) => infer R ? R : never;
+    nextCellWeights: Record<string, number>;
+    delta: Record<string, number>;
+    cellDelta: Record<string, number>;
+    feedbackRow: typeof recruiterFeedbackTable.$inferSelect;
+  };
+  let txResult: FeedbackTxResult;
+  try {
+    txResult = await db.transaction(async (tx) => {
+      // Row lock — concurrent feedback to the same sequence will block
+      // here until the prior transaction commits/rolls back.
+      const lockedRows = await tx.execute<typeof recruiterSequencesTable.$inferSelect>(sql`
+        SELECT * FROM recruiter_sequences WHERE id = ${sequenceId} FOR UPDATE
+      `);
+      const seq = (lockedRows as any).rows?.[0] ?? (lockedRows as any)[0];
+      if (!seq) throw new Error("__sequence_not_found__");
 
-  const [row] = await db.insert(recruiterFeedbackTable).values({
-    sequenceId, contactId, runId: runId ?? null,
-    signal, reason: reason ?? null,
-    weightDeltaJson: delta,
-    createdBy: actor(req),
-  }).returning();
+      const { weights: nextWeights, delta } = applyFeedback(
+        asWeightMap(seq.weights_json ?? seq.weightsJson),
+        signal, cTags,
+      );
+      // BEM cell-weight feedback bridge. The tag→cell map is cached on
+      // the scout; tags not in the cache simply skip the cell nudge.
+      const currentCellWeights = asBemCellWeights(seq.bem_cell_weights_json ?? seq.bemCellWeightsJson);
+      const tagToCell = asTagClassification(seq.bem_classification_json ?? seq.bemClassificationJson);
+      const { cellWeights: nextCellWeights, cellDelta } = applyCellFeedback(
+        currentCellWeights, delta, tagToCell,
+      );
 
-  console.info(JSON.stringify({ ts: new Date().toISOString(), type: "AUDIT", action: "feedback.submit", actor: actor(req), sequenceId, contactId, signal, deltaTags: Object.keys(delta).length }));
-  res.status(201).json({ feedback: row, weights: nextWeights });
+      await tx.update(recruiterSequencesTable).set({
+        weightsJson: nextWeights,
+        bemCellWeightsJson: nextCellWeights,
+        updatedAt: new Date(),
+      }).where(eq(recruiterSequencesTable.id, sequenceId));
+
+      const [feedbackRow] = await tx.insert(recruiterFeedbackTable).values({
+        sequenceId, contactId, runId: runId ?? null,
+        signal, reason: reason ?? null,
+        weightDeltaJson: delta,
+        createdBy: actor(req),
+      }).returning();
+
+      // Persisted audit row — Sovereign144 requirement #6. Inside the
+      // transaction so trajectory and state never diverge. If the
+      // qs_audit_logs INSERT fails, the whole feedback is rolled back
+      // and the client can retry without risk of double-applying.
+      await tx.insert(auditLogsTable).values({
+        eventType: "recruiter.feedback.weight_change",
+        userEmail: actor(req),
+        metadata: {
+          sequenceId, contactId, runId: runId ?? null, signal,
+          tagDelta: delta,
+          cellDelta,
+          nextWeights, nextCellWeights,
+        },
+      });
+
+      return { nextWeights, nextCellWeights, delta, cellDelta, feedbackRow } as FeedbackTxResult;
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg === "__sequence_not_found__") { res.status(404).json({ error: "Sequence not found" }); return; }
+    throw err;
+  }
+
+  const { nextWeights, nextCellWeights, delta, cellDelta, feedbackRow } = txResult;
+  console.info(JSON.stringify({ ts: new Date().toISOString(), type: "AUDIT", action: "feedback.submit", actor: actor(req), sequenceId, contactId, signal, deltaTags: Object.keys(delta).length, deltaCells: Object.keys(cellDelta).length }));
+  res.status(201).json({ feedback: feedbackRow, weights: nextWeights, cellWeights: nextCellWeights });
 }));
 
 export default router;

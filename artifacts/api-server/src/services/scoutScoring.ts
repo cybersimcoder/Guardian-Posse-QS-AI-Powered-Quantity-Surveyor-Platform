@@ -180,3 +180,75 @@ export function applyFeedback(
   }
   return { weights: next, delta };
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  BEM cell-weight feedback bridge.
+//
+//  Tag-level applyFeedback above nudges *flat* weights. The BEM rubric in
+//  services/bem.ts then aggregates those tags into Gilbert's six cells with
+//  STATIC cellWeights. That makes BEM a fixed prior — accept/reject signal
+//  never reaches it. This helper closes the loop: given the per-tag delta
+//  and the tag→cell classification already cached on the scout, EMA-nudge
+//  each cell's weight in the direction the dominant accepted/rejected tags
+//  point. Net effect: a scout whose successful hires keep coming from the
+//  Capacity (C) cell slowly down-weights Knowledge-heavy candidates.
+//
+//  Why EMA, not a Bayesian update: the population sizes here (10–100
+//  feedback events per scout) are too small for a meaningful posterior,
+//  and the system already exposes a flat "accept/reject" signal not a
+//  probability. An exponential moving average is the right complexity
+//  match — one tuning knob (α), bounded behaviour, no false precision.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** EMA smoothing factor for cell-weight updates. Small on purpose: tuned so
+ *  it takes roughly a dozen consistent signals to meaningfully shift a
+ *  cell. */
+export const BEM_CELL_EMA_ALPHA = 0.05;
+
+/** Hard cap on the magnitude of a single feedback event's net cell delta,
+ *  applied *before* the EMA factor. Without this, a 64-tag (TAG_MAX)
+ *  candidate where every tag lands in the same cell with signal=reply
+ *  could push α·Σ = 0.05 · 64 · 0.25 = 0.80 in one event — overwhelming
+ *  the [0,2] cell range. With the cap, max single-event cell delta is
+ *  α · BEM_CELL_PER_EVENT_DELTA_CAP = 0.05 · 1.0 = 0.05. Architect-
+ *  flagged 2026-05. */
+export const BEM_CELL_PER_EVENT_DELTA_CAP = 1.0;
+
+/** Bounds for cell weights. Matches DEFAULT_BEM_CELL_WEIGHTS range in
+ *  bem.ts (0..2) — keep these in sync if the rubric defaults move. */
+const CELL_WEIGHT_MIN = 0;
+const CELL_WEIGHT_MAX = 2;
+
+/** Given the tag delta from applyFeedback() and a tag→cell map (already
+ *  cached on recruiter_sequences.bemClassificationJson), return the new
+ *  cellWeights and the per-cell delta. Cells with no represented tag in
+ *  the feedback event are returned unchanged.
+ *
+ *  Net cell delta = α × (Σ tagDelta over tags in that cell). Positive when
+ *  accepted candidates carry tags in that cell, negative when rejected. */
+export function applyCellFeedback(
+  currentCellWeights: Record<string, number>,
+  tagDelta: WeightMap,
+  tagToCell: Record<string, string>,
+): { cellWeights: Record<string, number>; cellDelta: Record<string, number> } {
+  // Sum the tag deltas into per-cell totals.
+  const perCellSum: Record<string, number> = {};
+  for (const [tag, d] of Object.entries(tagDelta)) {
+    const cell = tagToCell[tag];
+    if (!cell) continue;
+    perCellSum[cell] = (perCellSum[cell] ?? 0) + d;
+  }
+  const nextCellWeights: Record<string, number> = { ...currentCellWeights };
+  const cellDelta: Record<string, number> = {};
+  for (const [cell, sumRaw] of Object.entries(perCellSum)) {
+    // Cap the raw driver magnitude so a single high-tag candidate cannot
+    // dominate the cell's history (see BEM_CELL_PER_EVENT_DELTA_CAP).
+    const sum = Math.max(-BEM_CELL_PER_EVENT_DELTA_CAP, Math.min(BEM_CELL_PER_EVENT_DELTA_CAP, sumRaw));
+    const before = typeof nextCellWeights[cell] === "number" ? nextCellWeights[cell]! : 1;
+    const proposed = before + BEM_CELL_EMA_ALPHA * sum;
+    const after = Math.max(CELL_WEIGHT_MIN, Math.min(CELL_WEIGHT_MAX, proposed));
+    nextCellWeights[cell] = Math.round(after * 1000) / 1000;
+    cellDelta[cell] = Math.round((nextCellWeights[cell]! - before) * 1000) / 1000;
+  }
+  return { cellWeights: nextCellWeights, cellDelta };
+}

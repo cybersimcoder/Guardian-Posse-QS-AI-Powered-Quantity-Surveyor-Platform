@@ -21,8 +21,10 @@ import {
   recruiterInterviewResponsesTable,
   recruiterMessagesTable,
   recruitingContactsTable,
+  recruitingPipelineTable,
 } from "@workspace/db";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { generateAuditReport, type GroupKey, type GroupCount } from "../services/biasAudit.js";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import {
   computeForcedChoiceWeights,
@@ -772,6 +774,195 @@ router.post("/recruiter/postings/parse-file", handle(async (req, res) => {
     const status = msg.startsWith("Source too thin") || msg.startsWith("Model produced no title") ? 400 : 502;
     res.status(status).json({ error: status === 400 ? "Source too thin" : "Parse failed", detail: msg });
   }
+}));
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Sovereign144 / LL144 bias audit.
+//
+//  GET /api/recruiter/bias-audit?windowDays=365[&sequenceId=..]
+//
+//  Returns the full LL144 §5-301 shape (per-group selection rates, four-
+//  fifths impact ratios, Fisher exact p-values, sensitivity gaps, average
+//  AEDT scores). Demographics come from recruiting_contacts.self_reported_
+//  demographics_json — missing/empty rows are bucketed as "prefer_not_to_say"
+//  and excluded from the four-fifths comparison but counted in the totals.
+//
+//  Two stage slices today:
+//    • "contacted":  any contact who has at least one sent recruiter message
+//    • "interviewed": any contact at pipeline stage interview|offer|hired
+//  The pool for both stages is the contact set that meets the window
+//  filter. This intentionally matches what LL144 §5-301(b)(2) requires:
+//  selection rate at each *stage* of the AEDT-assisted process.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Bucket a contact's self-reported demographics into a stable group key.
+ *  Vocabulary: the EEO-1 short codes plus "prefer_not_to_say" for nulls.
+ *  We bucket on `race` primarily and fold `sex` in only when present so the
+ *  audit can also slice by intersectional category. Callers that want a
+ *  different vocabulary (e.g. UK NS-SEC) override by writing their preferred
+ *  key into `group_override` on the demographics JSON. */
+function bucketDemographic(raw: unknown): GroupKey {
+  if (!raw || typeof raw !== "object") return "prefer_not_to_say";
+  const obj = raw as Record<string, unknown>;
+  if (typeof obj.group_override === "string" && obj.group_override.length > 0) {
+    return obj.group_override;
+  }
+  if (obj.prefer_not_to_say === true) return "prefer_not_to_say";
+  const race = typeof obj.race === "string" ? obj.race.toLowerCase().trim() : null;
+  const sex = typeof obj.sex === "string" ? obj.sex.toLowerCase().trim() : null;
+  if (race && sex) return `${race}_${sex}`;
+  if (race) return race;
+  if (sex) return sex;
+  return "prefer_not_to_say";
+}
+
+router.get("/recruiter/bias-audit", handle(async (req, res) => {
+  const windowDays = Math.max(1, Math.min(3650, Number(req.query.windowDays ?? 365)));
+  const sequenceIdRaw = req.query.sequenceId;
+  const sequenceId = sequenceIdRaw === undefined || sequenceIdRaw === null || sequenceIdRaw === ""
+    ? null
+    : Number(sequenceIdRaw);
+  if (sequenceId !== null && !Number.isFinite(sequenceId)) {
+    res.status(400).json({ error: "bad_sequence_id" }); return;
+  }
+  const windowStart = new Date(Date.now() - windowDays * 24 * 60 * 60 * 1000);
+
+  // ── Cohort definition (architect-flagged 2026-05) ─────────────────────
+  // LL144 §5-301(b)(2) requires "selection rate at each stage of the
+  // selection process." The honest cohort is *not* "contacts created in
+  // window" — that double-counts pre-existing contacts and conflates the
+  // outreach decision with the data-entry decision.
+  //
+  // Stage 1 — pool→contacted:
+  //   pool       = every contact for whom the scout drafted ≥1 message
+  //                in the window (the AEDT *evaluated* them)
+  //   selected   = those whose message was actually sent (status in
+  //                sent|replied) — the AEDT *advanced* them
+  //   scoping    = sequenceId filters BOTH pool and selected — if you
+  //                ask for one scout's audit, you see only that scout's
+  //                evaluated and contacted populations.
+  //
+  // Stage 2 — contacted→interviewed:
+  //   pool       = the Stage-1 *contacted* set (people we actually
+  //                reached out to) for the same scoping
+  //   selected   = those who reached pipeline stage interview|offer|hired
+  //
+  // Demographics are read from recruiting_contacts.self_reported_
+  // demographics_json. Missing/null is bucketed as "prefer_not_to_say"
+  // and reported separately — never folded into another group.
+  // ─────────────────────────────────────────────────────────────────────
+
+  // 1. Pull every message-row for the window that scopes our cohort.
+  //    `draft`, `approved`, `sent`, `replied`, `failed`, `bounced` are all
+  //    AEDT outputs; `rejected` is the must-gate fail (still an AEDT
+  //    decision and still counted in the pool).
+  const POOL_STATUSES = ["draft", "approved", "sent", "replied", "failed", "bounced", "rejected"];
+  const SELECTED_STATUSES = ["sent", "replied"];
+  const messageRows = await db
+    .select({
+      contactId: recruiterMessagesTable.contactId,
+      status: recruiterMessagesTable.status,
+      sequenceId: recruiterMessagesTable.sequenceId,
+      createdAt: recruiterMessagesTable.createdAt,
+    })
+    .from(recruiterMessagesTable)
+    .where(and(
+      gte(recruiterMessagesTable.createdAt, windowStart),
+      inArray(recruiterMessagesTable.status, POOL_STATUSES),
+      sequenceId !== null ? eq(recruiterMessagesTable.sequenceId, sequenceId) : sql`TRUE`,
+    ));
+
+  const poolIds = new Set<number>();
+  const contactedIds = new Set<number>();
+  for (const m of messageRows) {
+    poolIds.add(m.contactId);
+    if (SELECTED_STATUSES.includes(m.status as any)) contactedIds.add(m.contactId);
+  }
+
+  // 2. Pull demographics for the pool only (one query, not per-row).
+  const poolList = Array.from(poolIds);
+  const contacts = poolList.length === 0 ? [] : await db
+    .select({
+      id: recruitingContactsTable.id,
+      demographics: (recruitingContactsTable as any).selfReportedDemographicsJson,
+    })
+    .from(recruitingContactsTable)
+    .where(inArray(recruitingContactsTable.id, poolList));
+  const groupOf = new Map<number, GroupKey>(
+    contacts.map((c) => [c.id, bucketDemographic(c.demographics)] as const),
+  );
+
+  // 3. Stage 2 — interviewed: pipeline stage in {interview, offer, hired}.
+  //    Pool = the Stage-1 contacted set (consistent scoping). We could
+  //    optionally filter pipeline by jobId tied to the sequence, but the
+  //    schema doesn't carry that link today — explicit limitation noted.
+  const contactedList = Array.from(contactedIds);
+  const interviewedRows = contactedList.length === 0 ? [] : await db
+    .select({ contactId: recruitingPipelineTable.contactId })
+    .from(recruitingPipelineTable)
+    .where(and(
+      inArray(recruitingPipelineTable.contactId, contactedList),
+      inArray(recruitingPipelineTable.stage, ["interview", "offer", "hired"]),
+    ));
+  const interviewedIds = new Set(interviewedRows.map((r) => r.contactId));
+
+  function countByGroup(poolSet: Set<number>, selectedSet: Set<number>): Record<GroupKey, GroupCount> {
+    const counts: Record<GroupKey, GroupCount> = {};
+    for (const id of poolSet) {
+      const g = groupOf.get(id) ?? "prefer_not_to_say";
+      if (!counts[g]) counts[g] = { n: 0, selected: 0 };
+      counts[g].n += 1;
+      if (selectedSet.has(id)) counts[g].selected += 1;
+    }
+    return counts;
+  }
+
+  const reports = {
+    contacted: generateAuditReport({
+      windowStart: windowStart.toISOString(),
+      windowEnd: null,
+      stage: "pool→contacted",
+      counts: countByGroup(poolIds, contactedIds),
+    }),
+    interviewed: generateAuditReport({
+      windowStart: windowStart.toISOString(),
+      windowEnd: null,
+      stage: "contacted→interviewed",
+      counts: countByGroup(contactedIds, interviewedIds),
+    }),
+  };
+
+  audit({
+    action: "recruiter.bias_audit.read",
+    actor: actor(req),
+    sequenceId: sequenceId ?? null,
+    windowDays,
+    poolSize: poolIds.size,
+    contactedSize: contactedIds.size,
+    interviewedSize: interviewedIds.size,
+  });
+
+  res.json({
+    generatedAt: new Date().toISOString(),
+    windowDays,
+    sequenceId: sequenceId ?? null,
+    cohort: {
+      poolSize: poolIds.size,
+      contactedSize: contactedIds.size,
+      interviewedSize: interviewedIds.size,
+      definition: {
+        stage1Pool: "contacts with ≥1 recruiter_messages row (any status) in window",
+        stage1Selected: "subset whose message reached status sent|replied",
+        stage2Pool: "stage-1 selected (the contacted set)",
+        stage2Selected: "subset whose pipeline stage is interview|offer|hired",
+      },
+    },
+    citations: {
+      ll144: "NYC Admin Code §20-870 et seq. and 6 RCNY §5-301",
+      uniformGuidelines: "29 CFR 1607.4(D)",
+    },
+    reports,
+  });
 }));
 
 // Read missing-musts written by the run handler onto a recruiter_messages row.

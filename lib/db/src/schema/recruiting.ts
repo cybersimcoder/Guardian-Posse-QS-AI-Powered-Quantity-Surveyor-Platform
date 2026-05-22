@@ -47,6 +47,11 @@ export const recruitingContactsTable = pgTable("recruiting_contacts", {
   emailConfidence: integer("email_confidence"),
   enrichmentRaw: jsonb("enrichment_raw"),
   ownerEmail: text("owner_email"),
+  // Sovereign144 / LL144 §5-301 self-reported demographics. Optional —
+  // shape governed by the deploying employer's category vocabulary, not
+  // by us. Missing/null is treated as "prefer_not_to_say" by the bias
+  // audit. See `services/biasAudit.ts`.
+  selfReportedDemographicsJson: jsonb("self_reported_demographics_json"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

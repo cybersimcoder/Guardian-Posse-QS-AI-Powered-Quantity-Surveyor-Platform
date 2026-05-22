@@ -308,6 +308,13 @@ const INDEXES: { name: string; ddl: string }[] = [
   // failureReason. We surface the missing-must list on the prospect detail
   // dialog so the operator can see WHY the gate fired.
   { name: "recruiter_messages_missing_musts_col", ddl: "ALTER TABLE recruiter_messages ADD COLUMN IF NOT EXISTS missing_musts_json JSONB" },
+  // Sovereign144 / LL144 self-reported demographics. Optional, nullable.
+  // Shape: { sex?: string, race?: string, ethnicity?: string, prefer_not_to_say?: boolean, ... }.
+  // We keep it as jsonb (not a typed column) because LL144 §5-301 and EEO-1
+  // categories evolve faster than schema migrations should — and because
+  // the deploying employer, not us, owns the category vocabulary. Reading
+  // routes treat missing/empty as "prefer_not_to_say" for audit math.
+  { name: "recruiting_contacts_demographics_col", ddl: "ALTER TABLE recruiting_contacts ADD COLUMN IF NOT EXISTS self_reported_demographics_json JSONB" },
 ];
 
 export async function createIndexes(): Promise<void> {
