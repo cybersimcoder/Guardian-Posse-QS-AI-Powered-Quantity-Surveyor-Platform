@@ -92,10 +92,21 @@ export default function ScoutDetail({ id }: { id: number }) {
 }
 
 // ── Tab 1: Performance Description ──────────────────────────────────────────
+// Older sequences were saved before workRelationships/conditions existed,
+// so the stored JSON may be missing whole sub-objects. Merge with EMPTY_PERF_DESC
+// so every field the form binds to is guaranteed to exist.
+function normalizePd(initial: PerformanceDescription | null): PerformanceDescription {
+  if (!initial) return EMPTY_PERF_DESC;
+  return {
+    workRelationships: { ...EMPTY_PERF_DESC.workRelationships, ...(initial.workRelationships ?? {}) },
+    conditions: { ...EMPTY_PERF_DESC.conditions, ...(initial.conditions ?? {}) },
+  };
+}
+
 function PerfDescTab({ sequenceId, initial }: { sequenceId: number; initial: PerformanceDescription | null }) {
   const qc = useQueryClient();
   const { toast } = useToast();
-  const [pd, setPd] = useState<PerformanceDescription>(initial ?? EMPTY_PERF_DESC);
+  const [pd, setPd] = useState<PerformanceDescription>(() => normalizePd(initial));
 
   const accQ = useQuery({
     queryKey: ["scout-accomplishments", sequenceId],
