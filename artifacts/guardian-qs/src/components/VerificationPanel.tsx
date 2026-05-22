@@ -1,10 +1,16 @@
-// Phase 3 — RDF/SHACL verification panel.
+// Phase 3 + 4D — RDF/SHACL verification panel.
 //
 // Sits alongside LogicSweepPanel and renders the SAME schedule from the
-// parallel RDF/SHACL pipeline. The two panels intentionally compute the
-// same DCMA checks via independent engines; the delta strip at the top
-// surfaces any drift so reviewers can't trust one engine over the other
-// without seeing the disagreement.
+// parallel RDF/SHACL pipeline. The two engines intentionally compute the
+// same DCMA-14 checks independently; the unified DCMA table surfaces drift
+// per check so reviewers can audit both engines side-by-side without
+// trusting one over the other.
+//
+// Phase 4D: the panel now groups by DCMA number (#1–#11, #10 skipped) and
+// surfaces a "SPARQL" provenance badge for findings synthesized in JS
+// (DCMA #9 Invalid-Dates, #11 Missed-Tasks). The shape stub in dcma.ttl
+// carries the SPARQL spec as the single source of truth; the badge tells
+// reviewers which checks went through which path.
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle, CheckCircle2, Download, Loader2, ShieldAlert, ShieldCheck, Sigma, XCircle,
@@ -17,9 +23,10 @@ import {
   type RdfSnapshotMeta,
   type ShaclReport,
   type ShaclSeverity,
+  type ShaclShapeBucket,
 } from "../lib/verification";
 import { shaclReportToTurtle } from "../lib/verification/report-turtle";
-import { computeEngineDelta, type CheckDelta, type EngineDelta } from "../lib/verification/delta";
+import { computeEngineDelta, shaclLabelsForCheck, type CheckDelta, type EngineDelta } from "../lib/verification/delta";
 
 interface Props {
   /** Snapshot identity + dates — used to mint stable IRIs. */
@@ -84,7 +91,7 @@ export function VerificationPanel({ meta, activities, sweep }: Props) {
         <p className="text-[11px] text-muted-foreground leading-snug max-w-2xl">
           Parallel verification — your schedule is converted to RDF and validated against SHACL shapes
           encoding the DCMA-14 rules. Findings should match the Schedule Logic Sweep above; any drift is
-          surfaced as a delta so reviewers can audit both engines independently.
+          surfaced per-check so reviewers can audit both engines independently.
         </p>
         {state.kind === "idle" && (
           <button
@@ -140,8 +147,9 @@ export function VerificationPanel({ meta, activities, sweep }: Props) {
       {state.kind === "done" && (
         <>
           <ReportSummary report={state.report} delta={delta} />
-          <BucketTable report={state.report} />
-          {delta && <DeltaTable delta={delta} />}
+          {delta
+            ? <DcmaTable report={state.report} delta={delta} />
+            : <BucketTable report={state.report} />}
           <Footnote report={state.report} snapshotIRI={state.snapshotIRI} />
         </>
       )}
@@ -157,6 +165,11 @@ function ReportSummary({ report, delta }: { report: ShaclReport; delta: EngineDe
     sev === "ok"        ? { color: "#10b981", label: "Conforms", Icon: ShieldCheck } :
     sev === "warning"   ? { color: "#f59e0b", label: "Warnings", Icon: ShieldAlert } :
                           { color: "#ef4444", label: "Violations", Icon: ShieldAlert };
+  // Drift count = checks not in {agree, inconclusive}. Inconclusive rows
+  // don't count as drift since the TS engine had nothing to compare.
+  const driftCount = delta
+    ? delta.checks.filter(c => c.status !== "agree" && c.status !== "inconclusive").length
+    : 0;
   return (
     <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
       <div className="md:col-span-1 flex flex-col items-center justify-center bg-background/50 border border-border rounded-xl p-4">
@@ -169,8 +182,8 @@ function ReportSummary({ report, delta }: { report: ShaclReport; delta: EngineDe
         <Stat label="Shapes (triples)" value={report.shapesGraphSize} icon={Sigma} />
         <Stat label="Data (triples)"   value={report.dataGraphSize}   icon={Sigma} />
         <Stat
-          label="Engine delta"
-          value={delta ? (delta.allAgree ? "Agree" : "Drift") : "—"}
+          label="Engine drift"
+          value={delta ? (delta.allAgree ? "None" : `${driftCount} check${driftCount === 1 ? "" : "s"}`) : "—"}
           tone={delta ? (delta.allAgree ? "good" : "warn") : "neutral"}
         />
       </div>
@@ -192,6 +205,153 @@ function Stat({ label, value, tone = "neutral", icon: Icon }: {
   );
 }
 
+/** Unified DCMA-numbered table. One row per check the SHACL layer covers,
+ *  showing both engines' counts side-by-side, the drift status, and a
+ *  provenance badge when the SHACL bucket was produced by a JS synthesizer
+ *  (rdf-validate-shacl@0.6.5 lacks sh:SPARQLConstraintComponent — see
+ *  synthesizers.ts and the SPARQL-spec comments in shapes/dcma.ttl).
+ *
+ *  When delta is unavailable (no TS sweep), DcmaTable is not rendered;
+ *  BucketTable falls back to a SHACL-only listing. */
+function DcmaTable({ report, delta }: { report: ShaclReport; delta: EngineDelta }) {
+  // Index SHACL buckets by label so we can look up provenance + sample
+  // findings per row without re-scanning. For Logic (which spans two
+  // shapes) we look at both.
+  const bucketsByLabel = new Map<string, ShaclShapeBucket>(
+    report.buckets.map(b => [b.label, b])
+  );
+  return (
+    <div className="rounded-lg border border-border overflow-hidden">
+      <div className="bg-muted/30 px-3 py-2 flex items-center gap-2">
+        {delta.allAgree
+          ? <CheckCircle2 className="w-3.5 h-3.5 text-green-400" />
+          : <AlertTriangle className="w-3.5 h-3.5 text-amber-300" />}
+        <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+          DCMA-14 · TS sweep ↔ SHACL parity
+        </span>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs min-w-[680px]">
+          <thead className="bg-muted/10">
+            <tr>
+              <th className="text-left p-2 font-mono text-[10px] text-muted-foreground uppercase w-10">#</th>
+              <th className="text-left p-2 font-mono text-[10px] text-muted-foreground uppercase">Check</th>
+              <th className="text-right p-2 font-mono text-[10px] text-muted-foreground uppercase">TS</th>
+              <th className="text-right p-2 font-mono text-[10px] text-muted-foreground uppercase">SHACL</th>
+              <th className="text-center p-2 font-mono text-[10px] text-muted-foreground uppercase">Δ</th>
+              <th className="text-left p-2 font-mono text-[10px] text-muted-foreground uppercase">Provenance</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border/50">
+            {delta.checks.map(c => (
+              <DcmaRow
+                key={c.id}
+                check={c}
+                buckets={resolveBuckets(c, bucketsByLabel)}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/** Resolve the SHACL bucket(s) for a delta row. Logic spans two shapes
+ *  (Predecessor + Successor); every other check has exactly one. Buckets
+ *  with zero findings (label absent from the report) are omitted.
+ *  Mapping comes from delta.ts (shaclLabelsForCheck) so renames in SPECS
+ *  flow through automatically — no parallel map to drift. */
+function resolveBuckets(
+  c: CheckDelta,
+  byLabel: Map<string, ShaclShapeBucket>,
+): ShaclShapeBucket[] {
+  return shaclLabelsForCheck(c.id)
+    .map(l => byLabel.get(l))
+    .filter((b): b is ShaclShapeBucket => Boolean(b));
+}
+
+function DcmaRow({ check, buckets }: { check: CheckDelta; buckets: ShaclShapeBucket[] }) {
+  const tone =
+    check.status === "agree"        ? "text-green-400"  :
+    check.status === "disagree"     ? "text-red-400"    :
+    check.status === "inconclusive" ? "text-slate-400"  : "text-amber-300";
+  const onlyLists = (check.onlyTs?.length ?? 0) + (check.onlyShacl?.length ?? 0) > 0;
+  const totalFindings = buckets.reduce((s, b) => s + b.findingCount, 0);
+  // A row is "all synthesized" only if every contributing bucket is.
+  const allSynthesized = buckets.length > 0 && buckets.every(b => b.synthesized);
+  const showSample = totalFindings > 0;
+  return (
+    <tr className="align-top hover:bg-muted/5">
+      <td className="p-2 font-mono text-muted-foreground">#{check.dcmaNumber}</td>
+      <td className="p-2">
+        <div className="text-foreground">{check.label}</div>
+        {check.note && <div className="text-[10px] text-muted-foreground/80 mt-0.5 leading-tight">{check.note}</div>}
+        {onlyLists && (
+          <div className="text-[10px] font-mono text-muted-foreground mt-1 space-y-0.5">
+            {check.onlyTs?.length ? (
+              <div>TS-only: <span className="text-red-300">{truncList(check.onlyTs)}</span></div>
+            ) : null}
+            {check.onlyShacl?.length ? (
+              <div>SHACL-only: <span className="text-red-300">{truncList(check.onlyShacl)}</span></div>
+            ) : null}
+          </div>
+        )}
+        {showSample && (
+          <details className="mt-1">
+            <summary className="text-[10px] font-mono text-primary cursor-pointer hover:underline">
+              Show {Math.min(sampleSize(buckets), totalFindings)} of {totalFindings} SHACL finding{totalFindings === 1 ? "" : "s"}
+            </summary>
+            <div className="mt-1 space-y-0.5 max-h-40 overflow-y-auto pl-2 border-l border-border">
+              {buckets.flatMap(b => b.sample).map((f, i) => (
+                <div key={i} className="text-[10px] text-foreground/80 leading-tight">
+                  <span className="font-mono text-muted-foreground">{shortIri(f.focusNode)}</span>
+                  {" — "}{f.message}
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
+      </td>
+      <td className="p-2 text-right font-mono">{check.tsCount ?? "—"}</td>
+      <td className="p-2 text-right font-mono">{check.shaclCount}</td>
+      <td className={`p-2 text-center font-mono uppercase text-[10px] ${tone}`}>{check.status}</td>
+      <td className="p-2">
+        {totalFindings === 0
+          ? <span className="text-[9px] font-mono text-muted-foreground/60">—</span>
+          : <ProvenanceBadges buckets={buckets} allSynthesized={allSynthesized} />}
+      </td>
+    </tr>
+  );
+}
+
+/** Provenance badge — shows whether SHACL findings for this row came from
+ *  the native shapes engine, the JS synthesizer (SPARQL-equivalent), or
+ *  both. "SPARQL" tag exists because rdf-validate-shacl@0.6.5 doesn't ship
+ *  sh:SPARQLConstraintComponent — we evaluate the SPARQL spec from the
+ *  shape stub's turtle comment in JS. Highest-severity bucket wins for color. */
+function ProvenanceBadges({
+  buckets, allSynthesized,
+}: { buckets: ShaclShapeBucket[]; allSynthesized: boolean }) {
+  const sev = worstSeverity(buckets.map(b => b.severity));
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      <SeverityBadge severity={sev} />
+      {allSynthesized && (
+        <span
+          title="Evaluated via JS SPARQL synthesizer — shape stub in dcma.ttl carries the SPARQL spec as comment"
+          className="inline-block text-[9px] font-mono uppercase px-1.5 py-0.5 rounded border bg-indigo-500/15 text-indigo-300 border-indigo-500/30"
+        >
+          SPARQL
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Fallback bucket table when no TS sweep is available — keeps the old
+ *  per-shape view alive for that edge case. Real usage always provides a
+ *  sweep, so DcmaTable is the primary path. */
 function BucketTable({ report }: { report: ShaclReport }) {
   if (report.totalFindings === 0) {
     return (
@@ -216,7 +376,14 @@ function BucketTable({ report }: { report: ShaclReport }) {
           {report.buckets.map(b => (
             <tr key={b.shape} className="align-top hover:bg-muted/10">
               <td className="p-2.5">
-                <div className="text-foreground font-medium">{b.label}</div>
+                <div className="text-foreground font-medium flex items-center gap-1.5">
+                  {b.label}
+                  {b.synthesized && (
+                    <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded border bg-indigo-500/15 text-indigo-300 border-indigo-500/30">
+                      SPARQL
+                    </span>
+                  )}
+                </div>
                 <div className="text-[10px] text-muted-foreground/80 font-mono mt-0.5 truncate" title={b.shape}>{b.shape}</div>
               </td>
               <td className="p-2.5 text-right font-mono font-bold text-foreground">{b.findingCount}</td>
@@ -244,58 +411,6 @@ function BucketTable({ report }: { report: ShaclReport }) {
   );
 }
 
-function DeltaTable({ delta }: { delta: EngineDelta }) {
-  return (
-    <div className="rounded-lg border border-border">
-      <div className="bg-muted/30 px-3 py-2 flex items-center gap-2">
-        {delta.allAgree
-          ? <CheckCircle2 className="w-3.5 h-3.5 text-green-400" />
-          : <AlertTriangle className="w-3.5 h-3.5 text-amber-300" />}
-        <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-          TS sweep ↔ SHACL parity
-        </span>
-      </div>
-      <table className="w-full text-xs">
-        <thead className="bg-muted/10">
-          <tr>
-            <th className="text-left p-2 font-mono text-[10px] text-muted-foreground uppercase">Check</th>
-            <th className="text-right p-2 font-mono text-[10px] text-muted-foreground uppercase">TS</th>
-            <th className="text-right p-2 font-mono text-[10px] text-muted-foreground uppercase">SHACL</th>
-            <th className="text-center p-2 font-mono text-[10px] text-muted-foreground uppercase">Δ</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border/50">
-          {delta.checks.map(c => <DeltaRow key={c.id} c={c} />)}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function DeltaRow({ c }: { c: CheckDelta }) {
-  const tone =
-    c.status === "agree" ? "text-green-400" :
-    c.status === "disagree" ? "text-red-400" : "text-amber-300";
-  const onlyLists = (c.onlyTs?.length ?? 0) + (c.onlyShacl?.length ?? 0) > 0;
-  return (
-    <tr className="align-top">
-      <td className="p-2">
-        <div className="text-foreground">{c.label}</div>
-        {c.note && <div className="text-[10px] text-muted-foreground/80 mt-0.5">{c.note}</div>}
-        {onlyLists && (
-          <div className="text-[10px] font-mono text-muted-foreground mt-1 space-y-0.5">
-            {c.onlyTs?.length ? <div>TS-only: <span className="text-red-300">{c.onlyTs.join(", ")}</span></div> : null}
-            {c.onlyShacl?.length ? <div>SHACL-only: <span className="text-red-300">{c.onlyShacl.join(", ")}</span></div> : null}
-          </div>
-        )}
-      </td>
-      <td className="p-2 text-right font-mono">{c.tsCount ?? "—"}</td>
-      <td className="p-2 text-right font-mono">{c.shaclCount}</td>
-      <td className={`p-2 text-center font-mono uppercase text-[10px] ${tone}`}>{c.status}</td>
-    </tr>
-  );
-}
-
 function Footnote({ report, snapshotIRI }: { report: ShaclReport; snapshotIRI: string }) {
   return (
     <p className="text-[10px] text-muted-foreground font-mono leading-relaxed">
@@ -303,8 +418,11 @@ function Footnote({ report, snapshotIRI }: { report: ShaclReport; snapshotIRI: s
       data graph {report.dataGraphSize} triples · snapshot IRI{" "}
       <span className="text-foreground/80 break-all">{snapshotIRI}</span>.
       The SHACL report download is a standards-compliant <span className="text-foreground/80">sh:ValidationReport</span> Turtle
-      file — re-parseable by pySHACL, Apache Jena, or TopBraid for audit. To re-run validation externally,
-      download the data Turtle and pair it with the shapes graph from <span className="text-foreground/80">shapes/dcma.ttl</span>.
+      file — re-parseable by pySHACL, Apache Jena, or TopBraid for audit. Rows tagged{" "}
+      <span className="inline-block text-[9px] font-mono uppercase px-1 py-px rounded border bg-indigo-500/15 text-indigo-300 border-indigo-500/30">SPARQL</span>{" "}
+      were evaluated via a JS synthesizer (rdf-validate-shacl 0.6.5 doesn't ship
+      <span className="text-foreground/80"> sh:SPARQLConstraintComponent</span>) — the SPARQL spec lives in the shape
+      stub's turtle comment as the single source of truth.
     </p>
   );
 }
@@ -352,6 +470,15 @@ function shortIri(iri: string): string {
 }
 function slugify(s: string): string {
   return s.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "schedule";
+}
+function sampleSize(buckets: ShaclShapeBucket[]): number {
+  return buckets.reduce((s, b) => s + b.sample.length, 0);
+}
+/** Cap a comma-joined offender list so the row doesn't blow up on
+ *  large schedules. UI only — the full lists live in CheckDelta. */
+function truncList(codes: string[], max = 12): string {
+  if (codes.length <= max) return codes.join(", ");
+  return `${codes.slice(0, max).join(", ")}, …(+${codes.length - max})`;
 }
 
 /** Cheap content fingerprint for activity arrays — used as a re-run trigger.

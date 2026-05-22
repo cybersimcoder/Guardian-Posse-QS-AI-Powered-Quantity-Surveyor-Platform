@@ -77,6 +77,7 @@ export function synthesizeInvalidDates(store: Store): ShaclFinding[] {
         message:     `Forecast start ${plannedStart.slice(0, 10)} is before data date (DCMA #9)`,
         severity:    "violation" as ShaclSeverity,
         sourceShape: SHAPE_INVALID_DATES,
+        synthesized: true,
       });
     }
     // 9b: started + not complete + plannedFinish < dataDate
@@ -87,6 +88,7 @@ export function synthesizeInvalidDates(store: Store): ShaclFinding[] {
         message:     `Forecast finish ${plannedFinish.slice(0, 10)} is in the past but activity is not complete (DCMA #9)`,
         severity:    "violation" as ShaclSeverity,
         sourceShape: SHAPE_INVALID_DATES,
+        synthesized: true,
       });
     }
     // 9c: actualStart > dataDate
@@ -97,6 +99,7 @@ export function synthesizeInvalidDates(store: Store): ShaclFinding[] {
         message:     `Actual start ${actualStart.slice(0, 10)} is in the future relative to data date (DCMA #9)`,
         severity:    "violation" as ShaclSeverity,
         sourceShape: SHAPE_INVALID_DATES,
+        synthesized: true,
       });
     }
   }
@@ -122,6 +125,7 @@ export function synthesizeMissedTasks(store: Store): ShaclFinding[] {
         message:     `Baseline ${bFinish.slice(0, 10)} → Actual ${effFinish.slice(0, 10)} — finished late (DCMA #11)`,
         severity:    "warning" as ShaclSeverity,
         sourceShape: SHAPE_MISSED_TASKS,
+        synthesized: true,
       });
     }
   }

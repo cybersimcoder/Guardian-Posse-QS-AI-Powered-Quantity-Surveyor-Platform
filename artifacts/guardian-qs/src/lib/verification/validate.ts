@@ -53,6 +53,11 @@ export interface ShaclFinding {
   message:     string;
   severity:    ShaclSeverity;
   sourceShape: string;   // shape IRI — used as the bucket key
+  /** True when the finding came from a JS-evaluated SPARQL synthesizer
+   *  (see synthesizers.ts) rather than from the native SHACL engine.
+   *  Surfaced in the UI as a provenance badge so reviewers can audit
+   *  which checks went through which validation path. */
+  synthesized?: boolean;
 }
 
 export interface ShaclShapeBucket {
@@ -63,6 +68,8 @@ export interface ShaclShapeBucket {
   /** Capped sample for UI/print rendering (full list available in `findings`). */
   sample:       ShaclFinding[];
   findings:     ShaclFinding[];
+  /** True iff every finding in this bucket was produced by a synthesizer. */
+  synthesized:  boolean;
 }
 
 export interface ShaclReport {
@@ -244,6 +251,10 @@ export async function verifySchedule(data: Store, shapes?: Store): Promise<Shacl
         findingCount: 0,
         sample:       [],
         findings:     [],
+        // Optimistic init: starts true, flipped to false on the first
+        // non-synthesized finding. A bucket with zero findings stays true
+        // but is irrelevant (no findings to show provenance for anyway).
+        synthesized:  true,
       };
       byShape.set(f.sourceShape, bucket);
     }
@@ -252,6 +263,8 @@ export async function verifySchedule(data: Store, shapes?: Store): Promise<Shacl
     if (bucket.sample.length < 10) bucket.sample.push(f);
     // Escalate severity: violation > warning > info.
     if (rank(f.severity) > rank(bucket.severity)) bucket.severity = f.severity;
+    // A bucket is "all synthesized" only if every finding is synthesized.
+    if (!f.synthesized) bucket.synthesized = false;
   }
 
   const buckets = [...byShape.values()].sort((a, b) => {
