@@ -1,0 +1,104 @@
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:    <http://www.w3.org/ns/shacl#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix sched: <https://guardianposse.qs/ns/schedule#> .
+@prefix dcma:  <https://guardianposse.qs/ns/dcma-shapes#> .
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Guardian Posse QS · DCMA-14 SHACL Shapes — Phase 2.1
+# ═══════════════════════════════════════════════════════════════════════════
+# Phase 2.1 encodes the three simplest DCMA-14 checks in SHACL so the
+# verification layer has parity against the TypeScript engine on at least
+# one rule from each category (per-activity, per-relationship-value,
+# per-relationship-existence). The remaining 11 checks (Phase 4.x) follow
+# the same patterns with sh:sparql where needed for the harder math.
+#
+# Each shape's IRI ends in a stable local name (e.g. dcma:Logic-Predecessor)
+# that the runner uses as a stable bucket key when aggregating violations.
+# Severity is sh:Warning for "DCMA-suspect" and sh:Violation for "always
+# wrong" — the band (pass/warn/fail) is computed in JS from the violation
+# percentage relative to the universe of focus nodes.
+# ═══════════════════════════════════════════════════════════════════════════
+
+# ─── DCMA #1 — Logic ────────────────────────────────────────────────────────
+# Every activity (except start/finish milestones) should have at least one
+# predecessor and one successor. Modelled as two shapes so the report can
+# distinguish "dangling start" vs "dangling end" without extra parsing.
+
+# NOTE: SHACL filters targets via sh:or / sh:xone, not sh:not — sh:not on a
+# NodeShape *fails* the violator (it inverts conformance), so writing
+# "sh:not [ TT_Mile ]" turns every start milestone into a violation rather
+# than skipping it. The sh:or pattern below says "focus is acceptable if
+# EITHER it's an excused milestone OR it has the required relationship".
+
+# Eligibility mirrors the TS engine's `taskActs.filter(a => !isComplete(a))`:
+# the check only considers non-milestone, non-LOE activities that aren't yet
+# 100% complete. Each excuse branch is one sh:or alternative — focus passes
+# if it matches ANY of (milestone exemption, LOE, completed by status,
+# completed by %, or has the required relationship). Otherwise: violation.
+
+dcma:Logic-Predecessor a sh:NodeShape ;
+    rdfs:label "DCMA 1 · Missing predecessor"@en ;
+    sh:targetClass sched:Activity ;
+    sh:or (
+        [ sh:property [ sh:path sched:taskType ; sh:hasValue sched:TT_Mile ] ]
+        [ sh:property [ sh:path sched:taskType ; sh:hasValue sched:TT_FinMile ] ]
+        [ sh:property [ sh:path sched:taskType ; sh:hasValue sched:TT_LOE ] ]
+        [ sh:property [ sh:path sched:status   ; sh:hasValue "TK_Complete" ] ]
+        # sh:minInclusive is a per-value constraint and is vacuously true
+        # when the property is absent — pair it with sh:minCount so the
+        # branch only excuses activities that actually report ≥100% done.
+        [ sh:property [ sh:path sched:percentComplete ; sh:minCount 1 ; sh:minInclusive 100 ] ]
+        [ sh:property [
+            sh:path [ sh:inversePath sched:successor ] ;
+            sh:minCount 1 ;
+        ] ]
+    ) ;
+    sh:message "Activity has no predecessor — missing logic (DCMA #1)" ;
+    sh:severity sh:Warning .
+
+dcma:Logic-Successor a sh:NodeShape ;
+    rdfs:label "DCMA 1 · Missing successor"@en ;
+    sh:targetClass sched:Activity ;
+    sh:or (
+        [ sh:property [ sh:path sched:taskType ; sh:hasValue sched:TT_Mile ] ]
+        [ sh:property [ sh:path sched:taskType ; sh:hasValue sched:TT_FinMile ] ]
+        [ sh:property [ sh:path sched:taskType ; sh:hasValue sched:TT_LOE ] ]
+        [ sh:property [ sh:path sched:status   ; sh:hasValue "TK_Complete" ] ]
+        [ sh:property [ sh:path sched:percentComplete ; sh:minCount 1 ; sh:minInclusive 100 ] ]
+        [ sh:property [
+            sh:path [ sh:inversePath sched:predecessor ] ;
+            sh:minCount 1 ;
+        ] ]
+    ) ;
+    sh:message "Activity has no successor — dangling end (DCMA #1)" ;
+    sh:severity sh:Warning .
+
+# ─── DCMA #2 — Leads ────────────────────────────────────────────────────────
+# No relationship should carry a negative lag (a "lead"). DCMA target is 0%.
+
+dcma:Leads a sh:NodeShape ;
+    rdfs:label "DCMA 2 · Leads (negative lag)"@en ;
+    sh:targetClass sched:Relationship ;
+    sh:property [
+        sh:path sched:lagHours ;
+        sh:minInclusive 0 ;
+        sh:message "Lead detected — relationship has negative lag (DCMA #2)" ;
+        sh:severity sh:Violation ;
+    ] .
+
+# ─── DCMA #3 — Lags ─────────────────────────────────────────────────────────
+# Each positive lag becomes a SHACL violation; the runner aggregates and
+# bands against the DCMA 5% target. sh:Warning because some lag is normal
+# (procurement, cure times) — the percentage matters, not the individual.
+
+dcma:Lags a sh:NodeShape ;
+    rdfs:label "DCMA 3 · Lags (positive lag)"@en ;
+    sh:targetClass sched:Relationship ;
+    sh:property [
+        sh:path sched:lagHours ;
+        sh:maxInclusive 0 ;
+        sh:message "Positive lag present — flagged for DCMA 5% ceiling (DCMA #3)" ;
+        sh:severity sh:Warning ;
+    ] .

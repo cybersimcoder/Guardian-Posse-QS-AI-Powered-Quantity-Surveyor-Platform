@@ -52,6 +52,7 @@
     "@workspace/i18n": "workspace:*",
     "@workspace/kojie-tools": "workspace:*",
     "@workspace/object-storage-web": "workspace:*",
+    "@zazuko/env": "^3.0.1",
     "class-variance-authority": "catalog:",
     "clsx": "catalog:",
     "cmdk": "^1.1.1",

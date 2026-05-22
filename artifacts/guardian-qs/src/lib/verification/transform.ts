@@ -115,7 +115,12 @@ export function scheduleToRdf(
     const aIri = activityIri(snapshot.id, code);
     const isMilestone = (a.taskType ?? "").includes("Mile");
 
-    store.addQuad(quad(aIri, RDF("type"), isMilestone ? SCHED("Milestone") : SCHED("Activity")));
+    // Always type as sched:Activity (milestones are a subclass) so SHACL
+    // shapes targeting sched:Activity match every schedulable node without
+    // requiring RDFS subclass inference. Milestones additionally carry the
+    // sched:Milestone type for shape-level filtering.
+    store.addQuad(quad(aIri, RDF("type"), SCHED("Activity")));
+    if (isMilestone) store.addQuad(quad(aIri, RDF("type"), SCHED("Milestone")));
     store.addQuad(quad(sIri, SCHED("hasActivity"), aIri));
     isMilestone ? mileCount++ : actCount++;
 
@@ -160,6 +165,9 @@ export function scheduleToRdf(
       const relType = REL_TYPE_MAP[p.type ?? "FS"] ?? "FinishToStart";
       const predIri = activityIri(snapshot.id, p.taskCode);
       const rIri    = relationshipIri(snapshot.id, p.taskCode, code, relType);
+      // Same reason as activities: explicit superclass type so SHACL shapes
+      // targeting sched:Relationship find every link without subclass inference.
+      store.addQuad(quad(rIri, RDF("type"), SCHED("Relationship")));
       store.addQuad(quad(rIri, RDF("type"), SCHED(relType)));
       store.addQuad(quad(rIri, SCHED("predecessor"), predIri));
       store.addQuad(quad(rIri, SCHED("successor"),   sucIri));

@@ -639,6 +639,9 @@ importers:
       '@workspace/object-storage-web':
         specifier: workspace:*
         version: link:../../lib/object-storage-web
+      '@zazuko/env':
+        specifier: ^3.0.1
+        version: 3.0.1(@rdfjs/types@2.0.1)(@types/rdfjs__namespace@2.0.10)
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1
@@ -3427,6 +3430,26 @@ packages:
   '@xmldom/xmldom@0.8.12':
     resolution: {integrity: sha512-9k/gHF6n/pAi/9tqr3m3aqkuiNosYTurLLUtc7xQ9sxB/wm7WPygCv8GYa6mS0fLJEHhqMC1ATYhz++U/lRHqg==}
     engines: {node: '>=10.0.0'}
+
+  '@zazuko/env-core@1.1.2':
+    resolution: {integrity: sha512-mnLG40utuT7jPBPLs6fJ0puhfagnXSj+S8t9+zUGs3YlrOq/7b2zr64Hi3p3etwDdApaQ0VgQuNIY9doaruS1Q==}
+    peerDependencies:
+      '@types/rdfjs__environment': ^1.0.0
+
+  '@zazuko/env@3.0.1':
+    resolution: {integrity: sha512-EMRTgMXXbBIw9Zh6s6JPB16/6hNd0IZ4tcQZbr88K3RwtX3Eza3JfRCTPwtY/iNKOMWzG2e/dkPswWwxU+Ic6g==}
+    peerDependencies:
+      '@rdfjs/types': ^2
+      '@types/clownface': ^2.0.0
+      '@types/rdf-dataset-ext': ^1.0.8
+      '@types/rdfjs__data-model': ^2.0.9
+      '@types/rdfjs__dataset': ^2.0.7
+      '@types/rdfjs__environment': ^1.0.0
+      '@types/rdfjs__formats': ^4.0.1
+      '@types/rdfjs__namespace': ^2.0.10
+      '@types/rdfjs__term-map': ^2.0.10
+      '@types/rdfjs__term-set': ^2.0.9
+      '@types/rdfjs__traverser': ^0.1.5
 
   '@zazuko/prefixes@2.6.1':
     resolution: {integrity: sha512-fbOadP7twxt0ZYT9mgIC+xQMk6f3pYYLI5a/2UJ/mc/ygqb/NoVv2ryK3lTtoi74xwkdpUeDwIuFQSosowzUgg==}
@@ -8813,6 +8836,28 @@ snapshots:
   '@webgpu/types@0.1.38': {}
 
   '@xmldom/xmldom@0.8.12': {}
+
+  '@zazuko/env-core@1.1.2':
+    dependencies:
+      '@rdfjs/environment': 1.0.0
+
+  '@zazuko/env@3.0.1(@rdfjs/types@2.0.1)(@types/rdfjs__namespace@2.0.10)':
+    dependencies:
+      '@rdfjs/data-model': 2.1.1
+      '@rdfjs/dataset': 2.0.2
+      '@rdfjs/formats': 4.0.1
+      '@rdfjs/namespace': 2.0.1
+      '@rdfjs/term-map': 2.0.2
+      '@rdfjs/term-set': 2.0.3
+      '@rdfjs/traverser': 0.1.4
+      '@rdfjs/types': 2.0.1
+      '@tpluscode/rdf-ns-builders': 5.0.0
+      '@types/rdfjs__namespace': 2.0.10
+      '@zazuko/env-core': 1.1.2
+      '@zazuko/prefixes': 2.6.1
+      clownface: 2.0.3
+      get-stream: 9.0.1
+      rdf-dataset-ext: 1.1.0
 
   '@zazuko/prefixes@2.6.1': {}
 
