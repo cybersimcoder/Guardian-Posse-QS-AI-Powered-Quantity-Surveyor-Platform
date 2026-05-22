@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import {
   Briefcase, Search, RefreshCw, Plus, ExternalLink, ArrowRight, Shield,
-  Sparkles, Upload, FileText, Loader2, CheckCircle2,
+  Sparkles, Upload, FileText, Loader2, CheckCircle2, Layers,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { KojieLogo } from "@/components/Logo";
 import { RecruitingNav } from "@/components/RecruitingNav";
+import { useSession } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -47,9 +48,9 @@ function readTabFromUrl(): SubTab {
 
 export default function Jobs() {
   const [, setLocation] = useLocation();
+  const session = useSession();
   const [tab, setTabState] = useState<SubTab>(readTabFromUrl);
   const [status, setStatus] = useState<{
-    apollo?: { configured: boolean };
     hunter?: { configured: boolean };
   }>({});
 
@@ -95,10 +96,10 @@ export default function Jobs() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <SiteMeta
-        title="Job Board — Kojie Talent Scout · Greenhouse, Lever, Workable, SmartRecruiters, Ashby"
-        description="Aggregated public job postings from Greenhouse, Lever, Workable, SmartRecruiters, and Ashby — plus recruiter postings. Free to browse and apply. Click 'Find people' on any role to surface candidates in the Lead Finder (sign-in required to protect Apollo and Hunter API credits)."
+        title="Job Board — Kojie Talent Scout · Greenhouse, Lever, Workable, SmartRecruiters, Ashby, Workday, BambooHR"
+        description="Aggregated public job postings from Greenhouse, Lever, Workable, SmartRecruiters, Ashby, Workday, and BambooHR — plus recruiter postings. Free to browse and apply. Click 'Find people' on any role to surface candidates in the Lead Finder (sign-in required to protect Hunter enrichment credits)."
         path="/jobs"
-        keywords="aggregated job board, Greenhouse jobs API, Lever jobs API, Workable jobs API, SmartRecruiters jobs, Ashby jobs, nuclear engineering jobs, MARSSIM jobs, ICS cybersecurity jobs, recruiter posting platform"
+        keywords="aggregated job board, Greenhouse jobs API, Lever jobs API, Workable jobs API, SmartRecruiters jobs, Ashby jobs, Workday jobs, BambooHR jobs, nuclear engineering jobs, MARSSIM jobs, ICS cybersecurity jobs, recruiter posting platform"
         jsonLd={[
           {
             "@context": "https://schema.org",
@@ -114,25 +115,42 @@ export default function Jobs() {
             "@type": "CollectionPage",
             name: "Aggregated Engineering & Recruiting Job Board",
             url: "https://kojie.works/talent-scout/jobs",
-            description: "Live aggregated postings from Greenhouse, Lever, Workable, SmartRecruiters, and Ashby plus recruiter-published roles.",
+            description: "Live aggregated postings from Greenhouse, Lever, Workable, SmartRecruiters, Ashby, Workday, and BambooHR plus recruiter-published roles.",
             isPartOf: { "@id": "https://kojie.works/talent-scout/#website" },
           },
         ]}
       />
 
-      {/* Public nav — mirrors Home so the brand feels identical end-to-end. */}
+      {/* Public nav — mirrors Home so the brand feels identical end-to-end.
+          When signed in, swap the Sign in / Get Started pair for a single
+          "Open app" CTA that honors the persisted session in localStorage. */}
       <header className="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-border">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/"><KojieLogo size="md" /></Link>
           <div className="flex items-center gap-4">
-            <Link href="/auth" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-              Sign in
-            </Link>
-            <Link href="/auth">
-              <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
-                Get Started
-              </Button>
-            </Link>
+            {session ? (
+              <>
+                <span className="hidden sm:inline text-xs font-mono text-muted-foreground" title={session.email}>
+                  {session.email}
+                </span>
+                <Link href="/app/scouts">
+                  <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 gap-1.5">
+                    Open app <ArrowRight className="w-3.5 h-3.5" />
+                  </Button>
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/auth" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+                  Sign in
+                </Link>
+                <Link href="/auth">
+                  <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
+                    Get Started
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -145,7 +163,7 @@ export default function Jobs() {
           <RecruitingNav current="board" />
 
           {/* Hero */}
-          <div className="mb-10">
+          <div className="mb-8">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-mono uppercase tracking-wider mb-4">
               <Briefcase className="w-3.5 h-3.5" />
               <span>Jobs · Public Board</span>
@@ -156,24 +174,52 @@ export default function Jobs() {
             </h1>
             <p className="text-base text-muted-foreground leading-relaxed max-w-3xl">
               Aggregated listings from public board APIs (Greenhouse, Lever, Workable, SmartRecruiters,
-              Ashby) plus your own postings. Click <span className="text-foreground font-medium">Find people</span> on any
-              job to open the Lead Finder and Pipeline (sign-in required — protects Apollo / Hunter credits).
+              Ashby, Workday, BambooHR) plus your own postings. Click <span className="text-foreground font-medium">Find people</span> on any
+              job to open the Lead Finder and Pipeline (sign-in required — protects Hunter enrichment credits).
             </p>
           </div>
 
-          {/* Integration status strip */}
+          {/* Domain ontology callout — same typed model that powers Scouts,
+              Pipeline, and Scorecard also normalizes every aggregated job so
+              "Sr. Reactor Engineer" at NuScale and "Reactor Engineer II" at
+              TVA resolve to the same role node before scoring. */}
+          <div className="mb-8 rounded-xl border border-gold/30 bg-gold/5 p-5">
+            <div className="flex items-start gap-3">
+              <div className="shrink-0 mt-0.5 w-8 h-8 rounded-lg bg-gold/15 flex items-center justify-center">
+                <Layers className="w-4 h-4 gold-text" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[11px] font-mono uppercase tracking-wider gold-text mb-1.5">
+                  Domain ontology
+                </div>
+                <p className="text-sm text-foreground/90 leading-relaxed">
+                  Every aggregated posting is resolved through the same typed model that powers Scouts,
+                  Pipeline, and Scorecard — nuclear D&amp;D, reactor engineering, instrumentation, and
+                  ICS-cybersecurity roles, skills, and accomplishments share one ontology. So
+                  "Sr. Reactor Engineer" at NuScale and "Reactor Engineer II" at TVA collapse to the
+                  same role node before scoring, and a Find-people click on either one hits the Lead
+                  Finder with the right candidate template loaded.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Integration status strip — only sources we actually have linked
+              are advertised. Apollo and USAJobs are intentionally omitted
+              until their keys are configured server-side. */}
           <div className="flex flex-wrap gap-2 mb-8 items-center">
-            <StatusPill name="Apollo" ok={!!status.apollo?.configured} />
             <StatusPill name="Hunter" ok={!!status.hunter?.configured} />
             <StatusPill name="Greenhouse boards" ok openApi />
             <StatusPill name="Lever boards" ok openApi />
             <StatusPill name="Workable boards" ok openApi />
             <StatusPill name="SmartRecruiters" ok openApi />
             <StatusPill name="Ashby" ok openApi />
+            <StatusPill name="Workday" ok openApi />
+            <StatusPill name="BambooHR" ok openApi />
             <Button
               variant="outline" size="sm" className="ml-auto gap-1.5 border-gold/40 text-gold hover:bg-gold/10 hover:text-gold"
               onClick={() => setLocation("/app/finder")}
-              title="Sign-in required"
+              title={session ? "Open Lead Finder" : "Sign-in required"}
             >
               Lead Finder &amp; Pipeline <ArrowRight className="w-3.5 h-3.5" />
             </Button>
@@ -230,7 +276,7 @@ function StatusPill({ name, ok, openApi }: { name: string; ok: boolean; openApi?
 }
 
 // ── JOB BOARD TAB ──────────────────────────────────────────────────────────
-type Source = "greenhouse" | "lever" | "workable" | "smartrecruiters" | "ashby" | "workday" | "usajobs" | "bamboohr";
+type Source = "greenhouse" | "lever" | "workable" | "smartrecruiters" | "ashby" | "workday" | "bamboohr";
 
 function JobBoardTab({ onFindPeople }: { onFindPeople: (job: any) => void }) {
   const [aggJobs, setAggJobs] = useState<any[]>([]);
@@ -289,7 +335,6 @@ function JobBoardTab({ onFindPeople }: { onFindPeople: (job: any) => void }) {
     smartrecruiters: { placeholder: "SmartRecruiters company name (e.g. 'BWXTechnologies')",  hint: <>Use the company name as it appears at <code className="font-mono text-foreground/70">careers.smartrecruiters.com/&lt;name&gt;</code>.</> },
     ashby:           { placeholder: "Ashby company slug (e.g. 'radiant', 'notion')",          hint: <>Find the slug at <code className="font-mono text-foreground/70">jobs.ashbyhq.com/&lt;slug&gt;</code>.</> },
     workday:         { placeholder: "Workday host/site (e.g. 'bechtel.wd1/Bechtel_Careers')", hint: <>Format is <code className="font-mono text-foreground/70">&lt;host-prefix&gt;/&lt;site&gt;</code>. Examples for D&amp;D primes: <code className="font-mono">bechtel.wd1/Bechtel_Careers</code>, <code className="font-mono">fluor.wd5/Fluor_External</code>, <code className="font-mono">amentum.wd1/Amentum_Careers</code>, <code className="font-mono">jacobs.wd1/Jacobs</code>. The host-prefix is the subdomain before <code>.myworkdayjobs.com</code>.</> },
-    usajobs:         { placeholder: "Keyword (e.g. 'nuclear decommissioning', 'MARSSIM')",    hint: <>Federal jobs from <code className="font-mono text-foreground/70">USAJobs.gov</code> — NRC, DOE, Army Corps, Navy reactors. The token here is a search keyword, not a slug. Requires <code className="font-mono">USAJOBS_API_KEY</code> + <code className="font-mono">USAJOBS_USER_AGENT_EMAIL</code> server secrets (free at <code className="font-mono">developer.usajobs.gov</code>).</> },
     bamboohr:        { placeholder: "BambooHR subdomain (e.g. 'ovivo', 'studsvik')",          hint: <>Find the slug at <code className="font-mono text-foreground/70">&lt;slug&gt;.bamboohr.com/careers</code>. Mid-market firms (under ~1,000 employees) often run BambooHR — useful for the smaller D&amp;D specialty shops.</> },
   };
   const meta = SOURCE_META[source];
@@ -313,7 +358,6 @@ function JobBoardTab({ onFindPeople }: { onFindPeople: (job: any) => void }) {
               <SelectItem value="smartrecruiters">SmartRecruiters</SelectItem>
               <SelectItem value="ashby">Ashby</SelectItem>
               <SelectItem value="workday">Workday</SelectItem>
-              <SelectItem value="usajobs">USAJobs.gov</SelectItem>
               <SelectItem value="bamboohr">BambooHR</SelectItem>
             </SelectContent>
           </Select>

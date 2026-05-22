@@ -483,49 +483,6 @@ router.post("/recruiting/jobs/aggregate", async (req, res) => {
         raw: it,
         postedAt: it.postedOn ? parseWorkdayPostedOn(it.postedOn) : null,
       }));
-    } else if (source === "usajobs") {
-      // USAJobs.gov Search API (the federal source of truth — NRC, DOE,
-      // Army Corps, Navy reactors). boardToken is the search keyword
-      // (e.g. "nuclear decommissioning", "radiation protection",
-      // "MARSSIM"). Requires two env vars; without them we fail fast
-      // with explicit setup instructions rather than 500-ing.
-      const apiKey = process.env.USAJOBS_API_KEY;
-      const userAgent = process.env.USAJOBS_USER_AGENT_EMAIL;
-      if (!apiKey || !userAgent) {
-        return res.status(400).json({
-          error: "usajobs_not_configured",
-          detail: "USAJobs requires two env vars: USAJOBS_API_KEY (register free at developer.usajobs.gov) and USAJOBS_USER_AGENT_EMAIL (the email you registered with — sent as User-Agent per their TOS).",
-        });
-      }
-      const url = `https://data.usajobs.gov/api/Search?Keyword=${encodeURIComponent(boardToken)}&ResultsPerPage=100`;
-      const r = await fetchWithRetry(url, {
-        headers: {
-          Host: "data.usajobs.gov",
-          "User-Agent": userAgent,
-          "Authorization-Key": apiKey,
-          Accept: "application/json",
-        },
-      }, "usajobs");
-      if (!r.ok) return res.status(502).json({ error: `usajobs_error_${r.status}` });
-      const j: any = await r.json();
-      const items: any[] = j?.SearchResult?.SearchResultItems ?? [];
-      normalized = items.map((it: any): NormalizedJob => {
-        const d = it.MatchedObjectDescriptor ?? {};
-        const locs: any[] = Array.isArray(d.PositionLocation) ? d.PositionLocation : [];
-        const summary: string = d?.UserArea?.Details?.JobSummary ?? "";
-        return {
-          externalId: String(it.MatchedObjectId ?? d.PositionID ?? ""),
-          title: String(d.PositionTitle ?? "Untitled position"),
-          department: d.DepartmentName || d.OrganizationName || null,
-          location: locs.map((l) => l.LocationName).filter(Boolean).join(" · ") || null,
-          workType: Array.isArray(d.PositionScheduleType) ? d.PositionScheduleType[0]?.Name ?? null : null,
-          applyUrl: d.PositionURI || d.ApplyURI?.[0] || "",
-          description: summary ? summary.slice(0, 5000) : null,
-          companyName: d.OrganizationName || "USAJobs",
-          raw: it,
-          postedAt: d.PublicationStartDate ? new Date(d.PublicationStartDate) : null,
-        };
-      });
     } else if (source === "bamboohr") {
       // BambooHR public careers list. boardToken = the company subdomain
       // (e.g. "ovivo" → ovivo.bamboohr.com/careers). The list endpoint
@@ -562,7 +519,7 @@ router.post("/recruiting/jobs/aggregate", async (req, res) => {
     } else {
       return res.status(400).json({
         error: "unsupported_source",
-        supported: ["greenhouse", "lever", "workable", "smartrecruiters", "ashby", "workday", "usajobs", "bamboohr"],
+        supported: ["greenhouse", "lever", "workable", "smartrecruiters", "ashby", "workday", "bamboohr"],
       });
     }
 
