@@ -77,7 +77,6 @@ import recruiterAgentRouter from "./recruiter-agent";
 import recruiterSelectionRouter from "./recruiter-selection";
 import voiceRouter from "./voice";
 import regwatchRouter from "./regwatch";
-import mpsTimerRouter from "./mps-timer";
 
 const router: IRouter = Router();
 
@@ -116,7 +115,6 @@ router.use(regwatchRouter);
 // All routes are gated by `requireMpsAuth` inside the router itself, so it
 // mounts on the public router but only `/mps/auth/*` is actually reachable
 // without a token.
-router.use(mpsTimerRouter);
 // Recruiting CRM is now a free, anonymous tool exposed via kojie-tools.
 // Mounted with `optionalAuth` so:
 //   • Signed-in guardian-qs users (Bearer JWT) still resolve to their
