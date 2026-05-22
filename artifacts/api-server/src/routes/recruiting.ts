@@ -610,10 +610,80 @@ router.post("/recruiting/jobs/aggregate", async (req, res) => {
           postedAt: d.PublicationStartDate ? new Date(d.PublicationStartDate) : null,
         };
       });
+    } else if (source === "google_jobs") {
+      // SerpAPI Google Jobs engine — aggregates Indeed/LinkedIn/Glassdoor/
+      // ZipRecruiter/etc. through Google's own jobs panel. Excellent
+      // signal-to-noise for niche queries ("criticality safety engineer
+      // Hanford") because Google's de-dup is already applied upstream.
+      // boardToken = the search query.
+      //
+      // Auth: SERPAPI_API_KEY (already configured for SerpAPI Google web
+      // search elsewhere in this codebase — no new secret).
+      const apiKey = process.env.SERPAPI_API_KEY ?? "";
+      if (!apiKey) {
+        return res.status(503).json({
+          error: "google_jobs_unconfigured",
+          detail: "SERPAPI_API_KEY must be set. The SerpAPI Google Jobs engine reuses the same key as the existing web search.",
+        });
+      }
+      const keyword = String(boardToken).trim().replace(/\s+/g, " ").toLowerCase();
+      if (!keyword) {
+        return res.status(400).json({
+          error: "google_jobs_empty_query",
+          detail: 'Provide a search query (e.g. "criticality safety engineer", "decommissioning engineer Hanford", "health physicist clearance").',
+        });
+      }
+      boardToken = keyword;
+      const params = new URLSearchParams({
+        engine: "google_jobs",
+        q: keyword,
+        hl: "en",
+        gl: "us",
+        api_key: apiKey,
+      });
+      const url = `https://serpapi.com/search.json?${params.toString()}`;
+      const r = await fetchWithRetry(url, { headers: { Accept: "application/json" } }, "google_jobs");
+      if (!r.ok) {
+        const body = await r.text().catch(() => "");
+        return res.status(502).json({
+          error: `google_jobs_error_${r.status}`,
+          detail: body.slice(0, 300),
+        });
+      }
+      const j: any = await r.json();
+      // SerpAPI returns a top-level "error" string when the query is valid
+      // but the engine produced no panel (e.g. region with no Google Jobs
+      // coverage). Treat as empty, not failure.
+      if (typeof j?.error === "string" && !Array.isArray(j?.jobs_results)) {
+        normalized = [];
+      } else {
+        const items: any[] = Array.isArray(j?.jobs_results) ? j.jobs_results : [];
+        normalized = items.map((it: any): NormalizedJob => {
+          const apply = Array.isArray(it.apply_options) && it.apply_options.length > 0 ? it.apply_options[0] : null;
+          const ext = it.detected_extensions ?? {};
+          // posted_at is a relative string ("3 days ago", "Today"); reuse
+          // the Workday parser for consistency.
+          const postedAt = typeof ext.posted_at === "string" ? parseWorkdayPostedOn(`Posted ${ext.posted_at}`) : null;
+          return {
+            // job_id is SerpAPI's stable base64 token for the Google Jobs
+            // panel entry — survives re-runs within a posting window.
+            externalId: String(it.job_id ?? apply?.link ?? `${it.title}|${it.company_name}|${it.location}`),
+            title: String(it.title ?? "Untitled role"),
+            department: null,
+            location: it.location ? String(it.location) : null,
+            workType: ext.schedule_type ? String(ext.schedule_type) : null,
+            applyUrl: apply?.link ?? it.share_link ?? `https://www.google.com/search?q=${encodeURIComponent(keyword)}&ibp=htl;jobs`,
+            description: typeof it.description === "string" ? it.description.slice(0, 5000) : null,
+            companyName: it.company_name ? String(it.company_name) : null,
+            raw: it,
+            postedAt,
+          };
+        });
+      }
     } else {
       return res.status(400).json({
         error: "unsupported_source",
-        supported: ["greenhouse", "lever", "workable", "smartrecruiters", "ashby", "workday", "bamboohr", "usajobs"],
+        supported: ["greenhouse", "lever", "workable", "smartrecruiters", "ashby", "workday", "bamboohr", "usajobs", "google_jobs"],
       });
     }
 
