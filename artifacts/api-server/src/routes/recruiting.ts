@@ -2190,8 +2190,8 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
     ].join("\n");
 
     const [summaryRes, bdmRes] = await Promise.all([
-      synthesize(summaryQuery, { temperature: 0.4, maxOutputTokens: 800 }),
-      synthesize(bdmQuery,     { temperature: 0.55, maxOutputTokens: 700 }),
+      synthesize(summaryQuery, { temperature: 0.4, maxOutputTokens: 2500 }),
+      synthesize(bdmQuery,     { temperature: 0.55, maxOutputTokens: 2000 }),
     ]);
 
     const summaryText = summaryRes.ok ? summaryRes.data.text : null;
