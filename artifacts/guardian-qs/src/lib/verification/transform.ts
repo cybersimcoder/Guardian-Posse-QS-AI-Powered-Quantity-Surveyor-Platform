@@ -163,25 +163,46 @@ export function scheduleToRdf(
   }
 
   // ── Relationships (only present on XER uploads; CSV path skips) ──────────
+  // Real P6 exports declare each edge from both endpoints (A.successors lists
+  // B, B.predecessors lists A). We harvest both directions and dedupe by
+  // (pred, succ, type) so an upload that only populates ONE side still
+  // produces a complete relationship graph — otherwise SHACL would mis-flag
+  // half of the schedule as missing-successor purely from ingest asymmetry,
+  // while the TS engine (which reads array lengths on each endpoint) would
+  // not. Lag is taken from whichever side declares it first; if both sides
+  // disagree the predecessor-side wins (P6 stores it once per relationship).
+  const seenRels = new Set<string>();
+  const recordRel = (predCode: string, sucCode: string, p: SweepRelationship) => {
+    if (!predCode || !sucCode) return;
+    const relType = REL_TYPE_MAP[p.type ?? "FS"] ?? "FinishToStart";
+    const key = `${predCode}|${sucCode}|${relType}`;
+    if (seenRels.has(key)) return;
+    seenRels.add(key);
+    const predIri = activityIri(snapshot.id, predCode);
+    const sucIri  = activityIri(snapshot.id, sucCode);
+    const rIri    = relationshipIri(snapshot.id, predCode, sucCode, relType);
+    // Same reason as activities: explicit superclass type so SHACL shapes
+    // targeting sched:Relationship find every link without subclass inference.
+    store.addQuad(quad(rIri, RDF("type"), SCHED("Relationship")));
+    store.addQuad(quad(rIri, RDF("type"), SCHED(relType)));
+    store.addQuad(quad(rIri, SCHED("predecessor"), predIri));
+    store.addQuad(quad(rIri, SCHED("successor"),   sucIri));
+    if (p.lagHours != null) addDec(store, rIri, SCHED("lagHours"), p.lagHours);
+    store.addQuad(quad(sIri, SCHED("hasRelationship"), rIri));
+    relCount++;
+  };
   for (const a of activities) {
     const code = (a.code ?? "").trim();
     if (!code) continue;
-    if (!Array.isArray(a.predecessors)) continue;
-    const sucIri = activityIri(snapshot.id, code);
-    for (const p of a.predecessors as SweepRelationship[]) {
-      if (!p?.taskCode) continue;
-      const relType = REL_TYPE_MAP[p.type ?? "FS"] ?? "FinishToStart";
-      const predIri = activityIri(snapshot.id, p.taskCode);
-      const rIri    = relationshipIri(snapshot.id, p.taskCode, code, relType);
-      // Same reason as activities: explicit superclass type so SHACL shapes
-      // targeting sched:Relationship find every link without subclass inference.
-      store.addQuad(quad(rIri, RDF("type"), SCHED("Relationship")));
-      store.addQuad(quad(rIri, RDF("type"), SCHED(relType)));
-      store.addQuad(quad(rIri, SCHED("predecessor"), predIri));
-      store.addQuad(quad(rIri, SCHED("successor"),   sucIri));
-      if (p.lagHours != null) addDec(store, rIri, SCHED("lagHours"), p.lagHours);
-      store.addQuad(quad(sIri, SCHED("hasRelationship"), rIri));
-      relCount++;
+    if (Array.isArray(a.predecessors)) {
+      for (const p of a.predecessors as SweepRelationship[]) {
+        if (p?.taskCode) recordRel(p.taskCode, code, p);
+      }
+    }
+    if (Array.isArray(a.successors)) {
+      for (const s of a.successors as SweepRelationship[]) {
+        if (s?.taskCode) recordRel(code, s.taskCode, s);
+      }
     }
   }
 

@@ -102,3 +102,90 @@ dcma:Lags a sh:NodeShape ;
         sh:message "Positive lag present — flagged for DCMA 5% ceiling (DCMA #3)" ;
         sh:severity sh:Warning ;
     ] .
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Phase 4B — property-only DCMA shapes (#5 Hard Constraints, #6 High Float,
+# #7 Negative Float, #8 High Duration).
+# ═══════════════════════════════════════════════════════════════════════════
+# Each shape mirrors the TS engine's eligibility filter exactly. The TS
+# engine uses `taskActs = !isMile && !isLOE` as the universe; #6/7/8
+# additionally filter `!isComplete`. We encode eligibility as sh:or
+# branches: focus passes if EITHER it's excused (milestone / LOE / done)
+# OR the property check conforms. Per-value SHACL constraints (sh:in,
+# sh:maxInclusive, sh:minInclusive) are vacuously true on absent
+# properties — matching the TS engine's `?? 0`/`?? ""` defaults.
+
+# ─── DCMA #5 — Hard Constraints (MSO / MFO / MEO / MAND) ────────────────────
+# TS: hardConstraintTypes = ["CS_MSO","CS_MEO","CS_MFO","CS_MAND",
+# "CS_MANDSTART","CS_MANDFIN"], filter is on taskActs (NO isComplete excuse).
+
+dcma:Hard-Constraints a sh:NodeShape ;
+    rdfs:label "DCMA 5 · Hard constraints"@en ;
+    sh:targetClass sched:Activity ;
+    sh:or (
+        [ sh:property [ sh:path sched:taskType ; sh:hasValue sched:TT_Mile ] ]
+        [ sh:property [ sh:path sched:taskType ; sh:hasValue sched:TT_FinMile ] ]
+        [ sh:property [ sh:path sched:taskType ; sh:hasValue sched:TT_LOE ] ]
+        # Property-shape with sh:not[sh:in] — fails only when the activity
+        # carries one of the six hard P6 codes. Absent constraintCode is
+        # vacuously conformant, matching TS's `?? ""` default.
+        [ sh:property [
+            sh:path sched:constraintCode ;
+            sh:not [ sh:in ( "CS_MSO" "CS_MEO" "CS_MFO" "CS_MAND" "CS_MANDSTART" "CS_MANDFIN" ) ] ;
+        ] ]
+    ) ;
+    sh:message "Hard constraint (MSO / MFO / MEO / MAND) — overrides logic (DCMA #5)" ;
+    sh:severity sh:Warning .
+
+# ─── DCMA #6 — High Float (> 44 working days = 352 hours) ───────────────────
+# TS: !isComplete && floatHours > 352. Same eligibility as Logic (Mile /
+# FinMile / LOE / Complete-by-status / Complete-by-pct).
+
+dcma:High-Float a sh:NodeShape ;
+    rdfs:label "DCMA 6 · High float (> 44 days)"@en ;
+    sh:targetClass sched:Activity ;
+    sh:or (
+        [ sh:property [ sh:path sched:taskType ; sh:hasValue sched:TT_Mile ] ]
+        [ sh:property [ sh:path sched:taskType ; sh:hasValue sched:TT_FinMile ] ]
+        [ sh:property [ sh:path sched:taskType ; sh:hasValue sched:TT_LOE ] ]
+        [ sh:property [ sh:path sched:status   ; sh:hasValue "TK_Complete" ] ]
+        [ sh:property [ sh:path sched:percentComplete ; sh:minCount 1 ; sh:minInclusive 100 ] ]
+        [ sh:property [ sh:path sched:totalFloatHours ; sh:maxInclusive 352 ] ]
+    ) ;
+    sh:message "Total float > 44 working days — likely broken logic (DCMA #6)" ;
+    sh:severity sh:Warning .
+
+# ─── DCMA #7 — Negative Float ───────────────────────────────────────────────
+# TS: !isComplete && floatHours < 0.
+
+dcma:Negative-Float a sh:NodeShape ;
+    rdfs:label "DCMA 7 · Negative float"@en ;
+    sh:targetClass sched:Activity ;
+    sh:or (
+        [ sh:property [ sh:path sched:taskType ; sh:hasValue sched:TT_Mile ] ]
+        [ sh:property [ sh:path sched:taskType ; sh:hasValue sched:TT_FinMile ] ]
+        [ sh:property [ sh:path sched:taskType ; sh:hasValue sched:TT_LOE ] ]
+        [ sh:property [ sh:path sched:status   ; sh:hasValue "TK_Complete" ] ]
+        [ sh:property [ sh:path sched:percentComplete ; sh:minCount 1 ; sh:minInclusive 100 ] ]
+        [ sh:property [ sh:path sched:totalFloatHours ; sh:minInclusive 0 ] ]
+    ) ;
+    sh:message "Negative float — activity is already late against a constraint or finish milestone (DCMA #7)" ;
+    sh:severity sh:Violation .
+
+# ─── DCMA #8 — High Duration (> 44 working days) ────────────────────────────
+# TS: !isComplete && durationDays > 44. Transform emits durationHours =
+# days × 8, so the shape's threshold is 44 × 8 = 352 hours.
+
+dcma:High-Duration a sh:NodeShape ;
+    rdfs:label "DCMA 8 · High duration (> 44 days)"@en ;
+    sh:targetClass sched:Activity ;
+    sh:or (
+        [ sh:property [ sh:path sched:taskType ; sh:hasValue sched:TT_Mile ] ]
+        [ sh:property [ sh:path sched:taskType ; sh:hasValue sched:TT_FinMile ] ]
+        [ sh:property [ sh:path sched:taskType ; sh:hasValue sched:TT_LOE ] ]
+        [ sh:property [ sh:path sched:status   ; sh:hasValue "TK_Complete" ] ]
+        [ sh:property [ sh:path sched:percentComplete ; sh:minCount 1 ; sh:minInclusive 100 ] ]
+        [ sh:property [ sh:path sched:durationHours ; sh:maxInclusive 352 ] ]
+    ) ;
+    sh:message "Activity duration > 44 working days — break into smaller pieces for measurable progress (DCMA #8)" ;
+    sh:severity sh:Warning .

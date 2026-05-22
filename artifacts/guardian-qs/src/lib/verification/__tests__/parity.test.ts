@@ -21,29 +21,63 @@ const META = {
 };
 
 const FIXTURE: SweepActivity[] = [
+  // Original A/B/C/F chain declares every edge bidirectionally (the realistic
+  // XER pattern). Phase 4B's HC/HF/NF/HD entries declare only ONE side of
+  // each new edge — this deliberately exercises transform.ts's relationship
+  // harvester which now reads BOTH .predecessors and .successors and dedupes,
+  // so one-sided ingest data still produces a complete relationship graph.
   { code: "S",  name: "Start",       taskType: "TT_Mile",    status: "TK_NotStart", pct: 0,
+    floatHours: 0, durationDays: 0,
     predecessors: [], successors: [{ taskCode: "A", type: "FS", lagHours: 0 }] },
   { code: "A",  name: "Excavation",  taskType: "TT_Task",    status: "TK_Active",   pct: 50,
+    floatHours: 16, durationDays: 10,
     predecessors: [{ taskCode: "S", type: "FS", lagHours: 0 }],
     successors:   [{ taskCode: "B", type: "FS", lagHours: -16 }] },
   { code: "B",  name: "Foundations", taskType: "TT_Task",    status: "TK_NotStart", pct: 0,
+    floatHours: 8, durationDays: 12,
     predecessors: [{ taskCode: "A", type: "FS", lagHours: -16 }],
     successors:   [{ taskCode: "C", type: "FS", lagHours: 24 }] },
   { code: "C",  name: "Steel",       taskType: "TT_Task",    status: "TK_NotStart", pct: 0,
+    floatHours: 8, durationDays: 14,
     predecessors: [{ taskCode: "B", type: "FS", lagHours: 24 }],
     successors:   [{ taskCode: "F", type: "FS", lagHours: 0 }] },
   { code: "F",  name: "Finish",      taskType: "TT_FinMile", status: "TK_NotStart", pct: 0,
+    floatHours: 0, durationDays: 0,
     predecessors: [{ taskCode: "C", type: "FS", lagHours: 0 }],
     successors:   [] },
   // X: open task with no logic — both engines MUST flag this.
   { code: "X",  name: "Orphan",      taskType: "TT_Task",    status: "TK_NotStart", pct: 0,
+    floatHours: 8, durationDays: 5,
     predecessors: [], successors: [] },
   // Y: completed task with no logic — both engines MUST skip this.
   { code: "Y",  name: "Old Done",    taskType: "TT_Task",    status: "TK_Complete", pct: 100,
+    floatHours: -40, durationDays: 50,        // exercises the completion excuse for #6/7/8
     predecessors: [], successors: [] },
   // Z: LOE with no logic — both engines MUST skip this.
   { code: "Z",  name: "Mgmt LOE",    taskType: "TT_LOE",     status: "TK_Active",   pct: 30,
+    floatHours: 999, durationDays: 99,        // exercises the LOE excuse for #6/7/8
     predecessors: [], successors: [] },
+  // ── Phase 4B offenders ─────────────────────────────────────────────────
+  // HC: open task with a mandatory-start constraint — flagged by #5 only.
+  { code: "HC", name: "Reg Hold",    taskType: "TT_Task",    status: "TK_NotStart", pct: 0,
+    floatHours: 16, durationDays: 5, constraintType: "CS_MSO", constraintDate: "2026-09-01T00:00:00Z",
+    predecessors: [{ taskCode: "S", type: "FS", lagHours: 0 }],
+    successors:   [{ taskCode: "F", type: "FS", lagHours: 0 }] },
+  // HF: open task with float > 44 days — flagged by #6 only.
+  { code: "HF", name: "Slack Job",   taskType: "TT_Task",    status: "TK_NotStart", pct: 0,
+    floatHours: 400, durationDays: 5,
+    predecessors: [{ taskCode: "S", type: "FS", lagHours: 0 }],
+    successors:   [{ taskCode: "F", type: "FS", lagHours: 0 }] },
+  // NF: open task with negative float — flagged by #7 only.
+  { code: "NF", name: "Late Task",   taskType: "TT_Task",    status: "TK_NotStart", pct: 0,
+    floatHours: -24, durationDays: 5,
+    predecessors: [{ taskCode: "S", type: "FS", lagHours: 0 }],
+    successors:   [{ taskCode: "F", type: "FS", lagHours: 0 }] },
+  // HD: open task with duration > 44 days — flagged by #8 only.
+  { code: "HD", name: "Long Task",   taskType: "TT_Task",    status: "TK_NotStart", pct: 0,
+    floatHours: 8, durationDays: 60,
+    predecessors: [{ taskCode: "S", type: "FS", lagHours: 0 }],
+    successors:   [{ taskCode: "F", type: "FS", lagHours: 0 }] },
 ];
 
 /** IRI → activity code. Activity IRIs end in /activity/<code>. */
@@ -111,5 +145,116 @@ describe("Phase 2.3 — TS engine ↔ SHACL parity", () => {
     const shaclCount = shaclLags?.findingCount ?? 0;
     expect(shaclCount).toBe(tsCount);
     expect(tsCount).toBe(1);                                 // sanity: B→C at +24h
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Phase 4B parity — DCMA #5/6/7/8. Each test asserts EXACT set equality
+// between the TS engine offenders and the SHACL bucket. The fixture
+// includes one offender per check plus deliberate excused-but-out-of-bounds
+// activities (Y completed with high duration / negative float, Z LOE with
+// huge float) that BOTH engines must skip.
+// ═══════════════════════════════════════════════════════════════════════════
+describe("Phase 4B — TS engine ↔ SHACL parity (DCMA #5/6/7/8)", () => {
+  /** Helper: run both engines once and return offender code sets for a given
+   *  TS check id and matching SHACL bucket label. */
+  async function compareCodes(
+    tsId: string,
+    shaclLabel: string,
+  ): Promise<{ ts: Set<string>; shacl: Set<string> }> {
+    const acts    = normalizeActivitiesForSweep(FIXTURE);
+    const tsSweep = runScheduleLogicSweep(acts, { planStart: META.planStart, planEnd: META.planEnd, dataDate: META.dataDate });
+    const { store } = scheduleToRdf(META, FIXTURE);
+    const shacl   = await verifySchedule(store);
+
+    const tsCheck = tsSweep.checks.find(c => c.id === tsId)!;
+    const ts = new Set((tsCheck.offenders ?? []).map(o => o.code ?? ""));
+    const sBucket = shacl.buckets.find(b => b.label === shaclLabel);
+    const shaclSet = new Set<string>();
+    if (sBucket) for (const f of sBucket.findings) shaclSet.add(codeFromIri(f.focusNode));
+    return { ts, shacl: shaclSet };
+  }
+
+  it("Hard Constraints: SHACL set equals TS engine set (excused tasks not flagged)", async () => {
+    const { ts, shacl } = await compareCodes("hard_constraints", "Hard-Constraints");
+    expect([...shacl].sort()).toEqual([...ts].sort());
+    expect(ts).toEqual(new Set(["HC"]));                     // only HC carries a hard code
+  });
+
+  it("High Float: SHACL set equals TS engine set (Z LOE & Y completed not flagged)", async () => {
+    const { ts, shacl } = await compareCodes("high_float", "High-Float");
+    expect([...shacl].sort()).toEqual([...ts].sort());
+    expect(ts).toEqual(new Set(["HF"]));                     // Z (999h LOE) excused
+  });
+
+  it("Negative Float: SHACL set equals TS engine set (Y completed not flagged)", async () => {
+    const { ts, shacl } = await compareCodes("neg_float", "Negative-Float");
+    expect([...shacl].sort()).toEqual([...ts].sort());
+    expect(ts).toEqual(new Set(["NF"]));                     // Y (-40h completed) excused
+  });
+
+  it("High Duration: SHACL set equals TS engine set (Y completed & Z LOE not flagged)", async () => {
+    const { ts, shacl } = await compareCodes("high_duration", "High-Duration");
+    expect([...shacl].sort()).toEqual([...ts].sort());
+    expect(ts).toEqual(new Set(["HD"]));                     // Y (50d completed) excused
+  });
+
+  // ── Edge-case fixtures (architect-recommended) ──────────────────────────
+  // These lock the eligibility semantics that aren't exercised by the main
+  // FIXTURE: (a) an activity in TK_Complete status with pct < 100 — must
+  // still be treated as complete; (b) a milestone that carries a hard
+  // constraint — must NOT be flagged by #5 because milestones aren't in
+  // taskActs. We build standalone fixtures so the assertions don't depend
+  // on the main fixture's totals.
+  it("edge: status=TK_Complete with pct<100 is excused by #6/#7/#8 (isComplete OR pct≥100)", async () => {
+    const FIX: SweepActivity[] = [
+      // Open offender so each check has something to flag (keeps assertions tight).
+      { code: "OFF", name: "Offender", taskType: "TT_Task", status: "TK_NotStart", pct: 0,
+        floatHours: 500, durationDays: 60,
+        predecessors: [{ taskCode: "X", type: "FS", lagHours: 0 }],
+        successors:   [{ taskCode: "Y", type: "FS", lagHours: 0 }] },
+      // Status says complete, pct disagrees (50). TS: isComplete = true via
+      // status branch. SHACL: excused via sh:hasValue "TK_Complete" branch.
+      { code: "DONE", name: "Done by status", taskType: "TT_Task", status: "TK_Complete", pct: 50,
+        floatHours: 500, durationDays: 60,
+        predecessors: [{ taskCode: "X", type: "FS", lagHours: 0 }],
+        successors:   [{ taskCode: "Y", type: "FS", lagHours: 0 }] },
+    ];
+    const acts    = normalizeActivitiesForSweep(FIX);
+    const tsSweep = runScheduleLogicSweep(acts, { planStart: META.planStart, planEnd: META.planEnd, dataDate: META.dataDate });
+    const { store } = scheduleToRdf({ ...META, id: "edge-done" }, FIX);
+    const shacl   = await verifySchedule(store);
+    for (const [tsId, label] of [["high_float","High-Float"],["neg_float","Negative-Float"],["high_duration","High-Duration"]] as const) {
+      const tsSet = new Set((tsSweep.checks.find(c => c.id === tsId)!.offenders ?? []).map(o => o.code ?? ""));
+      const shaclSet = new Set<string>();
+      const bucket = shacl.buckets.find(b => b.label === label);
+      if (bucket) for (const f of bucket.findings) shaclSet.add(codeFromIri(f.focusNode));
+      expect([...shaclSet].sort()).toEqual([...tsSet].sort());
+      expect(tsSet.has("DONE")).toBe(false);                  // the key invariant
+    }
+  });
+
+  it("edge: milestone carrying a hard constraint is NOT flagged by #5 (matches taskActs filter)", async () => {
+    const FIX: SweepActivity[] = [
+      // Milestone with a hard constraint — both engines must skip.
+      { code: "MIL", name: "Contractual milestone", taskType: "TT_Mile", status: "TK_NotStart", pct: 0,
+        constraintType: "CS_MFO", constraintDate: "2026-06-01T00:00:00Z",
+        predecessors: [], successors: [{ taskCode: "Z", type: "FS", lagHours: 0 }] },
+      // Plain task with the same hard constraint — both engines must flag.
+      { code: "TSK", name: "Hard-locked task",     taskType: "TT_Task", status: "TK_NotStart", pct: 0,
+        constraintType: "CS_MFO", constraintDate: "2026-06-01T00:00:00Z",
+        predecessors: [{ taskCode: "MIL", type: "FS", lagHours: 0 }],
+        successors:   [{ taskCode: "Z",   type: "FS", lagHours: 0 }] },
+    ];
+    const acts    = normalizeActivitiesForSweep(FIX);
+    const tsSweep = runScheduleLogicSweep(acts, { planStart: META.planStart, planEnd: META.planEnd, dataDate: META.dataDate });
+    const { store } = scheduleToRdf({ ...META, id: "edge-milestone-hc" }, FIX);
+    const shacl   = await verifySchedule(store);
+    const tsSet = new Set((tsSweep.checks.find(c => c.id === "hard_constraints")!.offenders ?? []).map(o => o.code ?? ""));
+    const bucket = shacl.buckets.find(b => b.label === "Hard-Constraints");
+    const shaclSet = new Set<string>();
+    if (bucket) for (const f of bucket.findings) shaclSet.add(codeFromIri(f.focusNode));
+    expect([...shaclSet].sort()).toEqual([...tsSet].sort());
+    expect(tsSet).toEqual(new Set(["TSK"]));                   // MIL excused on both sides
   });
 });
