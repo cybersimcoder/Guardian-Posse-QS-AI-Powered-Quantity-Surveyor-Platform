@@ -1,8 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { ArrowLeft, RefreshCw, ExternalLink, Mail, Linkedin, Building2, Sparkles, Target, MapPin, Users } from "lucide-react";
+import {
+  ArrowLeft, RefreshCw, ExternalLink, Mail, Linkedin, Building2, Sparkles, Target,
+  MapPin, Users, Printer, ChevronRight, X, ImageIcon, Info, ChevronDown,
+} from "lucide-react";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
 import { bg, card, border, muted, text, teal, gold, btnPrimary, btnSecondary } from "@/lib/jobsShared";
+import { exportMoodBoardReport, homepageScreenshotUrl } from "@/lib/moodboard-export";
 
 type DecisionMaker = {
   name: string | null;
@@ -44,29 +48,243 @@ type Board = {
   updatedAt: string;
 };
 
-// Render a paragraph of LLM output — light markdown (bullets, bold) without
-// pulling in a markdown lib. Keeps output safe and stylistically consistent.
-function Prose({ children }: { children: string | null }) {
-  if (!children) return <div style={{ color: muted, fontSize: 12.5, fontStyle: "italic" }}>No content generated.</div>;
-  // Split paragraphs, render bullets if a paragraph is mostly bullet lines.
-  const paragraphs = children.split(/\n{2,}/).filter(Boolean);
+// Split an LLM paragraph block into bullet lines, when the paragraph
+// is clearly a bullet list. Otherwise return null so the caller can
+// render it as plain prose.
+function paragraphBullets(p: string): string[] | null {
+  const lines = p.split("\n").map((l) => l.trim()).filter(Boolean);
+  const bulletish = lines.filter((l) => /^[-*•]\s+/.test(l) || /^\d+[.)]\s+/.test(l));
+  if (bulletish.length >= 2 && bulletish.length === lines.length) {
+    return lines.map((l) => l.replace(/^[-*•]\s+/, "").replace(/^\d+[.)]\s+/, ""));
+  }
+  return null;
+}
+
+/**
+ * Clickable prose. Splits an LLM string into paragraphs / bullets and exposes
+ * each chunk to a click handler so the parent can open the evidence drawer
+ * scoped to which section the user tapped. Visually identical to plain prose
+ * until hover — keeps the page calm but discoverable.
+ */
+function ClickableProse({
+  text: body, accent, onOpenEvidence,
+}: {
+  body: string | null;
+  accent: string;
+  onOpenEvidence: (excerpt: string) => void;
+}) {
+  if (!body) {
+    return <div style={{ color: muted, fontSize: 12.5, fontStyle: "italic" }}>No content generated.</div>;
+  }
+  const paragraphs = body.split(/\n{2,}/).filter(Boolean);
+
   return (
-    <>
+    <div style={{ display: "grid", gap: 8 }}>
       {paragraphs.map((p, i) => {
-        const lines = p.split("\n").map((l) => l.trim()).filter(Boolean);
-        const bulletish = lines.filter((l) => /^[-*•]\s+/.test(l) || /^\d+[.)]\s+/.test(l));
-        if (bulletish.length >= 2 && bulletish.length === lines.length) {
+        const bullets = paragraphBullets(p);
+        if (bullets) {
           return (
-            <ul key={i} style={{ margin: "8px 0", paddingLeft: 20, color: text, fontSize: 13.5, lineHeight: 1.6 }}>
-              {lines.map((l, j) => (
-                <li key={j}>{l.replace(/^[-*•]\s+/, "").replace(/^\d+[.)]\s+/, "")}</li>
+            <ul key={i} style={{ margin: "4px 0", paddingLeft: 0, listStyle: "none", display: "grid", gap: 6 }}>
+              {bullets.map((b, j) => (
+                <ClickableLine key={j} text={b} accent={accent} onClick={() => onOpenEvidence(b)} bullet />
               ))}
             </ul>
           );
         }
-        return <p key={i} style={{ margin: "8px 0", color: text, fontSize: 13.5, lineHeight: 1.65 }}>{p}</p>;
+        return (
+          <ClickableLine key={i} text={p} accent={accent} onClick={() => onOpenEvidence(p)} />
+        );
       })}
+    </div>
+  );
+}
+
+function ClickableLine({
+  text: body, accent, onClick, bullet = false,
+}: {
+  body: string;
+  accent: string;
+  onClick: () => void;
+  bullet?: boolean;
+}) {
+  const [hover, setHover] = useState(false);
+  return (
+    <li
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      onClick={onClick}
+      title="Click to see grounding evidence"
+      style={{
+        listStyle: "none",
+        cursor: "pointer",
+        padding: bullet ? "6px 8px 6px 10px" : "8px 10px",
+        borderRadius: 6,
+        borderLeft: `2px solid ${hover ? accent : "transparent"}`,
+        background: hover ? `${accent}10` : "transparent",
+        transition: "background 120ms ease, border-color 120ms ease",
+        display: "grid",
+        gridTemplateColumns: "1fr auto",
+        gap: 6,
+        alignItems: "start",
+      }}
+    >
+      <div style={{ fontSize: 13.5, color: text, lineHeight: 1.6 }}>
+        {bullet && <span style={{ color: accent, marginRight: 6, fontWeight: 700 }}>•</span>}
+        {body}
+      </div>
+      <ChevronRight
+        size={12}
+        style={{
+          color: hover ? accent : muted,
+          opacity: hover ? 1 : 0.35,
+          marginTop: 4,
+          transition: "opacity 120ms ease, color 120ms ease",
+        }}
+      />
+    </li>
+  );
+}
+
+/**
+ * Right-side evidence drawer — opens when the user clicks any clickable
+ * chunk in the brief / angle / POI rows. Shows the *real* grounding signals
+ * the synthesis ran against, so users can audit any claim back to its
+ * homepage line, heading, Hunter person, or tag.
+ */
+function EvidenceDrawer({
+  open, onClose, focus, board,
+}: {
+  open: boolean;
+  onClose: () => void;
+  focus: string | null;
+  board: Board;
+}) {
+  if (!open) return null;
+  const wi = board.websiteIntel;
+  const dm = board.decisionMakers || [];
+  const screenshot = homepageScreenshotUrl(board.homepageUrl, 800);
+
+  return (
+    <>
+      <div
+        onClick={onClose}
+        style={{
+          position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)",
+          zIndex: 90, backdropFilter: "blur(2px)",
+        }}
+      />
+      <aside
+        style={{
+          position: "fixed", top: 0, right: 0, bottom: 0,
+          width: "min(460px, 92vw)", background: bg, borderLeft: `1px solid ${border}`,
+          padding: "18px 18px 24px", overflowY: "auto", zIndex: 91,
+          boxShadow: "-12px 0 32px rgba(0,0,0,0.4)",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <Info size={14} color={teal} />
+            <h3 style={{ margin: 0, fontSize: 13, textTransform: "uppercase", letterSpacing: 0.3, color: muted }}>
+              Grounding Evidence
+            </h3>
+          </div>
+          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: muted }}>
+            <X size={16} />
+          </button>
+        </div>
+
+        {focus && (
+          <div style={{
+            background: `${teal}10`, border: `1px solid ${teal}33`, borderRadius: 8,
+            padding: 10, marginBottom: 14, fontSize: 12.5, color: text, lineHeight: 1.5,
+          }}>
+            <div style={{ fontSize: 9.5, color: teal, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 4 }}>
+              You clicked
+            </div>
+            "{focus.length > 280 ? focus.slice(0, 280) + "…" : focus}"
+          </div>
+        )}
+
+        {screenshot && (
+          <div style={{ marginBottom: 14 }}>
+            <div style={evidenceSectionLabel}>Homepage</div>
+            <a href={board.homepageUrl || "#"} target="_blank" rel="noreferrer"
+               style={{ display: "block", borderRadius: 8, overflow: "hidden", border: `1px solid ${border}` }}>
+              <img src={screenshot} alt="Homepage" style={{ width: "100%", display: "block" }}
+                   onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = "none"; }} />
+            </a>
+          </div>
+        )}
+
+        {wi?.title && (
+          <EvidenceRow label="Tagline" value={wi.title} source="homepage <title>" />
+        )}
+        {wi?.description && (
+          <EvidenceRow label="Positioning" value={wi.description} source="homepage meta description" />
+        )}
+        {wi?.headings && wi.headings.length > 0 && (
+          <div style={{ marginBottom: 14 }}>
+            <div style={evidenceSectionLabel}>Homepage Headings ({wi.headings.length})</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+              {wi.headings.map((h, i) => (
+                <span key={i} style={{
+                  fontSize: 11, color: text, background: card, border: `1px solid ${border}`,
+                  padding: "3px 7px", borderRadius: 4,
+                }}>{h}</span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {dm.length > 0 && (
+          <div style={{ marginBottom: 14 }}>
+            <div style={evidenceSectionLabel}>Decision Makers ({dm.length})</div>
+            <div style={{ display: "grid", gap: 4 }}>
+              {dm.slice(0, 10).map((p, i) => (
+                <div key={i} style={{ fontSize: 11.5, color: text, lineHeight: 1.4 }}>
+                  <b>{p.name || p.email || "Unknown"}</b>
+                  {p.title && <span style={{ color: muted }}> — {p.title}</span>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {board.tags && board.tags.length > 0 && (
+          <div style={{ marginBottom: 14 }}>
+            <div style={evidenceSectionLabel}>Extracted Tags</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+              {board.tags.map((t) => (
+                <span key={t} style={{
+                  fontSize: 10.5, color: teal, background: `${teal}10`, border: `1px solid ${teal}33`,
+                  padding: "2px 8px", borderRadius: 4,
+                }}>{t}</span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <p style={{ fontSize: 10.5, color: muted, marginTop: 18, lineHeight: 1.5 }}>
+          The executive brief and BDM angle are Gemini syntheses grounded in the signals shown
+          above. Nothing else informed the output — if a fact isn't here, the model shouldn't
+          have claimed it.
+        </p>
+      </aside>
     </>
+  );
+}
+
+const evidenceSectionLabel: React.CSSProperties = {
+  fontSize: 9.5, color: muted, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 6,
+};
+
+function EvidenceRow({ label, value, source }: { label: string; value: string; source: string }) {
+  return (
+    <div style={{ marginBottom: 12 }}>
+      <div style={evidenceSectionLabel}>{label}</div>
+      <div style={{ fontSize: 12.5, color: text, lineHeight: 1.5 }}>{value}</div>
+      <div style={{ fontSize: 9.5, color: muted, marginTop: 3 }}>source: {source}</div>
+    </div>
   );
 }
 
@@ -76,6 +294,15 @@ export default function MoodBoard({ id }: { id: number }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+
+  // Evidence drawer state — focus stores what the user clicked so the drawer
+  // can highlight it at the top.
+  const [evidenceOpen, setEvidenceOpen] = useState(false);
+  const [evidenceFocus, setEvidenceFocus] = useState<string | null>(null);
+
+  // Expandable POI rows so users can drill into a single signal without
+  // leaving the page.
+  const [expandedPoi, setExpandedPoi] = useState<number | null>(null);
 
   const load = async () => {
     try {
@@ -134,6 +361,16 @@ export default function MoodBoard({ id }: { id: number }) {
     }
   };
 
+  const openEvidence = (excerpt: string) => {
+    setEvidenceFocus(excerpt);
+    setEvidenceOpen(true);
+  };
+
+  const screenshotUrl = useMemo(
+    () => homepageScreenshotUrl(board?.homepageUrl, 1200),
+    [board?.homepageUrl],
+  );
+
   if (loading) {
     return <div style={{ minHeight: "100vh", background: bg, color: muted, padding: 40, fontSize: 13 }}>Loading mood board…</div>;
   }
@@ -147,6 +384,7 @@ export default function MoodBoard({ id }: { id: number }) {
   }
 
   const isGenerating = board.status === "generating";
+  const isReady = board.status === "ready";
   const dm = board.decisionMakers || [];
   const poi = board.pointsOfInterest || [];
 
@@ -183,6 +421,18 @@ export default function MoodBoard({ id }: { id: number }) {
               </div>
             )}
           </div>
+          <button
+            onClick={() => exportMoodBoardReport(board)}
+            disabled={!isReady}
+            style={{
+              ...btnSecondary,
+              borderColor: `${teal}66`, color: teal, background: `${teal}12`,
+              opacity: isReady ? 1 : 0.4, cursor: isReady ? "pointer" : "not-allowed",
+            }}
+            title={isReady ? "Open a print-ready intelligence brief with embedded homepage screenshot" : "Wait for generation to finish"}
+          >
+            <Printer size={12} /> Export report
+          </button>
           <button onClick={refresh} disabled={refreshing || isGenerating} style={{ ...btnPrimary, opacity: refreshing || isGenerating ? 0.5 : 1 }}>
             <RefreshCw size={12} /> {refreshing ? "Refreshing…" : "Refresh"}
           </button>
@@ -192,23 +442,72 @@ export default function MoodBoard({ id }: { id: number }) {
           <div style={{ marginBottom: 16, padding: 10, borderRadius: 8, background: "#ef444412", border: "1px solid #ef444444", color: "#fca5a5", fontSize: 12 }}>{error}</div>
         )}
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-          {/* Summary */}
-          <section style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: 16, gridColumn: "1 / -1" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-              <Sparkles size={14} color={teal} />
-              <h2 style={{ fontSize: 13, fontWeight: 700, margin: 0, letterSpacing: 0.3, textTransform: "uppercase", color: muted }}>Executive Brief</h2>
+        {/* Homepage screenshot card — full-width banner at the top. */}
+        {screenshotUrl && (
+          <section style={{
+            background: card, border: `1px solid ${border}`, borderRadius: 12,
+            overflow: "hidden", marginBottom: 16, position: "relative",
+          }}>
+            <div style={{
+              display: "flex", alignItems: "center", justifyContent: "space-between",
+              padding: "10px 14px", borderBottom: `1px solid ${border}`,
+            }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <ImageIcon size={13} color={teal} />
+                <span style={{ fontSize: 11, color: muted, letterSpacing: 0.3, textTransform: "uppercase" }}>
+                  Homepage
+                </span>
+              </div>
+              {board.homepageUrl && (
+                <a href={board.homepageUrl} target="_blank" rel="noreferrer"
+                   style={{ color: teal, fontSize: 11, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                  <ExternalLink size={11} /> {board.homepageUrl}
+                </a>
+              )}
             </div>
-            <Prose>{board.summary}</Prose>
+            <a href={board.homepageUrl || "#"} target="_blank" rel="noreferrer" style={{ display: "block" }}>
+              <img
+                src={screenshotUrl}
+                alt={`${board.companyName} homepage`}
+                style={{ width: "100%", display: "block", maxHeight: 420, objectFit: "cover", objectPosition: "top" }}
+                onError={(e) => {
+                  // If the screenshot service is down or the URL isn't reachable,
+                  // collapse the whole card so the page doesn't show a broken image.
+                  const sec = (e.currentTarget.closest("section") as HTMLElement | null);
+                  if (sec) sec.style.display = "none";
+                }}
+              />
+            </a>
+          </section>
+        )}
+
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+          {/* Executive Brief — clickable to drill into grounding */}
+          <section style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: 16, gridColumn: "1 / -1" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <Sparkles size={14} color={teal} />
+                <h2 style={{ fontSize: 13, fontWeight: 700, margin: 0, letterSpacing: 0.3, textTransform: "uppercase", color: muted }}>Executive Brief</h2>
+              </div>
+              {board.summary && (
+                <span style={{ fontSize: 10, color: muted, fontStyle: "italic" }}>click any line to see evidence →</span>
+              )}
+            </div>
+            <ClickableProse body={board.summary} accent={teal} onOpenEvidence={openEvidence} />
           </section>
 
-          {/* BDM angle */}
+          {/* BDM angle — clickable bullets */}
           <section style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: 16, gridColumn: "1 / -1" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-              <Target size={14} color={gold} />
-              <h2 style={{ fontSize: 13, fontWeight: 700, margin: 0, letterSpacing: 0.3, textTransform: "uppercase", color: muted }}>BDM Angle · Full-Service Implementation</h2>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <Target size={14} color={gold} />
+                <h2 style={{ fontSize: 13, fontWeight: 700, margin: 0, letterSpacing: 0.3, textTransform: "uppercase", color: muted }}>BDM Angle · Full-Service Implementation</h2>
+              </div>
+              {board.bdmAngle && (
+                <span style={{ fontSize: 10, color: muted, fontStyle: "italic" }}>click any line to see evidence →</span>
+              )}
             </div>
-            <Prose>{board.bdmAngle}</Prose>
+            <ClickableProse body={board.bdmAngle} accent={gold} onOpenEvidence={openEvidence} />
           </section>
 
           {/* Decision makers */}
@@ -247,29 +546,84 @@ export default function MoodBoard({ id }: { id: number }) {
             )}
           </section>
 
-          {/* Points of interest */}
+          {/* Points of interest — each row is clickable. URL rows open the link;
+              text rows expand inline to show the source + a button to view
+              full grounding evidence in the side drawer. */}
           <section style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: 16 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-              <MapPin size={14} color={gold} />
-              <h2 style={{ fontSize: 13, fontWeight: 700, margin: 0, letterSpacing: 0.3, textTransform: "uppercase", color: muted }}>Points of Interest</h2>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <MapPin size={14} color={gold} />
+                <h2 style={{ fontSize: 13, fontWeight: 700, margin: 0, letterSpacing: 0.3, textTransform: "uppercase", color: muted }}>Points of Interest</h2>
+              </div>
+              {poi.length > 0 && (
+                <span style={{ fontSize: 10, color: muted, fontStyle: "italic" }}>click to expand →</span>
+              )}
             </div>
             {poi.length === 0 ? (
               <div style={{ color: muted, fontSize: 12.5, fontStyle: "italic" }}>No homepage signal captured.</div>
             ) : (
-              <div style={{ display: "grid", gap: 6 }}>
-                {poi.map((p, i) => (
-                  <div key={i} style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: 10, padding: "6px 0", borderBottom: i < poi.length - 1 ? `1px solid ${border}` : "none" }}>
-                    <div style={{ fontSize: 10.5, color: muted, textTransform: "uppercase", letterSpacing: 0.4, paddingTop: 2 }}>{p.label}</div>
-                    <div style={{ fontSize: 12.5, color: text, wordBreak: "break-word" }}>
-                      {/^https?:\/\//.test(p.value) ? (
-                        <a href={p.value} target="_blank" rel="noreferrer" style={{ color: teal, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}>
-                          <ExternalLink size={10} /> {p.value}
-                        </a>
-                      ) : p.value}
-                      <div style={{ fontSize: 9.5, color: muted, marginTop: 1 }}>source: {p.source}</div>
+              <div style={{ display: "grid", gap: 4 }}>
+                {poi.map((p, i) => {
+                  const isUrl = /^https?:\/\//.test(p.value);
+                  const expanded = expandedPoi === i;
+                  return (
+                    <div
+                      key={i}
+                      onClick={() => {
+                        if (isUrl) {
+                          window.open(p.value, "_blank", "noreferrer");
+                        } else {
+                          setExpandedPoi(expanded ? null : i);
+                        }
+                      }}
+                      style={{
+                        padding: "8px 8px",
+                        borderRadius: 6,
+                        cursor: "pointer",
+                        background: expanded ? `${gold}10` : "transparent",
+                        borderLeft: `2px solid ${expanded ? gold : "transparent"}`,
+                        transition: "background 120ms ease, border-color 120ms ease",
+                      }}
+                      onMouseEnter={(e) => { if (!expanded) (e.currentTarget.style.background = `${gold}08`); }}
+                      onMouseLeave={(e) => { if (!expanded) (e.currentTarget.style.background = "transparent"); }}
+                    >
+                      <div style={{ display: "grid", gridTemplateColumns: "auto 1fr auto", gap: 10, alignItems: "start" }}>
+                        <div style={{ fontSize: 10.5, color: muted, textTransform: "uppercase", letterSpacing: 0.4, paddingTop: 2, minWidth: 90 }}>
+                          {p.label}
+                        </div>
+                        <div style={{ fontSize: 12.5, color: text, wordBreak: "break-word" }}>
+                          {isUrl ? (
+                            <span style={{ color: teal, display: "inline-flex", alignItems: "center", gap: 4 }}>
+                              <ExternalLink size={10} /> {p.value}
+                            </span>
+                          ) : p.value}
+                          <div style={{ fontSize: 9.5, color: muted, marginTop: 1 }}>source: {p.source}</div>
+                          {expanded && !isUrl && (
+                            <button
+                              type="button"
+                              onClick={(e) => { e.stopPropagation(); openEvidence(p.value); }}
+                              style={{
+                                marginTop: 8, padding: "4px 8px", borderRadius: 4,
+                                background: `${teal}18`, border: `1px solid ${teal}44`,
+                                color: teal, fontSize: 10.5, cursor: "pointer", fontWeight: 600,
+                                display: "inline-flex", alignItems: "center", gap: 4,
+                              }}
+                            >
+                              <Info size={10} /> View full grounding evidence
+                            </button>
+                          )}
+                        </div>
+                        {!isUrl && (
+                          <ChevronDown size={12} style={{
+                            color: muted, marginTop: 4,
+                            transform: expanded ? "rotate(180deg)" : "rotate(0deg)",
+                            transition: "transform 150ms ease",
+                          }} />
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </section>
@@ -298,12 +652,19 @@ export default function MoodBoard({ id }: { id: number }) {
           )}
         </div>
       </div>
+
+      <EvidenceDrawer
+        open={evidenceOpen}
+        onClose={() => setEvidenceOpen(false)}
+        focus={evidenceFocus}
+        board={board}
+      />
     </div>
   );
 }
 
-// Tiny inline icon (avoid re-importing the lucide one to keep bundle stable
-// alongside the other imports — Globe2 wasn't already imported above).
+// Tiny inline icon — Globe2 wasn't already imported above and we want the
+// import surface kept stable.
 function Globe2Icon() {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2da58a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
