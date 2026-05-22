@@ -16,6 +16,7 @@ import {
   insertRecruitingNoteSchema,
 } from "@workspace/db";
 import { desc, eq, and, notInArray, sql, inArray } from "drizzle-orm";
+import { serp, synthesize, webSearchCapabilities } from "../lib/webSearch.js";
 
 const router = Router();
 
@@ -1221,6 +1222,76 @@ router.post("/recruiting/notes", async (req, res) => {
   } catch (err: any) {
     return res.status(500).json({ error: safeErrorMessage(err, "create_failed") });
   }
+});
+
+// ── Shared web search (SerpAPI + Gemini grounding) ──────────────────────────
+// Single surface for recruiter web research: SerpAPI for structured hits,
+// Gemini-grounded synthesis for a narrative read. Both modes share one
+// query input and one set of failure shapes (see lib/webSearch.ts).
+//
+//   GET /api/recruiting/search?q=...&mode=serp|synthesize|both
+//
+// Auth: same optionalAuth posture as the rest of the recruiting router.
+// Caching: none here — caller decides what to cache (mood-board, scout draft,
+// reply triage all have their own warmth/freshness needs).
+router.get("/recruiting/search", async (req: Request, res: Response) => {
+  // Cost gate: this route burns SerpAPI + Gemini grounding quota on every
+  // hit. Match the other quota-consuming recruiting endpoints (Apollo,
+  // Hunter) by requiring either a signed-in session or a stable
+  // X-Recruiting-Session header. Anonymous callers get 401 before any
+  // upstream call is made.
+  const owner = ownerOf(req);
+  if (!owner) {
+    return res.status(401).json({
+      error: "auth_required",
+      message: "Sign in or provide an X-Recruiting-Session header to use web search.",
+    });
+  }
+
+  const q = String(req.query.q ?? "").trim();
+  if (!q) return res.status(400).json({ error: "missing_q", message: "Query parameter 'q' is required." });
+  if (q.length > 500) return res.status(400).json({ error: "query_too_long", message: "Query must be ≤ 500 chars." });
+
+  const modeRaw = String(req.query.mode ?? "serp").toLowerCase();
+  const mode: "serp" | "synthesize" | "both" =
+    modeRaw === "synthesize" || modeRaw === "both" ? (modeRaw as "synthesize" | "both") : "serp";
+
+  const num = req.query.num ? Math.min(Math.max(Number(req.query.num) || 10, 1), 20) : undefined;
+  const location = req.query.location ? String(req.query.location).slice(0, 200) : undefined;
+
+  const wantsSerp       = mode === "serp" || mode === "both";
+  const wantsSynthesize = mode === "synthesize" || mode === "both";
+
+  // Run both backends in parallel when mode=both — they're independent and
+  // SerpAPI is ~3-5x faster than Gemini grounding, so doing them in sequence
+  // would needlessly stall the response on the faster of the two.
+  const [serpRes, synthRes] = await Promise.all([
+    wantsSerp       ? serp(q, { num, location }) : Promise.resolve(null),
+    wantsSynthesize ? synthesize(q)              : Promise.resolve(null),
+  ]);
+
+  // If the only requested backend failed, surface the upstream error as 502.
+  // For mode=both we degrade gracefully: return whichever succeeded, mark the
+  // other in the `errors` field so the UI can show a partial result.
+  if (mode === "serp" && serpRes && !serpRes.ok) {
+    return res.status(502).json({ error: serpRes.error, detail: serpRes.detail, mode });
+  }
+  if (mode === "synthesize" && synthRes && !synthRes.ok) {
+    return res.status(502).json({ error: synthRes.error, detail: synthRes.detail, mode });
+  }
+
+  const errors: Record<string, { error: string; detail?: string }> = {};
+  if (serpRes  && !serpRes.ok)  errors.serp       = { error: serpRes.error,  detail: serpRes.detail };
+  if (synthRes && !synthRes.ok) errors.synthesize = { error: synthRes.error, detail: synthRes.detail };
+
+  return res.json({
+    query: q,
+    mode,
+    serp:       serpRes  && serpRes.ok  ? serpRes.data  : null,
+    synthesize: synthRes && synthRes.ok ? synthRes.data : null,
+    errors: Object.keys(errors).length ? errors : undefined,
+    capabilities: webSearchCapabilities(),
+  });
 });
 
 export default router;

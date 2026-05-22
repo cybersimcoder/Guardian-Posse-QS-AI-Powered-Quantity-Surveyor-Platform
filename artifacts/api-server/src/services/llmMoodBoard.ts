@@ -25,9 +25,10 @@
 //  treated as a 502-class upstream failure, never silently defaulted.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { geminiGroundedText } from "../lib/webSearch.js";
+
 const GEMINI_BASE = process.env.AI_INTEGRATIONS_GEMINI_BASE_URL ?? "";
 const GEMINI_KEY  = process.env.AI_INTEGRATIONS_GEMINI_API_KEY  ?? "";
-const RAW_GEMINI_KEY = process.env.GEMINI_API_KEY ?? "";
 
 const TIMEOUT_FAST_MS = 25_000;
 const TIMEOUT_WEB_MS  = 45_000;
@@ -215,56 +216,32 @@ export async function synthesizeMoodBoard(input: MoodBoardInput): Promise<MoodBo
   }
 }
 
-// ── Web-grounded variant via raw Gemini API + googleSearch tool ─────────────
+// ── Web-grounded variant via shared webSearch layer ─────────────────────────
+// Delegates the raw Gemini+googleSearch round-trip to lib/webSearch.ts so
+// every grounding caller in the codebase shares one transport, one timeout
+// policy, and one source-extraction implementation.
 export async function synthesizeMoodBoardWithWeb(input: MoodBoardInput): Promise<MoodBoardResult> {
-  if (!RAW_GEMINI_KEY) {
-    return { ok: false, error: "gemini_web_unavailable", detail: "GEMINI_API_KEY env var not set (required for googleSearch tool)." };
-  }
   const t0 = Date.now();
-  try {
-    // Note: googleSearch grounding requires the v1beta endpoint + gemini-2.5-flash
-    // (or 2.0-flash). Tool definition shape per Google's grounding-with-google-search docs.
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${RAW_GEMINI_KEY}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: buildPrompt(input, "web") }] }],
-          tools: [{ googleSearch: {} }],
-          generationConfig: {
-            temperature: 0.3,
-            maxOutputTokens: 2000,
-            // Note: responseMimeType=application/json is NOT compatible with
-            // tools in the v1beta API — we parse JSON out of the text reply.
-          },
-        }),
-        signal: AbortSignal.timeout(TIMEOUT_WEB_MS),
-      },
-    );
-    if (!res.ok) {
-      const body = await res.text().catch(() => "");
-      return { ok: false, error: "gemini_web_upstream_error", detail: `HTTP ${res.status}: ${body.slice(0, 300)}` };
-    }
-    const json = await res.json() as any;
-    const text = json?.candidates?.[0]?.content?.parts?.map((p: any) => p?.text ?? "").join("") ?? "";
-    const parsed = extractJson(text);
-    if (!parsed.card) {
-      return { ok: false, error: "gemini_web_bad_json", detail: `missing: ${parsed.missing.join(",")} | sample: ${text.slice(0, 200)}` };
-    }
-    const card = parsed.card;
-
-    // Extract grounding sources for operator audit.
-    const meta = json?.candidates?.[0]?.groundingMetadata ?? json?.candidates?.[0]?.grounding_metadata;
-    const chunks = meta?.groundingChunks ?? meta?.grounding_chunks ?? [];
-    const sources: Array<{ title: string; url: string }> = [];
-    for (const ch of chunks) {
-      const web = ch?.web;
-      if (web?.uri) sources.push({ title: web.title ?? web.uri, url: web.uri });
-    }
-    card.sources = sources;
-    return { ok: true, card, source: "web", generatedAtMs: Date.now(), durationMs: Date.now() - t0 };
-  } catch (err: any) {
-    return { ok: false, error: "gemini_web_network_error", detail: err?.message ?? String(err) };
+  const r = await geminiGroundedText(buildPrompt(input, "web"), {
+    temperature: 0.3,
+    maxOutputTokens: 2000,
+    timeoutMs: TIMEOUT_WEB_MS,
+  });
+  if (!r.ok) {
+    // Preserve the pre-refactor error-code contract: the legacy
+    // synthesizeMoodBoardWithWeb caught timeouts in the same catch as
+    // network errors and tagged both as `gemini_web_network_error`. The
+    // shared layer now distinguishes them, so collapse `gemini_web_timeout`
+    // back to the legacy code here to keep callers stable.
+    const error = r.error === "gemini_web_timeout" ? "gemini_web_network_error" : r.error;
+    return { ok: false, error, detail: r.detail };
   }
+
+  const parsed = extractJson(r.data.text);
+  if (!parsed.card) {
+    return { ok: false, error: "gemini_web_bad_json", detail: `missing: ${parsed.missing.join(",")} | sample: ${r.data.text.slice(0, 200)}` };
+  }
+  const card = parsed.card;
+  card.sources = r.data.sources;
+  return { ok: true, card, source: "web", generatedAtMs: Date.now(), durationMs: Date.now() - t0 };
 }
