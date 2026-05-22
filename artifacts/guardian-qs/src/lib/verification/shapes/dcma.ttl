@@ -189,3 +189,93 @@ dcma:High-Duration a sh:NodeShape ;
     ) ;
     sh:message "Activity duration > 44 working days — break into smaller pieces for measurable progress (DCMA #8)" ;
     sh:severity sh:Warning .
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Phase 4C — SPARQL-constraint DCMA shapes (#4 Relationship Types,
+# #9 Invalid Dates, #11 Missed Tasks). #10 (Resources on Critical Path) is
+# inconclusive in the TS engine without per-task resource assignments and is
+# intentionally skipped here.
+# ═══════════════════════════════════════════════════════════════════════════
+# #4 is expressible as a pure property shape on rdf:type (no SPARQL needed).
+# #9 and #11 require date comparisons across multiple properties — including
+# against the snapshot-level dataDate, which transform.ts now stamps onto
+# every Activity as sched:asOfDataDate to keep these constraints local.
+
+# ─── DCMA #4 — Relationship Types (≥ 90% Finish-to-Start) ──────────────────
+# Each Relationship carries two rdf:type triples (sched:Relationship + the
+# typed subclass like sched:FinishToStart). FS relationships have
+# sched:FinishToStart in their type values; non-FS don't. sh:hasValue
+# requires the property to have at least one value equal to the given term
+# — so FS conforms and non-FS violates. The UI reports the bucket size as
+# the non-FS count; band % FS = (totalRels - bucketSize) / totalRels.
+
+dcma:Relationship-Types a sh:NodeShape ;
+    rdfs:label "DCMA 4 · Non-FS relationship"@en ;
+    sh:targetClass sched:Relationship ;
+    sh:property [
+        sh:path rdf:type ;
+        sh:hasValue sched:FinishToStart ;
+        sh:message "Relationship is not Finish-to-Start — DCMA targets ≥ 90% FS (DCMA #4)" ;
+        sh:severity sh:Warning ;
+    ] .
+
+# ─── DCMA #9 — Invalid Dates (forecast/actual contradicts data date) ────────
+# Three independent failure modes per TS engine lines 357–375:
+#   9a · unstarted activity with plannedStart < dataDate
+#   9b · started-but-not-complete activity with plannedFinish < dataDate
+#   9c · actualStart in the future relative to dataDate
+#
+# Implementation note: rdf-validate-shacl@0.6.5 does NOT ship a
+# sh:SPARQLConstraintComponent validator, so we declare a bare NodeShape
+# here (which still appears in the bucket aggregator's parent-shape map)
+# and evaluate the equivalent SPARQL in JS via synthesizers.ts —
+# `synthesizeInvalidDates`. The SPARQL spec below is the contract that
+# implementation must mirror; keep them in lockstep.
+#
+#   SELECT $this ?value WHERE {
+#     $this a sched:Activity ; sched:asOfDataDate ?dd .
+#     {                                           # 9a
+#       $this sched:plannedStart ?value . FILTER (?value < ?dd)
+#       FILTER NOT EXISTS { $this sched:actualStart ?_ }
+#       FILTER NOT EXISTS { $this sched:status "TK_Active" }
+#       FILTER NOT EXISTS { $this sched:percentComplete ?p . FILTER (?p > 0) }
+#     } UNION {                                   # 9b
+#       $this sched:plannedFinish ?value . FILTER (?value < ?dd)
+#       FILTER NOT EXISTS { $this sched:status "TK_Complete" }
+#       FILTER NOT EXISTS { $this sched:percentComplete ?p . FILTER (?p >= 100) }
+#       {  $this sched:actualStart ?_ }
+#       UNION { $this sched:percentComplete ?p . FILTER (?p > 0 && ?p < 100) }
+#       UNION { $this sched:status "TK_Active" }
+#     } UNION {                                   # 9c
+#       $this sched:actualStart ?value . FILTER (?value > ?dd)
+#     }
+#   }
+
+dcma:Invalid-Dates a sh:NodeShape ;
+    rdfs:label "DCMA 9 · Invalid dates"@en ;
+    sh:targetClass sched:Activity ;
+    sh:message "Invalid date — forecast or actual contradicts the data date (DCMA #9)" ;
+    sh:severity sh:Violation .
+
+# ─── DCMA #11 — Missed Tasks (Actual finish > Baseline finish) ──────────────
+# TS line 405: filter completed activities whose (actualEnd ?? end) is later
+# than baselineEnd. transform.ts emits sched:effectiveFinish = actualEnd ??
+# plannedEnd so the shape compares a single property pair.
+#
+# Same SPARQL-vs-JS-shim contract as #9 above — see synthesizers.ts
+# `synthesizeMissedTasks`. SPARQL spec:
+#
+#   SELECT $this ?value WHERE {
+#     $this a sched:Activity ;
+#           sched:effectiveFinish ?value ;
+#           sched:baselineFinish  ?bf .
+#     FILTER (?value > ?bf)
+#     { $this sched:status "TK_Complete" }
+#     UNION { $this sched:percentComplete ?pc . FILTER (?pc >= 100) }
+#   }
+
+dcma:Missed-Tasks a sh:NodeShape ;
+    rdfs:label "DCMA 11 · Missed tasks"@en ;
+    sh:targetClass sched:Activity ;
+    sh:message "Activity finished after its baseline finish date — schedule slip (DCMA #11)" ;
+    sh:severity sh:Warning .

@@ -9,6 +9,7 @@ import rdf from "@zazuko/env";
 import type { Store } from "n3";
 import { parseTurtle } from "./store";
 import dcmaShapesTtl from "./shapes/dcma.ttl?raw";
+import { runSparqlSynthesizers } from "./synthesizers";
 
 /** Convert an n3.Store into a Zazuko-env Dataset.
  *
@@ -213,10 +214,25 @@ export async function verifySchedule(data: Store, shapes?: Store): Promise<Shacl
     });
   }
 
+  // Phase 4C — append SPARQL-equivalent findings evaluated in JS against the
+  // n3.Store. rdf-validate-shacl@0.6.5 has no sh:SPARQLConstraintComponent
+  // validator, so we evaluate the equivalent queries (see synthesizers.ts
+  // and the SPARQL specs commented in shapes/dcma.ttl) here and feed the
+  // results through the same bucket aggregator. sourceShape IRIs come from
+  // the bare NodeShape stubs that dcma.ttl declares for these checks, so
+  // bucketing/labelling is uniform with native findings.
+  const synthesized = runSparqlSynthesizers(data);
+  findings.push(...synthesized);
+
   // Aggregate by shape IRI, preserving TTL declaration order via the labels
   // we know live in shapes/dcma.ttl. Unknown shapes (from custom shape sets)
   // are appended at the end in the order first seen.
-  const order = ["Logic-Predecessor", "Logic-Successor", "Leads", "Lags"];
+  const order = [
+    "Logic-Predecessor", "Logic-Successor", "Leads", "Lags",
+    "Relationship-Types",
+    "Hard-Constraints", "High-Float", "Negative-Float", "High-Duration",
+    "Invalid-Dates", "Missed-Tasks",
+  ];
   const byShape = new Map<string, ShaclShapeBucket>();
   for (const f of findings) {
     let bucket = byShape.get(f.sourceShape);

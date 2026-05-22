@@ -139,6 +139,19 @@ export function scheduleToRdf(
     if (a.baselineStart) addDate(store, aIri, SCHED("baselineStart"), a.baselineStart);
     if (a.baselineEnd)   addDate(store, aIri, SCHED("baselineFinish"), a.baselineEnd);
 
+    // Phase 4C derived properties — emitted alongside the canonical dates so
+    // SHACL/SPARQL date-comparison shapes don't need to re-implement the TS
+    // engine's fallback logic.
+    //   • sched:effectiveFinish mirrors TS's `actualEnd ?? end` (used by
+    //     #11 Missed Tasks — TS line 407).
+    //   • sched:asOfDataDate stamps every activity with the snapshot's data
+    //     date so per-activity property-pair constraints (sh:lessThan,
+    //     sh:greaterThanOrEquals) can compare against it without a SPARQL
+    //     cross-graph traversal. Tiny duplication, big shape simplicity.
+    const effFinish = a.actualEnd ?? a.end;
+    if (effFinish) addDate(store, aIri, SCHED("effectiveFinish"), effFinish);
+    if (effectiveDataDate) addDate(store, aIri, SCHED("asOfDataDate"), effectiveDataDate);
+
     // Task type — typed instance of an enum individual.
     if (a.taskType && TASK_TYPE_WHITELIST.has(a.taskType)) {
       store.addQuad(quad(aIri, SCHED("taskType"), SCHED(a.taskType)));

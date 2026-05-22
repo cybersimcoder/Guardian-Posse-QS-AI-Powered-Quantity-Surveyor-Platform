@@ -11,6 +11,9 @@ import { describe, it, expect } from "vitest";
 import { runScheduleLogicSweep, normalizeActivitiesForSweep } from "../../schedule-logic-sweep";
 import { scheduleToRdf, verifySchedule } from "..";
 import type { SweepActivity } from "../../schedule-logic-sweep";
+import { runSparqlSynthesizers, SHAPE_INVALID_DATES, SHAPE_MISSED_TASKS } from "../synthesizers";
+import { parseTurtle } from "../store";
+import dcmaShapesTtl from "../shapes/dcma.ttl?raw";
 
 const META = {
   id: "parity-test",
@@ -232,6 +235,257 @@ describe("Phase 4B — TS engine ↔ SHACL parity (DCMA #5/6/7/8)", () => {
       expect([...shaclSet].sort()).toEqual([...tsSet].sort());
       expect(tsSet.has("DONE")).toBe(false);                  // the key invariant
     }
+  });
+
+  // ─── Phase 4C — SPARQL-equivalent shapes (#4, #9, #11) ────────────────────
+  // Built as standalone fixtures because the main FIXTURE has neither
+  // non-FS relationships nor baseline/actual dates. The SPARQL-equivalent
+  // logic lives in synthesizers.ts; the contract is the SPARQL spec
+  // commented next to each NodeShape stub in shapes/dcma.ttl.
+
+  it("#4 Relationship Types: SHACL set equals TS engine non-FS set", async () => {
+    // TS reports a % FS, not per-offender. We compute non-FS count from both
+    // engines and assert numeric equality + that the bucket contains exactly
+    // the non-FS edges declared in the fixture.
+    const FIX: SweepActivity[] = [
+      { code: "A", name: "A", taskType: "TT_Task", status: "TK_NotStart", pct: 0,
+        floatHours: 8, durationDays: 5,
+        predecessors: [],
+        successors:   [{ taskCode: "B", type: "FS", lagHours: 0 }] },
+      { code: "B", name: "B", taskType: "TT_Task", status: "TK_NotStart", pct: 0,
+        floatHours: 8, durationDays: 5,
+        predecessors: [{ taskCode: "A", type: "FS", lagHours: 0 }],
+        successors:   [{ taskCode: "C", type: "SS", lagHours: 0 },  // non-FS
+                       { taskCode: "D", type: "FF", lagHours: 0 }] },// non-FS
+      { code: "C", name: "C", taskType: "TT_Task", status: "TK_NotStart", pct: 0,
+        floatHours: 8, durationDays: 5,
+        predecessors: [{ taskCode: "B", type: "SS", lagHours: 0 }],
+        successors:   [{ taskCode: "D", type: "FS", lagHours: 0 }] },
+      { code: "D", name: "D", taskType: "TT_Task", status: "TK_NotStart", pct: 0,
+        floatHours: 8, durationDays: 5,
+        predecessors: [{ taskCode: "B", type: "FF", lagHours: 0 },
+                       { taskCode: "C", type: "FS", lagHours: 0 }],
+        successors:   [] },
+    ];
+    const acts    = normalizeActivitiesForSweep(FIX);
+    const tsSweep = runScheduleLogicSweep(acts, { planStart: META.planStart, planEnd: META.planEnd, dataDate: META.dataDate });
+    const { store } = scheduleToRdf({ ...META, id: "rel-types" }, FIX);
+    const shacl   = await verifySchedule(store);
+
+    // TS engine: "X.X% FS (N non-FS)" — pull N.
+    const tsRel = tsSweep.checks.find(c => c.id === "rel_types")!;
+    const tsNonFS = parseInt(tsRel.value.match(/\((\d+)\s+non-FS\)/)?.[1] ?? "0", 10);
+
+    const bucket = shacl.buckets.find(b => b.label === "Relationship-Types");
+    const shaclNonFS = bucket?.findingCount ?? 0;
+    expect(shaclNonFS).toBe(tsNonFS);
+    expect(shaclNonFS).toBe(2);                              // sanity: SS + FF declared
+  });
+
+  it("#9 Invalid Dates: SHACL focusNode set equals TS engine offender set", async () => {
+    // Fixture mixes all three TS conditions plus one valid activity per
+    // condition (so set equality is meaningful, not just "everything fails").
+    const FIX: SweepActivity[] = [
+      // 9a: unstarted, plannedStart in the past → both flag
+      { code: "PAST_S", name: "Past start unstarted", taskType: "TT_Task",
+        status: "TK_NotStart", pct: 0, floatHours: 8, durationDays: 5,
+        start: "2026-02-01T00:00:00Z", end: "2026-08-01T00:00:00Z",
+        predecessors: [], successors: [] },
+      // 9b: started, not complete, plannedFinish in the past → both flag
+      { code: "PAST_F", name: "Past finish in progress", taskType: "TT_Task",
+        status: "TK_Active", pct: 50, floatHours: 8, durationDays: 5,
+        start: "2026-04-01T00:00:00Z", end: "2026-05-01T00:00:00Z",
+        actualStart: "2026-04-01T00:00:00Z",
+        predecessors: [], successors: [] },
+      // 9c: actualStart in the future → both flag
+      { code: "FUT_AS", name: "Future actual start", taskType: "TT_Task",
+        status: "TK_Active", pct: 10, floatHours: 8, durationDays: 5,
+        start: "2026-09-01T00:00:00Z", end: "2026-10-01T00:00:00Z",
+        actualStart: "2026-08-01T00:00:00Z",
+        predecessors: [], successors: [] },
+      // OK: unstarted but plannedStart in the future → neither flags
+      { code: "OK_FUT", name: "Future start ok", taskType: "TT_Task",
+        status: "TK_NotStart", pct: 0, floatHours: 8, durationDays: 5,
+        start: "2026-09-01T00:00:00Z", end: "2026-10-01T00:00:00Z",
+        predecessors: [], successors: [] },
+      // OK: completed before data date → neither flags 9b (isComplete)
+      { code: "OK_DONE", name: "Done in past", taskType: "TT_Task",
+        status: "TK_Complete", pct: 100, floatHours: 8, durationDays: 5,
+        start: "2026-02-01T00:00:00Z", end: "2026-04-01T00:00:00Z",
+        actualStart: "2026-02-01T00:00:00Z", actualEnd: "2026-04-01T00:00:00Z",
+        predecessors: [], successors: [] },
+    ];
+    const acts    = normalizeActivitiesForSweep(FIX);
+    const tsSweep = runScheduleLogicSweep(acts, { planStart: META.planStart, planEnd: META.planEnd, dataDate: META.dataDate });
+    const { store } = scheduleToRdf({ ...META, id: "invalid-dates" }, FIX);
+    const shacl   = await verifySchedule(store);
+
+    const tsOff = tsSweep.checks.find(c => c.id === "invalid_dates")!.offenders ?? [];
+    const tsCodes = new Set(tsOff.map(o => o.code ?? ""));
+
+    const bucket = shacl.buckets.find(b => b.label === "Invalid-Dates");
+    const shaclCodes = new Set<string>();
+    if (bucket) for (const f of bucket.findings) shaclCodes.add(codeFromIri(f.focusNode));
+
+    expect([...shaclCodes].sort()).toEqual([...tsCodes].sort());
+    expect(tsCodes).toEqual(new Set(["PAST_S", "PAST_F", "FUT_AS"]));
+  });
+
+  it("#11 Missed Tasks: SHACL focusNode set equals TS engine offender set", async () => {
+    // Fixture: two completed tasks (one late vs baseline, one on time), one
+    // in-progress task that would be late vs baseline (excused: not complete),
+    // and one completed task without baseline (vacuously conformant on both).
+    const FIX: SweepActivity[] = [
+      // LATE: complete, actualEnd > baselineEnd → both flag
+      { code: "LATE", name: "Finished late", taskType: "TT_Task",
+        status: "TK_Complete", pct: 100, floatHours: 8, durationDays: 10,
+        start: "2026-03-01T00:00:00Z", end: "2026-05-01T00:00:00Z",
+        baselineStart: "2026-03-01T00:00:00Z", baselineEnd: "2026-04-01T00:00:00Z",
+        actualStart: "2026-03-01T00:00:00Z",  actualEnd:   "2026-05-01T00:00:00Z",
+        predecessors: [], successors: [] },
+      // ONTIME: complete, actualEnd <= baselineEnd → neither flag
+      { code: "ONTIME", name: "Finished on time", taskType: "TT_Task",
+        status: "TK_Complete", pct: 100, floatHours: 8, durationDays: 10,
+        start: "2026-03-01T00:00:00Z", end: "2026-04-01T00:00:00Z",
+        baselineStart: "2026-03-01T00:00:00Z", baselineEnd: "2026-04-15T00:00:00Z",
+        actualStart: "2026-03-01T00:00:00Z",  actualEnd:   "2026-04-01T00:00:00Z",
+        predecessors: [], successors: [] },
+      // WIP: in-progress, end > baselineEnd → eligibility excludes (not complete)
+      { code: "WIP", name: "In progress, will be late", taskType: "TT_Task",
+        status: "TK_Active", pct: 30, floatHours: 8, durationDays: 10,
+        start: "2026-03-01T00:00:00Z", end: "2026-07-01T00:00:00Z",
+        baselineStart: "2026-03-01T00:00:00Z", baselineEnd: "2026-04-01T00:00:00Z",
+        actualStart: "2026-03-01T00:00:00Z",
+        predecessors: [], successors: [] },
+      // NO_BL: complete, no baseline → vacuously conformant on both
+      { code: "NO_BL", name: "No baseline", taskType: "TT_Task",
+        status: "TK_Complete", pct: 100, floatHours: 8, durationDays: 10,
+        start: "2026-03-01T00:00:00Z", end: "2026-05-01T00:00:00Z",
+        actualStart: "2026-03-01T00:00:00Z", actualEnd: "2026-05-01T00:00:00Z",
+        predecessors: [], successors: [] },
+    ];
+    const acts    = normalizeActivitiesForSweep(FIX);
+    const tsSweep = runScheduleLogicSweep(acts, { planStart: META.planStart, planEnd: META.planEnd, dataDate: META.dataDate });
+    const { store } = scheduleToRdf({ ...META, id: "missed-tasks" }, FIX);
+    const shacl   = await verifySchedule(store);
+
+    const tsOff = tsSweep.checks.find(c => c.id === "missed_tasks")!.offenders ?? [];
+    const tsCodes = new Set(tsOff.map(o => o.code ?? ""));
+
+    const bucket = shacl.buckets.find(b => b.label === "Missed-Tasks");
+    const shaclCodes = new Set<string>();
+    if (bucket) for (const f of bucket.findings) shaclCodes.add(codeFromIri(f.focusNode));
+
+    expect([...shaclCodes].sort()).toEqual([...tsCodes].sort());
+    expect(tsCodes).toEqual(new Set(["LATE"]));
+  });
+
+  // ── Guardrail: synthesized findings MUST be keyed to declared NodeShapes ──
+  // The architect caught a real namespace drift here (synthesizers had
+  // dcma# vs the shapes file's dcma-shapes#). This test pins the invariant
+  // by walking every synthesized finding and asserting the sourceShape IRI
+  // actually appears as a named sh:NodeShape in the parsed shapes graph.
+  // Rename or namespace change → instant failure, not silent split buckets.
+  it("guardrail: every synthesized finding's sourceShape is a declared NodeShape in dcma.ttl", async () => {
+    // Build a fixture exercising BOTH synthesizers so both shape IRIs appear.
+    const FIX: SweepActivity[] = [
+      { code: "PAST_S", name: "Past start", taskType: "TT_Task",
+        status: "TK_NotStart", pct: 0, floatHours: 8, durationDays: 5,
+        start: "2026-02-01T00:00:00Z", end: "2026-08-01T00:00:00Z",
+        predecessors: [], successors: [] },
+      { code: "LATE", name: "Late", taskType: "TT_Task",
+        status: "TK_Complete", pct: 100, floatHours: 8, durationDays: 10,
+        start: "2026-03-01T00:00:00Z", end: "2026-05-01T00:00:00Z",
+        baselineStart: "2026-03-01T00:00:00Z", baselineEnd: "2026-04-01T00:00:00Z",
+        actualStart: "2026-03-01T00:00:00Z",  actualEnd:   "2026-05-01T00:00:00Z",
+        predecessors: [], successors: [] },
+    ];
+    const { store } = scheduleToRdf({ ...META, id: "guardrail" }, FIX);
+    const synthesized = runSparqlSynthesizers(store);
+    expect(synthesized.length).toBeGreaterThan(0);            // sanity: synthesizers fired
+
+    // Collect every named NodeShape declared in the parsed shapes graph.
+    const shapesGraph = parseTurtle(dcmaShapesTtl);
+    const declared = new Set<string>();
+    const RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
+    const SH_NODESHAPE = "http://www.w3.org/ns/shacl#NodeShape";
+    for (const q of shapesGraph) {
+      if (q.predicate.value === RDF_TYPE && q.object.value === SH_NODESHAPE &&
+          q.subject.termType === "NamedNode") {
+        declared.add(q.subject.value);
+      }
+    }
+    // Every synthesized finding's sourceShape must be a real NodeShape.
+    for (const f of synthesized) {
+      expect(declared.has(f.sourceShape)).toBe(true);
+    }
+    // And the two known shape IRIs must specifically be present.
+    expect(declared.has(SHAPE_INVALID_DATES)).toBe(true);
+    expect(declared.has(SHAPE_MISSED_TASKS)).toBe(true);
+  });
+
+  // ── Architect-recommended boundary tests (lock semantics against regress) ─
+  it("#9c boundary: actualStart EXACTLY equal to dataDate is NOT flagged (strict >)", async () => {
+    const FIX: SweepActivity[] = [
+      { code: "EQ", name: "Actual start equals data date", taskType: "TT_Task",
+        status: "TK_Active", pct: 10, floatHours: 8, durationDays: 5,
+        start: "2026-06-01T00:00:00Z", end: "2026-08-01T00:00:00Z",
+        actualStart: META.dataDate,    // exactly == data date
+        predecessors: [], successors: [] },
+    ];
+    const acts    = normalizeActivitiesForSweep(FIX);
+    const tsSweep = runScheduleLogicSweep(acts, { planStart: META.planStart, planEnd: META.planEnd, dataDate: META.dataDate });
+    const { store } = scheduleToRdf({ ...META, id: "edge-9c-eq" }, FIX);
+    const shacl   = await verifySchedule(store);
+    const tsCodes = new Set((tsSweep.checks.find(c => c.id === "invalid_dates")!.offenders ?? []).map(o => o.code ?? ""));
+    const bucket  = shacl.buckets.find(b => b.label === "Invalid-Dates");
+    const shaclCodes = new Set<string>();
+    if (bucket) for (const f of bucket.findings) shaclCodes.add(codeFromIri(f.focusNode));
+    expect([...shaclCodes].sort()).toEqual([...tsCodes].sort());
+    expect(tsCodes.has("EQ")).toBe(false);
+  });
+
+  it("#11 boundary: actualEnd EXACTLY equal to baselineEnd is NOT flagged (strict >)", async () => {
+    const FIX: SweepActivity[] = [
+      { code: "EQ", name: "Finish equals baseline", taskType: "TT_Task",
+        status: "TK_Complete", pct: 100, floatHours: 8, durationDays: 10,
+        start: "2026-03-01T00:00:00Z", end: "2026-04-01T00:00:00Z",
+        baselineStart: "2026-03-01T00:00:00Z", baselineEnd: "2026-04-01T00:00:00Z",
+        actualStart: "2026-03-01T00:00:00Z",  actualEnd:   "2026-04-01T00:00:00Z",
+        predecessors: [], successors: [] },
+    ];
+    const acts    = normalizeActivitiesForSweep(FIX);
+    const tsSweep = runScheduleLogicSweep(acts, { planStart: META.planStart, planEnd: META.planEnd, dataDate: META.dataDate });
+    const { store } = scheduleToRdf({ ...META, id: "edge-11-eq" }, FIX);
+    const shacl   = await verifySchedule(store);
+    const tsCodes = new Set((tsSweep.checks.find(c => c.id === "missed_tasks")!.offenders ?? []).map(o => o.code ?? ""));
+    const bucket  = shacl.buckets.find(b => b.label === "Missed-Tasks");
+    const shaclCodes = new Set<string>();
+    if (bucket) for (const f of bucket.findings) shaclCodes.add(codeFromIri(f.focusNode));
+    expect([...shaclCodes].sort()).toEqual([...tsCodes].sort());
+    expect(tsCodes.has("EQ")).toBe(false);
+  });
+
+  it("#9b boundary: status=TK_Complete with pct<100 is excused (isComplete by status)", async () => {
+    // Completes-by-status but plannedFinish < dataDate. TS treats as complete
+    // (status branch wins), so 9b does not fire. Synthesizer must agree.
+    const FIX: SweepActivity[] = [
+      { code: "DONE_STATUS", name: "Status-complete with bad forecast", taskType: "TT_Task",
+        status: "TK_Complete", pct: 50, floatHours: 8, durationDays: 5,
+        start: "2026-04-01T00:00:00Z", end: "2026-05-01T00:00:00Z",
+        actualStart: "2026-04-01T00:00:00Z",
+        predecessors: [], successors: [] },
+    ];
+    const acts    = normalizeActivitiesForSweep(FIX);
+    const tsSweep = runScheduleLogicSweep(acts, { planStart: META.planStart, planEnd: META.planEnd, dataDate: META.dataDate });
+    const { store } = scheduleToRdf({ ...META, id: "edge-9b-status" }, FIX);
+    const shacl   = await verifySchedule(store);
+    const tsCodes = new Set((tsSweep.checks.find(c => c.id === "invalid_dates")!.offenders ?? []).map(o => o.code ?? ""));
+    const bucket  = shacl.buckets.find(b => b.label === "Invalid-Dates");
+    const shaclCodes = new Set<string>();
+    if (bucket) for (const f of bucket.findings) shaclCodes.add(codeFromIri(f.focusNode));
+    expect([...shaclCodes].sort()).toEqual([...tsCodes].sort());
+    expect(tsCodes.has("DONE_STATUS")).toBe(false);
   });
 
   it("edge: milestone carrying a hard constraint is NOT flagged by #5 (matches taskActs filter)", async () => {
