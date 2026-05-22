@@ -7,25 +7,43 @@
 @prefix time:   <http://www.w3.org/2006/time#> .
 @prefix sched:  <https://guardianposse.qs/ns/schedule#> .
 
-# ─── Guardian Posse QS · Schedule Ontology v0.1 ─────────────────────────────
-# Minimal scaffold for Phase 1.1 of the parallel verification layer.
-# Expanded in 1.2 with full DCMA-relevant classes and properties.
-# Aligned with:
+# ═══════════════════════════════════════════════════════════════════════════
+# Guardian Posse QS · Schedule Ontology v0.2
+# ═══════════════════════════════════════════════════════════════════════════
+# Domain model for project schedules (P6 XER / CSV uploads), DCMA-14
+# conformance, and AI agent grounding. Covers everything needed for the
+# parallel verification layer to represent a real-world schedule
+# end-to-end without lossy round-trips.
+#
+# Alignments:
 #   • OWL-Time (time:Interval, time:hasBeginning/hasEnd) for activity dates
-#   • PROV-O   (prov:Entity, prov:wasDerivedFrom) for snapshot lineage
-#   • SKOS                                          for WBS hierarchies
+#   • PROV-O   (prov:Entity, prov:wasDerivedFrom)        for snapshot lineage
+#   • SKOS                                                for WBS hierarchies
+# ═══════════════════════════════════════════════════════════════════════════
 
 sched: a owl:Ontology ;
     rdfs:label    "Guardian Posse QS Schedule Ontology"@en ;
-    rdfs:comment  "Domain ontology for project schedules (P6 XER / CSV uploads), DCMA-14 conformance, and AI agent grounding."@en ;
-    owl:versionInfo "0.1.0" .
+    rdfs:comment  "Domain ontology for project schedules, DCMA-14 conformance, and AI agent grounding."@en ;
+    owl:versionInfo "0.2.0" .
 
-# ─── Core classes ────────────────────────────────────────────────────────────
+# ─── Top-level entities ──────────────────────────────────────────────────────
+
+sched:Project a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Project"@en ;
+    rdfs:comment "Logical container for one or more schedule snapshots over time."@en .
 
 sched:Schedule a owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "Schedule"@en ;
     rdfs:comment "A point-in-time snapshot of a project schedule."@en .
+
+sched:Baseline a owl:Class ;
+    rdfs:subClassOf sched:Schedule ;
+    rdfs:label "Baseline"@en ;
+    rdfs:comment "A schedule snapshot designated as the contractual baseline against which BEI / SPI / float erosion are measured."@en .
+
+# ─── Activities ──────────────────────────────────────────────────────────────
 
 sched:Activity a owl:Class ;
     rdfs:subClassOf prov:Entity ;
@@ -37,50 +55,109 @@ sched:Milestone a owl:Class ;
     rdfs:label "Milestone"@en ;
     rdfs:comment "Zero-duration activity marking a significant event."@en .
 
-sched:Relationship a owl:Class ;
-    rdfs:label "Relationship"@en ;
-    rdfs:comment "Directed predecessor→successor link between two activities."@en .
+# ─── Task type enumeration (P6 TASK.task_type) ───────────────────────────────
 
-# ─── Relationship subtypes (DCMA-relevant) ───────────────────────────────────
+sched:TaskType        a owl:Class ; rdfs:label "Task type"@en .
+sched:TT_Task         a sched:TaskType ; rdfs:label "Task dependent"@en .
+sched:TT_Rsrc         a sched:TaskType ; rdfs:label "Resource dependent"@en .
+sched:TT_LOE          a sched:TaskType ; rdfs:label "Level of effort"@en .
+sched:TT_Mile         a sched:TaskType ; rdfs:label "Start milestone"@en .
+sched:TT_FinMile      a sched:TaskType ; rdfs:label "Finish milestone"@en .
+sched:TT_WBS          a sched:TaskType ; rdfs:label "WBS summary"@en .
+
+# ─── Relationships ──────────────────────────────────────────────────────────
+
+sched:Relationship   a owl:Class ;
+    rdfs:label   "Relationship"@en ;
+    rdfs:comment "Directed predecessor→successor link between two activities."@en .
 
 sched:FinishToStart  a owl:Class ; rdfs:subClassOf sched:Relationship .
 sched:StartToStart   a owl:Class ; rdfs:subClassOf sched:Relationship .
 sched:FinishToFinish a owl:Class ; rdfs:subClassOf sched:Relationship .
 sched:StartToFinish  a owl:Class ; rdfs:subClassOf sched:Relationship .
 
-# ─── Constraint subtypes ─────────────────────────────────────────────────────
+# ─── Constraints (P6 TASK.cstr_type) ─────────────────────────────────────────
+# Hard constraints anchor an activity to a date regardless of logic and are
+# the DCMA-14 check #5 target. Soft constraints bias scheduling without
+# overriding logic.
 
-sched:Constraint        a owl:Class .
-sched:HardConstraint    a owl:Class ; rdfs:subClassOf sched:Constraint .
-sched:SoftConstraint    a owl:Class ; rdfs:subClassOf sched:Constraint .
+sched:Constraint     a owl:Class ; rdfs:label "Constraint"@en .
+sched:HardConstraint a owl:Class ; rdfs:subClassOf sched:Constraint ; rdfs:label "Hard constraint"@en .
+sched:SoftConstraint a owl:Class ; rdfs:subClassOf sched:Constraint ; rdfs:label "Soft constraint"@en .
 
-# ─── Properties (minimal subset for the smoke test) ──────────────────────────
+sched:MFO  a owl:Class ; rdfs:subClassOf sched:HardConstraint ; rdfs:label "Must Finish On"@en .
+sched:MSO  a owl:Class ; rdfs:subClassOf sched:HardConstraint ; rdfs:label "Must Start On"@en .
+sched:SNLT a owl:Class ; rdfs:subClassOf sched:HardConstraint ; rdfs:label "Start No Later Than"@en .
+sched:FNLT a owl:Class ; rdfs:subClassOf sched:HardConstraint ; rdfs:label "Finish No Later Than"@en .
 
-sched:hasActivity a owl:ObjectProperty ;
-    rdfs:domain sched:Schedule ; rdfs:range sched:Activity .
+sched:SNET a owl:Class ; rdfs:subClassOf sched:SoftConstraint ; rdfs:label "Start No Earlier Than"@en .
+sched:FNET a owl:Class ; rdfs:subClassOf sched:SoftConstraint ; rdfs:label "Finish No Earlier Than"@en .
+sched:MEO  a owl:Class ; rdfs:subClassOf sched:SoftConstraint ; rdfs:label "Mandatory Early"@en .
+sched:MEL  a owl:Class ; rdfs:subClassOf sched:SoftConstraint ; rdfs:label "Mandatory Late"@en .
 
-sched:predecessor a owl:ObjectProperty ;
-    rdfs:domain sched:Relationship ; rdfs:range sched:Activity .
+# ─── Resources, calendars, WBS ──────────────────────────────────────────────
 
-sched:successor a owl:ObjectProperty ;
-    rdfs:domain sched:Relationship ; rdfs:range sched:Activity .
+sched:Resource a owl:Class ;
+    rdfs:label "Resource"@en ;
+    rdfs:comment "Labour, equipment, or material consumed by activities."@en .
 
-sched:lagHours a owl:DatatypeProperty ;
-    rdfs:domain sched:Relationship ; rdfs:range xsd:decimal .
+sched:ResourceAssignment a owl:Class ;
+    rdfs:label "Resource assignment"@en ;
+    rdfs:comment "Link from an activity to a resource with planned/actual units."@en .
 
-sched:totalFloatHours a owl:DatatypeProperty ;
-    rdfs:domain sched:Activity ; rdfs:range xsd:decimal .
+sched:Calendar a owl:Class ;
+    rdfs:label "Calendar"@en ;
+    rdfs:comment "Working-time calendar (workdays, holidays, hours)."@en .
 
-sched:percentComplete a owl:DatatypeProperty ;
-    rdfs:domain sched:Activity ; rdfs:range xsd:decimal .
+sched:WBSNode a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "WBS node"@en ;
+    rdfs:comment "Work Breakdown Structure node — hierarchical via skos:broader."@en .
 
-sched:plannedStart  a owl:DatatypeProperty ; rdfs:domain sched:Activity ; rdfs:range xsd:dateTime .
-sched:plannedFinish a owl:DatatypeProperty ; rdfs:domain sched:Activity ; rdfs:range xsd:dateTime .
-sched:actualStart   a owl:DatatypeProperty ; rdfs:domain sched:Activity ; rdfs:range xsd:dateTime .
-sched:actualFinish  a owl:DatatypeProperty ; rdfs:domain sched:Activity ; rdfs:range xsd:dateTime .
+# ─── Object properties ──────────────────────────────────────────────────────
+
+sched:hasActivity            a owl:ObjectProperty ; rdfs:domain sched:Schedule    ; rdfs:range sched:Activity .
+sched:hasRelationship        a owl:ObjectProperty ; rdfs:domain sched:Schedule    ; rdfs:range sched:Relationship .
+sched:hasResourceAssignment  a owl:ObjectProperty ; rdfs:domain sched:Activity    ; rdfs:range sched:ResourceAssignment .
+sched:resource               a owl:ObjectProperty ; rdfs:domain sched:ResourceAssignment ; rdfs:range sched:Resource .
+sched:predecessor            a owl:ObjectProperty ; rdfs:domain sched:Relationship ; rdfs:range sched:Activity .
+sched:successor              a owl:ObjectProperty ; rdfs:domain sched:Relationship ; rdfs:range sched:Activity .
+sched:taskType               a owl:ObjectProperty ; rdfs:domain sched:Activity    ; rdfs:range sched:TaskType .
+sched:constraint             a owl:ObjectProperty ; rdfs:domain sched:Activity    ; rdfs:range sched:Constraint .
+sched:wbsNode                a owl:ObjectProperty ; rdfs:domain sched:Activity    ; rdfs:range sched:WBSNode .
+sched:calendar               a owl:ObjectProperty ; rdfs:domain sched:Activity    ; rdfs:range sched:Calendar .
+sched:baselineOf             a owl:ObjectProperty ; rdfs:domain sched:Baseline    ; rdfs:range sched:Project .
+sched:projectOf              a owl:ObjectProperty ; rdfs:domain sched:Schedule    ; rdfs:range sched:Project .
+
+# ─── Datatype properties ────────────────────────────────────────────────────
+
+sched:lagHours          a owl:DatatypeProperty ; rdfs:domain sched:Relationship ; rdfs:range xsd:decimal .
+sched:totalFloatHours   a owl:DatatypeProperty ; rdfs:domain sched:Activity     ; rdfs:range xsd:decimal .
+sched:freeFloatHours    a owl:DatatypeProperty ; rdfs:domain sched:Activity     ; rdfs:range xsd:decimal .
+sched:percentComplete   a owl:DatatypeProperty ; rdfs:domain sched:Activity     ; rdfs:range xsd:decimal .
+sched:durationHours     a owl:DatatypeProperty ; rdfs:domain sched:Activity     ; rdfs:range xsd:decimal .
+sched:remainingHours    a owl:DatatypeProperty ; rdfs:domain sched:Activity     ; rdfs:range xsd:decimal .
+
+sched:plannedStart   a owl:DatatypeProperty ; rdfs:domain sched:Activity ; rdfs:range xsd:dateTime .
+sched:plannedFinish  a owl:DatatypeProperty ; rdfs:domain sched:Activity ; rdfs:range xsd:dateTime .
+sched:actualStart    a owl:DatatypeProperty ; rdfs:domain sched:Activity ; rdfs:range xsd:dateTime .
+sched:actualFinish   a owl:DatatypeProperty ; rdfs:domain sched:Activity ; rdfs:range xsd:dateTime .
 sched:baselineStart  a owl:DatatypeProperty ; rdfs:domain sched:Activity ; rdfs:range xsd:dateTime .
 sched:baselineFinish a owl:DatatypeProperty ; rdfs:domain sched:Activity ; rdfs:range xsd:dateTime .
+sched:earlyStart     a owl:DatatypeProperty ; rdfs:domain sched:Activity ; rdfs:range xsd:dateTime .
+sched:earlyFinish    a owl:DatatypeProperty ; rdfs:domain sched:Activity ; rdfs:range xsd:dateTime .
+sched:lateStart      a owl:DatatypeProperty ; rdfs:domain sched:Activity ; rdfs:range xsd:dateTime .
+sched:lateFinish     a owl:DatatypeProperty ; rdfs:domain sched:Activity ; rdfs:range xsd:dateTime .
+sched:constraintDate a owl:DatatypeProperty ; rdfs:domain sched:Activity ; rdfs:range xsd:dateTime .
 
-sched:dataDate a owl:DatatypeProperty ;
-    rdfs:domain sched:Schedule ; rdfs:range xsd:dateTime ;
+sched:isCritical a owl:DatatypeProperty ; rdfs:domain sched:Activity ; rdfs:range xsd:boolean .
+sched:taskCode   a owl:DatatypeProperty ; rdfs:domain sched:Activity ; rdfs:range xsd:string .
+sched:taskName   a owl:DatatypeProperty ; rdfs:domain sched:Activity ; rdfs:range xsd:string .
+sched:status     a owl:DatatypeProperty ; rdfs:domain sched:Activity ; rdfs:range xsd:string .
+
+sched:dataDate       a owl:DatatypeProperty ; rdfs:domain sched:Schedule ; rdfs:range xsd:dateTime ;
     rdfs:comment "The P6 lastRecalcDate — the as-of date for all status calls."@en .
+sched:projectStart   a owl:DatatypeProperty ; rdfs:domain sched:Schedule ; rdfs:range xsd:dateTime .
+sched:projectFinish  a owl:DatatypeProperty ; rdfs:domain sched:Schedule ; rdfs:range xsd:dateTime .
+sched:uploadedAt     a owl:DatatypeProperty ; rdfs:domain sched:Schedule ; rdfs:range xsd:dateTime .
+sched:filename       a owl:DatatypeProperty ; rdfs:domain sched:Schedule ; rdfs:range xsd:string .

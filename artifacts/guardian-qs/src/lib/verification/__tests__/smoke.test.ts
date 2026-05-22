@@ -14,11 +14,41 @@ describe("verification stack — Phase 1.1 smoke", () => {
 
   it("declares the core sched: classes the rest of the layer depends on", () => {
     const store = loadOntology();
-    const required = ["Schedule", "Activity", "Milestone", "Relationship",
-                      "FinishToStart", "StartToStart", "FinishToFinish", "StartToFinish"];
+    const required = [
+      // Top-level
+      "Project", "Schedule", "Baseline",
+      // Activities
+      "Activity", "Milestone",
+      // Relationship subtypes
+      "Relationship", "FinishToStart", "StartToStart", "FinishToFinish", "StartToFinish",
+      // Constraint hierarchy
+      "Constraint", "HardConstraint", "SoftConstraint",
+      "MFO", "MSO", "SNLT", "FNLT", "SNET", "FNET", "MEO", "MEL",
+      // Task type enum
+      "TaskType", "TT_Task", "TT_Rsrc", "TT_LOE", "TT_Mile", "TT_FinMile", "TT_WBS",
+      // Resources / calendars / WBS
+      "Resource", "ResourceAssignment", "Calendar", "WBSNode",
+    ];
     for (const cls of required) {
       const matches = store.getQuads(SCHED(cls), null, null, null);
       expect(matches.length, `expected sched:${cls} to be declared`).toBeGreaterThan(0);
+    }
+  });
+
+  it("declares the datatype + object properties needed by the XER transformer", () => {
+    const store = loadOntology();
+    const required = [
+      "hasActivity", "hasRelationship", "predecessor", "successor",
+      "taskType", "constraint", "wbsNode", "calendar",
+      "lagHours", "totalFloatHours", "percentComplete", "durationHours",
+      "plannedStart", "plannedFinish", "actualStart", "actualFinish",
+      "baselineStart", "baselineFinish", "constraintDate",
+      "isCritical", "taskCode", "taskName", "status",
+      "dataDate", "projectStart", "projectFinish", "uploadedAt", "filename",
+    ];
+    for (const prop of required) {
+      const matches = store.getQuads(SCHED(prop), null, null, null);
+      expect(matches.length, `expected sched:${prop} to be declared`).toBeGreaterThan(0);
     }
   });
 
