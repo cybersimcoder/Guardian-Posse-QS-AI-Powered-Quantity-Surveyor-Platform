@@ -33,6 +33,7 @@ import {
   isComplianceFail,
   type CallCompliance,
 } from "../services/callComplianceGuide.js";
+import { fireTranscriptToZapier } from "../lib/zapierWebhook.js";
 
 const router: IRouter = Router();
 
@@ -635,6 +636,12 @@ router.post("/voice/twiml/transcription/:id", async (req, res) => {
       void analyzeCall(id).catch((err) =>
         console.error("[voice] analyzeCall failed for id=", id, err?.message),
       );
+      // Independent fire-and-forget: ship the transcript + caller metadata
+      // to the configured Zapier Catch Hook so a downstream Zap can drop
+      // it into Google Drive. No-op when ZAPIER_TRANSCRIPT_WEBHOOK_URL is
+      // unset. Runs in parallel with analyzeCall so a slow LLM never
+      // delays the Drive copy.
+      void fireTranscriptToZapier(id);
     } else if (status === "failed") {
       // Persist a marker so the UI can show "transcription failed" rather
       // than spinning forever on "awaiting transcript".
