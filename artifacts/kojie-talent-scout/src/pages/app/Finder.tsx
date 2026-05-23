@@ -22,7 +22,9 @@ function LeadFinder() {
   const [, navigate] = useLocation();
   const [apolloOk, setApolloOk] = useState(false);
   const [hunterOk, setHunterOk] = useState(false);
-  const [mode, setMode] = useState<Mode>("apollo-search");
+  // Default to Hunter find-email so the page doesn't open with the Apollo
+  // tier-warning banner. Users can still pick Apollo modes from the chip row.
+  const [mode, setMode] = useState<Mode>("hunter-find");
   const [domain, setDomain] = useState("");
   const [titles, setTitles] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -54,7 +56,10 @@ function LeadFinder() {
       sessionStorage.removeItem(FINDER_PREFILL_KEY);
       const p: LeadFinderPrefill = JSON.parse(raw);
       if (!p || typeof p !== "object" || !p.ts) return;
-      setMode("apollo-search");
+      // Job-board bridge only carries a company/domain hint — no person name —
+      // so jump into Hunter domain-search (enumerate everyone @ domain) rather
+      // than Apollo's Pro-tier-gated company search.
+      setMode("hunter-domain");
       setDomain(p.domainHint || "");
       setTitles(""); setFirstName(""); setLastName("");
       setResults([]); setError(null); setBulkSummary(null);
