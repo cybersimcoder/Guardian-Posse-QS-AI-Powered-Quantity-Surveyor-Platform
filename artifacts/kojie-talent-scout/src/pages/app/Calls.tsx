@@ -91,7 +91,10 @@ export default function Calls() {
   // Test-call form
   const [to, setTo] = useState("");
   const [opener, setOpener] = useState(DEFAULT_OPENER);
-  const [voiceId, setVoiceId] = useState("twilio-say");
+  // Default to ElevenLabs "Adam" — premade professional American-English male
+  // voice (included free with every ElevenLabs account). Falls back server-side
+  // to Polly.Matthew if the ElevenLabs connector isn't reachable.
+  const [voiceId, setVoiceId] = useState("pNInz6obpgDQGcFmaJgB");
   const [placing, setPlacing] = useState(false);
   const [placeMsg, setPlaceMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
@@ -147,7 +150,7 @@ export default function Calls() {
         body: JSON.stringify({
           to: to.trim(),
           openerScript: opener,
-          voiceId: voiceId === "twilio-say" ? undefined : voiceId,
+          voiceId,
         }),
       });
       const body = await res.json().catch(() => ({}));
@@ -205,8 +208,9 @@ export default function Calls() {
                 value={voiceId}
                 onChange={(e) => setVoiceId(e.target.value)}
               >
-                <option value="twilio-say">Twilio Polly (Joanna) — no ElevenLabs needed</option>
-                {voices.map((v) => (
+                <option value="pNInz6obpgDQGcFmaJgB">ElevenLabs — Adam (American male, professional) · default</option>
+                <option value="twilio-say">Twilio Polly (Matthew, US male) — no ElevenLabs needed</option>
+                {voices.filter((v) => v.id !== "pNInz6obpgDQGcFmaJgB").map((v) => (
                   <option key={v.id} value={v.id}>
                     ElevenLabs — {v.name}{v.category ? ` (${v.category})` : ""}
                   </option>

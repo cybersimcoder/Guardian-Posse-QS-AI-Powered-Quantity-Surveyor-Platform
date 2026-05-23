@@ -129,7 +129,14 @@ router.get("/voice/calls/:id", async (req, res) => {
 router.post("/voice/calls", async (req, res) => {
   if (!isAdminReq(req)) return res.status(403).json({ error: "Admin only" });
   try {
-    const { to, openerScript, voiceId, contactId, sequenceId } = req.body ?? {};
+    const { to, openerScript, voiceId: requestedVoiceId, contactId, sequenceId } = req.body ?? {};
+    // Default to ElevenLabs "Adam" — a premade professional American-English
+    // male voice included with every ElevenLabs account. Client can override
+    // (pick another voice) or pass "twilio-say" to force the Polly fallback.
+    const DEFAULT_VOICE_ID = "pNInz6obpgDQGcFmaJgB";
+    const voiceId = (typeof requestedVoiceId === "string" && requestedVoiceId.length > 0)
+      ? requestedVoiceId
+      : DEFAULT_VOICE_ID;
     if (!to || typeof to !== "string") {
       return res.status(400).json({ error: "Missing 'to' phone number" });
     }
@@ -252,7 +259,7 @@ async function twimlConnectHandler(req: any, res: any) {
 
     const speakBlock = row.openerAudio
       ? `<Play>${base}/voice/twiml/audio/${id}.mp3</Play>`
-      : `<Say voice="Polly.Joanna">${escapeXml(row.openerScript)}</Say>`;
+      : `<Say voice="Polly.Matthew">${escapeXml(row.openerScript)}</Say>`;
 
     // transcribe="true" + transcribeCallback enables Twilio's built-in
     // English speech-to-text (free, async — Twilio POSTs the result minutes
@@ -263,11 +270,11 @@ async function twimlConnectHandler(req: any, res: any) {
 <Response>
   ${speakBlock}
   <Pause length="1"/>
-  <Say voice="Polly.Joanna">Please share a brief reply after the tone, then hang up.</Say>
+  <Say voice="Polly.Matthew">Please share a brief reply after the tone, then hang up.</Say>
   <Record maxLength="60" playBeep="true" trim="trim-silence"
     recordingStatusCallback="${recordingCb}" recordingStatusCallbackEvent="completed"
     transcribe="true" transcribeCallback="${transcriptionCb}"/>
-  <Say voice="Polly.Joanna">Thank you. Goodbye.</Say>
+  <Say voice="Polly.Matthew">Thank you. Goodbye.</Say>
 </Response>`;
     return sendTwiml(res, xml);
   } catch (err: any) {
