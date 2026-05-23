@@ -29,8 +29,19 @@ import {
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
+import { findNuclide } from "@/ontology";
 
 // ── 10 CFR 835 Appendix A DAC values (μCi/mL) ────────────────────────────────
+//
+// Wiring policy: the DAC number itself and the inhalation `dacForm`
+// come from `@/ontology` (single regulatory source of truth — same
+// values DcglCalculator, MdaCalculator, and waste-class tools see).
+// Per-isotope display strings tailored to the airborne / respirator
+// context (calculator-specific notes, condensed half-life formatting,
+// and DAC-tailored names like "Tritium (HTO)" or "Sr-90 (+Y-90)") stay
+// local so other calculators can render the same nuclide differently
+// without coupling. If any of these symbols is removed from the
+// ontology, this module will throw at load — that's intentional.
 interface Nuclide {
   symbol: string;
   name: string;
@@ -41,44 +52,59 @@ interface Nuclide {
   notes: string;
 }
 
+function dacOf(id: string): number {
+  const n = findNuclide(id);
+  if (!n || typeof n.dac_uCi_mL !== "number") {
+    throw new Error(`DacCalculator: ontology is missing dac_uCi_mL for "${id}"`);
+  }
+  return n.dac_uCi_mL;
+}
+function dacForm(id: string): string {
+  const n = findNuclide(id);
+  if (!n || !n.dacForm) {
+    throw new Error(`DacCalculator: ontology is missing dacForm for "${id}"`);
+  }
+  return n.dacForm;
+}
+
 const NUCLIDES: Nuclide[] = [
   // ── Alpha ──
-  { symbol: "Ra-226", name: "Radium-226",             dac: 3e-11,  halfLife: "1,600 yr",    form: "Class W",               type: "alpha", notes: "Alpha emitter with Rn-222 progeny. Radon daughters add dose in enclosed spaces." },
-  { symbol: "Th-228", name: "Thorium-228",             dac: 2e-13,  halfLife: "1.91 yr",     form: "Class Y",               type: "alpha", notes: "Alpha emitter, Th-232 chain. Decay chain daughters add significant dose." },
-  { symbol: "Th-230", name: "Thorium-230",             dac: 4e-13,  halfLife: "75,400 yr",   form: "Class Y",               type: "alpha", notes: "Alpha emitter, uranium decay chain. Class Y — very slow lung clearance." },
-  { symbol: "Th-232", name: "Thorium-232",             dac: 4e-13,  halfLife: "14 Gyr",      form: "Class Y",               type: "alpha", notes: "Alpha emitter. Extremely low DAC. Full decay chain in equilibrium multiplies dose." },
-  { symbol: "U-234",  name: "Uranium-234",             dac: 3e-11,  halfLife: "246,000 yr",  form: "Class D (soluble)",     type: "alpha", notes: "Soluble uranium. Kidney toxicity and radiation both critical." },
-  { symbol: "U-235",  name: "Uranium-235",             dac: 3e-11,  halfLife: "704 Myr",     form: "Class D (soluble)",     type: "alpha", notes: "LEU/HEU. Check enrichment-specific DAC in facility RCM." },
-  { symbol: "U-238",  name: "Uranium-238",             dac: 3e-11,  halfLife: "4.47 Gyr",    form: "Class D (soluble)",     type: "alpha", notes: "Natural and depleted uranium. DU machining — HEPA and full-face respirator minimum." },
-  { symbol: "Pu-238", name: "Plutonium-238",           dac: 2e-12,  halfLife: "87.7 yr",     form: "Class W (oxide)",       type: "alpha", notes: "Extremely hazardous by inhalation. Lung dose dominates. Full-face APR minimum; SAR/SCBA at elevated conc." },
-  { symbol: "Pu-239", name: "Plutonium-239",           dac: 2e-12,  halfLife: "24,110 yr",   form: "Class W (oxide)",       type: "alpha", notes: "Any detectable airborne Pu-239 is significant. Full-face minimum." },
-  { symbol: "Pu-240", name: "Plutonium-240",           dac: 2e-12,  halfLife: "6,563 yr",    form: "Class W (oxide)",       type: "alpha", notes: "Co-present with Pu-239. Cannot be distinguished by standard field instruments." },
-  { symbol: "Am-241", name: "Americium-241",           dac: 9e-12,  halfLife: "432 yr",      form: "Class W",               type: "alpha", notes: "Decay product of Pu-241. Low DAC. Hotspot resuspension is a critical airborne hazard." },
-  { symbol: "Am-243", name: "Americium-243",           dac: 9e-12,  halfLife: "7,370 yr",    form: "Class W",               type: "alpha", notes: "Similar chemistry to Am-241. Same DAC. Long-lived TRU alpha emitter." },
-  { symbol: "Cm-244", name: "Curium-244",              dac: 3e-13,  halfLife: "18.1 yr",     form: "Class W",               type: "alpha", notes: "Very high specific activity. Extremely low DAC. Strict containment required." },
-  { symbol: "Np-237", name: "Neptunium-237",           dac: 4e-13,  halfLife: "2.14 Myr",    form: "Class W",               type: "alpha", notes: "Long-lived transuranic alpha emitter. Found with Pu in irradiated fuel environments." },
+  { symbol: "Ra-226", name: "Radium-226",             dac: dacOf("Ra-226"), halfLife: "1,600 yr",   form: dacForm("Ra-226"), type: "alpha", notes: "Alpha emitter with Rn-222 progeny. Radon daughters add dose in enclosed spaces." },
+  { symbol: "Th-228", name: "Thorium-228",            dac: dacOf("Th-228"), halfLife: "1.91 yr",    form: dacForm("Th-228"), type: "alpha", notes: "Alpha emitter, Th-232 chain. Decay chain daughters add significant dose." },
+  { symbol: "Th-230", name: "Thorium-230",            dac: dacOf("Th-230"), halfLife: "75,400 yr",  form: dacForm("Th-230"), type: "alpha", notes: "Alpha emitter, uranium decay chain. Class Y — very slow lung clearance." },
+  { symbol: "Th-232", name: "Thorium-232",            dac: dacOf("Th-232"), halfLife: "14 Gyr",     form: dacForm("Th-232"), type: "alpha", notes: "Alpha emitter. Extremely low DAC. Full decay chain in equilibrium multiplies dose." },
+  { symbol: "U-234",  name: "Uranium-234",            dac: dacOf("U-234"),  halfLife: "246,000 yr", form: dacForm("U-234"),  type: "alpha", notes: "Soluble uranium. Kidney toxicity and radiation both critical." },
+  { symbol: "U-235",  name: "Uranium-235",            dac: dacOf("U-235"),  halfLife: "704 Myr",    form: dacForm("U-235"),  type: "alpha", notes: "LEU/HEU. Check enrichment-specific DAC in facility RCM." },
+  { symbol: "U-238",  name: "Uranium-238",            dac: dacOf("U-238"),  halfLife: "4.47 Gyr",   form: dacForm("U-238"),  type: "alpha", notes: "Natural and depleted uranium. DU machining — HEPA and full-face respirator minimum." },
+  { symbol: "Pu-238", name: "Plutonium-238",          dac: dacOf("Pu-238"), halfLife: "87.7 yr",    form: dacForm("Pu-238"), type: "alpha", notes: "Extremely hazardous by inhalation. Lung dose dominates. Full-face APR minimum; SAR/SCBA at elevated conc." },
+  { symbol: "Pu-239", name: "Plutonium-239",          dac: dacOf("Pu-239"), halfLife: "24,110 yr",  form: dacForm("Pu-239"), type: "alpha", notes: "Any detectable airborne Pu-239 is significant. Full-face minimum." },
+  { symbol: "Pu-240", name: "Plutonium-240",          dac: dacOf("Pu-240"), halfLife: "6,563 yr",   form: dacForm("Pu-240"), type: "alpha", notes: "Co-present with Pu-239. Cannot be distinguished by standard field instruments." },
+  { symbol: "Am-241", name: "Americium-241",          dac: dacOf("Am-241"), halfLife: "432 yr",     form: dacForm("Am-241"), type: "alpha", notes: "Decay product of Pu-241. Low DAC. Hotspot resuspension is a critical airborne hazard." },
+  { symbol: "Am-243", name: "Americium-243",          dac: dacOf("Am-243"), halfLife: "7,370 yr",   form: dacForm("Am-243"), type: "alpha", notes: "Similar chemistry to Am-241. Same DAC. Long-lived TRU alpha emitter." },
+  { symbol: "Cm-244", name: "Curium-244",             dac: dacOf("Cm-244"), halfLife: "18.1 yr",    form: dacForm("Cm-244"), type: "alpha", notes: "Very high specific activity. Extremely low DAC. Strict containment required." },
+  { symbol: "Np-237", name: "Neptunium-237",          dac: dacOf("Np-237"), halfLife: "2.14 Myr",   form: dacForm("Np-237"), type: "alpha", notes: "Long-lived transuranic alpha emitter. Found with Pu in irradiated fuel environments." },
   // ── Beta ──
-  { symbol: "H-3",    name: "Tritium (HTO)",           dac: 2e-5,   halfLife: "12.3 yr",     form: "Water vapor (HTO)",     type: "beta",  notes: "CRITICAL: APRs DO NOT protect against HTO — diffuses through HEPA filters and is absorbed through skin. Only SAR or SCBA." },
-  { symbol: "H-3g",   name: "Tritium (elemental gas)", dac: 2e-3,   halfLife: "12.3 yr",     form: "Elemental gas (HT)",    type: "beta",  notes: "Elemental tritium gas. APRs also ineffective. Use HTO value if form is uncertain." },
-  { symbol: "C-14",   name: "Carbon-14",               dac: 9e-6,   halfLife: "5,730 yr",    form: "CO₂ gas",               type: "beta",  notes: "C-14 as CO₂. Organic labeled forms may have lower effective DAC." },
-  { symbol: "Ni-63",  name: "Nickel-63",               dac: 9e-8,   halfLife: "101 yr",      form: "Class F",               type: "beta",  notes: "Low-energy beta (66 keV). Activation product in reactor steel." },
-  { symbol: "Sr-90",  name: "Strontium-90 (+Y-90)",    dac: 3e-9,   halfLife: "28.8 yr",     form: "Class Y",               type: "beta",  notes: "Bone-seeking beta emitter. Y-90 daughter adds dose. Very low DAC." },
-  { symbol: "Tc-99",  name: "Technetium-99",           dac: 3e-8,   halfLife: "211,000 yr",  form: "Class F",               type: "beta",  notes: "Beta emitter as pertechnetate (TcO₄⁻). Highly mobile in environment." },
-  { symbol: "I-129",  name: "Iodine-129",              dac: 1e-10,  halfLife: "15.7 Myr",    form: "Elemental vapor",       type: "beta",  notes: "Thyroid dose pathway. Extremely low DAC. Requires HEPA + TEDA charcoal or supplied air." },
-  { symbol: "Pu-241", name: "Plutonium-241",           dac: 8e-11,  halfLife: "14.35 yr",    form: "Class W",               type: "beta",  notes: "Beta emitter decaying to Am-241. In-growth of Am-241 must be tracked." },
+  { symbol: "H-3",    name: "Tritium (HTO)",           dac: dacOf("H-3"),    halfLife: "12.3 yr",    form: dacForm("H-3"),    type: "beta",  notes: "CRITICAL: APRs DO NOT protect against HTO — diffuses through HEPA filters and is absorbed through skin. Only SAR or SCBA." },
+  { symbol: "H-3g",   name: "Tritium (elemental gas)", dac: dacOf("H-3g"),   halfLife: "12.3 yr",    form: dacForm("H-3g"),   type: "beta",  notes: "Elemental tritium gas. APRs also ineffective. Use HTO value if form is uncertain." },
+  { symbol: "C-14",   name: "Carbon-14",               dac: dacOf("C-14"),   halfLife: "5,730 yr",   form: dacForm("C-14"),   type: "beta",  notes: "C-14 as CO₂. Organic labeled forms may have lower effective DAC." },
+  { symbol: "Ni-63",  name: "Nickel-63",               dac: dacOf("Ni-63"),  halfLife: "101 yr",     form: dacForm("Ni-63"),  type: "beta",  notes: "Low-energy beta (66 keV). Activation product in reactor steel." },
+  { symbol: "Sr-90",  name: "Strontium-90 (+Y-90)",    dac: dacOf("Sr-90"),  halfLife: "28.8 yr",    form: dacForm("Sr-90"),  type: "beta",  notes: "Bone-seeking beta emitter. Y-90 daughter adds dose. Very low DAC." },
+  { symbol: "Tc-99",  name: "Technetium-99",           dac: dacOf("Tc-99"),  halfLife: "211,000 yr", form: dacForm("Tc-99"),  type: "beta",  notes: "Beta emitter as pertechnetate (TcO₄⁻). Highly mobile in environment." },
+  { symbol: "I-129",  name: "Iodine-129",              dac: dacOf("I-129"),  halfLife: "15.7 Myr",   form: dacForm("I-129"),  type: "beta",  notes: "Thyroid dose pathway. Extremely low DAC. Requires HEPA + TEDA charcoal or supplied air." },
+  { symbol: "Pu-241", name: "Plutonium-241",           dac: dacOf("Pu-241"), halfLife: "14.35 yr",   form: dacForm("Pu-241"), type: "beta",  notes: "Beta emitter decaying to Am-241. In-growth of Am-241 must be tracked." },
   // ── Gamma ──
-  { symbol: "Fe-55",  name: "Iron-55",                 dac: 3e-6,   halfLife: "2.73 yr",     form: "Class F",               type: "gamma", notes: "Low-energy X-ray (5.9 keV). Relatively high DAC — common activation product." },
-  { symbol: "Mn-54",  name: "Manganese-54",            dac: 3e-8,   halfLife: "312 days",    form: "Class W",               type: "gamma", notes: "Gamma emitter (834 keV). Activation product from stainless steel." },
-  { symbol: "Co-57",  name: "Cobalt-57",               dac: 2e-7,   halfLife: "271 days",    form: "Class W",               type: "gamma", notes: "Low-energy gamma (122 keV). Often found alongside Co-60." },
-  { symbol: "Co-60",  name: "Cobalt-60",               dac: 3e-8,   halfLife: "5.27 yr",     form: "Class W",               type: "gamma", notes: "High-energy gamma (1.17 + 1.33 MeV). Most common nuclide in reactor D&D." },
-  { symbol: "Nb-94",  name: "Niobium-94",              dac: 2e-9,   halfLife: "20,300 yr",   form: "Class W",               type: "gamma", notes: "Long-lived gamma emitter. Activation product in reactor components." },
-  { symbol: "I-131",  name: "Iodine-131",              dac: 9e-10,  halfLife: "8.02 days",   form: "Elemental vapor",       type: "gamma", notes: "Short-lived thyroid dose. HEPA + charcoal required. Decay-in-storage often practical." },
-  { symbol: "Cs-134", name: "Cesium-134",              dac: 4e-8,   halfLife: "2.06 yr",     form: "Class F",               type: "gamma", notes: "Fission product co-present with Cs-137. Class F most restrictive." },
-  { symbol: "Cs-137", name: "Cesium-137 (+Ba-137m)",   dac: 6e-8,   halfLife: "30.2 yr",     form: "Class F",               type: "gamma", notes: "Gamma emitter (661 keV). Very common in nuclear facilities." },
-  { symbol: "Ba-133", name: "Barium-133",              dac: 2e-7,   halfLife: "10.5 yr",     form: "Class D",               type: "gamma", notes: "Multi-gamma emitter. Relatively high DAC." },
-  { symbol: "Eu-152", name: "Europium-152",            dac: 4e-8,   halfLife: "13.5 yr",     form: "Class W",               type: "gamma", notes: "Gamma emitter. Activation product from concrete and structural steel." },
-  { symbol: "Eu-154", name: "Europium-154",            dac: 4e-8,   halfLife: "8.59 yr",     form: "Class W",               type: "gamma", notes: "Gamma emitter (harder spectrum than Eu-152). Common in reactor D&D." },
-  { symbol: "Eu-155", name: "Europium-155",            dac: 1e-7,   halfLife: "4.76 yr",     form: "Class W",               type: "gamma", notes: "Low-energy gamma. Less restrictive than Eu-152/154." },
+  { symbol: "Fe-55",  name: "Iron-55",                 dac: dacOf("Fe-55"),  halfLife: "2.73 yr",    form: dacForm("Fe-55"),  type: "gamma", notes: "Low-energy X-ray (5.9 keV). Relatively high DAC — common activation product." },
+  { symbol: "Mn-54",  name: "Manganese-54",            dac: dacOf("Mn-54"),  halfLife: "312 days",   form: dacForm("Mn-54"),  type: "gamma", notes: "Gamma emitter (834 keV). Activation product from stainless steel." },
+  { symbol: "Co-57",  name: "Cobalt-57",               dac: dacOf("Co-57"),  halfLife: "271 days",   form: dacForm("Co-57"),  type: "gamma", notes: "Low-energy gamma (122 keV). Often found alongside Co-60." },
+  { symbol: "Co-60",  name: "Cobalt-60",               dac: dacOf("Co-60"),  halfLife: "5.27 yr",    form: dacForm("Co-60"),  type: "gamma", notes: "High-energy gamma (1.17 + 1.33 MeV). Most common nuclide in reactor D&D." },
+  { symbol: "Nb-94",  name: "Niobium-94",              dac: dacOf("Nb-94"),  halfLife: "20,300 yr",  form: dacForm("Nb-94"),  type: "gamma", notes: "Long-lived gamma emitter. Activation product in reactor components." },
+  { symbol: "I-131",  name: "Iodine-131",              dac: dacOf("I-131"),  halfLife: "8.02 days",  form: dacForm("I-131"),  type: "gamma", notes: "Short-lived thyroid dose. HEPA + charcoal required. Decay-in-storage often practical." },
+  { symbol: "Cs-134", name: "Cesium-134",              dac: dacOf("Cs-134"), halfLife: "2.06 yr",    form: dacForm("Cs-134"), type: "gamma", notes: "Fission product co-present with Cs-137. Class F most restrictive." },
+  { symbol: "Cs-137", name: "Cesium-137 (+Ba-137m)",   dac: dacOf("Cs-137"), halfLife: "30.2 yr",    form: dacForm("Cs-137"), type: "gamma", notes: "Gamma emitter (661 keV). Very common in nuclear facilities." },
+  { symbol: "Ba-133", name: "Barium-133",              dac: dacOf("Ba-133"), halfLife: "10.5 yr",    form: dacForm("Ba-133"), type: "gamma", notes: "Multi-gamma emitter. Relatively high DAC." },
+  { symbol: "Eu-152", name: "Europium-152",            dac: dacOf("Eu-152"), halfLife: "13.5 yr",    form: dacForm("Eu-152"), type: "gamma", notes: "Gamma emitter. Activation product from concrete and structural steel." },
+  { symbol: "Eu-154", name: "Europium-154",            dac: dacOf("Eu-154"), halfLife: "8.59 yr",    form: dacForm("Eu-154"), type: "gamma", notes: "Gamma emitter (harder spectrum than Eu-152). Common in reactor D&D." },
+  { symbol: "Eu-155", name: "Europium-155",            dac: dacOf("Eu-155"), halfLife: "4.76 yr",    form: dacForm("Eu-155"), type: "gamma", notes: "Low-energy gamma. Less restrictive than Eu-152/154." },
 ];
 
 const ALPHA_NUCLIDES  = NUCLIDES.filter(n => n.type === "alpha");
