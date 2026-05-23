@@ -198,6 +198,22 @@ export const recruitingResumesTable = pgTable("recruiting_resumes", {
   scoutIdx: index("recruiting_resumes_scout_idx").on(t.scoutId),
 }));
 
+// ── User Resume (persistent, per-account "primary resume") ─────────────────
+// One row per ownerKey. Stores the most recent resume the signed-in operator
+// uploaded as their OWN resume (distinct from the per-scout candidate
+// uploads in recruiting_resumes above). Re-used to fit-score against any
+// scout without re-uploading. ownerKey is unique — a new upload overwrites.
+export const recruitingUserResumesTable = pgTable("recruiting_user_resumes", {
+  ownerKey: text("owner_key").primaryKey(),
+  filename: text("filename").notNull(),
+  mimeType: text("mime_type"),
+  sizeBytes: integer("size_bytes"),
+  extractedText: text("extracted_text"),                 // raw text post-extraction (capped)
+  parsed: jsonb("parsed"),                               // structured JSON from Gemini
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // ── Pipeline (contact → stage assignment, optionally tied to a job) ─────────
 export const recruitingPipelineTable = pgTable("recruiting_pipeline", {
   id: serial("id").primaryKey(),

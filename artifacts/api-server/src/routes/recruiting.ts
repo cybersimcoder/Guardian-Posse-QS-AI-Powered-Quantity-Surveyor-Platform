@@ -13,6 +13,7 @@ import {
   recruiterSequencesTable,
   recruiterOrgMembersTable,
   recruitingResumesTable,
+  recruitingUserResumesTable,
   insertRecruitingJobSchema,
   insertRecruitingContactSchema,
   insertRecruitingCompanySchema,
@@ -2652,7 +2653,7 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
       }
     }
 
-    // 6. Persist
+    // 6. Persist (per-scout record).
     const [row] = await db.insert(recruitingResumesTable).values({
       ownerKey: owner,
       scoutId,
@@ -2665,6 +2666,33 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
       fitBreakdown: { matched: fit.matched, missing: fit.missing, extra: fit.extra } as any,
       outboundDraft: outboundDraft as any,
     }).returning();
+
+    // 7. Also persist as the user's primary resume so it survives across
+    // scouts. ownerKey is the PK — a fresh upload overwrites the previous
+    // primary. Per-scout history above remains intact for audit. Best-effort:
+    // a failure here must not fail the per-scout upload the caller asked for.
+    try {
+      await db.insert(recruitingUserResumesTable).values({
+        ownerKey: owner,
+        filename,
+        mimeType: mimeType || null,
+        sizeBytes: buffer.length,
+        extractedText: capped,
+        parsed: parsed as any,
+      }).onConflictDoUpdate({
+        target: recruitingUserResumesTable.ownerKey,
+        set: {
+          filename,
+          mimeType: mimeType || null,
+          sizeBytes: buffer.length,
+          extractedText: capped,
+          parsed: parsed as any,
+          updatedAt: new Date(),
+        },
+      });
+    } catch (err: any) {
+      console.warn("[recruiting] primary-resume upsert failed (per-scout upload still succeeded):", err?.message);
+    }
 
     return res.json({
       resume: {
@@ -2709,6 +2737,250 @@ router.get("/recruiting/scouts/:id/resumes", async (req, res) => {
     return res.json({ resumes: rows });
   } catch (err: any) {
     return res.status(500).json({ error: safeErrorMessage(err, "list_failed") });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Per-user PRIMARY resume — persistent across scouts.
+//
+//  Distinct from /recruiting/scouts/:id/resume (which is per-scout candidate
+//  upload). The primary resume lives on the user's account (ownerKey PK) so
+//  the operator can upload once and apply it to any scout to see fit/draft
+//  outreach. A per-scout upload also auto-syncs into the primary slot above
+//  (step 7) so the two flows stay coherent.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Shared parse-and-extract helper. Returns { extracted (capped), parsed }.
+// Throws a tagged Error on extraction failure; caller maps to status code.
+async function extractAndParseResume(
+  filename: string,
+  mimeType: string,
+  buffer: Buffer,
+): Promise<{ extracted: string; parsed: ParsedResume }> {
+  const extracted = await extractResumeText(filename, mimeType, buffer);
+  if (extracted.length < 80) {
+    const e: any = new Error(`no_text: only ${extracted.length} chars extracted — likely a scanned PDF with no text layer.`);
+    e.code = "no_text";
+    throw e;
+  }
+  const capped = extracted.length > 12000 ? extracted.slice(0, 12000) : extracted;
+
+  let parsed: ParsedResume = EMPTY_PARSED;
+  const caps = webSearchCapabilities();
+  if (caps.geminiGrounded) {
+    const prompt = [
+      `Extract structured candidate data from the resume below. Return ONLY a JSON object with these exact keys (use null when absent, never invent data):`,
+      `{"fullName","firstName","lastName","email","phone","linkedinUrl","location","currentTitle","currentCompany","totalYears","summary","skills":[],"experience":[{"company","title","start","end","bullets":[]}],"education":[{"school","degree","year"}],"certifications":[]}`,
+      `- totalYears = integer estimate from earliest job to now`,
+      `- summary = 1-2 sentence professional summary in your own words`,
+      `- skills = concise technical/professional skill keywords (max 30)`,
+      `- experience = reverse-chronological, max 8 roles, max 5 bullets each`,
+      ``,
+      `RESUME:`,
+      capped,
+    ].join("\n");
+    const r = await synthesize(prompt, { systemHint: "You are a resume parser. Output strict JSON only — no prose, no markdown." });
+    if (r.ok) parsed = normParsed(safeParseJson(r.data.text, {}));
+  }
+  if (!parsed.email) {
+    const emailMatch = capped.match(/[\w.+-]+@[\w-]+\.[\w.-]+/);
+    if (emailMatch) parsed.email = emailMatch[0];
+  }
+  if (!parsed.fullName) {
+    const firstLine = capped.split("\n").map((s) => s.trim()).find(Boolean);
+    if (firstLine && firstLine.length < 80 && !firstLine.includes("@")) parsed.fullName = firstLine;
+  }
+  return { extracted: capped, parsed };
+}
+
+// POST /recruiting/me/resume — upload, extract, parse, persist as the
+// signed-in user's primary resume. Replaces any previous primary.
+router.post("/recruiting/me/resume", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+
+    const body = req.body ?? {};
+    const filename = typeof body.filename === "string" ? body.filename : "";
+    const mimeType = typeof body.mimeType === "string" ? body.mimeType : "";
+    const content  = typeof body.content  === "string" ? body.content  : "";
+    if (!filename || !content) return res.status(400).json({ error: "missing_fields", detail: "filename + content (base64) required" });
+
+    const buffer = Buffer.from(content, "base64");
+    if (buffer.length > 50 * 1024 * 1024) return res.status(400).json({ error: "file_too_large", detail: "Max 50 MB" });
+
+    let extracted: string;
+    let parsed: ParsedResume;
+    try {
+      const out = await extractAndParseResume(filename, mimeType, buffer);
+      extracted = out.extracted; parsed = out.parsed;
+    } catch (err: any) {
+      const msg = err?.message ?? String(err);
+      const code = err?.code === "no_text" ? 422 : msg.startsWith("unsupported_type") ? 415 : 422;
+      return res.status(code).json({ error: "extraction_failed", detail: msg });
+    }
+
+    await db.insert(recruitingUserResumesTable).values({
+      ownerKey: owner,
+      filename,
+      mimeType: mimeType || null,
+      sizeBytes: buffer.length,
+      extractedText: extracted,
+      parsed: parsed as any,
+    }).onConflictDoUpdate({
+      target: recruitingUserResumesTable.ownerKey,
+      set: {
+        filename,
+        mimeType: mimeType || null,
+        sizeBytes: buffer.length,
+        extractedText: extracted,
+        parsed: parsed as any,
+        updatedAt: new Date(),
+      },
+    });
+
+    const [row] = await db.select().from(recruitingUserResumesTable)
+      .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1);
+    return res.json({
+      resume: row ? {
+        filename: row.filename,
+        mimeType: row.mimeType,
+        sizeBytes: row.sizeBytes,
+        parsed: row.parsed,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+      } : null,
+    });
+  } catch (err: any) {
+    console.error("[recruiting] /me/resume upload failed:", err?.message);
+    return res.status(500).json({ error: safeErrorMessage(err, "resume_upload_failed") });
+  }
+});
+
+// GET /recruiting/me/resume — return the user's primary resume (sans raw text).
+router.get("/recruiting/me/resume", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+    const [row] = await db.select().from(recruitingUserResumesTable)
+      .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1);
+    if (!row) return res.json({ resume: null });
+    return res.json({
+      resume: {
+        filename: row.filename,
+        mimeType: row.mimeType,
+        sizeBytes: row.sizeBytes,
+        parsed: row.parsed,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+      },
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: safeErrorMessage(err, "fetch_failed") });
+  }
+});
+
+// DELETE /recruiting/me/resume — clear the user's primary resume.
+router.delete("/recruiting/me/resume", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+    await db.delete(recruitingUserResumesTable)
+      .where(eq(recruitingUserResumesTable.ownerKey, owner));
+    return res.json({ ok: true });
+  } catch (err: any) {
+    return res.status(500).json({ error: safeErrorMessage(err, "delete_failed") });
+  }
+});
+
+// POST /recruiting/me/resume/apply/:scoutId — score the user's stored primary
+// resume against a target scout. Computes fit + outbound draft using the
+// already-parsed resume JSON (no re-upload, no re-LLM-parse). Persists into
+// recruiting_resumes so the result shows up in the scout's existing
+// ResumeIntelCard alongside any candidate uploads.
+router.post("/recruiting/me/resume/apply/:scoutId", async (req, res) => {
+  try {
+    const scoutId = Number.parseInt(req.params.scoutId, 10);
+    if (!Number.isFinite(scoutId)) return res.status(400).json({ error: "bad_scout_id" });
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+
+    const scout = await loadScoutForOwner(scoutId, owner);
+    if (!scout) return res.status(404).json({ error: "scout_not_found" });
+
+    const [stored] = await db.select().from(recruitingUserResumesTable)
+      .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1);
+    if (!stored) return res.status(404).json({ error: "no_primary_resume", detail: "Upload your resume first." });
+
+    const parsed = normParsed(stored.parsed);
+    const tags = Array.isArray((scout as any).tagsJson) ? (scout as any).tagsJson as string[] : [];
+    const fit = computeFit(parsed, tags);
+
+    // Outbound draft (same shape as per-scout upload).
+    let outboundDraft: { email?: { subject: string; body: string }; callOpener?: string } | null = null;
+    const caps = webSearchCapabilities();
+    if (caps.geminiGrounded) {
+      const matchedStr = fit.matched.length ? fit.matched.join(", ") : "(no direct keyword matches)";
+      const missingStr = fit.missing.length ? fit.missing.join(", ") : "(none)";
+      const draftPrompt = [
+        `Draft outbound recruiting outreach for the candidate below for the role "${scout.roleTitle ?? scout.name}".`,
+        `Return ONLY a JSON object: {"email":{"subject":"...","body":"..."},"callOpener":"..."}.`,
+        `Tone: warm, specific, executive-recruiter style. No emojis. Reference 1-2 concrete experience bullets. Acknowledge fit honestly.`,
+        `Email body 90-140 words, 2-3 short paragraphs. Subject ≤60 chars. callOpener = a 2-sentence phone opener (≤45 words).`,
+        ``,
+        `ROLE: ${scout.roleTitle ?? scout.name}`,
+        `MUST-HAVE TAGS: ${tags.join(", ") || "(none specified)"}`,
+        `MATCHED: ${matchedStr}`,
+        `GAPS: ${missingStr}`,
+        ``,
+        `CANDIDATE:`,
+        `Name: ${parsed.fullName ?? "(unknown)"}`,
+        `Current: ${parsed.currentTitle ?? "?"} @ ${parsed.currentCompany ?? "?"}`,
+        `Years: ${parsed.totalYears ?? "?"}`,
+        `Summary: ${parsed.summary ?? "(none)"}`,
+        `Top skills: ${parsed.skills.slice(0, 12).join(", ")}`,
+        `Recent role bullets: ${parsed.experience[0]?.bullets?.slice(0, 3).join(" | ") ?? "(none)"}`,
+      ].join("\n");
+      const r = await synthesize(draftPrompt, { systemHint: "You are an executive recruiter writing outbound. Output strict JSON only." });
+      if (r.ok) {
+        const draft = safeParseJson<any>(r.data.text, {});
+        const emailObj = draft?.email && typeof draft.email === "object"
+          ? { subject: String(draft.email.subject ?? "").slice(0, 200), body: String(draft.email.body ?? "").slice(0, 4000) }
+          : undefined;
+        const callOpener = typeof draft?.callOpener === "string" ? draft.callOpener.slice(0, 600) : undefined;
+        if (emailObj || callOpener) outboundDraft = { email: emailObj, callOpener };
+      }
+    }
+
+    const [row] = await db.insert(recruitingResumesTable).values({
+      ownerKey: owner,
+      scoutId,
+      contactId: null,
+      filename: stored.filename,
+      mimeType: stored.mimeType,
+      extractedText: stored.extractedText,
+      parsed: parsed as any,
+      fitScore: fit.score,
+      fitBreakdown: { matched: fit.matched, missing: fit.missing, extra: fit.extra } as any,
+      outboundDraft: outboundDraft as any,
+    }).returning();
+
+    return res.json({
+      resume: {
+        id: row.id,
+        scoutId: row.scoutId,
+        contactId: row.contactId,
+        filename: row.filename,
+        fitScore: row.fitScore,
+        fitBreakdown: row.fitBreakdown,
+        parsed: row.parsed,
+        outboundDraft: row.outboundDraft,
+        createdAt: row.createdAt,
+      },
+    });
+  } catch (err: any) {
+    console.error("[recruiting] /me/resume/apply failed:", err?.message);
+    return res.status(500).json({ error: safeErrorMessage(err, "apply_failed") });
   }
 });
 

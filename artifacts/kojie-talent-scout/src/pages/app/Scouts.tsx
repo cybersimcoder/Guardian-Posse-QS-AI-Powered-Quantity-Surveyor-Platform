@@ -16,9 +16,10 @@ import {
   listScouts, createScout, seedSampleScout, getScout, getScoutWeights, getScoutBEM, listScoutRuns,
   createScoutRun, searchApolloForRun, listMessages, draftJdWithAi, draftJdFromFile, updateScout,
   uploadScoutResume,
-  type Scout, type BemCellCode, type JdWriterProposal,
+  getMyResume, uploadMyResume, deleteMyResume, applyMyResumeToScout,
+  type Scout, type BemCellCode, type JdWriterProposal, type UserResume,
 } from "@/lib/api";
-import { Sparkles, Wand2, BookOpen, FileUp, Pencil, Save, X, Users, Upload } from "lucide-react";
+import { Sparkles, Wand2, BookOpen, FileUp, Pencil, Save, X, Users, Upload, FileText, Trash2, Target } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 // Cell colour mapping. Individual cells take the brand teal family;
@@ -990,39 +991,34 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
   );
 }
 
-// Upload-your-resume entry point. One click → file picker → server parses the
-// resume, scores it against a real scout brief, and surfaces the result on the
-// scout detail page. We seed the sample DOE-decommissioning Project Controls
-// scout under the hood (idempotent — reuses an existing one if present) so the
-// resume has something to be scored against without forcing the operator to
-// hand-write a brief first. The seed call is an implementation detail, not a
-// user-facing action — they just see "Upload your resume".
+// Upload-your-resume entry point. Uploads to the user's PRIMARY resume slot
+// (server-side, keyed by signed-in account) so the resume persists across
+// scouts and is reusable — no sample scout is seeded. The Scouts page shows
+// the current primary resume in a "Your Resume" card and offers a per-scout
+// "Score against this scout" action that reuses the stored parse.
+const RESUME_FILE_ACCEPT = ".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown";
+const RESUME_MAX_BYTES = 20 * 1024 * 1024;
+
 function UploadResumeButton({
-  onUploaded, variant = "outline",
+  variant = "outline",
+  label = "Upload your resume",
 }: {
-  onUploaded: (scoutId: number) => void;
   variant?: "outline" | "default";
+  label?: string;
 }) {
   const qc = useQueryClient();
   const { toast } = useToast();
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const upload = useMutation({
-    mutationFn: async (file: File) => {
-      const { sequence } = await seedSampleScout();
-      const { resume } = await uploadScoutResume(sequence.id, file);
-      return { sequence, resume };
-    },
-    onSuccess: ({ sequence, resume }) => {
-      qc.invalidateQueries({ queryKey: ["scouts"] });
-      qc.invalidateQueries({ queryKey: ["scout-resumes", sequence.id] });
-      onUploaded(sequence.id);
-      const fit = resume.fitScore;
+    mutationFn: (file: File) => uploadMyResume(file),
+    onSuccess: ({ resume }) => {
+      qc.invalidateQueries({ queryKey: ["my-resume"] });
       toast({
-        title: "Resume uploaded",
-        description: fit != null
-          ? `Parsed and scored against "${sequence.name}" (fit ${fit}/100).`
-          : `Parsed and attached to "${sequence.name}".`,
+        title: "Resume saved",
+        description: resume
+          ? `Parsed “${resume.filename}”. It now lives on your account and can be scored against any scout.`
+          : "Resume uploaded.",
       });
     },
     onError: (err: Error) => {
@@ -1033,11 +1029,9 @@ function UploadResumeButton({
   const handlePick = () => inputRef.current?.click();
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    // Reset so picking the same file twice still re-fires onChange.
-    e.target.value = "";
+    e.target.value = ""; // allow re-picking the same file
     if (!file) return;
-    const MAX_BYTES = 20 * 1024 * 1024;
-    if (file.size > MAX_BYTES) {
+    if (file.size > RESUME_MAX_BYTES) {
       toast({ title: "File too large", description: "Resumes must be 20 MB or smaller.", variant: "destructive" });
       return;
     }
@@ -1046,30 +1040,168 @@ function UploadResumeButton({
 
   return (
     <>
-      <input
-        ref={inputRef}
-        type="file"
-        accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"
-        className="hidden"
-        onChange={handleChange}
-      />
+      <input ref={inputRef} type="file" accept={RESUME_FILE_ACCEPT} className="hidden" onChange={handleChange} />
       <Button size="sm" variant={variant} onClick={handlePick} disabled={upload.isPending} className="gap-1.5">
         {upload.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-        {upload.isPending ? "Uploading…" : "Upload your resume"}
+        {upload.isPending ? "Uploading…" : label}
       </Button>
     </>
   );
 }
 
+// "Your Resume" card on the Scouts page. Shows the stored primary resume
+// (filename, when uploaded, parsed name/title) or an empty state with an
+// upload CTA. When a scout is selected, exposes a "Score against this scout"
+// action that calls /me/resume/apply/:scoutId — no re-upload, no re-parse.
+function YourResumeCard({ selectedScout }: { selectedScout: Scout | null }) {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const [, setLocation] = useLocation();
+  const replaceInputRef = useRef<HTMLInputElement | null>(null);
+
+  const meQ = useQuery({ queryKey: ["my-resume"], queryFn: getMyResume });
+  const resume: UserResume | null = meQ.data?.resume ?? null;
+
+  const replace = useMutation({
+    mutationFn: (file: File) => uploadMyResume(file),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["my-resume"] });
+      toast({ title: "Resume replaced", description: "Your primary resume was updated." });
+    },
+    onError: (err: Error) => toast({ title: "Replace failed", description: err.message, variant: "destructive" }),
+  });
+
+  const remove = useMutation({
+    mutationFn: () => deleteMyResume(),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["my-resume"] });
+      toast({ title: "Resume removed", description: "Your primary resume is no longer on file." });
+    },
+    onError: (err: Error) => toast({ title: "Remove failed", description: err.message, variant: "destructive" }),
+  });
+
+  const apply = useMutation({
+    mutationFn: (scoutId: number) => applyMyResumeToScout(scoutId),
+    onSuccess: ({ resume: r }, scoutId) => {
+      qc.invalidateQueries({ queryKey: ["scout-resumes", scoutId] });
+      toast({
+        title: "Scored against scout",
+        description: r.fitScore != null ? `Fit ${r.fitScore}/100. Opening scout…` : "Scored. Opening scout…",
+      });
+      setLocation(`/app/scouts/${scoutId}`);
+    },
+    onError: (err: Error) => toast({ title: "Could not score", description: err.message, variant: "destructive" }),
+  });
+
+  const handleReplaceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > RESUME_MAX_BYTES) {
+      toast({ title: "File too large", description: "Resumes must be 20 MB or smaller.", variant: "destructive" });
+      return;
+    }
+    replace.mutate(file);
+  };
+
+  if (meQ.isLoading) {
+    return (
+      <div className="rounded-xl border border-border bg-card/30 p-4 mb-6 text-sm text-muted-foreground flex items-center gap-2">
+        <Loader2 className="w-4 h-4 animate-spin" /> Loading your resume…
+      </div>
+    );
+  }
+
+  if (!resume) {
+    return (
+      <div className="rounded-xl border border-dashed border-border bg-card/30 p-5 mb-6 flex flex-col sm:flex-row sm:items-center gap-4">
+        <div className="flex items-start gap-3 flex-1">
+          <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center shrink-0">
+            <FileText className="w-5 h-5 text-muted-foreground" />
+          </div>
+          <div>
+            <div className="font-medium">Your resume isn't on file yet</div>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Upload once — the agent will parse it and you can score it against any scout without re-uploading.
+            </p>
+          </div>
+        </div>
+        <UploadResumeButton variant="default" label="Upload your resume" />
+      </div>
+    );
+  }
+
+  const parsedName = resume.parsed?.fullName ?? null;
+  const parsedTitle = resume.parsed?.currentTitle ?? null;
+  const parsedCo = resume.parsed?.currentCompany ?? null;
+  const sizeKB = resume.sizeBytes ? Math.max(1, Math.round(resume.sizeBytes / 1024)) : null;
+
+  return (
+    <div className="rounded-xl border border-border bg-card/40 p-5 mb-6">
+      <div className="flex flex-col lg:flex-row lg:items-center gap-4">
+        <div className="flex items-start gap-3 flex-1 min-w-0">
+          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+            <FileText className="w-5 h-5 text-primary" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-0.5">Your resume</div>
+            <div className="font-medium truncate">{resume.filename}</div>
+            <div className="text-xs text-muted-foreground mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
+              <span>Uploaded {formatRelative(resume.updatedAt)}</span>
+              {sizeKB && <span>{sizeKB.toLocaleString()} KB</span>}
+              {parsedName && <span className="truncate">Parsed as {parsedName}</span>}
+              {(parsedTitle || parsedCo) && (
+                <span className="truncate">{[parsedTitle, parsedCo].filter(Boolean).join(" @ ")}</span>
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          {selectedScout && (
+            <Button
+              size="sm"
+              variant="default"
+              onClick={() => apply.mutate(selectedScout.id)}
+              disabled={apply.isPending}
+              className="gap-1.5"
+              title={`Score this resume against "${selectedScout.name}"`}
+            >
+              {apply.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Target className="w-4 h-4" />}
+              {apply.isPending ? "Scoring…" : "Score against selected scout"}
+            </Button>
+          )}
+          <input ref={replaceInputRef} type="file" accept={RESUME_FILE_ACCEPT} className="hidden" onChange={handleReplaceChange} />
+          <Button size="sm" variant="outline" onClick={() => replaceInputRef.current?.click()} disabled={replace.isPending} className="gap-1.5">
+            {replace.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+            Replace
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              if (window.confirm("Remove your stored resume? You can upload a new one anytime.")) remove.mutate();
+            }}
+            disabled={remove.isPending}
+            className="gap-1.5 text-muted-foreground hover:text-destructive"
+            title="Remove your stored resume"
+          >
+            <Trash2 className="w-4 h-4" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Scouts() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [, setLocation] = useLocation();
   const scoutsQ = useQuery({
     queryKey: ["scouts"],
     queryFn: () => listScouts().then((r) => r.sequences),
   });
 
   const scouts = scoutsQ.data ?? [];
+  const selectedScout = scouts.find((s) => s.id === selectedId) ?? null;
 
   return (
     <AppLayout>
@@ -1081,10 +1213,11 @@ export default function Scouts() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <UploadResumeButton onUploaded={(id) => { setSelectedId(id); setLocation(`/app/scouts/${id}`); }} />
           <CreateScoutDialog onCreated={(s) => setSelectedId(s.id)} />
         </div>
       </div>
+
+      <YourResumeCard selectedScout={selectedScout} />
 
       {scoutsQ.isLoading ? (
         <div className="py-24 text-center text-sm text-muted-foreground">
@@ -1105,10 +1238,9 @@ export default function Scouts() {
           </div>
           <h3 className="text-xl font-display font-bold mb-2">No scouts yet</h3>
           <p className="text-muted-foreground max-w-md mx-auto mb-6">
-            Create your first scout to brief the agent on a role you're sourcing — or upload your resume and the agent will parse, tag, and fit-score it against a sample DOE-decommissioning Project Controls scout to show you the pipeline end-to-end.
+            Create your first scout to brief the agent on a role you're sourcing. Your uploaded resume (above) can be scored against any scout you create — no re-upload required.
           </p>
           <div className="flex items-center justify-center gap-2">
-            <UploadResumeButton onUploaded={(id) => { setSelectedId(id); setLocation(`/app/scouts/${id}`); }} />
             <CreateScoutDialog onCreated={(s) => setSelectedId(s.id)} />
           </div>
         </div>

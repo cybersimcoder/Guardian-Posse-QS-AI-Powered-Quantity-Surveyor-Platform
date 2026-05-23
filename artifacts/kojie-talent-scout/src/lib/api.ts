@@ -90,6 +90,50 @@ export async function listScoutResumes(scoutId: number): Promise<{ resumes: Resu
   return jsonFetch(`recruiting/scouts/${scoutId}/resumes`);
 }
 
+// ── Per-user PRIMARY resume ────────────────────────────────────────────────
+// Persistent across scouts. Tied to login (ownerKey on the server). A fresh
+// upload overwrites the previous one. Per-scout uploads (uploadScoutResume
+// above) also auto-sync into this slot, so the two surfaces stay coherent.
+export interface UserResume {
+  filename: string;
+  mimeType: string | null;
+  sizeBytes: number | null;
+  parsed: ParsedResume | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+async function fileToBase64(file: File): Promise<string> {
+  const buf = await file.arrayBuffer();
+  let binary = "";
+  const bytes = new Uint8Array(buf);
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+export async function getMyResume(): Promise<{ resume: UserResume | null }> {
+  return jsonFetch("recruiting/me/resume");
+}
+
+export async function uploadMyResume(file: File): Promise<{ resume: UserResume | null }> {
+  const content = await fileToBase64(file);
+  return jsonFetch("recruiting/me/resume", {
+    method: "POST",
+    body: JSON.stringify({ filename: file.name, mimeType: file.type, content }),
+  });
+}
+
+export async function deleteMyResume(): Promise<{ ok: boolean }> {
+  return jsonFetch("recruiting/me/resume", { method: "DELETE" });
+}
+
+export async function applyMyResumeToScout(scoutId: number): Promise<{ resume: ResumeRecord }> {
+  return jsonFetch(`recruiting/me/resume/apply/${scoutId}`, { method: "POST" });
+}
+
 export async function fetchIntegrationsStatus() {
   return jsonFetch("recruiting/integrations/status");
 }
