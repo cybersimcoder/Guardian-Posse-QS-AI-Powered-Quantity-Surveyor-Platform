@@ -656,3 +656,27 @@ export const recruiterCallsTable = pgTable("recruiter_calls", {
 }));
 
 export type RecruiterCall = typeof recruiterCallsTable.$inferSelect;
+
+// ── Hunter per-user credit usage ─────────────────────────────────────────────
+// Tracks Hunter API calls per owner per calendar month. One row per
+// (ownerKey, periodMonth) pair. `ownerKey` matches the same key the routes
+// scope contacts/pipeline by — either a verified email (lowercased) or
+// `guest:<uuid>`. `creditsUsed` is incremented on every successful Hunter
+// response (find-email, domain-search, bulk-reveal=N per unique domain,
+// mood-board enrichment, recruiter-agent reveal fallback). Quota caps live
+// in code (artifacts/api-server/src/lib/hunterQuota.ts) so they can be
+// tuned without a migration.
+export const recruiterHunterUsageTable = pgTable("recruiter_hunter_usage", {
+  id: serial("id").primaryKey(),
+  ownerKey: text("owner_key").notNull(),
+  periodMonth: text("period_month").notNull(), // "YYYY-MM" UTC
+  creditsUsed: integer("credits_used").notNull().default(0),
+  lastUsedAt: timestamp("last_used_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => ({
+  ownerPeriodUnique: uniqueIndex("recruiter_hunter_usage_owner_period_unique")
+    .on(t.ownerKey, t.periodMonth),
+  ownerIdx: index("recruiter_hunter_usage_owner_idx").on(t.ownerKey),
+}));
+
+export type RecruiterHunterUsage = typeof recruiterHunterUsageTable.$inferSelect;
