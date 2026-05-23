@@ -80,6 +80,22 @@ export interface Instrument {
   area_cm2?: number;
   /** 4π efficiency (count rate / surface emission rate). Dimensionless. */
   efficiency4pi?: number;
+  /**
+   * Scan-mode active probe area (cm²) for MDA / scan-MDC calculators.
+   * Often equal to `area_cm2`, but operator-held scan wands sometimes
+   * quote a smaller "effective" footprint than the 4π reference area
+   * (e.g. ZnS α: 100 cm² 4π reference vs 50 cm² typical scan wand).
+   */
+  scanArea_cm2?: number;
+  /**
+   * Scan-mode efficiency (count rate / surface emission rate, operator
+   * passing the probe over a surface). DIFFERENT from `efficiency4pi`
+   * — typically lower for gammas (worse geometry) and higher for
+   * alphas (close contact). Used by MdaCalculator scan-MDC defaults.
+   */
+  scanEfficiency?: number;
+  /** Operator-facing note for MDA / scan calculators (background tips, geometry caveats). */
+  scanNote?: string;
   /** Suitable nuclide radiation types. */
   suitableFor: RadiationType[];
   notes?: string;

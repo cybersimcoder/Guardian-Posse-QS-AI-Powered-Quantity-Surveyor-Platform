@@ -75,14 +75,17 @@ interface WCNuclide {
   isTRU?: boolean; note?: string;
 }
 // "C-14m" (C-14 in activated metal, Table 1 Class C = 8 Ci/m³) is a
-// separate 61.55 row from the Table 2 "C-14" entry — kept local because
-// it is not a distinct nuclide in the ontology.
+// MORE-RESTRICTIVE sub-entry of 10 CFR 61.55 Table 1 for the activated-metal
+// waste form — distinct from the general "C-14" Table 1 row (classA 8,
+// classC 80). Kept local because it is not a distinct nuclide in the
+// ontology. (Prior comment mis-stated C-14 as a Table 2 entry —
+// REVISION 2026-05-23-b reclassified it to Table 1 per 10 CFR 61.55.)
 const WC_LOCAL_NOTES: Record<string, string> = {
   "H-3":  "Table 2. H-3 has only a Class A limit.",
-  "C-14": "Table 2. C-14 not in activated metal.",
+  "C-14": "Table 1. General C-14 (not in activated metal): Class A = 8 Ci/m³, Class C = 80 Ci/m³.",
 };
-const WC_ORDER_TABLE2 = ["H-3","C-14","Mn-54","Fe-55","Co-58","Co-60","Ni-63","Sr-90","Cs-137"];
-const WC_ORDER_TABLE1 = ["Ni-59","Nb-94","Tc-99","I-129","Ra-226","Ra-228","Th-230","Th-232","U-234","U-235","U-238","Pu-241","Pu-238","Pu-239","Pu-240","Am-241","Am-243","Cm-244","Np-237"];
+const WC_ORDER_TABLE2 = ["H-3","Mn-54","Fe-55","Co-58","Co-60","Ni-63","Sr-90","Cs-137"];
+const WC_ORDER_TABLE1 = ["C-14","Ni-59","Nb-94","Tc-99","I-129","Ra-226","Ra-228","Th-230","Th-232","U-234","U-235","U-238","Pu-241","Pu-238","Pu-239","Pu-240","Am-241","Am-243","Cm-244","Np-237"];
 const wcFromOntology = (id: string): WCNuclide | null => {
   const n = findNuclide(id);
   if (!n || n.wasteTable === undefined) return null;

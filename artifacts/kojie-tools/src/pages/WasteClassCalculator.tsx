@@ -20,10 +20,18 @@ import {
 } from "recharts";
 import { Plus, Trash2, AlertTriangle, CheckCircle2, Info, Archive, ChevronDown } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import { findNuclide } from "@/ontology";
 
 // ── 10 CFR 61.55 Nuclide Database ───────────────────────────────────────────
-// Concentrations in Ci/m³. null = no specific limit for that class.
-// Table 1 = long-lived (no Class B column). Table 2 = short-lived (A/B/C).
+//
+// Wiring policy: Class A/B/C concentration limits (Ci/m³) and table
+// assignment come from `@/ontology` (single regulatory source of truth
+// — same values SumOfFractionsCalculator and the asset-register manifest
+// tool see). Per-isotope display strings (calculator-specific notes,
+// condensed half-life formatting) stay local so other calculators can
+// render the same nuclide differently. If any of these symbols is
+// removed from the ontology or loses its wasteTable / classA fields,
+// this module will throw at load — that's intentional.
 interface NuclideSpec {
   symbol: string;
   name: string;
@@ -35,38 +43,59 @@ interface NuclideSpec {
   notes?: string;
 }
 
+function lookupWaste(id: string): { table: 1 | 2; classA: number; classB: number | null; classC: number | null } {
+  const n = findNuclide(id);
+  if (!n || n.wasteTable == null || typeof n.classA_Ci_m3 !== "number") {
+    throw new Error(`WasteClassCalculator: ontology missing waste-class data for "${id}" (wasteTable + classA required)`);
+  }
+  // Per-table invariants (10 CFR 61.55):
+  //   Table 1 (long-lived): A and C limits required, no B column.
+  //   Table 2 (short-lived): A required; B and C optional.
+  // Throw-at-load if an ontology entry violates its table shape so under-
+  // classification can't silently slip through a future ontology edit.
+  if (n.wasteTable === 1 && typeof n.classC_Ci_m3 !== "number") {
+    throw new Error(`WasteClassCalculator: "${id}" is Table 1 but missing classC_Ci_m3`);
+  }
+  return {
+    table: n.wasteTable,
+    classA: n.classA_Ci_m3,
+    classB: n.classB_Ci_m3 ?? null,
+    classC: n.classC_Ci_m3 ?? null,
+  };
+}
+
 const NUCLIDE_DB: NuclideSpec[] = [
-  { symbol: "H-3",    name: "Tritium",         halfLife: "12.3 yr",    table: 2, classA: 40,     classB: null,  classC: null,  notes: "Gas/vapour — measure airborne carefully" },
-  { symbol: "C-14",   name: "Carbon-14",       halfLife: "5,730 yr",   table: 1, classA: 8,      classB: null,  classC: 80,    notes: "Class C limit = 80 Ci/m³; GTCC if exceeded" },
-  { symbol: "Fe-55",  name: "Iron-55",         halfLife: "2.73 yr",    table: 2, classA: 960,    classB: null,  classC: null  },
-  { symbol: "Mn-54",  name: "Manganese-54",    halfLife: "0.855 yr",   table: 2, classA: 7.6,    classB: null,  classC: null  },
-  { symbol: "Co-60",  name: "Cobalt-60",       halfLife: "5.27 yr",    table: 2, classA: 700,    classB: null,  classC: null  },
-  { symbol: "Ni-59",  name: "Nickel-59",       halfLife: "75,000 yr",  table: 1, classA: 22,     classB: null,  classC: 220   },
-  { symbol: "Ni-63",  name: "Nickel-63",       halfLife: "100 yr",     table: 2, classA: 3.5,    classB: 70,    classC: 700   },
-  { symbol: "Sr-90",  name: "Strontium-90",    halfLife: "28.8 yr",    table: 2, classA: 0.04,   classB: 150,   classC: 7000  },
-  { symbol: "Nb-94",  name: "Niobium-94",      halfLife: "20,300 yr",  table: 1, classA: 0.02,   classB: null,  classC: 0.2   },
-  { symbol: "Tc-99",  name: "Technetium-99",   halfLife: "213,000 yr", table: 1, classA: 0.3,    classB: null,  classC: 3     },
-  { symbol: "I-129",  name: "Iodine-129",      halfLife: "15.7 Myr",   table: 1, classA: 0.008,  classB: null,  classC: 0.08  },
-  { symbol: "Cs-137", name: "Cesium-137",      halfLife: "30.2 yr",    table: 2, classA: 1,      classB: 44,    classC: 4600  },
-  { symbol: "Ra-226", name: "Radium-226",      halfLife: "1,600 yr",   table: 1, classA: 0.1,    classB: null,  classC: 3     },
-  { symbol: "Ra-228", name: "Radium-228",      halfLife: "5.75 yr",    table: 1, classA: 0.1,    classB: null,  classC: 3,    notes: "Thorium-232 decay chain. Same limits as Ra-226." },
-  { symbol: "Eu-152", name: "Europium-152",    halfLife: "13.5 yr",    table: 2, classA: 1,      classB: null,  classC: null,  notes: "Activation product from reactor concrete/steel. Use HPGe spectrometry." },
-  { symbol: "Eu-154", name: "Europium-154",    halfLife: "8.59 yr",    table: 2, classA: 0.8,    classB: null,  classC: null,  notes: "Harder gamma spectrum than Eu-152. Higher dose per unit activity." },
-  { symbol: "Sm-151", name: "Samarium-151",    halfLife: "90 yr",      table: 1, classA: 170,    classB: null,  classC: 170,   notes: "Low-energy beta. Activation product in reactor materials." },
-  { symbol: "U-234",  name: "Uranium-234",     halfLife: "246,000 yr", table: 1, classA: 0.01,   classB: null,  classC: 0.01,  notes: "Alpha emitter. In secular equilibrium with U-238 in natural U. Limits per 10 CFR 61.55 Table 1." },
-  { symbol: "U-235",  name: "Uranium-235",     halfLife: "704 Myr",    table: 1, classA: 0.01,   classB: null,  classC: 0.01,  notes: "Alpha + 185.7 keV gamma. Natural abundance 0.72%. Use enrichment-specific dose modeling." },
-  { symbol: "U-238",  name: "Uranium-238",     halfLife: "4.47 Gyr",   table: 1, classA: 0.01,   classB: null,  classC: 0.01,  notes: "Alpha emitter. Dose primarily from decay chain (Th-234, Ra-226, Rn-222). Limits per 10 CFR 61.55 Table 1." },
-  { symbol: "Th-229", name: "Thorium-229",     halfLife: "7,340 yr",   table: 1, classA: 0.001,  classB: null,  classC: 0.001, notes: "Alpha emitter. U-233 decay chain. Very low concentration limits." },
-  { symbol: "Th-230", name: "Thorium-230",     halfLife: "75,400 yr",  table: 1, classA: 0.001,  classB: null,  classC: 0.001, notes: "Alpha emitter. Uranium mill tailings. In equilibrium with U-234." },
-  { symbol: "Th-232", name: "Thorium-232",     halfLife: "14 Gyr",     table: 1, classA: 0.001,  classB: null,  classC: 0.001, notes: "Alpha emitter. Naturally occurring. Decay chain includes Ra-228, Ra-224, Rn-220 — in equilibrium total dose is much higher." },
-  { symbol: "Pu-238", name: "Plutonium-238",   halfLife: "87.7 yr",    table: 1, classA: 0.01,   classB: null,  classC: 0.01,  notes: "TRU alpha emitter. 10 CFR 61.55: also governed by 10 nCi/g (Class A) / 100 nCi/g (Class C) TRU nCi/g rule." },
-  { symbol: "Pu-239", name: "Plutonium-239",   halfLife: "24,110 yr",  table: 1, classA: 0.01,   classB: null,  classC: 0.01,  notes: "TRU alpha emitter. Governed by both Ci/m³ limits and 100 nCi/g TRU rule. Alpha spectrometry required for quantification." },
-  { symbol: "Pu-240", name: "Plutonium-240",   halfLife: "6,563 yr",   table: 1, classA: 0.01,   classB: null,  classC: 0.01,  notes: "TRU alpha emitter. Co-present with Pu-239 in weapons/reactor material. Indistinguishable from Pu-239 without high-resolution alpha spectrometry." },
-  { symbol: "Pu-241", name: "Plutonium-241",   halfLife: "14.35 yr",   table: 1, classA: 3.5,    classB: null,  classC: 3.5,   notes: "Beta emitter. Decays to Am-241 — track in-growth over time. Lower activity limits reflect long-lived daughter dose." },
-  { symbol: "Am-241", name: "Americium-241",   halfLife: "432 yr",     table: 1, classA: 0.01,   classB: null,  classC: 0.01,  notes: "TRU alpha emitter. Decay product of Pu-241. Very low limits. 59.5 keV gamma useful for detection but LSC required for quantification." },
-  { symbol: "Am-243", name: "Americium-243",   halfLife: "7,370 yr",   table: 1, classA: 0.001,  classB: null,  classC: 0.001, notes: "TRU alpha emitter. Long-lived — strict concentration limits. Governed by TRU nCi/g rule." },
-  { symbol: "Cm-244", name: "Curium-244",      halfLife: "18.1 yr",    table: 1, classA: 0.01,   classB: null,  classC: 0.01,  notes: "TRU alpha emitter. Alpha spectrometry required. TRU nCi/g rule applies." },
-  { symbol: "Np-237", name: "Neptunium-237",   halfLife: "2.14 Myr",   table: 1, classA: 0.001,  classB: null,  classC: 0.001, notes: "TRU alpha emitter. Very long half-life. Pa-233 daughter produces detectable gamma. Extremely low concentration limits." },
+  { symbol: "H-3",    name: "Tritium",         halfLife: "12.3 yr",    ...lookupWaste("H-3"),    notes: "Gas/vapour — measure airborne carefully" },
+  { symbol: "C-14",   name: "Carbon-14",       halfLife: "5,730 yr",   ...lookupWaste("C-14"),   notes: "Class C limit = 80 Ci/m³; GTCC if exceeded" },
+  { symbol: "Fe-55",  name: "Iron-55",         halfLife: "2.73 yr",    ...lookupWaste("Fe-55") },
+  { symbol: "Mn-54",  name: "Manganese-54",    halfLife: "0.855 yr",   ...lookupWaste("Mn-54") },
+  { symbol: "Co-60",  name: "Cobalt-60",       halfLife: "5.27 yr",    ...lookupWaste("Co-60") },
+  { symbol: "Ni-59",  name: "Nickel-59",       halfLife: "75,000 yr",  ...lookupWaste("Ni-59") },
+  { symbol: "Ni-63",  name: "Nickel-63",       halfLife: "100 yr",     ...lookupWaste("Ni-63") },
+  { symbol: "Sr-90",  name: "Strontium-90",    halfLife: "28.8 yr",    ...lookupWaste("Sr-90") },
+  { symbol: "Nb-94",  name: "Niobium-94",      halfLife: "20,300 yr",  ...lookupWaste("Nb-94") },
+  { symbol: "Tc-99",  name: "Technetium-99",   halfLife: "213,000 yr", ...lookupWaste("Tc-99") },
+  { symbol: "I-129",  name: "Iodine-129",      halfLife: "15.7 Myr",   ...lookupWaste("I-129") },
+  { symbol: "Cs-137", name: "Cesium-137",      halfLife: "30.2 yr",    ...lookupWaste("Cs-137") },
+  { symbol: "Ra-226", name: "Radium-226",      halfLife: "1,600 yr",   ...lookupWaste("Ra-226") },
+  { symbol: "Ra-228", name: "Radium-228",      halfLife: "5.75 yr",    ...lookupWaste("Ra-228"), notes: "Thorium-232 decay chain. Same limits as Ra-226." },
+  { symbol: "Eu-152", name: "Europium-152",    halfLife: "13.5 yr",    ...lookupWaste("Eu-152"), notes: "Activation product from reactor concrete/steel. Use HPGe spectrometry." },
+  { symbol: "Eu-154", name: "Europium-154",    halfLife: "8.59 yr",    ...lookupWaste("Eu-154"), notes: "Harder gamma spectrum than Eu-152. Higher dose per unit activity." },
+  { symbol: "Sm-151", name: "Samarium-151",    halfLife: "90 yr",      ...lookupWaste("Sm-151"), notes: "Low-energy beta. Activation product in reactor materials." },
+  { symbol: "U-234",  name: "Uranium-234",     halfLife: "246,000 yr", ...lookupWaste("U-234"),  notes: "Alpha emitter. In secular equilibrium with U-238 in natural U. Limits per 10 CFR 61.55 Table 1." },
+  { symbol: "U-235",  name: "Uranium-235",     halfLife: "704 Myr",    ...lookupWaste("U-235"),  notes: "Alpha + 185.7 keV gamma. Natural abundance 0.72%. Use enrichment-specific dose modeling." },
+  { symbol: "U-238",  name: "Uranium-238",     halfLife: "4.47 Gyr",   ...lookupWaste("U-238"),  notes: "Alpha emitter. Dose primarily from decay chain (Th-234, Ra-226, Rn-222). Limits per 10 CFR 61.55 Table 1." },
+  { symbol: "Th-229", name: "Thorium-229",     halfLife: "7,340 yr",   ...lookupWaste("Th-229"), notes: "Alpha emitter. U-233 decay chain. Very low concentration limits." },
+  { symbol: "Th-230", name: "Thorium-230",     halfLife: "75,400 yr",  ...lookupWaste("Th-230"), notes: "Alpha emitter. Uranium mill tailings. In equilibrium with U-234." },
+  { symbol: "Th-232", name: "Thorium-232",     halfLife: "14 Gyr",     ...lookupWaste("Th-232"), notes: "Alpha emitter. Naturally occurring. Decay chain includes Ra-228, Ra-224, Rn-220 — in equilibrium total dose is much higher." },
+  { symbol: "Pu-238", name: "Plutonium-238",   halfLife: "87.7 yr",    ...lookupWaste("Pu-238"), notes: "TRU alpha emitter. 10 CFR 61.55: also governed by 10 nCi/g (Class A) / 100 nCi/g (Class C) TRU nCi/g rule." },
+  { symbol: "Pu-239", name: "Plutonium-239",   halfLife: "24,110 yr",  ...lookupWaste("Pu-239"), notes: "TRU alpha emitter. Governed by both Ci/m³ limits and 100 nCi/g TRU rule. Alpha spectrometry required for quantification." },
+  { symbol: "Pu-240", name: "Plutonium-240",   halfLife: "6,563 yr",   ...lookupWaste("Pu-240"), notes: "TRU alpha emitter. Co-present with Pu-239 in weapons/reactor material. Indistinguishable from Pu-239 without high-resolution alpha spectrometry." },
+  { symbol: "Pu-241", name: "Plutonium-241",   halfLife: "14.35 yr",   ...lookupWaste("Pu-241"), notes: "Beta emitter. Decays to Am-241 — track in-growth over time. Lower activity limits reflect long-lived daughter dose." },
+  { symbol: "Am-241", name: "Americium-241",   halfLife: "432 yr",     ...lookupWaste("Am-241"), notes: "TRU alpha emitter. Decay product of Pu-241. Very low limits. 59.5 keV gamma useful for detection but LSC required for quantification." },
+  { symbol: "Am-243", name: "Americium-243",   halfLife: "7,370 yr",   ...lookupWaste("Am-243"), notes: "TRU alpha emitter. Long-lived — strict concentration limits. Governed by TRU nCi/g rule." },
+  { symbol: "Cm-244", name: "Curium-244",      halfLife: "18.1 yr",    ...lookupWaste("Cm-244"), notes: "TRU alpha emitter. Alpha spectrometry required. TRU nCi/g rule applies." },
+  { symbol: "Np-237", name: "Neptunium-237",   halfLife: "2.14 Myr",   ...lookupWaste("Np-237"), notes: "TRU alpha emitter. Very long half-life. Pa-233 daughter produces detectable gamma. Extremely low concentration limits." },
 ];
 
 // ── Conversion factors to Ci/m³ ─────────────────────────────────────────────

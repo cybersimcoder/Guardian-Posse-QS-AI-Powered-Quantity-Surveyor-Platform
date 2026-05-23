@@ -5,6 +5,10 @@
 //   - DacCalculator.tsx            (DAC μCi/mL, form, type)
 //   - SumOfFractionsCalculator.tsx (10 CFR 61.55 Class A/B/C, isTRU,
 //                                   DOE-STD-5400.5 volumetric screen)
+//   - WasteClassCalculator.tsx     (authoritative 10 CFR 61.55 table —
+//                                   most comprehensive class-limit set;
+//                                   waste-class fields reconciled to it
+//                                   in REVISION 2026-05-23-b)
 //
 // Wiring policy: every numerical value here MUST match the original
 // calculator constant byte-for-byte. If you change a number, update
@@ -14,7 +18,7 @@
 
 import type { Nuclide } from "./types";
 
-export const ISOTOPES_REVISION = "2026-05-23";
+export const ISOTOPES_REVISION = "2026-05-23-b";
 
 /**
  * Master nuclide registry. Order matches the original DCGL list so
@@ -28,7 +32,9 @@ export const NUCLIDES: readonly Nuclide[] = [
     surfaceGroup: "beta-gamma",
     dcglW_dpm_100cm2: 5000, scannable: true,
     dac_uCi_mL: 9e-6, dacForm: "CO₂ gas",
-    wasteTable: 2, classA_Ci_m3: 8,
+    // 10 CFR 61.55 Table 1 (long-lived) — C-14 is explicitly Table 1
+    // (was incorrectly marked Table 2 prior to REVISION 2026-05-23-b).
+    wasteTable: 1, classA_Ci_m3: 8, classC_Ci_m3: 80,
     notes: "Direct scan or smear survey. DCGL_W per NUREG-1757 Vol. 2. Detectable with Ludlum 44-9 pancake GM probe (beta, 156 keV max).",
   },
   {
@@ -96,7 +102,9 @@ export const NUCLIDES: readonly Nuclide[] = [
     surfaceGroup: "beta-gamma",
     dcglW_dpm_100cm2: 1100, scannable: true,
     dac_uCi_mL: 3e-8, dacForm: "Class F",
-    wasteTable: 1, classC_Ci_m3: 0.3,
+    // REVISION 2026-05-23-b: added classA (was missing), corrected classC
+    // from 0.3 → 3 to match WasteClassCalculator and VolumetricActivationEstimator.
+    wasteTable: 1, classA_Ci_m3: 0.3, classC_Ci_m3: 3,
     volumetricScreen_pCi_g: 30,
     notes: "Beta emitter (294 keV max). Long half-life — must plan for long-term disposal. Mobile in groundwater. Use thin-window GM or proportional counter. DCGL_W is a generic estimate — verify with site-specific RESRAD modeling.",
   },
@@ -105,7 +113,8 @@ export const NUCLIDES: readonly Nuclide[] = [
     halfLife: "15.7 million yr", type: "beta",
     dcglW_dpm_100cm2: 30, scannable: false,
     dac_uCi_mL: 1e-10, dacForm: "Elemental vapor",
-    wasteTable: 1, classC_Ci_m3: 0.008,
+    // REVISION 2026-05-23-b: added classA, corrected classC 0.008 → 0.08.
+    wasteTable: 1, classA_Ci_m3: 0.008, classC_Ci_m3: 0.08,
     notes: "Beta + very low energy gamma. Extremely long half-life means any release has perpetual environmental consequences. Requires gamma spectrometry (39.6 keV line) or mass spectrometry (AMS/ICP-MS). Mobilizes in groundwater. Site-specific DCGL critical.",
   },
   {
@@ -126,13 +135,15 @@ export const NUCLIDES: readonly Nuclide[] = [
   {
     id: "Ni-59", symbol: "Ni-59", label: "Nickel-59",
     halfLife: "76,000 yr", type: "beta",
-    wasteTable: 1, classC_Ci_m3: 220,
+    // REVISION 2026-05-23-b: added classA (was missing).
+    wasteTable: 1, classA_Ci_m3: 22, classC_Ci_m3: 220,
   },
   {
     id: "Nb-94", symbol: "Nb-94", label: "Niobium-94",
     halfLife: "20,300 years", type: "gamma",
     dac_uCi_mL: 2e-9, dacForm: "Class W",
-    wasteTable: 1, classC_Ci_m3: 0.02,
+    // REVISION 2026-05-23-b: added classA, corrected classC 0.02 → 0.2.
+    wasteTable: 1, classA_Ci_m3: 0.02, classC_Ci_m3: 0.2,
     notes: "Long-lived gamma emitter. Activation product in reactor components.",
   },
   {
@@ -141,6 +152,8 @@ export const NUCLIDES: readonly Nuclide[] = [
     surfaceGroup: "beta-gamma",
     dcglW_dpm_100cm2: 2000, scannable: true,
     dac_uCi_mL: 4e-8, dacForm: "Class W",
+    // REVISION 2026-05-23-b: added wasteTable + classA (was missing).
+    wasteTable: 2, classA_Ci_m3: 1,
     notes: "Gamma emitter. Activation product from concrete and structural steel in reactor facilities. Multiple gamma lines (122, 344, 779, 964, 1408 keV). Use NaI or HPGe for detection. Distinguish from Eu-154 with spectroscopy.",
   },
   {
@@ -149,6 +162,8 @@ export const NUCLIDES: readonly Nuclide[] = [
     surfaceGroup: "beta-gamma",
     dcglW_dpm_100cm2: 1000, scannable: true,
     dac_uCi_mL: 4e-8, dacForm: "Class W",
+    // REVISION 2026-05-23-b: added wasteTable + classA (was missing).
+    wasteTable: 2, classA_Ci_m3: 0.8,
     notes: "Gamma emitter (harder spectrum than Eu-152). Higher dose contribution per unit activity. Common in graphite-moderated and concrete-shielded reactors. HPGe spectrometry required for isotope-specific quantification.",
   },
   {
@@ -158,12 +173,20 @@ export const NUCLIDES: readonly Nuclide[] = [
     notes: "Low-energy gamma. Less restrictive than Eu-152/154.",
   },
   {
+    id: "Sm-151", symbol: "Sm-151", label: "Samarium-151",
+    halfLife: "90 years", type: "beta",
+    // REVISION 2026-05-23-b: new entry (was missing from ontology).
+    wasteTable: 1, classA_Ci_m3: 170, classC_Ci_m3: 170,
+    notes: "Low-energy beta. Activation product in reactor materials.",
+  },
+  {
     id: "Mn-54", symbol: "Mn-54", label: "Manganese-54 (Mn-54)",
     halfLife: "312 days", type: "gamma",
     surfaceGroup: "beta-gamma",
     dcglW_dpm_100cm2: 4000, scannable: true,
     dac_uCi_mL: 3e-8, dacForm: "Class W",
-    wasteTable: 2, classA_Ci_m3: 1,
+    // REVISION 2026-05-23-b: corrected classA 1 → 7.6 to match WasteClassCalculator.
+    wasteTable: 2, classA_Ci_m3: 7.6,
     notes: "Gamma emitter (834.8 keV, ~100% intensity). Short half-life — consider decay-in-storage. Activation product in stainless steel. Easily detectable with NaI or GM detector.",
   },
   {
@@ -171,7 +194,8 @@ export const NUCLIDES: readonly Nuclide[] = [
     halfLife: "2.73 years", type: "gamma",
     dcglW_dpm_100cm2: 50000, scannable: false,
     dac_uCi_mL: 3e-6, dacForm: "Class F",
-    wasteTable: 2, classA_Ci_m3: 1000,
+    // REVISION 2026-05-23-b: corrected classA 1000 → 960 to match WasteClassCalculator.
+    wasteTable: 2, classA_Ci_m3: 960,
     notes: "Low-energy X-ray emitter (5.9 keV). Cannot be detected by standard GM probes or most portable instruments. Requires liquid scintillation counting or X-ray proportional counter. High DCGL_W due to very short range of 5.9 keV X-rays.",
   },
   {
@@ -187,13 +211,17 @@ export const NUCLIDES: readonly Nuclide[] = [
     surfaceGroup: "other-alpha",
     dcglW_dpm_100cm2: 1, scannable: false,
     dac_uCi_mL: 3e-11, dacForm: "Class W",
-    wasteTable: 1, classC_Ci_m3: 0.1,
+    // REVISION 2026-05-23-b: added classA, corrected classC 0.1 → 3.
+    wasteTable: 1, classA_Ci_m3: 0.1, classC_Ci_m3: 3,
     notes: "Alpha emitter with radon gas (Rn-222) progeny. Radon hazard requires continuous air monitoring in enclosed spaces. In equilibrium: detectable by gamma spec via Pb-214 (352 keV) and Bi-214 (609 keV). Common in NORM/TENORM, hospital radiography, and radium dial facilities.",
   },
   {
     id: "Ra-228", symbol: "Ra-228", label: "Radium-228",
     halfLife: "5.75 years", type: "beta",
-    wasteTable: 1, classC_Ci_m3: 0.2,
+    // REVISION 2026-05-23-b: added classA, corrected classC 0.2 → 3
+    // (same limits as Ra-226 per Th-232 decay chain).
+    wasteTable: 1, classA_Ci_m3: 0.1, classC_Ci_m3: 3,
+    notes: "Thorium-232 decay chain. Same limits as Ra-226.",
   },
   {
     id: "Th-228", symbol: "Th-228", label: "Thorium-228",
@@ -203,12 +231,20 @@ export const NUCLIDES: readonly Nuclide[] = [
     notes: "Alpha emitter, Th-232 chain. Decay chain daughters add significant dose.",
   },
   {
+    id: "Th-229", symbol: "Th-229", label: "Thorium-229",
+    halfLife: "7,340 yr", type: "alpha",
+    // REVISION 2026-05-23-b: new entry (was missing from ontology).
+    wasteTable: 1, classA_Ci_m3: 0.001, classC_Ci_m3: 0.001,
+    notes: "Alpha emitter. U-233 decay chain. Very low concentration limits.",
+  },
+  {
     id: "Th-230", symbol: "Th-230", label: "Thorium-230",
     halfLife: "75,400 yr", type: "alpha",
     dac_uCi_mL: 4e-13, dacForm: "Class Y",
-    wasteTable: 1, classC_Ci_m3: 4,
+    // REVISION 2026-05-23-b: reconciled to WasteClassCalculator (was classC: 4).
+    wasteTable: 1, classA_Ci_m3: 0.001, classC_Ci_m3: 0.001,
     volumetricScreen_pCi_g: 3,
-    notes: "Alpha emitter, uranium decay chain. Class Y — very slow lung clearance.",
+    notes: "Alpha emitter, uranium decay chain. Class Y — very slow lung clearance. Uranium mill tailings; in equilibrium with U-234.",
   },
   {
     id: "Th-232", symbol: "Th-232", label: "Thorium-232 (Th-232)",
@@ -216,7 +252,8 @@ export const NUCLIDES: readonly Nuclide[] = [
     surfaceGroup: "other-alpha",
     dcglW_dpm_100cm2: 1, scannable: false,
     dac_uCi_mL: 4e-13, dacForm: "Class Y",
-    wasteTable: 1, classC_Ci_m3: 0.1,
+    // REVISION 2026-05-23-b: reconciled to WasteClassCalculator (was classC: 0.1).
+    wasteTable: 1, classA_Ci_m3: 0.001, classC_Ci_m3: 0.001,
     volumetricScreen_pCi_g: 3,
     notes: "Alpha emitter in secular equilibrium with its decay chain (Ra-228, Ra-224). Total dose is much higher than Th-232 alone. Detect via progeny gamma lines (Tl-208 at 2.6 MeV, Bi-212). Smear + alpha spectrometry for surface contamination quantification.",
   },
@@ -227,8 +264,9 @@ export const NUCLIDES: readonly Nuclide[] = [
     halfLife: "246,000 yr", type: "alpha",
     surfaceGroup: "u-natural",
     dac_uCi_mL: 3e-11, dacForm: "Class D (soluble)",
-    wasteTable: 1, classC_Ci_m3: 0.1,
-    notes: "Soluble uranium. Kidney toxicity and radiation both critical.",
+    // REVISION 2026-05-23-b: reconciled to WasteClassCalculator (was classC: 0.1).
+    wasteTable: 1, classA_Ci_m3: 0.01, classC_Ci_m3: 0.01,
+    notes: "Soluble uranium. Kidney toxicity and radiation both critical. In secular equilibrium with U-238 in natural U.",
   },
   {
     id: "U-235", symbol: "U-235", label: "Uranium-235 (U-235)",
@@ -236,7 +274,8 @@ export const NUCLIDES: readonly Nuclide[] = [
     surfaceGroup: "u-natural",
     dcglW_dpm_100cm2: 31, scannable: false,
     dac_uCi_mL: 3e-11, dacForm: "Class D (soluble)",
-    wasteTable: 1, classC_Ci_m3: 0.1,
+    // REVISION 2026-05-23-b: reconciled to WasteClassCalculator (was classC: 0.1).
+    wasteTable: 1, classA_Ci_m3: 0.01, classC_Ci_m3: 0.01,
     volumetricScreen_pCi_g: 30,
     notes: "Alpha + 185.7 keV gamma. Enriched/depleted uranium sites must use enrichment-specific DCGL. Gross gamma (1001 keV via Pa-234m) can be used for screening. Alpha spectrometry required for quantification.",
   },
@@ -246,7 +285,8 @@ export const NUCLIDES: readonly Nuclide[] = [
     surfaceGroup: "u-natural",
     dcglW_dpm_100cm2: 15, scannable: false,
     dac_uCi_mL: 3e-11, dacForm: "Class D (soluble)",
-    wasteTable: 1, classC_Ci_m3: 0.1,
+    // REVISION 2026-05-23-b: reconciled to WasteClassCalculator (was classC: 0.1).
+    wasteTable: 1, classA_Ci_m3: 0.01, classC_Ci_m3: 0.01,
     volumetricScreen_pCi_g: 30,
     notes: "Alpha emitter. Extremely low DCGL_W — alpha inhalation pathway dominates dose. Decay chain progeny (Th-234, Ra-226) add dose. Use ZnS alpha scintillation probe or alpha spectrometry. Cannot be detected by standard GM probes. DCGL_W is generic estimate; site-specific derivation required.",
   },
@@ -257,7 +297,8 @@ export const NUCLIDES: readonly Nuclide[] = [
     halfLife: "2.14 Myr", type: "alpha",
     surfaceGroup: "tru-alpha",
     dac_uCi_mL: 4e-13, dacForm: "Class W",
-    wasteTable: 1, isTRU: true,
+    // REVISION 2026-05-23-b: added classA + classC (was wasteTable + isTRU only).
+    wasteTable: 1, classA_Ci_m3: 0.001, classC_Ci_m3: 0.001, isTRU: true,
     volumetricScreen_pCi_g: 30,
     notes: "Long-lived transuranic alpha emitter. Found with Pu in irradiated fuel environments.",
   },
@@ -266,7 +307,8 @@ export const NUCLIDES: readonly Nuclide[] = [
     halfLife: "87.7 yr", type: "alpha",
     surfaceGroup: "tru-alpha",
     dac_uCi_mL: 2e-12, dacForm: "Class W (oxide)",
-    wasteTable: 1, isTRU: true,
+    // REVISION 2026-05-23-b: added classA + classC (was wasteTable + isTRU only).
+    wasteTable: 1, classA_Ci_m3: 0.01, classC_Ci_m3: 0.01, isTRU: true,
     volumetricScreen_pCi_g: 3,
     notes: "Extremely hazardous by inhalation. Lung dose dominates. Full-face APR minimum; SAR/SCBA at elevated conc.",
   },
@@ -276,7 +318,8 @@ export const NUCLIDES: readonly Nuclide[] = [
     surfaceGroup: "tru-alpha",
     dcglW_dpm_100cm2: 3, scannable: false,
     dac_uCi_mL: 2e-12, dacForm: "Class W (oxide)",
-    wasteTable: 1, isTRU: true,
+    // REVISION 2026-05-23-b: added classA + classC (was wasteTable + isTRU only).
+    wasteTable: 1, classA_Ci_m3: 0.01, classC_Ci_m3: 0.01, isTRU: true,
     notes: "Alpha emitter. Extremely low DCGL_W — any detectable surface contamination is significant. Standard beta/gamma instruments CANNOT detect Pu-239. Requires alpha track detector or smear + alpha spectrometry. MARSSIM Class 1 mandatory for all Pu-239 areas.",
   },
   {
@@ -285,15 +328,19 @@ export const NUCLIDES: readonly Nuclide[] = [
     surfaceGroup: "tru-alpha",
     dcglW_dpm_100cm2: 3, scannable: false,
     dac_uCi_mL: 2e-12, dacForm: "Class W (oxide)",
-    wasteTable: 1, isTRU: true,
+    // REVISION 2026-05-23-b: added classA + classC (was wasteTable + isTRU only).
+    wasteTable: 1, classA_Ci_m3: 0.01, classC_Ci_m3: 0.01, isTRU: true,
     notes: "Alpha emitter. Co-present with Pu-239 in reactor-grade and weapons material. Alpha spectrum overlaps Pu-239 — high-resolution alpha spectrometry needed for isotopic separation. Same DCGL_W as Pu-239.",
   },
   {
     id: "Pu-241", symbol: "Pu-241", label: "Plutonium-241",
     halfLife: "14.35 yr", type: "beta",
     dac_uCi_mL: 8e-11, dacForm: "Class W",
-    wasteTable: 1, classC_Ci_m3: 3500, isTRU: true,
-    notes: "Beta emitter decaying to Am-241. In-growth of Am-241 must be tracked.",
+    // REVISION 2026-05-23-b: reconciled to WasteClassCalculator (was classC: 3500
+    // — that figure was from the TRU nCi/g rule, not Ci/m³; calc converts via
+    // density and uses 3.5 Ci/m³ as the working Class A/C limit).
+    wasteTable: 1, classA_Ci_m3: 3.5, classC_Ci_m3: 3.5, isTRU: true,
+    notes: "Beta emitter decaying to Am-241. In-growth of Am-241 must be tracked. Lower activity limits reflect long-lived daughter dose.",
   },
   {
     id: "Am-241", symbol: "Am-241", label: "Americium-241 (Am-241)",
@@ -301,7 +348,8 @@ export const NUCLIDES: readonly Nuclide[] = [
     surfaceGroup: "tru-alpha",
     dcglW_dpm_100cm2: 1, scannable: false,
     dac_uCi_mL: 9e-12, dacForm: "Class W",
-    wasteTable: 1, isTRU: true,
+    // REVISION 2026-05-23-b: added classA + classC (was wasteTable + isTRU only).
+    wasteTable: 1, classA_Ci_m3: 0.01, classC_Ci_m3: 0.01, isTRU: true,
     volumetricScreen_pCi_g: 3,
     notes: "Alpha emitter (+ 59.5 keV gamma). Decay product of Pu-241. DCGL_W is extremely low. The 59.5 keV gamma allows rough localization with a NaI detector, but LSC + alpha spectrometry required for quantification. Check for in-growth from Pu-241 decay.",
   },
@@ -309,14 +357,16 @@ export const NUCLIDES: readonly Nuclide[] = [
     id: "Am-243", symbol: "Am-243", label: "Americium-243",
     halfLife: "7,370 yr", type: "alpha",
     dac_uCi_mL: 9e-12, dacForm: "Class W",
-    wasteTable: 1, isTRU: true,
+    // REVISION 2026-05-23-b: added classA + classC (was wasteTable + isTRU only).
+    wasteTable: 1, classA_Ci_m3: 0.001, classC_Ci_m3: 0.001, isTRU: true,
     notes: "Similar chemistry to Am-241. Same DAC. Long-lived TRU alpha emitter.",
   },
   {
     id: "Cm-244", symbol: "Cm-244", label: "Curium-244",
     halfLife: "18.1 yr", type: "alpha",
     dac_uCi_mL: 3e-13, dacForm: "Class W",
-    wasteTable: 1, isTRU: true,
+    // REVISION 2026-05-23-b: added classA + classC (was wasteTable + isTRU only).
+    wasteTable: 1, classA_Ci_m3: 0.01, classC_Ci_m3: 0.01, isTRU: true,
     notes: "Very high specific activity. Extremely low DAC. Strict containment required.",
   },
 ] as const;

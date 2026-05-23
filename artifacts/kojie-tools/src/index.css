@@ -66,7 +66,10 @@
   --secondary: 42 63% 55%;
   --secondary-foreground: 223 48% 7%;
   --muted: 217 18% 23%;            /* was 217 32% 17% — 6 pt lift */
-  --muted-foreground: 215 14% 90%; /* was 215 15% 86% — 4 pt lift */
+  --muted-foreground: 215 12% 92%; /* was 215 14% 90% — global contrast bump May'26.
+                                       Stays 8 pt below foreground (100% L) to keep
+                                       visible hierarchy while making /60 /70 opacity
+                                       variants used as hint text more legible. */
   --accent: 25 100% 50%;
   --accent-foreground: 210 40% 98%;
   --destructive: 0 84% 60%;
@@ -120,7 +123,7 @@ html { scroll-padding-top: var(--bars-h); }
   --secondary: 38 45% 38%;
   --secondary-foreground: 0 0% 100%;
   --muted: 30 8% 87%;
-  --muted-foreground: 220 14% 36%;
+  --muted-foreground: 220 18% 22%; /* was 220 14% 36% — global contrast bump May'26 */
   --accent: 20 78% 35%;
   --accent-foreground: 0 0% 100%;
   --destructive: 0 78% 46%;
@@ -529,7 +532,7 @@ select optgroup {
 
 /* ── Mono label readability — darker for very small text in light mode ────── */
 .light .text-muted-foreground {
-  color: hsl(220 14% 32%);
+  color: hsl(220 18% 20%);
 }
 
 /* ── Rounded border elements (tags, badges) — add visible stroke in light ─── */

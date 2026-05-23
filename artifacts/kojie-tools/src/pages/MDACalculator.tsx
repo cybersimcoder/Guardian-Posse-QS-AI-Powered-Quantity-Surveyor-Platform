@@ -9,16 +9,47 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, Info, Activity, FlaskConical, ScanLine, CheckCircle2 } from "lucide-react";
 import { bridgeMda, bridgeScanMdc } from "@/lib/calcDataBridge";
+import { findInstrument } from "@/ontology";
 
 const BASE = import.meta.env.BASE_URL;
 const canonical = `https://kojie.works${BASE}mda-calculator`;
 
 // ── Scan probe presets ───────────────────────────────────────────────────────
-const PROBE_PRESETS = [
-  { label: "Ludlum 44-9 Pancake GM (15.5 cm²)", area: 15.5, eff: 0.25, note: "Standard MARSSIM beta scan probe. C-14 beta ≤ 156 keV max — use at ≤1 cm from surface." },
-  { label: "LND-489 Gas-flow Proportional (14.5 cm²)", area: 14.5, eff: 0.30, note: "Alpha/beta proportional counter. Alpha efficiency ~30%, beta ~35% for most geometries." },
-  { label: "Bicron Scint. 2×2 NaI (gamma, 20.3 cm²)", area: 20.3, eff: 0.15, note: "For gamma emitters (Cs-137, Co-60). Quoted efficiency is geometry-dependent." },
-  { label: "ZnS(Ag) Alpha Scintillation (50 cm²)", area: 50, eff: 0.45, note: "Alpha-only. ~45% efficiency for Pu-239, Am-241 if surface is dry and accessible." },
+//
+// Wiring policy: scan-mode probe area + efficiency come from the shared
+// `@/ontology` INSTRUMENTS registry (single source of truth for detector
+// specs — same probes ScanPlanner and the data-normalizer see). Display
+// labels are tailored per-preset to preserve the original UX strings.
+// The "Custom" sentinel that lets the user enter their own values stays
+// local — it isn't an instrument.
+//
+// Scan vs 4π: the ontology distinguishes `scanArea_cm2` / `scanEfficiency`
+// from `area_cm2` / `efficiency4pi`. The former are operator-held wand
+// values used here; the latter are reference geometry used by lab/spec
+// calculators. Do not collapse them.
+type ProbePreset = { label: string; area: number; eff: number; note: string };
+
+const SCAN_PRESET_FMT: Record<string, (area: number) => string> = {
+  "ludlum-44-9": (a) => `Ludlum 44-9 Pancake GM (${a} cm²)`,
+  "lnd-489":     (a) => `LND-489 Gas-flow Proportional (${a} cm²)`,
+  "nai-2x2":     (a) => `Bicron Scint. 2×2 NaI (gamma, ${a} cm²)`,
+  "zns-alpha":   (a) => `ZnS(Ag) Alpha Scintillation (${a} cm²)`,
+};
+const SCAN_INSTRUMENT_IDS = ["ludlum-44-9", "lnd-489", "nai-2x2", "zns-alpha"] as const;
+
+const PROBE_PRESETS: ProbePreset[] = [
+  ...SCAN_INSTRUMENT_IDS.map((id): ProbePreset => {
+    const i = findInstrument(id);
+    if (!i || typeof i.scanArea_cm2 !== "number" || typeof i.scanEfficiency !== "number") {
+      throw new Error(`MDACalculator: ontology missing scan fields for "${id}"`);
+    }
+    return {
+      label: SCAN_PRESET_FMT[id](i.scanArea_cm2),
+      area: i.scanArea_cm2,
+      eff: i.scanEfficiency,
+      note: i.scanNote ?? "",
+    };
+  }),
   { label: "Custom (enter below)", area: 0, eff: 0, note: "" },
 ];
 
