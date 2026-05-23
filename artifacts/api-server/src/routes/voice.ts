@@ -26,6 +26,13 @@ import {
 } from "../lib/voiceClient.js";
 import { ADMIN_EMAILS, getUserEmail } from "../middleware/security.js";
 import { chat } from "../lib/aiClient.js";
+import {
+  CALL_COMPLIANCE_SYSTEM_PROMPT,
+  CALL_COMPLIANCE_GUIDE_MD,
+  normalizeCompliance,
+  isComplianceFail,
+  type CallCompliance,
+} from "../services/callComplianceGuide.js";
 
 const router: IRouter = Router();
 
@@ -266,14 +273,31 @@ async function twimlConnectHandler(req: any, res: any) {
     // after the recording is ready). Once the transcript lands we kick off
     // an AI analysis pass to populate aiSummary with structured training
     // intelligence (sentiment, interest, objections, next action).
+    // Recording-consent gate (callComplianceGuide.ts §4). Two-party-consent
+    // states (CA/FL/IL/MD/MA/MI/MT/NV/NH/PA/WA) require all-party consent,
+    // and the guide promises that a verbal objection withdraws consent and
+    // STOPS recording. We enforce that at runtime, not just post-hoc:
+    //
+    //   1. <Gather input="speech"> plays the disclosure and listens ~3s.
+    //   2. If the candidate says anything (typical: "ok", "sure", "don't
+    //      record me"), Twilio POSTs SpeechResult to /voice/twiml/consent/:id
+    //      which inspects for objection phrases and either hangs up
+    //      (consent refused) or proceeds with <Record>.
+    //   3. If they stay silent past the timeout, <Gather> falls through to
+    //      the sibling <Record> — silence after a clear disclosure is
+    //      treated as implicit consent (industry standard).
+    const consentCb = `${base}/voice/twiml/consent/${id}`;
+    const recordVerb = `<Record maxLength="60" playBeep="true" trim="trim-silence"
+    recordingStatusCallback="${recordingCb}" recordingStatusCallbackEvent="completed"
+    transcribe="true" transcribeCallback="${transcriptionCb}"/>`;
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <Response>
   ${speakBlock}
   <Pause length="1"/>
-  <Say voice="Polly.Matthew">Please share a brief reply after the tone, then hang up.</Say>
-  <Record maxLength="60" playBeep="true" trim="trim-silence"
-    recordingStatusCallback="${recordingCb}" recordingStatusCallbackEvent="completed"
-    transcribe="true" transcribeCallback="${transcriptionCb}"/>
+  <Gather input="speech" timeout="3" speechTimeout="auto" action="${consentCb}" method="POST">
+    <Say voice="Polly.Matthew">For quality and training, this call may be recorded. If you do not consent, please say "do not record" now, or hang up. Otherwise, share a brief reply after the tone.</Say>
+  </Gather>
+  ${recordVerb}
   <Say voice="Polly.Matthew">Thank you. Goodbye.</Say>
 </Response>`;
     return sendTwiml(res, xml);
@@ -331,6 +355,164 @@ async function authenticateTwilioCallback(
   return { row };
 }
 
+// ── TwiML: pre-record consent gate ───────────────────────────────────────────
+// Twilio POSTs the candidate's spoken reply to the disclosure here. If they
+// objected, we hang up WITHOUT recording (callComplianceGuide.ts §4). If the
+// reply is benign ("ok", "sure", "no problem") we redirect to <Record>. If
+// no SpeechResult arrives at all (silence past timeout), Gather will have
+// already fallen through to <Record> on the original TwiML — Twilio never
+// hits this route in that case.
+// Intent-level objection detection. Real refusals rarely say the literal
+// token "record" — common forms include "I'd rather not", "I object to
+// being recorded", "no permission", or just "nope". And real consent is
+// rarely an exact phrase either ("no problem, you can record", "that's
+// fine"). We resolve in two passes:
+//
+//   1. Affirmation check FIRST. If the candidate says something that
+//      clearly grants consent, short-circuit to "no objection" — this
+//      prevents false positives on phrases like "no problem, record away".
+//   2. Otherwise run a family of objection patterns covering bare refusals,
+//      record/consent/permission negations, discomfort about recording,
+//      and DNC opt-out phrases.
+//
+// Tuned conservatively: a false-positive only costs us a recording; a
+// false-negative violates §4 of the guide.
+
+// Three-layer resolution to handle real spoken responses:
+//
+//   Layer 1 — HARD OBJECTIONS: explicit refusal phrases that win even if a
+//     polite affirmation appears in the same utterance ("yes, but do not
+//     record me", "sure, no recording please"). Includes record/tape/modal
+//     ("may not record") forms.
+//   Layer 2 — AFFIRMATIONS: clear consent grants that short-circuit the
+//     broader objection check ("no problem, you can record", "I agree").
+//   Layer 3 — SOFT OBJECTIONS: broader objection patterns for utterances
+//     with no affirmation signal.
+const CONSENT_HARD_OBJECTION_PATTERNS: RegExp[] = [
+  // Bare or short refusals as the entire reply
+  /^\s*(no|nope|nah|negative|absolutely not|hell no|yeah no|yes no)\s*[,.!?]?\s*(thank ?you|thanks)?\s*$/i,
+  /^\s*no (recording|record|tape|taping)\b/i,
+  // "no recording" / "no tape" anywhere in the utterance — a polite
+  // affirmative lead-in ("sure, no recording please") must not override it.
+  /\bno (recording|recordings|record|tape|tapes|taping)\b/i,
+  // Negation directly adjacent to record/tape verbs (covers "do not record me",
+  // "yes do not record me", "may not record", "you may not record", "cannot record")
+  /\b(do ?n'?t|do not|don'?t|won'?t|wont|please don'?t|stop|never|may not|cannot|can ?not)\s+(\w+\s+){0,4}\b(record|recorded|recording|tape|tapes|taped|taping)\b/i,
+  // Bare "I decline/refuse/object" as the entire reply to a recording prompt
+  // is a refusal. Longer utterances ("I decline this role") fall through.
+  /^\s*i\s+(object|refuse|decline)\s*[,.!?]?\s*$/i,
+  // "I object/refuse/decline" — otherwise SCOPED to recording/consent context
+  // so "I decline this role" or "I refuse the salary" don't trigger refusal.
+  /\bi\s+(object|refuse|decline)\b[^.?!]{0,40}\b(record|recorded|recording|tape|tapes|taped|taping|consent|permission|be\s+recorded)\b/i,
+  // Consent / permission denials — "agree" removed because "I cannot agree
+  // to that salary" is benign chatter; consent/permit/allow are unambiguous.
+  /\b(do ?n'?t|do not|won'?t|wont|may not|cannot|can ?not)\s+(\w+\s+){0,3}\b(consent|permit|allow|give (you )?(permission|consent))\b/i,
+  /\b(no|without|refuse|decline|withdraw|withhold)\s+(\w+\s+){0,2}\b(consent|permission)\b/i,
+  /\bi (have )?(not |never )(given|granted|provided) (you )?(consent|permission)\b/i,
+  // "I'd prefer not to be recorded" / "I'd rather you didn't record" /
+  // "would rather not be taped". Scoped to recording so the soft "rather
+  // not" rule remains for very terse refusals only.
+  /\b(prefer|rather)\s+(not|you\s+(didn'?t|did not|do not|don'?t|won'?t|wouldn'?t))\b[^.?!]{0,40}\b(record|recorded|recording|tape|tapes|taped|taping|be\s+recorded)\b/i,
+];
+
+const CONSENT_AFFIRMATION_PATTERNS: RegExp[] = [
+  /\b(you can|feel free to|go ahead and|please) ?(record|tape)\b/i,
+  /\brecord(ing)? (is )?(fine|ok|okay|all ?right|good|alright with me)\b/i,
+  /\b(that'?s|that is|sounds) (fine|ok|okay|good|all ?right|alright)\b/i,
+  /^\s*(yes|yeah|yep|yup|sure|of course|no problem|fine by me|go for it|go ahead|absolutely(?! not))\b/i,
+  /\bi (consent|agree|allow|permit|approve)\b/i,
+];
+
+const CONSENT_SOFT_OBJECTION_PATTERNS: RegExp[] = [
+  // "I'd rather not" / "rather not be recorded"
+  /\b(would |i'?d |i would )?rather not\b/i,
+  // Bare "no recording" / "no record" / "no tape" anywhere in utterance
+  /\bno (recording|recordings|record|tape|tapes|taping)\b/i,
+  // Discomfort specifically about recording
+  /\b(not? (comfortable|ok|okay)|uncomfortable)\s+(\w+\s+){0,3}\b(record|recorded|recording|being recorded|tape|on (the )?record)\b/i,
+  // DNC / opt-out
+  /\b(remove me|take me off|opt[- ]?out|opt\s+\w+\s+out|do ?n'?t call (me )?(again|back)?|don'?t contact me)\b/i,
+];
+
+export function detectConsentObjection(speech: string): boolean {
+  const s = speech.trim();
+  if (!s) return false;
+  // Layer 1: hard objections beat any affirmation in the same utterance.
+  // "yes, but do not record me" must refuse.
+  if (CONSENT_HARD_OBJECTION_PATTERNS.some((re) => re.test(s))) return true;
+  // Layer 2: clear affirmation short-circuits the soft objection check.
+  // "no problem, you can record" is consent.
+  if (CONSENT_AFFIRMATION_PATTERNS.some((re) => re.test(s))) return false;
+  // Layer 3: broader objection coverage.
+  return CONSENT_SOFT_OBJECTION_PATTERNS.some((re) => re.test(s));
+}
+
+router.post("/voice/twiml/consent/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id)) return res.status(400).end();
+    const auth = await authenticateTwilioCallback(req, res, id);
+    if (!auth) return;
+
+    const speech = String(req.body?.SpeechResult ?? "").trim();
+    const objected = detectConsentObjection(speech);
+
+    if (objected) {
+      // Persist the refusal so the row reflects what happened (status
+      // becomes "consent-refused"; aiSummary gets a stub so the UI can
+      // render the compliance scorecard without waiting on the analyzer).
+      await db.update(recruiterCallsTable).set({
+        status: "consent-refused",
+        transcript: `[consent refused] ${speech}`.slice(0, 1000),
+        aiSummary: JSON.stringify({
+          sentiment: "negative",
+          interest_level: 0,
+          key_topics: ["recording consent refused"],
+          objections: ["Candidate declined recording consent"],
+          next_action: "Do not re-dial without explicit written consent.",
+          summary: "Candidate declined to be recorded; call ended per policy without recording.",
+          compliance: {
+            identified: true,
+            consent_given: false,
+            time_window_ok: true,
+            dnc_respected: true,
+            protected_class_clean: true,
+            honesty_clean: true,
+            callback_promise_clear: true,
+            notes: `Consent refused on disclosure: "${speech.slice(0, 160)}"`,
+          },
+          compliance_fail: true,
+        }),
+      }).where(eq(recruiterCallsTable.id, id));
+      return sendTwiml(res, `<?xml version="1.0" encoding="UTF-8"?>
+<Response>
+  <Say voice="Polly.Matthew">Understood. I will not record this call. Thank you for your time. Goodbye.</Say>
+  <Hangup/>
+</Response>`);
+    }
+
+    // Consent acknowledged → proceed to record. Rebuild the same callback
+    // URLs the connect handler used so the recording/transcription pipeline
+    // continues unchanged.
+    const base = getPublicApiBase();
+    const recordingCb = `${base}/voice/twiml/recording/${id}`;
+    const transcriptionCb = `${base}/voice/twiml/transcription/${id}`;
+    return sendTwiml(res, `<?xml version="1.0" encoding="UTF-8"?>
+<Response>
+  <Record maxLength="60" playBeep="true" trim="trim-silence"
+    recordingStatusCallback="${recordingCb}" recordingStatusCallbackEvent="completed"
+    transcribe="true" transcribeCallback="${transcriptionCb}"/>
+  <Say voice="Polly.Matthew">Thank you. Goodbye.</Say>
+</Response>`);
+  } catch (err: any) {
+    console.error("[voice] consent gate failed:", err);
+    // Fail closed: on internal error, do NOT record — better to lose a
+    // recording than to record without verified consent.
+    return sendTwiml(res, `<?xml version="1.0" encoding="UTF-8"?>
+<Response><Say voice="Polly.Matthew">Sorry, an error occurred. Goodbye.</Say><Hangup/></Response>`);
+  }
+});
+
 // ── TwiML: status callback ───────────────────────────────────────────────────
 router.post("/voice/twiml/status/:id", async (req, res) => {
   try {
@@ -342,7 +524,12 @@ router.post("/voice/twiml/status/:id", async (req, res) => {
     const status = String(body.CallStatus || "").toLowerCase();
     const callDuration = body.CallDuration ? Number(body.CallDuration) : null;
     const set: any = {};
-    if (status) set.status = status;
+    // Preserve "consent-refused" — if the candidate declined recording in
+    // the pre-record consent gate, Twilio will still POST CallStatus
+    // ("completed", "no-answer", etc.) here moments later. Without this
+    // guard the refusal state would be silently overwritten and the call
+    // would look like a normal completed call, breaking audit trails.
+    if (status && auth.row.status !== "consent-refused") set.status = status;
     if (status === "in-progress") set.answeredAt = new Date();
     if (status === "ringing" && !set.startedAt) set.startedAt = new Date();
     if (status === "completed" || status === "failed" || status === "busy" || status === "no-answer" || status === "canceled") {
@@ -462,6 +649,25 @@ router.post("/voice/twiml/transcription/:id", async (req, res) => {
   }
 });
 
+// ── Compliance training material ─────────────────────────────────────────────
+// Surfaces the same guide that the analyzer enforces, so recruiters can
+// read the rules their calls will be graded against. Public (auth-optional)
+// because it is reference material, not sensitive data.
+router.get("/voice/compliance/guide", (_req, res) => {
+  res.json({
+    guideMarkdown: CALL_COMPLIANCE_GUIDE_MD,
+    fields: [
+      { key: "identified", label: "Identification (name, company, purpose, callback)" },
+      { key: "consent_given", label: "Recording consent disclosed and not refused" },
+      { key: "time_window_ok", label: "Within 8am–9pm candidate-local" },
+      { key: "dnc_respected", label: "Opt-out honored immediately" },
+      { key: "protected_class_clean", label: "No EEOC-protected questions" },
+      { key: "honesty_clean", label: "No fictitious facts or false urgency" },
+      { key: "callback_promise_clear", label: "Any promised callback has a time + number" },
+    ],
+  });
+});
+
 // ── AI analysis ──────────────────────────────────────────────────────────────
 // Takes the stored opener + transcript and asks an LLM for structured
 // training intelligence. Stored as JSON-encoded string in `aiSummary`.
@@ -483,7 +689,7 @@ async function analyzeCall(id: number): Promise<void> {
   const transcript = String(row.transcript ?? "").trim();
   if (!transcript || transcript.startsWith("[")) return;
 
-  const system = [
+  const recruitingSystem = [
     "You are a recruiting call analyst. The recruiter played a short opener,",
     "and the candidate replied. Score the candidate's reply for training intelligence.",
     "Be concise and grounded — do not invent objections or topics that aren't in the transcript.",
@@ -495,6 +701,12 @@ async function analyzeCall(id: number): Promise<void> {
     "  next_action     — one short recruiter-facing recommendation",
     "  summary         — one or two sentences",
   ].join(" ");
+
+  // Two-pass system prompt: recruiting intelligence + compliance scorecard.
+  // The compliance pass is anchored to callComplianceGuide.ts so the rules
+  // the analyzer enforces are the same rules surfaced to recruiters in the
+  // Calls UI training panel — single source of truth.
+  const system = recruitingSystem + "\n\n" + CALL_COMPLIANCE_SYSTEM_PROMPT;
 
   const user = `Opener: ${row.openerScript}\n\nCandidate reply (transcript): ${transcript}`;
 
@@ -512,9 +724,14 @@ async function analyzeCall(id: number): Promise<void> {
   // as a single string, sentiment as "very positive", etc. Doing the
   // coercion here means a malformed response never reaches the UI.
   const normalized = normalizeInsights(result.json);
+  // Compliance is parsed from the same JSON payload (one LLM call, two
+  // scoring passes). Persisted alongside the recruiting insights so the
+  // UI and any downstream audit script can read both from one column.
+  const rawJson = (result.json ?? {}) as Record<string, unknown>;
+  const compliance = normalizeCompliance(rawJson.compliance);
   const payload = normalized
-    ? JSON.stringify(normalized)
-    : JSON.stringify({ raw: result.content.slice(0, 2000) });
+    ? JSON.stringify({ ...normalized, compliance, compliance_fail: compliance ? isComplianceFail(compliance) : null })
+    : JSON.stringify({ raw: result.content.slice(0, 2000), compliance });
   await db.update(recruiterCallsTable)
     .set({ aiSummary: payload })
     .where(eq(recruiterCallsTable.id, id));

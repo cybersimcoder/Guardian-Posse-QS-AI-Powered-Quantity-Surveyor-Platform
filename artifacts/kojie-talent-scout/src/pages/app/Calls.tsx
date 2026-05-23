@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
 import { teal, gold, card, border, muted, text as textColor, btnPrimary, btnSecondary, inpStyle } from "@/lib/jobsShared";
-import { Phone, Mic, Loader2, AlertCircle, CheckCircle2, ChevronDown, ChevronUp, Sparkles, MessageSquare, Brain } from "lucide-react";
+import { Phone, Mic, Loader2, AlertCircle, CheckCircle2, ChevronDown, ChevronUp, Sparkles, MessageSquare, Brain, ShieldCheck, ShieldAlert, BookOpen } from "lucide-react";
 
 type Voice = { id: string; name: string; category?: string };
 
@@ -32,6 +32,17 @@ type Stats = {
   withRecording: number;
 };
 
+type Compliance = {
+  identified: boolean;
+  consent_given: boolean;
+  time_window_ok: boolean;
+  dnc_respected: boolean;
+  protected_class_clean: boolean;
+  honesty_clean: boolean;
+  callback_promise_clear: boolean;
+  notes: string;
+};
+
 type Insights = {
   sentiment: "positive" | "neutral" | "negative";
   interest_level: number;
@@ -39,6 +50,25 @@ type Insights = {
   objections: string[];
   next_action: string;
   summary: string;
+  compliance: Compliance | null;
+  compliance_fail: boolean;
+};
+
+// Mirror of callComplianceGuide.ts isComplianceFail — the first five fields
+// are hard fails (block re-dial), the others are softer flags.
+const HARD_FAIL_KEYS: Array<keyof Compliance> = [
+  "identified", "consent_given", "time_window_ok", "dnc_respected", "protected_class_clean",
+];
+
+const COMPLIANCE_LABELS: Record<keyof Compliance, string> = {
+  identified: "Identification",
+  consent_given: "Recording consent",
+  time_window_ok: "Calling hours",
+  dnc_respected: "Opt-out honored",
+  protected_class_clean: "EEOC-clean",
+  honesty_clean: "Honesty",
+  callback_promise_clear: "Callback clarity",
+  notes: "Notes",
 };
 
 type TrainingInsights = {
@@ -62,6 +92,7 @@ function parseInsights(aiSummary: string | null): Insights | null {
   const sentiment: Insights["sentiment"] =
     s === "positive" || s === "negative" ? s : "neutral";
   const iN = Number(o.interest_level);
+  const compliance = parseCompliance(o.compliance);
   return {
     sentiment,
     interest_level: Number.isFinite(iN) ? Math.max(0, Math.min(10, Math.round(iN))) : 0,
@@ -73,6 +104,35 @@ function parseInsights(aiSummary: string | null): Insights | null {
       : [],
     next_action: String(o.next_action ?? "").trim(),
     summary: String(o.summary ?? "").trim(),
+    compliance,
+    compliance_fail: typeof o.compliance_fail === "boolean"
+      ? o.compliance_fail
+      : compliance ? HARD_FAIL_KEYS.some((k) => compliance[k] === false) : false,
+  };
+}
+
+function parseCompliance(raw: unknown): Compliance | null {
+  if (!raw || typeof raw !== "object") return null;
+  const o = raw as Record<string, unknown>;
+  // Mirror server-side normalizeCompliance: silence on a topic = pass.
+  const b = (k: string): boolean => {
+    const v = o[k];
+    if (typeof v === "boolean") return v;
+    if (typeof v === "string") {
+      const s = v.toLowerCase().trim();
+      if (["false", "no", "fail", "violation", "0"].includes(s)) return false;
+    }
+    return true;
+  };
+  return {
+    identified: b("identified"),
+    consent_given: b("consent_given"),
+    time_window_ok: b("time_window_ok"),
+    dnc_respected: b("dnc_respected"),
+    protected_class_clean: b("protected_class_clean"),
+    honesty_clean: b("honesty_clean"),
+    callback_promise_clear: b("callback_promise_clear"),
+    notes: String(o.notes ?? "").trim(),
   };
 }
 
@@ -97,6 +157,27 @@ export default function Calls() {
   const [voiceId, setVoiceId] = useState("pNInz6obpgDQGcFmaJgB");
   const [placing, setPlacing] = useState(false);
   const [placeMsg, setPlaceMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+
+  // Regulations training drawer — lazy-load the guide markdown the first
+  // time the recruiter opens it. The same content is what the analyzer
+  // grades calls against, so keeping it visible builds the habit.
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [guideMd, setGuideMd] = useState<string | null>(null);
+  const [guideErr, setGuideErr] = useState<string | null>(null);
+  async function toggleGuide() {
+    const next = !guideOpen;
+    setGuideOpen(next);
+    if (next && !guideMd) {
+      try {
+        const r = await fetch(`${API_BASE}/api/voice/compliance/guide`, { headers: apiHeaders() });
+        const b = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(b?.error || `HTTP ${r.status}`);
+        setGuideMd(String(b?.guideMarkdown ?? ""));
+      } catch (e: any) {
+        setGuideErr(e?.message ?? "Failed to load guide");
+      }
+    }
+  }
 
   async function loadAll() {
     setLoading(true);
@@ -176,10 +257,55 @@ export default function Calls() {
         </header>
 
         {/* Connection status */}
-        <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap", alignItems: "center" }}>
           <ConnPill ok={true} label="Twilio connected" />
           <ConnPill ok={elevenConnected} label={elevenConnected ? "ElevenLabs connected" : "ElevenLabs not connected (using Twilio Polly fallback)"} />
+          <button
+            type="button"
+            onClick={toggleGuide}
+            style={{
+              marginLeft: "auto",
+              display: "inline-flex", alignItems: "center", gap: 6,
+              padding: "6px 12px", borderRadius: 6,
+              background: `${teal}12`, color: teal, border: `1px solid ${teal}44`,
+              cursor: "pointer", fontSize: 12,
+            }}
+            title="Read the TCPA / DNC / EEOC / recording-consent rules the analyzer grades every call against."
+          >
+            <BookOpen size={12} />
+            {guideOpen ? "Hide regulations training" : "Regulations training"}
+          </button>
         </div>
+
+        {guideOpen && (
+          <section style={{
+            ...section, marginBottom: 20,
+            borderLeft: `3px solid ${teal}`,
+          }}>
+            <h2 style={{ ...h2, display: "flex", alignItems: "center", gap: 8 }}>
+              <ShieldCheck size={16} color={teal} /> Recruiter call compliance — required conduct
+              <span style={{ color: muted, fontSize: 12, fontWeight: 400, marginLeft: 6 }}>
+                same rules the AI uses to grade every call
+              </span>
+            </h2>
+            {guideErr && (
+              <div style={{ color: "#ff7766", fontSize: 13 }}>{guideErr}</div>
+            )}
+            {!guideErr && !guideMd && (
+              <div style={{ color: muted, fontSize: 13, display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <Loader2 size={12} className="animate-spin" /> Loading guide…
+              </div>
+            )}
+            {guideMd && (
+              <pre style={{
+                margin: 0, padding: 0, whiteSpace: "pre-wrap", wordBreak: "break-word",
+                fontFamily: "inherit", fontSize: 13, lineHeight: 1.55, color: textColor,
+              }}>
+                {guideMd}
+              </pre>
+            )}
+          </section>
+        )}
 
         {/* Stats */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 20 }}>
@@ -334,6 +460,7 @@ function CallRow({ call, onChange }: { call: Call; onChange: () => void }) {
                 : "Twilio Polly fallback"}
             </span>
             {insights && <InsightPill insights={insights} />}
+            {insights?.compliance && <ComplianceBadge compliance={insights.compliance} fail={insights.compliance_fail} />}
             {!insights && hasTranscript && (
               <span style={{ color: muted, fontSize: 11 }}>· transcript ready · AI pending</span>
             )}
@@ -488,6 +615,62 @@ function InsightsPanel({ insights }: { insights: Insights }) {
         }}>
           <div style={{ color: muted, fontSize: 11, marginBottom: 2 }}>Recommended next action</div>
           <div style={{ color: textColor }}>{insights.next_action}</div>
+        </div>
+      )}
+      {insights.compliance && (
+        <ComplianceSection compliance={insights.compliance} fail={insights.compliance_fail} />
+      )}
+    </div>
+  );
+}
+
+function ComplianceBadge({ compliance, fail }: { compliance: Compliance; fail: boolean }) {
+  const color = fail ? "#ff7766" : teal;
+  const label = fail ? "compliance: review" : "compliance: ok";
+  return (
+    <span title={compliance.notes || "All audited rules passed in this call."} style={{
+      display: "inline-flex", alignItems: "center", gap: 4,
+      padding: "2px 8px", borderRadius: 999,
+      border: `1px solid ${color}55`, color,
+      fontSize: 11, textTransform: "uppercase", letterSpacing: 0.4,
+    }}>
+      {fail ? <ShieldAlert size={10} /> : <ShieldCheck size={10} />} {label}
+    </span>
+  );
+}
+
+function ComplianceSection({ compliance, fail }: { compliance: Compliance; fail: boolean }) {
+  const rows = (Object.keys(COMPLIANCE_LABELS) as Array<keyof Compliance>)
+    .filter((k) => k !== "notes");
+  const headerColor = fail ? "#ff7766" : teal;
+  return (
+    <div style={{
+      padding: "8px 10px", borderRadius: 6,
+      background: `${headerColor}10`, border: `1px solid ${headerColor}33`,
+    }}>
+      <div style={{
+        color: headerColor, fontSize: 11, textTransform: "uppercase",
+        letterSpacing: 0.4, marginBottom: 6, display: "flex", alignItems: "center", gap: 6,
+      }}>
+        {fail ? <ShieldAlert size={12} /> : <ShieldCheck size={12} />}
+        Regulatory compliance scorecard
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4 }}>
+        {rows.map((k) => {
+          const pass = compliance[k] as boolean;
+          const isHard = HARD_FAIL_KEYS.includes(k);
+          const c = pass ? muted : (isHard ? "#ff7766" : "#d4a52b");
+          return (
+            <div key={k} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: c }}>
+              <span style={{ fontFamily: "monospace" }}>{pass ? "✓" : "✗"}</span>
+              <span>{COMPLIANCE_LABELS[k]}{isHard && !pass ? " (hard fail)" : ""}</span>
+            </div>
+          );
+        })}
+      </div>
+      {compliance.notes && (
+        <div style={{ marginTop: 6, fontSize: 12, color: muted, lineHeight: 1.4 }}>
+          {compliance.notes}
         </div>
       )}
     </div>
