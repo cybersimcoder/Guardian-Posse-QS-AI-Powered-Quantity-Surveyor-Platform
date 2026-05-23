@@ -111,7 +111,7 @@ export default function AuditTrail() {
           {/* Hero */}
           <div style={{ textAlign: "center", marginBottom: 14 }}>
             <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(36px, 6.4vw, 58px)", fontWeight: 700, lineHeight: 1, margin: "0 0 12px", letterSpacing: "-0.015em" }}>
-              Every Answer. <span style={{ color: gold }}>Stamped.</span> <span style={{ color: muted, fontStyle: "italic" }}>Forever.</span>
+              Kojie Stamps Every Answer. <span style={{ color: gold }}>Forever.</span>
             </h1>
             <p style={{ fontSize: 15, color: mutedHi, lineHeight: 1.55, margin: "0 auto", maxWidth: 760 }}>
               Every output from a Verified AI System is the tip of a sha256 hash chain. Click any number — six months from now, six years from now —

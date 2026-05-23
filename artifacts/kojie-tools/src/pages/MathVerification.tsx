@@ -123,7 +123,7 @@ export default function MathVerification() {
           {/* Hero */}
           <div style={{ textAlign: "center", marginBottom: 14 }}>
             <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(34px, 6vw, 52px)", fontWeight: 700, lineHeight: 1.05, margin: "0 0 8px", letterSpacing: "-0.01em" }}>
-              How the Math Eliminates Hallucinations.
+              How Kojie's Math Eliminates Hallucinations.
             </h1>
             <p style={{ fontSize: 14, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.04em", margin: 0 }}>
               Four independent agents · Statistical consensus · Citation agreement · Crypto-signed audit chain
