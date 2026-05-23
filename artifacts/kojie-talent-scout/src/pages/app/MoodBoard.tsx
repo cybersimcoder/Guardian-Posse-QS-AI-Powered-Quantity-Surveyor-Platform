@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
 import {
   ArrowLeft, RefreshCw, ExternalLink, Mail, Linkedin, Building2, Sparkles, Target,
-  MapPin, Users, Printer, ChevronRight, X, ImageIcon, Info, ChevronDown,
+  MapPin, Users, Printer, ChevronRight, X, ImageIcon, Info, ChevronDown, Network,
 } from "lucide-react";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
 import { bg, card, border, muted, text, teal, gold, btnPrimary, btnSecondary } from "@/lib/jobsShared";
@@ -47,6 +47,66 @@ type Board = {
   generatedAt: string;
   updatedAt: string;
 };
+
+// Bucket decision makers into leadership tiers based on title regex so we
+// can render a stakeholder hierarchy without any new upstream data. This is
+// a *visual* chain — we don't know real reporting lines, but tier + dept
+// is a fair approximation that helps a BDM plan a top-down sequence.
+type Tier = "C-Suite" | "VP" | "Director" | "Manager" | "Individual Contributor";
+const TIER_ORDER: Tier[] = ["C-Suite", "VP", "Director", "Manager", "Individual Contributor"];
+
+function inferTier(title: string | null | undefined): Tier {
+  // Normalize: lowercase, collapse punctuation/dots/hyphens so "V.P.",
+  // "Vice-President", "Head, Engineering", "Head - Ops" all match the same
+  // patterns. We still bound matches with \b so we don't catch e.g.
+  // "ceiling" or "presidential".
+  const t = (title || "")
+    .toLowerCase()
+    .replace(/[.,]/g, " ")
+    .replace(/[-_/]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!t) return "Individual Contributor";
+  if (/\b(chief|c[ef]o|cto|cio|coo|cmo|cro|cso|founder|co\s?founder|owner|president|managing partner|general partner)\b/.test(t)) return "C-Suite";
+  if (/\b(vp|v p|avp|svp|evp|vice president|head)\b/.test(t)) return "VP";
+  // "Principal Engineer/Architect/Scientist/Consultant" etc. are senior IC
+  // tracks, not managerial — only treat bare "principal" / "principal of"
+  // as Director-level. Everything else with "principal X" stays an IC.
+  if (/\bdirector\b/.test(t)) return "Director";
+  if (/\bprincipal\b/.test(t) && !/\bprincipal\s+(engineer|architect|scientist|consultant|researcher|designer|analyst|developer|product manager)\b/.test(t)) return "Director";
+  if (/\b(manager|mgr|supervisor|foreman|team lead|tech lead|engineering lead)\b/.test(t)) return "Manager";
+  return "Individual Contributor";
+}
+
+function buildLeadershipChain(people: DecisionMaker[]): Array<{
+  tier: Tier;
+  groups: Array<{ department: string; people: DecisionMaker[] }>;
+}> {
+  const byTier = new Map<Tier, DecisionMaker[]>();
+  for (const p of people) {
+    const tier = inferTier(p.title);
+    if (!byTier.has(tier)) byTier.set(tier, []);
+    byTier.get(tier)!.push(p);
+  }
+  return TIER_ORDER
+    .filter((tier) => byTier.has(tier))
+    .map((tier) => {
+      const list = byTier.get(tier)!;
+      const byDept = new Map<string, DecisionMaker[]>();
+      for (const p of list) {
+        const dept = (p.department || "General").replace(/\b\w/g, (c) => c.toUpperCase());
+        if (!byDept.has(dept)) byDept.set(dept, []);
+        byDept.get(dept)!.push(p);
+      }
+      const groups = Array.from(byDept.entries())
+        .map(([department, people]) => ({
+          department,
+          people: people.sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0)),
+        }))
+        .sort((a, b) => b.people.length - a.people.length);
+      return { tier, groups };
+    });
+}
 
 // Split an LLM paragraph block into bullet lines, when the paragraph
 // is clearly a bullet list. Otherwise return null so the caller can
@@ -509,6 +569,85 @@ export default function MoodBoard({ id }: { id: number }) {
             </div>
             <ClickableProse body={board.bdmAngle} accent={gold} onOpenEvidence={openEvidence} />
           </section>
+
+          {/* Leadership chain — derived from the same Hunter people list,
+              bucketed into tiers (C-Suite → IC) and grouped by department.
+              Gives a BDM a top-down account map at a glance without any
+              new upstream call. */}
+          {dm.length > 0 && (() => {
+            const chain = buildLeadershipChain(dm);
+            if (chain.length === 0) return null;
+            return (
+              <section style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: 16, gridColumn: "1 / -1" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <Network size={14} color={gold} />
+                    <h2 style={{ fontSize: 13, fontWeight: 700, margin: 0, letterSpacing: 0.3, textTransform: "uppercase", color: muted }}>Leadership Chain</h2>
+                  </div>
+                  <span style={{ fontSize: 10, color: muted, fontStyle: "italic" }}>tiers inferred from titles · grouped by department</span>
+                </div>
+                <div style={{ display: "grid", gap: 10 }}>
+                  {chain.map(({ tier, groups }) => {
+                    const tierAccent = tier === "C-Suite" ? gold : tier === "VP" ? teal : muted;
+                    const totalPeople = groups.reduce((n, g) => n + g.people.length, 0);
+                    return (
+                      <div key={tier} style={{
+                        background: bg,
+                        border: `1px solid ${border}`,
+                        borderLeft: `3px solid ${tierAccent}`,
+                        borderRadius: 8,
+                        padding: "10px 12px",
+                      }}>
+                        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 8 }}>
+                          <span style={{
+                            fontSize: 11, fontWeight: 700, color: tierAccent,
+                            letterSpacing: 0.5, textTransform: "uppercase",
+                          }}>{tier}</span>
+                          <span style={{ fontSize: 10.5, color: muted }}>{totalPeople} {totalPeople === 1 ? "person" : "people"}</span>
+                        </div>
+                        <div style={{ display: "grid", gap: 8 }}>
+                          {groups.map((g) => (
+                            <div key={g.department}>
+                              <div style={{
+                                fontSize: 10, color: muted, textTransform: "uppercase",
+                                letterSpacing: 0.4, marginBottom: 4,
+                              }}>{g.department}</div>
+                              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                                {g.people.map((p, i) => (
+                                  <span key={i} style={{
+                                    display: "inline-flex", alignItems: "center", gap: 6,
+                                    fontSize: 11.5, color: text,
+                                    background: card,
+                                    border: `1px solid ${border}`,
+                                    padding: "4px 8px", borderRadius: 6,
+                                  }}>
+                                    <span style={{ fontWeight: 600 }}>{p.name || p.email || "—"}</span>
+                                    {p.title && <span style={{ color: muted, fontSize: 10.5 }}>· {p.title}</span>}
+                                    {p.email && (
+                                      <a href={`mailto:${p.email}`} title={p.email}
+                                         style={{ color: teal, display: "inline-flex", alignItems: "center", textDecoration: "none" }}>
+                                        <Mail size={10} />
+                                      </a>
+                                    )}
+                                    {p.linkedinUrl && (
+                                      <a href={p.linkedinUrl} target="_blank" rel="noreferrer"
+                                         style={{ color: "#7cc4ff", display: "inline-flex", alignItems: "center", textDecoration: "none" }}>
+                                        <Linkedin size={10} />
+                                      </a>
+                                    )}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })()}
 
           {/* Decision makers */}
           <section style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: 16 }}>

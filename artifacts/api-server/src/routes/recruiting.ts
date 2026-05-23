@@ -1936,6 +1936,73 @@ async function fetchHomepage(domain: string): Promise<{ url: string; html: strin
   return null;
 }
 
+// Deterministic fallback brief used when Gemini synthesis is unavailable.
+// Composes only from real signal (homepage scrape + Hunter people) so we
+// never fabricate facts — and the UI never shows an empty Executive Brief.
+function buildFallbackSummary(
+  companyName: string,
+  domain: string | null,
+  intel: { title?: string | null; description?: string | null; headings?: string[] } | null,
+  people: Array<{ name?: string | null; title?: string | null }> | null,
+): string {
+  const lines: string[] = [];
+  const domainStr = domain ? ` (${domain})` : "";
+  if (intel?.description) {
+    lines.push(`**${companyName}**${domainStr} positions itself as: _${intel.description}_`);
+  } else if (intel?.title) {
+    lines.push(`**${companyName}**${domainStr} — homepage tagline: _${intel.title}_`);
+  } else {
+    lines.push(`**${companyName}**${domainStr} — limited public signal captured at generation time.`);
+  }
+  const heads = (intel?.headings || []).filter(Boolean).slice(0, 4);
+  if (heads.length) {
+    lines.push(`Homepage emphasizes: ${heads.map((h) => `"${h}"`).join(", ")}.`);
+  }
+  const seniorPeople = (people || []).filter((p) => p.title).slice(0, 3);
+  if (seniorPeople.length) {
+    const peopleStr = seniorPeople
+      .map((p) => `${p.name || "—"} (${p.title})`)
+      .join("; ");
+    lines.push(`Surfaced contacts: ${peopleStr}.`);
+  }
+  lines.push(
+    "_(Auto-generated outline from captured homepage and contact signal — refresh once Gemini synthesis is available for a richer narrative brief.)_",
+  );
+  return lines.join("\n\n");
+}
+
+// Deterministic fallback BDM angle (4 bullets) for the same failure case.
+function buildFallbackBdmAngle(
+  companyName: string,
+  _domain: string | null,
+  intel: { title?: string | null; description?: string | null; headings?: string[] } | null,
+  people: Array<{ name?: string | null; title?: string | null }> | null,
+): string {
+  const hook = intel?.description || intel?.title;
+  const focus = (intel?.headings || []).find(Boolean);
+  const topExec = (people || []).find((p) => /chief|c[ef]o|founder|president|vp|head of/i.test(p.title || ""));
+  const bullets: string[] = [];
+  if (hook) {
+    bullets.push(`- **Hook:** Open by referencing ${companyName}'s stated positioning — "${hook}".`);
+  } else {
+    bullets.push(`- **Hook:** Open with what you already know about ${companyName} and ask them to correct the picture.`);
+  }
+  if (focus) {
+    bullets.push(`- **Question:** "We saw ${companyName} talking about ${focus} — how is that sequenced internally today, and where does it currently stall?"`);
+  } else {
+    bullets.push(`- **Question:** Ask what they're trying to ship next quarter and what's blocking it.`);
+  }
+  bullets.push(`- **Proof:** Position the conversation around our full-service implementation model — design, build, integrate, and operate under one accountable team.`);
+  if (topExec?.name) {
+    bullets.push(`- **Ask:** 30-minute discovery with ${topExec.name} (${topExec.title ?? "leadership"}) to scope where delivery time can be compressed.`);
+  } else {
+    bullets.push(`- **Ask:** 30-minute discovery with a leadership stakeholder to scope where delivery time can be compressed.`);
+  }
+  bullets.push("");
+  bullets.push("_(Auto-generated angle from captured homepage and contact signal — refresh once Gemini synthesis is available for grounded talk-tracks.)_");
+  return bullets.join("\n");
+}
+
 // GET /recruiting/mood-boards — list all boards owned by caller, newest first.
 router.get("/recruiting/mood-boards", async (req, res) => {
   try {
@@ -2194,8 +2261,16 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
       synthesize(bdmQuery,     { temperature: 0.55, maxOutputTokens: 2000 }),
     ]);
 
-    const summaryText = summaryRes.ok ? summaryRes.data.text : null;
-    const bdmText     = bdmRes.ok     ? bdmRes.data.text     : null;
+    // Deterministic fallbacks so the UI is never an empty placeholder when
+    // Gemini is rate-limited, the proxy is down, or grounding returned no
+    // useful text. These compose strictly from real signal we already
+    // gathered (homepage scrape + Hunter) — no fabrication.
+    const summaryText = summaryRes.ok && summaryRes.data.text?.trim()
+      ? summaryRes.data.text
+      : buildFallbackSummary(companyName, domain, websiteIntel, decisionMakers);
+    const bdmText = bdmRes.ok && bdmRes.data.text?.trim()
+      ? bdmRes.data.text
+      : buildFallbackBdmAngle(companyName, domain, websiteIntel, decisionMakers);
     const sources = [
       ...(summaryRes.ok ? summaryRes.data.sources : []),
       ...(bdmRes.ok ? bdmRes.data.sources : []),
