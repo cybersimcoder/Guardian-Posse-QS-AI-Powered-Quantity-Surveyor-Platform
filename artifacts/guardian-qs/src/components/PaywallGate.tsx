@@ -26,7 +26,7 @@ declare global {
 const firePixel = (event: string, params?: Record<string, unknown>) => {
   try { window.fbq?.("track", event, params ?? {}); } catch { /* non-fatal */ }
 };
-const ADMIN_EMAILS = ["racollins@nls.solutions", "kojie@kojie.works", "cpweaeo@gmail.com"];
+const ADMIN_EMAILS = ["racollins@nls.solutions", "kojie@kojie.works", "cpweaeo@gmail.com", "stephens.christopher@gmail.com"];
 const SESSION_KEY = "kojie_user_email";
 const PORTAL_DIRECT_LINK = "https://billing.stripe.com/p/login/cNi9ATcfO4hd0rU7boasg00";
 
@@ -620,7 +620,10 @@ export function PaywallGate({ children }: PaywallGateProps) {
       });
       const data = await res.json();
       if (!res.ok) { setError(data.error ?? "Verification failed. Try again."); setOtpSending(false); return; }
-      if (data.active || data.isAdmin) {
+      if (data.active || data.isAdmin || data.trialActive) {
+        if (data.trialActive) {
+          setTrialDaysLeft(data.trialDaysLeft ?? TRIAL_DAYS);
+        }
         grantAccess(normalizedEmail, data.token);
       } else {
         setError("");

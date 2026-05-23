@@ -427,7 +427,7 @@ export default function CommandLog() {
   const [webhookOpen, setWebhookOpen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { userEmail } = useAuth();
-  const ADMIN_EMAILS = ["racollins@nls.solutions", "kojie@kojie.works", "cpweaeo@gmail.com"];
+  const ADMIN_EMAILS = ["racollins@nls.solutions", "kojie@kojie.works", "cpweaeo@gmail.com", "stephens.christopher@gmail.com"];
   const isAdminUser = ADMIN_EMAILS.includes(userEmail);
   const { toast } = useToast();
 

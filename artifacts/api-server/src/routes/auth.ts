@@ -1,12 +1,12 @@
 import { Router } from 'express';
 import { db, leadsTable, userSessionsTable } from '@workspace/db';
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, sql } from 'drizzle-orm';
 import { stripeStorage } from '../stripeStorage';
 import { sendWelcomeEmail, sendOtpEmail } from '../emailService';
 import { generateToken } from '../middleware/security.js';
 
 const router = Router();
-const ADMIN_EMAILS = ['racollins@nls.solutions', 'kojie@kojie.works', 'cpweaeo@gmail.com'];
+const ADMIN_EMAILS = ['racollins@nls.solutions', 'kojie@kojie.works', 'cpweaeo@gmail.com', 'stephens.christopher@gmail.com'];
 const TRIAL_DAYS = 14;
 const ADMIN_KEY = process.env.ADMIN_KEY ?? null;
 if (!ADMIN_KEY) {
@@ -140,6 +140,45 @@ router.post('/auth/signup', async (req, res) => {
   return res.json({ ...status, ...trial, isAdmin: false, firstTime: isFirstTime, token });
 });
 
+// Auto-provision a lead + start the trial clock for first-time OTP sign-ins.
+// Returning users keep their existing trialStartedAt (no reset).
+// Concurrent-safe: uses ON CONFLICT to never 500 on duplicate verifies.
+async function ensureLeadWithTrial(normalizedEmail: string, req: any): Promise<Date> {
+  const referrer = (req?.headers?.['referer'] as string | undefined) ?? null;
+  const now = new Date();
+
+  // Atomic insert-or-keep on the unique email constraint. If a row already
+  // exists with a trialStartedAt, we leave it alone (no trial reset). If the
+  // row exists without a trial, we backfill it. Returns the canonical timestamp.
+  const upserted = await db.insert(leadsTable).values({
+    email:         normalizedEmail,
+    source:        'otp-signin',
+    leadScore:     computeLeadScore({ email: normalizedEmail }),
+    followupStage: 'new',
+    trialStartedAt: now,
+    referrer,
+  }).onConflictDoUpdate({
+    target: leadsTable.email,
+    // Only set trialStartedAt if it's currently NULL; preserve the original
+    // start date on returning users.
+    set: { trialStartedAt: sql`COALESCE(${leadsTable.trialStartedAt}, EXCLUDED.trial_started_at)` },
+  }).returning({
+    trialStartedAt: leadsTable.trialStartedAt,
+    createdAt:      leadsTable.createdAt,
+  });
+
+  const row = upserted[0];
+  const trialStartedAt = row?.trialStartedAt ?? now;
+
+  // Welcome email only on actual new-row insert (createdAt within last minute).
+  if (row?.createdAt && (Date.now() - row.createdAt.getTime()) < 60_000) {
+    sendWelcomeEmail(normalizedEmail, 'there').catch(err =>
+      console.error('Welcome email failed (non-fatal):', err)
+    );
+  }
+  return trialStartedAt;
+}
+
 // ── GET /auth/trial-status?email=xxx ─────────────────────────────────────
 router.get('/auth/trial-status', async (req, res) => {
   const { email } = req.query as { email?: string };
@@ -224,9 +263,14 @@ router.post('/auth/verify-otp', async (req, res) => {
   }
 
   const status = await stripeStorage.getSubscriptionStatus(normalizedEmail);
+  // Auto-start a 14-day trial for first-time OTP sign-ins so brand-new users
+  // (Chris Stephens reported "email rejected" on /signin) have a path forward
+  // instead of being bounced to pricing with no access.
+  const trialStartedAt = status.active ? null : await ensureLeadWithTrial(normalizedEmail, req);
+  const trial = computeTrialStatus(trialStartedAt ?? null);
   logSession({ email: normalizedEmail, eventType: 'signin', success: true, isAdmin: false, hasSubscription: status.active ?? false, req, utmSource, utmMedium, utmCampaign, referrer });
   const token = generateToken(normalizedEmail, false);
-  return res.json({ ...status, isAdmin: false, token });
+  return res.json({ ...status, ...trial, isAdmin: false, token });
 });
 
 // ── GET /admin/sessions ───────────────────────────────────────────────────
