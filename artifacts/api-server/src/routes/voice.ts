@@ -39,6 +39,7 @@ import {
   type CallCompliance,
 } from "../services/callComplianceGuide.js";
 import { fireTranscriptToZapier } from "../lib/zapierWebhook.js";
+import { fireTranscriptToAtlas } from "../lib/atlasWebhook.js";
 
 const router: IRouter = Router();
 
@@ -662,6 +663,12 @@ router.post("/voice/twiml/transcription/:id", async (req, res) => {
         // unset. Runs in parallel with analyzeCall so a slow LLM never
         // delays the Drive copy.
         void fireTranscriptToZapier(id);
+        // Parallel fire-and-forget: push the same transcript + caller data
+        // into YourAtlas as a contact in the Guardian Posse campaign (Atlas
+        // has no third-party call-ingest endpoint, so the data lives under
+        // Contacts with the call fields attached as {{tokens}}). No-op when
+        // ATLAS_API_KEY is unset.
+        void fireTranscriptToAtlas(id);
       }
     } else if (status === "failed") {
       // Persist a marker so the UI can show "transcription failed" rather
