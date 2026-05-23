@@ -11,6 +11,8 @@ import {
   recruitingNotesTable,
   recruiterMessagesTable,
   recruiterSequencesTable,
+  recruiterOrgMembersTable,
+  recruitingResumesTable,
   insertRecruitingJobSchema,
   insertRecruitingContactSchema,
   insertRecruitingCompanySchema,
@@ -2336,6 +2338,377 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
   } catch (err: any) {
     console.error("[recruiting] mood-board generate failed:", err?.message);
     return res.status(500).json({ error: safeErrorMessage(err, "generate_failed") });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Resume intelligence — upload a candidate's resume to a scout (role).
+//
+//  Pipeline:
+//    1. Decode base64 → extract text (pdf / docx / txt/md).
+//    2. Gemini structured-JSON pass → ParsedResume.
+//    3. Compute fit vs scout.tagsJson (matched / missing / extra, 0..100).
+//    4. Upsert recruiting_contacts (by owner + email) so the parsed
+//       candidate flows into the contact list / pipeline.
+//    5. Gemini outbound-draft pass → { email{subject,body}, callOpener }
+//       grounded in scout.roleTitle + parsed resume + fit gaps.
+//    6. Persist recruiting_resumes row and return everything.
+//
+//  The mood-board cascade is intentionally *passive*: the parsed candidate's
+//  currentCompany lands on the contact row; the next mood-board generate for
+//  that company will pick it up via its existing contact-grounding logic.
+// ─────────────────────────────────────────────────────────────────────────────
+
+interface ParsedResume {
+  fullName: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  email: string | null;
+  phone: string | null;
+  linkedinUrl: string | null;
+  location: string | null;
+  currentTitle: string | null;
+  currentCompany: string | null;
+  totalYears: number | null;
+  summary: string | null;
+  skills: string[];
+  experience: Array<{ company: string | null; title: string | null; start: string | null; end: string | null; bullets: string[] }>;
+  education: Array<{ school: string | null; degree: string | null; year: string | null }>;
+  certifications: string[];
+}
+
+const EMPTY_PARSED: ParsedResume = {
+  fullName: null, firstName: null, lastName: null, email: null, phone: null,
+  linkedinUrl: null, location: null, currentTitle: null, currentCompany: null,
+  totalYears: null, summary: null, skills: [], experience: [], education: [], certifications: [],
+};
+
+function stripCodeFences(s: string): string {
+  let t = s.trim();
+  if (t.startsWith("```")) {
+    t = t.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+  }
+  return t.trim();
+}
+
+function safeParseJson<T>(raw: string, fallback: T): T {
+  try {
+    const cleaned = stripCodeFences(raw);
+    // Some models wrap JSON in prose — grab the first {...} block.
+    const start = cleaned.indexOf("{");
+    const end = cleaned.lastIndexOf("}");
+    if (start === -1 || end === -1) return fallback;
+    return JSON.parse(cleaned.slice(start, end + 1)) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function normParsed(raw: any): ParsedResume {
+  const p = raw && typeof raw === "object" ? raw : {};
+  const asStr = (v: any) => (typeof v === "string" && v.trim() ? v.trim() : null);
+  const asArr = (v: any): string[] => Array.isArray(v) ? v.map((x) => String(x ?? "").trim()).filter(Boolean) : [];
+  return {
+    fullName: asStr(p.fullName),
+    firstName: asStr(p.firstName),
+    lastName: asStr(p.lastName),
+    email: asStr(p.email),
+    phone: asStr(p.phone),
+    linkedinUrl: asStr(p.linkedinUrl),
+    location: asStr(p.location),
+    currentTitle: asStr(p.currentTitle),
+    currentCompany: asStr(p.currentCompany),
+    totalYears: typeof p.totalYears === "number" && Number.isFinite(p.totalYears) ? p.totalYears : null,
+    summary: asStr(p.summary),
+    skills: asArr(p.skills),
+    experience: Array.isArray(p.experience) ? p.experience.slice(0, 12).map((e: any) => ({
+      company: asStr(e?.company), title: asStr(e?.title),
+      start: asStr(e?.start), end: asStr(e?.end),
+      bullets: asArr(e?.bullets).slice(0, 8),
+    })) : [],
+    education: Array.isArray(p.education) ? p.education.slice(0, 8).map((e: any) => ({
+      school: asStr(e?.school), degree: asStr(e?.degree), year: asStr(e?.year),
+    })) : [],
+    certifications: asArr(p.certifications).slice(0, 20),
+  };
+}
+
+function computeFit(parsed: ParsedResume, scoutTags: string[]): { score: number; matched: string[]; missing: string[]; extra: string[] } {
+  const tags = (scoutTags ?? []).map((t) => String(t).trim()).filter(Boolean);
+  if (tags.length === 0) return { score: 0, matched: [], missing: [], extra: parsed.skills.slice(0, 20) };
+  const haystack = [
+    ...parsed.skills,
+    ...(parsed.summary ? [parsed.summary] : []),
+    ...parsed.experience.flatMap((e) => [e.title ?? "", ...(e.bullets ?? [])]),
+    ...parsed.certifications,
+  ].join(" \n ").toLowerCase();
+  const matched: string[] = [];
+  const missing: string[] = [];
+  for (const tag of tags) {
+    const needle = tag.toLowerCase();
+    if (haystack.includes(needle)) matched.push(tag);
+    else missing.push(tag);
+  }
+  const matchedLower = new Set(matched.map((s) => s.toLowerCase()));
+  const extra = parsed.skills.filter((s) => !matchedLower.has(s.toLowerCase())).slice(0, 12);
+  const score = Math.round((matched.length / tags.length) * 100);
+  return { score, matched, missing, extra };
+}
+
+async function extractResumeText(filename: string, mimeType: string, buffer: Buffer): Promise<string> {
+  const ext = filename.split(".").pop()?.toLowerCase() ?? "";
+  const lowerMime = (mimeType ?? "").toLowerCase();
+  if (ext === "pdf" || lowerMime.includes("pdf")) {
+    const { createRequire } = await import("module");
+    const _req = createRequire(import.meta.url);
+    const pdfParse: (b: Buffer) => Promise<{ text: string }> = _req("pdf-parse");
+    const pdf = await pdfParse(buffer);
+    return (pdf.text ?? "").trim();
+  }
+  if (ext === "docx" || lowerMime.includes("wordprocessingml") || lowerMime.includes("msword")) {
+    const mammoth = (await import("mammoth")).default;
+    const r = await mammoth.extractRawText({ buffer });
+    return (r.value ?? "").trim();
+  }
+  if (["txt", "md"].includes(ext) || lowerMime.startsWith("text/")) {
+    return buffer.toString("utf8").trim();
+  }
+  throw new Error(`unsupported_type: ".${ext}" — supported: .pdf .docx .txt .md`);
+}
+
+// Scout-scope guard. Scouts may be:
+//   - shared catalog (orgId IS NULL) — any authenticated owner may use
+//   - org-scoped (orgId set)         — only members of that org may use
+// We return 404 (not 403) on mismatch so a probing client can't enumerate
+// scout ids belonging to other orgs.
+async function loadScoutForOwner(scoutId: number, owner: string) {
+  const [scout] = await db.select().from(recruiterSequencesTable)
+    .where(eq(recruiterSequencesTable.id, scoutId)).limit(1);
+  if (!scout) return null;
+  if (scout.orgId == null) return scout;             // shared catalog
+  if (owner.startsWith("guest:")) return null;       // guests can't see org scouts
+  const [membership] = await db.select({ id: recruiterOrgMembersTable.id })
+    .from(recruiterOrgMembersTable)
+    .where(and(
+      eq(recruiterOrgMembersTable.orgId, scout.orgId),
+      eq(recruiterOrgMembersTable.email, owner),
+    )).limit(1);
+  return membership ? scout : null;
+}
+
+router.post("/recruiting/scouts/:id/resume", async (req, res) => {
+  try {
+    const scoutId = Number.parseInt(req.params.id, 10);
+    if (!Number.isFinite(scoutId)) return res.status(400).json({ error: "bad_scout_id" });
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+
+    const body = req.body ?? {};
+    const filename = typeof body.filename === "string" ? body.filename : "";
+    const mimeType = typeof body.mimeType === "string" ? body.mimeType : "";
+    const content = typeof body.content === "string" ? body.content : "";
+    if (!filename || !content) return res.status(400).json({ error: "missing_fields", detail: "filename + content (base64) required" });
+
+    const buffer = Buffer.from(content, "base64");
+    if (buffer.length > 50 * 1024 * 1024) return res.status(400).json({ error: "file_too_large", detail: "Max 50 MB" });
+
+    const scout = await loadScoutForOwner(scoutId, owner);
+    if (!scout) return res.status(404).json({ error: "scout_not_found" });
+
+    // 1. Extract text
+    let extracted = "";
+    try {
+      extracted = await extractResumeText(filename, mimeType, buffer);
+    } catch (err: any) {
+      const msg = err?.message ?? String(err);
+      const code = msg.startsWith("unsupported_type") ? 415 : 422;
+      return res.status(code).json({ error: "extraction_failed", detail: msg });
+    }
+    if (extracted.length < 80) {
+      return res.status(422).json({ error: "no_text", detail: `Only ${extracted.length} chars extracted — likely a scanned PDF with no text layer.` });
+    }
+    const capped = extracted.length > 12000 ? extracted.slice(0, 12000) : extracted;
+
+    // 2. LLM structured extract
+    let parsed: ParsedResume = EMPTY_PARSED;
+    const caps = webSearchCapabilities();
+    if (caps.geminiGrounded) {
+      const prompt = [
+        `Extract structured candidate data from the resume below. Return ONLY a JSON object with these exact keys (use null when absent, never invent data):`,
+        `{"fullName","firstName","lastName","email","phone","linkedinUrl","location","currentTitle","currentCompany","totalYears","summary","skills":[],"experience":[{"company","title","start","end","bullets":[]}],"education":[{"school","degree","year"}],"certifications":[]}`,
+        `- totalYears = integer estimate from earliest job to now`,
+        `- summary = 1-2 sentence professional summary in your own words`,
+        `- skills = concise technical/professional skill keywords (max 30)`,
+        `- experience = reverse-chronological, max 8 roles, max 5 bullets each`,
+        ``,
+        `RESUME:`,
+        capped,
+      ].join("\n");
+      const r = await synthesize(prompt, { systemHint: "You are a resume parser. Output strict JSON only — no prose, no markdown." });
+      if (r.ok) parsed = normParsed(safeParseJson(r.data.text, {}));
+    }
+    // Fallback: at least grab the email + name from a heuristic
+    if (!parsed.email) {
+      const emailMatch = capped.match(/[\w.+-]+@[\w-]+\.[\w.-]+/);
+      if (emailMatch) parsed.email = emailMatch[0];
+    }
+    if (!parsed.fullName) {
+      const firstLine = capped.split("\n").map((s) => s.trim()).find(Boolean);
+      if (firstLine && firstLine.length < 80 && !firstLine.includes("@")) parsed.fullName = firstLine;
+    }
+
+    // 3. Fit vs scout
+    const tags = Array.isArray((scout as any).tagsJson) ? (scout as any).tagsJson as string[] : [];
+    const fit = computeFit(parsed, tags);
+
+    // 4. Upsert contact (owner + email). recruiting_contacts.fullName is NOT NULL,
+    // so we derive a fallback when the LLM/heuristic both missed: prefer email
+    // local-part, else the bare filename. We use case-insensitive email match,
+    // mirroring the dedup logic in POST /recruiting/contacts.
+    let contactId: number | null = null;
+    if (parsed.email) {
+      const emailLc = parsed.email.toLowerCase();
+      const composed = [parsed.firstName, parsed.lastName].filter(Boolean).join(" ").trim();
+      const fullNameForInsert =
+        parsed.fullName
+        || composed
+        || parsed.email.split("@")[0]
+        || filename.replace(/\.[^.]+$/, "")
+        || "Unnamed candidate";
+      const existing = await db.select().from(recruitingContactsTable)
+        .where(and(
+          eq(recruitingContactsTable.ownerEmail, owner),
+          sql`lower(${recruitingContactsTable.email}) = ${emailLc}`,
+        ))
+        .limit(1);
+      if (existing.length > 0) {
+        contactId = existing[0].id;
+        await db.update(recruitingContactsTable).set({
+          fullName: parsed.fullName ?? existing[0].fullName,
+          firstName: parsed.firstName ?? existing[0].firstName,
+          lastName: parsed.lastName ?? existing[0].lastName,
+          title: parsed.currentTitle ?? existing[0].title,
+          companyName: parsed.currentCompany ?? existing[0].companyName,
+          phone: parsed.phone ?? existing[0].phone,
+          linkedinUrl: parsed.linkedinUrl ?? existing[0].linkedinUrl,
+          location: parsed.location ?? existing[0].location,
+          enrichmentRaw: {
+            ...((existing[0].enrichmentRaw as any) ?? {}),
+            resume: { uploadedAt: new Date().toISOString(), skills: parsed.skills, totalYears: parsed.totalYears },
+          },
+          updatedAt: new Date(),
+        }).where(eq(recruitingContactsTable.id, contactId));
+      } else {
+        const [ins] = await db.insert(recruitingContactsTable).values({
+          ownerEmail: owner,
+          email: parsed.email,
+          fullName: fullNameForInsert,
+          firstName: parsed.firstName,
+          lastName: parsed.lastName,
+          title: parsed.currentTitle,
+          companyName: parsed.currentCompany,
+          phone: parsed.phone,
+          linkedinUrl: parsed.linkedinUrl,
+          location: parsed.location,
+          source: "resume_upload",
+          enrichmentRaw: { resume: { uploadedAt: new Date().toISOString(), skills: parsed.skills, totalYears: parsed.totalYears } },
+        }).returning({ id: recruitingContactsTable.id });
+        contactId = ins?.id ?? null;
+      }
+    }
+
+    // 5. Outbound draft
+    let outboundDraft: { email?: { subject: string; body: string }; callOpener?: string } | null = null;
+    if (caps.geminiGrounded) {
+      const matchedStr = fit.matched.length ? fit.matched.join(", ") : "(no direct keyword matches)";
+      const missingStr = fit.missing.length ? fit.missing.join(", ") : "(none)";
+      const draftPrompt = [
+        `Draft outbound recruiting outreach for the candidate below for the role "${scout.roleTitle ?? scout.name}".`,
+        `Return ONLY a JSON object: {"email":{"subject":"...","body":"..."},"callOpener":"..."}.`,
+        `Tone: warm, specific, executive-recruiter style. No emojis. Reference 1-2 concrete experience bullets. Acknowledge fit honestly.`,
+        `Email body 90-140 words, 2-3 short paragraphs. Subject ≤60 chars. callOpener = a 2-sentence phone opener (≤45 words).`,
+        ``,
+        `ROLE: ${scout.roleTitle ?? scout.name}`,
+        `MUST-HAVE TAGS: ${tags.join(", ") || "(none specified)"}`,
+        `MATCHED: ${matchedStr}`,
+        `GAPS: ${missingStr}`,
+        ``,
+        `CANDIDATE:`,
+        `Name: ${parsed.fullName ?? "(unknown)"}`,
+        `Current: ${parsed.currentTitle ?? "?"} @ ${parsed.currentCompany ?? "?"}`,
+        `Years: ${parsed.totalYears ?? "?"}`,
+        `Summary: ${parsed.summary ?? "(none)"}`,
+        `Top skills: ${parsed.skills.slice(0, 12).join(", ")}`,
+        `Recent role bullets: ${parsed.experience[0]?.bullets?.slice(0, 3).join(" | ") ?? "(none)"}`,
+      ].join("\n");
+      const r = await synthesize(draftPrompt, { systemHint: "You are an executive recruiter writing outbound. Output strict JSON only." });
+      if (r.ok) {
+        const draft = safeParseJson<any>(r.data.text, {});
+        const emailObj = draft?.email && typeof draft.email === "object"
+          ? { subject: String(draft.email.subject ?? "").slice(0, 200), body: String(draft.email.body ?? "").slice(0, 4000) }
+          : undefined;
+        const callOpener = typeof draft?.callOpener === "string" ? draft.callOpener.slice(0, 600) : undefined;
+        if (emailObj || callOpener) outboundDraft = { email: emailObj, callOpener };
+      }
+    }
+
+    // 6. Persist
+    const [row] = await db.insert(recruitingResumesTable).values({
+      ownerKey: owner,
+      scoutId,
+      contactId,
+      filename,
+      mimeType: mimeType || null,
+      extractedText: capped,
+      parsed: parsed as any,
+      fitScore: fit.score,
+      fitBreakdown: { matched: fit.matched, missing: fit.missing, extra: fit.extra } as any,
+      outboundDraft: outboundDraft as any,
+    }).returning();
+
+    return res.json({
+      resume: {
+        id: row.id,
+        scoutId: row.scoutId,
+        contactId: row.contactId,
+        filename: row.filename,
+        fitScore: row.fitScore,
+        fitBreakdown: row.fitBreakdown,
+        parsed: row.parsed,
+        outboundDraft: row.outboundDraft,
+        createdAt: row.createdAt,
+      },
+      contactId,
+    });
+  } catch (err: any) {
+    console.error("[recruiting] resume upload failed:", err?.message);
+    return res.status(500).json({ error: safeErrorMessage(err, "resume_upload_failed") });
+  }
+});
+
+router.get("/recruiting/scouts/:id/resumes", async (req, res) => {
+  try {
+    const scoutId = Number.parseInt(req.params.id, 10);
+    if (!Number.isFinite(scoutId)) return res.status(400).json({ error: "bad_scout_id" });
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+    const rows = await db.select({
+      id: recruitingResumesTable.id,
+      scoutId: recruitingResumesTable.scoutId,
+      contactId: recruitingResumesTable.contactId,
+      filename: recruitingResumesTable.filename,
+      fitScore: recruitingResumesTable.fitScore,
+      fitBreakdown: recruitingResumesTable.fitBreakdown,
+      parsed: recruitingResumesTable.parsed,
+      outboundDraft: recruitingResumesTable.outboundDraft,
+      createdAt: recruitingResumesTable.createdAt,
+    }).from(recruitingResumesTable)
+      .where(and(eq(recruitingResumesTable.ownerKey, owner), eq(recruitingResumesTable.scoutId, scoutId)))
+      .orderBy(desc(recruitingResumesTable.createdAt))
+      .limit(50);
+    return res.json({ resumes: rows });
+  } catch (err: any) {
+    return res.status(500).json({ error: safeErrorMessage(err, "list_failed") });
   }
 });
 

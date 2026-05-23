@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useToast } from "@/hooks/use-toast";
 import {
   ArrowLeft, Loader2, Plus, Save, Trash2, ShieldCheck, Sparkles, ListChecks,
-  MessageSquare, Scale, AlertCircle, CheckCircle2,
+  MessageSquare, Scale, AlertCircle, CheckCircle2, FileUp, FileText, Mail, Phone,
 } from "lucide-react";
 import {
   getScout,
@@ -19,9 +19,11 @@ import {
   listQuestions, createQuestion, deleteQuestion,
   autoProposePerfDesc,
   autoProposeQualifications, autoProposeQuestions,
+  uploadScoutResume, listScoutResumes,
   type PerformanceDescription, type Qualification, type QualKind,
   type AutoPerfDescProposal, type AutoQuestionProposal,
   type AutoQualProposal,
+  type ResumeRecord,
 } from "@/lib/api";
 import { Wand2 } from "lucide-react";
 
@@ -69,6 +71,8 @@ export default function ScoutDetail({ id }: { id: number }) {
             <h1 className="text-2xl font-display font-bold">{scout.name}</h1>
             <p className="text-sm text-muted-foreground font-mono uppercase tracking-wider">{scout.roleTitle}</p>
           </div>
+
+          <ResumeIntelCard sequenceId={id} roleTitle={scout.roleTitle ?? scout.name} />
 
           <Tabs defaultValue="perf-desc" className="w-full">
             <TabsList>
@@ -1177,5 +1181,199 @@ function SuggestQuestionsDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+// ── Resume Intelligence card ────────────────────────────────────────────────
+// Upload a candidate's resume → backend parses with Gemini, scores fit vs
+// scout tags, upserts a recruiting contact, and drafts an outbound email +
+// call opener. Sits above the workbench tabs so a resume can ground every
+// downstream decision (perf description, qualifications, interview prep).
+function ResumeIntelCard({ sequenceId, roleTitle }: { sequenceId: number; roleTitle: string }) {
+  const { toast } = useToast();
+  const qc = useQueryClient();
+  const listQ = useQuery({
+    queryKey: ["scout-resumes", sequenceId],
+    queryFn: () => listScoutResumes(sequenceId),
+  });
+  const resumes = listQ.data?.resumes ?? [];
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const active: ResumeRecord | null =
+    resumes.find((r) => r.id === selectedId) ?? resumes[0] ?? null;
+
+  const uploadMut = useMutation({
+    mutationFn: (file: File) => uploadScoutResume(sequenceId, file),
+    onSuccess: (data) => {
+      toast({ title: "Resume parsed", description: `${data.resume.parsed?.fullName ?? data.resume.filename} — fit ${data.resume.fitScore ?? 0}%` });
+      setSelectedId(data.resume.id);
+      qc.invalidateQueries({ queryKey: ["scout-resumes", sequenceId] });
+      qc.invalidateQueries({ queryKey: ["recruiting-contacts"] });
+    },
+    onError: (e) => toast({ title: "Upload failed", description: (e as Error).message, variant: "destructive" }),
+  });
+
+  function onPick(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    if (f.size > 50 * 1024 * 1024) {
+      toast({ title: "Too large", description: "Max 50 MB.", variant: "destructive" });
+      return;
+    }
+    uploadMut.mutate(f);
+  }
+
+  return (
+    <div className="mb-6 rounded-lg border bg-card">
+      <div className="flex items-center justify-between border-b px-4 py-3">
+        <div className="flex items-center gap-2">
+          <FileUp className="w-4 h-4 text-muted-foreground" />
+          <h2 className="text-sm font-semibold">Resume intelligence</h2>
+          <span className="text-xs text-muted-foreground">— parse → score → draft outreach</span>
+        </div>
+        <label className="inline-flex items-center gap-1.5 cursor-pointer rounded-md border bg-background px-3 py-1.5 text-xs font-medium hover:bg-accent">
+          {uploadMut.isPending ? (<><Loader2 className="w-3.5 h-3.5 animate-spin" /> Parsing…</>) : (<><Plus className="w-3.5 h-3.5" /> Upload resume</>)}
+          <input type="file" accept=".pdf,.docx,.txt,.md,application/pdf" className="hidden" onChange={onPick} disabled={uploadMut.isPending} />
+        </label>
+      </div>
+
+      <div className="p-4">
+        {listQ.isLoading && (
+          <div className="text-xs text-muted-foreground"><Loader2 className="w-3.5 h-3.5 animate-spin inline mr-1.5" />Loading…</div>
+        )}
+        {!listQ.isLoading && resumes.length === 0 && !uploadMut.isPending && (
+          <div className="text-sm text-muted-foreground">
+            No resumes yet. Upload a PDF, DOCX, or TXT to extract candidate data, score fit against this scout's tags, and draft outbound email + call opener.
+          </div>
+        )}
+
+        {resumes.length > 1 && (
+          <div className="mb-3 flex flex-wrap gap-1.5">
+            {resumes.map((r) => {
+              const isActive = (active?.id ?? null) === r.id;
+              return (
+                <button
+                  key={r.id}
+                  onClick={() => setSelectedId(r.id)}
+                  className={`text-[11px] px-2 py-1 rounded border ${isActive ? "bg-primary text-primary-foreground border-primary" : "bg-background hover:bg-accent"}`}
+                  title={r.filename}
+                >
+                  {r.parsed?.fullName ?? r.filename.slice(0, 24)} · {r.fitScore ?? 0}%
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {active && (
+          <ResumeDetail resume={active} roleTitle={roleTitle} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ResumeDetail({ resume, roleTitle }: { resume: ResumeRecord; roleTitle: string }) {
+  const { toast } = useToast();
+  const p = resume.parsed;
+  const fit = resume.fitBreakdown;
+  const score = resume.fitScore ?? 0;
+  const scoreColor = score >= 70 ? "text-emerald-600" : score >= 40 ? "text-amber-600" : "text-rose-600";
+
+  function copy(label: string, text: string) {
+    navigator.clipboard.writeText(text).then(
+      () => toast({ title: `${label} copied` }),
+      () => toast({ title: "Copy failed", variant: "destructive" }),
+    );
+  }
+
+  return (
+    <div className="grid gap-4 md:grid-cols-3">
+      {/* Candidate card */}
+      <div className="md:col-span-1 rounded-md border bg-background p-3 text-xs space-y-1.5">
+        <div className="flex items-center gap-1.5 text-muted-foreground"><FileText className="w-3.5 h-3.5" /><span className="truncate" title={resume.filename}>{resume.filename}</span></div>
+        <div className="text-sm font-semibold text-foreground">{p?.fullName ?? "(name not parsed)"}</div>
+        {p?.currentTitle || p?.currentCompany ? (
+          <div className="text-muted-foreground">{[p?.currentTitle, p?.currentCompany].filter(Boolean).join(" @ ")}</div>
+        ) : null}
+        {p?.email && <div className="flex items-center gap-1"><Mail className="w-3 h-3" />{p.email}</div>}
+        {p?.phone && <div className="flex items-center gap-1"><Phone className="w-3 h-3" />{p.phone}</div>}
+        {p?.location && <div className="text-muted-foreground">{p.location}</div>}
+        {p?.totalYears != null && <div className="text-muted-foreground">{p.totalYears} yrs experience</div>}
+        {p?.summary && <div className="pt-1.5 text-muted-foreground italic border-t mt-1.5">{p.summary}</div>}
+      </div>
+
+      {/* Fit */}
+      <div className="md:col-span-1 rounded-md border bg-background p-3 text-xs space-y-2">
+        <div className="flex items-baseline justify-between">
+          <div className="font-semibold text-foreground">Fit vs scout</div>
+          <div className={`text-2xl font-display font-bold ${scoreColor}`}>{score}%</div>
+        </div>
+        {fit && (
+          <>
+            {fit.matched.length > 0 && (
+              <div>
+                <div className="text-[10px] uppercase tracking-wider text-emerald-700 mb-1 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" />Matched</div>
+                <div className="flex flex-wrap gap-1">
+                  {fit.matched.map((t) => <span key={t} className="rounded bg-emerald-100 text-emerald-800 px-1.5 py-0.5">{t}</span>)}
+                </div>
+              </div>
+            )}
+            {fit.missing.length > 0 && (
+              <div>
+                <div className="text-[10px] uppercase tracking-wider text-rose-700 mb-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />Gaps</div>
+                <div className="flex flex-wrap gap-1">
+                  {fit.missing.map((t) => <span key={t} className="rounded bg-rose-100 text-rose-800 px-1.5 py-0.5">{t}</span>)}
+                </div>
+              </div>
+            )}
+            {fit.extra.length > 0 && (
+              <div>
+                <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Extra skills</div>
+                <div className="flex flex-wrap gap-1">
+                  {fit.extra.slice(0, 8).map((t) => <span key={t} className="rounded bg-muted px-1.5 py-0.5">{t}</span>)}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* Outbound */}
+      <div className="md:col-span-1 rounded-md border bg-background p-3 text-xs space-y-2">
+        <div className="font-semibold text-foreground">Outbound draft <span className="text-muted-foreground font-normal">for {roleTitle}</span></div>
+        {!resume.outboundDraft && <div className="text-muted-foreground">No draft generated. (Gemini may be unavailable.)</div>}
+        {resume.outboundDraft?.email && (
+          <div className="space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Email</div>
+              <button
+                className="text-[10px] underline text-muted-foreground hover:text-foreground"
+                onClick={() => copy("Email", `Subject: ${resume.outboundDraft!.email!.subject}\n\n${resume.outboundDraft!.email!.body}`)}
+              >copy</button>
+            </div>
+            <div className="font-medium text-foreground">{resume.outboundDraft.email.subject}</div>
+            <div className="text-muted-foreground whitespace-pre-wrap leading-relaxed">{resume.outboundDraft.email.body}</div>
+          </div>
+        )}
+        {resume.outboundDraft?.callOpener && (
+          <div className="space-y-1 pt-2 border-t">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Call opener</div>
+              <button
+                className="text-[10px] underline text-muted-foreground hover:text-foreground"
+                onClick={() => copy("Call opener", resume.outboundDraft!.callOpener!)}
+              >copy</button>
+            </div>
+            <div className="text-muted-foreground italic">{resume.outboundDraft.callOpener}</div>
+          </div>
+        )}
+        {resume.contactId && (
+          <div className="pt-2 border-t text-[10px] text-muted-foreground">
+            ✓ Contact #{resume.contactId} created/updated in your CRM.
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

@@ -184,6 +184,9 @@ app.use("/api-server/api/recruiter/postings/parse-file", largeJson);
 // parser from rejecting the envelope before our handler sees it.
 app.use("/api/recruiter/jd-writer/parse-file",          largeJson);
 app.use("/api-server/api/recruiter/jd-writer/parse-file", largeJson);
+// Resume upload for the Scout workbench — base64-in-JSON, 50 MB internal cap.
+app.use(/^\/api\/recruiting\/scouts\/\d+\/resume$/,            largeJson);
+app.use(/^\/api-server\/api\/recruiting\/scouts\/\d+\/resume$/, largeJson);
 
 // Global default — tight 2 MB cap for everything else.
 app.use(express.json({ limit: "2mb" }));

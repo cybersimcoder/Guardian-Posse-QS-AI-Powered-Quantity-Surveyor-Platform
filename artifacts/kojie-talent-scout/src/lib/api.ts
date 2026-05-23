@@ -36,6 +36,60 @@ async function jsonFetch(path: string, init: RequestInit = {}) {
   return body;
 }
 
+// ── Resume intelligence ────────────────────────────────────────────────────
+export interface ParsedResume {
+  fullName: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  email: string | null;
+  phone: string | null;
+  linkedinUrl: string | null;
+  location: string | null;
+  currentTitle: string | null;
+  currentCompany: string | null;
+  totalYears: number | null;
+  summary: string | null;
+  skills: string[];
+  experience: Array<{ company: string | null; title: string | null; start: string | null; end: string | null; bullets: string[] }>;
+  education: Array<{ school: string | null; degree: string | null; year: string | null }>;
+  certifications: string[];
+}
+
+export interface ResumeRecord {
+  id: number;
+  scoutId: number;
+  contactId: number | null;
+  filename: string;
+  fitScore: number | null;
+  fitBreakdown: { matched: string[]; missing: string[]; extra: string[] } | null;
+  parsed: ParsedResume | null;
+  outboundDraft: { email?: { subject: string; body: string }; callOpener?: string } | null;
+  createdAt: string;
+}
+
+export async function uploadScoutResume(
+  scoutId: number,
+  file: File,
+): Promise<{ resume: ResumeRecord; contactId: number | null }> {
+  const buf = await file.arrayBuffer();
+  // Base64-encode in chunks to avoid call-stack overflow on big PDFs.
+  let binary = "";
+  const bytes = new Uint8Array(buf);
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  const content = btoa(binary);
+  return jsonFetch(`recruiting/scouts/${scoutId}/resume`, {
+    method: "POST",
+    body: JSON.stringify({ filename: file.name, mimeType: file.type, content }),
+  });
+}
+
+export async function listScoutResumes(scoutId: number): Promise<{ resumes: ResumeRecord[] }> {
+  return jsonFetch(`recruiting/scouts/${scoutId}/resumes`);
+}
+
 export async function fetchIntegrationsStatus() {
   return jsonFetch("recruiting/integrations/status");
 }

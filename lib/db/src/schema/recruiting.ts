@@ -172,6 +172,32 @@ export const recruitingMoodBoardsTable = pgTable("recruiting_mood_boards", {
   ownerIdx: index("recruiting_mood_boards_owner_idx").on(t.ownerKey),
 }));
 
+// ── Resumes (per scout) — parsed candidate intelligence layer ───────────────
+// Uploaded once per (owner, scout, candidate) — the parsed JSON drives
+// contact enrichment, scorecard fit, BDM angle grounding, and outbound
+// call/email draft generation. We persist the raw extracted text so we
+// can re-prompt the LLM with new instructions without re-uploading.
+export const recruitingResumesTable = pgTable("recruiting_resumes", {
+  id: serial("id").primaryKey(),
+  ownerKey: text("owner_key").notNull(),
+  scoutId: integer("scout_id").notNull()
+    .references(() => recruiterSequencesTable.id, { onDelete: "cascade" }),
+  contactId: integer("contact_id")
+    .references(() => recruitingContactsTable.id, { onDelete: "set null" }),
+  filename: text("filename").notNull(),
+  mimeType: text("mime_type"),
+  extractedText: text("extracted_text"),                 // raw text post-extraction (capped)
+  parsed: jsonb("parsed"),                               // structured JSON from Gemini
+  fitScore: integer("fit_score"),                        // 0..100 vs scout.tagsJson
+  fitBreakdown: jsonb("fit_breakdown"),                  // {matched:[], missing:[], extra:[]}
+  outboundDraft: jsonb("outbound_draft"),                // { email:{subject,body}, callOpener }
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (t) => ({
+  ownerScoutIdx: index("recruiting_resumes_owner_scout_idx").on(t.ownerKey, t.scoutId),
+  scoutIdx: index("recruiting_resumes_scout_idx").on(t.scoutId),
+}));
+
 // ── Pipeline (contact → stage assignment, optionally tied to a job) ─────────
 export const recruitingPipelineTable = pgTable("recruiting_pipeline", {
   id: serial("id").primaryKey(),
