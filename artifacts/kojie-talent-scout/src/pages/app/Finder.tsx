@@ -22,6 +22,13 @@ function LeadFinder() {
   const [, navigate] = useLocation();
   const [apolloOk, setApolloOk] = useState(false);
   const [hunterOk, setHunterOk] = useState(false);
+  // Per-user Hunter credit balance. Fetched on mount and refreshed after each
+  // call that returns a `quota` payload. `null` until we hear back; we
+  // intentionally don't block the UI on this — it's an informational pill.
+  const [hunterQuota, setHunterQuota] = useState<{
+    used: number; cap: number; remaining: number; unlimited: boolean; tier: string;
+    periodMonth: string; resetsAt: string;
+  } | null>(null);
   // Default to Hunter find-email so the page doesn't open with the Apollo
   // tier-warning banner. Users can still pick Apollo modes from the chip row.
   const [mode, setMode] = useState<Mode>("hunter-find");
@@ -43,6 +50,28 @@ function LeadFinder() {
       .then((r) => r.json())
       .then((s) => { setApolloOk(!!s?.apollo?.configured); setHunterOk(!!s?.hunter?.configured); })
       .catch(() => {});
+  }, []);
+
+  // Fetch Hunter quota for the current user. Uses recruitingHeaders so the
+  // guest session UUID + any signed-in JWT both reach the server (otherwise
+  // ownerOf(req) returns null and we'd silently 401). Silent on 401 — the
+  // pill simply doesn't render in that case.
+  const refreshHunterQuota = async () => {
+    try {
+      const r = await fetch(`${API_BASE}/api/recruiting/hunter/quota`, {
+        headers: apiHeaders(),
+        credentials: "include",
+      });
+      if (!r.ok) return;
+      const j = await r.json();
+      if (j?.quota) setHunterQuota(j.quota);
+    } catch { /* informational pill — failures are non-fatal */ }
+  };
+  useEffect(() => {
+    let cancelled = false;
+    (async () => { if (!cancelled) await refreshHunterQuota(); })();
+    return () => { cancelled = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Consume sessionStorage prefill from public Jobs page (Find people CTA).
@@ -114,6 +143,10 @@ function LeadFinder() {
 
       const r = await fetch(url, { method: "POST", headers: apiHeaders(), body: JSON.stringify(body) });
       const j = await r.json();
+      // Pull quota from EVERY response that carries it — both success and
+      // 429-quota-exhausted bodies surface `{ quota }`, so the pill always
+      // reflects the latest server-side balance even when the call failed.
+      if (j?.quota) setHunterQuota(j.quota);
       if (!r.ok) {
         // For Hunter upstream errors the api-server now surfaces the parsed
         // upstream payload — show id + details + remediation hint so the
@@ -125,6 +158,8 @@ function LeadFinder() {
           if (u.details) parts.push(`— ${u.details}`);
           if (j.hint) parts.push(`\n${j.hint}`);
           setError(parts.join(" "));
+        } else if (j.error === "hunter_credits_exhausted") {
+          setError(j.message || "Hunter monthly quota reached.");
         } else {
           setError(j.message || j.error || `HTTP ${r.status}`);
         }
@@ -135,6 +170,9 @@ function LeadFinder() {
         if (mode === "hunter-find")    setResults(j.person?.email ? [j.person] : []);
         if (mode === "hunter-domain")  setResults(j.emails || []);
         rememberSearch();
+        // Defensive refresh in case the response omitted `quota` (e.g.
+        // future Apollo-mode change shares this branch).
+        if (mode.startsWith("hunter") && !j?.quota) refreshHunterQuota();
       }
     } catch (e: any) { setError(e.message); }
     finally { setLoading(false); }
@@ -160,7 +198,13 @@ function LeadFinder() {
         body: JSON.stringify({ people: inputPeople }),
       });
       const j = await r.json();
-      if (!r.ok) { setError(j.message || j.error || `HTTP ${r.status}`); return; }
+      if (j?.quota) setHunterQuota(j.quota);
+      if (!r.ok) {
+        setError(j.error === "hunter_credits_exhausted"
+          ? (j.message || "Hunter monthly quota reached.")
+          : (j.message || j.error || `HTTP ${r.status}`));
+        return;
+      }
       const matchesByOriginalIdx = new Map<number, any>();
       Object.entries(j.matches || {}).forEach(([sentIdx, person]) => {
         const original = inputPeople[Number(sentIdx)];
@@ -251,6 +295,29 @@ function LeadFinder() {
             <AlertCircle size={14} /> Missing API key for this provider.
           </div>
         )}
+
+        {hunterQuota && mode.startsWith("hunter") && (() => {
+          const q = hunterQuota;
+          const danger = !q.unlimited && q.remaining <= 5;
+          const warn = !q.unlimited && !danger && q.remaining <= Math.max(10, Math.floor((q.cap ?? 0) * 0.2));
+          const bg = danger ? "#ef444412" : warn ? "#f59e0b12" : "#10b98112";
+          const bd = danger ? "#ef444444" : warn ? "#f59e0b44" : "#10b98144";
+          const fg = danger ? "#fca5a5" : warn ? "#fbbf24" : "#6ee7b7";
+          return (
+            <div style={{ padding: "8px 12px", borderRadius: 8, background: bg, border: `1px solid ${bd}`, color: fg, fontSize: 12, marginBottom: 12, display: "flex", gap: 10, alignItems: "center", justifyContent: "space-between" }}>
+              <span>
+                Hunter credits this month —{" "}
+                <strong>
+                  {q.unlimited ? "unlimited (admin)" : `${q.remaining} / ${q.cap} remaining`}
+                </strong>
+                {!q.unlimited && q.resetsAt && (
+                  <span style={{ opacity: 0.7 }}> · resets {q.resetsAt.slice(0, 10)} UTC</span>
+                )}
+              </span>
+              <span style={{ opacity: 0.6, fontSize: 11 }}>tier: {q.tier}</span>
+            </div>
+          );
+        })()}
 
         {bridgeBanner && (
           <div style={{

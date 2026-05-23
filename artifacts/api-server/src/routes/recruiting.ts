@@ -22,6 +22,10 @@ import {
 } from "@workspace/db";
 import { desc, eq, and, notInArray, sql, inArray } from "drizzle-orm";
 import { serp, synthesize, webSearchCapabilities } from "../lib/webSearch.js";
+import {
+  ensureCanCharge, chargeCredits, getQuota, respondIfQuotaExceeded,
+  QuotaExceededError,
+} from "../lib/hunterQuota.js";
 
 const router = Router();
 
@@ -1378,13 +1382,20 @@ router.post("/recruiting/contacts/search", async (req, res) => {
 // NOTE: Hunter requires api_key in query string. We MUST NOT let any error path
 // echo the request URL (which contains the key) back to the client.
 router.post("/recruiting/contacts/find-email", async (req, res) => {
-  // Owner gate — Hunter email-finder counts against monthly quota.
-  if (!ownerOf(req)) return res.status(401).json({ error: "auth_required" });
+  // Owner gate — Hunter email-finder counts against per-user monthly quota.
+  const owner = ownerOf(req);
+  if (!owner) return res.status(401).json({ error: "auth_required" });
   if (!requireKey(HUNTER_KEY, "hunter", res)) return;
   const { domain, firstName, lastName, fullName } = req.body || {};
   if (!domain || (!firstName && !fullName)) {
     return res.status(400).json({ error: "need_domain_and_name" });
   }
+
+  // Pre-check quota so we never spend an upstream round-trip when the user
+  // is at zero. The actual charge happens after a successful response.
+  try { await ensureCanCharge(owner, 1); }
+  catch (e) { if (respondIfQuotaExceeded(res, e)) return; throw e; }
+
   const params = new URLSearchParams({ domain, api_key: HUNTER_KEY! });
   if (firstName) params.set("first_name", firstName);
   if (lastName) params.set("last_name", lastName);
@@ -1397,6 +1408,8 @@ router.post("/recruiting/contacts/find-email", async (req, res) => {
     }
     const j: any = await r.json();
     const d = j.data || {};
+    const quota = await chargeCredits(owner, 1);
+    res.setHeader("X-Hunter-Credits-Remaining", String(quota.unlimited ? -1 : quota.remaining));
     return res.json({
       person: {
         fullName: [d.first_name, d.last_name].filter(Boolean).join(" "),
@@ -1408,11 +1421,28 @@ router.post("/recruiting/contacts/find-email", async (req, res) => {
         linkedinUrl: d.linkedin_url,
         companyName: d.company,
       },
+      quota,
     });
   } catch (err: any) {
     // Log scrubbed; never include err.message which may carry the URL with api_key
     console.error("[recruiting] hunter find-email failed: network error");
     return res.status(500).json({ error: "hunter_request_failed" });
+  }
+});
+
+// GET /recruiting/hunter/quota
+// Returns the caller's per-user Hunter credit balance for the current month.
+// Public to any authenticated user (signed-in or guest) — they're allowed to
+// see their own bucket. Resets on the first day of the next UTC month.
+router.get("/recruiting/hunter/quota", async (req, res) => {
+  const owner = ownerOf(req);
+  if (!owner) return res.status(401).json({ error: "auth_required" });
+  try {
+    const quota = await getQuota(owner);
+    return res.json({ quota });
+  } catch (err: any) {
+    console.error("[recruiting] hunter quota fetch failed:", err?.message);
+    return res.status(500).json({ error: "quota_lookup_failed" });
   }
 });
 
@@ -1447,6 +1477,12 @@ router.post("/recruiting/contacts/bulk-reveal", async (req, res) => {
     if (!byDomain.has(domain)) byDomain.set(domain, []);
     byDomain.get(domain)!.push({ firstName, idx });
   });
+
+  // Pre-check quota for the WORST case: one Hunter credit per unique domain.
+  // We charge per-domain after each successful call so a partial 429 still
+  // gives the user back whatever credits weren't actually spent.
+  try { await ensureCanCharge(owner, byDomain.size); }
+  catch (e) { if (respondIfQuotaExceeded(res, e)) return; throw e; }
 
   const matches: Record<number, any> = {};
   const domainStats: { domain: string; ok: boolean; emailsFound: number; matched: number; error?: string }[] = [];
@@ -1485,6 +1521,9 @@ router.post("/recruiting/contacts/bulk-reveal", async (req, res) => {
         }
       }
       domainStats.push({ domain, ok: true, emailsFound: emails.length, matched });
+      // Charge exactly one credit per *successful* domain-search. Partial
+      // batches don't burn the full pre-check estimate this way.
+      await chargeCredits(owner, 1);
     } catch {
       console.error("[recruiting] hunter bulk-reveal failed for", domain);
       domainStats.push({ domain, ok: false, emailsFound: 0, matched: 0, error: "hunter_request_failed" });
@@ -1492,6 +1531,8 @@ router.post("/recruiting/contacts/bulk-reveal", async (req, res) => {
   }
 
   const matchedCount = Object.keys(matches).length;
+  const quota = await getQuota(owner);
+  res.setHeader("X-Hunter-Credits-Remaining", String(quota.unlimited ? -1 : quota.remaining));
   return res.json({
     matches,
     summary: {
@@ -1501,15 +1542,20 @@ router.post("/recruiting/contacts/bulk-reveal", async (req, res) => {
       hunterCalls: byDomain.size,
     },
     domainStats,
+    quota,
   });
 });
 
 router.post("/recruiting/contacts/domain-search", async (req, res) => {
-  // Owner gate — Hunter domain-search counts against monthly quota.
-  if (!ownerOf(req)) return res.status(401).json({ error: "auth_required" });
+  // Owner gate — Hunter domain-search counts against per-user monthly quota.
+  const owner = ownerOf(req);
+  if (!owner) return res.status(401).json({ error: "auth_required" });
   if (!requireKey(HUNTER_KEY, "hunter", res)) return;
   const { domain, limit = 10 } = req.body || {};
   if (!domain) return res.status(400).json({ error: "domain_required" });
+
+  try { await ensureCanCharge(owner, 1); }
+  catch (e) { if (respondIfQuotaExceeded(res, e)) return; throw e; }
 
   const params = new URLSearchParams({
     domain,
@@ -1546,6 +1592,8 @@ router.post("/recruiting/contacts/domain-search", async (req, res) => {
     }
     const j: any = await r.json();
     const d = j.data || {};
+    const quota = await chargeCredits(owner, 1);
+    res.setHeader("X-Hunter-Credits-Remaining", String(quota.unlimited ? -1 : quota.remaining));
     return res.json({
       domain: d.domain,
       organization: d.organization,
@@ -1558,6 +1606,7 @@ router.post("/recruiting/contacts/domain-search", async (req, res) => {
         linkedinUrl: e.linkedin,
         sources: e.sources?.length || 0,
       })),
+      quota,
     });
   } catch (err: any) {
     console.error("[recruiting] hunter domain-search failed: network error");
@@ -2172,6 +2221,17 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
 
     const decisionMakersP: Promise<any[] | null> = (async () => {
       if (!domain || !HUNTER_KEY) return null;
+      // Quota check — if the user is out of Hunter credits, skip the
+      // decision-maker enrichment branch rather than failing the whole
+      // mood-board. Website intel + Gemini synthesis still run.
+      try { await ensureCanCharge(owner, 1); }
+      catch (e) {
+        if (e instanceof QuotaExceededError) {
+          console.warn(`[recruiting] mood-board hunter skipped — quota exhausted for ${owner}`);
+          return null;
+        }
+        throw e;
+      }
       try {
         const params = new URLSearchParams({ domain, api_key: HUNTER_KEY, limit: "10" });
         const r = await fetchWithRetry(
@@ -2182,6 +2242,14 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
         if (!r.ok) return null;
         const j: any = await r.json();
         const emails: any[] = Array.isArray(j?.data?.emails) ? j.data.emails : [];
+        // Charge AFTER successful JSON parse — a malformed body should not
+        // burn the user's credit.
+        try { await chargeCredits(owner, 1); }
+        catch (e) {
+          if (e instanceof QuotaExceededError) {
+            console.warn(`[recruiting] mood-board hunter raced past cap for ${owner}; returning emails this time`);
+          } else { throw e; }
+        }
         // Keep the senior signal — anything matching exec / leadership patterns
         // bubbles up first; the rest are kept for completeness.
         const SENIOR = /(chief|c[ef]o|founder|owner|president|vp|vice president|head of|director|principal|partner)/i;

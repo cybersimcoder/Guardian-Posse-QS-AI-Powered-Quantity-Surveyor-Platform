@@ -69,7 +69,7 @@ const FEATURES = [
 ];
 
 const HERO_STATS = [
-  { value: "200+", label: "Free calculators", sub: "spanning 22 engineering disciplines" },
+  { value: "189", label: "Free calculators", sub: "spanning 22 engineering disciplines" },
   { value: "4×",   label: "AI agents",        sub: "consensus per every survey decision" },
   { value: "178",  label: "Regulations live", sub: "NRC · MARSSIM · OSHA · DOT · NESHAPs · CM" },
   { value: "0",    label: "Word docs needed", sub: "NRC-ready reports generated in minutes" },
@@ -126,7 +126,7 @@ const EXIT_RESOURCES: ExitResource[] = [
   {
     value: "free-calculators",
     emoji: "🔢",
-    label: "All 200+ Free Calculators — No Account",
+    label: "All 189 Free Calculators — No Account",
     sub: "Nuclear · Electrical · Civil · Cybersecurity · Stranded Gas · DC Power · 22 disciplines",
     apiPath: null,
     link: KOJIE_TOOLS_BASE,
@@ -396,14 +396,14 @@ export function PaywallGate({ children }: PaywallGateProps) {
           amount,
           interval,
           label:    interval === "year" ? "Yearly" : "Monthly",
-          savings:  interval === "year" ? "Save $1,067 — 2 months free" : undefined,
+          savings:  interval === "year" ? "Save $1,067 — over 3 months free" : undefined,
         };
       });
       setPlans(mapped);
     } catch {
       setPlans([
         { priceId: "monthly_fallback", amount: 29700, interval: "month", label: "Monthly" },
-        { priceId: "yearly_fallback",  amount: 249700, interval: "year",  label: "Yearly", savings: "Save $1,067 — 2 months free" },
+        { priceId: "yearly_fallback",  amount: 249700, interval: "year",  label: "Yearly", savings: "Save $1,067 — over 3 months free" },
       ]);
     }
   };
@@ -903,7 +903,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   </h2>
                   <p className="text-muted-foreground text-sm mb-5">
                     {selectedRes.value === "free-calculators"
-                      ? <>Your <span className="text-primary font-semibold">200+ free calculators</span> are just a click away — no account, no gate, ever.</>
+                      ? <>Your <span className="text-primary font-semibold">189 free calculators</span> are just a click away — no account, no gate, ever.</>
                       : <>Your <span className="text-primary font-semibold">{selectedRes.label}</span> is downloading. Check your downloads folder.</>
                     }
                   </p>
@@ -1110,7 +1110,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   <Zap className="w-3.5 h-3.5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-primary group-hover:underline leading-tight">200+ Free Engineering Calculators</p>
+                  <p className="text-sm font-bold text-primary group-hover:underline leading-tight">189 Free Engineering Calculators</p>
                   <p className="text-xs text-muted-foreground mt-0.5">kojie.works/kojie-tools — Nuclear · Electrical · Civil · Cybersecurity · Stranded Gas · DC Power · Machine Shop · 22 disciplines. No account, no gate, ever.</p>
                 </div>
               </a>
@@ -1149,7 +1149,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                       onChange={e => { setToolSearch(e.target.value); setSearchOpen(true); }}
                       onFocus={() => setSearchOpen(true)}
                       onBlur={() => setTimeout(() => setSearchOpen(false), 180)}
-                      placeholder="Search 200+ calculators, tools &amp; features…"
+                      placeholder="Search 189 calculators, tools &amp; features…"
                       className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:border-primary/60 transition-colors"
                     />
                     {toolSearch && (
@@ -1200,7 +1200,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                       className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors w-fit"
                     >
                       <FlaskConical className="w-3 h-3" />
-                      Browse 200+ free calculators — no account needed
+                      Browse 189 free calculators — no account needed
                     </a>
                   )}
                 </div>
@@ -1486,7 +1486,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             We Eliminate Hallucinations in AI<br /><span className="text-primary">Using Multi-Agent Verification.</span>
           </h1>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Four independent AI agents must agree before any number lands in your output. Verified math. Verified citations. Verified compliance — across MARSSIM, EVM, and 200+ engineering calculators. Choose your plan below.
+            Four independent AI agents must agree before any number lands in your output. Verified math. Verified citations. Verified compliance — across MARSSIM, EVM, and 189 engineering calculators. Choose your plan below.
           </p>
         </div>
 
@@ -1858,7 +1858,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
               <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-5">Everything included — no asterisks, no add-ons</p>
               <div className="grid sm:grid-cols-2 gap-x-8 gap-y-4">
                 {([
-                  ["Unlimited calculation runs across all 22 disciplines", "200+ calculators, every module — nothing gated behind a tier"],
+                  ["Unlimited calculation runs across all 22 disciplines", "189 calculators, every module — nothing gated behind a tier"],
                   ["4-Agent AI consensus on every D&D determination", "DCGL, MARSSIM, remediation, and release decisions — all AI-verified"],
                   ["Unlimited users within your seat count", "Add, remove, and reassign seats freely throughout the year"],
                   ["Custom onboarding for every power user", "Project-specific setup aligned to your active site and NRC schedule"],

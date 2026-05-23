@@ -22,6 +22,11 @@ import {
 } from "@workspace/db";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
+import {
+  ensureCanCharge as ensureRevealCanCharge,
+  chargeCredits as chargeRevealCredits,
+  QuotaExceededError as RevealQuotaExceededError,
+} from "../lib/hunterQuota.js";
 import { sendEmail, isEmailConfigured } from "../emailService.js";
 import { sendGmail, isGmailSendConfigured } from "../services/gmailSend.js";
 import { triggerPollOnce } from "../services/recruiterMailScheduler.js";
@@ -1621,6 +1626,16 @@ router.post("/recruiter/sequences/:id/reveal-emails", handle(async (req: Request
   // systemic-failure signal at the top level so the UI doesn't bury the
   // problem in `errorSamples` when no reveals succeed.
   let fatalError: string | null = null;
+  // Hunter per-user quota. Route is admin-gated (line 60), so revealOwner is
+  // always the admin's verified email — they're "unlimited" tier in
+  // hunterQuota.ts. Wiring is still present so a future opening of the
+  // endpoint to non-admins inherits the same accounting.
+  const revealOwner: string | null = (((req as any).verifiedEmail as string | undefined) ?? "").trim().toLowerCase() || null;
+  // Incremented every time a contact would have triggered the Hunter
+  // fallback but the user is out of credits. Surfaced in the response so the
+  // UI can explain why some rows came back unrevealed even though Apollo
+  // didn't fail them.
+  let quotaSkipped = 0;
 
   for (const c of candidates) {
     // Prefer Apollo id (most reliable). Fall back to name + LinkedIn URL +
@@ -1683,33 +1698,56 @@ router.post("/recruiter/sequences/:id/reveal-emails", handle(async (req: Request
           ? String((p.organization as any).primary_domain ?? "").trim().toLowerCase()
           : "";
         const companyForHunter = orgDomain || c.company_name || "";
-        if (hunterKey && c.first_name && c.last_name && companyForHunter) {
-          const hunterParams = new URLSearchParams({
-            first_name: c.first_name,
-            last_name: c.last_name,
-            api_key: hunterKey,
-          });
-          // Prefer domain (more precise); fall back to company name.
-          if (orgDomain) hunterParams.set("domain", orgDomain);
-          else hunterParams.set("company", companyForHunter);
-          try {
-            const hr = await fetch(`https://api.hunter.io/v2/email-finder?${hunterParams}`);
-            if (hr.ok) {
-              const hj: any = await hr.json();
-              const hEmail = typeof hj?.data?.email === "string" ? hj.data.email : null;
-              const hScore = Number(hj?.data?.score ?? 0);
-              if (hEmail && hScore >= 50) {
-                finalEmail = hEmail;
-                finalConfidence = hScore;
-                provider = "hunter";
+        if (hunterKey && c.first_name && c.last_name && companyForHunter && revealOwner) {
+          // Quota check — out-of-credit users silently skip the Hunter
+          // fallback (the contact stays unrevealed; the rest of the batch
+          // still runs). We don't 429 the whole reveal batch because the
+          // operator may already have Apollo-only contacts that *will*
+          // succeed; failing here would lose those wins.
+          let canHunter = true;
+          try { await ensureRevealCanCharge(revealOwner, 1); }
+          catch (e) {
+            if (e instanceof RevealQuotaExceededError) {
+              canHunter = false;
+              quotaSkipped += 1;
+            } else { throw e; }
+          }
+          if (canHunter) {
+            const hunterParams = new URLSearchParams({
+              first_name: c.first_name,
+              last_name: c.last_name,
+              api_key: hunterKey,
+            });
+            // Prefer domain (more precise); fall back to company name.
+            if (orgDomain) hunterParams.set("domain", orgDomain);
+            else hunterParams.set("company", companyForHunter);
+            try {
+              const hr = await fetch(`https://api.hunter.io/v2/email-finder?${hunterParams}`);
+              if (hr.ok) {
+                const hj: any = await hr.json();
+                const hEmail = typeof hj?.data?.email === "string" ? hj.data.email : null;
+                const hScore = Number(hj?.data?.score ?? 0);
+                // Charge AFTER successful parse so malformed responses don't
+                // burn a credit. Race past cap is logged but allowed once.
+                try { await chargeRevealCredits(revealOwner, 1); }
+                catch (qe) {
+                  if (qe instanceof RevealQuotaExceededError) {
+                    console.warn(`[reveal] hunter charge raced past cap for ${revealOwner}; allowing this row`);
+                  } else { throw qe; }
+                }
+                if (hEmail && hScore >= 50) {
+                  finalEmail = hEmail;
+                  finalConfidence = hScore;
+                  provider = "hunter";
+                }
+              } else {
+                // Don't surface Hunter's status code in errors (URL contains
+                // api_key) — log a sanitized note instead.
+                console.warn(`[reveal] hunter fallback http ${hr.status} for contact ${c.id}`);
               }
-            } else {
-              // Don't surface Hunter's status code in errors (URL contains
-              // api_key) — log a sanitized note instead.
-              console.warn(`[reveal] hunter fallback http ${hr.status} for contact ${c.id}`);
+            } catch {
+              console.warn(`[reveal] hunter fallback network error for contact ${c.id}`);
             }
-          } catch {
-            console.warn(`[reveal] hunter fallback network error for contact ${c.id}`);
           }
         }
       }
@@ -1756,6 +1794,7 @@ router.post("/recruiter/sequences/:id/reveal-emails", handle(async (req: Request
     capped: candidates.length >= REVEAL_EMAILS_MAX_PER_CALL,
     fatalError,
     errorSamples: errors.slice(0, 5),
+    quotaSkipped,
   });
 }));
 

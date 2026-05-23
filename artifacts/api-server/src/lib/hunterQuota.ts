@@ -145,28 +145,70 @@ export async function ensureCanCharge(owner: string, n: number = 1): Promise<Quo
   return snap;
 }
 
-// Increment usage atomically. Admins are still recorded so we have an audit
-// trail of total spend even though they aren't rate-limited.
+// Atomically charge `n` credits, enforcing the per-user cap in a single SQL
+// statement so two concurrent requests can't both pass `ensureCanCharge` and
+// then overshoot the cap (the bug architect-review flagged).
+//
+// Strategy:
+//   • Admin tier: plain upsert, no cap (audit trail only).
+//   • Capped tiers: pre-flight `n > cap` rejection (else a brand-new row for a
+//     huge n would slip past), then conditional upsert. The UPDATE branch
+//     only fires when `existing + n <= cap`; if blocked we re-read and throw.
+//
+// The single CTE is atomic at the row level — Postgres serializes conflicting
+// writers on the unique index. Two concurrent UPDATEs for the same
+// (owner, period) cannot both succeed if the second would push the sum over
+// cap, because the WHERE re-evaluates against the post-first-commit value.
 export async function chargeCredits(owner: string, n: number = 1): Promise<QuotaSnapshot> {
   if (!owner || n <= 0) return getQuota(owner);
+  const tier = tierFor(owner);
+  const cap = capFor(tier);
+  const unlimited = tier === "admin";
   const now = new Date();
   const period = currentPeriod(now);
-  await db
-    .insert(recruiterHunterUsageTable)
-    .values({
-      ownerKey: owner,
-      periodMonth: period,
-      creditsUsed: n,
-      lastUsedAt: now,
-    })
-    .onConflictDoUpdate({
-      target: [recruiterHunterUsageTable.ownerKey, recruiterHunterUsageTable.periodMonth],
-      set: {
-        creditsUsed: sql`${recruiterHunterUsageTable.creditsUsed} + ${n}`,
-        lastUsedAt: now,
-      },
-    });
-  const used = await readUsedRow(owner, period);
+
+  if (unlimited) {
+    // Audit-only — no cap to enforce.
+    await db
+      .insert(recruiterHunterUsageTable)
+      .values({ ownerKey: owner, periodMonth: period, creditsUsed: n, lastUsedAt: now })
+      .onConflictDoUpdate({
+        target: [recruiterHunterUsageTable.ownerKey, recruiterHunterUsageTable.periodMonth],
+        set: {
+          creditsUsed: sql`${recruiterHunterUsageTable.creditsUsed} + ${n}`,
+          lastUsedAt: now,
+        },
+      });
+    const used = await readUsedRow(owner, period);
+    return buildSnapshot(owner, used, now);
+  }
+
+  // Pre-flight guard: a brand-new row inserts unconditionally, so we must
+  // reject n > cap up front (otherwise a first-ever-call of n=999 against a
+  // cap of 25 would create a 999-row).
+  if (n > cap) {
+    const used = await readUsedRow(owner, period);
+    throw new QuotaExceededError(buildSnapshot(owner, used, now));
+  }
+
+  // Conditional upsert. Returns the post-update credits_used; empty when the
+  // UPDATE was blocked by the WHERE (i.e., the cap was already at the edge).
+  const result: any = await db.execute(sql`
+    INSERT INTO recruiter_hunter_usage (owner_key, period_month, credits_used, last_used_at)
+    VALUES (${owner}, ${period}, ${n}, NOW())
+    ON CONFLICT (owner_key, period_month) DO UPDATE
+      SET credits_used = recruiter_hunter_usage.credits_used + ${n},
+          last_used_at = NOW()
+      WHERE recruiter_hunter_usage.credits_used + ${n} <= ${cap}
+    RETURNING credits_used
+  `);
+  const rows = (result?.rows ?? result) as Array<{ credits_used: number | string }>;
+  if (!rows || rows.length === 0) {
+    // Cap blocked the concurrent update — surface the same 429 path.
+    const used = await readUsedRow(owner, period);
+    throw new QuotaExceededError(buildSnapshot(owner, used, now));
+  }
+  const used = Number(rows[0].credits_used);
   return buildSnapshot(owner, used, now);
 }
 
