@@ -58,7 +58,7 @@ export function ToolsMenu() {
         }}
         data-testid="tools-menu-trigger"
       >
-        Tools {open ? "▴" : "▾"}
+        Calculators {open ? "▴" : "▾"}
       </button>
 
       {open && (

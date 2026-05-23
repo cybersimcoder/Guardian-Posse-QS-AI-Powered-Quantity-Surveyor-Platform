@@ -70,21 +70,21 @@ export function VerificationBar() {
         {/* Right: navigational links — always single line, never wrap */}
         <div className="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
           <button onClick={() => navigate("/math-verification")} className="vas-link" style={{ color: teal }} data-testid="link-math-layer">
-            Math layer →
+            Verified math →
           </button>
           <span className="vas-dot">·</span>
           <ToolsMenu />
           <span className="vas-dot">·</span>
           <button onClick={() => navigate("/audit-trail")} className="vas-link" style={{ color: gold }} data-testid="link-audit-chain">
-            Audit chain →
+            sha256 receipts →
           </button>
           <span className="vas-dot">·</span>
           <button onClick={() => navigate("/trust")} className="vas-link" style={{ color: teal }} data-testid="link-trust">
-            Trust →
+            Trust & QA →
           </button>
           <span className="vas-dot hidden sm:inline">·</span>
           <button onClick={() => navigate("/about")} className="vas-link hidden sm:inline-block" style={{ color: "rgba(255,255,255,0.82)" }} data-testid="link-about">
-            About →
+            About Kojie →
           </button>
         </div>
       </div>
