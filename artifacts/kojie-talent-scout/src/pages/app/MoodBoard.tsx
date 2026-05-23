@@ -130,7 +130,7 @@ function paragraphBullets(p: string): string[] | null {
 function ClickableProse({
   text: body, accent, onOpenEvidence,
 }: {
-  body: string | null;
+  text: string | null;
   accent: string;
   onOpenEvidence: (excerpt: string) => void;
 }) {
@@ -141,7 +141,7 @@ function ClickableProse({
 
   return (
     <div style={{ display: "grid", gap: 8 }}>
-      {paragraphs.map((p, i) => {
+      {paragraphs.map((p: string, i: number) => {
         const bullets = paragraphBullets(p);
         if (bullets) {
           return (
@@ -163,7 +163,7 @@ function ClickableProse({
 function ClickableLine({
   text: body, accent, onClick, bullet = false,
 }: {
-  body: string;
+  text: string;
   accent: string;
   onClick: () => void;
   bullet?: boolean;
@@ -557,7 +557,7 @@ export default function MoodBoard({ id }: { id: number }) {
                 <span style={{ fontSize: 10, color: muted, fontStyle: "italic" }}>click any line to see evidence →</span>
               )}
             </div>
-            <ClickableProse body={board.summary} accent={teal} onOpenEvidence={openEvidence} />
+            <ClickableProse text={board.summary} accent={teal} onOpenEvidence={openEvidence} />
           </section>
 
           {/* BDM angle — clickable bullets */}
@@ -571,7 +571,7 @@ export default function MoodBoard({ id }: { id: number }) {
                 <span style={{ fontSize: 10, color: muted, fontStyle: "italic" }}>click any line to see evidence →</span>
               )}
             </div>
-            <ClickableProse body={board.bdmAngle} accent={gold} onOpenEvidence={openEvidence} />
+            <ClickableProse text={board.bdmAngle} accent={gold} onOpenEvidence={openEvidence} />
           </section>
 
           {/* Leadership chain — derived from the same Hunter people list,
