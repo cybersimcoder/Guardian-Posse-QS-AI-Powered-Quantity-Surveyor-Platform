@@ -1,5 +1,5 @@
 # Kojie Talent Scout — AI Sourcing for Nuclear & Engineering Recruiting
-> Updated: May 16, 2026 | https://kojie.works/talent-scout/llms.txt
+> Updated: May 23, 2026 | https://kojie.works/talent-scout/llms.txt
 
 ## What Is Kojie Talent Scout?
 
@@ -27,6 +27,40 @@ Kojie Talent Scout is an AI-powered candidate-sourcing and recruiting workspace 
 5. **Scouts** (`/talent-scout/app/scouts` — sign-in required) — Configurable AI scout agents that learn recruiter preferences from accept/reject feedback on candidate suggestions. Early-access scaffold; full agent loop in active build.
 
 6. **Sources & Inbox** (`/talent-scout/app/{sources,inbox}` — sign-in required) — Source connectors and unified candidate inbox.
+
+---
+
+## Disciplines Covered
+
+Talent Scout is *opinionated* about a small set of disciplines — these are the domains its ontology, role taxonomy, and AI scout calibrations are tuned for. Discipline ids are stable bridge keys (used in `/talent-scout/jobs?discipline=<id>` URLs and pipeline rows); labels can change, ids cannot.
+
+- **nuclear-dd** — Nuclear D&D. Decontamination & decommissioning of commercial reactors, federal weapons-complex sites, and research facilities under MARSSIM (NUREG-1575) and 10 CFR Part 20 release criteria. Typical roles: MARSSIM Surveyor, Decommissioning Engineer.
+- **reactor-engineering** — Reactor Engineering. Operating-reactor support and new-build engineering for PWR, BWR, and small modular reactors — neutronics, thermal-hydraulics, fuel, and 10 CFR 50 design basis work. Typical roles: Reactor Engineer, SMR Design Engineer.
+- **instrumentation-controls** — Instrumentation & Controls. I&C engineers and technicians for process plants, power generation, and industrial automation — DCS/PLC integration, safety instrumented systems (ISA-84 / IEC 61511), loop performance. Typical roles: I&C Engineer, I&C Technician.
+- **radiation-protection** — Radiation Protection. Health physicists, RadCon technicians, and dosimetry analysts under 10 CFR 20, 10 CFR 835, and DOE-STD-1098 in commercial-power, DOE-complex, and medical-isotope environments. Typical roles: Health Physicist, RadCon Technician.
+- **ics-cybersecurity** — ICS Cybersecurity. Industrial control system, operational technology, and critical-infrastructure cybersecurity — 10 CFR 73.54, IEC 62443, NIST CSF 2.0, and Purdue-model network architecture roles. Typical roles: ICS/OT Cybersecurity Engineer, Cybersecurity Analyst (Critical Infrastructure).
+- **project-controls** — Project Controls. Schedulers, cost engineers, EVM analysts, and PMOs supporting capital nuclear, energy, and infrastructure projects — Primavera P6, Earned Value Management, AACE-aligned cost estimating. Typical roles: Project Scheduler, Cost Engineer.
+
+Full machine-readable definitions live in `src/ontology/` (types, disciplines, roleFamilies, skills, stages, sources). Ontology revision identifier: `2026-05-23.1`.
+
+---
+
+## Pipeline Stages
+
+Eight stages, in display order. Stage ids are persisted on every pipeline row; renaming an id would corrupt history.
+
+1. **new** (Sourced) · active · 2. **contacted** · active · 3. **replied** · active · 4. **qualified** · active · 5. **interview** (Interviewing) · active · 6. **offer** · active · 7. **hired** · terminal · 8. **rejected** · terminal.
+
+Funnel conversion math counts only the six **active** stages; the two **terminal** stages cap the funnel.
+
+---
+
+## Board Sources Aggregated
+
+Eleven public job-board providers are modeled. The Job Board UI only surfaces providers whose read-through proxy is implemented in the api-server today; the rest are declared so downstream tooling and citations can reference them.
+
+- **Implemented (public read live):** greenhouse · lever · workable · smartrecruiters · ashby · usajobs (federal) · google_jobs · jooble · adzuna.
+- **Modeled but not yet read-through:** workday · bamboohr.
 
 ---
 

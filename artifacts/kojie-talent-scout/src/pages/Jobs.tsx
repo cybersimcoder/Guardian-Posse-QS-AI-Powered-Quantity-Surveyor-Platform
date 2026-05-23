@@ -27,6 +27,7 @@ import {
   parsePostingFromText, parsePostingFromFile, listScoutsForPosting,
   type PostingProposal, type ScoutForPosting,
 } from "@/lib/api";
+import { DISCIPLINES, findDiscipline, type DisciplineId } from "@/ontology";
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Public Job Board (Greenhouse / Lever / Workable / SmartRecruiters / Ashby
@@ -46,13 +47,54 @@ function readTabFromUrl(): SubTab {
   return t && TABS.includes(t) ? t : "board";
 }
 
+// `?discipline=<id>` facet filter — the six ids match the sitemap entries
+// and the ontology DISCIPLINES list. We read it from the URL (no Select
+// chrome — these are landing-page URLs surfaced in the sitemap/llms.txt
+// for SEO, cleared via the in-board "clear" chip).
+const DISCIPLINE_IDS = new Set<string>(DISCIPLINES.map((d) => d.id));
+function readDisciplineFromUrl(): DisciplineId | null {
+  if (typeof window === "undefined") return null;
+  const d = new URLSearchParams(window.location.search).get("discipline");
+  return d && DISCIPLINE_IDS.has(d) ? (d as DisciplineId) : null;
+}
+
+// Curated per-discipline regex used to filter aggregated postings on the
+// board. Kept local to Jobs.tsx (not in /ontology) because matching
+// heuristics are a UI concern — the ontology owns identity, this owns
+// recall. Patterns target distinctive titles + acronyms; we deliberately
+// avoid noisy tokens like "engineer" or "jobs".
+const DISCIPLINE_MATCHERS: Record<DisciplineId, RegExp> = {
+  "nuclear-dd": /\b(decommission|decommissioning|d\s*&\s*d|d&d|marssim|dcgl|final\s*status\s*survey|fss|radcon|deactivat\w*|hanford|savannah\s*river|oak\s*ridge|los\s*alamos|legacy\s*management|em\s*contract)\b/i,
+  "reactor-engineering": /\b(reactor\s+(engineer|engineering|design)|core\s+design|neutronics|thermal[-\s]?hydraulics?|pwr|bwr|smr|small\s+modular\s+reactor|fuel\s+(engineer|cycle)|10\s*cfr\s*50|nuclear\s+(licensing|fuel))\b/i,
+  "instrumentation-controls": /\b(i\s*&\s*c|i&c|instrumentation(\s+(and|&)\s+controls?)?|controls?\s+engineer|dcs|plc|sis|safety\s+instrumented|isa[-\s]?84|distributed\s+control\s+system|programmable\s+logic)\b/i,
+  "radiation-protection": /\b(health\s+physic\w*|radiation\s+protection|radcon|rad\s+con|dosimetry|alara|10\s*cfr\s*20|10\s*cfr\s*835|doe[-\s]?std[-\s]?1098|rp\s+technician|radiological\s+(control|engineer))\b/i,
+  "ics-cybersecurity": /\b(ics\s+(cyber|security)|ot\s+(cyber|security)|operational\s+technology|10\s*cfr\s*73\.54|iec\s*62443|critical\s+infrastructure\s+(cyber|security)|purdue\s+model|scada\s+security|industrial\s+control\s+system\s+(cyber|security))\b/i,
+  "project-controls": /\b(project\s+controls?|scheduler|primavera\s*p6|\bp6\b|earned\s+value|evm|cost\s+(engineer|estimator)|aacei?|pmo\s+(analyst|lead)|planner\s*\/?\s*scheduler)\b/i,
+};
+
+function matchesDiscipline(job: any, id: DisciplineId): boolean {
+  const hay = `${job?.title ?? ""} ${job?.department ?? ""} ${job?.companyName ?? ""} ${job?.description ?? ""}`;
+  return DISCIPLINE_MATCHERS[id].test(hay);
+}
+
 export default function Jobs() {
   const [, setLocation] = useLocation();
   const session = useSession();
   const [tab, setTabState] = useState<SubTab>(readTabFromUrl);
+  const [discipline, setDisciplineState] = useState<DisciplineId | null>(readDisciplineFromUrl);
   const [status, setStatus] = useState<{
     hunter?: { configured: boolean };
   }>({});
+  const activeDiscipline = discipline ? findDiscipline(discipline) : undefined;
+
+  const clearDiscipline = () => {
+    setDisciplineState(null);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("discipline");
+      window.history.replaceState({}, "", url.toString());
+    } catch {}
+  };
 
   // Find-people bridge: stash a prefill in sessionStorage, then route to
   // /app/finder.  Protected encodes the requested path as ?next= and
@@ -81,7 +123,10 @@ export default function Jobs() {
   };
 
   useEffect(() => {
-    const onPop = () => setTabState(readTabFromUrl());
+    const onPop = () => {
+      setTabState(readTabFromUrl());
+      setDisciplineState(readDisciplineFromUrl());
+    };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
@@ -96,10 +141,16 @@ export default function Jobs() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <SiteMeta
-        title="Job Board — Kojie Talent Scout · Greenhouse, Lever, Workable, SmartRecruiters, Ashby, Workday, BambooHR"
-        description="Aggregated public job postings from Greenhouse, Lever, Workable, SmartRecruiters, Ashby, Workday, and BambooHR — plus recruiter postings. Free to browse and apply. Click 'Find people' on any role to surface candidates in the Lead Finder (sign-in required to protect Hunter enrichment credits)."
-        path="/jobs"
-        keywords="aggregated job board, Greenhouse jobs API, Lever jobs API, Workable jobs API, SmartRecruiters jobs, Ashby jobs, Workday jobs, BambooHR jobs, nuclear engineering jobs, MARSSIM jobs, ICS cybersecurity jobs, recruiter posting platform"
+        title={activeDiscipline
+          ? `${activeDiscipline.label} Jobs — Kojie Talent Scout · Aggregated from Greenhouse, Lever, Workable, Ashby, Workday, BambooHR, USAJOBS`
+          : "Job Board — Kojie Talent Scout · Greenhouse, Lever, Workable, SmartRecruiters, Ashby, Workday, BambooHR"}
+        description={activeDiscipline
+          ? `${activeDiscipline.label} job postings aggregated from public boards (Greenhouse, Lever, Workable, SmartRecruiters, Ashby, Workday, BambooHR, USAJOBS, Google Jobs, Jooble, Adzuna). ${activeDiscipline.blurb} Free to browse and apply. Click 'Find people' on any role to surface candidates in the Lead Finder (sign-in required to protect Hunter enrichment credits).`
+          : "Aggregated public job postings from Greenhouse, Lever, Workable, SmartRecruiters, Ashby, Workday, and BambooHR — plus recruiter postings. Free to browse and apply. Click 'Find people' on any role to surface candidates in the Lead Finder (sign-in required to protect Hunter enrichment credits)."}
+        path={activeDiscipline ? `/jobs?discipline=${activeDiscipline.id}` : "/jobs"}
+        keywords={activeDiscipline
+          ? `${activeDiscipline.keywords.join(", ")}, aggregated job board, Greenhouse jobs API, Lever jobs API, Ashby jobs, Workday jobs, USAJOBS, ${activeDiscipline.label} recruiter`
+          : "aggregated job board, Greenhouse jobs API, Lever jobs API, Workable jobs API, SmartRecruiters jobs, Ashby jobs, Workday jobs, BambooHR jobs, nuclear engineering jobs, MARSSIM jobs, ICS cybersecurity jobs, recruiter posting platform"}
         jsonLd={[
           {
             "@context": "https://schema.org",
@@ -108,14 +159,20 @@ export default function Jobs() {
               { "@type": "ListItem", position: 1, name: "Kojie.works", item: "https://kojie.works/" },
               { "@type": "ListItem", position: 2, name: "Talent Scout", item: "https://kojie.works/talent-scout/" },
               { "@type": "ListItem", position: 3, name: "Jobs", item: "https://kojie.works/talent-scout/jobs" },
+              ...(activeDiscipline
+                ? [{ "@type": "ListItem", position: 4, name: `${activeDiscipline.label} Jobs`, item: `https://kojie.works/talent-scout/jobs?discipline=${activeDiscipline.id}` }]
+                : []),
             ],
           },
           {
             "@context": "https://schema.org",
             "@type": "CollectionPage",
-            name: "Aggregated Engineering & Recruiting Job Board",
-            url: "https://kojie.works/talent-scout/jobs",
-            description: "Live aggregated postings from Greenhouse, Lever, Workable, SmartRecruiters, Ashby, Workday, and BambooHR plus recruiter-published roles.",
+            name: activeDiscipline ? `${activeDiscipline.label} — Aggregated Job Board` : "Aggregated Engineering & Recruiting Job Board",
+            url: activeDiscipline ? `https://kojie.works/talent-scout/jobs?discipline=${activeDiscipline.id}` : "https://kojie.works/talent-scout/jobs",
+            description: activeDiscipline
+              ? `${activeDiscipline.label} postings aggregated from public board APIs. ${activeDiscipline.blurb}`
+              : "Live aggregated postings from Greenhouse, Lever, Workable, SmartRecruiters, Ashby, Workday, and BambooHR plus recruiter-published roles.",
+            ...(activeDiscipline ? { about: { "@type": "DefinedTerm", name: activeDiscipline.label, description: activeDiscipline.blurb, termCode: activeDiscipline.occupationalCategory } } : {}),
             isPartOf: { "@id": "https://kojie.works/talent-scout/#website" },
           },
         ]}
@@ -177,14 +234,39 @@ export default function Jobs() {
               <span>Jobs · Public Board</span>
             </div>
             <h1 className="text-4xl md:text-5xl font-display font-bold leading-tight mb-3">
-              Job Board.{" "}
-              <em className="gold-text not-italic md:italic">Aggregate, post, and route candidates.</em>
+              {activeDiscipline ? (
+                <>
+                  {activeDiscipline.label} jobs.{" "}
+                  <em className="gold-text not-italic md:italic">Aggregated and audited.</em>
+                </>
+              ) : (
+                <>
+                  Job Board.{" "}
+                  <em className="gold-text not-italic md:italic">Aggregate, post, and route candidates.</em>
+                </>
+              )}
             </h1>
             <p className="text-base text-muted-foreground leading-relaxed max-w-3xl">
-              Aggregated listings from public board APIs (Greenhouse, Lever, Workable, SmartRecruiters,
-              Ashby, Workday, BambooHR) plus your own postings. Click <span className="text-foreground font-medium">Find people</span> on any
+              {activeDiscipline
+                ? activeDiscipline.blurb
+                : "Aggregated listings from public board APIs (Greenhouse, Lever, Workable, SmartRecruiters, Ashby, Workday, BambooHR) plus your own postings."}
+              {" "}Click <span className="text-foreground font-medium">Find people</span> on any
               job to open the Lead Finder and Pipeline (sign-in required — protects Hunter enrichment credits).
             </p>
+            {activeDiscipline && (
+              <div className="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-gold/40 bg-gold/10 text-xs font-mono">
+                <span className="gold-text uppercase tracking-wider">Discipline filter</span>
+                <span className="text-foreground/80">{activeDiscipline.label}</span>
+                <button
+                  type="button"
+                  onClick={clearDiscipline}
+                  className="ml-1 text-muted-foreground hover:text-foreground transition-colors"
+                  title="Clear discipline filter"
+                >
+                  clear ×
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Domain ontology callout — same typed model that powers Scouts,
@@ -248,7 +330,7 @@ export default function Jobs() {
             </TabsList>
 
             <TabsContent value="board" className="mt-0">
-              <JobBoardTab onFindPeople={sendToLeadFinder} />
+              <JobBoardTab onFindPeople={sendToLeadFinder} discipline={discipline} />
             </TabsContent>
             <TabsContent value="postings" className="mt-0">
               <MyPostingsTab />
@@ -292,7 +374,7 @@ function StatusPill({ name, ok, openApi }: { name: string; ok: boolean; openApi?
 // ── JOB BOARD TAB ──────────────────────────────────────────────────────────
 type Source = "greenhouse" | "lever" | "workable" | "smartrecruiters" | "ashby" | "workday" | "bamboohr" | "usajobs" | "google_jobs" | "jooble" | "adzuna";
 
-function JobBoardTab({ onFindPeople }: { onFindPeople: (job: any) => void }) {
+function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) => void; discipline: DisciplineId | null }) {
   const [aggJobs, setAggJobs] = useState<any[]>([]);
   const [ownJobs, setOwnJobs] = useState<any[]>([]);
   const [source, setSource] = useState<Source>("greenhouse");
@@ -357,16 +439,25 @@ function JobBoardTab({ onFindPeople }: { onFindPeople: (job: any) => void }) {
         `${j.title} ${j.companyName ?? ""} ${j.location ?? ""}`.toLowerCase().includes(filter.toLowerCase()))
     : allJobs;
 
+  // Discipline facet — strict narrowing by curated regex (DISCIPLINE_MATCHERS).
+  // Applied AFTER the user's text filter so both compose. When no postings
+  // match the discipline yet (empty board / nothing pulled), we still
+  // narrow to [] — the empty-state copy below explains how to pull from
+  // a board, which is exactly what we want googlebot to see on a facet URL.
+  const disciplineFiltered = discipline
+    ? textFiltered.filter((j) => matchesDiscipline(j, discipline))
+    : textFiltered;
+
   // When a specific location is picked, hoist matching rows to the top
   // (stable order within each group) so the user sees relevant postings
   // first without losing visibility of the rest of the board.
   const filtered = locationFilter === "__all"
-    ? textFiltered
+    ? disciplineFiltered
     : (() => {
         const want = locationFilter.toLowerCase();
-        const match: typeof textFiltered = [];
-        const rest: typeof textFiltered = [];
-        for (const j of textFiltered) {
+        const match: typeof disciplineFiltered = [];
+        const rest: typeof disciplineFiltered = [];
+        for (const j of disciplineFiltered) {
           if (String(j.location ?? "").toLowerCase().includes(want)) match.push(j);
           else rest.push(j);
         }

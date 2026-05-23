@@ -4,45 +4,88 @@
   <!-- ── Public pages ───────────────────────────────────────────── -->
   <url>
     <loc>https://kojie.works/talent-scout/</loc>
-    <lastmod>2026-05-16</lastmod>
+    <lastmod>2026-05-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://kojie.works/talent-scout/jobs</loc>
-    <lastmod>2026-05-16</lastmod>
+    <lastmod>2026-05-23</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
     <loc>https://kojie.works/talent-scout/jobs?tab=board</loc>
-    <lastmod>2026-05-16</lastmod>
+    <lastmod>2026-05-23</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://kojie.works/talent-scout/jobs?tab=postings</loc>
-    <lastmod>2026-05-16</lastmod>
+    <lastmod>2026-05-23</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://kojie.works/talent-scout/auth</loc>
-    <lastmod>2026-05-16</lastmod>
+    <lastmod>2026-05-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
+  </url>
+
+  <!-- ── Discipline facets — ontology-driven (src/ontology/disciplines.ts) ───
+       These URLs let crawlers reach the discipline-filtered Jobs view
+       without depending on client-side JS to discover the filter. The
+       Jobs page must accept ?discipline=<id> for these to resolve to
+       useful content (otherwise it 200s and shows all jobs, which is
+       still acceptable — no soft-404). -->
+  <url>
+    <loc>https://kojie.works/talent-scout/jobs?discipline=nuclear-dd</loc>
+    <lastmod>2026-05-23</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/talent-scout/jobs?discipline=reactor-engineering</loc>
+    <lastmod>2026-05-23</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/talent-scout/jobs?discipline=instrumentation-controls</loc>
+    <lastmod>2026-05-23</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/talent-scout/jobs?discipline=radiation-protection</loc>
+    <lastmod>2026-05-23</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/talent-scout/jobs?discipline=ics-cybersecurity</loc>
+    <lastmod>2026-05-23</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/talent-scout/jobs?discipline=project-controls</loc>
+    <lastmod>2026-05-23</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
   </url>
 
   <!-- ── Cross-platform discovery ───────────────────────────────── -->
   <url>
     <loc>https://kojie.works/</loc>
-    <lastmod>2026-05-16</lastmod>
+    <lastmod>2026-05-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://kojie.works/kojie-tools/</loc>
-    <lastmod>2026-05-16</lastmod>
+    <lastmod>2026-05-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>

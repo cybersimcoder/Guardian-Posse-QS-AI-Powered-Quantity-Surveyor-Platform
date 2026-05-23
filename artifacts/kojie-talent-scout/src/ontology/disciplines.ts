@@ -1,0 +1,97 @@
+import type { Discipline } from "./types";
+
+// The disciplines Talent Scout is *opinionated* about. These show up in
+// the marketing copy, the sitemap (one URL per discipline filter), the
+// llms.txt "What we cover" section, and the per-page JSON-LD
+// `occupationalCategory`. Order is the order they appear in any UI that
+// renders the full list.
+export const DISCIPLINES: readonly Discipline[] = [
+  {
+    id: "nuclear-dd",
+    label: "Nuclear D&D",
+    blurb:
+      "Decontamination & decommissioning of commercial reactors, federal weapons-complex sites, and research facilities under MARSSIM and 10 CFR Part 20 release criteria.",
+    occupationalCategory: "19-2042 — Nuclear Engineers / Health Physicists",
+    keywords: [
+      "MARSSIM surveyor jobs",
+      "nuclear decommissioning recruiter",
+      "DOE EM contractor hiring",
+      "FSS final status survey",
+      "DCGL release criteria",
+    ],
+  },
+  {
+    id: "reactor-engineering",
+    label: "Reactor Engineering",
+    blurb:
+      "Operating-reactor support and new-build engineering for PWR, BWR, and small modular reactors — neutronics, thermal-hydraulics, fuel, and 10 CFR 50 design basis work.",
+    occupationalCategory: "17-2161 — Nuclear Engineers",
+    keywords: [
+      "reactor engineer jobs",
+      "core design engineer",
+      "SMR engineering hiring",
+      "nuclear fuel engineer",
+      "10 CFR 50 design basis",
+    ],
+  },
+  {
+    id: "instrumentation-controls",
+    label: "Instrumentation & Controls",
+    blurb:
+      "I&C engineers and technicians for process plants, power generation, and industrial automation — DCS/PLC integration, safety instrumented systems, and loop performance.",
+    occupationalCategory: "17-2070 — Electrical & Electronics Engineers",
+    keywords: [
+      "I&C engineer jobs",
+      "instrumentation technician",
+      "DCS PLC integrator",
+      "safety instrumented systems",
+      "ISA-84 SIS engineer",
+    ],
+  },
+  {
+    id: "radiation-protection",
+    label: "Radiation Protection",
+    blurb:
+      "Health physicists, RadCon technicians, and dosimetry analysts working under 10 CFR 20, 10 CFR 835, and DOE-STD-1098 in commercial-power, DOE-complex, and medical-isotope environments.",
+    occupationalCategory: "19-1042 — Medical Scientists / 19-2042 Health Physicists",
+    keywords: [
+      "health physicist jobs",
+      "radiation protection technician",
+      "10 CFR 20 jobs",
+      "dosimetry analyst",
+      "ALARA engineer",
+    ],
+  },
+  {
+    id: "ics-cybersecurity",
+    label: "ICS Cybersecurity",
+    blurb:
+      "Industrial control system, operational technology, and critical-infrastructure cybersecurity — 10 CFR 73.54, IEC 62443, NIST CSF 2.0, and Purdue-model network architecture roles.",
+    occupationalCategory: "15-1212 — Information Security Analysts",
+    keywords: [
+      "ICS cybersecurity engineer",
+      "OT cybersecurity jobs",
+      "10 CFR 73.54 hiring",
+      "IEC 62443 engineer",
+      "critical infrastructure cyber",
+    ],
+  },
+  {
+    id: "project-controls",
+    label: "Project Controls",
+    blurb:
+      "Schedulers, cost engineers, EVM analysts, and PMOs supporting capital nuclear, energy, and infrastructure projects — Primavera P6, Earned Value Management, and AACE-aligned cost estimating.",
+    occupationalCategory: "13-1082 — Project Management Specialists",
+    keywords: [
+      "project controls jobs",
+      "scheduler P6",
+      "EVM analyst",
+      "cost engineer AACE",
+      "PMO analyst nuclear",
+    ],
+  },
+];
+
+export function findDiscipline(id: string): Discipline | undefined {
+  return DISCIPLINES.find((d) => d.id === id);
+}

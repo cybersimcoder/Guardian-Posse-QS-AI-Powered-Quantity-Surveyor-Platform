@@ -360,6 +360,30 @@ uri = "file://artifacts/kojie-tools/public/opengraph.png"
 type = "image"
 title = "kojie-tools-og-v2"
 
+[[generated]]
+id = "-2BqaHWd4t3cXUhpz7Ule"
+uri = "file://attached_assets/generated_images/a_flat_high_contrast_0924.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "dHQNcU-fG1fUu96ultsZs"
+uri = "file://attached_assets/og_card_v2.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "CDeP446pxmaKdYujTCyg6"
+uri = "file://attached_assets/og_card_v3.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "iVa1cBKpGkd0x4Cju5eci"
+uri = "file://attached_assets/og_card_v4.png"
+type = "image"
+title = "generated_image"
+
 [[outputs]]
 id = "4ZbGlFAvrDV0xRBmd7ig8"
 uri = "file://exports/linkedin-post.md"
