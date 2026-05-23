@@ -14,7 +14,12 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
 import { recruiterCallsTable, recruitingContactsTable } from "@workspace/db";
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, desc, sql, and, isNull } from "drizzle-orm";
+
+// Sentinel persisted to recruiter_calls.transcript when Twilio reports
+// TranscriptionStatus=failed. Centralized so the write site and the
+// "can-be-replaced-by-late-success" compare site never drift apart.
+const TRANSCRIPT_FAILED_MARKER = "[transcription failed]";
 import {
   getTwilioClient,
   getTwilioFromNumber,
@@ -629,25 +634,46 @@ router.post("/voice/twiml/transcription/:id", async (req, res) => {
     const status = String(body.TranscriptionStatus || "").toLowerCase();
     const text = String(body.TranscriptionText || "").trim();
     if (status === "completed" && text) {
-      await db.update(recruiterCallsTable)
+      // Conditional update — only set transcript if it's still NULL or
+      // still showing the failure marker. Twilio retries transcription
+      // callbacks (network flake, 5xx, queue replay) so an unconditional
+      // UPDATE would cause analyzeCall and the Zapier webhook to fire
+      // multiple times for the same call. The `OR transcript =
+      // '[transcription failed]'` clause lets a late `completed` callback
+      // recover after an earlier `failed` poisoned the row with the
+      // marker. `.returning()` makes the first WINNING delivery the only
+      // one that fires side-effects; subsequent duplicates skip straight
+      // to the 204 ack.
+      const updated = await db.update(recruiterCallsTable)
         .set({ transcript: text })
-        .where(eq(recruiterCallsTable.id, id));
-      // Fire-and-forget — Twilio doesn't care if analysis takes 10s.
-      void analyzeCall(id).catch((err) =>
-        console.error("[voice] analyzeCall failed for id=", id, err?.message),
-      );
-      // Independent fire-and-forget: ship the transcript + caller metadata
-      // to the configured Zapier Catch Hook so a downstream Zap can drop
-      // it into Google Drive. No-op when ZAPIER_TRANSCRIPT_WEBHOOK_URL is
-      // unset. Runs in parallel with analyzeCall so a slow LLM never
-      // delays the Drive copy.
-      void fireTranscriptToZapier(id);
+        .where(and(
+          eq(recruiterCallsTable.id, id),
+          sql`(${recruiterCallsTable.transcript} IS NULL OR ${recruiterCallsTable.transcript} = ${TRANSCRIPT_FAILED_MARKER})`,
+        ))
+        .returning({ id: recruiterCallsTable.id });
+      if (updated.length > 0) {
+        // Fire-and-forget — Twilio doesn't care if analysis takes 10s.
+        void analyzeCall(id).catch((err) =>
+          console.error("[voice] analyzeCall failed for id=", id, err?.message),
+        );
+        // Independent fire-and-forget: ship the transcript + caller metadata
+        // to the configured Zapier Catch Hook so a downstream Zap can drop
+        // it into Google Drive. No-op when ZAPIER_TRANSCRIPT_WEBHOOK_URL is
+        // unset. Runs in parallel with analyzeCall so a slow LLM never
+        // delays the Drive copy.
+        void fireTranscriptToZapier(id);
+      }
     } else if (status === "failed") {
       // Persist a marker so the UI can show "transcription failed" rather
-      // than spinning forever on "awaiting transcript".
+      // than spinning forever on "awaiting transcript". Conditional on
+      // `transcript IS NULL` so a late `failed` retry (after an earlier
+      // `completed` already won) can NEVER overwrite a valid transcript.
       await db.update(recruiterCallsTable)
-        .set({ transcript: "[transcription failed]" })
-        .where(eq(recruiterCallsTable.id, id));
+        .set({ transcript: TRANSCRIPT_FAILED_MARKER })
+        .where(and(
+          eq(recruiterCallsTable.id, id),
+          isNull(recruiterCallsTable.transcript),
+        ));
     }
     res.status(204).end();
   } catch (err: any) {

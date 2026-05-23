@@ -68,15 +68,35 @@ export interface TranscriptWebhookPayload {
   };
 }
 
+// Windows reserved device basenames — these are unusable as filenames even
+// with an extension (e.g. "CON.txt" still resolves to the console device).
+// Drive happily stores them in the cloud, but the moment a user with Drive
+// for Desktop syncs the folder to a Windows machine the file becomes
+// unopenable. Suffix with an underscore if we ever hit one.
+const WIN_RESERVED = new Set([
+  "CON", "PRN", "AUX", "NUL",
+  "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+  "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+]);
+
 // Filesystem-safe title. Drops anything that's awkward in Drive search or
 // Windows file explorer (Drive users sync to local disks). Keeps spaces.
 function sanitiseTitle(raw: string): string {
-  return raw
-    .replace(/[\\/:*?"<>|]/g, " ")   // illegal in Windows filenames
-    .replace(/[\u0000-\u001f]/g, "") // control chars
+  let s = raw
+    .replace(/[\\/:*?"<>|]/g, " ")      // illegal in Windows filenames
+    .replace(/[\u0000-\u001f\u007f-\u009f]/g, "") // C0 + DEL + C1 control chars
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, 180);                  // Drive's title cap is generous; ours is conservative
+    .slice(0, 180);                     // Drive's title cap is generous; ours is conservative
+  // Trailing dots/spaces are silently stripped by Windows Explorer, which
+  // breaks Drive sync's round-trip ("Alice ." → "Alice" on download).
+  s = s.replace(/[.\s]+$/, "");
+  if (!s) return "call";
+  // Guard reserved device basenames (CON, PRN, COM1, …). Compare on the
+  // bare leading word, case-insensitive.
+  const lead = s.split(/[\s.]/, 1)[0]?.toUpperCase() ?? "";
+  if (WIN_RESERVED.has(lead)) s = "_" + s;
+  return s;
 }
 
 function buildTitle(opts: {
@@ -104,11 +124,19 @@ function buildTitle(opts: {
 export async function fireTranscriptToZapier(callId: number): Promise<boolean> {
   const url = (process.env[ENV_KEY] ?? "").trim();
   if (!url) return false;                          // feature disabled
-  if (!/^https:\/\/hooks\.zapier\.com\//i.test(url)) {
-    // Refuse to POST a transcript anywhere other than Zapier's hook host.
-    // Prevents an accidental misconfiguration from leaking candidate PII
-    // to a random URL.
-    console.warn(`[zapier-hook] ${ENV_KEY} is not a hooks.zapier.com URL — refusing to send`);
+  // Refuse to POST a transcript anywhere other than Zapier's hook host.
+  // Parse the URL properly rather than regex-matching so we can't be
+  // fooled by userinfo tricks (https://hooks.zapier.com@evil.example/…)
+  // or unusual schemes. Hostname must equal "hooks.zapier.com" exactly.
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    console.warn(`[zapier-hook] ${ENV_KEY} is not a valid URL — refusing to send`);
+    return false;
+  }
+  if (parsed.protocol !== "https:" || parsed.hostname.toLowerCase() !== "hooks.zapier.com") {
+    console.warn(`[zapier-hook] ${ENV_KEY} is not an https://hooks.zapier.com URL — refusing to send`);
     return false;
   }
 
@@ -201,6 +229,7 @@ export async function fireTranscriptToZapier(callId: number): Promise<boolean> {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
         signal: ac.signal,
+        redirect: "error", // hooks.zapier.com never 3xx-redirects; treat one as host hijack
       });
       if (!resp.ok) {
         console.warn(`[zapier-hook] call id=${callId} → HTTP ${resp.status}`);
