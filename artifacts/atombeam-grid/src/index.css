@@ -52,32 +52,32 @@
 
 /* Base Theme - Force Dark Mode aesthetic as default */
 :root, .dark {
-  --background: 240 10% 4%; /* Very dark slate */
+  --background: 204 24% 4%; /* Mood-board green-tinted near-black (#080b0d) */
   --foreground: 0 0% 98%;
 
-  --border: 240 10% 12%;
-  --input: 240 10% 12%;
+  --border: 175 15% 12%;
+  --input: 175 15% 12%;
   --ring: 75 100% 50%; /* Volt accent */
 
-  --card: 240 10% 6%;
+  --card: 200 19% 7%; /* #0f1316 mood-board card */
   --card-foreground: 0 0% 98%;
-  --card-border: 240 10% 15%;
+  --card-border: 175 15% 15%;
 
-  --popover: 240 10% 6%;
+  --popover: 200 19% 7%;
   --popover-foreground: 0 0% 98%;
-  --popover-border: 240 10% 15%;
+  --popover-border: 175 15% 15%;
 
   --primary: 75 100% 50%; /* Volt */
-  --primary-foreground: 240 10% 4%;
+  --primary-foreground: 204 24% 4%;
 
-  --secondary: 240 10% 12%;
+  --secondary: 175 15% 12%;
   --secondary-foreground: 0 0% 98%;
 
-  --muted: 240 10% 12%;
-  --muted-foreground: 240 5% 65%;
+  --muted: 175 15% 12%;
+  --muted-foreground: 180 8% 65%;
 
   --accent: 75 100% 50%;
-  --accent-foreground: 240 10% 4%;
+  --accent-foreground: 204 24% 4%;
 
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 98%;
