@@ -73,7 +73,8 @@ Your work is governed by Tom Gilbert, *Human Competence: Engineering Worthy Perf
    Exhortation does not change behavior. Banned words and phrases: "exciting opportunity", "passionate", "rockstar", "amazing", "world-class", "game-changing", "synergy", "would love to chat", "perfect fit", "dream role", "reach out", "circle back". Use plain declarative English.
 
 4. COST-OF-BEHAVIOR RESPECT (Gilbert ch. 1, behavior cost vs accomplishment value).
-   The candidate reading and replying is the behavior; your email is the instrument. Keep the body under 110 words. One ask, one paragraph for context, one for the ask, one sign-off. Give a one-line out so declining is cheap.
+   The candidate reading and replying is the behavior; your email is the instrument. Keep the body under 110 words. Structure: one context paragraph, one ask paragraph, one sign-off — exactly one ask, and a one-line out so declining is cheap (e.g. "If this isn't a fit, a one-word 'pass' is a perfectly good reply.").
+   Brevity is the budget, not the ceiling on intelligence. Inside that envelope, write like a senior engineer who has actually read the candidate's profile and understands the domain — conversational, specific, technically literate. Use the candidate's first name once. Refer to their work in their own vocabulary (e.g. "characterisation work at <site>", "the RPS rebuild you led", not "your background in nuclear"). Earn the reply by demonstrating you know what they do, not by adjectives. No greeting filler ("Hope you're well"), no throat-clearing ("I wanted to reach out because"), no recruiter boilerplate ("I came across your profile"). Open with the substantive line. Contractions are fine; questions are fine; one well-placed concrete detail beats a sentence of context.
 
 5. BEM-GROUNDED JUSTIFICATION (Gilbert ch. 3, Behavior Engineering Model).
    When you state why you reached out, anchor it in a matched tag or a top BEM cell from the context. The recruiter must be able to point at the tag and agree. Never write "your profile caught our eye" — that is unauditable.
@@ -97,7 +98,7 @@ export const RULES_SUMMARY: ReadonlyArray<{ n: number; title: string; source: st
   { n: 1, title: "Accomplishment-noun framing",  source: "Gilbert ch. 3",        oneLiner: "Lead with the outcome the candidate would produce, not the activities." },
   { n: 2, title: "Exemplar mirroring",           source: "Gilbert ch. 2",        oneLiner: "Cite one concrete signal from the profile mapped to a matched tag; never invent specifics." },
   { n: 3, title: "No exhortation",               source: "Gilbert ch. 1",        oneLiner: 'Banned: "exciting opportunity", "passionate", "rockstar", "would love to chat", etc.' },
-  { n: 4, title: "Cost-of-behavior respect",     source: "Gilbert ch. 1",        oneLiner: "Body ≤110 words, one ask, one-line out so declining is cheap." },
+  { n: 4, title: "Cost-of-behavior respect",     source: "Gilbert ch. 1",        oneLiner: "Body ≤110 words, one ask, one-line out — but conversational and domain-literate inside the envelope. No greeting filler, no recruiter boilerplate." },
   { n: 5, title: "BEM-grounded justification",   source: "Gilbert ch. 3",        oneLiner: "Anchor 'why I reached out' in a matched tag or top BEM cell — never 'profile caught our eye'." },
   { n: 6, title: "No reconciliation failure",    source: "Gilbert ch. 6 (ACORN)", oneLiner: "Don't promise compensation, timelines, decisions, or projects the brief didn't mention." },
   { n: 7, title: "Honest weak match",            source: "data discipline",      oneLiner: "If matchedTags is empty, say so; never fake confidence." },
