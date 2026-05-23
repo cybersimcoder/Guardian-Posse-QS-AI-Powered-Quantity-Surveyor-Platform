@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
+import { findNuclide } from "@/ontology";
 
 // ── Volumetric Release screening levels (pCi/g) ───────────────────────────────
 // Source: DOE-STD-5400.5 / facility-specific RCA / MARSSIM approach
@@ -34,110 +35,77 @@ interface VolNuclide {
   note: string;
 }
 
-const VOLUMETRIC_NUCLIDES: VolNuclide[] = [
-  { id: "Am-241",    label: "Am-241",    screeningLevel: 3,  unit: "pCi/g", note: "TRU alpha — DOE-STD-5400.5 Table 5.1 Class 3 (unrestricted release criterion)" },
-  { id: "Np-237",    label: "Np-237",    screeningLevel: 30, unit: "pCi/g", note: "Long-lived transuranic — 30 pCi/g screening level per facility RCA" },
-  { id: "Pu-238",    label: "Pu-238",    screeningLevel: 3,  unit: "pCi/g", note: "TRU alpha — 3 pCi/g per DOE-STD-5400.5 Class 3" },
-  { id: "Pu-239/240",label: "Pu-239/240",screeningLevel: 3,  unit: "pCi/g", note: "TRU alpha — combined Pu-239/Pu-240 per alpha spec; 3 pCi/g per Class 3" },
-  { id: "Th-228",    label: "Th-228",    screeningLevel: 3,  unit: "pCi/g", note: "Natural series Th alpha — 3 pCi/g screening level" },
-  { id: "Th-230",    label: "Th-230",    screeningLevel: 3,  unit: "pCi/g", note: "Natural series Th alpha — 3 pCi/g screening level" },
-  { id: "Th-232",    label: "Th-232",    screeningLevel: 3,  unit: "pCi/g", note: "Natural series Th alpha — 3 pCi/g screening level" },
-  { id: "Tc-99",     label: "Tc-99",     screeningLevel: 30, unit: "pCi/g", note: "Beta emitter — 30 pCi/g per facility volumetric screening criteria" },
-  { id: "U-233/234", label: "U-233/234", screeningLevel: 30, unit: "pCi/g", note: "Combined U-233/U-234 by alpha spec — 30 pCi/g beta/gamma tier" },
-  { id: "U-235",     label: "U-235",     screeningLevel: 30, unit: "pCi/g", note: "Depleted/natural uranium beta/gamma component — 30 pCi/g screening" },
-  { id: "U-238",     label: "U-238",     screeningLevel: 30, unit: "pCi/g", note: "Natural/depleted uranium — 30 pCi/g beta/gamma screening level" },
-];
+// ── Wiring: pull nuclide rows from the central ontology ─────────────────────
+// All four arrays below were previously hard-coded duplicates of constants
+// in DcglCalculator, DacCalculator, etc. They are now derived from
+// `@/ontology` so a single edit to NUCLIDES propagates to every calculator.
+// Display order and any non-ontology entries (e.g. "C-14m" activated metal,
+// "Pu-239/240" / "U-233/234" combined alpha-spec rows) are preserved
+// locally to keep the UI behaviour identical.
 
-// ── MARSSIM DCGL_W reference values (dpm/100cm²) ────────────────────────────
-const MARSSIM_NUCLIDES = [
-  { id: "C-14",   label: "C-14",   dcglW: 5000,  unit: "dpm/100cm²" },
-  { id: "H-3",    label: "H-3",    dcglW: 15000, unit: "dpm/100cm²" },
-  { id: "Co-60",  label: "Co-60",  dcglW: 3700,  unit: "dpm/100cm²" },
-  { id: "Cs-137", label: "Cs-137", dcglW: 8300,  unit: "dpm/100cm²" },
-  { id: "Sr-90",  label: "Sr-90",  dcglW: 4200,  unit: "dpm/100cm²" },
-  { id: "Tc-99",  label: "Tc-99",  dcglW: 1100,  unit: "dpm/100cm²" },
-  { id: "Ni-63",  label: "Ni-63",  dcglW: 18000, unit: "dpm/100cm²" },
-  { id: "Fe-55",  label: "Fe-55",  dcglW: 50000, unit: "dpm/100cm²" },
-  { id: "Mn-54",  label: "Mn-54",  dcglW: 4000,  unit: "dpm/100cm²" },
-  { id: "Eu-152", label: "Eu-152", dcglW: 2000,  unit: "dpm/100cm²" },
-  { id: "Eu-154", label: "Eu-154", dcglW: 1000,  unit: "dpm/100cm²" },
-  { id: "I-129",  label: "I-129",  dcglW: 30,    unit: "dpm/100cm²" },
-  { id: "Ra-226", label: "Ra-226", dcglW: 1,     unit: "dpm/100cm²" },
-  { id: "Th-232", label: "Th-232", dcglW: 1,     unit: "dpm/100cm²" },
-  { id: "U-238",  label: "U-238",  dcglW: 15,    unit: "dpm/100cm²" },
-  { id: "U-235",  label: "U-235",  dcglW: 31,    unit: "dpm/100cm²" },
-  { id: "Pu-239", label: "Pu-239", dcglW: 3,     unit: "dpm/100cm²" },
-  { id: "Pu-240", label: "Pu-240", dcglW: 3,     unit: "dpm/100cm²" },
-  { id: "Am-241", label: "Am-241", dcglW: 1,     unit: "dpm/100cm²" },
-];
+const ORDER_VOLUMETRIC = ["Am-241","Np-237","Pu-238","Pu-239/240","Th-228","Th-230","Th-232","Tc-99","U-233/234","U-235","U-238"];
+const VOL_OVERRIDES: Record<string, { screeningLevel: number; note: string }> = {
+  "Am-241":     { screeningLevel: 3,  note: "TRU alpha — DOE-STD-5400.5 Table 5.1 Class 3 (unrestricted release criterion)" },
+  "Np-237":     { screeningLevel: 30, note: "Long-lived transuranic — 30 pCi/g screening level per facility RCA" },
+  "Pu-238":     { screeningLevel: 3,  note: "TRU alpha — 3 pCi/g per DOE-STD-5400.5 Class 3" },
+  "Pu-239/240": { screeningLevel: 3,  note: "TRU alpha — combined Pu-239/Pu-240 per alpha spec; 3 pCi/g per Class 3" },
+  "Th-228":     { screeningLevel: 3,  note: "Natural series Th alpha — 3 pCi/g screening level" },
+  "Th-230":     { screeningLevel: 3,  note: "Natural series Th alpha — 3 pCi/g screening level" },
+  "Th-232":     { screeningLevel: 3,  note: "Natural series Th alpha — 3 pCi/g screening level" },
+  "Tc-99":      { screeningLevel: 30, note: "Beta emitter — 30 pCi/g per facility volumetric screening criteria" },
+  "U-233/234":  { screeningLevel: 30, note: "Combined U-233/U-234 by alpha spec — 30 pCi/g beta/gamma tier" },
+  "U-235":      { screeningLevel: 30, note: "Depleted/natural uranium beta/gamma component — 30 pCi/g screening" },
+  "U-238":      { screeningLevel: 30, note: "Natural/depleted uranium — 30 pCi/g beta/gamma screening level" },
+};
+const VOLUMETRIC_NUCLIDES: VolNuclide[] = ORDER_VOLUMETRIC.map((id) => ({
+  id, label: id, unit: "pCi/g", ...VOL_OVERRIDES[id],
+}));
 
-// ── 10 CFR 61.55 waste classification limits (Ci/m³) ─────────────────────────
+// MARSSIM DCGL_W list (dpm/100cm²) — preserves original display order.
+const MARSSIM_ORDER = ["C-14","H-3","Co-60","Cs-137","Sr-90","Tc-99","Ni-63","Fe-55","Mn-54","Eu-152","Eu-154","I-129","Ra-226","Th-232","U-238","U-235","Pu-239","Pu-240","Am-241"];
+const MARSSIM_NUCLIDES = MARSSIM_ORDER
+  .map((id) => findNuclide(id))
+  .filter((n): n is NonNullable<typeof n> => !!n && typeof n.dcglW_dpm_100cm2 === "number")
+  .map((n) => ({ id: n.id, label: n.id, dcglW: n.dcglW_dpm_100cm2!, unit: "dpm/100cm²" as const }));
+
+// 10 CFR 61.55 waste classification (Ci/m³).
 interface WCNuclide {
   id: string; label: string; table: 1 | 2;
   classA?: number; classB?: number; classC?: number;
   isTRU?: boolean; note?: string;
 }
+// "C-14m" (C-14 in activated metal, Table 1 Class C = 8 Ci/m³) is a
+// separate 61.55 row from the Table 2 "C-14" entry — kept local because
+// it is not a distinct nuclide in the ontology.
+const WC_LOCAL_NOTES: Record<string, string> = {
+  "H-3":  "Table 2. H-3 has only a Class A limit.",
+  "C-14": "Table 2. C-14 not in activated metal.",
+};
+const WC_ORDER_TABLE2 = ["H-3","C-14","Mn-54","Fe-55","Co-58","Co-60","Ni-63","Sr-90","Cs-137"];
+const WC_ORDER_TABLE1 = ["Ni-59","Nb-94","Tc-99","I-129","Ra-226","Ra-228","Th-230","Th-232","U-234","U-235","U-238","Pu-241","Pu-238","Pu-239","Pu-240","Am-241","Am-243","Cm-244","Np-237"];
+const wcFromOntology = (id: string): WCNuclide | null => {
+  const n = findNuclide(id);
+  if (!n || n.wasteTable === undefined) return null;
+  return {
+    id: n.id, label: n.id, table: n.wasteTable,
+    classA: n.classA_Ci_m3, classB: n.classB_Ci_m3, classC: n.classC_Ci_m3,
+    isTRU: n.isTRU, note: WC_LOCAL_NOTES[n.id],
+  };
+};
 const WC_NUCLIDES: WCNuclide[] = [
-  { id: "H-3",    label: "H-3",    table: 2, classA: 40,     note: "Table 2. H-3 has only a Class A limit." },
-  { id: "C-14",   label: "C-14",   table: 2, classA: 8,      note: "Table 2. C-14 not in activated metal." },
-  { id: "Mn-54",  label: "Mn-54",  table: 2, classA: 1 },
-  { id: "Fe-55",  label: "Fe-55",  table: 2, classA: 1000 },
-  { id: "Co-58",  label: "Co-58",  table: 2, classA: 1 },
-  { id: "Co-60",  label: "Co-60",  table: 2, classA: 700 },
-  { id: "Ni-63",  label: "Ni-63",  table: 2, classA: 3.5,    classB: 70,  classC: 700 },
-  { id: "Sr-90",  label: "Sr-90",  table: 2, classA: 0.04,   classB: 150, classC: 7000 },
-  { id: "Cs-137", label: "Cs-137", table: 2, classA: 1,      classB: 44,  classC: 4600 },
-  { id: "C-14m",  label: "C-14 (activated metal)", table: 1, classC: 8 },
-  { id: "Ni-59",  label: "Ni-59",  table: 1, classC: 220 },
-  { id: "Nb-94",  label: "Nb-94",  table: 1, classC: 0.02 },
-  { id: "Tc-99",  label: "Tc-99",  table: 1, classC: 0.3 },
-  { id: "I-129",  label: "I-129",  table: 1, classC: 0.008 },
-  { id: "Ra-226", label: "Ra-226", table: 1, classC: 0.1 },
-  { id: "Ra-228", label: "Ra-228", table: 1, classC: 0.2 },
-  { id: "Th-230", label: "Th-230", table: 1, classC: 4 },
-  { id: "Th-232", label: "Th-232", table: 1, classC: 0.1 },
-  { id: "U-234",  label: "U-234",  table: 1, classC: 0.1 },
-  { id: "U-235",  label: "U-235",  table: 1, classC: 0.1 },
-  { id: "U-238",  label: "U-238",  table: 1, classC: 0.1 },
-  { id: "Pu-241", label: "Pu-241", table: 1, classC: 3500,  isTRU: true },
-  { id: "Pu-238", label: "Pu-238", table: 1, isTRU: true },
-  { id: "Pu-239", label: "Pu-239", table: 1, isTRU: true },
-  { id: "Pu-240", label: "Pu-240", table: 1, isTRU: true },
-  { id: "Am-241", label: "Am-241", table: 1, isTRU: true },
-  { id: "Am-243", label: "Am-243", table: 1, isTRU: true },
-  { id: "Cm-244", label: "Cm-244", table: 1, isTRU: true },
-  { id: "Np-237", label: "Np-237", table: 1, isTRU: true },
+  ...WC_ORDER_TABLE2.map(wcFromOntology).filter((x): x is WCNuclide => !!x),
+  { id: "C-14m", label: "C-14 (activated metal)", table: 1, classC: 8 },
+  ...WC_ORDER_TABLE1.map(wcFromOntology).filter((x): x is WCNuclide => !!x),
 ];
 
-// ── 10 CFR 835 Appendix A DAC values (μCi/mL) ───────────────────────────────
-const DAC_NUCLIDES = [
-  { id: "H-3",    label: "H-3 (HTO)",  dac: 2e-5  },
-  { id: "H-3g",   label: "H-3 (gas)",  dac: 2e-3  },
-  { id: "C-14",   label: "C-14 (CO₂)", dac: 9e-6  },
-  { id: "Fe-55",  label: "Fe-55",       dac: 3e-6  },
-  { id: "Mn-54",  label: "Mn-54",       dac: 3e-8  },
-  { id: "Co-60",  label: "Co-60",       dac: 3e-8  },
-  { id: "Ni-63",  label: "Ni-63",       dac: 9e-8  },
-  { id: "Sr-90",  label: "Sr-90",       dac: 3e-9  },
-  { id: "Nb-94",  label: "Nb-94",       dac: 2e-9  },
-  { id: "Tc-99",  label: "Tc-99",       dac: 3e-8  },
-  { id: "I-129",  label: "I-129",       dac: 1e-10 },
-  { id: "I-131",  label: "I-131",       dac: 9e-10 },
-  { id: "Cs-137", label: "Cs-137",      dac: 6e-8  },
-  { id: "Ra-226", label: "Ra-226",      dac: 3e-11 },
-  { id: "Th-232", label: "Th-232",      dac: 4e-13 },
-  { id: "U-234",  label: "U-234",       dac: 3e-11 },
-  { id: "U-235",  label: "U-235",       dac: 3e-11 },
-  { id: "U-238",  label: "U-238",       dac: 3e-11 },
-  { id: "Pu-238", label: "Pu-238",      dac: 2e-12 },
-  { id: "Pu-239", label: "Pu-239",      dac: 2e-12 },
-  { id: "Pu-240", label: "Pu-240",      dac: 2e-12 },
-  { id: "Pu-241", label: "Pu-241",      dac: 8e-11 },
-  { id: "Am-241", label: "Am-241",      dac: 9e-12 },
-  { id: "Cm-244", label: "Cm-244",      dac: 3e-13 },
-  { id: "Eu-152", label: "Eu-152",      dac: 4e-8  },
-  { id: "Eu-154", label: "Eu-154",      dac: 4e-8  },
-];
+// 10 CFR 835 Appendix A DAC values (μCi/mL). Display labels preserve the
+// original chemical-form annotations for H-3 / C-14.
+const DAC_LABELS: Record<string, string> = { "H-3": "H-3 (HTO)", "H-3g": "H-3 (gas)", "C-14": "C-14 (CO₂)" };
+const DAC_ORDER = ["H-3","H-3g","C-14","Fe-55","Mn-54","Co-60","Ni-63","Sr-90","Nb-94","Tc-99","I-129","I-131","Cs-137","Ra-226","Th-232","U-234","U-235","U-238","Pu-238","Pu-239","Pu-240","Pu-241","Am-241","Cm-244","Eu-152","Eu-154"];
+const DAC_NUCLIDES = DAC_ORDER
+  .map((id) => findNuclide(id))
+  .filter((n): n is NonNullable<typeof n> => !!n && typeof n.dac_uCi_mL === "number")
+  .map((n) => ({ id: n.id, label: DAC_LABELS[n.id] ?? n.id, dac: n.dac_uCi_mL! }));
 
 type Mode = "volumetric" | "marssim" | "waste" | "dac";
 
