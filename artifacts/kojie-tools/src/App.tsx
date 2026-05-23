@@ -313,6 +313,7 @@ function ScrollToTop() {
 
 function Router() {
   const { theme, toggle: toggleTheme } = useTheme();
+  const [, setLoc] = useLocation();
   return (
     <div className="min-h-screen bg-background">
       <ScrollToTop />
@@ -616,26 +617,60 @@ function Router() {
           <Route component={NotFound} />
         </Switch>
       </main>
-      <footer className="border-t border-border mt-20 py-10 px-6">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
-          <div>
-            <span className="text-primary font-bold font-display tracking-wider">KOJIE</span><span className="font-bold font-display tracking-wider">.WORKS</span>
-            <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="gold-text font-bold ml-2 text-xs tracking-widest hover:underline">· POWERED BY GUARDIAN POSSE ↗</a>
-          </div>
-          <p className="text-xs">Free engineering calculators · Nuclear (MARSSIM · NRC 10 CFR 20.1402) · Electrical · Mechanical · Computer · Civil · Data Center · O&amp;G · Project Controls</p>
-          <div className="flex items-center gap-3 text-xs">
-            <a href={PLATFORM_URL} className="text-primary hover:underline">Access Kojie Platform →</a>
-            <span className="opacity-30">·</span>
-            <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground hover:underline">GPCybersecurity.com ↗</a>
-            <span className="opacity-30">·</span>
+      <footer className="border-t border-border mt-20 pt-12 pb-8 px-6">
+        <div className="max-w-6xl mx-auto space-y-10">
+          {/* Discovery surfaces — moved out of the top nav to keep the
+              workspace bar focused on tools. Each card carries enough
+              copy to communicate intent before the click. */}
+          <div className="grid gap-6 md:grid-cols-2">
             <button
-              onClick={toggleTheme}
-              title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-              className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors"
+              type="button"
+              onClick={() => setLoc("/marssim-software")}
+              className="group block text-left rounded-xl border border-border bg-card/30 hover:bg-card/60 hover:border-primary/40 p-5 transition-colors"
             >
-              {theme === "dark" ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-              {theme === "dark" ? "Light mode" : "Dark mode"}
+              <div className="text-[10px] font-mono uppercase tracking-widest text-primary mb-1">Featured platform</div>
+              <div className="font-display font-bold text-foreground text-lg group-hover:text-primary transition-colors">
+                MARSSIM Software <span className="text-primary">→</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                The only purpose-built MARSSIM Final Status Survey, ALARA, and NRC compliance platform. Survey-unit tracking, automated WRS / Sign tests, DCGL management, 4-agent AI consensus, and NRC-ready FSS reports under 10 CFR 20.1402.
+              </p>
             </button>
+            <button
+              type="button"
+              onClick={() => setLoc("/blog")}
+              className="group block text-left rounded-xl border border-border bg-card/30 hover:bg-card/60 hover:border-primary/40 p-5 transition-colors"
+            >
+              <div className="text-[10px] font-mono uppercase tracking-widest text-primary mb-1">Knowledge base</div>
+              <div className="font-display font-bold text-foreground text-lg group-hover:text-primary transition-colors">
+                Engineering Blog <span className="text-primary">→</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                Peer-reviewed technical articles from licensed engineers — nuclear decommissioning (MARSSIM, DCGL, NRC licence termination), electrical (arc flash, NEC), mechanical, civil &amp; structural, data center, and O&amp;G process engineering.
+              </p>
+            </button>
+          </div>
+
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground border-t border-border pt-6">
+            <div>
+              <span className="text-primary font-bold font-display tracking-wider">KOJIE</span><span className="font-bold font-display tracking-wider">.WORKS</span>
+              <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="gold-text font-bold ml-2 text-xs tracking-widest hover:underline">· POWERED BY GUARDIAN POSSE ↗</a>
+            </div>
+            <p className="text-xs">Free engineering calculators · Nuclear (MARSSIM · NRC 10 CFR 20.1402) · Electrical · Mechanical · Computer · Civil · Data Center · O&amp;G · Project Controls</p>
+            <div className="flex items-center gap-3 text-xs">
+              <a href={PLATFORM_URL} className="text-primary hover:underline">Access Kojie Platform →</a>
+              <span className="opacity-30">·</span>
+              <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground hover:underline">GPCybersecurity.com ↗</a>
+              <span className="opacity-30">·</span>
+              <button
+                onClick={toggleTheme}
+                title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {theme === "dark" ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                {theme === "dark" ? "Light mode" : "Dark mode"}
+              </button>
+            </div>
           </div>
         </div>
       </footer>
