@@ -1,7 +1,7 @@
 import { jsPDF } from "jspdf";
 
-const EFFECTIVE_DATE = "20 May 2026";
-const VERSION = "v4.4.0";
+const EFFECTIVE_DATE = "23 May 2026";
+const VERSION = "v4.5.1";
 
 const dark = [10, 15, 28] as [number, number, number];
 const mid = [20, 30, 55] as [number, number, number];

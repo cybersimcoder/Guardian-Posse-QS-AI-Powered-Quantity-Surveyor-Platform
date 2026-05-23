@@ -15,8 +15,8 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "regulation", label: "Reg Compliance", icon: <Radiation className="w-3.5 h-3.5" /> },
 ];
 
-const EFFECTIVE_DATE = "21 May 2026";
-const VERSION = "v4.5.0";
+const EFFECTIVE_DATE = "23 May 2026";
+const VERSION = "v4.5.1";
 const COMPANY = "cpwe.biz (Guardian Posse), LLC";
 const PLATFORM = "Kojie.works";
 
