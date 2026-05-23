@@ -155,8 +155,16 @@ export default function Jobs() {
         </div>
       </header>
 
-      <main className="flex-1 pt-24 pb-16 px-6">
-        <div className="max-w-7xl mx-auto">
+      <main className="flex-1 pt-24 pb-16 px-6 relative">
+        {/* Brand-teal halo — matches AppLayout so the public board reads as
+            the same surface as the signed-in workspace. Fixed, behind the
+            content via -z-0, with a relative z-10 wrapper around the page
+            body so cards stay above the wash. */}
+        <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden -z-0">
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[1200px] h-[1200px] bg-primary/25 blur-[180px] rounded-full" />
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/30 blur-[120px] rounded-full" />
+        </div>
+        <div className="max-w-7xl mx-auto relative z-10">
           {/* Cross-app recruiting nav — same chips visible on Moderation,
               AppLayout, and here so users can see at a glance how many jobs
               are pending review vs live on this board. */}
@@ -291,6 +299,7 @@ function JobBoardTab({ onFindPeople }: { onFindPeople: (job: any) => void }) {
   const [boardToken, setBoardToken] = useState("");
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState("");
+  const [locationFilter, setLocationFilter] = useState<string>("__all");
   const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
 
   const asArray = (x: unknown) => (Array.isArray(x) ? x : []);
@@ -329,10 +338,40 @@ function JobBoardTab({ onFindPeople }: { onFindPeople: (job: any) => void }) {
     ...ownJobs.map((j) => ({ ...j, _kind: "own" as const })),
     ...aggJobs.map((j) => ({ ...j, _kind: "agg" as const })),
   ];
-  const filtered = filter
+
+  // Unique location list for the sort dropdown. We dedupe case-insensitively
+  // but preserve the first-seen casing for display.
+  const locationOptions = (() => {
+    const seen = new Map<string, string>();
+    for (const j of allJobs) {
+      const raw = String(j.location ?? "").trim();
+      if (!raw) continue;
+      const key = raw.toLowerCase();
+      if (!seen.has(key)) seen.set(key, raw);
+    }
+    return Array.from(seen.values()).sort((a, b) => a.localeCompare(b));
+  })();
+
+  const textFiltered = filter
     ? allJobs.filter((j) =>
         `${j.title} ${j.companyName ?? ""} ${j.location ?? ""}`.toLowerCase().includes(filter.toLowerCase()))
     : allJobs;
+
+  // When a specific location is picked, hoist matching rows to the top
+  // (stable order within each group) so the user sees relevant postings
+  // first without losing visibility of the rest of the board.
+  const filtered = locationFilter === "__all"
+    ? textFiltered
+    : (() => {
+        const want = locationFilter.toLowerCase();
+        const match: typeof textFiltered = [];
+        const rest: typeof textFiltered = [];
+        for (const j of textFiltered) {
+          if (String(j.location ?? "").toLowerCase().includes(want)) match.push(j);
+          else rest.push(j);
+        }
+        return [...match, ...rest];
+      })();
 
   const SOURCE_META: Record<Source, { placeholder: string; hint: React.ReactNode }> = {
     greenhouse:      { placeholder: "Board token (e.g. 'anthropic', 'openai', 'stripe')",     hint: <>Find the slug at <code className="font-mono text-foreground/70">boards.greenhouse.io/&lt;slug&gt;</code>.</> },
@@ -400,13 +439,26 @@ function JobBoardTab({ onFindPeople }: { onFindPeople: (job: any) => void }) {
         )}
       </div>
 
-      {/* Filter */}
-      <Input
-        placeholder="Filter by title, company, location…"
-        value={filter}
-        onChange={(e) => setFilter(e.target.value)}
-        className="w-full"
-      />
+      {/* Filter + location sort */}
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          placeholder="Filter by title, company, location…"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          className="flex-1 min-w-[240px]"
+        />
+        <Select value={locationFilter} onValueChange={setLocationFilter}>
+          <SelectTrigger className="w-[240px]" title="Sort matching jobs to the top">
+            <SelectValue placeholder="Sort by location" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="__all">All locations</SelectItem>
+            {locationOptions.map((loc) => (
+              <SelectItem key={loc} value={loc}>{loc}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
 
       {/* Job list */}
       <div className="grid gap-2.5">
