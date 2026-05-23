@@ -8,11 +8,16 @@ import type { CSSProperties } from "react";
 // (pills, buttons, status indicators) stays cohesive.
 export const teal = "#2da58a";
 export const gold = "#d4a843";
-export const bg = "#080b0d";
-export const card = "#0f1316";
-export const border = "rgba(255,255,255,0.08)";
-export const muted = "rgba(255,255,255,0.55)";
-export const text = "rgba(255,255,255,0.92)";
+// Page surfaces — slightly green-tinted near-black so the mood board reads
+// as the same product family as atombeam-grid, with the card layer lifted
+// just enough to separate from page bg under the lighter text.
+export const bg = "#0a0f12";
+export const card = "#131a1f";
+export const border = "rgba(255,255,255,0.12)";
+// Text contrast bumped: muted 0.55 → 0.72 for readable secondary copy
+// (titles, labels, footnotes), text 0.92 → 0.97 for body.
+export const muted = "rgba(255,255,255,0.72)";
+export const text = "rgba(255,255,255,0.97)";
 
 // Bridge payload sent from public Jobs (Job Board) → auth-gated Lead Finder.
 // Because the two pages now live behind different auth walls, we hand off
