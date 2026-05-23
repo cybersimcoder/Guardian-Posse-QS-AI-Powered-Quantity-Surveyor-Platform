@@ -10,7 +10,7 @@ import {
   BatteryCharging, Server, DollarSign, Cable, TrendingDown, Layers, Cpu,
   ShieldAlert, TrendingUp, ChevronDown, ChevronRight, Waves, Building2,
   Binary, Clock, BarChart2, Tag, Cog, ListChecks, FactoryIcon, RefreshCw, Code2,
-  FolderOpen, Star, CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
+  CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
   ClipboardList, Search, AlertTriangle, Wrench,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
@@ -28,14 +28,6 @@ const GQS_PRO_FEATURES = [
   { name: "Program Dashboard",      path: "/program",            icon: Briefcase,    desc: "Cross-project EVM · schedule · risk" },
   { name: "Schedule Snapshot",      path: "/schedule-snapshot",  icon: CalendarCheck,desc: "Baseline vs. actual schedule view" },
   { name: "Site Intelligence Brief",path: "/site-intelligence",  icon: Brain,        desc: "AI-generated site condition summary" },
-];
-
-const PRO_TOOLS = [
-  { name: "Compliance Checker",   path: "/calc/compliance-checker",  icon: ShieldCheck, desc: "NEC · NFPA 70E · API 520 · IEC 61508" },
-  { name: "Report Builder",       path: "/calc/report-builder",       icon: FileText,    desc: "Multi-calc PDF engineering report" },
-  { name: "Scenario Comparator",  path: "/calc/scenario-comparator",  icon: BarChart3,   desc: "2–4 side-by-side design scenarios" },
-  { name: "Project Workspace",    path: "/calc/project-workspace",    icon: FolderOpen,  desc: "Save calc runs · organize by project" },
-  { name: "PLC I/O Sizing & BOM", path: "/calc/plc-io-sizing",        icon: Cpu,         desc: "Rack count · card BOM · PS sizing" },
 ];
 
 const CALC_CATEGORIES = [
@@ -621,30 +613,6 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
             </div>
           );
         })}
-
-        {/* Pro Tools */}
-        <div>
-          <h2 className="text-[10px] font-mono font-bold text-emerald-400/80 uppercase tracking-widest mb-2 px-2 flex items-center gap-1.5">
-            <Star className="w-3 h-3 text-emerald-400" />
-            Pro Tools
-          </h2>
-          <nav className="space-y-0.5">
-            {PRO_TOOLS.map((item) => (
-              <a
-                key={item.path}
-                href={item.path}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-200 group text-emerald-300 hover:bg-emerald-500/10 hover:text-emerald-200"
-                title={item.desc}
-              >
-                <item.icon className="w-3.5 h-3.5 shrink-0 text-emerald-400/60 group-hover:text-emerald-300" />
-                <span className="flex-1 truncate">{item.name}</span>
-                <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-40 transition-opacity shrink-0" />
-              </a>
-            ))}
-          </nav>
-        </div>
 
         {/* Categorized Calculators */}
         <div>
