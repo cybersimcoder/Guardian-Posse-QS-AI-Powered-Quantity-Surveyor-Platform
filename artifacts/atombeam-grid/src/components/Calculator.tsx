@@ -169,17 +169,8 @@ export function Calculator() {
                     </div>
                   </div>
                   
-                  <div className="flex flex-col gap-4 items-end">
-                    <div className="inline-flex items-center justify-center rounded-full bg-primary/10 border border-primary/20 px-4 py-1.5">
-                      <span className="text-primary font-mono font-medium">{results.bandwidthReclaimed.toFixed(1)}% Bandwidth Reclaimed</span>
-                    </div>
-                    <a 
-                      href="https://smartgridintegrations.com/contact" 
-                      target="_blank" rel="noreferrer"
-                      className="bg-primary text-primary-foreground px-6 py-3 rounded font-medium hover:bg-primary/90 transition-colors w-full md:w-auto text-center"
-                    >
-                      Talk to SGI Engineering
-                    </a>
+                  <div className="inline-flex items-center justify-center rounded-full bg-primary/10 border border-primary/20 px-4 py-1.5">
+                    <span className="text-primary font-mono font-medium">{results.bandwidthReclaimed.toFixed(1)}% Bandwidth Reclaimed</span>
                   </div>
                 </div>
 
