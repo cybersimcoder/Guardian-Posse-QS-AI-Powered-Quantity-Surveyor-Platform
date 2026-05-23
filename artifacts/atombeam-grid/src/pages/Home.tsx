@@ -7,6 +7,8 @@ import { SecurityBenefit } from '@/components/SecurityBenefit';
 import { Calculator } from '@/components/Calculator';
 import { Comparison } from '@/components/Comparison';
 import { Architecture } from '@/components/Architecture';
+import { DCPipeline } from '@/components/DCPipeline';
+import { DCReadinessCalculator } from '@/components/DCReadinessCalculator';
 import { Faq } from '@/components/Faq';
 import { CtaBand } from '@/components/CtaBand';
 
@@ -22,6 +24,8 @@ export default function Home() {
       <UseCases />
       <SecurityBenefit />
       <Calculator />
+      <DCPipeline />
+      <DCReadinessCalculator />
       <Faq />
       <CtaBand />
       
