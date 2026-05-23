@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, Search, Loader2, Play, AlertCircle, Mail, Activity } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -15,10 +15,11 @@ import { useToast } from "@/hooks/use-toast";
 import {
   listScouts, createScout, seedSampleScout, getScout, getScoutWeights, getScoutBEM, listScoutRuns,
   createScoutRun, searchApolloForRun, listMessages, draftJdWithAi, draftJdFromFile, updateScout,
+  uploadScoutResume,
   type Scout, type BemCellCode, type JdWriterProposal,
 } from "@/lib/api";
-import { Sparkles, Wand2, BookOpen, FileUp, Pencil, Save, X, Users } from "lucide-react";
-import { Link } from "wouter";
+import { Sparkles, Wand2, BookOpen, FileUp, Pencil, Save, X, Users, Upload } from "lucide-react";
+import { Link, useLocation } from "wouter";
 
 // Cell colour mapping. Individual cells take the brand teal family;
 // Environment cells take the gold family — visually reinforces Gilbert's
@@ -989,40 +990,80 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
   );
 }
 
-function SeedScoutButton({
-  onSeeded, variant = "outline",
+// Upload-your-resume entry point. One click → file picker → server parses the
+// resume, scores it against a real scout brief, and surfaces the result on the
+// scout detail page. We seed the sample DOE-decommissioning Project Controls
+// scout under the hood (idempotent — reuses an existing one if present) so the
+// resume has something to be scored against without forcing the operator to
+// hand-write a brief first. The seed call is an implementation detail, not a
+// user-facing action — they just see "Upload your resume".
+function UploadResumeButton({
+  onUploaded, variant = "outline",
 }: {
-  onSeeded: (s: Scout) => void;
+  onUploaded: (scoutId: number) => void;
   variant?: "outline" | "default";
 }) {
   const qc = useQueryClient();
   const { toast } = useToast();
-  const seed = useMutation({
-    mutationFn: seedSampleScout,
-    onSuccess: ({ sequence, alreadyExisted }) => {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const upload = useMutation({
+    mutationFn: async (file: File) => {
+      const { sequence } = await seedSampleScout();
+      const { resume } = await uploadScoutResume(sequence.id, file);
+      return { sequence, resume };
+    },
+    onSuccess: ({ sequence, resume }) => {
       qc.invalidateQueries({ queryKey: ["scouts"] });
-      onSeeded(sequence);
+      qc.invalidateQueries({ queryKey: ["scout-resumes", sequence.id] });
+      onUploaded(sequence.id);
+      const fit = resume.fitScore;
       toast({
-        title: alreadyExisted ? "Sample scout already exists" : "Sample scout created",
-        description: alreadyExisted
-          ? `Selected the existing "${sequence.name}".`
-          : `"${sequence.name}" is ready to run.`,
+        title: "Resume uploaded",
+        description: fit != null
+          ? `Parsed and scored against "${sequence.name}" (fit ${fit}/100).`
+          : `Parsed and attached to "${sequence.name}".`,
       });
     },
     onError: (err: Error) => {
-      toast({ title: "Could not seed sample scout", description: err.message, variant: "destructive" });
+      toast({ title: "Resume upload failed", description: err.message, variant: "destructive" });
     },
   });
+
+  const handlePick = () => inputRef.current?.click();
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    // Reset so picking the same file twice still re-fires onChange.
+    e.target.value = "";
+    if (!file) return;
+    const MAX_BYTES = 20 * 1024 * 1024;
+    if (file.size > MAX_BYTES) {
+      toast({ title: "File too large", description: "Resumes must be 20 MB or smaller.", variant: "destructive" });
+      return;
+    }
+    upload.mutate(file);
+  };
+
   return (
-    <Button size="sm" variant={variant} onClick={() => seed.mutate()} disabled={seed.isPending} className="gap-1.5">
-      {seed.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-      Seed sample scout
-    </Button>
+    <>
+      <input
+        ref={inputRef}
+        type="file"
+        accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"
+        className="hidden"
+        onChange={handleChange}
+      />
+      <Button size="sm" variant={variant} onClick={handlePick} disabled={upload.isPending} className="gap-1.5">
+        {upload.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+        {upload.isPending ? "Uploading…" : "Upload your resume"}
+      </Button>
+    </>
   );
 }
 
 export default function Scouts() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [, setLocation] = useLocation();
   const scoutsQ = useQuery({
     queryKey: ["scouts"],
     queryFn: () => listScouts().then((r) => r.sequences),
@@ -1040,7 +1081,7 @@ export default function Scouts() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <SeedScoutButton onSeeded={(s) => setSelectedId(s.id)} />
+          <UploadResumeButton onUploaded={(id) => { setSelectedId(id); setLocation(`/app/scouts/${id}`); }} />
           <CreateScoutDialog onCreated={(s) => setSelectedId(s.id)} />
         </div>
       </div>
@@ -1064,10 +1105,10 @@ export default function Scouts() {
           </div>
           <h3 className="text-xl font-display font-bold mb-2">No scouts yet</h3>
           <p className="text-muted-foreground max-w-md mx-auto mb-6">
-            Create your first scout to brief the agent on a role you're sourcing — or seed a sample DOE-decommissioning Project Controls scout to try the pipeline in one click.
+            Create your first scout to brief the agent on a role you're sourcing — or upload your resume and the agent will parse, tag, and fit-score it against a sample DOE-decommissioning Project Controls scout to show you the pipeline end-to-end.
           </p>
           <div className="flex items-center justify-center gap-2">
-            <SeedScoutButton onSeeded={(s) => setSelectedId(s.id)} />
+            <UploadResumeButton onUploaded={(id) => { setSelectedId(id); setLocation(`/app/scouts/${id}`); }} />
             <CreateScoutDialog onCreated={(s) => setSelectedId(s.id)} />
           </div>
         </div>
