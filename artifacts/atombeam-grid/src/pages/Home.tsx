@@ -1,0 +1,60 @@
+import { Header } from '@/components/Header';
+import { Hero } from '@/components/Hero';
+import { Explainer } from '@/components/Explainer';
+import { Visualizer } from '@/components/Visualizer';
+import { UseCases } from '@/components/UseCases';
+import { SecurityBenefit } from '@/components/SecurityBenefit';
+import { Calculator } from '@/components/Calculator';
+
+export default function Home() {
+  return (
+    <div className="min-h-screen w-full flex flex-col font-sans">
+      <Header />
+      <Hero />
+      <Explainer />
+      <Visualizer />
+      <UseCases />
+      <SecurityBenefit />
+      <Calculator />
+      
+      {/* SGI Co-brand Block */}
+      <section className="py-24 bg-card border-t border-border relative overflow-hidden">
+        <div className="absolute inset-0 bg-grid opacity-20" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl h-64 bg-primary/5 blur-[120px] pointer-events-none" />
+        
+        <div className="container mx-auto px-6 max-w-4xl text-center relative z-10">
+          <div className="inline-flex items-center gap-3 mb-8 px-4 py-2 rounded-full border border-border bg-background/50 backdrop-blur-sm">
+            <span className="text-xs font-mono uppercase tracking-widest text-foreground">SGI Delivery Infrastructure</span>
+          </div>
+          
+          <h2 className="text-3xl md:text-5xl font-bold mb-6">Delivered by SGI.<br />Powered by AtomBeam.</h2>
+          <p className="text-muted-foreground text-lg mb-12 max-w-2xl mx-auto leading-relaxed">
+            Smart Grid Integrations operates delivery centers on four continents with a 95% on-time, on-budget delivery record. 
+            AtomBeam provides the deep-tech foundation to make massive telemetry feasible. 
+            Together, we modernize the grid without breaking the backhaul budget.
+          </p>
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12 text-sm font-mono text-muted-foreground uppercase tracking-widest border-y border-border/50 py-8">
+            <div>Honesty</div>
+            <div>Integrity</div>
+            <div>Respect</div>
+            <div>Passion</div>
+          </div>
+
+          <a 
+            href="https://smartgridintegrations.com/contact" 
+            target="_blank" rel="noreferrer"
+            className="inline-flex px-8 py-4 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-sm shadow-[0_0_30px_rgba(212,255,0,0.2)] hover:shadow-[0_0_40px_rgba(212,255,0,0.3)]"
+          >
+            Start Your Proof of Concept
+          </a>
+        </div>
+      </section>
+      
+      <footer className="py-8 border-t border-border bg-background text-center text-xs font-mono text-muted-foreground flex flex-col items-center gap-2">
+        <div>&copy; {new Date().getFullYear()} AtomBeam & Smart Grid Integrations.</div>
+        <div className="opacity-50">All bandwidth and ROI metrics are mathematical estimates based on payload profiles.</div>
+      </footer>
+    </div>
+  );
+}
