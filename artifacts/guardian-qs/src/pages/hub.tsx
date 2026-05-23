@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import SiteMeta from "@/components/SiteMeta";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
-  Sparkles, CheckCircle2, CalendarDays,
+  Sparkles, CheckCircle2, CalendarDays, Zap,
 } from "lucide-react";
 
 const CALENDLY_URL = "https://calendly.com/guardianposse/30min";
@@ -80,6 +80,17 @@ const PRODUCTS: Product[] = [
     accent: "text-orange-400 border-orange-400/30 hover:border-orange-400",
     badge: "Free",
     bullets: ["ISA-61511 SIL", "IEC 62443", "NEC 505 / IEC 60079"],
+  },
+  {
+    title: "AtomBeam × SGI",
+    tagline: "Smart-grid telemetry compaction showcase",
+    description:
+      "Customer-facing pitch site for Smart Grid Integrations: AtomBeam silicon-grade ML data compaction (~4× typical, up to 30× peak) delivered into utility AMI, DERMS, SCADA, PMU and IED rollouts. Live telemetry visualizer + backhaul ROI calculator.",
+    href: "/atombeam-grid/",
+    icon: Zap,
+    accent: "text-lime-400 border-lime-400/30 hover:border-lime-400",
+    badge: "Showcase",
+    bullets: ["Live telemetry visualizer", "Backhaul ROI calculator", "SGI co-brand"],
   },
 ];
 
