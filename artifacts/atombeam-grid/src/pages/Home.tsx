@@ -25,19 +25,19 @@ export default function Home() {
       <Faq />
       <CtaBand />
       
-      {/* SGI Co-brand Block */}
+      {/* Energration Co-brand Block */}
       <section className="py-24 bg-card border-t border-border relative overflow-hidden">
         <div className="absolute inset-0 bg-grid opacity-20" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl h-64 bg-primary/5 blur-[120px] pointer-events-none" />
         
         <div className="container mx-auto px-6 max-w-4xl text-center relative z-10">
           <div className="inline-flex items-center gap-3 mb-8 px-4 py-2 rounded-full border border-border bg-background/50 backdrop-blur-sm">
-            <span className="text-xs font-mono uppercase tracking-widest text-foreground">SGI Delivery Infrastructure</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-foreground">Energration Delivery Infrastructure</span>
           </div>
           
-          <h2 className="text-3xl md:text-5xl font-bold mb-6">Delivered by SGI.<br />Powered by AtomBeam.</h2>
+          <h2 className="text-3xl md:text-5xl font-bold mb-6">Delivered by Energration.<br />Powered by AtomBeam.</h2>
           <p className="text-muted-foreground text-lg mb-12 max-w-2xl mx-auto leading-relaxed">
-            Smart Grid Integrations operates delivery centers on four continents with a 95% on-time, on-budget delivery record. 
+            Energration operates delivery centers on four continents with a 95% on-time, on-budget delivery record. 
             AtomBeam provides the deep-tech foundation to make massive telemetry feasible. 
             Together, we modernize the grid without breaking the backhaul budget.
           </p>
@@ -50,7 +50,7 @@ export default function Home() {
           </div>
 
           <a 
-            href="https://smartgridintegrations.com/contact" 
+            href="https://energration.com/contact" 
             target="_blank" rel="noreferrer"
             className="inline-flex px-8 py-4 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-sm shadow-[0_0_30px_rgba(212,255,0,0.2)] hover:shadow-[0_0_40px_rgba(212,255,0,0.3)]"
           >
@@ -60,7 +60,7 @@ export default function Home() {
       </section>
       
       <footer className="py-8 border-t border-border bg-background text-center text-xs font-mono text-muted-foreground flex flex-col items-center gap-2">
-        <div>&copy; {new Date().getFullYear()} AtomBeam & Smart Grid Integrations.</div>
+        <div>&copy; {new Date().getFullYear()} AtomBeam & Energration.</div>
         <div className="opacity-80">All bandwidth and ROI metrics are mathematical estimates based on payload profiles.</div>
       </footer>
     </div>

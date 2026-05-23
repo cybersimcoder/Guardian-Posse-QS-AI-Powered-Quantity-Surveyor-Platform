@@ -44,7 +44,7 @@ const FAQS = [
   },
   {
     q: "What's the typical pilot scope?",
-    a: "A typical pilot targets one specific device class (e.g., residential AMI meters) for a 30-day field trial. SGI delivery centers handle the integration, training, and deployment."
+    a: "A typical pilot targets one specific device class (e.g., residential AMI meters) for a 30-day field trial. Energration delivery centers handle the integration, training, and deployment."
   }
 ];
 

@@ -12,13 +12,13 @@ export function CtaBand() {
           <div className="text-center md:text-left">
             <h2 className="text-2xl md:text-3xl font-bold mb-2 text-foreground">Ready to unblock your backhaul?</h2>
             <p className="text-muted-foreground font-mono text-sm uppercase tracking-wider">
-              Talk to SGI Engineering about your grid modernization goals.
+              Talk to Energration Engineering about your grid modernization goals.
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
             <a 
-              href="https://smartgridintegrations.com/contact" 
+              href="https://energration.com/contact" 
               target="_blank" rel="noreferrer"
               className="group flex items-center justify-center gap-2 bg-card border border-border hover:border-primary/50 text-foreground px-6 py-4 rounded transition-all text-sm font-bold uppercase tracking-wide"
             >
@@ -27,7 +27,7 @@ export function CtaBand() {
             </a>
             
             <a 
-              href="https://smartgridintegrations.com/contact" 
+              href="https://energration.com/contact" 
               target="_blank" rel="noreferrer"
               className="group flex items-center justify-center gap-2 bg-card border border-border hover:border-primary/50 text-foreground px-6 py-4 rounded transition-all text-sm font-bold uppercase tracking-wide"
             >
@@ -36,7 +36,7 @@ export function CtaBand() {
             </a>
             
             <a 
-              href="https://smartgridintegrations.com/contact" 
+              href="https://energration.com/contact" 
               target="_blank" rel="noreferrer"
               className="group flex items-center justify-center gap-2 bg-primary text-primary-foreground px-6 py-4 rounded transition-all text-sm font-bold uppercase tracking-wide shadow-[0_0_20px_rgba(212,255,0,0.2)] hover:shadow-[0_0_30px_rgba(212,255,0,0.3)] hover:bg-primary/90"
             >

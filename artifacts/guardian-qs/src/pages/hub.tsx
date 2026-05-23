@@ -82,15 +82,15 @@ const PRODUCTS: Product[] = [
     bullets: ["ISA-61511 SIL", "IEC 62443", "NEC 505 / IEC 60079"],
   },
   {
-    title: "AtomBeam × SGI",
+    title: "AtomBeam × Energration",
     tagline: "Smart-grid telemetry compaction showcase",
     description:
-      "Customer-facing pitch site for Smart Grid Integrations: AtomBeam silicon-grade ML data compaction (~4× typical, up to 30× peak) delivered into utility AMI, DERMS, SCADA, PMU and IED rollouts. Live telemetry visualizer + backhaul ROI calculator.",
+      "Customer-facing pitch site for Energration: AtomBeam silicon-grade ML data compaction (~4× typical, up to 30× peak) delivered into utility AMI, DERMS, SCADA, PMU and IED rollouts. Live telemetry visualizer + backhaul ROI calculator.",
     href: "/atombeam-grid/",
     icon: Zap,
     accent: "text-lime-400 border-lime-400/30 hover:border-lime-400",
     badge: "Showcase",
-    bullets: ["Live telemetry visualizer", "Backhaul ROI calculator", "SGI co-brand"],
+    bullets: ["Live telemetry visualizer", "Backhaul ROI calculator", "Energration co-brand"],
   },
 ];
 

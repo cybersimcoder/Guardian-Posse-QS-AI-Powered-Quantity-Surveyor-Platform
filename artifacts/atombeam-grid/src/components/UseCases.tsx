@@ -36,7 +36,7 @@ export function UseCases() {
         <div className="mb-16">
           <h2 className="text-3xl md:text-5xl font-bold mb-4">Built for Grid Modernization</h2>
           <p className="text-muted-foreground text-lg max-w-2xl">
-            SGI delivers solutions across the entire utility value chain. Compaction applies to every structured payload.
+            Energration delivers solutions across the entire utility value chain. Compaction applies to every structured payload.
           </p>
         </div>
 

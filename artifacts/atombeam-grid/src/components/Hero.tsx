@@ -13,7 +13,7 @@ export function Hero() {
         <div className="max-w-4xl">
           <div className="inline-flex items-center gap-3 mb-8 px-4 py-2 rounded-full border border-border bg-card/50 backdrop-blur-sm">
             <span className="flex h-2 w-2 rounded-full bg-primary animate-pulse" />
-            <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Smart Grid Integrations × AtomBeam</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Energration × AtomBeam</span>
           </div>
           
           <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.05] mb-8">
@@ -22,7 +22,7 @@ export function Hero() {
           </h1>
           
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-12 font-mono leading-relaxed">
-            SGI delivers 95% on-time grid modernizations. AtomBeam's patented silicon ML compaction makes those rollouts economically viable at scale.
+            Energration delivers 95% on-time grid modernizations. AtomBeam's patented silicon ML compaction makes those rollouts economically viable at scale.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4">

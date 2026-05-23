@@ -29,7 +29,7 @@ export function Header() {
       <div className="container mx-auto px-6 h-20 flex items-center justify-between">
         <div className="flex items-center gap-6">
           <div className="flex flex-col">
-            <span className="font-bold text-lg leading-none tracking-tight">SGI</span>
+            <span className="font-bold text-lg leading-none tracking-tight">Energration</span>
             <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-mono">Delivery Centers</span>
           </div>
           <div className="h-8 w-px bg-border transform rotate-12" />
@@ -43,8 +43,8 @@ export function Header() {
           <a href="#visualizer" className="hover:text-primary transition-colors">Visualizer</a>
           <a href="#how-it-works" className="hover:text-primary transition-colors">Technology</a>
           <a href="#calculator" className="hover:text-primary transition-colors">ROI Calculator</a>
-          <a href="https://smartgridintegrations.com/contact" target="_blank" rel="noreferrer" className="text-foreground hover:text-primary transition-colors border border-border px-4 py-2 rounded">
-            Contact SGI
+          <a href="https://energration.com/contact" target="_blank" rel="noreferrer" className="text-foreground hover:text-primary transition-colors border border-border px-4 py-2 rounded">
+            Contact Energration
           </a>
         </nav>
 
@@ -67,7 +67,7 @@ export function Header() {
             <div className="container mx-auto px-6 h-20 flex items-center justify-between border-b border-border/50">
               <div className="flex items-center gap-6">
                 <div className="flex flex-col">
-                  <span className="font-bold text-lg leading-none tracking-tight">SGI</span>
+                  <span className="font-bold text-lg leading-none tracking-tight">Energration</span>
                 </div>
               </div>
               <button 
@@ -82,8 +82,8 @@ export function Header() {
               <a href="#visualizer" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Visualizer</a>
               <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Technology</a>
               <a href="#calculator" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">ROI Calculator</a>
-              <a href="https://smartgridintegrations.com/contact" target="_blank" rel="noreferrer" onClick={() => setMobileMenuOpen(false)} className="text-primary hover:text-primary/80 transition-colors border border-primary px-8 py-4 rounded mt-4">
-                Contact SGI
+              <a href="https://energration.com/contact" target="_blank" rel="noreferrer" onClick={() => setMobileMenuOpen(false)} className="text-primary hover:text-primary/80 transition-colors border border-primary px-8 py-4 rounded mt-4">
+                Contact Energration
               </a>
             </nav>
           </motion.div>
