@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Sparkles, Trash2, RefreshCw, ExternalLink, Building2, Plus } from "lucide-react";
+import { Sparkles, Trash2, ExternalLink, Building2, Plus } from "lucide-react";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
+import { AppLayout } from "@/components/layout/AppLayout";
 import {
-  bg, card, border, muted, text, teal, gold,
+  card, border, muted, text, teal, gold,
   btnPrimary, btnSecondary, inpStyle,
   MOODBOARD_PREFILL_KEY, type MoodBoardPrefill,
 } from "@/lib/jobsShared";
@@ -108,7 +109,8 @@ export default function MoodBoards() {
   );
 
   return (
-    <div style={{ minHeight: "100vh", background: bg, color: text, padding: "24px 20px" }}>
+    <AppLayout>
+    <div style={{ color: text }}>
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
           <Sparkles size={20} color={teal} />
@@ -212,5 +214,6 @@ export default function MoodBoards() {
         )}
       </div>
     </div>
+    </AppLayout>
   );
 }

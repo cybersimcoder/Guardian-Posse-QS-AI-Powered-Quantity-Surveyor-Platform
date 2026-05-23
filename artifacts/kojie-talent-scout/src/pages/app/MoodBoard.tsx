@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
 import { bg, card, border, muted, text, teal, gold, btnPrimary, btnSecondary } from "@/lib/jobsShared";
+import { AppLayout } from "@/components/layout/AppLayout";
 import { exportMoodBoardReport, homepageScreenshotUrl } from "@/lib/moodboard-export";
 
 type DecisionMaker = {
@@ -432,14 +433,16 @@ export default function MoodBoard({ id }: { id: number }) {
   );
 
   if (loading) {
-    return <div style={{ minHeight: "100vh", background: bg, color: muted, padding: 40, fontSize: 13 }}>Loading mood board…</div>;
+    return <AppLayout><div style={{ color: muted, fontSize: 13 }}>Loading mood board…</div></AppLayout>;
   }
   if (!board) {
     return (
-      <div style={{ minHeight: "100vh", background: bg, color: text, padding: 40 }}>
-        <div style={{ color: "#fca5a5", marginBottom: 12 }}>{error || "Mood board not found"}</div>
-        <Link href="/app/mood-boards" style={{ ...btnSecondary, textDecoration: "none" }}><ArrowLeft size={12} /> Back to mood boards</Link>
-      </div>
+      <AppLayout>
+        <div style={{ color: text }}>
+          <div style={{ color: "#fca5a5", marginBottom: 12 }}>{error || "Mood board not found"}</div>
+          <Link href="/app/mood-boards" style={{ ...btnSecondary, textDecoration: "none" }}><ArrowLeft size={12} /> Back to mood boards</Link>
+        </div>
+      </AppLayout>
     );
   }
 
@@ -449,7 +452,8 @@ export default function MoodBoard({ id }: { id: number }) {
   const poi = board.pointsOfInterest || [];
 
   return (
-    <div style={{ minHeight: "100vh", background: bg, color: text, padding: "24px 20px" }}>
+    <AppLayout>
+    <div style={{ color: text }}>
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18, flexWrap: "wrap" }}>
           <Link href="/app/mood-boards" style={{ ...btnSecondary, textDecoration: "none" }}>
@@ -799,6 +803,7 @@ export default function MoodBoard({ id }: { id: number }) {
         board={board}
       />
     </div>
+    </AppLayout>
   );
 }
 
