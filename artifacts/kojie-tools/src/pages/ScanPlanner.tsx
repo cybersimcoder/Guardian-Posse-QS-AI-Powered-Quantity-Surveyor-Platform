@@ -10,6 +10,7 @@ import { Grid3x3, AlertTriangle, Clock, Ruler, Info } from "lucide-react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
 import SiteMeta from "@/components/SiteMeta";
+import { findInstrument } from "@/ontology/instruments";
 
 // ── MARSSIM scan coverage requirements ───────────────────────────────────────
 const MARSSIM_CLASSES = [
@@ -30,14 +31,22 @@ const MARSSIM_CLASSES = [
   },
 ];
 
-// Standard gas proportional probe effective widths by instrument
-const INSTRUMENTS = [
-  { label: "GM (pancake) — Ludlum 44-9",   width: 15 },
-  { label: "Ludlum 44-38 (large area GM)", width: 30 },
-  { label: "Gas prop. probe — RPA-1",       width: 40 },
-  { label: "NaI 2\"×2\" scintillator",      width: 30 },
-  { label: "FIDLER (low energy gamma)",     width: 20 },
-  { label: "Custom / enter manually",       width: 0  },
+// Effective scan-pattern widths sourced from the shared ontology so that
+// MdaCalculator, ScanPlanner and the data-normalizer all describe the same
+// physical probe. The "Custom" sentinel stays local — it's a UI affordance,
+// not a real instrument. If the ontology drops `scanWidth_cm` on one of
+// these probes, the calculator throws at module-load so it can't quietly
+// pick up a `0` width and report bogus grid spacing.
+const SCAN_PROBE_IDS = ["ludlum-44-9", "ludlum-44-38", "rpa-1", "nai-2x2", "fidler"] as const;
+const INSTRUMENTS: { label: string; width: number }[] = [
+  ...SCAN_PROBE_IDS.map((id) => {
+    const inst = findInstrument(id);
+    if (!inst || inst.scanWidth_cm == null) {
+      throw new Error(`ScanPlanner: ontology missing scanWidth_cm for "${id}"`);
+    }
+    return { label: inst.label, width: inst.scanWidth_cm };
+  }),
+  { label: "Custom / enter manually", width: 0 },
 ];
 
 function fmtTime(s: number): string {

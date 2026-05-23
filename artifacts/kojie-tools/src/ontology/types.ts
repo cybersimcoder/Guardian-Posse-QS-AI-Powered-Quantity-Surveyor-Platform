@@ -96,6 +96,16 @@ export interface Instrument {
   scanEfficiency?: number;
   /** Operator-facing note for MDA / scan calculators (background tips, geometry caveats). */
   scanNote?: string;
+  /**
+   * Effective scan-pattern WIDTH (cm) — the swath an operator covers in a
+   * single pass when walking the probe over a surface. Used by
+   * ScanPlanner to compute MARSSIM grid line spacing. This is the
+   * operator-facing scan footprint and is usually LARGER than the
+   * detector area's linear dimension because the operator overlaps
+   * passes (e.g. NaI 2×2 has ~20 cm² area but a 30 cm effective scan
+   * width). NOT a substitute for `area_cm2` (which is for MDC math).
+   */
+  scanWidth_cm?: number;
   /** Suitable nuclide radiation types. */
   suitableFor: RadiationType[];
   notes?: string;
