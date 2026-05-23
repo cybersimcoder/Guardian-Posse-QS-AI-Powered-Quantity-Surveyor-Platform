@@ -5,6 +5,10 @@ import { Visualizer } from '@/components/Visualizer';
 import { UseCases } from '@/components/UseCases';
 import { SecurityBenefit } from '@/components/SecurityBenefit';
 import { Calculator } from '@/components/Calculator';
+import { Comparison } from '@/components/Comparison';
+import { Architecture } from '@/components/Architecture';
+import { Faq } from '@/components/Faq';
+import { CtaBand } from '@/components/CtaBand';
 
 export default function Home() {
   return (
@@ -12,10 +16,14 @@ export default function Home() {
       <Header />
       <Hero />
       <Explainer />
+      <Comparison />
+      <Architecture />
       <Visualizer />
       <UseCases />
       <SecurityBenefit />
       <Calculator />
+      <Faq />
+      <CtaBand />
       
       {/* SGI Co-brand Block */}
       <section className="py-24 bg-card border-t border-border relative overflow-hidden">
@@ -53,7 +61,7 @@ export default function Home() {
       
       <footer className="py-8 border-t border-border bg-background text-center text-xs font-mono text-muted-foreground flex flex-col items-center gap-2">
         <div>&copy; {new Date().getFullYear()} AtomBeam & Smart Grid Integrations.</div>
-        <div className="opacity-50">All bandwidth and ROI metrics are mathematical estimates based on payload profiles.</div>
+        <div className="opacity-80">All bandwidth and ROI metrics are mathematical estimates based on payload profiles.</div>
       </footer>
     </div>
   );

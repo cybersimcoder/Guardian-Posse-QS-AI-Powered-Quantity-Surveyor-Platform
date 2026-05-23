@@ -104,8 +104,8 @@ export function Calculator() {
                     onClick={() => setDeviceTypeId(d.id)}
                     className={`p-3 text-left rounded-md text-sm transition-colors border ${
                       deviceTypeId === d.id
-                        ? 'bg-primary/10 border-primary text-primary-foreground font-medium'
-                        : 'bg-card border-border hover:border-primary/50'
+                        ? 'bg-primary/10 border-primary text-primary font-medium shadow-[0_0_15px_rgba(212,255,0,0.1)]'
+                        : 'bg-card border-border hover:border-primary/50 text-foreground'
                     }`}
                   >
                     {d.name}
@@ -123,12 +123,12 @@ export function Calculator() {
                     onClick={() => setNetworkId(n.id)}
                     className={`p-3 text-left rounded-md text-sm transition-colors border flex justify-between ${
                       networkId === n.id
-                        ? 'bg-primary/10 border-primary text-primary-foreground font-medium'
-                        : 'bg-card border-border hover:border-primary/50'
+                        ? 'bg-primary/10 border-primary text-primary font-medium shadow-[0_0_15px_rgba(212,255,0,0.1)]'
+                        : 'bg-card border-border hover:border-primary/50 text-foreground'
                     }`}
                   >
                     <span>{n.name}</span>
-                    <span className="text-muted-foreground font-mono opacity-80">
+                    <span className={`font-mono ${networkId === n.id ? 'text-primary' : 'text-foreground/80'}`}>
                       {n.id === 'satellite' ? '$1.10/KB' : `$${n.costPerMB.toFixed(2)}/MB`}
                     </span>
                   </button>
@@ -152,12 +152,12 @@ export function Calculator() {
                   <div className="p-8">
                     <div className="text-sm text-muted-foreground font-mono mb-2 uppercase tracking-wide">Raw Bandwidth</div>
                     <div className="text-3xl font-mono mb-1">{formatData(results.totalMbRaw)}</div>
-                    <div className="text-sm text-muted-foreground">{formatCurrency(results.costRaw)} / mo</div>
+                    <div className="text-sm text-foreground/80 font-mono">{formatCurrency(results.costRaw)} / mo</div>
                   </div>
                   <div className="p-8 bg-primary/5">
                     <div className="text-sm text-primary font-mono mb-2 uppercase tracking-wide">Compacted (AtomBeam)</div>
                     <div className="text-3xl font-mono text-primary mb-1">{formatData(results.totalMbCompacted)}</div>
-                    <div className="text-sm text-muted-foreground">{formatCurrency(results.costCompacted)} / mo</div>
+                    <div className="text-sm text-primary/80 font-mono">{formatCurrency(results.costCompacted)} / mo</div>
                   </div>
                 </div>
 

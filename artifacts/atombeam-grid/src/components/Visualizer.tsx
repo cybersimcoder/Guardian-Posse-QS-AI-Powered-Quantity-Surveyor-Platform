@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const DEVICE_PROFILES = [
@@ -14,18 +14,19 @@ export function Visualizer() {
   const [activeDevice, setActiveDevice] = useState(DEVICE_PROFILES[3]); // PMU is high hz, good default for movement
   const [packets, setPackets] = useState<{ id: number; raw: number; compacted: number }[]>([]);
   const [stats, setStats] = useState({ totalRaw: 0, totalCompacted: 0, count: 0 });
+  const packetIdRef = useRef(0);
 
   useEffect(() => {
     let intervalId: number;
-    let packetId = 0;
-    
+
     // For high hz, cap visual updates to 20hz to avoid overwhelming DOM, but math reflects actual
     const updateRate = Math.min(activeDevice.hz, 20);
     const msPerUpdate = 1000 / updateRate;
     const packetsPerUpdate = Math.max(1, activeDevice.hz / 20);
 
     intervalId = window.setInterval(() => {
-      packetId++;
+      packetIdRef.current++;
+      const packetId = Number(`${Date.now()}${packetIdRef.current % 1000}`);
       
       const rawBytes = activeDevice.payload * packetsPerUpdate;
       const compactedBytes = rawBytes / activeDevice.compaction;
@@ -78,12 +79,12 @@ export function Visualizer() {
                 onClick={() => setActiveDevice(d)}
                 className={`text-left px-4 py-3 rounded-md transition-colors border ${
                   activeDevice.id === d.id 
-                    ? 'bg-primary/10 border-primary text-primary-foreground font-medium' 
+                    ? 'bg-primary/10 border-primary shadow-[0_0_15px_rgba(212,255,0,0.1)]' 
                     : 'bg-background/50 border-border/50 text-muted-foreground hover:bg-muted/50 hover:border-border'
                 }`}
               >
-                <div className={`text-sm ${activeDevice.id === d.id ? 'text-primary' : 'text-foreground'}`}>{d.name}</div>
-                <div className="flex justify-between items-center mt-1 text-xs opacity-80 font-mono">
+                <div className={`text-sm font-medium ${activeDevice.id === d.id ? 'text-primary' : 'text-foreground'}`}>{d.name}</div>
+                <div className={`flex justify-between items-center mt-1 text-xs font-mono ${activeDevice.id === d.id ? 'text-primary/80' : 'opacity-80'}`}>
                   <span>{d.payload}B</span>
                   <span>{d.cadenceStr}</span>
                 </div>
@@ -118,7 +119,7 @@ export function Visualizer() {
               
               <div className="flex justify-between mb-8 font-mono text-xs text-muted-foreground">
                 <div className="w-1/2 text-center uppercase">Raw Payload Stream</div>
-                <div className="w-1/2 text-center uppercase text-primary/70">AtomBeam Stream</div>
+                <div className="w-1/2 text-center uppercase text-primary">AtomBeam Stream</div>
               </div>
 
               <div className="relative h-full flex items-end pb-8">

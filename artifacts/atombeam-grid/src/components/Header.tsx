@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
+import { Menu, X } from 'lucide-react';
 
 export function Header() {
   const { scrollY } = useScroll();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const backgroundColor = useTransform(
     scrollY,
     [0, 100],
@@ -45,7 +47,48 @@ export function Header() {
             Contact SGI
           </a>
         </nav>
+
+        <button 
+          className="md:hidden text-foreground hover:text-primary transition-colors p-2"
+          onClick={() => setMobileMenuOpen(true)}
+        >
+          <Menu className="w-6 h-6" />
+        </button>
       </div>
+
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div 
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="fixed inset-0 z-[100] bg-background/95 backdrop-blur-xl border-b border-border flex flex-col"
+          >
+            <div className="container mx-auto px-6 h-20 flex items-center justify-between border-b border-border/50">
+              <div className="flex items-center gap-6">
+                <div className="flex flex-col">
+                  <span className="font-bold text-lg leading-none tracking-tight">SGI</span>
+                </div>
+              </div>
+              <button 
+                className="text-foreground hover:text-primary transition-colors p-2"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+            
+            <nav className="flex flex-col items-center justify-center flex-1 gap-8 text-xl font-mono uppercase tracking-wider text-foreground pb-20">
+              <a href="#visualizer" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Visualizer</a>
+              <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Technology</a>
+              <a href="#calculator" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">ROI Calculator</a>
+              <a href="https://smartgridintegrations.com/contact" target="_blank" rel="noreferrer" onClick={() => setMobileMenuOpen(false)} className="text-primary hover:text-primary/80 transition-colors border border-primary px-8 py-4 rounded mt-4">
+                Contact SGI
+              </a>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.header>
   );
 }
