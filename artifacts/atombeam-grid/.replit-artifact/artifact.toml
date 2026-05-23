@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/atombeam-grid/"
-title = "AtomBeam × Smart Grid — Showcase"
+title = "AtomBeam × Energration — Compact the Grid"
 version = "1.0.0"
 id = "artifacts/atombeam-grid"
 router = "path"
