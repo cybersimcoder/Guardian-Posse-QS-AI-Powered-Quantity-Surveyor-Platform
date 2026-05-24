@@ -6,7 +6,7 @@ import { sendWelcomeEmail, sendOtpEmail } from '../emailService';
 import { generateToken } from '../middleware/security.js';
 
 const router = Router();
-const ADMIN_EMAILS = ['racollins@nls.solutions', 'kojie@kojie.works', 'cpweaeo@gmail.com', 'stephens.christopher@gmail.com'];
+const ADMIN_EMAILS = ['racollins@nls.solutions', 'kojie@kojie.works', 'cpweaeo@gmail.com', 'stephens.christopher@gmail.com', 'jason.brown@brownfederalservices.com', 'casey.williams@brownfederalservices.com'];
 const TRIAL_DAYS = 14;
 const ADMIN_KEY = process.env.ADMIN_KEY ?? null;
 if (!ADMIN_KEY) {

@@ -6,7 +6,7 @@ import { sql } from 'drizzle-orm';
 
 const router = Router();
 
-const ADMIN_EMAILS = ['racollins@nls.solutions', 'kojie@kojie.works', 'cpweaeo@gmail.com', 'stephens.christopher@gmail.com'];
+const ADMIN_EMAILS = ['racollins@nls.solutions', 'kojie@kojie.works', 'cpweaeo@gmail.com', 'stephens.christopher@gmail.com', 'jason.brown@brownfederalservices.com', 'casey.williams@brownfederalservices.com'];
 
 router.get('/stripe/subscription-status', async (req, res) => {
   const { email } = req.query as { email: string };

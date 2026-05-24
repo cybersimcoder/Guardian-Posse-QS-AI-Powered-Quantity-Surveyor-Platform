@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 
 import { getApiBase } from "@/lib/api";
 const API_BASE = getApiBase();
-const ADMIN_EMAILS = ["racollins@nls.solutions", "kojie@kojie.works", "cpweaeo@gmail.com", "stephens.christopher@gmail.com"];
+const ADMIN_EMAILS = ["racollins@nls.solutions", "kojie@kojie.works", "cpweaeo@gmail.com", "stephens.christopher@gmail.com", "jason.brown@brownfederalservices.com", "casey.williams@brownfederalservices.com"];
 
 const CATEGORIES = [
   { value: "general",    label: "General" },

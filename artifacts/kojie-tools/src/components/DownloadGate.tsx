@@ -6,7 +6,7 @@ const API_BASE    = import.meta.env.PROD ? "" : BASE.replace(/\/kojie-tools\/?$/
 const SESSION_KEY  = "kojie_user_email";
 const INTENT_KEY   = "dl_gate_intent";
 const INTENT_TTL   = 30 * 60 * 1000; // 30 min
-const ADMIN_EMAILS = ["racollins@nls.solutions", "kojie@kojie.works", "cpweaeo@gmail.com", "stephens.christopher@gmail.com"];
+const ADMIN_EMAILS = ["racollins@nls.solutions", "kojie@kojie.works", "cpweaeo@gmail.com", "stephens.christopher@gmail.com", "jason.brown@brownfederalservices.com", "casey.williams@brownfederalservices.com"];
 const GQS_URL      = BASE.replace(/\/kojie-tools\/?$/, "/guardian-qs");
 const CALENDLY     = "https://calendly.com/cpwe";
 

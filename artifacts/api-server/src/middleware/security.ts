@@ -8,6 +8,8 @@ export const ADMIN_EMAILS = [
   "kojie@kojie.works",
   "cpweaeo@gmail.com",
   "stephens.christopher@gmail.com",
+  "jason.brown@brownfederalservices.com",
+  "casey.williams@brownfederalservices.com",
 ];
 
 const JWT_SECRET = process.env.SESSION_SECRET ?? null;

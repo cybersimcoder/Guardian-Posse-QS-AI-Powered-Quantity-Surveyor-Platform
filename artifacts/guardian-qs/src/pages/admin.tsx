@@ -25,6 +25,8 @@ const ALLOWED_ADMINS = new Set([
   "racollins@nls.solutions",
   "cpweaeo@gmail.com",
   "stephens.christopher@gmail.com",
+  "jason.brown@brownfederalservices.com",
+  "casey.williams@brownfederalservices.com",
 ]);
 
 const HEADERS = { "x-admin-key": ADMIN_KEY };
