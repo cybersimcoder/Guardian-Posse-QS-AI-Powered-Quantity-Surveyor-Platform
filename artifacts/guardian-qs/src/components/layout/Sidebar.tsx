@@ -17,6 +17,7 @@ import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { isAdminEmail } from "@workspace/admin-emails";
 
 interface SidebarProps {
   projectId?: string;
@@ -304,8 +305,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
     prevLocationRef.current = location;
   }, [location, mobileOpen, onMobileClose]);
 
-  const ADMIN_EMAILS = new Set(["kojie@kojie.works", "racollins@nls.solutions", "cpweaeo@gmail.com", "stephens.christopher@gmail.com", "jason.brown@brownfederalservices.com", "casey.williams@brownfederalservices.com"]);
-  const isAdminUser = !!userEmail && ADMIN_EMAILS.has(userEmail);
+  const isAdminUser = isAdminEmail(userEmail);
 
   type NavItem = { name: string; path: string; icon: React.ElementType };
   type GroupColor = "default" | "sky" | "orange" | "amber" | "emerald";

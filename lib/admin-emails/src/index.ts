@@ -1,0 +1,24 @@
+/**
+ * Single source of truth for admin emails across all kojie.works apps.
+ * Add/remove emails HERE ONLY — consumers import this constant.
+ *
+ * Consumers (must import, never redeclare):
+ *   - api-server: middleware/security, routes/auth, routes/stripe, routes/worldsocial
+ *   - guardian-qs: PaywallGate, Sidebar, admin, command-log, community
+ *   - kojie-tools: DownloadGate
+ */
+export const ADMIN_EMAILS: readonly string[] = Object.freeze([
+  "racollins@nls.solutions",
+  "kojie@kojie.works",
+  "cpweaeo@gmail.com",
+  "stephens.christopher@gmail.com",
+  "jason.brown@brownfederalservices.com",
+  "casey.williams@brownfederalservices.com",
+]);
+
+const ADMIN_SET = new Set(ADMIN_EMAILS.map((e) => e.toLowerCase()));
+
+export function isAdminEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  return ADMIN_SET.has(email.trim().toLowerCase());
+}

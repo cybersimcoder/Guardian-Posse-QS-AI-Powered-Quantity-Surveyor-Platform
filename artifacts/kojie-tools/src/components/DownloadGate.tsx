@@ -1,12 +1,12 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { Download, Printer, FileText, Shield, Star, ArrowRight, X, Loader2, CheckCircle2, PlayCircle } from "lucide-react";
+import { isAdminEmail } from "@workspace/admin-emails";
 
 const BASE        = import.meta.env.BASE_URL ?? "/kojie-tools/";
 const API_BASE    = import.meta.env.PROD ? "" : BASE.replace(/\/kojie-tools\/?$/, "/api-server");
 const SESSION_KEY  = "kojie_user_email";
 const INTENT_KEY   = "dl_gate_intent";
 const INTENT_TTL   = 30 * 60 * 1000; // 30 min
-const ADMIN_EMAILS = ["racollins@nls.solutions", "kojie@kojie.works", "cpweaeo@gmail.com", "stephens.christopher@gmail.com", "jason.brown@brownfederalservices.com", "casey.williams@brownfederalservices.com"];
 const GQS_URL      = BASE.replace(/\/kojie-tools\/?$/, "/guardian-qs");
 const CALENDLY     = "https://calendly.com/cpwe";
 
@@ -40,7 +40,7 @@ function loadIntent(): Intent | null {
 }
 
 async function checkSubscription(email: string): Promise<boolean> {
-  if (ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  if (isAdminEmail(email)) return true;
   try {
     const [subRes, trialRes] = await Promise.all([
       fetch(`${API_BASE}/api/stripe/subscription-status?email=${encodeURIComponent(email)}`),

@@ -4,14 +4,14 @@ import { getUncachableStripeClient } from '../stripeClient';
 import { db } from '@workspace/db';
 import { sql } from 'drizzle-orm';
 
-const router = Router();
+import { isAdminEmail } from '@workspace/admin-emails';
 
-const ADMIN_EMAILS = ['racollins@nls.solutions', 'kojie@kojie.works', 'cpweaeo@gmail.com', 'stephens.christopher@gmail.com', 'jason.brown@brownfederalservices.com', 'casey.williams@brownfederalservices.com'];
+const router = Router();
 
 router.get('/stripe/subscription-status', async (req, res) => {
   const { email } = req.query as { email: string };
   if (!email) return res.status(400).json({ error: 'email required' });
-  if (ADMIN_EMAILS.includes(email.toLowerCase())) {
+  if (isAdminEmail(email)) {
     return res.json({ active: true, plan: 'admin', currentPeriodEnd: null, isAdmin: true });
   }
   const status = await stripeStorage.getSubscriptionStatus(email);
@@ -132,7 +132,7 @@ router.get('/stripe/subscribers', async (_req, res) => {
 // the current state (table_exists, dropped) so you can verify before restart.
 router.post('/stripe/admin/reset-schema', async (req, res) => {
   const email = String((req.query.email ?? req.body?.email ?? '') as string).toLowerCase();
-  if (!ADMIN_EMAILS.includes(email)) {
+  if (!isAdminEmail(email)) {
     return res.status(403).json({ error: 'admin_only' });
   }
   try {

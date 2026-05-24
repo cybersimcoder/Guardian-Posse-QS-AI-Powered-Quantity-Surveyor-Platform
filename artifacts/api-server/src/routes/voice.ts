@@ -29,7 +29,8 @@ import {
   getPublicApiBase,
   verifyTwilioSignature,
 } from "../lib/voiceClient.js";
-import { ADMIN_EMAILS, getUserEmail } from "../middleware/security.js";
+import { getUserEmail } from "../middleware/security.js";
+import { isAdminEmail } from "@workspace/admin-emails";
 import { chat } from "../lib/aiClient.js";
 import {
   CALL_COMPLIANCE_SYSTEM_PROMPT,
@@ -44,8 +45,7 @@ import { fireTranscriptToAtlas } from "../lib/atlasWebhook.js";
 const router: IRouter = Router();
 
 function isAdminReq(req: any): boolean {
-  const email = getUserEmail(req);
-  return !!email && ADMIN_EMAILS.includes(email);
+  return isAdminEmail(getUserEmail(req));
 }
 
 // ── Voices for the picker ────────────────────────────────────────────────────

@@ -6,9 +6,9 @@ import * as ws from "../lib/worldsocialService";
 import { requireAuth } from "../middleware/security.js";
 import { sanitizeForPrompt } from "../lib/promptSanitizer.js";
 
-const router = Router();
+import { isAdminEmail } from "@workspace/admin-emails";
 
-const ADMIN_EMAILS = ["racollins@nls.solutions", "kojie@kojie.works", "cpweaeo@gmail.com", "stephens.christopher@gmail.com", "jason.brown@brownfederalservices.com", "casey.williams@brownfederalservices.com"];
+const router = Router();
 
 const ALLOWED_VISIBILITY  = new Set(["public", "private"]);
 const ALLOWED_CATEGORIES  = new Set(["general", "dcgl", "marssim", "radiation", "compliance", "reporting"]);
@@ -16,7 +16,7 @@ const ALLOWED_TONES       = new Set(["professional", "casual", "technical"]);
 
 function isAdminOrManager(email?: string): boolean {
   if (!email) return false;
-  return ADMIN_EMAILS.includes(email.toLowerCase());
+  return isAdminEmail(email);
 }
 
 /** Strip control chars / zero-width chars + enforce length cap */

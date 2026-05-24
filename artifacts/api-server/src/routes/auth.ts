@@ -5,8 +5,9 @@ import { stripeStorage } from '../stripeStorage';
 import { sendWelcomeEmail, sendOtpEmail } from '../emailService';
 import { generateToken } from '../middleware/security.js';
 
+import { isAdminEmail } from '@workspace/admin-emails';
+
 const router = Router();
-const ADMIN_EMAILS = ['racollins@nls.solutions', 'kojie@kojie.works', 'cpweaeo@gmail.com', 'stephens.christopher@gmail.com', 'jason.brown@brownfederalservices.com', 'casey.williams@brownfederalservices.com'];
 const TRIAL_DAYS = 14;
 const ADMIN_KEY = process.env.ADMIN_KEY ?? null;
 if (!ADMIN_KEY) {
@@ -98,7 +99,7 @@ router.post('/auth/signup', async (req, res) => {
 
   // Admin emails must verify identity via OTP — no token issued here.
   // Return a flag so the client can redirect them to the OTP sign-in flow.
-  if (ADMIN_EMAILS.includes(normalizedEmail)) {
+  if (isAdminEmail(normalizedEmail)) {
     return res.json({ requiresOtp: true, isAdmin: true, firstTime: false });
   }
 
@@ -184,7 +185,7 @@ router.get('/auth/trial-status', async (req, res) => {
   const { email } = req.query as { email?: string };
   if (!email || !email.includes('@')) return res.status(400).json({ trialActive: false, trialDaysLeft: 0 });
   const normalizedEmail = (email as string).trim().toLowerCase();
-  if (ADMIN_EMAILS.includes(normalizedEmail)) return res.json({ trialActive: true, trialDaysLeft: TRIAL_DAYS });
+  if (isAdminEmail(normalizedEmail)) return res.json({ trialActive: true, trialDaysLeft: TRIAL_DAYS });
   const [lead] = await db.select({ trialStartedAt: leadsTable.trialStartedAt })
     .from(leadsTable).where(eq(leadsTable.email, normalizedEmail)).limit(1);
   return res.json(computeTrialStatus(lead?.trialStartedAt ?? null));
@@ -256,7 +257,7 @@ router.post('/auth/verify-otp', async (req, res) => {
   otpStore.delete(normalizedEmail);
 
   // Admin emails get full access after OTP is verified — no subscription check needed.
-  if (ADMIN_EMAILS.includes(normalizedEmail)) {
+  if (isAdminEmail(normalizedEmail)) {
     logSession({ email: normalizedEmail, eventType: 'signin', success: true, isAdmin: true, hasSubscription: true, req });
     const token = generateToken(normalizedEmail, true);
     return res.json({ active: true, isAdmin: true, token });

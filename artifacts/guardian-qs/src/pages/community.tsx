@@ -9,8 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 
 import { getApiBase } from "@/lib/api";
+import { isAdminEmail } from "@workspace/admin-emails";
 const API_BASE = getApiBase();
-const ADMIN_EMAILS = ["racollins@nls.solutions", "kojie@kojie.works", "cpweaeo@gmail.com", "stephens.christopher@gmail.com", "jason.brown@brownfederalservices.com", "casey.williams@brownfederalservices.com"];
 
 const CATEGORIES = [
   { value: "general",    label: "General" },
@@ -237,7 +237,7 @@ export default function Community() {
   const [generatedTip, setGeneratedTip] = useState("");
   const [postTip, setPostTip]   = useState(true);
 
-  const isAdmin = identity ? ADMIN_EMAILS.includes(identity.email.toLowerCase()) : false;
+  const isAdmin = identity ? isAdminEmail(identity.email) : false;
 
   const handleSaveIdentity = (id: Identity) => {
     saveIdentity(id);

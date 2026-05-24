@@ -15,20 +15,11 @@ import {
 } from "recharts";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/lib/authContext";
-
 import { getApiBase } from "@/lib/api";
+import { isAdminEmail } from "@workspace/admin-emails";
+
 const API_BASE = getApiBase();
 const ADMIN_KEY = "collinsfederalservices";
-
-const ALLOWED_ADMINS = new Set([
-  "kojie@kojie.works",
-  "racollins@nls.solutions",
-  "cpweaeo@gmail.com",
-  "stephens.christopher@gmail.com",
-  "jason.brown@brownfederalservices.com",
-  "casey.williams@brownfederalservices.com",
-]);
-
 const HEADERS = { "x-admin-key": ADMIN_KEY };
 
 const PIE_COLORS = ["#00ffc8", "#d4a843", "#FF6B00", "#a78bfa", "#ff4757", "#22d3ee"];
@@ -64,7 +55,7 @@ export default function AdminPanel() {
   const [sessionFilter, setSessionFilter] = useState("");
   const [leadFilter, setLeadFilter] = useState("");
 
-  const isAllowed = !!userEmail && ALLOWED_ADMINS.has(userEmail);
+  const isAllowed = isAdminEmail(userEmail);
 
   const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useQuery<any>({
     queryKey: [`${API_BASE}/api/admin/stats`],

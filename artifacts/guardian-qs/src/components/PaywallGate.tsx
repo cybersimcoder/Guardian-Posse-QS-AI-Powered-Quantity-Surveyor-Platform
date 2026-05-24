@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { getApiBase, storeSession, clearSession, getStoredEmail, getStoredToken } from "@/lib/api";
+import { isAdminEmail } from "@workspace/admin-emails";
 const API_BASE = getApiBase();
 
 const KOJIE_TOOLS_BASE = `${window.location.origin}/kojie-tools`;
@@ -26,7 +27,6 @@ declare global {
 const firePixel = (event: string, params?: Record<string, unknown>) => {
   try { window.fbq?.("track", event, params ?? {}); } catch { /* non-fatal */ }
 };
-const ADMIN_EMAILS = ["racollins@nls.solutions", "kojie@kojie.works", "cpweaeo@gmail.com", "stephens.christopher@gmail.com", "jason.brown@brownfederalservices.com", "casey.williams@brownfederalservices.com"];
 const SESSION_KEY = "kojie_user_email";
 const PORTAL_DIRECT_LINK = "https://billing.stripe.com/p/login/cNi9ATcfO4hd0rU7boasg00";
 
@@ -447,7 +447,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
     if (saved && !token) {
       // Email exists but no session token — force re-authentication via OTP
       clearSession();
-      if (ADMIN_EMAILS.includes(saved.toLowerCase())) {
+      if (isAdminEmail(saved)) {
         // Pre-fill the sign-in form with the admin email
         setSigninEmail(saved);
         setStep("signin");
@@ -519,7 +519,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
     e.preventDefault();
     if (!inputEmail.trim() || !agreedToTerms) return;
     const normalizedEmail = inputEmail.trim().toLowerCase();
-    if (ADMIN_EMAILS.includes(normalizedEmail)) {
+    if (isAdminEmail(normalizedEmail)) {
       // Admin accounts must sign in via OTP — redirect to sign-in flow
       setSigninEmail(normalizedEmail);
       setStep("signin");
@@ -543,7 +543,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
     const normalizedEmail = inputEmail.trim().toLowerCase();
 
-    if (ADMIN_EMAILS.includes(normalizedEmail)) {
+    if (isAdminEmail(normalizedEmail)) {
       // Admin accounts must sign in via OTP — redirect to sign-in flow
       setSigninEmail(normalizedEmail);
       setStep("signin");
@@ -777,7 +777,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
               <div className="text-center">
                 <h2 className="text-xl font-display font-bold text-foreground">Welcome back</h2>
                 <p className="text-sm text-muted-foreground mt-1">
-                  {ADMIN_EMAILS.includes(signinEmail.trim().toLowerCase())
+                  {isAdminEmail(signinEmail)
                     ? <>Recognized admin account — we'll email you a 6-digit sign-in code.</>
                     : <>Enter your email — we'll send you a secure sign-in code.</>}
                 </p>

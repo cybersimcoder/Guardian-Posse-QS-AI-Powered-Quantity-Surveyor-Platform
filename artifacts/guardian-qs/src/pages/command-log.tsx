@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { isAdminEmail } from "@workspace/admin-emails";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -427,8 +428,7 @@ export default function CommandLog() {
   const [webhookOpen, setWebhookOpen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { userEmail } = useAuth();
-  const ADMIN_EMAILS = ["racollins@nls.solutions", "kojie@kojie.works", "cpweaeo@gmail.com", "stephens.christopher@gmail.com", "jason.brown@brownfederalservices.com", "casey.williams@brownfederalservices.com"];
-  const isAdminUser = ADMIN_EMAILS.includes(userEmail);
+  const isAdminUser = isAdminEmail(userEmail);
   const { toast } = useToast();
 
   const { data: entries = [], refetch, isLoading } = useQuery<CommandLogEntry[]>({

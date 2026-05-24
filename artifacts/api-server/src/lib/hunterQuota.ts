@@ -40,7 +40,7 @@
 //   if (r.ok) await chargeCredits(owner);
 import { db, recruiterHunterUsageTable } from "@workspace/db";
 import { and, eq, sql } from "drizzle-orm";
-import { ADMIN_EMAILS } from "../middleware/security.js";
+import { isAdminEmail } from "@workspace/admin-emails";
 
 const DEFAULT_MEMBER_CAP = 250;
 const DEFAULT_GUEST_CAP  = 25;
@@ -90,8 +90,7 @@ function nextResetIso(now: Date = new Date()): string {
 function tierFor(owner: string): HunterTier {
   if (!owner) return "guest";
   if (owner.startsWith("guest:")) return "guest";
-  // ADMIN_EMAILS entries may be mixed-case; normalize both sides.
-  if (ADMIN_EMAILS.some((e) => e.toLowerCase() === owner.toLowerCase())) return "admin";
+  if (isAdminEmail(owner)) return "admin";
   return "member";
 }
 

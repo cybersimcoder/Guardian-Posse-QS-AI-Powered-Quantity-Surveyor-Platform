@@ -196,6 +196,9 @@ importers:
       '@types/pdf-parse':
         specifier: ^1.1.5
         version: 1.1.5
+      '@workspace/admin-emails':
+        specifier: workspace:*
+        version: link:../../lib/admin-emails
       '@workspace/api-zod':
         specifier: workspace:*
         version: link:../../lib/api-zod
@@ -819,6 +822,9 @@ importers:
       '@uppy/react':
         specifier: ^5.2.0
         version: 5.2.0(@uppy/core@5.2.0)(@uppy/dashboard@5.1.1(@uppy/core@5.2.0))(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      '@workspace/admin-emails':
+        specifier: workspace:*
+        version: link:../../lib/admin-emails
       '@workspace/api-client-react':
         specifier: workspace:*
         version: link:../../lib/api-client-react
@@ -1180,6 +1186,9 @@ importers:
 
   artifacts/kojie-tools:
     dependencies:
+      '@workspace/admin-emails':
+        specifier: workspace:*
+        version: link:../../lib/admin-emails
       '@workspace/brand-tokens':
         specifier: workspace:*
         version: link:../../lib/brand-tokens
@@ -1575,6 +1584,8 @@ importers:
       vite:
         specifier: 'catalog:'
         version: 7.3.2(@types/node@25.3.5)(jiti@2.6.1)(lightningcss@1.31.1)(tsx@4.21.0)(yaml@2.8.2)
+
+  lib/admin-emails: {}
 
   lib/api-client-react:
     dependencies:

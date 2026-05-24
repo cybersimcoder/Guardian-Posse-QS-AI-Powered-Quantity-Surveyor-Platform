@@ -81,6 +81,7 @@
     "zod": "catalog:"
   },
   "dependencies": {
+    "@workspace/admin-emails": "workspace:*",
     "@workspace/brand-tokens": "workspace:*",
     "@workspace/i18n": "workspace:*",
     "html-to-image": "^1.11.13",
