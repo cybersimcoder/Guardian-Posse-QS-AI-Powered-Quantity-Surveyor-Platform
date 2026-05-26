@@ -15,7 +15,7 @@
  */
 import { useRef, useState } from "react";
 import { Sparkles, StopCircle, Copy, Check } from "lucide-react";
-import { isDesktopBuild, sparkChat, useSparkStatus } from "@/lib/sparkAI";
+import { isDesktopBuild, sparkChat, useSparkModel, useSparkStatus } from "@/lib/sparkAI";
 
 export interface SparkAssistProps {
   title?: string;
@@ -35,6 +35,7 @@ export function SparkAssist({
   model,
 }: SparkAssistProps) {
   const { status } = useSparkStatus();
+  const { model: globalModel } = useSparkModel();
   const [output, setOutput] = useState("");
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +43,8 @@ export function SparkAssist({
   const abortRef = useRef<AbortController | null>(null);
   if (!isDesktopBuild) return null;
 
-  const effectiveModel = model ?? status.models[0];
+  // Resolution order: explicit prop > global picker > first available.
+  const effectiveModel = model ?? globalModel ?? status.models[0];
   const canRun = status.available && !!effectiveModel && !running;
 
   async function run() {

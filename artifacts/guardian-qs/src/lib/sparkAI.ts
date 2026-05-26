@@ -117,3 +117,71 @@ export async function* sparkChat(
 }
 
 export const isDesktopBuild = IS_DESKTOP;
+
+// ── Global model selection ─────────────────────────────────────────────
+// Persisted in localStorage so the user's pick survives app restarts.
+// Default = first model Spark reports, set on first detection.
+const LS_MODEL_KEY = "kojie.spark.model";
+
+/**
+ * Browser-only event used to broadcast model changes across all
+ * mounted components in a single page (storage events only fire across
+ * tabs, not within the same document).
+ */
+const MODEL_CHANGE_EVENT = "kojie:spark-model-change";
+
+function readStoredModel(): string | null {
+  if (typeof window === "undefined") return null;
+  try { return window.localStorage.getItem(LS_MODEL_KEY); } catch { return null; }
+}
+
+function writeStoredModel(model: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (model) window.localStorage.setItem(LS_MODEL_KEY, model);
+    else window.localStorage.removeItem(LS_MODEL_KEY);
+    window.dispatchEvent(new CustomEvent(MODEL_CHANGE_EVENT, { detail: model }));
+  } catch { /* private mode / disabled storage — silent no-op */ }
+}
+
+/**
+ * Globally selected model. Falls back to the first model Spark reports
+ * when no explicit choice has been made (or the stored choice no longer
+ * exists on the server).
+ */
+export function useSparkModel(): {
+  model: string | null;
+  setModel: (m: string | null) => void;
+  available: string[];
+} {
+  const { status } = useSparkStatus();
+  const [stored, setStored] = useState<string | null>(() => readStoredModel());
+
+  useEffect(() => {
+    const onChange = (e: Event) => {
+      const detail = (e as CustomEvent<string | null>).detail;
+      setStored(detail ?? null);
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === LS_MODEL_KEY) setStored(e.newValue);
+    };
+    window.addEventListener(MODEL_CHANGE_EVENT, onChange);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(MODEL_CHANGE_EVENT, onChange);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
+  // Effective model = stored if Spark still has it, else first available.
+  const effective =
+    stored && status.models.includes(stored)
+      ? stored
+      : (status.models[0] ?? null);
+
+  return {
+    model: effective,
+    setModel: writeStoredModel,
+    available: status.models,
+  };
+}
