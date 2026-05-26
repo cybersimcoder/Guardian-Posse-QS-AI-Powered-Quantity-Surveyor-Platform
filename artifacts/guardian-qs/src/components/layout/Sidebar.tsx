@@ -11,7 +11,7 @@ import {
   ShieldAlert, TrendingUp, ChevronDown, ChevronRight, Waves, Building2,
   Binary, Clock, BarChart2, Tag, Cog, ListChecks, FactoryIcon, RefreshCw, Code2,
   CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
-  ClipboardList, Search, AlertTriangle, Wrench,
+  ClipboardList, Search, AlertTriangle, Wrench, Hammer, Download,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
@@ -366,6 +366,8 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       items: [
         { name: "How It Works",   path: "/intelligence", icon: Sparkles },
         { name: "All Projects",   path: "/dashboard",   icon: LayoutDashboard },
+        { name: "Field Mode",     path: "/field-mode",  icon: Hammer },
+        { name: "Download for Windows", path: "/downloads", icon: Download },
         { name: "System Reports", path: "/reports",     icon: FileText },
         { name: "Project Calendar", path: "/calendar",  icon: CalendarDays },
         { name: "Command Log",    path: "/command-log", icon: NotebookPen },
