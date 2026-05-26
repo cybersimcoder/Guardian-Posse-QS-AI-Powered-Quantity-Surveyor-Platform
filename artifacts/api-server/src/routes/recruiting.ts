@@ -1241,6 +1241,102 @@ router.patch("/recruiting/contacts/:id", async (req, res) => {
   }
 });
 
+// DELETE /recruiting/contacts/:id — owner-scoped hard delete.
+//
+// Rationale: ingestion (Apollo bulk-reveal, LinkedIn import, manual entry)
+// routinely lands contacts that have no usable email. Those rows clutter
+// the Scouts list and produce un-sendable drafts in the Inbox ("no email"
+// badge, Send disabled), which makes the queue look broken. Recruiters
+// need a one-click way to purge them rather than asking an admin to run
+// SQL.
+//
+// Safety:
+//   • Owner-scoped — only the owner can delete their own contacts.
+//   • Refuses if the contact has any real outbound or inbound message
+//     history (status in sent/replied/inbound/bounced) — those rows are
+//     audit-relevant and must not vanish silently. Returns 409 with a
+//     descriptive error so the UI can show "this contact has live
+//     correspondence; archive instead" if we add archival later.
+//   • DB FKs handle cascade for messages/feedback/interview_sessions;
+//     recruiter_calls / mood_boards / pipeline are NO ACTION so we
+//     explicitly delete pipeline + mood_boards rows first (calls is
+//     opt-in and rarely populated; we refuse if any exist rather than
+//     destroying call history).
+router.delete("/recruiting/contacts/:id", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+    const id = Number(req.params.id);
+    if (!id) return res.status(400).json({ error: "invalid_id" });
+
+    // Everything below runs inside one transaction so the audit gate
+    // cannot be raced: SELECT…FOR UPDATE locks the contact row, then we
+    // re-check live message and call counts under the same lock, then
+    // we delete. A concurrent INSERT INTO recruiter_messages with a
+    // sent/replied/inbound/bounced status that arrives between the
+    // initial check and the delete is still visible to the in-tx
+    // count (PostgreSQL READ COMMITTED snapshot), and the row lock on
+    // the contact serializes any other delete attempt on this contact.
+    let result: { ok: true; deletedId: number } | { status: number; body: { error: string; message?: string } } | null = null;
+    await db.transaction(async (tx) => {
+      const lockRes = await tx.execute<{ id: number }>(sql`
+        SELECT id FROM recruiting_contacts
+        WHERE id = ${id} AND owner_email = ${owner}
+        FOR UPDATE
+      `);
+      const lockedRow = (lockRes as any).rows?.[0];
+      if (!lockedRow) {
+        result = { status: 404, body: { error: "not_found_or_not_owner" } };
+        return;
+      }
+      const liveMsgs = await tx.execute<{ n: string }>(sql`
+        SELECT COUNT(*)::text AS n FROM recruiter_messages
+        WHERE contact_id = ${id}
+          AND status IN ('sent','replied','inbound','bounced')
+      `);
+      const liveCount = Number((liveMsgs as any).rows?.[0]?.n ?? 0);
+      if (liveCount > 0) {
+        result = { status: 409, body: {
+          error: "has_live_correspondence",
+          message: `Contact has ${liveCount} sent/received message(s); cannot delete.`,
+        } };
+        return;
+      }
+      const callRes = await tx.execute<{ n: string }>(sql`
+        SELECT COUNT(*)::text AS n FROM recruiter_calls WHERE contact_id = ${id}
+      `);
+      const callCount = Number((callRes as any).rows?.[0]?.n ?? 0);
+      if (callCount > 0) {
+        result = { status: 409, body: {
+          error: "has_call_history",
+          message: `Contact has ${callCount} call record(s); cannot delete.`,
+        } };
+        return;
+      }
+      // Owner-scoped dependent wipes (defense-in-depth). pipeline uses
+      // owner_email; mood_boards uses owner_key — the api-server's
+      // ownerOf() returns the verified email for both, so we filter on
+      // the owner string regardless of which column name each table
+      // chose. If a row somehow exists under a different owner_key
+      // (legacy/migrated data), we don't delete it.
+      await tx.execute(sql`DELETE FROM recruiting_mood_boards WHERE contact_id = ${id} AND owner_key   = ${owner}`);
+      await tx.execute(sql`DELETE FROM recruiting_pipeline    WHERE contact_id = ${id} AND (owner_email = ${owner} OR owner_email IS NULL)`);
+      await tx.delete(recruitingContactsTable)
+        .where(and(
+          eq(recruitingContactsTable.id, id),
+          eq(recruitingContactsTable.ownerEmail, owner),
+        ));
+      result = { ok: true, deletedId: id };
+    });
+    if (result && "status" in result) {
+      return res.status(result.status).json(result.body);
+    }
+    return res.json(result);
+  } catch (err: any) {
+    return res.status(500).json({ error: safeErrorMessage(err, "delete_failed") });
+  }
+});
+
 // ── ENRICHMENT: APOLLO ───────────────────────────────────────────────────────
 // Match a single person by email or name+company
 router.post("/recruiting/contacts/enrich", async (req, res) => {

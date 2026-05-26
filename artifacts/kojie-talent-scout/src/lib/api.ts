@@ -39,7 +39,12 @@ async function jsonFetch(path: string, init: RequestInit = {}) {
   let body: any = null;
   try { body = await res.json(); } catch { /* non-json */ }
   if (!res.ok) {
-    const msg = body?.error ?? `Request failed (${res.status})`;
+    // Prefer `message` (human-readable) over `error` (machine code) so
+    // toasts surface explanations like "Contact has 3 sent/received
+    // message(s); cannot delete." instead of bare codes like
+    // "has_live_correspondence". Falls back to the code, then to a
+    // generic status string.
+    const msg = body?.message ?? body?.error ?? `Request failed (${res.status})`;
     throw new Error(msg);
   }
   return body;
@@ -584,6 +589,14 @@ export async function updateContact(contactId: number, patch: ContactPatch): Pro
     method: "PATCH",
     body: JSON.stringify(patch),
   });
+}
+
+// Hard-delete an owner-scoped contact. Server refuses (409) if any
+// sent/replied/inbound/bounced message exists or if the contact has
+// call history — those rows are audit-relevant. Cascades wipe drafts,
+// feedback, interview sessions, pipeline, and mood-board rows.
+export async function deleteContact(contactId: number): Promise<{ ok: true; deletedId: number }> {
+  return jsonFetch(`recruiting/contacts/${contactId}`, { method: "DELETE" }) as Promise<{ ok: true; deletedId: number }>;
 }
 
 // ── Sovereign144 — bias audit + Platt calibration ──────────────────────────

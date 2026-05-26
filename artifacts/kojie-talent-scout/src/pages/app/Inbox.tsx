@@ -13,8 +13,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Pencil, Save, X } from "lucide-react";
-import { listMessages, approveAndSend, revealSequenceEmails, getMessageBrief, triageMessage, updateContact, type ScoutMessage, type ProspectBrief, type IntentLabel, type ContactPatch } from "@/lib/api";
+import { Pencil, Save, X, Trash2 } from "lucide-react";
+import { listMessages, approveAndSend, revealSequenceEmails, getMessageBrief, triageMessage, updateContact, deleteContact, type ScoutMessage, type ProspectBrief, type IntentLabel, type ContactPatch } from "@/lib/api";
 import { InterviewPackDialog } from "@/components/InterviewPackDialog";
 
 // Inbox model:
@@ -380,6 +380,25 @@ function ProspectDetailDialog({
     },
   });
 
+  // Hard delete — used for ingestion litter (no-email or stale rows that
+  // clutter the queue). Server rejects (409) if the contact has any
+  // real outbound/inbound messages or call history; the toast surfaces
+  // the server's message verbatim so the operator understands why.
+  // On success we close the drawer (the row no longer exists) and
+  // invalidate the inbox so the message cards drop out of view.
+  const removeContact = useMutation({
+    mutationFn: () => deleteContact(data!.contact!.id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["inbox"] });
+      qc.invalidateQueries({ queryKey: ["message-brief", messageId] });
+      toast({ title: "Contact deleted" });
+      onClose();
+    },
+    onError: (err: Error) => {
+      toast({ title: "Could not delete contact", description: err.message, variant: "destructive" });
+    },
+  });
+
   // ── Editable draft email ─────────────────────────────────────────────────
   // Only drafts are editable — sent/replied/bounced messages render
   // read-only since they're historical record. Edits flow through
@@ -441,9 +460,32 @@ function ProspectDetailDialog({
                   <Building2 className="w-3.5 h-3.5" /> Contact
                 </h4>
                 {data.contact && !editContact && (
-                  <Button size="sm" variant="ghost" className="h-6 px-2 gap-1 text-[11px]" onClick={() => setEditContact(true)}>
-                    <Pencil className="w-3 h-3" /> Edit
-                  </Button>
+                  <div className="flex items-center gap-1">
+                    <Button size="sm" variant="ghost" className="h-6 px-2 gap-1 text-[11px]" onClick={() => setEditContact(true)}>
+                      <Pencil className="w-3 h-3" /> Edit
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 px-2 gap-1 text-[11px] text-destructive hover:text-destructive hover:bg-destructive/10"
+                      disabled={removeContact.isPending}
+                      onClick={() => {
+                        // Plain confirm() is enough — we're not deleting
+                        // something with live correspondence (the server
+                        // 409s those), and the toast surfaces server
+                        // rejections so a misclick is recoverable.
+                        const name = data.contact?.fullName ?? "this contact";
+                        if (window.confirm(`Delete ${name}? Drafts on this contact will also be removed. Sent/received history blocks deletion.`)) {
+                          removeContact.mutate();
+                        }
+                      }}
+                      title="Delete contact (refuses if there's sent/received mail or call history)"
+                    >
+                      {removeContact.isPending
+                        ? <Loader2 className="w-3 h-3 animate-spin" />
+                        : <Trash2 className="w-3 h-3" />} Delete
+                    </Button>
+                  </div>
                 )}
               </div>
 
