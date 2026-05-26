@@ -1903,9 +1903,12 @@ function extractWebsiteIntel(html: string): {
   const ogImage = pick(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i);
 
   const headings: string[] = [];
-  const hRe = /<h([12])[^>]*>([\s\S]*?)<\/h\1>/gi;
+  // h1–h5 because Wix/Squarespace section headers commonly use h3/h5,
+  // not h1/h2. Cap at 12 to give the LLM enough section structure
+  // without pulling in nav chrome.
+  const hRe = /<h([1-5])[^>]*>([\s\S]*?)<\/h\1>/gi;
   let m: RegExpExecArray | null;
-  while ((m = hRe.exec(html)) !== null && headings.length < 8) {
+  while ((m = hRe.exec(html)) !== null && headings.length < 12) {
     const txt = m[2].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
     if (txt && txt.length <= 200 && !headings.includes(txt)) headings.push(txt);
   }
@@ -1952,46 +1955,315 @@ async function isHostnameSafe(hostname: string): Promise<boolean> {
   }
 }
 
-// SSRF-safe homepage fetcher. Manually walks redirects (max 4 hops) and
+// SSRF-safe single-URL fetcher. Manually walks redirects (max 4 hops) and
 // re-validates the resolved IP at every hop so an attacker can't bounce us
 // onto internal infrastructure (e.g. 169.254.169.254 metadata) via a 30x.
-async function fetchHomepage(domain: string): Promise<{ url: string; html: string } | null> {
+// Returns the final URL + HTML body, or null on any failure (DNS-blocked
+// host, non-HTML, non-2xx, timeout). Used by both fetchHomepage and the
+// multi-page crawlSite walker below.
+// Hard byte ceiling per page — enforced via a streamed read so a hostile
+// origin cannot exhaust memory by serving a multi-GB body before our
+// .slice() runs. 1MB is plenty for modern site-builder pages where the
+// real content sits behind ~800KB of <head> CSS/JS.
+const MAX_PAGE_BYTES = 1_000_000;
+
+async function safeFetchHtml(
+  startUrl: string,
+  opts: { timeoutMs?: number; allowedHost?: string } = {},
+): Promise<{ url: string; html: string } | null> {
+  const { timeoutMs = 8000, allowedHost } = opts;
   const MAX_HOPS = 4;
-  const tryUrls = [`https://${domain}/`, `https://www.${domain}/`];
-  for (const startUrl of tryUrls) {
-    let currentUrl = startUrl;
-    try {
-      for (let hop = 0; hop < MAX_HOPS; hop++) {
-        const parsed = new URL(currentUrl);
-        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") break;
-        if (!(await isHostnameSafe(parsed.hostname))) break;
-        const r = await fetch(currentUrl, {
-          headers: {
-            "user-agent": "Mozilla/5.0 (compatible; KojieTalentScoutBot/1.0; +mood-board)",
-            accept: "text/html,application/xhtml+xml",
-          },
-          redirect: "manual",
-          signal: AbortSignal.timeout(8000),
-        });
-        // 3xx → follow manually after re-validating the next hop.
-        if (r.status >= 300 && r.status < 400) {
-          const loc = r.headers.get("location");
-          if (!loc) break;
-          currentUrl = new URL(loc, currentUrl).toString();
-          continue;
-        }
-        if (!r.ok) break;
-        // Refuse non-HTML payloads — we're not a generic file downloader.
-        const ct = (r.headers.get("content-type") || "").toLowerCase();
-        if (ct && !ct.includes("html") && !ct.includes("text/plain")) break;
-        const html = (await r.text()).slice(0, 200_000); // cap at 200KB
-        return { url: currentUrl, html };
+  let currentUrl = startUrl;
+  try {
+    for (let hop = 0; hop < MAX_HOPS; hop++) {
+      const parsed = new URL(currentUrl);
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+      // Origin-pin: when the caller restricts to a known host, refuse to
+      // follow any redirect that points off that host. Without this, an
+      // attacker-controlled subpage on the target site could 30x our
+      // crawler to a third-party origin — broadening attack surface and
+      // letting us be used as a request-amplification primitive.
+      if (allowedHost && parsed.hostname !== allowedHost && parsed.hostname !== `www.${allowedHost}` && `www.${parsed.hostname}` !== allowedHost) {
+        return null;
       }
-    } catch {
-      // try next variant
+      if (!(await isHostnameSafe(parsed.hostname))) return null;
+      const r = await fetch(currentUrl, {
+        headers: {
+          "user-agent": "Mozilla/5.0 (compatible; KojieTalentScoutBot/1.0; +mood-board)",
+          accept: "text/html,application/xhtml+xml",
+        },
+        redirect: "manual",
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (r.status >= 300 && r.status < 400) {
+        const loc = r.headers.get("location");
+        if (!loc) return null;
+        currentUrl = new URL(loc, currentUrl).toString();
+        continue;
+      }
+      if (!r.ok) return null;
+      const ct = (r.headers.get("content-type") || "").toLowerCase();
+      if (ct && !ct.includes("html") && !ct.includes("text/plain")) return null;
+      // Content-Length precheck — short-circuit obviously oversized
+      // responses without buffering a single byte.
+      const cl = Number(r.headers.get("content-length") || "0");
+      if (cl && cl > MAX_PAGE_BYTES * 4) return null;
+      // Streamed read with hard byte ceiling — abort the underlying socket
+      // the moment we cross MAX_PAGE_BYTES so a multi-GB body can't OOM us.
+      const body = r.body;
+      if (!body) return null;
+      const reader = body.getReader();
+      const chunks: Uint8Array[] = [];
+      let total = 0;
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (!value) continue;
+          total += value.length;
+          if (total > MAX_PAGE_BYTES) {
+            // Truncate the in-flight chunk to keep what we already have
+            // exactly at the ceiling, then abort the socket.
+            const keep = MAX_PAGE_BYTES - (total - value.length);
+            if (keep > 0) chunks.push(value.subarray(0, keep));
+            try { await reader.cancel(); } catch { /* ignore */ }
+            break;
+          }
+          chunks.push(value);
+        }
+      } finally {
+        try { reader.releaseLock(); } catch { /* ignore */ }
+      }
+      // Concatenate + decode. Concat is O(N) — bounded by MAX_PAGE_BYTES.
+      const buf = new Uint8Array(Math.min(total, MAX_PAGE_BYTES));
+      let off = 0;
+      for (const c of chunks) {
+        if (off + c.length > buf.length) {
+          buf.set(c.subarray(0, buf.length - off), off);
+          break;
+        }
+        buf.set(c, off);
+        off += c.length;
+      }
+      const html = new TextDecoder("utf-8", { fatal: false }).decode(buf);
+      return { url: currentUrl, html };
     }
+  } catch {
+    return null;
   }
   return null;
+}
+
+async function fetchHomepage(domain: string): Promise<{ url: string; html: string } | null> {
+  // Pin redirects to the apex domain (allowing the www subdomain) so a
+  // misconfigured site can't bounce us off-host on the very first hop.
+  for (const startUrl of [`https://${domain}/`, `https://www.${domain}/`]) {
+    const r = await safeFetchHtml(startUrl, { allowedHost: domain });
+    if (r) return r;
+  }
+  return null;
+}
+
+// ── Multi-page crawl ────────────────────────────────────────────────────────
+//
+// The single-page mood-board scrape (homepage <title> + meta + 8 h1/h2s) is
+// not enough signal for a BDM brief on GovCon / small-shop sites where the
+// homepage is a landing slide and the real positioning lives on
+// /capabilitystatement, /capabilities, /about, /past-performance, /services.
+// We extend the crawl by ONE level: pull anchors from the homepage, score
+// them against GovCon-relevant keywords, also probe a fixed allowlist of
+// well-known paths (some sites don't link the cap statement from the
+// homepage chrome), then fetch the top N in parallel. Every fetch reuses
+// safeFetchHtml so the SSRF guarantees (DNS revalidation per hop, no
+// non-HTML, no internal IPs) hold for every page we touch.
+//
+// We cap at MAX_EXTRA_PAGES extras (5 pages on top of homepage) and only
+// follow same-origin links so a hostile homepage can't redirect our crawl
+// to attacker-controlled infrastructure to fish for SSRF or amplify our
+// outbound bandwidth.
+
+const MAX_EXTRA_PAGES = 5;
+
+// Hard-coded probes for well-known GovCon / SDVOSB / small-shop paths. We
+// try these even when the homepage doesn't link them — many SBA-style sites
+// expose /capabilitystatement only in PDF chrome or as a CTA we can't see
+// in the regex anchor extractor.
+const PROBE_PATHS = [
+  "/capabilitystatement", "/capability-statement", "/capabilities",
+  "/about", "/about-us", "/who-we-are",
+  "/services", "/what-we-do", "/solutions",
+  "/past-performance", "/experience", "/projects", "/portfolio",
+  "/contracts", "/naics", "/differentiators",
+  "/team", "/leadership", "/our-team",
+  "/communityengagement",
+];
+
+// Scoring weights for anchor-text + path matching. Higher = pulled in
+// first when we have more candidates than MAX_EXTRA_PAGES slots.
+const SIGNAL_KEYWORDS: Array<[RegExp, number]> = [
+  [/capabilit/i,           10],  // capability/capabilities/capabilitystatement
+  [/past[\s-]*performance/i, 9],
+  [/differentiat/i,         8],
+  [/naics|sba|sdvosb|hubzone|small[\s-]?business/i, 8],
+  [/contract|award/i,       7],
+  [/services?|solutions?|what\s+we\s+do/i, 6],
+  [/about|who\s+we\s+are/i, 6],
+  [/experience|projects?|portfolio/i, 5],
+  [/team|leadership/i,      5],
+  [/community\s*engagement|partnership/i, 4],
+  [/faq|contact/i,          1],   // low — bottom-of-page nav, rarely useful
+];
+
+// Anchors we never follow regardless of text — wastes a slot and rarely
+// carries positioning signal we don't already have from the homepage.
+const SKIP_PATHS = [
+  /\.(pdf|docx?|xlsx?|pptx?|zip|jpg|jpeg|png|gif|svg|mp4|mov)(\?|$)/i,
+  /^\/(privacy|terms|cookie|sitemap|robots|login|signin|signup|cart|checkout)/i,
+  /#/,  // pure-fragment anchors
+  /^mailto:|^tel:/i,
+];
+
+// Tiny anchor extractor — regex-grade because we only need href + visible
+// text. Returns absolute same-origin URLs only.
+function extractAnchors(html: string, baseUrl: string): Array<{ url: string; text: string }> {
+  const base = new URL(baseUrl);
+  const out = new Map<string, string>(); // url → best text
+  const aRe = /<a\b([^>]*?)href=["']([^"']+)["']([^>]*)>([\s\S]*?)<\/a>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = aRe.exec(html)) !== null) {
+    const rawHref = m[2];
+    const text = m[4].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
+    let abs: URL;
+    try { abs = new URL(rawHref, baseUrl); } catch { continue; }
+    if (abs.protocol !== "https:" && abs.protocol !== "http:") continue;
+    // Same-origin only — refuse off-site links (no cross-domain crawl,
+    // no SSRF-through-redirect-target).
+    if (abs.hostname !== base.hostname) continue;
+    const path = abs.pathname + abs.search;
+    if (SKIP_PATHS.some((re) => re.test(path))) continue;
+    // Normalize: strip trailing slash, drop fragment, lowercase host.
+    abs.hash = "";
+    const key = abs.toString().replace(/\/$/, "");
+    const prior = out.get(key);
+    // Prefer the longer/clearer anchor text if we see the same URL twice.
+    if (!prior || text.length > prior.length) out.set(key, text);
+  }
+  return Array.from(out.entries()).map(([url, text]) => ({ url, text }));
+}
+
+function scoreLink(link: { url: string; text: string }): number {
+  let score = 0;
+  const path = (() => { try { return new URL(link.url).pathname; } catch { return ""; } })();
+  const blob = `${link.text} ${path}`;
+  for (const [re, w] of SIGNAL_KEYWORDS) if (re.test(blob)) score += w;
+  // Slight penalty for very deep paths — they're usually blog/article noise.
+  const depth = (path.match(/\//g) || []).length;
+  if (depth >= 3) score -= 1;
+  return score;
+}
+
+// Page-level extractor — same as extractWebsiteIntel but also pulls the
+// first few <p> blocks so subpage prose actually feeds the LLM. Headings
+// alone don't carry capability-statement detail (e.g. NAICS codes, past
+// performance customer names).
+function extractPageSignal(html: string): {
+  title: string | null;
+  description: string | null;
+  ogImage: string | null;
+  headings: string[];
+  paragraphs: string[];
+} {
+  const base = extractWebsiteIntel(html);
+  const paragraphs: string[] = [];
+  // Strip script/style first so we don't capture inline JS as "text".
+  const stripped = html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ");
+  const pRe = /<(p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = pRe.exec(stripped)) !== null && paragraphs.length < 12) {
+    const txt = m[2].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+    if (txt.length >= 40 && txt.length <= 600 && !paragraphs.includes(txt)) {
+      paragraphs.push(txt);
+    }
+  }
+  return { ...base, paragraphs };
+}
+
+export interface CrawledPage {
+  url: string;
+  path: string;
+  title: string | null;
+  description: string | null;
+  ogImage: string | null;
+  headings: string[];
+  paragraphs: string[];
+}
+
+// Top-level crawler: homepage + best N subpages, SSRF-safe, same-origin.
+async function crawlSite(domain: string): Promise<{
+  homepageUrl: string;
+  pages: CrawledPage[];
+} | null> {
+  const home = await fetchHomepage(domain);
+  if (!home) return null;
+  const homeOrigin = new URL(home.url).origin;
+  const homeKey = home.url.replace(/\/$/, "");
+
+  // 1) Discovered anchors, scored.
+  const discovered = extractAnchors(home.html, home.url)
+    .map((l) => ({ ...l, score: scoreLink(l) }))
+    .filter((l) => l.score > 0 && l.url.replace(/\/$/, "") !== homeKey)
+    .sort((a, b) => b.score - a.score);
+
+  // 2) Probe allowlist (same origin), scored equivalent to a top anchor
+  //    so they survive the cap when the homepage doesn't link them.
+  const probed = PROBE_PATHS.map((p) => {
+    const url = `${homeOrigin}${p}`;
+    return { url, text: p, score: scoreLink({ url, text: p }) + 1 };
+  });
+
+  // 3) Merge, dedupe, take top N.
+  const seen = new Set<string>([homeKey]);
+  const queue: Array<{ url: string; text: string; score: number }> = [];
+  for (const c of [...discovered, ...probed]) {
+    const k = c.url.replace(/\/$/, "");
+    if (seen.has(k)) continue;
+    seen.add(k);
+    queue.push(c);
+  }
+  queue.sort((a, b) => b.score - a.score);
+  const targets = queue.slice(0, MAX_EXTRA_PAGES);
+
+  // 4) Fetch in parallel; tolerate per-page failures. Origin-pin every
+  // subpage fetch to the homepage's host so a 30x cannot bounce us
+  // off-site mid-crawl (the same-origin filter at discovery time only
+  // covers hop 0).
+  const homeHost = new URL(home.url).hostname.replace(/^www\./, "");
+  const extras = await Promise.all(
+    targets.map((t) => safeFetchHtml(t.url, { timeoutMs: 6000, allowedHost: homeHost })
+      .then((r) => r ? { url: r.url, html: r.html } : null)),
+  );
+
+  // 5) Extract + assemble. Homepage always comes first.
+  const pages: CrawledPage[] = [];
+  const pushPage = (url: string, html: string) => {
+    const sig = extractPageSignal(html);
+    let path = "/";
+    try { path = new URL(url).pathname || "/"; } catch { /* keep "/" */ }
+    pages.push({ url, path, ...sig });
+  };
+  pushPage(home.url, home.html);
+  for (const e of extras) {
+    if (!e) continue;
+    // De-dupe by canonical path — many sites 200 the same template at
+    // multiple aliases and we don't want to feed the LLM the same text twice.
+    const path = (() => { try { return new URL(e.url).pathname; } catch { return e.url; } })();
+    if (pages.some((p) => p.path === path)) continue;
+    pushPage(e.url, e.html);
+  }
+  return { homepageUrl: home.url, pages };
 }
 
 // Deterministic fallback brief used when Gemini synthesis is unavailable.
@@ -2137,10 +2409,48 @@ router.delete("/recruiting/mood-boards/:id", async (req, res) => {
 // Upserts a board for (owner, lower(companyName)). If a fresh row already
 // exists and !refresh, returns it as-is (cheap path). Otherwise fans out
 // Gemini + Hunter + homepage fetch in parallel and writes the result.
+// Per-IP throttle for /generate — the crawl now fans out up to 6 outbound
+// HTTPS fetches per call, and the endpoint accepts guest sessions. Without
+// this, a single IP rotating X-Recruiting-Session UUIDs could amplify a
+// trickle of inbound requests into a flood of outbound bandwidth to
+// arbitrary public hosts. 20/day is well above what a legitimate BDM
+// generates from one workstation.
+const GENERATE_IP_DAILY_CAP = 20;
+const GENERATE_IP_LOG = {
+  hits: new Map<string, number[]>(),
+  record(ip: string) {
+    const now = Date.now();
+    const arr = (this.hits.get(ip) ?? []).filter((t) => now - t < 86_400_000);
+    arr.push(now);
+    this.hits.set(ip, arr);
+    if (this.hits.size > 5_000) {
+      const stale = Array.from(this.hits.keys()).slice(0, 2_500);
+      for (const k of stale) this.hits.delete(k);
+    }
+  },
+  tooManyForIp(ip: string): boolean {
+    const now = Date.now();
+    const arr = (this.hits.get(ip) ?? []).filter((t) => now - t < 86_400_000);
+    return arr.length >= GENERATE_IP_DAILY_CAP;
+  },
+};
+
 router.post("/recruiting/mood-boards/generate", async (req, res) => {
   try {
     const owner = ownerOf(req);
     if (!owner) return res.status(401).json({ error: "auth_required" });
+    // Throttle BEFORE we spin up the multi-page crawl + Gemini calls so
+    // an abusive client can't keep us busy on outbound work it'll never
+    // see the result of. Authenticated users (verified email) skip the
+    // IP cap since their owner-keyed cache is the natural rate limit.
+    const generateIp = ipOf(req);
+    if (owner.startsWith("guest:") && generateIp && GENERATE_IP_LOG.tooManyForIp(generateIp)) {
+      return res.status(429).json({
+        error: "ip_cap_exceeded",
+        detail: "Too many mood-board generations from your network in the last 24 hours. Try again later.",
+      });
+    }
+    if (generateIp) GENERATE_IP_LOG.record(generateIp);
 
     const companyName = String(req.body?.companyName || "").trim();
     if (!companyName || companyName.length > 200) {
@@ -2221,8 +2531,12 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
     // We don't fail the whole board if one upstream call fails. Each branch
     // resolves to either a result object or null, and the synthesis text
     // is just summarized from whatever we got.
-    const homepageP: Promise<{ url: string; html: string } | null> = domain
-      ? fetchHomepage(domain)
+    // Multi-page crawl: homepage + up to 5 high-signal same-origin subpages
+    // (capabilitystatement, services, past-performance, about, etc). This
+    // pulls in the actual positioning copy that single-page sites — Wix
+    // landing pages, SBA cap-statement microsites — hide one click away.
+    const crawlP: Promise<{ homepageUrl: string; pages: CrawledPage[] } | null> = domain
+      ? crawlSite(domain)
       : Promise.resolve(null);
 
     const decisionMakersP: Promise<any[] | null> = (async () => {
@@ -2285,10 +2599,27 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
       }
     })();
 
-    const [homepage, decisionMakers] = await Promise.all([homepageP, decisionMakersP]);
+    const [crawl, decisionMakers] = await Promise.all([crawlP, decisionMakersP]);
 
-    const websiteIntel = homepage
-      ? { homepageUrl: homepage.url, ...extractWebsiteIntel(homepage.html) }
+    // Homepage signal (back-compat fields the UI already renders) is the
+    // first page of the crawl; `pages` carries the full multi-page payload
+    // for Evidence Drawer attribution and richer LLM grounding.
+    const homepagePage = crawl?.pages[0] ?? null;
+    const websiteIntel = crawl && homepagePage
+      ? {
+          homepageUrl: crawl.homepageUrl,
+          title: homepagePage.title,
+          description: homepagePage.description,
+          ogImage: homepagePage.ogImage,
+          headings: homepagePage.headings,
+          pages: crawl.pages.map((p) => ({
+            url: p.url,
+            path: p.path,
+            title: p.title,
+            headings: p.headings,
+            paragraphs: p.paragraphs,
+          })),
+        }
       : null;
 
     // Build the Gemini prompt with whatever real signal we just gathered so
@@ -2299,6 +2630,23 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
     if (websiteIntel?.description) intelLines.push(`Meta description: ${websiteIntel.description}`);
     if (websiteIntel?.headings?.length) {
       intelLines.push(`Homepage headings: ${websiteIntel.headings.slice(0, 6).join(" | ")}`);
+    }
+    // Per-subpage section blocks — give the LLM the actual paragraph copy
+    // from /capabilitystatement, /about, /services, etc. so the brief can
+    // ground in specifics (NAICS codes, past customers, contract vehicles)
+    // instead of paraphrasing the homepage chrome.
+    const subpages = (crawl?.pages || []).slice(1);
+    for (const p of subpages.slice(0, 5)) {
+      const block: string[] = [`Page ${p.path}`];
+      if (p.title) block.push(`  title: ${p.title}`);
+      if (p.headings.length) block.push(`  headings: ${p.headings.slice(0, 5).join(" | ")}`);
+      if (p.paragraphs.length) {
+        // Cap the per-page paragraph quote so we don't blow the prompt
+        // token budget on long pages — top 4 paragraphs is enough for
+        // positioning grounding.
+        block.push(`  copy: ${p.paragraphs.slice(0, 4).join(" • ").slice(0, 1200)}`);
+      }
+      intelLines.push(block.join("\n"));
     }
     if (decisionMakers && decisionMakers.length) {
       const peopleSnip = decisionMakers
@@ -2360,6 +2708,19 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
     (websiteIntel?.headings || []).slice(0, 4).forEach((h: string) => {
       pointsOfInterest.push({ label: "Homepage signal", value: h, source: "homepage h1/h2" });
     });
+    // Surface up to 2 lines from each crawled subpage so the Evidence Drawer
+    // can attribute brief claims back to the actual page (/capabilitystatement,
+    // /about, /services) rather than a generic "homepage" source.
+    for (const p of (crawl?.pages || []).slice(1)) {
+      const lines = [...(p.headings || []), ...(p.paragraphs || [])].slice(0, 2);
+      for (const v of lines) {
+        pointsOfInterest.push({
+          label: `${p.path} signal`,
+          value: v.length > 240 ? `${v.slice(0, 237)}…` : v,
+          source: p.path,
+        });
+      }
+    }
     sources.slice(0, 5).forEach((s) => {
       pointsOfInterest.push({ label: s.title?.slice(0, 80) || "Source", value: s.url, source: "gemini-grounded" });
     });
@@ -2396,6 +2757,7 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
           bdmSource: bdmRes.ok ? "gemini" : { error: bdmRes.error, detail: bdmRes.detail },
           hunterUsed: !!(decisionMakers && decisionMakers.length),
           homepageFetched: !!websiteIntel,
+          pagesCrawled: crawl?.pages.map((p) => p.path) ?? [],
           sources,
         },
         generatedAt: new Date(),

@@ -24,12 +24,21 @@ type DecisionMaker = {
 
 type PointOfInterest = { label: string; value: string; source: string };
 
+type CrawledPage = {
+  url: string;
+  path: string;
+  title: string | null;
+  headings: string[];
+  paragraphs: string[];
+};
+
 type WebsiteIntel = {
   homepageUrl?: string;
   title: string | null;
   description: string | null;
   ogImage: string | null;
   headings: string[];
+  pages?: CrawledPage[];
 };
 
 type Board = {
@@ -292,6 +301,33 @@ function EvidenceDrawer({
                   fontSize: 11, color: text, background: card, border: `1px solid ${border}`,
                   padding: "3px 7px", borderRadius: 4,
                 }}>{h}</span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {wi?.pages && wi.pages.length > 1 && (
+          <div style={{ marginBottom: 14 }}>
+            <div style={evidenceSectionLabel}>Pages Crawled ({wi.pages.length})</div>
+            <div style={{ display: "grid", gap: 6 }}>
+              {wi.pages.map((p, i) => (
+                <a key={i} href={p.url} target="_blank" rel="noreferrer"
+                  style={{
+                    fontSize: 11.5, color: text, textDecoration: "none",
+                    background: card, border: `1px solid ${border}`,
+                    padding: "5px 8px", borderRadius: 4, display: "block",
+                    lineHeight: 1.4,
+                  }}
+                  title={p.title || p.url}
+                >
+                  <code style={{ color: teal, fontSize: 10.5 }}>{p.path}</code>
+                  {p.title && <span style={{ color: muted, marginLeft: 6 }}>· {p.title.slice(0, 80)}</span>}
+                  {p.headings[0] && (
+                    <div style={{ color: muted, fontSize: 10.5, marginTop: 2 }}>
+                      {p.headings.slice(0, 2).join(" · ").slice(0, 140)}
+                    </div>
+                  )}
+                </a>
               ))}
             </div>
           </div>
