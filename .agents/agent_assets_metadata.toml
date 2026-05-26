@@ -395,3 +395,9 @@ id = "m63j8Mm-3v6N_Nozu8qMa"
 uri = "file://attached_assets/screenshots/dab40d80-630e-4461-a5bf-3f8950a96b5b-00-sd7zm5w68ash_janeway_replit_dev_mockup_preview_kojie-hero_MathVerificationLayer.png"
 type = "image"
 title = "Math Verification Layer — Detailed"
+
+[[outputs]]
+id = "UdHDcwvdf7-Q0hXdEbY9p"
+uri = "file://desktop/field-toolkit/docs/SPARK-INSTRUCTIONS-FOR-OFFLINE-MODELS.md"
+type = "text"
+title = "Spark Instructions for Offline Models"
