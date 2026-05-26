@@ -21,7 +21,7 @@ import {
   insertRecruitingNoteSchema,
 } from "@workspace/db";
 import { desc, eq, and, notInArray, sql, inArray } from "drizzle-orm";
-import { serp, synthesize, webSearchCapabilities } from "../lib/webSearch.js";
+import { serp, synthesize, geminiText, webSearchCapabilities } from "../lib/webSearch.js";
 import {
   ensureCanCharge, chargeCredits, getQuota, respondIfQuotaExceeded,
   QuotaExceededError,
@@ -2847,8 +2847,17 @@ async function extractAndParseResume(
       `RESUME:`,
       capped,
     ].join("\n");
-    const r = await synthesize(prompt, { systemHint: "You are a resume parser. Output strict JSON only — no prose, no markdown." });
-    if (r.ok) parsed = normParsed(safeParseJson(r.data.text, {}));
+    const r = await geminiText(prompt, {
+      systemHint: "You are a resume parser. Output strict JSON only — no prose, no markdown.",
+      json: true,
+      temperature: 0.1,
+      maxOutputTokens: 4096,
+    });
+    if (r.ok) {
+      parsed = normParsed(safeParseJson(r.data.text, {}));
+    } else {
+      console.warn(`[recruiting] resume LLM parse failed: ${r.error} ${r.detail ?? ""}`);
+    }
   }
   if (!parsed.email) {
     const emailMatch = capped.match(/[\w.+-]+@[\w-]+\.[\w.-]+/);
@@ -3049,6 +3058,88 @@ router.post("/recruiting/me/resume/apply/:scoutId", async (req, res) => {
   } catch (err: any) {
     console.error("[recruiting] /me/resume/apply failed:", err?.message);
     return res.status(500).json({ error: safeErrorMessage(err, "apply_failed") });
+  }
+});
+
+// POST /recruiting/me/resume/match-scouts — rank every scout the caller can
+// see against the caller's stored primary resume. This is the bidirectional
+// counterpart to /scouts/:id/resume (which scores ONE resume against ONE
+// scout from the recruiter's side). Same symmetric scoring function
+// (computeFit), no LLM, no DB writes — pure read + math so it's safe to
+// call repeatedly during a demo.
+//
+// Visibility rules mirror loadScoutForOwner:
+//   - shared catalog scouts (orgId IS NULL) are visible to everyone
+//   - org scouts are visible only to members of that org
+//   - guests see only shared scouts
+//
+// Response is sorted by score desc, then tie-broken by # matched tags so
+// a scout with 3/4 matched outranks one with 1/1 matched at the same %.
+router.post("/recruiting/me/resume/match-scouts", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+
+    const [stored] = await db.select().from(recruitingUserResumesTable)
+      .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1);
+    if (!stored) return res.status(404).json({ error: "no_primary_resume", detail: "Upload your resume first via POST /recruiting/me/resume." });
+
+    const parsed = normParsed(stored.parsed);
+
+    // Visible scouts: shared catalog + (if authenticated) any org scouts the
+    // owner is a member of. Guests get shared only.
+    // Hard cap at 2000 — if a single tenant ever exceeds that we should
+    // page rather than silently truncate the ranking (architect-flagged).
+    const SCOUT_SCAN_CAP = 2000;
+    const allScouts = await db.select().from(recruiterSequencesTable)
+      .orderBy(desc(recruiterSequencesTable.updatedAt))
+      .limit(SCOUT_SCAN_CAP);
+    const truncated = allScouts.length === SCOUT_SCAN_CAP;
+
+    let visibleOrgIds = new Set<number>();
+    if (!owner.startsWith("guest:")) {
+      const memberships = await db.select({ orgId: recruiterOrgMembersTable.orgId })
+        .from(recruiterOrgMembersTable)
+        .where(eq(recruiterOrgMembersTable.email, owner));
+      visibleOrgIds = new Set(memberships.map((m) => m.orgId));
+    }
+
+    const visible = allScouts.filter((s) => s.orgId == null || visibleOrgIds.has(s.orgId));
+
+    const matches = visible.map((scout) => {
+      const tags = Array.isArray((scout as any).tagsJson) ? (scout as any).tagsJson as string[] : [];
+      const fit = computeFit(parsed, tags);
+      return {
+        scoutId: scout.id,
+        name: scout.name,
+        roleTitle: (scout as any).roleTitle ?? null,
+        status: (scout as any).status ?? null,
+        orgId: scout.orgId,
+        tags,
+        fit,
+      };
+    });
+
+    matches.sort((a, b) => {
+      if (b.fit.score !== a.fit.score) return b.fit.score - a.fit.score;
+      return b.fit.matched.length - a.fit.matched.length;
+    });
+
+    return res.json({
+      candidate: {
+        fullName: parsed.fullName ?? null,
+        currentTitle: parsed.currentTitle ?? null,
+        currentCompany: parsed.currentCompany ?? null,
+        totalYears: parsed.totalYears ?? null,
+        topSkills: parsed.skills.slice(0, 12),
+      },
+      totalScouts: visible.length,
+      truncated,
+      matches,
+    });
+  } catch (err: any) {
+    console.error("[recruiting] /me/resume/match-scouts failed:", err?.message);
+    return res.status(500).json({ error: safeErrorMessage(err, "match_failed") });
   }
 });
 

@@ -214,6 +214,70 @@ export async function geminiGroundedText(
   }
 }
 
+// Plain Gemini text completion — NO googleSearch tool. Use this whenever
+// you want the model to transform an input you already have (resume parse,
+// JSON shaping, summarization, classification) instead of researching the
+// open web. The grounded variant (geminiGroundedText) is wrong for these:
+// the search tool can derail structured-output prompts and is much slower.
+//
+// Supports JSON-mode via opts.json = true (sets responseMimeType so the
+// reply is guaranteed-parseable JSON — only valid when no tools attached,
+// which is exactly the ungrounded case).
+export async function geminiText(
+  prompt: string,
+  opts: Pick<SynthesizeOpts, "maxOutputTokens" | "temperature" | "timeoutMs"> & { json?: boolean; systemHint?: string } = {},
+): Promise<WebSearchResult<{ text: string }>> {
+  const p = String(prompt ?? "").trim();
+  if (!p) return { ok: false, error: "empty_prompt" };
+  if (!RAW_GEMINI_KEY) return { ok: false, error: "gemini_unavailable", detail: "GEMINI_API_KEY env var not set." };
+
+  const fullPrompt = opts.systemHint ? `${opts.systemHint}\n\n${p}` : p;
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${RAW_GEMINI_KEY}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: fullPrompt }] }],
+          generationConfig: {
+            temperature: opts.temperature ?? 0.2,
+            maxOutputTokens: opts.maxOutputTokens ?? 2048,
+            ...(opts.json ? { responseMimeType: "application/json" } : {}),
+          },
+        }),
+        signal: AbortSignal.timeout(opts.timeoutMs ?? TIMEOUT_SYNTHESIZE_MS),
+      },
+    );
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      return { ok: false, error: "gemini_upstream_error", detail: `HTTP ${res.status}: ${body.slice(0, 300)}` };
+    }
+    const json = await res.json() as any;
+    const cand = json?.candidates?.[0];
+    const text: string = cand?.content?.parts?.map((x: any) => x?.text ?? "").join("") ?? "";
+    // Treat blocked/empty responses as failures so callers don't silently
+    // fall back to a degenerate parse. Gemini surfaces blocks via
+    // `finishReason: "SAFETY"|"RECITATION"|...` or `promptFeedback.blockReason`.
+    const finishReason: string | undefined = cand?.finishReason;
+    const blockReason: string | undefined = json?.promptFeedback?.blockReason;
+    if (!text.trim()) {
+      return {
+        ok: false,
+        error: "gemini_empty_response",
+        detail: `finishReason=${finishReason ?? "?"} blockReason=${blockReason ?? "?"}`,
+      };
+    }
+    return { ok: true, data: { text } };
+  } catch (err: any) {
+    if (err?.name === "TimeoutError" || err?.name === "AbortError") {
+      return { ok: false, error: "gemini_timeout", detail: `> ${opts.timeoutMs ?? TIMEOUT_SYNTHESIZE_MS}ms` };
+    }
+    return { ok: false, error: "gemini_network_error", detail: err?.message ?? String(err) };
+  }
+}
+
 export async function synthesize(query: string, opts: SynthesizeOpts = {}): Promise<WebSearchResult<SynthesizeResult>> {
   const q = String(query ?? "").trim();
   if (!q) return { ok: false, error: "empty_query" };
