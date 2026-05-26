@@ -246,28 +246,73 @@ function MessageCard({
         </div>
       )}
 
-      {onApprove && (
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/60">
-          {msg.contactEmail ? (
-            <span className="text-[11px] text-muted-foreground font-mono mr-auto">{msg.contactEmail}</span>
-          ) : (
-            <span className="text-[11px] text-destructive font-mono mr-auto inline-flex items-center gap-1">
-              <MailX className="w-3 h-3" /> no email on file
-            </span>
-          )}
-          <Button
-            size="sm"
-            onClick={(e) => { e.stopPropagation(); onApprove?.(); }}
-            disabled={isApproving || !msg.contactEmail}
-            className="gap-1.5"
-          >
-            {isApproving
-              ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              : <Send className="w-3.5 h-3.5" />}
-            Approve & Send
-          </Button>
-        </div>
-      )}
+      {onApprove && (() => {
+        // ── Channel-status panel (Phase 1 compliance) ─────────────────
+        // Compact badges show, at a glance, whether the contact is
+        // sendable. The Send button is hard-disabled when the email is
+        // invalid or the contact is on the suppression list, with a
+        // tooltip explaining why — recruiters never click a button that
+        // would 409 server-side.
+        const status = msg.contactEmailStatus ?? "unknown";
+        // Strict: only 'valid' is sendable. 'unknown' is treated as
+        // unsendable so the recruiter never ships to a legacy row that
+        // pre-dates the validator. The server enforces the same rule —
+        // disabling here just avoids a guaranteed 409.
+        const emailOk = !!msg.contactEmail && status === "valid";
+        const suppressed = !!msg.contactSuppressed;
+        const canSend = emailOk && !suppressed;
+        const tooltip = !msg.contactEmail
+          ? "No email on file"
+          : suppressed
+            ? "Recipient unsubscribed or bounced — cannot send"
+            : status !== "valid"
+              ? `Email status: ${status} — re-validate before sending`
+              : "";
+        const emailBadgeClass =
+          status === "valid" ? "bg-emerald-100 text-emerald-800"
+          : status === "unknown" ? "bg-slate-100 text-slate-700"
+          : "bg-rose-100 text-rose-800";
+        return (
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/60 flex-wrap">
+            <div className="flex items-center gap-1.5 mr-auto flex-wrap">
+              {msg.contactEmail ? (
+                <span className="text-[11px] text-muted-foreground font-mono">{msg.contactEmail}</span>
+              ) : (
+                <span className="text-[11px] text-destructive font-mono inline-flex items-center gap-1">
+                  <MailX className="w-3 h-3" /> no email
+                </span>
+              )}
+              <span className={`text-[10px] px-1.5 py-0.5 rounded ${emailBadgeClass}`} title={`Email status: ${status}`}>
+                email: {status}
+              </span>
+              {msg.contactPhoneE164 ? (
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
+                  phone: {msg.contactSmsConsentAt ? "sms-opted-in" : "no-sms-consent"}
+                </span>
+              ) : (
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-50 text-slate-500">phone: —</span>
+              )}
+              {suppressed && (
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-800" title="On suppression list">
+                  suppressed
+                </span>
+              )}
+            </div>
+            <Button
+              size="sm"
+              onClick={(e) => { e.stopPropagation(); onApprove?.(); }}
+              disabled={isApproving || !canSend}
+              className="gap-1.5"
+              title={tooltip || undefined}
+            >
+              {isApproving
+                ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                : <Send className="w-3.5 h-3.5" />}
+              Approve & Send
+            </Button>
+          </div>
+        );
+      })()}
     </div>
   );
 }
@@ -733,11 +778,31 @@ function ProspectDetailDialog({
                 replied/sent ones); show approve-and-send only for live
                 drafts with a deliverable address. */}
             <div className="flex items-center justify-end gap-2 pt-1 flex-wrap">
-              {data.message.status === "draft" && !data.contact?.email && (
-                <span className="text-[11px] text-destructive font-mono mr-auto inline-flex items-center gap-1">
-                  <MailX className="w-3 h-3" /> reveal email before sending
-                </span>
-              )}
+              {data.message.status === "draft" && (() => {
+                const c = data.contact as any;
+                if (!c?.email) {
+                  return (
+                    <span className="text-[11px] text-destructive font-mono mr-auto inline-flex items-center gap-1">
+                      <MailX className="w-3 h-3" /> reveal email before sending
+                    </span>
+                  );
+                }
+                if (c?.suppressed) {
+                  return (
+                    <span className="text-[11px] text-destructive font-mono mr-auto inline-flex items-center gap-1">
+                      <MailX className="w-3 h-3" /> recipient unsubscribed
+                    </span>
+                  );
+                }
+                if (c?.emailStatus && c.emailStatus !== "valid") {
+                  return (
+                    <span className="text-[11px] text-destructive font-mono mr-auto inline-flex items-center gap-1">
+                      <MailX className="w-3 h-3" /> email status: {c.emailStatus} — re-validate before sending
+                    </span>
+                  );
+                }
+                return null;
+              })()}
               <Button
                 variant="outline" size="sm" className="gap-1.5"
                 onClick={() => setInterviewOpen(true)}
@@ -752,7 +817,12 @@ function ProspectDetailDialog({
                     data.message.id,
                     emailDirty ? { subject, bodyMd } : undefined,
                   )}
-                  disabled={isApproving || !data.contact?.email}
+                  disabled={
+                    isApproving
+                    || !data.contact?.email
+                    || (data.contact as any)?.suppressed === true
+                    || ((data.contact as any)?.emailStatus && (data.contact as any).emailStatus !== "valid")
+                  }
                   className="gap-1.5"
                 >
                   {isApproving

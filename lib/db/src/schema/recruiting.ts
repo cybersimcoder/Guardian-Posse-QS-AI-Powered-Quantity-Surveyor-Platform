@@ -45,6 +45,34 @@ export const recruitingContactsTable = pgTable("recruiting_contacts", {
   source: text("source").default("manual"),
   externalId: text("external_id"),
   emailConfidence: integer("email_confidence"),
+  // ── Multi-channel compliance gate (Phase 1: email-only enforcement) ──
+  // The qualification rule for Kojie Talent Scout is: a contact is NOT a
+  // qualified lead unless they have a valid email. Phone is optional/
+  // nice-to-have. SMS is opt-in only (TCPA prior express written consent).
+  //
+  //  email_status:   'unknown' (legacy default) | 'valid' (syntax + MX +
+  //                  confidence pass) | 'invalid_syntax' | 'invalid_domain'
+  //                  | 'low_confidence' | 'bounced' | 'unsubscribed'
+  //  phone_e164:     E.164-normalized phone (e.g. "+12025550123") so we
+  //                  can dedupe / lookup / consent-check uniformly.
+  //  phone_status:   'unknown' | 'valid' | 'invalid' | 'unknown_carrier'
+  //  sms_consent_at: NULL means NO consent on record → SMS path closed.
+  //                  Non-null timestamp = recruiter captured prior express
+  //                  written consent (TCPA). Required before any SMS send.
+  //  voice_consent_at: same shape, governs phone-agent calls.
+  //  dnc_listed:     true after a DNC scrub flagged the number. Phase 3.
+  //  data_country:   ISO-3166 alpha-2; drives which regulatory regime
+  //                  applies (US|CA|GB|EU|...). Defaults to US per the
+  //                  Phase 1 US-only scope. Inferred from phone country
+  //                  code or LinkedIn location at ingestion time.
+  emailStatus: text("email_status").notNull().default("unknown"),
+  emailValidatedAt: timestamp("email_validated_at"),
+  phoneE164: text("phone_e164"),
+  phoneStatus: text("phone_status").notNull().default("unknown"),
+  smsConsentAt: timestamp("sms_consent_at"),
+  voiceConsentAt: timestamp("voice_consent_at"),
+  dncListed: boolean("dnc_listed").notNull().default(false),
+  dataCountry: text("data_country").notNull().default("US"),
   enrichmentRaw: jsonb("enrichment_raw"),
   ownerEmail: text("owner_email"),
   // Sovereign144 / LL144 §5-301 self-reported demographics. Optional —
@@ -54,6 +82,40 @@ export const recruitingContactsTable = pgTable("recruiting_contacts", {
   selfReportedDemographicsJson: jsonb("self_reported_demographics_json"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// ── Suppressions (CAN-SPAM / TCPA opt-out + bounce ledger) ─────────────────
+// Append-only ledger of "do not contact" records. Every outbound send path
+// (email, sms, voice) MUST consult this table before hitting the wire.
+//
+// Why a dedicated table instead of a flag on recruiting_contacts:
+//   1. A suppression can exist for an email/phone we've never enriched into
+//      a contact row (e.g. a Gmail bounce webhook arriving for an external
+//      forwarder). Keying on the address itself makes the lookup channel-
+//      first, contact-second.
+//   2. Append-only history preserves the audit trail an auditor (or a
+//      plaintiff's lawyer in a TCPA suit) will ask for.
+//   3. Channel scoping ("email" | "sms" | "voice" | "all") lets a recruiter
+//      remove a contact from one channel without nuking the others. A
+//      person who replies "STOP" to an SMS hasn't opted out of email.
+//
+// Uniqueness is enforced via *partial* indexes (created in createIndexes.ts)
+// so the same address can hold one row per (lower(address), channel) without
+// rejecting independent (email, sms) suppressions for the same person.
+export const recruitingSuppressionsTable = pgTable("recruiting_suppressions", {
+  id: serial("id").primaryKey(),
+  // Exactly one of email/phone is non-null on any given row. The route
+  // layer validates this; the DB partial indexes assume it.
+  email: text("email"),
+  phone: text("phone"),
+  channel: text("channel").notNull(),    // email | sms | voice | all
+  reason: text("reason").notNull(),      // unsubscribe | bounce | complaint | manual | dnc | stop-keyword
+  source: text("source").notNull().default("manual"), // unsubscribe-link | gmail-bounce | twilio-stop | manual | dnc-scrub
+  notes: text("notes"),
+  // Who/what suppressed this. For unsubscribe-link: 'self'; for recruiter
+  // manual add: the recruiter's email; for webhooks: the provider name.
+  createdBy: text("created_by"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 // ── Our own job postings ────────────────────────────────────────────────────
@@ -313,6 +375,11 @@ export const insertRecruitingNoteSchema = createInsertSchema(recruitingNotesTabl
   .omit({ id: true, createdAt: true });
 export type InsertRecruitingNote = z.infer<typeof insertRecruitingNoteSchema>;
 export type RecruitingNote = typeof recruitingNotesTable.$inferSelect;
+
+export const insertRecruitingSuppressionSchema = createInsertSchema(recruitingSuppressionsTable)
+  .omit({ id: true, createdAt: true });
+export type InsertRecruitingSuppression = z.infer<typeof insertRecruitingSuppressionSchema>;
+export type RecruitingSuppression = typeof recruitingSuppressionsTable.$inferSelect;
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  Talent Scout — Agent Loop

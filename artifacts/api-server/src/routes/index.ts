@@ -147,6 +147,13 @@ router.use(optionalAuth, voiceRouter);
 import kojieGateRouter from "./kojie-gate";
 router.use(kojieGateRouter);
 
+// Public CAN-SPAM unsubscribe endpoint. MUST stay before requireAuth so
+// cold-outreach recipients (who don't have a kojie.works account) can use
+// it. Auth is the HMAC-signed token in the query string. See
+// services/emailFooter.ts and routes/unsubscribe.ts.
+import unsubscribeRouter from "./unsubscribe";
+router.use(unsubscribeRouter);
+
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();
 protectedRouter.use(requireAuth);

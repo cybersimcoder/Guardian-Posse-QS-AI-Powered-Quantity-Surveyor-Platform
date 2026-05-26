@@ -315,6 +315,55 @@ const INDEXES: { name: string; ddl: string }[] = [
   { name: "recruiter_sequences_vertical_col", ddl: "ALTER TABLE recruiter_sequences ADD COLUMN IF NOT EXISTS vertical TEXT NOT NULL DEFAULT 'nuclear'" },
   { name: "recruiter_sequences_vertical_backfill_nuclear", ddl: "UPDATE recruiter_sequences SET vertical = 'nuclear' WHERE vertical IS NULL OR vertical = ''" },
   { name: "recruiter_sequences_vertical_idx", ddl: "CREATE INDEX IF NOT EXISTS recruiter_sequences_vertical_idx ON recruiter_sequences (vertical)" },
+  // ── Multi-channel compliance gate (Phase 1) ───────────────────────────
+  // Adds channel-status + consent columns to recruiting_contacts and
+  // creates the append-only recruiting_suppressions table. All additive
+  // so legacy rows keep working: email_status='unknown' is treated by the
+  // ingestion gate as "must validate before promoting to 'valid'".
+  //
+  // The qualification rule the recruiter explicitly asked for ("must have
+  // a valid email; remove all candidates without email or phone, always
+  // find qualified leads") is enforced at three levels: ingestion (drop),
+  // list-time SQL (defense in depth), and BEM scoring (hard floor). See
+  // services/emailValidation.ts and services/suppressions.ts.
+  { name: "recruiting_contacts_email_status_col",     ddl: "ALTER TABLE recruiting_contacts ADD COLUMN IF NOT EXISTS email_status TEXT NOT NULL DEFAULT 'unknown'" },
+  { name: "recruiting_contacts_email_validated_at_col", ddl: "ALTER TABLE recruiting_contacts ADD COLUMN IF NOT EXISTS email_validated_at TIMESTAMP" },
+  { name: "recruiting_contacts_phone_e164_col",       ddl: "ALTER TABLE recruiting_contacts ADD COLUMN IF NOT EXISTS phone_e164 TEXT" },
+  { name: "recruiting_contacts_phone_status_col",     ddl: "ALTER TABLE recruiting_contacts ADD COLUMN IF NOT EXISTS phone_status TEXT NOT NULL DEFAULT 'unknown'" },
+  { name: "recruiting_contacts_sms_consent_at_col",   ddl: "ALTER TABLE recruiting_contacts ADD COLUMN IF NOT EXISTS sms_consent_at TIMESTAMP" },
+  { name: "recruiting_contacts_voice_consent_at_col", ddl: "ALTER TABLE recruiting_contacts ADD COLUMN IF NOT EXISTS voice_consent_at TIMESTAMP" },
+  { name: "recruiting_contacts_dnc_listed_col",       ddl: "ALTER TABLE recruiting_contacts ADD COLUMN IF NOT EXISTS dnc_listed BOOLEAN NOT NULL DEFAULT FALSE" },
+  { name: "recruiting_contacts_data_country_col",     ddl: "ALTER TABLE recruiting_contacts ADD COLUMN IF NOT EXISTS data_country TEXT NOT NULL DEFAULT 'US'" },
+  // Functional index lets the ingestion/list-time gates scan only the
+  // "qualified" subset (status valid or unknown, has non-empty email).
+  // Excludes the suppressed/invalid states we filter out at read time.
+  { name: "recruiting_contacts_qualified_idx", ddl: "CREATE INDEX IF NOT EXISTS recruiting_contacts_qualified_idx ON recruiting_contacts (email_status) WHERE email IS NOT NULL AND email <> ''" },
+  // Append-only suppression ledger. Channel-scoped so a STOP-to-SMS does
+  // not nuke the email path and vice versa. Partial unique indexes
+  // (lower(address), channel) prevent duplicate suppressions per channel
+  // while still allowing independent (email, sms) suppressions for the
+  // same person. Created here (not as table-level uniqueIndex in drizzle)
+  // because drizzle's pg-core uniqueIndex doesn't yet support partial
+  // WHERE clauses cleanly across versions.
+  { name: "recruiting_suppressions", ddl: `CREATE TABLE IF NOT EXISTS recruiting_suppressions (
+    id          SERIAL PRIMARY KEY,
+    email       TEXT,
+    phone       TEXT,
+    channel     TEXT NOT NULL,
+    reason      TEXT NOT NULL,
+    source      TEXT NOT NULL DEFAULT 'manual',
+    notes       TEXT,
+    created_by  TEXT,
+    created_at  TIMESTAMP NOT NULL DEFAULT NOW(),
+    CONSTRAINT recruiting_suppressions_addr_present
+      CHECK ((email IS NOT NULL) OR (phone IS NOT NULL))
+  )` },
+  { name: "recruiting_suppressions_email_channel_unique",
+    ddl: "CREATE UNIQUE INDEX IF NOT EXISTS recruiting_suppressions_email_channel_unique ON recruiting_suppressions (lower(email), channel) WHERE email IS NOT NULL" },
+  { name: "recruiting_suppressions_phone_channel_unique",
+    ddl: "CREATE UNIQUE INDEX IF NOT EXISTS recruiting_suppressions_phone_channel_unique ON recruiting_suppressions (phone, channel) WHERE phone IS NOT NULL" },
+  { name: "recruiting_suppressions_created_idx",
+    ddl: "CREATE INDEX IF NOT EXISTS recruiting_suppressions_created_idx ON recruiting_suppressions (created_at DESC)" },
   // ExPerT Selection Layer (Tasks C, D, F.9-10, H).
   // Performance Description blob on sequence + four new normalized tables
   // (accomplishments, qualifications, interview questions, interview sessions

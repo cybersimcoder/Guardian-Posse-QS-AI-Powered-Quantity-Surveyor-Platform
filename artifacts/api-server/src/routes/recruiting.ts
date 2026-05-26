@@ -1207,6 +1207,26 @@ router.patch("/recruiting/contacts/:id", async (req, res) => {
     if (Object.keys(patch).length === 0) {
       return res.status(400).json({ error: "no_patchable_fields" });
     }
+    // Email mutations must re-run the validator. Without this, a recruiter
+    // could edit an existing 'valid' contact to a new address and the
+    // stale status would let the new (potentially bad) address through
+    // the send gate. Run the same 3-stage check used at ingestion; on
+    // anything other than 'valid' we still persist the new email but flag
+    // it accordingly so the strict list-filter hides it from outreach.
+    if (typeof patch.email === "string") {
+      const newEmail = (patch.email as string).trim();
+      if (newEmail === "") {
+        patch.email = null;
+        (patch as any).emailStatus = "unknown";
+        (patch as any).emailValidatedAt = null;
+      } else {
+        const { validateEmail: vEmail } = await import("../services/emailValidation.js");
+        const v = await vEmail(newEmail, typeof (patch as any).emailConfidence === "number" ? (patch as any).emailConfidence : undefined);
+        patch.email = newEmail;
+        (patch as any).emailStatus = v.status;
+        (patch as any).emailValidatedAt = v.status === "valid" ? new Date() : null;
+      }
+    }
     const [row] = await db.update(recruitingContactsTable)
       .set({ ...patch, updatedAt: new Date() })
       .where(and(

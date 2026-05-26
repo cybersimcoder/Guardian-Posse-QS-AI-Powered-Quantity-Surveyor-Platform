@@ -403,6 +403,14 @@ export interface ScoutMessage {
   contactCompanyName: string | null;
   scoutName: string | null;
   scoutRoleTitle: string | null;
+  // Channel compliance (Phase 1). `contactEmailStatus` reflects the result
+  // of the ingestion-time validator; `contactSuppressed` is true when the
+  // contact's email is on the suppression ledger (unsubscribed/bounced).
+  // The Send button is disabled when either signal is unsendable.
+  contactEmailStatus?: "valid" | "invalid_syntax" | "invalid_domain" | "low_confidence" | "unknown" | null;
+  contactPhoneE164?: string | null;
+  contactSmsConsentAt?: string | null;
+  contactSuppressed?: boolean;
   previewDesired?: DesiredPreview | null;
 }
 

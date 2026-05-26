@@ -47,6 +47,11 @@ export interface GmailSendInput {
   html: string;
   fromName?: string;
   replyTo?: string;
+  /**
+   * Extra RFC 5322 headers — used for CAN-SPAM List-Unsubscribe and
+   * RFC 8058 List-Unsubscribe-Post (Gmail bulk-sender requirement).
+   */
+  headers?: Record<string, string>;
 }
 
 export interface GmailSendResult {
@@ -78,6 +83,7 @@ export async function sendGmail(input: GmailSendInput): Promise<GmailSendResult>
     text: input.text,
     html: input.html,
     replyTo: input.replyTo,
+    headers: input.headers,
   });
   const raw = String(info.messageId ?? "");
   const messageId = raw.replace(/^<|>$/g, "");

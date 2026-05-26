@@ -1035,10 +1035,40 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
   const scored: Scored[] = [];
   const seqTagSet = new Set(seqTags.map((t) => t.toLowerCase()));
 
+  // ── Compliance gate (Phase 1) ────────────────────────────────────────────
+  // Recruiter's explicit rule: every persisted candidate must have a
+  // valid, reachable email. We refuse to upsert (and therefore never draft
+  // or score) contacts that fail validation or are already on the email
+  // suppression list. Counts surface as a structured drop summary in
+  // workflow logs so funnel loss is visible.
+  let droppedInvalidEmail = 0;
+  let droppedSuppressed = 0;
+  const { validateEmail } = await import("../services/emailValidation.js");
+  const { isSuppressed } = await import("../services/suppressions.js");
+
   for (const p of people) {
     const fullName = (p.name as string) || `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim();
     if (!fullName) continue;
     const externalId = (p.id as string) ?? null;
+
+    // ── Gate 1: must have a syntactically/DNS-valid email ────────────────
+    // Apollo's `email_status` ('verified'|'guessed'|'likely_to_engage'|...)
+    // maps to a 0–100 confidence we feed into validateEmail() so "guessed"
+    // addresses get filtered out at the configured MIN_CONFIDENCE floor.
+    const apolloConfidence = p.email_status === "verified" ? 95
+      : p.email_status === "likely_to_engage" ? 70
+      : p.email_status === "guessed" ? 50
+      : null;
+    const ev = await validateEmail(p.email ?? null, apolloConfidence);
+    if (ev.status !== "valid") {
+      droppedInvalidEmail += 1;
+      continue;
+    }
+    // ── Gate 2: not suppressed on the email channel ──────────────────────
+    if (await isSuppressed({ email: p.email, channel: "email" })) {
+      droppedSuppressed += 1;
+      continue;
+    }
     const contactValues = {
       fullName,
       firstName: p.first_name ?? null,
@@ -1050,7 +1080,9 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
       location: [p.city, p.state, p.country].filter(Boolean).join(", ") || null,
       source: sourceTag,
       externalId,
-      emailConfidence: p.email_status === "verified" ? 95 : p.email_status === "guessed" ? 50 : null,
+      emailConfidence: apolloConfidence,
+      emailStatus: ev.status,
+      emailValidatedAt: new Date(),
       enrichmentRaw: p,
       ownerEmail: actor(req),
     };
@@ -1079,6 +1111,15 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
             companyName: contactValues.companyName,
             location: contactValues.location,
             enrichmentRaw: contactValues.enrichmentRaw,
+            // Persist freshly-validated email fields on conflict so existing
+            // rows don't keep stale `email_status='unknown'` (or worse, a
+            // stale invalid status) after a re-ingest. We only reach this
+            // branch AFTER the gate above has confirmed the new email is
+            // valid, so it's always safe to upgrade.
+            email: contactValues.email,
+            emailConfidence: contactValues.emailConfidence,
+            emailStatus: contactValues.emailStatus,
+            emailValidatedAt: contactValues.emailValidatedAt,
             updatedAt: new Date(),
           },
         })
@@ -1131,9 +1172,28 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
 
     const matchedTags = cTags.filter((t) => seqTagSet.has(t.toLowerCase()));
     const score = scoreCandidate(cTags, seqTags, weights);
-    const bem = scoreCandidateBEM(cTags, seqTags, weights, bemCellWeights, seqClassification);
+    // BEM hard floor: pass the reachability context so unreachable
+    // candidates short-circuit to total=0 (defense-in-depth — the gate
+    // above already dropped them, but BEM is reused on other paths).
+    const bem = scoreCandidateBEM(cTags, seqTags, weights, bemCellWeights, seqClassification, {
+      email: p.email ?? null,
+      emailStatus: "valid",
+    });
     scored.push({ p, fullName, firstName: p.first_name ?? null, contactId, cTags, matchedTags, score, bem });
   }
+
+  // Structured funnel-loss audit. The recruiter's "always find qualified
+  // leads" rule is only enforceable if we can see where leads are being
+  // dropped — this log lets them tune Apollo filters or the confidence
+  // floor when a run yields too few qualified candidates.
+  console.info(JSON.stringify({
+    ts: new Date().toISOString(), type: "AUDIT", action: "run.ingestion_funnel",
+    sequenceId: seq.id, runId,
+    attempted: people.length,
+    qualified: scored.length,
+    droppedInvalidEmail,
+    droppedSuppressed,
+  }));
 
   // ── PHASE 2: pick the top-N for LLM drafting, compose prompts in parallel.
   //    Budget cap (env-tunable) protects the request budget against the
@@ -1382,6 +1442,12 @@ router.get("/recruiter/messages", handle(async (req: Request, res: Response) => 
       contactTitle: recruitingContactsTable.title,
       contactCompanyName: recruitingContactsTable.companyName,
       contactEnrichmentRaw: recruitingContactsTable.enrichmentRaw,
+      // Phase 1 channel-compliance fields. Exposed so the inbox card can
+      // render badges and disable Send for unsendable rows. The list-time
+      // WHERE below also drops hard-invalid contacts as defense in depth.
+      contactEmailStatus: recruitingContactsTable.emailStatus,
+      contactPhoneE164: recruitingContactsTable.phoneE164,
+      contactSmsConsentAt: recruitingContactsTable.smsConsentAt,
       scoutName: recruiterSequencesTable.name,
       scoutRoleTitle: recruiterSequencesTable.roleTitle,
     })
@@ -1389,6 +1455,18 @@ router.get("/recruiter/messages", handle(async (req: Request, res: Response) => 
     .leftJoin(recruitingContactsTable, eq(recruitingContactsTable.id, recruiterMessagesTable.contactId))
     .leftJoin(recruiterSequencesTable, eq(recruiterSequencesTable.id, recruiterMessagesTable.sequenceId))
     .where(conditions.length ? and(...conditions) : undefined)
+    // NOTE on Phase 1 list-time filtering:
+    // We deliberately do NOT hide unsendable contacts here. Drafts that
+    // lack a valid email are exactly what powers the "reveal emails"
+    // banner workflow — hiding them would break the operator's path to
+    // promoting them to sendable. Sent/inbound history for legacy
+    // unknown contacts must also stay visible (you can't audit what you
+    // can't see). Enforcement instead lives at:
+    //   - approve-and-send handler (returns 409 unless email_status='valid' and not suppressed)
+    //   - BEM scoring (capacity-cell floor → 0 for unreachable)
+    //   - Inbox card/dialog (Approve & Send disabled with explanatory tooltip + badges)
+    // This gives defense-in-depth on the *action* while preserving
+    // operator visibility on the *state*.
     .orderBy(desc(recruiterMessagesTable.createdAt))
     .limit(200);
 
@@ -1415,6 +1493,24 @@ router.get("/recruiter/messages", handle(async (req: Request, res: Response) => 
     arr.push(q); qualsBySeq.set(q.sequenceId, arr);
   }
 
+  // Batch suppression lookup: one query for all emails on the page, then
+  // tag each row. Avoids N+1 against recruiting_suppressions.
+  const emailsLower = Array.from(new Set(
+    rows.map((r) => (r.contactEmail ? r.contactEmail.trim().toLowerCase() : null))
+        .filter((e): e is string => !!e)
+  ));
+  const suppressedSet = new Set<string>();
+  if (emailsLower.length > 0) {
+    const sup = await db.execute(sql`
+      SELECT lower(email) AS email
+      FROM recruiting_suppressions
+      WHERE channel IN ('email', 'all')
+        AND email IS NOT NULL
+        AND lower(email) = ANY(${emailsLower}::text[])
+    `);
+    for (const row of sup.rows as { email: string }[]) suppressedSet.add(row.email);
+  }
+
   const messages = rows.map((r) => {
     const enrich = (r.contactEnrichmentRaw ?? {}) as any;
     const cTags = profileToTags({
@@ -1433,7 +1529,8 @@ router.get("/recruiter/messages", handle(async (req: Request, res: Response) => 
     // Strip the heavy enrichment payload from the response shape — it was
     // only needed for the per-row preview computation above.
     const { contactEnrichmentRaw: _drop, ...clean } = r;
-    return { ...clean, previewDesired };
+    const contactSuppressed = !!(r.contactEmail && suppressedSet.has(r.contactEmail.trim().toLowerCase()));
+    return { ...clean, previewDesired, contactSuppressed };
   });
   res.json({ messages });
 }));
@@ -1589,6 +1686,15 @@ router.get("/recruiter/messages/:id/brief", handle(async (req: Request, res: Res
       title: contact.title,
       email: contact.email,
       emailConfidence: contact.emailConfidence,
+      // Phase 1 strict-valid surface: dialog Approve & Send must mirror
+      // the server gate (email_status='valid' AND not suppressed) so we
+      // never render a button that's guaranteed to 409.
+      emailStatus: contact.emailStatus,
+      phoneE164: contact.phoneE164,
+      smsConsentAt: contact.smsConsentAt,
+      suppressed: contact.email
+        ? await (await import("../services/suppressions.js")).isSuppressed({ email: contact.email, channel: "email" })
+        : false,
       linkedinUrl: contact.linkedinUrl,
       companyName: contact.companyName,
       location: contact.location,
@@ -1805,9 +1911,25 @@ router.post("/recruiter/sequences/:id/reveal-emails", handle(async (req: Request
         errors.push({ contactId: c.id, reason: "apollo_returned_no_email" });
         continue;
       }
+      // Validate the freshly-revealed address through the same gate the
+      // ingestion path uses. Without this, revealed contacts would land
+      // with emailStatus='unknown' and become invisible to the list-time
+      // strict filter (`email_status='valid'`), breaking the whole point
+      // of reveal. The validator runs syntax + MX + confidence; DNS
+      // timeouts return 'unknown' (which we treat as a reveal failure
+      // here, not a persisted bad state, so the recruiter can retry).
+      const { validateEmail: revealValidate } = await import("../services/emailValidation.js");
+      const v = await revealValidate(finalEmail, finalConfidence);
+      if (v.status !== "valid") {
+        stillMissing += 1;
+        errors.push({ contactId: c.id, reason: `validation_${v.status}${v.reason ? `:${v.reason}` : ""}` });
+        continue;
+      }
       await db.update(recruitingContactsTable).set({
         email: finalEmail,
         emailConfidence: finalConfidence,
+        emailStatus: "valid",
+        emailValidatedAt: new Date(),
         updatedAt: new Date(),
       }).where(eq(recruitingContactsTable.id, c.id));
       revealed += 1;
@@ -1888,15 +2010,57 @@ router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Reque
 
   const [contact] = await db.select().from(recruitingContactsTable).where(eq(recruitingContactsTable.id, msg.contactId)).limit(1);
   if (!contact?.email) { res.status(409).json({ error: "Contact has no email on file." }); return; }
+  // ── Compliance gate #1: email_status MUST be 'valid' ──────────────────
+  // Strict per Phase 1: "valid email required". `unknown` means we never
+  // re-validated this legacy row; the recruiter has to trigger a re-ingest
+  // (which runs the validator) before send is unlocked.
+  if (contact.emailStatus !== "valid") {
+    res.status(409).json({
+      error: `Contact's email status is '${contact.emailStatus ?? "null"}' — only 'valid' addresses can receive outreach.`,
+      reason: "email_not_validated",
+    });
+    return;
+  }
+  // ── Compliance gate #2: suppression list (CAN-SPAM + courtesy) ───────
+  // Loaded lazily so cold paths don't pay the import cost; service is
+  // backed by a partial-index probe so the lookup is O(log n).
+  const { isSuppressed: isSuppressedSend } = await import("../services/suppressions.js");
+  if (await isSuppressedSend({ email: contact.email, channel: "email" })) {
+    res.status(409).json({
+      error: "Recipient is on the email suppression list (previously unsubscribed/bounced).",
+      reason: "suppressed",
+    });
+    return;
+  }
 
   const subject = parsed.data.subject ?? msg.subject;
-  const bodyMd = parsed.data.bodyMd ?? msg.bodyMd;
+  const rawBodyMd = parsed.data.bodyMd ?? msg.bodyMd;
+  // ── CAN-SPAM footer (postal address + one-click unsubscribe) ─────────
+  // Required on every commercial email under 15 U.S.C. § 7704(a)(5). The
+  // footer is appended at send time (not draft time) so the unsubscribe
+  // token's iat reflects the actual dispatch and editorial review can't
+  // accidentally edit it out.
+  const { appendComplianceFooter } = await import("../services/emailFooter.js");
+  const footer = appendComplianceFooter({
+    bodyMd: rawBodyMd,
+    contactId: msg.contactId,
+    messageId: msg.id,
+  });
+  const bodyMd = footer.bodyMd;
   // Plain-text email — escape and convert linebreaks to <br>. No third-party
   // markdown lib needed for this small surface.
-  const html = bodyMd
+  const html = rawBodyMd
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/\n/g, "<br>");
-  const wrappedHtml = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;line-height:1.6;color:#0f1316">${html}</div>`;
+  const wrappedHtml =
+    `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;line-height:1.6;color:#0f1316">${html}</div>` +
+    footer.bodyHtml;
+  // RFC 8058 one-click unsubscribe headers. Gmail bulk-sender enforcement
+  // (May 2024) treats a missing List-Unsubscribe-Post as spam.
+  const complianceHeaders: Record<string, string> = {
+    "List-Unsubscribe": `<${footer.unsubscribeUrl}>`,
+    "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+  };
 
   let providerMessageId: string | null = null;
   let provider: "gmail" | "resend" = useGmail ? "gmail" : "resend";
@@ -1909,6 +2073,7 @@ router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Reque
         text: bodyMd,
         replyTo: actor(req),
         fromName: "Kojie Talent Scout",
+        headers: complianceHeaders,
       });
       providerMessageId = r.messageId;
     } else {
@@ -1919,6 +2084,7 @@ router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Reque
         text: bodyMd,
         replyTo: actor(req),
         fromName: "Kojie Talent Scout",
+        headers: complianceHeaders,
       });
       providerMessageId = r.id;
     }

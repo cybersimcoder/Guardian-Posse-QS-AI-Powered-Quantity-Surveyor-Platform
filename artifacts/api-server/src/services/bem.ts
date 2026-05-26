@@ -269,6 +269,8 @@ export interface BemScoreBreakdown {
   perCellConfidence: Record<BemCell, number>;
   /** The active per-cell weights used for this score. */
   cellWeights: Record<BemCell, number>;
+  /** Set when scoring short-circuited (e.g. unreachable email). */
+  disqualifiedReason?: "no_reachable_email";
 }
 
 /**
@@ -288,13 +290,53 @@ export interface BemScoreBreakdown {
  *     default cell weight is 0; operators who really want to score it from
  *     profile text can crank the weight up, knowing the signal is weak.
  */
+/**
+ * Optional candidate reachability context. When provided, an unreachable
+ * candidate (no email at all, or email_status in invalid_syntax /
+ * invalid_domain / low_confidence) short-circuits to total=0 with the
+ * `disqualifiedReason='no_reachable_email'` flag set on the breakdown.
+ * This is the Capacity-cell hard floor required by Phase 1 compliance:
+ * unreachable people don't deserve LLM token spend, regardless of how
+ * well their tags match the brief.
+ *
+ * `unknown` is intentionally allowed through — that status means we
+ * haven't validated yet (e.g. resume-uploaded contact pre-ingestion),
+ * not that the address is bad. The ingestion gate in recruiter-agent.ts
+ * upgrades it to `valid` before BEM ever sees it on the Apollo path.
+ */
+export interface CandidateReachability {
+  email: string | null;
+  emailStatus?: string | null;
+}
+
 export function scoreCandidateBEM(
   candidateTags: readonly string[],
   sequenceTags: readonly string[],
   tagWeights: WeightMap,
   cellWeights: Record<BemCell, number> = DEFAULT_BEM_CELL_WEIGHTS,
   precomputedSequenceClassification?: Record<string, BemCell>,
+  candidate?: CandidateReachability,
 ): BemScoreBreakdown {
+  if (candidate) {
+    const hasEmail = !!(candidate.email && candidate.email.trim());
+    const status = candidate.emailStatus ?? "unknown";
+    // Strict reachability: only 'valid' counts. 'unknown' (pre-T005
+    // legacy rows) is unreachable until the recruiter re-validates.
+    const reachable = hasEmail && status === "valid";
+    if (!reachable) {
+      const zero: Record<BemCell, number> = { K: 0, C: 0, M: 0, I: 0, T: 0, E: 0 };
+      const { perCellConfidence } = classifyTags(sequenceTags);
+      return {
+        total: 0,
+        perCellRaw: { ...zero },
+        perCellWeighted: { ...zero },
+        perCellMatches: { ...zero },
+        perCellConfidence,
+        cellWeights,
+        disqualifiedReason: "no_reachable_email",
+      };
+    }
+  }
   const seqClass = precomputedSequenceClassification
     ?? classifyTags(sequenceTags).tagToCell;
   const seqSet = new Set(sequenceTags);

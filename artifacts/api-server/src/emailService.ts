@@ -82,6 +82,12 @@ export interface SendEmailInput {
   replyTo?: string;
   fromName?: string;        // Display name override; defaults to "Kojie.works"
   fromAddress?: string;     // Address override; defaults to kojie@kojie.works
+  /**
+   * Extra RFC 5322 headers — used for CAN-SPAM List-Unsubscribe and
+   * RFC 8058 List-Unsubscribe-Post (Gmail bulk-sender requirement).
+   * Resend forwards these verbatim to the SMTP envelope.
+   */
+  headers?: Record<string, string>;
 }
 
 export interface SendEmailResult {
@@ -111,6 +117,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
     html: input.html,
     ...(input.text ? { text: input.text } : {}),
     ...(input.replyTo ? { replyTo: input.replyTo } : {}),
+    ...(input.headers ? { headers: input.headers } : {}),
   });
   if (error) throw new Error(`Resend send error: ${error.message}`);
   return { id: data?.id ?? null };
