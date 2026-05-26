@@ -1031,6 +1031,95 @@ export default function ScheduleSnapshot() {
         </p>
       </div>
 
+      {/* Executive band — Where we started, where we are, where we end. */}
+      {result && (() => {
+        const start  = parseDate(result.project?.planStart);
+        const finish = parseDate(result.project?.planEnd);
+        const today  = parseDate(result.project?.lastRecalcDate ?? result.project?.dataDate ?? result.uploadedAt) ?? new Date();
+        const totalDays   = start && finish ? Math.max(1, dateDiffDays(start, finish)) : null;
+        const elapsedDays = start ? Math.max(0, dateDiffDays(start, today)) : null;
+        const remainDays  = finish ? dateDiffDays(today, finish) : null;
+        const timePct = totalDays != null && elapsedDays != null
+          ? Math.max(0, Math.min(100, Math.round((elapsedDays / totalDays) * 100)))
+          : null;
+        const workPct = Math.max(0, Math.min(100, Math.round(result.summary?.avgCompletion ?? 0)));
+        const variance = timePct != null ? workPct - timePct : null; // + ahead / - behind
+        const varianceColor =
+          variance == null ? "text-muted-foreground"
+          : variance >= 0  ? "text-green-400"
+          : variance >= -10 ? "text-yellow-400"
+          : "text-red-400";
+        const varianceLabel =
+          variance == null ? "—"
+          : variance > 0  ? `${variance}pt ahead of plan`
+          : variance < 0  ? `${Math.abs(variance)}pt behind plan`
+          : "On plan";
+        return (
+          <div className="sticky top-2 z-20 rounded-2xl border border-border bg-card/95 backdrop-blur p-4 shadow-lg">
+            <div className="flex items-center justify-between mb-3 gap-3 flex-wrap">
+              <div className="flex items-center gap-2 min-w-0">
+                <Flag className="w-4 h-4 text-primary shrink-0" />
+                <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Executive view</p>
+                <span className="text-muted-foreground/40">·</span>
+                <p className="text-xs font-bold text-foreground truncate">{result.project?.name ?? filename ?? "Project"}</p>
+              </div>
+              <div className={`text-[11px] font-mono font-bold ${varianceColor}`}>{varianceLabel}</div>
+            </div>
+
+            {/* Start / Today / Finish stat row */}
+            <div className="grid grid-cols-3 gap-3 mb-3">
+              <div className="rounded-xl border border-border bg-background/60 p-3">
+                <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground">Where we started</p>
+                <p className="text-base font-mono font-bold text-foreground mt-1">{fmtDate(result.project?.planStart)}</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">Baseline start</p>
+              </div>
+              <div className="rounded-xl border border-primary/40 bg-primary/5 p-3">
+                <p className="text-[9px] font-mono uppercase tracking-widest text-primary">Where we are</p>
+                <p className="text-base font-mono font-bold text-primary mt-1">{fmtDate(today.toISOString())}</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">
+                  {workPct}% work complete{timePct != null ? ` · ${timePct}% time elapsed` : ""}
+                </p>
+              </div>
+              <div className="rounded-xl border border-border bg-background/60 p-3">
+                <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground">Where we end</p>
+                <p className="text-base font-mono font-bold text-foreground mt-1">{fmtDate(result.project?.planEnd)}</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">
+                  {remainDays != null
+                    ? remainDays >= 0
+                      ? `${remainDays} day${remainDays === 1 ? "" : "s"} remaining`
+                      : `${Math.abs(remainDays)} day${Math.abs(remainDays) === 1 ? "" : "s"} past finish`
+                    : "Baseline finish"}
+                </p>
+              </div>
+            </div>
+
+            {/* Progress bar: work-complete vs time-elapsed */}
+            {timePct != null && (
+              <div className="space-y-1.5">
+                <div className="relative h-2 rounded-full bg-muted/30 overflow-hidden">
+                  {/* time elapsed (background marker) */}
+                  <div
+                    className="absolute inset-y-0 left-0 bg-muted-foreground/30"
+                    style={{ width: `${timePct}%` }}
+                    aria-label={`Time elapsed ${timePct}%`}
+                  />
+                  {/* work complete (foreground) */}
+                  <div
+                    className={`absolute inset-y-0 left-0 ${variance != null && variance < -5 ? "bg-red-400" : variance != null && variance < 0 ? "bg-yellow-400" : "bg-primary"}`}
+                    style={{ width: `${workPct}%` }}
+                    aria-label={`Work complete ${workPct}%`}
+                  />
+                </div>
+                <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground">
+                  <span><span className="inline-block w-2 h-2 rounded-full bg-primary mr-1 align-middle" />Work complete</span>
+                  <span><span className="inline-block w-2 h-2 rounded-full bg-muted-foreground/40 mr-1 align-middle" />Time elapsed</span>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
       {/* Tier 2: Saved Schedules / Baseline library + Compare picker */}
       <SavedSchedulesPanel
         currentId={snapshotId}

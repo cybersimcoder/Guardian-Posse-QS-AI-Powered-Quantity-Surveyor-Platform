@@ -1097,8 +1097,36 @@ function UploadHistoryPanel({ onLoadToBank }: { onLoadToBank?: (entry: HistoryEn
                     >
                       <div className="shrink-0">{typeIcon(entry.fileType)}</div>
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <p className="text-xs font-bold text-foreground truncate">{entry.filename}</p>
+                        <div className="flex items-start gap-2 flex-wrap">
+                          {(() => {
+                            const isJd = entry.documentCategory === "Recruiter JDs";
+                            let display = entry.filename;
+                            if (isJd) {
+                              // Strip "JD: " label, then only strip the literal
+                              // "Summary\n" prefix artifact from rows where the
+                              // source xlsx captured a description block in the
+                              // title column. Do NOT strip "Summary " followed
+                              // by a space — that's a legitimate role token
+                              // (e.g., "Summary Analyst").
+                              const cleaned = entry.filename
+                                .replace(/^JD:\s*/i, "")
+                                .replace(/^Summary\s*\n+/i, "")
+                                .replace(/\s+/g, " ")
+                                .trim();
+                              display = cleaned.length > 0 ? cleaned : entry.filename;
+                            }
+                            return (
+                              <p
+                                className={`text-xs font-bold text-foreground flex-1 min-w-0 ${
+                                  isJd ? "line-clamp-2 leading-snug" : "truncate"
+                                }`}
+                                title={entry.filename}
+                              >
+                                {isJd ? <span className="text-muted-foreground font-normal">JD · </span> : null}
+                                {display}
+                              </p>
+                            );
+                          })()}
                           <Badge className={`text-[8px] font-mono border shrink-0 ${catColor}`}>
                             {entry.documentCategory}
                           </Badge>
