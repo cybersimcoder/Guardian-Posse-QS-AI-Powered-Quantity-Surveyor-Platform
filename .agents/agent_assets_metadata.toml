@@ -384,6 +384,12 @@ uri = "file://attached_assets/og_card_v4.png"
 type = "image"
 title = "generated_image"
 
+[[generated]]
+id = "xWJRt3P5qErnIaU-Iy07E"
+uri = "file://desktop/field-toolkit/build/icon.png"
+type = "image"
+title = "kojie field toolkit icon"
+
 [[outputs]]
 id = "4ZbGlFAvrDV0xRBmd7ig8"
 uri = "file://exports/linkedin-post.md"
@@ -401,3 +407,9 @@ id = "UdHDcwvdf7-Q0hXdEbY9p"
 uri = "file://desktop/field-toolkit/docs/SPARK-INSTRUCTIONS-FOR-OFFLINE-MODELS.md"
 type = "text"
 title = "Spark Instructions for Offline Models"
+
+[[outputs]]
+id = "9MQ-YucX33JV6WkF_s3XT"
+uri = "file://desktop/field-toolkit/COMMANDS.md"
+type = "text"
+title = "Kojie Field Toolkit — Day-to-Day Commands"
