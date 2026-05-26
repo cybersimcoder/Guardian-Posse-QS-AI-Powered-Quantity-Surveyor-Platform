@@ -1,1 +1,0 @@
-import{y as e}from"./index-V9kEPsI0.js";const t={},r=Object.freeze(Object.defineProperty({__proto__:null,default:t},Symbol.toStringTag,{value:"Module"})),a=e(r);export{a as r};

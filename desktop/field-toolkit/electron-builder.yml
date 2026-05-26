@@ -1,0 +1,87 @@
+# electron-builder configuration for Kojie Field Toolkit.
+#
+# Targets:
+#   - Windows NSIS installer (per-machine and per-user)
+#   - Windows portable .exe (no install, runs from USB / shared drive)
+#   - Linux AppImage (used for CI smoke-test of the build pipeline)
+#
+# Procurement notes (do not delete without security review):
+#   * publisherName must match the code-signing certificate Subject CN.
+#     Update when the cert is provisioned.
+#   * `extraResources` ships LICENSE.txt and SECURITY.md inside the
+#     installer so IT reviewers can read them post-install without
+#     needing internet access.
+#   * No auto-updater is configured anywhere; the app never phones home.
+
+appId: works.kojie.field-toolkit
+productName: Kojie Field Toolkit
+copyright: "Copyright (c) Kojie.works"
+artifactName: "${productName}-${version}-${os}-${arch}.${ext}"
+asar: true
+compression: maximum
+
+# We have ZERO native node modules (only express, which is pure JS), so we
+# turn off the @electron/rebuild step that scans node_modules for .node
+# bindings. It also has the nice side-effect of avoiding a crash in this
+# pnpm monorepo where the rebuild walker stumbles over workspace package
+# symlinks at the repo root.
+npmRebuild: false
+nodeGypRebuild: false
+buildDependenciesFromSource: false
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - "dist/**/*"
+  - "package.json"
+  - "!**/*.map"
+  - "!**/*.ts"
+
+extraResources:
+  - from: "resources/web"
+    to: "web"
+    filter: ["**/*"]
+  - from: "LICENSE.txt"
+    to: "LICENSE.txt"
+  - from: "SECURITY.md"
+    to: "SECURITY.md"
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  icon: build/icon.png
+  publisherName: "Kojie.works"
+  # When CSC_LINK + CSC_KEY_PASSWORD env vars are set in CI the binaries
+  # will be Authenticode-signed automatically by electron-builder. When
+  # they're absent (local dev / unsigned dry-run) signing is silently
+  # skipped — see GH Actions workflow for the gating.
+  rfc3161TimeStampServer: "http://timestamp.digicert.com"
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  allowElevation: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: "Kojie Field Toolkit"
+  license: "LICENSE.txt"
+  installerIcon: build/icon.png
+  uninstallerIcon: build/icon.png
+  uninstallDisplayName: "Kojie Field Toolkit ${version}"
+
+portable:
+  artifactName: "${productName}-Portable-${version}.${ext}"
+  requestExecutionLevel: user
+
+linux:
+  target:
+    - AppImage
+  icon: build/icon.png
+  category: Utility
+  description: "Fully-offline DOE field calculators (Guardian-QS + Kojie-Tools + AutoSpec)."

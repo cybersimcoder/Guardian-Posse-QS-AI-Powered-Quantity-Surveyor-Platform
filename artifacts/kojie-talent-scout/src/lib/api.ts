@@ -1,4 +1,5 @@
 import { authHeaders, clearSession } from "./auth";
+import { getRecruitingSessionId } from "./recruitingApi";
 
 // In dev the workspace proxy strips `/api-server/*` before forwarding to the
 // api-server artifact on its own port — so the frontend hits
@@ -16,10 +17,18 @@ export const API_BASE = import.meta.env.PROD
   : import.meta.env.BASE_URL.replace("/talent-scout/", "/api-server/api/");
 
 async function jsonFetch(path: string, init: RequestInit = {}) {
+  // We always send BOTH the Bearer token (when present) and the
+  // X-Recruiting-Session UUID. The api-server's ownerOf() prefers the
+  // verified email from the JWT, falling back to `guest:<uuid>` from the
+  // header. This is what makes the public /match page work without auth
+  // — and what keeps signed-in users on the same tenant when they call
+  // recruiting endpoints from /app/*. Without the session header, every
+  // /recruiting/me/* call from an anonymous user returns 401.
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
+      "X-Recruiting-Session": getRecruitingSessionId(),
       ...authHeaders(),
       ...(init.headers ?? {}),
     },
@@ -132,6 +141,34 @@ export async function deleteMyResume(): Promise<{ ok: boolean }> {
 
 export async function applyMyResumeToScout(scoutId: number): Promise<{ resume: ResumeRecord }> {
   return jsonFetch(`recruiting/me/resume/apply/${scoutId}`, { method: "POST" });
+}
+
+// Reverse-match: score the caller's stored primary resume against every
+// scout they can see. No DB writes, safe to call repeatedly. Returns
+// candidate snapshot + ranked matches (highest fit first).
+export interface ResumeScoutMatch {
+  scoutId: number;
+  name: string;
+  roleTitle: string | null;
+  status: string | null;
+  orgId: number | null;
+  tags: string[];
+  fit: { score: number; matched: string[]; missing: string[]; extra: string[] };
+}
+export interface ResumeMatchResponse {
+  candidate: {
+    fullName: string | null;
+    currentTitle: string | null;
+    currentCompany: string | null;
+    totalYears: number | null;
+    topSkills: string[];
+  };
+  totalScouts: number;
+  truncated: boolean;
+  matches: ResumeScoutMatch[];
+}
+export async function matchMyResume(): Promise<ResumeMatchResponse> {
+  return jsonFetch("recruiting/me/resume/match-scouts", { method: "POST" });
 }
 
 export async function fetchIntegrationsStatus() {

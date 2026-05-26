@@ -1,0 +1,7 @@
+dist/
+release/
+resources/web/guardian/
+resources/web/kojie/
+resources/web/autospec/
+node_modules/
+*.log

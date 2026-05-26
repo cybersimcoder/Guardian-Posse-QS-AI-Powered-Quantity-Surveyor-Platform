@@ -1,88 +1,96 @@
 #!/usr/bin/env node
 /**
- * Build the three web artifacts in fully-offline mode and stage them
- * under desktop/field-toolkit/resources/web/{guardian,kojie,autospec}/.
+ * bundle-web.mjs — build all three web artifacts with the offline flag
+ * enabled and stage them under `resources/web/{guardian,kojie,autospec}/`
+ * so the Electron main process can serve them from a local Express mount.
  *
- * Each build is run with:
- *   - BASE_PATH set to the path it will be served at in the desktop shell
- *   - VITE_DESKTOP_OFFLINE=true (gate components honor this to bypass
- *     auth/paywall/download flows that require a network)
- *   - NODE_ENV=production
+ * Why a script and not a one-liner: each artifact has its own vite config
+ * with its own BASE_URL convention, so we have to do per-artifact env
+ * overrides and per-artifact copy. Keeping this in one file means
+ * `pnpm run bundle:web` does exactly the right thing in CI without
+ * needing yaml indentation gymnastics.
  *
- * Idempotent: wipes the staging dir on each run.
+ * Idempotent: nukes the per-slug staging dir before copying so re-runs
+ * don't accumulate stale chunks from a previous build.
  */
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, cpSync, statSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..", "..", "..");
-const STAGING = path.resolve(__dirname, "..", "resources", "web");
+const STAGE_ROOT = path.resolve(__dirname, "..", "resources", "web");
 
-/** @type {{ slug: string; pkg: string; base: string; dest: string }[]} */
-const TARGETS = [
-  {
-    slug: "guardian-qs",
-    pkg: "@workspace/guardian-qs",
-    base: "/",
-    dest: "guardian",
-  },
-  {
-    slug: "kojie-tools",
-    pkg: "@workspace/kojie-tools",
-    base: "/kojie-tools/",
-    dest: "kojie",
-  },
-  {
-    slug: "autospec",
-    pkg: "@workspace/autospec",
-    base: "/autospec/",
-    dest: "autospec",
-  },
+const ARTIFACTS = [
+  { slug: "guardian", pkg: "@workspace/guardian-qs", dir: "artifacts/guardian-qs", basePath: "/guardian/" },
+  { slug: "kojie",    pkg: "@workspace/kojie-tools", dir: "artifacts/kojie-tools", basePath: "/kojie/" },
+  { slug: "autospec", pkg: "@workspace/autospec",    dir: "artifacts/autospec",    basePath: "/autospec/" },
 ];
 
-function run(cmd, args, env) {
-  console.log(`\n$ ${cmd} ${args.join(" ")}`);
+function log(msg) {
+  process.stdout.write(`[bundle-web] ${msg}\n`);
+}
+function die(msg) {
+  process.stderr.write(`[bundle-web] FATAL: ${msg}\n`);
+  process.exit(1);
+}
+
+function run(cmd, args, opts = {}) {
+  log(`$ ${cmd} ${args.join(" ")}`);
   const r = spawnSync(cmd, args, {
     stdio: "inherit",
     cwd: REPO_ROOT,
-    env: { ...process.env, ...env },
+    env: { ...process.env, ...(opts.env ?? {}) },
+    shell: false,
   });
-  if (r.status !== 0) {
-    throw new Error(`command failed (${r.status}): ${cmd} ${args.join(" ")}`);
-  }
+  if (r.status !== 0) die(`command failed with exit ${r.status}: ${cmd} ${args.join(" ")}`);
 }
 
-function main() {
-  // Fresh staging dir.
-  if (existsSync(STAGING)) rmSync(STAGING, { recursive: true, force: true });
-  mkdirSync(STAGING, { recursive: true });
-
-  for (const t of TARGETS) {
-    console.log(`\n=== Building ${t.slug} for offline (base=${t.base}) ===`);
-    run("pnpm", ["--filter", t.pkg, "run", "build"], {
-      BASE_PATH: t.base,
-      // autospec's vite.config asserts PORT is present even at build time.
-      // The value doesn't affect the produced bundle — pick any valid one.
-      PORT: "3000",
-      VITE_DESKTOP_OFFLINE: "true",
-      NODE_ENV: "production",
-    });
-
-    // All three web artifacts vite-build into dist/public (not dist/).
-    const built = path.join(REPO_ROOT, "artifacts", t.slug, "dist", "public");
-    if (!existsSync(built)) {
-      throw new Error(`expected build output not found: ${built}`);
+function copyDist(from, to) {
+  if (!existsSync(from)) die(`expected build output missing: ${from}`);
+  if (existsSync(to)) rmSync(to, { recursive: true, force: true });
+  mkdirSync(to, { recursive: true });
+  // cpSync with recursive copies the contents of `from` into `to`.
+  cpSync(from, to, { recursive: true });
+  // Verify there's an index.html at the destination root — if BASE_PATH
+  // was wrong we'd end up with a nested folder.
+  if (!existsSync(path.join(to, "index.html"))) {
+    die(`no index.html at ${to} after copy (BASE_PATH misconfigured?)`);
+  }
+  let bytes = 0, files = 0;
+  function walk(dir) {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else { bytes += statSync(p).size; files++; }
     }
-
-    const dest = path.join(STAGING, t.dest);
-    mkdirSync(dest, { recursive: true });
-    cpSync(built, dest, { recursive: true });
-    console.log(`✓ staged ${t.slug} → resources/web/${t.dest}`);
   }
-
-  console.log(`\n✓ All bundles staged at ${STAGING}\n`);
+  walk(to);
+  log(`  → staged ${files} files (${(bytes / 1024 / 1024).toFixed(1)} MB)`);
 }
 
-main();
+log(`repo: ${REPO_ROOT}`);
+log(`stage: ${STAGE_ROOT}`);
+mkdirSync(STAGE_ROOT, { recursive: true });
+
+for (const a of ARTIFACTS) {
+  log(`──── building ${a.pkg} (BASE_PATH=${a.basePath}) ────`);
+  run("pnpm", ["--filter", a.pkg, "run", "build"], {
+    env: {
+      VITE_DESKTOP_OFFLINE: "true",
+      BASE_PATH: a.basePath,
+      NODE_ENV: "production",
+      // Some vite configs in this monorepo (autospec) require PORT even
+      // for a build. It's only used to bind the dev server, not the
+      // output, so any free-looking value is fine.
+      PORT: "65535",
+    },
+  });
+  // Each vite config in the monorepo outputs to <artifact>/dist/public.
+  const from = path.join(REPO_ROOT, a.dir, "dist", "public");
+  const to = path.join(STAGE_ROOT, a.slug);
+  copyDist(from, to);
+}
+
+log("done — bundles ready under resources/web/");

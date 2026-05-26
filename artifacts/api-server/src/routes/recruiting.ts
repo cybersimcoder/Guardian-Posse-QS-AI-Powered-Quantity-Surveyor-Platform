@@ -2613,8 +2613,17 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
         `RESUME:`,
         capped,
       ].join("\n");
-      const r = await synthesize(prompt, { systemHint: "You are a resume parser. Output strict JSON only — no prose, no markdown." });
-      if (r.ok) parsed = normParsed(safeParseJson(r.data.text, {}));
+      const r = await geminiText(prompt, {
+        systemHint: "You are a resume parser. Output strict JSON only — no prose, no markdown.",
+        json: true,
+        temperature: 0.1,
+        maxOutputTokens: 4096,
+      });
+      if (r.ok) {
+        parsed = normParsed(safeParseJson(r.data.text, {}));
+      } else {
+        console.warn(`[recruiting] scout-upload LLM parse failed: ${r.error} ${r.detail ?? ""}`);
+      }
     }
     // Fallback: at least grab the email + name from a heuristic
     if (!parsed.email) {
@@ -2710,7 +2719,12 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
         `Top skills: ${parsed.skills.slice(0, 12).join(", ")}`,
         `Recent role bullets: ${parsed.experience[0]?.bullets?.slice(0, 3).join(" | ") ?? "(none)"}`,
       ].join("\n");
-      const r = await synthesize(draftPrompt, { systemHint: "You are an executive recruiter writing outbound. Output strict JSON only." });
+      const r = await geminiText(draftPrompt, {
+        systemHint: "You are an executive recruiter writing outbound. Output strict JSON only.",
+        json: true,
+        temperature: 0.5,
+        maxOutputTokens: 1500,
+      });
       if (r.ok) {
         const draft = safeParseJson<any>(r.data.text, {});
         const emailObj = draft?.email && typeof draft.email === "object"
@@ -3018,7 +3032,12 @@ router.post("/recruiting/me/resume/apply/:scoutId", async (req, res) => {
         `Top skills: ${parsed.skills.slice(0, 12).join(", ")}`,
         `Recent role bullets: ${parsed.experience[0]?.bullets?.slice(0, 3).join(" | ") ?? "(none)"}`,
       ].join("\n");
-      const r = await synthesize(draftPrompt, { systemHint: "You are an executive recruiter writing outbound. Output strict JSON only." });
+      const r = await geminiText(draftPrompt, {
+        systemHint: "You are an executive recruiter writing outbound. Output strict JSON only.",
+        json: true,
+        temperature: 0.5,
+        maxOutputTokens: 1500,
+      });
       if (r.ok) {
         const draft = safeParseJson<any>(r.data.text, {});
         const emailObj = draft?.email && typeof draft.email === "object"

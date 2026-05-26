@@ -1,0 +1,9 @@
+Drop a 512x512 PNG named `icon.png` here before producing a release build.
+
+For now electron-builder will emit a default Electron icon, which is fine for
+the dist:linux smoke test (T005 acceptance) but must be replaced with the
+Kojie wordmark before any signed Windows release.
+
+Recommended source: artifacts/guardian-qs/public/favicon.png upscaled to 512px,
+or the gold "K" mark used in the Kojie logo. Export at 512x512, opaque
+background (NSIS doesn't render alpha well on older Windows shells).

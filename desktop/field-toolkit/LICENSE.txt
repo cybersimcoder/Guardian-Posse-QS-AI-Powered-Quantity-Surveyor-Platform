@@ -1,0 +1,42 @@
+KOJIE FIELD TOOLKIT — END USER LICENSE AGREEMENT
+==================================================
+
+This software ("Kojie Field Toolkit") is licensed, not sold, by Kojie.works
+to the purchasing organization for use by its employees and contractors on
+machines they own or control.
+
+GRANT
+  Subject to payment of the applicable license fee, you are granted a
+  non-exclusive, non-transferable license to install and operate the
+  software on any number of machines within the purchasing organization
+  for the purpose of performing engineering, radiation protection, and
+  field-work calculations.
+
+NO TELEMETRY · NO NETWORK
+  The software is engineered to operate entirely offline. It does not
+  transmit usage data, identifiers, calculation inputs, calculation
+  outputs, or any other information to any network endpoint. The Electron
+  shell binds an HTTP server only to the loopback interface (127.0.0.1)
+  and blocks navigation outside that origin.
+
+DISCLAIMER
+  The calculators bundled in the software implement published industry
+  standards (NFPA, IEEE, ASME, ANSI, MARSSIM, 10 CFR 20, NUREG, etc.).
+  Calculation results must be reviewed by a qualified professional before
+  being used in safety-related applications. THE SOFTWARE IS PROVIDED
+  "AS IS" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+  BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+  PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+
+LIMITATION OF LIABILITY
+  IN NO EVENT SHALL KOJIE.WORKS BE LIABLE FOR ANY CLAIM, DAMAGES, OR
+  OTHER LIABILITY ARISING FROM USE OF THE SOFTWARE, EVEN IF ADVISED OF
+  THE POSSIBILITY OF SUCH DAMAGES.
+
+THIRD-PARTY COMPONENTS
+  The software bundles Electron (MIT), React (MIT), and other open-source
+  components. A full list of third-party notices is available on request
+  from support@kojie.works.
+
+CONTACT
+  support@kojie.works · https://kojie.works

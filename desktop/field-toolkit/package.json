@@ -2,82 +2,34 @@
   "name": "@workspace/field-toolkit",
   "version": "0.1.0",
   "private": true,
-  "description": "Kojie Field Toolkit — fully-offline desktop bundle of Guardian-QS Field Mode, Kojie-Tools, and AutoSpec calculators for DOE field workers.",
+  "description": "Kojie Field Toolkit — fully-offline DOE field calculators (Guardian-QS Field Mode + Kojie-Tools + AutoSpec).",
   "author": {
-    "name": "Kojie / Brown Federal Services",
-    "email": "kojie@kojie.works"
+    "name": "Kojie.works",
+    "email": "support@kojie.works"
   },
+  "homepage": "https://kojie.works/guardian-qs/downloads",
+  "license": "SEE LICENSE IN LICENSE.txt",
   "main": "dist/main.js",
   "scripts": {
-    "build:main": "tsc -p tsconfig.json",
     "bundle:web": "node scripts/bundle-web.mjs",
-    "bundle": "pnpm run build:main && pnpm run bundle:web",
-    "dev": "pnpm run bundle && electron dist/main.js",
-    "dist:linux": "pnpm run bundle && electron-builder --linux AppImage --publish never",
-    "dist:win": "pnpm run bundle && electron-builder --win nsis portable --publish never",
-    "dist:all": "pnpm run bundle && electron-builder --win nsis portable --linux AppImage --publish never"
+    "build:main": "tsc -p tsconfig.json",
+    "build": "pnpm run bundle:web && pnpm run build:main",
+    "dev": "pnpm run build:main && cross-env FIELD_TOOLKIT_DEV=1 electron dist/main.js",
+    "dist:linux": "pnpm run build && electron-builder --linux AppImage --publish never",
+    "dist:win": "pnpm run build && electron-builder --win nsis portable --publish never",
+    "dist:all": "pnpm run build && electron-builder -lw --publish never",
+    "clean": "rimraf dist resources/web release"
   },
-  "dependencies": {},
+  "dependencies": {
+    "express": "^4.21.2"
+  },
   "devDependencies": {
+    "@types/express": "^4.17.21",
     "@types/node": "catalog:",
-    "electron": "^33.2.1",
+    "cross-env": "^7.0.3",
+    "electron": "^33.4.0",
     "electron-builder": "^25.1.8",
+    "rimraf": "^6.0.1",
     "typescript": "^5.6.3"
-  },
-  "build": {
-    "appId": "works.kojie.fieldtoolkit",
-    "productName": "Kojie Field Toolkit",
-    "copyright": "© 2026 Brown Federal Services / Kojie",
-    "directories": {
-      "output": "release",
-      "buildResources": "build"
-    },
-    "files": [
-      "dist/**/*",
-      "package.json",
-      "!**/node_modules/*/{CHANGELOG.md,README.md,readme.md,LICENSE,license}",
-      "!**/node_modules/.bin"
-    ],
-    "extraResources": [
-      {
-        "from": "resources/web",
-        "to": "web"
-      },
-      {
-        "from": "resources/legal",
-        "to": "legal"
-      }
-    ],
-    "win": {
-      "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
-      ],
-      "icon": "build/icon.ico",
-      "publisherName": "Brown Federal Services",
-      "verifyUpdateCodeSignature": false,
-      "artifactName": "KojieFieldToolkit-Setup-${version}.${ext}"
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "Kojie Field Toolkit",
-      "license": "resources/legal/LICENSE.txt",
-      "warningsAsErrors": false
-    },
-    "portable": {
-      "artifactName": "KojieFieldToolkit-Portable-${version}.${ext}"
-    },
-    "linux": {
-      "target": ["AppImage"],
-      "category": "Utility",
-      "icon": "build/icon.png",
-      "artifactName": "KojieFieldToolkit-${version}.${ext}"
-    },
-    "asar": true,
-    "compression": "maximum"
   }
 }
