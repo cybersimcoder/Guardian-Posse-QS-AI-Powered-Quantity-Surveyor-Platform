@@ -12,6 +12,7 @@ import Hub from "@/pages/hub";
 import IntelligenceShowcase from "@/pages/intelligence";
 import FieldMode from "@/pages/FieldMode";
 import Downloads from "@/pages/Downloads";
+import AIConsole from "@/pages/AIConsole";
 import Roles from "@/pages/Roles";
 import RoleLanding from "@/pages/RoleLanding";
 import ProjectDetail from "@/pages/project/index";
@@ -133,6 +134,7 @@ function Router() {
         <Route path="/intelligence" component={IntelligenceShowcase} />
         <Route path="/field-mode" component={FieldMode} />
         <Route path="/downloads" component={Downloads} />
+        <Route path="/ai-console" component={AIConsole} />
         <Route path="/roles" component={Roles} />
         <Route path="/roles/:slug" component={RoleLanding} />
         

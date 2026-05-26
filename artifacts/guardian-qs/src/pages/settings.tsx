@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/authContext";
 import { useToast } from "@/hooks/use-toast";
+import { SparkModelPicker } from "@/components/SparkModelPicker";
 
 import { getApiBase, apiHeaders } from "@/lib/api";
 const API_BASE = getApiBase();
@@ -236,6 +237,9 @@ export default function Settings() {
       </div>
 
       <div className="grid gap-8">
+
+        {/* ── Local AI (Spark / Ollama) ─ desktop toolkit only ─────────────── */}
+        <SparkModelPicker />
 
         {/* ── AI Agent Configuration ─────────────────────────────────────────── */}
         <Card className="bg-card border-border">
