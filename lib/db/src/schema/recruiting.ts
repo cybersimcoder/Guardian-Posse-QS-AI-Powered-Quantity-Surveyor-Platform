@@ -345,6 +345,14 @@ export const recruiterSequencesTable = pgTable("recruiter_sequences", {
   roleTitle: text("role_title").notNull(),
   brief: text("brief").notNull(),
   requirements: text("requirements"),
+  // Professional vertical the scout belongs to (e.g. "nuclear", "medical",
+  // "legal", "engineering"). Used to group/filter the Scouts page so a
+  // multi-vertical Talent Scout deployment can keep nuclear-D&D scouts
+  // separate from medical or legal scouts. Legacy rows backfill to
+  // "nuclear" via the migration in createIndexes.ts. Free-form (not an
+  // enum) so deploying recruiters can spin up new verticals without a
+  // schema change. Indexed for the Scouts page group-by.
+  vertical: text("vertical").default("nuclear").notNull(),
   // Tag→weight map learned from feedback. {} on create.
   weightsJson: jsonb("weights_json").$type<Record<string, number>>().default({}).notNull(),
   // Source tags extracted from brief+requirements at create/update time.

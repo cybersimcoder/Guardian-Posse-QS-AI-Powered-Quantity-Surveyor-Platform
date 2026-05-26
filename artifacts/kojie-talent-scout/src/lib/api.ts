@@ -322,6 +322,10 @@ export interface Scout {
   roleTitle: string;
   brief: string;
   requirements: string | null;
+  // Professional vertical (e.g. "nuclear", "medical"). Backed by a free-form
+  // text column; the Scouts page groups/filters on it. Legacy rows backfill
+  // to "nuclear" via the boot-time migration.
+  vertical: string;
   tagsJson: string[];
   weightsJson: Record<string, number>;
   status: ScoutStatus;
@@ -417,7 +421,7 @@ export async function listScouts(): Promise<{ sequences: Scout[] }> {
   return jsonFetch("recruiter/sequences");
 }
 
-export async function createScout(input: { name: string; roleTitle: string; brief: string; requirements?: string }): Promise<{ sequence: Scout }> {
+export async function createScout(input: { name: string; roleTitle: string; brief: string; requirements?: string; vertical?: string }): Promise<{ sequence: Scout }> {
   return jsonFetch("recruiter/sequences", { method: "POST", body: JSON.stringify(input) });
 }
 
@@ -429,7 +433,7 @@ export async function getScout(id: number): Promise<{ sequence: Scout }> {
   return jsonFetch(`recruiter/sequences/${id}`);
 }
 
-export async function updateScout(id: number, input: Partial<{ name: string; roleTitle: string; brief: string; requirements: string | null; status: ScoutStatus }>): Promise<{ sequence: Scout }> {
+export async function updateScout(id: number, input: Partial<{ name: string; roleTitle: string; brief: string; requirements: string | null; status: ScoutStatus; vertical: string }>): Promise<{ sequence: Scout }> {
   return jsonFetch(`recruiter/sequences/${id}`, { method: "PATCH", body: JSON.stringify(input) });
 }
 

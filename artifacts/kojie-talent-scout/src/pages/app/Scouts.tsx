@@ -355,6 +355,12 @@ function CreateScoutDialog({ onCreated }: { onCreated: (s: Scout) => void }) {
   const [roleTitle, setRoleTitle] = useState("");
   const [brief, setBrief] = useState("");
   const [requirements, setRequirements] = useState("");
+  // Free-form vertical slug. Empty string = use API default ("nuclear").
+  // Constrained to the same regex the API enforces (lowercase letters,
+  // digits, hyphens, 1-32 chars) so the client can't construct a request
+  // the server will reject.
+  const [vertical, setVertical] = useState("");
+  const verticalValid = vertical === "" || /^[a-z0-9-]{1,32}$/.test(vertical);
   const [acorn, setAcorn] = useState<Record<AcornKey, boolean>>({
     accomplishment: false,
     control: false,
@@ -385,12 +391,16 @@ function CreateScoutDialog({ onCreated }: { onCreated: (s: Scout) => void }) {
   const acornPassed = ACORN_CHECKS.every((c) => acorn[c.key]);
 
   function resetForm() {
-    setName(""); setRoleTitle(""); setBrief(""); setRequirements("");
+    setName(""); setRoleTitle(""); setBrief(""); setRequirements(""); setVertical("");
     setAcorn({ accomplishment: false, control: false, overall: false, reconciled: false, numbers: false });
   }
 
   const create = useMutation({
-    mutationFn: () => createScout({ name, roleTitle, brief, requirements: requirements || undefined }),
+    mutationFn: () => createScout({
+      name, roleTitle, brief,
+      requirements: requirements || undefined,
+      vertical: vertical.trim() || undefined,
+    }),
     onSuccess: ({ sequence }) => {
       qc.invalidateQueries({ queryKey: ["scouts"] });
       onCreated(sequence);
@@ -457,6 +467,25 @@ function CreateScoutDialog({ onCreated }: { onCreated: (s: Scout) => void }) {
             <Label htmlFor="requirements">Hard requirements <span className="text-muted-foreground text-xs">(optional)</span></Label>
             <Textarea id="requirements" rows={3} placeholder="SQEP, RPA, security clearance, etc." value={requirements} onChange={(e) => setRequirements(e.target.value)} maxLength={8000} />
           </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="vertical">
+              Vertical <span className="text-muted-foreground text-xs">(optional · defaults to "nuclear")</span>
+            </Label>
+            <Input
+              id="vertical"
+              placeholder="nuclear, medical, legal, finance…"
+              value={vertical}
+              onChange={(e) => setVertical(e.target.value.toLowerCase())}
+              maxLength={32}
+              aria-invalid={!verticalValid}
+            />
+            <p className="text-[11px] text-muted-foreground/70 font-mono">
+              Lowercase letters, digits, hyphens. Used to group scouts on the list and brand the agent's reasoning.
+            </p>
+            {!verticalValid && (
+              <p className="text-[11px] text-destructive font-mono">Must match a-z, 0-9, hyphens (1–32 chars).</p>
+            )}
+          </div>
 
           {/* ── ACORN test — Gilbert (1978) ch. 6 ────────────────────────── */}
           <fieldset
@@ -511,6 +540,7 @@ function CreateScoutDialog({ onCreated }: { onCreated: (s: Scout) => void }) {
               !name.trim() ||
               !roleTitle.trim() ||
               brief.trim().length < 10 ||
+              !verticalValid ||
               !acornPassed
             }
           >
@@ -1200,8 +1230,36 @@ export default function Scouts() {
     queryFn: () => listScouts().then((r) => r.sequences),
   });
 
-  const scouts = scoutsQ.data ?? [];
+  const allScouts = scoutsQ.data ?? [];
+  // Group by vertical for the pill filter. Legacy rows surface as "nuclear"
+  // via the DB default + migration. "all" is a synthetic value that bypasses
+  // the filter so a multi-vertical recruiter can see everything at once.
+  const verticalCounts = new Map<string, number>();
+  for (const s of allScouts) {
+    const v = (s.vertical ?? "nuclear").toLowerCase();
+    verticalCounts.set(v, (verticalCounts.get(v) ?? 0) + 1);
+  }
+  const verticals = Array.from(verticalCounts.entries())
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const [activeVertical, setActiveVertical] = useState<string>("all");
+  // If the selected vertical no longer matches any scouts (e.g. last scout
+  // archived, recategorized via PATCH, or the seed composition changed),
+  // gracefully fall back to "all" so the user is never stuck looking at an
+  // empty list with no in-UI recovery path. Key the effect on the *set of
+  // vertical slugs* — a composition change with an unchanged total count
+  // (e.g. one nuclear archived + one medical added) was missed by the
+  // earlier `allScouts.length` dependency.
+  const verticalsKey = verticals.map(([v]) => v).join(",");
+  useEffect(() => {
+    if (activeVertical !== "all" && !verticalCounts.has(activeVertical)) {
+      setActiveVertical("all");
+    }
+  }, [activeVertical, verticalsKey]);
+  const scouts = activeVertical === "all"
+    ? allScouts
+    : allScouts.filter((s) => (s.vertical ?? "nuclear").toLowerCase() === activeVertical);
   const selectedScout = scouts.find((s) => s.id === selectedId) ?? null;
+  const verticalLabel = (v: string) => v === "nuclear" ? "Nuclear" : v === "medical" ? "Medical" : v.replace(/^./, (c) => c.toUpperCase());
 
   return (
     <AppLayout>
@@ -1218,6 +1276,37 @@ export default function Scouts() {
       </div>
 
       <YourResumeCard selectedScout={selectedScout} />
+
+      {verticals.length > 1 && (
+        <div className="mb-6 flex flex-wrap items-center gap-2">
+          <span className="text-xs uppercase tracking-wider text-muted-foreground mr-1">Vertical</span>
+          <button
+            type="button"
+            onClick={() => setActiveVertical("all")}
+            className={`text-xs rounded-full border px-3 py-1 transition-colors ${
+              activeVertical === "all"
+                ? "border-primary/60 bg-primary/10 text-primary"
+                : "border-border bg-card hover:bg-card/70 text-muted-foreground"
+            }`}
+          >
+            All <span className="opacity-60 ml-1">{allScouts.length}</span>
+          </button>
+          {verticals.map(([v, n]) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setActiveVertical(v)}
+              className={`text-xs rounded-full border px-3 py-1 transition-colors ${
+                activeVertical === v
+                  ? "border-primary/60 bg-primary/10 text-primary"
+                  : "border-border bg-card hover:bg-card/70 text-muted-foreground"
+              }`}
+            >
+              {verticalLabel(v)} <span className="opacity-60 ml-1">{n}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {scoutsQ.isLoading ? (
         <div className="py-24 text-center text-sm text-muted-foreground">
@@ -1259,7 +1348,12 @@ export default function Scouts() {
                   <StatusPill status={s.status} />
                 </div>
                 <div className="text-xs text-muted-foreground font-mono uppercase tracking-wider truncate">{s.roleTitle}</div>
-                <div className="text-[11px] text-muted-foreground/70 mt-1">{formatRelative(s.updatedAt)}</div>
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="text-[10px] uppercase tracking-wider rounded border border-border/70 px-1.5 py-0.5 text-muted-foreground/80">
+                    {verticalLabel((s.vertical ?? "nuclear").toLowerCase())}
+                  </span>
+                  <span className="text-[11px] text-muted-foreground/70">{formatRelative(s.updatedAt)}</span>
+                </div>
               </button>
             ))}
           </div>

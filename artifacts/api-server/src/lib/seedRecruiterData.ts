@@ -150,6 +150,7 @@ const STARTER_NUCLEAR_SCOUTS: Array<{
   roleTitle: string;
   brief: string;
   requirements: string;
+  vertical?: string;
 }> = [
   {
     name: "Senior Health Physicist (DOE EM)",
@@ -418,13 +419,187 @@ const STARTER_NUCLEAR_SCOUTS: Array<{
   },
 ];
 
-async function seedStarterNuclearScouts(): Promise<{
-  created: number;
-  skipped: number;
-}> {
+// ── Starter medical scouts ───────────────────────────────────────────────────
+// Curated set of physician + advanced-practice provider roles a medical
+// recruiter (hospital system, locum agency, group practice, or contract
+// physician staffing firm) would actually source for. Each brief is written
+// with real specialty-board language, real workflow context, and real
+// credentialing requirements so the tag-extraction layer picks up
+// profession-specific keywords (board-certified, ACGME, locum tenens, CME,
+// MIPS, EMR, telehealth, etc.) and resumes for actual MDs/DOs/NPs score
+// against them just as cleanly as nuclear engineers do against the DOE
+// scouts above.
+//
+// Per-row idempotent via name match, same as the nuclear starter set.
+const STARTER_MEDICAL_SCOUTS: Array<{
+  name: string;
+  roleTitle: string;
+  brief: string;
+  requirements: string;
+  vertical: string;
+}> = [
+  {
+    name: "Family Medicine Physician (Outpatient)",
+    roleTitle: "Family Medicine Physician",
+    brief:
+      "Sourcing a board-certified or board-eligible Family Medicine " +
+      "physician for an outpatient primary-care panel of ~1,800–2,200 " +
+      "patients across all ages. Owns continuity care: well-child visits, " +
+      "adult chronic-disease management (diabetes, hypertension, CHF, " +
+      "COPD), women's health, in-office procedures (skin biopsies, joint " +
+      "injections, IUDs, colposcopy), and care coordination with " +
+      "specialists. Documents in Epic or Cerner under value-based-care " +
+      "contracts (MIPS, HEDIS, ACO REACH) and participates in patient-" +
+      "centered medical home (PCMH) workflows. Comfortable with same-day " +
+      "access, team-based care with RN/LPN/MA support, and a 1:4 " +
+      "telehealth mix.",
+    requirements:
+      "MD or DO · board-certified or board-eligible in Family Medicine · " +
+      "active state medical license · DEA · ACGME-accredited residency · " +
+      "Epic or Cerner experience · MIPS / HEDIS familiarity · Spanish a plus · " +
+      "outpatient procedural experience preferred.",
+    vertical: "medical",
+  },
+  {
+    name: "Emergency Medicine Physician (Level II Trauma)",
+    roleTitle: "Emergency Medicine Physician",
+    brief:
+      "Sourcing a board-certified Emergency Medicine physician for a " +
+      "Level II trauma center with 65,000+ annual visits. Twelve-hour " +
+      "shifts with double-coverage during peak; runs medical and " +
+      "surgical resuscitations, performs RSI airway management, " +
+      "ultrasound-guided central lines, FAST and bedside echo, " +
+      "pericardiocentesis, and chest tube placement. Works alongside " +
+      "trauma surgery, neuro-IR for LVO stroke activation, and " +
+      "interventional cardiology for STEMI. Documents in Cerner FirstNet " +
+      "with door-to-disposition, door-to-needle, and door-to-balloon " +
+      "metrics on the dashboard.",
+    requirements:
+      "MD or DO · ABEM or AOBEM board-certified · ATLS · ACLS · PALS · " +
+      "active state license · DEA · ACGME EM residency · ultrasound " +
+      "fellowship a plus · trauma-center experience required · " +
+      "comfort with high-acuity shift volume.",
+    vertical: "medical",
+  },
+  {
+    name: "Hospitalist — Internal Medicine",
+    roleTitle: "Hospitalist (Internal Medicine)",
+    brief:
+      "Sourcing a board-certified Internal Medicine hospitalist for a " +
+      "7-on / 7-off block schedule with an average daily census of 16–18 " +
+      "patients on a teaching service. Admits from the ED, manages " +
+      "telemetry and step-down, runs RRT/code response, leads " +
+      "multidisciplinary rounds with pharmacy, case management, and " +
+      "physical therapy, and owns transitions of care to SNF/home with " +
+      "medication reconciliation. Documents in Epic; uses APP partners " +
+      "(NP/PA) for admissions and discharges. Quality metrics include " +
+      "LOS, readmission, sepsis bundle compliance, and HCAHPS " +
+      "communication scores.",
+    requirements:
+      "MD or DO · ABIM or AOBIM board-certified Internal Medicine · " +
+      "active state license · DEA · ACGME IM residency · Epic experience · " +
+      "sepsis / CHF / pneumonia core-measure familiarity · teaching-service " +
+      "comfort · 7-on / 7-off block schedule willingness.",
+    vertical: "medical",
+  },
+  {
+    name: "Psychiatrist — Adult Outpatient (Telehealth Hybrid)",
+    roleTitle: "Psychiatrist",
+    brief:
+      "Sourcing a board-certified adult Psychiatrist for an outpatient " +
+      "panel split 60% telehealth / 40% in-person. Manages mood, " +
+      "anxiety, PTSD, ADHD, and primary psychotic disorders; collaborates " +
+      "with LCSW/LMFT/LPC therapists in a measured-care model using " +
+      "PHQ-9, GAD-7, and PCL-5 at every visit. Handles controlled-" +
+      "substance prescribing under state PDMP rules with documented " +
+      "informed-consent and treatment agreements. Available for warm " +
+      "hand-offs from the embedded primary-care behavioral-health " +
+      "consultants.",
+    requirements:
+      "MD or DO · ABPN board-certified Psychiatry · active state license · " +
+      "DEA with appropriate schedules · multi-state license / IMLC a plus · " +
+      "ACGME Psychiatry residency · measurement-based-care experience · " +
+      "telehealth platform fluency (Doxy, Zoom for Healthcare, etc.) · " +
+      "PDMP compliance discipline.",
+    vertical: "medical",
+  },
+  {
+    name: "Diagnostic Radiologist (General + Body MRI)",
+    roleTitle: "Diagnostic Radiologist",
+    brief:
+      "Sourcing a board-certified Diagnostic Radiologist for a " +
+      "multi-hospital read pool with a mix of general radiography, CT, " +
+      "ultrasound, mammography (DBT), and body MRI (prostate mpMRI, " +
+      "rectal MRI, MRCP, MR enterography). Reads on a PACS workflow " +
+      "(Visage, IntelePACS, or Sectra) with structured reporting in " +
+      "PowerScribe; participates in tumor boards. ~80–100 RVU/day " +
+      "expected with subspecialty over-reads triaged to fellowship-" +
+      "trained partners. ACR-accredited program — peer-review and dose-" +
+      "monitoring participation required.",
+    requirements:
+      "MD or DO · ABR board-certified Diagnostic Radiology · active " +
+      "state license · ACGME residency · body MRI fellowship preferred · " +
+      "PACS / PowerScribe fluency · mammography MQSA-qualified " +
+      "interpreting physician · ACR accreditation familiarity · teleradiology " +
+      "coverage flexibility a plus.",
+    vertical: "medical",
+  },
+  {
+    name: "General Surgeon (Acute Care Surgery)",
+    roleTitle: "General Surgeon",
+    brief:
+      "Sourcing a board-certified General Surgeon for an acute-care " +
+      "surgery service line covering emergency general surgery, surgical " +
+      "critical care, and trauma backup at a Level II center. Operative " +
+      "mix: appendectomy, cholecystectomy, hernia (open and " +
+      "laparoscopic), small-bowel obstruction, bowel resection, " +
+      "exploratory laparotomy, soft-tissue infections, and " +
+      "tracheostomy. Takes 1:5 call, manages SICU patients alongside " +
+      "intensivists, runs the EGS daily round, and participates in " +
+      "M&M and trauma PIPS quality review.",
+    requirements:
+      "MD or DO · ABS board-certified General Surgery · active state " +
+      "license · DEA · ACGME residency · ATLS · ACS-COT trauma center " +
+      "experience · surgical critical care fellowship a plus · comfort " +
+      "with 1:5 call · robotic / advanced laparoscopic skills preferred.",
+    vertical: "medical",
+  },
+  {
+    name: "Primary Care Nurse Practitioner (FNP)",
+    roleTitle: "Family Nurse Practitioner",
+    brief:
+      "Sourcing a board-certified Family Nurse Practitioner (FNP-C or " +
+      "FNP-BC) for an integrated primary-care team. Owns a continuity " +
+      "panel of ~1,200 patients under collaborative-practice protocols, " +
+      "with full-scope FNP services: well-child, women's health, " +
+      "Medicare AWVs, chronic-disease management, behavioral-health " +
+      "screening (PHQ-9/GAD-7), and minor procedures (sutures, " +
+      "I&D, joint injections). Documents in Epic; participates in " +
+      "MIPS / HEDIS quality reporting and addresses care-gap " +
+      "registries proactively.",
+    requirements:
+      "MSN or DNP · AANP (FNP-C) or ANCC (FNP-BC) board certification · " +
+      "active state APRN license + prescriptive authority · DEA · " +
+      "Epic or Cerner experience · 2+ years primary-care practice · " +
+      "MIPS / value-based-care familiarity · Spanish a plus.",
+    vertical: "medical",
+  },
+];
+
+async function seedStarterScouts(
+  scouts: Array<{
+    name: string;
+    roleTitle: string;
+    brief: string;
+    requirements: string;
+    vertical?: string;
+  }>,
+  defaultVertical: string,
+  label: string,
+): Promise<{ created: number; skipped: number }> {
   let created = 0;
   let skipped = 0;
-  for (const ex of STARTER_NUCLEAR_SCOUTS) {
+  for (const ex of scouts) {
     // Per-row idempotency: skip if a scout with this exact name already exists.
     // We match on name (not id) so a re-deploy with new content can update the
     // brief in a follow-up migration without duplicating rows.
@@ -441,15 +616,24 @@ async function seedStarterNuclearScouts(): Promise<{
       roleTitle: ex.roleTitle,
       brief: ex.brief,
       requirements: ex.requirements,
+      vertical: ex.vertical ?? defaultVertical,
       tagsJson: tags,
       weightsJson: {},
       bemClassificationJson: tagToCell,
       bemCellWeightsJson: DEFAULT_BEM_CELL_WEIGHTS,
-      createdBy: "boot-seed-starters",
+      createdBy: `boot-seed-starters-${label}`,
     });
     created++;
   }
   return { created, skipped };
+}
+
+async function seedStarterNuclearScouts() {
+  return seedStarterScouts(STARTER_NUCLEAR_SCOUTS, "nuclear", "nuclear");
+}
+
+async function seedStarterMedicalScouts() {
+  return seedStarterScouts(STARTER_MEDICAL_SCOUTS, "medical", "medical");
 }
 
 // Cluster-wide advisory lock key for the boot-time seed+heal sequence.
@@ -532,6 +716,12 @@ export async function seedRecruiterData(): Promise<void> {
       console.log(`[seed-recruiter] starter-nuclear-scouts: created=${ex.created} skipped(existing)=${ex.skipped}`);
     } catch (err) {
       console.error("[seed-recruiter] starter-nuclear-scouts seed failed (non-fatal):", err);
+    }
+    try {
+      const md = await seedStarterMedicalScouts();
+      console.log(`[seed-recruiter] starter-medical-scouts: created=${md.created} skipped(existing)=${md.skipped}`);
+    } catch (err) {
+      console.error("[seed-recruiter] starter-medical-scouts seed failed (non-fatal):", err);
     }
   } finally {
     // Always release the advisory lock + connection. Unlock on the SAME

@@ -8,10 +8,10 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <SiteMeta
-        title="Kojie Talent Scout — AI Sourcing for Nuclear & Engineering Recruiting"
-        description="AI-powered candidate sourcing and recruiting workspace built for nuclear decommissioning, engineering, instrumentation, and ICS cybersecurity hiring. Public job board aggregating Greenhouse, Lever, Workable, SmartRecruiters, and Ashby — plus a feedback-driven AI scout that learns your roles."
+        title="Kojie Talent Scout — AI Sourcing for Nuclear, Medical, and Specialized Recruiting"
+        description="AI-powered candidate sourcing and recruiting workspace built for any specialized vertical — nuclear decommissioning, medical (physicians, NPs, hospitalists), engineering, instrumentation, and ICS cybersecurity hiring. Starter scouts ship for nuclear and medical out of the box; new verticals (legal, finance, life sciences) spin up without a code change. Public job board aggregating Greenhouse, Lever, Workable, SmartRecruiters, and Ashby — plus a feedback-driven AI scout that learns your roles."
         path="/"
-        keywords="nuclear engineering recruiting, AI candidate sourcing, MARSSIM jobs, ICS cybersecurity recruiting, public job board aggregator, Greenhouse Lever Workable aggregator, AI recruiting agent, Apollo Hunter sourcing"
+        keywords="nuclear engineering recruiting, medical physician recruiting, hospitalist sourcing, AI candidate sourcing, MARSSIM jobs, ICS cybersecurity recruiting, multi-vertical recruiting platform, public job board aggregator, Greenhouse Lever Workable aggregator, AI recruiting agent, Apollo Hunter sourcing"
         jsonLd={[
           {
             "@context": "https://schema.org",
@@ -61,10 +61,19 @@ export default function Home() {
             <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto font-sans leading-relaxed">
               Kojie Talent Scout is engineered against Thomas Gilbert's worthy-performance ratio:
               the durable accomplishments you produce, divided by the credits and minutes spent producing them.
-              Built on a shared <span className="text-primary font-medium">domain ontology</span> for nuclear D&amp;D,
-              reactor engineering, and ICS-cybersecurity hiring — every role, skill, and accomplishment
-              resolves through the same typed model so two recruiters see the same candidate the same way.
+              Organized by <span className="text-primary font-medium">vertical</span> — starter scouts ship for
+              nuclear D&amp;D, reactor engineering, ICS cybersecurity, and now medical (physicians, hospitalists,
+              NPs) — with the same typed model underneath, so two recruiters in two professions see the same
+              candidate the same way and a third vertical (legal, finance, life sciences) spins up without a
+              code change.
             </p>
+            <div className="flex flex-wrap justify-center gap-2 mb-10">
+              <span className="text-xs rounded-full border border-primary/40 bg-primary/10 text-primary px-3 py-1">Nuclear D&amp;D</span>
+              <span className="text-xs rounded-full border border-primary/40 bg-primary/10 text-primary px-3 py-1">Medical</span>
+              <span className="text-xs rounded-full border border-border bg-card text-muted-foreground px-3 py-1">Engineering</span>
+              <span className="text-xs rounded-full border border-border bg-card text-muted-foreground px-3 py-1">ICS cybersecurity</span>
+              <span className="text-xs rounded-full border border-dashed border-border bg-card/50 text-muted-foreground/70 px-3 py-1">+ your vertical</span>
+            </div>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link href="/auth">
@@ -251,11 +260,12 @@ export default function Home() {
         <section className="py-24 px-6 bg-background">
           <div className="max-w-4xl mx-auto text-center">
             <Shield className="w-12 h-12 text-primary mx-auto mb-6" />
-            <h2 className="text-3xl md:text-5xl font-display font-bold mb-6">Designed for nuclear, extensible to every engineering req.</h2>
+            <h2 className="text-3xl md:text-5xl font-display font-bold mb-6">Designed for regulated verticals, extensible to every specialized req.</h2>
             <p className="text-lg text-muted-foreground leading-relaxed mb-10">
-              DOE-complex and regulated employers cannot afford black-box AI sending unapproved emails on their
-              behalf. Talent Scout produces two accomplishments before any outreach ever leaves the platform:
-              an audit row that reconstructs every decision, and a human click that authorizes every send.
+              DOE-complex employers, health systems, and other regulated hirers cannot afford black-box AI sending
+              unapproved emails on their behalf. Talent Scout produces two accomplishments before any outreach ever
+              leaves the platform: an audit row that reconstructs every decision, and a human click that authorizes
+              every send — same gate for a Sr. Reactor Engineer brief and an EM Level II Trauma brief.
             </p>
             <div className="grid sm:grid-cols-2 gap-4 text-left max-w-2xl mx-auto">
               <div className="p-4 border border-border rounded-lg bg-card/50">

@@ -307,6 +307,14 @@ const INDEXES: { name: string; ddl: string }[] = [
   ` },
   { name: "recruiting_resumes_self_apply_unique_drop_old", ddl: "DROP INDEX IF EXISTS recruiting_resumes_self_apply_unique" },
   { name: "recruiting_resumes_is_self_apply_unique", ddl: "CREATE UNIQUE INDEX IF NOT EXISTS recruiting_resumes_is_self_apply_unique ON recruiting_resumes (owner_key, scout_id) WHERE is_self_apply" },
+  // Verticals — multi-profession Talent Scout. `vertical` lets the Scouts
+  // page group nuclear/medical/legal/engineering scouts separately and lets
+  // recruiters spin up new professional domains without a schema change.
+  // Legacy rows are backfilled to "nuclear" (the original sole domain) so
+  // existing scouts don't disappear from the default-nuclear filter.
+  { name: "recruiter_sequences_vertical_col", ddl: "ALTER TABLE recruiter_sequences ADD COLUMN IF NOT EXISTS vertical TEXT NOT NULL DEFAULT 'nuclear'" },
+  { name: "recruiter_sequences_vertical_backfill_nuclear", ddl: "UPDATE recruiter_sequences SET vertical = 'nuclear' WHERE vertical IS NULL OR vertical = ''" },
+  { name: "recruiter_sequences_vertical_idx", ddl: "CREATE INDEX IF NOT EXISTS recruiter_sequences_vertical_idx ON recruiter_sequences (vertical)" },
   // ExPerT Selection Layer (Tasks C, D, F.9-10, H).
   // Performance Description blob on sequence + four new normalized tables
   // (accomplishments, qualifications, interview questions, interview sessions

@@ -133,7 +133,13 @@ interface SequenceInput {
   brief: string;
   requirements?: string | null;
   status?: "active" | "paused" | "archived";
+  vertical?: string;
 }
+
+// Free-form vertical slug — recruiters can spin up new domains without a
+// schema/code change. Enforced shape (not value): lowercase letters/digits/
+// hyphens, 1-32 chars. Examples we ship starters for: "nuclear", "medical".
+const VERTICAL_RE = /^[a-z0-9-]{1,32}$/;
 
 function parseSequenceCreate(body: unknown): { ok: true; data: SequenceInput } | { ok: false; error: string } {
   if (!body || typeof body !== "object") return { ok: false, error: "Body must be an object" };
@@ -151,7 +157,14 @@ function parseSequenceCreate(body: unknown): { ok: true; data: SequenceInput } |
   if (!roleTitle || roleTitle.length > 160) return { ok: false, error: "roleTitle required (1-160 chars)" };
   if (brief.length < 10 || brief.length > 8000) return { ok: false, error: "brief required (10-8000 chars)" };
   if (requirements && requirements.length > 8000) return { ok: false, error: "requirements too long (max 8000)" };
-  return { ok: true, data: { name, roleTitle, brief, requirements } };
+  let vertical: string | undefined;
+  if (b.vertical !== undefined && b.vertical !== null) {
+    if (typeof b.vertical !== "string") return { ok: false, error: "vertical must be a string" };
+    const v = b.vertical.trim().toLowerCase();
+    if (!VERTICAL_RE.test(v)) return { ok: false, error: "vertical must be 1-32 chars [a-z0-9-]" };
+    vertical = v;
+  }
+  return { ok: true, data: { name, roleTitle, brief, requirements, vertical } };
 }
 
 function parseSequenceUpdate(body: unknown): { ok: true; data: Partial<SequenceInput> } | { ok: false; error: string } {
@@ -177,6 +190,12 @@ function parseSequenceUpdate(body: unknown): { ok: true; data: Partial<SequenceI
   if (b.status !== undefined) {
     if (b.status !== "active" && b.status !== "paused" && b.status !== "archived") return { ok: false, error: "status must be active|paused|archived" };
     data.status = b.status;
+  }
+  if (b.vertical !== undefined) {
+    if (typeof b.vertical !== "string") return { ok: false, error: "vertical must be a string" };
+    const v = b.vertical.trim().toLowerCase();
+    if (!VERTICAL_RE.test(v)) return { ok: false, error: "vertical must be 1-32 chars [a-z0-9-]" };
+    data.vertical = v;
   }
   return { ok: true, data };
 }
@@ -348,6 +367,7 @@ router.post("/recruiter/sequences", handle(async (req: Request, res: Response) =
       roleTitle: parsed.data.roleTitle,
       brief: parsed.data.brief,
       requirements: parsed.data.requirements ?? null,
+      vertical: parsed.data.vertical ?? "nuclear",
       tagsJson: tags,
       weightsJson: {},
       bemClassificationJson: tagToCell,
@@ -378,6 +398,7 @@ router.patch("/recruiter/sequences/:id", handle(async (req: Request, res: Respon
   if (parsed.data.brief !== undefined) updates.brief = parsed.data.brief;
   if (parsed.data.requirements !== undefined) updates.requirements = parsed.data.requirements ?? null;
   if (parsed.data.status !== undefined) updates.status = parsed.data.status;
+  if (parsed.data.vertical !== undefined) updates.vertical = parsed.data.vertical;
   // Re-extract tags if brief or requirements changed; re-classify into BEM
   // cells in the same pass so the rubric stays in sync with the brief.
   // Re-tag whenever ANY field that feeds extractTags changes — name and
