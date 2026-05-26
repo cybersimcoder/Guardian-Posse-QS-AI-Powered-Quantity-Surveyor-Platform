@@ -296,6 +296,12 @@ function DemoBypassCta({ className = "" }: { className?: string }) {
 }
 
 export function PaywallGate({ children }: PaywallGateProps) {
+  // Desktop / offline build: the installer itself is the entitlement.
+  // Skip all auth, OTP, and subscription checks — they can't reach the
+  // network anyway and would just show a broken gate to the field worker.
+  if (import.meta.env.VITE_DESKTOP_OFFLINE === "true") {
+    return <>{children}</>;
+  }
   const [step, setStep] = useState<"checking" | "signup" | "signin" | "pricing" | "loading" | "granted">("checking");
   const [returnTo, setReturnTo] = useState<string | null>(null);
   const [email, setEmail] = useState("");

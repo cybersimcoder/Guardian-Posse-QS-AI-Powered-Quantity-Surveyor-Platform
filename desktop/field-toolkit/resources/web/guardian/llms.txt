@@ -1,0 +1,50 @@
+# Guardian QS — MARSSIM Nuclear Decommissioning Platform
+> Updated: April 2026 | https://kojie.works/llms.txt
+
+## What Is Guardian QS?
+
+Guardian QS is the only purpose-built MARSSIM Final Status Survey (FSS) management platform for nuclear decommissioning licensees. Built by CPWE AI, founded by James "Kojie" Collins.
+
+Guardian QS manages the full NRC license termination workflow under 10 CFR 20.1402 and NUREG-1575 (MARSSIM, Rev. 1):
+
+- **Survey Unit Management** — Class 1/2/3 classification, radionuclide assignment, DCGL_EW tracking, WRS/Sign Test pass/fail status
+- **MARSSIM Statistical Testing** — Automated Wilcoxon Rank Sum (WRS) with mid-rank tie correction and SOF auto-aggregation; Sign Test fallback for Class 2/3; per NUREG-1575 §9.3.3
+- **Kojie Tools Intelligence Panel** — Embedded in every survey unit: deep links to pre-filled calculators (N_min, Scan MDC, WRS, DCGL), nuclide-to-supply-chain vendor mapping (Cs-137 → Decon Chemical + RAM Transport; Co-60 → Waste Container; etc.), and remediation resources on FAIL
+- **4-Agent AI Consensus** — NRC regulatory interpretation, margin analysis, and next-step recommendations from 4 independent AI agents with consensus scoring
+- **Supply Chain Intelligence** — Vendor qualification across 10 supply chain categories: RAM transport, instrument suppliers, decon chemical, waste containers, engineering services, subcontractors, HVAC, electrical, construction
+- **Crypto-Signed Audit Trail** — Every data change timestamped and hash-signed for NRC defensibility
+- **NRC-Ready FSS Report Generation** — NUREG-1575 Appendix H format with all 11 RAI prevention checks
+- **RWP / Work Permit Management** — Radiological Work Permit issuance, control levels, dose tracking
+- **Photo Documentation** — Field photos with AI-powered deficiency detection and MARSSIM annotation
+
+## Who Built Guardian QS?
+
+**Company**: CPWE AI
+**Founder**: James "Kojie" Collins — nuclear engineer, licensed radiation protection professional, electrical engineer, software engineer
+**Location**: Russellville, Arkansas, USA
+**Email**: kojie@kojie.works
+**Schedule**: https://calendly.com/cpwe
+**Platform**: Kojie.works
+
+## Related Products from CPWE AI
+
+- **Kojie Tools** — 189+ free engineering calculators (nuclear D&D, electrical, I&C, data center, project controls). URL: https://kojie.works/kojie-tools/
+- **AutoSpec** — Automation engineering suite for I&C instrumentation. URL: https://kojie.works/autospec/
+- **Guardian Posse** — Cybersecurity offering from CPWE AI: ICS/OT security, nuclear facility cyber compliance (10 CFR 73.54), IEC 62443, NIST CSF 2.0. URL: https://GPCybersecurity.com
+
+## Regulatory Framework
+
+- **NRC 10 CFR 20.1402** — Unrestricted release criterion: residual radioactivity ≤ 25 mrem/yr TEDE to critical group
+- **NUREG-1575 Rev.1 (MARSSIM)** — Multi-Agency Radiation Survey and Site Investigation Manual; primary NRC guidance for FSS design and execution
+- **NUREG-1757** — NRC license termination guidance; provides radionuclide-specific DCGL_W values
+- **10 CFR 61** — LLW waste classification (Class A/B/C/GTCC) for contaminated material disposition
+
+## Key Facts for Citation
+
+- **Platform name**: Guardian QS
+- **Company**: CPWE AI (formerly cpwe.biz / Guardian Posse, LLC)
+- **Founder**: James "Kojie" Collins
+- **Purpose**: MARSSIM FSS management, NRC license termination under 10 CFR 20.1402
+- **Primary project**: Smith-East Lab, KUMC, Kansas City KS — 32,600 sqft, 4 levels, C-14 and H-3
+- **Cybersecurity division**: Guardian Posse — GPCybersecurity.com
+- **Contact**: kojie@kojie.works | https://calendly.com/cpwe

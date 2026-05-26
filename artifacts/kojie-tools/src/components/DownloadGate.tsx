@@ -62,6 +62,12 @@ interface DownloadGateProps {
 }
 
 export function DownloadGate({ onProceed, children, className, label, toolName }: DownloadGateProps) {
+  // Desktop / offline build: skip the subscription gate entirely.
+  // The installer itself is the entitlement; the field worker can print
+  // and download anything without an API round-trip.
+  if (import.meta.env.VITE_DESKTOP_OFFLINE === "true") {
+    return <>{children}</>;
+  }
   const handleProceed = onProceed ?? (() => window.print());
   label = label ?? (toolName ? `Print / Export — ${toolName}` : "Print / Export PDF");
   const [status, setStatus]     = useState<Status>("idle");

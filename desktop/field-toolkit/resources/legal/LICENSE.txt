@@ -1,0 +1,40 @@
+KOJIE FIELD TOOLKIT — END USER LICENSE AGREEMENT
+
+Copyright (c) 2026 Brown Federal Services / Kojie. All rights reserved.
+
+1. GRANT OF LICENSE
+   You are granted a non-exclusive, non-transferable license to install
+   and use the Kojie Field Toolkit ("Software") on devices owned or
+   operated by you or your employer for internal business purposes.
+
+2. OFFLINE OPERATION
+   The Software operates entirely on the local device. It does not
+   transmit telemetry, usage data, credentials, or any other information
+   to Kojie, Brown Federal Services, or any third party. It does not
+   require an internet connection to function.
+
+3. BUNDLED CALCULATORS
+   The Software bundles engineering and radiological calculators
+   ("Calculators") for field use. The Calculators are provided as
+   reference tools. The end user is solely responsible for verifying
+   results against authoritative sources (NRC, EPA, OSHA, ASME, IEEE,
+   NEC, etc.) before relying on them for safety- or compliance-critical
+   decisions.
+
+4. NO WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+
+5. LIMITATION OF LIABILITY
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM, OUT OF, OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+6. EXPORT
+   You agree to comply with all applicable export control laws and
+   regulations of the United States and the jurisdictions in which the
+   Software is used.
+
+For questions, contact: kojie@kojie.works

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Canonical-host redirect: consolidate kojieai.com / kojak.works / guardianposse.com -> kojie.works.
+         Runs before anything else so SEO signals and user requests all land on the primary domain. -->
+    <script>
+      (function () {
+        try {
+          var h = location.hostname.replace(/^www\./, "");
+          var aliases = ["kojieai.com", "kojak.works", "guardianposse.com"];
+          if (aliases.indexOf(h) !== -1) {
+            location.replace("https://kojie.works" + location.pathname + location.search + location.hash);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#00ffc8" />
+
+    <!-- Public landing/login page is indexable; private /project/ routes are blocked via robots.txt -->
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+    <title>Kojie.works — Verified AI Systems for Nuclear, Engineering & Recruiting</title>
+    <meta name="description" content="Kojie.works is the home of Verified AI Systems by Guardian Posse, LLC. Four products built on multi-agent AI verification: Kojie Tools (189 free engineering calculators), Guardian QS (MARSSIM nuclear decommissioning), Kojie Talent Scout (AI sourcing), and AutoSpec (automation engineering). We eliminate hallucinations using 4-agent consensus." />
+    <link rel="canonical" href="https://kojie.works/" />
+
+    <!-- LLM / AI engine discovery -->
+    <link rel="alternate" type="text/plain" href="https://kojie.works/kojie-tools/llms.txt" title="LLM-friendly site overview" />
+    <link rel="alternate" type="text/plain" href="https://kojie.works/kojie-tools/llms-full.txt" title="LLM-friendly full reference" />
+    <meta name="ai-content-declaration" content="factual, regulatory-technical, nuclear-decommissioning, citable" />
+
+    <!-- Open Graph (for authorised users sharing the login page) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://kojie.works/" />
+    <meta property="og:title" content="Kojie.works — Verified AI Systems for Nuclear, Engineering & Recruiting" />
+    <meta property="og:description" content="Four products on a verified-AI foundation: Kojie Tools (189 calculators), Guardian QS (MARSSIM nuclear D&D), Kojie Talent Scout (AI sourcing), and AutoSpec (automation engineering). Multi-agent consensus eliminates AI hallucinations." />
+    <meta property="og:image" content="https://kojie.works/opengraph.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="Verified AI Systems · Guardian QS — multi-agent verification for nuclear D&D" />
+    <meta property="og:site_name" content="Verified AI Systems" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@KojieWorks" />
+    <meta name="twitter:creator" content="@KojieWorks" />
+    <meta name="twitter:title" content="Kojie.works — Verified AI Systems for Nuclear, Engineering & Recruiting" />
+    <meta name="twitter:description" content="Four products on a verified-AI foundation: Kojie Tools, Guardian QS, Talent Scout, and AutoSpec. Multi-agent consensus eliminates AI hallucinations." />
+    <meta name="twitter:image" content="https://kojie.works/opengraph.jpg" />
+    <meta name="twitter:image:alt" content="Guardian QS — AI-powered MARSSIM nuclear decommissioning project management" />
+
+    <!-- Structured Data: Person — James Kojie Collins -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "James Kojie Collins",
+      "givenName": "James",
+      "additionalName": "Kojie",
+      "familyName": "Collins",
+      "alternateName": ["Kojie Collins", "Kojie", "James Collins"],
+      "url": "https://kojie.works",
+      "email": "kojie@kojie.works",
+      "jobTitle": "Founder & Principal Engineer",
+      "worksFor": {
+        "@type": "Organization",
+        "name": "cpwe.biz (Guardian Posse), LLC",
+        "url": "https://kojie.works",
+        "sameAs": ["https://gpcybersecurity.com"]
+      },
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Russellville",
+        "addressRegion": "AR",
+        "addressCountry": "US"
+      },
+      "description": "James Kojie Collins is a nuclear engineer, licensed radiation protection professional, electrical engineer, industrial automation specialist, and software engineer. He is the founder of cpwe.biz (Guardian Posse), LLC and built the Kojie.works engineering platform — 189 free engineering calculators (Kojie Tools), Guardian QS nuclear decommissioning project management, AutoSpec automation suite, and the Engineering Standards & Regulations Library. He also operates GPCybersecurity.com covering ICS/OT cybersecurity and nuclear facility cyber compliance (10 CFR 73.54, IEC 62443, NIST CSF 2.0).",
+      "knowsAbout": [
+        "Nuclear decommissioning",
+        "MARSSIM Final Status Survey",
+        "DCGL calculation",
+        "10 CFR 20 radiation protection",
+        "NRC licence termination",
+        "NUREG-1575",
+        "NUREG-1757",
+        "Arc flash analysis IEEE 1584-2018",
+        "Substation grounding IEEE 80-2013",
+        "NEC electrical code NFPA 70",
+        "IEC 62443 ICS cybersecurity",
+        "NIST CSF 2.0",
+        "10 CFR 73.54 nuclear cybersecurity",
+        "Industrial automation SCADA PLC",
+        "ISA 5.1 P&ID notation"
+      ],
+      "sameAs": [
+        "https://calendly.com/cpwe",
+        "https://gpcybersecurity.com",
+        "https://kojie.works/kojie-tools/"
+      ]
+    }
+    </script>
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/kojie-tools/kojie-logo.jpg" />
+
+    <!-- Meta Pixel -->
+    <script>
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init','877133066350332');
+      fbq('track','PageView');
+    </script>
+
+    <!-- Fonts — async to avoid render-blocking LCP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" /></noscript>
+    <script type="module" crossorigin src="/assets/index-DXurifdr.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CvBcX_WY.css">
+  </head>
+  <body>
+    <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=877133066350332&ev=PageView&noscript=1"/></noscript>
+    <div id="root"></div>
+  </body>
+</html>
