@@ -23,6 +23,7 @@ import {
 } from "@workspace/db";
 import { desc, eq, and, notInArray, sql, inArray } from "drizzle-orm";
 import { serp, synthesize, geminiText, webSearchCapabilities } from "../lib/webSearch.js";
+import { chat } from "../lib/aiClient.js";
 import {
   ensureCanCharge, chargeCredits, getQuota, respondIfQuotaExceeded,
   QuotaExceededError,
@@ -2681,10 +2682,53 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
       intelBlock,
     ].join("\n");
 
-    const [summaryRes, bdmRes] = await Promise.all([
-      synthesize(summaryQuery, { temperature: 0.4, maxOutputTokens: 2500 }),
-      synthesize(bdmQuery,     { temperature: 0.55, maxOutputTokens: 2000 }),
-    ]);
+    // Token-cost optimization: the BDM pitch is a creative-writing task
+    // grounded entirely in the crawled signal we already have in
+    // `intelBlock` — it does NOT benefit from Gemini's web-search
+    // grounding the way the summary does (which pulls "recent strategic
+    // signals" from the live web). So we route BDM to the cheaper
+    // configured provider via aiClient.chat() and keep summary on
+    // Gemini synthesize() for the grounding boost.
+    //
+    // Env MOOD_BOARD_BDM_PROVIDER picks between "grok-fast" (default,
+    // cheap), "openai", "copilot" (opted in despite ToS warning), or
+    // "gemini" to revert to the legacy synthesize() path.
+    const bdmProviderEnv = (process.env.MOOD_BOARD_BDM_PROVIDER ?? "grok-fast").trim().toLowerCase();
+    const bdmViaAiClient = bdmProviderEnv === "grok-fast" || bdmProviderEnv === "openai" || bdmProviderEnv === "copilot";
+
+    const summaryP = synthesize(summaryQuery, { temperature: 0.4, maxOutputTokens: 2500 });
+    const bdmP = bdmViaAiClient
+      ? (async () => {
+          try {
+            const r = await chat(
+              [
+                { role: "system", content: "You write tight, vertical-specific BDM pitch angles for a full-service automation/integration consultancy. No platitudes. Cite real verticals." },
+                { role: "user",   content: bdmQuery },
+              ],
+              {
+                provider: bdmProviderEnv as "grok-fast" | "openai" | "copilot",
+                pinProvider: true,
+                temperature: 0.55,
+                maxTokens: 700,
+                timeoutMs: 25_000,
+              },
+            );
+            // Adapt to the synthesize() result shape the rest of the
+            // route expects (ok / data.text / data.sources / error).
+            // aiClient providers don't do grounded web search, so
+            // sources is always empty — pointsOfInterest still surfaces
+            // every crawled page/heading independently.
+            return { ok: true as const, data: { text: r.content, sources: [] as Array<{ url: string; title?: string }> }, providerLabel: r.provider };
+          } catch (err: any) {
+            // Fall back to Gemini synthesize so the BDM bullet doesn't
+            // disappear if grok-fast/copilot is rate-limited or revoked.
+            console.warn(`[mood-board] BDM provider=${bdmProviderEnv} failed (${String(err?.message).slice(0, 120)}); falling back to gemini`);
+            return await synthesize(bdmQuery, { temperature: 0.55, maxOutputTokens: 2000 });
+          }
+        })()
+      : synthesize(bdmQuery, { temperature: 0.55, maxOutputTokens: 2000 });
+
+    const [summaryRes, bdmRes] = await Promise.all([summaryP, bdmP]);
 
     // Deterministic fallbacks so the UI is never an empty placeholder when
     // Gemini is rate-limited, the proxy is down, or grounding returned no
@@ -2754,7 +2798,14 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
         tags: tags.length ? tags : null,
         raw: {
           summarySource: summaryRes.ok ? "gemini" : { error: summaryRes.error, detail: summaryRes.detail },
-          bdmSource: bdmRes.ok ? "gemini" : { error: bdmRes.error, detail: bdmRes.detail },
+          // bdmRes may come from aiClient.chat (carries providerLabel like
+          // "grok-fast" / "copilot" / "openai") OR from the legacy
+          // synthesize() Gemini path (no providerLabel). Record the real
+          // origin so the Evidence Drawer / audit trail doesn't lie about
+          // which model wrote the pitch.
+          bdmSource: bdmRes.ok
+            ? ("providerLabel" in bdmRes ? (bdmRes as any).providerLabel as string : "gemini")
+            : { error: bdmRes.error, detail: bdmRes.detail },
           hunterUsed: !!(decisionMakers && decisionMakers.length),
           homepageFetched: !!websiteIntel,
           pagesCrawled: crawl?.pages.map((p) => p.path) ?? [],
