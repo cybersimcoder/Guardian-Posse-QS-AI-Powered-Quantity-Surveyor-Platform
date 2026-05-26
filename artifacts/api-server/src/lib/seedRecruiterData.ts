@@ -118,7 +118,7 @@ async function seedSampleScout(): Promise<{ created: boolean }> {
   const requirements =
     "EVMS · ANSI/EIA-748 · Primavera P6 · cost engineering · DOE 413.3B · " +
     "actinide / D&D experience · US person preferred for cleared site access.";
-  const tags = extractTags(brief, requirements);
+  const tags = extractTags([SEED_SCOUT_NAME, roleTitle, brief].join("\n"), requirements);
   const { tagToCell } = classifyTags(tags);
   await db.insert(recruiterSequencesTable).values({
     name: SEED_SCOUT_NAME,
@@ -434,7 +434,7 @@ async function seedStarterNuclearScouts(): Promise<{
       .where(eq(recruiterSequencesTable.name, ex.name))
       .limit(1);
     if (existing.length > 0) { skipped++; continue; }
-    const tags = extractTags(ex.brief, ex.requirements);
+    const tags = extractTags([ex.name, ex.roleTitle, ex.brief].filter(Boolean).join("\n"), ex.requirements);
     const { tagToCell } = classifyTags(tags);
     await db.insert(recruiterSequencesTable).values({
       name: ex.name,

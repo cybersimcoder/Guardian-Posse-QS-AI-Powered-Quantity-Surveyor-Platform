@@ -302,7 +302,12 @@ router.post("/recruiter/sequences/seed", handle(async (req: Request, res: Respon
   const requirements =
     "EVMS · ANSI/EIA-748 · Primavera P6 · cost engineering · DOE 413.3B · " +
     "actinide / D&D experience · US person preferred for cleared site access.";
-  const tags = extractTags(brief, requirements);
+  // Seed roleTitle ("Project Controls Engineer") + name into the tag-extraction
+  // text so the title's own keywords get tagged even when the brief is sparse.
+  // This is the source-of-truth fix for scouts that scored 0 against
+  // matching resumes because their tagsJson was missing the very words
+  // operators put in the role title.
+  const tags = extractTags([SEED_NAME, roleTitle, brief].join("\n"), requirements);
   const { tagToCell } = classifyTags(tags);
   const [row] = await db
     .insert(recruiterSequencesTable)
@@ -325,7 +330,14 @@ router.post("/recruiter/sequences/seed", handle(async (req: Request, res: Respon
 router.post("/recruiter/sequences", handle(async (req: Request, res: Response) => {
   const parsed = parseSequenceCreate(req.body);
   if (!parsed.ok) { res.status(400).json({ error: "Invalid sequence", detail: parsed.error }); return; }
-  const tags = extractTags(parsed.data.brief, parsed.data.requirements ?? null);
+  // Include name + roleTitle in the tag-extraction text — see the
+  // SEED_NAME path above for the rationale. Without this, a scout
+  // named "Cybersecurity Engineer" with an empty brief stored tagsJson=[]
+  // and scored 0 against every real cyber resume.
+  const tags = extractTags(
+    [parsed.data.name, parsed.data.roleTitle, parsed.data.brief].filter(Boolean).join("\n"),
+    parsed.data.requirements ?? null,
+  );
   // Gilbert BEM rubric: classify every sequence tag into one of 6 cells at
   // write time so search-time scoring is O(matches) not O(tags × patterns).
   const { tagToCell } = classifyTags(tags);
@@ -368,11 +380,26 @@ router.patch("/recruiter/sequences/:id", handle(async (req: Request, res: Respon
   if (parsed.data.status !== undefined) updates.status = parsed.data.status;
   // Re-extract tags if brief or requirements changed; re-classify into BEM
   // cells in the same pass so the rubric stays in sync with the brief.
-  if (parsed.data.brief !== undefined || parsed.data.requirements !== undefined) {
+  // Re-tag whenever ANY field that feeds extractTags changes — name and
+  // roleTitle are now part of the extraction input (see POST handler),
+  // so a recruiter who only renames a scout from "Engineer" to
+  // "Cybersecurity Engineer" must see tagsJson pick up the new keywords.
+  // Without this, write-time healing only fires for brief/requirements
+  // edits and the scout stays stuck with stale tags.
+  if (
+    parsed.data.name !== undefined ||
+    parsed.data.roleTitle !== undefined ||
+    parsed.data.brief !== undefined ||
+    parsed.data.requirements !== undefined
+  ) {
     const [existing] = await db.select().from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, id)).limit(1);
     if (!existing) { res.status(404).json({ error: "Not found" }); return; }
     const nextTags = extractTags(
-      parsed.data.brief ?? existing.brief,
+      [
+        parsed.data.name ?? existing.name,
+        parsed.data.roleTitle ?? existing.roleTitle,
+        parsed.data.brief ?? existing.brief,
+      ].filter(Boolean).join("\n"),
       parsed.data.requirements ?? existing.requirements,
     );
     updates.tagsJson = nextTags;

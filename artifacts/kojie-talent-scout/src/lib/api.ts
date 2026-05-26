@@ -171,6 +171,39 @@ export async function matchMyResume(): Promise<ResumeMatchResponse> {
   return jsonFetch("recruiting/me/resume/match-scouts", { method: "POST" });
 }
 
+// Recruiter-side counterpart to matchMyResume(): rank all saved candidate
+// resumes against ONE scout. Used on the ScoutDetail page so a recruiter
+// who just created a new scout can instantly see which existing
+// candidates in their pool already fit, without re-uploading anything.
+// Scores are recomputed live from the current (improved) engine, so this
+// reflects synonym expansion + title-derived tags even for resumes that
+// were uploaded against the old engine.
+export interface ScoutResumeMatch {
+  resumeId: number;
+  scoutId: number;
+  contactId: number | null;
+  filename: string;
+  uploadedAt: string;
+  candidate: {
+    fullName: string | null;
+    currentTitle: string | null;
+    currentCompany: string | null;
+    totalYears: number | null;
+    topSkills: string[];
+  };
+  fit: { score: number; matched: string[]; missing: string[]; extra: string[] };
+}
+export interface ScoutResumeMatchResponse {
+  scout: { id: number; name: string; roleTitle: string | null; tags: string[] };
+  totalResumes: number;
+  uniqueCandidates: number;
+  truncated: boolean;
+  matches: ScoutResumeMatch[];
+}
+export async function matchScoutResumes(scoutId: number): Promise<ScoutResumeMatchResponse> {
+  return jsonFetch(`recruiting/scouts/${scoutId}/match-resumes`);
+}
+
 export async function fetchIntegrationsStatus() {
   return jsonFetch("recruiting/integrations/status");
 }

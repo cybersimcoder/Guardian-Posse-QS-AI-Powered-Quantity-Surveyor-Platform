@@ -20,11 +20,14 @@ import {
   autoProposePerfDesc,
   autoProposeQualifications, autoProposeQuestions,
   uploadScoutResume, listScoutResumes,
+  matchScoutResumes,
   type PerformanceDescription, type Qualification, type QualKind,
   type AutoPerfDescProposal, type AutoQuestionProposal,
   type AutoQualProposal,
   type ResumeRecord,
+  type ScoutResumeMatch,
 } from "@/lib/api";
+import { Users, RefreshCw } from "lucide-react";
 import { Wand2 } from "lucide-react";
 
 // ScoutDetail — the ExPerT selection workbench for a single scout.
@@ -73,6 +76,8 @@ export default function ScoutDetail({ id }: { id: number }) {
           </div>
 
           <ResumeIntelCard sequenceId={id} roleTitle={scout.roleTitle ?? scout.name} />
+
+          <MatchSavedResumesCard sequenceId={id} />
 
           <Tabs defaultValue="perf-desc" className="w-full">
             <TabsList>
@@ -1189,6 +1194,166 @@ function SuggestQuestionsDialog({
 // scout tags, upserts a recruiting contact, and drafts an outbound email +
 // call opener. Sits above the workbench tabs so a resume can ground every
 // downstream decision (perf description, qualifications, interview prep).
+// MatchSavedResumesCard — recruiter-side bulk fit ranking. Given this
+// scout, scans every candidate resume the owner has uploaded against any
+// scout and re-scores them live with the current matching engine
+// (synonym expansion + title-derived tags). Lets a recruiter who just
+// created a new scout instantly see who in their saved pool already
+// fits, without uploading anything new.
+//
+// Visibility & dedup are server-side (see /recruiting/scouts/:id/match-resumes).
+function MatchSavedResumesCard({ sequenceId }: { sequenceId: number }) {
+  const matchQ = useQuery({
+    queryKey: ["scout-match-resumes", sequenceId],
+    queryFn: () => matchScoutResumes(sequenceId),
+    enabled: Number.isFinite(sequenceId),
+    // Stale immediately — recruiters expect the panel to reflect newly
+    // uploaded resumes the moment they switch back to this tab.
+    staleTime: 0,
+  });
+  const qc = useQueryClient();
+  const data = matchQ.data;
+
+  return (
+    <section className="rounded-lg border border-border bg-card p-4 mb-6 space-y-3" data-testid="match-saved-resumes-card">
+      <div className="flex items-center justify-between">
+        <h3 className="font-display font-semibold flex items-center gap-2">
+          <Users className="w-4 h-4 text-primary" />
+          Saved candidates ranked against this scout
+        </h3>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => qc.invalidateQueries({ queryKey: ["scout-match-resumes", sequenceId] })}
+          disabled={matchQ.isFetching}
+          className="gap-1.5"
+          data-testid="rerun-match-saved"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${matchQ.isFetching ? "animate-spin" : ""}`} />
+          Re-score
+        </Button>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Every resume you've uploaded to any scout, re-scored against this
+        scout's tags using the current matching engine (synonym-aware,
+        bidirectional). No re-upload needed — just shows who already fits.
+      </p>
+
+      {matchQ.isLoading && (
+        <div className="py-4 text-center text-sm text-muted-foreground">
+          <Loader2 className="w-4 h-4 animate-spin inline mr-2" /> Scoring saved resumes…
+        </div>
+      )}
+      {matchQ.error && (
+        <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+          {(matchQ.error as Error).message}
+        </div>
+      )}
+
+      {data && data.matches.length === 0 && (
+        <div className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground text-center">
+          No saved candidate resumes in your pool yet. Upload one via the
+          card above, or via any scout's resume tab — anything you upload
+          here will be re-scored against every scout you create.
+        </div>
+      )}
+
+      {data && data.matches.length > 0 && (
+        <>
+          <div className="text-[11px] font-mono text-muted-foreground">
+            {data.uniqueCandidates} unique {data.uniqueCandidates === 1 ? "candidate" : "candidates"}
+            {data.totalResumes !== data.uniqueCandidates ? ` (from ${data.totalResumes} resume rows)` : ""}
+            {data.truncated ? " · scan truncated at 500" : ""}
+            {" · "}{data.scout.tags.length} effective tags
+          </div>
+          <div className="space-y-2">
+            {data.matches.slice(0, 25).map((m, i) => (
+              <SavedResumeRow key={m.resumeId} rank={i + 1} match={m} />
+            ))}
+            {data.matches.length > 25 && (
+              <div className="text-xs text-muted-foreground text-center pt-1">
+                +{data.matches.length - 25} more lower-ranked candidates hidden
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+function SavedResumeRow({ rank, match }: { rank: number; match: ScoutResumeMatch }) {
+  const [open, setOpen] = useState(false);
+  const denom = (match.fit.matched.length + match.fit.missing.length) || 1;
+  const band =
+    match.fit.score >= 50 ? "text-green-500 border-green-500/40 bg-green-500/10" :
+    match.fit.score >= 25 ? "text-amber-400 border-amber-400/40 bg-amber-400/10" :
+    "text-muted-foreground border-border bg-muted";
+  const c = match.candidate;
+
+  return (
+    <div className="rounded-md border border-border overflow-hidden" data-testid={`saved-match-row-${rank}`}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="w-full p-3 flex items-center gap-3 text-left hover:bg-muted/30 transition-colors"
+      >
+        <div className="text-[11px] font-mono text-muted-foreground w-5 text-right">{rank}</div>
+        <div className={`px-2 py-0.5 rounded border text-xs font-semibold tabular-nums ${band}`} data-testid={`saved-match-score-${rank}`}>
+          {match.fit.score}%
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="text-sm font-medium truncate">
+            {c.fullName ?? match.filename}
+          </div>
+          <div className="text-xs text-muted-foreground truncate">
+            {[c.currentTitle, c.currentCompany, c.totalYears ? `${c.totalYears}y` : null]
+              .filter(Boolean).join(" · ") || match.filename}
+            {" · "}{match.fit.matched.length}/{denom} tags
+          </div>
+        </div>
+      </button>
+      {open && (
+        <div className="border-t border-border p-3 bg-muted/20 space-y-2 text-xs" data-testid={`saved-match-detail-${rank}`}>
+          {match.fit.matched.length > 0 && (
+            <div>
+              <div className="uppercase tracking-wider text-muted-foreground mb-1">Matched</div>
+              <div className="flex flex-wrap gap-1">
+                {match.fit.matched.map((t) => (
+                  <span key={t} className="px-1.5 py-0.5 rounded-full bg-green-500/10 text-green-400 border border-green-500/30">{t}</span>
+                ))}
+              </div>
+            </div>
+          )}
+          {match.fit.missing.length > 0 && (
+            <div>
+              <div className="uppercase tracking-wider text-muted-foreground mb-1">Gaps</div>
+              <div className="flex flex-wrap gap-1">
+                {match.fit.missing.slice(0, 24).map((t) => (
+                  <span key={t} className="px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">{t}</span>
+                ))}
+                {match.fit.missing.length > 24 && (
+                  <span className="text-muted-foreground">+{match.fit.missing.length - 24}</span>
+                )}
+              </div>
+            </div>
+          )}
+          {c.topSkills.length > 0 && (
+            <div>
+              <div className="uppercase tracking-wider text-muted-foreground mb-1">Top skills</div>
+              <div className="flex flex-wrap gap-1">
+                {c.topSkills.map((s) => (
+                  <span key={s} className="px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">{s}</span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ResumeIntelCard({ sequenceId, roleTitle }: { sequenceId: number; roleTitle: string }) {
   const { toast } = useToast();
   const qc = useQueryClient();

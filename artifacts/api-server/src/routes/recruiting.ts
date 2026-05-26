@@ -26,6 +26,8 @@ import {
   ensureCanCharge, chargeCredits, getQuota, respondIfQuotaExceeded,
   QuotaExceededError,
 } from "../lib/hunterQuota.js";
+import { extractTags } from "../services/scoutScoring.js";
+import { haystackContains } from "../services/synonyms.js";
 
 const router = Router();
 
@@ -2502,26 +2504,68 @@ function normParsed(raw: any): ParsedResume {
   };
 }
 
+// computeFit — symmetric keyword-overlap scoring used by ALL match endpoints
+// (scout-vs-resume, resume-vs-all-scouts, scout-vs-all-resumes). Two
+// improvements over the v1 substring-only impl:
+//   1. The haystack now includes the candidate's currentTitle / currentCompany
+//      / each experience company / education school+degree — previously a
+//      resume whose `skills` list was sparse but whose job titles screamed
+//      "Cybersecurity Engineer" scored 0 because none of those fields were
+//      consulted. Real fix for the Travis-Taylor cyber-resume 0% bug.
+//   2. Matching goes through haystackContains() which expands each scout
+//      tag to its synonym set before substring checking. This is what
+//      lets a "cybersecurity" tag match a resume that says "infosec",
+//      "cyber security", or "CISSP" but never the literal "cybersecurity".
 function computeFit(parsed: ParsedResume, scoutTags: string[]): { score: number; matched: string[]; missing: string[]; extra: string[] } {
   const tags = (scoutTags ?? []).map((t) => String(t).trim()).filter(Boolean);
   if (tags.length === 0) return { score: 0, matched: [], missing: [], extra: parsed.skills.slice(0, 20) };
   const haystack = [
     ...parsed.skills,
-    ...(parsed.summary ? [parsed.summary] : []),
-    ...parsed.experience.flatMap((e) => [e.title ?? "", ...(e.bullets ?? [])]),
+    parsed.summary ?? "",
+    parsed.currentTitle ?? "",
+    parsed.currentCompany ?? "",
+    ...parsed.experience.flatMap((e) => [
+      e.title ?? "",
+      e.company ?? "",
+      ...(e.bullets ?? []),
+    ]),
+    ...parsed.education.flatMap((e) => [e.school ?? "", e.degree ?? ""]),
     ...parsed.certifications,
-  ].join(" \n ").toLowerCase();
+  ].filter(Boolean).join(" \n ");
   const matched: string[] = [];
   const missing: string[] = [];
   for (const tag of tags) {
-    const needle = tag.toLowerCase();
-    if (haystack.includes(needle)) matched.push(tag);
+    if (haystackContains(haystack, tag)) matched.push(tag);
     else missing.push(tag);
   }
   const matchedLower = new Set(matched.map((s) => s.toLowerCase()));
   const extra = parsed.skills.filter((s) => !matchedLower.has(s.toLowerCase())).slice(0, 12);
   const score = Math.round((matched.length / tags.length) * 100);
   return { score, matched, missing, extra };
+}
+
+// Effective tags for matching = stored tagsJson UNION extractTags(roleTitle+name).
+// Why: older scouts saved before the role-title-in-extraction fix have
+// tagsJson missing the words that come from their title alone (e.g. a
+// "Cybersecurity Engineer" scout created with an empty brief stored []).
+// Re-deriving title tags at query time heals those rows automatically
+// without a migration. Dedup preserves insertion order so the stored
+// (operator-curated) tags rank first in the breakdown UI.
+function effectiveScoutTags(scout: any): string[] {
+  const stored = Array.isArray(scout?.tagsJson) ? (scout.tagsJson as string[]) : [];
+  const fromTitle = extractTags(
+    [scout?.name ?? "", scout?.roleTitle ?? ""].filter(Boolean).join("\n"),
+    null,
+  );
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const t of [...stored, ...fromTitle]) {
+    const k = String(t ?? "").toLowerCase().trim();
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    out.push(k);
+  }
+  return out;
 }
 
 async function extractResumeText(filename: string, mimeType: string, buffer: Buffer): Promise<string> {
@@ -2636,7 +2680,7 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
     }
 
     // 3. Fit vs scout
-    const tags = Array.isArray((scout as any).tagsJson) ? (scout as any).tagsJson as string[] : [];
+    const tags = effectiveScoutTags(scout);
     const fit = computeFit(parsed, tags);
 
     // 4. Upsert contact (owner + email). recruiting_contacts.fullName is NOT NULL,
@@ -3004,7 +3048,7 @@ router.post("/recruiting/me/resume/apply/:scoutId", async (req, res) => {
     if (!stored) return res.status(404).json({ error: "no_primary_resume", detail: "Upload your resume first." });
 
     const parsed = normParsed(stored.parsed);
-    const tags = Array.isArray((scout as any).tagsJson) ? (scout as any).tagsJson as string[] : [];
+    const tags = effectiveScoutTags(scout);
     const fit = computeFit(parsed, tags);
 
     // Outbound draft (same shape as per-scout upload).
@@ -3126,7 +3170,7 @@ router.post("/recruiting/me/resume/match-scouts", async (req, res) => {
     const visible = allScouts.filter((s) => s.orgId == null || visibleOrgIds.has(s.orgId));
 
     const matches = visible.map((scout) => {
-      const tags = Array.isArray((scout as any).tagsJson) ? (scout as any).tagsJson as string[] : [];
+      const tags = effectiveScoutTags(scout);
       const fit = computeFit(parsed, tags);
       return {
         scoutId: scout.id,
@@ -3158,6 +3202,95 @@ router.post("/recruiting/me/resume/match-scouts", async (req, res) => {
     });
   } catch (err: any) {
     console.error("[recruiting] /me/resume/match-scouts failed:", err?.message);
+    return res.status(500).json({ error: safeErrorMessage(err, "match_failed") });
+  }
+});
+
+// GET /recruiting/scouts/:id/match-resumes — the recruiter-side counterpart
+// to /me/resume/match-scouts. Given ONE scout, rank ALL the candidate
+// resumes the owner has already uploaded against any scout, using the
+// same (improved) computeFit engine. Lets a recruiter who just created
+// a new scout instantly see who from their existing candidate pool fits
+// without having to re-upload anything.
+//
+// Why we re-derive tags & re-score at read time: the stored fitScore on
+// each row was computed under the OLD scout's tags at upload time. A new
+// scout has different tags, and the engine itself improved (synonym
+// expansion + title-derived tags). We never persist these recomputed
+// scores — the call is read-only and idempotent, safe to hammer.
+//
+// Visibility: owner scope only. Recruiter resumes are tenant-isolated by
+// ownerKey, so a guest can only see resumes they themselves uploaded,
+// and a signed-in operator sees only those tied to their verified email.
+router.get("/recruiting/scouts/:id/match-resumes", async (req, res) => {
+  try {
+    const scoutId = Number.parseInt(req.params.id, 10);
+    if (!Number.isFinite(scoutId)) return res.status(400).json({ error: "bad_scout_id" });
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+
+    const scout = await loadScoutForOwner(scoutId, owner);
+    if (!scout) return res.status(404).json({ error: "scout_not_found" });
+
+    const tags = effectiveScoutTags(scout);
+
+    // Cap the scan at 500 resumes per tenant — protects the server from
+    // a pathological client with thousands of saved resumes pinging this
+    // endpoint repeatedly. We sort by createdAt desc so the most recently
+    // uploaded resumes always win the cap.
+    const RESUME_SCAN_CAP = 500;
+    const rows = await db.select().from(recruitingResumesTable)
+      .where(eq(recruitingResumesTable.ownerKey, owner))
+      .orderBy(desc(recruitingResumesTable.createdAt))
+      .limit(RESUME_SCAN_CAP);
+
+    // Dedup by candidate identity (contactId when present, else filename)
+    // — without this, a recruiter who uploaded the same resume to 3
+    // different scouts sees 3 identical rows in the ranking. Keep the
+    // most-recently-touched row per identity.
+    const seen = new Set<string>();
+    const deduped: typeof rows = [];
+    for (const r of rows) {
+      const key = r.contactId != null ? `c:${r.contactId}` : `f:${r.filename}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      deduped.push(r);
+    }
+
+    const matches = deduped.map((row) => {
+      const parsed = normParsed(row.parsed);
+      const fit = computeFit(parsed, tags);
+      return {
+        resumeId: row.id,
+        scoutId: row.scoutId,
+        contactId: row.contactId,
+        filename: row.filename,
+        uploadedAt: row.createdAt,
+        candidate: {
+          fullName: parsed.fullName,
+          currentTitle: parsed.currentTitle,
+          currentCompany: parsed.currentCompany,
+          totalYears: parsed.totalYears,
+          topSkills: parsed.skills.slice(0, 12),
+        },
+        fit,
+      };
+    });
+
+    matches.sort((a, b) => {
+      if (b.fit.score !== a.fit.score) return b.fit.score - a.fit.score;
+      return b.fit.matched.length - a.fit.matched.length;
+    });
+
+    return res.json({
+      scout: { id: scout.id, name: scout.name, roleTitle: (scout as any).roleTitle ?? null, tags },
+      totalResumes: rows.length,
+      uniqueCandidates: matches.length,
+      truncated: rows.length === RESUME_SCAN_CAP,
+      matches,
+    });
+  } catch (err: any) {
+    console.error("[recruiting] /scouts/:id/match-resumes failed:", err?.message);
     return res.status(500).json({ error: safeErrorMessage(err, "match_failed") });
   }
 });
