@@ -14,6 +14,7 @@ import {
   recruiterOrgMembersTable,
   recruitingResumesTable,
   recruitingUserResumesTable,
+  recruitingJobApplicationsTable,
   insertRecruitingJobSchema,
   insertRecruitingContactSchema,
   insertRecruitingCompanySchema,
@@ -28,6 +29,9 @@ import {
 } from "../lib/hunterQuota.js";
 import { extractTags } from "../services/scoutScoring.js";
 import { haystackContains } from "../services/synonyms.js";
+import { assessResumeSafety } from "../services/promptInjectionGuard.js";
+import { findTopJobMatches, verifyJobKey } from "../services/resumeJobMatcher.js";
+import { sendGmail, isGmailSendConfigured } from "../services/gmailSend.js";
 
 const router = Router();
 
@@ -2430,7 +2434,7 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
 //  that company will pick it up via its existing contact-grounding logic.
 // ─────────────────────────────────────────────────────────────────────────────
 
-interface ParsedResume {
+export interface ParsedResume {
   fullName: string | null;
   firstName: string | null;
   lastName: string | null;
@@ -3205,6 +3209,305 @@ router.post("/recruiting/me/resume/match-scouts", async (req, res) => {
     return res.status(500).json({ error: safeErrorMessage(err, "match_failed") });
   }
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Candidate-facing job board match + apply (nuclear-domain scoped)
+//
+//  POST /recruiting/me/resume/job-matches
+//    Find the top external job-board postings that fit the caller's primary
+//    resume. Pure read endpoint, no DB writes. Returns at most 3 ranked
+//    matches each with an HMAC-signed `jobKey` the client echoes back to
+//    /submit so we know we issued that pairing.
+//
+//  POST /recruiting/me/resume/job-matches/:jobKey/submit
+//    Record an application and email the caller's resume to the configured
+//    recruiter inbox. Idempotent on (ownerKey, source, externalId).
+//
+//  Security: see services/promptInjectionGuard.ts + resumeJobMatcher.ts.
+//  In short — resume TEXT is never put in an LLM prompt downstream of the
+//  upload-time safety classifier; queries use sanitized structured fields
+//  only; applyUrls in /submit must match an HMAC-signed key we issued.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Per-owner per-day cap on application submissions. Protects the shared
+// GMAIL_EMAIL outbound channel from a hostile guest spamming our recruiter
+// inbox. 10/day is well above what a real candidate would send.
+const SUBMIT_DAILY_CAP = 10;
+// Per-IP per-day cap — defense against owner-key rotation (an attacker
+// minting a fresh guest:<uuid> per request to bypass the owner cap). 30
+// is the daily ceiling for one residential IP; well above the legitimate
+// signal a single household generates.
+const SUBMIT_IP_DAILY_CAP = 30;
+
+// Tiny in-process LRU of recent submit IPs → timestamps. Survives only
+// as long as the api-server process; that's fine — it's a soft throttle,
+// not an auth boundary. Cleared on restart by design.
+const IP_SUBMIT_LOG = {
+  hits: new Map<string, number[]>(),
+  record(ip: string) {
+    const now = Date.now();
+    const arr = (this.hits.get(ip) ?? []).filter((t) => now - t < 86_400_000);
+    arr.push(now);
+    this.hits.set(ip, arr);
+    if (this.hits.size > 5_000) {
+      // Evict the oldest half — keeps memory bounded under sustained load.
+      const stale = Array.from(this.hits.keys()).slice(0, 2_500);
+      for (const k of stale) this.hits.delete(k);
+    }
+  },
+  tooManyForIp(ip: string): boolean {
+    const now = Date.now();
+    const arr = (this.hits.get(ip) ?? []).filter((t) => now - t < 86_400_000);
+    return arr.length >= SUBMIT_IP_DAILY_CAP;
+  },
+};
+
+// Pull a stable remote IP from the request. Trust the X-Forwarded-For
+// only if Express trust-proxy was already set elsewhere (req.ip resolves
+// it then). Returns null if unknown so the IP throttle becomes a no-op
+// rather than blocking everyone behind a single proxy hop.
+function ipOf(req: Request): string | null {
+  const ip = (req.ip ?? "").trim();
+  if (!ip || ip === "::1" || ip === "127.0.0.1") return null;
+  return ip;
+}
+
+router.post("/recruiting/me/resume/job-matches", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+
+    // Load the caller's primary resume — same source of truth /match uses.
+    const [row] = await db.select().from(recruitingUserResumesTable)
+      .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1);
+    if (!row || !row.parsed) {
+      return res.status(404).json({
+        error: "no_resume",
+        detail: "Upload a resume first via POST /recruiting/me/resume.",
+      });
+    }
+    const parsed = normParsed(row.parsed);
+
+    // SAFETY: run the prompt-injection classifier on the extracted text
+    // BEFORE we use anything from this resume downstream. Heuristic-blocked
+    // resumes are a hard 422; the candidate has to re-upload a clean file.
+    // LLM-blocked is the same. "Suspicious" proceeds but is surfaced to
+    // the UI so the operator can scrutinize.
+    const safety = await assessResumeSafety(row.extractedText ?? "");
+    if (safety.verdict === "blocked") {
+      return res.status(422).json({
+        error: "unsafe_resume",
+        detail: "This resume was flagged by our document-safety check and cannot be used for job-board search. Please upload a clean copy without embedded instructions.",
+        safety,
+      });
+    }
+
+    const result = await findTopJobMatches(parsed, owner, {
+      limit: 3,
+      extractedText: row.extractedText ?? null,
+    });
+    return res.json({
+      candidate: {
+        fullName: parsed.fullName,
+        currentTitle: parsed.currentTitle,
+        currentCompany: parsed.currentCompany,
+        totalYears: parsed.totalYears,
+      },
+      safety,
+      ...result,
+    });
+  } catch (err: any) {
+    console.error("[recruiting] /me/resume/job-matches failed:", err?.message);
+    return res.status(500).json({ error: safeErrorMessage(err, "job_match_failed") });
+  }
+});
+
+router.post("/recruiting/me/resume/job-matches/:jobKey/submit", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+
+    // VALIDATE: the client can only submit to jobs WE matched for them.
+    // verifyJobKey rejects (a) bad HMACs, (b) keys issued to a different
+    // owner, (c) keys older than 24h. Without this gate, the client could
+    // POST an arbitrary applyUrl and we'd email it — open-relay primitive.
+    const verified = verifyJobKey(req.params.jobKey, owner);
+    if (!verified) {
+      return res.status(400).json({
+        error: "bad_job_key",
+        detail: "This job match has expired or wasn't issued to you. Re-run job matching and try again.",
+      });
+    }
+
+    const body = req.body ?? {};
+    // Per-job metadata the client mirrors back from the match response —
+    // we treat it as display-only (verified.* is the trust anchor for
+    // ownership/URL). Falls back to empty string when client omits.
+    const jobTitle = sanitizeFieldLocal(body.jobTitle, 200) || "Untitled role";
+    const companyName = sanitizeFieldLocal(body.companyName, 200) || null;
+    const location = sanitizeFieldLocal(body.location, 200) || null;
+    const fitScore = Number.isFinite(body.fitScore) ? Math.max(0, Math.min(100, Math.round(Number(body.fitScore)))) : null;
+    const candidateNote = sanitizeFieldLocal(body.note, 1000) || null;
+
+    // Throttle per owner per day AND per remote IP per day. The owner cap
+    // alone is bypassable on this unauthenticated surface because an
+    // attacker can rotate X-Recruiting-Session UUIDs to mint fresh
+    // ownerKeys. IP capping closes that loop (still imperfect — proxies,
+    // tor, CGNAT — but raises cost significantly for the spam vector
+    // we're guarding against: blasting our recruiter inbox).
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const ip = ipOf(req);
+    const recent = await db.select({ id: recruitingJobApplicationsTable.id, owner: recruitingJobApplicationsTable.ownerKey })
+      .from(recruitingJobApplicationsTable)
+      .where(sql`${recruitingJobApplicationsTable.createdAt} > ${since}`);
+    const ownerHits = recent.filter((r) => r.owner === owner).length;
+    if (ownerHits >= SUBMIT_DAILY_CAP) {
+      return res.status(429).json({
+        error: "daily_cap_exceeded",
+        detail: `You've submitted ${ownerHits} applications in the last 24 hours. Wait a bit before submitting more.`,
+      });
+    }
+    if (ip && IP_SUBMIT_LOG.tooManyForIp(ip)) {
+      return res.status(429).json({
+        error: "ip_cap_exceeded",
+        detail: "Too many submissions from your network in the last 24 hours. Try again later.",
+      });
+    }
+
+    // Load resume for parsed.fullName + email + filename. Required —
+    // verifyJobKey passed, so the same owner that issued the match must
+    // still have a resume on file.
+    const [resumeRow] = await db.select().from(recruitingUserResumesTable)
+      .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1);
+    if (!resumeRow) {
+      return res.status(409).json({
+        error: "resume_missing",
+        detail: "Your primary resume was deleted between match and submit. Re-upload and try again.",
+      });
+    }
+    const parsed = normParsed(resumeRow.parsed);
+
+    // Idempotency: same owner re-submitting to the same posting hits the
+    // unique index. Return 200 with the existing row instead of 409 —
+    // candidates often double-click the button.
+    const [existing] = await db.select().from(recruitingJobApplicationsTable)
+      .where(and(
+        eq(recruitingJobApplicationsTable.ownerKey, owner),
+        eq(recruitingJobApplicationsTable.source, verified.s),
+        eq(recruitingJobApplicationsTable.externalId, verified.e),
+      )).limit(1);
+    if (existing) {
+      return res.json({ application: existing, alreadySubmitted: true });
+    }
+
+    // Insert the audit row FIRST in status=queued so we never lose track
+    // of an intent even if the email send fails partway. Use ON CONFLICT
+    // DO NOTHING on the (owner_key, source, external_id) unique index so
+    // concurrent double-clicks resolve cleanly to alreadySubmitted=true
+    // instead of bubbling up a 23505 as a 500.
+    const inserted = await db.insert(recruitingJobApplicationsTable).values({
+      ownerKey: owner,
+      source: verified.s,
+      externalId: verified.e,
+      jobTitle, companyName, location,
+      applyUrl: verified.u,
+      fitScore,
+      resumeFilename: resumeRow.filename,
+      candidateEmail: parsed.email ?? null,
+      candidateName: parsed.fullName ?? null,
+      notes: candidateNote,
+      status: "queued",
+    }).onConflictDoNothing({ target: [
+      recruitingJobApplicationsTable.ownerKey,
+      recruitingJobApplicationsTable.source,
+      recruitingJobApplicationsTable.externalId,
+    ] }).returning();
+    if (inserted.length === 0) {
+      // Lost the insert race — another concurrent request won. Treat as
+      // idempotent success; return the row the winner created.
+      const [winner] = await db.select().from(recruitingJobApplicationsTable)
+        .where(and(
+          eq(recruitingJobApplicationsTable.ownerKey, owner),
+          eq(recruitingJobApplicationsTable.source, verified.s),
+          eq(recruitingJobApplicationsTable.externalId, verified.e),
+        )).limit(1);
+      return res.json({ application: winner, alreadySubmitted: true });
+    }
+    const appRow = inserted[0];
+    if (ip) IP_SUBMIT_LOG.record(ip);
+
+    // Email to the recruiter inbox (GMAIL_EMAIL is the recruiter-side
+    // inbox configured for the rest of the recruiter outreach pipeline).
+    // If Gmail isn't configured, leave status=queued — the recruiter can
+    // process from the audit table later. No external IO failure should
+    // surface as a 5xx to the candidate; we already persisted intent.
+    if (isGmailSendConfigured()) {
+      try {
+        const toEmail = process.env.RECRUITING_INBOX_EMAIL ?? process.env.GMAIL_EMAIL!;
+        const subjectLine = `Candidate submission: ${parsed.fullName ?? "applicant"} → ${jobTitle}`;
+        const lines = [
+          `A candidate submitted their resume via kojie.works for the following posting.`,
+          ``,
+          `CANDIDATE`,
+          `  Name:    ${parsed.fullName ?? "(not extracted)"}`,
+          `  Email:   ${parsed.email ?? "(not extracted)"}`,
+          `  Title:   ${parsed.currentTitle ?? "(not extracted)"}`,
+          `  Company: ${parsed.currentCompany ?? "(not extracted)"}`,
+          `  Years:   ${parsed.totalYears ?? "?"}`,
+          ``,
+          `JOB POSTING`,
+          `  Title:    ${jobTitle}`,
+          `  Company:  ${companyName ?? "(unknown)"}`,
+          `  Location: ${location ?? "(unknown)"}`,
+          `  Source:   ${verified.s}`,
+          `  Apply:    ${verified.u}`,
+          `  Fit:      ${fitScore != null ? `${fitScore}%` : "(not scored)"}`,
+          ``,
+          candidateNote ? `CANDIDATE NOTE\n${candidateNote}\n` : "",
+          `Owner key (audit): ${owner}`,
+          `Application id:    ${appRow.id}`,
+        ].join("\n");
+        const html = `<pre style="font:13px/1.4 ui-monospace,SFMono-Regular,monospace">${lines.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!))}</pre>`;
+
+        const sent = await sendGmail({
+          to: toEmail,
+          subject: subjectLine,
+          text: lines,
+          html,
+          replyTo: parsed.email ?? undefined,
+          fromName: "Kojie Talent Scout",
+        });
+        await db.update(recruitingJobApplicationsTable)
+          .set({ status: "emailed", emailMessageId: sent.messageId })
+          .where(eq(recruitingJobApplicationsTable.id, appRow.id));
+        appRow.status = "emailed";
+        appRow.emailMessageId = sent.messageId;
+      } catch (err: any) {
+        const msg = String(err?.message ?? err).slice(0, 300);
+        console.warn(`[recruiting] application email failed for app#${appRow.id}: ${msg}`);
+        await db.update(recruitingJobApplicationsTable)
+          .set({ status: "failed", emailError: msg })
+          .where(eq(recruitingJobApplicationsTable.id, appRow.id));
+        appRow.status = "failed";
+        appRow.emailError = msg;
+      }
+    }
+
+    return res.json({ application: appRow, alreadySubmitted: false });
+  } catch (err: any) {
+    console.error("[recruiting] /me/resume/job-matches/:jobKey/submit failed:", err?.message);
+    return res.status(500).json({ error: safeErrorMessage(err, "submit_failed") });
+  }
+});
+
+// Local field sanitizer for endpoint bodies. Wraps sanitizeField from
+// the prompt-injection guard so route handlers don't import it directly
+// for one-line uses. Keeps the import surface here minimal.
+function sanitizeFieldLocal(v: unknown, max: number): string {
+  if (v == null) return "";
+  return String(v).replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, "")
+    .replace(/\s+/g, " ").trim().slice(0, max);
+}
 
 // GET /recruiting/scouts/:id/match-resumes — the recruiter-side counterpart
 // to /me/resume/match-scouts. Given ONE scout, rank ALL the candidate

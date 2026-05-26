@@ -3,14 +3,18 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { KojieLogo } from "@/components/Logo";
 import SiteMeta from "@/components/SiteMeta";
-import { Upload, ArrowRight, CheckCircle2, AlertCircle, Loader2, Briefcase, RefreshCw } from "lucide-react";
+import { Upload, ArrowRight, CheckCircle2, AlertCircle, Loader2, Briefcase, RefreshCw, ExternalLink, Send, ShieldAlert } from "lucide-react";
 import {
   getMyResume,
   uploadMyResume,
   matchMyResume,
+  matchMyResumeJobs,
+  submitMyResumeForJob,
   type UserResume,
   type ResumeMatchResponse,
   type ResumeScoutMatch,
+  type JobMatchResponse,
+  type JobBoardMatch,
 } from "@/lib/api";
 
 // Public candidate page: upload a resume, see which open scouts your
@@ -26,8 +30,27 @@ export default function Match() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [resume, setResume] = useState<UserResume | null>(null);
   const [match, setMatch] = useState<ResumeMatchResponse | null>(null);
+  const [jobs, setJobs] = useState<JobMatchResponse | null>(null);
+  const [jobsBusy, setJobsBusy] = useState<"idle" | "loading">("idle");
+  const [jobsError, setJobsError] = useState<string | null>(null);
   const [busy, setBusy] = useState<"idle" | "loading" | "uploading" | "matching">("loading");
   const [error, setError] = useState<string | null>(null);
+
+  // Kick off the public job-board match alongside the in-house scout match.
+  // It's a separate network call (different ranking engine, different data
+  // sources, different failure modes) so we don't want one to gate the other.
+  async function loadJobs() {
+    setJobsError(null);
+    setJobsBusy("loading");
+    try {
+      const j = await matchMyResumeJobs();
+      setJobs(j);
+    } catch (err: any) {
+      setJobsError(err?.message ?? String(err));
+    } finally {
+      setJobsBusy("idle");
+    }
+  }
 
   // On mount: if this guest session already has a primary resume, fetch
   // it + auto-run the match so the page comes up populated for a returner.
@@ -41,7 +64,10 @@ export default function Match() {
           setResume(r.resume);
           setBusy("matching");
           const m = await matchMyResume();
-          if (!cancelled) setMatch(m);
+          if (!cancelled) {
+            setMatch(m);
+            void loadJobs();
+          }
         }
       } catch (err: any) {
         if (!cancelled) setError(err?.message ?? String(err));
@@ -62,6 +88,7 @@ export default function Match() {
       setBusy("matching");
       const m = await matchMyResume();
       setMatch(m);
+      void loadJobs();
     } catch (err: any) {
       setError(err?.message ?? String(err));
     } finally {
@@ -75,6 +102,7 @@ export default function Match() {
     try {
       const m = await matchMyResume();
       setMatch(m);
+      void loadJobs();
     } catch (err: any) {
       setError(err?.message ?? String(err));
     } finally {
@@ -264,8 +292,206 @@ export default function Match() {
               </div>
             </section>
           )}
+
+          {/* Public job-board matches (USAJobs + Adzuna + Jooble, nuclear-only) */}
+          {resume && (
+            <MatchJobBoardCard
+              jobs={jobs}
+              busy={jobsBusy === "loading"}
+              error={jobsError}
+              onRetry={loadJobs}
+            />
+          )}
         </div>
       </main>
+    </div>
+  );
+}
+
+// Top-3 public job-board card. Sits underneath the in-house scout list on
+// /match. Distinct visual treatment (External link icon, source badge) so
+// the candidate understands these are real outside postings — clicking
+// "Submit" emails their resume to our recruiter inbox tagged with the
+// posting, NOT to the job board directly. The "Open posting" link goes
+// to the board.
+function MatchJobBoardCard({
+  jobs, busy, error, onRetry,
+}: {
+  jobs: JobMatchResponse | null;
+  busy: boolean;
+  error: string | null;
+  onRetry: () => void;
+}) {
+  return (
+    <section className="mt-12" data-testid="jobboard-section">
+      <div className="flex items-baseline justify-between mb-4">
+        <h2 className="text-2xl font-display font-semibold">
+          Public nuclear postings matching you
+        </h2>
+        <div className="text-sm text-muted-foreground">
+          USAJobs · Adzuna · Jooble
+        </div>
+      </div>
+
+      {busy && (
+        <div className="flex items-center justify-center py-10 text-muted-foreground" data-testid="jobboard-busy">
+          <Loader2 className="w-5 h-5 animate-spin mr-2" />
+          Searching real nuclear job boards for your fit…
+        </div>
+      )}
+
+      {error && !busy && (
+        <div className="flex items-start gap-2 text-sm text-destructive border border-destructive/40 rounded-md p-3" data-testid="jobboard-error">
+          <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+          <div className="flex-1">{error}</div>
+          <Button size="sm" variant="outline" onClick={onRetry}>Retry</Button>
+        </div>
+      )}
+
+      {!busy && !error && jobs && (
+        <>
+          {jobs.safety && jobs.safety.verdict !== "safe" && (
+            <div className="mb-3 flex items-start gap-2 text-xs text-amber-300 border border-amber-400/30 bg-amber-400/10 rounded-md p-3" data-testid="jobboard-safety">
+              <ShieldAlert className="w-4 h-4 mt-0.5 shrink-0" />
+              <div>
+                Our document-safety scan flagged this resume as <strong>{jobs.safety.verdict}</strong>
+                {jobs.safety.reason ? ` (${jobs.safety.reason})` : ""}.
+                We're still showing matches, but a human will review before any recruiter outreach.
+              </div>
+            </div>
+          )}
+
+          {jobs.outOfDomain && (
+            <div className="text-sm text-muted-foreground border border-dashed border-border rounded-lg p-6 text-center" data-testid="jobboard-out-of-domain">
+              {jobs.outOfDomainReason ?? "Your resume doesn't read as nuclear-domain experience, so we didn't search the boards. This page is scoped strictly to nuclear D&D, health physics, and related roles."}
+            </div>
+          )}
+
+          {!jobs.outOfDomain && jobs.matches.length === 0 && (
+            <div className="text-sm text-muted-foreground border border-dashed border-border rounded-lg p-6 text-center" data-testid="jobboard-empty">
+              No live postings matched your background today. Try again later — public nuclear posting volume varies.
+            </div>
+          )}
+
+          {!jobs.outOfDomain && jobs.matches.length > 0 && (
+            <div className="space-y-3" data-testid="jobboard-list">
+              {jobs.matches.slice(0, 3).map((m, i) => (
+                <JobBoardRow key={m.jobKey} rank={i + 1} job={m} />
+              ))}
+              <div className="text-xs text-muted-foreground text-center mt-3" data-testid="jobboard-queries">
+                Searched for: {jobs.queries.join(" · ")}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function JobBoardRow({ rank, job }: { rank: number; job: JobBoardMatch }) {
+  // Local submit state — independent per card so submitting one doesn't
+  // disable the others. `confirming` is a single-click → confirm step
+  // (no native confirm() dialog because mobile users would lose context).
+  const [phase, setPhase] = useState<"idle" | "confirming" | "submitting" | "submitted" | "error">("idle");
+  const [msg, setMsg] = useState<string | null>(null);
+  const band =
+    job.fit.score >= 50 ? "text-green-500 border-green-500/40 bg-green-500/10" :
+    job.fit.score >= 25 ? "text-amber-400 border-amber-400/40 bg-amber-400/10" :
+    "text-muted-foreground border-border bg-muted";
+  const sourceLabel = job.source === "usajobs" ? "USAJobs" : job.source === "adzuna" ? "Adzuna" : "Jooble";
+
+  async function doSubmit() {
+    setPhase("submitting");
+    setMsg(null);
+    try {
+      const r = await submitMyResumeForJob(job);
+      setPhase("submitted");
+      setMsg(r.alreadySubmitted
+        ? "You already submitted to this posting — we won't send a duplicate."
+        : r.application.status === "emailed"
+          ? "Sent. Our recruiter will review your match and reach out."
+          : "Recorded. Outbound email is queued.");
+    } catch (err: any) {
+      setPhase("error");
+      setMsg(err?.message ?? String(err));
+    }
+  }
+
+  return (
+    <div className="glass-panel rounded-lg border border-border p-4" data-testid={`jobboard-row-${rank}`}>
+      <div className="flex items-start gap-4">
+        <div className="text-xs text-muted-foreground w-6 text-right pt-1">{rank}</div>
+        <div className={`px-2.5 py-1 rounded-md border text-sm font-semibold tabular-nums ${band}`} data-testid={`jobboard-score-${rank}`}>
+          {job.fit.score}%
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="font-medium" data-testid={`jobboard-title-${rank}`}>{job.title}</div>
+          <div className="text-xs text-muted-foreground mt-0.5">
+            {job.companyName ?? "Unknown employer"}
+            {job.location ? ` · ${job.location}` : ""}
+            {` · `}<span className="uppercase tracking-wider">{sourceLabel}</span>
+          </div>
+          {job.descriptionSnippet && (
+            <div className="text-xs text-muted-foreground mt-2 line-clamp-2">{job.descriptionSnippet}</div>
+          )}
+          {job.fit.matched.length > 0 && (
+            <div className="flex flex-wrap gap-1 mt-2">
+              {job.fit.matched.slice(0, 6).map((t) => (
+                <span key={t} className="px-2 py-0.5 text-xs rounded-full bg-green-500/10 text-green-400 border border-green-500/30">
+                  {t}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2 mt-3 pl-12 flex-wrap">
+        <a
+          href={job.applyUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center text-xs text-muted-foreground hover:text-foreground transition-colors"
+          data-testid={`jobboard-open-${rank}`}
+        >
+          <ExternalLink className="w-3.5 h-3.5 mr-1" />
+          Open posting
+        </a>
+        <div className="flex-1" />
+        {phase === "idle" && (
+          <Button size="sm" onClick={() => setPhase("confirming")} data-testid={`jobboard-submit-${rank}`}>
+            <Send className="w-3.5 h-3.5 mr-1.5" />
+            Submit my resume for this position
+          </Button>
+        )}
+        {phase === "confirming" && (
+          <div className="flex items-center gap-2" data-testid={`jobboard-confirm-${rank}`}>
+            <span className="text-xs text-muted-foreground">Email your resume to our recruiter for this role?</span>
+            <Button size="sm" variant="outline" onClick={() => setPhase("idle")}>Cancel</Button>
+            <Button size="sm" onClick={doSubmit}>Confirm</Button>
+          </div>
+        )}
+        {phase === "submitting" && (
+          <div className="text-xs text-muted-foreground flex items-center" data-testid={`jobboard-submitting-${rank}`}>
+            <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
+            Sending…
+          </div>
+        )}
+        {phase === "submitted" && (
+          <div className="text-xs text-green-400 flex items-center" data-testid={`jobboard-submitted-${rank}`}>
+            <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />
+            {msg}
+          </div>
+        )}
+        {phase === "error" && (
+          <div className="text-xs text-destructive flex items-center gap-2" data-testid={`jobboard-row-error-${rank}`}>
+            <AlertCircle className="w-3.5 h-3.5" />
+            <span>{msg}</span>
+            <Button size="sm" variant="outline" onClick={() => setPhase("idle")}>Retry</Button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

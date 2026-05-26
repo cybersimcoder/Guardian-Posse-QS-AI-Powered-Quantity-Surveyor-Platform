@@ -204,6 +204,88 @@ export async function matchScoutResumes(scoutId: number): Promise<ScoutResumeMat
   return jsonFetch(`recruiting/scouts/${scoutId}/match-resumes`);
 }
 
+// ── Job-board match + apply (candidate-facing, nuclear-only) ──────────────
+// Reverse-direction surface #2: instead of matching the caller's resume
+// against in-house scouts, we match it against real public job-board
+// postings (USAJobs + Adzuna + Jooble). Strictly nuclear-domain — see
+// services/resumeJobMatcher.ts NUCLEAR_DOMAIN_ALLOWLIST. If the resume
+// doesn't hit the allowlist we get back outOfDomain=true with no matches.
+//
+// Each match carries an HMAC-signed `jobKey` we must echo back to /submit;
+// the server uses it to verify (a) we issued the pairing, (b) it's for
+// this owner, (c) the applyUrl hasn't been tampered. Without that gate
+// /submit would be an open-relay primitive — anyone could POST an
+// arbitrary URL and have us email it.
+export interface JobMatchSafety {
+  verdict: "safe" | "suspicious" | "blocked";
+  reason: string;
+  source: "heuristic" | "llm" | "skipped";
+  heuristicHits: string[];
+}
+export interface JobBoardMatch {
+  jobKey: string;
+  source: "usajobs" | "adzuna" | "jooble";
+  externalId: string;
+  title: string;
+  companyName: string | null;
+  location: string | null;
+  applyUrl: string;
+  postedAt: string | null;
+  descriptionSnippet: string | null;
+  fit: { score: number; matched: string[]; missing: string[] };
+}
+export interface JobMatchResponse {
+  candidate: {
+    fullName: string | null;
+    currentTitle: string | null;
+    currentCompany: string | null;
+    totalYears: number | null;
+  };
+  safety: JobMatchSafety;
+  outOfDomain: boolean;
+  outOfDomainReason?: string | null;
+  queries: string[];
+  sourcesAttempted: Array<{ source: string; ok: boolean; count: number; error?: string }>;
+  matches: JobBoardMatch[];
+}
+export async function matchMyResumeJobs(): Promise<JobMatchResponse> {
+  return jsonFetch("recruiting/me/resume/job-matches", { method: "POST" });
+}
+
+export interface JobApplicationRow {
+  id: number;
+  source: string;
+  externalId: string;
+  jobTitle: string;
+  companyName: string | null;
+  location: string | null;
+  applyUrl: string;
+  fitScore: number | null;
+  status: "queued" | "emailed" | "failed";
+  emailMessageId: string | null;
+  emailError: string | null;
+  createdAt: string;
+}
+export interface SubmitJobResponse {
+  application: JobApplicationRow;
+  alreadySubmitted: boolean;
+}
+export async function submitMyResumeForJob(
+  match: JobBoardMatch,
+  note?: string,
+): Promise<SubmitJobResponse> {
+  return jsonFetch(`recruiting/me/resume/job-matches/${encodeURIComponent(match.jobKey)}/submit`, {
+    method: "POST",
+    body: JSON.stringify({
+      jobTitle: match.title,
+      companyName: match.companyName,
+      location: match.location,
+      fitScore: match.fit.score,
+      note: note ?? null,
+    }),
+  });
+}
+
 export async function fetchIntegrationsStatus() {
   return jsonFetch("recruiting/integrations/status");
 }

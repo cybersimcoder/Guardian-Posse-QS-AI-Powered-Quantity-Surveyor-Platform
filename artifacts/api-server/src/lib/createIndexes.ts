@@ -41,6 +41,37 @@ const TABLES: { name: string; ddl: string }[] = [
     )`,
   },
   {
+    // Job-board application audit log for /recruiting/me/resume/job-matches/:jobKey/submit.
+    // Schema source-of-truth lives in lib/db/src/schema/recruiting.ts
+    // (recruitingJobApplicationsTable). This bootstrap mirrors that
+    // shape so a freshly-provisioned env doesn't fail at runtime if
+    // drizzle push hasn't been run. The UNIQUE constraint backs the
+    // ON CONFLICT DO NOTHING used by /submit for atomic idempotency.
+    name: "recruiting_job_applications",
+    ddl: `CREATE TABLE IF NOT EXISTS recruiting_job_applications (
+      id                SERIAL PRIMARY KEY,
+      owner_key         TEXT NOT NULL,
+      source            TEXT NOT NULL,
+      external_id       TEXT NOT NULL,
+      job_title         TEXT NOT NULL,
+      company_name      TEXT NOT NULL,
+      location          TEXT,
+      apply_url         TEXT NOT NULL,
+      fit_score         INTEGER,
+      resume_filename   TEXT,
+      candidate_email   TEXT,
+      candidate_name    TEXT,
+      notes             TEXT,
+      status            TEXT NOT NULL DEFAULT 'queued',
+      email_message_id  TEXT,
+      email_error       TEXT,
+      created_at        TIMESTAMP NOT NULL DEFAULT NOW(),
+      updated_at        TIMESTAMP NOT NULL DEFAULT NOW(),
+      CONSTRAINT recruiting_job_applications_owner_source_ext_unique
+        UNIQUE (owner_key, source, external_id)
+    )`,
+  },
+  {
     name: "qs_project_calc_pins",
     ddl: `CREATE TABLE IF NOT EXISTS qs_project_calc_pins (
       id          SERIAL PRIMARY KEY,

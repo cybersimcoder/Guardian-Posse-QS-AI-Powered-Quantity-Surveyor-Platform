@@ -214,6 +214,43 @@ export const recruitingUserResumesTable = pgTable("recruiting_user_resumes", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// ── Candidate job-board submissions (audit log) ───────────────────────────
+// Records every "Submit my resume for this position" click from the public
+// candidate Match page. Used for: (1) idempotency — same owner submitting
+// to the same posting twice gets a friendly "already sent" instead of a
+// duplicate email; (2) recruiter audit — the in-app inbox shows which
+// candidates pushed themselves toward which roles; (3) abuse throttling
+// — caps per ownerKey per day so a hostile guest can't spam the GMAIL_
+// outbound channel.
+//
+// Source/externalId mirror recruiting_aggregated_jobs (same canonical
+// keys per board) so we can later JOIN to enrich a stored submission
+// with the cached posting body without re-fetching.
+export const recruitingJobApplicationsTable = pgTable("recruiting_job_applications", {
+  id: serial("id").primaryKey(),
+  ownerKey: text("owner_key").notNull(),                  // email or guest:<uuid>
+  source: text("source").notNull(),                       // usajobs|adzuna|jooble
+  externalId: text("external_id").notNull(),              // upstream stable id
+  jobTitle: text("job_title").notNull(),
+  companyName: text("company_name"),
+  location: text("location"),
+  applyUrl: text("apply_url").notNull(),
+  fitScore: integer("fit_score"),                         // 0..100 at submit time
+  resumeFilename: text("resume_filename").notNull(),
+  candidateEmail: text("candidate_email"),                // parsed from resume
+  candidateName: text("candidate_name"),
+  status: text("status").notNull().default("queued"),     // queued|emailed|failed
+  emailMessageId: text("email_message_id"),               // Gmail RFC2822 id
+  emailError: text("email_error"),
+  notes: text("notes"),                                   // optional candidate note
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => ({
+  ownerJobUnique: uniqueIndex("recruiting_job_applications_owner_job_unique")
+    .on(t.ownerKey, t.source, t.externalId),
+  ownerIdx: index("recruiting_job_applications_owner_idx").on(t.ownerKey),
+  createdAtIdx: index("recruiting_job_applications_created_idx").on(t.createdAt),
+}));
+
 // ── Pipeline (contact → stage assignment, optionally tied to a job) ─────────
 export const recruitingPipelineTable = pgTable("recruiting_pipeline", {
   id: serial("id").primaryKey(),

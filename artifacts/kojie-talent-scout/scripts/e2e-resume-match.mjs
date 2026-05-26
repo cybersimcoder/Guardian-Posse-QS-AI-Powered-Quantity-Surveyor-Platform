@@ -146,7 +146,77 @@ async function main() {
     }
   }
 
-  console.log(`\n\x1b[32m✓ e2e PASSED — bidirectional matching verified end-to-end\x1b[0m\n`);
+  // ── 5. JOB BOARD MATCH: top 3 public nuclear postings ─────────────
+  step(5, "Job board match: top 3 USAJobs/Adzuna/Jooble postings for this resume");
+  const jb = await call("POST", "/recruiting/me/resume/job-matches");
+  if (jb.status !== 200) {
+    bad(`job-matches failed [${jb.status}]: ${JSON.stringify(jb.json).slice(0, 400)}`);
+    process.exit(1);
+  }
+  ok(`safety verdict = ${jb.json.safety?.verdict ?? "?"} (source=${jb.json.safety?.source ?? "?"})`);
+  info(`queries: ${(jb.json.queries ?? []).join(" | ")}`);
+  info(`sources attempted: ${(jb.json.sourcesAttempted ?? []).join(", ")}`);
+  if (jb.json.sourcesFailed?.length) {
+    info(`sources failed:    ${jb.json.sourcesFailed.join(", ")}`);
+  }
+  if (jb.json.outOfDomain) {
+    bad(`resume scored as OUT OF NUCLEAR DOMAIN — Marcus fixture should hit the allowlist`);
+    info(`reason: ${jb.json.outOfDomainReason ?? "(none)"}`);
+    process.exit(1);
+  }
+  const boardMatches = jb.json.matches ?? [];
+  ok(`got ${boardMatches.length} job-board matches (cap=3)`);
+  if (boardMatches.length === 0) {
+    bad(`expected at least 1 job board match for Marcus (nuclear D&D resume)`);
+    // Don't hard-fail — boards can have transient zero-result days; just warn.
+    info(`continuing without submit step`);
+    console.log(`\n\x1b[33m⚠ e2e PARTIAL — job-board returned 0 today, submit step skipped\x1b[0m\n`);
+    return;
+  }
+  boardMatches.forEach((j, i) => {
+    info(`#${i + 1} [${j.source}] ${j.fit.score}% · ${j.title} @ ${j.companyName ?? "?"} (${j.location ?? "?"})`);
+    info(`    matched: ${j.fit.matched.slice(0, 6).join(", ") || "(none)"}`);
+  });
+
+  // ── 6. SUBMIT: send resume for top-ranked job board match ─────────
+  step(6, "Submit resume for top-ranked job board posting");
+  const topJob = boardMatches[0];
+  const sub = await call("POST", `/recruiting/me/resume/job-matches/${encodeURIComponent(topJob.jobKey)}/submit`, {
+    jobTitle: topJob.title,
+    companyName: topJob.companyName,
+    location: topJob.location,
+    fitScore: topJob.fit.score,
+    note: "e2e test submission",
+  });
+  if (sub.status !== 200 || !sub.json.application) {
+    bad(`submit failed [${sub.status}]: ${JSON.stringify(sub.json).slice(0, 400)}`);
+    process.exit(1);
+  }
+  ok(`application created (id=${sub.json.application.id}, status=${sub.json.application.status}, alreadySubmitted=${sub.json.alreadySubmitted})`);
+  if (sub.json.application.emailMessageId) {
+    info(`email message id: ${sub.json.application.emailMessageId}`);
+  }
+  if (sub.json.application.emailError) {
+    info(`email error (non-fatal): ${sub.json.application.emailError}`);
+  }
+
+  // Idempotency: second submit for the same key returns alreadySubmitted=true
+  const sub2 = await call("POST", `/recruiting/me/resume/job-matches/${encodeURIComponent(topJob.jobKey)}/submit`, {});
+  if (sub2.status !== 200 || !sub2.json.alreadySubmitted) {
+    bad(`idempotency check failed — re-submit didn't return alreadySubmitted=true (status=${sub2.status})`);
+    process.exit(1);
+  }
+  ok(`idempotency verified — re-submit returned alreadySubmitted=true`);
+
+  // Security: invalid jobKey must be rejected
+  const sub3 = await call("POST", `/recruiting/me/resume/job-matches/tampered-fake-key/submit`, {});
+  if (sub3.status !== 400) {
+    bad(`security check failed — invalid jobKey accepted with status=${sub3.status}`);
+    process.exit(1);
+  }
+  ok(`security verified — tampered jobKey rejected with 400`);
+
+  console.log(`\n\x1b[32m✓ e2e PASSED — bidirectional matching + job-board submit verified end-to-end\x1b[0m\n`);
 }
 
 main().catch((err) => {
