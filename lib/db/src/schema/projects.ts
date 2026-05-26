@@ -1,4 +1,4 @@
-import { pgTable, integer, text, timestamp, doublePrecision, boolean, date, jsonb, serial, varchar, uniqueIndex, check } from "drizzle-orm/pg-core";
+import { pgTable, integer, text, timestamp, doublePrecision, boolean, date, jsonb, serial, varchar, uniqueIndex, check, index } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
@@ -1462,3 +1462,154 @@ export const predictiveSignalsTable = pgTable("qs_predictive_signals", {
 export type PredictiveSignal       = typeof predictiveSignalsTable.$inferSelect;
 export type InsertPredictiveSignal = typeof predictiveSignalsTable.$inferInsert;
 export type InsertScheduleActivity = typeof scheduleActivitiesTable.$inferInsert;
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Variation Agreement Request (VAR) ingestor — Phase A
+//
+//  qs_change_log already records "a change happened, here is one cost
+//  number we typed in" plus 50.59 / DOE 413.3B screening. That's good
+//  enough for a paper-trail, useless for defending a priced variation
+//  to a contractor. The tables below add the build-up: labor (craft ×
+//  hours × rate × OT × burden), materials, equipment / subcontract /
+//  overhead / profit, plus a per-project rate card that supports BOTH
+//  merit-shop and Davis-Bacon prevailing-wage rates (per-line toggle —
+//  KCK Smith-East / KU Med pulls both depending on the funding source
+//  of the underlying scope).
+//
+//  Workflow:
+//    1. operator (or PDF ingest, Phase B) creates qs_variations row,
+//       pulls rate-card rows into qs_variation_labor (rateCardId is
+//       informational — the snapshot lives on the labor row itself
+//       so retroactive rate-card edits don't silently rewrite priced
+//       claims).
+//    2. POST/PATCH on any line-item recomputes parent totals in the
+//       same transaction (kept on the parent for cheap list reads).
+//    3. On approval, the API writes a corresponding qs_change_log row
+//       with cost_impact = totalCost, schedule_impact_days =
+//       scheduleImpactDays, and stores the FK back on the VAR
+//       (linkedChangeLogId). The existing reconcileCdGate() in
+//       routes/evm.ts then re-evaluates DOE 413.3B threshold breach
+//       and the rebaseline workflow.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Rate card — defined first because variationLaborTable references it.
+export const laborRateCardTable = pgTable("qs_labor_rate_card", {
+  id:               serial("id").primaryKey(),
+  projectId:        integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  craft:            text("craft").notNull(),                              // electrician | pipefitter | carpenter | laborer | foreman | …
+  rateType:         text("rate_type").notNull().default("merit"),         // merit | davis_bacon
+  baseRate:         doublePrecision("base_rate").notNull().default(0),    // $/hr straight time
+  burdenPct:        doublePrecision("burden_pct").notNull().default(0),   // % fringe + burden + OH applied on base
+  fringePct:        doublePrecision("fringe_pct").notNull().default(0),   // Davis-Bacon fringe component (informational)
+  effectiveDate:    date("effective_date").notNull(),
+  wageDecisionRef:  text("wage_decision_ref").notNull().default(""),      // DOL Wage Decision ref for Davis-Bacon rows
+  county:           text("county").notNull().default(""),                 // jurisdiction for Davis-Bacon
+  notes:            text("notes").notNull().default(""),
+  createdAt:        timestamp("created_at").defaultNow().notNull(),
+}, (t) => ({
+  rateCardKey: uniqueIndex("qs_labor_rate_card_key_uniq")
+    .on(t.projectId, t.craft, t.rateType, t.effectiveDate),
+  rateCardTypeCheck: check("qs_labor_rate_card_type_check",
+    sql`${t.rateType} in ('merit','davis_bacon')`),
+  rateCardProjectIdx: index("qs_labor_rate_card_project_idx").on(t.projectId),
+}));
+export type LaborRateCard       = typeof laborRateCardTable.$inferSelect;
+export type InsertLaborRateCard = typeof laborRateCardTable.$inferInsert;
+
+// VAR parent
+export const variationsTable = pgTable("qs_variations", {
+  id:                  serial("id").primaryKey(),
+  projectId:           integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  varRef:              text("var_ref").notNull(),                          // VAR-001
+  title:               text("title").notNull(),
+  description:         text("description").notNull().default(""),
+  contractorRef:       text("contractor_ref").notNull().default(""),       // contractor's own claim/PCO number
+  submittedBy:         text("submitted_by").notNull().default(""),
+  basisOfClaim:        text("basis_of_claim").notNull().default(""),       // change order | extra work | scope change | differing site condition | other
+  status:              text("status").notNull().default("draft"),          // draft | submitted | under-review | approved | rejected | withdrawn
+  // Snapshot of computed totals (kept on parent for cheap list reads — the
+  // recompute helper in routes/variations.ts updates these whenever a child
+  // line item is inserted/updated/deleted, inside the same transaction).
+  totalLabor:          doublePrecision("total_labor").notNull().default(0),
+  totalMaterials:      doublePrecision("total_materials").notNull().default(0),
+  totalOther:          doublePrecision("total_other").notNull().default(0),
+  totalCost:           doublePrecision("total_cost").notNull().default(0),
+  scheduleImpactDays:  integer("schedule_impact_days").notNull().default(0),
+  linkedChangeLogId:   integer("linked_change_log_id").references(() => changeLogTable.id, { onDelete: "set null" }),
+  dateSubmitted:       date("date_submitted"),
+  dateDecided:         date("date_decided"),
+  decidedBy:           text("decided_by"),
+  notes:               text("notes").notNull().default(""),
+  createdAt:           timestamp("created_at").defaultNow().notNull(),
+  updatedAt:           timestamp("updated_at").defaultNow().notNull(),
+}, (t) => ({
+  varProjectRefUnique: uniqueIndex("qs_variations_project_var_ref_uniq").on(t.projectId, t.varRef),
+  varStatusCheck: check("qs_variations_status_check",
+    sql`${t.status} in ('draft','submitted','under-review','approved','rejected','withdrawn')`),
+  varProjectIdx: index("qs_variations_project_idx").on(t.projectId),
+}));
+export type Variation       = typeof variationsTable.$inferSelect;
+export type InsertVariation = typeof variationsTable.$inferInsert;
+
+// Labor lines — craft × hours × rate, with OT factor and burden override so
+// each line is a self-contained snapshot of what was claimed, independent of
+// later rate-card edits.
+export const variationLaborTable = pgTable("qs_variation_labor", {
+  id:           serial("id").primaryKey(),
+  variationId:  integer("variation_id").notNull().references(() => variationsTable.id, { onDelete: "cascade" }),
+  craft:        text("craft").notNull(),
+  rateType:     text("rate_type").notNull().default("merit"),     // merit | davis_bacon (per-line toggle)
+  rateCardId:   integer("rate_card_id").references(() => laborRateCardTable.id, { onDelete: "set null" }),
+  hours:        doublePrecision("hours").notNull().default(0),
+  baseRate:     doublePrecision("base_rate").notNull().default(0),    // $/hr snapshot
+  burdenPct:    doublePrecision("burden_pct").notNull().default(0),   // % on base
+  otFactor:     doublePrecision("ot_factor").notNull().default(1),    // 1.0 straight | 1.5 OT | 2.0 DT
+  lineTotal:    doublePrecision("line_total").notNull().default(0),   // hours × baseRate × (1+burdenPct/100) × otFactor
+  notes:        text("notes").notNull().default(""),
+}, (t) => ({
+  laborVariationIdx: index("qs_variation_labor_variation_idx").on(t.variationId),
+  laborRateTypeCheck: check("qs_variation_labor_rate_type_check",
+    sql`${t.rateType} in ('merit','davis_bacon')`),
+}));
+export type VariationLabor       = typeof variationLaborTable.$inferSelect;
+export type InsertVariationLabor = typeof variationLaborTable.$inferInsert;
+
+// Materials lines
+export const variationMaterialsTable = pgTable("qs_variation_materials", {
+  id:           serial("id").primaryKey(),
+  variationId:  integer("variation_id").notNull().references(() => variationsTable.id, { onDelete: "cascade" }),
+  description:  text("description").notNull(),
+  qty:          doublePrecision("qty").notNull().default(0),
+  unit:         text("unit").notNull().default("ea"),
+  unitCost:     doublePrecision("unit_cost").notNull().default(0),
+  markupPct:    doublePrecision("markup_pct").notNull().default(0),
+  lineTotal:    doublePrecision("line_total").notNull().default(0),   // qty × unitCost × (1+markupPct/100)
+  notes:        text("notes").notNull().default(""),
+}, (t) => ({
+  materialsVariationIdx: index("qs_variation_materials_variation_idx").on(t.variationId),
+}));
+export type VariationMaterial       = typeof variationMaterialsTable.$inferSelect;
+export type InsertVariationMaterial = typeof variationMaterialsTable.$inferInsert;
+
+// Equipment / subcontract / overhead / profit / other — single table with a
+// `kind` enum so we don't need 4 near-identical tables. Markup is per-line
+// so contractor profit on a subcontract pass-through can differ from OH on
+// direct labor.
+export const variationOtherTable = pgTable("qs_variation_other", {
+  id:           serial("id").primaryKey(),
+  variationId:  integer("variation_id").notNull().references(() => variationsTable.id, { onDelete: "cascade" }),
+  kind:         text("kind").notNull(),                          // equipment | subcontract | overhead | profit | other
+  description:  text("description").notNull(),
+  qty:          doublePrecision("qty").notNull().default(1),
+  unit:         text("unit").notNull().default("ls"),
+  unitCost:     doublePrecision("unit_cost").notNull().default(0),
+  markupPct:    doublePrecision("markup_pct").notNull().default(0),
+  lineTotal:    doublePrecision("line_total").notNull().default(0),
+  notes:        text("notes").notNull().default(""),
+}, (t) => ({
+  otherVariationIdx: index("qs_variation_other_variation_idx").on(t.variationId),
+  otherKindCheck: check("qs_variation_other_kind_check",
+    sql`${t.kind} in ('equipment','subcontract','overhead','profit','other')`),
+}));
+export type VariationOther       = typeof variationOtherTable.$inferSelect;
+export type InsertVariationOther = typeof variationOtherTable.$inferInsert;

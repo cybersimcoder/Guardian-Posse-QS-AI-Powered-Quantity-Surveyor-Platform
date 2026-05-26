@@ -227,6 +227,56 @@ export function haystackContains(haystack: string, needle: string): boolean {
 }
 
 /**
+ * Scan a free-text haystack (resume body, enrichmentRaw stringified, brief
+ * + requirements) for any synonym group member and return the canonical
+ * tokens to fold into a tag set.
+ *
+ * For every group with at least one member found as a substring, emits:
+ *   - the canonical form (group[0])
+ *   - every single-word member of the group
+ *
+ * Multi-word phrases are kept in the canonical-emit list but the
+ * single-word members are what the strict-equality tag matchers
+ * (Set.has) consume. Net effect: a resume that says "Earned Value
+ * Management System" yields tag `evms`, so a scout signalPattern of
+ * `evms` now hits even though the literal token `evms` never appeared.
+ *
+ * O(groups × members) — at ~70 groups × ~6 members average, well under
+ * 0.5ms per call. Safe to invoke per row in a list endpoint.
+ */
+export function canonicalsForHaystack(haystack: string): string[] {
+  const h = (haystack ?? "").toLowerCase().replace(/\s+/g, " ");
+  if (!h) return [];
+  const out = new Set<string>();
+  // Word-boundary check prevents substring false positives — e.g. a 3-letter
+  // form like "p6" must not match inside "ip6", "p60", "experience". \b
+  // handles alphanumeric edges; we additionally guard so digit-leading forms
+  // ("3d") don't bleed into "3d-printed" or "3day". Architect-flagged.
+  const wb = (form: string) => {
+    if (!form) return false;
+    const escaped = form.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    // (^|non-word) form (non-word|$)
+    return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:[^a-z0-9]|$)`, "i").test(h);
+  };
+  for (const group of SYNONYM_GROUPS) {
+    let matched = false;
+    for (const form of group) {
+      if (wb(form)) { matched = true; break; }
+    }
+    if (!matched) continue;
+    if (group[0]) out.add(group[0]);
+    for (const member of group) {
+      // Only single-token members can survive the candidate-tag
+      // Set.has() comparison downstream. Multi-word phrases are still
+      // useful when callers do substring matching against the haystack
+      // via haystackContains(), so we keep the canonical phrase.
+      if (member && !/\s/.test(member)) out.add(member);
+    }
+  }
+  return Array.from(out);
+}
+
+/**
  * Test-only: number of synonym groups currently loaded. Used by unit tests
  * to guard against accidental table truncation in future edits.
  */

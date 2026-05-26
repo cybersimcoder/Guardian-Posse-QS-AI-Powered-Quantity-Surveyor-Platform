@@ -58,6 +58,41 @@ import { chatWithFallback } from "../lib/aiClient.js";
 import { composeDraftPrompt, parseDraftResponse, SYSTEM_PROMPT, RULES_SUMMARY } from "../services/scoutDraftPrompt.js";
 import { pickRelevantJdSnippets } from "../services/jdKnowledge.js";
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  Enrichment haystack builder
+//
+//  profileToTags() default fields (title/headline/summary/companyName/skills)
+//  often miss high-signal vocabulary buried elsewhere in the Apollo
+//  enrichmentRaw payload — e.g. employment_history descriptions, certifications,
+//  education, and any attached resume text. Senior project-controls /
+//  cybersecurity / regulatory candidates were scoring 15% on bullseye scouts
+//  because terms like "EVMS", "DOE O 413.3B", "Primavera P6", "EIA-748" only
+//  appeared in those nested fields.
+//
+//  This helper walks the entire enrichmentRaw object, plus the optional
+//  resumeText override, and returns a flat lowercase string the synonym
+//  canonicalizer in scoutScoring.extractTags can scan for substring matches.
+//  We strip JSON punctuation so phrase matches like "earned value management
+//  system" still work across object boundaries.
+// ─────────────────────────────────────────────────────────────────────────────
+function buildEnrichmentHaystack(enrichmentRaw: unknown, resumeText?: string | null): string {
+  const parts: string[] = [];
+  if (enrichmentRaw && typeof enrichmentRaw === "object") {
+    try {
+      // JSON.stringify gives us every nested string. Replace structural
+      // punctuation with spaces so adjacent fields don't accidentally
+      // fuse ("...","..." → "  ") and phrase matches survive.
+      const flat = JSON.stringify(enrichmentRaw).replace(/[{}\[\]",:\\]+/g, " ");
+      parts.push(flat);
+    } catch {
+      // Cyclic or non-serializable — ignore; downstream still has the
+      // shallow fields passed directly into profileToTags().
+    }
+  }
+  if (resumeText) parts.push(resumeText);
+  return parts.join(" ");
+}
+
 const router: IRouter = Router();
 
 // All routes require a verified admin. Chained globally so we can never
@@ -1137,6 +1172,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
       skills: Array.isArray(p.skills) ? p.skills : null,
       summary: p.summary ?? null,
       companyName: p.organization?.name ?? null,
+      extraText: buildEnrichmentHaystack(p),
     });
 
     // ExPerT must-gate. If this scout defines any Must qualifications with
@@ -1519,6 +1555,7 @@ router.get("/recruiter/messages", handle(async (req: Request, res: Response) => 
       skills: Array.isArray(enrich.skills) ? enrich.skills : null,
       summary: enrich.summary ?? null,
       companyName: enrich.organization?.name ?? r.contactCompanyName ?? null,
+      extraText: buildEnrichmentHaystack(enrich),
     });
     const quals = (qualsBySeq.get(r.sequenceId) ?? []).map((q) => ({
       id: q.id, kind: q.kind as "must" | "desired",
@@ -1654,6 +1691,7 @@ router.get("/recruiter/messages/:id/brief", handle(async (req: Request, res: Res
         skills: Array.isArray(enrich.skills) ? enrich.skills : null,
         summary: enrich.summary ?? null,
         companyName: enrich.organization?.name ?? contact.companyName ?? null,
+        extraText: buildEnrichmentHaystack(enrich),
       })
     : [];
 
@@ -2189,6 +2227,7 @@ router.post("/recruiter/feedback", handle(async (req: Request, res: Response) =>
     summary: typeof contact.enrichmentRaw === "object" && contact.enrichmentRaw && "headline" in contact.enrichmentRaw
       ? (contact.enrichmentRaw as any).headline
       : null,
+    extraText: buildEnrichmentHaystack(contact.enrichmentRaw),
   });
 
   // Transactional read-modify-write with row lock on the sequence.

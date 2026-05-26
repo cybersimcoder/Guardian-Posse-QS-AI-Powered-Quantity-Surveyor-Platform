@@ -168,6 +168,106 @@ const TABLES: { name: string; ddl: string }[] = [
       created_at  TIMESTAMP NOT NULL DEFAULT NOW()
     )`,
   },
+  // ── Variation Agreement Request (VAR) ingestor — Phase A ──────────────────
+  // See lib/db/src/schema/projects.ts for the drizzle definitions and the
+  // design rationale. Rate card must be created before qs_variation_labor
+  // because the labor table FKs into it (rate_card_id, ON DELETE SET NULL).
+  {
+    name: "qs_labor_rate_card",
+    ddl: `CREATE TABLE IF NOT EXISTS qs_labor_rate_card (
+      id                SERIAL PRIMARY KEY,
+      project_id        INTEGER NOT NULL REFERENCES qs_projects(id) ON DELETE CASCADE,
+      craft             TEXT    NOT NULL,
+      rate_type         TEXT    NOT NULL DEFAULT 'merit',
+      base_rate         DOUBLE PRECISION NOT NULL DEFAULT 0,
+      burden_pct        DOUBLE PRECISION NOT NULL DEFAULT 0,
+      fringe_pct        DOUBLE PRECISION NOT NULL DEFAULT 0,
+      effective_date    DATE    NOT NULL,
+      wage_decision_ref TEXT    NOT NULL DEFAULT '',
+      county            TEXT    NOT NULL DEFAULT '',
+      notes             TEXT    NOT NULL DEFAULT '',
+      created_at        TIMESTAMP NOT NULL DEFAULT NOW(),
+      CONSTRAINT qs_labor_rate_card_type_check
+        CHECK (rate_type IN ('merit','davis_bacon'))
+    )`,
+  },
+  {
+    name: "qs_variations",
+    ddl: `CREATE TABLE IF NOT EXISTS qs_variations (
+      id                    SERIAL PRIMARY KEY,
+      project_id            INTEGER NOT NULL REFERENCES qs_projects(id) ON DELETE CASCADE,
+      var_ref               TEXT    NOT NULL,
+      title                 TEXT    NOT NULL,
+      description           TEXT    NOT NULL DEFAULT '',
+      contractor_ref        TEXT    NOT NULL DEFAULT '',
+      submitted_by          TEXT    NOT NULL DEFAULT '',
+      basis_of_claim        TEXT    NOT NULL DEFAULT '',
+      status                TEXT    NOT NULL DEFAULT 'draft',
+      total_labor           DOUBLE PRECISION NOT NULL DEFAULT 0,
+      total_materials       DOUBLE PRECISION NOT NULL DEFAULT 0,
+      total_other           DOUBLE PRECISION NOT NULL DEFAULT 0,
+      total_cost            DOUBLE PRECISION NOT NULL DEFAULT 0,
+      schedule_impact_days  INTEGER NOT NULL DEFAULT 0,
+      linked_change_log_id  INTEGER REFERENCES qs_change_log(id) ON DELETE SET NULL,
+      date_submitted        DATE,
+      date_decided          DATE,
+      decided_by            TEXT,
+      notes                 TEXT    NOT NULL DEFAULT '',
+      created_at            TIMESTAMP NOT NULL DEFAULT NOW(),
+      updated_at            TIMESTAMP NOT NULL DEFAULT NOW(),
+      CONSTRAINT qs_variations_status_check
+        CHECK (status IN ('draft','submitted','under-review','approved','rejected','withdrawn'))
+    )`,
+  },
+  {
+    name: "qs_variation_labor",
+    ddl: `CREATE TABLE IF NOT EXISTS qs_variation_labor (
+      id           SERIAL PRIMARY KEY,
+      variation_id INTEGER NOT NULL REFERENCES qs_variations(id) ON DELETE CASCADE,
+      craft        TEXT    NOT NULL,
+      rate_type    TEXT    NOT NULL DEFAULT 'merit',
+      rate_card_id INTEGER REFERENCES qs_labor_rate_card(id) ON DELETE SET NULL,
+      hours        DOUBLE PRECISION NOT NULL DEFAULT 0,
+      base_rate    DOUBLE PRECISION NOT NULL DEFAULT 0,
+      burden_pct   DOUBLE PRECISION NOT NULL DEFAULT 0,
+      ot_factor    DOUBLE PRECISION NOT NULL DEFAULT 1,
+      line_total   DOUBLE PRECISION NOT NULL DEFAULT 0,
+      notes        TEXT    NOT NULL DEFAULT '',
+      CONSTRAINT qs_variation_labor_rate_type_check
+        CHECK (rate_type IN ('merit','davis_bacon'))
+    )`,
+  },
+  {
+    name: "qs_variation_materials",
+    ddl: `CREATE TABLE IF NOT EXISTS qs_variation_materials (
+      id           SERIAL PRIMARY KEY,
+      variation_id INTEGER NOT NULL REFERENCES qs_variations(id) ON DELETE CASCADE,
+      description  TEXT    NOT NULL,
+      qty          DOUBLE PRECISION NOT NULL DEFAULT 0,
+      unit         TEXT    NOT NULL DEFAULT 'ea',
+      unit_cost    DOUBLE PRECISION NOT NULL DEFAULT 0,
+      markup_pct   DOUBLE PRECISION NOT NULL DEFAULT 0,
+      line_total   DOUBLE PRECISION NOT NULL DEFAULT 0,
+      notes        TEXT    NOT NULL DEFAULT ''
+    )`,
+  },
+  {
+    name: "qs_variation_other",
+    ddl: `CREATE TABLE IF NOT EXISTS qs_variation_other (
+      id           SERIAL PRIMARY KEY,
+      variation_id INTEGER NOT NULL REFERENCES qs_variations(id) ON DELETE CASCADE,
+      kind         TEXT    NOT NULL,
+      description  TEXT    NOT NULL,
+      qty          DOUBLE PRECISION NOT NULL DEFAULT 1,
+      unit         TEXT    NOT NULL DEFAULT 'ls',
+      unit_cost    DOUBLE PRECISION NOT NULL DEFAULT 0,
+      markup_pct   DOUBLE PRECISION NOT NULL DEFAULT 0,
+      line_total   DOUBLE PRECISION NOT NULL DEFAULT 0,
+      notes        TEXT    NOT NULL DEFAULT '',
+      CONSTRAINT qs_variation_other_kind_check
+        CHECK (kind IN ('equipment','subcontract','overhead','profit','other'))
+    )`,
+  },
 ];
 
 const INDEXES: { name: string; ddl: string }[] = [
@@ -463,6 +563,26 @@ const INDEXES: { name: string; ddl: string }[] = [
   // duplicates on 2026-05-22 before introducing the constraint.
   { name: "recruiting_contacts_source_extid_unique",
     ddl: "CREATE UNIQUE INDEX IF NOT EXISTS recruiting_contacts_source_extid_unique ON recruiting_contacts (source, external_id) WHERE external_id IS NOT NULL" },
+  // ── VAR ingestor ──────────────────────────────────────────────────────────
+  { name: "qs_labor_rate_card_project_idx",
+    ddl: "CREATE INDEX IF NOT EXISTS qs_labor_rate_card_project_idx ON qs_labor_rate_card (project_id)" },
+  { name: "qs_labor_rate_card_key_uniq",
+    ddl: "CREATE UNIQUE INDEX IF NOT EXISTS qs_labor_rate_card_key_uniq ON qs_labor_rate_card (project_id, craft, rate_type, effective_date)" },
+  { name: "qs_variations_project_idx",
+    ddl: "CREATE INDEX IF NOT EXISTS qs_variations_project_idx ON qs_variations (project_id)" },
+  { name: "qs_variations_project_var_ref_uniq",
+    ddl: "CREATE UNIQUE INDEX IF NOT EXISTS qs_variations_project_var_ref_uniq ON qs_variations (project_id, var_ref)" },
+  { name: "qs_variation_labor_variation_idx",
+    ddl: "CREATE INDEX IF NOT EXISTS qs_variation_labor_variation_idx ON qs_variation_labor (variation_id)" },
+  { name: "qs_variation_materials_variation_idx",
+    ddl: "CREATE INDEX IF NOT EXISTS qs_variation_materials_variation_idx ON qs_variation_materials (variation_id)" },
+  { name: "qs_variation_other_variation_idx",
+    ddl: "CREATE INDEX IF NOT EXISTS qs_variation_other_variation_idx ON qs_variation_other (variation_id)" },
+  // Architect-flagged: PCO-{varRef} collision risk. Enforce uniqueness so
+  // both manual change-log entries and VAR-derived PCOs share one namespace
+  // and our /approve upsert can deterministically resolve duplicates.
+  { name: "qs_change_log_project_change_ref_uniq",
+    ddl: "CREATE UNIQUE INDEX IF NOT EXISTS qs_change_log_project_change_ref_uniq ON qs_change_log (project_id, change_ref)" },
 ];
 
 export async function createIndexes(): Promise<void> {

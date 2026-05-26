@@ -25,6 +25,7 @@ import ALARADashboard from "@/pages/project/alara";
 import RiskRegister from "@/pages/project/risk";
 import PredictiveSignals from "@/pages/project/predictive-signals";
 import IssueLog from "@/pages/project/issue-log";
+import VariationsPage from "@/pages/project/variations";
 import SubmittalRegister from "@/pages/project/submittals";
 import RFILog from "@/pages/project/rfi-log";
 import RiskReport from "@/pages/project/risk-report";
@@ -150,6 +151,7 @@ function Router() {
         <Route path="/projects/:id/risk" component={RiskRegister} />
         <Route path="/projects/:id/predictive-signals" component={PredictiveSignals} />
         <Route path="/projects/:id/issue-log" component={IssueLog} />
+        <Route path="/projects/:id/variations" component={VariationsPage} />
         <Route path="/projects/:id/submittals" component={SubmittalRegister} />
         <Route path="/projects/:id/rfi-log" component={RFILog} />
         <Route path="/projects/:id/risk-report" component={RiskReport} />

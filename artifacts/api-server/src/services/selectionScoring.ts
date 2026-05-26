@@ -7,6 +7,8 @@
 //  honest in the UI ("the math is right here, not hidden in an LLM").
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { expandSynonyms } from "./synonyms.js";
+
 export interface QualLite {
   id: number;
   kind: "must" | "desired" | string;
@@ -53,7 +55,19 @@ export function evaluateMustGate(
     if (tokens.size === 0) continue; // no detector → don't fail the candidate
     let hit = false;
     for (const tok of tokens) {
-      if (candidateSet.has(tok)) { hit = true; break; }
+      // Synonym-aware membership: the candidate satisfies the Must if
+      // their tag set contains ANY equivalent surface form. Without
+      // this, a Must with signalPattern="evms" would fail a resume
+      // whose tags only contain "earned" / "value" / "management".
+      // The candidate-side tagger (scoutScoring.extractTags) also
+      // canonicalizes via the same table, so most hits resolve
+      // through plain Set.has — this loop is the safety net for
+      // operator-typed patterns that don't share a canonical with
+      // the candidate's vocabulary.
+      for (const variant of expandSynonyms(tok)) {
+        if (candidateSet.has(variant)) { hit = true; break; }
+      }
+      if (hit) break;
     }
     if (!hit) missing.push(q.id);
   }
@@ -206,7 +220,15 @@ export function computeDesiredPreview(
     const w = q.weight > 0 ? q.weight : 1;
     maxWeight += w;
     let hit = false;
-    for (const tok of tokens) { if (candidateSet.has(tok)) { hit = true; break; } }
+    // Synonym-aware: each operator-typed signal token also matches any
+    // of its equivalent surface forms in the candidate tag set. See
+    // evaluateMustGate above for the rationale.
+    for (const tok of tokens) {
+      for (const variant of expandSynonyms(tok)) {
+        if (candidateSet.has(variant)) { hit = true; break; }
+      }
+      if (hit) break;
+    }
     if (hit) { hitWeight += w; hits.push(q.id); } else { misses.push(q.id); }
   }
   const pct = maxWeight > 0 ? Math.round((hitWeight / maxWeight) * 100) : 0;

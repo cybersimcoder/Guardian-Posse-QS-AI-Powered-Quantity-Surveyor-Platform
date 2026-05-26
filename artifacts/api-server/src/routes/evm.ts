@@ -82,7 +82,7 @@ async function computeCdGateStatus(projectId: number): Promise<CdGateStatus> {
  * `cdGateBreached` flag on every approved change-log row so the UI can
  * highlight the offending PCOs.
  */
-async function reconcileCdGate(projectId: number, requestedBy: string | null) {
+export async function reconcileCdGate(projectId: number, requestedBy: string | null) {
   const status = await computeCdGateStatus(projectId);
 
   // Mark all approved PCOs with the current breach state

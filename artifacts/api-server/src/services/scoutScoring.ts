@@ -8,6 +8,8 @@
 //  human accept/reject feedback. No reinforcement learning, no LLMs.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { canonicalsForHaystack } from "./synonyms.js";
+
 export type WeightMap = Record<string, number>;
 export type FeedbackSignal = "accept" | "reject" | "skip" | "reply";
 
@@ -110,6 +112,21 @@ export function extractTags(brief: string, requirements?: string | null): string
     out.push(t);
     if (out.length >= TAG_MAX) break;
   }
+  // Synonym canonicalization. A brief that says "Earned Value Management
+  // System" and "Primavera P6" emits canonical tags `evms` / `p6` /
+  // `primavera`, so a candidate whose tags came from a literal `EVMS` or
+  // `P6` resume mention still matches via plain set intersection — and
+  // vice versa. We *append* (not replace) so the original tokens are
+  // preserved for ML/audit. Out can grow past TAG_MAX here; that's
+  // intentional — these are high-precision additions and the per-row
+  // cost downstream is still O(n).
+  for (const canon of canonicalsForHaystack(text)) {
+    if (canon.length < TAG_MIN_LEN) continue;
+    if (STOPWORDS.has(canon)) continue;
+    if (seen.has(canon)) continue;
+    seen.add(canon);
+    out.push(canon);
+  }
   return out;
 }
 
@@ -124,6 +141,14 @@ export function profileToTags(profile: {
   skills?: string[] | null;
   summary?: string | null;
   companyName?: string | null;
+  /** Optional extra free-text haystack (e.g. JSON.stringify(enrichmentRaw)
+   *  plus resume body, employment-history descriptions, certifications).
+   *  Used for synonym canonicalization so vocabulary buried in the body
+   *  of an Apollo enrichment payload or attached resume reaches the
+   *  tokenizer. Without this, `summary` is often a one-sentence blurb
+   *  and high-signal terms like "EVMS", "DOE O 413.3B", "Primavera P6"
+   *  never enter the candidate tag set. */
+  extraText?: string | null;
 }): string[] {
   const parts = [
     profile.title ?? "",
@@ -131,6 +156,7 @@ export function profileToTags(profile: {
     profile.summary ?? "",
     profile.companyName ?? "",
     (profile.skills ?? []).join(" "),
+    profile.extraText ?? "",
   ];
   return extractTags(parts.join(" "));
 }
