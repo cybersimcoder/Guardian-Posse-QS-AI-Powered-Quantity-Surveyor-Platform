@@ -32,6 +32,37 @@ Enforced at three layers:
 You can verify this with Wireshark / netstat / Process Monitor against
 a running instance — no DNS lookups, no TCP connects, no UDP.
 
+## 2a. Optional local-AI integration (NVIDIA Spark / Ollama)
+
+The toolkit can OPTIONALLY use a local large-language-model endpoint
+(default: Ollama on `127.0.0.1:11434`, or an NVIDIA DGX Spark reachable
+on the local network via `KOJIE_AI_ENDPOINT`) to generate narrative
+justifications inside individual calculators.
+
+This integration is **off unless an endpoint is detected** at app
+start, and even when on, has the following constraints:
+
+- **The browser side of the app never talks to the AI endpoint.** All
+  requests originate from the Electron main process (Node `http`
+  client) and are visible in `desktop/field-toolkit/src/ai.ts` —
+  ~150 lines, single file, no third-party deps.
+- The localhost lockdown (Section 2.3) is unchanged. The renderer
+  posts to `127.0.0.1:<random>/__ai/chat`; the main process forwards
+  to the configured AI endpoint and streams the response back.
+- Only ONE outbound endpoint is contactable per session — the one
+  resolved at boot. There is no model download, no telemetry, no
+  fallback to an internet host.
+- If you do not want this integration, do not deploy an Ollama
+  endpoint on the host or LAN; the toolkit will run in pure-offline
+  mode and display "AI offline" in its status badge.
+- The endpoint can be locked to localhost only by setting
+  `KOJIE_AI_ENDPOINT=http://127.0.0.1:11434` in the launch
+  environment, which disables LAN auto-discovery.
+
+You can verify the AI traffic path with Wireshark: localhost-only
+traffic on the toolkit's ephemeral port, plus (if configured) traffic
+to the single AI endpoint. Nothing else.
+
 ## 3. File system behavior
 - Installer writes to the user's chosen install directory (default
   `%LOCALAPPDATA%\Programs\Kojie Field Toolkit\`).

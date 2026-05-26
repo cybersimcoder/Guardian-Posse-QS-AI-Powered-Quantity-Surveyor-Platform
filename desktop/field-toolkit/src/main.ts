@@ -22,8 +22,21 @@ import { app, BrowserWindow, session, shell, Menu } from "electron";
 import path from "node:path";
 import http from "node:http";
 import fs from "node:fs";
+import { detectSpark, proxyChat, type SparkStatus } from "./ai";
 
 const isDev = !app.isPackaged;
+
+/**
+ * Cached Spark status. Probed once at boot and on demand via
+ * `/__ai/status?refresh=1`. We deliberately do NOT poll on a timer —
+ * polling generates background traffic that procurement audits flag.
+ */
+let sparkStatus: SparkStatus = {
+  available: false,
+  endpoint: null,
+  models: [],
+  detectedAt: 0,
+};
 
 /** Where the staged web bundles live. */
 function webRoot(): string {
@@ -108,9 +121,42 @@ function startLocalServer(): Promise<string> {
   return new Promise((resolve, reject) => {
     const root = webRoot();
 
-    const server = http.createServer((req, res) => {
+    const server = http.createServer(async (req, res) => {
       try {
-        const { fsPath, spaIndex } = resolveFsPath(root, req.url ?? "/");
+        const url = req.url ?? "/";
+
+        // ── AI proxy routes ────────────────────────────────────────
+        // Surfaced to the renderer as same-origin so the existing
+        // webRequest lockdown stays intact. All upstream traffic to
+        // Spark/Ollama originates here in the main process.
+        if (url.startsWith("/__ai/status")) {
+          if (url.includes("refresh=1") || sparkStatus.detectedAt === 0) {
+            sparkStatus = await detectSpark();
+          }
+          res.statusCode = 200;
+          res.setHeader("Content-Type", "application/json");
+          res.setHeader("Cache-Control", "no-store");
+          return res.end(JSON.stringify(sparkStatus));
+        }
+        if (url.startsWith("/__ai/chat") && req.method === "POST") {
+          if (!sparkStatus.available || !sparkStatus.endpoint) {
+            res.statusCode = 503;
+            res.setHeader("Content-Type", "application/json");
+            return res.end(JSON.stringify({ error: "Spark not available" }));
+          }
+          const chunks: Buffer[] = [];
+          req.on("data", (c: Buffer) => chunks.push(c));
+          req.on("end", () => {
+            proxyChat(sparkStatus.endpoint!, Buffer.concat(chunks), res);
+          });
+          req.on("error", (err) => {
+            console.error("[field-toolkit] chat request error:", err);
+            if (!res.headersSent) { res.statusCode = 400; res.end(); }
+          });
+          return;
+        }
+
+        const { fsPath, spaIndex } = resolveFsPath(root, url);
 
         if (!isUnderRoot(fsPath, root)) {
           res.statusCode = 403;
@@ -182,6 +228,17 @@ function lockDownNetwork(allowedOrigin: string): void {
 async function createWindow(): Promise<void> {
   const origin = await startLocalServer();
   lockDownNetwork(origin);
+
+  // Probe Spark at boot so the first /__ai/status call is instant.
+  // Fire-and-forget; failure leaves sparkStatus.available=false.
+  detectSpark().then((s) => {
+    sparkStatus = s;
+    if (s.available) {
+      console.log(`[field-toolkit] Spark detected at ${s.endpoint} (${s.models.length} models)`);
+    } else {
+      console.log("[field-toolkit] no local AI endpoint detected — running pure-offline");
+    }
+  }).catch(() => { /* already absorbed in detectSpark */ });
 
   const win = new BrowserWindow({
     width: 1400,

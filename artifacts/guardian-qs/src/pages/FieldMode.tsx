@@ -7,6 +7,7 @@ import {
   FIELD_MODE_COUNT,
   type FieldCategory,
 } from "@/lib/fieldModeCatalog";
+import { SparkStatusBadge } from "@/components/SparkStatusBadge";
 
 /**
  * Field Mode landing page.
@@ -60,6 +61,7 @@ export default function FieldMode() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <SparkStatusBadge />
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
         {/* ── Header ──────────────────────────────────────────────────── */}
         <header className="space-y-3">
