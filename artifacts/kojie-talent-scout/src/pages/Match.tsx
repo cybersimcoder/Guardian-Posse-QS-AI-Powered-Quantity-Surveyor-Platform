@@ -3,13 +3,14 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { KojieLogo } from "@/components/Logo";
 import SiteMeta from "@/components/SiteMeta";
-import { Upload, ArrowRight, CheckCircle2, AlertCircle, Loader2, Briefcase, RefreshCw, ExternalLink, Send, ShieldAlert } from "lucide-react";
+import { Upload, ArrowRight, CheckCircle2, AlertCircle, Loader2, Briefcase, RefreshCw, ExternalLink, Send, ShieldAlert, Zap, Clock } from "lucide-react";
 import {
   getMyResume,
   uploadMyResume,
   matchMyResume,
   matchMyResumeJobs,
   submitMyResumeForJob,
+  applyMyResumeToScout,
   type UserResume,
   type ResumeMatchResponse,
   type ResumeScoutMatch,
@@ -498,12 +499,39 @@ function JobBoardRow({ rank, job }: { rank: number; job: JobBoardMatch }) {
 
 function MatchRow({ rank, match }: { rank: number; match: ResumeScoutMatch }) {
   const [open, setOpen] = useState(false);
+  // Apply flow phases — mirrors JobBoardRow so the UX feels consistent
+  // between in-house scouts and external job-board postings.
+  //   idle → confirming → submitting → submitted | error
+  // confirming is where the "fast-track me" toggle + urgency copy lives.
+  const [phase, setPhase] = useState<"idle" | "confirming" | "submitting" | "submitted" | "error">("idle");
+  const [fastTrack, setFastTrack] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
   const denom = match.tags.length || 1;
   // Color band — green ≥ 50, amber 25-49, slate < 25. Demo-safe (no inline jsx confusion).
   const band =
     match.fit.score >= 50 ? "text-green-500 border-green-500/40 bg-green-500/10" :
     match.fit.score >= 25 ? "text-amber-400 border-amber-400/40 bg-amber-400/10" :
     "text-muted-foreground border-border bg-muted";
+
+  async function doApply() {
+    setPhase("submitting");
+    setMsg(null);
+    try {
+      const r = await applyMyResumeToScout(match.scoutId, { interested: fastTrack });
+      setPhase("submitted");
+      setMsg(r.alreadyApplied
+        ? (fastTrack
+            ? "Updated — fast-track flag set on this scout. Visible to the recruiter on next review."
+            : "You already applied to this scout. Your file is up to date.")
+        : (fastTrack
+            ? "Applied with fast-track. Your flag is visible to the recruiter on this scout."
+            : "Applied. Your resume is on this scout's pipeline."));
+    } catch (err: any) {
+      setPhase("error");
+      setMsg(err?.message ?? String(err));
+    }
+  }
 
   return (
     <div className="glass-panel rounded-lg border border-border overflow-hidden" data-testid={`match-row-${rank}`}>
@@ -557,6 +585,102 @@ function MatchRow({ rank, match }: { rank: number; match: ResumeScoutMatch }) {
               </div>
             </div>
           )}
+
+          {/* Apply CTA — quick-qualify flow. No text required: the optional
+              "fast-track me" toggle lets a candidate signal high interest
+              with one tap, even when their fit score isn't 100%. The
+              urgency framing in `confirming` is honest — no fabricated
+              queue position, just a real review-cadence cue. */}
+          <div className="pt-2 border-t border-border/60">
+            {phase === "idle" && (
+              <div className="flex items-center gap-3 flex-wrap">
+                <div className="flex items-center gap-1.5 text-xs text-amber-300">
+                  <Clock className="w-3.5 h-3.5" />
+                  One click — no form, no cover letter
+                </div>
+                <div className="flex-1" />
+                <Button
+                  size="sm"
+                  onClick={() => setPhase("confirming")}
+                  data-testid={`match-apply-${rank}`}
+                >
+                  <Send className="w-3.5 h-3.5 mr-1.5" />
+                  Apply with my resume
+                </Button>
+              </div>
+            )}
+
+            {phase === "confirming" && (
+              <div className="space-y-3" data-testid={`match-confirm-${rank}`}>
+                <div className="rounded-md border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-amber-200">
+                  <div className="flex items-start gap-2">
+                    <Zap className="w-4 h-4 mt-0.5 shrink-0" />
+                    <div>
+                      <div className="font-medium mb-0.5">One tap to land in this scout's pipeline.</div>
+                      <div>Your resume attaches directly to this scout — no application form, no cover letter. Apply once; you can update your interest later.</div>
+                    </div>
+                  </div>
+                </div>
+
+                <label
+                  className={`flex items-start gap-3 rounded-md border p-3 cursor-pointer transition-colors ${
+                    fastTrack
+                      ? "border-primary/60 bg-primary/10"
+                      : "border-border hover:border-primary/40 hover:bg-muted/40"
+                  }`}
+                  data-testid={`match-fasttrack-toggle-${rank}`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={fastTrack}
+                    onChange={(e) => setFastTrack(e.target.checked)}
+                    className="mt-0.5 accent-primary"
+                  />
+                  <div className="flex-1">
+                    <div className="text-sm font-medium flex items-center gap-1.5">
+                      <Zap className={`w-3.5 h-3.5 ${fastTrack ? "text-primary" : "text-muted-foreground"}`} />
+                      I'm a strong fit — fast-track me
+                    </div>
+                    <div className="text-xs text-muted-foreground mt-0.5">
+                      Sets a "fast-track" flag on your application that the recruiter sees alongside your resume. A signal you'll move quickly — not a guarantee of priority.
+                    </div>
+                  </div>
+                </label>
+
+                <div className="flex items-center gap-2 justify-end">
+                  <Button size="sm" variant="outline" onClick={() => { setPhase("idle"); setFastTrack(false); }}>
+                    Cancel
+                  </Button>
+                  <Button size="sm" onClick={doApply} data-testid={`match-apply-confirm-${rank}`}>
+                    <Send className="w-3.5 h-3.5 mr-1.5" />
+                    {fastTrack ? "Send fast-tracked" : "Send application"}
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {phase === "submitting" && (
+              <div className="text-xs text-muted-foreground flex items-center" data-testid={`match-submitting-${rank}`}>
+                <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
+                Sending your resume…
+              </div>
+            )}
+
+            {phase === "submitted" && (
+              <div className="text-xs text-green-400 flex items-start gap-1.5" data-testid={`match-submitted-${rank}`}>
+                <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                <span>{msg}</span>
+              </div>
+            )}
+
+            {phase === "error" && (
+              <div className="text-xs text-destructive flex items-center gap-2" data-testid={`match-apply-error-${rank}`}>
+                <AlertCircle className="w-3.5 h-3.5" />
+                <span>{msg}</span>
+                <Button size="sm" variant="outline" onClick={() => setPhase("confirming")}>Retry</Button>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

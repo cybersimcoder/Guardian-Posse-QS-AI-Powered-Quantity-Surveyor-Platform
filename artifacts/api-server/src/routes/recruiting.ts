@@ -2971,6 +2971,20 @@ function computeFit(parsed: ParsedResume, scoutTags: string[]): { score: number;
 // Re-deriving title tags at query time heals those rows automatically
 // without a migration. Dedup preserves insertion order so the stored
 // (operator-curated) tags rank first in the breakdown UI.
+// Heal-on-read helper for stored resume rows that were parsed BEFORE the
+// extractAndParseResume empty-parse fallback shipped. Without this, every
+// resume uploaded during the regression window keeps scoring 0% forever
+// (the parsed jsonb on disk has skills=[] experience=[]). This rebuilds
+// skills from extractedText on the fly — no DB writes, no migration.
+function enrichParsedIfEmpty(parsed: ParsedResume, extractedText: string | null | undefined): ParsedResume {
+  if (parsed.skills.length > 0 || parsed.experience.length > 0) return parsed;
+  const text = (extractedText ?? "").trim();
+  if (text.length < 40) return parsed;
+  const derived = extractTags(text).slice(0, 30);
+  if (derived.length === 0) return parsed;
+  return { ...parsed, skills: derived };
+}
+
 function effectiveScoutTags(scout: any): string[] {
   const stored = Array.isArray(scout?.tagsJson) ? (scout.tagsJson as string[]) : [];
   const fromTitle = extractTags(
@@ -3107,6 +3121,17 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
     // so we derive a fallback when the LLM/heuristic both missed: prefer email
     // local-part, else the bare filename. We use case-insensitive email match,
     // mirroring the dedup logic in POST /recruiting/contacts.
+    //
+    // ALWAYS produce a non-null contactId for recruiter-side uploads.
+    // recruiting_resumes uses contact_id IS NULL as the discriminator for
+    // candidate self-applications (see /me/resume/apply below) so that the
+    // partial unique index recruiting_resumes_self_apply_unique can enforce
+    // one self-application per (owner, scout). If recruiter uploads were
+    // allowed to leave contact_id NULL, they would collide with the
+    // self-application invariant. When the resume has no parseable email,
+    // we synthesize a placeholder contact (email = NULL, source =
+    // "resume_upload_no_email") so the recruiter still gets a pipeline row
+    // they can later attach an email to.
     let contactId: number | null = null;
     if (parsed.email) {
       const emailLc = parsed.email.toLowerCase();
@@ -3157,6 +3182,33 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
         }).returning({ id: recruitingContactsTable.id });
         contactId = ins?.id ?? null;
       }
+    } else {
+      // No email parseable from resume — synthesize a placeholder contact so
+      // contact_id remains non-null for recruiter uploads. Without this, this
+      // row would be indistinguishable from a candidate self-application and
+      // would collide with the partial unique index on (owner_key, scout_id)
+      // WHERE contact_id IS NULL.
+      const composed = [parsed.firstName, parsed.lastName].filter(Boolean).join(" ").trim();
+      const fullNameForInsert =
+        parsed.fullName
+        || composed
+        || filename.replace(/\.[^.]+$/, "")
+        || "Unnamed candidate";
+      const [ins] = await db.insert(recruitingContactsTable).values({
+        ownerEmail: owner,
+        email: null,
+        fullName: fullNameForInsert,
+        firstName: parsed.firstName,
+        lastName: parsed.lastName,
+        title: parsed.currentTitle,
+        companyName: parsed.currentCompany,
+        phone: parsed.phone,
+        linkedinUrl: parsed.linkedinUrl,
+        location: parsed.location,
+        source: "resume_upload_no_email",
+        enrichmentRaw: { resume: { uploadedAt: new Date().toISOString(), skills: parsed.skills, totalYears: parsed.totalYears, scoutId } },
+      }).returning({ id: recruitingContactsTable.id });
+      contactId = ins?.id ?? null;
     }
 
     // 5. Outbound draft
@@ -3345,6 +3397,30 @@ async function extractAndParseResume(
     const firstLine = capped.split("\n").map((s) => s.trim()).find(Boolean);
     if (firstLine && firstLine.length < 80 && !firstLine.includes("@")) parsed.fullName = firstLine;
   }
+  // Heal markdown / decoration noise that bleeds into the first non-blank
+  // line ("# Marcus T. Halloran", "**John Smith**", "==John==", etc.) —
+  // without this, scoring downstream uses the literal "# Marcus..." which
+  // matches nothing and the candidate sees a broken-looking name in the UI.
+  if (parsed.fullName) {
+    parsed.fullName = parsed.fullName
+      .replace(/^[#*_=>\-\s]+/, "")
+      .replace(/[*_=]+$/, "")
+      .trim() || null;
+  }
+  // Empty-parse fallback — the LLM occasionally returns near-empty JSON
+  // (no skills, no experience), which made computeFit produce 0% against
+  // every scout (the "Travis-Taylor 0%" bug). When both signal lists are
+  // empty, derive a skill set from the raw extracted text using the same
+  // deterministic extractTags() the scout-side uses — guarantees the
+  // haystack has SOMETHING to match against and keeps the two sides of
+  // the bidirectional scorer on a shared vocabulary.
+  if (parsed.skills.length === 0 && parsed.experience.length === 0) {
+    const derived = extractTags(capped).slice(0, 30);
+    if (derived.length > 0) {
+      parsed.skills = derived;
+      console.warn(`[recruiting] resume LLM parse returned no skills/experience; derived ${derived.length} skills from text fallback.`);
+    }
+  }
   return { extracted: capped, parsed };
 }
 
@@ -3467,9 +3543,16 @@ router.post("/recruiting/me/resume/apply/:scoutId", async (req, res) => {
       .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1);
     if (!stored) return res.status(404).json({ error: "no_primary_resume", detail: "Upload your resume first." });
 
-    const parsed = normParsed(stored.parsed);
+    const parsed = enrichParsedIfEmpty(normParsed(stored.parsed), stored.extractedText);
     const tags = effectiveScoutTags(scout);
     const fit = computeFit(parsed, tags);
+
+    // "Quick-qualify" interest flag — the candidate can fast-track themselves
+    // without typing a cover letter. We persist it on outboundDraft (jsonb,
+    // no migration needed) so the recruiter UI can surface a "HIGH INTEREST"
+    // banner on the per-scout intel card. Honest urgency: no fabricated
+    // queue position, just an explicit signal from the candidate.
+    const interested = req.body?.interested === true;
 
     // Outbound draft (same shape as per-scout upload).
     let outboundDraft: { email?: { subject: string; body: string }; callOpener?: string } | null = null;
@@ -3511,21 +3594,88 @@ router.post("/recruiting/me/resume/apply/:scoutId", async (req, res) => {
         if (emailObj || callOpener) outboundDraft = { email: emailObj, callOpener };
       }
     }
+    if (interested) {
+      outboundDraft = {
+        ...(outboundDraft ?? {}),
+        candidateInterest: { fastTrack: true, at: new Date().toISOString() },
+      } as any;
+    }
 
-    const [row] = await db.insert(recruitingResumesTable).values({
-      ownerKey: owner,
-      scoutId,
-      contactId: null,
-      filename: stored.filename,
-      mimeType: stored.mimeType,
-      extractedText: stored.extractedText,
-      parsed: parsed as any,
-      fitScore: fit.score,
-      fitBreakdown: { matched: fit.matched, missing: fit.missing, extra: fit.extra } as any,
-      outboundDraft: outboundDraft as any,
-    }).returning();
+    // Idempotency + race-safety (architect rounds 1-3). Approach:
+    //   (1) Discriminator: is_self_apply=TRUE marks rows written by this
+    //       route. Recruiter-side /scouts/:id/resume writes is_self_apply=
+    //       FALSE (the column default), so its multi-candidate uploads per
+    //       scout cannot collide with the self-application invariant.
+    //   (2) DB invariant: a partial unique index on (owner_key, scout_id)
+    //       WHERE is_self_apply enforces exactly one self-apply per
+    //       (owner, scout). See createIndexes.ts.
+    //   (3) Cheap contention serializer: a transaction-scoped
+    //       pg_advisory_xact_lock(hashtext(owner), scoutId) so parallel
+    //       first-applies don't have to race at the index level. Both
+    //       layers are present for defense-in-depth — if either is removed
+    //       the other still keeps the invariant.
+    //   (4) NEVER-DEMOTE: prior candidateInterest.fastTrack is preserved
+    //       across update when this call has interested=false, so an
+    //       un-checked re-apply cannot silently clear a fast-track flag.
+    const { row, alreadyApplied } = await db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${owner}), ${scoutId}::int)`);
+
+      const [prev] = await tx.select({
+        id: recruitingResumesTable.id,
+        outboundDraft: recruitingResumesTable.outboundDraft,
+      })
+        .from(recruitingResumesTable)
+        .where(and(
+          eq(recruitingResumesTable.ownerKey, owner),
+          eq(recruitingResumesTable.scoutId, scoutId),
+          eq(recruitingResumesTable.isSelfApply, true),
+        ))
+        .orderBy(desc(recruitingResumesTable.createdAt))
+        .limit(1);
+
+      let finalDraft = outboundDraft;
+      if (prev && !interested) {
+        const prior = (prev.outboundDraft as any)?.candidateInterest;
+        if (prior && prior.fastTrack) {
+          finalDraft = { ...(finalDraft ?? {}), candidateInterest: prior } as any;
+        }
+      }
+
+      if (prev) {
+        const [updated] = await tx.update(recruitingResumesTable)
+          .set({
+            filename: stored.filename,
+            mimeType: stored.mimeType,
+            extractedText: stored.extractedText,
+            parsed: parsed as any,
+            fitScore: fit.score,
+            fitBreakdown: { matched: fit.matched, missing: fit.missing, extra: fit.extra } as any,
+            outboundDraft: finalDraft as any,
+            updatedAt: new Date(),
+          })
+          .where(eq(recruitingResumesTable.id, prev.id))
+          .returning();
+        return { row: updated, alreadyApplied: true };
+      }
+
+      const [inserted] = await tx.insert(recruitingResumesTable).values({
+        ownerKey: owner,
+        scoutId,
+        contactId: null,
+        isSelfApply: true,
+        filename: stored.filename,
+        mimeType: stored.mimeType,
+        extractedText: stored.extractedText,
+        parsed: parsed as any,
+        fitScore: fit.score,
+        fitBreakdown: { matched: fit.matched, missing: fit.missing, extra: fit.extra } as any,
+        outboundDraft: finalDraft as any,
+      }).returning();
+      return { row: inserted, alreadyApplied: false };
+    });
 
     return res.json({
+      alreadyApplied,
       resume: {
         id: row.id,
         scoutId: row.scoutId,
@@ -3567,7 +3717,7 @@ router.post("/recruiting/me/resume/match-scouts", async (req, res) => {
       .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1);
     if (!stored) return res.status(404).json({ error: "no_primary_resume", detail: "Upload your resume first via POST /recruiting/me/resume." });
 
-    const parsed = normParsed(stored.parsed);
+    const parsed = enrichParsedIfEmpty(normParsed(stored.parsed), stored.extractedText);
 
     // Visible scouts: shared catalog + (if authenticated) any org scouts the
     // owner is a member of. Guests get shared only.

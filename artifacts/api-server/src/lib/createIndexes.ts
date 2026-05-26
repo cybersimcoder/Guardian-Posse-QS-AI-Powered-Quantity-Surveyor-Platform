@@ -261,6 +261,52 @@ const INDEXES: { name: string; ddl: string }[] = [
   // or a slower send could overwrite a more-advanced stage written by a
   // faster one (read-then-write race).
   { name: "recruiting_pipeline_contact_unique", ddl: "CREATE UNIQUE INDEX IF NOT EXISTS recruiting_pipeline_contact_unique ON recruiting_pipeline (contact_id)" },
+  // Candidate self-application invariant (architect fix #2, round 3):
+  // Use an explicit boolean discriminator column `is_self_apply` instead of
+  // `contact_id IS NULL`. Why the switch: a previous attempt relied on NULL
+  // contact_id as the discriminator, which forced a recurring backfill that
+  // would clobber live self-apply rows on every restart (architect's round-3
+  // blocker). With an explicit column, the unique index has a stable
+  // predicate and no recurring data mutation is required.
+  //
+  // Migration order (all IF NOT EXISTS / idempotent):
+  //   1. Add `is_self_apply BOOLEAN NOT NULL DEFAULT FALSE` column.
+  //      Legacy rows default to FALSE so they are recruiter-side records.
+  //   2. One-shot repair: any row whose contact was created by the prior
+  //      (now-removed) NULL-contact backfill — source='resume_upload_backfill'
+  //      — is in fact a candidate self-application that got mis-attributed.
+  //      Re-mark it is_self_apply=TRUE and null its contact_id so it is
+  //      restored to its original self-apply shape. Idempotent: only flips
+  //      rows that still satisfy the legacy-source predicate.
+  //   3. Drop the old WHERE-contact_id-IS-NULL unique index if present.
+  //   4. Create the new partial unique index on (owner_key, scout_id)
+  //      WHERE is_self_apply. This is the DB-enforced one-self-apply-per-
+  //      (owner, scout) invariant that pairs with the transaction-scoped
+  //      pg_advisory_xact_lock in /me/resume/apply for defense-in-depth.
+  { name: "recruiting_resumes_is_self_apply_col", ddl: "ALTER TABLE recruiting_resumes ADD COLUMN IF NOT EXISTS is_self_apply BOOLEAN NOT NULL DEFAULT FALSE" },
+  { name: "recruiting_resumes_repair_misattributed_selfapply", ddl: `
+    UPDATE recruiting_resumes r
+    SET is_self_apply = TRUE,
+        contact_id = NULL,
+        updated_at = NOW()
+    FROM recruiting_contacts c
+    WHERE r.contact_id = c.id
+      AND c.source = 'resume_upload_backfill'
+      AND r.is_self_apply = FALSE
+  ` },
+  // Second repair: any row still carrying contact_id IS NULL is necessarily
+  // a self-application. The recruiter route (/scouts/:id/resume) now always
+  // assigns a contact_id (synthesizing a placeholder when no email is
+  // parseable), so going forward NULL contact_id ⇔ self-apply. This catches
+  // legacy self-apply rows that escaped the buggy backfill window (e.g.
+  // rows inserted between the backfill's two runs). Idempotent.
+  { name: "recruiting_resumes_repair_null_contact_selfapply", ddl: `
+    UPDATE recruiting_resumes
+    SET is_self_apply = TRUE, updated_at = NOW()
+    WHERE contact_id IS NULL AND is_self_apply = FALSE
+  ` },
+  { name: "recruiting_resumes_self_apply_unique_drop_old", ddl: "DROP INDEX IF EXISTS recruiting_resumes_self_apply_unique" },
+  { name: "recruiting_resumes_is_self_apply_unique", ddl: "CREATE UNIQUE INDEX IF NOT EXISTS recruiting_resumes_is_self_apply_unique ON recruiting_resumes (owner_key, scout_id) WHERE is_self_apply" },
   // ExPerT Selection Layer (Tasks C, D, F.9-10, H).
   // Performance Description blob on sequence + four new normalized tables
   // (accomplishments, qualifications, interview questions, interview sessions

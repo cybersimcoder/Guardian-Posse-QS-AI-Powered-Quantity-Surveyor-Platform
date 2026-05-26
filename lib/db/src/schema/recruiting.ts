@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, timestamp, jsonb, uniqueIndex, index, customType } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, timestamp, jsonb, boolean, uniqueIndex, index, customType } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -191,6 +191,16 @@ export const recruitingResumesTable = pgTable("recruiting_resumes", {
   fitScore: integer("fit_score"),                        // 0..100 vs scout.tagsJson
   fitBreakdown: jsonb("fit_breakdown"),                  // {matched:[], missing:[], extra:[]}
   outboundDraft: jsonb("outbound_draft"),                // { email:{subject,body}, callOpener }
+  // Discriminator for candidate-side self-applications written by
+  // /recruiting/me/resume/apply/:scoutId (TRUE) vs recruiter-side
+  // candidate uploads written by /recruiting/scouts/:id/resume (FALSE).
+  // Backed by a partial unique index (owner_key, scout_id) WHERE
+  // is_self_apply, which is the DB-enforced one-self-application-per-
+  // (owner, scout) invariant. Using a dedicated column rather than
+  // `contact_id IS NULL` because contact_id legitimately overlaps in
+  // legacy data and because backfill heuristics over IS NULL would
+  // mutate live self-apply rows on each restart.
+  isSelfApply: boolean("is_self_apply").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 }, (t) => ({

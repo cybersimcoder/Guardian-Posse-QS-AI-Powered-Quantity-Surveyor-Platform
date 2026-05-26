@@ -72,7 +72,11 @@ export interface ResumeRecord {
   fitScore: number | null;
   fitBreakdown: { matched: string[]; missing: string[]; extra: string[] } | null;
   parsed: ParsedResume | null;
-  outboundDraft: { email?: { subject: string; body: string }; callOpener?: string } | null;
+  outboundDraft: {
+    email?: { subject: string; body: string };
+    callOpener?: string;
+    candidateInterest?: { fastTrack?: boolean; at?: string };
+  } | null;
   createdAt: string;
 }
 
@@ -139,8 +143,14 @@ export async function deleteMyResume(): Promise<{ ok: boolean }> {
   return jsonFetch("recruiting/me/resume", { method: "DELETE" });
 }
 
-export async function applyMyResumeToScout(scoutId: number): Promise<{ resume: ResumeRecord }> {
-  return jsonFetch(`recruiting/me/resume/apply/${scoutId}`, { method: "POST" });
+export async function applyMyResumeToScout(
+  scoutId: number,
+  opts: { interested?: boolean } = {},
+): Promise<{ resume: ResumeRecord; alreadyApplied?: boolean }> {
+  return jsonFetch(`recruiting/me/resume/apply/${scoutId}`, {
+    method: "POST",
+    body: JSON.stringify({ interested: opts.interested === true }),
+  });
 }
 
 // Reverse-match: score the caller's stored primary resume against every

@@ -1507,6 +1507,18 @@ function ResumeDetail({ resume, roleTitle }: { resume: ResumeRecord; roleTitle: 
       {/* Outbound */}
       <div className="md:col-span-1 rounded-md border bg-background p-3 text-xs space-y-2">
         <div className="font-semibold text-foreground">Outbound draft <span className="text-muted-foreground font-normal">for {roleTitle}</span></div>
+        {resume.outboundDraft?.candidateInterest?.fastTrack && (
+          <div className="rounded-md border border-amber-400/40 bg-amber-50 dark:bg-amber-400/10 p-2 text-[11px] text-amber-900 dark:text-amber-200">
+            <div className="font-semibold">⚡ Candidate-initiated apply · fast-track requested</div>
+            <div className="opacity-80">
+              This candidate self-applied to this scout
+              {resume.outboundDraft.candidateInterest.at && (
+                <> on {new Date(resume.outboundDraft.candidateInterest.at).toLocaleDateString()}</>
+              )}
+              {" "}and tagged themselves available to talk this week.
+            </div>
+          </div>
+        )}
         {!resume.outboundDraft && <div className="text-muted-foreground">No draft generated. (Gemini may be unavailable.)</div>}
         {resume.outboundDraft?.email && (
           <div className="space-y-1">
