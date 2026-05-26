@@ -2691,10 +2691,13 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
     // Gemini synthesize() for the grounding boost.
     //
     // Env MOOD_BOARD_BDM_PROVIDER picks between "grok-fast" (default,
-    // cheap), "openai", "copilot" (opted in despite ToS warning), or
-    // "gemini" to revert to the legacy synthesize() path.
+    // cheap), "openai", or "gemini" to revert to the legacy synthesize()
+    // path. (A "copilot" option existed briefly but was removed: GitHub
+    // rejects PAT-based auth at /copilot_internal/v2/token, and the only
+    // workable path requires OAuth tokens issued to VS Code's client_id,
+    // which we can't legitimately use server-side.)
     const bdmProviderEnv = (process.env.MOOD_BOARD_BDM_PROVIDER ?? "grok-fast").trim().toLowerCase();
-    const bdmViaAiClient = bdmProviderEnv === "grok-fast" || bdmProviderEnv === "openai" || bdmProviderEnv === "copilot";
+    const bdmViaAiClient = bdmProviderEnv === "grok-fast" || bdmProviderEnv === "openai";
 
     const summaryP = synthesize(summaryQuery, { temperature: 0.4, maxOutputTokens: 2500 });
     const bdmP = bdmViaAiClient
@@ -2706,7 +2709,7 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
                 { role: "user",   content: bdmQuery },
               ],
               {
-                provider: bdmProviderEnv as "grok-fast" | "openai" | "copilot",
+                provider: bdmProviderEnv as "grok-fast" | "openai",
                 pinProvider: true,
                 temperature: 0.55,
                 maxTokens: 700,
