@@ -45,19 +45,41 @@ function findXlsx(): string | null {
   return null;
 }
 
-// Expected minimum row count for a successful ingest of the bundled
-// rate-schedule (currently 553 unique titles). If the table has fewer than
-// this — e.g. a prior partial/interrupted ingest — we reingest rather than
-// locking in incomplete data forever.
-const EXPECTED_MIN_ROWS = 500;
+// Health gate: a successful ingest of the bundled LANL rate schedule
+// currently yields ~706 unique titles (553 priced + 153 non-priced).
+// Keep this threshold above the old broken-extractor result (553) so a
+// future regression that re-introduces Zone-B mislabelling can't slip
+// past this guard silently. If the table has fewer rows than this — e.g.
+// a prior partial/interrupted ingest — we reingest rather than locking
+// in incomplete data forever.
+const EXPECTED_MIN_ROWS = 650;
 
-const TITLE_KEY = "T";
-const DESC_KEY = "Exhibit A-1 Rate Schedule 3/9/21";
+// The LANL Positions xlsx has two layout zones we must handle:
+//
+//   Zone A — priced positions (rows ~3..N): col 1 is the role title
+//     (e.g. "Access Control Escort 1"), col 2 is the full description,
+//     col 5 is the SCA service type label, and cols 15..20 hold the
+//     hourly rates by contract year.
+//
+//   Zone B — non-priced descriptive positions (later rows): col 0
+//     holds the role title (e.g. "Accountant 4") and col 1 holds the
+//     description (often beginning with "Summary\n…"). No rates.
+//
+// Col 0 in priced rows is sometimes overlaid with instruction text
+// ("In the cell below, state, Yes or No…") or bare "Yes"/"No" answers,
+// so we cannot blindly prefer col 0. The picker below promotes col 0
+// only when it looks like a real short role title and col 1 looks
+// like a long description block.
+const TITLE_COL = 1;       // Zone A title column ("Title (LANL)")
+const DESC_COL  = 2;       // Zone A description column
+const ALT_TITLE_COL = 0;   // Zone B title column (data only)
+const ALT_DESC_COL  = 1;   // Zone B description column
 
 // Skip rate-schedule meta / header rows that aren't actual JDs.
 const SKIP_TITLES = new Set([
   "Title (LANL)",
   "Title",
+  "Description (LANL)",
 ]);
 const SKIP_PATTERNS: RegExp[] = [
   /^title$/i,
@@ -65,12 +87,77 @@ const SKIP_PATTERNS: RegExp[] = [
   /^total$/i,
   /^subtotal$/i,
   /^enter/i,
+  /^offerors\s+may/i,
+  /^in\s+the\s+cell/i,
+  /^instructions/i,
 ];
 
 function isSkippable(title: string): boolean {
   if (SKIP_TITLES.has(title)) return true;
   for (const re of SKIP_PATTERNS) if (re.test(title)) return true;
   return false;
+}
+
+// A "real" role title is short, non-empty, not bare Yes/No, not a
+// single sentinel character (the workbook's row-0 header literally
+// has "T" in the title column), and not boilerplate. Anything longer
+// than 120 chars is almost certainly a description block bleeding
+// into the title column.
+function looksLikeTitle(s: string): boolean {
+  if (!s) return false;
+  if (s.length < 3) return false;
+  if (isSkippable(s)) return false;
+  if (/^(yes|no)$/i.test(s)) return false;
+  if (s.length > 120) return false;
+  return true;
+}
+
+// Strip the "Summary\n" / "Summary\r\n" header artifact that LANL
+// pasted into many descriptions, but leave legitimate role words like
+// "Summary Analyst" alone (those never end with a newline).
+function cleanDescription(s: string): string {
+  return s.replace(/^summary\s*\r?\n+/i, "").trim();
+}
+
+/**
+ * Pick (title, description) from a raw row, deciding which layout
+ * zone it belongs to. Returns null when the row is a group header or
+ * an instruction row that should be skipped entirely.
+ */
+function pickTitleAndDesc(
+  row: unknown[],
+): { title: string; description: string } | null {
+  const c0 = String(row[ALT_TITLE_COL] ?? "").trim();
+  const c1 = String(row[TITLE_COL] ?? "").trim();
+  const c2 = String(row[DESC_COL] ?? "").trim();
+  const altDesc = String(row[ALT_DESC_COL] ?? "").trim();
+
+  // Zone A: Title is in col 1 with a real description in col 2.
+  // Prefer this whenever the col-2 description is present, because
+  // priced rows always populate col 2 and their col 0 is junk.
+  if (looksLikeTitle(c1) && c2.length > 0) {
+    return { title: c1, description: cleanDescription(c2) };
+  }
+
+  // Zone B: title in col 0, description (often "Summary\n…") in col 1.
+  // We require c0 to be a believable title and c1 to be substantive
+  // (>20 chars) to avoid promoting noisy or header-only rows.
+  if (looksLikeTitle(c0) && altDesc.length > 20 && !looksLikeTitle(altDesc)) {
+    return { title: c0, description: cleanDescription(altDesc) };
+  }
+
+  // Zone A fallback: a priced row where col 2 is empty but col 1 has
+  // a clean title (rare; keep the title even without a description).
+  if (looksLikeTitle(c1) && !c2 && !altDesc) {
+    return { title: c1, description: "" };
+  }
+
+  // Zone B fallback: title-only row in col 0 with no description.
+  if (looksLikeTitle(c0) && !altDesc) {
+    return { title: c0, description: "" };
+  }
+
+  return null;
 }
 
 export interface IngestResult {
@@ -108,15 +195,24 @@ export async function ingestJdKnowledge(opts: { force?: boolean } = {}): Promise
 
   const wb = XLSX.read(fs.readFileSync(xlsxPath), { type: "buffer" });
   const sheet = wb.Sheets[wb.SheetNames[0]];
-  const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: "" });
+  // Read as positional arrays so we can address the two layout zones
+  // by column index (the workbook's first-row headers are noisy and
+  // do not uniquely identify the title vs description columns).
+  const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
+    defval: "",
+    header: 1,
+  });
 
   const byTitle = new Map<string, string>();
   for (const r of rows) {
-    const title = String(r[TITLE_KEY] ?? "").trim();
-    if (!title || isSkippable(title)) continue;
-    const desc = String(r[DESC_KEY] ?? "").trim();
-    if (!byTitle.has(title) || desc.length > (byTitle.get(title) ?? "").length) {
-      byTitle.set(title, desc);
+    const picked = pickTitleAndDesc(r);
+    if (!picked) continue;
+    const { title, description } = picked;
+    // Keep the longest description we've seen for any given title so
+    // re-runs converge on the most informative copy.
+    const prev = byTitle.get(title);
+    if (prev === undefined || description.length > prev.length) {
+      byTitle.set(title, description);
     }
   }
 
