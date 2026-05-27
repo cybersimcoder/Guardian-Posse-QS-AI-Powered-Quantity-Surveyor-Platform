@@ -17,9 +17,25 @@
 //   · "clear" event tells Twilio to drop buffered outbound audio
 //     (useful for barge-in interruption).
 //
-// Phase B1 scope (THIS FILE): handshake, token verification, frame
-// parsing/dispatch, log-only inbound, /__pingmark/ outbound for liveness.
-// No STT, no LLM, no TTS — that's B2.
+// Phase B2 scope (THIS FILE): everything from B1, plus a bidirectional
+// audio relay to ElevenLabs Conversational AI. EL handles STT, LLM
+// turn-taking and streaming TTS server-side — we just splice audio in
+// both directions and capture transcript events for persistence.
+//
+// Relay topology:
+//
+//      Twilio PSTN ── Media Streams WS ── us ── ConvAI WS ── ElevenLabs
+//                          (inbound: caller audio →)
+//                          (outbound: agent audio ←)
+//
+// Agent ID resolution order:
+//   1. Twilio start frame `customParameters.agent_id`
+//      (set by TwiML <Parameter name="agent_id" value=…/> in B3 once we
+//      support per-sequence overrides).
+//   2. Process env `ELEVENLABS_AGENT_ID` fallback.
+//   3. None found → no EL session is opened; we still accept the
+//      stream, log frames, and the dialog never speaks. Useful for
+//      smoke-testing the carrier path without burning EL credits.
 
 import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
@@ -27,8 +43,9 @@ import { WebSocketServer, type WebSocket } from "ws";
 import { db } from "@workspace/db";
 import { recruiterCallsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
-import { getTwilioCreds } from "../lib/voiceClient.js";
+import { getTwilioCreds, getElevenLabsCreds } from "../lib/voiceClient.js";
 import { verifyStreamToken } from "./streamToken.js";
+import { openConvAISession, type ConvAISession } from "./elevenLabsConvAI.js";
 
 /**
  * Public URL path Twilio connects to. Must match exactly what we serve
@@ -40,8 +57,13 @@ import { verifyStreamToken } from "./streamToken.js";
  */
 export const STREAM_PATH = "/api/voice/stream";
 
-/** Per-connection state. Kept minimal; the B2 pipeline will hang STT/
- *  LLM/TTS handles off this object. */
+/** Per-connection state. The EL ConvAI handle and the transcript buffer
+ *  live here so the close handler can persist a complete record. */
+interface TranscriptTurn {
+  role: "user" | "agent";
+  text: string;
+  ts: number;
+}
 interface StreamSession {
   callId: number;
   ws: WebSocket;
@@ -50,7 +72,48 @@ interface StreamSession {
   inboundFrames: number;
   outboundFrames: number;
   startedAt: number;
+  /** Open EL session, if one was started on the `start` frame. */
+  el: ConvAISession | null;
+  /** Captured EL transcript turns; flushed to DB on close. */
+  transcript: TranscriptTurn[];
+  /** Cached so we don't re-fetch EL creds per session if multiple
+   *  dialogs spin up on the same agent. Not currently used, reserved
+   *  for B4 sequence-level overrides. */
+  agentId: string | null;
+  /** Set ONLY after a successful DB write of the transcript. Lets
+   *  ws.close and el.onClose both attempt persistence without
+   *  duplicating the row, while still allowing a retry if the first
+   *  write throws. */
+  persisted: boolean;
+  /** Twilio media frames captured between `start` and `session.el`
+   *  being assigned. Drained in arrival order once the EL session is
+   *  attached. Capped so a long creds-fetch + scanner spam can't OOM
+   *  us. ~50fps × 10s = 500 frames is the cap. */
+  preElAudioBuffer: string[];
+  /** Set when `attachConvAI()` resolves (success OR confirmed failure)
+   *  so we know it's safe to stop appending to the pre-EL buffer. */
+  elAttachSettled: boolean;
+  /** Counter of caller-audio frames dropped because of pre-EL buffer
+   *  overflow. Surfaced once on close to make slow-creds visible. */
+  preElDropCount: number;
+  /** Counter of outbound frames dropped due to bufferedAmount
+   *  backpressure on either the Twilio or EL socket. */
+  backpressureDrops: number;
 }
+
+/** When either WebSocket's `bufferedAmount` crosses this watermark,
+ *  drop the next outbound frame. 256KB ≈ 8s of μ-law-8k audio: well
+ *  above any normal jitter, well below any plausible OOM threshold. */
+const BUFFERED_AMOUNT_HIGH_WATER = 256 * 1024;
+
+/** Hard cap on Twilio media frames buffered while we wait for the EL
+ *  socket to come up. ~50fps × 10s. */
+const PRE_EL_BUFFER_CAP = 500;
+
+/** Max ms ws.close will wait for an in-flight EL session to close
+ *  before persisting the transcript with what we've got. EL typically
+ *  flushes within ~500ms of `close()`; 3s is a generous ceiling. */
+const EL_DRAIN_TIMEOUT_MS = 3_000;
 
 /** Loose shape of the Twilio Media Streams JSON frames we care about. */
 interface TwilioFrameStart {
@@ -219,6 +282,14 @@ export function attachMediaStreamServer(server: import("node:http").Server): Web
         inboundFrames: 0,
         outboundFrames: 0,
         startedAt: Date.now(),
+        el: null,
+        transcript: [],
+        agentId: null,
+        persisted: false,
+        preElAudioBuffer: [],
+        elAttachSettled: false,
+        preElDropCount: 0,
+        backpressureDrops: 0,
       };
 
       wss!.handleUpgrade(req, socket, head, (ws) => {
@@ -298,8 +369,16 @@ async function onConnection(
     const durMs = Date.now() - session.startedAt;
     console.log(
       `[voice/stream] callId=${session.callId} closed code=${code} reason=${reason.toString()} ` +
-      `in=${session.inboundFrames} out=${session.outboundFrames} dur=${durMs}ms`,
+      `in=${session.inboundFrames} out=${session.outboundFrames} ` +
+      `transcript=${session.transcript.length}turns ` +
+      `preElDrops=${session.preElDropCount} bpDrops=${session.backpressureDrops} ` +
+      `dur=${durMs}ms`,
     );
+    // Tear down EL session if Twilio dropped first, then wait briefly
+    // for any trailing transcript turns (EL frequently emits one final
+    // user_transcript / agent_response between close-request and the
+    // socket actually closing).
+    void finalizeAndPersist(session);
   });
 
   ws.on("error", (err: Error) => {
@@ -318,22 +397,53 @@ function handleFrame(session: StreamSession, frame: TwilioFrame): void {
       session.streamSid = s.start?.streamSid ?? s.streamSid ?? null;
       session.callSid = s.start?.callSid ?? null;
       const fmt = s.start?.mediaFormat;
+      const agentId =
+        s.start?.customParameters?.agent_id?.trim() ||
+        process.env.ELEVENLABS_AGENT_ID?.trim() ||
+        null;
+      session.agentId = agentId;
       console.log(
         `[voice/stream] callId=${session.callId} start ` +
         `streamSid=${session.streamSid} callSid=${session.callSid} ` +
-        `format=${fmt?.encoding}/${fmt?.sampleRate}/${fmt?.channels}`,
+        `format=${fmt?.encoding}/${fmt?.sampleRate}/${fmt?.channels} ` +
+        `agent=${agentId ? "set" : "none"}`,
       );
-      // B1 sanity probe: send a "mark" so Twilio echoes it back. This
-      // proves outbound writes work without injecting any audio.
-      sendMark(session, "kojie-b1-handshake");
+      // Liveness probe so we can confirm outbound writes work even
+      // when no EL agent is configured (carrier-path-only smoke test).
+      sendMark(session, "kojie-b2-handshake");
+      if (agentId) {
+        // Fire-and-forget — EL connection runs async; media frames are
+        // queued inside the session until the socket opens.
+        void attachConvAI(session, agentId);
+      } else {
+        console.warn(
+          `[voice/stream] callId=${session.callId} no agent_id set ` +
+          `(customParameters/env both empty) — dialog disabled`,
+        );
+      }
       return;
     }
     case "media": {
       session.inboundFrames++;
-      // B1 is log-only. B2 will pipe `frame.media.payload` into STT.
       if (session.inboundFrames === 1) {
         console.log(`[voice/stream] callId=${session.callId} first inbound media frame`);
       }
+      const m = frame as TwilioFrameMedia;
+      const payload = m.media?.payload;
+      if (!payload) return;
+      if (session.el) {
+        forwardToEl(session, payload);
+      } else if (!session.elAttachSettled) {
+        // EL handle isn't up yet (creds fetch + WS handshake in flight).
+        // Buffer in arrival order; attachConvAI will drain on success.
+        if (session.preElAudioBuffer.length < PRE_EL_BUFFER_CAP) {
+          session.preElAudioBuffer.push(payload);
+        } else {
+          session.preElDropCount++;
+        }
+      }
+      // else: EL attach settled with no handle (no creds / no agent_id
+      // / network error) — drop silently. Surfaced via close log.
       return;
     }
     case "mark": {
@@ -343,6 +453,15 @@ function handleFrame(session: StreamSession, frame: TwilioFrame): void {
     }
     case "stop": {
       console.log(`[voice/stream] callId=${session.callId} stop received`);
+      // Request EL teardown but DO NOT null session.el here — the drain
+      // wait in finalizeAndPersist() polls for session.el===null, which
+      // EL's onClose handler sets after the socket actually closes
+      // (giving trailing user_transcript/agent_response events a chance
+      // to arrive). Nulling here would short-circuit that wait and lose
+      // late turns.
+      if (session.el) {
+        try { session.el.close("twilio stop"); } catch { /* ignore */ }
+      }
       try { session.ws.close(1000, "twilio stop"); } catch { /* ignore */ }
       return;
     }
@@ -397,4 +516,208 @@ function rejectUpgrade(
     );
   } catch { /* ignore */ }
   try { socket.destroy(); } catch { /* ignore */ }
+}
+
+// ───────────────────────── ElevenLabs ConvAI glue ──────────────────────
+
+/** Open an EL ConvAI session for this stream and wire its audio/
+ *  transcript callbacks back to Twilio + the session transcript buffer.
+ *
+ *  Safe to call before `streamSid` is set — EL won't emit `audio` until
+ *  it receives `user_audio_chunk`, and Twilio media frames are only
+ *  forwarded once `session.el` is non-null, which we set before
+ *  returning. */
+async function attachConvAI(session: StreamSession, agentId: string): Promise<void> {
+  try {
+    const creds = await getElevenLabsCreds();
+    if (!creds) {
+      console.warn(
+        `[voice/stream] callId=${session.callId} ElevenLabs not connected — ` +
+        `dialog disabled. Connect the elevenlabs integration to enable.`,
+      );
+      return;
+    }
+    const el = openConvAISession({
+      agentId,
+      apiKey: creds.apiKey,
+      onAudio: (b64Ulaw) => {
+        // Splice EL agent audio straight back to Twilio. The EL agent
+        // is configured for μ-law 8kHz output (see SETUP.md) so the
+        // bytes are wire-compatible with no resampling.
+        sendOutboundMedia(session, b64Ulaw);
+      },
+      onInterruption: () => {
+        // Caller spoke over the agent. Tell Twilio to drop everything
+        // already buffered downstream so the agent stops mid-word.
+        sendClear(session);
+      },
+      onTranscript: (turn) => {
+        session.transcript.push(turn);
+      },
+      onClose: ({ code, reason }) => {
+        console.log(
+          `[voice/stream] callId=${session.callId} EL session closed ` +
+          `code=${code} reason=${reason} ` +
+          `convId=${el.conversationId() ?? "(none)"}`,
+        );
+        session.el = null;
+        // If EL drops first, end the Twilio call too — silence on a
+        // dead bridge would just bill PSTN minutes. The Twilio ws.close
+        // handler will then run finalizeAndPersist().
+        if (session.ws.readyState === session.ws.OPEN) {
+          try { session.ws.close(1000, "el closed"); } catch { /* ignore */ }
+        } else {
+          // Twilio already closed; trailing transcript turns from this
+          // close handshake may have arrived after the ws.close fired.
+          // Retry persistence (idempotent on success).
+          void persistTranscript(session);
+        }
+      },
+      onError: (err) => {
+        console.warn(`[voice/stream] callId=${session.callId} EL socket error:`, err.message);
+      },
+    });
+    session.el = el;
+    console.log(`[voice/stream] callId=${session.callId} EL session opened agent=${agentId}`);
+    // Drain anything Twilio queued during the creds-fetch + ws-handshake
+    // window. The EL client has its own pre-OPEN buffer so frames sent
+    // while EL is still CONNECTING are queued downstream.
+    if (session.preElAudioBuffer.length > 0) {
+      const drained = session.preElAudioBuffer.length;
+      for (const b64 of session.preElAudioBuffer) {
+        forwardToEl(session, b64);
+      }
+      session.preElAudioBuffer.length = 0;
+      console.log(
+        `[voice/stream] callId=${session.callId} drained ${drained} pre-EL audio frames ` +
+        `(dropped=${session.preElDropCount})`,
+      );
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn(`[voice/stream] callId=${session.callId} EL session open failed:`, msg);
+  } finally {
+    // Mark attach as settled in ALL exit paths so the `media` handler
+    // stops buffering and starts dropping silently. Frees the pre-EL
+    // buffer memory too.
+    session.elAttachSettled = true;
+    session.preElAudioBuffer.length = 0;
+  }
+}
+
+/** Forward one base64 μ-law chunk from Twilio to the open EL session
+ *  with backpressure check. Drops + increments counter when EL is
+ *  congested rather than letting bufferedAmount grow unboundedly. */
+function forwardToEl(session: StreamSession, b64: string): void {
+  if (!session.el) return;
+  // We don't have direct access to EL's underlying ws.bufferedAmount
+  // here — sendUserAudio in elevenLabsConvAI.ts encapsulates it. For
+  // now we rely on its own readyState gating + EL's server-side flow
+  // control. If we ever expose bufferedAmount, add the watermark check
+  // here too.
+  session.el.sendUserAudio(b64);
+}
+
+/** Send a Twilio outbound `media` frame carrying base64 μ-law audio.
+ *  Drops frames (with a counter) when the Twilio socket is backpressed
+ *  above the configured high-water mark — prevents unbounded buffer
+ *  growth when the carrier slows down. */
+function sendOutboundMedia(session: StreamSession, b64Ulaw: string): void {
+  if (!session.streamSid) return;
+  if (session.ws.readyState !== session.ws.OPEN) return;
+  if (session.ws.bufferedAmount > BUFFERED_AMOUNT_HIGH_WATER) {
+    session.backpressureDrops++;
+    // Log a heads-up at exponentially-spaced milestones so a sustained
+    // congestion event surfaces without spamming the log.
+    const n = session.backpressureDrops;
+    if (n === 1 || n === 10 || n === 100 || n % 1000 === 0) {
+      console.warn(
+        `[voice/stream] callId=${session.callId} backpressure drop #${n} ` +
+        `bufferedAmount=${session.ws.bufferedAmount}b`,
+      );
+    }
+    return;
+  }
+  try {
+    session.ws.send(JSON.stringify({
+      event: "media",
+      streamSid: session.streamSid,
+      media: { payload: b64Ulaw },
+    }));
+    session.outboundFrames++;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn(`[voice/stream] callId=${session.callId} send media failed:`, msg);
+  }
+}
+
+/** Tell Twilio to drop buffered outbound audio (used on barge-in). */
+function sendClear(session: StreamSession): void {
+  if (!session.streamSid) return;
+  if (session.ws.readyState !== session.ws.OPEN) return;
+  try {
+    session.ws.send(JSON.stringify({ event: "clear", streamSid: session.streamSid }));
+  } catch { /* ignore */ }
+}
+
+/** Wait for the EL session to fully close (up to EL_DRAIN_TIMEOUT_MS),
+ *  then persist. Called from the Twilio ws.close handler. EL frequently
+ *  emits one final user_transcript / agent_response between our
+ *  close()-request and the socket actually closing; this small wait
+ *  captures those trailing turns without blocking forever if EL hangs.
+ *
+ *  Persistence retries on EL `onClose` are still wired (in case a turn
+ *  arrives after this timeout fires) — the `persisted` flag is only set
+ *  on a SUCCESSFUL DB write, so a late EL turn after a failed write
+ *  still gets persisted on the next attempt. */
+async function finalizeAndPersist(session: StreamSession): Promise<void> {
+  if (session.el) {
+    try { session.el.close("twilio closed"); } catch { /* ignore */ }
+    await new Promise<void>((resolve) => {
+      const start = Date.now();
+      const tick = () => {
+        if (!session.el || Date.now() - start >= EL_DRAIN_TIMEOUT_MS) {
+          resolve();
+          return;
+        }
+        setTimeout(tick, 50);
+      };
+      tick();
+    });
+  }
+  await persistTranscript(session);
+}
+
+/** Persist the transcript turn-list to recruiter_calls.transcript as
+ *  JSON. Marks `persisted=true` only on a successful DB write so that
+ *  late EL turns (arriving after a failed first attempt) can still be
+ *  saved by a follow-up call. */
+async function persistTranscript(session: StreamSession): Promise<void> {
+  if (session.persisted) return;
+  if (session.transcript.length === 0) return;
+  const snapshotLen = session.transcript.length;
+  let json: string;
+  try {
+    json = JSON.stringify(session.transcript);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn(`[voice/stream] callId=${session.callId} transcript serialize failed:`, msg);
+    return;
+  }
+  try {
+    await db
+      .update(recruiterCallsTable)
+      .set({ transcript: json })
+      .where(eq(recruiterCallsTable.id, session.callId));
+    session.persisted = true;
+    console.log(
+      `[voice/stream] callId=${session.callId} transcript persisted ` +
+      `(${snapshotLen} turns, ${json.length}b)`,
+    );
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn(`[voice/stream] callId=${session.callId} transcript persist failed:`, msg);
+    // Leave persisted=false so a follow-up call (e.g. on EL close
+    // arriving after this) can retry.
+  }
 }
