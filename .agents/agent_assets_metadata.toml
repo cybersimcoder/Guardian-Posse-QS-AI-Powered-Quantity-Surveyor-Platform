@@ -413,3 +413,9 @@ id = "9MQ-YucX33JV6WkF_s3XT"
 uri = "file://desktop/field-toolkit/COMMANDS.md"
 type = "text"
 title = "Kojie Field Toolkit — Day-to-Day Commands"
+
+[[outputs]]
+id = "w75byuipL9ccWtOUxWBgq"
+uri = "file://exports/rp_prod_seed.tar.gz"
+type = "unspecified"
+title = "rp_prod_seed.tar.gz — schema + data SQL for prod"
