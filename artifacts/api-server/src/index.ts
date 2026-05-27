@@ -13,6 +13,7 @@ import { startRecruitingScheduler } from "./lib/recruitingScheduler.js";
 import { startRecruiterMailScheduler } from "./services/recruiterMailScheduler.js";
 import { startFollowupSequencer } from "./services/followupSequencer.js";
 import { registerDefaultAgents, heartbeat } from "./lib/agentRegistry.js";
+import { attachMediaStreamServer } from "./voice/mediaStream.js";
 
 async function initStripe() {
   const databaseUrl = process.env.DATABASE_URL;
@@ -74,7 +75,7 @@ async function main() {
   // before any background worker emits its first heartbeat.
   registerDefaultAgents();
 
-  app.listen(port, () => {
+  const server = app.listen(port, () => {
     console.log(`Server listening on port ${port}`);
     // Start the Guardian Posse relay after server is up
     startRelay().catch(err => console.error("[Relay] Start failed (non-fatal):", err));
@@ -85,6 +86,13 @@ async function main() {
     startRecruiterMailScheduler();
     startFollowupSequencer();
   });
+
+  // Twilio Media Streams WebSocket — attaches to the same http.Server
+  // via the `upgrade` event so it bypasses the Express middleware chain
+  // entirely (helmet/CORS/rate-limit never see WS upgrades). The actual
+  // STT/LLM/TTS pipeline arrives in Phase B2; B1 is handshake + frame
+  // dispatch + liveness.
+  attachMediaStreamServer(server);
 }
 
 main().catch((err) => {

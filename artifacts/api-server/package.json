@@ -41,7 +41,8 @@
     "pg": "^8.13.0",
     "resend": "^6.9.4",
     "sharp": "^0.34.5",
-    "twilio": "5.3.2"
+    "twilio": "5.3.2",
+    "ws": "^8.21.0"
   },
   "devDependencies": {
     "@types/compression": "^1.8.1",
@@ -52,6 +53,7 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/mailparser": "^3.4.6",
     "@types/node": "catalog:",
+    "@types/ws": "^8.18.1",
     "esbuild": "^0.27.3",
     "tsx": "catalog:",
     "vitest": "^2.1.9"
