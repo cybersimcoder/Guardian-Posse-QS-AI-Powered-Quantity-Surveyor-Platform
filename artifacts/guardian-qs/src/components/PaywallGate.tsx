@@ -1,13 +1,14 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { AuthContext } from "@/lib/authContext";
 import {
   Loader2, Shield, CheckCircle, Zap, Star, Users,
   HeadphonesIcon, Tag, AlertCircle, ArrowRight, Lock,
-  Atom, BarChart3, FileCheck, Camera, Scale, Brain,
+  Atom, FileCheck, Camera, Brain,
   TrendingUp, FileText, BookOpen, Microscope, Radiation,
   ClipboardList, DollarSign, Fingerprint,
   Building2, PhoneCall, Mail, Clock, BadgeCheck,
-  Search, X, FlaskConical,
+  Search, X, FlaskConical, Activity,
 } from "lucide-react";
 
 import { getApiBase, storeSession, clearSession, getStoredEmail, getStoredToken } from "@/lib/api";
@@ -18,15 +19,6 @@ const KOJIE_TOOLS_BASE = `${window.location.origin}/kojie-tools`;
 
 const GPCYBER_URL = "https://gpcybersecurity.com";
 
-declare global {
-  interface Window {
-    fbq?: (...args: unknown[]) => void;
-  }
-}
-
-const firePixel = (event: string, params?: Record<string, unknown>) => {
-  try { window.fbq?.("track", event, params ?? {}); } catch { /* non-fatal */ }
-};
 const SESSION_KEY = "kojie_user_email";
 const PORTAL_DIRECT_LINK = "https://billing.stripe.com/p/login/cNi9ATcfO4hd0rU7boasg00";
 
@@ -73,66 +65,6 @@ const HERO_STATS = [
   { value: "4×",   label: "AI agents",        sub: "consensus per every survey decision" },
   { value: "178",  label: "Regulations live", sub: "NRC · MARSSIM · OSHA · DOT · NESHAPs · CM" },
   { value: "0",    label: "Word docs needed", sub: "NRC-ready reports generated in minutes" },
-];
-
-interface ExitResource {
-  value: string;
-  emoji: string;
-  label: string;
-  sub: string;
-  apiPath: string | null;
-  filename: string | null;
-  pixelName: string;
-  link?: string;
-}
-
-const EXIT_RESOURCES: ExitResource[] = [
-  {
-    value: "marssim-checklist",
-    emoji: "📋",
-    label: "MARSSIM FSS Field Checklist",
-    sub: "Print-and-go NRC Final Status Survey reference",
-    apiPath: "/api/documents/marssim-checklist",
-    filename: "MARSSIM-FSS-Checklist.docx",
-    pixelName: "MARSSIM Checklist",
-  },
-  {
-    value: "dcgl-calculator-guide",
-    emoji: "☢️",
-    label: "DCGL & WRS Calculator Guide",
-    sub: "Step-by-step for soil, concrete, and metal surfaces",
-    apiPath: "/api/documents/dcgl-calculator-guide",
-    filename: "DCGL-WRS-Calculator-Guide.pdf",
-    pixelName: "DCGL Calculator Guide",
-  },
-  {
-    value: "nist-800-171-template",
-    emoji: "🔐",
-    label: "NIST 800-171 Self-Assessment Template",
-    sub: "CMMC Level 2 readiness — all 110 practices mapped",
-    apiPath: "/api/documents/nist-800-171-template",
-    filename: "NIST-800-171-Assessment.xlsx",
-    pixelName: "NIST 800-171 Template",
-  },
-  {
-    value: "arc-flash-reference",
-    emoji: "⚡",
-    label: "Arc Flash Quick Reference Card",
-    sub: "NEC 110.16 / NFPA 70E PPE categories at a glance",
-    apiPath: "/api/documents/arc-flash-reference",
-    filename: "Arc-Flash-Quick-Reference.pdf",
-    pixelName: "Arc Flash Reference",
-  },
-  {
-    value: "free-calculators",
-    emoji: "🔢",
-    label: "All 189 Free Calculators — No Account",
-    sub: "Nuclear · Electrical · Civil · Cybersecurity · Stranded Gas · DC Power · 22 disciplines",
-    apiPath: null,
-    link: KOJIE_TOOLS_BASE,
-    filename: null,
-    pixelName: "Free Calculators Access",
-  },
 ];
 
 const PLAN_FEATURES: { icon: React.ElementType; heading: string; detail: string }[] = [
@@ -262,36 +194,122 @@ interface PaywallGateProps {
 }
 
 /**
- * DemoBypassCta — visible "Try the live demo" button on the auth screens.
- *
- * Activates the same `?demo=1` session bypass that PaywallGate already
- * recognises (search "DEMO BYPASS" in this file). Setting `gqs_demo_mode`
- * up-front before navigation makes the bypass trigger on the first effect
- * pass without flicker, even if the URL param is stripped by the router.
- *
- * Designed to be unmissable but not adversarial — pulse dot + brand teal.
+ * AmbientBackdrop — TS-style animated orb backdrop for the auth hero.
+ * Two drifting blurred orbs (teal + gold) with low opacity create the
+ * "verified AI" ambient signal without competing with the form copy.
  */
-function DemoBypassCta({ className = "" }: { className?: string }) {
-  const enterDemo = () => {
-    try { sessionStorage.setItem("gqs_demo_mode", "1"); } catch { /* private mode — fall through */ }
-    // Navigate via hard load so the gate re-runs its access checks cleanly.
-    window.location.href = `${window.location.pathname.replace(/\/?$/, "/")}?demo=1`;
-  };
+function AmbientBackdrop() {
+  const reduce = useReducedMotion();
+  // Respect prefers-reduced-motion: render the orbs as static glows instead
+  // of running infinite drift/opacity timelines.
   return (
-    <button
-      type="button"
-      onClick={enterDemo}
-      data-testid="paywall-demo-bypass"
-      className={`group w-full inline-flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl border border-primary/30 bg-primary/5 hover:bg-primary/10 transition-colors text-sm ${className}`}
+    <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      <motion.div
+        aria-hidden
+        className="absolute top-0 left-1/2 w-[820px] h-[620px] rounded-full blur-3xl"
+        style={{ background: "rgba(0,204,160,0.10)", translateX: "-50%", translateY: "-30%" }}
+        animate={reduce ? undefined : { y: [0, 24, 0], opacity: [0.55, 0.85, 0.55] }}
+        transition={reduce ? undefined : { duration: 11, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        aria-hidden
+        className="absolute bottom-[-180px] right-[12%] w-[460px] h-[360px] rounded-full blur-3xl"
+        style={{ background: "rgba(212,168,67,0.10)" }}
+        animate={reduce ? undefined : { y: [0, -18, 0], opacity: [0.4, 0.7, 0.4] }}
+        transition={reduce ? undefined : { duration: 13, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        aria-hidden
+        className="absolute top-[20%] left-[8%] w-[280px] h-[220px] rounded-full blur-3xl"
+        style={{ background: "rgba(56,189,248,0.06)" }}
+        animate={reduce ? undefined : { y: [0, 16, 0], opacity: [0.35, 0.6, 0.35] }}
+        transition={reduce ? undefined : { duration: 9, repeat: Infinity, ease: "easeInOut" }}
+      />
+    </div>
+  );
+}
+
+/**
+ * IntelligentLayerPanel — a compact live "intelligent layer" panel mirroring
+ * the Kojie Talent Scout hero pattern. It rotates through the four pillars
+ * (4-agent consensus → 178 regs → MARSSIM → audit chain) so visitors see
+ * the platform's verification surface, not a static brochure list.
+ */
+const INTEL_PILLARS = [
+  { label: "4-Agent AI Consensus", value: "4 / 4", sub: "Classifier · DCGL · Remediation · Release agree", tone: "teal" as const },
+  { label: "Regulations Mapped Live", value: "178", sub: "NRC · MARSSIM · OSHA · DOT · NESHAPs · CM", tone: "gold" as const },
+  { label: "MARSSIM FSS — NRC Ready", value: "α = 0.05", sub: "WRS + Sign test · EMC flagging · NUREG-1757", tone: "sky" as const },
+  { label: "Crypto-Signed Audit Trail", value: "SHA-256", sub: "Merkle root on every calculation & report", tone: "teal" as const },
+];
+
+function IntelligentLayerPanel() {
+  const reduce = useReducedMotion();
+  const [idx, setIdx] = useState(0);
+  useEffect(() => {
+    // Honor prefers-reduced-motion: freeze on the first pillar — no timer,
+    // no background work — and let the user read at their own pace.
+    if (reduce) return;
+    const t = setInterval(() => setIdx(i => (i + 1) % INTEL_PILLARS.length), 3400);
+    return () => clearInterval(t);
+  }, [reduce]);
+  const pillar = INTEL_PILLARS[idx];
+  const tones = {
+    teal: { bar: "#00cca0", glow: "rgba(0,204,160,0.18)", border: "rgba(0,204,160,0.28)" },
+    gold: { bar: "#d4a843", glow: "rgba(212,168,67,0.18)", border: "rgba(212,168,67,0.32)" },
+    sky:  { bar: "#38bdf8", glow: "rgba(56,189,248,0.18)", border: "rgba(56,189,248,0.28)" },
+  } as const;
+  const t = tones[pillar.tone];
+  return (
+    <div
+      className="relative mx-auto mt-7 w-full max-w-xl rounded-2xl p-5 backdrop-blur-md"
+      style={{
+        background: "linear-gradient(135deg, rgba(10,15,28,0.78) 0%, rgba(5,10,20,0.92) 100%)",
+        border: `1px solid ${t.border}`,
+        boxShadow: `0 0 60px ${t.glow}`,
+      }}
     >
-      <span className="relative inline-flex w-2 h-2 shrink-0">
-        <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-60" />
-        <span className="relative w-2 h-2 rounded-full bg-primary" />
-      </span>
-      <span className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">Live Demo</span>
-      <span className="text-foreground/85">Tour the full UI — no signup, no email</span>
-      <span className="text-primary group-hover:translate-x-0.5 transition-transform font-bold">→</span>
-    </button>
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <span className="relative inline-flex w-2 h-2">
+            <span className="absolute inset-0 rounded-full animate-ping opacity-60" style={{ background: t.bar }} />
+            <span className="relative w-2 h-2 rounded-full" style={{ background: t.bar }} />
+          </span>
+          <span className="text-[10px] font-mono uppercase tracking-[0.22em]" style={{ color: t.bar }}>
+            Intelligent Layer · Live
+          </span>
+        </div>
+        <Activity className="w-3.5 h-3.5" style={{ color: t.bar }} />
+      </div>
+
+      <motion.div
+        key={idx}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, ease: "easeOut" }}
+        className="text-left"
+      >
+        <div className="flex items-baseline gap-3">
+          <p
+            className="text-4xl font-black leading-none"
+            style={{ fontFamily: "'Cormorant Garamond', serif", color: t.bar, letterSpacing: "-0.01em" }}
+          >
+            {pillar.value}
+          </p>
+          <p className="text-sm font-semibold text-foreground/90">{pillar.label}</p>
+        </div>
+        <p className="text-[12px] text-muted-foreground mt-1.5 leading-relaxed">{pillar.sub}</p>
+      </motion.div>
+
+      <div className="mt-4 flex gap-1.5">
+        {INTEL_PILLARS.map((_, i) => (
+          <span
+            key={i}
+            className="h-0.5 flex-1 rounded-full transition-all"
+            style={{ background: i === idx ? t.bar : "rgba(255,255,255,0.08)" }}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -329,13 +347,6 @@ export function PaywallGate({ children }: PaywallGateProps) {
   const [referrer, setReferrer] = useState("");
   // #3 Social proof
   const [leadCount, setLeadCount] = useState(0);
-  // #10 Exit intent
-  const [showExitIntent, setShowExitIntent] = useState(false);
-  const [exitIntentShown, setExitIntentShown] = useState(false);
-  const [exitEmail, setExitEmail] = useState("");
-  const [exitResource, setExitResource] = useState("marssim-checklist");
-  const [exitSubmitting, setExitSubmitting] = useState(false);
-  const [exitSuccess, setExitSuccess] = useState(false);
   // OTP sign-in
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState("");
@@ -506,19 +517,6 @@ export function PaywallGate({ children }: PaywallGateProps) {
       .then((data: { count?: number }) => { if (typeof data.count === "number") setLeadCount(Math.max(data.count + 44, 47)); })
       .catch(() => {});
   }, []);
-
-  // #10 Exit intent popup — fires once when mouse exits top of viewport
-  useEffect(() => {
-    if (step !== "signup") return;
-    const handler = (e: MouseEvent) => {
-      if (e.clientY <= 5 && !exitIntentShown) {
-        setShowExitIntent(true);
-        setExitIntentShown(true);
-      }
-    };
-    document.addEventListener("mouseleave", handler);
-    return () => document.removeEventListener("mouseleave", handler);
-  }, [step, exitIntentShown]);
 
   // Step 1 → 2 transition (name + email collected)
   const handleStep1 = (e: React.FormEvent) => {
@@ -776,8 +774,6 @@ export function PaywallGate({ children }: PaywallGateProps) {
             <p className="text-[9px] font-bold font-mono uppercase tracking-wider mt-1" style={{ color: "#d4a843" }}>A Verified AI Systems Product</p>
           </div>
 
-          <DemoBypassCta />
-
           {!otpSent ? (
             <>
               <div className="text-center">
@@ -898,169 +894,83 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
     return (
       <>
-      {/* Exit intent popup */}
-      {showExitIntent && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-[#0a0f1c] border border-primary/30 rounded-2xl p-8 text-center shadow-[0_0_60px_rgba(0,255,200,0.15)] mx-4">
-            {(() => {
-              const selectedRes = EXIT_RESOURCES.find(r => r.value === exitResource) ?? EXIT_RESOURCES[0];
-              return exitSuccess ? (
-                <>
-                  <div className="text-4xl mb-3">✅</div>
-                  <h2 className="text-xl font-display font-black text-foreground mb-2">
-                    {selectedRes.value === "free-calculators" ? "Opening your calculators…" : "On its way!"}
-                  </h2>
-                  <p className="text-muted-foreground text-sm mb-5">
-                    {selectedRes.value === "free-calculators"
-                      ? <>Your <span className="text-primary font-semibold">189 free calculators</span> are just a click away — no account, no gate, ever.</>
-                      : <>Your <span className="text-primary font-semibold">{selectedRes.label}</span> is downloading. Check your downloads folder.</>
-                    }
-                  </p>
-                  <button
-                    onClick={() => { setShowExitIntent(false); setExitSuccess(false); }}
-                    className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity"
-                  >
-                    Continue to site →
-                  </button>
-                </>
-              ) : (
-                <>
-                  <div className="text-3xl mb-3">{selectedRes.emoji}</div>
-                  <h2 className="text-xl font-display font-black mb-1" style={{ color: "#d4a843" }}>Before you go…</h2>
-                  <p className="text-muted-foreground text-sm mb-5 leading-relaxed">
-                    Engineers from <span className="text-foreground font-medium">DOE sites, federal contractors, and university labs</span> grab these every week. Pick what helps you most right now — it's yours free.
-                  </p>
-
-                  {/* Resource dropdown */}
-                  <div className="mb-3 text-left">
-                    <label className="block text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-1.5">What would you like?</label>
-                    <select
-                      value={exitResource}
-                      onChange={e => {
-                        setExitResource(e.target.value);
-                        const res = EXIT_RESOURCES.find(r => r.value === e.target.value);
-                        if (res) firePixel("ViewContent", { content_name: res.pixelName, content_category: "exit_intent_resource" });
-                      }}
-                      className="w-full px-4 py-3 rounded-xl bg-muted border border-border text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer"
-                      style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2300cca0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 12px center" }}
-                    >
-                      {EXIT_RESOURCES.map(r => (
-                        <option key={r.value} value={r.value}>{r.emoji} {r.label}</option>
-                      ))}
-                    </select>
-                    {selectedRes.sub && (
-                      <p className="text-[11px] text-muted-foreground mt-1.5 pl-1">{selectedRes.sub}</p>
-                    )}
-                  </div>
-
-                  {/* Email field — hidden for "free-calculators" since no email needed */}
-                  {selectedRes.value !== "free-calculators" && (
-                    <input
-                      type="email"
-                      placeholder="your@email.com"
-                      value={exitEmail}
-                      onChange={e => setExitEmail(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl bg-muted border border-border text-foreground text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-primary placeholder:text-muted-foreground"
-                    />
-                  )}
-
-                  <button
-                    disabled={(selectedRes.value !== "free-calculators" && !exitEmail.includes("@")) || exitSubmitting}
-                    onClick={async () => {
-                      setExitSubmitting(true);
-                      firePixel("Lead", { content_name: selectedRes.pixelName, content_category: "exit_intent" });
-
-                      if (selectedRes.value === "free-calculators") {
-                        try {
-                          await fetch(`${API_BASE}/api/leads`, {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ source: "exit_intent_free_tools", magnetDownloaded: selectedRes.value, utmSource, utmMedium, utmCampaign, referrer }),
-                          });
-                        } catch { /* non-fatal */ }
-                        window.open(KOJIE_TOOLS_BASE, "_blank");
-                        setExitSubmitting(false);
-                        setExitSuccess(true);
-                        return;
-                      }
-
-                      if (!exitEmail.includes("@")) { setExitSubmitting(false); return; }
-                      try {
-                        await fetch(`${API_BASE}/api/leads`, {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ email: exitEmail, source: "exit_intent_resource", magnetDownloaded: selectedRes.value, utmSource, utmMedium, utmCampaign, referrer }),
-                        });
-                      } catch { /* non-fatal */ }
-                      if (selectedRes.apiPath) {
-                        const a = document.createElement("a");
-                        a.href = `${API_BASE}${selectedRes.apiPath}`;
-                        a.download = selectedRes.filename ?? selectedRes.value;
-                        document.body.appendChild(a);
-                        a.click();
-                        document.body.removeChild(a);
-                      }
-                      setExitSubmitting(false);
-                      setExitSuccess(true);
-                    }}
-                    className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm mb-3 hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                  >
-                    {exitSubmitting ? (
-                      <><span className="w-4 h-4 border-2 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin inline-block" /> Just a sec…</>
-                    ) : selectedRes.value === "free-calculators" ? (
-                      "Open Free Calculators →"
-                    ) : (
-                      `Get My ${selectedRes.label.split(" ").slice(0, 3).join(" ")} →`
-                    )}
-                  </button>
-                  <button onClick={() => setShowExitIntent(false)} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
-                    No thanks, I'll come back later
-                  </button>
-                </>
-              );
-            })()}
-          </div>
-        </div>
-      )}
       <div className="min-h-screen bg-background">
-        {/* ── Centered hero header ── */}
+        {/* ── Animated, branded hero ── */}
         <header className="relative overflow-hidden bg-[#050a14] border-b border-border">
-          <div className="absolute inset-0 pointer-events-none">
-            <div className="absolute top-0 left-1/2 w-[800px] h-[600px] bg-primary/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
-            <div className="absolute bottom-0 right-1/4 w-[400px] h-[300px] bg-secondary/5 rounded-full blur-3xl" />
-          </div>
-          <div className="relative z-10 max-w-4xl mx-auto px-6 pt-10 pb-12 text-center">
+          <AmbientBackdrop />
+          <div className="relative z-10 max-w-4xl mx-auto px-6 pt-10 pb-14 text-center">
             {/* Brand wordmark — centered */}
-            <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
-                <Atom className="w-5 h-5 text-primary" />
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+              className="flex items-center justify-center gap-3 mb-6"
+            >
+              <div
+                className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
+                style={{ background: "rgba(0,204,160,0.10)", border: "1px solid rgba(0,204,160,0.30)" }}
+              >
+                <Atom className="w-5 h-5" style={{ color: "#00cca0" }} />
               </div>
               <div className="text-left">
                 <p className="text-lg font-display font-black leading-none tracking-widest">
-                  <span className="text-primary">KOJIE</span><span className="text-foreground">.WORKS</span>
+                  <span style={{ color: "#00cca0" }}>KOJIE</span><span className="text-foreground">.WORKS</span>
                 </p>
-                <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none" style={{ color: "#d4a843" }}>A Verified AI Systems Product</p>
+                <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none" style={{ color: "#d4a843" }}>
+                  A Verified AI Systems Product
+                </p>
               </div>
-            </div>
+            </motion.div>
 
             {/* Verified AI Systems badge */}
-            <div className="flex justify-center mb-5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-wider">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="flex justify-center mb-6"
+            >
+              <div
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider"
+                style={{ background: "rgba(0,204,160,0.10)", border: "1px solid rgba(0,204,160,0.25)", color: "#00cca0" }}
+              >
                 <Atom className="w-3 h-3 animate-pulse" />
                 Verified AI Systems
               </div>
-            </div>
+            </motion.div>
 
-            {/* Page title — centered, the header */}
-            <h1 className="text-3xl md:text-5xl font-display font-black leading-tight mb-4">
-              <span style={{ color: "#d4a843" }}>We Eliminate</span>{" "}
-              <span className="text-primary">Hallucinations in AI</span>
+            {/* Page title — Cormorant display, brand-aligned */}
+            <motion.h1
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.15, ease: "easeOut" }}
+              className="text-4xl md:text-6xl font-black leading-[1.05] mb-5"
+              style={{ fontFamily: "'Cormorant Garamond', serif", letterSpacing: "-0.015em" }}
+            >
+              <span style={{ color: "#d4a843", fontStyle: "italic", fontWeight: 500 }}>We eliminate</span>{" "}
+              <span style={{ color: "#00cca0" }}>hallucinations in AI</span>
               <br />
-              <span className="text-foreground">Using Multi-Agent Verification.</span>
-            </h1>
-            <p className="text-muted-foreground text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
-              Four independent AI agents must agree before any number, citation, or compliance call lands in your output. The same verified-AI stack proven on NRC-ready MARSSIM reports — applied to every decision across your project.
-            </p>
+              <span className="text-foreground">using multi-agent verification.</span>
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="text-muted-foreground text-base md:text-lg leading-relaxed max-w-2xl mx-auto"
+            >
+              Four independent AI agents must agree before any number, citation, or compliance call
+              lands in your output. The same verified-AI stack proven on NRC-ready MARSSIM reports —
+              applied to every decision across your project.
+            </motion.p>
+
+            {/* Live intelligent-layer panel */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.4, ease: "easeOut" }}
+            >
+              <IntelligentLayerPanel />
+            </motion.div>
           </div>
         </header>
 
@@ -1242,7 +1152,6 @@ export function PaywallGate({ children }: PaywallGateProps) {
                 {/* ── Step 1: Name + Email ── */}
                 {signupStep === 1 && (
                   <>
-                    <DemoBypassCta className="mb-5" />
                     <div className="mb-6">
                       <h2 className="text-2xl font-display font-black text-foreground mb-1">Create your account</h2>
                       <p className="text-sm text-muted-foreground">Free DCGL &amp; WRS calculators included — no card required.</p>
@@ -1497,12 +1406,6 @@ export function PaywallGate({ children }: PaywallGateProps) {
           <p className="text-muted-foreground max-w-2xl mx-auto">
             Four independent AI agents must agree before any number lands in your output. Verified math. Verified citations. Verified compliance — across MARSSIM, EVM, and 189 engineering calculators. Choose your plan below.
           </p>
-        </div>
-
-        {/* Live demo bypass — same ?demo=1 session flag the auth screens use.
-            Lets evaluators tour the product before being asked to subscribe. */}
-        <div className="max-w-md mx-auto">
-          <DemoBypassCta />
         </div>
 
         <div className="flex justify-center">

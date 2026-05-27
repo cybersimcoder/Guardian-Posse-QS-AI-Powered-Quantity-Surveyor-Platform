@@ -290,7 +290,7 @@ export default function IntelligenceShowcase() {
             display: "inline-flex", alignItems: "center", gap: 10,
             letterSpacing: "0.03em",
           }}>
-            See a live demo project <ArrowRight size={16} />
+            Open a live project <ArrowRight size={16} />
           </Link>
           <Link href="/command-log" style={{
             padding: "14px 26px", borderRadius: 12, background: "transparent",
@@ -798,13 +798,13 @@ export default function IntelligenceShowcase() {
             Ready to see your <em style={{ color: gold }}>own audit chain</em>?
           </h3>
           <p style={{ color: muted, fontSize: 15, maxWidth: 540, margin: "0 auto 24px" }}>
-            We'll stand up a live demo project against your NRC docket in under 14 days.
+            We'll stand up a live project against your NRC docket in under 14 days.
           </p>
           <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
             <Link href="/projects/1" style={{
               padding: "14px 26px", borderRadius: 12, background: teal, color: bg,
               fontWeight: 700, fontSize: 14, textDecoration: "none",
-            }}>Tour Elk Creek (live demo)</Link>
+            }}>Tour Elk Creek</Link>
             <Link href="/about" style={{
               padding: "14px 26px", borderRadius: 12, background: "transparent",
               color: text, fontWeight: 600, fontSize: 14, textDecoration: "none",
