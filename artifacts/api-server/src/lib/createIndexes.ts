@@ -392,12 +392,19 @@ const INDEXES: { name: string; ddl: string }[] = [
   { name: "rp_sections_body_tsv_gin",           ddl: "CREATE INDEX IF NOT EXISTS rp_sections_body_tsv_gin                  ON rp_sections USING GIN (to_tsvector('english', body))" },
   { name: "rp_glossary_doc_term_kind_unique",   ddl: "CREATE UNIQUE INDEX IF NOT EXISTS rp_glossary_doc_term_kind_unique   ON rp_glossary (doc_id, term_normalized, kind)" },
   { name: "rp_glossary_term_norm_idx",          ddl: "CREATE INDEX IF NOT EXISTS rp_glossary_term_norm_idx                 ON rp_glossary (term_normalized)" },
-  // pg_trgm extension powers ILIKE-friendly GIN indexes on term_normalized
-  // and definition. Without these, /rp/glossary?q=... falls back to a
-  // sequential scan of the table once the corpus grows beyond P121.
-  { name: "rp_glossary_pg_trgm_ext",            ddl: "CREATE EXTENSION IF NOT EXISTS pg_trgm" },
-  { name: "rp_glossary_term_trgm_gin",          ddl: "CREATE INDEX IF NOT EXISTS rp_glossary_term_trgm_gin                 ON rp_glossary USING GIN (term_normalized gin_trgm_ops)" },
-  { name: "rp_glossary_definition_trgm_gin",    ddl: "CREATE INDEX IF NOT EXISTS rp_glossary_definition_trgm_gin           ON rp_glossary USING GIN (definition gin_trgm_ops)" },
+  // pg_trgm-backed GIN indexes are intentionally NOT created here right now.
+  // Reason: Replit's publish-time schema diff introspects these indexes and
+  // re-emits them WITHOUT the `gin_trgm_ops` operator class, producing
+  // `CREATE INDEX … USING gin ("definition")` which Postgres rejects with
+  // "data type text has no default operator class for access method gin".
+  // To re-enable, add the extension + indexes manually on prod via a single-
+  // statement SQL panel run (each as its own statement) AFTER a successful
+  // publish establishes the rp_glossary table on prod:
+  //   CREATE EXTENSION IF NOT EXISTS pg_trgm;
+  //   CREATE INDEX IF NOT EXISTS rp_glossary_term_trgm_gin       ON rp_glossary USING GIN (term_normalized gin_trgm_ops);
+  //   CREATE INDEX IF NOT EXISTS rp_glossary_definition_trgm_gin ON rp_glossary USING GIN (definition      gin_trgm_ops);
+  // Until then, /rp/glossary?q=... uses the b-tree on term_normalized + a
+  // seq scan fallback — fine for the current P121-only corpus (137 rows).
   // Schedule snapshots: per-project filter on the in-project Schedule Intelligence
   // card. Existing snapshots (project_id IS NULL) remain "global" and continue to
   // show on the standalone /schedule-snapshot page.
