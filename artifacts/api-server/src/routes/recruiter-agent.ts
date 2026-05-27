@@ -1537,12 +1537,18 @@ router.get("/recruiter/messages", handle(async (req: Request, res: Response) => 
   ));
   const suppressedSet = new Set<string>();
   if (emailsLower.length > 0) {
+    // Drizzle's `sql` tag expands a JS array into a comma-separated list of
+    // bind params (`$1, $2, …`), not a single Postgres array — so the prior
+    // `= ANY(${arr}::text[])` produced an invalid `(...)::text[]` tuple cast
+    // and 500'd the entire Inbox page. Rewrite as `IN (…)` and bind each
+    // value individually via sql.join so the placeholder list is valid.
+    const emailParams = sql.join(emailsLower.map((e) => sql`${e}`), sql`, `);
     const sup = await db.execute(sql`
       SELECT lower(email) AS email
       FROM recruiting_suppressions
       WHERE channel IN ('email', 'all')
         AND email IS NOT NULL
-        AND lower(email) = ANY(${emailsLower}::text[])
+        AND lower(email) IN (${emailParams})
     `);
     for (const row of sup.rows as { email: string }[]) suppressedSet.add(row.email);
   }

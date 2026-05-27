@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Plus, Search, Loader2, Play, AlertCircle, Mail, Activity } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
@@ -1353,6 +1354,10 @@ function FeaturedClientBFS() {
 
 export default function Scouts() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  // Respect prefers-reduced-motion — stagger collapses to a flat opacity
+  // crossfade with no translate so users with vestibular sensitivities
+  // don't get the slide-in. Matches the pattern used on Home + Guardian QS.
+  const reduceMotion = useReducedMotion();
   const scoutsQ = useQuery({
     queryKey: ["scouts"],
     queryFn: () => listScouts().then((r) => r.sequences),
@@ -1465,36 +1470,98 @@ export default function Scouts() {
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,18rem)_1fr]">
-          <div className="space-y-2">
-            {scouts.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setSelectedId(s.id)}
-                className={`w-full text-left rounded-lg border p-3 transition-colors ${selectedId === s.id ? "border-primary/50 bg-primary/5" : "border-border bg-card hover:bg-card/70"}`}
-              >
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <div className="font-medium truncate">{s.name}</div>
-                  <StatusPill status={s.status} />
-                </div>
-                <div className="text-xs text-muted-foreground font-mono uppercase tracking-wider truncate">{s.roleTitle}</div>
-                <div className="flex items-center gap-2 mt-1">
-                  <span className="text-[10px] uppercase tracking-wider rounded border border-border/70 px-1.5 py-0.5 text-muted-foreground/80">
-                    {verticalLabel((s.vertical ?? "nuclear").toLowerCase())}
-                  </span>
-                  <span className="text-[11px] text-muted-foreground/70">{formatRelative(s.updatedAt)}</span>
-                </div>
-              </button>
-            ))}
-          </div>
+          {/* Scout list — staggered fade-up on mount so the column reads as
+              composed rather than dumped. Each card has a thin left-bar
+              that turns gold when active, echoing the Guardian QS "audited
+              outcomes" treatment without leaning on heavy color fills. */}
+          <motion.div
+            className="space-y-2"
+            initial="hidden"
+            animate="show"
+            variants={{
+              hidden: {},
+              show: { transition: { staggerChildren: reduceMotion ? 0 : 0.035 } },
+            }}
+          >
+            {scouts.map((s) => {
+              const active = selectedId === s.id;
+              return (
+                <motion.button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSelectedId(s.id)}
+                  variants={{
+                    hidden: reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 },
+                    show:   { opacity: 1, y: 0, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } },
+                  }}
+                  whileHover={reduceMotion ? undefined : { y: -1 }}
+                  transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                  className={`group relative w-full text-left rounded-lg border p-3 pl-4 overflow-hidden transition-colors ${
+                    active
+                      ? "border-primary/40 bg-primary/[0.06] shadow-[0_1px_0_0_rgba(212,168,67,0.18)_inset]"
+                      : "border-border bg-card hover:bg-card/70 hover:border-border/80"
+                  }`}
+                >
+                  {/* Left accent bar — gold when active, muted teal on
+                      hover. The 1.5px width keeps it subtle; classy, not
+                      bossy. */}
+                  <span
+                    aria-hidden
+                    className={`absolute left-0 top-2 bottom-2 w-[2px] rounded-full transition-colors ${
+                      active
+                        ? "bg-[#d4a843]"
+                        : "bg-transparent group-hover:bg-primary/40"
+                    }`}
+                  />
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <div className={`font-medium truncate ${active ? "text-foreground" : ""}`}>{s.name}</div>
+                    <StatusPill status={s.status} />
+                  </div>
+                  <div className="text-xs text-muted-foreground font-mono uppercase tracking-wider truncate">{s.roleTitle}</div>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className={`text-[10px] uppercase tracking-wider rounded border px-1.5 py-0.5 transition-colors ${
+                      active
+                        ? "border-[#d4a843]/40 text-[#d4a843] bg-[#d4a843]/[0.06]"
+                        : "border-border/70 text-muted-foreground/80"
+                    }`}>
+                      {verticalLabel((s.vertical ?? "nuclear").toLowerCase())}
+                    </span>
+                    <span className="text-[11px] text-muted-foreground/70">{formatRelative(s.updatedAt)}</span>
+                  </div>
+                </motion.button>
+              );
+            })}
+          </motion.div>
+
+          {/* Right pane — crossfade between the empty hint and whichever
+              scout is selected. `mode="wait"` ensures the outgoing card
+              finishes before the next one fades in, so the column doesn't
+              briefly double-up. */}
           <div>
-            {selectedId !== null ? (
-              <ScoutDetail scoutId={selectedId} />
-            ) : (
-              <div className="rounded-xl border border-border border-dashed bg-card/30 p-12 text-center text-sm text-muted-foreground">
-                Select a scout on the left to see its brief, learned weights, and recent runs.
-              </div>
-            )}
+            <AnimatePresence mode="wait" initial={false}>
+              {selectedId !== null ? (
+                <motion.div
+                  key={`scout-${selectedId}`}
+                  initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <ScoutDetail scoutId={selectedId} />
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="scout-empty"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="rounded-xl border border-border border-dashed bg-card/30 p-12 text-center text-sm text-muted-foreground"
+                >
+                  Select a scout on the left to see its brief, learned weights, and recent runs.
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       )}
