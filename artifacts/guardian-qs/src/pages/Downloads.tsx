@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   Download, Shield, WifiOff, HardDrive, FileCheck, Lock,
   Cpu, Layers, ChevronRight, ExternalLink, CheckCircle2,
+  Sparkles, Terminal, Server,
 } from "lucide-react";
 
 /**
@@ -33,7 +34,35 @@ const RELEASE = {
     sizeMb: "~175",
     sha256: "pending — published with first signed build",
   },
+  // Linux build is produced by `pnpm --filter @workspace/field-toolkit
+  // run dist:linux` (electron-builder, target: AppImage). Same offline
+  // guarantees as the Windows installer — the Spark / Ollama detection
+  // lights up automatically if Ollama is running on the same Ubuntu host.
+  linux: {
+    name: `KojieFieldToolkit-${RELEASE_VERSION}-linux-x86_64.AppImage`,
+    url: `#download-linux-${RELEASE_VERSION}`,
+    sizeMb: "~185",
+    sha256: "pending — published with first release",
+  },
 };
+
+// Bring-your-own offline AI. The toolkit auto-detects Ollama on the
+// same host (127.0.0.1:11434) or any `KOJIE_AI_ENDPOINT` URL. Full doc
+// lives at desktop/field-toolkit/docs/SPARK-INSTRUCTIONS-FOR-OFFLINE-MODELS.md.
+const SPARK_STEPS = [
+  {
+    title: "Install Ollama on the AI host",
+    body: "On NVIDIA DGX Spark (DGX OS) it's preinstalled. On Ubuntu / any Linux: curl -fsSL https://ollama.com/install.sh | sh — then `ollama serve`.",
+  },
+  {
+    title: "Pull at least one model",
+    body: "Fast: `ollama pull llama3.1:8b` (~8 GB VRAM). Narrative-grade on Spark GB10: `ollama pull llama3.1:70b`. Vision: `ollama pull llama3.2-vision:11b`.",
+  },
+  {
+    title: "Point the toolkit at the host (skip if same machine)",
+    body: "Launch with KOJIE_AI_ENDPOINT=http://spark.local:11434 (or the host IP). The bottom-right Spark badge flips green and the AI Console, Settings picker, and embedded <SparkAssist> panels all use the chosen model.",
+  },
+];
 
 const WHATS_INSIDE = [
   {
@@ -66,8 +95,8 @@ const SECURITY_CLAIMS = [
   },
   {
     icon: FileCheck,
-    title: "Code-signed by Brown Federal Services",
-    desc: "Release installer is signed with an Authenticode certificate. Verify with `signtool verify /pa /v` before deployment.",
+    title: "Code-signed (Windows) · SHA-256 + GPG (Linux)",
+    desc: "Windows installer is Authenticode-signed (verify with `signtool verify /pa /v`). The Linux AppImage publishes SHA-256 and a detached GPG signature — verify with `sha256sum -c` + `gpg --verify`. Linux doesn't use Authenticode; the GPG chain is the equivalent trust anchor.",
   },
   {
     icon: HardDrive,
@@ -80,7 +109,7 @@ export default function Downloads() {
   const [sha256Copied, setSha256Copied] = useState(false);
 
   useEffect(() => {
-    document.title = "Downloads — Kojie Field Toolkit for Windows";
+    document.title = "Downloads — Kojie Field Toolkit · Windows, Linux & Spark-ready";
   }, []);
 
   const copySha = async () => {
@@ -105,24 +134,26 @@ export default function Downloads() {
               <h1 className="text-4xl font-bold leading-tight lg:text-5xl">
                 Kojie Field Toolkit
                 <span className="block text-2xl font-normal text-slate-400 lg:text-3xl">
-                  for Windows — 100% offline, procurement-ready
+                  Windows · Linux · 100% offline, procurement-ready
                 </span>
               </h1>
               <p className="mt-6 text-lg text-slate-300">
                 When your workers can't reach the web app — DOE laptops,
                 NRC sites, secure facilities, classified networks — install
                 the whole calculator suite locally. Same tools, same
-                formulas, zero internet required.
+                formulas, zero internet required. Plug in an on-prem AI
+                host (NVIDIA DGX Spark or Ubuntu + Ollama) for narrative
+                generation without ever leaving the network.
               </p>
 
-              <div className="mt-8 flex flex-wrap gap-4">
+              <div className="mt-8 flex flex-wrap gap-3">
                 <a
                   href={RELEASE.installer.url}
                   className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-6 py-3 font-semibold text-slate-950 transition hover:bg-emerald-400"
                   data-testid="link-download-installer"
                 >
                   <Download className="h-5 w-5" />
-                  Download installer ({RELEASE.installer.sizeMb} MB)
+                  Windows installer ({RELEASE.installer.sizeMb} MB)
                 </a>
                 <a
                   href={RELEASE.portable.url}
@@ -130,13 +161,21 @@ export default function Downloads() {
                   data-testid="link-download-portable"
                 >
                   <HardDrive className="h-5 w-5" />
-                  Portable .exe (no install)
+                  Portable .exe
+                </a>
+                <a
+                  href={RELEASE.linux.url}
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-6 py-3 font-semibold text-slate-100 transition hover:border-slate-500"
+                  data-testid="link-download-linux"
+                >
+                  <Terminal className="h-5 w-5" />
+                  Linux AppImage ({RELEASE.linux.sizeMb} MB)
                 </a>
               </div>
 
               <div className="mt-4 text-xs text-slate-500">
                 Version {RELEASE.version} · Released {RELEASE.date} ·
-                Windows 10/11 x64
+                Windows 10/11 x64 · Linux x86_64 (Ubuntu 22.04+, RHEL 9+, Fedora 39+)
               </div>
             </div>
 
@@ -160,15 +199,23 @@ export default function Downloads() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500">Authenticode publisher</dt>
+                  <dt className="text-slate-500">Authenticode publisher (Windows)</dt>
                   <dd className="mt-1 font-mono text-xs text-slate-300">
                     Brown Federal Services
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500">Verify command</dt>
+                  <dt className="text-slate-500">Verify on Windows</dt>
                   <dd className="mt-1 rounded bg-slate-950 p-2 font-mono text-xs text-slate-300">
                     signtool verify /pa /v "{RELEASE.installer.name}"
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">Verify on Linux</dt>
+                  <dd className="mt-1 rounded bg-slate-950 p-2 font-mono text-xs text-slate-300">
+                    sha256sum -c {RELEASE.linux.name}.sha256
+                    <br />
+                    gpg --verify {RELEASE.linux.name}.asc
                   </dd>
                 </div>
               </dl>
@@ -258,13 +305,13 @@ export default function Downloads() {
       {/* ── Deployment options ───────────────────────────────────────── */}
       <section className="mx-auto max-w-6xl px-6 py-16">
         <h2 className="text-3xl font-bold">Deployment options</h2>
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
+        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           <DeployCard
-            title="Per-user install"
+            title="Per-user Windows install"
             steps={[
-              "Worker downloads the installer over any unblocked network (home, hotspot, hotel).",
+              "Worker downloads the installer over any unblocked network.",
               "Runs the installer — installs to %LOCALAPPDATA%, no admin prompt.",
-              "Launches from Start Menu or desktop. Never needs internet again.",
+              "Launches from Start Menu. Never needs internet again.",
             ]}
           />
           <DeployCard
@@ -283,13 +330,104 @@ export default function Downloads() {
               "Worker double-clicks; app runs from where it sits.",
             ]}
           />
+          <DeployCard
+            title="Linux AppImage"
+            steps={[
+              "chmod +x KojieFieldToolkit-*.AppImage",
+              "Run directly — no install, no root, FUSE-mounted. Works on Ubuntu 22.04+, RHEL 9+, Fedora 39+.",
+              "Optional: integrate into menu with AppImageLauncher.",
+            ]}
+          />
+        </div>
+      </section>
+
+      {/* ── Bring your own offline AI · Spark / Ollama ──────────────── */}
+      <section className="border-t border-slate-800 bg-gradient-to-b from-slate-950 to-slate-900/40">
+        <div className="mx-auto max-w-6xl px-6 py-16">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-cyan-700/50 bg-cyan-900/30 px-3 py-1 text-xs font-medium text-cyan-300">
+            <Sparkles className="h-3.5 w-3.5" />
+            On-prem AI · zero cloud round-trip
+          </div>
+          <h2 className="text-3xl font-bold">Bring your own offline AI</h2>
+          <p className="mt-3 max-w-3xl text-slate-400">
+            The toolkit's AI Console, calculator <code className="rounded bg-slate-800/60 px-1 py-0.5 text-xs text-slate-200">&lt;SparkAssist&gt;</code> panels,
+            and floating Spark badge all auto-detect a local LLM endpoint
+            at boot. Point them at <strong className="text-slate-200">NVIDIA DGX Spark</strong>,
+            an <strong className="text-slate-200">Ubuntu workstation</strong> running Ollama, or
+            <strong className="text-slate-200"> any Ollama-compatible server</strong> on the same
+            network. One outbound endpoint, per session, max — no telemetry, no fallback to the internet.
+          </p>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {SPARK_STEPS.map(({ title, body }, i) => (
+              <div
+                key={title}
+                className="rounded-xl border border-cyan-900/40 bg-slate-950/60 p-6"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-cyan-500/20 font-mono text-sm font-bold text-cyan-300">
+                    {i + 1}
+                  </span>
+                  <h3 className="text-base font-semibold text-slate-100">{title}</h3>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-slate-400">{body}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+              <div className="flex items-center gap-2 text-sm font-semibold text-slate-300">
+                <Server className="h-4 w-4 text-cyan-400" />
+                Endpoint resolution order
+              </div>
+              <ol className="mt-3 space-y-1.5 text-sm text-slate-400">
+                <li>1. <code className="rounded bg-slate-800/60 px-1 text-xs text-slate-200">KOJIE_AI_ENDPOINT</code> env var (if set)</li>
+                <li>2. <code className="rounded bg-slate-800/60 px-1 text-xs text-slate-200">http://127.0.0.1:11434</code> — same host</li>
+                <li>3. <code className="rounded bg-slate-800/60 px-1 text-xs text-slate-200">http://spark.local:11434</code> — DGX Spark via mDNS</li>
+              </ol>
+            </div>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+              <div className="flex items-center gap-2 text-sm font-semibold text-slate-300">
+                <Shield className="h-4 w-4 text-emerald-400" />
+                Audit guarantee
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-slate-400">
+                The browser side <em>never</em> talks to the AI endpoint. All upstream
+                requests originate from the Electron main process (~150 LoC,
+                <code className="rounded bg-slate-800/60 px-1 text-xs text-slate-200"> desktop/field-toolkit/src/ai.ts</code>).
+                Renderer's webRequest filter stays locked to 127.0.0.1 — even an
+                accidental remote fetch would be cancelled.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a
+              href="https://github.com/kojie-works/kojie/blob/main/desktop/field-toolkit/docs/SPARK-INSTRUCTIONS-FOR-OFFLINE-MODELS.md"
+              className="inline-flex items-center gap-2 rounded-lg border border-cyan-700/60 bg-cyan-900/20 px-5 py-2.5 text-sm font-semibold text-cyan-300 hover:bg-cyan-900/40"
+              data-testid="link-spark-doc"
+            >
+              <FileCheck className="h-4 w-4" />
+              Full Spark / Ollama setup guide
+            </a>
+            <a
+              href="https://ollama.com/library"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-5 py-2.5 text-sm font-semibold text-slate-100 hover:border-slate-500"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ExternalLink className="h-4 w-4" />
+              Browse Ollama models
+            </a>
+          </div>
         </div>
       </section>
 
       <footer className="border-t border-slate-800 bg-slate-950">
         <div className="mx-auto max-w-6xl px-6 py-8 text-xs text-slate-500">
           Kojie Field Toolkit is a product of Brown Federal Services /
-          Kojie. © 2026. macOS and Linux builds available on request.
+          Kojie. © 2026. Windows + Linux x86_64 shipping; macOS build on request.
         </div>
       </footer>
     </main>

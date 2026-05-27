@@ -248,6 +248,14 @@ function PublicOrGated() {
   if (normalized === "/careers") {
     return <Careers />;
   }
+  // Downloads is a procurement-shareable landing page for the Kojie
+  // Field Toolkit (Windows installer, Linux AppImage, Spark/Ollama
+  // setup). It MUST render without a paywall — procurement officers,
+  // DOE IT vetters, and SCCM admins receive the URL directly and
+  // verify SHA-256 / Authenticode / GPG signatures before deploying.
+  if (normalized === "/downloads") {
+    return <Downloads />;
+  }
   // Recruiting moved to kojie-tools as a free, no-signup tool. Redirect old
   // bookmarks BEFORE the paywall gate so signed-out users land on the new
   // home instead of hitting a sign-in wall.

@@ -85,3 +85,8 @@ linux:
   icon: build/icon.png
   category: Utility
   description: "Fully-offline DOE field calculators (Guardian-QS + Kojie-Tools + AutoSpec)."
+  # Override the global artifactName for Linux so the AppImage filename
+  # has no spaces — keeps `sha256sum -c` / `gpg --verify` / shell
+  # globbing painless on Ubuntu / RHEL terminals, and matches the
+  # filename shown on https://kojie.works/downloads.
+  artifactName: "KojieFieldToolkit-${version}-linux-${arch}.${ext}"
