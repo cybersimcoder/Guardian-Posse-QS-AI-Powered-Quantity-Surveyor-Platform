@@ -60,13 +60,6 @@ const FEATURES = [
   },
 ];
 
-const HERO_STATS = [
-  { value: "189", label: "Free calculators", sub: "spanning 22 engineering disciplines" },
-  { value: "4×",   label: "AI agents",        sub: "consensus per every survey decision" },
-  { value: "178",  label: "Regulations live", sub: "NRC · MARSSIM · OSHA · DOT · NESHAPs · CM" },
-  { value: "0",    label: "Word docs needed", sub: "NRC-ready reports generated in minutes" },
-];
-
 const PLAN_FEATURES: { icon: React.ElementType; heading: string; detail: string }[] = [
   {
     icon: Microscope,
@@ -313,6 +306,148 @@ function IntelligentLayerPanel() {
   );
 }
 
+/**
+ * FlawlessMathPanel — "flawless mathematics mapped to the regulations"
+ *
+ * Mirrors the IntelligentLayerPanel typographic system (Cormorant Garamond
+ * display numerals, teal/gold/sky accent bars, motion-staggered entrance)
+ * but presents a *static* list rather than a rotator. Each row is a deep
+ * link into the kojie-tools calculator catalog filtered by the regulation,
+ * so a CV / NRC submitter can land on the exact math they need.
+ *
+ * Why links go to `${KOJIE_TOOLS_BASE}?q=…` instead of individual routes:
+ * kojie-tools owns the canonical calculator URLs; routing here would
+ * require a second source of truth that drifts. The search query is the
+ * stable contract.
+ */
+const MATH_REGS: { reg: string; cite: string; math: string; tone: "teal" | "gold" | "sky"; query: string }[] = [
+  {
+    reg: "MARSSIM / NUREG-1575",
+    cite: "α = 0.05 · WRS + Sign Test",
+    math: "DCGL · EMC exceedance · Class 1/2/3 auto-classification",
+    tone: "sky",
+    query: "marssim",
+  },
+  {
+    reg: "NRC 10 CFR 20 / NUREG-1757",
+    cite: "Decay-corrected activity",
+    math: "Isotope half-life chains · scan/smear net counts · MDC",
+    tone: "teal",
+    query: "dcgl",
+  },
+  {
+    reg: "NEC 110.16 / NFPA 70E",
+    cite: "Arc-flash incident energy",
+    math: "Motor circuit · transformer sizing · PoE budget · PPE category",
+    tone: "gold",
+    query: "arc flash",
+  },
+  {
+    reg: "ASME B31.3 / IEEE 519",
+    cite: "Pressure-vessel & power-quality",
+    math: "Hazen-Williams · LMTD · thermal expansion · harmonic distortion",
+    tone: "sky",
+    query: "pressure vessel",
+  },
+  {
+    reg: "NIST 800-171 / CMMC L2",
+    cite: "110 controls · 320 assessment objectives",
+    math: "PQC migration scoring · crypto-agility · HNDL adversary windows",
+    tone: "teal",
+    query: "nist 800-171",
+  },
+  {
+    reg: "OSHA 1910 / NIOSH",
+    cite: "Lifting equation · H₂S exposure",
+    math: "Recommended weight limits · ppm dispersion · HVAC CFM",
+    tone: "gold",
+    query: "niosh",
+  },
+];
+
+function FlawlessMathPanel({ reduce }: { reduce: boolean | null }) {
+  const tones = {
+    teal: { bar: "#00cca0", glow: "rgba(0,204,160,0.18)", hover: "rgba(0,204,160,0.06)", border: "rgba(0,204,160,0.22)" },
+    gold: { bar: "#d4a843", glow: "rgba(212,168,67,0.18)", hover: "rgba(212,168,67,0.06)", border: "rgba(212,168,67,0.26)" },
+    sky:  { bar: "#38bdf8", glow: "rgba(56,189,248,0.16)", hover: "rgba(56,189,248,0.06)", border: "rgba(56,189,248,0.22)" },
+  } as const;
+  return (
+    <motion.div
+      className="rounded-2xl p-5 backdrop-blur-md"
+      style={{
+        background: "rgba(8,14,22,0.55)",
+        border: "1px solid rgba(255,255,255,0.06)",
+        boxShadow: "0 0 0 1px rgba(212,168,67,0.06) inset",
+      }}
+      initial={reduce ? false : { opacity: 0, y: 12 }}
+      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={reduce ? undefined : { duration: 0.55, ease: "easeOut" }}
+    >
+      <p className="text-[10px] font-mono font-bold uppercase tracking-[0.18em]" style={{ color: "#d4a843" }}>
+        Verified Math Layer
+      </p>
+      <h3
+        className="mt-1 text-2xl leading-tight text-foreground"
+        style={{ fontFamily: "'Cormorant Garamond', serif" }}
+      >
+        <span className="italic" style={{ color: "#00cca0" }}>Flawless mathematics</span>
+        <span className="text-foreground/85"> — mapped to the regulations that pay for it.</span>
+      </h3>
+      <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
+        Every calculator carries its citation. Click any regulation to open the matching tools in the free 263-calculator catalog.
+      </p>
+
+      <ul className="mt-4 space-y-2">
+        {MATH_REGS.map((row, i) => {
+          const t = tones[row.tone];
+          const href = `${KOJIE_TOOLS_BASE}?q=${encodeURIComponent(row.query)}`;
+          return (
+            <motion.li
+              key={row.reg}
+              initial={reduce ? false : { opacity: 0, x: -8 }}
+              whileInView={reduce ? undefined : { opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={reduce ? undefined : { duration: 0.35, delay: i * 0.05, ease: "easeOut" }}
+            >
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors"
+                style={{ border: `1px solid ${t.border}`, background: "rgba(255,255,255,0.015)" }}
+                onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = t.hover; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = "rgba(255,255,255,0.015)"; }}
+              >
+                <span
+                  aria-hidden
+                  className="mt-1 h-8 w-[3px] rounded-full shrink-0"
+                  style={{ background: t.bar, boxShadow: `0 0 12px ${t.glow}` }}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="text-sm font-semibold text-foreground/95 truncate" style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "1rem" }}>
+                      {row.reg}
+                    </p>
+                    <p className="text-[10px] font-mono uppercase tracking-wider shrink-0" style={{ color: t.bar }}>
+                      {row.cite}
+                    </p>
+                  </div>
+                  <p className="text-[11.5px] text-muted-foreground leading-relaxed mt-0.5">{row.math}</p>
+                </div>
+                <ArrowRight
+                  className="w-3.5 h-3.5 shrink-0 mt-1.5 opacity-40 group-hover:opacity-100 transition-opacity"
+                  style={{ color: t.bar }}
+                />
+              </a>
+            </motion.li>
+          );
+        })}
+      </ul>
+    </motion.div>
+  );
+}
+
 export function PaywallGate({ children }: PaywallGateProps) {
   // Desktop / offline build: the installer itself is the entitlement.
   // Skip all auth, OTP, and subscription checks — they can't reach the
@@ -320,6 +455,10 @@ export function PaywallGate({ children }: PaywallGateProps) {
   if (import.meta.env.VITE_DESKTOP_OFFLINE === "true") {
     return <>{children}</>;
   }
+  // Component-level reduced-motion preference, shared by all animated children
+  // in the auth landing so we never start timers / infinite transitions when
+  // the user has asked for less motion.
+  const prefersReducedMotion = useReducedMotion();
   const [step, setStep] = useState<"checking" | "signup" | "signin" | "pricing" | "loading" | "granted">("checking");
   const [returnTo, setReturnTo] = useState<string | null>(null);
   const [email, setEmail] = useState("");
@@ -977,23 +1116,26 @@ export function PaywallGate({ children }: PaywallGateProps) {
         {/* ── Main grid: proof on left, login on right (login starts high) ── */}
         <main className="max-w-6xl mx-auto px-6 py-10 grid lg:grid-cols-[1fr_440px] gap-10 lg:gap-12">
 
-          {/* LEFT — proof points */}
-          <div className="space-y-6 order-2 lg:order-1">
-            {/* Stats */}
-            <div className="grid grid-cols-2 gap-3">
-              {HERO_STATS.map(({ value, label, sub }) => (
-                <div key={label} className="bg-primary/5 border border-primary/10 rounded-xl p-3 text-center">
-                  <p className="text-primary font-display font-black text-xl leading-none">{value}</p>
-                  <p className="text-foreground/80 text-[11px] font-semibold mt-1 leading-tight">{label}</p>
-                  <p className="text-muted-foreground text-[10px] mt-0.5">{sub}</p>
-                </div>
-              ))}
-            </div>
+          {/* LEFT — proof points.
+              Lead with FlawlessMathPanel (math → regulation → deep-link into
+              kojie-tools), then the gold-accented Features list, then the
+              free-access cross-links and quote. */}
+          <div className="space-y-7 order-2 lg:order-1">
 
-            {/* Features */}
+            {/* Flawless mathematics → regulations */}
+            <FlawlessMathPanel reduce={prefersReducedMotion} />
+
+            {/* Features — same motion cadence as hero, gold accent kept */}
             <div className="grid grid-cols-1 gap-4">
-              {FEATURES.map(({ icon: Icon, text, sub }) => (
-                <div key={text} className="flex items-start gap-3">
+              {FEATURES.map(({ icon: Icon, text, sub }, i) => (
+                <motion.div
+                  key={text}
+                  className="flex items-start gap-3"
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                  whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={prefersReducedMotion ? undefined : { duration: 0.45, delay: i * 0.05, ease: "easeOut" }}
+                >
                   <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5" style={{ background: "rgba(212,168,67,0.08)", border: "1px solid rgba(212,168,67,0.25)" }}>
                     <Icon className="w-3.5 h-3.5" style={{ color: "#d4a843" }} />
                   </div>
@@ -1001,24 +1143,8 @@ export function PaywallGate({ children }: PaywallGateProps) {
                     <p className="text-sm font-bold leading-tight" style={{ color: "#d4a843" }}>{text}</p>
                     <p className="text-xs text-muted-foreground leading-relaxed mt-0.5">{sub}</p>
                   </div>
-                </div>
+                </motion.div>
               ))}
-            </div>
-
-            {/* Hero photo */}
-            <div className="rounded-xl overflow-hidden border border-primary/15 relative">
-              <img
-                src="/nuclear-datacenter-hero.png"
-                alt="Stranded gas-powered AI data center — NRC decommissioning and mission-critical compute infrastructure"
-                className="w-full object-cover"
-                style={{ aspectRatio: "16/9" }}
-                loading="lazy"
-              />
-              <div className="absolute bottom-0 left-0 right-0 px-3 py-2 bg-gradient-to-t from-black/80 to-transparent">
-                <p className="text-[10px] font-mono text-white/70 uppercase tracking-wider">
-                  Stranded Gas → AI Compute · Nuclear Decommission → Mission Critical Infrastructure
-                </p>
-              </div>
             </div>
 
             {/* Free access cross-links */}
@@ -1029,7 +1155,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   <Zap className="w-3.5 h-3.5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-primary group-hover:underline leading-tight">189 Free Engineering Calculators</p>
+                  <p className="text-sm font-bold text-primary group-hover:underline leading-tight">263 Free Engineering Calculators</p>
                   <p className="text-xs text-muted-foreground mt-0.5">kojie.works/kojie-tools — Nuclear · Electrical · Civil · Cybersecurity · Stranded Gas · DC Power · Machine Shop · 22 disciplines. No account, no gate, ever.</p>
                 </div>
               </a>
@@ -1068,7 +1194,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                       onChange={e => { setToolSearch(e.target.value); setSearchOpen(true); }}
                       onFocus={() => setSearchOpen(true)}
                       onBlur={() => setTimeout(() => setSearchOpen(false), 180)}
-                      placeholder="Search 189 calculators, tools &amp; features…"
+                      placeholder="Search 263 calculators, tools &amp; features…"
                       className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:border-primary/60 transition-colors"
                     />
                     {toolSearch && (
@@ -1119,7 +1245,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                       className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors w-fit"
                     >
                       <FlaskConical className="w-3 h-3" />
-                      Browse 189 free calculators — no account needed
+                      Browse 263 free calculators — no account needed
                     </a>
                   )}
                 </div>
@@ -1404,7 +1530,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             We Eliminate Hallucinations in AI<br /><span className="text-primary">Using Multi-Agent Verification.</span>
           </h1>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Four independent AI agents must agree before any number lands in your output. Verified math. Verified citations. Verified compliance — across MARSSIM, EVM, and 189 engineering calculators. Choose your plan below.
+            Four independent AI agents must agree before any number lands in your output. Verified math. Verified citations. Verified compliance — across MARSSIM, EVM, and 263 engineering calculators. Choose your plan below.
           </p>
         </div>
 
@@ -1770,7 +1896,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
               <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-5">Everything included — no asterisks, no add-ons</p>
               <div className="grid sm:grid-cols-2 gap-x-8 gap-y-4">
                 {([
-                  ["Unlimited calculation runs across all 22 disciplines", "189 calculators, every module — nothing gated behind a tier"],
+                  ["Unlimited calculation runs across all 22 disciplines", "263 calculators, every module — nothing gated behind a tier"],
                   ["4-Agent AI consensus on every D&D determination", "DCGL, MARSSIM, remediation, and release decisions — all AI-verified"],
                   ["Unlimited users within your seat count", "Add, remove, and reassign seats freely throughout the year"],
                   ["Custom onboarding for every power user", "Project-specific setup aligned to your active site and NRC schedule"],

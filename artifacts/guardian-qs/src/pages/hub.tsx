@@ -40,14 +40,14 @@ type Product = {
 const PRODUCTS: Product[] = [
   {
     title: "Kojie Tools",
-    tagline: "189 free engineering calculators",
+    tagline: "263 free engineering calculators",
     description:
       "Nuclear D&D (DCGL, MARSSIM WRS, ALARA), electrical (arc flash IEEE 1584, NEC), piping (ASME B31.3, API 520), structural, HVAC, project controls (EVM), and ICS cybersecurity. No account required.",
     href: "/kojie-tools/",
     icon: Calculator,
     accent: "text-primary border-primary/30 hover:border-primary",
     badge: "Free",
-    bullets: ["189 calculators", "178 standards indexed", "No sign-up"],
+    bullets: ["263 calculators", "178 standards indexed", "No sign-up"],
   },
   {
     title: "Guardian QS",
@@ -104,7 +104,7 @@ export default function Hub() {
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-background/95">
       <SiteMeta
         title="Kojie.works — Verified AI Systems for Nuclear, Engineering & Recruiting"
-        description="Kojie.works is the home of Verified AI Systems by Guardian Posse, LLC. 189 free engineering calculators, Guardian QS MARSSIM nuclear decommissioning, AI talent sourcing, and AutoSpec automation engineering — all built on 4-agent AI verification."
+        description="Kojie.works is the home of Verified AI Systems by Guardian Posse, LLC. 263 free engineering calculators, Guardian QS MARSSIM nuclear decommissioning, AI talent sourcing, and AutoSpec automation engineering — all built on 4-agent AI verification."
         canonical="https://kojie.works/"
       />
 
@@ -129,7 +129,7 @@ export default function Hub() {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-4 w-4 text-primary" />
-              189 free calculators
+              263 free calculators
             </span>
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-4 w-4 text-primary" />
