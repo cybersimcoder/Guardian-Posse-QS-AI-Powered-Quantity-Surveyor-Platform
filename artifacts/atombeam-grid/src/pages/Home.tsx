@@ -11,12 +11,14 @@ import { DCPipeline } from '@/components/DCPipeline';
 import { DCReadinessCalculator } from '@/components/DCReadinessCalculator';
 import { Faq } from '@/components/Faq';
 import { CtaBand } from '@/components/CtaBand';
+import { Markets } from '@/components/Markets';
 
 export default function Home() {
   return (
     <div className="min-h-screen w-full flex flex-col font-sans">
       <Header />
       <Hero />
+      <Markets />
       <Explainer />
       <Comparison />
       <Architecture />
@@ -65,7 +67,7 @@ export default function Home() {
       
       <footer className="py-8 border-t border-border bg-background text-center text-xs font-mono text-muted-foreground flex flex-col items-center gap-2">
         <div>&copy; {new Date().getFullYear()} AtomBeam & Energration.</div>
-        <div className="opacity-80">All bandwidth and ROI metrics are mathematical estimates based on payload profiles.</div>
+        <div className="opacity-80 max-w-3xl px-6">All bandwidth and ROI metrics are mathematical estimates from payload profiles. Neurpac is not represented as flight-critical, deterministic, RTOS-certified, safety-certified, or certification-ready in any vertical without separate written validation per deployment. DOE / sensitive deployments require codebook generation inside approved secure enclaves or air-gapped environments.</div>
       </footer>
     </div>
   );
