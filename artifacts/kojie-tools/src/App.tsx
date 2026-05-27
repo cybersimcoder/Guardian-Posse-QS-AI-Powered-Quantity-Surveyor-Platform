@@ -147,7 +147,6 @@ import { ThemeProvider, useTheme } from "@/hooks/useTheme";
 import { Sun, Moon } from "lucide-react";
 import Nav from "@/components/Nav";
 import { VerificationBar } from "@/components/VerificationBar";
-import { KojieGateOverlay } from "@/components/KojieGateOverlay";
 import GlobalSearch from "@/components/GlobalSearch";
 import { PLATFORM_URL } from "@/lib/platform";
 import Home from "@/pages/Home";
@@ -706,9 +705,22 @@ function App() {
       <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
         <PixelTracker />
         <RouteTracker />
-        <KojieGateOverlay>
-          <Router />
-        </KojieGateOverlay>
+        {/*
+         * No identity gate on Kojie Tools — all 274 calculators are
+         * friction-free per the public promise on the Guardian QS
+         * landing ("189 Free Engineering Calculators — no account,
+         * no gate, ever"). Anonymous usage is still fully tracked:
+         *   · Plausible Analytics (page views, visitors)
+         *   · /api/calc-events → audit_logs (IP-hashed, UA, tool, payload)
+         *   · Facebook Pixel (ViewContent on calc runs)
+         * Lead capture happens only at the Stripe DownloadGate
+         * (download/print/PDF), which is already paywalled and where
+         * an email address is genuinely needed for billing + receipts.
+         * The /api/kojie-gate/* endpoints and useKojieGate hook are
+         * left in place so external links / older sessions don't 500;
+         * nothing in the UI consumes them anymore.
+         */}
+        <Router />
       </WouterRouter>
       <Toaster />
     </ThemeProvider>
