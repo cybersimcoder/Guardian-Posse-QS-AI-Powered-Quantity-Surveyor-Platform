@@ -54,24 +54,31 @@
   --clr-gold-border:    rgba(212,168,67,.25);
   --clr-violet:         #a78bfa;
 
-  --background: 204 24% 4%;
+  /* Dark palette — tuned 2026-05-27 for in-app readability. Background
+     lifted from 4% → 7% and card from 7% → 12% so the workspace stops
+     reading as muddy black-on-black; muted (chips, hover, tracks) lifted
+     from 23% → 30% so secondary surfaces actually separate from cards;
+     border lifted to 32% so dividers are visible without being loud;
+     muted-foreground bumped to 94% so body copy and the /60–/80 opacity
+     variants used across the app still clear ~4.5:1 against bg-card. */
+  --background: 204 22% 7%;
   --foreground: 0 0% 100%;
-  --card: 206 19% 7%;
+  --card: 206 17% 12%;
   --card-foreground: 0 0% 100%;
-  --popover: 206 19% 7%;
+  --popover: 206 17% 12%;
   --popover-foreground: 0 0% 100%;
   --primary: 167 100% 39%;
   --primary-foreground: 223 48% 7%;
   --secondary: 42 63% 55%;
   --secondary-foreground: 223 48% 7%;
-  --muted: 217 18% 23%;
-  --muted-foreground: 215 14% 90%;
+  --muted: 217 16% 30%;
+  --muted-foreground: 215 14% 94%;
   --accent: 42 63% 55%;
   --accent-foreground: 210 40% 98%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 210 40% 98%;
-  --border: 217 18% 23%;
-  --input: 217 18% 23%;
+  --border: 217 16% 32%;
+  --input: 217 16% 32%;
   --ring: 167 100% 39%;
   --radius: 0.75rem;
 }
@@ -129,7 +136,7 @@
 }
 
 .glass-panel {
-  background: rgba(15, 19, 22, 0.72);
+  background: rgba(24, 30, 35, 0.72);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
