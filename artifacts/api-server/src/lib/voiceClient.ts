@@ -56,11 +56,19 @@ export async function getTwilioCreds(force = false): Promise<TwilioCreds> {
   if (!s.account_sid || !s.api_key || !s.api_key_secret) {
     throw new Error("Twilio not connected — missing account_sid/api_key/api_key_secret");
   }
+  // The Replit-managed Twilio connector exposes account_sid + API
+  // key/secret + phone_number, but NOT the account auth_token (because
+  // Twilio's own dashboard doesn't surface it after first display). The
+  // auth_token is required to validate X-Twilio-Signature on incoming
+  // webhooks (API key secret cannot be substituted — Twilio always
+  // signs with the account auth_token). Fall back to a workspace
+  // secret so operators can paste it in once. Order: connector field
+  // (future-proof) → TWILIO_AUTH_TOKEN env var.
   const creds: TwilioCreds = {
     accountSid: s.account_sid,
     apiKey: s.api_key,
     apiKeySecret: s.api_key_secret,
-    authToken: s.auth_token,
+    authToken: s.auth_token || process.env.TWILIO_AUTH_TOKEN || undefined,
     phoneNumber: s.phone_number,
   };
   twilioCache = { creds, expiresAt: Date.now() + TTL_MS };
