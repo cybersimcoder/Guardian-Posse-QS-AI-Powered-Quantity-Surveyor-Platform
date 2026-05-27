@@ -555,6 +555,20 @@ const INDEXES: { name: string; ddl: string }[] = [
   //   fittedAt: ISO8601 }. Computed by services/plattCalibration.ts and
   // refit on demand via POST /api/recruiter/sequences/:id/calibrate.
   { name: "recruiter_sequences_calibration_col", ddl: "ALTER TABLE recruiter_sequences ADD COLUMN IF NOT EXISTS calibration_json JSONB" },
+  // Phase-2 dialog gate: opt-in per sequence so legacy/static sequences
+  // can't be accidentally dispatched through the AI dialog pipeline.
+  { name: "recruiter_sequences_use_voice_dialog_col",
+    ddl: "ALTER TABLE recruiter_sequences ADD COLUMN IF NOT EXISTS use_voice_dialog BOOLEAN NOT NULL DEFAULT false" },
+  // Optional per-sequence override for the EL ConvAI agent. NULL → fall
+  // back to process.env.ELEVENLABS_AGENT_ID. Stored as TEXT (EL agent
+  // IDs are short opaque strings).
+  { name: "recruiter_sequences_voice_agent_id_col",
+    ddl: "ALTER TABLE recruiter_sequences ADD COLUMN IF NOT EXISTS voice_agent_id TEXT" },
+  // Audit snapshot of which EL agent the dialog call actually used.
+  // Mirror of sequence.voice_agent_id at dispatch time so post-hoc
+  // analysis isn't broken by edits to the sequence after the call.
+  { name: "recruiter_calls_voice_agent_id_col",
+    ddl: "ALTER TABLE recruiter_calls ADD COLUMN IF NOT EXISTS voice_agent_id TEXT" },
   // Architect-flagged: enforce one contact row per (source, external_id) so
   // the scout's Apollo/SerpAPI upsert is a single atomic ON CONFLICT instead
   // of a select-then-insert race. Partial index — `external_id IS NOT NULL`

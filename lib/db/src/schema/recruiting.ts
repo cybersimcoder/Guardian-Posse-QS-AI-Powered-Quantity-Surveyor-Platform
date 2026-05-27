@@ -469,6 +469,17 @@ export const recruiterSequencesTable = pgTable("recruiter_sequences", {
     trainLogLoss: number;
     fittedAt: string;
   } | null>(),
+  // Phase-2 bidirectional AI dialog flag. When true, the dialog route
+  // dispatches outbound calls with TwiML <Connect><Stream> wiring the
+  // candidate through ElevenLabs Conversational AI. When false (default
+  // for legacy rows), only the Phase-1 recorded-opener + <Record> flow
+  // is available — even if a UI button is wired, the API will 400.
+  useVoiceDialog: boolean("use_voice_dialog").notNull().default(false),
+  // Optional per-sequence override for the ElevenLabs ConvAI agent ID.
+  // Falls back to process.env.ELEVENLABS_AGENT_ID when null. Lets one
+  // workspace run multiple recruiter personas (e.g. nuclear-D&D vs
+  // medical) with different system prompts and voices.
+  voiceAgentId: text("voice_agent_id"),
   createdBy: text("created_by").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -767,7 +778,13 @@ export const recruiterCallsTable = pgTable("recruiter_calls", {
   openerScript: text("opener_script").notNull(),
   openerAudio: bytea("opener_audio"),
   voiceId: text("voice_id"),
-  voiceProvider: text("voice_provider"), // elevenlabs|twilio-say
+  voiceProvider: text("voice_provider"), // elevenlabs|twilio-say|elevenlabs-convai
+  // ElevenLabs ConvAI agent ID snapshotted at dispatch time. Stored on
+  // the call row (not just the sequence) so that an audit of "what
+  // agent answered this call" is stable even if the sequence is later
+  // edited to use a different agent. Null for Phase-1 recorded-opener
+  // calls.
+  voiceAgentId: text("voice_agent_id"),
   createdBy: text("created_by"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (t) => ({

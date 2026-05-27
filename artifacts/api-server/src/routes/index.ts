@@ -79,6 +79,7 @@ import recruitingPublicRouter from "./recruiting-public";
 import recruiterAgentRouter from "./recruiter-agent";
 import recruiterSelectionRouter from "./recruiter-selection";
 import voiceRouter from "./voice";
+import voiceDialogRouter from "./voiceDialog";
 import regwatchRouter from "./regwatch";
 
 const router: IRouter = Router();
@@ -143,6 +144,14 @@ router.use(recruiterSelectionRouter);
 // route enforces admin server-side. `optionalAuth` runs so the admin email
 // is resolved from the Bearer token when present.
 router.use(optionalAuth, voiceRouter);
+
+// Bidirectional AI voice dialog (Phase-2). Sibling to voiceRouter —
+// dispatches outbound calls that bridge the candidate's live audio to
+// an ElevenLabs Conversational AI agent over Twilio Media Streams.
+// POST /voice/dialog/start is admin-gated inside the router; the TwiML
+// fetch route is unauthenticated (Twilio fetches with no credentials)
+// but reveals only a single-use HMAC-signed wss URL — see voiceDialog.ts.
+router.use(optionalAuth, voiceDialogRouter);
 
 // Kojie Tools public access gate — POST /api/kojie-gate/claim + GET /verify.
 // Must stay PUBLIC: it's the front door for anonymous visitors.
