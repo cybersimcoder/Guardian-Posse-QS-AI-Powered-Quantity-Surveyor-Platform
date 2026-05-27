@@ -343,6 +343,31 @@ export default function Jobs() {
         </div>
       </main>
 
+      {/* Vertical playbooks — internal-linking module that points crawlers
+          (and humans) at the four /vertical/* landing pages. Keeps the
+          llms.txt "cross-linked from the Job Board" claim honest. */}
+      <section className="bg-card/30 border-t border-border px-6 py-10">
+        <div className="max-w-7xl mx-auto">
+          <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-3">
+            Explore vertical playbooks · The Worthy Lattice™
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/vertical/nuclear-dd">
+              <span className="text-sm rounded-full border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 px-4 py-1.5 cursor-pointer transition-colors">Nuclear D&amp;D →</span>
+            </Link>
+            <Link href="/vertical/reactor-engineering">
+              <span className="text-sm rounded-full border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground hover:border-primary/40 px-4 py-1.5 cursor-pointer transition-colors">Reactor Engineering →</span>
+            </Link>
+            <Link href="/vertical/ics-cybersecurity">
+              <span className="text-sm rounded-full border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground hover:border-primary/40 px-4 py-1.5 cursor-pointer transition-colors">ICS Cybersecurity →</span>
+            </Link>
+            <Link href="/vertical/medical">
+              <span className="text-sm rounded-full border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 px-4 py-1.5 cursor-pointer transition-colors">Medical →</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <footer className="bg-background border-t border-border py-10 px-6">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="text-muted-foreground text-sm font-sans flex items-center gap-2">

@@ -51,12 +51,17 @@ export default function Auth() {
       setSession({ token: result.token, email: normalized, isAdmin: !!result.isAdmin });
       // Honor ?next=<path> so users bounced through auth land on the page
       // they originally requested (e.g. /app/finder from a Jobs "Find people"
-      // click). Validate that next stays within /app/* to avoid open-redirect.
+      // click, or /vertical/medical from a vertical-page CTA). Whitelist the
+      // path prefixes that can be restored — anything else falls back to the
+      // default /app/scouts landing — and reject double-slash to block open
+      // redirects like //evil.com.
       const params = new URLSearchParams(window.location.search);
       const rawNext = params.get("next") || "";
-      const safeNext = rawNext.startsWith("/app/") && !rawNext.includes("//")
-        ? rawNext
-        : "/app/scouts";
+      const allowedPrefixes = ["/app/", "/vertical/"];
+      const safeNext =
+        !rawNext.includes("//") && allowedPrefixes.some((p) => rawNext.startsWith(p))
+          ? rawNext
+          : "/app/scouts";
       setLocation(safeNext);
     } catch (err: any) {
       setError(err?.message ?? "Verification failed. Please try again.");
