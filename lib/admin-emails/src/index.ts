@@ -17,6 +17,9 @@ export const ADMIN_EMAILS: readonly string[] = Object.freeze([
   "aimee.nichols@brownfederalservices.com",
   "bwright@consiliumpm.com",
   "matt.teeple@ports.pppo.gov",
+  "travisataylor36@gmail.com",
+  "arnie@energration.com",
+  "lou@energration.com",
 ]);
 
 const ADMIN_SET = new Set(ADMIN_EMAILS.map((e) => e.toLowerCase()));
