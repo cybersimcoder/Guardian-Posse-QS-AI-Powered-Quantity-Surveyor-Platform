@@ -75,10 +75,19 @@ const generalLimiter = rateLimit({
   skip: (req) => req.path === "/health",
 });
 
-// AI endpoints — expensive; 20 req / minute per IP
-// keyGenerator prefers the authenticated email so one user can't spam from many IPs.
-// validate.keyGeneratorIpFallback=false suppresses the IPv6 warning — the email
-// fallback chain means we never solely rely on raw req.ip for rate-key uniqueness.
+// AI endpoints — expensive; 20 req / minute, keyed strictly on IP.
+//
+// Earlier iterations keyed on (or appended) `x-user-email`. That header is
+// CORS-allowed and the limiter runs *before* any auth middleware, so the
+// value is unverified — an attacker could rotate fake emails from one IP
+// and mint a fresh 20/min bucket for each (`1.2.3.4|a@x`, `1.2.3.4|b@x`,
+// …), making the cap meaningless. Keying purely on IP means a single
+// attacker host is bounded at 20/min in aggregate regardless of header
+// shenanigans. The small tradeoff (a real user on rotating IPs could in
+// theory spam) is acceptable because (a) a legitimate user has no reason
+// to rotate IPs at that frequency, and (b) the per-route admin/auth
+// guards inside each handler are the real anti-abuse layer for paid
+// surfaces — the limiter exists as a coarse spend ceiling.
 const aiLimiter = rateLimit({
   windowMs:         60 * 1000,
   max:              20,
@@ -87,7 +96,7 @@ const aiLimiter = rateLimit({
   message:          { error: "ai_rate_limit_exceeded", retryAfterMs: 60000 },
   validate:         { keyGeneratorIpFallback: false },
   keyGenerator: (req) =>
-    (req.headers["x-user-email"] as string) || req.ip || req.socket?.remoteAddress || "unknown",
+    req.ip || req.socket?.remoteAddress || "unknown",
 });
 
 // External API proxy endpoints — 30 req / minute per IP

@@ -724,54 +724,59 @@ function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) =>
       {/* Featured partner — manually curated, public to all visitors */}
       <FeaturedPartnerBFS isAdmin={!!session?.isAdmin} onChange={reload} />
 
-      {/* Aggregator card */}
-      <div className="rounded-xl border border-border bg-card p-5">
-        <div className="text-[11px] font-mono uppercase tracking-wider text-gold mb-3">
-          Pull from a public board
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Select value={source} onValueChange={(v) => { setSource(v as Source); setMsg(null); }}>
-            <SelectTrigger className="w-[200px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="greenhouse">Greenhouse</SelectItem>
-              <SelectItem value="lever">Lever</SelectItem>
-              <SelectItem value="workable">Workable</SelectItem>
-              <SelectItem value="smartrecruiters">SmartRecruiters</SelectItem>
-              <SelectItem value="ashby">Ashby</SelectItem>
-              <SelectItem value="workday">Workday</SelectItem>
-              <SelectItem value="bamboohr">BambooHR</SelectItem>
-              <SelectItem value="usajobs">USAJOBS (federal)</SelectItem>
-              <SelectItem value="google_jobs">Google Jobs (SerpAPI)</SelectItem>
-              <SelectItem value="jooble">Jooble</SelectItem>
-              <SelectItem value="adzuna">Adzuna</SelectItem>
-            </SelectContent>
-          </Select>
-          <Input
-            placeholder={meta.placeholder}
-            value={boardToken}
-            onChange={(e) => setBoardToken(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter" && boardToken.trim() && !loading) aggregate(); }}
-            className="flex-1 min-w-[260px]"
-          />
-          <Button
-            onClick={aggregate}
-            disabled={loading || !boardToken.trim()}
-            title={!boardToken.trim() ? `Enter a ${source} board token first` : `Pull jobs from ${source}`}
-            className="gap-1.5"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-            {loading ? `Pulling from ${source}…` : `Pull from ${source.charAt(0).toUpperCase() + source.slice(1)}`}
-          </Button>
-        </div>
-        <div className="text-[11px] text-muted-foreground mt-2.5 leading-relaxed">{meta.hint}</div>
-        {msg && (
-          <div className={`mt-3 text-xs font-mono ${msg.tone === "err" ? "text-destructive" : "text-primary"}`}>
-            {msg.text}
+      {/* Aggregator card — operator-only. The aggregate POST hits external
+          partner ATS APIs on Kojie's IP, so visitors see only the read view
+          of the cached results below. Hiding (rather than disabling) avoids
+          a "Pull → 403" loop where curious visitors keep trying. */}
+      {session?.isAdmin && (
+        <div className="rounded-xl border border-border bg-card p-5">
+          <div className="text-[11px] font-mono uppercase tracking-wider text-gold mb-3">
+            Pull from a public board
           </div>
-        )}
-      </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Select value={source} onValueChange={(v) => { setSource(v as Source); setMsg(null); }}>
+              <SelectTrigger className="w-[200px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="greenhouse">Greenhouse</SelectItem>
+                <SelectItem value="lever">Lever</SelectItem>
+                <SelectItem value="workable">Workable</SelectItem>
+                <SelectItem value="smartrecruiters">SmartRecruiters</SelectItem>
+                <SelectItem value="ashby">Ashby</SelectItem>
+                <SelectItem value="workday">Workday</SelectItem>
+                <SelectItem value="bamboohr">BambooHR</SelectItem>
+                <SelectItem value="usajobs">USAJOBS (federal)</SelectItem>
+                <SelectItem value="google_jobs">Google Jobs (SerpAPI)</SelectItem>
+                <SelectItem value="jooble">Jooble</SelectItem>
+                <SelectItem value="adzuna">Adzuna</SelectItem>
+              </SelectContent>
+            </Select>
+            <Input
+              placeholder={meta.placeholder}
+              value={boardToken}
+              onChange={(e) => setBoardToken(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && boardToken.trim() && !loading) aggregate(); }}
+              className="flex-1 min-w-[260px]"
+            />
+            <Button
+              onClick={aggregate}
+              disabled={loading || !boardToken.trim()}
+              title={!boardToken.trim() ? `Enter a ${source} board token first` : `Pull jobs from ${source}`}
+              className="gap-1.5"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+              {loading ? `Pulling from ${source}…` : `Pull from ${source.charAt(0).toUpperCase() + source.slice(1)}`}
+            </Button>
+          </div>
+          <div className="text-[11px] text-muted-foreground mt-2.5 leading-relaxed">{meta.hint}</div>
+          {msg && (
+            <div className={`mt-3 text-xs font-mono ${msg.tone === "err" ? "text-destructive" : "text-primary"}`}>
+              {msg.text}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Filter + location sort */}
       <div className="flex flex-wrap items-center gap-2">

@@ -81,6 +81,14 @@ export default function Match() {
 
   async function handleFile(file: File) {
     setError(null);
+    // Client-side size guard — the API now caps resume uploads at 20 MB
+    // (parser cost protection). Catching it here gives a friendly inline
+    // message instead of a server 400 after the user has already waited
+    // through the base64 encode + upload of an oversized file.
+    if (file.size > 20 * 1024 * 1024) {
+      setError("Resume is larger than 20 MB. Please upload a smaller PDF, DOCX, or Markdown file.");
+      return;
+    }
     setBusy("uploading");
     try {
       const up = await uploadMyResume(file);
@@ -167,7 +175,7 @@ export default function Match() {
               >
                 <Upload className="w-10 h-10 text-muted-foreground mb-3" />
                 <div className="font-medium mb-1">Drop your resume here, or click to browse</div>
-                <div className="text-sm text-muted-foreground">PDF, DOCX, or Markdown · up to 50 MB</div>
+                <div className="text-sm text-muted-foreground">PDF, DOCX, or Markdown · up to 20 MB</div>
               </div>
             )}
 
