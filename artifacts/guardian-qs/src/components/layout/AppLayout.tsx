@@ -1,11 +1,28 @@
 import { useState } from "react";
 import { Menu, X, Atom } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { useLocation } from "wouter";
 import { Sidebar } from "./Sidebar";
 import { useRoute } from "wouter";
 import { VoiceChatWidget } from "@/components/VoiceChatWidget";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { VerificationBar } from "@/components/VerificationBar";
 import { CalcPinButton } from "@/components/CalcPinButton";
+import { AmbientStage } from "@/components/branding/AmbientStage";
+import { StageHeader } from "@/components/branding/StageHeader";
+
+/**
+ * Routes that render an opaque full-bleed page shell (min-h-screen +
+ * bg-background) which fully masks the ambient orb layer. We skip mounting
+ * AmbientStage on these routes to avoid paying GPU cost for invisible motion.
+ * Brand polish on these pages is delivered by the StageHeader instead.
+ */
+function shouldSuppressAmbient(location: string): boolean {
+  if (location.startsWith("/calc/")) return true;          // 274 mirrored kojie-tools pages
+  if (location === "/intelligence") return true;
+  if (location === "/roles" || location.startsWith("/roles/")) return true;
+  return false;
+}
 
 function MobileHeader({ onOpenNav }: { onOpenNav: () => void }) {
   return (
@@ -37,6 +54,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [isProjectRoute, params] = useRoute("/projects/:id/*?");
   const projectId = isProjectRoute ? params.id : undefined;
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [location] = useLocation();
+  const reduce = useReducedMotion();
 
   return (
     <div className="flex flex-col md:flex-row min-h-screen bg-background text-foreground font-sans selection:bg-primary/30 selection:text-primary">
@@ -67,9 +86,30 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
         <VerificationBar />
 
-        <div className="absolute top-0 left-1/4 w-1/2 h-96 bg-primary/5 rounded-full blur-[120px] pointer-events-none -z-10" />
-        <main className="flex-1 overflow-y-auto p-4 md:p-8">
-          {children}
+        {/*
+          Drifting brand orbs — teal / gold / sky. Honors reduced motion.
+          Suppressed on routes whose pages render an opaque full-bleed shell
+          (calc pages from kojie-tools and the in-app hero routes) so the GPU
+          isn't animating layers that are fully masked underneath. Brand signal
+          on those pages comes from the StageHeader's gradient divider + serif
+          title, which sit ABOVE any page background.
+        */}
+        {!shouldSuppressAmbient(location) && <AmbientStage intensity="subtle" />}
+
+        <main className="flex-1 overflow-y-auto p-4 md:p-8 relative">
+          <StageHeader />
+          {reduce ? (
+            <div>{children}</div>
+          ) : (
+            <motion.div
+              key={location}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: "easeOut", delay: 0.05 }}
+            >
+              {children}
+            </motion.div>
+          )}
         </main>
       </div>
 
