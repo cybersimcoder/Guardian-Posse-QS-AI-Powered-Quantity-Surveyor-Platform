@@ -268,6 +268,54 @@ const TABLES: { name: string; ddl: string }[] = [
         CHECK (kind IN ('equipment','subcontract','overhead','profit','other'))
     )`,
   },
+  // ── Radiation Protection knowledge corpus ────────────────────────────────
+  // Source-of-truth drizzle schema lives in lib/db/src/schema/rp.ts; this
+  // bootstrap mirrors it so the /rp/* endpoints work on a freshly
+  // provisioned env without a separate migration step. Ingested via
+  // artifacts/api-server/scripts/ingest-rp-doc.ts (one-shot, idempotent).
+  {
+    name: "rp_docs",
+    ddl: `CREATE TABLE IF NOT EXISTS rp_docs (
+      id              SERIAL PRIMARY KEY,
+      slug            TEXT NOT NULL,
+      title           TEXT NOT NULL,
+      doc_number      TEXT,
+      revision        TEXT,
+      effective_date  DATE,
+      source_org      TEXT,
+      source_url      TEXT,
+      source_filename TEXT,
+      page_count      INTEGER,
+      char_count      INTEGER,
+      ingested_at     TIMESTAMP NOT NULL DEFAULT NOW(),
+      full_text       TEXT
+    )`,
+  },
+  {
+    name: "rp_sections",
+    ddl: `CREATE TABLE IF NOT EXISTS rp_sections (
+      id           SERIAL PRIMARY KEY,
+      doc_id       INTEGER NOT NULL REFERENCES rp_docs(id) ON DELETE CASCADE,
+      section_id   TEXT NOT NULL,
+      heading_path JSONB NOT NULL,
+      title        TEXT NOT NULL,
+      body         TEXT NOT NULL,
+      order_idx    INTEGER NOT NULL
+    )`,
+  },
+  {
+    name: "rp_glossary",
+    ddl: `CREATE TABLE IF NOT EXISTS rp_glossary (
+      id              SERIAL PRIMARY KEY,
+      doc_id          INTEGER NOT NULL REFERENCES rp_docs(id) ON DELETE CASCADE,
+      term            TEXT NOT NULL,
+      term_normalized TEXT NOT NULL,
+      definition      TEXT NOT NULL,
+      kind            TEXT NOT NULL,
+      source_section  TEXT,
+      CONSTRAINT rp_glossary_kind_check CHECK (kind IN ('definition','acronym'))
+    )`,
+  },
 ];
 
 const INDEXES: { name: string; ddl: string }[] = [
@@ -333,6 +381,23 @@ const INDEXES: { name: string; ddl: string }[] = [
   // Calc sessions: lookup by project (cross-platform Kojie Tools → Guardian QS bridge)
   { name: "calc_sessions_project_id_idx",        ddl: "CREATE INDEX IF NOT EXISTS calc_sessions_project_id_idx         ON calc_sessions        (project_id, created_at DESC)" },
   { name: "marssim_rwp_permits_project_id_idx",  ddl: "CREATE INDEX IF NOT EXISTS marssim_rwp_permits_project_id_idx   ON marssim_rwp_permits  (project_id, created_at DESC)" },
+  // RP corpus indexes — slug uniqueness, TOC ordering, glossary lookup,
+  // and the two GIN indexes that back /rp/search (full-text on section
+  // body) and the glossary ILIKE-fallback. Functional GIN on
+  // to_tsvector('english', body) so the search is sub-millisecond at
+  // scale (will matter once DOE-O 458.1 + MARSSIM land alongside P121).
+  { name: "rp_docs_slug_unique",                ddl: "CREATE UNIQUE INDEX IF NOT EXISTS rp_docs_slug_unique                ON rp_docs     (slug)" },
+  { name: "rp_sections_doc_section_unique",     ddl: "CREATE UNIQUE INDEX IF NOT EXISTS rp_sections_doc_section_unique     ON rp_sections (doc_id, section_id)" },
+  { name: "rp_sections_doc_order_idx",          ddl: "CREATE INDEX IF NOT EXISTS rp_sections_doc_order_idx                 ON rp_sections (doc_id, order_idx)" },
+  { name: "rp_sections_body_tsv_gin",           ddl: "CREATE INDEX IF NOT EXISTS rp_sections_body_tsv_gin                  ON rp_sections USING GIN (to_tsvector('english', body))" },
+  { name: "rp_glossary_doc_term_kind_unique",   ddl: "CREATE UNIQUE INDEX IF NOT EXISTS rp_glossary_doc_term_kind_unique   ON rp_glossary (doc_id, term_normalized, kind)" },
+  { name: "rp_glossary_term_norm_idx",          ddl: "CREATE INDEX IF NOT EXISTS rp_glossary_term_norm_idx                 ON rp_glossary (term_normalized)" },
+  // pg_trgm extension powers ILIKE-friendly GIN indexes on term_normalized
+  // and definition. Without these, /rp/glossary?q=... falls back to a
+  // sequential scan of the table once the corpus grows beyond P121.
+  { name: "rp_glossary_pg_trgm_ext",            ddl: "CREATE EXTENSION IF NOT EXISTS pg_trgm" },
+  { name: "rp_glossary_term_trgm_gin",          ddl: "CREATE INDEX IF NOT EXISTS rp_glossary_term_trgm_gin                 ON rp_glossary USING GIN (term_normalized gin_trgm_ops)" },
+  { name: "rp_glossary_definition_trgm_gin",    ddl: "CREATE INDEX IF NOT EXISTS rp_glossary_definition_trgm_gin           ON rp_glossary USING GIN (definition gin_trgm_ops)" },
   // Schedule snapshots: per-project filter on the in-project Schedule Intelligence
   // card. Existing snapshots (project_id IS NULL) remain "global" and continue to
   // show on the standalone /schedule-snapshot page.

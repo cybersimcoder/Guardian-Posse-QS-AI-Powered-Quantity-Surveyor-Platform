@@ -11,6 +11,7 @@ export const CATEGORIES = [
     fullLabel: "Nuclear Decommissioning",
     twoCol: true,
     tools: [
+      { label: "RP Knowledge Base",        path: "/rp",                            desc: "Searchable glossary + section reader for LANL P121 and the growing RP regulatory corpus · acronyms · dose standards · ALARA · posting rules · sourced citations" },
       { label: "Hot Cell Decommissioning", path: "/hot-cell-decommissioning",       desc: "SERVICE LINE — pure-beta C-14/H-3, Class 1 FSS, activation in shielding, PSDAR — math-receipted" },
       { label: "Lead-on-Pipe / Pump Load",  path: "/lead-on-pipe-calculator",       desc: "RadCon ↔ Engineering bridge — hanger spacing, rod size, pump nozzle check · ASME B31.1 · MSS SP-58 · API 610" },
       { label: "NDA Report Builder",         path: "/nda-report",                    desc: "Gamma-spec → isotope ID → activity → MDA → 10 CFR 61.55 class → A1/A2 transport · sha256 .md report" },

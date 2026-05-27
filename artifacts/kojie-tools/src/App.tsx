@@ -142,6 +142,7 @@ import ApiRetryBackoff from "@/pages/ApiRetryBackoff";
 import SprintPlanner from "@/pages/SprintPlanner";
 import TransportIndexCalculator from "@/pages/TransportIndexCalculator";
 import RespiratoryProtectionAdvisor from "@/pages/RespiratoryProtectionAdvisor";
+import RpKnowledge from "@/pages/RpKnowledge";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider, useTheme } from "@/hooks/useTheme";
 import { Sun, Moon } from "lucide-react";
@@ -322,6 +323,7 @@ function Router() {
       <main>
         <Switch>
           <Route path="/" component={Home} />
+          <Route path="/rp" component={RpKnowledge} />
           <Route path="/recruiting" component={Recruiting} />
           <Route path="/pqc-inventory" component={PQCInventory} />
           <Route path="/pqc-migration-roadmap" component={PQCMigrationRoadmap} />

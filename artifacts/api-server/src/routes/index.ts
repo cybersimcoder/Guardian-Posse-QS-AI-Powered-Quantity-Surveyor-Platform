@@ -81,6 +81,7 @@ import recruiterSelectionRouter from "./recruiter-selection";
 import voiceRouter from "./voice";
 import voiceDialogRouter from "./voiceDialog";
 import regwatchRouter from "./regwatch";
+import rpRouter from "./rp";
 
 const router: IRouter = Router();
 
@@ -115,6 +116,11 @@ router.use(recruitingPublicRouter);
 // Regulation watch — public, read-only, cached. No auth required because
 // it's just a proxy onto the public Federal Register API.
 router.use(regwatchRouter);
+// Radiation Protection knowledge corpus — public read-only API onto the
+// rp_docs/rp_sections/rp_glossary tables (P121, future DOE/NRC docs).
+// Ingestion happens out-of-band via scripts/ingest-rp-doc.ts; no mutating
+// HTTP endpoints, so safe to mount as fully public.
+router.use(rpRouter);
 // MPS Time Tracker — standalone app with its own auth (email+password).
 // All routes are gated by `requireMpsAuth` inside the router itself, so it
 // mounts on the public router but only `/mps/auth/*` is actually reachable
