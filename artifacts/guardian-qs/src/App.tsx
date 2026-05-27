@@ -256,6 +256,15 @@ function PublicOrGated() {
   if (normalized === "/downloads") {
     return <Downloads />;
   }
+  // AI Console renders a SaaS-mode landing in the browser explaining
+  // the toolkit's on-prem AI (NVIDIA Spark / Ollama) setup and links
+  // back to /downloads. It only becomes the live streaming chat surface
+  // inside the desktop Electron build. Keep it public so the route is
+  // discoverable from marketing / sidebar without bouncing through the
+  // paywall.
+  if (normalized === "/ai-console") {
+    return <AIConsole />;
+  }
   // Recruiting moved to kojie-tools as a free, no-signup tool. Redirect old
   // bookmarks BEFORE the paywall gate so signed-out users land on the new
   // home instead of hitting a sign-in wall.

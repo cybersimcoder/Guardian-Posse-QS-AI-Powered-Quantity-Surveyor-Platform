@@ -11,7 +11,10 @@
  * browser.
  */
 import { useEffect, useRef, useState } from "react";
-import { Cpu, Send, StopCircle, Trash2 } from "lucide-react";
+import {
+  Cpu, Send, StopCircle, Trash2,
+  Download, Terminal, Server, Shield, Sparkles, ExternalLink, CheckCircle2,
+} from "lucide-react";
 import { isDesktopBuild, sparkChat, useSparkModel, useSparkStatus, type ChatMessage } from "@/lib/sparkAI";
 import { SparkModelPicker } from "@/components/SparkModelPicker";
 
@@ -37,20 +40,7 @@ export default function AIConsole() {
   }, [messages, streaming]);
 
   if (!isDesktopBuild) {
-    return (
-      <div className="min-h-screen bg-background text-foreground">
-        <div className="max-w-3xl mx-auto px-4 py-12 space-y-4">
-          <h1 className="text-3xl font-cormorant font-semibold flex items-center gap-3">
-            <Cpu className="w-7 h-7 text-[#00c8a0]" /> AI Console
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            The AI Console is part of the Kojie Field Toolkit desktop installer
-            and talks to a local NVIDIA Spark / Ollama endpoint. It is not
-            available in the SaaS web app.
-          </p>
-        </div>
-      </div>
-    );
+    return <AIConsoleSaaSLanding />;
   }
 
   const canSend = status.available && !!model && !streaming && input.trim().length > 0;
@@ -186,6 +176,124 @@ export default function AIConsole() {
               <Send className="w-4 h-4" /> Send
             </button>
           )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const SPARK_STEPS = [
+  {
+    icon: Download,
+    title: "Install the Kojie Field Toolkit",
+    body: "Windows installer, portable .exe, or Linux AppImage — your choice. 100% offline, no admin required for the per-user install.",
+  },
+  {
+    icon: Terminal,
+    title: "Start Ollama on your AI host",
+    body: "NVIDIA DGX Spark ships with Ollama preinstalled. On Ubuntu / any Linux: curl -fsSL https://ollama.com/install.sh | sh && ollama serve.",
+  },
+  {
+    icon: Server,
+    title: "Pull a model and point the toolkit at it",
+    body: "ollama pull llama3.1:8b for fast round-trip, or llama3.1:70b on Spark GB10 for narrative-grade reports. Launch the toolkit with KOJIE_AI_ENDPOINT=http://spark.local:11434 if it isn't on the same machine.",
+  },
+];
+
+function AIConsoleSaaSLanding() {
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="max-w-5xl mx-auto px-4 py-10 space-y-10">
+        <header className="space-y-3">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#00c8a0]/40 bg-[#00c8a0]/10 px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-[#00c8a0]">
+            <Sparkles className="w-3 h-3" /> Desktop toolkit · on-prem AI
+          </div>
+          <h1 className="text-4xl font-cormorant font-semibold flex items-center gap-3">
+            <Cpu className="w-8 h-8 text-[#00c8a0]" /> AI Console (Spark)
+          </h1>
+          <p className="text-base text-muted-foreground max-w-3xl leading-relaxed">
+            The AI Console streams responses from a local LLM endpoint —
+            NVIDIA DGX Spark, an Ubuntu workstation running Ollama, or any
+            Ollama-compatible server on your network. It ships inside the
+            Kojie Field Toolkit desktop installer. <strong className="text-foreground">No cloud round-trip,
+            no telemetry, no fallback to the internet.</strong>
+          </p>
+        </header>
+
+        <section className="rounded-xl border border-border bg-card/40 p-6 space-y-4">
+          <div className="flex items-center gap-2 text-sm font-mono uppercase tracking-wider text-muted-foreground">
+            <Shield className="w-4 h-4 text-[#00c8a0]" /> Why it's not in the browser
+          </div>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            This SaaS web app deliberately ships <em>no</em> AI calls. The toolkit's
+            Electron main process is the only thing that ever talks to your AI
+            endpoint — the browser stays locked to <span className="font-mono text-foreground">127.0.0.1</span> at
+            three layers (CSP, will-navigate, webRequest filter). That's a
+            procurement requirement for DOE, NRC, and CMMC environments where
+            outbound LLM traffic from a browser tab would fail the audit.
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="text-2xl font-cormorant font-semibold">Three steps to a working AI Console</h2>
+          <div className="grid gap-4 md:grid-cols-3">
+            {SPARK_STEPS.map(({ icon: Icon, title, body }, i) => (
+              <div key={title} className="rounded-xl border border-border bg-card/40 p-5 space-y-3">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#00c8a0]/15 font-mono text-sm font-bold text-[#00c8a0]">
+                    {i + 1}
+                  </span>
+                  <Icon className="w-4 h-4 text-muted-foreground" />
+                </div>
+                <h3 className="text-base font-semibold leading-tight">{title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="grid gap-6 md:grid-cols-2">
+          <div className="rounded-xl border border-border bg-card/40 p-5 space-y-3">
+            <div className="flex items-center gap-2 text-sm font-mono uppercase tracking-wider text-muted-foreground">
+              <Server className="w-4 h-4 text-[#00c8a0]" /> Endpoint resolution order
+            </div>
+            <ol className="space-y-1.5 text-sm text-muted-foreground">
+              <li>1. <code className="rounded bg-muted/40 px-1 text-xs text-foreground">KOJIE_AI_ENDPOINT</code> env var (if set)</li>
+              <li>2. <code className="rounded bg-muted/40 px-1 text-xs text-foreground">http://127.0.0.1:11434</code> — same host</li>
+              <li>3. <code className="rounded bg-muted/40 px-1 text-xs text-foreground">http://spark.local:11434</code> — DGX Spark via mDNS</li>
+            </ol>
+          </div>
+          <div className="rounded-xl border border-border bg-card/40 p-5 space-y-3">
+            <div className="flex items-center gap-2 text-sm font-mono uppercase tracking-wider text-muted-foreground">
+              <CheckCircle2 className="w-4 h-4 text-[#00c8a0]" /> What lights up once Spark is detected
+            </div>
+            <ul className="space-y-1.5 text-sm text-muted-foreground">
+              <li>· This page — streaming chat against the picked model</li>
+              <li>· Bottom-right Spark badge — live status + model picker</li>
+              <li>· Settings → Local AI card — endpoint + diagnostics</li>
+              <li>· <code className="rounded bg-muted/40 px-1 text-xs text-foreground">&lt;SparkAssist&gt;</code> panels inside calculators</li>
+            </ul>
+          </div>
+        </section>
+
+        <div className="flex flex-wrap gap-3 pt-2">
+          <a
+            href="/downloads"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#00c8a0] px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-[#00c8a0]/90"
+            data-testid="link-ai-console-downloads"
+          >
+            <Download className="w-4 h-4" />
+            Download the toolkit
+          </a>
+          <a
+            href="https://ollama.com/library"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-card/40 px-5 py-2.5 text-sm font-semibold hover:border-[#00c8a0]/50"
+          >
+            <ExternalLink className="w-4 h-4" />
+            Browse Ollama models
+          </a>
         </div>
       </div>
     </div>
