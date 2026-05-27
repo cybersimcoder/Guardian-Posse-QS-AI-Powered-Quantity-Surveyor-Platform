@@ -163,7 +163,19 @@ export async function verifyTwilioSignature(opts: {
     return false;
   }
   try {
-    return validateRequest(authToken, opts.signature, opts.url, opts.params || {});
+    const ok = validateRequest(authToken, opts.signature, opts.url, opts.params || {});
+    if (!ok) {
+      console.warn(
+        "[voice] Twilio sig MISMATCH",
+        JSON.stringify({
+          url: opts.url,
+          sigPrefix: opts.signature.slice(0, 12),
+          tokenLen: authToken.length,
+          paramKeys: Object.keys(opts.params || {}),
+        }),
+      );
+    }
+    return ok;
   } catch (err: any) {
     console.warn("[voice] Twilio signature validation threw:", err?.message);
     return false;
