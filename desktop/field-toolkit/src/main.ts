@@ -18,11 +18,28 @@
  * modules with zero third-party dependencies — easier to audit, no
  * supply-chain surface beyond Electron itself.
  */
-import { app, BrowserWindow, session, shell, Menu } from "electron";
+import { app, BrowserWindow, dialog, net, session, shell, Menu, type MenuItemConstructorOptions } from "electron";
 import path from "node:path";
 import http from "node:http";
 import fs from "node:fs";
 import { detectSpark, proxyChat, type SparkStatus } from "./ai";
+
+/**
+ * Source-of-truth for the update-check endpoint. Hits GitHub's public
+ * Releases API only when the user clicks Help → Check for Updates.
+ *
+ * Procurement story (NEVER weaken without security review):
+ *   · No background polling — only fires on explicit user click.
+ *   · Only outbound destination ever contacted from the main process
+ *     other than the user's own LAN AI endpoint.
+ *   · No request body, no headers carrying identity, no telemetry.
+ *   · The repo is public; GitHub returns the same JSON to everyone.
+ *
+ * If your fork of the toolkit lives elsewhere, change UPDATE_REPO to
+ * `owner/repo` of your release source and the menu will follow.
+ */
+const UPDATE_REPO = "kojie-works/kojie-monorepo";
+const UPDATE_URL = `https://api.github.com/repos/${UPDATE_REPO}/releases/latest`;
 
 const isDev = !app.isPackaged;
 
@@ -203,7 +220,26 @@ function startLocalServer(): Promise<string> {
   });
 }
 
-/** Block any network request that isn't to our own localhost server. */
+/** Block any network request that isn't to our own localhost server.
+ *
+ *  Two carve-outs (and ONLY two):
+ *    · allowedOrigin — the local 127.0.0.1 static server (renderer)
+ *    · The exact GitHub Releases /latest URL for THIS repo, ONLY when
+ *      the user actively clicked Help → Check for Updates (gated on
+ *      `updateCheckInFlight`) AND ONLY for main-process-originated
+ *      requests (where `details.webContentsId` is undefined — renderer
+ *      requests always carry a numeric webContentsId, so they cannot
+ *      ride the temporary allow window).
+ *
+ *  The Spark/Ollama AI endpoint is NOT carved out here because the
+ *  main-process proxy in src/ai.ts uses Node's `http` module, which is
+ *  outside Electron's webRequest pipeline — it doesn't need a carve-out
+ *  and the renderer talks to /__ai/chat on `allowedOrigin`, never to
+ *  the AI endpoint directly.
+ *
+ *  Every other outbound request is silently dropped. */
+let updateCheckInFlight = false;
+
 function lockDownNetwork(allowedOrigin: string): void {
   session.defaultSession.webRequest.onBeforeRequest(
     { urls: ["<all_urls>"] },
@@ -216,6 +252,19 @@ function lockDownNetwork(allowedOrigin: string): void {
         url.startsWith("file://") ||
         url.startsWith("data:") ||
         url.startsWith("blob:")
+      ) {
+        return callback({ cancel: false });
+      }
+      // GitHub Releases API: only the EXACT UPDATE_URL, only while a
+      // user-initiated check is in flight, only from the main process
+      // (`webContentsId` is undefined for non-renderer requests). The
+      // flag is set right before `net.request` and cleared in `finally`.
+      // No background polling, no renderer fetch, no wildcard path on
+      // api.github.com — procurement story stays intact.
+      if (
+        updateCheckInFlight &&
+        details.webContentsId === undefined &&
+        url === UPDATE_URL
       ) {
         return callback({ cancel: false });
       }
@@ -278,10 +327,179 @@ async function createWindow(): Promise<void> {
   if (isDev) win.webContents.openDevTools({ mode: "detach" });
 }
 
-// Strip the default menu — workers don't need File/Edit/View.
-Menu.setApplicationMenu(null);
+/**
+ * Build a minimal application menu that exposes a single
+ * Help → Check for Updates… item. Everything else stays hidden — workers
+ * don't need File/Edit/View, and adding them encourages copy/paste of
+ * regulated data out of the app.
+ *
+ * Wired into `app.whenReady()` below so it replaces the default menu
+ * before any window appears.
+ */
+function buildAppMenu(): void {
+  const template: MenuItemConstructorOptions[] = [
+    {
+      label: "Help",
+      submenu: [
+        {
+          label: "Check for Updates…",
+          click: () => { void checkForUpdatesInteractive(); },
+        },
+        { type: "separator" },
+        {
+          label: "About Kojie Field Toolkit",
+          click: () => {
+            const focused = BrowserWindow.getFocusedWindow() ?? undefined;
+            dialog.showMessageBox(focused as BrowserWindow, {
+              type: "info",
+              title: "About Kojie Field Toolkit",
+              message: `Kojie Field Toolkit ${app.getVersion()}`,
+              detail:
+                "Fully-offline DOE field calculators — Guardian-QS, Kojie-Tools, AutoSpec.\n\n" +
+                "This app does not phone home. The only outbound connection " +
+                "the main process ever makes is to a local AI endpoint " +
+                "(Ollama / NVIDIA Spark) when you have one configured, and " +
+                "to GitHub's public Releases API when you click Check for " +
+                "Updates.",
+              buttons: ["OK"],
+            });
+          },
+        },
+      ],
+    },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
 
-app.whenReady().then(createWindow).catch((err) => {
+/**
+ * One-shot, user-initiated update check. NEVER called from a timer.
+ *
+ * Compares this build's version (from package.json baked in at build
+ * time) to the `tag_name` of the latest GitHub Release. Shows a dialog
+ * either way so the user has feedback that the click did something.
+ */
+async function checkForUpdatesInteractive(): Promise<void> {
+  const focused = BrowserWindow.getFocusedWindow() ?? undefined;
+  const here = `v${app.getVersion()}`;
+
+  updateCheckInFlight = true;
+  try {
+    const latest = await fetchLatestRelease();
+    const there = latest.tag_name;
+    const upToDate = compareSemver(here, there) >= 0;
+
+    if (upToDate) {
+      await dialog.showMessageBox(focused as BrowserWindow, {
+        type: "info",
+        title: "Kojie Field Toolkit",
+        message: "You're up to date.",
+        detail: `Installed: ${here}\nLatest release: ${there}`,
+        buttons: ["OK"],
+      });
+      return;
+    }
+
+    const choice = await dialog.showMessageBox(focused as BrowserWindow, {
+      type: "info",
+      title: "Kojie Field Toolkit",
+      message: `A new version is available: ${there}`,
+      detail:
+        `Installed: ${here}\nLatest release: ${there}\n\n` +
+        "Open the release page to download the signed installer? " +
+        "The toolkit does not auto-install updates — you stay in control.",
+      buttons: ["Open Release Page", "Not Now"],
+      defaultId: 0,
+      cancelId: 1,
+    });
+
+    if (choice.response === 0) {
+      shell.openExternal(latest.html_url).catch(() => {});
+    }
+  } catch (err) {
+    await dialog.showMessageBox(focused as BrowserWindow, {
+      type: "warning",
+      title: "Kojie Field Toolkit",
+      message: "Couldn't check for updates.",
+      detail:
+        `Installed: ${here}\n\n` +
+        `Reason: ${(err as Error).message}\n\n` +
+        "This can happen offline or if your network blocks GitHub. " +
+        "Visit https://github.com/" + UPDATE_REPO + "/releases directly " +
+        "to see what's available.",
+      buttons: ["OK"],
+    });
+  } finally {
+    updateCheckInFlight = false;
+  }
+}
+
+interface GitHubRelease {
+  tag_name: string;
+  html_url: string;
+  draft?: boolean;
+  prerelease?: boolean;
+}
+
+/**
+ * Fetch /releases/latest via Electron's `net` module (not Node's `http`)
+ * so the request is subject to the session's webRequest filter — i.e.
+ * a future tightening of the allow-list will also gate the update check.
+ */
+function fetchLatestRelease(): Promise<GitHubRelease> {
+  return new Promise((resolve, reject) => {
+    const req = net.request({
+      method: "GET",
+      url: UPDATE_URL,
+      redirect: "follow",
+    });
+    req.setHeader("Accept", "application/vnd.github+json");
+    req.setHeader("User-Agent", `KojieFieldToolkit/${app.getVersion()}`);
+
+    const chunks: Buffer[] = [];
+    req.on("response", (res) => {
+      if (res.statusCode < 200 || res.statusCode >= 300) {
+        reject(new Error(`GitHub returned HTTP ${res.statusCode}`));
+        return;
+      }
+      res.on("data", (c) => chunks.push(c));
+      res.on("end", () => {
+        try {
+          const payload = JSON.parse(Buffer.concat(chunks).toString("utf-8")) as GitHubRelease;
+          if (!payload?.tag_name || !payload?.html_url) {
+            reject(new Error("Unexpected response shape from GitHub"));
+            return;
+          }
+          resolve(payload);
+        } catch (e) {
+          reject(new Error("Couldn't parse GitHub response: " + (e as Error).message));
+        }
+      });
+      res.on("error", (e: Error) => reject(e));
+    });
+    req.on("error", (e) => reject(e));
+    req.end();
+  });
+}
+
+/** Returns -1 / 0 / 1 like memcmp. Tolerates `v` prefix and ignores
+ *  pre-release suffixes (`-rc.1`, etc.) — pre-releases compare equal to
+ *  their base version for the purpose of "is there something newer". */
+function compareSemver(a: string, b: string): number {
+  const norm = (v: string) => v.replace(/^v/, "").split(/[-+]/)[0].split(".").map((p) => parseInt(p, 10) || 0);
+  const av = norm(a);
+  const bv = norm(b);
+  for (let i = 0; i < Math.max(av.length, bv.length); i++) {
+    const ai = av[i] ?? 0;
+    const bi = bv[i] ?? 0;
+    if (ai !== bi) return ai < bi ? -1 : 1;
+  }
+  return 0;
+}
+
+app.whenReady().then(() => {
+  buildAppMenu();
+  return createWindow();
+}).catch((err) => {
   console.error("[field-toolkit] failed to start:", err);
   app.exit(1);
 });

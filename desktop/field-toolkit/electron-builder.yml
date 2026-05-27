@@ -11,7 +11,15 @@
 #   * `extraResources` ships LICENSE.txt and SECURITY.md inside the
 #     installer so IT reviewers can read them post-install without
 #     needing internet access.
-#   * No auto-updater is configured anywhere; the app never phones home.
+#   * No background auto-updater. The app NEVER phones home on a timer.
+#     A user-initiated "Check for Updates…" menu item exists (see
+#     src/main.ts → buildAppMenu) which hits GitHub's Releases API
+#     ONCE, only when the user clicks it. See docs/SIGNING-AND-RELEASE.md
+#     for the full procurement story.
+#   * `publish` is configured here so CI can `electron-builder --publish
+#     always` directly to GitHub Releases (as a DRAFT) when GH_TOKEN is
+#     present. Drafts are never visible to end-users until a human
+#     promotes them, preserving the smoke-test gate.
 
 appId: works.kojie.field-toolkit
 productName: Kojie Field Toolkit
@@ -47,6 +55,15 @@ extraResources:
     to: "LICENSE.txt"
   - from: "SECURITY.md"
     to: "SECURITY.md"
+
+# Drafts releases on GitHub on `electron-builder --publish always`.
+# Repo owner/name are read from package.json `repository` field at build
+# time, so changing the GitHub remote does not require editing this file.
+publish:
+  - provider: github
+    releaseType: draft
+    # Don't auto-publish — a human must promote the draft after smoke-test.
+    publishAutoUpdate: false
 
 win:
   target:

@@ -1,17 +1,20 @@
 name: Release Installer
 
-# Builds the Kojie Field Toolkit Windows installer (NSIS + portable) on
-# every `v*` tag push. Code-signing is gated on the WINDOWS_CERT_PFX_BASE64
-# secret being present — when it's absent the workflow still builds and
-# uploads UNSIGNED artifacts, which is correct for early-access/internal
-# distribution. To enable signing later, add these repo secrets:
+# Phase-2 release pipeline for the Kojie Field Toolkit.
 #
-#   WINDOWS_CERT_PFX_BASE64  base64-encoded .pfx file
-#   WINDOWS_CERT_PASSWORD    password for the .pfx
+# Triggered on any `v*` tag (e.g. v0.2.0). Builds Windows installer +
+# portable + Linux AppImage, signs each per-platform, computes a single
+# SHA256SUMS manifest, GPG-signs that manifest, and uploads everything
+# to a DRAFT GitHub Release on this repo. A human promotes the draft to
+# published after smoke-testing on a clean Windows VM and Ubuntu host.
 #
-# The job intentionally does NOT publish to GitHub Releases automatically;
-# the artifact upload step uses actions/upload-artifact so a human can
-# pull the .exe, smoke-test, and attach it to the release manually.
+# See desktop/field-toolkit/docs/SIGNING-AND-RELEASE.md for the
+# full procurement story and the table of required secrets.
+#
+# All signing steps are GATED on their respective secrets being present
+# in the repository's Actions secrets — so the workflow keeps running
+# (producing unsigned artifacts) during the cert-provisioning gap, but
+# upgrades cleanly the moment a secret is added.
 
 on:
   push:
@@ -24,7 +27,19 @@ on:
         required: false
         default: ''
 
+permissions:
+  # Required so the publish step can create / update the draft release.
+  # No write:packages, no write:repo — least privilege.
+  contents: write
+
 jobs:
+  # ───────────────────────────────────────────────────────────────────
+  # Windows: NSIS installer + portable. Signs with EITHER:
+  #   · Azure Trusted Signing  (preferred — see SIGNING-AND-RELEASE.md)
+  #   · PFX (Sectigo / DigiCert OV)  (legacy fallback)
+  # The two paths are mutually exclusive. If both sets of secrets exist
+  # ATS wins; PFX is ignored.
+  # ───────────────────────────────────────────────────────────────────
   windows:
     name: Build Windows installer
     runs-on: windows-latest
@@ -55,15 +70,11 @@ jobs:
       - name: Build main process
         run: pnpm --filter @workspace/field-toolkit run build:main
 
-      # Code-signing inputs are only set when both secrets exist; otherwise
-      # electron-builder will skip signing (producing an unsigned .exe).
-      # Note: we evaluate `secrets.*` directly in the `if`. The previous
-      # pattern that hoisted them into step-level `env` then checked
-      # `env.HAS_CERT` in `if` does NOT work — step-level env is not
-      # available to the same step's `if` expression on GitHub Actions,
-      # so the step was always skipped and signing never happened.
-      - name: Decode signing certificate
-        if: ${{ secrets.WINDOWS_CERT_PFX_BASE64 != '' && secrets.WINDOWS_CERT_PASSWORD != '' }}
+      # ── PFX (legacy) path — only runs when the FULL ATS secret set
+      # is NOT configured. Matches the ATS step's gating so the two
+      # branches are strictly mutually exclusive.
+      - name: Decode PFX signing certificate
+        if: ${{ !(secrets.AZURE_TRUSTED_SIGNING_TENANT_ID != '' && secrets.AZURE_TRUSTED_SIGNING_CLIENT_ID != '' && secrets.AZURE_TRUSTED_SIGNING_CLIENT_SECRET != '' && secrets.AZURE_TRUSTED_SIGNING_ENDPOINT != '' && secrets.AZURE_TRUSTED_SIGNING_ACCOUNT_NAME != '' && secrets.AZURE_TRUSTED_SIGNING_CERT_PROFILE_NAME != '') && secrets.WINDOWS_CERT_PFX_BASE64 != '' && secrets.WINDOWS_CERT_PASSWORD != '' }}
         env:
           PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
         shell: bash
@@ -72,47 +83,179 @@ jobs:
           echo "CSC_LINK=$RUNNER_TEMP/kojie-cert.pfx" >> "$GITHUB_ENV"
           echo "CSC_KEY_PASSWORD=${{ secrets.WINDOWS_CERT_PASSWORD }}" >> "$GITHUB_ENV"
 
+      # Build the .exe(s). electron-builder will Authenticode-sign during
+      # this step IF CSC_LINK is set above (PFX path). When ATS is used,
+      # we leave CSC_LINK unset and sign in a separate step below.
       - name: Build installer (NSIS + portable)
         env:
-          # Disable electron-builder's auto-publish; we upload artifacts ourselves.
+          # Disable electron-builder's auto-publish — we publish via
+          # softprops/action-gh-release at the end so the same draft
+          # collects artifacts from BOTH the windows and linux jobs.
           GH_TOKEN: ''
         run: pnpm --filter @workspace/field-toolkit exec electron-builder --win nsis portable --publish never
 
-      - name: Compute SHA-256 hashes
+      # ── Azure Trusted Signing path (preferred) — runs after build ──
+      # Signs each .exe in the release dir in place. ATS itself does
+      # not require a long-lived cert; signing certificates are minted
+      # per-call from a Trusted Signing Account, which is what makes
+      # it appropriate for short-lived CI tokens (no PFX to leak).
+      #
+      # Gated on the FULL ATS secret set being present, not just tenant
+      # ID. A partial set means a misconfigured account that would fail
+      # signing AND suppress the PFX fallback — worst of both worlds.
+      - name: Azure Trusted Signing
+        if: ${{ secrets.AZURE_TRUSTED_SIGNING_TENANT_ID != '' && secrets.AZURE_TRUSTED_SIGNING_CLIENT_ID != '' && secrets.AZURE_TRUSTED_SIGNING_CLIENT_SECRET != '' && secrets.AZURE_TRUSTED_SIGNING_ENDPOINT != '' && secrets.AZURE_TRUSTED_SIGNING_ACCOUNT_NAME != '' && secrets.AZURE_TRUSTED_SIGNING_CERT_PROFILE_NAME != '' }}
+        uses: azure/trusted-signing-action@v0.5.1
+        with:
+          azure-tenant-id: ${{ secrets.AZURE_TRUSTED_SIGNING_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_TRUSTED_SIGNING_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_TRUSTED_SIGNING_CLIENT_SECRET }}
+          endpoint: ${{ secrets.AZURE_TRUSTED_SIGNING_ENDPOINT }}
+          trusted-signing-account-name: ${{ secrets.AZURE_TRUSTED_SIGNING_ACCOUNT_NAME }}
+          certificate-profile-name: ${{ secrets.AZURE_TRUSTED_SIGNING_CERT_PROFILE_NAME }}
+          files-folder: desktop/field-toolkit/release
+          files-folder-filter: exe
+          files-folder-recurse: false
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - name: Compute Windows SHA-256
         shell: pwsh
         working-directory: desktop/field-toolkit/release
         run: |
           Get-ChildItem -Filter '*.exe' | ForEach-Object {
             $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash
-            "$($_.Name)  SHA256=$hash" | Tee-Object -FilePath SHA256SUMS.txt -Append
+            "$hash  $($_.Name)" | Out-File -Append -Encoding ASCII WIN-SHA256SUMS.txt
           }
-          Get-Content SHA256SUMS.txt
+          Get-Content WIN-SHA256SUMS.txt
 
-      - name: Upload installer artifacts
+      - name: Upload Windows artifacts to job
         uses: actions/upload-artifact@v4
         with:
           name: kojie-field-toolkit-windows
           path: |
             desktop/field-toolkit/release/*.exe
-            desktop/field-toolkit/release/SHA256SUMS.txt
+            desktop/field-toolkit/release/WIN-SHA256SUMS.txt
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
 
-  linux-smoke:
-    name: Build Linux AppImage (pipeline smoke test)
+  # ───────────────────────────────────────────────────────────────────
+  # Linux: AppImage + detached GPG signatures + SHA256SUMS manifest.
+  # ───────────────────────────────────────────────────────────────────
+  linux:
+    name: Build Linux AppImage
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref || github.ref }}
+
       - uses: pnpm/action-setup@v4
         with: { version: 9 }
+
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: 'pnpm' }
+
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @workspace/field-toolkit run dist:linux
-      - uses: actions/upload-artifact@v4
+
+      - name: Build AppImage
+        run: pnpm --filter @workspace/field-toolkit run dist:linux
+
+      # GPG signing — gated on secrets. The script is a no-op (exit 0)
+      # when GPG_PRIVATE_KEY_BASE64 is unset, so unsigned releases keep
+      # flowing during the key-provisioning gap.
+      - name: GPG sign AppImage + SHA256SUMS
+        env:
+          GPG_PRIVATE_KEY_BASE64: ${{ secrets.GPG_PRIVATE_KEY_BASE64 }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          GPG_KEY_ID: ${{ secrets.GPG_KEY_ID }}
+        run: pnpm --filter @workspace/field-toolkit run sign:linux
+
+      - name: Upload Linux artifacts to job
+        uses: actions/upload-artifact@v4
         with:
           name: kojie-field-toolkit-linux
-          path: desktop/field-toolkit/release/*.AppImage
+          path: |
+            desktop/field-toolkit/release/*.AppImage
+            desktop/field-toolkit/release/*.AppImage.asc
+            desktop/field-toolkit/release/SHA256SUMS
+            desktop/field-toolkit/release/SHA256SUMS.asc
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7
+
+  # ───────────────────────────────────────────────────────────────────
+  # Publish: collect both jobs' artifacts and attach to a DRAFT GitHub
+  # Release. Tag-triggered only — manual workflow_dispatch builds skip
+  # publishing (you get artifacts from the previous jobs only).
+  # ───────────────────────────────────────────────────────────────────
+  publish:
+    name: Publish draft GitHub Release
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    timeout-minutes: 10
+    steps:
+      - name: Download Windows artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: kojie-field-toolkit-windows
+          path: dist-windows
+
+      - name: Download Linux artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: kojie-field-toolkit-linux
+          path: dist-linux
+
+      - name: Inventory release dir
+        run: |
+          mkdir -p dist-release
+          cp -v dist-windows/* dist-release/ 2>/dev/null || true
+          cp -v dist-linux/* dist-release/ 2>/dev/null || true
+          ls -la dist-release
+
+      - name: Create / update draft release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          generate_release_notes: true
+          # Globs may be unmatched when signing secrets aren't set yet
+          # (no .asc, no SHA256SUMS). The promise documented in
+          # SIGNING-AND-RELEASE.md is "unsigned artifacts still flow" —
+          # so we tolerate missing optional files rather than fail the
+          # release. The .exe / .AppImage globs always match (the
+          # respective build jobs use `if-no-files-found: error`).
+          fail_on_unmatched_files: false
+          name: "Kojie Field Toolkit ${{ github.ref_name }}"
+          tag_name: ${{ github.ref_name }}
+          files: |
+            dist-release/*.exe
+            dist-release/*.AppImage
+            dist-release/*.asc
+            dist-release/SHA256SUMS
+            dist-release/WIN-SHA256SUMS.txt
+          body: |
+            Draft release of the Kojie Field Toolkit `${{ github.ref_name }}`.
+
+            **Verify before installing** (see https://kojie.works/downloads):
+
+            Windows (PowerShell):
+            ```powershell
+            Get-FileHash KojieFieldToolkit-Setup-*.exe -Algorithm SHA256
+            # Compare against WIN-SHA256SUMS.txt below.
+            signtool verify /pa /v KojieFieldToolkit-Setup-*.exe
+            ```
+
+            Linux (bash):
+            ```bash
+            gpg --verify SHA256SUMS.asc SHA256SUMS
+            sha256sum -c SHA256SUMS
+            gpg --verify KojieFieldToolkit-*-linux-x86_64.AppImage.asc \
+                        KojieFieldToolkit-*-linux-x86_64.AppImage
+            ```
+
+            This draft is **not visible to end-users** until a maintainer
+            clicks Publish after smoke-testing on a clean Windows VM and
+            Ubuntu host.
