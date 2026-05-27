@@ -85,13 +85,9 @@ export const rpGlossaryTable = pgTable("rp_glossary", {
 }, (t) => ({
   docTermUnique:    uniqueIndex("rp_glossary_doc_term_kind_unique").on(t.docId, t.termNormalized, t.kind),
   termNormIdx:      index("rp_glossary_term_norm_idx").on(t.termNormalized),
-  // pg_trgm-backed GIN indexes. Declared here (not just in createIndexes.ts)
-  // so the publish-time diff emits CREATE INDEX … gin_trgm_ops correctly
-  // instead of stripping the operator class during introspection.
-  // Requires the pg_trgm extension; createIndexes.ts ensures it on boot,
-  // and prod was pre-seeded with `CREATE EXTENSION pg_trgm` once.
-  termTrgmGin:      index("rp_glossary_term_trgm_gin")
-                      .using("gin", sql`${t.termNormalized} gin_trgm_ops`),
-  definitionTrgmGin: index("rp_glossary_definition_trgm_gin")
-                      .using("gin", sql`${t.definition} gin_trgm_ops`),
+  // Note: pg_trgm GIN indexes for term/definition are intentionally NOT
+  // declared here. Drizzle introspection strips the `gin_trgm_ops` opclass
+  // during publish diff, which breaks deploys. Indexes are created by
+  // api-server/src/lib/createIndexes.ts at boot (currently disabled — see
+  // restore instructions there).
 }));
