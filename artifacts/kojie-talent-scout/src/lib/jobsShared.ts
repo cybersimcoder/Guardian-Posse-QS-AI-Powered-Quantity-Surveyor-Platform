@@ -11,12 +11,17 @@ export const gold = "#d4a843";
 // Page surfaces — slightly green-tinted near-black so the mood board reads
 // as the same product family as atombeam-grid, with the card layer lifted
 // just enough to separate from page bg under the lighter text.
-export const bg = "#0a0f12";
-export const card = "#131a1f";
-export const border = "rgba(255,255,255,0.12)";
-// Text contrast bumped: muted 0.55 → 0.72 for readable secondary copy
-// (titles, labels, footnotes), text 0.92 → 0.97 for body.
-export const muted = "rgba(255,255,255,0.72)";
+// Lifted 2026-05-27 to track the global dark palette refresh in index.css:
+// bg matches `--background` (204 22% 7% ≈ #0e1518) and card matches
+// `--card` (206 17% 12% ≈ #1a2228) so the inline-styled in-app screens
+// (Pipeline, Finder, Calls, MoodBoard) sit on the same surface ladder as
+// the Tailwind-tokened screens instead of looking a shade muddier.
+export const bg = "#0e1518";
+export const card = "#1a2228";
+export const border = "rgba(255,255,255,0.18)";
+// Text contrast bumped: muted 0.55 → 0.72 → 0.78 for readable secondary
+// copy against the lifted card surface; body stays at 0.97.
+export const muted = "rgba(255,255,255,0.78)";
 export const text = "rgba(255,255,255,0.97)";
 
 // Bridge payload sent from public Jobs (Job Board) → auth-gated Lead Finder.

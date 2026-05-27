@@ -233,7 +233,7 @@ function Pipeline() {
                               fontFamily: "ui-monospace, monospace", fontSize: 10, fontWeight: 700,
                               padding: "1px 6px", borderRadius: 999, flexShrink: 0,
                               color: r.bemScore >= 60 ? "#0a0e10" : (r.bemScore >= 30 ? gold : muted),
-                              background: r.bemScore >= 60 ? teal : (r.bemScore >= 30 ? "#3a2f12" : "#1a1f24"),
+                              background: r.bemScore >= 60 ? teal : (r.bemScore >= 30 ? "#3a2f12" : card),
                               border: r.bemScore >= 60 ? "none" : `1px solid ${border}`,
                             }}
                           >{r.bemScore}</span>
@@ -252,7 +252,7 @@ function Pipeline() {
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 3, marginTop: 5 }}>
                           {r.topTags.slice(0, 2).map((t: string) => (
                             <span key={t} title="Tag matched between scout brief and this contact's title/company"
-                              style={{ fontSize: 9, padding: "1px 5px", borderRadius: 3, background: "#0d1316", color: muted, border: `1px solid ${border}`, fontFamily: "ui-monospace, monospace" }}>
+                              style={{ fontSize: 9, padding: "1px 5px", borderRadius: 3, background: bg, color: muted, border: `1px solid ${border}`, fontFamily: "ui-monospace, monospace" }}>
                               {t}
                             </span>
                           ))}
