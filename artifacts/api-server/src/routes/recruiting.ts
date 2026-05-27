@@ -33,6 +33,7 @@ import { haystackContains } from "../services/synonyms.js";
 import { assessResumeSafety } from "../services/promptInjectionGuard.js";
 import { findTopJobMatches, verifyJobKey } from "../services/resumeJobMatcher.js";
 import { sendGmail, isGmailSendConfigured } from "../services/gmailSend.js";
+import { isAdminEmail } from "@workspace/admin-emails";
 
 const router = Router();
 
@@ -329,9 +330,17 @@ type NormalizedJob = {
 };
 
 router.post("/recruiting/jobs/aggregate", async (req, res) => {
-  // Require an owner key (auth or X-Recruiting-Session) so anonymous bots
-  // can't burn external API quota or flood the shared aggregated cache.
-  if (!ownerOf(req)) return res.status(401).json({ error: "auth_required" });
+  // Admin-only. This endpoint hits external partner ATS APIs (Greenhouse,
+  // Lever, Workable, USAJobs, Workday) on Kojie's IP — leaving it open to
+  // any guest with a minted X-Recruiting-Session UUID means a bot can burn
+  // partner quota and potentially get our IP throttled by upstreams. The
+  // recruiting-scheduler already refreshes the shared cache every 12h, so
+  // operator-triggered ad-hoc aggregation is the only legitimate caller.
+  // Guests/visitors read aggregated jobs via GET /recruiting/jobs/aggregated
+  // (the read endpoint, line ~299) which serves the cached rows.
+  const email = (req as any).verifiedEmail as string | undefined;
+  if (!email) return res.status(401).json({ error: "auth_required" });
+  if (!isAdminEmail(email)) return res.status(403).json({ error: "admin_required" });
   // boardToken is `let` so source branches (currently usajobs) can canonicalize
   // it before the shared upsert loop keys cache rows on it.
   let { source, boardToken } = req.body || {};
@@ -3173,7 +3182,7 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
     if (!filename || !content) return res.status(400).json({ error: "missing_fields", detail: "filename + content (base64) required" });
 
     const buffer = Buffer.from(content, "base64");
-    if (buffer.length > 50 * 1024 * 1024) return res.status(400).json({ error: "file_too_large", detail: "Max 50 MB" });
+    if (buffer.length > 20 * 1024 * 1024) return res.status(400).json({ error: "file_too_large", detail: "Max 20 MB" });
 
     const scout = await loadScoutForOwner(scoutId, owner);
     if (!scout) return res.status(404).json({ error: "scout_not_found" });
@@ -3554,7 +3563,11 @@ router.post("/recruiting/me/resume", async (req, res) => {
     if (!filename || !content) return res.status(400).json({ error: "missing_fields", detail: "filename + content (base64) required" });
 
     const buffer = Buffer.from(content, "base64");
-    if (buffer.length > 50 * 1024 * 1024) return res.status(400).json({ error: "file_too_large", detail: "Max 50 MB" });
+    // Cap server-side at 20 MB to match the UI cap (Scouts.tsx + Match.tsx).
+    // Previously 50 MB, which let a tampered client ship >2× the UI limit
+    // straight to the parser — the LLM resume parse is the costly step,
+    // so tightening here protects spend without breaking real visitors.
+    if (buffer.length > 20 * 1024 * 1024) return res.status(400).json({ error: "file_too_large", detail: "Max 20 MB" });
 
     let extracted: string;
     let parsed: ParsedResume;

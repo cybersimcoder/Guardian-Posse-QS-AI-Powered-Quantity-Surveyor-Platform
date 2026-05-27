@@ -245,6 +245,14 @@ app.use([
   "/api/recruiter/postings/parse-file",
   "/api-server/api/recruiter/postings/parse-text",
   "/api-server/api/recruiter/postings/parse-file",
+  // Guest resume upload — parses every submission via LLM (extract +
+  // structured-parse), so a botnet against /me/resume can drain LLM
+  // credit at the general 200/min rate. Bind to the 20/min AI key (per
+  // email, falling back to IP) so cost stays bounded even with abuse.
+  "/api/recruiting/me/resume",
+  "/api-server/api/recruiting/me/resume",
+  "/api/recruiting/scouts/:id/resume",
+  "/api-server/api/recruiting/scouts/:id/resume",
 ], aiLimiter);
 
 // External API proxy rate limiter
