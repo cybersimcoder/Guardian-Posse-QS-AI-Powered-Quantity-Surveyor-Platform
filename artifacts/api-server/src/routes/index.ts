@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { auditMiddleware, requireAuth, optionalAuth, requireApiKey, requireParentOrigin } from "../middleware/security.js";
 import agentsRouter from "./agents";
 import partnerRouter from "./partner";
+import partnerBfsRouter from "./partner-bfs";
 import healthRouter from "./health";
 import projectsRouter from "./projects";
 import storageRouter from "./storage";
@@ -224,6 +225,11 @@ router.use("/agents", requireParentOrigin, requireApiKey, agentsRouter);
 // Same security posture as /agents: api-key + parent-origin gated. See
 // routes/partner.ts for the full contract.
 router.use("/partner", requireParentOrigin, requireApiKey, partnerRouter);
+
+// ── Brown Federal Services featured-partner board (manual curation) ─────────
+// Public GET, admin-gated POST/DELETE handled per-handler inside the router
+// so signed-out visitors can still see the BFS card on the Jobs page.
+router.use(partnerBfsRouter);
 
 router.use(protectedRouter);
 

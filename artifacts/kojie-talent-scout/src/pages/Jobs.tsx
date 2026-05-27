@@ -19,6 +19,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from "@/components/ui/dialog";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
+import { authHeaders } from "@/lib/auth";
 import {
   guessDomainFromJob, FINDER_PREFILL_KEY,
   type LeadFinderPrefill,
@@ -374,7 +375,208 @@ function StatusPill({ name, ok, openApi }: { name: string; ok: boolean; openApi?
 // ── JOB BOARD TAB ──────────────────────────────────────────────────────────
 type Source = "greenhouse" | "lever" | "workable" | "smartrecruiters" | "ashby" | "workday" | "bamboohr" | "usajobs" | "google_jobs" | "jooble" | "adzuna";
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  Featured-partner card — Brown Federal Services.
+//
+//  BFS's careers page lives on Paycom (a JS SPA), so we can't auto-pull
+//  their roles. Instead, an operator manually pastes title + apply-URL into
+//  the admin form below; the API upserts into recruiting_aggregated_jobs
+//  with source='partner-bfs' so the row also shows up in the main board
+//  list (and is hoisted to the top by the `partner-bfs` filter below).
+//
+//  Public visitors see only the brand card + role list + apply links.
+//  Admins (session.isAdmin === true) also see the add/remove form.
+// ─────────────────────────────────────────────────────────────────────────────
+type BfsJob = {
+  id: number; externalId: string; title: string; department: string | null;
+  location: string | null; workType: string | null; applyUrl: string;
+  description: string | null; companyName: string | null;
+  source: string; boardToken: string; postedAt: string | null; fetchedAt: string;
+};
+type BfsPartner = {
+  source: string; boardToken: string; companyName: string;
+  website: string; careersUrl: string; tagline: string; description: string;
+};
+
+function FeaturedPartnerBFS({ isAdmin, onChange }: { isAdmin: boolean; onChange: () => void }) {
+  const [partner, setPartner] = useState<BfsPartner | null>(null);
+  const [jobs, setJobs] = useState<BfsJob[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const initForm = { externalId: "", title: "", location: "", department: "", workType: "", applyUrl: "" };
+  const [form, setForm] = useState(initForm);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+
+  const reload = async () => {
+    try {
+      const r = await fetch(`${API_BASE}/api/recruiting/partner-bfs/featured`);
+      const d = await r.json();
+      setPartner(d.partner ?? null);
+      setJobs(Array.isArray(d.jobs) ? d.jobs : []);
+    } catch { /* render still works without the data — partner stays null */ }
+  };
+  useEffect(() => { reload(); }, []);
+
+  const submit = async () => {
+    const externalId = form.externalId.trim() || `bfs-${Date.now()}`;
+    if (!form.title.trim() || !form.applyUrl.trim()) {
+      setMsg({ tone: "err", text: "Title and apply URL are required." });
+      return;
+    }
+    setBusy(true); setMsg(null);
+    try {
+      const r = await fetch(`${API_BASE}/api/recruiting/partner-bfs/jobs`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...apiHeaders(), ...authHeaders() },
+        body: JSON.stringify({
+          externalId, title: form.title.trim(), applyUrl: form.applyUrl.trim(),
+          location: form.location.trim() || undefined,
+          department: form.department.trim() || undefined,
+          workType: form.workType.trim() || undefined,
+        }),
+      });
+      const j = await r.json().catch(() => ({} as any));
+      if (!r.ok) { setMsg({ tone: "err", text: j.error || `HTTP ${r.status}` }); return; }
+      setMsg({ tone: "ok", text: "Saved." });
+      setForm(initForm);
+      await reload();
+      onChange();  // trigger parent board reload so the row appears in the main list too
+    } catch (e: any) {
+      setMsg({ tone: "err", text: e?.message ?? "Save failed." });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (externalId: string) => {
+    if (!confirm(`Remove "${externalId}" from BFS featured jobs?`)) return;
+    try {
+      const r = await fetch(`${API_BASE}/api/recruiting/partner-bfs/jobs/${encodeURIComponent(externalId)}`, {
+        method: "DELETE",
+        headers: { ...apiHeaders(), ...authHeaders() },
+      });
+      if (!r.ok) { alert(`HTTP ${r.status}`); return; }
+      await reload();
+      onChange();
+    } catch (e: any) { alert(e?.message ?? "Delete failed."); }
+  };
+
+  if (!partner) return null;
+
+  return (
+    <div className="rounded-xl border-2 border-gold/50 bg-gradient-to-br from-gold/5 via-card to-card p-5">
+      <div className="flex items-start justify-between gap-4 mb-3">
+        <div className="min-w-0">
+          <div className="text-[11px] font-mono uppercase tracking-wider text-gold mb-1.5">
+            ★ Featured Partner Employer
+          </div>
+          <div className="font-display text-2xl font-bold leading-tight">
+            {partner.companyName}
+          </div>
+          <div className="text-sm text-foreground/80 mt-0.5">{partner.tagline}</div>
+        </div>
+        <div className="shrink-0 flex flex-col items-end gap-1.5">
+          <a
+            href={partner.careersUrl} target="_blank" rel="noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gold text-background text-xs font-medium hover:bg-gold/90 transition-colors"
+          >
+            View all openings <ExternalLink className="w-3 h-3" />
+          </a>
+          <a
+            href={partner.website} target="_blank" rel="noreferrer"
+            className="text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+          >
+            brownfederalservices.com <ExternalLink className="w-2.5 h-2.5" />
+          </a>
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground leading-relaxed mb-3">{partner.description}</p>
+
+      {jobs.length > 0 && (
+        <div className="grid gap-1.5 mb-1">
+          {jobs.map((j) => (
+            <div key={j.id} className="flex items-center gap-2 rounded-md bg-card/60 border border-border px-3 py-2">
+              <span className="shrink-0 px-1.5 py-0.5 rounded text-[9.5px] font-mono tracking-widest bg-gold/15 text-gold border border-gold/40">
+                BFS
+              </span>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-medium truncate">{j.title}</div>
+                <div className="text-[11px] text-muted-foreground truncate">
+                  {[j.department, j.location, j.workType].filter(Boolean).join(" · ") || "Open role"}
+                </div>
+              </div>
+              <a
+                href={j.applyUrl} target="_blank" rel="noreferrer"
+                className="shrink-0 text-[11.5px] text-primary hover:underline inline-flex items-center gap-1"
+              >
+                Apply <ExternalLink className="w-3 h-3" />
+              </a>
+              {isAdmin && (
+                <button
+                  onClick={() => remove(j.externalId)}
+                  className="shrink-0 text-[10.5px] text-muted-foreground hover:text-destructive border border-border rounded px-1.5 py-0.5"
+                  title={`Remove ${j.externalId}`}
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {isAdmin && (
+        <div className="mt-3 pt-3 border-t border-border/60">
+          {!showForm ? (
+            <button
+              onClick={() => { setShowForm(true); setMsg(null); }}
+              className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"
+            >
+              <Plus className="w-3 h-3" /> Add a BFS role
+            </button>
+          ) : (
+            <div className="space-y-2">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                Admin · Add Brown Federal Services role
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <Input placeholder="Title (e.g. Senior RP Technician)"
+                  value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+                <Input placeholder="Apply URL (Paycom deep link, or careers page)"
+                  value={form.applyUrl} onChange={(e) => setForm({ ...form, applyUrl: e.target.value })} />
+                <Input placeholder="Location (e.g. Oak Ridge, TN)"
+                  value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
+                <Input placeholder="Department (optional)"
+                  value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} />
+                <Input placeholder="Work type (onsite / remote / hybrid)"
+                  value={form.workType} onChange={(e) => setForm({ ...form, workType: e.target.value })} />
+                <Input placeholder="External ID (auto if blank — re-paste same ID to edit)"
+                  value={form.externalId} onChange={(e) => setForm({ ...form, externalId: e.target.value })} />
+              </div>
+              <div className="flex items-center gap-2">
+                <Button size="sm" onClick={submit} disabled={busy} className="gap-1.5">
+                  {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3 h-3" />}
+                  {busy ? "Saving…" : "Save role"}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => { setShowForm(false); setMsg(null); setForm(initForm); }}>
+                  Cancel
+                </Button>
+                {msg && (
+                  <span className={`text-xs font-mono ${msg.tone === "err" ? "text-destructive" : "text-primary"}`}>
+                    {msg.text}
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) => void; discipline: DisciplineId | null }) {
+  const session = useSession();
   const [aggJobs, setAggJobs] = useState<any[]>([]);
   const [ownJobs, setOwnJobs] = useState<any[]>([]);
   const [source, setSource] = useState<Source>("greenhouse");
@@ -451,7 +653,7 @@ function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) =>
   // When a specific location is picked, hoist matching rows to the top
   // (stable order within each group) so the user sees relevant postings
   // first without losing visibility of the rest of the board.
-  const filtered = locationFilter === "__all"
+  const locationFiltered = locationFilter === "__all"
     ? disciplineFiltered
     : (() => {
         const want = locationFilter.toLowerCase();
@@ -463,6 +665,19 @@ function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) =>
         }
         return [...match, ...rest];
       })();
+
+  // Featured-partner promotion — hoist BFS-sourced rows to the very top of
+  // the board (stable order). Independent of and applied after the location
+  // sort so a partner row never gets buried by a location filter.
+  const filtered = (() => {
+    const featured: typeof locationFiltered = [];
+    const rest: typeof locationFiltered = [];
+    for (const j of locationFiltered) {
+      if (String((j as any).source ?? "").toLowerCase() === "partner-bfs") featured.push(j);
+      else rest.push(j);
+    }
+    return [...featured, ...rest];
+  })();
 
   const SOURCE_META: Record<Source, { placeholder: string; hint: React.ReactNode }> = {
     greenhouse:      { placeholder: "Board token (e.g. 'anthropic', 'openai', 'stripe')",     hint: <>Find the slug at <code className="font-mono text-foreground/70">boards.greenhouse.io/&lt;slug&gt;</code>.</> },
@@ -481,6 +696,9 @@ function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) =>
 
   return (
     <div className="space-y-5">
+      {/* Featured partner — manually curated, public to all visitors */}
+      <FeaturedPartnerBFS isAdmin={!!session?.isAdmin} onChange={reload} />
+
       {/* Aggregator card */}
       <div className="rounded-xl border border-border bg-card p-5">
         <div className="text-[11px] font-mono uppercase tracking-wider text-gold mb-3">
@@ -568,7 +786,9 @@ function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) =>
                 ? "bg-gold/10 text-gold border-gold/40"
                 : "bg-primary/10 text-primary border-primary/40"
             }`}>
-              {j._kind === "own" ? "OURS" : (j.source || "EXT").toUpperCase()}
+              {j._kind === "own"
+                ? "OURS"
+                : (String(j.source ?? "").toLowerCase() === "partner-bfs" ? "BFS" : (j.source || "EXT").toUpperCase())}
             </span>
             <div className="flex-1 min-w-0">
               <div className="flex justify-between items-baseline gap-3">
