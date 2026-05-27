@@ -419,3 +419,9 @@ id = "w75byuipL9ccWtOUxWBgq"
 uri = "file://exports/rp_prod_seed.tar.gz"
 type = "unspecified"
 title = "rp_prod_seed.tar.gz — schema + data SQL for prod"
+
+[[outputs]]
+id = "Q2uhlC1IMJD_1Q3LLz5Ae"
+uri = "file://exports/rp_prod_seed.zip"
+type = "unspecified"
+title = "rp_prod_seed.zip — schema + data SQL (Windows)"
