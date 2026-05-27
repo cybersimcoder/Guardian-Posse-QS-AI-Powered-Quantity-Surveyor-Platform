@@ -1,8 +1,300 @@
 import { Link } from "wouter";
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { KojieLogo } from "@/components/Logo";
 import SiteMeta from "@/components/SiteMeta";
-import { CheckCircle2, Shield, ArrowRight, BrainCircuit, Activity, Lock, Layers, ThumbsUp, Gauge } from "lucide-react";
+import {
+  CheckCircle2, Shield, ArrowRight, BrainCircuit, Activity, Lock, Layers,
+  ThumbsUp, Gauge, Sigma, Radio,
+} from "lucide-react";
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Home — animated landing.
+//
+//  The page used to be a static stack of centered sections. This version
+//  keeps every word of the copy (the Gilbert thesis is the product), but
+//  breaks the centered rhythm with an asymmetric hero, a live "intelligent
+//  layer" console, and an ambient animated background. The Greek-letter
+//  Truth Sequence strip is a deliberate hat-tip to sovereign144.com (the
+//  sister property whose math vocabulary we share) — attributed at the
+//  bottom of the strip, not stolen.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ── Ambient background — slow-moving radial orbs + faint grid. ──────────────
+function AmbientBackground() {
+  const reduce = useReducedMotion();
+  return (
+    <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
+      <div
+        className="absolute inset-0 opacity-[0.07]"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(0,200,160,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(0,200,160,.5) 1px, transparent 1px)",
+          backgroundSize: "56px 56px",
+          maskImage: "radial-gradient(ellipse at 50% 35%, black 30%, transparent 75%)",
+        }}
+      />
+      <motion.div
+        className="absolute -top-40 -left-40 w-[640px] h-[640px] rounded-full bg-primary/15 blur-[140px]"
+        animate={reduce ? undefined : { x: [0, 80, 0], y: [0, 40, 0] }}
+        transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        className="absolute top-1/4 right-[-160px] w-[560px] h-[560px] rounded-full bg-gold/15 blur-[140px]"
+        animate={reduce ? undefined : { x: [0, -60, 0], y: [0, 70, 0] }}
+        transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        className="absolute bottom-[-200px] left-1/3 w-[520px] h-[520px] rounded-full bg-violet/15 blur-[140px]"
+        animate={reduce ? undefined : { x: [0, 40, 0], y: [0, -40, 0] }}
+        transition={{ duration: 30, repeat: Infinity, ease: "easeInOut" }}
+      />
+    </div>
+  );
+}
+
+// ── BPM pulse — 144 BPM = 416ms per beat, sovereign144's tempo. ─────────────
+function BpmPulse() {
+  const reduce = useReducedMotion();
+  return (
+    <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-primary/90">
+      <motion.span
+        className="inline-block w-2 h-2 rounded-full bg-primary"
+        animate={reduce ? undefined : { opacity: [1, 0.25, 1], scale: [1, 0.7, 1] }}
+        transition={reduce ? undefined : { duration: 0.416, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <span>144 BPM · truth algorithm</span>
+    </div>
+  );
+}
+
+// ── Live weight ledger feed — scrolls upward. ───────────────────────────────
+const LEDGER_ROWS = [
+  { delta: "+0.15", tag: "SMR experience", scout: "Sr. Reactor Engineer", color: "text-primary" },
+  { delta: "−0.10", tag: "Aerospace ≠ Nuclear", scout: "Sr. Reactor Engineer", color: "text-destructive" },
+  { delta: "+0.22", tag: "MARSSIM survey", scout: "D&D Project Lead", color: "text-primary" },
+  { delta: "+0.08", tag: "DOE Q clearable", scout: "Site Safety Officer", color: "text-primary" },
+  { delta: "−0.18", tag: "no nuclear history", scout: "D&D Project Lead", color: "text-destructive" },
+  { delta: "+0.31", tag: "hospitalist · float", scout: "Tri-State Hospitalist", color: "text-primary" },
+  { delta: "+0.12", tag: "ICS/OT controls", scout: "Plant Cyber Lead", color: "text-primary" },
+];
+function LedgerFeed() {
+  const reduce = useReducedMotion();
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (reduce) return;
+    const id = setInterval(() => setTick((t) => t + 1), 1850);
+    return () => clearInterval(id);
+  }, [reduce]);
+  const rows = [...LEDGER_ROWS.slice(tick % LEDGER_ROWS.length), ...LEDGER_ROWS.slice(0, tick % LEDGER_ROWS.length)];
+  return (
+    <div className="overflow-hidden relative h-[132px]" aria-hidden="true">
+      <div className="absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-card to-transparent z-10" />
+      <div className="absolute inset-x-0 bottom-0 h-4 bg-gradient-to-t from-card to-transparent z-10" />
+      <motion.div
+        key={tick}
+        initial={{ y: 22, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+        className="space-y-1.5"
+      >
+        {rows.slice(0, 4).map((r, i) => (
+          <div
+            key={`${tick}-${i}`}
+            className="flex items-baseline justify-between gap-3 text-[11.5px] font-mono"
+            style={{ opacity: 1 - i * 0.22 }}
+          >
+            <div className="flex items-baseline gap-2 min-w-0">
+              <span className={`${r.color} font-bold w-12 shrink-0`}>{r.delta}</span>
+              <span className="text-foreground/90 truncate">[{r.tag}]</span>
+            </div>
+            <span className="text-muted-foreground/70 text-[10px] truncate max-w-[40%]">→ {r.scout}</span>
+          </div>
+        ))}
+      </motion.div>
+    </div>
+  );
+}
+
+// ── BEM cell mini-grid — Gilbert's 6 cells; one highlights per beat. ────────
+const BEM_CELLS = [
+  { code: "K", label: "Knowledge", row: "I" },
+  { code: "C", label: "Capacity", row: "I" },
+  { code: "M", label: "Motives", row: "I" },
+  { code: "I", label: "Information", row: "E" },
+  { code: "T", label: "Tools", row: "E" },
+  { code: "E", label: "Incentives", row: "E" },
+];
+function BemMatrix() {
+  const reduce = useReducedMotion();
+  const [active, setActive] = useState(3);
+  useEffect(() => {
+    if (reduce) return;
+    const id = setInterval(() => setActive((a) => (a + 1) % BEM_CELLS.length), 1400);
+    return () => clearInterval(id);
+  }, [reduce]);
+  return (
+    <div className="grid grid-cols-3 gap-1.5">
+      {BEM_CELLS.map((c, i) => {
+        const isEnv = c.row === "E";
+        const on = i === active;
+        return (
+          <motion.div
+            key={c.code}
+            animate={{
+              borderColor: on ? (isEnv ? "rgba(212,168,67,0.9)" : "rgba(0,200,160,0.9)")
+                              : "rgba(255,255,255,0.10)",
+              backgroundColor: on ? (isEnv ? "rgba(212,168,67,0.14)" : "rgba(0,200,160,0.12)")
+                                 : "rgba(255,255,255,0.02)",
+            }}
+            transition={{ duration: 0.35 }}
+            className="rounded-md border px-2 py-1.5"
+          >
+            <div className={`text-[10px] font-mono tracking-widest ${isEnv ? "text-gold" : "text-primary"}`}>
+              {c.code} · {isEnv ? "ENV" : "IND"}
+            </div>
+            <div className="text-[10.5px] text-foreground/80 truncate">{c.label}</div>
+          </motion.div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ── Intelligent layer panel — the right side of the hero. ───────────────────
+function IntelligentLayerPanel() {
+  // Cycle which term of the equation is "lit". Gives the math a heartbeat
+  // without changing its meaning.
+  const reduce = useReducedMotion();
+  const [litTerm, setLitTerm] = useState(0);
+  useEffect(() => {
+    if (reduce) return;
+    const id = setInterval(() => setLitTerm((t) => (t + 1) % 5), 1200);
+    return () => clearInterval(id);
+  }, [reduce]);
+  const term = (idx: number, content: React.ReactNode) => (
+    <motion.span
+      animate={{
+        color: litTerm === idx ? "#d4a843" : "rgba(255,255,255,0.85)",
+        textShadow: litTerm === idx ? "0 0 18px rgba(212,168,67,0.55)" : "0 0 0 rgba(0,0,0,0)",
+      }}
+      transition={{ duration: 0.4 }}
+      className="font-display italic"
+    >
+      {content}
+    </motion.span>
+  );
+
+  return (
+    <motion.div
+      initial={reduce ? false : { opacity: 0, y: 24 }}
+      animate={reduce ? undefined : { opacity: 1, y: 0 }}
+      transition={reduce ? undefined : { duration: 0.7, delay: 0.15 }}
+      className="relative rounded-2xl border border-border bg-card/80 backdrop-blur-sm overflow-hidden shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]"
+    >
+      {/* Top status bar */}
+      <div className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-2.5 bg-background/40">
+        <BpmPulse />
+        <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+          <Radio className="w-3 h-3" />
+          <span>intelligent layer · live</span>
+        </div>
+      </div>
+
+      {/* Truth equation */}
+      <div className="px-5 pt-6 pb-5 border-b border-border/60">
+        <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-3 inline-flex items-center gap-1.5">
+          <Sigma className="w-3 h-3 text-gold" />
+          flawless math · worthy-performance kernel
+        </div>
+        <div className="text-2xl md:text-[1.85rem] font-display leading-tight tracking-tight">
+          {term(0, <>W</>)} <span className="text-foreground/40">=</span>{" "}
+          {term(1, <>A</>)} <span className="text-foreground/40">÷</span>{" "}
+          {term(2, <>B</>)}
+          <span className="text-foreground/40"> · </span>
+          {term(3, <>Ω</>)} <span className="text-foreground/40">=</span>{" "}
+          {term(4, <>N · (Φ<sub className="text-[0.55em]">W</sub> · R · Ψ<sub className="text-[0.55em]">B</sub> · δ<sub className="text-[0.55em]">A</sub>)</>)}
+        </div>
+        <p className="text-[11px] font-mono text-muted-foreground/80 mt-3 leading-relaxed">
+          Accomplishments (A) over credits + minutes (B). Nothing enters the ledger that is not measurable.
+        </p>
+      </div>
+
+      {/* BEM mini-grid */}
+      <div className="px-5 pt-4 pb-5 border-b border-border/60">
+        <div className="flex items-center justify-between mb-2.5">
+          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
+            BEM · six engineered cells
+          </div>
+          <div className="text-[10px] font-mono text-muted-foreground/70">~75% env · ~25% ind</div>
+        </div>
+        <BemMatrix />
+      </div>
+
+      {/* Live ledger feed */}
+      <div className="px-5 pt-4 pb-5">
+        <div className="flex items-center justify-between mb-2.5">
+          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
+            weight ledger · streaming
+          </div>
+          <div className="text-[10px] font-mono text-primary/80">+ A · − A</div>
+        </div>
+        <LedgerFeed />
+      </div>
+    </motion.div>
+  );
+}
+
+// ── Truth Sequence strip — sovereign144 hat-tip, gold serif. ────────────────
+function TruthSequenceStrip() {
+  const reduce = useReducedMotion();
+  return (
+    <section className="relative border-y border-gold/25 bg-gradient-to-r from-background via-card/60 to-background py-12 px-6 overflow-hidden">
+      <motion.div
+        aria-hidden="true"
+        className="absolute inset-0 opacity-30 pointer-events-none"
+        animate={reduce ? undefined : { backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"] }}
+        transition={reduce ? undefined : { duration: 24, repeat: Infinity, ease: "linear" }}
+        style={{
+          backgroundImage:
+            "linear-gradient(90deg, transparent 0%, rgba(212,168,67,0.18) 50%, transparent 100%)",
+          backgroundSize: "200% 100%",
+        }}
+      />
+      <div className="max-w-5xl mx-auto text-center relative z-10">
+        <div className="text-[10px] font-mono uppercase tracking-[0.35em] text-gold/80 mb-4">
+          The Truth Sequence
+        </div>
+        <div className="font-display text-3xl md:text-5xl text-foreground leading-tight">
+          <span className="gold-text">Ω</span>{" "}
+          <span className="text-foreground/40">=</span>{" "}
+          N · (Φ<sub className="text-[0.5em] gold-text">W</sub> · R · Ψ<sub className="text-[0.5em] gold-text">B</sub> · δ<sub className="text-[0.5em] gold-text">A</sub>){" "}
+          <span className="text-foreground/40">=</span>{" "}
+          <span className="gold-text">1.0</span>
+        </div>
+        <p className="mt-4 text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          Nothing enters that is not mathematics
+        </p>
+        <p className="mt-2 text-[11px] text-muted-foreground/70">
+          Math vocabulary shared with{" "}
+          <a href="https://sovereign144.com" target="_blank" rel="noreferrer" className="text-gold hover:underline">
+            sovereign 144
+          </a>
+          {" "}— our sister truth-algorithm property. Talent Scout binds Ω to a recruiter's actual A/B.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+// ── Section reveal helper. ──────────────────────────────────────────────────
+const reveal = {
+  initial: { opacity: 0, y: 28 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-80px" },
+  transition: { duration: 0.6, ease: "easeOut" },
+} as const;
 
 export default function Home() {
   return (
@@ -43,60 +335,89 @@ export default function Home() {
       </header>
 
       <main className="flex-1 pt-16">
-        {/* Section 1: Hero */}
-        <section className="py-24 md:py-32 px-6 relative overflow-hidden">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-primary/20 blur-[120px] rounded-full pointer-events-none" />
-          
-          <div className="max-w-4xl mx-auto text-center relative z-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/10 text-primary text-sm font-medium mb-8">
-              <BrainCircuit className="w-4 h-4" />
-              <span>Engineered on Gilbert's Worthy Performance · W = A / B</span>
-            </div>
+        {/* Section 1: Hero — asymmetric, left copy + right live intelligent layer. */}
+        <section className="relative py-20 md:py-28 px-6 overflow-hidden">
+          <AmbientBackground />
 
-            <h1 className="text-5xl md:text-7xl font-display font-bold mb-6 leading-tight">
-              Verified contacts. <br className="hidden md:block" />
-              Staged candidates. <span className="gold-text italic">Audited</span> outcomes.
-            </h1>
+          <div className="max-w-7xl mx-auto grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-center relative z-10">
+            {/* Left column — copy + CTAs, left-aligned to break the centered feel. */}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7 }}
+              className="text-left"
+            >
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/10 text-primary text-sm font-medium mb-7">
+                <BrainCircuit className="w-4 h-4" />
+                <span>Engineered on Gilbert's Worthy Performance · W = A / B</span>
+              </div>
 
-            <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto font-sans leading-relaxed">
-              Kojie Talent Scout is engineered against Thomas Gilbert's worthy-performance ratio:
-              the durable accomplishments you produce, divided by the credits and minutes spent producing them.
-              Organized by <span className="text-primary font-medium">vertical</span> — starter scouts ship for
-              nuclear D&amp;D, reactor engineering, ICS cybersecurity, and now medical (physicians, hospitalists,
-              NPs) — with the same typed model underneath, so two recruiters in two professions see the same
-              candidate the same way and a third vertical (legal, finance, life sciences) spins up without a
-              code change.
-            </p>
-            <div className="flex flex-wrap justify-center gap-2 mb-10">
-              <span className="text-xs rounded-full border border-primary/40 bg-primary/10 text-primary px-3 py-1">Nuclear D&amp;D</span>
-              <span className="text-xs rounded-full border border-primary/40 bg-primary/10 text-primary px-3 py-1">Medical</span>
-              <span className="text-xs rounded-full border border-border bg-card text-muted-foreground px-3 py-1">Engineering</span>
-              <span className="text-xs rounded-full border border-border bg-card text-muted-foreground px-3 py-1">ICS cybersecurity</span>
-              <span className="text-xs rounded-full border border-dashed border-border bg-card/50 text-muted-foreground/70 px-3 py-1">+ your vertical</span>
-            </div>
+              <h1 className="text-5xl md:text-6xl lg:text-7xl font-display font-bold mb-6 leading-[1.05]">
+                Verified contacts.{" "}
+                <span className="block">Staged candidates.</span>
+                <span className="gold-text italic relative inline-block">
+                  Audited
+                  <motion.span
+                    aria-hidden="true"
+                    className="absolute -bottom-2 left-0 h-[3px] bg-gold/70 rounded-full"
+                    initial={{ width: 0 }}
+                    animate={{ width: "100%" }}
+                    transition={{ duration: 1.2, delay: 0.6, ease: "easeOut" }}
+                  />
+                </span>{" "}
+                outcomes.
+              </h1>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/auth">
-                <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 text-base px-8 h-14 w-full sm:w-auto">
-                  Open my Scorecard <ArrowRight className="ml-2 w-5 h-5" />
+              <p className="text-lg text-muted-foreground mb-7 font-sans leading-relaxed max-w-xl">
+                Kojie Talent Scout is engineered against Thomas Gilbert's worthy-performance ratio:
+                the durable accomplishments you produce, divided by the credits and minutes spent
+                producing them. Organized by <span className="text-primary font-medium">vertical</span> —
+                starter scouts ship for nuclear D&amp;D, reactor engineering, ICS cybersecurity, and now
+                medical (physicians, hospitalists, NPs) — with the same typed model underneath, so two
+                recruiters in two professions see the same candidate the same way and a third vertical
+                (legal, finance, life sciences) spins up without a code change.
+              </p>
+
+              <div className="flex flex-wrap gap-2 mb-8">
+                <span className="text-xs rounded-full border border-primary/40 bg-primary/10 text-primary px-3 py-1">Nuclear D&amp;D</span>
+                <span className="text-xs rounded-full border border-primary/40 bg-primary/10 text-primary px-3 py-1">Medical</span>
+                <span className="text-xs rounded-full border border-border bg-card text-muted-foreground px-3 py-1">Engineering</span>
+                <span className="text-xs rounded-full border border-border bg-card text-muted-foreground px-3 py-1">ICS cybersecurity</span>
+                <span className="text-xs rounded-full border border-dashed border-border bg-card/50 text-muted-foreground/70 px-3 py-1">+ your vertical</span>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+                <Link href="/auth">
+                  <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 text-base px-8 h-14 w-full sm:w-auto group">
+                    Open my Scorecard
+                    <ArrowRight className="ml-2 w-5 h-5 transition-transform group-hover:translate-x-1" />
+                  </Button>
+                </Link>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="text-base px-8 h-14 bg-card w-full sm:w-auto"
+                  onClick={() => {
+                    document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                >
+                  Read the spec
                 </Button>
-              </Link>
-              <Button
-                size="lg"
-                variant="outline"
-                className="text-base px-8 h-14 bg-card w-full sm:w-auto"
-                onClick={() => {
-                  document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-              >
-                Read the spec
-              </Button>
+              </div>
+            </motion.div>
+
+            {/* Right column — live intelligent layer console. */}
+            <div className="relative">
+              <IntelligentLayerPanel />
             </div>
           </div>
         </section>
 
-        {/* Section 2: Accomplishment ledger strip */}
-        <section className="border-y border-border bg-card/50 py-6 px-6">
+        {/* Section 2: Truth Sequence (sovereign144 hat-tip) */}
+        <TruthSequenceStrip />
+
+        {/* Section 3: Accomplishment ledger strip */}
+        <section className="border-b border-border bg-card/50 py-6 px-6">
           <div className="max-w-7xl mx-auto flex flex-wrap justify-center gap-8 md:gap-16 text-sm font-mono text-muted-foreground">
             <div className="flex items-center gap-2">
               <Gauge className="w-4 h-4 text-primary" />
@@ -113,63 +434,70 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Section 3: The Philosophy */}
-        <section id="how-it-works" className="py-24 px-6 bg-background">
+        {/* Section 4: The Philosophy */}
+        <section id="how-it-works" className="py-24 px-6 bg-background relative">
           <div className="max-w-7xl mx-auto">
-            <div className="mb-16 md:text-center max-w-3xl mx-auto">
+            <motion.div {...reveal} className="mb-16 md:text-center max-w-3xl mx-auto">
               <h2 className="text-3xl md:text-5xl font-display font-bold mb-6">Engineer the ratio, not the activity.</h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
                 Gilbert (1978): worthy performance is the value of accomplishments produced divided by the
                 cost of producing them. Talent Scout names the noun for every action — a verified contact,
                 a staged candidate, a learned weight, an opened conversation — and shows you the ledger live.
               </p>
-            </div>
+            </motion.div>
 
             <div className="grid md:grid-cols-3 gap-8">
-              <div className="glass-panel p-8 rounded-xl border border-border">
-                <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-6">
-                  <Activity className="w-6 h-6 text-primary" />
-                </div>
-                <h3 className="text-xl font-display font-bold mb-3">Verified contacts, not "searches"</h3>
-                <p className="text-muted-foreground font-sans leading-relaxed">
-                  Apollo and Hunter enrichment, scored by email confidence. The accomplishment is the
-                  contact you can write to today — not the query that found them. Lead Finder is live;
-                  scheduled background sourcing is in build.
-                </p>
-              </div>
-
-              <div className="glass-panel p-8 rounded-xl border border-border">
-                <div className="w-12 h-12 rounded-lg bg-violet/10 flex items-center justify-center mb-6">
-                  <BrainCircuit className="w-6 h-6 violet-text" />
-                </div>
-                <h3 className="text-xl font-display font-bold mb-3">Learned weights, not "feedback"</h3>
-                <p className="text-muted-foreground font-sans leading-relaxed">
-                  Every accept / reject is captured as a numbered weight that survives the session and
-                  steers the next batch. The weight ledger is the durable artifact — your taste, written
-                  down in a form the agent can read back.
-                </p>
-              </div>
-
-              <div className="glass-panel p-8 rounded-xl border border-border">
-                <div className="w-12 h-12 rounded-lg bg-gold/10 flex items-center justify-center mb-6">
-                  <Layers className="w-6 h-6 gold-text" />
-                </div>
-                <h3 className="text-xl font-display font-bold mb-3">Opened conversations, not "sends"</h3>
-                <p className="text-muted-foreground font-sans leading-relaxed">
-                  A draft is an activity; an opened conversation is an accomplishment. Every outreach is
-                  drafted from the candidate's public profile, reviewed by you, and sent only on your
-                  explicit click. Resend is connected; the drafting prompt is next.
-                </p>
-              </div>
+              {[
+                {
+                  icon: <Activity className="w-6 h-6 text-primary" />,
+                  ring: "bg-primary/10",
+                  title: "Verified contacts, not \"searches\"",
+                  body: "Apollo and Hunter enrichment, scored by email confidence. The accomplishment is the contact you can write to today — not the query that found them. Lead Finder is live; scheduled background sourcing is in build.",
+                },
+                {
+                  icon: <BrainCircuit className="w-6 h-6 violet-text" />,
+                  ring: "bg-violet/10",
+                  title: "Learned weights, not \"feedback\"",
+                  body: "Every accept / reject is captured as a numbered weight that survives the session and steers the next batch. The weight ledger is the durable artifact — your taste, written down in a form the agent can read back.",
+                },
+                {
+                  icon: <Layers className="w-6 h-6 gold-text" />,
+                  ring: "bg-gold/10",
+                  title: "Opened conversations, not \"sends\"",
+                  body: "A draft is an activity; an opened conversation is an accomplishment. Every outreach is drafted from the candidate's public profile, reviewed by you, and sent only on your explicit click. Resend is connected; the drafting prompt is next.",
+                },
+              ].map((c, i) => (
+                <motion.div
+                  key={c.title}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-80px" }}
+                  transition={{ duration: 0.55, delay: i * 0.1, ease: "easeOut" }}
+                  whileHover={{ y: -4 }}
+                  className="glass-panel p-8 rounded-xl border border-border transition-shadow hover:shadow-[0_20px_60px_-20px_rgba(0,200,160,0.25)]"
+                >
+                  <div className={`w-12 h-12 rounded-lg ${c.ring} flex items-center justify-center mb-6`}>
+                    {c.icon}
+                  </div>
+                  <h3 className="text-xl font-display font-bold mb-3">{c.title}</h3>
+                  <p className="text-muted-foreground font-sans leading-relaxed">{c.body}</p>
+                </motion.div>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* Section 4: Deep Dive - Learning from Feedback */}
+        {/* Section 5: Deep Dive - Learning from Feedback */}
         <section className="py-24 px-6 bg-card border-t border-border overflow-hidden">
           <div className="max-w-7xl mx-auto">
             <div className="grid lg:grid-cols-2 gap-16 items-center">
-              <div className="order-2 lg:order-1">
+              <motion.div
+                initial={{ opacity: 0, x: -40 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ duration: 0.7, ease: "easeOut" }}
+                className="order-2 lg:order-1"
+              >
                 <div className="relative rounded-2xl border border-border bg-background p-8 shadow-2xl">
                   <div className="absolute -top-4 -right-4 w-24 h-24 bg-violet/20 blur-2xl rounded-full pointer-events-none" />
                   <div className="space-y-6 relative z-10">
@@ -177,9 +505,15 @@ export default function Home() {
                       <div className="font-mono text-sm text-muted-foreground">Mockup · Sr. Reactor Engineer</div>
                       <div className="bg-muted text-muted-foreground text-xs px-2 py-1 rounded font-mono">Preview</div>
                     </div>
-                    
+
                     <div className="space-y-4">
-                      <div className="bg-card border border-border rounded-lg p-4">
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.5, delay: 0.2 }}
+                        className="bg-card border border-border rounded-lg p-4"
+                      >
                         <div className="flex justify-between items-start mb-2">
                           <div>
                             <div className="font-medium">Sarah Jenkins</div>
@@ -197,9 +531,15 @@ export default function Home() {
                         <p className="text-xs font-mono text-muted-foreground mt-3 pt-3 border-t border-border/50">
                           +0.15 weight added to [SMR experience]
                         </p>
-                      </div>
-                      
-                      <div className="bg-card border border-border rounded-lg p-4 opacity-75">
+                      </motion.div>
+
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.5, delay: 0.4 }}
+                        className="bg-card border border-border rounded-lg p-4 opacity-75"
+                      >
                         <div className="flex justify-between items-start mb-2">
                           <div>
                             <div className="font-medium">Michael Chen</div>
@@ -217,13 +557,19 @@ export default function Home() {
                         <p className="text-xs font-mono text-muted-foreground mt-3 pt-3 border-t border-border/50">
                           -0.10 weight to [Aerospace], seeking [Nuclear]
                         </p>
-                      </div>
+                      </motion.div>
                     </div>
                   </div>
                 </div>
-              </div>
-              
-              <div className="order-1 lg:order-2">
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, x: 40 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ duration: 0.7, ease: "easeOut" }}
+                className="order-1 lg:order-2"
+              >
                 <h2 className="text-3xl md:text-5xl font-display font-bold mb-6">PIP — close the gap to your exemplary Scout.</h2>
                 <p className="text-lg text-muted-foreground leading-relaxed mb-8">
                   Gilbert's <em>Potential for Improving Performance</em> = exemplary performer / typical performer.
@@ -251,14 +597,14 @@ export default function Home() {
                     <span><strong>Environment first:</strong> ~75% of performance comes from tools and feedback, not training. We fix the environment row before asking you to learn anything new.</span>
                   </li>
                 </ul>
-              </div>
+              </motion.div>
             </div>
           </div>
         </section>
 
-        {/* Section 5: Posture / Commitments — language framed as commitments, not shipped guarantees. */}
+        {/* Section 6: Posture / Commitments */}
         <section className="py-24 px-6 bg-background">
-          <div className="max-w-4xl mx-auto text-center">
+          <motion.div {...reveal} className="max-w-4xl mx-auto text-center">
             <Shield className="w-12 h-12 text-primary mx-auto mb-6" />
             <h2 className="text-3xl md:text-5xl font-display font-bold mb-6">Designed for regulated verticals, extensible to every specialized req.</h2>
             <p className="text-lg text-muted-foreground leading-relaxed mb-10">
@@ -277,14 +623,14 @@ export default function Home() {
                 <div className="text-sm text-muted-foreground">No conversation opens without an explicit click from your team. No background autosends, no shadow drafts, no surprise contact.</div>
               </div>
             </div>
-          </div>
+          </motion.div>
         </section>
 
-        {/* Section 6: CTA */}
+        {/* Section 7: CTA */}
         <section className="py-24 px-6 border-t border-border bg-card relative overflow-hidden">
           <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gold/10 blur-[100px] rounded-full pointer-events-none" />
-          
-          <div className="max-w-3xl mx-auto text-center relative z-10">
+
+          <motion.div {...reveal} className="max-w-3xl mx-auto text-center relative z-10">
             <h2 className="text-4xl md:text-5xl font-display font-bold mb-6">Engineer your sourcing performance.</h2>
             <p className="text-xl text-muted-foreground mb-10 font-sans">
               Open the Scorecard, pick a Scout, watch the ratio move. That's the product.
@@ -294,7 +640,7 @@ export default function Home() {
                 Open my Scorecard
               </Button>
             </Link>
-          </div>
+          </motion.div>
         </section>
       </main>
 
@@ -309,6 +655,7 @@ export default function Home() {
             <a href="/kojie-tools/" className="text-muted-foreground hover:text-primary transition-colors">Kojie Tools</a>
             <a href="/" className="text-muted-foreground hover:text-primary transition-colors">Guardian QS</a>
             <a href="/autospec/" className="text-muted-foreground hover:text-primary transition-colors">AutoSpec</a>
+            <a href="https://sovereign144.com" target="_blank" rel="noreferrer" className="text-gold hover:text-gold/80 transition-colors">Sovereign 144</a>
           </div>
         </div>
       </footer>
