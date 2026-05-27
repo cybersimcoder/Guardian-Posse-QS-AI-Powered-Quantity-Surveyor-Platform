@@ -47,39 +47,44 @@
   --clr-warning:        #ffd43b;
   --clr-warning-bg:     rgba(255,212,59,.08);
   --clr-warning-border: rgba(255,212,59,.30);
-  --clr-ok:             #2da58a;
-  --clr-ok-bg:          rgba(0,200,160,.08);
+  /* Canonical muted viridian — same as --primary, .teal-text, and the
+     `teal` export in lib/jobsShared.ts. Keep all four aligned. */
+  --clr-ok:             #2e9d83;
+  --clr-ok-bg:          rgba(46,157,131,.10);
   --clr-gold:           #d4a843;
   --clr-gold-bg:        rgba(212,168,67,.12);
   --clr-gold-border:    rgba(212,168,67,.25);
   --clr-violet:         #a78bfa;
 
-  /* Dark palette — tuned 2026-05-27 for in-app readability. Background
-     lifted from 4% → 7% and card from 7% → 12% so the workspace stops
-     reading as muddy black-on-black; muted (chips, hover, tracks) lifted
-     from 23% → 30% so secondary surfaces actually separate from cards;
-     border lifted to 32% so dividers are visible without being loud;
-     muted-foreground bumped to 94% so body copy and the /60–/80 opacity
-     variants used across the app still clear ~4.5:1 against bg-card. */
-  --background: 204 22% 7%;
+  /* Dark palette — re-tuned 2026-05-27 to match the Guardian QS auth
+     redesign (deep navy `rgba(8,14,22)` surface, muted viridian teal + gold
+     duet, Cormorant Garamond display). The previous primary was a 100%-sat
+     neon teal that read as cartoonish-green when used across every CTA,
+     badge, and dot in the app. We drop saturation to 55% and shift the
+     background two ticks cooler/deeper so the surface reads as the same
+     "verified-AI navy" used in Guardian QS. Card/muted/border lifts kept
+     so secondary surfaces still separate. Foreground contrast unchanged. */
+  --background: 212 42% 6%;
   --foreground: 0 0% 100%;
-  --card: 206 17% 12%;
+  --card: 211 28% 11%;
   --card-foreground: 0 0% 100%;
-  --popover: 206 17% 12%;
+  --popover: 211 28% 11%;
   --popover-foreground: 0 0% 100%;
-  --primary: 167 100% 39%;
-  --primary-foreground: 223 48% 7%;
+  --primary: 168 55% 40%;
+  --primary-foreground: 213 48% 7%;
   --secondary: 42 63% 55%;
-  --secondary-foreground: 223 48% 7%;
-  --muted: 217 16% 30%;
-  --muted-foreground: 215 14% 94%;
+  --secondary-foreground: 213 48% 7%;
+  --muted: 213 22% 24%;
+  --muted-foreground: 215 14% 92%;
   --accent: 42 63% 55%;
   --accent-foreground: 210 40% 98%;
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 210 40% 98%;
-  --border: 217 16% 32%;
-  --input: 217 16% 32%;
-  --ring: 167 100% 39%;
+  /* Darker red (lightness 35%) so pure-white foreground clears ~7:1 for
+     normal text in the dark theme. Previous 62% lightness only hit ~3.6:1. */
+  --destructive: 0 70% 35%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 213 22% 28%;
+  --input: 213 22% 28%;
+  --ring: 168 55% 40%;
   --radius: 0.75rem;
 }
 
@@ -97,7 +102,7 @@
   --card-foreground: 210 24% 12%;
   --popover: 0 0% 100%;
   --popover-foreground: 210 24% 12%;
-  --primary: 167 80% 30%;
+  --primary: 168 50% 30%;
   --primary-foreground: 0 0% 100%;
   --secondary: 42 63% 45%;
   --secondary-foreground: 0 0% 100%;
@@ -109,13 +114,13 @@
   --destructive-foreground: 0 0% 100%;
   --border: 215 16% 85%;
   --input: 215 16% 85%;
-  --ring: 167 80% 30%;
+  --ring: 168 50% 30%;
 }
 
 .light .glass-panel {
   background: rgba(255, 255, 255, 0.78);
 }
-.light .teal-glow { box-shadow: 0 0 40px rgba(0, 160, 130, 0.12); }
+.light .teal-glow { box-shadow: 0 0 40px rgba(46, 157, 131, 0.12); }
 
 @layer base {
   * { @apply border-border; }
@@ -136,12 +141,16 @@
 }
 
 .glass-panel {
-  background: rgba(24, 30, 35, 0.72);
+  /* Tuned to the Guardian QS auth navy so panels read as the same surface
+     when the user crosses between products. */
+  background: rgba(8, 14, 22, 0.72);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
-.teal-glow { box-shadow: 0 0 40px rgba(0, 200, 160, 0.10); }
+/* Muted viridian glow (was rgba(0,200,160) — too neon). The new value
+   mirrors --primary at 55% saturation. Keep aligned with --clr-ok. */
+.teal-glow { box-shadow: 0 0 40px rgba(46, 157, 131, 0.10); }
 .gold-text { color: #d4a843; }
-.teal-text { color: #2da58a; }
+.teal-text { color: #2e9d83; }
 .violet-text { color: #a78bfa; }

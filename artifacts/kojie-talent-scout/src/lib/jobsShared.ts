@@ -2,22 +2,29 @@ import type { CSSProperties } from "react";
 
 // Locked palette tokens — same hex used across the Kojie products so the
 // migrated Jobs UI keeps its visual continuity inside Talent Scout.
-// Brand teal — toned down from the original neon mint (#00c8a0) to a
+// Brand teal — single source of truth for the muted viridian used wherever
+// a hex literal is unavoidable (SVG strokes, gradient stops, chart axes,
+// inline rgba glows). Keep this in sync with --primary in index.css
+// (HSL 168 55% 40% ≈ #2e9d83) and with .teal-text. Toned down from the
+// original neon mint (#00c8a0) to a
 // slightly desaturated, demo-friendly tone that doesn't compete with text
 // or pull the eye on every accent. Same hue family so all existing UI
 // (pills, buttons, status indicators) stays cohesive.
-export const teal = "#2da58a";
+export const teal = "#2e9d83";
+// rgba channels for the same color — for places that need an alpha glow
+// (`shadow-[0_0_40px_rgba(...)]`, animated borders, etc.).
+export const tealRgb = "46,157,131";
 export const gold = "#d4a843";
-// Page surfaces — slightly green-tinted near-black so the mood board reads
-// as the same product family as atombeam-grid, with the card layer lifted
-// just enough to separate from page bg under the lighter text.
-// Lifted 2026-05-27 to track the global dark palette refresh in index.css:
-// bg matches `--background` (204 22% 7% ≈ #0e1518) and card matches
-// `--card` (206 17% 12% ≈ #1a2228) so the inline-styled in-app screens
+// Page surfaces — deep, slightly-cool navy that matches the Guardian QS
+// product family, with the card layer lifted just enough to separate from
+// page bg under the lighter text.
+// Re-tuned 2026-05-27 to track the global dark palette refresh in index.css:
+// bg matches `--background` (HSL 212 42% 6% = #090f16) and card matches
+// `--card` (HSL 211 28% 11% = #141c24) so the inline-styled in-app screens
 // (Pipeline, Finder, Calls, MoodBoard) sit on the same surface ladder as
 // the Tailwind-tokened screens instead of looking a shade muddier.
-export const bg = "#0e1518";
-export const card = "#1a2228";
+export const bg = "#090f16";
+export const card = "#141c24";
 export const border = "rgba(255,255,255,0.18)";
 // Text contrast bumped: muted 0.55 → 0.72 → 0.78 for readable secondary
 // copy against the lifted card surface; body stays at 0.97.

@@ -27,9 +27,9 @@ import { API_BASE } from "@/lib/recruitingApi";
 // Environment cells take the gold family — visually reinforces Gilbert's
 // 2-axis split (Individual vs Environment).
 const BEM_CELL_COLOR: Record<BemCellCode, string> = {
-  K: "border-[#2da58a]/40 text-[#2da58a]",
-  C: "border-[#2da58a]/60 text-[#2da58a] bg-[#2da58a]/10",
-  M: "border-[#2da58a]/40 text-[#2da58a]",
+  K: "border-[#2e9d83]/40 text-[#2e9d83]",
+  C: "border-[#2e9d83]/60 text-[#2e9d83] bg-[#2e9d83]/10",
+  M: "border-[#2e9d83]/40 text-[#2e9d83]",
   I: "border-[#d4a843]/30 text-[#d4a843]/70",
   T: "border-[#d4a843]/40 text-[#d4a843]",
   E: "border-[#d4a843]/40 text-[#d4a843]",

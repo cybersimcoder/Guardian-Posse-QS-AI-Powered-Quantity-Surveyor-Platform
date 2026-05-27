@@ -375,7 +375,7 @@ export default function Calls() {
             </h2>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 16 }}>
               <MiniStat label="Avg interest" value={`${training.avgInterest} / 10`} />
-              <MiniStat label="Positive" value={training.sentiment.positive} accent="#2da58a" />
+              <MiniStat label="Positive" value={training.sentiment.positive} accent="#2e9d83" />
               <MiniStat label="Neutral" value={training.sentiment.neutral} accent={muted} />
               <MiniStat label="Negative" value={training.sentiment.negative} accent="#ff7766" />
             </div>
@@ -733,9 +733,9 @@ function ConnPill({ ok, label }: { ok: boolean; label: string }) {
     <span style={{
       display: "inline-flex", alignItems: "center", gap: 6,
       padding: "4px 10px", borderRadius: 999,
-      background: ok ? "rgba(0,200,160,0.12)" : "rgba(212,168,67,0.12)",
+      background: ok ? "rgba(46,157,131,0.12)" : "rgba(212,168,67,0.12)",
       color: ok ? teal : gold, fontSize: 12,
-      border: `1px solid ${ok ? "rgba(0,200,160,0.3)" : "rgba(212,168,67,0.3)"}`,
+      border: `1px solid ${ok ? "rgba(46,157,131,0.3)" : "rgba(212,168,67,0.3)"}`,
     }}>
       {ok ? <CheckCircle2 size={12} /> : <AlertCircle size={12} />} {label}
     </span>
