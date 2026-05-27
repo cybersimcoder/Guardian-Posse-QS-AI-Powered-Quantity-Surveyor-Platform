@@ -8,6 +8,7 @@ import { createIndexes } from "./lib/createIndexes.js";
 import { seedCalcWorkflows } from "./lib/seedCalcWorkflows.js";
 import { seedCalcPhaseTags } from "./lib/seedCalcPhaseTags.js";
 import { seedRecruiterData } from "./lib/seedRecruiterData.js";
+import { seedSmithEastRateCard } from "./lib/seedSmithEastRateCard.js";
 import { startRecruitingScheduler } from "./lib/recruitingScheduler.js";
 import { startRecruiterMailScheduler } from "./services/recruiterMailScheduler.js";
 import { startFollowupSequencer } from "./services/followupSequencer.js";
@@ -67,6 +68,7 @@ async function main() {
   await seedCalcWorkflows();
   await seedCalcPhaseTags();
   await seedRecruiterData();
+  await seedSmithEastRateCard();
 
   // Register the default agent roster so /api/agents/health is populated
   // before any background worker emits its first heartbeat.

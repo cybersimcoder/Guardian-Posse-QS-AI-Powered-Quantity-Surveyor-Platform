@@ -12,6 +12,7 @@ import { DCReadinessCalculator } from '@/components/DCReadinessCalculator';
 import { Faq } from '@/components/Faq';
 import { CtaBand } from '@/components/CtaBand';
 import { Markets } from '@/components/Markets';
+import { DeploymentStack } from '@/components/DeploymentStack';
 
 export default function Home() {
   return (
@@ -22,6 +23,7 @@ export default function Home() {
       <Explainer />
       <Comparison />
       <Architecture />
+      <DeploymentStack />
       <Visualizer />
       <UseCases />
       <SecurityBenefit />

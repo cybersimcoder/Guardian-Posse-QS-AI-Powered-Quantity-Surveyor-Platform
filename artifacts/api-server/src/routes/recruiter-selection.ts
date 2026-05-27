@@ -34,6 +34,7 @@ import {
   suggestRecommendation,
 } from "../services/selectionScoring.js";
 import { profileToTags } from "../services/scoutScoring.js";
+import { buildEnrichmentHaystack } from "../services/enrichmentHaystack.js";
 
 const router: IRouter = Router();
 router.use("/recruiter", requireAuth, requireAdmin);
@@ -495,6 +496,7 @@ router.get("/recruiter/contacts/:id/profile-tags", handle(async (req, res) => {
     skills: Array.isArray(p.skills) ? p.skills : null,
     summary: p.summary ?? null,
     companyName: row.companyName ?? p.organization?.name ?? null,
+    extraText: buildEnrichmentHaystack(row.enrichmentRaw),
   });
   res.json({ tags });
 }));

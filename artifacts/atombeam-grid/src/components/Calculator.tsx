@@ -164,9 +164,9 @@ export function Calculator() {
               </CardContent>
             </Card>
 
-            {vertical.cautions && vertical.cautions.length > 0 && (
-              <div className="mt-4 rounded-md border border-amber-400/30 bg-amber-400/5 p-3 text-xs text-amber-200/80 font-mono space-y-1">
-                {vertical.cautions.map((c, i) => <div key={i}>• {c}</div>)}
+            {vertical.benchmark === 'pending-validation' && (
+              <div className="mt-4 rounded-md border border-border bg-card/50 p-3 text-xs text-muted-foreground font-mono">
+                Figures are mathematical estimates from payload profiles. Production reduction is benchmarked per deployment.
               </div>
             )}
           </div>

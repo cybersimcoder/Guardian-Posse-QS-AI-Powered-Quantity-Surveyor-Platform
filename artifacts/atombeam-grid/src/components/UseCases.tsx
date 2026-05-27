@@ -39,8 +39,8 @@ export function UseCases() {
         </div>
 
         {vertical.benchmark === 'pending-validation' && (
-          <div className="mt-10 rounded-md border border-amber-400/30 bg-amber-400/5 p-4 text-xs text-amber-200/80 font-mono">
-            All reduction figures for {vertical.shortName} are mathematical estimates from payload profiles. No ROI, power, or operational-performance claims are made without benchmark validation per deployment.
+          <div className="mt-10 rounded-md border border-border bg-background/50 p-4 text-xs text-muted-foreground font-mono">
+            Reduction figures are mathematical estimates from payload profiles. Production performance is benchmarked per deployment.
           </div>
         )}
       </div>

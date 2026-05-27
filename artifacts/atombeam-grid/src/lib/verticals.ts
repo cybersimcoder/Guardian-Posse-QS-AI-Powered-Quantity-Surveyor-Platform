@@ -31,6 +31,17 @@ export type Account = {
 
 export type BenchmarkStatus = 'pending-validation' | 'pilot-in-progress' | 'reference-deployment';
 
+export type StackLayer = {
+  layer: string;
+  desc: string;
+};
+
+export type SnapshotStat = {
+  label: string;
+  value: string;
+  note?: string;
+};
+
 export type Vertical = {
   id: string;
   shortName: string;
@@ -54,6 +65,13 @@ export type Vertical = {
   benchmark: BenchmarkStatus;
   positioning: string;
   cautions?: string[];
+  // Public-facing extensions
+  industries: string[];
+  edgeDevices: string[];
+  headend: string[];
+  transportProtocols: string;
+  deploymentStack: StackLayer[];
+  industrySnapshot: SnapshotStat[];
 };
 
 const GRID_DEVICES: DeviceProfile[] = [
@@ -161,6 +179,21 @@ export const VERTICALS: Vertical[] = [
     exclusivity: 'open',
     benchmark: 'pilot-in-progress',
     positioning: 'Modernizing the grid without breaking the backhaul budget.',
+    industries: ['Investor-Owned Utilities', 'Municipal Co-ops', 'Distribution & Substation Ops'],
+    edgeDevices: ['Smart Meter', 'Inverter', 'RTU / IED'],
+    headend: ['MDMS', 'DERMS', 'SCADA Master'],
+    transportProtocols: 'MQTT · DNP3 · IEC 61850 · HTTPS',
+    deploymentStack: [
+      { layer: 'Edge Compaction', desc: 'Drop-in SDK on the meter, inverter, or RTU. Zero protocol changes.' },
+      { layer: 'Headend Decompaction', desc: 'Library inside MDMS / DERMS / SCADA. Native payloads on the other side.' },
+      { layer: 'Grid Telemetry Orchestration', desc: 'Polling cadence, channel selection, and prioritization tuned per asset class.' },
+      { layer: 'Operational Dashboards', desc: 'Bandwidth, cost, and reduction posture by feeder, substation, and route.' },
+    ],
+    industrySnapshot: [
+      { label: 'AMI endpoints (NA)', value: '~115M', note: 'Industry estimate' },
+      { label: 'Interval traffic / endpoint / yr', value: '~4.2 MB', note: '15-min reads' },
+      { label: 'DERMS sites projected (2030)', value: '> 50M', note: 'Industry projection' },
+    ],
   },
   {
     id: 'defense_maritime',
@@ -197,6 +230,21 @@ export const VERTICALS: Vertical[] = [
     cautions: [
       'Not represented as flight-critical, deterministic, RTOS-certified, or safety-certified without separate written validation per deployment.',
       'DOE / sensitive deployments require codebook generation inside approved secure enclaves or air-gapped environments.',
+    ],
+    industries: ['Naval Systems Integrators', 'Maritime ISR Programs', 'Secure Datacenter Operators'],
+    edgeDevices: ['Shipboard Sensor Bus', 'ISR Payload', 'Edge Gateway'],
+    headend: ['Mission Ops Cloud', 'Secure Enclave', 'DC Telemetry Lake'],
+    transportProtocols: 'Mil-Sat · Tactical LTE · Iridium Certus · Classified Fiber',
+    deploymentStack: [
+      { layer: 'Edge Compaction', desc: 'Shipboard and gateway integration over constrained maritime links.' },
+      { layer: 'Secure Enclave Codebooks', desc: 'Codebook generation, validation, and retraining inside approved enclaves.' },
+      { layer: 'Telemetry Orchestration', desc: 'Channel selection across mil-sat, tactical LTE, and shore-side fiber.' },
+      { layer: 'Mission Dashboards', desc: 'Bandwidth, link-health, and posture views for fleet and program leads.' },
+    ],
+    industrySnapshot: [
+      { label: 'Mil-sat narrowband cost', value: '~$0.83/KB', note: 'Public reference' },
+      { label: 'Avg shipboard sensor count', value: '> 4,000', note: 'Per modern combatant' },
+      { label: 'ISR data growth (5y)', value: '~10×', note: 'Industry trend' },
     ],
   },
   {
@@ -236,6 +284,21 @@ export const VERTICALS: Vertical[] = [
       'No claims of flight-critical, deterministic, or onboard avionics use without separate rider, benchmark plan, and Atom Beam written validation.',
       'Onboard drone systems and certification-sensitive environments require a dedicated SOW.',
     ],
+    industries: ['Commercial UAS Operators', 'Logistics-Drone Fleets', 'Public-Safety UAS', 'Autonomous Platforms'],
+    edgeDevices: ['UAS Companion Compute', 'Ground Station', 'Fleet Hub'],
+    headend: ['Fleet Ops Cloud', 'Situational Awareness Stack', 'Compliance & Audit'],
+    transportProtocols: 'Tactical Mesh · LTE · L-Band SATCOM · Private 5G',
+    deploymentStack: [
+      { layer: 'Companion-Compute Compaction', desc: 'Lightweight integration on the companion-compute board — never inside the flight loop.' },
+      { layer: 'Fleet Ops Orchestration', desc: 'Per-mission cadence, payload prioritization, and link selection.' },
+      { layer: 'Telemetry Validation', desc: 'Round-trip integrity for mission, payload, and battery telemetry.' },
+      { layer: 'Operations Dashboard', desc: 'Fleet-wide bandwidth and link-cost posture per platform class.' },
+    ],
+    industrySnapshot: [
+      { label: 'Commercial UAS units (NA, 2030 proj.)', value: '~2.4M', note: 'Industry projection' },
+      { label: 'Avg mission telemetry / hr', value: '~480 MB', note: 'Per platform, illustrative' },
+      { label: 'Fleet ops cost share: comms', value: '~12–18%', note: 'Industry estimate' },
+    ],
   },
   {
     id: 'logistics_iot',
@@ -272,6 +335,21 @@ export const VERTICALS: Vertical[] = [
     cautions: [
       'No ROI, power, or performance claims published without benchmark validation.',
       'RTOS-ready positioning requires concurrence and written validation per deployment.',
+    ],
+    industries: ['Fulfilment Robotics', 'Last-Mile Logistics', 'LEO-Connected Edge Sites', 'Distributed IoT'],
+    edgeDevices: ['Robotics Controller', 'Conveyor Gateway', 'Facility Edge Hub'],
+    headend: ['Fulfilment Cloud', 'AWS IoT Core', 'LEO Ground Station'],
+    transportProtocols: 'Cellular LTE-M · AWS IoT · LEO Satellite · Wi-Fi 6',
+    deploymentStack: [
+      { layer: 'Edge & Robotics Integration', desc: 'Conveyor, sortation, and robotics-bus integration without rewriting protocols.' },
+      { layer: 'Facility Orchestration', desc: 'Per-site cadence, prioritization, and edge cache management.' },
+      { layer: 'LEO Link Adaptation', desc: 'Channel selection for Kuiper-style satellite-constrained sites.' },
+      { layer: 'Operations Dashboards', desc: 'Site-by-site bandwidth, cost, and reduction posture.' },
+    ],
+    industrySnapshot: [
+      { label: 'Robotics events / sec (large DC)', value: '> 1M', note: 'Illustrative' },
+      { label: 'LEO downlink cost (projected)', value: '~$0.40–0.90/MB', note: 'Industry estimate' },
+      { label: 'Robotics fleet growth (5y)', value: '~3.4×', note: 'Industry projection' },
     ],
   },
   {
@@ -316,6 +394,21 @@ export const VERTICALS: Vertical[] = [
     cautions: [
       'Positioning is backend / non-customer-facing only until benchmarks validate.',
       'No claims about legal outcomes or privileged-workflow optimization without validation.',
+    ],
+    industries: ['AmLaw 100 Firms', 'eDiscovery Platforms', 'Legal AI Vendors', 'Cross-Border Practices'],
+    edgeDevices: ['Office Gateway', 'Discovery Appliance', 'AI Inference Node'],
+    headend: ['Cloud Repository', 'Discovery Platform', 'LLM Workflow Stack'],
+    transportProtocols: 'Enterprise Fiber · AWS / Azure Egress · Cross-Border WAN',
+    deploymentStack: [
+      { layer: 'Backend Compaction', desc: 'Non-customer-facing integration in indexing, discovery, and AI-output paths.' },
+      { layer: 'Workflow Orchestration', desc: 'Channel and repository routing across offices, clouds, and clients.' },
+      { layer: 'Cross-Border Transport', desc: 'Efficient long-haul movement of large structured repositories.' },
+      { layer: 'Infrastructure Dashboards', desc: 'Egress cost, repository throughput, and AI-workflow infrastructure posture.' },
+    ],
+    industrySnapshot: [
+      { label: 'AmLaw 100 avg cloud egress / yr', value: '~$3–8M', note: 'Industry estimate' },
+      { label: 'Discovery corpus growth (3y)', value: '~2.6×', note: 'Industry trend' },
+      { label: 'LLM workflow data / matter', value: '~40–200 GB', note: 'Illustrative' },
     ],
   },
 ];
