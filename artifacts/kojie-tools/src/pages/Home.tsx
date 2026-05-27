@@ -892,8 +892,31 @@ export default function Home() {
 
         {/* ── Hero ─────────────────────────────────────────────────────────── */}
         <section className="text-center space-y-6 relative">
-          <div className="absolute inset-0 -top-20 bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
+          {/* Ambient brand orbs — match the Guardian QS / platform motion language */}
+          <div aria-hidden className="absolute inset-0 -top-32 pointer-events-none overflow-hidden">
+            <div className="absolute left-1/2 -translate-x-1/2 top-0 w-[640px] h-[640px] rounded-full bg-primary/[0.07] blur-[120px] animate-pulse" />
+            <div className="absolute left-[15%] top-20 w-72 h-72 rounded-full blur-[100px]" style={{ background: "rgba(212,168,67,0.06)" }} />
+            <div className="absolute right-[15%] top-20 w-72 h-72 rounded-full bg-secondary/[0.05] blur-[100px]" />
+          </div>
+
           <div className="relative">
+            {/* Brand lockup — clearly identifies this page as the Kojie.works hub */}
+            <div className="flex justify-center mb-5">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center">
+                  <Atom className="w-5 h-5 text-primary" />
+                </div>
+                <div className="text-left">
+                  <p className="text-lg font-display font-black leading-none tracking-widest">
+                    <span className="text-primary">KOJIE</span><span className="text-foreground">.WORKS</span>
+                  </p>
+                  <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none mt-1" style={{ color: "#d4a843" }}>
+                    A Verified AI Systems Product
+                  </p>
+                </div>
+              </div>
+            </div>
+
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-widest mb-6">
               <Zap className="w-3 h-3" />
               {t("hero.badge")}

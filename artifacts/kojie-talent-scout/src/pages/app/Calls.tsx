@@ -137,7 +137,7 @@ function parseCompliance(raw: unknown): Compliance | null {
 }
 
 const DEFAULT_OPENER =
-  "Hi, this is Kojie reaching out from Guardian Posse about a nuclear decommissioning role that fits your background. Do you have thirty seconds for me to share the highlights?";
+  "Hi! This is Kojie calling from Guardian Posse — your background matched a job opening on our side, and I'd like to invite you to interview for the role. Is now a good time for a quick two-minute chat, or would you prefer I schedule a callback?";
 
 export default function Calls() {
   const [voices, setVoices] = useState<Voice[]>([]);

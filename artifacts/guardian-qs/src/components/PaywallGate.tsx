@@ -540,8 +540,16 @@ export function PaywallGate({ children }: PaywallGateProps) {
   }, []);
 
   const loadPlans = async () => {
+    const fallback: Plan[] = [
+      { priceId: "monthly_fallback", amount: 29700, interval: "month", label: "Monthly" },
+      { priceId: "yearly_fallback",  amount: 249700, interval: "year",  label: "Yearly", savings: "Save $1,067 — over 3 months free" },
+    ];
+    // Seed price/CTA immediately so the user never sees "—" or a disabled
+    // button while Stripe is fetched. Live prices overwrite below.
+    setPlans(prev => prev.length ? prev : fallback);
     try {
-      const res  = await fetch(`${API_BASE}/api/stripe/plans`);
+      const res = await fetch(`${API_BASE}/api/stripe/plans`);
+      if (!res.ok) return; // keep fallback already showing
       const data = await res.json();
       const rows = (data.plans ?? []) as any[];
       const mapped: Plan[] = rows.map((r) => {
@@ -554,13 +562,10 @@ export function PaywallGate({ children }: PaywallGateProps) {
           label:    interval === "year" ? "Yearly" : "Monthly",
           savings:  interval === "year" ? "Save $1,067 — over 3 months free" : undefined,
         };
-      });
-      setPlans(mapped);
+      }).filter(p => p.priceId && p.amount > 0);
+      if (mapped.length) setPlans(mapped);
     } catch {
-      setPlans([
-        { priceId: "monthly_fallback", amount: 29700, interval: "month", label: "Monthly" },
-        { priceId: "yearly_fallback",  amount: 249700, interval: "year",  label: "Yearly", savings: "Save $1,067 — over 3 months free" },
-      ]);
+      // fallback already in place
     }
   };
 
@@ -778,8 +783,18 @@ export function PaywallGate({ children }: PaywallGateProps) {
   };
 
   const handleCheckout = async (priceId: string) => {
+    // If we're still showing fallback pricing (live Stripe prices haven't
+    // arrived yet), retry the fetch instead of dead-ending the user.
     if (priceId.includes("fallback")) {
-      setError("Pricing not loaded yet — please refresh and try again.");
+      setError("");
+      setCheckoutLoading(true);
+      await loadPlans();
+      setCheckoutLoading(false);
+      const refreshed = plans.find(p => !p.priceId.includes("fallback") && p.interval === (billing === "yearly" ? "year" : "month"));
+      if (refreshed) {
+        return handleCheckout(refreshed.priceId);
+      }
+      setError("Live pricing is still loading — please try again in a moment.");
       return;
     }
     setCheckoutLoading(true);
@@ -1507,8 +1522,15 @@ export function PaywallGate({ children }: PaywallGateProps) {
   const activePlan   = billing === "yearly" ? yearlyPlan : monthlyPlan;
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="max-w-5xl mx-auto px-4 py-16 space-y-12">
+    <div className="min-h-screen bg-background relative overflow-hidden">
+      {/* Ambient brand orbs — match the Kojie.works / platform motion language */}
+      <div aria-hidden className="absolute inset-0 pointer-events-none">
+        <div className="absolute left-1/2 -translate-x-1/2 -top-32 w-[720px] h-[720px] rounded-full bg-primary/[0.06] blur-[140px] animate-pulse" />
+        <div className="absolute left-[10%] top-40 w-80 h-80 rounded-full blur-[120px]" style={{ background: "rgba(212,168,67,0.05)" }} />
+        <div className="absolute right-[10%] top-40 w-80 h-80 rounded-full bg-secondary/[0.04] blur-[120px]" />
+      </div>
+
+      <div className="max-w-5xl mx-auto px-4 py-16 space-y-12 relative">
         <div className="text-center space-y-4">
           <div className="flex justify-center mb-6">
             <div className="flex items-center gap-3">
