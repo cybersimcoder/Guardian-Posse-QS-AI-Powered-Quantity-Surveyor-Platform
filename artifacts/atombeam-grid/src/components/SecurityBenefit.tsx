@@ -11,14 +11,22 @@ export function SecurityBenefit() {
               <Shield className="w-4 h-4" /> Zero-Cost Obfuscation
             </div>
             <h2 className="text-3xl md:text-5xl font-bold mb-6">Inherent Quantum Resistance.</h2>
-            <p className="text-muted-foreground text-lg mb-8 leading-relaxed">
+            <p className="text-muted-foreground text-lg mb-4 leading-relaxed">
               AtomBeam compaction isn't just about bandwidth. Because data is replaced by abstract codewords from a pre-trained ML codebook, the transmitted payload appears as random noise to anyone without the exact codebook.
+            </p>
+            <p className="text-muted-foreground text-sm mb-8 leading-relaxed font-mono">
+              The newer <em className="text-foreground/90 not-italic">asymmetric dual-codebook</em> architecture
+              (<a href="https://patents.google.com/patent/US12407364B2/en" target="_blank" rel="noreferrer" className="text-primary hover:underline">US&nbsp;12,407,364&nbsp;B2</a>,
+              {' '}<a href="https://patents.google.com/patent/US12566548B2/en" target="_blank" rel="noreferrer" className="text-primary hover:underline">US&nbsp;12,566,548&nbsp;B2</a>)
+              splits the encoder and decoder codebooks so an attacker who compromises the edge
+              device still cannot reverse the wire payload — the encoding side is, by design,
+              insufficient to decode.
             </p>
             <ul className="space-y-4">
               {[
-                "Operates seamlessly beneath standard TLS/IPsec.",
-                "Stateless execution requires no key rotation overhead.",
-                "Immune to harvest-now-decrypt-later quantum attacks.",
+                "Operates seamlessly beneath standard TLS/IPsec — defense-in-depth, not a replacement.",
+                "Stateless per-packet execution — no key rotation, no streaming-cipher resync cost.",
+                "No factorable algebraic structure on the wire — immune to harvest-now-decrypt-later quantum attacks.",
               ].map((item, i) => (
                 <li key={i} className="flex items-start gap-3">
                   <div className="mt-1 bg-primary/20 p-1 rounded">

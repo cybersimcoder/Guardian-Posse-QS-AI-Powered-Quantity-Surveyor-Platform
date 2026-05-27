@@ -12,15 +12,23 @@ export function Explainer() {
             <p className="text-muted-foreground text-lg mb-6 leading-relaxed">
               Standard compression algorithms (gzip, zlib) require large data blocks to find redundancies, making them useless for the small, frequent payloads of IoT and smart grid telemetry.
             </p>
-            <p className="text-muted-foreground text-lg mb-8 leading-relaxed">
-              AtomBeam's patented Machine Learning approach pre-trains a codebook on your specific data structures. At runtime, the chip simply recognizes patterns and transmits micro-codewords instead of raw data.
+            <p className="text-muted-foreground text-lg mb-6 leading-relaxed">
+              AtomBeam's USPTO-issued Machine Learning approach pre-trains a <em className="text-foreground/90 not-italic font-medium">codebook</em> on your
+              specific payload structures. At runtime the encoder replaces 64 / 128 / 200-bit
+              <em className="text-foreground/90 not-italic font-medium"> sourceblocks</em> with 3 – 10-bit <em className="text-foreground/90 not-italic font-medium">codewords</em>;
+              the decoder restores them by reverse lookup.
+            </p>
+            <p className="text-muted-foreground text-sm mb-8 leading-relaxed font-mono">
+              Never-seen payloads are handled by a mismatch-probability fallback covered by
+              <a href="https://patents.google.com/patent/US11687241B2/en" target="_blank" rel="noreferrer" className="text-primary hover:underline ml-1">US&nbsp;11,687,241&nbsp;B2</a> —
+              so the wire format never falls back to "raw bytes" silently.
             </p>
 
             <div className="space-y-6 mt-12">
               {[
-                { icon: Cpu, title: "Silicon IP or Software", desc: "Runs in ~1ms on low-end microcontrollers or directly via SoC." },
-                { icon: Zap, title: "Stateless Execution", desc: "No complex handshake or session overhead required." },
-                { icon: Network, title: "Lossless Pattern Matching", desc: "Reconstructs the exact original payload with zero degradation." }
+                { icon: Cpu, title: "Silicon IP or Software", desc: "Runs in ~1 ms on low-end microcontrollers; embeddable directly in SoC (silicon IP licensed for new designs)." },
+                { icon: Zap, title: "Stateless Per-Packet Execution", desc: "No cross-packet state — a dropped packet does not corrupt subsequent decodes. No session handshake." },
+                { icon: Network, title: "Bit-Exact Reconstruction", desc: "Lossless by default. Mismatch codewords (US 11,687,241 B2) cover anything the codebook hasn't seen before." },
               ].map((feature, i) => (
                 <div key={i} className="flex gap-4">
                   <div className="shrink-0 mt-1">

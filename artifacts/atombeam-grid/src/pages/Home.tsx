@@ -13,6 +13,8 @@ import { Faq } from '@/components/Faq';
 import { CtaBand } from '@/components/CtaBand';
 import { Markets } from '@/components/Markets';
 import { DeploymentStack } from '@/components/DeploymentStack';
+import { PatentPortfolio } from '@/components/PatentPortfolio';
+import { SDAProof } from '@/components/SDAProof';
 
 export default function Home() {
   return (
@@ -21,12 +23,14 @@ export default function Home() {
       <Hero />
       <Markets />
       <Explainer />
+      <SDAProof />
       <Comparison />
       <Architecture />
       <DeploymentStack />
       <Visualizer />
       <UseCases />
       <SecurityBenefit />
+      <PatentPortfolio />
       <Calculator />
       <DCPipeline />
       <DCReadinessCalculator />

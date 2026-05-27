@@ -16,7 +16,19 @@ const FAQS = [
   },
   {
     q: "How is the codebook trained and updated?",
-    a: "Codebooks are pre-trained offline on representative traffic from your devices. They are signed, integrity-checked, and can be pushed Over-The-Air (OTA) if payload structures change."
+    a: "Codebooks are pre-trained offline on representative traffic from your devices, then signed, integrity-checked, and pushed Over-The-Air if payload structures change. The automated statistical-distribution retraining loop is covered by US 11,422,978 B2 — so retraining itself is a documented, prosecuted method, not a black-box service."
+  },
+  {
+    q: "What happens to a payload the codebook has never seen?",
+    a: "It is encoded with a mismatch codeword — a fallback path covered by US 11,687,241 B2 (mismatch probability estimation). The decoder always reconstructs the original bits exactly; there is no silent fallback to raw bytes, and never-seen patterns get prioritised in the next retraining pass."
+  },
+  {
+    q: "How is this different from neural compression (VQ-VAE, video codecs)?",
+    a: "Those are inside our newer NN compression family — US 12,199,643 B1 (VQ-VAE + LSTM, controllable lossy), US 12,375,101 B1 (distributed edge/cloud split), US 2025/0254024 A1 (adaptive video). For SCADA, AMI, and DER telemetry on constrained MCUs we run the lossless codebook stack. The lossy NN path is reserved for high-rate streams (substation video, vibration arrays) where bit-exact is not required."
+  },
+  {
+    q: "How defensible is AtomBeam's IP relative to competitors?",
+    a: "Approximately 70 issued US patents and 110+ pending applications, spanning four families: core codebook (H03M7/4062, dictionary methods), asymmetric/security codebooks, neural network compression, and full-binary-tree codebook generation (US 2025/0291485 A1). Full prosecution histories are public on USPTO — see the Patents section above."
   },
   {
     q: "Does it replace TLS or IPsec?",
