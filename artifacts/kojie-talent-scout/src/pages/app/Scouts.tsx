@@ -19,8 +19,9 @@ import {
   getMyResume, uploadMyResume, deleteMyResume, applyMyResumeToScout,
   type Scout, type BemCellCode, type JdWriterProposal, type UserResume,
 } from "@/lib/api";
-import { Sparkles, Wand2, BookOpen, FileUp, Pencil, Save, X, Users, Upload, FileText, Trash2, Target } from "lucide-react";
+import { Sparkles, Wand2, BookOpen, FileUp, Pencil, Save, X, Users, Upload, FileText, Trash2, Target, Star, ExternalLink, Copy } from "lucide-react";
 import { Link, useLocation } from "wouter";
+import { API_BASE } from "@/lib/recruitingApi";
 
 // Cell colour mapping. Individual cells take the brand teal family;
 // Environment cells take the gold family — visually reinforces Gilbert's
@@ -1223,6 +1224,133 @@ function YourResumeCard({ selectedScout }: { selectedScout: Scout | null }) {
   );
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  Featured client — Brown Federal Services.
+//
+//  Same /api/recruiting/partner-bfs/featured endpoint the public Jobs page
+//  uses. On Scouts, the framing is operator-facing: these are roles a real
+//  partner is actively hiring for; the operator can copy a title to seed a
+//  scout brief (clipboard + toast), or open Paycom to read the full JD
+//  before drafting. Nothing here is gated — the panel always shows for
+//  any signed-in operator who can reach this page.
+// ─────────────────────────────────────────────────────────────────────────────
+type BfsPartner = {
+  source: string; boardToken: string; companyName: string;
+  website: string; careersUrl: string; tagline: string; description: string;
+};
+type BfsJob = {
+  id: number; externalId: string; title: string;
+  department: string | null; location: string | null; workType: string | null;
+  applyUrl: string; description: string | null;
+};
+
+function FeaturedClientBFS() {
+  const { toast } = useToast();
+  const q = useQuery({
+    queryKey: ["partner-bfs", "featured"],
+    queryFn: async () => {
+      const r = await fetch(`${API_BASE}/api/recruiting/partner-bfs/featured`);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json() as Promise<{ partner: BfsPartner | null; jobs: BfsJob[] }>;
+    },
+  });
+
+  const copyTitle = async (title: string) => {
+    try {
+      await navigator.clipboard.writeText(title);
+      toast({
+        title: "Title copied",
+        description: "Click \"New scout\" above to brief the agent — paste into Role title.",
+      });
+    } catch {
+      toast({ title: "Couldn't copy", description: "Select the title manually.", variant: "destructive" });
+    }
+  };
+
+  if (q.isLoading || !q.data?.partner) return null;
+  const { partner, jobs } = q.data;
+
+  return (
+    <div className="mb-8 rounded-xl border-2 border-gold/50 bg-gradient-to-br from-gold/5 via-card to-card p-5">
+      <div className="flex items-start justify-between gap-4 mb-3">
+        <div className="min-w-0">
+          <div className="text-[11px] font-mono uppercase tracking-wider text-gold mb-1.5 inline-flex items-center gap-1.5">
+            <Star className="w-3 h-3" /> Featured client · open requisitions
+          </div>
+          <div className="font-display text-2xl font-bold leading-tight">
+            {partner.companyName}
+          </div>
+          <div className="text-sm text-foreground/80 mt-0.5">{partner.tagline}</div>
+        </div>
+        <div className="shrink-0 flex flex-col items-end gap-1.5">
+          <a
+            href={partner.careersUrl}
+            target="_blank" rel="noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gold text-background text-xs font-medium hover:bg-gold/90 transition-colors"
+          >
+            BFS careers portal <ExternalLink className="w-3 h-3" />
+          </a>
+          <a
+            href={partner.website}
+            target="_blank" rel="noreferrer"
+            className="text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+          >
+            brownfederalservices.com <ExternalLink className="w-2.5 h-2.5" />
+          </a>
+        </div>
+      </div>
+
+      <p className="text-xs text-muted-foreground leading-relaxed mb-3">
+        {partner.description}{" "}
+        <span className="text-foreground/70">
+          Use these as warm-starts for new scout briefs — copy the title, then click
+          <span className="font-mono text-foreground/90"> New scout</span> above to draft a brief in Gilbert tone.
+        </span>
+      </p>
+
+      {jobs.length === 0 ? (
+        <div className="rounded-md border border-border bg-card/60 px-3 py-3 text-xs text-muted-foreground font-mono">
+          No BFS roles curated yet — see all current openings on the
+          <a href={partner.careersUrl} target="_blank" rel="noreferrer" className="text-primary hover:underline ml-1 inline-flex items-center gap-1">
+            BFS careers portal <ExternalLink className="w-3 h-3" />
+          </a>.
+        </div>
+      ) : (
+        <div className="grid gap-1.5">
+          {jobs.map((j) => (
+            <div key={j.id} className="flex items-center gap-2 rounded-md bg-card/60 border border-border px-3 py-2">
+              <span className="shrink-0 px-1.5 py-0.5 rounded text-[9.5px] font-mono tracking-widest bg-gold/15 text-gold border border-gold/40">
+                BFS
+              </span>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-medium truncate">{j.title}</div>
+                <div className="text-[11px] text-muted-foreground truncate">
+                  {[j.department, j.location, j.workType].filter(Boolean).join(" · ") || "Open requisition"}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => copyTitle(j.title)}
+                className="shrink-0 inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground border border-border rounded px-2 py-1"
+                title="Copy title to clipboard"
+              >
+                <Copy className="w-3 h-3" /> Seed scout
+              </button>
+              <a
+                href={j.applyUrl}
+                target="_blank" rel="noreferrer"
+                className="shrink-0 text-[11.5px] text-primary hover:underline inline-flex items-center gap-1"
+              >
+                Apply <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Scouts() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const scoutsQ = useQuery({
@@ -1274,6 +1402,8 @@ export default function Scouts() {
           <CreateScoutDialog onCreated={(s) => setSelectedId(s.id)} />
         </div>
       </div>
+
+      <FeaturedClientBFS />
 
       <YourResumeCard selectedScout={selectedScout} />
 
