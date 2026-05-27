@@ -76,6 +76,36 @@
     <priority>0.85</priority>
   </url>
 
+  <!-- ── Vertical landing pages — Worthy Lattice surfaces ─────────
+       One indexable URL per vertical Talent Scout ships starter scouts for.
+       Template lives in src/pages/Vertical.tsx, data in src/data/verticals.ts.
+       Adding a new vertical here only requires adding a row to verticals.ts
+       and a <url> entry below. -->
+  <url>
+    <loc>https://kojie.works/talent-scout/vertical/nuclear-dd</loc>
+    <lastmod>2026-05-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/talent-scout/vertical/reactor-engineering</loc>
+    <lastmod>2026-05-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/talent-scout/vertical/ics-cybersecurity</loc>
+    <lastmod>2026-05-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/talent-scout/vertical/medical</loc>
+    <lastmod>2026-05-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
   <!-- ── Cross-platform discovery ───────────────────────────────── -->
   <url>
     <loc>https://kojie.works/</loc>

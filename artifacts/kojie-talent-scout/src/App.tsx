@@ -9,6 +9,7 @@ import Auth from "@/pages/Auth";
 import Jobs from "@/pages/Jobs";
 import Legal from "@/pages/legal";
 import Match from "@/pages/Match";
+import Vertical from "@/pages/Vertical";
 import Scouts from "@/pages/app/Scouts";
 import ScoutDetail from "@/pages/app/ScoutDetail";
 import Inbox from "@/pages/app/Inbox";
@@ -53,6 +54,7 @@ function Router() {
       <Route path="/jobs" component={Jobs} />
       <Route path="/match" component={Match} />
       <Route path="/legal" component={Legal} />
+      <Route path="/vertical/:slug">{(params) => <Vertical slug={params.slug} />}</Route>
       <Route path="/app">{() => <Protected><Scouts /></Protected>}</Route>
       <Route path="/app/scouts">{() => <Protected><Scouts /></Protected>}</Route>
       <Route path="/app/scouts/:id">{(params) => <Protected><ScoutDetail id={Number(params.id)} /></Protected>}</Route>

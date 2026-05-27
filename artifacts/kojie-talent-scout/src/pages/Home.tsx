@@ -300,10 +300,10 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <SiteMeta
-        title="Kojie Talent Scout — AI Sourcing for Nuclear, Medical, and Specialized Recruiting"
-        description="AI-powered candidate sourcing and recruiting workspace built for any specialized vertical — nuclear decommissioning, medical (physicians, NPs, hospitalists), engineering, instrumentation, and ICS cybersecurity hiring. Starter scouts ship for nuclear and medical out of the box; new verticals (legal, finance, life sciences) spin up without a code change. Public job board aggregating Greenhouse, Lever, Workable, SmartRecruiters, and Ashby — plus a feedback-driven AI scout that learns your roles."
+        title="Kojie Talent Scout — The Worthy Lattice™ for Nuclear, Medical & Specialized Recruiting"
+        description="AI candidate sourcing built on The Worthy Lattice — a math-to-keyword ontology (W=A/B + Gilbert's BEM rubric + ACORN accomplishment gate) that scores recruits the same way across every vertical. Starter scouts ship for nuclear D&D, reactor engineering, ICS cybersecurity, and medical. Public job board aggregating Greenhouse, Lever, Workable, SmartRecruiters, Ashby."
         path="/"
-        keywords="nuclear engineering recruiting, medical physician recruiting, hospitalist sourcing, AI candidate sourcing, MARSSIM jobs, ICS cybersecurity recruiting, multi-vertical recruiting platform, public job board aggregator, Greenhouse Lever Workable aggregator, AI recruiting agent, Apollo Hunter sourcing"
+        keywords="Worthy Lattice recruiting, Worthy-Performance Ontology, behavior engineering model recruiting, BEM rubric hiring, ACORN test recruiter, Thomas Gilbert performance engineering, Gilbert worthy performance, W=A/B recruiting, competency ontology software, skills ontology recruiting, AEDT-compliant recruiting, NYC LL144 hiring tool, EU AI Act recruiting, nuclear engineering recruiting, MARSSIM surveyor jobs, DCGL release criteria, DOE EM contractor hiring, 10 CFR 50 design basis hiring, SMR talent pipeline, reactor engineer jobs, ICS cybersecurity engineer jobs, OT cybersecurity hiring, IEC 62443 engineer, NIST CSF 2.0 jobs, 10 CFR 73.54 hiring, physician recruiter software, hospitalist sourcing tool, NP PA recruiting platform, locum tenens AI, multi-vertical recruiting platform, public job board aggregator, Greenhouse Lever Workable SmartRecruiters Ashby aggregator, AI recruiting agent, Apollo Hunter sourcing, decommissioning workforce planning"
         jsonLd={[
           {
             "@context": "https://schema.org",
@@ -378,11 +378,22 @@ export default function Home() {
                 (legal, finance, life sciences) spins up without a code change.
               </p>
 
+              {/* Vertical chips — now real <Link>s into the four launched
+                  vertical landing pages so crawlers and humans both hop
+                  through. The dashed "your vertical" chip stays static. */}
               <div className="flex flex-wrap gap-2 mb-8">
-                <span className="text-xs rounded-full border border-primary/40 bg-primary/10 text-primary px-3 py-1">Nuclear D&amp;D</span>
-                <span className="text-xs rounded-full border border-primary/40 bg-primary/10 text-primary px-3 py-1">Medical</span>
-                <span className="text-xs rounded-full border border-border bg-card text-muted-foreground px-3 py-1">Engineering</span>
-                <span className="text-xs rounded-full border border-border bg-card text-muted-foreground px-3 py-1">ICS cybersecurity</span>
+                <Link href="/vertical/nuclear-dd">
+                  <span className="text-xs rounded-full border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 px-3 py-1 cursor-pointer transition-colors">Nuclear D&amp;D</span>
+                </Link>
+                <Link href="/vertical/medical">
+                  <span className="text-xs rounded-full border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 px-3 py-1 cursor-pointer transition-colors">Medical</span>
+                </Link>
+                <Link href="/vertical/reactor-engineering">
+                  <span className="text-xs rounded-full border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground hover:border-primary/40 px-3 py-1 cursor-pointer transition-colors">Reactor Engineering</span>
+                </Link>
+                <Link href="/vertical/ics-cybersecurity">
+                  <span className="text-xs rounded-full border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground hover:border-primary/40 px-3 py-1 cursor-pointer transition-colors">ICS cybersecurity</span>
+                </Link>
                 <span className="text-xs rounded-full border border-dashed border-border bg-card/50 text-muted-foreground/70 px-3 py-1">+ your vertical</span>
               </div>
 
