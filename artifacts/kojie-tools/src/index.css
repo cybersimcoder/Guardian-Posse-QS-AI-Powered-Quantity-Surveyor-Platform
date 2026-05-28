@@ -36,8 +36,8 @@
 
 :root {
   /* ── Semantic theme tokens used in inline styles & chart colors ─────────────
-     These change with the .light class so inline style={{ color: "var(...)" }}
-     and SVG stroke/fill attributes automatically shift in light mode.          */
+     Dark-only as of 2026-05-28. Inline style={{ color: "var(...)" }} and SVG
+     stroke/fill attributes resolve against these :root values everywhere.     */
   --clr-warning:        #ffd43b;              /* ALARA investigation / Class B / hot-spot yellow */
   --clr-warning-bg:     rgba(255,212,59,.08);
   --clr-warning-border: rgba(255,212,59,.30);
@@ -90,88 +90,7 @@
 html { scroll-padding-top: var(--bars-h); }
 :where(main h1, main h2, main h3) { scroll-margin-top: var(--bars-h); }
 
-.light {
-  /* ── Light-mode overrides for semantic theme tokens ─────────────────────── */
-  --clr-warning:        #92400e;
-  --clr-warning-bg:     rgba(146,64,14,.08);
-  --clr-warning-border: rgba(146,64,14,.25);
-  --clr-ok:             #0f766e;
-  --clr-ok-bg:          rgba(15,118,110,.08);
-  --clr-gold:           #78350f;
-  --clr-gold-bg:        rgba(120,53,15,.08);
-  --clr-gold-border:    rgba(120,53,15,.22);
-  --clr-chart-bg:       #ffffff;
-  --clr-chart-border:   rgba(0,0,0,.10);
-  --clr-chart-grid:     rgba(0,0,0,.05);
-
-  /* ── Palette — warm stone professional light ──────────────────────────────
-     Background: warm stone slate — noticeably richer than bright white;
-                 harmonises with the orange brand accent, reads like
-                 engineering paper / polished slate.  ~5 pts darker than
-                 before → cards now clearly lift off the surface.
-     Card:       pure white — pops cleanly against the stone bg (high lift)
-     Border:     warm-tinted gray — matches bg hue, not cold/clinical
-     Muted fg:   slightly deeper for better small-text contrast             */
-  --background: 30 8% 91%;
-  --foreground: 220 22% 10%;
-  --card: 0 0% 100%;
-  --card-foreground: 220 22% 10%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 220 22% 10%;
-  --primary: 20 78% 35%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 38 45% 38%;
-  --secondary-foreground: 0 0% 100%;
-  --muted: 30 8% 87%;
-  --muted-foreground: 220 18% 22%; /* was 220 14% 36% — global contrast bump May'26 */
-  --accent: 20 78% 35%;
-  --accent-foreground: 0 0% 100%;
-  --destructive: 0 78% 46%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 30 8% 82%;
-  --input: 0 0% 100%;
-  --ring: 20 78% 35%;
-
-  /* ── Warm amber/orange palette for light mode ────────────────────────── */
-  --color-amber-300: oklch(0.62 0.14 68);
-  --color-amber-400: oklch(0.56 0.16 58);
-  --color-amber-500: oklch(0.50 0.17 50);
-  --color-amber-600: oklch(0.44 0.17 44);
-  --color-yellow-200: oklch(0.56 0.13 84);
-  --color-yellow-300: oklch(0.50 0.14 80);
-  --color-yellow-400: oklch(0.45 0.15 74);
-  --color-yellow-500: oklch(0.40 0.14 68);
-  --color-yellow-600: oklch(0.36 0.13 62);
-  --color-orange-300: oklch(0.60 0.17 42);
-  --color-orange-400: oklch(0.54 0.19 36);
-  --color-orange-500: oklch(0.48 0.19 32);
-  --color-orange-600: oklch(0.43 0.18 30);
-}
-
-/* Keep the nav always dark — it uses hardcoded white text throughout. The
-   nav stays on the original deep navy so brand-colored category labels
-   (amber/violet/teal) keep their punch against a true-dark backdrop. */
-.light nav {
-  --background: 223 48% 7%;
-  --foreground: 0 0% 100%;
-  --card: 222 47% 11%;
-  --card-foreground: 0 0% 100%;
-  --border: 217 32% 17%;
-  --muted-foreground: 215 15% 86%;
-  --primary: 25 95% 53%;
-  /* Restore bright colors inside the always-dark nav */
-  --color-amber-300: oklch(0.845 0.167 83.5);
-  --color-amber-400: oklch(0.828 0.189 84.4);
-  --color-amber-500: oklch(0.769 0.188 70.1);
-  --color-yellow-200: oklch(0.945 0.141 101.0);
-  --color-yellow-300: oklch(0.905 0.171 96.0);
-  --color-yellow-400: oklch(0.852 0.199 91.9);
-  --color-yellow-500: oklch(0.795 0.184 86.0);
-  --color-yellow-600: oklch(0.681 0.162 75.8);
-  --color-orange-400: oklch(0.75 0.183 55.9);
-  --color-orange-500: oklch(0.705 0.213 47.6);
-}
-
+/* ── Global base layer + shared utilities (dark-only) ─────────────────────── */
 @layer base {
   * { @apply border-border; }
   body { @apply font-sans antialiased bg-background text-foreground; }
@@ -186,28 +105,19 @@ html { scroll-padding-top: var(--bars-h); }
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
+.scrollbar-hide::-webkit-scrollbar { display: none; }
 
 .glass-panel {
   background: rgba(17, 24, 39, 0.7);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
-.light .glass-panel {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
 
-.teal-glow {
-  box-shadow: 0 0 40px rgba(249, 115, 22, 0.10);
-}
-
+.teal-glow { box-shadow: 0 0 40px rgba(249, 115, 22, 0.10); }
 .gold-text { color: #d4a843; }
 .teal-text { color: #f97316; }
 
+/* Long-form prose blocks (BlogPost, MarsSimLanding, WrsCalculator, Dcgl) */
 .prose-custom {
   color: hsl(215 15% 88%);
   line-height: 1.8;
@@ -227,11 +137,7 @@ html { scroll-padding-top: var(--bars-h); }
   margin-bottom: 0.5rem;
 }
 .prose-custom p { margin-bottom: 1rem; }
-.prose-custom ul {
-  list-style: none;
-  padding-left: 0;
-  space-y: 0.5rem;
-}
+.prose-custom ul { list-style: none; padding-left: 0; }
 .prose-custom ul li::before {
   content: "→ ";
   color: #f97316;
@@ -253,69 +159,7 @@ html { scroll-padding-top: var(--bars-h); }
   margin: 1.5rem 0;
 }
 
-.light .prose-custom { color: hsl(222 47% 22%); }
-.light .prose-custom h2 {
-  color: hsl(222 47% 11%);
-  border-bottom-color: hsl(220 13% 88%);
-}
-.light .prose-custom strong { color: hsl(222 47% 11%); }
-.light .prose-custom code {
-  background: hsl(220 14% 93%);
-  color: #c2410c;
-}
-.light .prose-custom blockquote { color: hsl(222 47% 30%); }
-.light .prose-custom h3 { color: #9a3d10; }
-.light .prose-custom ul li::before { color: #9a3d10; }
-
-/* Burnt orange/bronze for hardcoded helper classes in light mode */
-.light .teal-text { color: #9a3d10; }
-.light .gold-text { color: #8a5e10; }
-
-/* ─── Light-mode: darken all yellow/amber/orange text so it reads on light bg ── */
-/* These override Tailwind utility classes directly — guaranteed to take effect.   */
-/* In dark mode these colours are intentionally pale; in light mode they must be   */
-/* dark enough to pass contrast on slate/gray backgrounds.                         */
-
-.light .text-yellow-50,
-.light .text-yellow-100,
-.light .text-yellow-200  { color: #7a6200; }
-
-.light .text-yellow-300  { color: #6e5600; }
-.light .text-yellow-400  { color: #614b00; }
-.light .text-yellow-500  { color: #553f00; }
-.light .text-yellow-600  { color: #4a3500; }
-
-.light .text-amber-50,
-.light .text-amber-100,
-.light .text-amber-200   { color: #7c4a00; }
-
-.light .text-amber-300   { color: #6f4000; }
-.light .text-amber-400   { color: #633700; }
-.light .text-amber-500   { color: #572e00; }
-.light .text-amber-600   { color: #4b2600; }
-
-/* Orange — pale shades (100-300) are used as highlighted text on dark bg in dark mode;
-   in light mode they must all become dark burnt orange */
-.light .text-orange-50,
-.light .text-orange-100,
-.light .text-orange-200  { color: #8c3200; }
-
-.light .text-orange-300  { color: #7d2c00; }
-.light .text-orange-400  { color: #6f2500; }
-.light .text-orange-500  { color: #611e00; }
-.light .text-orange-600  { color: #541800; }
-
-/* Background bars (progress, indicators) — keep them rich, not washed out */
-.light .bg-yellow-400  { background-color: #a68a00; }
-.light .bg-yellow-500  { background-color: #8f7500; }
-.light .bg-amber-400   { background-color: #a06000; }
-.light .bg-amber-500   { background-color: #8a5000; }
-.light .bg-orange-400  { background-color: #b84000; }
-.light .bg-orange-500  { background-color: #a03600; }
-
-/* ── Regulations Library page — always dark bg, always vivid orange/amber/yellow ──
-   These rules have higher specificity than the .light .text-* rules above, so they
-   win in both dark mode (base case) and light mode (escape hatch).                 */
+/* Regulations Library — escape hatch keeps vivid amber/orange callouts. */
 .regulations-page .text-orange-100,
 .regulations-page .text-orange-200,
 .regulations-page .text-orange-300  { color: #fdba74; }
@@ -324,322 +168,6 @@ html { scroll-padding-top: var(--bars-h); }
 .regulations-page .text-yellow-400  { color: #fcd34d; }
 .regulations-page .text-amber-300,
 .regulations-page .text-amber-400   { color: #fbbf24; }
-
-.light .regulations-page .text-orange-100,
-.light .regulations-page .text-orange-200,
-.light .regulations-page .text-orange-300  { color: #fdba74; }
-.light .regulations-page .text-orange-400  { color: #f97316; }
-.light .regulations-page .text-yellow-300,
-.light .regulations-page .text-yellow-400  { color: #fcd34d; }
-.light .regulations-page .text-amber-300,
-.light .regulations-page .text-amber-400   { color: #fbbf24; }
-
-/* ── Nav (always dark) — restore bright warm colours for AutoSpec tags & breadcrumbs
-   .light nav .text-* has specificity 0,2,1 > .light .text-* at 0,2,0, so wins.    */
-.light nav .text-amber-100,
-.light nav .text-amber-200,
-.light nav .text-amber-300,
-.light nav .text-amber-400,
-.light nav .text-amber-500  { color: #fbbf24; }
-.light nav .text-orange-100,
-.light nav .text-orange-200,
-.light nav .text-orange-300,
-.light nav .text-orange-400 { color: #fb923c; }
-.light nav .text-yellow-200,
-.light nav .text-yellow-300,
-.light nav .text-yellow-400 { color: #fde047; }
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   LIGHT MODE — DESIGN SYSTEM REFINEMENTS
-   Ensuring the light theme looks intentional, not inverted-dark.
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* ── Card elevation: white cards lift off the warm stone background ──────
-   Stone bg → white card contrast is high; shadow reinforces the depth.   */
-.light .bg-card,
-.light [class~="bg-card"] {
-  box-shadow: 0 2px 8px rgba(0,0,0,0.10), 0 1px 3px rgba(0,0,0,0.07);
-}
-
-/* ── Dark dropdown options ───────────────────────────────────────────────
-   The native <option> popup uses OS/browser defaults — typically white on dark
-   themes. Force dark styling on the default (dark) theme; light theme is
-   overridden below to restore the white popup. */
-select option,
-select optgroup {
-  background-color: #0f1316;
-  color: #eef2f6;
-}
-.light select option,
-.light select optgroup {
-  background-color: #ffffff;
-  color: #111111;
-}
-
-/* ── Input fields: clean white with visible border ──────────────────────── */
-.light input[type="text"],
-.light input[type="number"],
-.light input[type="email"],
-.light input[type="search"],
-.light select,
-.light textarea {
-  background-color: hsl(var(--card));
-  border-color: hsl(220 14% 74%) !important;
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
-}
-
-/* ── Focused inputs — slightly deeper border ring ────────────────────────── */
-.light input:focus,
-.light select:focus,
-.light textarea:focus {
-  border-color: hsl(20 78% 35%) !important;
-  box-shadow: 0 0 0 3px rgba(159,64,18,.16), inset 0 1px 2px rgba(0,0,0,0.04) !important;
-}
-
-/* ── bg-card/60 — visible surface on light bg ───────────────────────────── */
-.light .bg-card\/60 {
-  background-color: rgba(255,255,255,0.88) !important;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.07);
-}
-
-/* ── bg-white/8 becomes invisible in light mode — make it a real surface ── */
-.light [class*="bg-white/8"],
-.light [class*="bg-white\/8"] {
-  background-color: rgba(0,0,0,0.04) !important;
-}
-.light [class*="bg-white/5"],
-.light [class*="bg-white\/5"] {
-  background-color: rgba(0,0,0,0.03) !important;
-}
-.light [class*="bg-white/10"],
-.light [class*="bg-white\/10"] {
-  background-color: rgba(0,0,0,0.06) !important;
-}
-
-/* ── Blue family — enforce readable dark blue in light mode ─────────────── */
-.light .text-blue-300  { color: #1e3a8a; }
-.light .text-blue-400  { color: #1e40af; }
-.light .text-blue-500  { color: #1d4ed8; }
-.light .text-blue-600  { color: #2563eb; }
-
-/* ── Sky family ─────────────────────────────────────────────────────────── */
-.light .text-sky-300   { color: #0c4a6e; }
-.light .text-sky-400   { color: #075985; }
-.light .text-sky-500   { color: #0369a1; }
-
-/* ── Teal / Cyan family ─────────────────────────────────────────────────── */
-.light .text-teal-300  { color: #134e4a; }
-.light .text-teal-400  { color: #0f766e; }
-.light .text-teal-500  { color: #0d9488; }
-.light .text-cyan-300  { color: #164e63; }
-.light .text-cyan-400  { color: #155e75; }
-.light .text-cyan-500  { color: #0e7490; }
-
-/* ── Emerald / Green family ─────────────────────────────────────────────── */
-.light .text-emerald-300 { color: #064e3b; }
-.light .text-emerald-400 { color: #065f46; }
-.light .text-emerald-500 { color: #047857; }
-.light .text-green-300   { color: #14532d; }
-.light .text-green-400   { color: #15803d; }
-.light .text-green-500   { color: #16a34a; }
-
-/* ── Lime — darkened to olive-green for light bg ────────────────────────── */
-.light .text-lime-300  { color: #3f6212; }
-.light .text-lime-400  { color: #365314; }
-.light .text-lime-500  { color: #3f6212; }
-
-/* ── Violet / Purple family ─────────────────────────────────────────────── */
-.light .text-violet-300 { color: #4c1d95; }
-.light .text-violet-400 { color: #5b21b6; }
-.light .text-violet-500 { color: #6d28d9; }
-.light .text-purple-300 { color: #581c87; }
-.light .text-purple-400 { color: #6b21a8; }
-.light .text-purple-500 { color: #7e22ce; }
-
-/* ── Indigo family ──────────────────────────────────────────────────────── */
-.light .text-indigo-300 { color: #312e81; }
-.light .text-indigo-400 { color: #3730a3; }
-.light .text-indigo-500 { color: #4338ca; }
-
-/* ── Rose / Pink family ─────────────────────────────────────────────────── */
-.light .text-rose-300  { color: #9f1239; }
-.light .text-rose-400  { color: #be123c; }
-.light .text-rose-500  { color: #e11d48; }
-.light .text-pink-300  { color: #9d174d; }
-.light .text-pink-400  { color: #be185d; }
-
-/* ── Red family ─────────────────────────────────────────────────────────── */
-.light .text-red-300   { color: #b91c1c; }
-.light .text-red-400   { color: #991b1b; }
-.light .text-red-500   { color: #dc2626; }
-
-/* ── Nav specificity restore (always-dark nav keeps bright vivid colors) ──
-   .light nav .text-* wins over .light .text-* due to higher specificity    */
-.light nav .text-blue-400   { color: #60a5fa; }
-.light nav .text-emerald-400 { color: #34d399; }
-.light nav .text-violet-400 { color: #a78bfa; }
-.light nav .text-indigo-400 { color: #818cf8; }
-.light nav .text-cyan-400   { color: #22d3ee; }
-.light nav .text-teal-400   { color: #2dd4bf; }
-.light nav .text-rose-400   { color: #fb7185; }
-.light nav .text-lime-400   { color: #a3e635; }
-.light nav .text-green-400  { color: #4ade80; }
-.light nav .text-sky-400    { color: #38bdf8; }
-.light nav .text-red-400    { color: #f87171; }
-.light nav .text-purple-400 { color: #c084fc; }
-
-/* ── GlobalSearch palette — invert badge backgrounds for light mode ──────── */
-.light .bg-teal-400\/10   { background-color: rgba(13,148,136,.10); }
-.light .bg-blue-400\/10   { background-color: rgba(37,99,235,.08); }
-.light .bg-amber-400\/10  { background-color: rgba(146,64,14,.08); }
-.light .bg-orange-400\/10 { background-color: rgba(180,83,9,.08); }
-.light .bg-sky-400\/10    { background-color: rgba(7,89,133,.08); }
-.light .bg-yellow-400\/10 { background-color: rgba(120,83,9,.08); }
-.light .bg-purple-400\/10 { background-color: rgba(107,33,168,.08); }
-.light .bg-green-400\/10  { background-color: rgba(21,128,61,.08); }
-.light .bg-rose-400\/10   { background-color: rgba(190,18,60,.08); }
-.light .bg-cyan-400\/10   { background-color: rgba(21,94,117,.08); }
-.light .bg-zinc-400\/10   { background-color: rgba(0,0,0,.06); }
-
-/* ── Category colored tinted card backgrounds — readable on white ─────── */
-.light .bg-blue-500\/10   { background-color: rgba(37,99,235,.07); }
-.light .bg-emerald-500\/10 { background-color: rgba(5,150,105,.07); }
-.light .bg-violet-500\/10  { background-color: rgba(109,40,217,.07); }
-.light .bg-indigo-500\/10  { background-color: rgba(67,56,202,.07); }
-.light .bg-lime-400\/10    { background-color: rgba(77,124,15,.07); }
-.light .bg-amber-500\/10   { background-color: rgba(146,64,14,.07); }
-.light .bg-orange-500\/10  { background-color: rgba(180,83,9,.07); }
-
-/* ── Muted/card subtle background overlays ───────────────────────────────── */
-.light .bg-muted\/10   { background-color: rgba(0,0,0,.04); }
-.light .bg-muted\/20   { background-color: rgba(0,0,0,.06); }
-.light .bg-muted\/30   { background-color: rgba(0,0,0,.08); }
-.light .bg-muted\/60   { background-color: rgba(0,0,0,.06); }
-
-/* ── Primary tinted backgrounds — clearly visible on light bg ────────────── */
-/* Calibrated for primary: hsl(20, 78%, 35%) ≈ rgba(159,64,18,…)             */
-.light .bg-primary\/5   { background-color: rgba(159,64,18,.07); }
-.light .bg-primary\/8,
-.light [class*="bg-primary\/8"] { background-color: rgba(159,64,18,.11); }
-.light .bg-primary\/10  { background-color: rgba(159,64,18,.13); }
-.light .bg-primary\/20  { background-color: rgba(159,64,18,.18); }
-
-/* ── Border primary tints — more visible on light backgrounds ────────────── */
-.light .border-primary\/20  { border-color: rgba(159,64,18,.32) !important; }
-.light .border-primary\/30  { border-color: rgba(159,64,18,.44) !important; }
-.light .border-primary\/40  { border-color: rgba(159,64,18,.54) !important; }
-.light .border-primary\/50  { border-color: rgba(159,64,18,.64) !important; }
-
-/* ── Mono label readability — darker for very small text in light mode ────── */
-.light .text-muted-foreground {
-  color: hsl(220 18% 20%);
-}
-
-/* ── Rounded border elements (tags, badges) — add visible stroke in light ─── */
-.light .rounded-full.border,
-.light .rounded-lg.border,
-.light .rounded-xl.border {
-  border-color: hsl(220 14% 80%);
-}
-
-/* ── Regulations Library: always dark regardless of theme ─────────────────
-   The library uses a rich midnight navy bg. In light mode, CSS vars flip to
-   dark-text / white-cards — causing dark-on-dark and white-on-navy collisions.
-   Re-scope every key variable back to its dark-mode value so all Tailwind
-   utility classes (text-foreground, bg-card, etc.) resolve correctly here.  */
-.regulations-page { background-color: hsl(223, 48%, 7%); }
-
-.light .regulations-page {
-  /* ── CSS vars: locked to dark-mode values within this scope ──────────── */
-  --foreground:           210 40% 98%;
-  --card:                 222 47% 11%;
-  --card-foreground:      210 40% 98%;
-  --popover:              222 47% 11%;
-  --popover-foreground:   210 40% 98%;
-  --muted:                217 33% 17%;
-  --muted-foreground:     215 20% 65%;
-  --border:               217 33% 20%;
-  --input:                217 33% 20%;
-  color: hsl(210 40% 98%);
-}
-
-/* ── Text color overrides — force dark-mode palette for all text inside ──────
-   Problem: .light .text-muted-foreground (specificity 0,2,0) beats the
-   *inherited* color from .light .regulations-page. Fix: match with 3-class
-   selectors (specificity 0,3,0) scoped inside the page — no !important needed.
-   ─────────────────────────────────────────────────────────────────────────── */
-/* Base foreground — near white for headings / primary text */
-.light .regulations-page .text-foreground,
-.light .regulations-page .text-card-foreground,
-.light .regulations-page .text-popover-foreground,
-.light .regulations-page .text-white,
-.light .regulations-page h1,
-.light .regulations-page h2,
-.light .regulations-page h3,
-.light .regulations-page h4,
-.light .regulations-page h5,
-.light .regulations-page h6 { color: hsl(210 40% 98%); }
-
-/* Muted — mid-gray for secondary text, labels, metadata */
-.light .regulations-page .text-muted-foreground { color: hsl(215 20% 65%); }
-
-/* Orange / amber / yellow — restore true hue (not darkened for light bg) */
-.light .regulations-page .text-orange-50,
-.light .regulations-page .text-orange-100,
-.light .regulations-page .text-orange-200  { color: #ffedd5; }
-.light .regulations-page .text-orange-300  { color: #fdba74; }
-.light .regulations-page .text-orange-400  { color: #f97316; }
-.light .regulations-page .text-orange-500  { color: #ea580c; }
-.light .regulations-page .text-amber-50,
-.light .regulations-page .text-amber-100,
-.light .regulations-page .text-amber-200   { color: #fef3c7; }
-.light .regulations-page .text-amber-300   { color: #fcd34d; }
-.light .regulations-page .text-amber-400   { color: #fbbf24; }
-.light .regulations-page .text-amber-500   { color: #f59e0b; }
-.light .regulations-page .text-yellow-50,
-.light .regulations-page .text-yellow-100,
-.light .regulations-page .text-yellow-200  { color: #fef9c3; }
-.light .regulations-page .text-yellow-300,
-.light .regulations-page .text-yellow-400  { color: #fde047; }
-
-/* Slate / gray / zinc — restore light tones for secondary content on dark bg */
-.light .regulations-page .text-slate-100,
-.light .regulations-page .text-slate-200,
-.light .regulations-page .text-gray-100,
-.light .regulations-page .text-gray-200,
-.light .regulations-page .text-zinc-100,
-.light .regulations-page .text-zinc-200    { color: hsl(210 40% 88%); }
-.light .regulations-page .text-slate-300,
-.light .regulations-page .text-slate-400,
-.light .regulations-page .text-gray-300,
-.light .regulations-page .text-gray-400,
-.light .regulations-page .text-zinc-300,
-.light .regulations-page .text-zinc-400    { color: hsl(215 20% 72%); }
-
-/* Undo light-mode card elevation — dark-on-dark needs no white shadow */
-.light .regulations-page .bg-card,
-.light .regulations-page [class~="bg-card"] {
-  box-shadow: none;
-}
-
-/* Undo light-mode input/border overrides inside the regulations page */
-.light .regulations-page input[type="text"],
-.light .regulations-page input[type="search"],
-.light .regulations-page input[type="number"],
-.light .regulations-page select,
-.light .regulations-page textarea {
-  background-color: hsl(217 33% 17%) !important;
-  border-color: hsl(217 33% 28%) !important;
-  color: hsl(210 40% 98%) !important;
-  box-shadow: none !important;
-}
-
-.light .regulations-page input:focus,
-.light .regulations-page input[type="search"]:focus,
-.light .regulations-page select:focus {
-  border-color: hsl(20 78% 45%) !important;
-  box-shadow: 0 0 0 3px rgba(159,64,18,.25) !important;
-}
 
 /* ── Print styles — clean single-page output for calculator results ───────── */
 @media print {

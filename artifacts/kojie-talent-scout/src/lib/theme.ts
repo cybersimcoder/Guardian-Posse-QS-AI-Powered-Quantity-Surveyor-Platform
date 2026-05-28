@@ -1,48 +1,36 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 // ─────────────────────────────────────────────────────────────────────────────
-//  Theme — light/dark preference for logged-in (AppLayout) pages only.
+//  Theme — dark-only.
 //
-//  The public marketing pages stay dark to preserve brand. AppLayout calls
-//  useAppTheme() on mount which adds/removes `.light` on <html> and stores
-//  the preference in localStorage. On unmount (e.g. when navigating to /auth)
-//  the class is removed so the public pages render dark again.
+//  Light mode was removed 2026-05-28: the brand system (Cormorant gold on
+//  studio-navy) does not transfer to a light palette without a full visual
+//  redesign, and a half-finished light theme was hurting credibility on
+//  recruiter demos. Hook signature is preserved so existing call sites
+//  (AppLayout, etc.) compile unchanged — `setMode` is a no-op and `mode`
+//  is always "dark". Stale localStorage entries are cleared on mount.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const KEY = "kojie_ts_theme";
-export type ThemeMode = "dark" | "light";
+export type ThemeMode = "dark";
 
 export function getStoredTheme(): ThemeMode {
-  if (typeof window === "undefined") return "dark";
-  return localStorage.getItem(KEY) === "light" ? "light" : "dark";
+  return "dark";
 }
 
-function applyClass(mode: ThemeMode) {
-  if (typeof document === "undefined") return;
-  document.documentElement.classList.toggle("light", mode === "light");
-}
-
-/**
- * Mounts the user's stored theme onto <html> while the consuming component
- * is mounted, and returns [mode, setMode]. Unmounting always clears the
- * `.light` class so public pages stay dark.
- */
 export function useAppTheme(): [ThemeMode, (m: ThemeMode) => void] {
-  const [mode, setModeState] = useState<ThemeMode>(() => getStoredTheme());
-
   useEffect(() => {
-    applyClass(mode);
-    return () => {
-      // Restore dark when the AppLayout unmounts (e.g. user signs out and
-      // is bounced to the public /auth page).
-      document.documentElement.classList.remove("light");
-    };
-  }, [mode]);
+    if (typeof document !== "undefined") {
+      // Force `.dark` on <html> so Tailwind's dark: variant activates for
+      // any component still using a light-baseline + dark: override pattern
+      // (e.g. ScoutDetail clearance pill backgrounds). Clears any stale
+      // .light class from the previous light/dark toggle implementation.
+      const html = document.documentElement;
+      html.classList.remove("light");
+      html.classList.add("dark");
+    }
+    try { localStorage.removeItem(KEY); } catch { /* non-fatal */ }
+  }, []);
 
-  function setMode(next: ThemeMode) {
-    localStorage.setItem(KEY, next);
-    setModeState(next);
-  }
-
-  return [mode, setMode];
+  return ["dark", () => { /* dark-only, no-op */ }];
 }

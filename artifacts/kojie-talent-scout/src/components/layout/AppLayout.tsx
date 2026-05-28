@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Users, Inbox, Link as LinkIcon, Brain, LogOut, Sun, Moon, Search, GitBranch, Briefcase, Gauge, Phone, Sparkles } from "lucide-react";
+import { Users, Inbox, Link as LinkIcon, Brain, LogOut, Search, GitBranch, Briefcase, Gauge, Phone, Sparkles } from "lucide-react";
 import { KojieLogo } from "@/components/Logo";
 import { RecruitingNav } from "@/components/RecruitingNav";
 import { useSession, clearSession } from "@/lib/auth";
@@ -16,7 +16,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   : location.startsWith("/jobs")        ? "board"
   : undefined;
   const session = useSession();
-  const [theme, setTheme] = useAppTheme();
+  useAppTheme(); // clears any stale .light class; theme is dark-only
 
   const navItems = [
     { href: "/app/scorecard", label: "Scorecard", icon: Gauge },
@@ -76,14 +76,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           )}
-          <button
-            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            title={theme === "light" ? "Switch to dark" : "Switch to light"}
-          >
-            {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-            {theme === "light" ? "Dark mode" : "Light mode"}
-          </button>
           <button
             onClick={handleSignOut}
             className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"

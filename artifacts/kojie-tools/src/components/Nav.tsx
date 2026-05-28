@@ -1,8 +1,7 @@
 import { useLocation } from "wouter";
 import { useState, useRef, useEffect } from "react";
-import { Menu, X, Zap, Atom, ChevronDown, Sun, Moon, Search } from "lucide-react";
+import { Menu, X, Zap, Atom, ChevronDown, Search } from "lucide-react";
 import { PLATFORM_URL } from "@/lib/platform";
-import { useTheme } from "@/hooks/useTheme";
 
 export const CATEGORIES = [
   {
@@ -407,7 +406,6 @@ const PRO_TOOLS = [
 ];
 
 export default function Nav() {
-  const { theme, toggle: toggleTheme } = useTheme();
   const [loc, setLoc] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
@@ -669,15 +667,6 @@ export default function Nav() {
             <kbd className="hidden 2xl:inline ml-0.5 px-1 py-0 rounded border border-border/50 text-[13px]">⌘K</kbd>
           </button>
 
-          {/* Theme toggle — xl+ */}
-          <button
-            onClick={toggleTheme}
-            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            className="hidden xl:flex items-center justify-center w-8 h-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/8 transition-colors ml-1"
-          >
-            {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-
           {/* Mobile search icon */}
           <button
             onClick={() => document.dispatchEvent(new CustomEvent("open-global-search"))}
@@ -788,13 +777,6 @@ export default function Nav() {
             >
               AUTOSPEC — Automation Tools ↗
             </a>
-            <button
-              onClick={toggleTheme}
-              className="flex items-center gap-2 w-full mt-1 px-4 py-2.5 rounded-lg border border-border text-white text-sm hover:bg-white/5 transition-colors"
-            >
-              {theme === "dark" ? <Sun className="w-4 h-4 text-emerald-400" /> : <Moon className="w-4 h-4 text-emerald-400" />}
-              {theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            </button>
             <a
               href={PLATFORM_URL}
               className="block w-full text-center mt-1 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-bold"

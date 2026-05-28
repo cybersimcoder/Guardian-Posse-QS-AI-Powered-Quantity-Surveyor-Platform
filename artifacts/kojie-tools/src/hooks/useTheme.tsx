@@ -1,6 +1,17 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect } from "react";
 
-type Theme = "dark" | "light";
+// ─────────────────────────────────────────────────────────────────────────────
+//  Theme — dark-only.
+//
+//  Light mode was removed 2026-05-28: the brand system (Cormorant gold on
+//  studio-navy) does not transfer to a light palette without a full visual
+//  redesign, and a half-finished light theme was hurting credibility on
+//  customer demos. Hook signature is preserved so existing consumers
+//  compile unchanged — `toggle` is a no-op, `theme` is always "dark".
+//  Stale localStorage entries are cleared on mount.
+// ─────────────────────────────────────────────────────────────────────────────
+
+type Theme = "dark";
 
 const STORAGE_KEY = "kj_theme";
 
@@ -15,28 +26,15 @@ const ThemeContext = createContext<ThemeContextValue>({
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() => {
-    const urlParam = new URLSearchParams(window.location.search).get("theme");
-    if (urlParam === "light") return "light";
-    if (urlParam === "dark") return "dark";
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY) as Theme | null;
-      if (stored === "light" || stored === "dark") return stored;
-    } catch { /* non-fatal */ }
-    return "dark";
-  });
-
   useEffect(() => {
     const html = document.documentElement;
-    html.classList.remove("dark", "light");
-    html.classList.add(theme);
-    try { localStorage.setItem(STORAGE_KEY, theme); } catch { /* non-fatal */ }
-  }, [theme]);
-
-  const toggle = () => setTheme(t => (t === "dark" ? "light" : "dark"));
+    html.classList.remove("light");
+    html.classList.add("dark");
+    try { localStorage.removeItem(STORAGE_KEY); } catch { /* non-fatal */ }
+  }, []);
 
   return (
-    <ThemeContext.Provider value={{ theme, toggle }}>
+    <ThemeContext.Provider value={{ theme: "dark", toggle: () => { /* dark-only */ } }}>
       {children}
     </ThemeContext.Provider>
   );
