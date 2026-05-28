@@ -233,6 +233,12 @@ export default function AuditTrail() {
               >
                 Guardian Posse Platform <ArrowRight style={{ width: 14, height: 14 }} />
               </a>
+              <button
+                onClick={() => nav("/legal/prior-art")}
+                style={{ padding: "12px 22px", borderRadius: 12, background: "rgba(255,255,255,0.04)", border: `1px solid ${border}`, color: fg, fontWeight: 600, fontSize: 14, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8 }}
+              >
+                Prior Art Disclosure <ArrowRight style={{ width: 14, height: 14 }} />
+              </button>
             </div>
           </div>
 

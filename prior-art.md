@@ -94,9 +94,21 @@ The following marks are in commercial use by Guardian Posse, LLC as of the date 
 - **Truth Algorithm™**
 - **Guardian QS™**
 
-## Effect of this disclosure
+## Publication evidence
 
-Publication of this document creates **dated public prior art** under 35 U.S.C. § 102(a)(1). Any later-filed patent application by a third party claiming the composite pipeline of Steps 1-10 above, or any substantial subset thereof, is anticipated and unpatentable. Guardian Posse, LLC retains its own one-year grace period under 35 U.S.C. § 102(b)(1)(A) to file a provisional or non-provisional patent application claiming priority to this disclosure date.
+- **Source commit:** `a3940410fa8f9da9e62c8a097390a96974913296`
+- **Commit date:** 2026-05-28T20:38:53Z
+- **Canonical URL:** https://kojie.works/kojie-tools/legal/prior-art
+- **Mirror artifact:** `/prior-art.md` (this repository, root)
+- **Publisher:** Guardian Posse, LLC
+
+## Intended legal effect of this disclosure
+
+Publication of this document is intended to constitute a **dated public disclosure** available as prior art under **35 U.S.C. § 102(a)(1)**. To the extent a later-filed third-party patent application claims any element of the composite pipeline of Steps 1-10 above, this disclosure may be cited as anticipating or rendering obvious those claims, subject to ordinary patentability analysis (full-claim-element anticipation under § 102 and obviousness under § 103).
+
+Guardian Posse, LLC, as the originator of this disclosure, preserves the **one-year inventor-disclosure grace period** of **35 U.S.C. § 102(b)(1)(A)**. Any provisional or non-provisional patent application filed by Guardian Posse, LLC within twelve (12) months of the publication date will claim priority to the filing date of that application, not to this publication.
+
+Nothing herein constitutes legal advice; readers should consult qualified patent counsel.
 
 ---
 

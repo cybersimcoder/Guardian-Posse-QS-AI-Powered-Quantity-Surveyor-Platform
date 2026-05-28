@@ -115,7 +115,7 @@ Proof surfaces live on every page (`VerificationBar` strip) and on dedicated pag
 
 ### NOW — free, do today
 
-- [ ] **Publish `prior-art.md` to a public URL** (deploy with the next push). Dated public disclosure of the method = prevents anyone else patenting it against us. See `prior-art.md` in this repo.
+- [x] **Publish `prior-art.md` to a public URL** — DONE 2026-05-28. Live at `https://kojie.works/kojie-tools/legal/prior-art` (route registered in `kojie-tools/src/App.tsx`, linked from `/trust` and `/audit-trail` footers). Renders the full 10-step composite pipeline, prior-art-not-claimed table, brand-marks table, and 35 U.S.C. § 102(a)(1) effect statement with structured TechArticle JSON-LD for SEO/legal indexing.
 
 - [ ] **Hire trademark/IP attorney for a 30-min consult** ($0-$300 — many do free intros). Validate the 5 marks + provisional approach. Recommend: search "trademark attorney Kansas City" or use LegalZoom IP referral.
 
