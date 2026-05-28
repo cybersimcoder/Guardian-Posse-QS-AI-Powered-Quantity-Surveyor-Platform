@@ -4,7 +4,8 @@ import {
   Briefcase, Search, RefreshCw, Plus, ExternalLink, ArrowRight, Shield,
   Sparkles, Upload, FileText, Loader2, CheckCircle2, Layers, Wand2,
   Inbox, ChevronDown, ChevronRight, Mail, AlertCircle,
-  Bookmark, BookmarkCheck, Send, Trash2,
+  Bookmark, BookmarkCheck, Send, Trash2, ClipboardList, User2, Clock,
+  TrendingUp, XCircle, CircleDot,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { KojieLogo } from "@/components/Logo";
@@ -46,8 +47,8 @@ import { DISCIPLINES, findDiscipline, type DisciplineId } from "@/ontology";
 //  unchanged from the legacy inline-styled version.
 // ─────────────────────────────────────────────────────────────────────────────
 
-type SubTab = "board" | "postings" | "leads" | "saved";
-const TABS: SubTab[] = ["board", "postings", "leads", "saved"];
+type SubTab = "board" | "postings" | "leads" | "saved" | "applications";
+const TABS: SubTab[] = ["board", "postings", "leads", "saved", "applications"];
 
 function readTabFromUrl(): SubTab {
   if (typeof window === "undefined") return "board";
@@ -483,6 +484,9 @@ export default function Jobs() {
               <TabsTrigger value="saved" className="gap-2 data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
                 <Bookmark className="w-3.5 h-3.5" /> Saved
               </TabsTrigger>
+              <TabsTrigger value="applications" className="gap-2 data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
+                <ClipboardList className="w-3.5 h-3.5" /> Applications
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="board" className="mt-0">
@@ -496,6 +500,9 @@ export default function Jobs() {
             </TabsContent>
             <TabsContent value="saved" className="mt-0">
               <SavedJobsTab active={tab === "saved"} onFindPeople={sendToLeadFinder} />
+            </TabsContent>
+            <TabsContent value="applications" className="mt-0">
+              <ApplicationsTab active={tab === "applications"} />
             </TabsContent>
           </Tabs>
         </div>
@@ -2478,6 +2485,257 @@ function SavedJobsTab({ active, onFindPeople }: { active: boolean; onFindPeople:
             </div>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  ApplicationsTab — recruiter-side inbox for every Apply-Now submission to
+//  THIS owner's recruiting_jobs postings (source='own' only; aggregated ATS
+//  submissions go to the third-party board, not into this inbox).
+//
+//  Data: GET /recruiting/me/applications/received → flat list of {appId,
+//  status, candidate, fitScore, jobId, jobTitle, ...}. Grouped client-side
+//  by jobId so the recruiter sees one card per posting with N applicants
+//  underneath. KPI strip up top reflects the full visible set (unfiltered).
+// ─────────────────────────────────────────────────────────────────────────────
+function ApplicationsTab({ active }: { active: boolean }) {
+  const session = useSession();
+  const [items, setItems] = useState<ReceivedApplication[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<Set<number>>(new Set());
+  const [statusFilter, setStatusFilter] = useState<"all" | "queued" | "emailed" | "failed">("all");
+
+  const reload = async () => {
+    setLoading(true); setErr(null);
+    try {
+      const r = await listReceivedApplications();
+      setItems(r.applications);
+    } catch (e: any) {
+      setErr(e?.message ?? "Failed to load applications.");
+    } finally {
+      setLoading(false);
+    }
+  };
+  // Reload when the tab becomes active OR the auth identity changes underneath
+  // us — otherwise sign-in while already on this tab leaves stale guest data
+  // until the user manually hits Refresh.
+  const ownerKey = session?.email ?? null;
+  useEffect(() => {
+    if (!active) return;
+    if (!ownerKey) { setItems([]); return; }
+    void reload();
+  }, [active, ownerKey]);
+
+  const total = items.length;
+  const queued = items.filter((a) => a.appStatus === "queued").length;
+  const emailed = items.filter((a) => a.appStatus === "emailed").length;
+  const failed = items.filter((a) => a.appStatus === "failed").length;
+  const dayMs = 24 * 60 * 60 * 1000;
+  const since24h = Date.now() - dayMs;
+  const last24h = items.filter((a) => new Date(a.appCreatedAt).getTime() >= since24h).length;
+
+  const filtered = statusFilter === "all" ? items : items.filter((a) => a.appStatus === statusFilter);
+  const groups = new Map<number, { jobTitle: string; jobLocation: string | null; jobStatus: string | null; rows: ReceivedApplication[] }>();
+  for (const a of filtered) {
+    const g = groups.get(a.jobId) ?? { jobTitle: a.jobTitle, jobLocation: a.jobLocation, jobStatus: a.jobStatus, rows: [] };
+    g.rows.push(a);
+    groups.set(a.jobId, g);
+  }
+  const grouped = Array.from(groups.entries()).sort((a, b) => {
+    const aMax = Math.max(...a[1].rows.map((r) => new Date(r.appCreatedAt).getTime()));
+    const bMax = Math.max(...b[1].rows.map((r) => new Date(r.appCreatedAt).getTime()));
+    return bMax - aMax;
+  });
+
+  const toggle = (jobId: number) => {
+    setExpanded((p) => { const n = new Set(p); if (n.has(jobId)) n.delete(jobId); else n.add(jobId); return n; });
+  };
+
+  if (!session?.email) {
+    return (
+      <div className="py-12 px-6 text-center text-sm text-muted-foreground rounded-xl border border-dashed border-border bg-card/30">
+        Sign in with a verified email to view applications submitted to your postings.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl border border-border bg-card/40 p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <div className="text-sm font-medium">Applications received</div>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Every Apply-Now submission to one of your postings lands here. The recruiter inbox is the sender of record — no personal Gmail in the loop.
+            </p>
+          </div>
+          <button
+            onClick={() => void reload()}
+            className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground border border-border rounded-md px-2 py-1"
+          >
+            <RefreshCw className={`w-3 h-3 ${loading ? "animate-spin" : ""}`} /> Refresh
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-2.5">
+        <KpiCard label="Total" value={total} icon={<ClipboardList className="w-3.5 h-3.5" />} tone="default" onClick={() => setStatusFilter("all")} active={statusFilter === "all"} />
+        <KpiCard label="Queued" value={queued} icon={<CircleDot className="w-3.5 h-3.5" />} tone="amber" onClick={() => setStatusFilter("queued")} active={statusFilter === "queued"} />
+        <KpiCard label="Emailed" value={emailed} icon={<CheckCircle2 className="w-3.5 h-3.5" />} tone="emerald" onClick={() => setStatusFilter("emailed")} active={statusFilter === "emailed"} />
+        <KpiCard label="Failed" value={failed} icon={<XCircle className="w-3.5 h-3.5" />} tone="rose" onClick={() => setStatusFilter("failed")} active={statusFilter === "failed"} />
+        <KpiCard label="Last 24h" value={last24h} icon={<TrendingUp className="w-3.5 h-3.5" />} tone="primary" />
+      </div>
+
+      {err && (
+        <div className="text-xs rounded-md border border-rose-500/40 bg-rose-500/10 text-rose-300 px-3 py-2">
+          <AlertCircle className="inline w-3 h-3 mr-1" /> {err}
+        </div>
+      )}
+
+      {!loading && grouped.length === 0 && !err && (
+        <div className="py-12 px-6 text-center text-sm text-muted-foreground rounded-xl border border-dashed border-border bg-card/30">
+          {total === 0
+            ? "No applications yet. Publish a posting on the Job Board to start collecting Apply-Now submissions."
+            : `No applications match the "${statusFilter}" filter.`}
+        </div>
+      )}
+
+      <div className="space-y-2.5">
+        {grouped.map(([jobId, g]) => {
+          const isOpen = expanded.has(jobId);
+          const lastAt = Math.max(...g.rows.map((r) => new Date(r.appCreatedAt).getTime()));
+          return (
+            <div key={jobId} className="rounded-xl border border-border bg-card overflow-hidden">
+              <button
+                onClick={() => toggle(jobId)}
+                className="w-full px-4 py-3 flex items-center gap-3 hover:bg-card/60 transition-colors text-left"
+              >
+                {isOpen ? <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <div className="font-medium text-sm truncate">{g.jobTitle}</div>
+                    <div className="shrink-0 text-[10.5px] text-muted-foreground/80 font-mono">
+                      Last: {new Date(lastAt).toLocaleDateString()}
+                    </div>
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
+                    {g.jobLocation && <span>{g.jobLocation}</span>}
+                    <span>{g.rows.length} {g.rows.length === 1 ? "applicant" : "applicants"}</span>
+                    {g.jobStatus && <span className="font-mono uppercase tracking-wider text-[9.5px]">{g.jobStatus}</span>}
+                  </div>
+                </div>
+              </button>
+
+              {isOpen && (
+                <div className="border-t border-border divide-y divide-border/60">
+                  {g.rows
+                    .slice()
+                    .sort((a, b) => new Date(b.appCreatedAt).getTime() - new Date(a.appCreatedAt).getTime())
+                    .map((a) => (
+                      <ApplicationRow key={a.appId} a={a} />
+                    ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function KpiCard({
+  label, value, icon, tone, onClick, active,
+}: {
+  label: string;
+  value: number;
+  icon: React.ReactNode;
+  tone: "default" | "primary" | "amber" | "emerald" | "rose";
+  onClick?: () => void;
+  active?: boolean;
+}) {
+  const toneCls: Record<typeof tone, string> = {
+    default: "text-foreground",
+    primary: "text-primary",
+    amber: "text-amber-400",
+    emerald: "text-emerald-400",
+    rose: "text-rose-400",
+  };
+  const borderCls = active ? "border-primary/60 bg-primary/5" : "border-border bg-card/40 hover:border-border/80";
+  const inner = (
+    <>
+      <div className="flex items-center gap-1.5 text-[10.5px] uppercase tracking-wider text-muted-foreground">
+        <span className={toneCls[tone]}>{icon}</span>
+        {label}
+      </div>
+      <div className={`text-xl font-display mt-0.5 ${toneCls[tone]}`}>{value}</div>
+    </>
+  );
+  if (onClick) {
+    return (
+      <button onClick={onClick} className={`text-left rounded-xl border ${borderCls} px-3 py-2.5 transition-colors cursor-pointer`}>
+        {inner}
+      </button>
+    );
+  }
+  return <div className={`text-left rounded-xl border ${borderCls} px-3 py-2.5`}>{inner}</div>;
+}
+
+function ApplicationRow({ a }: { a: ReceivedApplication }) {
+  const statusBadge =
+    a.appStatus === "emailed" ? { cls: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300", icon: <CheckCircle2 className="w-2.5 h-2.5" /> } :
+    a.appStatus === "failed" ? { cls: "border-rose-500/40 bg-rose-500/10 text-rose-300", icon: <XCircle className="w-2.5 h-2.5" /> } :
+    { cls: "border-amber-500/40 bg-amber-500/10 text-amber-300", icon: <CircleDot className="w-2.5 h-2.5" /> };
+
+  return (
+    <div className="px-4 py-3">
+      <div className="flex items-start gap-3">
+        <div className="shrink-0 w-7 h-7 rounded-full bg-card border border-border flex items-center justify-center text-muted-foreground">
+          <User2 className="w-3.5 h-3.5" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-baseline gap-2 flex-wrap">
+            <div className="text-sm font-medium truncate">
+              {a.candidateName || a.candidateEmail || "(no name on resume)"}
+            </div>
+            <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-mono tracking-widest uppercase border ${statusBadge.cls}`}>
+              {statusBadge.icon}
+              {a.appStatus}
+            </span>
+            {typeof a.fitScore === "number" && (
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-mono tracking-widest border border-primary/40 bg-primary/10 text-primary">
+                FIT {a.fitScore}
+              </span>
+            )}
+          </div>
+          <div className="mt-0.5 text-xs text-muted-foreground flex flex-wrap gap-x-3 gap-y-0.5">
+            {a.candidateEmail && (
+              <a href={`mailto:${a.candidateEmail}`} className="hover:text-primary inline-flex items-center gap-1">
+                <Mail className="w-3 h-3" /> {a.candidateEmail}
+              </a>
+            )}
+            <span className="inline-flex items-center gap-1">
+              <FileText className="w-3 h-3" /> {a.resumeFilename}
+            </span>
+            <span className="inline-flex items-center gap-1 font-mono text-[10.5px]">
+              <Clock className="w-3 h-3" /> {new Date(a.appCreatedAt).toLocaleString()}
+            </span>
+          </div>
+          {a.notes && (
+            <div className="mt-1.5 text-xs text-muted-foreground italic border-l-2 border-border pl-2">
+              "{a.notes}"
+            </div>
+          )}
+          {a.appStatus === "failed" && a.emailError && (
+            <div className="mt-1.5 text-[11px] text-rose-300 inline-flex items-start gap-1">
+              <AlertCircle className="w-3 h-3 mt-0.5 shrink-0" />
+              <span>{a.emailError}</span>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
