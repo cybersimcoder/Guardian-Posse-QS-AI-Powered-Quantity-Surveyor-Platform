@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import {
   Briefcase, Search, RefreshCw, Plus, ExternalLink, ArrowRight, Shield,
-  Sparkles, Upload, FileText, Loader2, CheckCircle2, Layers,
+  Sparkles, Upload, FileText, Loader2, CheckCircle2, Layers, Wand2,
   Inbox, ChevronDown, ChevronRight, Mail, AlertCircle,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
@@ -27,9 +27,10 @@ import {
 } from "@/lib/jobsShared";
 import {
   parsePostingFromText, parsePostingFromFile, listScoutsForPosting,
+  cloneAndRevisePosting,
   getMyResume, uploadMyResume, applyMyResumeToOwnJob,
   listReceivedApplications,
-  type PostingProposal, type ScoutForPosting, type UserResume,
+  type PostingProposal, type ClonedPostingProposal, type ScoutForPosting, type UserResume,
   type ReceivedApplication,
 } from "@/lib/api";
 import { DISCIPLINES, findDiscipline, type DisciplineId } from "@/ontology";
@@ -480,7 +481,7 @@ export default function Jobs() {
             </TabsList>
 
             <TabsContent value="board" className="mt-0">
-              <JobBoardTab onFindPeople={sendToLeadFinder} discipline={discipline} />
+              <JobBoardTab onFindPeople={sendToLeadFinder} discipline={discipline} onSwitchToPostings={() => setTab("postings")} />
             </TabsContent>
             <TabsContent value="postings" className="mt-0">
               <MyPostingsTab />
@@ -749,8 +750,14 @@ function FeaturedPartnerBFS({ isAdmin, onChange }: { isAdmin: boolean; onChange:
   );
 }
 
-function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) => void; discipline: DisciplineId | null }) {
+function JobBoardTab({ onFindPeople, discipline, onSwitchToPostings }: { onFindPeople: (job: any) => void; discipline: DisciplineId | null; onSwitchToPostings: () => void }) {
   const session = useSession();
+  // Clone & Revise — admin-only rewrite path. Click on an aggregated card
+  // opens a dialog with source preview + persona input; on apply we stash
+  // the proposal in sessionStorage and switch to the My Postings tab,
+  // where MyPostingsTab's mount effect picks it up and prefills the form.
+  // Same handoff style as the find-people prefill bridge (line ~238).
+  const [cloneSource, setCloneSource] = useState<any | null>(null);
   const [aggJobs, setAggJobs] = useState<any[]>([]);
   const [ownJobs, setOwnJobs] = useState<any[]>([]);
   const [source, setSource] = useState<Source>("greenhouse");
@@ -1312,6 +1319,15 @@ function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) =>
                 >
                   <Search className="w-2.5 h-2.5" /> Find people @ {j.companyName || j.boardToken || "company"}
                 </button>
+                {session?.isAdmin && j._kind !== "own" && (
+                  <button
+                    onClick={() => setCloneSource(j)}
+                    title="Clone this posting and rewrite it with our W=A/B algorithm to attract better candidates"
+                    className="inline-flex items-center gap-1 text-[11px] text-gold/80 border border-gold/40 rounded-md px-2 py-0.5 hover:border-gold hover:text-gold hover:bg-gold/5 transition-colors"
+                  >
+                    <Wand2 className="w-2.5 h-2.5" /> Clone &amp; revise
+                  </button>
+                )}
                 {j._kind === "own" && myResume && applyState[j.id]?.status !== "applied" && (
                   <span className="inline-flex items-center gap-1 text-[10.5px] text-muted-foreground" title={`Uploaded ${new Date(myResume.updatedAt).toLocaleDateString()} — used for one-click apply.`}>
                     <FileText className="w-2.5 h-2.5" /> {myResume.filename}
@@ -1322,6 +1338,19 @@ function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) =>
           </div>
         ))}
       </div>
+
+      <CloneReviseDialog
+        source={cloneSource}
+        onClose={() => setCloneSource(null)}
+        onApply={(proposal) => {
+          // Hand off to MyPostingsTab via sessionStorage. The same bridge
+          // pattern the find-people flow uses (line ~238) — survives the
+          // tab swap and is cleared by the consumer on mount.
+          try { sessionStorage.setItem("kojie:clonedProposal", JSON.stringify(proposal)); } catch {}
+          setCloneSource(null);
+          onSwitchToPostings();
+        }}
+      />
     </div>
   );
 }
@@ -1362,6 +1391,22 @@ function MyPostingsTab() {
     reloadApps();
   };
   useEffect(() => { reload(); }, []);
+
+  // Clone & Revise handoff: if JobBoardTab stashed a revised proposal in
+  // sessionStorage before switching us in, drain it on mount and prefill
+  // the form. Same pattern as the Find-people bridge — sessionStorage
+  // survives the tab swap and we clear after consuming so a manual tab
+  // switch doesn't re-trigger.
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("kojie:clonedProposal");
+      if (!raw) return;
+      sessionStorage.removeItem("kojie:clonedProposal");
+      const p = JSON.parse(raw) as PostingProposal;
+      if (p && typeof p.title === "string") applyProposal(p);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const submit = async () => {
     if (!form.title.trim()) return alert("Title is required");
@@ -1792,6 +1837,126 @@ function AiDraftDialog(props: {
           </div>
         ) : (
           <ProposalReview proposal={proposal} onBack={() => setProposal(null)} onApply={() => props.onApply(proposal)} />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// Clone & Revise: take an aggregated posting we already pulled from a
+// partner board and rewrite it for our cleared / nuclear buyer using the
+// platform's Gilbert tone + W=A/B framing. Two-step: pick persona →
+// review proposal → "Use this draft" (which hands off to MyPostingsTab
+// via sessionStorage and switches tabs). Admin-only — gated upstream
+// at the button. Source preview pinned at top so the operator can see
+// exactly what's being rewritten.
+function CloneReviseDialog(props: {
+  source: any | null; onClose: () => void; onApply: (p: ClonedPostingProposal) => void;
+}) {
+  const [persona, setPersona] = useState("");
+  const [proposal, setProposal] = useState<ClonedPostingProposal | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  // Reset when the source changes (operator clicked a different card) or
+  // when the dialog closes. Pinning to source.id means a re-open of the
+  // same source preserves nothing — that's intentional: every rewrite is
+  // a fresh act, not a draft state.
+  useEffect(() => {
+    setPersona(""); setProposal(null); setErr(null); setLoading(false);
+  }, [props.source?.id]);
+
+  const s = props.source;
+  const sourceId = s ? Number(s.id) : 0;
+  const sourceKind: "agg" = "agg"; // v1 — only agg rows expose this button.
+
+  const run = async () => {
+    if (!sourceId) return;
+    setLoading(true); setErr(null);
+    try {
+      const r = await cloneAndRevisePosting({ sourceKind, sourceId, targetPersona: persona.trim() || undefined });
+      setProposal(r.proposal);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally { setLoading(false); }
+  };
+
+  return (
+    <Dialog open={!!s} onOpenChange={(v) => { if (!v) props.onClose(); }}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Wand2 className="w-4 h-4 text-gold" /> Clone &amp; revise posting</DialogTitle>
+          <DialogDescription>
+            Rewrite this {s?.source || "external"} posting in our house tone, tightened around the signal tokens our W = A/B scorer rewards. You review the full draft before it fills the form; admin moderation remains the gate to the public board.
+          </DialogDescription>
+        </DialogHeader>
+
+        {/* Source preview — always visible so the operator can compare the
+            two during the rewrite. Truncated to keep the dialog scannable. */}
+        {s && (
+          <div className="rounded-md border border-border bg-muted/30 p-3 space-y-1">
+            <div className="flex items-center gap-2 text-[10.5px] font-mono uppercase tracking-wider text-muted-foreground">
+              <span className="text-gold/80">{s.source}</span>
+              <span>·</span>
+              <span>{s.companyName || s.boardToken || "—"}</span>
+              {s.location && <><span>·</span><span>{s.location}</span></>}
+            </div>
+            <div className="text-sm font-medium">{s.title}</div>
+            {s.description && (
+              <div className="text-xs text-muted-foreground/90 line-clamp-3 whitespace-pre-wrap">
+                {String(s.description).slice(0, 400)}{String(s.description).length > 400 && "…"}
+              </div>
+            )}
+          </div>
+        )}
+
+        {!proposal ? (
+          <div className="space-y-3">
+            <div>
+              <div className="text-xs text-muted-foreground mb-1.5">Target candidate persona <span className="opacity-60">(optional — what the ideal hire's resume would say)</span></div>
+              <Textarea
+                placeholder="e.g., Senior Criticality Safety Engineer with DOE-Q clearance and 7+ years on Hanford tank farms. NRRPT preferred. Comfortable with MCNP, MACCS2, USQ process."
+                value={persona}
+                onChange={(e) => setPersona(e.target.value)}
+                className="min-h-[110px] text-xs"
+                maxLength={1200}
+              />
+              <div className="text-[10.5px] text-muted-foreground mt-1">{persona.length} / 1200 chars · leave blank and the model will infer from the source body</div>
+            </div>
+            {err && <div className="text-xs text-destructive">Error: {err}</div>}
+            <DialogFooter>
+              <Button variant="outline" onClick={props.onClose}>Cancel</Button>
+              <Button onClick={run} disabled={loading || !sourceId} className="gap-1.5">
+                {loading ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Rewriting…</> : <><Wand2 className="w-3.5 h-3.5" /> Generate revised JD</>}
+              </Button>
+            </DialogFooter>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {/* Rewrite metadata — what changed, what signal tokens this
+                rewrite is built around. Distinct from the ProposalReview
+                pane's field-by-field dump. */}
+            <div className="rounded-md border border-gold/30 bg-gold/5 p-3 space-y-2">
+              <div className="text-[10.5px] font-mono uppercase tracking-wider text-gold">Revision notes</div>
+              <div className="text-xs text-foreground/90">{proposal.revisionNotes || "(no notes returned)"}</div>
+              {proposal.signalTokens.length > 0 && (
+                <>
+                  <div className="text-[10.5px] font-mono uppercase tracking-wider text-gold pt-1">Signal tokens · W boosters</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {proposal.signalTokens.map((t) => (
+                      <span key={t} className="text-[10.5px] font-mono rounded border border-gold/40 bg-gold/10 text-gold px-1.5 py-0.5">{t}</span>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+            <ProposalReview
+              proposal={proposal}
+              sourceNote={`Rewritten from ${proposal.sourceInfo.source} · ${proposal.sourceInfo.companyName || "—"} · "${proposal.sourceInfo.originalTitle.slice(0, 80)}"`}
+              onBack={() => setProposal(null)}
+              onApply={() => props.onApply(proposal)}
+            />
+          </div>
         )}
       </DialogContent>
     </Dialog>

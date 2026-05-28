@@ -820,6 +820,81 @@ router.post("/recruiter/jd-writer/parse-file", handle(async (req, res) => {
 //  The operator clicks "Use this draft" in the dialog and the parent
 //  posting form fills; Create + admin moderation remain the gate.
 // ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+//  Clone & Revise — take an EXISTING posting we already cached from a partner
+//  board (Adzuna, USAJOBS, Greenhouse, …) and rewrite it for the cleared /
+//  nuclear / biomed buyer using the same Gilbert tone + W=A/B framing the
+//  rest of the platform uses.
+//
+//  Read-only proposal surface, same as parse-text / parse-file above. The
+//  dialog renders the proposal, the operator clicks "Use this draft" in
+//  ProposalReview, and the parent posting form fills. Admin moderation
+//  remains the gate before anything appears on the public board.
+// ─────────────────────────────────────────────────────────────────────────────
+router.post("/recruiter/postings/clone-revise", handle(async (req, res) => {
+  const body = req.body ?? {};
+  const sourceKind = String(body.sourceKind ?? "agg");
+  const sourceId = Number(body.sourceId);
+  const targetPersona = typeof body.targetPersona === "string" ? body.targetPersona : "";
+
+  if (!Number.isFinite(sourceId) || sourceId <= 0) {
+    res.status(400).json({ error: "missing_fields", detail: "sourceId (positive integer) is required" });
+    return;
+  }
+  if (targetPersona.length > 1200) {
+    res.status(400).json({ error: "persona_too_large", detail: "targetPersona must be ≤ 1200 chars" });
+    return;
+  }
+  // v1 scope — agg rows only. Own postings already have a posting form
+  // and don't need a rewrite path; if we add /own support later, branch
+  // here on sourceKind and select from the right table.
+  if (sourceKind !== "agg") {
+    res.status(400).json({ error: "unsupported_kind", detail: `sourceKind="${sourceKind}" not supported yet — only "agg"` });
+    return;
+  }
+
+  try {
+    const { eq } = await import("drizzle-orm");
+    const { db, recruitingAggregatedJobsTable } = await import("@workspace/db");
+    const rows = await db.select().from(recruitingAggregatedJobsTable)
+      .where(eq(recruitingAggregatedJobsTable.id, sourceId))
+      .limit(1);
+    const row = rows[0];
+    if (!row) {
+      res.status(404).json({ error: "not_found", detail: `No aggregated job with id=${sourceId}` });
+      return;
+    }
+    const { cloneAndRevisePosting } = await import("../services/llmJdCloneRevise.js");
+    const proposal = await cloneAndRevisePosting({
+      source: {
+        source: row.source,
+        companyName: row.companyName,
+        title: row.title,
+        location: row.location,
+        department: row.department,
+        workType: row.workType,
+        description: row.description,
+        applyUrl: row.applyUrl,
+      },
+      targetPersona: targetPersona || undefined,
+    });
+    audit({ action: "selection.posting_clone_revise", actor: actor(req),
+      sourceId, sourceKind, sourceSource: row.source,
+      personaLen: targetPersona.length,
+      signalCount: proposal.signalTokens.length });
+    res.json({ proposal });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    audit({ action: "selection.posting_clone_revise", actor: actor(req), status: "fail",
+      sourceId, sourceKind, error: msg });
+    // "Source too thin" is operator-input fault (400); "Model produced …"
+    // and everything else is upstream LLM fault (502). Architect LOW —
+    // reserves 400 for genuine input validation failures.
+    const status = msg.startsWith("Source too thin") ? 400 : 502;
+    res.status(status).json({ error: status === 400 ? "Source too thin" : "Revise failed", detail: msg });
+  }
+}));
+
 router.post("/recruiter/postings/parse-text", handle(async (req, res) => {
   const body = req.body ?? {};
   const text = typeof body.text === "string" ? body.text : "";

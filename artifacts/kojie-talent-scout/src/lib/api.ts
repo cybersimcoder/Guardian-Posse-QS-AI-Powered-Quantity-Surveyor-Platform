@@ -979,6 +979,31 @@ export async function parsePostingFromText(text: string, sourceLabel?: string): 
     method: "POST", body: JSON.stringify({ text, sourceLabel }),
   });
 }
+
+// Clone & Revise — take an EXISTING aggregated posting (Adzuna, USAJOBS,
+// Greenhouse, …) and rewrite it for the cleared / nuclear buyer using the
+// platform's Gilbert tone + W=A/B framing. Returns a PostingProposal plus
+// rewrite metadata for the dialog header.
+export interface ClonedPostingProposal extends PostingProposal {
+  revisionNotes: string;
+  signalTokens: string[];
+  sourceInfo: {
+    source: string;
+    companyName: string | null;
+    originalTitle: string;
+    applyUrl: string | null;
+  };
+}
+export async function cloneAndRevisePosting(input: {
+  sourceKind: "agg";
+  sourceId: number;
+  targetPersona?: string;
+}): Promise<{ proposal: ClonedPostingProposal }> {
+  return jsonFetch("recruiter/postings/clone-revise", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
 export async function parsePostingFromFile(file: File): Promise<{ proposal: PostingProposal; extractedChars: number }> {
   // Read the file as base64 in the browser. Matches the envelope used by
   // /documents/parse-universal so we don't need multer or a streaming
