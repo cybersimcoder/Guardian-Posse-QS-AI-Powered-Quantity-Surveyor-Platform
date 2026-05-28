@@ -158,6 +158,28 @@ export async function applyMyResumeToScout(
   });
 }
 
+// Apply-Now for one of OUR OWN postings (recruiting_jobs row). The server
+// enforces dedup on (ownerKey, source='own', externalId=jobId), so calling
+// this twice for the same job returns alreadySubmitted=true rather than
+// erroring. Returns a structured "no_resume" error code (HTTP 404) when
+// the caller hasn't uploaded a resume yet — caller flips to inline upload.
+export interface OwnJobApplication {
+  id: number;
+  status: "queued" | "emailed" | "failed";
+  jobTitle: string;
+  companyName: string | null;
+  emailError?: string | null;
+}
+export async function applyMyResumeToOwnJob(
+  jobId: number,
+  opts: { note?: string } = {},
+): Promise<{ application: OwnJobApplication; alreadySubmitted: boolean }> {
+  return jsonFetch(`recruiting/me/jobs/${jobId}/apply-own`, {
+    method: "POST",
+    body: JSON.stringify({ note: opts.note ?? "" }),
+  });
+}
+
 // Reverse-match: score the caller's stored primary resume against every
 // scout they can see. No DB writes, safe to call repeatedly. Returns
 // candidate snapshot + ranked matches (highest fit first).

@@ -26,7 +26,8 @@ import {
 } from "@/lib/jobsShared";
 import {
   parsePostingFromText, parsePostingFromFile, listScoutsForPosting,
-  type PostingProposal, type ScoutForPosting,
+  getMyResume, uploadMyResume, applyMyResumeToOwnJob,
+  type PostingProposal, type ScoutForPosting, type UserResume,
 } from "@/lib/api";
 import { DISCIPLINES, findDiscipline, type DisciplineId } from "@/ontology";
 
@@ -610,6 +611,72 @@ function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) =>
   const [filter, setFilter] = useState("");
   const [locationFilter, setLocationFilter] = useState<string>("__all");
   const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+  // Resume-on-file for the current owner. Drives the "Apply with my resume"
+  // button on own-job cards: present -> one-click apply; absent -> inline
+  // upload flow that uses the same `uploadMyResume` helper as /match.
+  const [myResume, setMyResume] = useState<UserResume | null>(null);
+  // Per-job apply state — keyed by the recruiting_jobs.id so concurrent
+  // applies on different cards don't collide.
+  type ApplyState =
+    | { status: "idle" }
+    | { status: "uploading" }
+    | { status: "applying" }
+    | { status: "applied"; already: boolean; emailed: boolean }
+    | { status: "error"; message: string };
+  const [applyState, setApplyState] = useState<Record<number, ApplyState>>({});
+  const setJobApplyState = (id: number, s: ApplyState) =>
+    setApplyState((prev) => ({ ...prev, [id]: s }));
+
+  // Probe for existing resume once on mount. Silent on 404/401 — the absence
+  // is just signal to render the upload UX inline on each apply attempt.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const r = await getMyResume();
+        if (!cancelled && r.resume) setMyResume(r.resume);
+      } catch { /* 401 for fully-anonymous guests is expected — ignore */ }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  // Single entrypoint for the per-card Apply button. Handles all four
+  // states: (a) no resume yet -> open file picker -> upload -> apply;
+  // (b) resume on file -> apply directly; (c) server returns no_resume
+  // mid-flow (race: another tab deleted it) -> fall through to upload;
+  // (d) all error paths -> per-card error message.
+  const applyToOwnJob = async (jobId: number, file?: File) => {
+    try {
+      if (file) {
+        if (file.size > 20 * 1024 * 1024) {
+          setJobApplyState(jobId, { status: "error", message: "Resume larger than 20 MB — try a smaller PDF/DOCX." });
+          return;
+        }
+        setJobApplyState(jobId, { status: "uploading" });
+        const up = await uploadMyResume(file);
+        if (!up.resume) throw new Error("Upload returned no resume");
+        setMyResume(up.resume);
+      }
+      setJobApplyState(jobId, { status: "applying" });
+      const r = await applyMyResumeToOwnJob(jobId);
+      setJobApplyState(jobId, {
+        status: "applied",
+        already: !!r.alreadySubmitted,
+        emailed: r.application?.status === "emailed",
+      });
+    } catch (err: any) {
+      // Recognize the structured "no_resume" signal — the server returns
+      // 404 with {error:"no_resume"} when the apply happens before any
+      // upload. Surface the file picker prompt instead of a scary error.
+      const msg = String(err?.message ?? err);
+      if (/no_resume/.test(msg)) {
+        setJobApplyState(jobId, { status: "error", message: "Click again and choose a resume to upload." });
+        setMyResume(null);
+      } else {
+        setJobApplyState(jobId, { status: "error", message: msg });
+      }
+    }
+  };
 
   const asArray = (x: unknown) => (Array.isArray(x) ? x : []);
   const reload = () => {
@@ -823,19 +890,75 @@ function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) =>
             <div className="flex-1 min-w-0">
               <div className="flex justify-between items-baseline gap-3">
                 <div className="font-medium text-sm truncate">{j.title}</div>
-                {j.applyUrl && (
+                {/* Apply CTA — branches by kind:
+                    own  → in-app Apply Now (reuses stored resume or opens
+                           inline file picker if there isn't one yet).
+                    agg  → existing external apply link, unchanged. */}
+                {j._kind === "own" ? (() => {
+                  const st: ApplyState = applyState[j.id] ?? { status: "idle" };
+                  if (st.status === "applied") {
+                    return (
+                      <span className="shrink-0 text-[11.5px] text-emerald-400 inline-flex items-center gap-1" title={st.emailed ? "Recruiter notified by email" : "Application recorded — recruiter will be notified shortly"}>
+                        <CheckCircle2 className="w-3 h-3" />
+                        {st.already ? "Already applied" : "Applied"}
+                      </span>
+                    );
+                  }
+                  const busy = st.status === "uploading" || st.status === "applying";
+                  const label = st.status === "uploading" ? "Uploading…"
+                    : st.status === "applying" ? "Applying…"
+                    : myResume ? "Apply with my resume" : "Apply with resume";
+                  // Hidden per-card file input — only relevant when no
+                  // resume is on file. Reusing the input id keeps DOM
+                  // local and avoids tab-key surprises.
+                  const inputId = `apply-resume-${j.id}`;
+                  return (
+                    <span className="shrink-0 inline-flex items-center gap-2">
+                      <input
+                        id={inputId} type="file" accept=".pdf,.doc,.docx,.md,.txt"
+                        style={{ display: "none" }}
+                        onChange={(e) => {
+                          const f = e.target.files?.[0]; e.currentTarget.value = "";
+                          if (f) void applyToOwnJob(j.id, f);
+                        }}
+                      />
+                      <button
+                        onClick={() => {
+                          if (busy) return;
+                          if (myResume) void applyToOwnJob(j.id);
+                          else document.getElementById(inputId)?.click();
+                        }}
+                        disabled={busy}
+                        className="text-[11.5px] inline-flex items-center gap-1 rounded-md border border-primary/60 text-primary hover:bg-primary/10 px-2 py-1 disabled:opacity-50 disabled:cursor-wait transition-colors"
+                        title={myResume
+                          ? `Submit ${myResume.filename} to this posting. The recruiter is notified by email.`
+                          : "Choose a PDF/DOCX resume — we'll upload it, save it for next time, and submit your application."}
+                      >
+                        {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
+                        {label}
+                      </button>
+                    </span>
+                  );
+                })() : (j.applyUrl && (
                   <a
                     href={j.applyUrl} target="_blank" rel="noreferrer"
                     className="shrink-0 text-[11.5px] text-primary hover:underline inline-flex items-center gap-1"
                   >
                     Apply <ExternalLink className="w-3 h-3" />
                   </a>
-                )}
+                ))}
               </div>
               <div className="text-xs text-muted-foreground mt-0.5">
                 {[j.companyName, j.department, j.location, j.workType].filter(Boolean).join(" · ")}
               </div>
-              <div className="mt-2">
+              {/* Per-card apply error/feedback. Only renders when there's
+                  something to say so the layout stays compact when idle. */}
+              {j._kind === "own" && applyState[j.id]?.status === "error" && (
+                <div className="mt-1 text-[11px] text-rose-400" role="alert">
+                  {(applyState[j.id] as Extract<ApplyState, { status: "error" }>).message}
+                </div>
+              )}
+              <div className="mt-2 flex flex-wrap gap-2 items-center">
                 <button
                   onClick={() => onFindPeople(j)}
                   title={`Open Lead Finder pre-loaded with ${j.companyName || j.boardToken || "this company"} (sign-in required)`}
@@ -843,6 +966,11 @@ function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) =>
                 >
                   <Search className="w-2.5 h-2.5" /> Find people @ {j.companyName || j.boardToken || "company"}
                 </button>
+                {j._kind === "own" && myResume && applyState[j.id]?.status !== "applied" && (
+                  <span className="inline-flex items-center gap-1 text-[10.5px] text-muted-foreground" title={`Uploaded ${new Date(myResume.updatedAt).toLocaleDateString()} — used for one-click apply.`}>
+                    <FileText className="w-2.5 h-2.5" /> {myResume.filename}
+                  </span>
+                )}
               </div>
             </div>
           </div>
