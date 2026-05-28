@@ -534,6 +534,122 @@ router.get("/recruiter/sequences/:id/weights", handle(async (req: Request, res: 
   });
 }));
 
+// ── Apollo dry-run preview (no DB writes, no rate limit) ───────────────────
+//
+// Smoke-test endpoint for the new structured Apollo query builder. Reads a
+// scout sequence, builds a structured Apollo payload via briefToApolloQuery,
+// fires the search, and returns the top N candidates with the query + debug
+// trace so the operator can iterate on the brief without polluting the run
+// history or sequence rate limiter. ZERO writes to recruiting_contacts,
+// recruiter_messages, or recruiter_agent_runs. Safe to call repeatedly.
+router.post("/recruiter/sequences/:id/apollo-preview", handle(async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) { res.status(400).json({ error: "Bad id" }); return; }
+
+  const apiKey = process.env.APOLLO_API_KEY;
+  if (!apiKey) {
+    res.status(503).json({
+      error: "Apollo not configured",
+      detail: "APOLLO_API_KEY is not set on the server. Configure it to enable people search.",
+    });
+    return;
+  }
+
+  const [seq] = await db.select().from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, id)).limit(1);
+  if (!seq) { res.status(404).json({ error: "Sequence not found" }); return; }
+
+  const { briefToApolloQuery } = await import("../services/apolloQueryBuilder.js");
+  const perPage = Math.min(Math.max(Number(req.body?.perPage) || 10, 1), 25);
+  const { query, debug } = briefToApolloQuery({
+    roleTitle:    seq.roleTitle,
+    brief:        seq.brief,
+    requirements: seq.requirements ?? null,
+    tags:         asTagList(seq.tagsJson),
+    vertical:     seq.vertical ?? null,
+    perPage,
+  });
+
+  let upstreamStatus: number | null = null;
+  let upstreamError: string | null = null;
+  let people: any[] = [];
+  let pagination: any = null;
+
+  try {
+    const r = await fetch("https://api.apollo.io/v1/mixed_people/api_search", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-cache",
+        "X-Api-Key": apiKey,
+      },
+      body: JSON.stringify(query),
+    });
+    upstreamStatus = r.status;
+    if (!r.ok) {
+      const text = await r.text().catch(() => "");
+      upstreamError = `Apollo HTTP ${r.status}: ${text.slice(0, 500)}`;
+    } else {
+      const json: any = await r.json();
+      people = Array.isArray(json?.people) ? json.people : [];
+      // Apollo's current response puts `total_entries` at the top level;
+      // older docs (and our prod search-apollo route) read it from
+      // `pagination.total_entries`, which is undefined. Surface both shapes
+      // so the preview UI sees the real corpus size.
+      pagination = {
+        totalEntries: json?.total_entries ?? json?.pagination?.total_entries ?? null,
+        page: query.page,
+        perPage: query.per_page,
+      };
+    }
+  } catch (err) {
+    upstreamError = err instanceof Error ? err.message : String(err);
+  }
+
+  // Trim each person to the structured fields that matter for evaluating
+  // query quality. Full Apollo person objects are ~3 KB each and include
+  // a lot of noise; this keeps the smoke-test response inspectable.
+  const trimmed = people.map((p: any) => ({
+    name:         [p.first_name, p.last_name].filter(Boolean).join(" ") || p.name || null,
+    title:        p.title ?? null,
+    seniority:    p.seniority ?? null,
+    departments:  Array.isArray(p.departments) ? p.departments : [],
+    subdepts:     Array.isArray(p.subdepartments) ? p.subdepartments : [],
+    organization: p.organization?.name ?? null,
+    industry:     p.organization?.industry ?? null,
+    location:     [p.city, p.state, p.country].filter(Boolean).join(", ") || null,
+    email_status: p.email_status ?? null,
+    linkedin_url: p.linkedin_url ?? null,
+    years_in_role: p.time_in_current_role_months != null
+      ? Math.round((p.time_in_current_role_months / 12) * 10) / 10
+      : null,
+  }));
+
+  console.info(JSON.stringify({
+    ts: new Date().toISOString(), type: "AUDIT", action: "scout.apollo-preview",
+    actor: actor(req), sequenceId: seq.id, upstreamStatus,
+    queryFilters: {
+      titles:      query.person_titles?.length ?? 0,
+      seniorities: query.person_seniorities?.length ?? 0,
+      locations:   query.person_locations?.length ?? 0,
+      keywords:    query.q_keywords ?? "",
+    },
+    candidatesFound: trimmed.length,
+    totalEntries: pagination?.total_entries ?? null,
+  }));
+
+  res.json({
+    ok: !upstreamError,
+    sequence: { id: seq.id, name: seq.name, roleTitle: seq.roleTitle, vertical: seq.vertical },
+    query,
+    debug,
+    upstreamStatus,
+    upstreamError,
+    pagination,
+    candidatesFound: trimmed.length,
+    people: trimmed,
+  });
+}));
+
 // ── Runs ────────────────────────────────────────────────────────────────────
 
 router.get("/recruiter/sequences/:id/runs", handle(async (req: Request, res: Response) => {
