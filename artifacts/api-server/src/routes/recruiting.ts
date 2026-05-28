@@ -3299,10 +3299,45 @@ function safeParseJson<T>(raw: string, fallback: T): T {
   }
 }
 
+// Best-effort year extraction from free-text date strings the LLM emits
+// for experience.start (e.g. "1979", "Jan 1979", "01/1979", "Spring '79").
+// Returns null if no plausible 4-digit year (1950..currentYear+1) is found.
+function extractYear(s: string | null | undefined): number | null {
+  if (!s) return null;
+  const m = String(s).match(/\b(19[5-9]\d|20\d{2})\b/);
+  if (!m) return null;
+  const y = parseInt(m[1], 10);
+  const now = new Date().getFullYear();
+  if (y < 1950 || y > now + 1) return null;
+  return y;
+}
+
 function normParsed(raw: any): ParsedResume {
   const p = raw && typeof raw === "object" ? raw : {};
   const asStr = (v: any) => (typeof v === "string" && v.trim() ? v.trim() : null);
   const asArr = (v: any): string[] => Array.isArray(v) ? v.map((x) => String(x ?? "").trim()).filter(Boolean) : [];
+  type Exp = ParsedResume["experience"][number];
+  const experience: Exp[] = Array.isArray(p.experience) ? p.experience.slice(0, 12).map((e: any): Exp => ({
+    company: asStr(e?.company), title: asStr(e?.title),
+    start: asStr(e?.start), end: asStr(e?.end),
+    bullets: asArr(e?.bullets).slice(0, 8),
+  })) : [];
+  // ── totalYears fallback ────────────────────────────────────────────────────
+  // The Gemini prompt asks for an integer totalYears, but on long/atypical
+  // resumes (career spans 4+ decades, non-standard date formats) it sometimes
+  // returns null. Without this, candidates like Jack Pernice (45 yrs) silently
+  // fail to trigger the depth boost in computeFit. Fallback: find the earliest
+  // recognizable 4-digit year across experience.start and use (now − that) as
+  // a conservative estimate. Pure heuristic, no DB write — recomputed live.
+  let totalYears: number | null = typeof p.totalYears === "number" && Number.isFinite(p.totalYears) ? p.totalYears : null;
+  if (totalYears == null && experience.length > 0) {
+    const startYears = experience.map((e) => extractYear(e.start)).filter((y): y is number => y != null);
+    if (startYears.length > 0) {
+      const earliest = Math.min(...startYears);
+      const derived = new Date().getFullYear() - earliest;
+      if (derived >= 1 && derived <= 60) totalYears = derived;
+    }
+  }
   return {
     fullName: asStr(p.fullName),
     firstName: asStr(p.firstName),
@@ -3313,14 +3348,10 @@ function normParsed(raw: any): ParsedResume {
     location: asStr(p.location),
     currentTitle: asStr(p.currentTitle),
     currentCompany: asStr(p.currentCompany),
-    totalYears: typeof p.totalYears === "number" && Number.isFinite(p.totalYears) ? p.totalYears : null,
+    totalYears,
     summary: asStr(p.summary),
     skills: asArr(p.skills),
-    experience: Array.isArray(p.experience) ? p.experience.slice(0, 12).map((e: any) => ({
-      company: asStr(e?.company), title: asStr(e?.title),
-      start: asStr(e?.start), end: asStr(e?.end),
-      bullets: asArr(e?.bullets).slice(0, 8),
-    })) : [],
+    experience,
     education: Array.isArray(p.education) ? p.education.slice(0, 8).map((e: any) => ({
       school: asStr(e?.school), degree: asStr(e?.degree), year: asStr(e?.year),
     })) : [],
@@ -4858,6 +4889,13 @@ router.get("/recruiting/scouts/:id/match-resumes", async (req, res) => {
     const matches = deduped.map((row) => {
       const parsed = normParsed(row.parsed);
       const fit = computeFit(parsed, tags);
+      // Surface self-apply state so the saved-resume row can show an
+      // "Applied" badge without an extra round-trip to fetch ResumeDetail.
+      const candidateInterest = (row.outboundDraft as any)?.candidateInterest;
+      const appliedAt: string | null =
+        (row.isSelfApply && typeof candidateInterest?.at === "string")
+          ? candidateInterest.at
+          : (row.isSelfApply ? (row.createdAt instanceof Date ? row.createdAt.toISOString() : String(row.createdAt)) : null);
       return {
         resumeId: row.id,
         scoutId: row.scoutId,
@@ -4871,6 +4909,8 @@ router.get("/recruiting/scouts/:id/match-resumes", async (req, res) => {
           totalYears: parsed.totalYears,
           topSkills: parsed.skills.slice(0, 12),
         },
+        isSelfApply: !!row.isSelfApply,
+        appliedAt,
         fit,
       };
     });

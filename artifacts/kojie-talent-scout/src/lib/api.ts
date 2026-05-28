@@ -252,6 +252,8 @@ export interface ScoutResumeMatch {
     totalYears: number | null;
     topSkills: string[];
   };
+  isSelfApply?: boolean;
+  appliedAt?: string | null;
   fit: { score: number; baseScore?: number; boost?: number; signals?: string[]; matched: string[]; missing: string[]; extra: string[] };
 }
 export interface ScoutResumeMatchResponse {

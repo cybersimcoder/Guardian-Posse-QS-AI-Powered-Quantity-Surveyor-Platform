@@ -1305,6 +1305,19 @@ function SavedResumeRow({ rank, match }: { rank: number; match: ScoutResumeMatch
         <div className="flex-1 min-w-0">
           <div className="text-sm font-medium truncate flex items-center gap-1.5">
             <span className="truncate">{c.fullName ?? match.filename}</span>
+            {match.isSelfApply && (
+              <span
+                className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40"
+                title={
+                  match.appliedAt
+                    ? `Candidate self-applied on ${new Date(match.appliedAt).toLocaleDateString()}`
+                    : "Candidate self-applied"
+                }
+                data-testid={`saved-match-applied-${rank}`}
+              >
+                ⚡ Applied
+              </span>
+            )}
             {(match.fit.boost ?? 0) > 0 && (
               <span
                 className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30"
