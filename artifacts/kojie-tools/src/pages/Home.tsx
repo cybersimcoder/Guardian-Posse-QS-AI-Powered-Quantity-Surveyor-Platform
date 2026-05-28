@@ -1218,6 +1218,32 @@ export default function Home() {
               </div>
             </div>
 
+            {/* Guardian Posse Nuclear Cybersecurity — external sibling product */}
+            <div className="rounded-2xl border border-red-500/25 bg-card bg-gradient-to-br from-red-500/10 to-transparent overflow-hidden transition-all duration-300">
+              <div className="px-5 sm:px-7 pt-6 pb-4 border-b border-red-500/10 flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-red-500/10 text-red-400 w-fit">
+                  <Radiation className="w-6 h-6" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-base sm:text-lg font-bold text-red-400">Guardian Posse Nuclear Cybersecurity</h3>
+                  <p className="text-xs text-muted-foreground font-mono mt-0.5">10 CFR 73.54 · NEI 08-09 · NRC RG 5.71 · DCS / SIS / PPS · SUPPLY-CHAIN · CDA INVENTORY</p>
+                </div>
+                <p className="text-sm text-muted-foreground max-w-sm sm:text-right hidden sm:block">
+                  Nuclear-sector cybersecurity for operators, EPCs, and DOE contractors — plant digital asset protection aligned to 10 CFR 73.54 and the full NRC critical-digital-asset regime.
+                </p>
+                <a
+                  href="https://gpcybersecurity.com"
+                  target="_blank" rel="noopener noreferrer"
+                  className="shrink-0 px-4 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm font-bold hover:bg-red-500/20 transition-colors whitespace-nowrap"
+                >
+                  GPCybersecurity.com ↗
+                </a>
+              </div>
+              <p className="text-sm text-muted-foreground px-5 pt-4 pb-5 sm:hidden leading-relaxed">
+                Nuclear-sector cybersecurity for operators, EPCs, and DOE contractors — plant digital asset protection aligned to 10 CFR 73.54 and the full NRC critical-digital-asset regime.
+              </p>
+            </div>
+
           </div>
         </section>
 
