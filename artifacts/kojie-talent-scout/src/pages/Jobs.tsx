@@ -77,6 +77,102 @@ const DISCIPLINE_MATCHERS: Record<DisciplineId, RegExp> = {
   "project-controls": /\b(project\s+controls?|scheduler|primavera\s*p6|\bp6\b|earned\s+value|evm|cost\s+(engineer|estimator)|aacei?|pmo\s+(analyst|lead)|planner\s*\/?\s*scheduler)\b/i,
 };
 
+// ── Compensation display ────────────────────────────────────────────────────
+// The aggregated endpoint surfaces salaryMin/salaryMax/salaryCurrency/
+// salaryPeriod when the upstream board exposed them (Adzuna + USAJOBS
+// today). Render a compact chip; absence is shown as a muted "—" only
+// when the sort/filter context calls for it.
+function formatSalary(j: any): string | null {
+  const min = typeof j.salaryMin === "number" ? j.salaryMin : null;
+  const max = typeof j.salaryMax === "number" ? j.salaryMax : null;
+  if (!min && !max) return null;
+  // Currency symbol map for the common Adzuna territories; falls through
+  // to "ISO " prefix (e.g. "PLN 80k") for anything we don't have a glyph
+  // for. Never hardcoded to "$" — a £45k UK salary mislabeled as $45k is
+  // the kind of small lie that costs trust.
+  const CCY_SYMBOL: Record<string, string> = {
+    USD: "$", CAD: "$", AUD: "$", NZD: "$",
+    GBP: "£", EUR: "€", JPY: "¥", CHF: "CHF ", INR: "₹",
+  };
+  const code = String(j.salaryCurrency ?? "USD").toUpperCase();
+  const cur = CCY_SYMBOL[code] ?? `${code} `;
+  const per = j.salaryPeriod === "hour" ? "/hr" : j.salaryPeriod === "year" ? "/yr" : "";
+  const fmt = (n: number) =>
+    n >= 1000 ? `${cur}${Math.round(n / 1000)}k` : `${cur}${Math.round(n)}`;
+  if (min && max && min !== max) return `${fmt(min)}–${fmt(max)}${per}`;
+  return `${fmt(min ?? max!)}${per}`;
+}
+// For sort: a single numeric proxy. Prefer max, fall back to min, then 0.
+// Hourly rates are scaled to annualized (2080 hr/yr) so they don't get
+// buried at the bottom of a "highest pay" sort vs salaried roles.
+function salaryRankValue(j: any): number {
+  const min = typeof j.salaryMin === "number" ? j.salaryMin : 0;
+  const max = typeof j.salaryMax === "number" ? j.salaryMax : 0;
+  const base = max || min || 0;
+  return j.salaryPeriod === "hour" ? base * 2080 : base;
+}
+
+// ── Candidate W-score (Gilbert worthy-performance applied per-card) ─────────
+// Given the visitor's parsed resume (skills + title), score each aggregated
+// job by token overlap:
+//
+//   A = Σ matched signal-token weights (resume ∩ job), with job-title
+//       hits weighted 3× a description-only hit (title carries the most
+//       role-identity signal)
+//   B = max(8, |job signal tokens| + 2·|job title tokens|)
+//       — the "behavior cost" proxy: how much signal the role demands.
+//       Floor of 8 prevents a one-line listing from gaming W → 1.
+//   W = min(1, A / B) ∈ [0, 1]
+//
+// Then percentile-rank W across the currently filtered set so the chip
+// reads "W = 0.34 · top 12%" — a number anyone can sort by, plus a
+// social-comparison cue that's actually grounded in the visible board.
+const W_STOPWORDS = new Set([
+  "the","and","for","with","you","our","are","not","will","have","has","this","that","from","into","your",
+  "but","all","can","may","any","one","two","new","use","via","per","via","etc","inc","llc","ltd","est",
+]);
+function tokenizeForScore(s: string | null | undefined): string[] {
+  return String(s ?? "")
+    .toLowerCase()
+    .split(/[^a-z0-9+#./-]+/)
+    .filter((t) => t.length >= 3 && !W_STOPWORDS.has(t));
+}
+interface ResumeForScoring {
+  skills?: string[] | null;
+  currentTitle?: string | null;
+  summary?: string | null;
+}
+function computeWForJob(
+  parsed: ResumeForScoring | null,
+  job: any,
+): { W: number; A: number; B: number; matched: string[] } | null {
+  if (!parsed) return null;
+  const resumeTokens = new Set<string>();
+  for (const s of parsed.skills ?? []) tokenizeForScore(s).forEach((t) => resumeTokens.add(t));
+  tokenizeForScore(parsed.currentTitle).forEach((t) => resumeTokens.add(t));
+  if (resumeTokens.size === 0) return null;
+
+  const titleTokens = new Set(tokenizeForScore(job.title));
+  const descTokens = new Set(tokenizeForScore(String(job.description ?? "").slice(0, 3000)));
+  const jobTokens = new Set<string>([...titleTokens, ...descTokens]);
+  if (jobTokens.size === 0) return null;
+
+  let A = 0;
+  const matched: string[] = [];
+  for (const t of resumeTokens) {
+    if (titleTokens.has(t)) {
+      A += 3;
+      matched.push(t);
+    } else if (descTokens.has(t)) {
+      A += 1;
+      matched.push(t);
+    }
+  }
+  const B = Math.max(8, jobTokens.size + titleTokens.size * 2);
+  const W = Math.min(1, A / B);
+  return { W, A, B, matched: matched.slice(0, 8) };
+}
+
 function matchesDiscipline(job: any, id: DisciplineId): boolean {
   const hay = `${job?.title ?? ""} ${job?.department ?? ""} ${job?.companyName ?? ""} ${job?.description ?? ""}`;
   return DISCIPLINE_MATCHERS[id].test(hay);
@@ -665,6 +761,13 @@ function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) =>
   // Clearance facet — null = "any". Inferred from posting text via
   // CLEARANCE_MATCHERS; composes with discipline + text + location filters.
   const [clearanceFilter, setClearanceFilter] = useState<ClearanceId | null>(null);
+  // Sort selector — three modes:
+  //   "default" — fetched order (BFS-featured then most-recent fetchedAt)
+  //   "pay"     — descending by salaryRankValue (nulls bucket to the end)
+  //   "w"       — descending by computed W against the visitor's resume
+  //               (only meaningful when myResume is present; the option
+  //               is hidden in the dropdown otherwise)
+  const [sortBy, setSortBy] = useState<"default" | "pay" | "w">("default");
   const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
   // Resume-on-file for the current owner. Drives the "Apply with my resume"
   // button on own-job cards: present -> one-click apply; absent -> inline
@@ -823,7 +926,7 @@ function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) =>
   // Featured-partner promotion — hoist BFS-sourced rows to the very top of
   // the board (stable order). Independent of and applied after the location
   // sort so a partner row never gets buried by a location filter.
-  const filtered = (() => {
+  const featuredSorted = (() => {
     const featured: typeof clearanceFiltered = [];
     const rest: typeof clearanceFiltered = [];
     for (const j of clearanceFiltered) {
@@ -831,6 +934,79 @@ function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) =>
       else rest.push(j);
     }
     return [...featured, ...rest];
+  })();
+
+  // ── Candidate W-score map (keyed `${_kind}-${id}`) ───────────────────────
+  // Compute W for every card whenever the filtered set or the resume
+  // changes. Percentile rank against the currently-visible set, not the
+  // full board — the "top 12%" cue is more honest when "top" means "of
+  // what you can see," not "of 500 unrelated rows you filtered away."
+  const parsedResume: ResumeForScoring | null = myResume?.parsed
+    ? {
+        skills: (myResume.parsed as any).skills ?? null,
+        currentTitle: (myResume.parsed as any).currentTitle ?? null,
+        summary: (myResume.parsed as any).summary ?? null,
+      }
+    : null;
+  const wMap: Map<string, { W: number; pct: number; matched: string[] }> = (() => {
+    const m = new Map<string, { W: number; pct: number; matched: string[] }>();
+    if (!parsedResume) return m;
+    const scored: Array<{ key: string; W: number; matched: string[] }> = [];
+    for (const j of featuredSorted) {
+      const s = computeWForJob(parsedResume, j);
+      if (!s) continue;
+      scored.push({ key: `${(j as any)._kind}-${(j as any).id}`, W: s.W, matched: s.matched });
+    }
+    if (scored.length === 0) return m;
+    const ranked = [...scored].sort((a, b) => b.W - a.W);
+    // Percentile as "you beat X% of visible postings" — rank 0 beats
+    // (N-1)/N of the field. Floor at 1% so the chip never reads
+    // "top 0%" (which test readers consistently misread as worst).
+    // The top card gets a "Best match" label rendered separately.
+    ranked.forEach((x, i) => {
+      const beats = ranked.length > 1 ? (ranked.length - 1 - i) / (ranked.length - 1) : 0;
+      const pct = Math.max(1, Math.round((1 - beats) * 100));
+      m.set(x.key, { W: x.W, pct, matched: x.matched });
+    });
+    return m;
+  })();
+  // Track the single best-match key so the card-row renderer can swap
+  // "top 1%" for the more confident "Best match" label.
+  const bestMatchKey: string | null = (() => {
+    if (!parsedResume) return null;
+    let bestKey: string | null = null;
+    let bestW = -1;
+    for (const [k, v] of wMap) {
+      if (v.W > bestW) { bestW = v.W; bestKey = k; }
+    }
+    return bestKey;
+  })();
+
+  // Final sort pass — applied AFTER the featured-partner hoist so the
+  // partner row keeps its position UNLESS the user explicitly picks
+  // pay or W sort (an explicit sort overrides the feature, by design).
+  const filtered = (() => {
+    if (sortBy === "pay") {
+      return [...featuredSorted].sort((a, b) => {
+        const av = salaryRankValue(a);
+        const bv = salaryRankValue(b);
+        // Nulls (zero) to the end — null pay means we genuinely don't know,
+        // not "this job pays $0", so it doesn't belong at the bottom of a
+        // numeric range comparison.
+        if (av === 0 && bv === 0) return 0;
+        if (av === 0) return 1;
+        if (bv === 0) return -1;
+        return bv - av;
+      });
+    }
+    if (sortBy === "w" && parsedResume) {
+      return [...featuredSorted].sort((a, b) => {
+        const av = wMap.get(`${(a as any)._kind}-${(a as any).id}`)?.W ?? -1;
+        const bv = wMap.get(`${(b as any)._kind}-${(b as any).id}`)?.W ?? -1;
+        return bv - av;
+      });
+    }
+    return featuredSorted;
   })();
 
   const SOURCE_META: Record<Source, { placeholder: string; hint: React.ReactNode }> = {
@@ -926,7 +1102,37 @@ function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) =>
             ))}
           </SelectContent>
         </Select>
+        {/* Sort selector — "default" is the fetched/featured order; "pay"
+            ranks by salaryRankValue desc; "w" ranks by Gilbert W against
+            the visitor's resume (shown only when a resume is on file). */}
+        <Select value={sortBy} onValueChange={(v) => setSortBy(v as typeof sortBy)}>
+          <SelectTrigger className="w-[200px]" title="Sort the board">
+            <SelectValue placeholder="Sort" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="default">Most recent</SelectItem>
+            <SelectItem value="pay">Highest pay</SelectItem>
+            {parsedResume && (
+              <SelectItem value="w">Best fit (W against my resume)</SelectItem>
+            )}
+          </SelectContent>
+        </Select>
       </div>
+
+      {/* No-resume callout — surfaces the W-score capability for visitors
+          who haven't uploaded yet. Suppressed once a resume is on file so
+          the row doesn't keep nagging returning candidates. */}
+      {!parsedResume && (
+        <div className="rounded-lg border border-dashed border-gold/40 bg-gold/[0.04] px-3 py-2 flex items-center gap-2 text-xs">
+          <Sparkles className="w-3.5 h-3.5 text-gold shrink-0" />
+          <span className="text-muted-foreground">
+            Upload a resume on the{" "}
+            <Link href="/match" className="text-gold hover:underline">match page</Link>
+            {" "}to see your <span className="font-mono text-gold">W = A/B</span> score on every card —
+            and sort the board by best fit.
+          </span>
+        </div>
+      )}
 
       {/* Clearance facet chips — buyer-language filter for the cleared /
           nuclear staffing buyer (D&Z, BHI, ManTech, CACI, CNS, BEA, HMIS).
@@ -1054,6 +1260,43 @@ function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) =>
               <div className="text-xs text-muted-foreground mt-0.5">
                 {[j.companyName, j.department, j.location, j.workType].filter(Boolean).join(" · ")}
               </div>
+              {/* Compensation + W-score chip row — only renders when at
+                  least one chip exists, so the card stays compact for the
+                  Greenhouse/Lever rows where neither is known. */}
+              {(() => {
+                const sal = formatSalary(j);
+                const w = wMap.get(`${j._kind}-${j.id}`);
+                if (!sal && !w) return null;
+                return (
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    {sal && (
+                      <span
+                        className="text-[10.5px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/30"
+                        title={`Reported salary range from ${String(j.source ?? "upstream").toUpperCase()}${j.salaryPeriod === "hour" ? " · hourly rate" : ""}`}
+                      >
+                        {sal}
+                      </span>
+                    )}
+                    {w && (() => {
+                      const key = `${j._kind}-${j.id}`;
+                      const isBest = key === bestMatchKey;
+                      return (
+                        <span
+                          className="text-[10.5px] font-mono px-1.5 py-0.5 rounded bg-gold/10 text-gold border border-gold/40"
+                          title={`Gilbert worthy-performance: W = A/B = ${w.W.toFixed(2)}. Matched tokens: ${w.matched.join(", ") || "(none)"}. ${isBest ? "Highest W among the " : "Ranked against the "}${filtered.length} currently-visible postings${isBest ? "." : ` — top ${w.pct}%.`}`}
+                        >
+                          W = {w.W.toFixed(2)}
+                          {filtered.length > 4 && (
+                            <span className="opacity-75">
+                              {" · "}{isBest ? "Best match" : `top ${w.pct}%`}
+                            </span>
+                          )}
+                        </span>
+                      );
+                    })()}
+                  </div>
+                );
+              })()}
               {/* Per-card apply error/feedback. Only renders when there's
                   something to say so the layout stays compact when idle. */}
               {j._kind === "own" && applyState[j.id]?.status === "error" && (

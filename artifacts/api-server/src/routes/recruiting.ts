@@ -297,12 +297,104 @@ router.post("/recruiting/jobs/:id/moderate", async (req, res) => {
 });
 
 // ── AGGREGATED JOBS (cached pulls from public board APIs) ────────────────────
+//
+// Salary projection: the `raw` jsonb column holds the upstream payload,
+// from which a few sources expose machine-readable salary ranges:
+//
+//   - Adzuna   → `raw.salary_min` / `raw.salary_max` (numeric, per-year USD
+//                 by default; `salary_is_predicted` flags Adzuna's own
+//                 imputation but we surface the value either way since
+//                 their model is calibrated to the local market).
+//   - USAJOBS  → `raw.MatchedObjectDescriptor.PositionRemuneration[0]`
+//                 with MinimumRange / MaximumRange / RateIntervalCode.
+//                 GS-grade postings use "Per Year"; wage-grade use "Per
+//                 Hour" — we map to {year,hour} for the UI to render /yr
+//                 vs /hr without re-parsing the code.
+//
+// Greenhouse / Lever / Workable / SmartRecruiters / Ashby / Workday /
+// BambooHR / Jooble rarely expose structured salary and we deliberately
+// don't string-scrape free-text (high false-positive rate around
+// "$50,000 contract value" etc). Those rows surface as "Salary not
+// disclosed" — which is itself a signal worth filtering on.
+//
+// All fields are nullable; the client renders a chip only when at least
+// one of {salaryMin, salaryMax} is non-null.
+function extractSalaryFromRaw(source: string, raw: any): {
+  salaryMin: number | null;
+  salaryMax: number | null;
+  salaryCurrency: string | null;
+  salaryPeriod: "year" | "hour" | null;
+} {
+  const empty = { salaryMin: null, salaryMax: null, salaryCurrency: null, salaryPeriod: null };
+  if (!raw || typeof raw !== "object") return empty;
+  try {
+    if (source === "adzuna") {
+      const min = Number(raw.salary_min);
+      const max = Number(raw.salary_max);
+      const hasMin = Number.isFinite(min) && min > 0;
+      const hasMax = Number.isFinite(max) && max > 0;
+      if (!hasMin && !hasMax) return empty;
+      // Currency truthfulness — the Adzuna board picker accepts country
+      // codes (gb/au/ca/…), so a UK pull returns GBP figures. Reading the
+      // payload's currency field (or falling back to the per-country
+      // domain in `redirect_url` when absent) prevents the UI from
+      // labeling a £45k salary as $45k.
+      const rawCurrency = String(raw.salary_currency ?? "").trim().toUpperCase();
+      let salaryCurrency: string;
+      if (/^[A-Z]{3}$/.test(rawCurrency)) {
+        salaryCurrency = rawCurrency;
+      } else {
+        const url = String(raw.redirect_url ?? raw.adref ?? "").toLowerCase();
+        const ccMatch = url.match(/api\.adzuna\.com\/v\d+\/api\/jobs\/([a-z]{2})\//);
+        const cc = ccMatch?.[1] ?? "us";
+        const CC_TO_CCY: Record<string, string> = {
+          us: "USD", gb: "GBP", au: "AUD", ca: "CAD", de: "EUR", fr: "EUR",
+          es: "EUR", it: "EUR", nl: "EUR", at: "EUR", be: "EUR", ch: "CHF",
+          pl: "PLN", in: "INR", sg: "SGD", nz: "NZD", za: "ZAR", br: "BRL",
+          mx: "MXN", ru: "RUB",
+        };
+        salaryCurrency = CC_TO_CCY[cc] ?? "USD";
+      }
+      return {
+        salaryMin: hasMin ? Math.round(min) : null,
+        salaryMax: hasMax ? Math.round(max) : null,
+        salaryCurrency,
+        salaryPeriod: "year",
+      };
+    }
+    if (source === "usajobs") {
+      const pr = raw?.MatchedObjectDescriptor?.PositionRemuneration;
+      const item = Array.isArray(pr) ? pr[0] : pr;
+      if (!item) return empty;
+      const min = Number(item.MinimumRange);
+      const max = Number(item.MaximumRange);
+      const hasMin = Number.isFinite(min) && min > 0;
+      const hasMax = Number.isFinite(max) && max > 0;
+      if (!hasMin && !hasMax) return empty;
+      const code = String(item.RateIntervalCode ?? item.Description ?? "").toLowerCase();
+      const salaryPeriod: "year" | "hour" | null =
+        /hour|hr/.test(code) ? "hour" : /annu|year|yr|pa/.test(code) ? "year" : null;
+      return {
+        salaryMin: hasMin ? Math.round(min) : null,
+        salaryMax: hasMax ? Math.round(max) : null,
+        salaryCurrency: "USD",
+        salaryPeriod,
+      };
+    }
+  } catch { /* fall through to empty */ }
+  return empty;
+}
+
 router.get("/recruiting/jobs/aggregated", async (_req, res) => {
   try {
     const rows = await db.select().from(recruitingAggregatedJobsTable)
       .orderBy(desc(recruitingAggregatedJobsTable.fetchedAt))
       .limit(500);
-    return res.json(rows);
+    const enriched = rows.map((r) => ({
+      ...r,
+      ...extractSalaryFromRaw(r.source, r.raw),
+    }));
+    return res.json(enriched);
   } catch (err: any) {
     return res.status(500).json({ error: safeErrorMessage(err, "list_failed") });
   }
