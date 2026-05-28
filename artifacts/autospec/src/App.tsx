@@ -32,6 +32,7 @@ import Api521Flare from "@/pages/api521-flare";
 import Isa106ProcAuto from "@/pages/isa106-proc-auto";
 import Iec6007914Install from "@/pages/iec60079-14-install";
 import EpaRmpScreening from "@/pages/epa-rmp-screening";
+import RoDesal from "@/pages/ro-desal";
 import Legal from "@/pages/legal";
 import About from "@/pages/about";
 
@@ -68,6 +69,7 @@ function Router() {
         <Route path="/isa106-proc-auto" component={Isa106ProcAuto} />
         <Route path="/iec60079-14-install" component={Iec6007914Install} />
         <Route path="/epa-rmp-screening" component={EpaRmpScreening} />
+        <Route path="/ro-desal" component={RoDesal} />
         <Route path="/legal" component={Legal} />
         <Route path="/about" component={About} />
         <Route component={NotFound} />

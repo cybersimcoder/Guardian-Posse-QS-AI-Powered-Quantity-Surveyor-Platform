@@ -205,6 +205,17 @@ export default function Home() {
           route: "/epa-rmp-screening"
         }
       ]
+    },
+    {
+      title: "WATER & DESALINATION",
+      tools: [
+        {
+          id: "ro-desal",
+          name: "RO Desalination Plant Sizer",
+          description: "Seawater · brackish · reuse — osmotic pressure, ERD-aware specific energy (kWh/m³), 8040 element count & LCOW ($/m³) per FilmTec / Voutchkov",
+          route: "/ro-desal"
+        }
+      ]
     }
   ];
 
