@@ -913,6 +913,9 @@ export default function Home() {
                   <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none mt-1" style={{ color: "#d4a843" }}>
                     A Verified AI Systems Product
                   </p>
+                  <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground mt-1 leading-tight">
+                    Guardian Posse Nuclear Cybersecurity &amp; Data Center Operations
+                  </p>
                 </div>
               </div>
             </div>
@@ -964,6 +967,65 @@ export default function Home() {
               >
                 <BookOpen className="w-4 h-4" /> Regulations
               </button>
+            </div>
+
+            {/* ── Sibling products — surfaced directly under the hero so visitors
+                see the broader Guardian Posse portfolio without scrolling past
+                the calculator stack. Two cards side-by-side on desktop, stacked
+                on mobile. Both intentionally link OUT of the kojie-tools
+                artifact (the Cyber site is external; AtomBeam is a separate
+                sibling artifact in the same workspace).                       */}
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-4 max-w-5xl mx-auto text-left">
+              {/* Guardian Posse Nuclear Cybersecurity — external sibling */}
+              <a
+                href="https://gpcybersecurity.com"
+                target="_blank" rel="noopener noreferrer"
+                className="group rounded-2xl border border-red-500/30 bg-gradient-to-br from-red-500/10 to-transparent p-5 hover:border-red-500/60 hover:bg-red-500/15 transition-all"
+              >
+                <div className="flex items-start gap-3 mb-3">
+                  <div className="p-2.5 rounded-xl bg-red-500/15 text-red-400 shrink-0">
+                    <Radiation className="w-5 h-5" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[10px] font-mono uppercase tracking-widest text-red-400/80 mb-0.5">Sibling product</div>
+                    <h3 className="text-base font-bold text-red-300 group-hover:text-red-200 transition-colors">
+                      Guardian Posse Nuclear Cybersecurity
+                    </h3>
+                  </div>
+                  <span className="text-red-400 text-sm shrink-0">↗</span>
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed mb-2">
+                  Plant digital asset protection for operators, EPCs, and DOE contractors — aligned to 10 CFR 73.54 and the full NRC critical-digital-asset regime.
+                </p>
+                <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/70">
+                  10 CFR 73.54 · NEI 08-09 · NRC RG 5.71 · DCS / SIS / PPS · CDA INVENTORY
+                </p>
+              </a>
+
+              {/* AtomBeam × Energration — sibling artifact in this monorepo */}
+              <a
+                href="/atombeam-grid/"
+                className="group rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-cyan-500/10 to-transparent p-5 hover:border-cyan-500/60 hover:bg-cyan-500/15 transition-all"
+              >
+                <div className="flex items-start gap-3 mb-3">
+                  <div className="p-2.5 rounded-xl bg-cyan-500/15 text-cyan-300 shrink-0">
+                    <Radio className="w-5 h-5" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[10px] font-mono uppercase tracking-widest text-cyan-400/80 mb-0.5">Sibling product</div>
+                    <h3 className="text-base font-bold text-cyan-200 group-hover:text-cyan-100 transition-colors">
+                      AtomBeam × Energration — Compact the Grid
+                    </h3>
+                  </div>
+                  <span className="text-cyan-300 text-sm shrink-0">→</span>
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed mb-2">
+                  Transmit 4× more grid telemetry on the same backhaul. AtomBeam silicon-grade ML data compaction, delivered into utility networks by Energration.
+                </p>
+                <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/70">
+                  GRID TELEMETRY · BACKHAUL · ML COMPACTION · UTILITY OT
+                </p>
+              </a>
             </div>
 
             {/* ── Live demo CTA — drops upcoming users straight into Guardian QS
@@ -1216,32 +1278,6 @@ export default function Home() {
                   ))}
                 </ToolRail>
               </div>
-            </div>
-
-            {/* Guardian Posse Nuclear Cybersecurity — external sibling product */}
-            <div className="rounded-2xl border border-red-500/25 bg-card bg-gradient-to-br from-red-500/10 to-transparent overflow-hidden transition-all duration-300">
-              <div className="px-5 sm:px-7 pt-6 pb-4 border-b border-red-500/10 flex flex-col sm:flex-row sm:items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-red-500/10 text-red-400 w-fit">
-                  <Radiation className="w-6 h-6" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-base sm:text-lg font-bold text-red-400">Guardian Posse Nuclear Cybersecurity</h3>
-                  <p className="text-xs text-muted-foreground font-mono mt-0.5">10 CFR 73.54 · NEI 08-09 · NRC RG 5.71 · DCS / SIS / PPS · SUPPLY-CHAIN · CDA INVENTORY</p>
-                </div>
-                <p className="text-sm text-muted-foreground max-w-sm sm:text-right hidden sm:block">
-                  Nuclear-sector cybersecurity for operators, EPCs, and DOE contractors — plant digital asset protection aligned to 10 CFR 73.54 and the full NRC critical-digital-asset regime.
-                </p>
-                <a
-                  href="https://gpcybersecurity.com"
-                  target="_blank" rel="noopener noreferrer"
-                  className="shrink-0 px-4 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm font-bold hover:bg-red-500/20 transition-colors whitespace-nowrap"
-                >
-                  GPCybersecurity.com ↗
-                </a>
-              </div>
-              <p className="text-sm text-muted-foreground px-5 pt-4 pb-5 sm:hidden leading-relaxed">
-                Nuclear-sector cybersecurity for operators, EPCs, and DOE contractors — plant digital asset protection aligned to 10 CFR 73.54 and the full NRC critical-digital-asset regime.
-              </p>
             </div>
 
           </div>
