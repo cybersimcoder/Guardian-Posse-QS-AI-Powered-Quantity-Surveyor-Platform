@@ -365,6 +365,17 @@ export default function Home() {
             <KojieLogo size="md" />
           </Link>
           <div className="flex items-center gap-4">
+            {/* Bundle link — surfaces the cross-sell page so demo visitors
+                find it without typing the URL. Mono-uppercase to read as
+                a navigational signpost, not another CTA. */}
+            <Link
+              href="/compliance-and-cleared-hiring"
+              className="hidden md:inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.18em] text-gold/85 hover:text-gold transition-colors"
+              title="CMMC compliance + cleared hiring on one MSA"
+            >
+              <Shield className="w-3 h-3" />
+              Bundle · CMMC + Hiring
+            </Link>
             <Link href="/auth" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               Sign in
             </Link>

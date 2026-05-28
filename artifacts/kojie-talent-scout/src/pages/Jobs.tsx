@@ -228,6 +228,17 @@ export default function Jobs() {
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/"><KojieLogo size="md" /></Link>
           <div className="flex items-center gap-4">
+            {/* Bundle link — same signpost as Home so the cross-sell page is
+                one click from the board. Hidden on narrow screens to keep
+                the signed-in row from wrapping. */}
+            <Link
+              href="/compliance-and-cleared-hiring"
+              className="hidden md:inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.18em] text-gold/85 hover:text-gold transition-colors"
+              title="CMMC compliance + cleared hiring on one MSA"
+            >
+              <Shield className="w-3 h-3" />
+              Bundle · CMMC + Hiring
+            </Link>
             {session ? (
               <>
                 <span className="hidden sm:inline text-xs font-mono text-muted-foreground" title={session.email}>
