@@ -165,12 +165,12 @@ function BemMatrix() {
 // ── Intelligent layer panel — the right side of the hero. ───────────────────
 function IntelligentLayerPanel() {
   // Cycle which term of the equation is "lit". Gives the math a heartbeat
-  // without changing its meaning.
+  // without changing its meaning. Three terms: W, A, B.
   const reduce = useReducedMotion();
   const [litTerm, setLitTerm] = useState(0);
   useEffect(() => {
     if (reduce) return;
-    const id = setInterval(() => setLitTerm((t) => (t + 1) % 5), 1200);
+    const id = setInterval(() => setLitTerm((t) => (t + 1) % 3), 1200);
     return () => clearInterval(id);
   }, [reduce]);
   const term = (idx: number, content: React.ReactNode) => (
@@ -202,22 +202,27 @@ function IntelligentLayerPanel() {
         </div>
       </div>
 
-      {/* Truth equation */}
+      {/* Worthy-performance kernel — Gilbert (1978), exact.
+          W, A, B are defined inline; the lit-term animation walks them in
+          order so each symbol gets a visual definition pass. Cohort-level
+          aggregation (Ω) is shown separately in TruthSequenceStrip below. */}
       <div className="px-5 pt-6 pb-5 border-b border-border/60">
         <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-3 inline-flex items-center gap-1.5">
           <Sigma className="w-3 h-3 text-gold" />
           flawless math · worthy-performance kernel
         </div>
-        <div className="text-2xl md:text-[1.85rem] font-display leading-tight tracking-tight">
+        <div className="text-3xl md:text-[2.1rem] font-display leading-tight tracking-tight">
           {term(0, <>W</>)} <span className="text-foreground/40">=</span>{" "}
-          {term(1, <>A</>)} <span className="text-foreground/40">÷</span>{" "}
+          {term(1, <>A</>)} <span className="text-foreground/40">/</span>{" "}
           {term(2, <>B</>)}
-          <span className="text-foreground/40"> · </span>
-          {term(3, <>Ω</>)} <span className="text-foreground/40">=</span>{" "}
-          {term(4, <>N · (Φ<sub className="text-[0.55em]">W</sub> · R · Ψ<sub className="text-[0.55em]">B</sub> · δ<sub className="text-[0.55em]">A</sub>)</>)}
         </div>
         <p className="text-[11px] font-mono text-muted-foreground/80 mt-3 leading-relaxed">
-          Accomplishments (A) over credits + minutes (B). Nothing enters the ledger that is not measurable.
+          <span className="text-foreground/95">W</span> &mdash; worthy performance ·{" "}
+          <span className="text-foreground/95">A</span> &mdash; accomplishments ($) ·{" "}
+          <span className="text-foreground/95">B</span> &mdash; behavior cost ($), <span className="text-foreground/95">B&nbsp;&gt;&nbsp;0</span>.
+          Both numerator and denominator are dollars on the same recruiter ledger,
+          so W is dimensionless &mdash; a pure value-per-cost ratio.
+          Gilbert, <em>Human Competence</em> (1978).
         </p>
       </div>
 
@@ -264,24 +269,62 @@ function TruthSequenceStrip() {
       />
       <div className="max-w-5xl mx-auto text-center relative z-10">
         <div className="text-[10px] font-mono uppercase tracking-[0.35em] text-gold/80 mb-4">
-          The Truth Sequence
+          The Truth Sequence — cohort aggregation
         </div>
-        <div className="font-display text-3xl md:text-5xl text-foreground leading-tight">
-          <span className="gold-text">Ω</span>{" "}
-          <span className="text-foreground/40">=</span>{" "}
-          N · (Φ<sub className="text-[0.5em] gold-text">W</sub> · R · Ψ<sub className="text-[0.5em] gold-text">B</sub> · δ<sub className="text-[0.5em] gold-text">A</sub>){" "}
-          <span className="text-foreground/40">=</span>{" "}
-          <span className="gold-text">1.0</span>
+        {/* Ω = (1/N) · Σᵢ (Φ_W · R · Ψ_B · δ_A)ᵢ
+            Each term is a *factor of the worthy-performance kernel W = A/B*,
+            evaluated per ledger entry i and averaged over N entries. Every
+            symbol is defined directly below — undefined symbols are not
+            "flawless math." */}
+        <div className="font-display text-3xl md:text-5xl text-foreground leading-tight inline-flex items-center justify-center gap-3 flex-wrap">
+          <span className="gold-text">Ω</span>
+          <span className="text-foreground/40">=</span>
+          <span className="inline-flex items-center text-[0.55em] mr-1" aria-hidden="true">
+            <span className="flex flex-col items-center leading-none">
+              <span className="block">1</span>
+              <span className="block border-t border-foreground/50 mt-0.5 pt-0.5">N</span>
+            </span>
+          </span>
+          <span className="text-foreground/70">·</span>
+          <span className="font-sans">Σ</span>
+          <sub className="text-[0.45em] -ml-1 text-muted-foreground">i=1..N</sub>
+          <span className="text-foreground/40">(</span>
+          <span>
+            Φ<sub className="text-[0.5em] gold-text">W</sub>
+            <span className="text-foreground/70 mx-1">·</span>
+            R
+            <span className="text-foreground/70 mx-1">·</span>
+            Ψ<sub className="text-[0.5em] gold-text">B</sub>
+            <span className="text-foreground/70 mx-1">·</span>
+            δ<sub className="text-[0.5em] gold-text">A</sub>
+          </span>
+          <span className="text-foreground/40">)</span>
+          <sub className="text-[0.45em] -ml-1 text-muted-foreground">i</sub>
         </div>
         <p className="mt-4 text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
-          Nothing enters that is not mathematics
+          Worthy performance, summed over the cohort and normalized by size
         </p>
-        <p className="mt-2 text-[11px] text-muted-foreground/70">
+        {/* Symbol legend — required so the equation is actually readable.
+            Each row defines one symbol with units. Dimensional check:
+              Φ_W [1] · R [1] · Ψ_B [1/$] · δ_A [$]  ⇒  per-entry product is dimensionless,
+              so (1/N) · Σ of dimensionless terms ⇒ Ω is dimensionless. ✓ */}
+        <div className="mt-5 max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1.5 text-left text-[11.5px] font-mono">
+          <div><span className="gold-text">Ω</span> &nbsp;cohort fitness · dimensionless</div>
+          <div><span className="gold-text">N</span> &nbsp;ledger entry count · integer, N ≥ 1</div>
+          <div><span className="gold-text">Φ<sub>W</sub></span> &nbsp;worthy-evidence weight, entry i · ∈ [0,1]</div>
+          <div><span className="gold-text">R</span> &nbsp;recency factor · exp decay, t½ = 12 mo, ∈ (0,1]</div>
+          <div><span className="gold-text">Ψ<sub>B</sub></span> &nbsp;behavior-cost reciprocal · 1 / B<sub>i</sub>, units 1/$</div>
+          <div><span className="gold-text">δ<sub>A</sub></span> &nbsp;accomplishment increment · A<sub>i</sub>, $ &nbsp;(B<sub>i</sub> &gt; 0)</div>
+        </div>
+        <p className="mt-5 text-[11px] text-muted-foreground/70 max-w-3xl mx-auto">
+          Ω is the recency-weighted, size-normalized aggregation of the
+          worthy-performance kernel <span className="text-foreground/90">W = A/B</span> across a candidate cohort.
+          Larger Ω &rarr; the cohort generates more accomplishment per unit behavior cost.
           Math vocabulary shared with{" "}
           <a href="https://sovereign144.com" target="_blank" rel="noreferrer" className="text-gold hover:underline">
             sovereign 144
           </a>
-          {" "}— our sister truth-algorithm property. Talent Scout binds Ω to a recruiter's actual A/B.
+          {" "}— our sister truth-algorithm property. Talent Scout binds Ω to a recruiter's actual A/B ledger.
         </p>
       </div>
     </section>
