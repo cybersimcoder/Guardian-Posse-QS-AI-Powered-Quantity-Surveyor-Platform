@@ -180,6 +180,30 @@ export async function applyMyResumeToOwnJob(
   });
 }
 
+// Recruiter inbox: every candidate application submitted to a posting
+// THIS owner created (source='own' only — aggregated ATS submissions
+// went to a third-party system, not into this inbox). One round-trip;
+// caller groups by jobId for the per-posting expand UI.
+export interface ReceivedApplication {
+  appId: number;
+  appStatus: "queued" | "emailed" | "failed";
+  appCreatedAt: string;
+  candidateName: string | null;
+  candidateEmail: string | null;
+  resumeFilename: string;
+  notes: string | null;
+  fitScore: number | null;
+  emailError: string | null;
+  jobId: number;
+  jobTitle: string;
+  jobLocation: string | null;
+  jobStatus: string | null;
+  jobModerationStatus: string | null;
+}
+export async function listReceivedApplications(): Promise<{ applications: ReceivedApplication[] }> {
+  return jsonFetch("recruiting/me/applications/received");
+}
+
 // Reverse-match: score the caller's stored primary resume against every
 // scout they can see. No DB writes, safe to call repeatedly. Returns
 // candidate snapshot + ranked matches (highest fit first).

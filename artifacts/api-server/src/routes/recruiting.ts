@@ -4575,6 +4575,76 @@ router.post("/recruiting/me/jobs/:jobId/apply-own", async (req, res) => {
   }
 });
 
+// GET /recruiting/me/applications/received — recruiter-side inbox.
+//
+// Returns every candidate application submitted to a posting THIS owner
+// created. Pairs with POST /me/jobs/:jobId/apply-own (which writes the
+// rows). Aggregated submissions (source != 'own') are intentionally
+// excluded — those went out to an external ATS, not into the owner's
+// inbox, so showing them here would be misleading.
+//
+// Authorization model: rows are filtered by joining
+// recruiting_job_applications.externalId (text holding the recruiting_jobs
+// row id when source='own') against recruiting_jobs.postedBy = ownerOf(req).
+// So even if a candidate's ownerKey is the same as the recruiter's owner
+// (e.g. a recruiter testing their own posting), each row only appears
+// for the recruiter who posted the job — not for the candidate side.
+//
+// We snapshot candidate name/email at submit time, so this stays
+// truthful even if the candidate later overwrites their stored resume.
+// The current job title/status/moderationStatus is joined LIVE from
+// recruiting_jobs so a closed-and-renamed posting still groups
+// correctly under its current title.
+router.get("/recruiting/me/applications/received", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+
+    // Single query — left join the application rows against the owner's
+    // jobs. We could pull jobs first and then apps, but that's two
+    // round-trips; a single join keeps the path warm and lets Postgres
+    // use the (owner_key,source,external_id) unique index for the
+    // applications side and the postedBy index for the jobs side.
+    const rows = await db
+      .select({
+        appId: recruitingJobApplicationsTable.id,
+        appStatus: recruitingJobApplicationsTable.status,
+        appCreatedAt: recruitingJobApplicationsTable.createdAt,
+        candidateName: recruitingJobApplicationsTable.candidateName,
+        candidateEmail: recruitingJobApplicationsTable.candidateEmail,
+        resumeFilename: recruitingJobApplicationsTable.resumeFilename,
+        notes: recruitingJobApplicationsTable.notes,
+        fitScore: recruitingJobApplicationsTable.fitScore,
+        emailError: recruitingJobApplicationsTable.emailError,
+        jobId: recruitingJobsTable.id,
+        jobTitle: recruitingJobsTable.title,
+        jobLocation: recruitingJobsTable.location,
+        jobStatus: recruitingJobsTable.status,
+        jobModerationStatus: recruitingJobsTable.moderationStatus,
+      })
+      .from(recruitingJobApplicationsTable)
+      .innerJoin(
+        recruitingJobsTable,
+        and(
+          eq(recruitingJobApplicationsTable.source, "own"),
+          // externalId is text, jobs.id is integer — cast both sides
+          // to text in the join condition so the planner doesn't try to
+          // coerce a text column to integer (which would fail for any
+          // non-numeric source data left over from other code paths).
+          sql`${recruitingJobApplicationsTable.externalId} = ${recruitingJobsTable.id}::text`,
+        ),
+      )
+      .where(eq(recruitingJobsTable.postedBy, owner))
+      .orderBy(sql`${recruitingJobApplicationsTable.createdAt} desc`)
+      .limit(500); // hard cap — UI groups by job, no one needs more
+
+    return res.json({ applications: rows });
+  } catch (err: any) {
+    console.error("[recruiting] /me/applications/received failed:", err?.message);
+    return res.status(500).json({ error: safeErrorMessage(err, "list_failed") });
+  }
+});
+
 // Local field sanitizer for endpoint bodies. Wraps sanitizeField from
 // the prompt-injection guard so route handlers don't import it directly
 // for one-line uses. Keeps the import surface here minimal.

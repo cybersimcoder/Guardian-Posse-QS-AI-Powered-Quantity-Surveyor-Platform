@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import {
   Briefcase, Search, RefreshCw, Plus, ExternalLink, ArrowRight, Shield,
   Sparkles, Upload, FileText, Loader2, CheckCircle2, Layers,
+  Inbox, ChevronDown, ChevronRight, Mail, AlertCircle,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { KojieLogo } from "@/components/Logo";
@@ -27,7 +28,9 @@ import {
 import {
   parsePostingFromText, parsePostingFromFile, listScoutsForPosting,
   getMyResume, uploadMyResume, applyMyResumeToOwnJob,
+  listReceivedApplications,
   type PostingProposal, type ScoutForPosting, type UserResume,
+  type ReceivedApplication,
 } from "@/lib/api";
 import { DISCIPLINES, findDiscipline, type DisciplineId } from "@/ontology";
 
@@ -991,10 +994,30 @@ function MyPostingsTab() {
   };
   const [form, setForm] = useState(initForm);
 
-  const reload = () => fetch(`${API_BASE}/api/recruiting/jobs?mine=1`, { headers: apiHeaders() })
-    .then((r) => r.json())
-    .then((d) => setJobs(Array.isArray(d) ? d : []))
-    .catch(() => {});
+  // Recruiter inbox: applications received on jobs I've posted, grouped
+  // by jobId for the per-card expand UI. One round-trip on mount + on
+  // every job-list reload (cheap; capped at 500 server-side and these
+  // owners aren't running Indeed-scale traffic). Failure is silent — an
+  // empty inbox shouldn't block the rest of the tab from working.
+  const [appsByJob, setAppsByJob] = useState<Record<number, ReceivedApplication[]>>({});
+  const [expandedJob, setExpandedJob] = useState<Record<number, boolean>>({});
+  const [selectedApp, setSelectedApp] = useState<ReceivedApplication | null>(null);
+
+  const reloadApps = () => listReceivedApplications()
+    .then(({ applications }) => {
+      const byJob: Record<number, ReceivedApplication[]> = {};
+      for (const a of applications) (byJob[a.jobId] ||= []).push(a);
+      setAppsByJob(byJob);
+    })
+    .catch(() => {}); // silent — recruiter sees zero counts, no scary banner
+
+  const reload = () => {
+    fetch(`${API_BASE}/api/recruiting/jobs?mine=1`, { headers: apiHeaders() })
+      .then((r) => r.json())
+      .then((d) => setJobs(Array.isArray(d) ? d : []))
+      .catch(() => {});
+    reloadApps();
+  };
   useEffect(() => { reload(); }, []);
 
   const submit = async () => {
@@ -1167,10 +1190,129 @@ function MyPostingsTab() {
                   {j.description.slice(0, 200)}{j.description.length > 200 ? "…" : ""}
                 </div>
               )}
+              {/* Inbox row — applications candidates submitted on this
+                  posting via /jobs board. Always rendered (even at zero)
+                  so recruiters know the feature exists; the count
+                  doubles as confirmation the apply pipeline works
+                  end-to-end. Clicking expands an inline list; clicking
+                  a candidate opens a snapshot dialog. */}
+              {(() => {
+                const list = appsByJob[j.id] ?? [];
+                const expanded = !!expandedJob[j.id];
+                const hasAny = list.length > 0;
+                return (
+                  <div className="mt-3 pt-3 border-t border-border/60">
+                    <button
+                      type="button"
+                      disabled={!hasAny}
+                      onClick={() => setExpandedJob((s) => ({ ...s, [j.id]: !s[j.id] }))}
+                      className={`w-full flex items-center justify-between text-[11.5px] ${hasAny ? "text-foreground hover:text-primary" : "text-muted-foreground/60 cursor-default"} transition-colors`}
+                      title={hasAny ? "Show candidates who applied to this posting" : "No applications yet — share the /jobs link with candidates"}
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <Inbox className="w-3 h-3" />
+                        {list.length === 0 ? "No applications yet" : `${list.length} application${list.length === 1 ? "" : "s"}`}
+                      </span>
+                      {hasAny && (expanded ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />)}
+                    </button>
+                    {expanded && hasAny && (
+                      <div className="mt-2 space-y-1">
+                        {list.map((a) => (
+                          <button
+                            key={a.appId}
+                            type="button"
+                            onClick={() => setSelectedApp(a)}
+                            className="w-full text-left rounded-md border border-border/70 bg-card/40 hover:border-primary/50 hover:bg-card/70 px-2.5 py-1.5 transition-colors"
+                          >
+                            <div className="flex items-baseline justify-between gap-2">
+                              <div className="text-xs font-medium truncate">
+                                {a.candidateName || a.candidateEmail || "(no name extracted)"}
+                              </div>
+                              <div className="shrink-0 text-[10px] text-muted-foreground">
+                                {new Date(a.appCreatedAt).toLocaleDateString()}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 mt-0.5 text-[10.5px] text-muted-foreground">
+                              {a.candidateEmail && <span className="inline-flex items-center gap-1 truncate"><Mail className="w-2.5 h-2.5 shrink-0" />{a.candidateEmail}</span>}
+                              <span className="inline-flex items-center gap-1 truncate"><FileText className="w-2.5 h-2.5 shrink-0" />{a.resumeFilename}</span>
+                              {a.appStatus === "emailed" && <span className="text-primary inline-flex items-center gap-1"><CheckCircle2 className="w-2.5 h-2.5" />emailed</span>}
+                              {a.appStatus === "queued" && <span className="text-gold">queued</span>}
+                              {a.appStatus === "failed" && <span className="text-destructive inline-flex items-center gap-1"><AlertCircle className="w-2.5 h-2.5" />email failed</span>}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
           );
         })}
       </div>
+
+      {/* Candidate snapshot dialog — read-only view of the data we
+          captured at submit time. No actions yet (advance to pipeline,
+          archive, etc.) — that's the next iteration. */}
+      <Dialog open={!!selectedApp} onOpenChange={(v) => { if (!v) setSelectedApp(null); }}>
+        <DialogContent className="max-w-lg">
+          {selectedApp && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <Inbox className="w-4 h-4" />
+                  {selectedApp.candidateName || selectedApp.candidateEmail || "Candidate application"}
+                </DialogTitle>
+                <DialogDescription>
+                  Applied to <span className="text-foreground">{selectedApp.jobTitle}</span>
+                  {selectedApp.jobLocation ? ` · ${selectedApp.jobLocation}` : ""}
+                  {" · "}{new Date(selectedApp.appCreatedAt).toLocaleString()}
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-2.5 text-sm">
+                <div className="grid grid-cols-[80px_1fr] gap-2 text-xs">
+                  <div className="text-muted-foreground">Name</div>
+                  <div>{selectedApp.candidateName || <span className="text-muted-foreground/60">(not extracted from resume)</span>}</div>
+                  <div className="text-muted-foreground">Email</div>
+                  <div>
+                    {selectedApp.candidateEmail ? (
+                      <a href={`mailto:${selectedApp.candidateEmail}?subject=${encodeURIComponent("Re: " + selectedApp.jobTitle)}`} className="text-primary hover:underline">
+                        {selectedApp.candidateEmail}
+                      </a>
+                    ) : <span className="text-muted-foreground/60">(not extracted)</span>}
+                  </div>
+                  <div className="text-muted-foreground">Resume</div>
+                  <div>{selectedApp.resumeFilename}</div>
+                  {selectedApp.fitScore != null && (
+                    <>
+                      <div className="text-muted-foreground">Fit</div>
+                      <div>{selectedApp.fitScore}%</div>
+                    </>
+                  )}
+                  <div className="text-muted-foreground">Status</div>
+                  <div className="capitalize">{selectedApp.appStatus}</div>
+                </div>
+                {selectedApp.notes && (
+                  <div>
+                    <div className="text-xs text-muted-foreground mb-1">Candidate note</div>
+                    <div className="text-xs rounded-md border border-border bg-muted/40 p-2 whitespace-pre-wrap">{selectedApp.notes}</div>
+                  </div>
+                )}
+                {selectedApp.appStatus === "failed" && selectedApp.emailError && (
+                  <div className="text-xs rounded-md border border-destructive/40 bg-destructive/10 text-destructive p-2">
+                    Email delivery failed: {selectedApp.emailError}
+                  </div>
+                )}
+                {selectedApp.appStatus === "emailed" && (
+                  <div className="text-[11px] text-muted-foreground">
+                    A submission email was sent to your recruiter inbox with the full resume context.
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
