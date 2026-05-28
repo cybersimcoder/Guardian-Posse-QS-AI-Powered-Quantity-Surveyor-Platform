@@ -1578,16 +1578,108 @@ router.get("/recruiting/hunter/quota", async (req, res) => {
   }
 });
 
+// ── Name normalization for Hunter <-> Apollo matching ────────────────────────
+// Apollo Search obfuscates last names but returns full first names. Hunter
+// domain-search returns first_name verbatim from email signatures, so a
+// first-name match is the only join key. Two real-world failure modes:
+//   - Apollo "Mike" vs Hunter "Michael" (or vice versa) -> miss
+//   - Apollo "José" vs Hunter "Jose" -> miss (different code points)
+// We fold diacritics, lowercase, and expand a small bidirectional nickname
+// map. ~50 entries covers the long tail of US/EU technical names; we keep
+// it conservative to avoid false positives (e.g. "Chris" <-> "Christine").
+const NICKNAME_GROUPS: string[][] = [
+  ["alexander", "alex", "alec", "xander"],
+  ["andrew", "andy", "drew"],
+  ["anthony", "tony"],
+  ["benjamin", "ben", "benji"],
+  ["bradley", "brad"],
+  ["catherine", "cathy", "kate", "katie"],
+  ["charles", "charlie", "chuck", "chas"],
+  ["christopher", "chris", "topher"],
+  ["daniel", "dan", "danny"],
+  ["david", "dave", "davey"],
+  ["donald", "don", "donny"],
+  ["edward", "ed", "eddie", "ted", "ned"],
+  ["elizabeth", "liz", "beth", "eliza", "lizzie", "betty"],
+  ["frederick", "fred", "freddie"],
+  ["gabriel", "gabe"],
+  ["gregory", "greg"],
+  ["henry", "hank", "harry"],
+  ["james", "jim", "jimmy", "jamie"],
+  ["jeffrey", "jeff"],
+  ["jennifer", "jen", "jenny"],
+  ["jonathan", "jon", "john", "johnny"],
+  ["joseph", "joe", "joey"],
+  ["joshua", "josh"],
+  ["kenneth", "ken", "kenny"],
+  ["lawrence", "larry", "lance"],
+  ["leonard", "leo", "lenny"],
+  ["margaret", "maggie", "meg", "peggy"],
+  ["matthew", "matt", "matty"],
+  ["michael", "mike", "mikey"],
+  ["nathaniel", "nate", "nat"],
+  ["nicholas", "nick", "nico"],
+  ["patricia", "pat", "patty", "tricia"],
+  ["patrick", "pat"],
+  ["peter", "pete"],
+  ["philip", "phil"],
+  ["rebecca", "becca", "becky"],
+  ["richard", "rick", "rich", "dick", "ricky"],
+  ["robert", "rob", "bob", "bobby", "robbie"],
+  ["ronald", "ron", "ronnie"],
+  ["samuel", "sam", "sammy"],
+  ["stephen", "steven", "steve"],
+  ["susan", "sue", "susie"],
+  ["thomas", "tom", "tommy"],
+  ["timothy", "tim", "timmy"],
+  ["william", "will", "bill", "billy", "willie"],
+  ["zachary", "zach", "zack"],
+];
+// A name can belong to multiple groups (e.g. "pat" is in both patrick and
+// patricia). Storing per-name as a *union* of every group it appears in
+// keeps matching symmetric: looking up "pat" or "patricia" both yield the
+// same superset. The alternative — letting the last group win — produced
+// asymmetric false negatives where Apollo-side "Pat" would never match
+// Hunter-side "Patricia" even though the reverse would match.
+const NICKNAME_MAP = new Map<string, Set<string>>();
+for (const group of NICKNAME_GROUPS) {
+  for (const name of group) {
+    const existing = NICKNAME_MAP.get(name);
+    if (existing) {
+      for (const peer of group) existing.add(peer);
+    } else {
+      NICKNAME_MAP.set(name, new Set(group));
+    }
+  }
+}
+function foldName(s: string): string {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+function nameVariants(s: string): Set<string> {
+  const folded = foldName(s);
+  if (!folded) return new Set();
+  return NICKNAME_MAP.get(folded) ?? new Set([folded]);
+}
+function nameMatches(a: string, b: string): boolean {
+  const av = nameVariants(a);
+  if (av.size === 0) return false;
+  return av.has(foldName(b));
+}
+
 // Bulk reveal endpoint for obfuscated Apollo Search results.
 //
 // Honest design note: Hunter's email-finder *requires* last_name (we verified
 // the 400 directly), and Apollo Search obfuscates last names. So per-person
 // enrichment is impossible from Search output alone. Instead we group requested
-// people by company domain, fire ONE Hunter domain-search per unique domain
+// people by company domain, fire Hunter domain-search per unique domain
 // (returning every published email at that company), and match the requested
-// firstName against the returned roster client-side. This costs 1 Hunter
-// search per company (not per person) and reveals as many people as Hunter
-// has indexed for that company.
+// firstName against the returned roster server-side using nickname-aware
+// matching. We paginate up to 3 pages (30 emails) per company only when at
+// least one requested name is still unmatched AND Hunter says more results
+// exist. Cost: 1-3 Hunter credits per company, billed per page actually used.
+const HUNTER_DOMAIN_PAGE_SIZE = 10;
+const HUNTER_DOMAIN_MAX_PAGES = 3;
+
 router.post("/recruiting/contacts/bulk-reveal", async (req, res) => {
   if (!requireKey(HUNTER_KEY, "hunter", res)) return;
   const owner = ownerOf(req);
@@ -1602,64 +1694,152 @@ router.post("/recruiting/contacts/bulk-reveal", async (req, res) => {
 
   // Group inputs by domain so we only hit Hunter once per company.
   const byDomain = new Map<string, { firstName: string; idx: number }[]>();
+  const droppedIdx: number[] = [];
   people.forEach((p: any, idx: number) => {
     const domain = String(p.companyDomain || p.domain || "").trim().toLowerCase();
     const firstName = String(p.firstName || "").trim();
-    if (!domain || !firstName) return;
+    if (!domain || !firstName) { droppedIdx.push(idx); return; }
     if (!byDomain.has(domain)) byDomain.set(domain, []);
     byDomain.get(domain)!.push({ firstName, idx });
   });
 
-  // Pre-check quota for the WORST case: one Hunter credit per unique domain.
-  // We charge per-domain after each successful call so a partial 429 still
-  // gives the user back whatever credits weren't actually spent.
+  // Pre-check quota for the BEST case (one credit per domain). Pages 2-3 are
+  // best-effort: we check remaining quota before each extra page and skip it
+  // gracefully if the user is out. This avoids hard-rejecting batches that
+  // could still be useful at single-page depth.
   try { await ensureCanCharge(owner, byDomain.size); }
   catch (e) { if (respondIfQuotaExceeded(res, e)) return; throw e; }
 
   const matches: Record<number, any> = {};
-  const domainStats: { domain: string; ok: boolean; emailsFound: number; matched: number; error?: string }[] = [];
+  type RowReason =
+    | "no_domain_or_first_name"
+    | "domain_search_failed"
+    | "no_emails_at_domain"
+    | "first_name_not_in_roster"
+    | "matched";
+  const rowReasons: Record<number, RowReason> = {};
+  for (const idx of droppedIdx) rowReasons[idx] = "no_domain_or_first_name";
+
+  type DomainStat = {
+    domain: string;
+    ok: boolean;
+    emailsFound: number;
+    matched: number;
+    pagesFetched: number;
+    rosterTotal: number | null;
+    unmatchedFirstNames: string[];
+    error?: string;
+  };
+  const domainStats: DomainStat[] = [];
 
   for (const [domain, requested] of byDomain) {
-    // Hunter caps domain-search at 10 results per call on the current plan
-    // (verified — limit=25 returns 400 "search results are limited to 10").
-    // For deeper coverage the user pivots to the standalone hunter-domain
-    // mode where they can re-run with a custom limit.
-    const params = new URLSearchParams({ domain, api_key: HUNTER_KEY!, limit: "10" });
-    try {
-      const r = await fetchWithRetry(`https://api.hunter.io/v2/domain-search?${params}`, {}, "hunter/domain-search/bulk");
-      if (!r.ok) {
-        domainStats.push({ domain, ok: false, emailsFound: 0, matched: 0, error: `hunter_http_${r.status}` });
-        continue;
-      }
-      const j: any = await r.json();
-      const emails: any[] = j.data?.emails || [];
-      let matched = 0;
-      for (const req of requested) {
-        const target = req.firstName.toLowerCase();
-        const hit = emails.find((e) => String(e.first_name || "").toLowerCase() === target);
-        if (hit) {
-          matched++;
-          matches[req.idx] = {
-            fullName: [hit.first_name, hit.last_name].filter(Boolean).join(" "),
-            firstName: hit.first_name,
-            lastName: hit.last_name,
-            email: hit.value,
-            emailConfidence: hit.confidence,
-            title: hit.position,
-            linkedinUrl: hit.linkedin,
-            companyName: j.data?.organization,
-            companyDomain: domain,
-          };
-        }
-      }
-      domainStats.push({ domain, ok: true, emailsFound: emails.length, matched });
-      // Charge exactly one credit per *successful* domain-search. Partial
-      // batches don't burn the full pre-check estimate this way.
-      await chargeCredits(owner, 1);
-    } catch {
-      console.error("[recruiting] hunter bulk-reveal failed for", domain);
-      domainStats.push({ domain, ok: false, emailsFound: 0, matched: 0, error: "hunter_request_failed" });
+    const unresolved = new Map<string, number[]>(); // foldedKey -> list of idx
+    for (const r of requested) {
+      const key = foldName(r.firstName);
+      if (!unresolved.has(key)) unresolved.set(key, []);
+      unresolved.get(key)!.push(r.idx);
     }
+    const originalNameByKey = new Map<string, string>();
+    for (const r of requested) originalNameByKey.set(foldName(r.firstName), r.firstName);
+
+    let pagesFetched = 0;
+    let emailsSeen = 0;
+    let matchedHere = 0;
+    let rosterTotal: number | null = null;
+    let companyName: string | undefined;
+    let pageError: string | undefined;
+    let domainOk = true;
+
+    for (let page = 0; page < HUNTER_DOMAIN_MAX_PAGES; page++) {
+      if (unresolved.size === 0) break; // all names matched — stop paying
+      if (page > 0) {
+        // Best-effort pagination: skip if quota is gone.
+        try { await ensureCanCharge(owner, 1); } catch { break; }
+        if (rosterTotal !== null && emailsSeen >= rosterTotal) break;
+      }
+      const offset = page * HUNTER_DOMAIN_PAGE_SIZE;
+      const params = new URLSearchParams({
+        domain,
+        api_key: HUNTER_KEY!,
+        limit: String(HUNTER_DOMAIN_PAGE_SIZE),
+        offset: String(offset),
+        type: "personal", // Skip info@/sales@/etc — they have no first_name.
+      });
+      let r: globalThis.Response;
+      try {
+        r = await fetchWithRetry(`https://api.hunter.io/v2/domain-search?${params}`, {}, "hunter/domain-search/bulk");
+      } catch {
+        console.error("[recruiting] hunter bulk-reveal request failed for", domain, "page", page);
+        if (page === 0) { domainOk = false; pageError = "hunter_request_failed"; }
+        break;
+      }
+      if (!r.ok) {
+        if (page === 0) { domainOk = false; pageError = `hunter_http_${r.status}`; }
+        break;
+      }
+      pagesFetched++;
+      await chargeCredits(owner, 1);
+      const j: any = await r.json();
+      if (!companyName && j.data?.organization) companyName = j.data.organization;
+      if (rosterTotal === null && typeof j.meta?.results === "number") rosterTotal = j.meta.results;
+      const emails: any[] = j.data?.emails || [];
+      emailsSeen += emails.length;
+      for (const e of emails) {
+        const hitName = String(e.first_name || "");
+        if (!hitName) continue;
+        for (const [key, idxs] of unresolved) {
+          if (nameMatches(key, hitName)) {
+            for (const idx of idxs) {
+              matches[idx] = {
+                fullName: [e.first_name, e.last_name].filter(Boolean).join(" "),
+                firstName: e.first_name,
+                lastName: e.last_name,
+                email: e.value,
+                emailConfidence: e.confidence,
+                title: e.position,
+                linkedinUrl: e.linkedin,
+                companyName: j.data?.organization,
+                companyDomain: domain,
+              };
+              rowReasons[idx] = "matched";
+              matchedHere++;
+            }
+            unresolved.delete(key);
+            break;
+          }
+        }
+        if (unresolved.size === 0) break;
+      }
+      if (emails.length < HUNTER_DOMAIN_PAGE_SIZE) break; // no more pages
+    }
+
+    // Anything still unresolved gets a row-level reason for the UI. The
+    // priority is: Hunter request blew up (domain_search_failed) > Hunter
+    // returned an empty roster (no_emails_at_domain) > Hunter returned a
+    // roster but no first-name match (first_name_not_in_roster). Without
+    // this domainOk check, a Hunter outage would show as "no emails at
+    // domain" — misleading the user into deleting valid contacts.
+    const unmatchedFirstNames: string[] = [];
+    for (const [key, idxs] of unresolved) {
+      const reason: RowReason = !domainOk
+        ? "domain_search_failed"
+        : emailsSeen === 0
+          ? "no_emails_at_domain"
+          : "first_name_not_in_roster";
+      for (const idx of idxs) rowReasons[idx] = reason;
+      unmatchedFirstNames.push(originalNameByKey.get(key) ?? key);
+    }
+
+    domainStats.push({
+      domain,
+      ok: domainOk,
+      emailsFound: emailsSeen,
+      matched: matchedHere,
+      pagesFetched,
+      rosterTotal,
+      unmatchedFirstNames,
+      error: pageError,
+    });
   }
 
   const matchedCount = Object.keys(matches).length;
@@ -1667,11 +1847,14 @@ router.post("/recruiting/contacts/bulk-reveal", async (req, res) => {
   res.setHeader("X-Hunter-Credits-Remaining", String(quota.unlimited ? -1 : quota.remaining));
   return res.json({
     matches,
+    rowReasons,
     summary: {
       total: people.length,
       matched: matchedCount,
       unmatched: people.length - matchedCount,
-      hunterCalls: byDomain.size,
+      hunterCalls: domainStats.reduce((sum, s) => sum + s.pagesFetched, 0),
+      domainsSearched: byDomain.size,
+      droppedNoDomainOrName: droppedIdx.length,
     },
     domainStats,
     quota,

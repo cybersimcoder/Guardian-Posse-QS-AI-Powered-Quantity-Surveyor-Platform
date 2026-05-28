@@ -41,6 +41,16 @@ function LeadFinder() {
   const [error, setError] = useState<string | null>(null);
   const [bulkLoading, setBulkLoading] = useState(false);
   const [bulkSummary, setBulkSummary] = useState<string | null>(null);
+  // Per-row diagnostic from the most recent bulk-reveal. Lets the UI tell
+  // the user exactly why a row stayed obfuscated (Hunter has no emails at
+  // domain X, or has emails but none with first name Y) so they can decide
+  // whether to keep, retry, or drop it — instead of culling blind.
+  const [rowReasons, setRowReasons] = useState<Record<number, string>>({});
+  const [domainStats, setDomainStats] = useState<Array<{
+    domain: string; ok: boolean; emailsFound: number; matched: number;
+    pagesFetched: number; rosterTotal: number | null;
+    unmatchedFirstNames: string[]; error?: string;
+  }>>([]);
   const [savedSearches, setSavedSearches] = useState<SavedSearch[]>([]);
   const [bridgeBanner, setBridgeBanner] = useState<LeadFinderPrefill | null>(null);
 
@@ -187,6 +197,7 @@ function LeadFinder() {
     const uniqueDomains = new Set(obfuscatedRows.map(({ p }) => (p.companyDomain || domain || "").toLowerCase()).filter(Boolean));
     if (!confirm(`Run Hunter domain-search on ${uniqueDomains.size} compan${uniqueDomains.size === 1 ? "y" : "ies"} to try to match ${obfuscatedRows.length} obfuscated row${obfuscatedRows.length === 1 ? "" : "s"} by first name? This uses ${uniqueDomains.size} Hunter search${uniqueDomains.size === 1 ? "" : "es"} from your monthly quota.`)) return;
     setBulkLoading(true); setError(null); setBulkSummary(null);
+    setRowReasons({}); setDomainStats([]);
     try {
       const inputPeople = obfuscatedRows.map(({ p, idx }) => ({
         firstName: p.firstName,
@@ -210,11 +221,23 @@ function LeadFinder() {
         const original = inputPeople[Number(sentIdx)];
         if (original) matchesByOriginalIdx.set(original._idx, person);
       });
+      // Server returns rowReasons keyed by the index we *sent* it. Remap to
+      // the original result index so we can attach a hint to each card.
+      const reasonsByOriginalIdx: Record<number, string> = {};
+      Object.entries(j.rowReasons || {}).forEach(([sentIdx, reason]) => {
+        const original = inputPeople[Number(sentIdx)];
+        if (original && typeof reason === "string") reasonsByOriginalIdx[original._idx] = reason;
+      });
+      setRowReasons(reasonsByOriginalIdx);
+      setDomainStats(Array.isArray(j.domainStats) ? j.domainStats : []);
       setResults(results.map((p: any, i: number) => {
         const revealed = matchesByOriginalIdx.get(i);
         return revealed ? { ...revealed, _revealed: true } : p;
       }));
-      setBulkSummary(`Hunter resolved ${j.summary.matched} of ${j.summary.total} from ${j.summary.hunterCalls} domain search${j.summary.hunterCalls === 1 ? "" : "es"}.`);
+      const s = j.summary || {};
+      const callsLabel = s.hunterCalls === 1 ? "1 Hunter call" : `${s.hunterCalls} Hunter calls`;
+      const domainsLabel = s.domainsSearched === 1 ? "1 company" : `${s.domainsSearched} companies`;
+      setBulkSummary(`Hunter resolved ${s.matched} of ${s.total} — across ${domainsLabel} (${callsLabel}). Unmatched rows now show why below; keep them and try LinkedIn search before deleting.`);
     } catch (e: any) { setError(e.message); }
     finally { setBulkLoading(false); }
   };
@@ -473,6 +496,30 @@ function LeadFinder() {
                       {p.hasLocation     && <span style={{ color: muted, background: "#ffffff08", border: `1px solid ${border}`, padding: "2px 6px", borderRadius: 4 }}>📍 location available</span>}
                     </div>
                   )}
+                  {/* Per-row Hunter diagnostic: only shown for obfuscated rows
+                      the most recent bulk-reveal couldn't resolve. Replaces
+                      the prior silent drop that led the user to delete 60+
+                      contacts they shouldn't have. */}
+                  {obfuscated && rowReasons[i] && rowReasons[i] !== "matched" && (() => {
+                    const reason = rowReasons[i];
+                    const dom = String(p.companyDomain || domain || "").toLowerCase();
+                    const stat = domainStats.find((s) => s.domain === dom);
+                    const text = reason === "no_emails_at_domain"
+                      ? `Hunter has no indexed emails for ${dom || "this company"}. Try the LinkedIn search above, or use Apollo · match person if you have first + last.`
+                      : reason === "first_name_not_in_roster"
+                        ? `Hunter found ${stat?.emailsFound ?? "some"} emails at ${dom || "this company"}${stat?.pagesFetched ? ` (${stat.pagesFetched} page${stat.pagesFetched === 1 ? "" : "s"})` : ""} but none named “${p.firstName}”. They may not have a published address, or use a personal-domain alias.`
+                        : reason === "domain_search_failed"
+                          ? `Hunter request failed for ${dom || "this company"}${stat?.error ? ` (${stat.error})` : ""}. Safe to retry later — your quota wasn't charged.`
+                          : reason === "no_domain_or_first_name"
+                            ? `Apollo didn't return a company domain for this row, so Hunter can't be queried.`
+                            : null;
+                    if (!text) return null;
+                    return (
+                      <div style={{ marginTop: 6, padding: "6px 8px", borderRadius: 6, background: "#d4a84310", border: "1px solid #d4a84333", color: muted, fontSize: 10.5, lineHeight: 1.35 }}>
+                        <span style={{ color: gold, fontWeight: 600, marginRight: 6 }}>Hunter:</span>{text}
+                      </div>
+                    );
+                  })()}
                 </div>
                 <div style={{ display: "flex", gap: 6, flex: "0 0 auto", flexWrap: "wrap", justifyContent: "flex-end" }}>
                   {!obfuscated ? (
