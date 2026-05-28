@@ -261,3 +261,77 @@ export function briefToApolloQuery(input: {
     },
   };
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Signal-weighted scoring boost.
+//
+//  scoreCandidate() in scoutScoring.ts does flat tag-overlap with learned
+//  per-tag weights. That's good for the tag vocabulary the scout has been
+//  trained on, but it can't distinguish "Senior Radiation Control Technician
+//  at Sandia National Laboratories" from a generic profile that happens to
+//  share the same nuclear keywords. Once the structured Apollo query gave us
+//  back the same three signals it filtered on (title, organization,
+//  seniority), it would be wasteful not to use them at ranking time too.
+//
+//  This is a *boost*, not a replacement — it adds on top of scoreCandidate()
+//  so the learned weights still drive most of the ranking. The boost is
+//  capped at +4.5 (max one hit per signal type) and gracefully returns 0
+//  for SerpAPI-sourced candidates that lack these fields.
+//
+//  Weights (additive):
+//    • title variant hit          +2.0   (curated alias list — high precision)
+//    • vertical org-keyword hit   +1.5   (e.g. "nuclear" in company name)
+//    • detected seniority match   +1.0   (Senior/Lead language alignment)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const SIGNAL_BOOST_TITLE_HIT     = 2.0;
+const SIGNAL_BOOST_ORG_HIT       = 1.5;
+const SIGNAL_BOOST_SENIORITY_HIT = 1.0;
+
+export function scoreApolloSignals(
+  candidate: {
+    title?: string | null;
+    organization?: { name?: string | null } | null;
+    seniority?: string | null;
+  },
+  query: ApolloStructuredQuery,
+): { boost: number; matches: string[] } {
+  const matches: string[] = [];
+  let boost = 0;
+
+  if (query.person_titles?.length && candidate.title) {
+    const cTitle = candidate.title.toLowerCase();
+    for (const variant of query.person_titles) {
+      const v = variant.toLowerCase();
+      // Substring match either direction — Apollo's title filter is fuzzy
+      // and the variant list is curated, so a one-sided contains is the
+      // honest semantic. Stops at first hit (can't double-count one title).
+      if (cTitle.includes(v) || v.includes(cTitle)) {
+        boost += SIGNAL_BOOST_TITLE_HIT;
+        matches.push(`title:${variant}`);
+        break;
+      }
+    }
+  }
+
+  const orgName = candidate.organization?.name;
+  if (query.q_organization_keyword_tags?.length && orgName) {
+    const cOrg = orgName.toLowerCase();
+    for (const kw of query.q_organization_keyword_tags) {
+      if (cOrg.includes(kw.toLowerCase())) {
+        boost += SIGNAL_BOOST_ORG_HIT;
+        matches.push(`org:${kw}`);
+        break;
+      }
+    }
+  }
+
+  if (query.person_seniorities?.length && candidate.seniority) {
+    if (query.person_seniorities.includes(candidate.seniority)) {
+      boost += SIGNAL_BOOST_SENIORITY_HIT;
+      matches.push(`seniority:${candidate.seniority}`);
+    }
+  }
+
+  return { boost: Math.round(boost * 100) / 100, matches };
+}

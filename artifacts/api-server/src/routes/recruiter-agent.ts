@@ -39,6 +39,7 @@ import {
   applyCellFeedback,
   type FeedbackSignal,
 } from "../services/scoutScoring.js";
+import { briefToApolloQuery, scoreApolloSignals, type ApolloStructuredQuery } from "../services/apolloQueryBuilder.js";
 import { auditLogsTable } from "@workspace/db";
 import { evaluateMustGate, computeDesiredPreview } from "../services/selectionScoring.js";
 import { triageReply, INTENT_LABELS, type IntentLabel } from "../services/llmReplyTriage.js";
@@ -1017,6 +1018,25 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
   // the full rationale on why each rung exists.
   const apolloLadder = buildApolloKeywordLadder(seqTagsForQuery, seq.roleTitle);
 
+  // Structured query: title-variant map + DOE-site→state mapping + vertical
+  // org-keyword tagging. Smoke-tested 2026-05 on the Lead-RCT scout (id=6):
+  // structured returned 10/10 perfectly-relevant Senior RCTs at Sandia,
+  // ORNL, INL, Bartlett Nuclear, Southern Ohio Cleanup, UT-Battelle —
+  // while the legacy keyword ladder returned 0. Structured runs FIRST;
+  // the keyword ladder remains as a defense-in-depth fallback for scouts
+  // whose role title doesn't match the curated TITLE_VARIANT_MAP (the
+  // builder degrades to its own q_keywords fallback in that case, so the
+  // structured path is a strict superset, but we keep the ladder for
+  // belt-and-suspenders during the cutover).
+  const structured = briefToApolloQuery({
+    roleTitle:    seq.roleTitle,
+    brief:        seq.brief ?? "",
+    requirements: seq.requirements ?? null,
+    tags:         seqTagsForQuery,
+    vertical:     seq.vertical ?? null,
+    perPage:      APOLLO_PER_PAGE_CAP,
+  });
+
   let apolloJson: any = null;
   let people: any[] = [];
   let sourceTag: "apollo" | "serpapi" = "apollo";
@@ -1030,50 +1050,102 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
   // below for how this is surfaced.
   let apolloNetworkErrored = false;
   const ladderTrace: Array<{ kw: string; hits: number }> = [];
+  // Which Apollo strategy actually produced the results, for audit:
+  //   "structured" — new title/seniority/location/org-keyword payload
+  //   "ladder"     — legacy q_keywords fallback rung that fired
+  //   null         — neither produced people (Apollo error or SerpAPI fallback)
+  let apolloStrategy: "structured" | "ladder" | null = null;
 
-  for (const kw of apolloLadder) {
-    const body = { q_keywords: kw, page: 1, per_page: APOLLO_PER_PAGE_CAP };
-    try {
-      // Apollo deprecated `/v1/mixed_people/search` for API callers in 2025
-      // and replaced it with the new endpoint `/v1/mixed_people/api_search`.
-      // The *endpoint name* changed (not the path prefix). The old path
-      // returns HTTP 422 even with a valid X-Api-Key in the header.
-      // See https://docs.apollo.io/reference/people-api-search.
-      const r = await fetch("https://api.apollo.io/v1/mixed_people/api_search", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Cache-Control": "no-cache",
-          "X-Api-Key": apiKey,
-        },
-        body: JSON.stringify(body),
-      });
-      if (!r.ok) {
-        const text = await r.text().catch(() => "");
-        // Upstream auth/quota errors are fatal for the whole ladder — no
-        // point retrying with a narrower query if the API key is bad.
-        lastApolloError = `Apollo HTTP ${r.status}: ${text.slice(0, 500)}`;
+  // Attempt 1: structured query. One request, no per-rung loop.
+  try {
+    const r = await fetch("https://api.apollo.io/v1/mixed_people/api_search", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-cache",
+        "X-Api-Key": apiKey,
+      },
+      body: JSON.stringify(structured.query),
+    });
+    if (!r.ok) {
+      const text = await r.text().catch(() => "");
+      lastApolloError = `Apollo HTTP ${r.status}: ${text.slice(0, 500)}`;
+      // Only auth/quota statuses are fatal for the whole run — those will
+      // recur identically on the ladder fallback and on every retry, so
+      // failing fast is the honest behaviour. Payload-validation errors
+      // (400/422) and transient server errors (5xx) on the *structured*
+      // payload should fall through to the legacy keyword ladder; the
+      // ladder uses a different (simpler) body shape and may succeed
+      // where structured tripped a validator. Architect-flagged 2026-05.
+      const fatal = r.status === 401 || r.status === 403 || r.status === 429;
+      if (fatal) {
         lastApolloHttpStatus = r.status;
-        audit({ action: "run.search-apollo.upstream_error", actor: actor(req), status: "fail", sequenceId: seq.id, runId, httpStatus: r.status, kw });
-        break;
+        audit({ action: "run.search-apollo.upstream_error", actor: actor(req), status: "fail", sequenceId: seq.id, runId, httpStatus: r.status, kw: "[structured]" });
+      } else {
+        audit({ action: "run.search-apollo.structured_soft_error", actor: actor(req), sequenceId: seq.id, runId, httpStatus: r.status, kw: "[structured]" });
       }
+    } else {
       const json: any = await r.json();
       const got: any[] = Array.isArray(json?.people) ? json.people : [];
-      ladderTrace.push({ kw, hits: got.length });
+      ladderTrace.push({ kw: "[structured]", hits: got.length });
       console.info(JSON.stringify({
         ts: new Date().toISOString(), type: "AUDIT", action: "run.search-apollo.attempt",
-        sequenceId: seq.id, runId, kw, hits: got.length,
+        sequenceId: seq.id, runId, kw: "[structured]", hits: got.length,
+        debug: structured.debug,
       }));
       if (got.length > 0) {
         apolloJson = json;
         people = got;
+        apolloStrategy = "structured";
+      }
+    }
+  } catch (err) {
+    lastApolloError = err instanceof Error ? err.message : String(err);
+    apolloNetworkErrored = true;
+    audit({ action: "run.search-apollo.network_error", actor: actor(req), status: "fail", sequenceId: seq.id, runId, kw: "[structured]", error: lastApolloError });
+  }
+
+  // Attempt 2: legacy keyword ladder — only if structured returned clean-empty
+  // (skipped on HTTP/transport errors since those would just repeat).
+  if (people.length === 0 && lastApolloHttpStatus === null && !apolloNetworkErrored) {
+    for (const kw of apolloLadder) {
+      const body = { q_keywords: kw, page: 1, per_page: APOLLO_PER_PAGE_CAP };
+      try {
+        const r = await fetch("https://api.apollo.io/v1/mixed_people/api_search", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-cache",
+            "X-Api-Key": apiKey,
+          },
+          body: JSON.stringify(body),
+        });
+        if (!r.ok) {
+          const text = await r.text().catch(() => "");
+          lastApolloError = `Apollo HTTP ${r.status}: ${text.slice(0, 500)}`;
+          lastApolloHttpStatus = r.status;
+          audit({ action: "run.search-apollo.upstream_error", actor: actor(req), status: "fail", sequenceId: seq.id, runId, httpStatus: r.status, kw });
+          break;
+        }
+        const json: any = await r.json();
+        const got: any[] = Array.isArray(json?.people) ? json.people : [];
+        ladderTrace.push({ kw, hits: got.length });
+        console.info(JSON.stringify({
+          ts: new Date().toISOString(), type: "AUDIT", action: "run.search-apollo.attempt",
+          sequenceId: seq.id, runId, kw, hits: got.length,
+        }));
+        if (got.length > 0) {
+          apolloJson = json;
+          people = got;
+          apolloStrategy = "ladder";
+          break;
+        }
+      } catch (err) {
+        lastApolloError = err instanceof Error ? err.message : String(err);
+        apolloNetworkErrored = true;
+        audit({ action: "run.search-apollo.network_error", actor: actor(req), status: "fail", sequenceId: seq.id, runId, kw, error: lastApolloError });
         break;
       }
-    } catch (err) {
-      lastApolloError = err instanceof Error ? err.message : String(err);
-      apolloNetworkErrored = true;
-      audit({ action: "run.search-apollo.network_error", actor: actor(req), status: "fail", sequenceId: seq.id, runId, kw, error: lastApolloError });
-      break;
     }
   }
 
@@ -1182,6 +1254,9 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
     matchedTags: string[];
     score: number;
     bem: ReturnType<typeof scoreCandidateBEM>;
+    flatScore: number;
+    signalBoost: number;
+    signalMatches: string[];
   }
   const scored: Scored[] = [];
   const seqTagSet = new Set(seqTags.map((t) => t.toLowerCase()));
@@ -1323,7 +1398,19 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
     }
 
     const matchedTags = cTags.filter((t) => seqTagSet.has(t.toLowerCase()));
-    const score = scoreCandidate(cTags, seqTags, weights);
+    const flatScore = scoreCandidate(cTags, seqTags, weights);
+    // Signal-weighted boost — additive on top of the learned tag score.
+    // Rewards Apollo profiles whose title/org/seniority match the same
+    // signals the structured Apollo query filtered on. Gated to the
+    // Apollo provider only: SerpAPI candidates parse title/company from
+    // LinkedIn snippet titles which are far noisier than Apollo's
+    // structured fields, and conflating the two would silently advantage
+    // a less reliable source. Architect-flagged 2026-05. See
+    // scoreApolloSignals() for the weighting rationale.
+    const signals = sourceTag === "apollo"
+      ? scoreApolloSignals(p, structured.query)
+      : { boost: 0, matches: [] as string[] };
+    const score = Math.round((flatScore + signals.boost) * 100) / 100;
     // BEM hard floor: pass the reachability context so unreachable
     // candidates short-circuit to total=0 (defense-in-depth — the gate
     // above already dropped them, but BEM is reused on other paths).
@@ -1331,7 +1418,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
       email: p.email ?? null,
       emailStatus: "valid",
     });
-    scored.push({ p, fullName, firstName: p.first_name ?? null, contactId, cTags, matchedTags, score, bem });
+    scored.push({ p, fullName, firstName: p.first_name ?? null, contactId, cTags, matchedTags, score, bem, flatScore, signalBoost: signals.boost, signalMatches: signals.matches });
   }
 
   // Structured funnel-loss audit. The recruiter's "always find qualified
@@ -1517,7 +1604,10 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
       type: "AUDIT",
       action: "draft.score",
       sequenceId: seq.id, runId, contactId: s.contactId,
-      flatScore: s.score,
+      flatScore: s.flatScore,
+      signalBoost: s.signalBoost,
+      signalMatches: s.signalMatches,
+      totalScore: s.score,
       bemTotal: s.bem.total,
       bemPerCellWeighted: s.bem.perCellWeighted,
       bemPerCellMatches: s.bem.perCellMatches,
@@ -1540,7 +1630,14 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
     draftsCreated,
     summaryJson: {
       provider: sourceTag,
-      apollo_total: apolloJson?.pagination?.total_entries ?? null,
+      // Apollo returns `total_entries` at the top level of the response in
+      // the current `/v1/mixed_people/api_search` endpoint; older docs put
+      // it under `pagination`. Read both so neither shape regresses this
+      // field to null. (Fixed 2026-05 after the structured-query smoke
+      // test confirmed top-level placement.)
+      apollo_total: apolloJson?.total_entries ?? apolloJson?.pagination?.total_entries ?? null,
+      apollo_strategy: apolloStrategy,
+      apollo_structured_debug: structured.debug,
       apollo_ladder: apolloLadder,
       ladder_trace: ladderTrace,
       page: 1, per_page: APOLLO_PER_PAGE_CAP,
