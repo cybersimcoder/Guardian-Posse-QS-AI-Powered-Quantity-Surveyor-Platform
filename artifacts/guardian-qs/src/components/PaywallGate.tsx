@@ -512,32 +512,51 @@ export function PaywallGate({ children }: PaywallGateProps) {
     setStep("granted");
   };
 
+  // Grant access while preserving the user's existing session token. The
+  // previous implementation called grantAccess(userEmail) with no token,
+  // which made storeSession() overwrite the stored token with "" — causing
+  // every subsequent /api/* call to go out without an Authorization header
+  // (user="anon" in prod logs, leading to a 401 on Dashboard's projects
+  // query). If the user has no stored token (or it's a known bypass), route
+  // them through OTP so the server issues a real one. We deliberately do
+  // NOT mint tokens from email alone — that would be an impersonation path.
+  const resumeOrSignin = useCallback((userEmail: string) => {
+    const existing = getStoredToken();
+    if (existing && existing.length > 0 && existing !== "demo-bypass-token") {
+      grantAccess(userEmail, existing);
+      return;
+    }
+    // No verified token on this device — must re-auth via OTP.
+    setSigninEmail(userEmail);
+    setStep("signin");
+  }, []);
+
   const checkExistingAccess = useCallback(async (userEmail: string) => {
     setStep("loading");
     try {
       const res  = await fetch(`${API_BASE}/api/stripe/subscription-status?email=${encodeURIComponent(userEmail)}`);
       const data = await res.json();
       if (data.active) {
-        grantAccess(userEmail);
-      } else {
-        // Not a paid subscriber — check if they have an active trial
-        try {
-          const trialRes  = await fetch(`${API_BASE}/api/auth/trial-status?email=${encodeURIComponent(userEmail)}`);
-          const trialData = await trialRes.json();
-          if (trialData.trialActive) {
-            setTrialDaysLeft(trialData.trialDaysLeft ?? TRIAL_DAYS);
-            grantAccess(userEmail);
-            return;
-          }
-        } catch { /* non-fatal */ }
-        setStep("pricing");
-        loadPlans();
+        resumeOrSignin(userEmail);
+        return;
       }
+      // Not a paid subscriber — check if they have an active trial
+      try {
+        const trialRes  = await fetch(`${API_BASE}/api/auth/trial-status?email=${encodeURIComponent(userEmail)}`);
+        const trialData = await trialRes.json();
+        if (trialData.trialActive) {
+          setTrialDaysLeft(trialData.trialDaysLeft ?? TRIAL_DAYS);
+          resumeOrSignin(userEmail);
+          return;
+        }
+      } catch { /* non-fatal */ }
+      setStep("pricing");
+      loadPlans();
     } catch {
       setStep("pricing");
       loadPlans();
     }
-  }, []);
+  }, [resumeOrSignin]);
 
   const loadPlans = async () => {
     const fallback: Plan[] = [
