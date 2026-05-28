@@ -136,9 +136,38 @@ router.post('/auth/signup', async (req, res) => {
   const trial = computeTrialStatus(lead?.trialStartedAt ?? null);
 
   const status = await stripeStorage.getSubscriptionStatus(normalizedEmail);
-  logSession({ email: normalizedEmail, name: trimmedName, eventType: isFirstTime ? 'signup' : 'signin', success: true, isAdmin: false, hasSubscription: status.active ?? false, req, utmSource, utmMedium, utmCampaign, referrer });
-  const token = generateToken(normalizedEmail, false);
-  return res.json({ ...status, ...trial, isAdmin: false, firstTime: isFirstTime, token });
+  logSession({ email: normalizedEmail, name: trimmedName, eventType: isFirstTime ? 'signup' : 'signin_attempt', success: true, isAdmin: false, hasSubscription: status.active ?? false, req, utmSource, utmMedium, utmCampaign, referrer });
+
+  // Mailbox ownership proof is required before issuing a session token.
+  // Send an OTP and let the client transition to the verify step. Rate
+  // limit + delivery failures are non-fatal here — the client falls back
+  // to the sign-in screen where the user can request another code.
+  const now = Date.now();
+  const existingOtp = otpStore.get(normalizedEmail);
+  let otpRequested = false;
+  if (!existingOtp || now - existingOtp.lastSent >= OTP_RATE_LIMIT_MS) {
+    const code = generateOtp();
+    otpStore.set(normalizedEmail, { code, expiresAt: now + OTP_TTL_MS, attempts: 0, lastSent: now });
+    try {
+      await sendOtpEmail(normalizedEmail, code);
+      otpRequested = true;
+    } catch (err) {
+      console.error('OTP email failed on signup (non-fatal):', err);
+      otpStore.delete(normalizedEmail);
+    }
+  } else {
+    // A code was sent recently — treat as already requested so the UI
+    // skips straight to the verify step.
+    otpRequested = true;
+  }
+
+  return res.json({
+    ...status, ...trial,
+    isAdmin: false,
+    firstTime: isFirstTime,
+    requiresOtp: true,
+    otpSent: otpRequested,
+  });
 });
 
 // Auto-provision a lead + start the trial clock for first-time OTP sign-ins.

@@ -626,17 +626,12 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
     if (saved && !token) {
       // Email exists but no session token — force re-authentication via OTP
+      // for everyone (admin or not). Previously non-admins were routed to
+      // the signup flow, which had its own email-only token issuance path;
+      // funnelling them through OTP closes that bypass.
       clearSession();
-      if (isAdminEmail(saved)) {
-        // Pre-fill the sign-in form with the admin email
-        setSigninEmail(saved);
-        setStep("signin");
-      } else if (wantsSignin) {
-        setSigninEmail(saved);
-        setStep("signin");
-      } else {
-        setStep("signup");
-      }
+      setSigninEmail(saved);
+      setStep("signin");
       return;
     }
     if (saved && !wantsSignin) {
@@ -737,15 +732,29 @@ export function PaywallGate({ children }: PaywallGateProps) {
       });
       const data = await res.json();
 
-      if (data.isAdmin || data.active) {
-        grantAccess(normalizedEmail, data.token);
-      } else if (data.trialActive) {
-        setTrialDaysLeft(data.trialDaysLeft ?? TRIAL_DAYS);
-        grantAccess(normalizedEmail, data.token);
-      } else {
+      if (data.requiresOtp) {
+        // Server enforces mailbox-ownership proof before issuing a token.
+        // Pre-fill the OTP form and skip the "send code" step if the server
+        // already dispatched one as part of signup.
+        if (data.trialActive) setTrialDaysLeft(data.trialDaysLeft ?? TRIAL_DAYS);
+        setSigninEmail(normalizedEmail);
+        setOtpSent(Boolean(data.otpSent));
+        setOtpCode("");
+        setStep("signin");
+      } else if (data.isAdmin) {
+        // Belt-and-suspenders: even if the server forgets the requiresOtp
+        // flag for an admin, never grant access without an OTP-issued token.
+        setSigninEmail(normalizedEmail);
+        setStep("signin");
+      } else if (!data.active && !data.trialActive) {
         setInputEmail(normalizedEmail);
         setStep("pricing");
         loadPlans();
+      } else {
+        // Server returned active=true / trialActive=true without requiresOtp
+        // or a token. Safest fallback is OTP — never grant tokenless access.
+        setSigninEmail(normalizedEmail);
+        setStep("signin");
       }
     } catch {
       setSignupStep(1);
