@@ -3369,13 +3369,26 @@ function computeFit(parsed: ParsedResume, scoutTags: string[]): { score: number;
   // ── Depth / seniority boost ─────────────────────────────────────────────────
   // Pure keyword overlap punishes seasoned generalists whose resumes pre-date
   // current buzzwords (e.g. 45-yr veterans whose CV says "instrumentation" not
-  // "IoT"). When the candidate has at least one direct tag match, we layer a
+  // "IoT"). When the candidate has substantive keyword overlap, we layer a
   // small boost so deep experience can lift a borderline 40-49% into the
-  // "amber/green" review band. Capped so it cannot manufacture a strong score
-  // out of zero substantive overlap — boost only fires with matched.length>=1.
+  // "amber/green" review band.
+  //
+  // Score-semantics policy (architect-flagged):
+  //   - `score`      = boosted, recruiter-priority value. Used everywhere
+  //                    (ranking, UI bands, draft generation) so seasoned
+  //                    candidates surface. This is the canonical "fit" number.
+  //   - `baseScore`  = pure keyword overlap %. Used only as (a) a tiebreaker
+  //                    when boosted scores are equal so stronger keyword
+  //                    matches still beat lighter-overlap veterans on parity,
+  //                    and (b) a relevance floor: boost is suppressed when
+  //                    baseScore < 15 (i.e. ≤1 match out of 7+ tags) so a
+  //                    single accidental keyword hit + long tenure cannot
+  //                    fabricate a 30%+ score in a domain the candidate
+  //                    has no real overlap with.
   const signals: string[] = [];
   let boost = 0;
-  if (matched.length >= 1) {
+  const BOOST_RELEVANCE_FLOOR = 15;
+  if (matched.length >= 1 && baseScore >= BOOST_RELEVANCE_FLOOR) {
     const years = parsed.totalYears;
     if (typeof years === "number") {
       if (years >= 25) { boost += 18; signals.push(`Veteran (${years}+ yrs)`); }
@@ -4197,7 +4210,13 @@ router.post("/recruiting/me/resume/match-scouts", async (req, res) => {
     });
 
     matches.sort((a, b) => {
+      // Primary: boosted score (recruiter priority — seasoned candidates rise).
       if (b.fit.score !== a.fit.score) return b.fit.score - a.fit.score;
+      // Tiebreaker: prefer stronger raw keyword overlap so a 50%-base candidate
+      // outranks a 30%-base+20-boost candidate when both land at 50%.
+      const aBase = a.fit.baseScore ?? a.fit.score;
+      const bBase = b.fit.baseScore ?? b.fit.score;
+      if (bBase !== aBase) return bBase - aBase;
       return b.fit.matched.length - a.fit.matched.length;
     });
 
@@ -4857,7 +4876,13 @@ router.get("/recruiting/scouts/:id/match-resumes", async (req, res) => {
     });
 
     matches.sort((a, b) => {
+      // Primary: boosted score (recruiter priority — seasoned candidates rise).
       if (b.fit.score !== a.fit.score) return b.fit.score - a.fit.score;
+      // Tiebreaker: prefer stronger raw keyword overlap so a 50%-base candidate
+      // outranks a 30%-base+20-boost candidate when both land at 50%.
+      const aBase = a.fit.baseScore ?? a.fit.score;
+      const bBase = b.fit.baseScore ?? b.fit.score;
+      if (bBase !== aBase) return bBase - aBase;
       return b.fit.matched.length - a.fit.matched.length;
     });
 
