@@ -1175,6 +1175,48 @@ export interface MoodBoardResponse {
   durationMs: number;
   card: MoodBoardCard;
 }
+// ── Saved jobs (per-owner bookmarks on aggregated postings) ────────────────
+// Same owner key resolution as the rest of the recruiting router: signed-in
+// email when present, `guest:<X-Recruiting-Session>` otherwise. So an
+// anonymous visitor's saved list survives reloads but never collides with
+// a real user's. emailSavedJob requires a verified email — guests get 403.
+export interface SavedAggJob {
+  savedId:        number;
+  savedAt:        string;
+  notes:          string | null;
+  id:             number;
+  source:         string;
+  boardToken:     string | null;
+  externalId:     string | null;
+  title:          string;
+  companyName:    string | null;
+  department:     string | null;
+  location:       string | null;
+  workType:       string | null;
+  applyUrl:       string | null;
+  description:    string | null;
+  raw:            any;
+  fetchedAt:      string | null;
+}
+export async function listSavedJobs(): Promise<{ ok: true; count: number; savedJobs: SavedAggJob[] }> {
+  return jsonFetch("recruiting/saved-jobs", { method: "GET" });
+}
+export async function saveJob(aggJobId: number, notes?: string): Promise<{ ok: true; saved: true; alreadySaved: boolean; aggJobId: number }> {
+  return jsonFetch("recruiting/saved-jobs", {
+    method: "POST",
+    body: JSON.stringify({ aggJobId, notes }),
+  });
+}
+export async function unsaveJob(aggJobId: number): Promise<{ ok: true; deleted: number; aggJobId: number }> {
+  return jsonFetch(`recruiting/saved-jobs/${aggJobId}`, { method: "DELETE" });
+}
+export async function emailSavedJob(aggJobId: number): Promise<{ ok: true; sentTo: string; messageId: string }> {
+  return jsonFetch(`recruiting/saved-jobs/${aggJobId}/email`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
 export async function synthesizeMoodBoard(
   contactId: number, opts: { web?: boolean; scoutId?: number | null } = {},
 ): Promise<MoodBoardResponse> {

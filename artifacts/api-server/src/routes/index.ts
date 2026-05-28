@@ -75,6 +75,7 @@ import documentAssistRouter from "./document-assist";
 import analyticsRouter from "./analytics";
 import parseUniversalRouter from "./parse-universal";
 import recruitingRouter from "./recruiting";
+import recruitingSavedRouter from "./recruiting-saved";
 import recruitingPublicRouter from "./recruiting-public";
 import recruiterAgentRouter from "./recruiter-agent";
 import recruiterSelectionRouter from "./recruiter-selection";
@@ -137,6 +138,10 @@ router.use(rpRouter);
 //     request with neither auth nor session header cannot poison shared
 //     tables (jobs, companies, aggregated jobs).
 router.use(optionalAuth, recruitingRouter);
+// Saved jobs — per-owner bookmarks. Same auth posture as recruitingRouter
+// (optionalAuth → verified email or guest:<uuid>), so anonymous bookmarks
+// survive across reloads but never collide with a real user's list.
+router.use(optionalAuth, recruitingSavedRouter);
 
 // Talent Scout agent loop — admin-gated server-side via requireAuth +
 // requireAdmin chained inside the router itself. Mounted at the top level

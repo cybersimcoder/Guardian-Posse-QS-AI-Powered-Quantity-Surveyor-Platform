@@ -193,8 +193,11 @@ router.delete(
   requireAuth,
   requireAdmin,
   async (req: Request, res: Response) => {
-    const externalId = req.params.externalId;
-    if (!EXTERNAL_ID_RE.test(externalId ?? "")) {
+    // Express types `req.params[x]` as `string | string[]` under some
+    // resolvers; coerce explicitly so the regex test and the drizzle
+    // `eq(...)` overload both see a single string.
+    const externalId = String(req.params.externalId ?? "");
+    if (!EXTERNAL_ID_RE.test(externalId)) {
       return res.status(400).json({ error: "invalid_external_id" });
     }
     try {

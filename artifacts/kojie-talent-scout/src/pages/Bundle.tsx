@@ -125,7 +125,7 @@ export default function Bundle() {
           "DoD subcontractor compliance and staffing bundle",
           "Guardian Posse Kojie Talent Scout bundle",
           "cleared talent pipeline CMMC posture",
-        ]}
+        ].join(", ")}
         jsonLd={[
           {
             "@context": "https://schema.org",

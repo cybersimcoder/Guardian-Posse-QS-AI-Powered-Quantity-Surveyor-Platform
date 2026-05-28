@@ -14,6 +14,22 @@ import { pool } from "@workspace/db";
 // CREATE TABLE IF NOT EXISTS is safe on every boot — additive only.
 const TABLES: { name: string; ddl: string }[] = [
   {
+    // Per-owner bookmark on an aggregated job. Schema source-of-truth in
+    // lib/db/src/schema/recruiting.ts (recruitingSavedJobsTable). Unique
+    // (owner_key, agg_job_id) backs ON CONFLICT DO NOTHING for idempotent
+    // POSTs. ON DELETE CASCADE so removing the underlying aggregated job
+    // cleans up bookmarks automatically.
+    name: "recruiting_saved_jobs",
+    ddl: `CREATE TABLE IF NOT EXISTS recruiting_saved_jobs (
+      id          SERIAL PRIMARY KEY,
+      owner_key   TEXT NOT NULL,
+      agg_job_id  INTEGER NOT NULL REFERENCES recruiting_aggregated_jobs(id) ON DELETE CASCADE,
+      notes       TEXT,
+      saved_at    TIMESTAMP NOT NULL DEFAULT NOW(),
+      CONSTRAINT recruiting_saved_jobs_owner_job_unique UNIQUE (owner_key, agg_job_id)
+    )`,
+  },
+  {
     name: "recruiter_calls",
     ddl: `CREATE TABLE IF NOT EXISTS recruiter_calls (
       id              SERIAL PRIMARY KEY,

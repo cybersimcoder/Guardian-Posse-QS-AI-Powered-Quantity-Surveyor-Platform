@@ -4,6 +4,7 @@ import {
   Briefcase, Search, RefreshCw, Plus, ExternalLink, ArrowRight, Shield,
   Sparkles, Upload, FileText, Loader2, CheckCircle2, Layers, Wand2,
   Inbox, ChevronDown, ChevronRight, Mail, AlertCircle,
+  Bookmark, BookmarkCheck, Send, Trash2,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { KojieLogo } from "@/components/Logo";
@@ -30,8 +31,9 @@ import {
   cloneAndRevisePosting,
   getMyResume, uploadMyResume, applyMyResumeToOwnJob,
   listReceivedApplications,
+  listSavedJobs, saveJob, unsaveJob, emailSavedJob,
   type PostingProposal, type ClonedPostingProposal, type ScoutForPosting, type UserResume,
-  type ReceivedApplication,
+  type ReceivedApplication, type SavedAggJob,
 } from "@/lib/api";
 import { DISCIPLINES, findDiscipline, type DisciplineId } from "@/ontology";
 
@@ -44,8 +46,8 @@ import { DISCIPLINES, findDiscipline, type DisciplineId } from "@/ontology";
 //  unchanged from the legacy inline-styled version.
 // ─────────────────────────────────────────────────────────────────────────────
 
-type SubTab = "board" | "postings" | "leads";
-const TABS: SubTab[] = ["board", "postings", "leads"];
+type SubTab = "board" | "postings" | "leads" | "saved";
+const TABS: SubTab[] = ["board", "postings", "leads", "saved"];
 
 function readTabFromUrl(): SubTab {
   if (typeof window === "undefined") return "board";
@@ -478,6 +480,9 @@ export default function Jobs() {
               <TabsTrigger value="leads" className="gap-2 data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
                 <Sparkles className="w-3.5 h-3.5" /> Contract Leads
               </TabsTrigger>
+              <TabsTrigger value="saved" className="gap-2 data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
+                <Bookmark className="w-3.5 h-3.5" /> Saved
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="board" className="mt-0">
@@ -488,6 +493,9 @@ export default function Jobs() {
             </TabsContent>
             <TabsContent value="leads" className="mt-0">
               <ContractLeadsTab />
+            </TabsContent>
+            <TabsContent value="saved" className="mt-0">
+              <SavedJobsTab active={tab === "saved"} onFindPeople={sendToLeadFinder} />
             </TabsContent>
           </Tabs>
         </div>
@@ -776,6 +784,37 @@ function JobBoardTab({ onFindPeople, discipline, onSwitchToPostings }: { onFindP
   //               is hidden in the dropdown otherwise)
   const [sortBy, setSortBy] = useState<"default" | "pay" | "w">("default");
   const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+  // Saved-jobs set — Set<aggJobId> so bookmark toggling is O(1). Loaded on
+  // mount alongside reload(); kept in sync via optimistic update on toggle.
+  // Same owner key as the rest of the recruiting router (verified email or
+  // guest:<X-Recruiting-Session>), so anonymous bookmarks survive reloads.
+  const [savedSet, setSavedSet] = useState<Set<number>>(new Set());
+  const [savedBusy, setSavedBusy] = useState<Set<number>>(new Set());
+  const toggleSaved = async (aggJobId: number) => {
+    if (!aggJobId || savedBusy.has(aggJobId)) return;
+    const isSaved = savedSet.has(aggJobId);
+    setSavedBusy((prev) => { const n = new Set(prev); n.add(aggJobId); return n; });
+    // Optimistic — flip immediately, roll back on failure.
+    setSavedSet((prev) => {
+      const n = new Set(prev);
+      if (isSaved) n.delete(aggJobId); else n.add(aggJobId);
+      return n;
+    });
+    try {
+      if (isSaved) await unsaveJob(aggJobId);
+      else await saveJob(aggJobId);
+    } catch (e: any) {
+      // Roll back the optimistic flip on error so the icon reflects truth.
+      setSavedSet((prev) => {
+        const n = new Set(prev);
+        if (isSaved) n.add(aggJobId); else n.delete(aggJobId);
+        return n;
+      });
+      setMsg({ tone: "err", text: `Bookmark failed: ${e?.message ?? "unknown"}` });
+    } finally {
+      setSavedBusy((prev) => { const n = new Set(prev); n.delete(aggJobId); return n; });
+    }
+  };
   // Resume-on-file for the current owner. Drives the "Apply with my resume"
   // button on own-job cards: present -> one-click apply; absent -> inline
   // upload flow that uses the same `uploadMyResume` helper as /match.
@@ -849,6 +888,11 @@ function JobBoardTab({ onFindPeople, discipline, onSwitchToPostings }: { onFindP
       .then((r) => r.json()).then((d) => setAggJobs(asArray(d))).catch(() => {});
     fetch(`${API_BASE}/api/recruiting/jobs?status=open`, { headers: apiHeaders() })
       .then((r) => r.json()).then((d) => setOwnJobs(asArray(d))).catch(() => {});
+    // Hydrate the saved-set so bookmark icons render correctly on first
+    // paint. Silent on 401 — a fresh anonymous session simply has none.
+    listSavedJobs()
+      .then((r) => setSavedSet(new Set(r.savedJobs.map((s) => s.id))))
+      .catch(() => {});
   };
   useEffect(() => { reload(); }, []);
 
@@ -1328,6 +1372,25 @@ function JobBoardTab({ onFindPeople, discipline, onSwitchToPostings }: { onFindP
                     <Wand2 className="w-2.5 h-2.5" /> Clone &amp; revise
                   </button>
                 )}
+                {j._kind === "agg" && (() => {
+                  const isSaved = savedSet.has(j.id);
+                  const busy = savedBusy.has(j.id);
+                  return (
+                    <button
+                      onClick={() => toggleSaved(j.id)}
+                      disabled={busy}
+                      title={isSaved ? "Remove from Saved" : "Bookmark this posting for the Saved tab"}
+                      className={`inline-flex items-center gap-1 text-[11px] border rounded-md px-2 py-0.5 transition-colors disabled:opacity-50 ${
+                        isSaved
+                          ? "border-primary/60 text-primary bg-primary/5 hover:bg-primary/10"
+                          : "border-border text-muted-foreground hover:border-primary/60 hover:text-primary"
+                      }`}
+                    >
+                      {busy ? <Loader2 className="w-2.5 h-2.5 animate-spin" /> : (isSaved ? <BookmarkCheck className="w-2.5 h-2.5" /> : <Bookmark className="w-2.5 h-2.5" />)}
+                      {isSaved ? "Saved" : "Save"}
+                    </button>
+                  );
+                })()}
                 {j._kind === "own" && myResume && applyState[j.id]?.status !== "applied" && (
                   <span className="inline-flex items-center gap-1 text-[10.5px] text-muted-foreground" title={`Uploaded ${new Date(myResume.updatedAt).toLocaleDateString()} — used for one-click apply.`}>
                     <FileText className="w-2.5 h-2.5" /> {myResume.filename}
@@ -2250,6 +2313,171 @@ function ContractLeadsTab() {
             ))}
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+// ── SAVED JOBS TAB ─────────────────────────────────────────────────────────
+//
+// Lists the current owner's bookmarked aggregated postings (verified email
+// or guest:<X-Recruiting-Session>). Each row carries the same Apply link
+// as the main board plus two saved-specific actions:
+//   • Email me  — POST /recruiting/saved-jobs/:id/email (verified email only)
+//   • Remove    — DELETE /recruiting/saved-jobs/:id
+//
+// Fetches lazily — only when the tab becomes active — so anonymous board
+// visitors don't pay for the round-trip until they click the tab.
+function SavedJobsTab({ active, onFindPeople }: { active: boolean; onFindPeople: (job: any) => void }) {
+  const session = useSession();
+  const [items, setItems] = useState<SavedAggJob[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState<Set<number>>(new Set());
+  const [emailedFor, setEmailedFor] = useState<Set<number>>(new Set());
+  const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+
+  const reload = async () => {
+    setLoading(true); setErr(null);
+    try {
+      const r = await listSavedJobs();
+      setItems(r.savedJobs);
+    } catch (e: any) {
+      setErr(e?.message ?? "Failed to load saved jobs.");
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => { if (active) void reload(); }, [active]);
+
+  const remove = async (aggJobId: number) => {
+    setBusy((p) => { const n = new Set(p); n.add(aggJobId); return n; });
+    try {
+      await unsaveJob(aggJobId);
+      setItems((p) => p.filter((j) => j.id !== aggJobId));
+    } catch (e: any) {
+      setMsg({ tone: "err", text: `Remove failed: ${e?.message ?? "unknown"}` });
+    } finally {
+      setBusy((p) => { const n = new Set(p); n.delete(aggJobId); return n; });
+    }
+  };
+
+  const email = async (aggJobId: number) => {
+    setBusy((p) => { const n = new Set(p); n.add(aggJobId); return n; });
+    try {
+      const r = await emailSavedJob(aggJobId);
+      setEmailedFor((p) => { const n = new Set(p); n.add(aggJobId); return n; });
+      setMsg({ tone: "ok", text: `Sent to ${r.sentTo}.` });
+    } catch (e: any) {
+      setMsg({ tone: "err", text: `Email failed: ${e?.message ?? "unknown"}` });
+    } finally {
+      setBusy((p) => { const n = new Set(p); n.delete(aggJobId); return n; });
+    }
+  };
+
+  const hasVerifiedEmail = !!session?.email;
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl border border-border bg-card/40 p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <div className="text-sm font-medium">Saved postings</div>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Bookmarks survive across reloads in this browser. Sign in to keep them tied to your email and to receive per-job notification emails.
+            </p>
+          </div>
+          <button
+            onClick={() => void reload()}
+            className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground border border-border rounded-md px-2 py-1"
+          >
+            <RefreshCw className={`w-3 h-3 ${loading ? "animate-spin" : ""}`} /> Refresh
+          </button>
+        </div>
+      </div>
+
+      {msg && (
+        <div className={`text-xs rounded-md border px-3 py-2 ${
+          msg.tone === "ok"
+            ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+            : "border-rose-500/40 bg-rose-500/10 text-rose-300"
+        }`}>{msg.text}</div>
+      )}
+
+      {err && (
+        <div className="text-xs rounded-md border border-rose-500/40 bg-rose-500/10 text-rose-300 px-3 py-2">
+          <AlertCircle className="inline w-3 h-3 mr-1" /> {err}
+        </div>
+      )}
+
+      {!loading && items.length === 0 && !err && (
+        <div className="py-12 px-6 text-center text-sm text-muted-foreground rounded-xl border border-dashed border-border bg-card/30">
+          No saved postings yet. Click <span className="inline-flex items-center gap-1 mx-1"><Bookmark className="w-3 h-3" /> Save</span> on any Job Board card to bookmark it.
+        </div>
+      )}
+
+      <div className="grid gap-2.5">
+        {items.map((j) => {
+          const meta = [j.companyName, j.department, j.location, j.workType].filter(Boolean).join(" · ");
+          const isBusy = busy.has(j.id);
+          const wasEmailed = emailedFor.has(j.id);
+          return (
+            <div
+              key={j.savedId}
+              className="rounded-xl border border-border bg-card hover:border-primary/40 transition-colors p-4 flex gap-3 items-start"
+            >
+              <span className="shrink-0 mt-0.5 px-2 py-0.5 rounded text-[9.5px] font-mono tracking-widest bg-primary/10 text-primary border border-primary/40">
+                {String(j.source ?? "EXT").toUpperCase()}
+              </span>
+              <div className="flex-1 min-w-0">
+                <div className="flex justify-between items-baseline gap-3">
+                  <div className="font-medium text-sm truncate">{j.title}</div>
+                  {j.applyUrl && (
+                    <a
+                      href={j.applyUrl} target="_blank" rel="noreferrer"
+                      className="shrink-0 text-[11.5px] text-primary hover:underline inline-flex items-center gap-1"
+                    >
+                      Apply <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+                <div className="text-xs text-muted-foreground mt-0.5">{meta || "Open role"}</div>
+                <div className="mt-1 text-[10.5px] text-muted-foreground/80">
+                  Saved {new Date(j.savedAt).toLocaleDateString()}
+                </div>
+                <div className="mt-2 flex flex-wrap gap-2 items-center">
+                  <button
+                    onClick={() => onFindPeople(j)}
+                    title={`Open Lead Finder pre-loaded with ${j.companyName || j.boardToken || "this company"} (sign-in required)`}
+                    className="inline-flex items-center gap-1 text-[11px] text-muted-foreground border border-border rounded-md px-2 py-0.5 hover:border-primary/60 hover:text-primary transition-colors"
+                  >
+                    <Search className="w-2.5 h-2.5" /> Find people @ {j.companyName || j.boardToken || "company"}
+                  </button>
+                  <button
+                    onClick={() => void email(j.id)}
+                    disabled={isBusy || !hasVerifiedEmail}
+                    title={hasVerifiedEmail
+                      ? "Email this posting (title, comp, apply link, excerpt) to your inbox."
+                      : "Sign in with a verified email to receive job notifications."}
+                    className="inline-flex items-center gap-1 text-[11px] text-muted-foreground border border-border rounded-md px-2 py-0.5 hover:border-primary/60 hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isBusy ? <Loader2 className="w-2.5 h-2.5 animate-spin" /> : (wasEmailed ? <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400" /> : <Send className="w-2.5 h-2.5" />)}
+                    {wasEmailed ? "Emailed" : "Email me"}
+                  </button>
+                  <button
+                    onClick={() => void remove(j.id)}
+                    disabled={isBusy}
+                    title="Remove from Saved"
+                    className="inline-flex items-center gap-1 text-[11px] text-muted-foreground border border-border rounded-md px-2 py-0.5 hover:border-destructive/60 hover:text-destructive transition-colors disabled:opacity-50"
+                  >
+                    {isBusy ? <Loader2 className="w-2.5 h-2.5 animate-spin" /> : <Trash2 className="w-2.5 h-2.5" />}
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

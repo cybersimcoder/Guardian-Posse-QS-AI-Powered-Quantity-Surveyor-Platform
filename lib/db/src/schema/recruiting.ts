@@ -345,6 +345,24 @@ export const recruitingNotesTable = pgTable("recruiting_notes", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// ── Saved jobs (per-owner bookmark on an aggregated posting) ───────────────
+// Lets a signed-in user or anonymous session bookmark any aggregated job
+// so it surfaces in the Saved tab on the Job Board. Owner is the same
+// `ownerOf(req)` string used elsewhere (verified email or `guest:<uuid>`),
+// so anonymous bookmarks survive across reloads via X-Recruiting-Session
+// without bleeding between visitors. Unique on (owner, aggJobId) so a
+// repeat POST is idempotent (ON CONFLICT DO NOTHING on the route).
+export const recruitingSavedJobsTable = pgTable("recruiting_saved_jobs", {
+  id: serial("id").primaryKey(),
+  ownerKey: text("owner_key").notNull(),
+  aggJobId: integer("agg_job_id").notNull().references(() => recruitingAggregatedJobsTable.id, { onDelete: "cascade" }),
+  notes: text("notes"),
+  savedAt: timestamp("saved_at").defaultNow().notNull(),
+}, (t) => ({
+  ownerJobUnique: uniqueIndex("recruiting_saved_jobs_owner_job_unique").on(t.ownerKey, t.aggJobId),
+  ownerIdx: index("recruiting_saved_jobs_owner_idx").on(t.ownerKey),
+}));
+
 // ── Insert schemas + types ─────────────────────────────────────────────────
 export const insertRecruitingCompanySchema = createInsertSchema(recruitingCompaniesTable)
   .omit({ id: true, createdAt: true, updatedAt: true });

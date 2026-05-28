@@ -1429,10 +1429,14 @@ router.delete("/recruiting/contacts/:id", async (req, res) => {
         ));
       result = { ok: true, deletedId: id };
     });
-    if (result && "status" in result) {
-      return res.status(result.status).json(result.body);
+    // Cast — TS does not propagate the inside-callback assignments to
+    // the outer `result` binding, so it narrows to `null` after the
+    // transaction returns. The runtime shape is the union declared above.
+    const r = result as null | { ok: true; deletedId: number } | { status: number; body: { error: string; message?: string } };
+    if (r && "status" in r) {
+      return res.status(r.status).json(r.body);
     }
-    return res.json(result);
+    return res.json(r);
   } catch (err: any) {
     return res.status(500).json({ error: safeErrorMessage(err, "delete_failed") });
   }
