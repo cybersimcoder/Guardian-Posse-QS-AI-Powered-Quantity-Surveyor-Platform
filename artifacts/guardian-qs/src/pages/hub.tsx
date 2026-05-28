@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import SiteMeta from "@/components/SiteMeta";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
-  Sparkles, CheckCircle2, CalendarDays, Zap,
+  Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio,
 } from "lucide-react";
 
 const CALENDLY_URL = "https://calendly.com/guardianposse/30min";
@@ -81,6 +81,28 @@ const PRODUCTS: Product[] = [
     badge: "Free",
     bullets: ["ISA-61511 SIL", "IEC 62443", "NEC 505 / IEC 60079"],
   },
+  {
+    title: "GP Nuclear Cybersecurity",
+    tagline: "Plant digital asset protection",
+    description:
+      "Nuclear-sector cybersecurity for operators, EPCs, and DOE contractors — critical-digital-asset inventories, supply-chain assurance, and program documentation aligned to 10 CFR 73.54, NEI 08-09, and NRC RG 5.71.",
+    href: "https://gpcybersecurity.com",
+    icon: Radiation,
+    accent: "text-red-400 border-red-400/30 hover:border-red-400",
+    badge: "Sibling",
+    bullets: ["10 CFR 73.54", "NEI 08-09", "NRC RG 5.71"],
+  },
+  {
+    title: "AtomBeam × Energration",
+    tagline: "Compact the grid — 4× more telemetry",
+    description:
+      "Transmit 4× more grid telemetry on the same backhaul. AtomBeam silicon-grade ML data compaction, delivered into utility OT networks by Energration — for substations, DERs, and constrained backhauls.",
+    href: "/atombeam-grid/",
+    icon: Radio,
+    accent: "text-sky-400 border-sky-400/30 hover:border-sky-400",
+    badge: "Sibling",
+    bullets: ["ML compaction", "Utility OT", "Backhaul efficiency"],
+  },
 ];
 
 export default function Hub() {
@@ -108,6 +130,9 @@ export default function Hub() {
           <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-foreground">
             Kojie<span className="text-primary">.works</span>
           </h1>
+          <p className="mt-3 text-sm sm:text-base font-semibold text-foreground/80 tracking-wide">
+            Guardian Posse Nuclear Cybersecurity &amp; Data Center Operations
+          </p>
           <p className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             We eliminate hallucinations in AI using multi-agent verification.
             Four products serving nuclear decommissioning, engineering, recruiting,
