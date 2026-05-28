@@ -82,6 +82,44 @@ function matchesDiscipline(job: any, id: DisciplineId): boolean {
   return DISCIPLINE_MATCHERS[id].test(hay);
 }
 
+// ── Clearance facet ────────────────────────────────────────────────────────
+// Buyer-language chips for the cleared/nuclear staffing demo path. Same
+// pattern as DISCIPLINE_MATCHERS: regex over the posting text, applied as a
+// facet that composes with everything else. Inferred (not structured) because
+// upstream board APIs don't expose a clearance field — we match on the
+// wording recruiters actually use.
+type ClearanceId = "public-trust" | "secret" | "ts" | "ts-sci" | "doe-q";
+
+const CLEARANCE_OPTIONS: { id: ClearanceId; chip: string; full: string }[] = [
+  { id: "public-trust", chip: "Public Trust", full: "Public Trust / HSPD-12" },
+  { id: "secret",       chip: "Secret",       full: "Active Secret clearance" },
+  { id: "ts",           chip: "TS",           full: "Top Secret clearance" },
+  { id: "ts-sci",       chip: "TS/SCI",       full: "TS/SCI eligibility" },
+  { id: "doe-q",        chip: "DOE-Q",        full: "DOE Q clearance (10 CFR 710)" },
+];
+
+const CLEARANCE_MATCHERS: Record<ClearanceId, RegExp> = {
+  "public-trust": /\b(public[-\s]?trust|hspd[-\s]?12|moderate[-\s]?risk\s+public)\b/i,
+  // Match "secret" but NOT "top secret" / "ts/sci". Enforced at match-time
+  // by stripping TS phrasing from the haystack before testing (see
+  // matchesClearance). The pattern itself stays simple.
+  "secret":       /\b(active\s+)?secret\s+(clearance|eligible|eligibility|required)\b|\bdod\s+secret\b|\bsecret[-\s]?level\s+clearance\b/i,
+  "ts":           /\btop[-\s]?secret\s+(clearance|eligibility|required|eligible)\b|\b(active\s+)?ts\s+(clearance|eligible|eligibility|required)\b/i,
+  "ts-sci":       /\bts\s*\/\s*sci\b|\btop[-\s]?secret\s*\/\s*sci\b|\bsci\s+(eligibility|eligible|clearance|required)\b|\bts\s+sci\b/i,
+  "doe-q":        /\bdoe[-\s]?q\s+(clearance|eligible)\b|\bq\s+clearance\b|\b10\s*cfr\s*710\b|\bdoe\s+q\b/i,
+};
+
+function matchesClearance(job: any, id: ClearanceId): boolean {
+  const raw = `${job?.title ?? ""} ${job?.department ?? ""} ${job?.description ?? ""} ${job?.requirements ?? ""}`;
+  // For the Secret chip, strip TS / TS-SCI phrasing first so "top secret
+  // clearance" does NOT contaminate Secret results. (TS roles often mention
+  // "secret clearance" in passing as a baseline requirement.)
+  const hay = id === "secret"
+    ? raw.replace(/\btop[-\s]?secret\b/gi, "").replace(/\bts\s*\/\s*sci\b/gi, "").replace(/\bts\s+sci\b/gi, "")
+    : raw;
+  return CLEARANCE_MATCHERS[id].test(hay);
+}
+
 export default function Jobs() {
   const [, setLocation] = useLocation();
   const session = useSession();
@@ -613,6 +651,9 @@ function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) =>
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState("");
   const [locationFilter, setLocationFilter] = useState<string>("__all");
+  // Clearance facet — null = "any". Inferred from posting text via
+  // CLEARANCE_MATCHERS; composes with discipline + text + location filters.
+  const [clearanceFilter, setClearanceFilter] = useState<ClearanceId | null>(null);
   const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
   // Resume-on-file for the current owner. Drives the "Apply with my resume"
   // button on own-job cards: present -> one-click apply; absent -> inline
@@ -761,13 +802,20 @@ function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) =>
         return [...match, ...rest];
       })();
 
+  // Clearance facet — inferred-text match against the wording recruiters use
+  // in the posting body. Applied after location so the chip narrows whatever
+  // the user already filtered down to.
+  const clearanceFiltered = clearanceFilter
+    ? locationFiltered.filter((j) => matchesClearance(j, clearanceFilter))
+    : locationFiltered;
+
   // Featured-partner promotion — hoist BFS-sourced rows to the very top of
   // the board (stable order). Independent of and applied after the location
   // sort so a partner row never gets buried by a location filter.
   const filtered = (() => {
-    const featured: typeof locationFiltered = [];
-    const rest: typeof locationFiltered = [];
-    for (const j of locationFiltered) {
+    const featured: typeof clearanceFiltered = [];
+    const rest: typeof clearanceFiltered = [];
+    for (const j of clearanceFiltered) {
       if (String((j as any).source ?? "").toLowerCase() === "partner-bfs") featured.push(j);
       else rest.push(j);
     }
@@ -867,6 +915,47 @@ function JobBoardTab({ onFindPeople, discipline }: { onFindPeople: (job: any) =>
             ))}
           </SelectContent>
         </Select>
+      </div>
+
+      {/* Clearance facet chips — buyer-language filter for the cleared /
+          nuclear staffing buyer (D&Z, BHI, ManTech, CACI, CNS, BEA, HMIS).
+          Inferred from posting text; "Any" clears the facet. */}
+      <div role="group" aria-label="Filter by clearance tier" className="flex flex-wrap items-center gap-2">
+        <span className="text-[10.5px] font-mono uppercase tracking-wider text-muted-foreground mr-1">
+          Clearance:
+        </span>
+        <button
+          type="button"
+          aria-pressed={clearanceFilter === null}
+          onClick={() => setClearanceFilter(null)}
+          className={`text-xs rounded-full border px-3 py-1 transition-colors ${
+            clearanceFilter === null
+              ? "border-primary/60 bg-primary/15 text-primary"
+              : "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground hover:border-primary/40"
+          }`}
+          title="Show postings at every clearance tier"
+        >
+          Any
+        </button>
+        {CLEARANCE_OPTIONS.map((c) => {
+          const active = clearanceFilter === c.id;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setClearanceFilter(active ? null : c.id)}
+              className={`text-xs rounded-full border px-3 py-1 transition-colors ${
+                active
+                  ? "border-gold/60 bg-gold/15 text-gold"
+                  : "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground hover:border-gold/40"
+              }`}
+              title={c.full}
+            >
+              {c.chip}
+            </button>
+          );
+        })}
       </div>
 
       {/* Job list */}
