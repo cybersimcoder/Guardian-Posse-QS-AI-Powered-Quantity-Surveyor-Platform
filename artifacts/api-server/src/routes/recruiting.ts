@@ -3340,9 +3340,9 @@ function normParsed(raw: any): ParsedResume {
 //      tag to its synonym set before substring checking. This is what
 //      lets a "cybersecurity" tag match a resume that says "infosec",
 //      "cyber security", or "CISSP" but never the literal "cybersecurity".
-function computeFit(parsed: ParsedResume, scoutTags: string[]): { score: number; matched: string[]; missing: string[]; extra: string[] } {
+function computeFit(parsed: ParsedResume, scoutTags: string[]): { score: number; baseScore: number; boost: number; signals: string[]; matched: string[]; missing: string[]; extra: string[] } {
   const tags = (scoutTags ?? []).map((t) => String(t).trim()).filter(Boolean);
-  if (tags.length === 0) return { score: 0, matched: [], missing: [], extra: parsed.skills.slice(0, 20) };
+  if (tags.length === 0) return { score: 0, baseScore: 0, boost: 0, signals: [], matched: [], missing: [], extra: parsed.skills.slice(0, 20) };
   const haystack = [
     ...parsed.skills,
     parsed.summary ?? "",
@@ -3364,8 +3364,43 @@ function computeFit(parsed: ParsedResume, scoutTags: string[]): { score: number;
   }
   const matchedLower = new Set(matched.map((s) => s.toLowerCase()));
   const extra = parsed.skills.filter((s) => !matchedLower.has(s.toLowerCase())).slice(0, 12);
-  const score = Math.round((matched.length / tags.length) * 100);
-  return { score, matched, missing, extra };
+  const baseScore = Math.round((matched.length / tags.length) * 100);
+
+  // ── Depth / seniority boost ─────────────────────────────────────────────────
+  // Pure keyword overlap punishes seasoned generalists whose resumes pre-date
+  // current buzzwords (e.g. 45-yr veterans whose CV says "instrumentation" not
+  // "IoT"). When the candidate has at least one direct tag match, we layer a
+  // small boost so deep experience can lift a borderline 40-49% into the
+  // "amber/green" review band. Capped so it cannot manufacture a strong score
+  // out of zero substantive overlap — boost only fires with matched.length>=1.
+  const signals: string[] = [];
+  let boost = 0;
+  if (matched.length >= 1) {
+    const years = parsed.totalYears;
+    if (typeof years === "number") {
+      if (years >= 25) { boost += 18; signals.push(`Veteran (${years}+ yrs)`); }
+      else if (years >= 15) { boost += 12; signals.push(`Senior (${years} yrs)`); }
+      else if (years >= 8)  { boost += 6;  signals.push(`${years} yrs experience`); }
+      else if (years >= 4)  { boost += 2;  signals.push(`${years} yrs experience`); }
+    }
+    // Rich career arc — additive even when totalYears null (some LLM parses miss it).
+    if (parsed.experience.length >= 5 && boost < 6) {
+      boost += 4; signals.push(`${parsed.experience.length} prior roles`);
+    }
+    // Senior title signal — independent of years (e.g. fast-track Principal).
+    const titleBlob = [parsed.currentTitle ?? "", ...parsed.experience.map((e) => e.title ?? "")].join(" ");
+    if (/\b(principal|chief|director|vp|head of|fellow|architect|sr\.?\s+|senior\s+|lead\s+)/i.test(titleBlob)) {
+      boost += 4; signals.push("Senior-level titles");
+    }
+    // Credentialed specialists (PE, PhD, CISSP, PMP, etc.) — long tail of expertise.
+    if (parsed.certifications.length >= 3) {
+      boost += 3; signals.push(`${parsed.certifications.length} certifications`);
+    }
+  }
+  // Hard ceiling on boost so the number stays defensible to recruiters.
+  boost = Math.min(boost, 22);
+  const score = Math.min(100, baseScore + boost);
+  return { score, baseScore, boost, signals, matched, missing, extra };
 }
 
 // Effective tags for matching = stored tagsJson UNION extractTags(roleTitle+name).
@@ -3665,7 +3700,7 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
       extractedText: capped,
       parsed: parsed as any,
       fitScore: fit.score,
-      fitBreakdown: { matched: fit.matched, missing: fit.missing, extra: fit.extra } as any,
+      fitBreakdown: { matched: fit.matched, missing: fit.missing, extra: fit.extra, baseScore: fit.baseScore, boost: fit.boost, signals: fit.signals } as any,
       outboundDraft: outboundDraft as any,
     }).returning();
 
@@ -4057,7 +4092,7 @@ router.post("/recruiting/me/resume/apply/:scoutId", async (req, res) => {
             extractedText: stored.extractedText,
             parsed: parsed as any,
             fitScore: fit.score,
-            fitBreakdown: { matched: fit.matched, missing: fit.missing, extra: fit.extra } as any,
+            fitBreakdown: { matched: fit.matched, missing: fit.missing, extra: fit.extra, baseScore: fit.baseScore, boost: fit.boost, signals: fit.signals } as any,
             outboundDraft: finalDraft as any,
             updatedAt: new Date(),
           })
@@ -4076,7 +4111,7 @@ router.post("/recruiting/me/resume/apply/:scoutId", async (req, res) => {
         extractedText: stored.extractedText,
         parsed: parsed as any,
         fitScore: fit.score,
-        fitBreakdown: { matched: fit.matched, missing: fit.missing, extra: fit.extra } as any,
+        fitBreakdown: { matched: fit.matched, missing: fit.missing, extra: fit.extra, baseScore: fit.baseScore, boost: fit.boost, signals: fit.signals } as any,
         outboundDraft: finalDraft as any,
       }).returning();
       return { row: inserted, alreadyApplied: false };

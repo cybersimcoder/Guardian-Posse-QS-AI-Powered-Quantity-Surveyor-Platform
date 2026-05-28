@@ -75,7 +75,7 @@ export interface ResumeRecord {
   contactId: number | null;
   filename: string;
   fitScore: number | null;
-  fitBreakdown: { matched: string[]; missing: string[]; extra: string[] } | null;
+  fitBreakdown: { matched: string[]; missing: string[]; extra: string[]; baseScore?: number; boost?: number; signals?: string[] } | null;
   parsed: ParsedResume | null;
   outboundDraft: {
     email?: { subject: string; body: string };
@@ -214,7 +214,7 @@ export interface ResumeScoutMatch {
   status: string | null;
   orgId: number | null;
   tags: string[];
-  fit: { score: number; matched: string[]; missing: string[]; extra: string[] };
+  fit: { score: number; baseScore?: number; boost?: number; signals?: string[]; matched: string[]; missing: string[]; extra: string[] };
 }
 export interface ResumeMatchResponse {
   candidate: {
@@ -252,7 +252,7 @@ export interface ScoutResumeMatch {
     totalYears: number | null;
     topSkills: string[];
   };
-  fit: { score: number; matched: string[]; missing: string[]; extra: string[] };
+  fit: { score: number; baseScore?: number; boost?: number; signals?: string[]; matched: string[]; missing: string[]; extra: string[] };
 }
 export interface ScoutResumeMatchResponse {
   scout: { id: number; name: string; roleTitle: string | null; tags: string[] };

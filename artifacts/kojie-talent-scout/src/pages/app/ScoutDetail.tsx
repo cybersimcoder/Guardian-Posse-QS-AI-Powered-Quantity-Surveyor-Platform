@@ -1303,8 +1303,16 @@ function SavedResumeRow({ rank, match }: { rank: number; match: ScoutResumeMatch
           {match.fit.score}%
         </div>
         <div className="flex-1 min-w-0">
-          <div className="text-sm font-medium truncate">
-            {c.fullName ?? match.filename}
+          <div className="text-sm font-medium truncate flex items-center gap-1.5">
+            <span className="truncate">{c.fullName ?? match.filename}</span>
+            {(match.fit.boost ?? 0) > 0 && (
+              <span
+                className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30"
+                title={`Depth boost +${match.fit.boost} from: ${(match.fit.signals ?? []).join(", ")} (keyword base ${match.fit.baseScore ?? match.fit.score}%)`}
+              >
+                +{match.fit.boost} depth
+              </span>
+            )}
           </div>
           <div className="text-xs text-muted-foreground truncate">
             {[c.currentTitle, c.currentCompany, c.totalYears ? `${c.totalYears}y` : null]
@@ -1474,6 +1482,14 @@ function ResumeDetail({ resume, roleTitle }: { resume: ResumeRecord; roleTitle: 
           <div className="font-semibold text-foreground">Fit vs scout</div>
           <div className={`text-2xl font-display font-bold ${scoreColor}`}>{score}%</div>
         </div>
+        {fit && (fit.boost ?? 0) > 0 && (
+          <div className="text-[10px] text-amber-300/90 border border-amber-500/30 bg-amber-500/10 rounded px-2 py-1">
+            Keyword base {fit.baseScore ?? score}% · depth boost +{fit.boost}
+            {fit.signals && fit.signals.length > 0 && (
+              <span className="text-muted-foreground"> · {fit.signals.join(" · ")}</span>
+            )}
+          </div>
+        )}
         {fit && (
           <>
             {fit.matched.length > 0 && (
