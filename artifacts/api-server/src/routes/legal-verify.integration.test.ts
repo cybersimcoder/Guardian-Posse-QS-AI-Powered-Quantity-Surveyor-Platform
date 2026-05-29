@@ -28,6 +28,13 @@ import type { AddressInfo } from "node:net";
 const h = vi.hoisted(() => {
   const verifyResponseQueue: string[] = [];
   const state = { draftResponseJson: "", draftCalls: 0, verifyCalls: 0, corpusCalls: 0, modelMode: "ok" as "ok" | "throw" | "garbage" };
+  // Mutable Clerk identity the @clerk/express stub reads from. Tests flip these
+  // to exercise the auth gates: null userId → unauthenticated; a non-allowlisted
+  // email → signed-in non-admin; an allowlisted email → admin.
+  const authState: { userId: string | null; email: string | null } = {
+    userId: "test-user-http",
+    email: "kojie@kojie.works", // present in lib/admin-emails
+  };
   let passages: unknown[] = [];
 
   const generateContent = async (args: any) => {
@@ -57,6 +64,7 @@ const h = vi.hoisted(() => {
   return {
     verifyResponseQueue,
     state,
+    authState,
     setPassages: (p: unknown[]) => { passages = p; },
     generateContent,
     retrieveCorpus,
@@ -105,18 +113,24 @@ vi.mock("../services/legalCorpus.js", () => ({
   retrieveCorpus: h.retrieveCorpus,
 }));
 
-// ── Stub Clerk auth so the route's auth gates pass without a live session ─────
-// getAuth() yields a signed-in userId; clerkClient resolves it to an email that
-// is on the real @workspace/admin-emails allowlist so requireClerkAdmin passes
-// for real (admin gating is exercised, not bypassed).
+// ── Stub Clerk auth so the route's auth gates can be driven per test ─────────
+// getAuth()/clerkClient read from the mutable h.authState set in beforeEach (or
+// overridden inside a test). Defaults resolve to an email on the real
+// @workspace/admin-emails allowlist so requireClerkAdmin passes for real (admin
+// gating is exercised, not bypassed). Flipping authState exercises the 401/403
+// boundaries without a live Clerk session.
 const ADMIN_EMAIL = "kojie@kojie.works"; // present in lib/admin-emails
+const NON_ADMIN_EMAIL = "not-an-admin@example.com"; // absent from lib/admin-emails
 vi.mock("@clerk/express", () => ({
-  getAuth: () => ({ userId: "test-user-http", sessionClaims: {} }),
+  getAuth: () =>
+    h.authState.userId
+      ? { userId: h.authState.userId, sessionClaims: {} }
+      : { userId: null, sessionClaims: {} },
   clerkClient: {
     users: {
       getUser: async () => ({
         primaryEmailAddressId: "eid_1",
-        emailAddresses: [{ id: "eid_1", emailAddress: ADMIN_EMAIL }],
+        emailAddresses: [{ id: "eid_1", emailAddress: h.authState.email }],
       }),
     },
   },
@@ -219,6 +233,10 @@ describe.skipIf(!HAS_DB)("legal-verify route layer (HTTP)", () => {
     state.modelMode = "ok";
     h.setPassages(FIXTURE_PASSAGES);
     verifyResponseQueue.length = 0;
+    // Reset to a signed-in allowlisted admin so the happy-path tests pass; the
+    // auth-boundary suite overrides this per test.
+    h.authState.userId = "test-user-http";
+    h.authState.email = ADMIN_EMAIL;
   });
 
   afterAll(async () => {
@@ -474,6 +492,103 @@ describe.skipIf(!HAS_DB)("legal-verify route layer (HTTP)", () => {
       expect(res.status).toBe(404);
       const body = await readJson(res);
       expect(typeof body.error).toBe("string");
+    });
+  });
+
+  // ── Admin auth boundary ──────────────────────────────────────────────────
+  // The ledger listing, single-run fetch, and replay routes are all gated by
+  // requireClerkAdmin (signed-in AND email on the @workspace/admin-emails
+  // allowlist). These tests vary the stubbed Clerk identity to assert the gate
+  // rejects the unauthenticated (401) and signed-in non-admin (403) cases and
+  // admits an allowlisted admin — so a regression that loosens the gate and
+  // exposes stored legal runs fails loudly here.
+  describe("admin auth boundary", () => {
+    it("GET /runs returns 401 when unauthenticated", async () => {
+      h.authState.userId = null;
+      h.authState.email = null;
+      await withServer(async (base) => {
+        const res = await fetch(`${base}/api/legal-verify/runs`);
+        expect(res.status).toBe(401);
+        const body = await readJson(res);
+        expect(typeof body.error).toBe("string");
+      });
+    });
+
+    it("GET /runs returns 403 for a signed-in non-admin", async () => {
+      h.authState.userId = "test-user-non-admin";
+      h.authState.email = NON_ADMIN_EMAIL;
+      await withServer(async (base) => {
+        const res = await fetch(`${base}/api/legal-verify/runs`);
+        expect(res.status).toBe(403);
+        const body = await readJson(res);
+        expect(typeof body.error).toBe("string");
+      });
+    });
+
+    it("GET /runs succeeds for an allowlisted admin", async () => {
+      // beforeEach already set an allowlisted admin identity.
+      await withServer(async (base) => {
+        const res = await fetch(`${base}/api/legal-verify/runs?limit=1`);
+        expect(res.status).toBe(200);
+        const body = await readJson(res);
+        expect(Array.isArray(body.runs)).toBe(true);
+      });
+    });
+
+    it("GET /runs/:id returns 401 when unauthenticated", async () => {
+      h.authState.userId = null;
+      h.authState.email = null;
+      await withServer(async (base) => {
+        const res = await fetch(`${base}/api/legal-verify/runs/does-not-exist`);
+        expect(res.status).toBe(401);
+      });
+    });
+
+    it("GET /runs/:id returns 403 for a signed-in non-admin", async () => {
+      h.authState.userId = "test-user-non-admin";
+      h.authState.email = NON_ADMIN_EMAIL;
+      await withServer(async (base) => {
+        const res = await fetch(`${base}/api/legal-verify/runs/does-not-exist`);
+        expect(res.status).toBe(403);
+      });
+    });
+
+    it("GET /runs/:id passes the gate for an allowlisted admin (404 for unknown id)", async () => {
+      // 404 (not 401/403) proves the admin gate was cleared before the lookup.
+      await withServer(async (base) => {
+        const res = await fetch(`${base}/api/legal-verify/runs/does-not-exist`);
+        expect(res.status).toBe(404);
+      });
+    });
+
+    it("POST /replay/:id returns 401 when unauthenticated", async () => {
+      h.authState.userId = null;
+      h.authState.email = null;
+      await withServer(async (base) => {
+        const res = await fetch(`${base}/api/legal-verify/replay/does-not-exist`, { method: "POST" });
+        expect(res.status).toBe(401);
+        const body = await readJson(res);
+        expect(typeof body.error).toBe("string");
+      });
+    });
+
+    it("POST /replay/:id returns 403 for a signed-in non-admin", async () => {
+      h.authState.userId = "test-user-non-admin";
+      h.authState.email = NON_ADMIN_EMAIL;
+      await withServer(async (base) => {
+        const res = await fetch(`${base}/api/legal-verify/replay/does-not-exist`, { method: "POST" });
+        expect(res.status).toBe(403);
+        const body = await readJson(res);
+        expect(typeof body.error).toBe("string");
+      });
+    });
+
+    it("POST /replay/:id passes the gate for an allowlisted admin (404 for unknown id)", async () => {
+      // 404 (not 401/403) proves the admin gate was cleared before the lookup.
+      await withServer(async (base) => {
+        const res = await fetch(`${base}/api/legal-verify/replay/does-not-exist`, { method: "POST" });
+        expect(res.status).toBe(404);
+      });
     });
   });
 });
