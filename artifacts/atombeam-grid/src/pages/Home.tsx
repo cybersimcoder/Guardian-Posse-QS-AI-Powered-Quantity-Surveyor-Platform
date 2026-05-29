@@ -71,8 +71,16 @@ export default function Home() {
         </div>
       </section>
       
-      <footer className="py-8 border-t border-border bg-background text-center text-xs font-mono text-muted-foreground flex flex-col items-center gap-2">
-        <div>&copy; {new Date().getFullYear()} AtomBeam & Energration.</div>
+      <footer className="py-10 border-t border-border bg-background text-center text-xs font-mono text-muted-foreground flex flex-col items-center gap-4">
+        <div className="flex items-center gap-3 text-sm uppercase tracking-wider">
+          <span className="font-bold text-foreground">Kojie<span className="text-primary">.Works</span></span>
+          <span className="text-muted-foreground">×</span>
+          <span className="font-bold text-foreground">Energration</span>
+          <span className="text-primary">×</span>
+          <span className="font-bold text-primary">AtomBeam</span>
+        </div>
+        <div className="opacity-90">A product in the Verified AI Systems family. &copy; {new Date().getFullYear()} Guardian Posse, LLC &middot;{' '}
+          <a href="https://kojie.works" target="_blank" rel="noreferrer" className="hover:text-foreground underline decoration-muted-foreground/30 underline-offset-4 transition-colors">kojie.works</a></div>
         <div className="opacity-80 max-w-3xl px-6">All bandwidth and ROI metrics are mathematical estimates from payload profiles. Neurpac is not represented as flight-critical, deterministic, RTOS-certified, safety-certified, or certification-ready in any vertical without separate written validation per deployment. DOE / sensitive deployments require codebook generation inside approved secure enclaves or air-gapped environments.</div>
       </footer>
     </div>

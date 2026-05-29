@@ -27,7 +27,12 @@ export function Header() {
       style={{ backgroundColor, borderBottom, backdropFilter }}
     >
       <div className="container mx-auto px-6 h-20 flex items-center justify-between">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-5">
+          <div className="flex flex-col">
+            <span className="font-bold text-lg leading-none tracking-tight">Kojie<span className="text-primary">.Works</span></span>
+            <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-mono">Verified AI Systems</span>
+          </div>
+          <div className="h-8 w-px bg-border transform rotate-12" />
           <div className="flex flex-col">
             <span className="font-bold text-lg leading-none tracking-tight">Energration</span>
             <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-mono">Delivery Centers</span>
@@ -66,10 +71,12 @@ export function Header() {
             className="fixed inset-0 z-[100] bg-background/95 backdrop-blur-xl border-b border-border flex flex-col"
           >
             <div className="container mx-auto px-6 h-20 flex items-center justify-between border-b border-border/50">
-              <div className="flex items-center gap-6">
-                <div className="flex flex-col">
-                  <span className="font-bold text-lg leading-none tracking-tight">Energration</span>
-                </div>
+              <div className="flex items-center gap-3">
+                <span className="font-bold text-lg leading-none tracking-tight">Kojie<span className="text-primary">.Works</span></span>
+                <span className="text-muted-foreground">×</span>
+                <span className="font-bold text-lg leading-none tracking-tight">Energration</span>
+                <span className="text-primary">×</span>
+                <span className="font-bold text-lg leading-none tracking-tight text-primary">AtomBeam</span>
               </div>
               <button 
                 className="text-foreground hover:text-primary transition-colors p-2"
