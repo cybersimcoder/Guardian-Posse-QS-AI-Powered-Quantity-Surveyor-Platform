@@ -11,6 +11,7 @@ const categories: NavCategory[] = [
     title: "WATER & DESALINATION",
     isNew: true,
     tools: [
+      { name: "Data-Center WUE & Compliance Reporter", route: "/wue" },
       { name: "RO Desalination Plant Sizer", route: "/ro-desal" }
     ]
   },

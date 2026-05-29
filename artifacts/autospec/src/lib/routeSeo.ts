@@ -43,6 +43,17 @@ export const ROUTE_SEO: Record<string, RouteSeo> = {
       "VFD sizing calculator, motor load calculator, servo inertia calculator, IEEE 519 harmonic THD, NEMA WK² acceleration time, panel heat dissipation, SIL PFD calculator, LOPA, PSV sizing, control valve Cv, PID tuning, robot joint torque, ISO 13855 safety distance, cobot PFL, IEC 60079-14, EPA RMP, brand-agnostic automation calculators",
   },
 
+  "/wue": {
+    title: `Data-Center WUE & Compliance Reporter — ISO/IEC 30134-9 · ${BRAND_TAIL}`,
+    description:
+      "Free data-center Water Usage Effectiveness (WUE) calculator: site & source WUE per ISO/IEC 30134-9 and The Green Grid, cooling-tower evaporation/blowdown water balance, EWIF, and EU Delegated Regulation (EU) 2024/1364 reporting fields for facilities ≥ 500 kW. Multi-agent verified physics.",
+    keywords:
+      "WUE calculator, water usage effectiveness, ISO/IEC 30134-9, data center water, The Green Grid WUE, source WUE EWIF, cooling tower water balance, cycles of concentration, blowdown, EU 2024/1364 data centre reporting, PUE, data center water conservation",
+    jsonLd: calcSchema("AutoSpec Data-Center WUE & Compliance Reporter", "/wue",
+      "Calculator for data-center site and source Water Usage Effectiveness (WUE) per ISO/IEC 30134-9, with cooling-tower water balance and EU 2024/1364 reporting fields.",
+      "EngineeringApplication"),
+  },
+
   "/vfd-sizer": {
     title: `VFD / Drive Sizer — Altitude & Temperature Derating · ${BRAND_TAIL}`,
     description:

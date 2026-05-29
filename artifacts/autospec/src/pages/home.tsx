@@ -30,6 +30,12 @@ export default function Home() {
       isNew: true,
       tools: [
         {
+          id: "wue",
+          name: "Data-Center WUE & Compliance Reporter",
+          description: "Water Usage Effectiveness per ISO/IEC 30134-9 — site & source WUE, cooling-tower evaporation/blowdown balance, EU 2024/1364 reporting fields for data centers ≥ 500 kW",
+          route: "/wue"
+        },
+        {
           id: "ro-desal",
           name: "RO Desalination Plant Sizer",
           description: "Seawater · brackish · reuse — osmotic pressure, ERD-aware specific energy (kWh/m³), 8040 element count & LCOW ($/m³) per FilmTec / Voutchkov",
