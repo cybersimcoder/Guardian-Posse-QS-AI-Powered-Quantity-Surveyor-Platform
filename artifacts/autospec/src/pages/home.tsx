@@ -24,7 +24,19 @@ const ALSO_ON_KOJIE = [
 ];
 
 export default function Home() {
-  const categories = [
+  const categories: { title: string; isNew?: boolean; tools: { id: string; name: string; description: string; route: string }[] }[] = [
+    {
+      title: "WATER & DESALINATION",
+      isNew: true,
+      tools: [
+        {
+          id: "ro-desal",
+          name: "RO Desalination Plant Sizer",
+          description: "Seawater · brackish · reuse — osmotic pressure, ERD-aware specific energy (kWh/m³), 8040 element count & LCOW ($/m³) per FilmTec / Voutchkov",
+          route: "/ro-desal"
+        }
+      ]
+    },
     {
       title: "MOTION & DRIVES",
       tools: [
@@ -205,17 +217,6 @@ export default function Home() {
           route: "/epa-rmp-screening"
         }
       ]
-    },
-    {
-      title: "WATER & DESALINATION",
-      tools: [
-        {
-          id: "ro-desal",
-          name: "RO Desalination Plant Sizer",
-          description: "Seawater · brackish · reuse — osmotic pressure, ERD-aware specific energy (kWh/m³), 8040 element count & LCOW ($/m³) per FilmTec / Voutchkov",
-          route: "/ro-desal"
-        }
-      ]
     }
   ];
 
@@ -254,9 +255,10 @@ export default function Home() {
         {categories.map(category => (
           <section key={category.title}>
             <div className="flex items-center gap-3 mb-5">
-              <h2 className="text-xs font-mono font-bold tracking-[0.2em] text-muted-foreground uppercase">{category.title}</h2>
+              <h2 className={`text-xs font-mono font-bold tracking-[0.2em] uppercase ${category.isNew ? "text-primary" : "text-muted-foreground"}`}>{category.title}</h2>
+              {category.isNew && <span className="bg-primary text-primary-foreground text-[10px] font-mono px-2 py-0.5 rounded tracking-wider font-bold">NEW</span>}
               <span className="bg-primary/10 text-primary text-[10px] font-mono px-2 py-0.5 rounded tracking-wider">{category.tools.length} TOOLS</span>
-              <div className="flex-1 h-px bg-border/60" />
+              <div className={`flex-1 h-px ${category.isNew ? "bg-primary/40" : "bg-border/60"}`} />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">

@@ -4,7 +4,16 @@ import { VerificationBar } from "@/components/VerificationBar";
 import SiteMeta from "@/components/SiteMeta";
 import { getRouteSeo } from "@/lib/routeSeo";
 
-const categories = [
+type NavCategory = { title: string; isNew?: boolean; tools: { name: string; route: string }[] };
+
+const categories: NavCategory[] = [
+  {
+    title: "WATER & DESALINATION",
+    isNew: true,
+    tools: [
+      { name: "RO Desalination Plant Sizer", route: "/ro-desal" }
+    ]
+  },
   {
     title: "MOTION & DRIVES",
     tools: [
@@ -106,8 +115,9 @@ export function Layout({ children }: { children: ReactNode }) {
               const isActive = cat.tools.some(t => t.route === location);
               return (
                 <div key={cat.title} className="relative group">
-                  <button className={`font-mono text-[11px] font-bold tracking-wider py-4 cursor-default transition-colors ${isActive ? 'text-primary' : 'text-muted-foreground/70 group-hover:text-foreground'}`}>
+                  <button className={`font-mono text-[11px] font-bold tracking-wider py-4 cursor-default transition-colors inline-flex items-center gap-1.5 ${isActive ? 'text-primary' : 'text-muted-foreground/70 group-hover:text-foreground'}`}>
                     {cat.title}
+                    {cat.isNew && <span className="text-[8px] font-bold tracking-wide bg-primary/15 text-primary px-1 py-0.5 rounded">NEW</span>}
                   </button>
                   {isActive && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary/60 rounded-full" />}
                   <div className="absolute top-full left-0 w-56 pt-1.5 opacity-0 translate-y-[-6px] invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-150">
@@ -150,7 +160,10 @@ export function Layout({ children }: { children: ReactNode }) {
             {categories.map((cat) => (
               <div key={cat.title} className="space-y-3">
                 <h3 className="font-mono text-xs font-bold text-foreground flex items-center justify-between border-b border-border pb-1">
-                  {cat.title}
+                  <span className="flex items-center gap-1.5">
+                    {cat.title}
+                    {cat.isNew && <span className="text-[8px] font-bold tracking-wide bg-primary/15 text-primary px-1 py-0.5 rounded">NEW</span>}
+                  </span>
                   <span className="text-primary bg-primary/10 px-1.5 rounded">{cat.tools.length}</span>
                 </h3>
                 <div className="flex flex-col gap-1">
