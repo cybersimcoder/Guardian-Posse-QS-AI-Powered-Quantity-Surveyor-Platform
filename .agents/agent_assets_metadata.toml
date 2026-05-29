@@ -390,6 +390,12 @@ uri = "file://desktop/field-toolkit/build/icon.png"
 type = "image"
 title = "kojie field toolkit icon"
 
+[[generated]]
+id = "8xkIyxuAZE9u0aJuqyBrI"
+uri = "file://artifacts/kojie-tools/public/blog-talent-scout-worthy.png"
+type = "image"
+title = "talent scout worthy performance"
+
 [[outputs]]
 id = "4ZbGlFAvrDV0xRBmd7ig8"
 uri = "file://exports/linkedin-post.md"

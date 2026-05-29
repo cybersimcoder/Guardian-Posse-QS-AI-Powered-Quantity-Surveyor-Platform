@@ -20,8 +20,8 @@ export const BLOG_POSTS: BlogPostType[] = [
     readTime: "7 min read",
     excerpt: "Most AI recruiting tools rank people by how confidently a language model guesses. Kojie Talent Scout does the opposite: it measures accomplishment against the behavior a role actually demands, using a patent-pending matching engine built for nuclear, medical, and specialized engineering hiring. Here's the thinking behind it — without the secret sauce.",
     tags: ["Kojie Talent Scout", "AI Recruiting", "Patent Pending", "Worthy Performance", "Nuclear Hiring", "Auditable AI", "NYC LL144", "Talent Sourcing"],
-    image: "/kojie-tools/blog-nuclear-qs.jpg",
-    imageAlt: "Recruiter reviewing verified, scored candidate profiles for specialized engineering roles",
+    image: "/kojie-tools/blog-talent-scout-worthy.png",
+    imageAlt: "A balanced scale weighing authentic engineering accomplishment against the behavior a role demands — the worthy-performance ratio behind Kojie Talent Scout's patent-pending matching",
     date: "2026-05-29",
     content: `
 <h2>The Problem With "AI Recruiting"</h2>
