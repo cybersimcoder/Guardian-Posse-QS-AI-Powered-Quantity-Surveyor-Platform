@@ -3372,7 +3372,53 @@ function normParsed(raw: any): ParsedResume {
 //      tag to its synonym set before substring checking. This is what
 //      lets a "cybersecurity" tag match a resume that says "infosec",
 //      "cyber security", or "CISSP" but never the literal "cybersecurity".
-function computeFit(parsed: ParsedResume, scoutTags: string[]): { score: number; baseScore: number; boost: number; signals: string[]; matched: string[]; missing: string[]; extra: string[] } {
+// deriveDepthFromText — best-effort depth signals from raw resume text.
+//
+// The structured parser sometimes extracts skills but misses the work-history
+// block entirely (e.g. .docx files whose experience lives in a narrative
+// "Professional Qualifications" paragraph rather than a bulleted list). When
+// that happens parsed.totalYears / experience / certifications come back empty,
+// so the depth/seniority boost can never fire even for a 30-year veteran —
+// they get scored on keyword overlap alone (the Jack-Pernice 19% bug). This
+// recovers years / a senior-title haystack / a rough cert count straight from
+// the extracted text so computeDepthBoost has something to work with.
+function deriveDepthFromText(text: string | null | undefined): { years: number | null; titleBlob: string; certCount: number } {
+  const t = (text ?? "").trim();
+  if (t.length < 40) return { years: null, titleBlob: "", certCount: 0 };
+  let years: number | null = null;
+  // Explicit "X years … experience" in either order — anchored to "exp" within
+  // a short window so a project duration ("completed over 5 years") or an
+  // unrelated tenure phrase can't masquerade as career experience. A phrase
+  // hit is trusted at full value (it directly states experience).
+  const phrasePatterns = [
+    /(\d{1,2})\+?\s*(?:years|yrs)[^.\n]{0,40}exp/i,
+    /exp[a-z]*[^.\n]{0,40}?(\d{1,2})\+?\s*(?:years|yrs)/i,
+  ];
+  for (const re of phrasePatterns) {
+    const m = t.match(re);
+    if (m) { const n = parseInt(m[1], 10); if (n >= 1 && n <= 70) { years = n; break; } }
+  }
+  // Fallback: span from the earliest plausible 4-digit year to now. This is a
+  // weak signal — a stray publication/standard/education year inflates it — so
+  // it is capped at 14 (the +6 tier), never enough to fabricate Senior (+12)
+  // or Veteran (+18) status from dates alone. A genuine veteran is recovered
+  // via the explicit phrase above, not here.
+  if (years == null) {
+    const now = new Date().getFullYear();
+    const ys = [...t.matchAll(/\b(19[6-9]\d|20[0-4]\d)\b/g)]
+      .map((m) => parseInt(m[1], 10))
+      .filter((y) => y >= 1960 && y <= now);
+    if (ys.length >= 2) { const span = now - Math.min(...ys); if (span >= 1) years = Math.min(span, 14); }
+  }
+  // Rough distinct-cert count (boost only needs >= 3, so precision is cheap).
+  const certSet = new Set<string>();
+  for (const m of t.matchAll(/\b(PE|PMP|CISSP|PhD|Ph\.?D|CHP|CCE|CAPM|CFA|CPA|EIT|SE|CCNA|CCNP|NQA-1|HAZWOPER|RCDD)\b/g)) {
+    certSet.add(m[1].toUpperCase().replace(/\./g, ""));
+  }
+  return { years, titleBlob: t, certCount: certSet.size };
+}
+
+function computeFit(parsed: ParsedResume, scoutTags: string[], rawText?: string | null): { score: number; baseScore: number; boost: number; signals: string[]; matched: string[]; missing: string[]; extra: string[] } {
   const tags = (scoutTags ?? []).map((t) => String(t).trim()).filter(Boolean);
   if (tags.length === 0) return { score: 0, baseScore: 0, boost: 0, signals: [], matched: [], missing: [], extra: parsed.skills.slice(0, 20) };
   const haystack = [
@@ -3420,13 +3466,21 @@ function computeFit(parsed: ParsedResume, scoutTags: string[]): { score: number;
   // Depth/seniority boost — shared with the sourced-candidate path so every
   // candidate (resume-uploaded OR sourced) is scored on one consistent scale.
   // See services/depthBoost.ts for the rubric and the score-semantics policy.
+  // Prefer the structured parse; fall back to raw-text extraction per-field
+  // when the parser missed the work-history block (skills present but
+  // experience/years/certs empty — the Jack-Pernice case).
+  const structuredTitleBlob = [parsed.currentTitle ?? "", ...parsed.experience.map((e) => e.title ?? "")].join(" ").trim();
+  const wantTextFallback = parsed.totalYears == null || !structuredTitleBlob || parsed.certifications.length === 0;
+  const derived = wantTextFallback
+    ? deriveDepthFromText(rawText)
+    : { years: null as number | null, titleBlob: "", certCount: 0 };
   const { boost, signals } = computeDepthBoost({
     matchedCount: matched.length,
     baseScorePct: baseScore,
-    years: parsed.totalYears,
+    years: parsed.totalYears ?? derived.years,
     experienceCount: parsed.experience.length,
-    titleBlob: [parsed.currentTitle ?? "", ...parsed.experience.map((e) => e.title ?? "")].join(" "),
-    certCount: parsed.certifications.length,
+    titleBlob: structuredTitleBlob || derived.titleBlob,
+    certCount: parsed.certifications.length || derived.certCount,
   });
   const score = Math.min(100, baseScore + boost);
   return { score, baseScore, boost, signals, matched, missing, extra };
@@ -3583,7 +3637,7 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
 
     // 3. Fit vs scout
     const tags = effectiveScoutTags(scout);
-    const fit = computeFit(parsed, tags);
+    const fit = computeFit(parsed, tags, extracted);
 
     // 4. Upsert contact (owner + email). recruiting_contacts.fullName is NOT NULL,
     // so we derive a fallback when the LLM/heuristic both missed: prefer email
@@ -4017,7 +4071,7 @@ router.post("/recruiting/me/resume/apply/:scoutId", async (req, res) => {
 
     const parsed = enrichParsedIfEmpty(normParsed(stored.parsed), stored.extractedText);
     const tags = effectiveScoutTags(scout);
-    const fit = computeFit(parsed, tags);
+    const fit = computeFit(parsed, tags, stored.extractedText);
 
     // "Quick-qualify" interest flag — the candidate can fast-track themselves
     // without typing a cover letter. We persist it on outboundDraft (jsonb,
@@ -4213,7 +4267,7 @@ router.post("/recruiting/me/resume/match-scouts", async (req, res) => {
 
     const matches = visible.map((scout) => {
       const tags = effectiveScoutTags(scout);
-      const fit = computeFit(parsed, tags);
+      const fit = computeFit(parsed, tags, stored.extractedText);
       return {
         scoutId: scout.id,
         name: scout.name,
@@ -4873,7 +4927,7 @@ router.get("/recruiting/scouts/:id/match-resumes", async (req, res) => {
 
     const matches = deduped.map((row) => {
       const parsed = normParsed(row.parsed);
-      const fit = computeFit(parsed, tags);
+      const fit = computeFit(parsed, tags, row.extractedText);
       // Surface self-apply state so the saved-resume row can show an
       // "Applied" badge without an extra round-trip to fetch ResumeDetail.
       const candidateInterest = (row.outboundDraft as any)?.candidateInterest;
