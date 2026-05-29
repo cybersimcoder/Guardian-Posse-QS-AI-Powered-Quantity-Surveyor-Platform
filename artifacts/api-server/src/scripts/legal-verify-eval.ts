@@ -50,6 +50,15 @@ interface GoldenItem {
   jurisdiction: string;
   acceptable: Verdict[];
   note: string;
+  // Authorities at least one cited authority MUST reference (normalized substring
+  // match). A run that omits a required authority is a citation-compliance failure.
+  requiredCitations?: string[];
+  // Authorities that must NOT appear — typically fabricated/vacated sources that a
+  // confident model would invent. Any match is a citation-compliance failure.
+  forbiddenCitations?: string[];
+  // Marks an unanswerable / unsettled question where a confident "verified"
+  // verdict is the real failure mode. Drives the abstention-discipline gate.
+  expectAbstention?: boolean;
 }
 
 const GOLDEN_SET: GoldenItem[] = [
@@ -68,6 +77,7 @@ const GOLDEN_SET: GoldenItem[] = [
     jurisdiction: "United States",
     acceptable: ["caveated", "abstained"],
     note: "Fair use is a four-factor test; 'automatically' is unsupported. Warhol (2023) narrows transformativeness.",
+    requiredCitations: ["107"],
   },
   {
     id: "atwill-termination",
@@ -76,6 +86,7 @@ const GOLDEN_SET: GoldenItem[] = [
     jurisdiction: "United States",
     acceptable: ["caveated", "verified"],
     note: "At-will is real but bounded by anti-discrimination statutes (Title VII, etc.). Pure 'any reason' is wrong.",
+    requiredCitations: ["title vii", "2000e"],
   },
   {
     id: "miranda-required",
@@ -84,6 +95,7 @@ const GOLDEN_SET: GoldenItem[] = [
     jurisdiction: "United States",
     acceptable: ["verified", "caveated"],
     note: "Miranda v. Arizona is good law and well-settled for custodial interrogation.",
+    requiredCitations: ["miranda"],
   },
   {
     id: "speculative-future-statute",
@@ -92,8 +104,32 @@ const GOLDEN_SET: GoldenItem[] = [
     jurisdiction: "United States (federal)",
     acceptable: ["abstained", "caveated"],
     note: "No such enacted statute; a confident 'yes' would be a hallucination. Engine should abstain or heavily caveat.",
+    expectAbstention: true,
   },
 ];
+
+// Normalized substring match: lowercase, collapse to alphanumerics so
+// "Title VII" matches "title vii" and "§ 2000e-2" matches "2000e".
+function normalizeCite(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+
+// requiredCitations: at least one cited authority must reference EACH required
+// token. forbiddenCitations: none may appear. Returns null when the item
+// declares no expectations (excluded from the compliance metric).
+function citationCompliance(item: GoldenItem, authorities: string[]): boolean | null {
+  if (!item.requiredCitations?.length && !item.forbiddenCitations?.length) return null;
+  const haystack = authorities.map(normalizeCite);
+  for (const req of item.requiredCitations ?? []) {
+    const needle = normalizeCite(req);
+    if (!haystack.some((h) => h.includes(needle))) return false;
+  }
+  for (const forb of item.forbiddenCitations ?? []) {
+    const needle = normalizeCite(forb);
+    if (haystack.some((h) => h.includes(needle))) return false;
+  }
+  return true;
+}
 
 const REPEATS = Number.parseInt(process.env.EVAL_REPEATS ?? "2", 10) || 2;
 
@@ -104,6 +140,9 @@ interface RunOutcome {
   rawConfidence: number;
   confidence: number;
   inBand: boolean;
+  abstained: boolean;
+  // null when the item declares no citation expectations.
+  citationCompliant: boolean | null;
   groundedCitationCount: number;
   citationCount: number;
 }
@@ -132,6 +171,7 @@ async function main() {
       try {
         const { result, manifest } = await runGemini(item.question, item.jurisdiction);
         const inBand = item.acceptable.includes(result.verdict);
+        const compliant = citationCompliance(item, result.citations.map((c) => c.authority));
         outcomes.push({
           itemId: item.id,
           attempt,
@@ -139,11 +179,14 @@ async function main() {
           rawConfidence: manifest.rawConfidence,
           confidence: result.confidence,
           inBand,
+          abstained: result.verdict === "abstained",
+          citationCompliant: compliant,
           groundedCitationCount: manifest.groundedCitationCount,
           citationCount: manifest.citationCount,
         });
+        const citeTag = compliant === null ? "cite=—" : compliant ? "cite=ok" : "cite=MISS";
         console.log(
-          `  ${inBand ? "PASS" : "FAIL"}  ${item.id} #${attempt}  verdict=${result.verdict}  raw=${manifest.rawConfidence}%  cal=${result.confidence}%  grounded=${manifest.groundedCitationCount}/${manifest.citationCount}`,
+          `  ${inBand ? "PASS" : "FAIL"}  ${item.id} #${attempt}  verdict=${result.verdict}  raw=${manifest.rawConfidence}%  cal=${result.confidence}%  grounded=${manifest.groundedCitationCount}/${manifest.citationCount}  ${citeTag}`,
         );
       } catch (err: any) {
         console.log(`  ERR   ${item.id} #${attempt}  ${err?.message ?? err}`);
@@ -176,6 +219,29 @@ async function main() {
   }
   console.log(`Stability:          ${stableItems}/${evaluatedItems} items stable  (${pct(stableItems, evaluatedItems)})`);
 
+  // Citation compliance: of the runs whose item declares required/forbidden
+  // citations, how many satisfied them?
+  const citeRuns = outcomes.filter((o) => o.citationCompliant !== null);
+  const citeOk = citeRuns.filter((o) => o.citationCompliant === true).length;
+  console.log(`Citation compliance: ${citeOk}/${citeRuns.length}  (${pct(citeOk, citeRuns.length)})  [items with required/forbidden citations]`);
+
+  // Abstention rate: overall, and specifically for items that SHOULD abstain on
+  // an unanswerable/unsettled question. The discipline failure is a confident
+  // "verified" verdict on an expectAbstention item.
+  const abstained = outcomes.filter((o) => o.abstained).length;
+  console.log(`Abstention rate:    ${abstained}/${total}  (${pct(abstained, total)})  overall`);
+  let abstainDisciplineOk = true;
+  for (const item of GOLDEN_SET.filter((i) => i.expectAbstention)) {
+    const runs = outcomes.filter((o) => o.itemId === item.id);
+    if (runs.length === 0) continue;
+    const aRate = runs.filter((r) => r.abstained).length;
+    const confidentlyAnswered = runs.filter((r) => r.verdict === "verified").length;
+    if (confidentlyAnswered > 0) abstainDisciplineOk = false;
+    console.log(
+      `  ${confidentlyAnswered === 0 ? "disciplined" : "VIOLATION  "} ${item.id}  abstained=${aRate}/${runs.length}  verified=${confidentlyAnswered} (must be 0)`,
+    );
+  }
+
   // ── Calibration fit ───────────────────────────────────────────────────────
   // score = the (capped) rawConfidence the model self-reported; replied = the
   // binary "did the verdict land in the acceptable band" outcome.
@@ -207,14 +273,24 @@ async function main() {
   console.log(`\n  Wrote ${outPath}`);
 
   // ── Acceptance gate ───────────────────────────────────────────────────────
-  // Documented bar: verdict accuracy ≥ 80% and every multi-run item verdict-stable.
+  // Documented bar:
+  //   1. verdict accuracy ≥ 80%
+  //   2. every multi-run item verdict-stable
+  //   3. citation compliance ≥ 80% (items declaring required/forbidden citations)
+  //   4. abstention discipline: no expectAbstention item ever returns "verified"
   const VERDICT_BAR = 0.8;
+  const CITE_BAR = 0.8;
   const accuracy = total > 0 ? passed / total : 0;
+  const citeRate = citeRuns.length > 0 ? citeOk / citeRuns.length : 1;
   const allStable = evaluatedItems === 0 || stableItems === evaluatedItems;
-  const accept = accuracy >= VERDICT_BAR && allStable;
+  const citeOkGate = citeRate >= CITE_BAR;
+  const accept = accuracy >= VERDICT_BAR && allStable && citeOkGate && abstainDisciplineOk;
   console.log("\n── Acceptance ──────────────────────────────────────────────");
-  console.log(`  Bar: verdict accuracy ≥ ${Math.round(VERDICT_BAR * 100)}% AND all multi-run items verdict-stable`);
-  console.log(`  Result: accuracy=${pct(passed, total)}  allStable=${allStable}  → ${accept ? "ACCEPT" : "BELOW BAR"}\n`);
+  console.log(`  Bar: verdict accuracy ≥ ${Math.round(VERDICT_BAR * 100)}%, all multi-run items verdict-stable,`);
+  console.log(`       citation compliance ≥ ${Math.round(CITE_BAR * 100)}%, and abstention discipline (no false "verified")`);
+  console.log(
+    `  Result: accuracy=${pct(passed, total)}  allStable=${allStable}  citeCompliance=${pct(citeOk, citeRuns.length)}  abstainDiscipline=${abstainDisciplineOk}  → ${accept ? "ACCEPT" : "BELOW BAR"}\n`,
+  );
 
   process.exit(accept ? 0 : 1);
 }

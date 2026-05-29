@@ -72,6 +72,31 @@ export interface EngineRun {
   manifest: RunManifest;
 }
 
+// Replay support: a stored run can be re-executed under ITS pinned config rather
+// than whatever the current global constants happen to be. Model id and pass
+// temperatures are honored exactly; prompt/engine versions are reproducible only
+// when they still match the current source (we do not store historical prompt
+// text), so the replay diff surfaces version drift explicitly.
+export interface EngineConfigOverride {
+  modelId?: string;
+  draftTemperature?: number | null;
+  verifyTemperature?: number | null;
+}
+
+interface ResolvedConfig {
+  modelId: string;
+  draftTemperature: number | null;
+  verifyTemperature: number | null;
+}
+
+function resolveConfig(override?: EngineConfigOverride): ResolvedConfig {
+  return {
+    modelId: override?.modelId ?? MODEL_ID,
+    draftTemperature: override?.draftTemperature !== undefined ? override.draftTemperature : DRAFT_TEMPERATURE,
+    verifyTemperature: override?.verifyTemperature !== undefined ? override.verifyTemperature : VERIFY_TEMPERATURE,
+  };
+}
+
 // ── Input hash: replay identity ───────────────────────────────────────────────
 // Two runs with the same input hash asked the same question under the same
 // pinned config. (Grounding can still differ if the corpus changed — that is
@@ -122,17 +147,17 @@ const DRAFT_SCHEMA = {
   required: ["draftThesis", "naiveAnswer", "candidateCitations"],
 };
 
-async function runDraft(question: string, jurisdiction: string): Promise<DraftResult> {
+async function runDraft(question: string, jurisdiction: string, cfg: ResolvedConfig): Promise<DraftResult> {
   const resp = await Promise.race([
     getGemini().models.generateContent({
-      model: MODEL_ID,
+      model: cfg.modelId,
       contents: [{ role: "user", parts: [{ text: buildDraftPrompt(question, jurisdiction) }] }],
       config: {
         systemInstruction: DRAFT_SYSTEM,
         responseMimeType: "application/json",
         responseSchema: DRAFT_SCHEMA as any,
         maxOutputTokens: 1536,
-        temperature: DRAFT_TEMPERATURE,
+        ...(cfg.draftTemperature !== null ? { temperature: cfg.draftTemperature } : {}),
       },
     }),
     new Promise<never>((_, reject) => setTimeout(() => reject(new Error("draft_timeout")), 11_000)),
@@ -248,17 +273,17 @@ interface VerifyRaw {
   provenance: string[];
 }
 
-async function runVerify(question: string, jurisdiction: string, draft: DraftResult, passages: RetrievedPassage[] = []): Promise<VerifyRaw> {
+async function runVerify(question: string, jurisdiction: string, draft: DraftResult, cfg: ResolvedConfig, passages: RetrievedPassage[] = []): Promise<VerifyRaw> {
   const resp = await Promise.race([
     getGemini().models.generateContent({
-      model: MODEL_ID,
+      model: cfg.modelId,
       contents: [{ role: "user", parts: [{ text: buildVerifyPrompt(question, jurisdiction, draft, passages) }] }],
       config: {
         systemInstruction: VERIFY_SYSTEM,
         responseMimeType: "application/json",
         responseSchema: VERIFY_SCHEMA as any,
         maxOutputTokens: 8192,
-        temperature: VERIFY_TEMPERATURE,
+        ...(cfg.verifyTemperature !== null ? { temperature: cfg.verifyTemperature } : {}),
       },
     }),
     new Promise<never>((_, reject) => setTimeout(() => reject(new Error("verify_timeout")), 17_000)),
@@ -336,8 +361,9 @@ function buildGrounding(passages: RetrievedPassage[]): Grounding {
 // ── Orchestration ─────────────────────────────────────────────────────────────
 // Two independent passes → deterministic reconciliation → calibration → ledger
 // manifest. Returns the user-facing result and everything the ledger needs.
-export async function runGemini(question: string, jurisdiction: string): Promise<EngineRun> {
+export async function runGemini(question: string, jurisdiction: string, override?: EngineConfigOverride): Promise<EngineRun> {
   const startedAt = Date.now();
+  const cfg = resolveConfig(override);
 
   // Retrieval-grounding: never let a corpus error break verify.
   let passages: RetrievedPassage[] = [];
@@ -347,8 +373,8 @@ export async function runGemini(question: string, jurisdiction: string): Promise
     console.warn("[legal-verify] corpus retrieval failed, proceeding ungrounded:", err?.message ?? err);
   }
 
-  const draft = await runDraft(question, jurisdiction);
-  const verified = await runVerify(question, jurisdiction, draft, passages);
+  const draft = await runDraft(question, jurisdiction, cfg);
+  const verified = await runVerify(question, jurisdiction, draft, cfg, passages);
 
   const citations = verified.citations.map((c) => ({ ...c, grounded: isGrounded(c, passages) }));
   const groundedCount = citations.filter((c) => c.grounded).length;
@@ -417,11 +443,11 @@ export async function runGemini(question: string, jurisdiction: string): Promise
     jurisdiction,
     inputHash: computeInputHash(question, jurisdiction),
     engineVersion: ENGINE_VERSION,
-    modelId: MODEL_ID,
+    modelId: cfg.modelId,
     draftPromptVersion: DRAFT_PROMPT_VERSION,
     verifyPromptVersion: VERIFY_PROMPT_VERSION,
-    draftTemperature: DRAFT_TEMPERATURE,
-    verifyTemperature: VERIFY_TEMPERATURE,
+    draftTemperature: cfg.draftTemperature,
+    verifyTemperature: cfg.verifyTemperature,
     retrievedPassages: passages.map((p) => ({ docId: p.docId, sectionRef: p.sectionRef, rank: p.rank })),
     groundingHash,
     passageCount: grounding.passageCount,
@@ -439,4 +465,52 @@ export async function runGemini(question: string, jurisdiction: string): Promise
   };
 
   return { result, manifest };
+}
+
+// ── Curated-fallback manifest ─────────────────────────────────────────────────
+// The curated path is a deterministic fixture (live model unavailable), but it
+// is still a real verification run that the user saw, so it MUST be auditable.
+// We emit an honest manifest: no live model, no grounding, prompt/temperature
+// fields null, but the same reconciled verdict/confidence + output hash so the
+// run is captured in the ledger like any other.
+export const CURATED_MODEL_ID = "curated-fixture";
+export const CURATED_PROMPT_VERSION = "curated";
+
+export function buildCuratedManifest(result: VerificationResult, question: string, jurisdiction: string): RunManifest {
+  const outputHash = sha256(
+    canonicalJson({
+      verdict: result.verdict,
+      confidence: result.confidence,
+      verifiedAnswer: result.verifiedAnswer,
+      citations: result.citations.map((c) => ({ authority: c.authority, treatment: c.treatment, grounded: c.grounded })),
+      agents: result.agents.map((a) => ({ id: a.id, status: a.status })),
+    }),
+  );
+  return {
+    runId: randomUUID(),
+    source: "curated",
+    question,
+    jurisdiction,
+    inputHash: computeInputHash(question, jurisdiction),
+    engineVersion: ENGINE_VERSION,
+    modelId: CURATED_MODEL_ID,
+    draftPromptVersion: CURATED_PROMPT_VERSION,
+    verifyPromptVersion: CURATED_PROMPT_VERSION,
+    draftTemperature: null,
+    verifyTemperature: null,
+    retrievedPassages: [],
+    groundingHash: null,
+    passageCount: 0,
+    rawDraft: null,
+    rawVerify: null,
+    verdict: result.verdict,
+    rawConfidence: result.rawConfidence,
+    confidence: result.confidence,
+    calibrationApplied: result.calibration.applied ? result.calibration.basis : `false: ${result.calibration.basis}`,
+    citationCount: result.citations.length,
+    groundedCitationCount: 0,
+    groundedCitations: [],
+    outputHash,
+    latencyMs: 0,
+  };
 }

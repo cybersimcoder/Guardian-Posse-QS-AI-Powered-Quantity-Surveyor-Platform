@@ -29,13 +29,15 @@ import { Router } from "express";
 import { getAuth, clerkClient } from "@clerk/express";
 import { isAdminEmail } from "@workspace/admin-emails";
 import { isGeminiConfigured } from "../lib/geminiClient.js";
-import { runGemini, computeInputHash, type RunManifest } from "../services/legalVerifyEngine.js";
+import { runGemini, buildCuratedManifest, computeInputHash, type RunManifest } from "../services/legalVerifyEngine.js";
 import { recordRun, getRun, listRuns } from "../services/legalVerifyLedger.js";
 import {
   finalize,
   thresholdContractText,
   CONFIDENCE_REPLAY_TOLERANCE,
   ENGINE_VERSION,
+  DRAFT_PROMPT_VERSION,
+  VERIFY_PROMPT_VERSION,
   VERDICT_THRESHOLDS,
   type VerificationResult,
 } from "../services/legalVerifyContract.js";
@@ -380,7 +382,11 @@ router.post("/legal-verify", requireClerkAuth, async (req, res) => {
         ],
       },
     );
-    return res.json(result);
+    // Curated runs are auditable too: persist a curated manifest so EVERY
+    // /legal-verify invocation lands in the ledger, not just the live-model path.
+    const manifest = buildCuratedManifest(result, question, jurisdiction);
+    const runId = await recordRun({ manifest, createdBy: (req as any).clerkUserId ?? null });
+    return res.json({ ...result, audit: buildAudit(manifest, runId !== null) });
   }
 });
 
@@ -417,11 +423,22 @@ router.post("/legal-verify/replay/:runId", requireClerkAdmin, async (req, res) =
     const original = await getRun(req.params.runId);
     if (!original) return res.status(404).json({ error: "Run not found." });
 
+    if (original.source !== "ai") {
+      return res.status(400).json({ error: "Only live-model runs are replayable; curated fixtures are deterministic by construction." });
+    }
     if (!isGeminiConfigured()) {
       return res.status(503).json({ error: "Live model unavailable; cannot replay." });
     }
 
-    const { result, manifest } = await runGemini(original.question, original.jurisdiction ?? "");
+    // Replay under the ORIGINAL run's pinned config (stored model id + pass
+    // temperatures), not the current global defaults. Prompt/engine versions
+    // cannot be reconstructed (we do not store historical prompt text), so the
+    // diff below surfaces any version drift explicitly instead of hiding it.
+    const { result, manifest } = await runGemini(original.question, original.jurisdiction ?? "", {
+      modelId: original.modelId,
+      draftTemperature: original.draftTemperature,
+      verifyTemperature: original.verifyTemperature,
+    });
     const replayRunId = await recordRun({
       manifest,
       replayOf: original.runId,
@@ -441,6 +458,16 @@ router.post("/legal-verify/replay/:runId", requireClerkAdmin, async (req, res) =
 
     const confidenceDelta = Math.abs(Number(original.confidence) - manifest.confidence);
     const engineVersionMatch = original.engineVersion === manifest.engineVersion;
+    // We honored the original model + temperatures on this replay, so these
+    // confirm the replay actually ran under the stored config.
+    const modelMatch = original.modelId === manifest.modelId;
+    const temperatureMatch =
+      (original.draftTemperature ?? null) === (manifest.draftTemperature ?? null) &&
+      (original.verifyTemperature ?? null) === (manifest.verifyTemperature ?? null);
+    // Prompt text is not stored historically, so a version drift means the
+    // replay is NOT a strict reproduction — surface it rather than hide it.
+    const promptVersionMatch =
+      original.draftPromptVersion === DRAFT_PROMPT_VERSION && original.verifyPromptVersion === VERIFY_PROMPT_VERSION;
     const inputHashMatch = original.inputHash === computeInputHash(original.question, original.jurisdiction ?? "");
     const groundingHashMatch = (original.groundingHash ?? null) === (manifest.groundingHash ?? null);
 
@@ -452,6 +479,9 @@ router.post("/legal-verify/replay/:runId", requireClerkAdmin, async (req, res) =
       confidenceWithinTolerance: confidenceDelta <= CONFIDENCE_REPLAY_TOLERANCE,
       tolerance: CONFIDENCE_REPLAY_TOLERANCE,
       engineVersionMatch,
+      modelMatch,
+      temperatureMatch,
+      promptVersionMatch,
       inputHashMatch,
       groundingHashMatch,
       outputHashMatch: original.outputHash === manifest.outputHash,
@@ -462,7 +492,9 @@ router.post("/legal-verify/replay/:runId", requireClerkAdmin, async (req, res) =
       diff.verdictMatch &&
       diff.groundedCitationSetMatch &&
       diff.confidenceWithinTolerance &&
-      diff.engineVersionMatch;
+      diff.engineVersionMatch &&
+      diff.modelMatch &&
+      diff.promptVersionMatch;
 
     res.json({
       stable,
