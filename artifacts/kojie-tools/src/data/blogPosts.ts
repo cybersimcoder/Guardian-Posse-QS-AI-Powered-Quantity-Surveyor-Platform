@@ -14,6 +14,49 @@ export interface BlogPostType {
 
 export const BLOG_POSTS: BlogPostType[] = [
   {
+    slug: "talent-scout-patent-pending-worthy-performance-matching",
+    title: "Why Kojie Talent Scout Scores Candidates on Worthy Performance — A Patent-Pending Approach",
+    category: "Software",
+    readTime: "7 min read",
+    excerpt: "Most AI recruiting tools rank people by how confidently a language model guesses. Kojie Talent Scout does the opposite: it measures accomplishment against the behavior a role actually demands, using a patent-pending matching engine built for nuclear, medical, and specialized engineering hiring. Here's the thinking behind it — without the secret sauce.",
+    tags: ["Kojie Talent Scout", "AI Recruiting", "Patent Pending", "Worthy Performance", "Nuclear Hiring", "Auditable AI", "NYC LL144", "Talent Sourcing"],
+    image: "/kojie-tools/blog-nuclear-qs.jpg",
+    imageAlt: "Recruiter reviewing verified, scored candidate profiles for specialized engineering roles",
+    date: "2026-05-29",
+    content: `
+<h2>The Problem With "AI Recruiting"</h2>
+<p>Ask most AI sourcing tools why a candidate ranked #1 and you get a shrug dressed up as confidence. A language model read a résumé, read a job post, and produced a number. Change the wording of the posting and the ranking shuffles. Ask it to explain itself and it invents a rationale after the fact. For a marketing role, that's tolerable. For a MARSSIM Final Status Survey lead, a reactor I&amp;C engineer, an ICS cybersecurity specialist, or a sub-specialty physician, it is not. In those fields a bad match isn't an awkward interview — it's a schedule slip, a compliance gap, or a safety risk.</p>
+<p><strong>Kojie Talent Scout</strong> was built to reject the guess. Its matching engine — the part we've filed as <strong>patent pending</strong> — is designed so that every score is measurable, repeatable, and explainable to a recruiter, a candidate, or an auditor. This article explains the philosophy behind it. It does not reveal the mechanism, the weightings, or the calibration data that make it work. Those are exactly what the patent protects.</p>
+
+<h2>Scoring Worthy Performance, Not Keyword Soup</h2>
+<p>The foundation is an old, well-respected idea from performance science: Thomas Gilbert's 1978 thesis in <em>Human Competence</em> that <strong>worthy performance is the ratio of valuable accomplishment to the behavior it costs to produce it.</strong> Worthy performers don't just stay busy — they produce more of what matters per unit of effort the work demands.</p>
+<p>Talent Scout takes that principle literally. Instead of asking "how many keywords overlap?", it asks a sharper question: <em>how much genuine, role-relevant accomplishment does this person bring, relative to what this specific role actually demands?</em> A candidate who has done the exact high-value work a posting is built around scores higher than one who merely lists adjacent buzzwords — even if the buzzword résumé has more raw keyword hits. The result is a single, dimensionless worthiness score that means the same thing across every role and every vertical.</p>
+<p>The principle is public — Gilbert published it almost fifty years ago. The patent-pending part is <em>how</em> Talent Scout turns a résumé and a live job posting into that measurement reliably, at scale, across radically different technical domains, and how it stays honest when the inputs are messy. That translation layer is the invention.</p>
+
+<h2>Calibrated for Verticals, Not "Everything"</h2>
+<p>Generic recruiting AI is trained to be vaguely competent at all jobs, which makes it reliably mediocre at hard ones. Talent Scout is deliberately opinionated. Its nuclear decommissioning scout understands that NUREG-1575 (MARSSIM), DCGL derivation, 10 CFR survey design, and DOE-EM experience are the accomplishments that separate a real candidate from a résumé that merely mentions "radiation." Its cybersecurity scout knows ICS and NIST CSF 2.0 from generic IT. Its medical scout knows sub-specialty depth from a broad CV.</p>
+<p>That domain calibration — a structured map between the language of a discipline and the signals that actually predict capability in it — is what keeps a decommissioning brief from surfacing aerospace résumés. It is also one of the harder things to build and one of the reasons the matching engine is novel rather than obvious.</p>
+
+<h2>It Learns the Recruiter, Quietly</h2>
+<p>Two recruiters hiring for the "same" role often want different people — one weights hands-on accomplishments, another weights credentials or leadership. Talent Scout adapts to that. As a recruiter accepts and rejects candidates, the engine adjusts how it weighs different kinds of evidence for that recruiter and that search — without anyone tuning a dial, and without needing the enormous labeled datasets that machine-learning ranking usually requires. How it adapts, and how fast, is part of the patent-pending design. The visible effect is simple: the more you use it, the more it matches your judgment.</p>
+
+<h2>Why "Explainable" Is a Feature, Not a Footnote</h2>
+<p>Because the score is a measurement rather than a model's hunch, Talent Scout can show its work. It can point to the specific accomplishments that drove a candidate up the list and the demands of the role that anchored the comparison. That matters for three reasons:</p>
+<ul>
+<li><strong>Trust.</strong> Recruiters act on rankings they understand. A black-box number gets ignored or second-guessed.</li>
+<li><strong>Candidates.</strong> The public job board can tell a candidate <em>why</em> a role fits their background, not just that it does.</li>
+<li><strong>Regulation.</strong> New automated-employment-decision rules — New York City's Local Law 144 and the wave of AEDT legislation following it — increasingly require that hiring tools be auditable for bias. A deterministic, explainable scoring engine is built to meet that bar; a "trust the LLM" ranker is not.</li>
+</ul>
+
+<h2>What This Unlocks</h2>
+<p>The matching engine is the core, but it's wired into a full sourcing workflow: a unified job board aggregating roles from the major applicant-tracking systems and federal listings, verified contact discovery, candidate staging through a hiring pipeline, and automated outreach. For defense and nuclear subcontractors, it also closes a gap nobody else addresses — when a cleared or credentialed employee leaves, the compliance risk and the replacement search can open together. Scored, staged, and audit-ready from day one.</p>
+
+<h2>Part of a Verified-AI Portfolio</h2>
+<p>The Talent Scout matching engine is not the only patent-worthy algorithm in the Kojie.works / Guardian Posse portfolio — it's one of several proprietary systems we've developed for verification, regulatory review, and anomaly detection across nuclear and engineering work. The common thread is the one this article is really about: in high-stakes domains, an answer you can't verify isn't an answer. It's a liability with good marketing.</p>
+<p><a href="https://kojie.works/talent-scout/" target="_blank" rel="noopener noreferrer"><strong>See Kojie Talent Scout →</strong></a> — verified contacts, staged candidates, audited outcomes.</p>
+    `.trim(),
+  },
+  {
     slug: "kojie-works-platform-integration-autospec-guardian-qs",
     title: "One Project, Three Tools: How Kojie.works Connects AutoSpec, Kojie Tools, and Guardian QS",
     category: "Software",
