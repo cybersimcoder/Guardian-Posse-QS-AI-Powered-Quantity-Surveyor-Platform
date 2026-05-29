@@ -19,7 +19,7 @@ import {
   listQuestions, createQuestion, deleteQuestion,
   autoProposePerfDesc,
   autoProposeQualifications, autoProposeQuestions,
-  uploadScoutResume, listScoutResumes,
+  uploadScoutResume, listScoutResumes, regenerateScoutResume,
   matchScoutResumes,
   type PerformanceDescription, type Qualification, type QualKind,
   type AutoPerfDescProposal, type AutoQuestionProposal,
@@ -1461,10 +1461,24 @@ function ResumeIntelCard({ sequenceId, roleTitle }: { sequenceId: number; roleTi
 
 function ResumeDetail({ resume, roleTitle }: { resume: ResumeRecord; roleTitle: string }) {
   const { toast } = useToast();
+  const qc = useQueryClient();
   const p = resume.parsed;
   const fit = resume.fitBreakdown;
   const score = resume.fitScore ?? 0;
   const scoreColor = score >= 70 ? "text-emerald-600" : score >= 40 ? "text-amber-600" : "text-rose-600";
+
+  const regenMut = useMutation({
+    mutationFn: () => regenerateScoutResume(resume.scoutId, resume.id),
+    onSuccess: (data) => {
+      qc.invalidateQueries({ queryKey: ["scout-resumes", resume.scoutId] });
+      toast(
+        data.draftGenerated
+          ? { title: "Draft regenerated", description: `Fit ${data.resume.fitScore ?? 0}% · outbound refreshed.` }
+          : { title: "Gemini unavailable", description: "Fit re-scored, but the draft couldn't be generated right now. Try again shortly.", variant: "destructive" },
+      );
+    },
+    onError: (e) => toast({ title: "Regenerate failed", description: (e as Error).message, variant: "destructive" }),
+  });
 
   function copy(label: string, text: string) {
     navigator.clipboard.writeText(text).then(
@@ -1535,7 +1549,20 @@ function ResumeDetail({ resume, roleTitle }: { resume: ResumeRecord; roleTitle: 
 
       {/* Outbound */}
       <div className="md:col-span-1 rounded-md border bg-background p-3 text-xs space-y-2">
-        <div className="font-semibold text-foreground">Outbound draft <span className="text-muted-foreground font-normal">for {roleTitle}</span></div>
+        <div className="flex items-center justify-between gap-2">
+          <div className="font-semibold text-foreground">Outbound draft <span className="text-muted-foreground font-normal">for {roleTitle}</span></div>
+          <button
+            onClick={() => regenMut.mutate()}
+            disabled={regenMut.isPending}
+            className="inline-flex items-center gap-1 text-[10px] rounded border px-1.5 py-0.5 text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50"
+            title="Re-score this resume and regenerate the outbound draft"
+          >
+            {regenMut.isPending
+              ? <Loader2 className="w-3 h-3 animate-spin" />
+              : <RefreshCw className="w-3 h-3" />}
+            Regenerate
+          </button>
+        </div>
         {resume.outboundDraft?.candidateInterest?.fastTrack && (
           <div className="rounded-md border border-amber-400/40 bg-amber-50 dark:bg-amber-400/10 p-2 text-[11px] text-amber-900 dark:text-amber-200">
             <div className="font-semibold">⚡ Candidate-initiated apply · fast-track requested</div>

@@ -3486,6 +3486,55 @@ function computeFit(parsed: ParsedResume, scoutTags: string[], rawText?: string 
   return { score, baseScore, boost, signals, matched, missing, extra };
 }
 
+// buildOutboundDraft — Gemini outbound email + call opener for a candidate.
+//
+// Extracted from the resume-upload handler so the regenerate endpoint can
+// reuse the identical prompt (no drift). Returns null when Gemini is
+// unavailable OR the call fails (transient quota/proxy error) — callers
+// surface that to the recruiter rather than persisting a half-baked draft.
+async function buildOutboundDraft(
+  scout: { roleTitle?: string | null; name: string },
+  tags: string[],
+  parsed: ParsedResume,
+  fit: { matched: string[]; missing: string[] },
+): Promise<{ email?: { subject: string; body: string }; callOpener?: string } | null> {
+  if (!webSearchCapabilities().geminiGrounded) return null;
+  const matchedStr = fit.matched.length ? fit.matched.join(", ") : "(no direct keyword matches)";
+  const missingStr = fit.missing.length ? fit.missing.join(", ") : "(none)";
+  const draftPrompt = [
+    `Draft outbound recruiting outreach for the candidate below for the role "${scout.roleTitle ?? scout.name}".`,
+    `Return ONLY a JSON object: {"email":{"subject":"...","body":"..."},"callOpener":"..."}.`,
+    `Tone: warm, specific, executive-recruiter style. No emojis. Reference 1-2 concrete experience bullets. Acknowledge fit honestly.`,
+    `Email body 90-140 words, 2-3 short paragraphs. Subject ≤60 chars. callOpener = a 2-sentence phone opener (≤45 words).`,
+    ``,
+    `ROLE: ${scout.roleTitle ?? scout.name}`,
+    `MUST-HAVE TAGS: ${tags.join(", ") || "(none specified)"}`,
+    `MATCHED: ${matchedStr}`,
+    `GAPS: ${missingStr}`,
+    ``,
+    `CANDIDATE:`,
+    `Name: ${parsed.fullName ?? "(unknown)"}`,
+    `Current: ${parsed.currentTitle ?? "?"} @ ${parsed.currentCompany ?? "?"}`,
+    `Years: ${parsed.totalYears ?? "?"}`,
+    `Summary: ${parsed.summary ?? "(none)"}`,
+    `Top skills: ${parsed.skills.slice(0, 12).join(", ")}`,
+    `Recent role bullets: ${parsed.experience[0]?.bullets?.slice(0, 3).join(" | ") ?? "(none)"}`,
+  ].join("\n");
+  const r = await geminiText(draftPrompt, {
+    systemHint: "You are an executive recruiter writing outbound. Output strict JSON only.",
+    json: true,
+    temperature: 0.5,
+    maxOutputTokens: 1500,
+  });
+  if (!r.ok) return null;
+  const draft = safeParseJson<any>(r.data.text, {});
+  const emailObj = draft?.email && typeof draft.email === "object"
+    ? { subject: String(draft.email.subject ?? "").slice(0, 200), body: String(draft.email.body ?? "").slice(0, 4000) }
+    : undefined;
+  const callOpener = typeof draft?.callOpener === "string" ? draft.callOpener.slice(0, 600) : undefined;
+  return (emailObj || callOpener) ? { email: emailObj, callOpener } : null;
+}
+
 // Effective tags for matching = stored tagsJson UNION extractTags(roleTitle+name).
 // Why: older scouts saved before the role-title-in-extraction fix have
 // tagsJson missing the words that come from their title alone (e.g. a
@@ -3734,44 +3783,7 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
     }
 
     // 5. Outbound draft
-    let outboundDraft: { email?: { subject: string; body: string }; callOpener?: string } | null = null;
-    if (caps.geminiGrounded) {
-      const matchedStr = fit.matched.length ? fit.matched.join(", ") : "(no direct keyword matches)";
-      const missingStr = fit.missing.length ? fit.missing.join(", ") : "(none)";
-      const draftPrompt = [
-        `Draft outbound recruiting outreach for the candidate below for the role "${scout.roleTitle ?? scout.name}".`,
-        `Return ONLY a JSON object: {"email":{"subject":"...","body":"..."},"callOpener":"..."}.`,
-        `Tone: warm, specific, executive-recruiter style. No emojis. Reference 1-2 concrete experience bullets. Acknowledge fit honestly.`,
-        `Email body 90-140 words, 2-3 short paragraphs. Subject ≤60 chars. callOpener = a 2-sentence phone opener (≤45 words).`,
-        ``,
-        `ROLE: ${scout.roleTitle ?? scout.name}`,
-        `MUST-HAVE TAGS: ${tags.join(", ") || "(none specified)"}`,
-        `MATCHED: ${matchedStr}`,
-        `GAPS: ${missingStr}`,
-        ``,
-        `CANDIDATE:`,
-        `Name: ${parsed.fullName ?? "(unknown)"}`,
-        `Current: ${parsed.currentTitle ?? "?"} @ ${parsed.currentCompany ?? "?"}`,
-        `Years: ${parsed.totalYears ?? "?"}`,
-        `Summary: ${parsed.summary ?? "(none)"}`,
-        `Top skills: ${parsed.skills.slice(0, 12).join(", ")}`,
-        `Recent role bullets: ${parsed.experience[0]?.bullets?.slice(0, 3).join(" | ") ?? "(none)"}`,
-      ].join("\n");
-      const r = await geminiText(draftPrompt, {
-        systemHint: "You are an executive recruiter writing outbound. Output strict JSON only.",
-        json: true,
-        temperature: 0.5,
-        maxOutputTokens: 1500,
-      });
-      if (r.ok) {
-        const draft = safeParseJson<any>(r.data.text, {});
-        const emailObj = draft?.email && typeof draft.email === "object"
-          ? { subject: String(draft.email.subject ?? "").slice(0, 200), body: String(draft.email.body ?? "").slice(0, 4000) }
-          : undefined;
-        const callOpener = typeof draft?.callOpener === "string" ? draft.callOpener.slice(0, 600) : undefined;
-        if (emailObj || callOpener) outboundDraft = { email: emailObj, callOpener };
-      }
-    }
+    const outboundDraft = await buildOutboundDraft(scout, tags, parsed, fit);
 
     // 6. Persist (per-scout record).
     const [row] = await db.insert(recruitingResumesTable).values({
@@ -3840,6 +3852,14 @@ router.get("/recruiting/scouts/:id/resumes", async (req, res) => {
     if (!Number.isFinite(scoutId)) return res.status(400).json({ error: "bad_scout_id" });
     const owner = ownerOf(req);
     if (!owner) return res.status(401).json({ error: "auth_required" });
+    // Load the scout so we can RE-DERIVE fit at read time (mirrors
+    // /match-resumes). Stored fitScore/fitBreakdown can be stale — computed
+    // under older scout tags or before scoring-engine improvements (e.g. the
+    // text-fallback depth boost). Recomputing here keeps the panel honest
+    // without a re-upload. This is cheap (no LLM); the outbound DRAFT stays
+    // as last persisted and is refreshed only via the regenerate endpoint.
+    const scout = await loadScoutForOwner(scoutId, owner);
+    const tags = scout ? effectiveScoutTags(scout) : [];
     const rows = await db.select({
       id: recruitingResumesTable.id,
       scoutId: recruitingResumesTable.scoutId,
@@ -3848,15 +3868,93 @@ router.get("/recruiting/scouts/:id/resumes", async (req, res) => {
       fitScore: recruitingResumesTable.fitScore,
       fitBreakdown: recruitingResumesTable.fitBreakdown,
       parsed: recruitingResumesTable.parsed,
+      extractedText: recruitingResumesTable.extractedText,
       outboundDraft: recruitingResumesTable.outboundDraft,
       createdAt: recruitingResumesTable.createdAt,
     }).from(recruitingResumesTable)
       .where(and(eq(recruitingResumesTable.ownerKey, owner), eq(recruitingResumesTable.scoutId, scoutId)))
       .orderBy(desc(recruitingResumesTable.createdAt))
       .limit(50);
-    return res.json({ resumes: rows });
+    const resumes = rows.map(({ extractedText, ...rest }) => {
+      if (!tags.length) return rest;
+      const fit = computeFit(normParsed(rest.parsed), tags, extractedText);
+      return {
+        ...rest,
+        fitScore: fit.score,
+        fitBreakdown: {
+          matched: fit.matched, missing: fit.missing, extra: fit.extra,
+          baseScore: fit.baseScore, boost: fit.boost, signals: fit.signals,
+        },
+      };
+    });
+    return res.json({ resumes });
   } catch (err: any) {
     return res.status(500).json({ error: safeErrorMessage(err, "list_failed") });
+  }
+});
+
+// Regenerate a stored resume's fit + outbound draft. Recomputes fit with the
+// current engine (text-fallback depth boost included) and re-runs the Gemini
+// draft, then persists both. Used when the upload-time draft failed (transient
+// Gemini outage) or the scout's tags changed. Surfaces a live Gemini failure
+// to the recruiter via draftGenerated=false rather than silently no-op'ing.
+router.post("/recruiting/scouts/:scoutId/resumes/:resumeId/regenerate", async (req, res) => {
+  try {
+    const scoutId = Number.parseInt(req.params.scoutId, 10);
+    const resumeId = Number.parseInt(req.params.resumeId, 10);
+    if (!Number.isFinite(scoutId) || !Number.isFinite(resumeId)) return res.status(400).json({ error: "bad_id" });
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+    const scout = await loadScoutForOwner(scoutId, owner);
+    if (!scout) return res.status(404).json({ error: "scout_not_found" });
+    const [row] = await db.select().from(recruitingResumesTable)
+      .where(and(
+        eq(recruitingResumesTable.id, resumeId),
+        eq(recruitingResumesTable.ownerKey, owner),
+        eq(recruitingResumesTable.scoutId, scoutId),
+      )).limit(1);
+    if (!row) return res.status(404).json({ error: "resume_not_found" });
+
+    const parsed = normParsed(row.parsed);
+    const tags = effectiveScoutTags(scout);
+    const fit = computeFit(parsed, tags, row.extractedText);
+    const fitBreakdown = {
+      matched: fit.matched, missing: fit.missing, extra: fit.extra,
+      baseScore: fit.baseScore, boost: fit.boost, signals: fit.signals,
+    };
+    const fresh = await buildOutboundDraft(scout, tags, parsed, fit);
+    // Merge so a self-apply candidateInterest flag (set elsewhere) survives a
+    // draft regen. Keep the prior draft if Gemini is currently unavailable.
+    const mergedDraft = fresh
+      ? { ...(row.outboundDraft as any), ...fresh }
+      : row.outboundDraft;
+
+    await db.update(recruitingResumesTable).set({
+      fitScore: fit.score,
+      fitBreakdown: fitBreakdown as any,
+      outboundDraft: mergedDraft as any,
+    }).where(and(
+      eq(recruitingResumesTable.id, resumeId),
+      eq(recruitingResumesTable.ownerKey, owner),
+      eq(recruitingResumesTable.scoutId, scoutId),
+    ));
+
+    return res.json({
+      resume: {
+        id: row.id,
+        scoutId: row.scoutId,
+        contactId: row.contactId,
+        filename: row.filename,
+        fitScore: fit.score,
+        fitBreakdown,
+        parsed: row.parsed,
+        outboundDraft: mergedDraft,
+        createdAt: row.createdAt,
+      },
+      draftGenerated: !!fresh,
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: safeErrorMessage(err, "regenerate_failed") });
   }
 });
 

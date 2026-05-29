@@ -108,6 +108,18 @@ export async function listScoutResumes(scoutId: number): Promise<{ resumes: Resu
   return jsonFetch(`recruiting/scouts/${scoutId}/resumes`);
 }
 
+// Recompute fit + regenerate the outbound draft for a stored resume, then
+// persist. draftGenerated=false means Gemini was unavailable on this attempt
+// (the prior draft, if any, is kept).
+export async function regenerateScoutResume(
+  scoutId: number,
+  resumeId: number,
+): Promise<{ resume: ResumeRecord; draftGenerated: boolean }> {
+  return jsonFetch(`recruiting/scouts/${scoutId}/resumes/${resumeId}/regenerate`, {
+    method: "POST",
+  });
+}
+
 // ── Per-user PRIMARY resume ────────────────────────────────────────────────
 // Persistent across scouts. Tied to login (ownerKey on the server). A fresh
 // upload overwrites the previous one. Per-scout uploads (uploadScoutResume
