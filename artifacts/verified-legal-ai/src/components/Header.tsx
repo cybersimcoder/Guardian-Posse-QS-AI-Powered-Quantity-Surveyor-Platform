@@ -1,4 +1,28 @@
 import { Link } from "wouter";
+import { Show, useUser, useClerk } from "@clerk/react";
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+function UserChip() {
+  const { user } = useUser();
+  const { signOut } = useClerk();
+  const label = user?.primaryEmailAddress?.emailAddress ?? user?.fullName ?? "Signed in";
+  return (
+    <div className="flex items-center gap-3">
+      <span className="hidden sm:inline text-xs text-muted-foreground max-w-[180px] truncate" title={label}>
+        {label}
+      </span>
+      <button
+        type="button"
+        onClick={() => signOut({ redirectUrl: basePath || "/" })}
+        className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+        data-testid="button-sign-out"
+      >
+        Sign out
+      </button>
+    </div>
+  );
+}
 
 export default function Header() {
   return (
@@ -20,14 +44,33 @@ export default function Header() {
           <a href="#architecture" className="hover:text-foreground transition-colors" data-testid="link-nav-architecture">Architecture</a>
           <a href="#verification" className="hover:text-foreground transition-colors" data-testid="link-nav-verification">Verification</a>
         </nav>
-        <div>
-          <a 
-            href="mailto:contact@kojie.works" 
-            className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2"
-            data-testid="link-nav-contact"
-          >
-            Inquire
-          </a>
+        <div className="flex items-center gap-4">
+          <Show when="signed-in">
+            <UserChip />
+            <Link
+              href="/demo"
+              className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2"
+              data-testid="link-launch-demo"
+            >
+              Open demo
+            </Link>
+          </Show>
+          <Show when="signed-out">
+            <Link
+              href="/sign-in"
+              className="hidden sm:inline text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              data-testid="link-sign-in"
+            >
+              Sign in
+            </Link>
+            <Link
+              href="/demo"
+              className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2"
+              data-testid="link-try-demo"
+            >
+              Try the demo
+            </Link>
+          </Show>
         </div>
       </div>
     </header>

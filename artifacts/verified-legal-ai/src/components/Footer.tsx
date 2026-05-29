@@ -1,20 +1,32 @@
+import { Link } from "wouter";
+
 export default function Footer() {
   return (
     <footer className="py-12 border-t border-border bg-background">
-      <div className="container mx-auto px-4 md:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <div className="w-4 h-4 bg-primary rounded-sm" />
-          <div className="flex flex-col leading-none gap-0.5">
-            <span className="font-serif font-medium">Verified Legal AI</span>
-            <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
-              A Kojie<span className="text-primary">.works</span> system
-            </span>
+      <div className="container mx-auto px-4 md:px-8 flex flex-col gap-8">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <div className="w-4 h-4 bg-primary rounded-sm" />
+            <div className="flex flex-col leading-none gap-0.5">
+              <span className="font-serif font-medium">Verified Legal AI</span>
+              <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
+                A Kojie<span className="text-primary">.works</span> system
+              </span>
+            </div>
           </div>
+
+          <nav className="flex items-center gap-5 text-sm text-muted-foreground">
+            <Link href="/demo" className="hover:text-foreground transition-colors" data-testid="link-footer-demo">Demo</Link>
+            <Link href="/legal?tab=privacy" className="hover:text-foreground transition-colors" data-testid="link-footer-privacy">Privacy</Link>
+            <Link href="/legal?tab=terms" className="hover:text-foreground transition-colors" data-testid="link-footer-terms">Terms</Link>
+            <Link href="/legal?tab=cookies" className="hover:text-foreground transition-colors" data-testid="link-footer-cookies">Cookies</Link>
+          </nav>
         </div>
-        
-        <p className="text-sm text-muted-foreground font-light text-center md:text-right">
-          A product in the Verified AI Systems family.<br className="hidden md:block"/>
-          &copy; {new Date().getFullYear()} Guardian Posse, LLC &middot; <a href="/" className="hover:text-foreground underline decoration-muted-foreground/30 underline-offset-4 transition-colors" data-testid="link-kojie-works">kojie.works</a>
+
+        <p className="text-sm text-muted-foreground font-light text-center md:text-left">
+          A product in the Verified AI Systems family. &copy; {new Date().getFullYear()} Guardian Posse, LLC &middot; <a href="/" className="hover:text-foreground underline decoration-muted-foreground/30 underline-offset-4 transition-colors" data-testid="link-kojie-works">kojie.works</a>
+          <br className="hidden md:block" />
+          Verified Legal AI is a demonstration of a verification methodology. It is not a law firm and does not provide legal advice.
         </p>
       </div>
     </footer>

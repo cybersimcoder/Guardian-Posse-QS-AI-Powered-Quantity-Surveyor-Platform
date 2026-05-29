@@ -227,6 +227,8 @@ app.use([
   "/api/nuclear-ai",
   "/api/blog-ask",
   "/api/autospec-ai",
+  "/api/legal-verify",
+  "/api-server/api/legal-verify",
   "/api/chat",
   "/api/recommend-calculators",
   "/api/vision-question",
@@ -317,6 +319,7 @@ function mpsSameOriginGuard(req: Request, res: Response, next: NextFunction) {
   return res.status(403).json({ error: "cross_origin_forbidden" });
 }
 app.use(["/api/mps", "/api-server/api/mps"], mpsSameOriginGuard);
+app.use(["/api/legal-verify", "/api-server/api/legal-verify"], mpsSameOriginGuard);
 
 // ── Application routes ──────────────────────────────────────────────────────
 app.use("/api", router);
