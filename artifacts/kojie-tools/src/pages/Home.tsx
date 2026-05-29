@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import ToolRail from "@/components/ToolRail";
+import FeaturedPartnerBFS from "@/components/FeaturedPartnerBFS";
 import { PLATFORM_URL } from "@/lib/platform";
 import LeadCaptureForm from "@/components/LeadCaptureForm";
 import { BLOG_POSTS } from "@/data/blogPosts";
@@ -1027,6 +1028,12 @@ export default function Home() {
                 </p>
               </a>
             </div>
+
+            {/* ── Featured partner employer — Brown Federal Services. Live,
+                read-only mirror of the BFS card on Kojie Talent Scout. Pulls
+                operator-curated open roles from the shared API so visitors here
+                can apply directly. Curation/admin stays on Talent Scout.     */}
+            <FeaturedPartnerBFS />
 
             {/* ── Live demo CTA — drops upcoming users straight into Guardian QS
                in demo mode (no signup, no email, full UI) via the ?demo=1
