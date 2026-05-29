@@ -144,6 +144,27 @@ export default function Hub() {
           <p className="mt-3 text-sm sm:text-base font-semibold text-foreground/80 tracking-wide">
             Guardian Posse Nuclear Cybersecurity &amp; Data Center Operations
           </p>
+          <div className="mt-4 inline-flex items-center gap-2.5 text-xs sm:text-sm font-mono uppercase tracking-widest text-muted-foreground">
+            <span className="font-bold text-foreground">
+              Kojie<span className="text-primary">.Works</span>
+            </span>
+            <span className="text-border">×</span>
+            <a
+              href="https://energration.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-foreground hover:text-primary transition-colors"
+            >
+              Energration
+            </a>
+            <span className="text-primary">×</span>
+            <a
+              href="/atombeam-grid/"
+              className="font-bold text-primary hover:text-primary/80 transition-colors"
+            >
+              AtomBeam
+            </a>
+          </div>
           <p className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             We eliminate hallucinations in AI using multi-agent verification.
             Four products serving nuclear decommissioning, engineering, recruiting,
