@@ -587,6 +587,60 @@ describe.skipIf(!HAS_DB)("legal-verify route layer (HTTP)", () => {
     });
   });
 
+  it("POST /replay/:id still returns 200 with a well-formed diff when the replay's ledger write fails", async () => {
+    // Seed a real original run first (ledger healthy), so there is something to
+    // replay against.
+    verifyResponseQueue.length = 0;
+    verifyResponseQueue.push(verifyJsonOriginal());
+
+    await withServer(async (base) => {
+      const question = `${MARKER} Replay ledger-down via HTTP non-compete?`;
+      const runRes = await fetch(`${base}/api/legal-verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question, jurisdiction: "United States (federal + state)" }),
+      });
+      const runId: string = (await readJson(runRes)).audit.runId;
+      createdRunIds.push(runId);
+
+      // Replay reproduces the same grounded set (would be STABLE), but the
+      // ledger write for the replay run now fails (recordRun returns null).
+      verifyResponseQueue.length = 0;
+      verifyResponseQueue.push(verifyJsonOriginal());
+      state.ledgerMode = "fail"; // best-effort replay persistence fails
+
+      const replayRes = await fetch(`${base}/api/legal-verify/replay/${runId}`, { method: "POST" });
+      // The replay response must NOT degrade just because the replay run could
+      // not be persisted — this is the same resilience guarantee as the run path.
+      expect(replayRes.status).toBe(200);
+      const body = await readJson(replayRes);
+
+      // Stability diff is fully computed from the in-memory replay manifest, so
+      // it is well-formed even though nothing was written.
+      expect(body.stable).toBe(true);
+      expect(body.explanation).toBeTruthy();
+      expect(Array.isArray(body.explanation.fields)).toBe(true);
+      expect(body.diff.verdictMatch).toBe(true);
+      expect(body.diff.groundedCitationSetMatch).toBe(true);
+
+      // Original summary still references the persisted original run.
+      expect(body.original.runId).toBe(runId);
+      expect(body.replay.verdict).toBe("verified");
+
+      // The replay summary honestly reports it was NOT persisted: a runId is
+      // still present (the unwritten manifest's id), but persisted is false and
+      // the nested audit agrees.
+      expect(body.replay.persisted).toBe(false);
+      expect(typeof body.replay.runId).toBe("string");
+      expect(body.replay.audit).toBeTruthy();
+      expect(body.replay.audit.persisted).toBe(false);
+
+      // Nothing was written for the replay, so the ledger has no row for it.
+      const oneRes = await fetch(`${base}/api/legal-verify/runs/${body.replay.runId}`);
+      expect(oneRes.status).toBe(404);
+    });
+  });
+
   it("POST /replay/:id returns 404 for an unknown run id", async () => {
     await withServer(async (base) => {
       const res = await fetch(`${base}/api/legal-verify/replay/does-not-exist`, { method: "POST" });
