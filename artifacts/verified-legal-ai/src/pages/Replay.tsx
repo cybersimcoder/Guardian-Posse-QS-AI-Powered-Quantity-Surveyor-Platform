@@ -334,15 +334,23 @@ export default function Replay() {
                     }`}
                     data-testid="replay-result"
                   >
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex items-start gap-2 mb-3">
                       {replay.stable ? (
-                        <ShieldCheck className="w-5 h-5 text-emerald-600" />
+                        <ShieldCheck className="w-5 h-5 mt-0.5 shrink-0 text-emerald-600" />
                       ) : (
-                        <ShieldAlert className="w-5 h-5 text-amber-600" />
+                        <ShieldAlert className="w-5 h-5 mt-0.5 shrink-0 text-amber-600" />
                       )}
-                      <p className={`text-sm font-semibold ${replay.stable ? "text-emerald-800" : "text-amber-800"}`}>
-                        {replay.stable ? "Stable — reproduced within tolerance" : "Unstable — drift detected"}
-                      </p>
+                      <div className="min-w-0">
+                        <p className={`text-sm font-semibold ${replay.stable ? "text-emerald-800" : "text-amber-800"}`}>
+                          {replay.explanation?.status ??
+                            (replay.stable ? "Stable — reproduced within tolerance" : "Unstable — drift detected")}
+                        </p>
+                        {!replay.stable && replay.explanation?.primaryReason && (
+                          <p className="text-xs text-amber-700 mt-0.5">
+                            Primary reason this run is flagged unstable: {replay.explanation.primaryReason}.
+                          </p>
+                        )}
+                      </div>
                     </div>
 
                     {/* Side-by-side summary */}
@@ -351,40 +359,47 @@ export default function Replay() {
                       <ReplayCol title="Replay" side={replay.replay} />
                     </div>
 
-                    <div className="rounded-lg border border-border bg-card px-4 py-2 divide-y divide-border/60">
-                      <CheckRow ok={replay.diff.verdictMatch} label="Verdict match" />
-                      <CheckRow
-                        ok={replay.diff.groundedCitationSetMatch}
-                        label="Grounded-citation set match"
-                        detail={
-                          replay.diff.groundedCitationSetMatch
-                            ? undefined
-                            : `original: ${replay.diff.originalGroundedCitations.join(", ") || "—"} · replay: ${
-                                replay.diff.replayGroundedCitations.join(", ") || "—"
-                              }`
-                        }
-                      />
-                      <CheckRow
-                        ok={replay.diff.confidenceWithinTolerance}
-                        label="Confidence within tolerance"
-                        detail={`Δ ${replay.diff.confidenceDelta} (tolerance ±${replay.diff.tolerance})`}
-                      />
-                      <CheckRow ok={replay.diff.engineVersionMatch} label="Engine version match" />
-                      <CheckRow ok={replay.diff.modelMatch} label="Model match" />
-                      <CheckRow ok={replay.diff.temperatureMatch} label="Temperature match" />
-                      <CheckRow
-                        ok={replay.diff.promptVersionMatch}
-                        label="Prompt version match"
-                        detail={
-                          replay.diff.promptVersionMatch
-                            ? undefined
-                            : "Prompt text is not stored historically — version drift means this is not a strict reproduction."
-                        }
-                      />
-                      <CheckRow ok={replay.diff.inputHashMatch} label="Input hash match" />
-                      <CheckRow ok={replay.diff.groundingHashMatch} label="Grounding snapshot match" />
-                      <CheckRow ok={replay.diff.outputHashMatch} label="Output hash match (exact, not required)" />
-                    </div>
+                    {replay.explanation?.fields ? (
+                      <div className="space-y-4">
+                        <div className="rounded-lg border border-border bg-card px-4 py-2 divide-y divide-border/60">
+                          <p className="py-2 text-[10px] font-mono uppercase tracking-wide text-muted-foreground">
+                            Stability signals (these decide stable vs. unstable)
+                          </p>
+                          {replay.explanation.fields
+                            .filter((f) => f.gating)
+                            .map((f) => (
+                              <CheckRow key={f.key} ok={f.ok} label={f.label} detail={f.explanation} />
+                            ))}
+                        </div>
+                        <div className="rounded-lg border border-border bg-card px-4 py-2 divide-y divide-border/60">
+                          <p className="py-2 text-[10px] font-mono uppercase tracking-wide text-muted-foreground">
+                            Reported signals (informational — not part of the stability gate)
+                          </p>
+                          {replay.explanation.fields
+                            .filter((f) => !f.gating)
+                            .map((f) => (
+                              <CheckRow key={f.key} ok={f.ok} label={f.label} detail={f.explanation} />
+                            ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="rounded-lg border border-border bg-card px-4 py-2 divide-y divide-border/60">
+                        <CheckRow ok={replay.diff.verdictMatch} label="Verdict match" />
+                        <CheckRow ok={replay.diff.groundedCitationSetMatch} label="Grounded-citation set match" />
+                        <CheckRow
+                          ok={replay.diff.confidenceWithinTolerance}
+                          label="Confidence within tolerance"
+                          detail={`Δ ${replay.diff.confidenceDelta} (tolerance ±${replay.diff.tolerance})`}
+                        />
+                        <CheckRow ok={replay.diff.engineVersionMatch} label="Engine version match" />
+                        <CheckRow ok={replay.diff.modelMatch} label="Model match" />
+                        <CheckRow ok={replay.diff.temperatureMatch} label="Temperature match" />
+                        <CheckRow ok={replay.diff.promptVersionMatch} label="Prompt version match" />
+                        <CheckRow ok={replay.diff.inputHashMatch} label="Input hash match" />
+                        <CheckRow ok={replay.diff.groundingHashMatch} label="Grounding snapshot match" />
+                        <CheckRow ok={replay.diff.outputHashMatch} label="Output hash match (exact, not required)" />
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

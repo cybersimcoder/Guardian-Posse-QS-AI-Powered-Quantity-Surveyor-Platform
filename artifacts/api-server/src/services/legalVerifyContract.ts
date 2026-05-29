@@ -343,6 +343,163 @@ export function isReplayStable(diff: ReplayDiff): boolean {
   );
 }
 
+// ── Human-readable replay explanation (pure) ──────────────────────────────────
+// Turns the structured ReplayDiff into plain-language labels a reviewer can read
+// without parsing raw booleans. Every diff field maps to an explanation, the
+// gating fields (those isReplayStable() keys on) are marked, and when a replay
+// is unstable the PRIMARY reason is surfaced. This reuses isReplayStable() for
+// the stable/unstable decision so there is no duplicated stability logic here.
+export interface ReplayDiffFieldExplanation {
+  /** Stable identifier for the diff field. */
+  key: string;
+  /** Short human-readable label. */
+  label: string;
+  /** Whether this signal matched. */
+  ok: boolean;
+  /** True iff this signal is part of the stability gate (isReplayStable). */
+  gating: boolean;
+  /** Plain-language explanation of the current state of this signal. */
+  explanation: string;
+}
+
+export interface ReplayDiffExplanation {
+  stable: boolean;
+  /** Top-level status line; includes the primary reason when unstable. */
+  status: string;
+  /** Primary reason the replay is unstable, or null when stable. */
+  primaryReason: string | null;
+  /** Per-field plain-language explanations (gating fields first). */
+  fields: ReplayDiffFieldExplanation[];
+}
+
+function fmtGroundedSet(ids: string[]): string {
+  return ids.length > 0 ? ids.join(", ") : "none";
+}
+
+// Priority-ordered primary reason. Order mirrors the stability gate so the most
+// consequential drift is reported first. Only ever called for unstable diffs.
+function primaryUnstableReason(diff: ReplayDiff): string {
+  if (!diff.verdictMatch) return "verdict changed";
+  if (!diff.groundedCitationSetMatch) return "grounded authorities changed";
+  if (!diff.confidenceWithinTolerance)
+    return `confidence drifted ${diff.confidenceDelta}% (tolerance ±${diff.tolerance}%)`;
+  if (!diff.engineVersionMatch) return "engine version changed";
+  if (!diff.modelMatch) return "model changed";
+  if (!diff.promptVersionMatch) return "prompt version changed";
+  return "drift detected";
+}
+
+export function explainReplayDiff(diff: ReplayDiff): ReplayDiffExplanation {
+  const fields: ReplayDiffFieldExplanation[] = [
+    // ── Gating signals (drive stable/unstable) ──
+    {
+      key: "verdict",
+      label: "Verdict",
+      ok: diff.verdictMatch,
+      gating: true,
+      explanation: diff.verdictMatch
+        ? "The replay reached the same verdict."
+        : "The replay reached a different verdict.",
+    },
+    {
+      key: "groundedCitationSet",
+      label: "Grounded authorities",
+      ok: diff.groundedCitationSetMatch,
+      gating: true,
+      explanation: diff.groundedCitationSetMatch
+        ? "The replay grounded to the same set of authorities."
+        : `The grounded authorities changed (original: ${fmtGroundedSet(diff.originalGroundedCitations)}; replay: ${fmtGroundedSet(diff.replayGroundedCitations)}).`,
+    },
+    {
+      key: "confidence",
+      label: "Confidence drift",
+      ok: diff.confidenceWithinTolerance,
+      gating: true,
+      explanation: diff.confidenceWithinTolerance
+        ? `Confidence drifted ${diff.confidenceDelta}%, within the ±${diff.tolerance}% tolerance.`
+        : `Confidence drifted ${diff.confidenceDelta}%, beyond the ±${diff.tolerance}% tolerance.`,
+    },
+    {
+      key: "engineVersion",
+      label: "Engine version",
+      ok: diff.engineVersionMatch,
+      gating: true,
+      explanation: diff.engineVersionMatch
+        ? "Replayed under the same engine version."
+        : "The engine version changed since the original run, so this is not a strict reproduction.",
+    },
+    {
+      key: "model",
+      label: "Model",
+      ok: diff.modelMatch,
+      gating: true,
+      explanation: diff.modelMatch
+        ? "Replayed against the same model."
+        : "A different model produced the replay.",
+    },
+    {
+      key: "promptVersion",
+      label: "Prompt version",
+      ok: diff.promptVersionMatch,
+      gating: true,
+      explanation: diff.promptVersionMatch
+        ? "Replayed with the same prompt versions."
+        : "Prompt text is not stored historically — a version drift means this is not a strict reproduction.",
+    },
+    // ── Reported-only signals (NOT part of the stability gate) ──
+    {
+      key: "groundedCitationCount",
+      label: "Grounded-citation count",
+      ok: diff.groundedCitationCountMatch,
+      gating: false,
+      explanation: diff.groundedCitationCountMatch
+        ? "The number of grounded authorities matched."
+        : "The number of grounded authorities differed (reported, not a stability gate).",
+    },
+    {
+      key: "temperature",
+      label: "Sampling temperature",
+      ok: diff.temperatureMatch,
+      gating: false,
+      explanation: diff.temperatureMatch
+        ? "Sampling temperatures matched."
+        : "Sampling temperatures differed (reported, not a stability gate).",
+    },
+    {
+      key: "inputHash",
+      label: "Input hash",
+      ok: diff.inputHashMatch,
+      gating: false,
+      explanation: diff.inputHashMatch
+        ? "The replay used an identical question and jurisdiction input."
+        : "The input hash differed (reported, not a stability gate).",
+    },
+    {
+      key: "groundingHash",
+      label: "Grounding snapshot",
+      ok: diff.groundingHashMatch,
+      gating: false,
+      explanation: diff.groundingHashMatch
+        ? "The retrieved grounding snapshot was identical."
+        : "The grounding snapshot differed (reported, not a stability gate).",
+    },
+    {
+      key: "outputHash",
+      label: "Output hash",
+      ok: diff.outputHashMatch,
+      gating: false,
+      explanation: diff.outputHashMatch
+        ? "The output was byte-for-byte identical."
+        : "The output was not byte-for-byte identical — expected for a stochastic model (reported, not a stability gate).",
+    },
+  ];
+
+  const stable = isReplayStable(diff);
+  const primaryReason = stable ? null : primaryUnstableReason(diff);
+  const status = stable ? "Stable — reproduced within tolerance" : `Unstable — ${primaryReason}`;
+  return { stable, status, primaryReason, fields };
+}
+
 // ── Human-readable threshold contract (surfaced in the UI audit panel) ────────
 export function thresholdContractText(): string {
   const { ABSTAIN_BELOW, CAVEAT_BELOW } = VERDICT_THRESHOLDS;

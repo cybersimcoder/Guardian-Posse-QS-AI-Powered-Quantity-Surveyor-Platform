@@ -36,6 +36,7 @@ import {
   thresholdContractText,
   computeReplayDiff,
   isReplayStable,
+  explainReplayDiff,
   ENGINE_VERSION,
   VERDICT_THRESHOLDS,
   type VerificationResult,
@@ -481,10 +482,12 @@ router.post("/legal-verify/replay/:runId", requireClerkAdmin, async (req, res) =
     const origGrounded = diff.originalGroundedCitations.length;
     const replayGrounded = diff.replayGroundedCitations.length;
     const stable = isReplayStable(diff);
+    const explanation = explainReplayDiff(diff);
 
     res.json({
       stable,
       diff,
+      explanation,
       original: {
         runId: original.runId,
         verdict: original.verdict,

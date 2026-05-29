@@ -265,6 +265,21 @@ export interface ReplayDiff {
   replayGroundedCitations: string[];
 }
 
+export interface ReplayDiffFieldExplanation {
+  key: string;
+  label: string;
+  ok: boolean;
+  gating: boolean;
+  explanation: string;
+}
+
+export interface ReplayDiffExplanation {
+  stable: boolean;
+  status: string;
+  primaryReason: string | null;
+  fields: ReplayDiffFieldExplanation[];
+}
+
 export interface ReplaySide {
   runId: string;
   verdict: Verdict;
@@ -280,6 +295,7 @@ export interface ReplaySide {
 export interface ReplayResult {
   stable: boolean;
   diff: ReplayDiff;
+  explanation: ReplayDiffExplanation;
   original: ReplaySide;
   replay: ReplaySide;
 }

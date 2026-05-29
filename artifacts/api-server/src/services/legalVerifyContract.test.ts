@@ -6,6 +6,7 @@ import {
   finalize,
   computeReplayDiff,
   isReplayStable,
+  explainReplayDiff,
   confidenceLabel,
   VERDICT_THRESHOLDS,
   CONFIDENCE_CAPS,
@@ -379,5 +380,102 @@ describe("computeReplayDiff + isReplayStable", () => {
     // …but stability already fails here because the grounded SET also diverged.
     expect(diff.groundedCitationSetMatch).toBe(false);
     expect(isReplayStable(diff)).toBe(false);
+  });
+});
+
+// ── explainReplayDiff ────────────────────────────────────────────────────────
+describe("explainReplayDiff", () => {
+  const original: ReplayDiffOriginal = {
+    verdict: "verified",
+    confidence: 88,
+    groundedCitations: ["cal-bus-prof-16600", "ryan-v-ftc"],
+    groundedCitationCount: 2,
+    engineVersion: ENGINE_VERSION,
+    modelId: MODEL_ID,
+    draftTemperature: 0.7,
+    verifyTemperature: 0.3,
+    draftPromptVersion: DRAFT_PROMPT_VERSION,
+    verifyPromptVersion: VERIFY_PROMPT_VERSION,
+    groundingHash: "gh-1",
+    outputHash: "oh-1",
+  };
+
+  function candidate(overrides: Partial<ReplayDiffCandidate> = {}): ReplayDiffCandidate {
+    return {
+      verdict: "verified",
+      confidence: 88,
+      groundedCitations: ["cal-bus-prof-16600", "ryan-v-ftc"],
+      groundedCitationCount: 2,
+      engineVersion: ENGINE_VERSION,
+      modelId: MODEL_ID,
+      draftTemperature: 0.7,
+      verifyTemperature: 0.3,
+      groundingHash: "gh-1",
+      outputHash: "oh-1",
+      ...overrides,
+    };
+  }
+
+  it("agrees with isReplayStable and surfaces no reason when stable", () => {
+    const diff = computeReplayDiff(original, candidate(), true);
+    const ex = explainReplayDiff(diff);
+    expect(ex.stable).toBe(true);
+    expect(ex.primaryReason).toBeNull();
+    expect(ex.status).toContain("Stable");
+  });
+
+  it("maps every diff field to a human-readable explanation", () => {
+    const diff = computeReplayDiff(original, candidate(), true);
+    const ex = explainReplayDiff(diff);
+    const keys = ex.fields.map((f) => f.key);
+    expect(keys).toEqual([
+      "verdict",
+      "groundedCitationSet",
+      "confidence",
+      "engineVersion",
+      "model",
+      "promptVersion",
+      "groundedCitationCount",
+      "temperature",
+      "inputHash",
+      "groundingHash",
+      "outputHash",
+    ]);
+    for (const f of ex.fields) {
+      expect(f.label.length).toBeGreaterThan(0);
+      expect(f.explanation.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("marks exactly the gating fields that isReplayStable keys on", () => {
+    const ex = explainReplayDiff(computeReplayDiff(original, candidate(), true));
+    const gating = ex.fields.filter((f) => f.gating).map((f) => f.key);
+    expect(gating).toEqual(["verdict", "groundedCitationSet", "confidence", "engineVersion", "model", "promptVersion"]);
+  });
+
+  it("reports a changed grounded-citation set as the primary reason", () => {
+    const diff = computeReplayDiff(original, candidate({ groundedCitations: ["cal-bus-prof-16600", "other"] }), true);
+    const ex = explainReplayDiff(diff);
+    expect(ex.stable).toBe(false);
+    expect(ex.primaryReason).toBe("grounded authorities changed");
+    expect(ex.status).toBe("Unstable — grounded authorities changed");
+  });
+
+  it("reports confidence drift with the magnitude when that is the sole failure", () => {
+    const delta = CONFIDENCE_REPLAY_TOLERANCE + 6;
+    const diff = computeReplayDiff(original, candidate({ confidence: original.confidence - delta }), true);
+    const ex = explainReplayDiff(diff);
+    expect(ex.stable).toBe(false);
+    expect(ex.primaryReason).toBe(`confidence drifted ${delta}% (tolerance ±${CONFIDENCE_REPLAY_TOLERANCE}%)`);
+  });
+
+  it("prioritizes a verdict change over other concurrent drift", () => {
+    const diff = computeReplayDiff(
+      original,
+      candidate({ verdict: "caveated", confidence: 0, groundedCitations: ["x"] }),
+      true,
+    );
+    const ex = explainReplayDiff(diff);
+    expect(ex.primaryReason).toBe("verdict changed");
   });
 });
