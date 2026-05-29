@@ -98,9 +98,16 @@ function MessageCard({
   const candidate = msg.contactFullName ?? "Unknown candidate";
   const company = msg.contactCompanyName ?? "—";
   const title = msg.contactTitle ?? "—";
-  const score = typeof msg.candidateScore === "number"
-    ? (msg.candidateScore / 100).toFixed(2)
-    : "—";
+  // Unified 0-100 fit (same scale as resume candidates). Color grammar matches
+  // the rest of the app: <33 rose, 33-66 amber, 67+ emerald.
+  const scoreNum = typeof msg.candidateScore === "number" ? Math.round(msg.candidateScore) : null;
+  const scoreCls = scoreNum === null
+    ? "text-muted-foreground/70"
+    : scoreNum >= 67
+      ? "text-emerald-300"
+      : scoreNum >= 33
+        ? "text-amber-300"
+        : "text-rose-300";
   const bodyPreview = msg.bodyMd.length > 360
     ? msg.bodyMd.slice(0, 360) + "…"
     : msg.bodyMd;
@@ -178,7 +185,7 @@ function MessageCard({
           )}
         </div>
         <div className="text-right shrink-0 space-y-0.5">
-          <div className="text-[11px] text-muted-foreground/70 font-mono">BEM {score}</div>
+          <div className={`text-[11px] font-mono ${scoreCls}`}>FIT {scoreNum === null ? "—" : `${scoreNum}%`}</div>
           {showPreview && (
             <div
               className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-wider ${previewCls}`}
@@ -717,13 +724,13 @@ function ProspectDetailDialog({
                   <Target className="w-3.5 h-3.5" /> Why this prospect was chosen
                 </h4>
                 <div className="text-[11px] font-mono text-muted-foreground">
-                  BEM score <span className="text-foreground">{data.scoring.liveScore.toFixed(2)}</span>
+                  Fit <span className="text-foreground">{data.scoring.liveScore}%</span>
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">
                 {data.scoring.matchedCount} of {data.scoring.scoutTagCount} scout signals matched against {data.scoring.candidateTagCount} candidate signals.
                 {data.scoring.storedScore !== null && data.scoring.storedScore !== data.scoring.liveScore && (
-                  <span className="ml-1 italic">(scored {data.scoring.storedScore.toFixed(2)} at draft time — weights have since been retrained)</span>
+                  <span className="ml-1 italic">(scored {data.scoring.storedScore}% at draft time — weights have since been retrained)</span>
                 )}
               </p>
               {data.scoring.matchedTags.length === 0 ? (

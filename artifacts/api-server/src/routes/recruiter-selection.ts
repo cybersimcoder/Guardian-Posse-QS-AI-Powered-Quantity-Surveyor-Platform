@@ -1038,8 +1038,12 @@ function bucketDemographic(raw: unknown): GroupKey {
 //  status='draft' (never sent), 'rejected' (must-gate fail, the model
 //  never had a chance to be tested), and 'failed'/'bounced' (delivery
 //  failure unrelated to candidate fit). Outcome = (status === 'replied').
-//  Score = recruiter_messages.candidate_score / 100 (the table stores
-//  the score *100 as an integer per the schema comment).
+//  Score = recruiter_messages.candidate_score, a unified 0-100 fit integer
+//  (same scale for resume-uploaded and sourced candidates). NOTE: rows drafted
+//  before the unified-scoring change stored the learned weight-sum *100 (e.g.
+//  400-500) and are NOT on this scale — they must be cleared/backfilled or they
+//  will corrupt the Platt fit. The fit is gated (n>=20, positives>=3) so a
+//  handful of stale rows stays inert until legacy data is purged.
 // ─────────────────────────────────────────────────────────────────────────────
 
 async function loadCalibrationSamples(sequenceId: number): Promise<CalibrationSample[]> {
@@ -1065,7 +1069,7 @@ async function loadCalibrationSamples(sequenceId: number): Promise<CalibrationSa
     // Skip rows where the score wasn't persisted at draft time — those
     // are pre-feature historical rows and would skew the fit toward 0.
     if (r.score === null || r.score === undefined) continue;
-    out.push({ score: r.score / 100, replied: r.status === "replied" });
+    out.push({ score: r.score, replied: r.status === "replied" });
   }
   return out;
 }
@@ -1117,10 +1121,11 @@ router.post("/recruiter/sequences/:id/calibrate", handle(async (req, res) => {
     fit: stamped,
     curve: plattCurve(fit, 25),
     sampleProbe: {
-      // Worked example for the operator — what does a score of 50 / 100 / 150 mean?
+      // Worked example for the operator — reply probability at a 25 / 50 / 75
+      // fit on the unified 0-100 scale.
+      at25: plattPredict(fit, 25),
       at50: plattPredict(fit, 50),
-      at100: plattPredict(fit, 100),
-      at150: plattPredict(fit, 150),
+      at75: plattPredict(fit, 75),
     },
   });
 }));

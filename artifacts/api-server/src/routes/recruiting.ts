@@ -29,6 +29,7 @@ import {
   QuotaExceededError,
 } from "../lib/hunterQuota.js";
 import { extractTags } from "../services/scoutScoring.js";
+import { computeDepthBoost } from "../services/depthBoost.js";
 import { haystackContains } from "../services/synonyms.js";
 import { assessResumeSafety } from "../services/promptInjectionGuard.js";
 import { findTopJobMatches, verifyJobKey } from "../services/resumeJobMatcher.js";
@@ -3416,33 +3417,17 @@ function computeFit(parsed: ParsedResume, scoutTags: string[]): { score: number;
   //                    single accidental keyword hit + long tenure cannot
   //                    fabricate a 30%+ score in a domain the candidate
   //                    has no real overlap with.
-  const signals: string[] = [];
-  let boost = 0;
-  const BOOST_RELEVANCE_FLOOR = 15;
-  if (matched.length >= 1 && baseScore >= BOOST_RELEVANCE_FLOOR) {
-    const years = parsed.totalYears;
-    if (typeof years === "number") {
-      if (years >= 25) { boost += 18; signals.push(`Veteran (${years}+ yrs)`); }
-      else if (years >= 15) { boost += 12; signals.push(`Senior (${years} yrs)`); }
-      else if (years >= 8)  { boost += 6;  signals.push(`${years} yrs experience`); }
-      else if (years >= 4)  { boost += 2;  signals.push(`${years} yrs experience`); }
-    }
-    // Rich career arc — additive even when totalYears null (some LLM parses miss it).
-    if (parsed.experience.length >= 5 && boost < 6) {
-      boost += 4; signals.push(`${parsed.experience.length} prior roles`);
-    }
-    // Senior title signal — independent of years (e.g. fast-track Principal).
-    const titleBlob = [parsed.currentTitle ?? "", ...parsed.experience.map((e) => e.title ?? "")].join(" ");
-    if (/\b(principal|chief|director|vp|head of|fellow|architect|sr\.?\s+|senior\s+|lead\s+)/i.test(titleBlob)) {
-      boost += 4; signals.push("Senior-level titles");
-    }
-    // Credentialed specialists (PE, PhD, CISSP, PMP, etc.) — long tail of expertise.
-    if (parsed.certifications.length >= 3) {
-      boost += 3; signals.push(`${parsed.certifications.length} certifications`);
-    }
-  }
-  // Hard ceiling on boost so the number stays defensible to recruiters.
-  boost = Math.min(boost, 22);
+  // Depth/seniority boost — shared with the sourced-candidate path so every
+  // candidate (resume-uploaded OR sourced) is scored on one consistent scale.
+  // See services/depthBoost.ts for the rubric and the score-semantics policy.
+  const { boost, signals } = computeDepthBoost({
+    matchedCount: matched.length,
+    baseScorePct: baseScore,
+    years: parsed.totalYears,
+    experienceCount: parsed.experience.length,
+    titleBlob: [parsed.currentTitle ?? "", ...parsed.experience.map((e) => e.title ?? "")].join(" "),
+    certCount: parsed.certifications.length,
+  });
   const score = Math.min(100, baseScore + boost);
   return { score, baseScore, boost, signals, matched, missing, extra };
 }

@@ -596,6 +596,8 @@ export interface ProspectBrief {
     scoutTagCount: number;
     liveScore: number;
     storedScore: number | null;
+    depthBoost: number;
+    depthSignals: string[];
   };
 }
 export async function getMessageBrief(messageId: number): Promise<ProspectBrief> {
@@ -701,7 +703,7 @@ export async function getCalibration(sequenceId: number): Promise<CalibrationRes
   return jsonFetch(`recruiter/sequences/${sequenceId}/calibration`);
 }
 export async function runCalibrate(sequenceId: number): Promise<CalibrationResponse & {
-  sampleProbe: { at50: number; at100: number; at150: number };
+  sampleProbe: { at25: number; at50: number; at75: number };
 }> {
   return jsonFetch(`recruiter/sequences/${sequenceId}/calibrate`, { method: "POST", body: "{}" });
 }

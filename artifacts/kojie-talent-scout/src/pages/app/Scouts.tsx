@@ -849,7 +849,7 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
                                 {m.contactFullName ?? "Unknown candidate"}
                               </span>
                               <span className="text-[11px] font-mono text-muted-foreground shrink-0">
-                                {(m.candidateScore ?? 0)}
+                                {(m.candidateScore ?? 0)}%
                               </span>
                             </div>
                             <div className="text-[11px] text-muted-foreground truncate">
@@ -995,7 +995,7 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
                   </div>
                   <div className="text-xs text-muted-foreground truncate">{m.subject}</div>
                   <div className="text-[11px] text-muted-foreground/70 font-mono">
-                    {m.contactCompanyName ?? "—"} · score {m.candidateScore ?? 0} · {formatRelative(m.createdAt)}
+                    {m.contactCompanyName ?? "—"} · fit {m.candidateScore ?? 0}% · {formatRelative(m.createdAt)}
                   </div>
                 </div>
                 <Link

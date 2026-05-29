@@ -58,6 +58,7 @@ import {
 import { chatWithFallback } from "../lib/aiClient.js";
 import { composeDraftPrompt, parseDraftResponse, SYSTEM_PROMPT, RULES_SUMMARY } from "../services/scoutDraftPrompt.js";
 import { pickRelevantJdSnippets } from "../services/jdKnowledge.js";
+import { computeDepthBoost } from "../services/depthBoost.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Enrichment haystack builder
@@ -92,6 +93,85 @@ function buildEnrichmentHaystack(enrichmentRaw: unknown, resumeText?: string | n
   }
   if (resumeText) parts.push(resumeText);
   return parts.join(" ");
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Sourced-candidate depth-boost helpers + unified fit.
+//
+//  Sourced candidates have no parsed resume, only an Apollo/LinkedIn profile.
+//  These helpers extract the same depth inputs computeFit() derives from a
+//  resume (years, prior-role count, title blob) so services/depthBoost.ts can
+//  apply an identical boost. unifiedSourcedFit() normalizes the learned
+//  weight-sum (which preserves accept/reject feedback) to a 0-100 percentage,
+//  then layers the boost — putting sourced and resume candidates on one scale.
+// ─────────────────────────────────────────────────────────────────────────────
+function profileEmploymentHistory(p: any): any[] {
+  return Array.isArray(p?.employment_history) ? p.employment_history : [];
+}
+
+function profileYears(p: any): number | null {
+  const direct = p?.total_years_experience ?? p?.years_experience;
+  if (typeof direct === "number" && Number.isFinite(direct) && direct > 0 && direct < 70) {
+    return Math.round(direct);
+  }
+  // Fall back to the earliest employment-history start date → now.
+  const nowYear = new Date().getFullYear();
+  let earliest: number | null = null;
+  for (const e of profileEmploymentHistory(p)) {
+    const sd = e?.start_date ?? e?.start ?? null;
+    const y = typeof sd === "string" ? parseInt(sd.slice(0, 4), 10)
+      : typeof sd === "number" ? sd : NaN;
+    if (Number.isFinite(y) && y > 1950 && y <= nowYear) {
+      earliest = earliest == null ? y : Math.min(earliest, y);
+    }
+  }
+  if (earliest != null) {
+    const yrs = nowYear - earliest;
+    if (yrs >= 1 && yrs <= 70) return yrs;
+  }
+  return null;
+}
+
+function profileTitleBlob(p: any): string {
+  return [
+    p?.title ?? "",
+    p?.headline ?? "",
+    ...profileEmploymentHistory(p).map((e: any) => e?.title ?? ""),
+  ].join(" ");
+}
+
+function maxPossibleWeight(seqTags: string[], weights: Record<string, number>): number {
+  // Achievable positive weight mass only. Learned weights can be negative
+  // (WEIGHT_MIN = -1 in scoutScoring.ts), so summing raw weights could drive
+  // the denominator to ~0 and distort or collapse the percentage. A penalty
+  // tag contributes 0 to the best-possible score, so clamp each term at >= 0.
+  // Untrained tags default to DEFAULT_WEIGHT (1.0).
+  return seqTags.reduce(
+    (sum, t) => sum + Math.max(0, typeof weights[t] === "number" ? weights[t]! : 1.0),
+    0,
+  );
+}
+
+function unifiedSourcedFit(opts: {
+  flatScore: number;
+  signalBoost: number;
+  maxPossibleWeight: number;
+  matchedCount: number;
+  profile: any;
+}): { fitPct: number; baseScorePct: number; boost: number; signals: string[] } {
+  const weightedRaw = opts.flatScore + opts.signalBoost;
+  const baseScorePct = opts.maxPossibleWeight > 0
+    ? Math.min(100, Math.round((weightedRaw / opts.maxPossibleWeight) * 100))
+    : 0;
+  const { boost, signals } = computeDepthBoost({
+    matchedCount: opts.matchedCount,
+    baseScorePct,
+    years: profileYears(opts.profile),
+    experienceCount: profileEmploymentHistory(opts.profile).length,
+    titleBlob: profileTitleBlob(opts.profile),
+    certCount: 0,
+  });
+  return { fitPct: Math.min(100, baseScorePct + boost), baseScorePct, boost, signals };
 }
 
 const router: IRouter = Router();
@@ -1257,6 +1337,9 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
     flatScore: number;
     signalBoost: number;
     signalMatches: string[];
+    baseScorePct: number;
+    depthBoost: number;
+    depthSignals: string[];
   }
   const scored: Scored[] = [];
   const seqTagSet = new Set(seqTags.map((t) => t.toLowerCase()));
@@ -1410,7 +1493,19 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
     const signals = sourceTag === "apollo"
       ? scoreApolloSignals(p, structured.query)
       : { boost: 0, matches: [] as string[] };
-    const score = Math.round((flatScore + signals.boost) * 100) / 100;
+    // Unified 0-100 fit: normalize the learned weight-sum (preserves
+    // accept/reject feedback) to a percentage of this scout's max possible
+    // weight, then layer the SAME depth/seniority boost resume candidates get
+    // (services/depthBoost.ts). Sourced and resume candidates now share one
+    // comparable 0-100 scale.
+    const fit = unifiedSourcedFit({
+      flatScore,
+      signalBoost: signals.boost,
+      maxPossibleWeight: maxPossibleWeight(seqTags, weights),
+      matchedCount: matchedTags.length,
+      profile: p,
+    });
+    const score = fit.fitPct;
     // BEM hard floor: pass the reachability context so unreachable
     // candidates short-circuit to total=0 (defense-in-depth — the gate
     // above already dropped them, but BEM is reused on other paths).
@@ -1418,7 +1513,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
       email: p.email ?? null,
       emailStatus: "valid",
     });
-    scored.push({ p, fullName, firstName: p.first_name ?? null, contactId, cTags, matchedTags, score, bem, flatScore, signalBoost: signals.boost, signalMatches: signals.matches });
+    scored.push({ p, fullName, firstName: p.first_name ?? null, contactId, cTags, matchedTags, score, bem, flatScore, signalBoost: signals.boost, signalMatches: signals.matches, baseScorePct: fit.baseScorePct, depthBoost: fit.boost, depthSignals: fit.signals });
   }
 
   // Structured funnel-loss audit. The recruiter's "always find qualified
@@ -1596,7 +1691,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
       channel: "email",
       subject: out.subject,
       bodyMd: out.bodyMd,
-      candidateScore: Math.round(s.score * 100),
+      candidateScore: Math.round(s.score),
       status: "draft",
     });
     console.info(JSON.stringify({
@@ -1607,6 +1702,9 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
       flatScore: s.flatScore,
       signalBoost: s.signalBoost,
       signalMatches: s.signalMatches,
+      baseScorePct: s.baseScorePct,
+      depthBoost: s.depthBoost,
+      depthSignals: s.depthSignals,
       totalScore: s.score,
       bemTotal: s.bem.total,
       bemPerCellWeighted: s.bem.perCellWeighted,
@@ -1921,7 +2019,18 @@ router.get("/recruiter/messages/:id/brief", handle(async (req: Request, res: Res
     .filter((t) => seqTagSet.has(t.toLowerCase()))
     .map((tag) => ({ tag, weight: typeof weights[tag] === "number" ? weights[tag]! : 1.0 }))
     .sort((a, b) => b.weight - a.weight);
-  const liveScore = matched.reduce((s, m) => s + m.weight, 0);
+  // Recompute the unified 0-100 fit the same way the scoring loop does, so the
+  // brief drawer matches the inbox. Apollo signal boost isn't reconstructable
+  // here (the structured query is gone), so it's omitted — liveScore is a
+  // weights-only recompute, which is why it can differ from storedScore.
+  const liveFit = unifiedSourcedFit({
+    flatScore: matched.reduce((s, m) => s + m.weight, 0),
+    signalBoost: 0,
+    maxPossibleWeight: maxPossibleWeight(seqTags, weights),
+    matchedCount: matched.length,
+    profile: enrich,
+  });
+  const liveScore = liveFit.fitPct;
 
   res.json({
     message: {
@@ -1975,8 +2084,10 @@ router.get("/recruiter/messages/:id/brief", handle(async (req: Request, res: Res
       matchedCount: matched.length,
       candidateTagCount: cTags.length,
       scoutTagCount: seqTags.length,
-      liveScore: Math.round(liveScore * 100) / 100,
-      storedScore: row.msg.candidateScore !== null ? row.msg.candidateScore / 100 : null,
+      liveScore: Math.round(liveScore),
+      storedScore: row.msg.candidateScore,
+      depthBoost: liveFit.boost,
+      depthSignals: liveFit.signals,
     },
   });
 }));
