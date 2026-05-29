@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import SiteMeta from "@/components/SiteMeta";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
-  Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio,
+  Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale,
 } from "lucide-react";
 
 const CALENDLY_URL = "https://calendly.com/guardianposse/30min";
@@ -102,6 +102,17 @@ const PRODUCTS: Product[] = [
     accent: "text-sky-400 border-sky-400/30 hover:border-sky-400",
     badge: "Sibling",
     bullets: ["ML compaction", "Utility OT", "Backhaul efficiency"],
+  },
+  {
+    title: "Verified Legal AI",
+    tagline: "A chain of custody for legal reasoning",
+    description:
+      "Every claim traced to primary authority, every citation independently verified before it reaches a lawyer. A multi-agent verification gate kills hallucinated cites, flags overruled law, and red-teams the reasoning — the same independent-verification discipline applied to legal work.",
+    href: "/verified-legal-ai/",
+    icon: Scale,
+    accent: "text-indigo-400 border-indigo-400/30 hover:border-indigo-400",
+    badge: "New",
+    bullets: ["Citation verification", "Good-law check", "Provenance & confidence"],
   },
 ];
 
