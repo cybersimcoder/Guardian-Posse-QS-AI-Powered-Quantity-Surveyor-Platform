@@ -30,7 +30,13 @@ import { getAuth, clerkClient } from "@clerk/express";
 import { isAdminEmail } from "@workspace/admin-emails";
 import { isGeminiConfigured } from "../lib/geminiClient.js";
 import { runGemini, buildCuratedManifest, computeInputHash, type RunManifest } from "../services/legalVerifyEngine.js";
-import { recordRun, getRun, listRuns } from "../services/legalVerifyLedger.js";
+import {
+  recordRun,
+  getRun,
+  listRuns,
+  getRunsByIds,
+  getLatestReplaysByOriginal,
+} from "../services/legalVerifyLedger.js";
 import {
   finalize,
   thresholdContractText,
@@ -110,6 +116,75 @@ function buildAudit(manifest: RunManifest, persisted: boolean) {
     thresholds: VERDICT_THRESHOLDS,
     thresholdContract: thresholdContractText(),
   };
+}
+
+// Plain-language stability label for a run ledger row. Computed by diffing a
+// stored run against its most recent replay using the SAME pure contract
+// functions the replay endpoint uses (computeReplayDiff/explainReplayDiff) — no
+// new stability logic lives here.
+type RunStability =
+  | { state: "stable"; primaryReason: null; replayRunId: string; replayedAt: string | null }
+  | { state: "unstable"; primaryReason: string | null; replayRunId: string; replayedAt: string | null }
+  | { state: "not_replayed"; primaryReason: null; replayRunId: null; replayedAt: null };
+
+const NOT_REPLAYED: RunStability = { state: "not_replayed", primaryReason: null, replayRunId: null, replayedAt: null };
+
+// Build a map of original run id → last-known stability, reusing the persisted
+// replay linkage. Runs never replayed are simply absent from the map.
+async function buildStabilityMap(runIds: string[]): Promise<Map<string, RunStability>> {
+  const out = new Map<string, RunStability>();
+  const replayMap = await getLatestReplaysByOriginal(runIds);
+  const repliedIds = [...replayMap.keys()];
+  if (repliedIds.length === 0) return out;
+
+  const originals = await getRunsByIds(repliedIds);
+  const origById = new Map(originals.map((o) => [o.runId, o]));
+
+  for (const origId of repliedIds) {
+    const original = origById.get(origId);
+    const replay = replayMap.get(origId);
+    if (!original || !replay) continue;
+
+    const inputHashMatch = original.inputHash === computeInputHash(original.question, original.jurisdiction ?? "");
+    const diff = computeReplayDiff(
+      {
+        verdict: original.verdict,
+        confidence: Number(original.confidence),
+        groundedCitations: original.groundedCitations,
+        groundedCitationCount: Number(original.groundedCitationCount ?? 0),
+        engineVersion: original.engineVersion,
+        modelId: original.modelId,
+        draftTemperature: original.draftTemperature,
+        verifyTemperature: original.verifyTemperature,
+        draftPromptVersion: original.draftPromptVersion,
+        verifyPromptVersion: original.verifyPromptVersion,
+        groundingHash: original.groundingHash ?? null,
+        outputHash: original.outputHash,
+      },
+      {
+        verdict: replay.verdict,
+        confidence: Number(replay.confidence),
+        groundedCitations: Array.isArray(replay.groundedCitations) ? (replay.groundedCitations as string[]) : [],
+        groundedCitationCount: Number(replay.groundedCitationCount ?? 0),
+        engineVersion: replay.engineVersion,
+        modelId: replay.modelId,
+        draftTemperature: replay.draftTemperature,
+        verifyTemperature: replay.verifyTemperature,
+        groundingHash: replay.groundingHash ?? null,
+        outputHash: replay.outputHash,
+      },
+      inputHashMatch,
+    );
+    const explanation = explainReplayDiff(diff);
+    const replayedAt = replay.createdAt ? new Date(replay.createdAt).toISOString() : null;
+    out.set(
+      origId,
+      explanation.stable
+        ? { state: "stable", primaryReason: null, replayRunId: replay.runId, replayedAt }
+        : { state: "unstable", primaryReason: explanation.primaryReason, replayRunId: replay.runId, replayedAt },
+    );
+  }
+  return out;
 }
 
 // ── Curated scenarios (safe fallback + seed examples) ──────────────────────────
@@ -397,7 +472,12 @@ router.get("/legal-verify/runs", requireClerkAdmin, async (req, res) => {
   const limit = Number.parseInt(String(req.query.limit ?? "50"), 10) || 50;
   try {
     const runs = await listRuns(limit);
-    res.json({ runs, engineVersion: ENGINE_VERSION });
+    const stabilityMap = await buildStabilityMap(runs.map((r) => r.runId));
+    const runsWithStability = runs.map((r) => ({
+      ...r,
+      stability: stabilityMap.get(r.runId) ?? NOT_REPLAYED,
+    }));
+    res.json({ runs: runsWithStability, engineVersion: ENGINE_VERSION });
   } catch (err: any) {
     res.status(500).json({ error: "Failed to list runs.", detail: err?.message ?? String(err) });
   }

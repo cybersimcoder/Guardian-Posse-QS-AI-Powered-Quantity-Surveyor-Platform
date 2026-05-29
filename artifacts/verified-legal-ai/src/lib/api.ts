@@ -213,6 +213,18 @@ export async function deleteCorpusDoc(id: number): Promise<void> {
 }
 
 // ── Verification run ledger (admin replay dashboard) ──────────────────────────
+
+// Last-known replay outcome for a run, surfaced as a list badge. Computed
+// server-side by diffing the run against its most recent replay (reuses the
+// same stability contract as the replay endpoint). Runs never replayed are
+// reported as "not_replayed".
+export interface RunStability {
+  state: "stable" | "unstable" | "not_replayed";
+  primaryReason: string | null;
+  replayRunId: string | null;
+  replayedAt: string | null;
+}
+
 export interface RunSummary {
   runId: string;
   source: "ai" | "curated";
@@ -228,9 +240,11 @@ export interface RunSummary {
   groundedCitationCount: number;
   latencyMs: number;
   createdAt: string;
+  stability: RunStability;
 }
 
-export interface RunDetail extends RunSummary {
+export interface RunDetail extends Omit<RunSummary, "stability"> {
+  stability?: RunStability;
   inputHash: string;
   modelId: string;
   draftPromptVersion: string;

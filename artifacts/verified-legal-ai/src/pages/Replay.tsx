@@ -20,6 +20,7 @@ import {
   getRunDetail,
   replayRun,
   type RunSummary,
+  type RunStability,
   type RunDetail,
   type ReplayResult,
   type Verdict,
@@ -34,6 +35,39 @@ function verdictMeta(v: Verdict) {
     default:
       return { color: "text-amber-700", bg: "bg-amber-50", border: "border-amber-200", label: "Caveated" };
   }
+}
+
+function StabilityBadge({ stability }: { stability: RunStability }) {
+  if (stability.state === "stable") {
+    return (
+      <span
+        className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700"
+        data-testid="stability-stable"
+      >
+        <ShieldCheck className="w-3 h-3" /> Stable
+      </span>
+    );
+  }
+  if (stability.state === "unstable") {
+    return (
+      <span
+        className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700"
+        data-testid="stability-unstable"
+        title={stability.primaryReason ? `Unstable — ${stability.primaryReason}` : "Unstable"}
+      >
+        <ShieldAlert className="w-3 h-3" />
+        {stability.primaryReason ? `Unstable — ${stability.primaryReason}` : "Unstable"}
+      </span>
+    );
+  }
+  return (
+    <span
+      className="inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+      data-testid="stability-not-replayed"
+    >
+      not replayed
+    </span>
+  );
 }
 
 function fmtDate(iso?: string | null) {
@@ -199,7 +233,12 @@ export default function Replay() {
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="text-sm font-medium text-foreground truncate">{r.question}</p>
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="text-sm font-medium text-foreground truncate">{r.question}</p>
+                            </div>
+                            <div className="mt-1.5 mb-1">
+                              <StabilityBadge stability={r.stability} />
+                            </div>
                             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
                               <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${vm.bg} ${vm.color}`}>
                                 {vm.label}

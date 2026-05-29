@@ -9,7 +9,7 @@
 import { createHash } from "node:crypto";
 import { db } from "@workspace/db";
 import { legalVerifyRunsTable } from "@workspace/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, inArray } from "drizzle-orm";
 import type { RunManifest } from "./legalVerifyEngine.js";
 
 // ── Hashing helpers ───────────────────────────────────────────────────────────
@@ -94,6 +94,33 @@ export async function getRun(runId: string) {
     .where(eq(legalVerifyRunsTable.runId, runId))
     .limit(1);
   return row ?? null;
+}
+
+/** Batch-fetch full run rows by their opaque run ids (order not guaranteed). */
+export async function getRunsByIds(runIds: string[]) {
+  if (runIds.length === 0) return [];
+  return db.select().from(legalVerifyRunsTable).where(inArray(legalVerifyRunsTable.runId, runIds));
+}
+
+/**
+ * For each of the given original run ids, find its most recent replay run (a row
+ * whose `replayOf` points at that original). Returns a Map keyed by the original
+ * run id. This is the persisted replay linkage the run-ledger list reads to show
+ * last-known stability without re-replaying.
+ */
+export async function getLatestReplaysByOriginal(runIds: string[]) {
+  type ReplayRow = Awaited<ReturnType<typeof getRunsByIds>>[number];
+  const map = new Map<string, ReplayRow>();
+  if (runIds.length === 0) return map;
+  const rows = await db
+    .select()
+    .from(legalVerifyRunsTable)
+    .where(inArray(legalVerifyRunsTable.replayOf, runIds))
+    .orderBy(desc(legalVerifyRunsTable.createdAt));
+  for (const row of rows) {
+    if (row.replayOf && !map.has(row.replayOf)) map.set(row.replayOf, row);
+  }
+  return map;
 }
 
 export async function listRuns(limit = 50) {
