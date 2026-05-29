@@ -12,6 +12,7 @@ import { seedSmithEastRateCard } from "./lib/seedSmithEastRateCard.js";
 import { startRecruitingScheduler } from "./lib/recruitingScheduler.js";
 import { startRecruiterMailScheduler } from "./services/recruiterMailScheduler.js";
 import { startFollowupSequencer } from "./services/followupSequencer.js";
+import { startLegalVerifyStabilityScheduler } from "./services/legalVerifyStabilityScheduler.js";
 import { registerDefaultAgents, heartbeat } from "./lib/agentRegistry.js";
 import { attachMediaStreamServer } from "./voice/mediaStream.js";
 
@@ -85,6 +86,9 @@ async function main() {
     // transitions. No-op when GMAIL_EMAIL / GMAIL_APP_PASSWORD aren't set.
     startRecruiterMailScheduler();
     startFollowupSequencer();
+    // Auto-refresh stability badges: periodically re-replay stale live runs so
+    // drift surfaces without an admin clicking "Replay stale runs."
+    startLegalVerifyStabilityScheduler();
   });
 
   // Twilio Media Streams WebSocket — attaches to the same http.Server
