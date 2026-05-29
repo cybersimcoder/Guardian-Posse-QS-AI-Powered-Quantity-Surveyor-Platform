@@ -10,6 +10,7 @@
  */
 
 import { useState } from "react";
+import { Link } from "wouter";
 import { Copy, CheckCircle2, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -122,6 +123,12 @@ export function CitationExport({
           </Button>
         </div>
         <p className="text-[10px] text-slate-500">For formal engineering packages, supplement with project-specific calculation notes and licensed engineer review.</p>
+        <Link
+          href="/pro"
+          className="block border-t border-slate-700 pt-3 mt-1 text-[11px] text-slate-400 hover:text-white transition-colors"
+        >
+          Need a stamped, PE-ready spec sheet with a revision block? <span className="text-primary font-semibold">AutoSpec Pro →</span>
+        </Link>
       </PopoverContent>
     </Popover>
   );

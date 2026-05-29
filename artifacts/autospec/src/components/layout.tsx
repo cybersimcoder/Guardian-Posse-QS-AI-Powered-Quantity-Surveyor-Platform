@@ -109,6 +109,12 @@ export function Layout({ children }: { children: ReactNode }) {
             >
               <span>KNOWLEDGE BASE</span>
             </a>
+            <Link
+              href="/pro"
+              className="hidden sm:flex items-center gap-1 text-[10px] font-mono font-bold tracking-wider text-primary border border-primary/40 hover:border-primary/70 bg-primary/10 hover:bg-primary/15 rounded px-2 py-1 transition-all"
+            >
+              <span>PRO</span>
+            </Link>
           </div>
           
           <div className="hidden md:flex gap-5 items-center">
@@ -197,6 +203,8 @@ export function Layout({ children }: { children: ReactNode }) {
             <a href="/kojie-tools/" className="hover:text-foreground transition-colors">KOJIE.WORKS ↗</a>
             <span className="opacity-30">·</span>
             <a href="/guardian-qs/" className="hover:text-foreground transition-colors">GUARDIAN QS ↗</a>
+            <span className="opacity-30">·</span>
+            <Link href="/pro" className="text-primary hover:text-primary/80 transition-colors">AUTOSPEC PRO</Link>
             <span className="opacity-30">·</span>
             <Link href="/legal" className="hover:text-foreground transition-colors">LEGAL / STANDARDS</Link>
             <span className="opacity-30">·</span>

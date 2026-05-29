@@ -36,6 +36,7 @@ import RoDesal from "@/pages/ro-desal";
 import Wue from "@/pages/wue";
 import Legal from "@/pages/legal";
 import About from "@/pages/about";
+import Pro from "@/pages/pro";
 
 const queryClient = new QueryClient();
 
@@ -72,6 +73,7 @@ function Router() {
         <Route path="/epa-rmp-screening" component={EpaRmpScreening} />
         <Route path="/ro-desal" component={RoDesal} />
         <Route path="/wue" component={Wue} />
+        <Route path="/pro" component={Pro} />
         <Route path="/legal" component={Legal} />
         <Route path="/about" component={About} />
         <Route component={NotFound} />

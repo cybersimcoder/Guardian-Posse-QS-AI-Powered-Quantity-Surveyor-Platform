@@ -291,6 +291,26 @@ export default function Home() {
         ))}
       </div>
 
+      {/* ── AutoSpec Pro upsell band ─────────────────────────────────────────── */}
+      <section className="border border-primary/30 bg-primary/[0.04] rounded-xl p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-6">
+        <div className="flex-1">
+          <div className="inline-flex items-center gap-2 mb-3 border border-primary/40 bg-primary/10 text-primary text-[10px] font-mono px-2.5 py-1 rounded tracking-[0.2em] uppercase">
+            AutoSpec Pro
+          </div>
+          <h2 className="font-mono font-bold text-xl text-foreground mb-2 tracking-tight">The math is free. The workspace is Pro.</h2>
+          <p className="text-muted-foreground text-sm leading-relaxed max-w-2xl">
+            Every calculator stays free, forever. Pro adds the layer on top — saved projects, cross-tool sessions on one
+            shared model, stamped PE-ready spec sheets, a full revision/audit trail, and a direct handoff into Guardian QS.
+          </p>
+        </div>
+        <Link
+          href="/pro"
+          className="shrink-0 inline-flex items-center justify-center gap-1.5 font-mono text-xs font-bold tracking-wider uppercase bg-primary text-primary-foreground rounded px-5 py-3.5 hover:bg-primary/90 transition-colors"
+        >
+          See what's in Pro →
+        </Link>
+      </section>
+
       {/* ── Also on Kojie Tools ─────────────────────────────────────────────── */}
       <section className="border-t border-border/50 pt-12">
         <div className="flex items-center gap-3 mb-4">
