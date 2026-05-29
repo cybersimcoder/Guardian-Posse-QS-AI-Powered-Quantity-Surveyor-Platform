@@ -103,11 +103,32 @@ function CheckRow({ ok, label, detail }: { ok: boolean; label: string; detail?: 
   );
 }
 
+type SortMode = "recent" | "stability";
+
+const STABILITY_ORDER: Record<RunStability["state"], number> = {
+  unstable: 0,
+  stable: 1,
+  not_replayed: 2,
+};
+
+function stabilityCounts(runs: RunSummary[]) {
+  let unstable = 0;
+  let stable = 0;
+  let notReplayed = 0;
+  for (const r of runs) {
+    if (r.stability.state === "unstable") unstable++;
+    else if (r.stability.state === "stable") stable++;
+    else notReplayed++;
+  }
+  return { unstable, stable, notReplayed };
+}
+
 export default function Replay() {
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [engineVersion, setEngineVersion] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [sortMode, setSortMode] = useState<SortMode>("stability");
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<RunDetail | null>(null);
@@ -140,6 +161,16 @@ export default function Replay() {
   useEffect(() => {
     refresh();
   }, []);
+
+  const counts = stabilityCounts(runs);
+  const sortedRuns =
+    sortMode === "stability"
+      ? [...runs].sort((a, b) => {
+          const order = STABILITY_ORDER[a.stability.state] - STABILITY_ORDER[b.stability.state];
+          if (order !== 0) return order;
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        })
+      : runs;
 
   async function openRun(runId: string) {
     setSelectedId(runId);
@@ -363,9 +394,51 @@ export default function Replay() {
         <div className="grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
           {/* Run list */}
           <div>
-            <p className="text-xs font-mono uppercase tracking-wide text-muted-foreground mb-3">
-              Recent runs ({runs.length})
-            </p>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <p className="text-xs font-mono uppercase tracking-wide text-muted-foreground">
+                Recent runs ({runs.length})
+              </p>
+              <div className="inline-flex rounded-md border border-border overflow-hidden text-[11px] font-medium">
+                <button
+                  onClick={() => setSortMode("stability")}
+                  className={`px-2 py-1 transition-colors ${
+                    sortMode === "stability"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-card text-muted-foreground hover:text-foreground"
+                  }`}
+                  data-testid="sort-stability"
+                >
+                  Unstable first
+                </button>
+                <button
+                  onClick={() => setSortMode("recent")}
+                  className={`px-2 py-1 transition-colors border-l border-border ${
+                    sortMode === "recent"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-card text-muted-foreground hover:text-foreground"
+                  }`}
+                  data-testid="sort-recent"
+                >
+                  Most recent
+                </button>
+              </div>
+            </div>
+            {!loading && !loadError && runs.length > 0 && (
+              <div
+                className="flex flex-wrap items-center gap-2 mb-3 text-[11px] font-medium"
+                data-testid="stability-summary"
+              >
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-amber-700">
+                  <ShieldAlert className="w-3 h-3" /> {counts.unstable} unstable
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700">
+                  <ShieldCheck className="w-3 h-3" /> {counts.stable} stable
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-muted-foreground">
+                  {counts.notReplayed} not replayed
+                </span>
+              </div>
+            )}
             {loading ? (
               <div className="flex items-center gap-2 text-sm text-muted-foreground py-8 justify-center">
                 <Loader2 className="w-4 h-4 animate-spin" /> Loading…
@@ -381,7 +454,7 @@ export default function Replay() {
               </div>
             ) : (
               <ul className="space-y-2">
-                {runs.map((r) => {
+                {sortedRuns.map((r) => {
                   const vm = verdictMeta(r.verdict);
                   const active = selectedId === r.runId;
                   return (
