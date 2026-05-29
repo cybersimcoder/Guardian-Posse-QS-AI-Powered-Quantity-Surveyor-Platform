@@ -529,11 +529,14 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
           <a
             href="https://gpcybersecurity.com"
             onClick={e => { e.preventDefault(); window.open("https://gpcybersecurity.com", "_blank", "noopener,noreferrer"); }}
-            className="text-[9px] font-bold tracking-widest uppercase leading-none hover:opacity-80 transition-opacity cursor-pointer whitespace-nowrap"
+            className="text-[9px] font-bold tracking-widest uppercase leading-none hover:opacity-80 transition-opacity cursor-pointer whitespace-nowrap block"
             style={{ color: "#d4a843" }}
           >
             A Verified AI Systems Product ↗
           </a>
+          <div className="text-[9px] font-mono font-bold tracking-widest uppercase leading-none mt-1 whitespace-nowrap">
+            <span className="text-muted-foreground/50">×</span> <span className="text-emerald-400">Energration</span>
+          </div>
         </div>
         {mobileOpen && onMobileClose && (
           <button

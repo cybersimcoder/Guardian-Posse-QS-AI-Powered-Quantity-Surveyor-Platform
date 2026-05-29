@@ -31,10 +31,15 @@ function MobileHeader({ onOpenNav }: { onOpenNav: () => void }) {
         <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
           <Atom className="w-3.5 h-3.5 text-emerald-400" />
         </div>
-        <span className="font-display font-black text-sm tracking-wider leading-none">
-          <span className="text-emerald-400">KOJIE</span>
-          <span className="text-foreground">.WORKS</span>
-        </span>
+        <div className="leading-none">
+          <span className="font-display font-black text-sm tracking-wider leading-none">
+            <span className="text-emerald-400">KOJIE</span>
+            <span className="text-foreground">.WORKS</span>
+          </span>
+          <div className="text-[8px] font-mono font-bold tracking-widest uppercase leading-none mt-0.5">
+            <span className="text-muted-foreground/50">×</span> <span className="text-emerald-400">Energration</span>
+          </div>
+        </div>
       </div>
       <div className="flex items-center gap-2">
         <ThemeToggle />

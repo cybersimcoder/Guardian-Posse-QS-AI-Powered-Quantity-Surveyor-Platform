@@ -655,6 +655,7 @@ function Router() {
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground border-t border-border pt-6">
             <div>
               <span className="text-primary font-bold font-display tracking-wider">KOJIE</span><span className="font-bold font-display tracking-wider">.WORKS</span>
+              <span className="font-mono font-bold text-xs tracking-widest ml-2"><span className="text-muted-foreground/50">×</span> <span className="text-primary">ENERGRATION</span></span>
               <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="gold-text font-bold ml-2 text-xs tracking-widest hover:underline">· POWERED BY GUARDIAN POSSE ↗</a>
             </div>
             <p className="text-xs">Free engineering calculators · Nuclear (MARSSIM · NRC 10 CFR 20.1402) · Electrical · Mechanical · Computer · Civil · Data Center · O&amp;G · Project Controls</p>

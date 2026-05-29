@@ -20,9 +20,14 @@ export function KojieLogo({ size = "md", showTagline = true }: { size?: Size; sh
           KOJIE<span className="text-foreground"> TALENT SCOUT</span>
         </span>
         {showTagline && (
-          <div className={`${s.tagline} gold-text font-bold tracking-widest uppercase leading-none mt-1`}>
-            A Verified AI Systems Product
-          </div>
+          <>
+            <div className={`${s.tagline} gold-text font-bold tracking-widest uppercase leading-none mt-1`}>
+              A Verified AI Systems Product
+            </div>
+            <div className={`${s.tagline} font-mono font-bold tracking-widest uppercase leading-none mt-0.5`}>
+              <span className="text-muted-foreground/50">×</span> <span className="text-primary">Energration</span>
+            </div>
+          </>
         )}
       </div>
     </div>

@@ -468,8 +468,8 @@ export default function Nav() {
                 KOJIE<span className="text-foreground">.WORKS</span>
               </span>
               <div className="text-[13px] gold-text font-bold tracking-widest uppercase leading-none">A Verified AI Systems Product</div>
-              <div className="text-[9px] font-mono font-semibold tracking-[0.18em] uppercase leading-none mt-0.5 text-muted-foreground/80">
-                In partnership with <span className="text-primary">Energration</span>
+              <div className="text-[9px] font-mono font-bold tracking-[0.2em] uppercase leading-none mt-0.5">
+                <span className="text-muted-foreground/50">× </span><span className="text-primary">Energration</span>
               </div>
             </div>
           </button>
