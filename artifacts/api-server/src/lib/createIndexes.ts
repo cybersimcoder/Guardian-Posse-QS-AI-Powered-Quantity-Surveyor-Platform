@@ -769,7 +769,25 @@ const INDEXES: { name: string; ddl: string }[] = [
     ddl: "CREATE UNIQUE INDEX IF NOT EXISTS qs_change_log_project_change_ref_uniq ON qs_change_log (project_id, change_ref)" },
 ];
 
-export async function createIndexes(): Promise<void> {
+export interface CreateIndexesOptions {
+  /**
+   * When true, any failing DDL is collected and re-thrown as an aggregated
+   * error after both loops finish (the loops still run to completion so the
+   * error lists every failure, not just the first). Used by the disposable-DB
+   * CI bootstrap (scripts/bootstrap-test-db.ts) so a genuinely broken
+   * table/index DDL fails CI loudly instead of being swallowed as a warning.
+   *
+   * Defaults to false — production boot keeps its tolerant warn-and-continue
+   * behavior, where one bad DDL must never abort startup.
+   */
+  strict?: boolean;
+}
+
+export async function createIndexes(
+  options: CreateIndexesOptions = {},
+): Promise<void> {
+  const { strict = false } = options;
+  const failures: string[] = [];
   const client = await pool.connect();
   try {
     // Per-item try/catch (architect-flagged): a single failing DDL must not
@@ -783,6 +801,7 @@ export async function createIndexes(): Promise<void> {
         console.log(`[DB] table ready: ${name}`);
       } catch (err: any) {
         console.warn(`[DB] table failed: ${name}:`, err?.message);
+        failures.push(`table ${name}: ${err?.message ?? err}`);
       }
     }
     for (const { name, ddl } of INDEXES) {
@@ -791,9 +810,20 @@ export async function createIndexes(): Promise<void> {
         console.log(`[DB] index ready: ${name}`);
       } catch (err: any) {
         console.warn(`[DB] index failed: ${name}:`, err?.message);
+        failures.push(`index ${name}: ${err?.message ?? err}`);
       }
     }
   } finally {
     client.release();
+  }
+
+  // In strict (CI bootstrap) mode, surface every swallowed failure as a
+  // hard error so the throwaway-DB schema setup — and therefore test:ci —
+  // fails loudly. Production boot leaves strict=false and continues.
+  if (strict && failures.length > 0) {
+    throw new Error(
+      `createIndexes: ${failures.length} DDL statement(s) failed:\n` +
+        failures.map((f) => `  - ${f}`).join("\n"),
+    );
   }
 }

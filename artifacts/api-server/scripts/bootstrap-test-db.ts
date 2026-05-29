@@ -13,7 +13,11 @@ async function main() {
   if (!process.env.DATABASE_URL) {
     throw new Error("bootstrap-test-db: DATABASE_URL is not set");
   }
-  await createIndexes();
+  // strict: true — in the disposable CI DB, any DDL failure must fail loudly
+  // (non-zero exit) instead of being swallowed as a console.warn. Production
+  // boot (server startup) still calls createIndexes() with the tolerant
+  // default so one bad DDL never aborts startup.
+  await createIndexes({ strict: true });
   await pool.end();
   console.log("[bootstrap-test-db] schema ready");
 }
