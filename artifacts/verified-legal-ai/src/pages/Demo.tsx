@@ -15,7 +15,10 @@ import {
   ShieldAlert,
   Ban,
   Layers,
+  Database,
+  Link2,
 } from "lucide-react";
+import { Link } from "wouter";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import {
@@ -137,9 +140,18 @@ export default function Demo() {
         <div className="container mx-auto px-4 md:px-8 py-10 max-w-5xl">
           {/* Intro */}
           <div className="mb-8">
-            <p className="text-xs font-mono uppercase tracking-wider text-primary mb-2 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" /> Verification Workspace
-            </p>
+            <div className="flex items-start justify-between gap-4">
+              <p className="text-xs font-mono uppercase tracking-wider text-primary mb-2 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5" /> Verification Workspace
+              </p>
+              <Link
+                href="/corpus"
+                className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+                data-testid="link-corpus"
+              >
+                <Database className="w-3.5 h-3.5" /> Knowledgebase
+              </Link>
+            </div>
             <h1 className="text-2xl md:text-3xl font-serif font-bold text-foreground tracking-tight">
               From thesis to verified answer
             </h1>
@@ -359,10 +371,46 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
             {result.citations.map((c, i) => (
               <div key={i} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-md border border-border bg-background px-3 py-2">
                 <span className="text-sm font-medium text-foreground">{c.authority}</span>
+                {c.grounded && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 ring-1 ring-emerald-200">
+                    <Link2 className="w-2.5 h-2.5" /> grounded
+                  </span>
+                )}
                 {c.pinpoint && <span className="text-xs text-muted-foreground">{c.pinpoint}</span>}
                 <span className="text-xs text-muted-foreground">· {c.type}</span>
                 <span className="ml-auto text-xs font-medium text-primary">{c.treatment}</span>
               </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {result.grounding?.used && result.grounding.passages.length > 0 && (
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3">
+          <p className="text-xs font-mono uppercase tracking-wide text-emerald-700 mb-2 flex items-center gap-1.5">
+            <Database className="w-3.5 h-3.5" /> Knowledgebase grounding
+            <span className="ml-1 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">
+              {result.grounding.passageCount} excerpt{result.grounding.passageCount === 1 ? "" : "s"}
+            </span>
+          </p>
+          <p className="text-[11px] text-muted-foreground mb-2 leading-relaxed">
+            The verification pass checked this answer against the firm's uploaded corpus. Excerpts retrieved as ground truth:
+          </p>
+          <div className="space-y-1.5">
+            {result.grounding.passages.map((p, i) => (
+              <details key={i} className="rounded-md border border-emerald-200/70 bg-background px-3 py-2">
+                <summary className="cursor-pointer list-none">
+                  <span className="text-sm font-medium text-foreground">{p.citation || p.title}</span>
+                  {p.sectionRef && <span className="ml-1.5 text-xs text-muted-foreground">{p.sectionRef}</span>}
+                  {p.jurisdiction && <span className="ml-1.5 text-xs text-muted-foreground">· {p.jurisdiction}</span>}
+                  {p.goodLawStatus && p.goodLawStatus !== "good" && (
+                    <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-700">
+                      {p.goodLawStatus} law
+                    </span>
+                  )}
+                </summary>
+                <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap">{p.excerpt}</p>
+              </details>
             ))}
           </div>
         </div>

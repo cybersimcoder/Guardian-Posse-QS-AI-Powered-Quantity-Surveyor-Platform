@@ -332,6 +332,39 @@ const TABLES: { name: string; ddl: string }[] = [
       CONSTRAINT rp_glossary_kind_check CHECK (kind IN ('definition','acronym'))
     )`,
   },
+  {
+    // Verified Legal AI knowledgebase — uploaded authority. Schema source-of-
+    // truth in lib/db/src/schema/legal-corpus.ts. Retrieval-grounding corpus
+    // for the two-pass verification engine.
+    name: "legal_corpus_docs",
+    ddl: `CREATE TABLE IF NOT EXISTS legal_corpus_docs (
+      id              SERIAL PRIMARY KEY,
+      slug            TEXT NOT NULL,
+      title           TEXT NOT NULL,
+      citation        TEXT,
+      authority_type  TEXT,
+      jurisdiction    TEXT,
+      court           TEXT,
+      effective_date  DATE,
+      good_law_status TEXT NOT NULL DEFAULT 'good',
+      source_url      TEXT,
+      source_filename TEXT,
+      char_count      INTEGER,
+      uploaded_by     TEXT,
+      created_at      TIMESTAMP NOT NULL DEFAULT NOW()
+    )`,
+  },
+  {
+    name: "legal_corpus_sections",
+    ddl: `CREATE TABLE IF NOT EXISTS legal_corpus_sections (
+      id          SERIAL PRIMARY KEY,
+      doc_id      INTEGER NOT NULL REFERENCES legal_corpus_docs(id) ON DELETE CASCADE,
+      section_ref TEXT NOT NULL,
+      heading     TEXT,
+      body        TEXT NOT NULL,
+      order_idx   INTEGER NOT NULL
+    )`,
+  },
 ];
 
 const INDEXES: { name: string; ddl: string }[] = [
@@ -406,6 +439,11 @@ const INDEXES: { name: string; ddl: string }[] = [
   { name: "rp_sections_doc_section_unique",     ddl: "CREATE UNIQUE INDEX IF NOT EXISTS rp_sections_doc_section_unique     ON rp_sections (doc_id, section_id)" },
   { name: "rp_sections_doc_order_idx",          ddl: "CREATE INDEX IF NOT EXISTS rp_sections_doc_order_idx                 ON rp_sections (doc_id, order_idx)" },
   { name: "rp_sections_body_tsv_gin",           ddl: "CREATE INDEX IF NOT EXISTS rp_sections_body_tsv_gin                  ON rp_sections USING GIN (to_tsvector('english', body))" },
+  // Legal corpus — slug uniqueness, section ordering, and the functional GIN
+  // that backs retrieval-grounded verification (full-text over section body).
+  { name: "legal_corpus_docs_slug_unique",      ddl: "CREATE UNIQUE INDEX IF NOT EXISTS legal_corpus_docs_slug_unique      ON legal_corpus_docs (slug)" },
+  { name: "legal_corpus_sections_doc_order_idx",ddl: "CREATE INDEX IF NOT EXISTS legal_corpus_sections_doc_order_idx       ON legal_corpus_sections (doc_id, order_idx)" },
+  { name: "legal_corpus_sections_body_tsv_gin", ddl: "CREATE INDEX IF NOT EXISTS legal_corpus_sections_body_tsv_gin        ON legal_corpus_sections USING GIN (to_tsvector('english', body))" },
   { name: "rp_glossary_doc_term_kind_unique",   ddl: "CREATE UNIQUE INDEX IF NOT EXISTS rp_glossary_doc_term_kind_unique   ON rp_glossary (doc_id, term_normalized, kind)" },
   { name: "rp_glossary_term_norm_idx",          ddl: "CREATE INDEX IF NOT EXISTS rp_glossary_term_norm_idx                 ON rp_glossary (term_normalized)" },
   // pg_trgm-backed GIN indexes are intentionally NOT created here right now.

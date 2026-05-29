@@ -28,6 +28,7 @@
 import { Router } from "express";
 import { getAuth } from "@clerk/express";
 import { getGemini, isGeminiConfigured } from "../lib/geminiClient.js";
+import { retrieveCorpus, type RetrievedPassage } from "../services/legalCorpus.js";
 
 const router: Router = Router();
 
@@ -59,9 +60,27 @@ interface Citation {
   type: string;
   treatment: string;
   pinpoint: string;
+  grounded?: boolean; // true when this citation matches an uploaded knowledgebase authority
 }
 
 type Verdict = "verified" | "caveated" | "abstained";
+
+// ── Knowledgebase grounding ─────────────────────────────────────────────────
+interface GroundingPassage {
+  title: string;
+  citation: string | null;
+  jurisdiction: string | null;
+  authorityType: string | null;
+  goodLawStatus: string;
+  sectionRef: string;
+  excerpt: string;
+}
+
+interface Grounding {
+  used: boolean;        // true when matching corpus passages were retrieved + injected
+  passageCount: number;
+  passages: GroundingPassage[];
+}
 
 interface VerificationResult {
   source: "ai" | "curated";
@@ -77,10 +96,11 @@ interface VerificationResult {
   citations: Citation[];
   caveats: string[];
   provenance: string[];
+  grounding: Grounding;
 }
 
 // ── Curated scenarios (safe fallback + seed examples) ──────────────────────────
-const CURATED: Record<string, Omit<VerificationResult, "source" | "question" | "jurisdiction" | "verdict" | "passes">> = {
+const CURATED: Record<string, Omit<VerificationResult, "source" | "question" | "jurisdiction" | "verdict" | "passes" | "grounding">> = {
   "non-compete": {
     draftThesis:
       "A nationwide non-compete in an employment agreement is generally enforceable so long as it protects a legitimate business interest.",
@@ -329,10 +349,10 @@ function deriveVerdict(confidence: number, agents: AgentReport[], citations: Cit
 }
 
 function finalize(
-  base: Omit<VerificationResult, "source" | "question" | "jurisdiction" | "verdict" | "passes" | "confidenceLabel"> & {
+  base: Omit<VerificationResult, "source" | "question" | "jurisdiction" | "verdict" | "passes" | "confidenceLabel" | "grounding"> & {
     confidenceLabel?: string;
   },
-  meta: { source: "ai" | "curated"; question: string; jurisdiction: string; passes: string[] },
+  meta: { source: "ai" | "curated"; question: string; jurisdiction: string; passes: string[]; grounding?: Grounding },
 ): VerificationResult {
   const failCount = base.agents.filter((a) => a.status === "fail").length;
   const flagCount = base.agents.filter((a) => a.status === "flag").length;
@@ -374,6 +394,7 @@ function finalize(
     citations: base.citations,
     caveats,
     provenance,
+    grounding: meta.grounding ?? { used: false, passageCount: 0, passages: [] },
   };
 }
 
@@ -461,7 +482,26 @@ Run FOUR independent verification agents against the draft:
 
 Then write the corrected "verifiedAnswer" (2-5 sentences) that survives all four checks. Output ONLY authorities you are genuinely confident exist; if unsure, drop the citation rather than inventing a treatment. You are a verification methodology demo, NOT a licensed attorney; this is NOT legal advice. Respond ONLY with JSON.`;
 
-function buildVerifyPrompt(question: string, jurisdiction: string, draft: DraftResult): string {
+function buildGroundingBlock(passages: RetrievedPassage[]): string {
+  if (passages.length === 0) return "";
+  const excerpts = passages
+    .map((p, i) => {
+      const head = [p.citation || p.title, p.sectionRef && `(${p.sectionRef})`, p.jurisdiction && `[${p.jurisdiction}]`, `good-law: ${p.goodLawStatus}`]
+        .filter(Boolean)
+        .join(" ");
+      const body = p.body.length > 1200 ? p.body.slice(0, 1200) + "…" : p.body;
+      return `[[${i + 1}]] ${head}\n${body}`;
+    })
+    .join("\n\n");
+  return `
+
+AUTHORITATIVE KNOWLEDGEBASE EXCERPTS (retrieved from the firm's verified corpus — treat these as the ground truth for whether a cited authority EXISTS and what it SAYS; do NOT trust authorities that contradict or are absent from these excerpts unless they are universally known):
+${excerpts}
+
+When an authority you would cite is supported by a knowledgebase excerpt above, ground your "citations" in it — match its citation text and pinpoint to the excerpt, and reflect its stated good-law status. Prefer grounded authorities; if the draft cites something neither in these excerpts nor universally established, flag it.`;
+}
+
+function buildVerifyPrompt(question: string, jurisdiction: string, draft: DraftResult, passages: RetrievedPassage[] = []): string {
   return `Legal question: ${JSON.stringify(question)}
 Jurisdiction context: ${JSON.stringify(jurisdiction || "United States (general)")}
 
@@ -470,7 +510,7 @@ ${JSON.stringify(
   { draftThesis: draft.draftThesis, naiveAnswer: draft.naiveAnswer, candidateCitations: draft.candidateCitations },
   null,
   2,
-)}
+)}${buildGroundingBlock(passages)}
 
 Audit this draft. Echo back the "draftThesis" you were given (verbatim). Run ALL FOUR agents — use exactly these "id" values, in this order: "citation" (Citation Verifier), "good-law" (Good-Law Citator), "adversarial" (Adversarial Reviewer), "provenance" (Provenance & Confidence). Each agent: id, name, role, status "pass"|"flag"|"fail", one-sentence summary, 2-4 concrete findings. Then produce the corrected "verifiedAnswer", an integer "confidence" 0-100, verified "citations" (authority, type, treatment, pinpoint), "caveats", and an ordered "provenance" trail of 4-6 steps describing how the draft was interrogated and corrected.`;
 }
@@ -515,11 +555,11 @@ const VERIFY_SCHEMA = {
   required: ["draftThesis", "verifiedAnswer", "confidence", "agents", "citations", "caveats", "provenance"],
 };
 
-async function runVerify(question: string, jurisdiction: string, draft: DraftResult) {
+async function runVerify(question: string, jurisdiction: string, draft: DraftResult, passages: RetrievedPassage[] = []) {
   const resp = await Promise.race([
     getGemini().models.generateContent({
       model: "gemini-2.5-flash",
-      contents: [{ role: "user", parts: [{ text: buildVerifyPrompt(question, jurisdiction, draft) }] }],
+      contents: [{ role: "user", parts: [{ text: buildVerifyPrompt(question, jurisdiction, draft, passages) }] }],
       config: {
         systemInstruction: VERIFY_SYSTEM,
         responseMimeType: "application/json",
@@ -567,29 +607,91 @@ async function runVerify(question: string, jurisdiction: string, draft: DraftRes
   };
 }
 
+// Normalize a citation/title string for fuzzy grounding match (strip punctuation,
+// collapse whitespace, lowercase). A citation is considered "grounded" when it
+// shares a meaningful token-run with a retrieved corpus authority.
+function normalizeForMatch(s: string): string {
+  return s.toLowerCase().replace(/[^\w\s§]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function isGrounded(citation: Citation, passages: RetrievedPassage[]): boolean {
+  const cite = normalizeForMatch(citation.authority);
+  if (cite.length < 4) return false;
+  for (const p of passages) {
+    const candidates = [p.citation, p.title].filter(Boolean).map((x) => normalizeForMatch(String(x)));
+    for (const cand of candidates) {
+      if (!cand) continue;
+      if (cand.includes(cite) || cite.includes(cand)) return true;
+    }
+  }
+  return false;
+}
+
+function buildGrounding(passages: RetrievedPassage[]): Grounding {
+  return {
+    used: passages.length > 0,
+    passageCount: passages.length,
+    passages: passages.map((p) => ({
+      title: p.title,
+      citation: p.citation,
+      jurisdiction: p.jurisdiction,
+      authorityType: p.authorityType,
+      goodLawStatus: p.goodLawStatus,
+      sectionRef: p.sectionRef,
+      excerpt: p.body.length > 320 ? p.body.slice(0, 320) + "…" : p.body,
+    })),
+  };
+}
+
 // Two independent passes → deterministic reconciliation.
 async function runGemini(question: string, jurisdiction: string): Promise<VerificationResult> {
+  // Retrieval-grounding: pull the most relevant uploaded authorities so Pass 2
+  // checks citations against real text. Never let a corpus error break verify —
+  // an empty corpus simply means the model verifies unaided (as before).
+  let passages: RetrievedPassage[] = [];
+  try {
+    passages = await retrieveCorpus(question, jurisdiction, 6);
+  } catch (err: any) {
+    console.warn("[legal-verify] corpus retrieval failed, proceeding ungrounded:", err?.message ?? err);
+  }
+
   const draft = await runDraft(question, jurisdiction);
-  const verified = await runVerify(question, jurisdiction, draft);
+  const verified = await runVerify(question, jurisdiction, draft, passages);
+
+  const citations = verified.citations.map((c) => ({ ...c, grounded: isGrounded(c, passages) }));
+  const groundedCount = citations.filter((c) => c.grounded).length;
+
+  const passes = [
+    "Pass 1 — independent drafting model (gemini-2.5-flash, unchecked)",
+    passages.length > 0
+      ? `Pass 2 — independent verification model (gemini-2.5-flash, 4-agent audit grounded on ${passages.length} knowledgebase excerpt${passages.length === 1 ? "" : "s"})`
+      : "Pass 2 — independent verification model (gemini-2.5-flash, 4-agent audit)",
+    "Pass 3 — deterministic reconciliation layer (rule-based confidence + verdict)",
+  ];
+
+  const provenance = [...verified.provenance];
+  if (passages.length > 0) {
+    provenance.push(
+      `Knowledgebase grounding: retrieved ${passages.length} authoritative excerpt${passages.length === 1 ? "" : "s"} from the verified corpus; ${groundedCount} of ${citations.length} citation${citations.length === 1 ? "" : "s"} matched an uploaded authority.`,
+    );
+  }
+
   return finalize(
     {
       draftThesis: verified.draftThesis || draft.draftThesis,
       verifiedAnswer: verified.verifiedAnswer,
       confidence: verified.confidence,
       agents: verified.agents,
-      citations: verified.citations,
+      citations,
       caveats: verified.caveats,
-      provenance: verified.provenance,
+      provenance,
     },
     {
       source: "ai",
       question,
       jurisdiction,
-      passes: [
-        "Pass 1 — independent drafting model (gemini-2.5-flash, unchecked)",
-        "Pass 2 — independent verification model (gemini-2.5-flash, 4-agent audit)",
-        "Pass 3 — deterministic reconciliation layer (rule-based confidence + verdict)",
-      ],
+      passes,
+      grounding: buildGrounding(passages),
     },
   );
 }

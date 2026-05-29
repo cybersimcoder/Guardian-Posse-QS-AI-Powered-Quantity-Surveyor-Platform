@@ -10,6 +10,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import Legal from "@/pages/Legal";
 import Demo from "@/pages/Demo";
+import Corpus from "@/pages/Corpus";
 
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
@@ -100,12 +101,26 @@ function DemoGate() {
   );
 }
 
+function CorpusGate() {
+  return (
+    <>
+      <Show when="signed-in">
+        <Corpus />
+      </Show>
+      <Show when="signed-out">
+        <Redirect to="/sign-in" />
+      </Show>
+    </>
+  );
+}
+
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/legal" component={Legal} />
       <Route path="/demo" component={DemoGate} />
+      <Route path="/corpus" component={CorpusGate} />
       <Route path="/sign-in/*?" component={SignInPage} />
       <Route path="/sign-up/*?" component={SignUpPage} />
       <Route component={NotFound} />

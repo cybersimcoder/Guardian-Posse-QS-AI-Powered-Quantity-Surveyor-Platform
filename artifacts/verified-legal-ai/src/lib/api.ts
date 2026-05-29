@@ -21,9 +21,26 @@ export interface Citation {
   type: string;
   treatment: string;
   pinpoint: string;
+  grounded?: boolean;
 }
 
 export type Verdict = "verified" | "caveated" | "abstained";
+
+export interface GroundingPassage {
+  title: string;
+  citation: string | null;
+  jurisdiction: string | null;
+  authorityType: string | null;
+  goodLawStatus: string;
+  sectionRef: string;
+  excerpt: string;
+}
+
+export interface Grounding {
+  used: boolean;
+  passageCount: number;
+  passages: GroundingPassage[];
+}
 
 export interface VerificationResult {
   source: "ai" | "curated";
@@ -39,6 +56,7 @@ export interface VerificationResult {
   citations: Citation[];
   caveats: string[];
   provenance: string[];
+  grounding: Grounding;
 }
 
 export interface SeedScenario {
@@ -84,4 +102,78 @@ export async function runVerification(
     throw new Error(msg);
   }
   return res.json();
+}
+
+// ── Knowledgebase (legal corpus) admin client ────────────────────────────────
+export interface CorpusDoc {
+  id: number;
+  slug: string;
+  title: string;
+  citation: string | null;
+  authorityType: string | null;
+  jurisdiction: string | null;
+  court: string | null;
+  effectiveDate: string | null;
+  goodLawStatus: string;
+  sourceUrl: string | null;
+  charCount: number | null;
+  createdAt: string;
+  sectionCount: number;
+}
+
+export interface CorpusUploadInput {
+  title: string;
+  body: string;
+  citation?: string;
+  authorityType?: string;
+  jurisdiction?: string;
+  court?: string;
+  effectiveDate?: string;
+  goodLawStatus?: "good" | "questioned" | "bad";
+  sourceUrl?: string;
+  sourceFilename?: string;
+}
+
+async function parseError(res: Response, fallback: string): Promise<string> {
+  try {
+    const body = await res.json();
+    if (body?.error) return body.error;
+  } catch {
+    /* ignore */
+  }
+  return fallback;
+}
+
+export async function listCorpus(): Promise<CorpusDoc[]> {
+  const res = await fetch(`${API_BASE}legal-corpus`, { credentials: "include" });
+  if (res.status === 401) throw new Error("Please sign in.");
+  if (res.status === 403) throw new Error("Admin access required to manage the knowledgebase.");
+  if (!res.ok) throw new Error(await parseError(res, "Failed to load knowledgebase."));
+  const data = await res.json();
+  return Array.isArray(data?.docs) ? data.docs : [];
+}
+
+export async function uploadCorpusDoc(
+  input: CorpusUploadInput,
+): Promise<{ ok: true; id: number; slug: string; sections: number }> {
+  const res = await fetch(`${API_BASE}legal-corpus`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify(input),
+  });
+  if (res.status === 401) throw new Error("Please sign in.");
+  if (res.status === 403) throw new Error("Admin access required to manage the knowledgebase.");
+  if (!res.ok) throw new Error(await parseError(res, "Upload failed."));
+  return res.json();
+}
+
+export async function deleteCorpusDoc(id: number): Promise<void> {
+  const res = await fetch(`${API_BASE}legal-corpus/${id}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+  if (res.status === 401) throw new Error("Please sign in.");
+  if (res.status === 403) throw new Error("Admin access required to manage the knowledgebase.");
+  if (!res.ok) throw new Error(await parseError(res, "Delete failed."));
 }

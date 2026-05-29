@@ -84,6 +84,7 @@ import voiceDialogRouter from "./voiceDialog";
 import regwatchRouter from "./regwatch";
 import rpRouter from "./rp";
 import legalVerifyRouter from "./legal-verify";
+import legalCorpusRouter from "./legal-corpus";
 
 const router: IRouter = Router();
 
@@ -112,6 +113,7 @@ router.use(blogAskRouter);
 router.use(ndaIsotopeIdRouter);
 router.use(leadOnPipeAiRouter);
 router.use(legalVerifyRouter);
+router.use(legalCorpusRouter);
 router.use(fredRouter);
 router.use(radnetRouter);
 router.use(envirofactsRouter);
