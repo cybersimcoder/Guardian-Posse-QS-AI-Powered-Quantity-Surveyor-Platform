@@ -781,12 +781,23 @@ export interface CreateIndexesOptions {
    * behavior, where one bad DDL must never abort startup.
    */
   strict?: boolean;
+
+  /**
+   * Additional DDL statements to run after the built-in TABLES/INDEXES, using
+   * the exact same per-statement try/catch + strict-mode aggregation. Lets
+   * callers (notably the disposable-DB integration test) drive a *real*
+   * Postgres-rejected DDL through createIndexes so the strict-mode contract is
+   * proven end-to-end against a live database, not just a mocked pool.
+   *
+   * Defaults to empty — production boot and the CI bootstrap pass nothing.
+   */
+  extraDdl?: { name: string; ddl: string }[];
 }
 
 export async function createIndexes(
   options: CreateIndexesOptions = {},
 ): Promise<void> {
-  const { strict = false } = options;
+  const { strict = false, extraDdl = [] } = options;
   const failures: string[] = [];
   const client = await pool.connect();
   try {
@@ -811,6 +822,15 @@ export async function createIndexes(
       } catch (err: any) {
         console.warn(`[DB] index failed: ${name}:`, err?.message);
         failures.push(`index ${name}: ${err?.message ?? err}`);
+      }
+    }
+    for (const { name, ddl } of extraDdl) {
+      try {
+        await client.query(ddl);
+        console.log(`[DB] extra ddl ready: ${name}`);
+      } catch (err: any) {
+        console.warn(`[DB] extra ddl failed: ${name}:`, err?.message);
+        failures.push(`extra ${name}: ${err?.message ?? err}`);
       }
     }
   } finally {
