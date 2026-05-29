@@ -27,7 +27,16 @@ import type { AddressInfo } from "node:net";
 // and the verify pass is driven by a queue so a replay can be made to diverge.
 const h = vi.hoisted(() => {
   const verifyResponseQueue: string[] = [];
-  const state = { draftResponseJson: "", draftCalls: 0, verifyCalls: 0, corpusCalls: 0, modelMode: "ok" as "ok" | "throw" | "garbage" };
+  const state = {
+    draftResponseJson: "",
+    draftCalls: 0,
+    verifyCalls: 0,
+    corpusCalls: 0,
+    modelMode: "ok" as "ok" | "throw" | "garbage",
+    // "real" round-trips to the Postgres ledger; "fail" simulates a ledger write
+    // outage (recordRun returns null) without touching the DB.
+    ledgerMode: "real" as "real" | "fail",
+  };
   // Mutable Clerk identity the @clerk/express stub reads from. Tests flip these
   // to exercise the auth gates: null userId → unauthenticated; a non-allowlisted
   // email → signed-in non-admin; an allowlisted email → admin.
@@ -112,6 +121,23 @@ const FIXTURE_PASSAGES: RetrievedPassage[] = [
 vi.mock("../services/legalCorpus.js", () => ({
   retrieveCorpus: h.retrieveCorpus,
 }));
+
+// ── Ledger: real by default, but recordRun can be forced to "fail" ───────────
+// The route persists every run as a best-effort step that "must never break the
+// response". We keep all the read paths (getRun/listRuns/replay linkage) real so
+// the rest of the suite round-trips Postgres, but allow recordRun to be switched
+// to return null (write failure) so we can assert the response still succeeds
+// with audit.persisted=false.
+vi.mock("../services/legalVerifyLedger.js", async (importActual) => {
+  const actual = await importActual<typeof import("../services/legalVerifyLedger.js")>();
+  return {
+    ...actual,
+    recordRun: async (input: Parameters<typeof actual.recordRun>[0]) => {
+      if (h.state.ledgerMode === "fail") return null;
+      return actual.recordRun(input);
+    },
+  };
+});
 
 // ── Stub Clerk auth so the route's auth gates can be driven per test ─────────
 // getAuth()/clerkClient read from the mutable h.authState set in beforeEach (or
@@ -231,6 +257,7 @@ describe.skipIf(!HAS_DB)("legal-verify route layer (HTTP)", () => {
     state.verifyCalls = 0;
     state.corpusCalls = 0;
     state.modelMode = "ok";
+    state.ledgerMode = "real";
     h.setPassages(FIXTURE_PASSAGES);
     verifyResponseQueue.length = 0;
     // Reset to a signed-in allowlisted admin so the happy-path tests pass; the
@@ -381,6 +408,80 @@ describe.skipIf(!HAS_DB)("legal-verify route layer (HTTP)", () => {
       expect(body.audit.thresholds).toBeTruthy();
 
       createdRunIds.push(body.audit.runId);
+    });
+  });
+
+  it("POST /legal-verify (ai path) still returns 200 with audit.persisted=false when the ledger write fails", async () => {
+    state.ledgerMode = "fail"; // recordRun returns null — best-effort write fails
+    verifyResponseQueue.length = 0;
+    verifyResponseQueue.push(verifyJsonOriginal());
+
+    await withServer(async (base) => {
+      const question = `${MARKER} Ledger down non-compete?`;
+      const res = await fetch(`${base}/api/legal-verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question, jurisdiction: "United States (federal + state)" }),
+      });
+      // The response must NOT degrade just because the ledger couldn't be written.
+      expect(res.status).toBe(200);
+      const body = await readJson(res);
+
+      // Full, well-formed VerificationResult from the live-model path.
+      expect(body.source).toBe("ai");
+      expect(body.verdict).toBe("verified");
+      expect(typeof body.verifiedAnswer).toBe("string");
+      expect(Array.isArray(body.agents)).toBe(true);
+      expect(body.agents).toHaveLength(4);
+      expect(Array.isArray(body.citations)).toBe(true);
+      expect(typeof body.confidence).toBe("number");
+
+      // Audit block is present and honestly reports the run was NOT persisted.
+      expect(body.audit).toBeTruthy();
+      expect(body.audit.persisted).toBe(false);
+      expect(typeof body.audit.runId).toBe("string"); // manifest still has a runId
+      expect(typeof body.audit.engineVersion).toBe("string");
+      expect(typeof body.audit.inputHash).toBe("string");
+      expect(typeof body.audit.outputHash).toBe("string");
+      expect(body.audit.thresholds).toBeTruthy();
+
+      // Nothing was written, so there is nothing to clean up. Prove it: the
+      // ledger has no row for this runId.
+      const oneRes = await fetch(`${base}/api/legal-verify/runs/${body.audit.runId}`);
+      expect(oneRes.status).toBe(404);
+    });
+  });
+
+  it("POST /legal-verify (curated path) still returns 200 with audit.persisted=false when the ledger write fails", async () => {
+    state.ledgerMode = "fail"; // recordRun returns null
+    state.modelMode = "throw"; // force the HYBRID curated fallback
+
+    await withServer(async (base) => {
+      const question = `${MARKER} Ledger down at-will termination?`;
+      const res = await fetch(`${base}/api/legal-verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question, jurisdiction: "United States (federal + state)" }),
+      });
+      expect(res.status).toBe(200);
+      const body = await readJson(res);
+
+      // Curated fallback result is intact.
+      expect(body.source).toBe("curated");
+      expect(typeof body.verdict).toBe("string");
+      expect(typeof body.verifiedAnswer).toBe("string");
+      expect(body.agents).toHaveLength(4);
+      expect(Array.isArray(body.citations)).toBe(true);
+      expect(typeof body.confidence).toBe("number");
+
+      // Audit honestly reports the curated run was NOT persisted.
+      expect(body.audit).toBeTruthy();
+      expect(body.audit.persisted).toBe(false);
+      expect(typeof body.audit.runId).toBe("string");
+      expect(typeof body.audit.inputHash).toBe("string");
+
+      const oneRes = await fetch(`${base}/api/legal-verify/runs/${body.audit.runId}`);
+      expect(oneRes.status).toBe(404);
     });
   });
 
