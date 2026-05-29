@@ -19,6 +19,13 @@ import {
   projectsTable,
   rpDocsTable,
   marssimSurveysTable,
+  surveyUnitsTable,
+  radiationMeasurementsTable,
+  alaraDoseRecordsTable,
+  fieldScansTable,
+  fieldSmearsTable,
+  hotZonesTable,
+  rwpPermitsTable,
 } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
 
@@ -29,6 +36,13 @@ const createdContactIds: number[] = [];
 const createdProjectIds: number[] = [];
 const createdRpDocIds: number[] = [];
 const createdMarssimSurveyIds: number[] = [];
+const createdSurveyUnitIds: number[] = [];
+const createdRadiationMeasurementIds: number[] = [];
+const createdAlaraDoseRecordIds: number[] = [];
+const createdFieldScanIds: number[] = [];
+const createdFieldSmearIds: number[] = [];
+const createdHotZoneIds: number[] = [];
+const createdRwpPermitIds: number[] = [];
 
 describe.skipIf(!HAS_DB)("feature ledger storage smoke (fresh DB)", () => {
   afterAll(async () => {
@@ -42,6 +56,58 @@ describe.skipIf(!HAS_DB)("feature ledger storage smoke (fresh DB)", () => {
     for (const id of createdRpDocIds) {
       try {
         await db.delete(rpDocsTable).where(eq(rpDocsTable.id, id));
+      } catch {
+        // best-effort cleanup
+      }
+    }
+    // Children-before-parents FK ordering for the marssim_* record types:
+    // radiation measurements -> survey units -> surveys, and the project-level
+    // records (alara dose, field scans/smears, hot zones, rwp permits) -> projects.
+    for (const id of createdRadiationMeasurementIds) {
+      try {
+        await db.delete(radiationMeasurementsTable).where(eq(radiationMeasurementsTable.id, id));
+      } catch {
+        // best-effort cleanup
+      }
+    }
+    for (const id of createdAlaraDoseRecordIds) {
+      try {
+        await db.delete(alaraDoseRecordsTable).where(eq(alaraDoseRecordsTable.id, id));
+      } catch {
+        // best-effort cleanup
+      }
+    }
+    for (const id of createdSurveyUnitIds) {
+      try {
+        await db.delete(surveyUnitsTable).where(eq(surveyUnitsTable.id, id));
+      } catch {
+        // best-effort cleanup
+      }
+    }
+    for (const id of createdFieldScanIds) {
+      try {
+        await db.delete(fieldScansTable).where(eq(fieldScansTable.id, id));
+      } catch {
+        // best-effort cleanup
+      }
+    }
+    for (const id of createdFieldSmearIds) {
+      try {
+        await db.delete(fieldSmearsTable).where(eq(fieldSmearsTable.id, id));
+      } catch {
+        // best-effort cleanup
+      }
+    }
+    for (const id of createdHotZoneIds) {
+      try {
+        await db.delete(hotZonesTable).where(eq(hotZonesTable.id, id));
+      } catch {
+        // best-effort cleanup
+      }
+    }
+    for (const id of createdRwpPermitIds) {
+      try {
+        await db.delete(rwpPermitsTable).where(eq(rwpPermitsTable.id, id));
       } catch {
         // best-effort cleanup
       }
@@ -187,6 +253,303 @@ describe.skipIf(!HAS_DB)("feature ledger storage smoke (fresh DB)", () => {
     expect(stored.betaValue).toBe(0.1);
     expect(stored.status).toBe("planning");
     expect(stored.totalSurveyUnits).toBe(0);
+    expect(stored.createdAt).toBeInstanceOf(Date);
+    expect(stored.updatedAt).toBeInstanceOf(Date);
+  });
+
+  it("marssim ledger: writes and reads back a survey unit + radiation measurement with their defaults", async () => {
+    // FK chain: project -> survey -> survey_unit -> radiation_measurement.
+    const [project] = await db
+      .insert(projectsTable)
+      .values({
+        name: `${MARKER} Survey Unit Project`,
+        clientName: `${MARKER} Client`,
+        ownerEmail: `${MARKER}@example.com`,
+      })
+      .returning();
+    createdProjectIds.push(project.id);
+
+    const [survey] = await db
+      .insert(marssimSurveysTable)
+      .values({
+        projectId: project.id,
+        surveyName: `${MARKER} FSS for Units`,
+      })
+      .returning();
+    createdMarssimSurveyIds.push(survey.id);
+
+    const [unit] = await db
+      .insert(surveyUnitsTable)
+      .values({
+        surveyId: survey.id,
+        unitName: `${MARKER} Survey Unit A`,
+      })
+      .returning();
+
+    expect(unit).toBeTruthy();
+    expect(unit.id).toBeGreaterThan(0);
+    createdSurveyUnitIds.push(unit.id);
+
+    const [storedUnit] = await db
+      .select()
+      .from(surveyUnitsTable)
+      .where(eq(surveyUnitsTable.id, unit.id));
+
+    expect(storedUnit).toBeTruthy();
+    expect(storedUnit.unitName).toBe(`${MARKER} Survey Unit A`);
+    expect(storedUnit.surveyId).toBe(survey.id);
+    // Column defaults provisioned by the schema must materialize on a fresh DB.
+    expect(storedUnit.classification).toBe("class_1");
+    expect(storedUnit.unitType).toBe("structure");
+    expect(storedUnit.minSampleCount).toBe(7);
+    expect(storedUnit.actualSampleCount).toBe(0);
+    expect(storedUnit.status).toBe("planned");
+    expect(storedUnit.isReferenceArea).toBe(false);
+    expect(storedUnit.createdAt).toBeInstanceOf(Date);
+
+    const [measurement] = await db
+      .insert(radiationMeasurementsTable)
+      .values({
+        surveyUnitId: unit.id,
+        measurementType: "gross_activity",
+        value: 1234.5,
+        unit: "dpm/100cm2",
+      })
+      .returning();
+
+    expect(measurement).toBeTruthy();
+    expect(measurement.id).toBeGreaterThan(0);
+    createdRadiationMeasurementIds.push(measurement.id);
+
+    const [storedMeasurement] = await db
+      .select()
+      .from(radiationMeasurementsTable)
+      .where(eq(radiationMeasurementsTable.id, measurement.id));
+
+    expect(storedMeasurement).toBeTruthy();
+    expect(storedMeasurement.surveyUnitId).toBe(unit.id);
+    expect(storedMeasurement.measurementType).toBe("gross_activity");
+    expect(storedMeasurement.value).toBe(1234.5);
+    expect(storedMeasurement.unit).toBe("dpm/100cm2");
+    // Column defaults provisioned by the schema must materialize on a fresh DB.
+    expect(storedMeasurement.scanOrSample).toBe("sample");
+    expect(storedMeasurement.exceededDcglW).toBe(false);
+    expect(storedMeasurement.exceededDcglEmc).toBe(false);
+    expect(storedMeasurement.measuredAt).toBeInstanceOf(Date);
+  });
+
+  it("alara ledger: writes and reads back a dose record with its column defaults", async () => {
+    const [project] = await db
+      .insert(projectsTable)
+      .values({
+        name: `${MARKER} ALARA Project`,
+        clientName: `${MARKER} Client`,
+        ownerEmail: `${MARKER}@example.com`,
+      })
+      .returning();
+    createdProjectIds.push(project.id);
+
+    const entry = new Date();
+    const [inserted] = await db
+      .insert(alaraDoseRecordsTable)
+      .values({
+        projectId: project.id,
+        workerName: `${MARKER} Worker`,
+        activityType: "scanning",
+        doseRate: 12.5,
+        timeInAreaMinutes: 30,
+        calculatedDoseMrem: 6.25,
+        effectiveDoseMrem: 6.25,
+        entryDatetime: entry,
+        loggedBy: `${MARKER} RP`,
+      })
+      .returning();
+
+    expect(inserted).toBeTruthy();
+    expect(inserted.id).toBeGreaterThan(0);
+    createdAlaraDoseRecordIds.push(inserted.id);
+
+    const [stored] = await db
+      .select()
+      .from(alaraDoseRecordsTable)
+      .where(eq(alaraDoseRecordsTable.id, inserted.id));
+
+    expect(stored).toBeTruthy();
+    expect(stored.projectId).toBe(project.id);
+    expect(stored.workerName).toBe(`${MARKER} Worker`);
+    expect(stored.activityType).toBe("scanning");
+    expect(stored.calculatedDoseMrem).toBe(6.25);
+    // Column defaults provisioned by the schema must materialize on a fresh DB.
+    expect(stored.doseUnit).toBe("mrem/hr");
+    expect(stored.ppeFactor).toBe(1.0);
+    expect(stored.entryDatetime).toBeInstanceOf(Date);
+    expect(stored.createdAt).toBeInstanceOf(Date);
+  });
+
+  it("marssim ledger: writes and reads back a field scan with its column defaults", async () => {
+    const [project] = await db
+      .insert(projectsTable)
+      .values({
+        name: `${MARKER} Field Scan Project`,
+        clientName: `${MARKER} Client`,
+        ownerEmail: `${MARKER}@example.com`,
+      })
+      .returning();
+    createdProjectIds.push(project.id);
+
+    const [inserted] = await db
+      .insert(fieldScansTable)
+      .values({
+        projectId: project.id,
+        room: `${MARKER} Room 101`,
+      })
+      .returning();
+
+    expect(inserted).toBeTruthy();
+    expect(inserted.id).toBeGreaterThan(0);
+    createdFieldScanIds.push(inserted.id);
+
+    const [stored] = await db
+      .select()
+      .from(fieldScansTable)
+      .where(eq(fieldScansTable.id, inserted.id));
+
+    expect(stored).toBeTruthy();
+    expect(stored.projectId).toBe(project.id);
+    expect(stored.room).toBe(`${MARKER} Room 101`);
+    // Column defaults provisioned by the schema must materialize on a fresh DB.
+    expect(stored.bgCpm).toBe(0);
+    expect(stored.readingCpm).toBe(0);
+    expect(stored.areaCovered).toBe(3);
+    expect(stored.scanType).toBe("direct_scan");
+    expect(stored.elevated).toBe(false);
+    expect(stored.surveyClass).toBe("3");
+    expect(stored.unitType).toBe("general");
+    expect(stored.createdAt).toBeInstanceOf(Date);
+  });
+
+  it("marssim ledger: writes and reads back a field smear with its column defaults", async () => {
+    const [project] = await db
+      .insert(projectsTable)
+      .values({
+        name: `${MARKER} Field Smear Project`,
+        clientName: `${MARKER} Client`,
+        ownerEmail: `${MARKER}@example.com`,
+      })
+      .returning();
+    createdProjectIds.push(project.id);
+
+    const [inserted] = await db
+      .insert(fieldSmearsTable)
+      .values({
+        projectId: project.id,
+        room: `${MARKER} Room 202`,
+      })
+      .returning();
+
+    expect(inserted).toBeTruthy();
+    expect(inserted.id).toBeGreaterThan(0);
+    createdFieldSmearIds.push(inserted.id);
+
+    const [stored] = await db
+      .select()
+      .from(fieldSmearsTable)
+      .where(eq(fieldSmearsTable.id, inserted.id));
+
+    expect(stored).toBeTruthy();
+    expect(stored.projectId).toBe(project.id);
+    expect(stored.room).toBe(`${MARKER} Room 202`);
+    // Column defaults provisioned by the schema must materialize on a fresh DB.
+    expect(stored.bgDpm).toBe(0);
+    expect(stored.alphaDpm).toBe(0);
+    expect(stored.betaDpm).toBe(0);
+    expect(stored.elevated).toBe(false);
+    expect(stored.surveyClass).toBe("3");
+    expect(stored.unitType).toBe("general");
+    expect(stored.createdAt).toBeInstanceOf(Date);
+  });
+
+  it("marssim ledger: writes and reads back a hot zone with its column defaults", async () => {
+    const [project] = await db
+      .insert(projectsTable)
+      .values({
+        name: `${MARKER} Hot Zone Project`,
+        clientName: `${MARKER} Client`,
+        ownerEmail: `${MARKER}@example.com`,
+      })
+      .returning();
+    createdProjectIds.push(project.id);
+
+    const [inserted] = await db
+      .insert(hotZonesTable)
+      .values({
+        projectId: project.id,
+        room: `${MARKER} Hot Room`,
+      })
+      .returning();
+
+    expect(inserted).toBeTruthy();
+    expect(inserted.id).toBeGreaterThan(0);
+    createdHotZoneIds.push(inserted.id);
+
+    const [stored] = await db
+      .select()
+      .from(hotZonesTable)
+      .where(eq(hotZonesTable.id, inserted.id));
+
+    expect(stored).toBeTruthy();
+    expect(stored.projectId).toBe(project.id);
+    expect(stored.room).toBe(`${MARKER} Hot Room`);
+    // Column defaults provisioned by the schema must materialize on a fresh DB.
+    expect(stored.scanCpm).toBe(0);
+    expect(stored.bgCpm).toBe(0);
+    expect(stored.netCpm).toBe(0);
+    expect(stored.dcglStatus).toBe("BELOW DCGL_W");
+    expect(stored.adjacent).toBe("[]");
+    expect(stored.createdAt).toBeInstanceOf(Date);
+    expect(stored.updatedAt).toBeInstanceOf(Date);
+  });
+
+  it("marssim ledger: writes and reads back an RWP permit with its column defaults", async () => {
+    const [project] = await db
+      .insert(projectsTable)
+      .values({
+        name: `${MARKER} RWP Project`,
+        clientName: `${MARKER} Client`,
+        ownerEmail: `${MARKER}@example.com`,
+      })
+      .returning();
+    createdProjectIds.push(project.id);
+
+    const [inserted] = await db
+      .insert(rwpPermitsTable)
+      .values({
+        projectId: project.id,
+        permitNumber: `${MARKER}-RWP-001`,
+        workTitle: `${MARKER} Decon Task`,
+        workLocation: `${MARKER} Cell 5`,
+        issuedBy: `${MARKER} RP`,
+      })
+      .returning();
+
+    expect(inserted).toBeTruthy();
+    expect(inserted.id).toBeGreaterThan(0);
+    createdRwpPermitIds.push(inserted.id);
+
+    const [stored] = await db
+      .select()
+      .from(rwpPermitsTable)
+      .where(eq(rwpPermitsTable.id, inserted.id));
+
+    expect(stored).toBeTruthy();
+    expect(stored.projectId).toBe(project.id);
+    expect(stored.permitNumber).toBe(`${MARKER}-RWP-001`);
+    expect(stored.workTitle).toBe(`${MARKER} Decon Task`);
+    // Column defaults provisioned by the schema must materialize on a fresh DB.
+    expect(stored.hazardType).toBe("radiological");
+    expect(stored.contaminationClass).toBe("Class 3");
+    expect(stored.dosimeterRequired).toBe(true);
+    expect(stored.status).toBe("open");
     expect(stored.createdAt).toBeInstanceOf(Date);
     expect(stored.updatedAt).toBeInstanceOf(Date);
   });
