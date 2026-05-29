@@ -34,7 +34,9 @@ export default function Header() {
             <div className="flex flex-col leading-none gap-0.5">
               <span className="font-serif font-semibold text-lg tracking-tight">Verified Legal AI</span>
               <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
-                A Kojie<span className="text-primary">.works</span> system
+                Kojie<span className="text-primary">.Works</span>
+                <span className="mx-1 text-primary">&times;</span>
+                Energration
               </span>
             </div>
           </Link>
