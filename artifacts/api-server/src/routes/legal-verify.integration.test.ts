@@ -1,0 +1,403 @@
+// ─── Verified Legal AI — HTTP route-layer integration test ───────────────────
+//
+// legalVerifyEngine.integration.test.ts covers the engine + ledger + contract at
+// the SERVICE level. This suite exercises the layer that sits on top of them: the
+// Express route handlers in routes/legal-verify.ts — request validation, the JSON
+// response *shape* for a run and a replay, and the run→store→replay→diff wiring
+// exactly as the public web UI drives it.
+//
+// What is real vs. stubbed:
+//   • Real: the legal-verify router, the deterministic reconciliation/diff layer,
+//     and the Replit-managed Postgres ledger (round-tripped over real HTTP).
+//   • Stubbed: the Gemini model client and corpus retrieval (no live network),
+//     and Clerk auth (getAuth + clerkClient) so the route's auth gates pass
+//     without a live Clerk session. The admin email returned is on the real
+//     @workspace/admin-emails allowlist so requireClerkAdmin passes for real.
+//
+// Every row written is namespaced by a unique question marker and deleted in
+// afterAll, so the suite is self-cleaning. If DATABASE_URL is absent the whole
+// suite skips rather than failing.
+
+import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
+
+// ── Shared mock state (hoisted above the vi.mock factories) ──────────────────
+// generateContent branches on the system instruction to serve the right pass,
+// and the verify pass is driven by a queue so a replay can be made to diverge.
+const h = vi.hoisted(() => {
+  const verifyResponseQueue: string[] = [];
+  const state = { draftResponseJson: "", draftCalls: 0, verifyCalls: 0, corpusCalls: 0 };
+  let passages: unknown[] = [];
+
+  const generateContent = async (args: any) => {
+    const system: string = args?.config?.systemInstruction ?? "";
+    if (system.includes("verification engine")) {
+      state.verifyCalls++;
+      const next = verifyResponseQueue.shift();
+      if (!next) throw new Error("test: verify response queue exhausted");
+      return { text: next };
+    }
+    if (system.includes("drafting model")) {
+      state.draftCalls++;
+      return { text: state.draftResponseJson };
+    }
+    throw new Error("test: unrecognized system instruction");
+  };
+
+  const retrieveCorpus = async () => {
+    state.corpusCalls++;
+    return passages;
+  };
+
+  return {
+    verifyResponseQueue,
+    state,
+    setPassages: (p: unknown[]) => { passages = p; },
+    generateContent,
+    retrieveCorpus,
+  };
+});
+
+const { verifyResponseQueue, state } = h;
+
+// ── Stub the model client (no live network) ──────────────────────────────────
+vi.mock("../lib/geminiClient.js", () => ({
+  isGeminiConfigured: () => true,
+  getGemini: () => ({ models: { generateContent: h.generateContent } }),
+}));
+
+// ── Stub corpus retrieval so grounding works with no SQL and no live calls ───
+import type { RetrievedPassage } from "../services/legalCorpus.js";
+
+const FIXTURE_PASSAGES: RetrievedPassage[] = [
+  {
+    docId: 101,
+    title: "California non-compete statute",
+    citation: "Cal. Bus. & Prof. Code § 16600",
+    authorityType: "statute",
+    jurisdiction: "California",
+    goodLawStatus: "good",
+    sectionRef: "§ 16600(a)",
+    heading: "Void contracts",
+    body: "Except as provided in this chapter, every contract by which anyone is restrained from engaging in a lawful profession, trade, or business of any kind is to that extent void.",
+    rank: 0.9,
+  },
+  {
+    docId: 102,
+    title: "Ryan LLC v. FTC",
+    citation: "Ryan LLC v. FTC",
+    authorityType: "case",
+    jurisdiction: "United States (federal)",
+    goodLawStatus: "good",
+    sectionRef: "No. 3:24-cv-986",
+    heading: "Order",
+    body: "The court sets aside the FTC Non-Compete Rule on a nationwide basis under the APA.",
+    rank: 0.8,
+  },
+];
+
+vi.mock("../services/legalCorpus.js", () => ({
+  retrieveCorpus: h.retrieveCorpus,
+}));
+
+// ── Stub Clerk auth so the route's auth gates pass without a live session ─────
+// getAuth() yields a signed-in userId; clerkClient resolves it to an email that
+// is on the real @workspace/admin-emails allowlist so requireClerkAdmin passes
+// for real (admin gating is exercised, not bypassed).
+const ADMIN_EMAIL = "kojie@kojie.works"; // present in lib/admin-emails
+vi.mock("@clerk/express", () => ({
+  getAuth: () => ({ userId: "test-user-http", sessionClaims: {} }),
+  clerkClient: {
+    users: {
+      getUser: async () => ({
+        primaryEmailAddressId: "eid_1",
+        emailAddresses: [{ id: "eid_1", emailAddress: ADMIN_EMAIL }],
+      }),
+    },
+  },
+}));
+
+// ── Imports under test (after the mocks are registered) ──────────────────────
+import express from "express";
+import legalVerifyRouter from "./legal-verify.js";
+import { db } from "@workspace/db";
+import { legalVerifyRunsTable } from "@workspace/db/schema";
+import { eq } from "drizzle-orm";
+
+// ── Stubbed model output builders ────────────────────────────────────────────
+function draftJson() {
+  return JSON.stringify({
+    draftThesis: "A nationwide employee non-compete is generally enforceable.",
+    naiveAnswer: "Non-competes are enforceable everywhere if they protect a business interest.",
+    candidateCitations: [
+      { authority: "Cal. Bus. & Prof. Code § 16600", type: "statute", proposition: "non-competes are void" },
+    ],
+  });
+}
+
+function agents() {
+  return [
+    { id: "citation", name: "Citation Verifier", role: "exists", status: "pass", summary: "ok", findings: ["a"] },
+    { id: "good-law", name: "Good-Law Citator", role: "good law", status: "pass", summary: "ok", findings: ["a"] },
+    { id: "adversarial", name: "Adversarial Reviewer", role: "opposing", status: "pass", summary: "ok", findings: ["a"] },
+    { id: "provenance", name: "Provenance & Confidence", role: "trail", status: "pass", summary: "ok", findings: ["a"] },
+  ];
+}
+
+function verifyJsonOriginal() {
+  return JSON.stringify({
+    draftThesis: "A nationwide employee non-compete is generally enforceable.",
+    verifiedAnswer: "Enforceability is state-specific; California voids employee non-competes.",
+    confidence: 90,
+    agents: agents(),
+    citations: [
+      { authority: "Cal. Bus. & Prof. Code § 16600", type: "statute", treatment: "Good law", pinpoint: "§ 16600(a)" },
+      { authority: "Ryan LLC v. FTC", type: "case", treatment: "Good law", pinpoint: "No. 3:24-cv-986" },
+    ],
+    caveats: ["Depends on the governing state's law."],
+    provenance: ["Draft interrogated.", "Citations verified.", "Confidence scored."],
+  });
+}
+
+// Replay run: same verdict + confidence, but the grounded-citation SET diverges
+// (Ryan dropped, replaced by an authority absent from the corpus → ungrounded).
+function verifyJsonDivergentGrounding() {
+  return JSON.stringify({
+    draftThesis: "A nationwide employee non-compete is generally enforceable.",
+    verifiedAnswer: "Enforceability is state-specific; California voids employee non-competes.",
+    confidence: 90,
+    agents: agents(),
+    citations: [
+      { authority: "Cal. Bus. & Prof. Code § 16600", type: "statute", treatment: "Good law", pinpoint: "§ 16600(a)" },
+      { authority: "Totally Made-Up Statute § 999", type: "statute", treatment: "Good law", pinpoint: "§ 999" },
+    ],
+    caveats: ["Depends on the governing state's law."],
+    provenance: ["Draft interrogated.", "Citations verified.", "Confidence scored."],
+  });
+}
+
+// ── Tiny real-HTTP harness around the router (no supertest dependency) ────────
+function makeApp() {
+  const app = express();
+  app.use(express.json());
+  app.use("/api", legalVerifyRouter);
+  return app;
+}
+
+// Typed JSON read — fetch().json() is `unknown`; tests assert on `any` shapes.
+async function readJson(res: Response): Promise<any> {
+  return res.json();
+}
+
+async function withServer<T>(fn: (base: string) => Promise<T>): Promise<T> {
+  const server = http.createServer(makeApp());
+  await new Promise<void>((resolve) => server.listen(0, resolve));
+  const { port } = server.address() as AddressInfo;
+  try {
+    return await fn(`http://127.0.0.1:${port}`);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}
+
+// ── Suite ────────────────────────────────────────────────────────────────────
+const HAS_DB = Boolean(process.env.DATABASE_URL);
+const MARKER = `__http_integ_test_${Date.now()}__`;
+const createdRunIds: string[] = [];
+
+describe.skipIf(!HAS_DB)("legal-verify route layer (HTTP)", () => {
+  beforeEach(() => {
+    state.draftResponseJson = draftJson();
+    state.draftCalls = 0;
+    state.verifyCalls = 0;
+    state.corpusCalls = 0;
+    h.setPassages(FIXTURE_PASSAGES);
+    verifyResponseQueue.length = 0;
+  });
+
+  afterAll(async () => {
+    for (const runId of createdRunIds) {
+      try {
+        await db.delete(legalVerifyRunsTable).where(eq(legalVerifyRunsTable.runId, runId));
+      } catch {
+        // best-effort cleanup
+      }
+    }
+  });
+
+  it("GET /scenarios returns the seed questions (no auth required)", async () => {
+    await withServer(async (base) => {
+      const res = await fetch(`${base}/api/legal-verify/scenarios`);
+      expect(res.status).toBe(200);
+      const body = await readJson(res);
+      expect(Array.isArray(body.scenarios)).toBe(true);
+      expect(body.scenarios.length).toBeGreaterThan(0);
+      for (const s of body.scenarios) {
+        expect(typeof s.label).toBe("string");
+        expect(typeof s.jurisdiction).toBe("string");
+      }
+    });
+  });
+
+  it("POST /legal-verify rejects a too-short question with 400", async () => {
+    await withServer(async (base) => {
+      const res = await fetch(`${base}/api/legal-verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question: "hi" }),
+      });
+      expect(res.status).toBe(400);
+      const body = await readJson(res);
+      expect(typeof body.error).toBe("string");
+    });
+  });
+
+  it("POST /legal-verify runs the pipeline and returns a well-formed result + audit", async () => {
+    verifyResponseQueue.length = 0;
+    verifyResponseQueue.push(verifyJsonOriginal());
+
+    await withServer(async (base) => {
+      const question = `${MARKER} Is a nationwide employee non-compete enforceable?`;
+      const res = await fetch(`${base}/api/legal-verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question, jurisdiction: "United States (federal + state)" }),
+      });
+      expect(res.status).toBe(200);
+      const body = await readJson(res);
+
+      // Top-level VerificationResult shape the web UI renders.
+      expect(body.source).toBe("ai");
+      expect(body.verdict).toBe("verified");
+      expect(typeof body.verifiedAnswer).toBe("string");
+      expect(Array.isArray(body.agents)).toBe(true);
+      expect(body.agents).toHaveLength(4);
+      expect(Array.isArray(body.citations)).toBe(true);
+      expect(typeof body.confidence).toBe("number");
+
+      // Audit block the UI uses to drive the ledger / replay affordances.
+      expect(body.audit).toBeTruthy();
+      expect(typeof body.audit.runId).toBe("string");
+      expect(body.audit.persisted).toBe(true);
+      expect(typeof body.audit.engineVersion).toBe("string");
+      expect(typeof body.audit.inputHash).toBe("string");
+      expect(typeof body.audit.outputHash).toBe("string");
+      expect(body.audit.groundedCitationCount).toBe(2);
+      expect(body.audit.thresholds).toBeTruthy();
+
+      createdRunIds.push(body.audit.runId);
+    });
+  });
+
+  it("GET /runs lists the ledger and GET /runs/:id returns the stored manifest", async () => {
+    // Seed one run via the engine path so the ledger has a known row.
+    verifyResponseQueue.length = 0;
+    verifyResponseQueue.push(verifyJsonOriginal());
+
+    await withServer(async (base) => {
+      const question = `${MARKER} Ledger listing non-compete?`;
+      const runRes = await fetch(`${base}/api/legal-verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question, jurisdiction: "California" }),
+      });
+      const runBody = await readJson(runRes);
+      const runId: string = runBody.audit.runId;
+      createdRunIds.push(runId);
+
+      // List (admin-gated) — shape check.
+      const listRes = await fetch(`${base}/api/legal-verify/runs?limit=50`);
+      expect(listRes.status).toBe(200);
+      const listBody = await readJson(listRes);
+      expect(Array.isArray(listBody.runs)).toBe(true);
+      expect(typeof listBody.engineVersion).toBe("string");
+      expect(listBody.runs.some((r: any) => r.runId === runId)).toBe(true);
+
+      // Fetch single (admin-gated) — shape check.
+      const oneRes = await fetch(`${base}/api/legal-verify/runs/${runId}`);
+      expect(oneRes.status).toBe(200);
+      const oneBody = await readJson(oneRes);
+      expect(oneBody.run).toBeTruthy();
+      expect(oneBody.run.runId).toBe(runId);
+      expect(oneBody.run.source).toBe("ai");
+      expect(oneBody.run.verdict).toBe("verified");
+    });
+  });
+
+  it("POST /replay/:id returns a STABLE diff when the grounded set reproduces", async () => {
+    verifyResponseQueue.length = 0;
+    verifyResponseQueue.push(verifyJsonOriginal());
+
+    await withServer(async (base) => {
+      const question = `${MARKER} Replay stable via HTTP non-compete?`;
+      const runRes = await fetch(`${base}/api/legal-verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question, jurisdiction: "United States (federal + state)" }),
+      });
+      const runId: string = (await readJson(runRes)).audit.runId;
+      createdRunIds.push(runId);
+
+      // Replay returns the SAME grounded set → stable.
+      verifyResponseQueue.length = 0;
+      verifyResponseQueue.push(verifyJsonOriginal());
+
+      const replayRes = await fetch(`${base}/api/legal-verify/replay/${runId}`, { method: "POST" });
+      expect(replayRes.status).toBe(200);
+      const body = await readJson(replayRes);
+
+      expect(body.stable).toBe(true);
+      expect(body.explanation).toBeTruthy();
+      expect(Array.isArray(body.explanation.fields)).toBe(true);
+      // Diff block the UI's stability comparison renders.
+      expect(body.diff.verdictMatch).toBe(true);
+      expect(body.diff.groundedCitationSetMatch).toBe(true);
+      // original / replay summary columns.
+      expect(body.original.runId).toBe(runId);
+      expect(body.replay.verdict).toBe("verified");
+      expect(body.replay.audit).toBeTruthy();
+      if (body.replay.runId) createdRunIds.push(body.replay.runId);
+    });
+  });
+
+  it("POST /replay/:id returns an UNSTABLE diff when the grounded set diverges", async () => {
+    verifyResponseQueue.length = 0;
+    verifyResponseQueue.push(verifyJsonOriginal());
+
+    await withServer(async (base) => {
+      const question = `${MARKER} Replay unstable via HTTP non-compete?`;
+      const runRes = await fetch(`${base}/api/legal-verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question, jurisdiction: "United States (federal + state)" }),
+      });
+      const runId: string = (await readJson(runRes)).audit.runId;
+      createdRunIds.push(runId);
+
+      // Replay drops Ryan and adds an ungrounded statute → set diverges.
+      verifyResponseQueue.length = 0;
+      verifyResponseQueue.push(verifyJsonDivergentGrounding());
+
+      const replayRes = await fetch(`${base}/api/legal-verify/replay/${runId}`, { method: "POST" });
+      expect(replayRes.status).toBe(200);
+      const body = await readJson(replayRes);
+
+      expect(body.stable).toBe(false);
+      expect(body.diff.verdictMatch).toBe(true); // verdict held…
+      expect(body.diff.groundedCitationSetMatch).toBe(false); // …but the set diverged
+      expect(body.original.groundedCitationCount).toBe(2);
+      expect(body.replay.groundedCitationCount).toBe(1);
+      if (body.replay.runId) createdRunIds.push(body.replay.runId);
+    });
+  });
+
+  it("POST /replay/:id returns 404 for an unknown run id", async () => {
+    await withServer(async (base) => {
+      const res = await fetch(`${base}/api/legal-verify/replay/does-not-exist`, { method: "POST" });
+      expect(res.status).toBe(404);
+      const body = await readJson(res);
+      expect(typeof body.error).toBe("string");
+    });
+  });
+});
