@@ -1,33 +1,42 @@
-import { Database, ArrowRight, BrainCircuit, FileSignature, ShieldAlert, CheckCircle2 } from "lucide-react";
+import { useState } from "react";
+import { Database, ArrowRight, BrainCircuit, FileSignature, ShieldAlert, CheckCircle2, Play } from "lucide-react";
 import Reveal from "@/components/Reveal";
+import PipelineDemo, { type PipelineKey } from "@/components/PipelineDemo";
 
 export default function Pipeline() {
-  const steps = [
+  const [active, setActive] = useState<PipelineKey | null>(null);
+
+  const steps: { key: PipelineKey; number: string; title: string; desc: string; icon: React.ReactNode }[] = [
     {
+      key: "legal-query",
       number: "01",
       title: "Legal Query",
       desc: "Question + Jurisdiction + Matter Context.",
       icon: <FileSignature className="w-5 h-5" />
     },
     {
+      key: "orchestrator",
       number: "02",
       title: "Frontier LLM Orchestrator",
       desc: "Decomposes the issue, plans sub-questions, routes retrieval.",
       icon: <BrainCircuit className="w-5 h-5" />
     },
     {
+      key: "drafting",
       number: "03",
       title: "Drafting Agent",
       desc: "Composes the argument; attaches candidate citations from retrieved authority.",
       icon: <FileSignature className="w-5 h-5" />
     },
     {
+      key: "gate",
       number: "04",
       title: "Verification Gate",
       desc: "Nothing ships unverified: pass / flag / block.",
       icon: <ShieldAlert className="w-5 h-5" />
     },
     {
+      key: "verified-answer",
       number: "05",
       title: "Verified Answer",
       desc: "Reasoned answer + verified citations + confidence + provenance.",
@@ -54,7 +63,13 @@ export default function Pipeline() {
         <div className="relative">
           {/* Corpus block */}
           <Reveal>
-            <div className="card-lift mb-12 border border-border/80 bg-secondary/30 p-6 rounded-xl text-center max-w-md mx-auto relative z-10 shadow-sm hover:shadow-md hover:border-primary/30">
+            <button
+              type="button"
+              onClick={() => setActive("corpus")}
+              className="group card-lift mb-12 border border-border/80 bg-secondary/30 p-6 rounded-xl text-center max-w-md mx-auto relative z-10 shadow-sm hover:shadow-md hover:border-primary/30 block w-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+              data-testid="card-pipeline-corpus"
+              aria-label="See how the Primary Authority Corpus works"
+            >
               <div className="flex items-center justify-center gap-3 mb-2">
                 <Database className="w-5 h-5 text-primary" />
                 <h3 className="font-serif font-medium text-lg text-foreground">Primary Authority Corpus</h3>
@@ -63,7 +78,11 @@ export default function Pipeline() {
                 Statutes, case law, regulations, secondary sources.<br/>
                 <span className="font-mono text-xs text-primary/80 mt-1 block tracking-wide">VECTOR + FULL-TEXT INDEX</span>
               </p>
-            </div>
+              <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-primary opacity-80 group-hover:opacity-100 transition-opacity">
+                <Play className="w-3 h-3 fill-current" />
+                See it in motion
+              </span>
+            </button>
           </Reveal>
 
           <div className="hidden lg:block absolute left-1/2 top-[120px] bottom-0 w-px bg-gradient-to-b from-primary/40 via-border to-transparent -translate-x-1/2 -z-10" />
@@ -71,9 +90,15 @@ export default function Pipeline() {
           {/* Pipeline stages */}
           <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 lg:gap-2 relative z-10">
             {steps.map((step, i) => (
-              <div key={i} className="flex-1 flex flex-col lg:flex-row items-center gap-2 group">
+              <div key={step.key} className="flex-1 flex flex-col lg:flex-row items-center gap-2 group">
                 <Reveal delay={i * 110} className="w-full h-full">
-                  <div className="card-lift bg-background border border-border rounded-lg p-5 w-full flex flex-col items-center text-center shadow-sm hover:border-primary/40 hover:shadow-md h-full">
+                  <button
+                    type="button"
+                    onClick={() => setActive(step.key)}
+                    className="card-lift bg-background border border-border rounded-lg p-5 w-full flex flex-col items-center text-center shadow-sm hover:border-primary/40 hover:shadow-md h-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+                    data-testid={`card-pipeline-${step.key}`}
+                    aria-label={`See how ${step.title} works`}
+                  >
                     <div className="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold mb-4 font-mono shadow-sm">
                       {step.number}
                     </div>
@@ -82,7 +107,11 @@ export default function Pipeline() {
                     <p className="text-xs text-muted-foreground leading-relaxed">
                       {step.desc}
                     </p>
-                  </div>
+                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Play className="w-3 h-3 fill-current" />
+                      See it
+                    </span>
+                  </button>
                 </Reveal>
                 {i < steps.length - 1 && (
                   <div className="hidden lg:flex items-center justify-center px-1 text-primary/40">
@@ -99,6 +128,8 @@ export default function Pipeline() {
           </div>
         </div>
       </div>
+
+      <PipelineDemo pipelineKey={active} onOpenChange={(open) => !open && setActive(null)} />
     </section>
   );
 }

@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
@@ -12,13 +11,7 @@ import {
   UserRound,
   ArrowRight,
 } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
+import { useLoop, Caption, stageClass, DemoDialog } from "@/components/demo/demo-kit";
 
 export type SubsystemKey =
   | "citation-verifier"
@@ -55,49 +48,6 @@ const META: Record<
       "Every finding carries an explicit source trail and a confidence score. Anything below threshold is escalated to a human, not shipped.",
   },
 };
-
-// Loops through `steps` stages on a fixed cadence, restarting whenever the demo
-// is (re)mounted so each open of the dialog plays from the top.
-function useLoop(steps: number, interval = 1700) {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setI((p) => (p + 1) % steps), interval);
-    return () => clearInterval(t);
-  }, [steps, interval]);
-  return i;
-}
-
-function Caption({ step, captions }: { step: number; captions: string[] }) {
-  return (
-    <div className="mt-6 min-h-[3rem] flex flex-col items-center gap-3">
-      <AnimatePresence mode="wait">
-        <motion.p
-          key={step}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.35 }}
-          className="text-sm text-muted-foreground text-center max-w-md"
-        >
-          {captions[step]}
-        </motion.p>
-      </AnimatePresence>
-      <div className="flex items-center gap-1.5">
-        {captions.map((_, i) => (
-          <span
-            key={i}
-            className={`h-1.5 rounded-full transition-all duration-300 ${
-              i === step ? "w-5 bg-primary" : "w-1.5 bg-border"
-            }`}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-const stageClass =
-  "relative h-[220px] rounded-xl border border-border bg-secondary/30 overflow-hidden flex items-center justify-center px-6";
 
 // ── 1. Citation-Verifier — a fabricated cite travels to the source and fails ──
 function CitationDemo() {
@@ -414,28 +364,16 @@ export default function SubsystemDemo({
   agentKey: SubsystemKey | null;
   onOpenChange: (open: boolean) => void;
 }) {
+  if (!agentKey) return null;
   return (
-    <Dialog open={agentKey !== null} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl">
-        {agentKey && (
-          <>
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2.5 font-serif">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  {META[agentKey].icon}
-                </span>
-                {META[agentKey].title}
-              </DialogTitle>
-              <DialogDescription className="text-left">
-                {META[agentKey].blurb}
-              </DialogDescription>
-            </DialogHeader>
-            <div className="mt-2">
-              <DemoBody agentKey={agentKey} />
-            </div>
-          </>
-        )}
-      </DialogContent>
-    </Dialog>
+    <DemoDialog
+      open={agentKey !== null}
+      onOpenChange={onOpenChange}
+      icon={META[agentKey].icon}
+      title={META[agentKey].title}
+      blurb={META[agentKey].blurb}
+    >
+      <DemoBody agentKey={agentKey} />
+    </DemoDialog>
   );
 }

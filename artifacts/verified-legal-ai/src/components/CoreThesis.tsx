@@ -1,7 +1,33 @@
-import { ShieldCheck, Scale, FileSearch } from "lucide-react";
+import { useState } from "react";
+import { ShieldCheck, Scale, FileSearch, Play } from "lucide-react";
 import Reveal from "@/components/Reveal";
+import ThesisDemo, { type ThesisKey } from "@/components/ThesisDemo";
 
 export default function CoreThesis() {
+  const [active, setActive] = useState<ThesisKey | null>(null);
+
+  const cards: { key: ThesisKey; icon: React.ReactNode; title: string; desc: string; wide?: boolean }[] = [
+    {
+      key: "zero-trust",
+      icon: <ShieldCheck className="w-5 h-5 text-primary" />,
+      title: "Zero Trust Drafting",
+      desc: "The agent that writes the brief is not permitted to verify its own citations. A secondary, adversarial system checks every claim.",
+    },
+    {
+      key: "primary-authority",
+      icon: <Scale className="w-5 h-5 text-primary" />,
+      title: "Primary Authority",
+      desc: "We ground everything in statutes, case law, regulations, and validated secondary sources through a full-text and vector index.",
+    },
+    {
+      key: "math-certainty",
+      icon: <FileSearch className="w-5 h-5 text-primary" />,
+      title: "Mathematical Certainty for Law",
+      desc: "Just as an engineer cannot guess a load-bearing calculation, an attorney cannot guess a holding. Our pipeline treats legal propositions as factual derivations requiring explicit proofs.",
+      wide: true,
+    },
+  ];
+
   return (
     <section id="thesis" className="py-24 bg-secondary/30 border-y border-border/50">
       <div className="container mx-auto px-4 md:px-8 max-w-6xl">
@@ -20,44 +46,34 @@ export default function CoreThesis() {
           </Reveal>
 
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <Reveal delay={80}>
-              <div className="card-lift bg-background border border-border/60 rounded-xl p-6 shadow-sm hover:shadow-md hover:border-primary/30 h-full">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                  <ShieldCheck className="w-5 h-5 text-primary" />
-                </div>
-                <h3 className="font-serif text-xl font-medium mb-2 text-foreground">Zero Trust Drafting</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  The agent that writes the brief is not permitted to verify its own citations. A secondary, adversarial system checks every claim.
-                </p>
-              </div>
-            </Reveal>
-
-            <Reveal delay={160}>
-              <div className="card-lift bg-background border border-border/60 rounded-xl p-6 shadow-sm hover:shadow-md hover:border-primary/30 h-full">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                  <Scale className="w-5 h-5 text-primary" />
-                </div>
-                <h3 className="font-serif text-xl font-medium mb-2 text-foreground">Primary Authority</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  We ground everything in statutes, case law, regulations, and validated secondary sources through a full-text and vector index.
-                </p>
-              </div>
-            </Reveal>
-
-            <Reveal delay={240} className="sm:col-span-2">
-              <div className="card-lift bg-background border border-border/60 rounded-xl p-6 shadow-sm hover:shadow-md hover:border-primary/30 h-full">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                  <FileSearch className="w-5 h-5 text-primary" />
-                </div>
-                <h3 className="font-serif text-xl font-medium mb-2 text-foreground">Mathematical Certainty for Law</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  Just as an engineer cannot guess a load-bearing calculation, an attorney cannot guess a holding. Our pipeline treats legal propositions as factual derivations requiring explicit proofs.
-                </p>
-              </div>
-            </Reveal>
+            {cards.map((card, i) => (
+              <Reveal key={card.key} delay={80 + i * 80} className={card.wide ? "sm:col-span-2" : ""}>
+                <button
+                  type="button"
+                  onClick={() => setActive(card.key)}
+                  className="group card-lift w-full text-left bg-background border border-border/60 rounded-xl p-6 shadow-sm hover:shadow-md hover:border-primary/30 h-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+                  data-testid={`card-thesis-${card.key}`}
+                  aria-label={`See how ${card.title} works`}
+                >
+                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-105">
+                    {card.icon}
+                  </div>
+                  <h3 className="font-serif text-xl font-medium mb-2 text-foreground">{card.title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {card.desc}
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary opacity-80 group-hover:opacity-100 transition-opacity">
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    See it in motion
+                  </span>
+                </button>
+              </Reveal>
+            ))}
           </div>
         </div>
       </div>
+
+      <ThesisDemo thesisKey={active} onOpenChange={(open) => !open && setActive(null)} />
     </section>
   );
 }
