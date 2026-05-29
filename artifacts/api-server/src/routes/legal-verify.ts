@@ -34,10 +34,9 @@ import { recordRun, getRun, listRuns } from "../services/legalVerifyLedger.js";
 import {
   finalize,
   thresholdContractText,
-  CONFIDENCE_REPLAY_TOLERANCE,
+  computeReplayDiff,
+  isReplayStable,
   ENGINE_VERSION,
-  DRAFT_PROMPT_VERSION,
-  VERIFY_PROMPT_VERSION,
   VERDICT_THRESHOLDS,
   type VerificationResult,
 } from "../services/legalVerifyContract.js";
@@ -446,55 +445,42 @@ router.post("/legal-verify/replay/:runId", requireClerkAdmin, async (req, res) =
     });
 
     // Grounded-citation SET: the set of authorities the engine actually anchored
-    // to the verified corpus — the most meaningful stability signal. We compare
-    // the normalized identifier SET (not just the count), so a run where grounded
-    // membership changed but the count happened to stay equal is flagged unstable.
-    const origGrounded = Number(original.groundedCitationCount ?? 0);
-    const replayGrounded = manifest.groundedCitationCount;
-    const origSet = new Set<string>(Array.isArray(original.groundedCitations) ? (original.groundedCitations as string[]) : []);
-    const replaySet = new Set<string>(manifest.groundedCitations);
-    const groundedCitationSetMatch =
-      origSet.size === replaySet.size && [...origSet].every((id) => replaySet.has(id));
-
-    const confidenceDelta = Math.abs(Number(original.confidence) - manifest.confidence);
-    const engineVersionMatch = original.engineVersion === manifest.engineVersion;
-    // We honored the original model + temperatures on this replay, so these
-    // confirm the replay actually ran under the stored config.
-    const modelMatch = original.modelId === manifest.modelId;
-    const temperatureMatch =
-      (original.draftTemperature ?? null) === (manifest.draftTemperature ?? null) &&
-      (original.verifyTemperature ?? null) === (manifest.verifyTemperature ?? null);
-    // Prompt text is not stored historically, so a version drift means the
-    // replay is NOT a strict reproduction — surface it rather than hide it.
-    const promptVersionMatch =
-      original.draftPromptVersion === DRAFT_PROMPT_VERSION && original.verifyPromptVersion === VERIFY_PROMPT_VERSION;
+    // to the verified corpus — the most meaningful stability signal. The diff +
+    // stability gate are pure (see legalVerifyContract); inputHashMatch is
+    // computed here because it depends on the engine's input hashing.
     const inputHashMatch = original.inputHash === computeInputHash(original.question, original.jurisdiction ?? "");
-    const groundingHashMatch = (original.groundingHash ?? null) === (manifest.groundingHash ?? null);
-
-    const diff = {
-      verdictMatch: original.verdict === result.verdict,
-      groundedCitationCountMatch: origGrounded === replayGrounded,
-      groundedCitationSetMatch,
-      confidenceDelta,
-      confidenceWithinTolerance: confidenceDelta <= CONFIDENCE_REPLAY_TOLERANCE,
-      tolerance: CONFIDENCE_REPLAY_TOLERANCE,
-      engineVersionMatch,
-      modelMatch,
-      temperatureMatch,
-      promptVersionMatch,
+    const diff = computeReplayDiff(
+      {
+        verdict: original.verdict,
+        confidence: Number(original.confidence),
+        groundedCitations: original.groundedCitations,
+        groundedCitationCount: Number(original.groundedCitationCount ?? 0),
+        engineVersion: original.engineVersion,
+        modelId: original.modelId,
+        draftTemperature: original.draftTemperature,
+        verifyTemperature: original.verifyTemperature,
+        draftPromptVersion: original.draftPromptVersion,
+        verifyPromptVersion: original.verifyPromptVersion,
+        groundingHash: original.groundingHash ?? null,
+        outputHash: original.outputHash,
+      },
+      {
+        verdict: result.verdict,
+        confidence: manifest.confidence,
+        groundedCitations: manifest.groundedCitations,
+        groundedCitationCount: manifest.groundedCitationCount,
+        engineVersion: manifest.engineVersion,
+        modelId: manifest.modelId,
+        draftTemperature: manifest.draftTemperature,
+        verifyTemperature: manifest.verifyTemperature,
+        groundingHash: manifest.groundingHash ?? null,
+        outputHash: manifest.outputHash,
+      },
       inputHashMatch,
-      groundingHashMatch,
-      outputHashMatch: original.outputHash === manifest.outputHash,
-      originalGroundedCitations: [...origSet],
-      replayGroundedCitations: [...replaySet],
-    };
-    const stable =
-      diff.verdictMatch &&
-      diff.groundedCitationSetMatch &&
-      diff.confidenceWithinTolerance &&
-      diff.engineVersionMatch &&
-      diff.modelMatch &&
-      diff.promptVersionMatch;
+    );
+    const origGrounded = diff.originalGroundedCitations.length;
+    const replayGrounded = diff.replayGroundedCitations.length;
+    const stable = isReplayStable(diff);
 
     res.json({
       stable,

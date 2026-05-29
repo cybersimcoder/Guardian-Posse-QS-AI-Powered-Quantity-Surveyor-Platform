@@ -234,6 +234,115 @@ export function finalize(
   };
 }
 
+// ── Replay stability diff (pure) ──────────────────────────────────────────────
+// The replay endpoint re-runs a stored question under its pinned config and asks
+// "is this still the same answer?". The model is stochastic, so we do NOT expect
+// bit-identical output — we expect the VERDICT and the GROUNDED-CITATION SET to
+// be stable and the confidence to stay within tolerance. Centralizing the diff
+// here (instead of inline in the route) makes the stability contract unit-
+// testable with no HTTP/DB/model. inputHashMatch is supplied by the caller
+// because it depends on the engine's hashing (which is outside this pure layer).
+export interface ReplayDiffOriginal {
+  verdict: string;
+  confidence: number;
+  groundedCitations: unknown;
+  groundedCitationCount: number;
+  engineVersion: string;
+  modelId: string;
+  draftTemperature: number | null;
+  verifyTemperature: number | null;
+  draftPromptVersion: string;
+  verifyPromptVersion: string;
+  groundingHash: string | null;
+  outputHash: string;
+}
+
+export interface ReplayDiffCandidate {
+  verdict: string;
+  confidence: number;
+  groundedCitations: string[];
+  groundedCitationCount: number;
+  engineVersion: string;
+  modelId: string;
+  draftTemperature: number | null;
+  verifyTemperature: number | null;
+  groundingHash: string | null;
+  outputHash: string;
+}
+
+export interface ReplayDiff {
+  verdictMatch: boolean;
+  groundedCitationCountMatch: boolean;
+  groundedCitationSetMatch: boolean;
+  confidenceDelta: number;
+  confidenceWithinTolerance: boolean;
+  tolerance: number;
+  engineVersionMatch: boolean;
+  modelMatch: boolean;
+  temperatureMatch: boolean;
+  promptVersionMatch: boolean;
+  inputHashMatch: boolean;
+  groundingHashMatch: boolean;
+  outputHashMatch: boolean;
+  originalGroundedCitations: string[];
+  replayGroundedCitations: string[];
+}
+
+export function computeReplayDiff(
+  original: ReplayDiffOriginal,
+  replay: ReplayDiffCandidate,
+  inputHashMatch: boolean,
+): ReplayDiff {
+  // Grounded-citation SET — the most meaningful stability signal. We compare the
+  // normalized identifier SET (not just the count), so a run where grounded
+  // membership changed but the count happened to stay equal is flagged unstable.
+  const origSet = new Set<string>(Array.isArray(original.groundedCitations) ? (original.groundedCitations as string[]) : []);
+  const replaySet = new Set<string>(replay.groundedCitations);
+  const groundedCitationSetMatch = origSet.size === replaySet.size && [...origSet].every((id) => replaySet.has(id));
+
+  const origGrounded = Number(original.groundedCitationCount ?? 0);
+  const replayGrounded = replay.groundedCitationCount;
+  const confidenceDelta = Math.abs(Number(original.confidence) - replay.confidence);
+
+  return {
+    verdictMatch: original.verdict === replay.verdict,
+    groundedCitationCountMatch: origGrounded === replayGrounded,
+    groundedCitationSetMatch,
+    confidenceDelta,
+    confidenceWithinTolerance: confidenceDelta <= CONFIDENCE_REPLAY_TOLERANCE,
+    tolerance: CONFIDENCE_REPLAY_TOLERANCE,
+    engineVersionMatch: original.engineVersion === replay.engineVersion,
+    modelMatch: original.modelId === replay.modelId,
+    temperatureMatch:
+      (original.draftTemperature ?? null) === (replay.draftTemperature ?? null) &&
+      (original.verifyTemperature ?? null) === (replay.verifyTemperature ?? null),
+    // Prompt text is not stored historically, so a version drift means the
+    // replay is NOT a strict reproduction — surface it rather than hide it.
+    promptVersionMatch:
+      original.draftPromptVersion === DRAFT_PROMPT_VERSION && original.verifyPromptVersion === VERIFY_PROMPT_VERSION,
+    inputHashMatch,
+    groundingHashMatch: (original.groundingHash ?? null) === (replay.groundingHash ?? null),
+    outputHashMatch: original.outputHash === replay.outputHash,
+    originalGroundedCitations: [...origSet],
+    replayGroundedCitations: [...replaySet],
+  };
+}
+
+// A replay is "stable" when the meaningful signals agree: same verdict, same
+// grounded-citation SET, confidence within tolerance, and the run was reproduced
+// under matching engine/model/prompt config. Count match and hash match are
+// reported in the diff but deliberately NOT part of the stability gate.
+export function isReplayStable(diff: ReplayDiff): boolean {
+  return (
+    diff.verdictMatch &&
+    diff.groundedCitationSetMatch &&
+    diff.confidenceWithinTolerance &&
+    diff.engineVersionMatch &&
+    diff.modelMatch &&
+    diff.promptVersionMatch
+  );
+}
+
 // ── Human-readable threshold contract (surfaced in the UI audit panel) ────────
 export function thresholdContractText(): string {
   const { ABSTAIN_BELOW, CAVEAT_BELOW } = VERDICT_THRESHOLDS;
