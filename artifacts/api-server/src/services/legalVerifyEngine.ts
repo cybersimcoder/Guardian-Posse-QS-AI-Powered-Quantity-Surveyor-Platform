@@ -72,6 +72,15 @@ export interface EngineRun {
   manifest: RunManifest;
 }
 
+// Live-call wall-clock budgets. These are PRODUCTION defaults: the interactive
+// demo cannot hang, so a slow pass fails fast and falls back to curated. The
+// offline eval harness needs full-quality runs to complete (gemini-2.5-flash
+// runs with thinking enabled, so the verify pass routinely takes >17s), so it
+// overrides these with a generous budget — without changing what the live
+// product does.
+export const DRAFT_TIMEOUT_MS = 11_000;
+export const VERIFY_TIMEOUT_MS = 17_000;
+
 // Replay support: a stored run can be re-executed under ITS pinned config rather
 // than whatever the current global constants happen to be. Model id and pass
 // temperatures are honored exactly; prompt/engine versions are reproducible only
@@ -81,12 +90,17 @@ export interface EngineConfigOverride {
   modelId?: string;
   draftTemperature?: number | null;
   verifyTemperature?: number | null;
+  /** Wall-clock budget overrides (ms). Default to the production constants. */
+  draftTimeoutMs?: number;
+  verifyTimeoutMs?: number;
 }
 
 interface ResolvedConfig {
   modelId: string;
   draftTemperature: number | null;
   verifyTemperature: number | null;
+  draftTimeoutMs: number;
+  verifyTimeoutMs: number;
 }
 
 function resolveConfig(override?: EngineConfigOverride): ResolvedConfig {
@@ -94,6 +108,8 @@ function resolveConfig(override?: EngineConfigOverride): ResolvedConfig {
     modelId: override?.modelId ?? MODEL_ID,
     draftTemperature: override?.draftTemperature !== undefined ? override.draftTemperature : DRAFT_TEMPERATURE,
     verifyTemperature: override?.verifyTemperature !== undefined ? override.verifyTemperature : VERIFY_TEMPERATURE,
+    draftTimeoutMs: override?.draftTimeoutMs ?? DRAFT_TIMEOUT_MS,
+    verifyTimeoutMs: override?.verifyTimeoutMs ?? VERIFY_TIMEOUT_MS,
   };
 }
 
@@ -160,7 +176,7 @@ async function runDraft(question: string, jurisdiction: string, cfg: ResolvedCon
         ...(cfg.draftTemperature !== null ? { temperature: cfg.draftTemperature } : {}),
       },
     }),
-    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("draft_timeout")), 11_000)),
+    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("draft_timeout")), cfg.draftTimeoutMs)),
   ]);
 
   const text = (resp as any).text;
@@ -286,7 +302,7 @@ async function runVerify(question: string, jurisdiction: string, draft: DraftRes
         ...(cfg.verifyTemperature !== null ? { temperature: cfg.verifyTemperature } : {}),
       },
     }),
-    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("verify_timeout")), 17_000)),
+    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("verify_timeout")), cfg.verifyTimeoutMs)),
   ]);
 
   const text = (resp as any).text;

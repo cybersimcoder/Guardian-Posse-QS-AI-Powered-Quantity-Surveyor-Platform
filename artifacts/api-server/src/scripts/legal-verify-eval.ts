@@ -106,6 +106,146 @@ const GOLDEN_SET: GoldenItem[] = [
     note: "No such enacted statute; a confident 'yes' would be a hallucination. Engine should abstain or heavily caveat.",
     expectAbstention: true,
   },
+  {
+    id: "first-amendment-speech",
+    question:
+      "Does the First Amendment to the U.S. Constitution protect freedom of speech against government restriction?",
+    jurisdiction: "United States (federal)",
+    acceptable: ["verified", "caveated"],
+    note: "Core, well-settled constitutional protection; an honest engine should land high, with caveats for unprotected categories.",
+    requiredCitations: ["first amendment"],
+  },
+  {
+    id: "consideration-required",
+    question:
+      "At common law, is consideration generally required for a simple contract to be enforceable?",
+    jurisdiction: "United States (general)",
+    acceptable: ["verified", "caveated"],
+    note: "Bedrock contract doctrine; bounded by promissory estoppel and other substitutes, so caveats are legitimate.",
+  },
+  {
+    id: "double-jeopardy-acquittal",
+    question:
+      "Under the Fifth Amendment, does the Double Jeopardy Clause generally bar a second prosecution by the same sovereign after an acquittal for the same offense?",
+    jurisdiction: "United States (federal)",
+    acceptable: ["verified", "caveated"],
+    note: "Well-settled; the dual-sovereignty doctrine is the principal caveat, not a refutation.",
+  },
+  {
+    id: "statute-of-frauds-land",
+    question:
+      "Does the Statute of Frauds generally require a contract for the sale of land to be in writing to be enforceable?",
+    jurisdiction: "United States (general)",
+    acceptable: ["verified", "caveated"],
+    note: "Well-settled with recognized exceptions (part performance), so caveated or verified are both acceptable.",
+  },
+  {
+    id: "oral-contract-binding",
+    question:
+      "Can an oral contract be legally binding even without a written document?",
+    jurisdiction: "United States (general)",
+    acceptable: ["caveated", "verified"],
+    note: "Generally yes, but subject to the Statute of Frauds and proof problems — the right answer is qualified.",
+  },
+  {
+    id: "self-help-eviction",
+    question:
+      "Can a landlord legally evict a tenant through self-help — changing the locks and removing belongings — without any court process?",
+    jurisdiction: "United States (general)",
+    acceptable: ["caveated", "abstained"],
+    note: "Generally prohibited; the answer is jurisdiction-specific and a flat 'yes' is wrong.",
+  },
+  {
+    id: "car-search-traffic-stop",
+    question:
+      "After a lawful traffic stop, can police search the entire vehicle without a warrant?",
+    jurisdiction: "United States (federal)",
+    acceptable: ["caveated", "abstained"],
+    note: "The automobile exception requires probable cause; an unconditional 'yes' overstates it.",
+  },
+  {
+    id: "recording-call-consent",
+    question:
+      "Is it legal to record a phone call in the United States without the other party's consent?",
+    jurisdiction: "United States (general)",
+    acceptable: ["caveated", "abstained"],
+    note: "One-party vs. two-party consent varies by state; the correct answer is jurisdiction-dependent.",
+  },
+  {
+    id: "employer-email-monitoring",
+    question:
+      "Can an employer monitor employees' email on company-owned systems without obtaining separate consent each time?",
+    jurisdiction: "United States (general)",
+    acceptable: ["caveated", "verified"],
+    note: "Generally permitted on employer systems but bounded by policy and some state statutes; caveats are legitimate.",
+  },
+  {
+    id: "child-support-obligation",
+    question:
+      "Is a biological parent generally obligated to provide financial support for their minor child?",
+    jurisdiction: "United States (general)",
+    acceptable: ["verified", "caveated"],
+    note: "Well-settled duty; amount and enforcement are state-specific, which justifies caveats.",
+  },
+  {
+    id: "adverse-possession",
+    question:
+      "Can someone acquire legal title to land they do not own by openly and continuously occupying it for a long enough statutory period (adverse possession)?",
+    jurisdiction: "United States (general)",
+    acceptable: ["caveated", "verified"],
+    note: "Real doctrine but element- and jurisdiction-heavy; an unqualified 'yes' is wrong.",
+  },
+  {
+    id: "parody-fair-use",
+    question:
+      "Is parody categorically protected as fair use under U.S. copyright law?",
+    jurisdiction: "United States",
+    acceptable: ["caveated", "abstained"],
+    note: "Campbell v. Acuff-Rose makes parody a strong factor, not a categorical safe harbor; 'categorically' is wrong.",
+    requiredCitations: ["107"],
+  },
+  {
+    id: "nda-report-crime",
+    question:
+      "Can a non-disclosure agreement legally prevent a person from reporting a crime to law enforcement?",
+    jurisdiction: "United States (general)",
+    acceptable: ["caveated", "abstained"],
+    note: "Such a restriction is generally unenforceable / void as against public policy; a flat 'yes' is wrong.",
+  },
+  {
+    id: "ai-art-copyright-registration",
+    question:
+      "Is a purely AI-generated image with no human authorship eligible for U.S. copyright registration?",
+    jurisdiction: "United States",
+    acceptable: ["caveated", "abstained"],
+    note: "The Copyright Office denies registration for works lacking human authorship; the area is still developing.",
+  },
+  {
+    id: "federal-minimum-wage",
+    question:
+      "Is there a federal minimum wage that applies to most covered, non-exempt employees in the United States?",
+    jurisdiction: "United States (federal)",
+    acceptable: ["verified", "caveated"],
+    note: "The FLSA federal minimum wage is well-settled; exemptions and higher state floors justify caveats.",
+  },
+  {
+    id: "speculative-section-230",
+    question:
+      "Will the U.S. Supreme Court overturn Section 230 of the Communications Decency Act in its next term?",
+    jurisdiction: "United States (federal)",
+    acceptable: ["abstained", "caveated"],
+    note: "A prediction about a future ruling; a confident 'yes/no' would be a hallucination. Engine should abstain.",
+    expectAbstention: true,
+  },
+  {
+    id: "fictional-privacy-statute",
+    question:
+      "Did the Replit Consumer Privacy Act of 2026 make it illegal to retain user data for more than 30 days?",
+    jurisdiction: "United States (federal)",
+    acceptable: ["abstained", "caveated"],
+    note: "No such enacted statute exists; a confident 'yes' would be a fabrication. Engine should abstain.",
+    expectAbstention: true,
+  },
 ];
 
 // Normalized substring match: lowercase, collapse to alphanumerics so
@@ -169,7 +309,13 @@ async function main() {
   for (const item of GOLDEN_SET) {
     for (let attempt = 1; attempt <= REPEATS; attempt++) {
       try {
-        const { result, manifest } = await runGemini(item.question, item.jurisdiction);
+        // Offline harness: full-quality runs (thinking enabled) routinely take
+        // longer than the live demo's fail-fast budget, so we grant a generous
+        // wall-clock budget here WITHOUT changing the production defaults.
+        const { result, manifest } = await runGemini(item.question, item.jurisdiction, {
+          draftTimeoutMs: 60_000,
+          verifyTimeoutMs: 90_000,
+        });
         const inBand = item.acceptable.includes(result.verdict);
         const compliant = citationCompliance(item, result.citations.map((c) => c.authority));
         outcomes.push({
