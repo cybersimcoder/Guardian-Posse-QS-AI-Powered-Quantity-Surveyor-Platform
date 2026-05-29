@@ -275,6 +275,15 @@ export default function Hub() {
               >
                 kojie@kojie.works
               </a>
+              {" "}· In partnership with{" "}
+              <a
+                href="https://energration.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-foreground hover:text-primary"
+              >
+                Energration
+              </a>
             </span>
           </div>
           <div className="flex items-center gap-4">
@@ -283,6 +292,14 @@ export default function Hub() {
             <a href="/trust" className="hover:text-foreground">Trust</a>
             <a href="https://gpcybersecurity.com" className="hover:text-foreground" rel="noopener">
               GP Cyber
+            </a>
+            <a
+              href="https://energration.com"
+              target="_blank"
+              className="hover:text-foreground"
+              rel="noopener noreferrer"
+            >
+              Energration
             </a>
           </div>
         </div>
