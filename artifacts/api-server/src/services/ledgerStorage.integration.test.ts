@@ -14,7 +14,12 @@
 
 import { describe, it, expect, afterAll } from "vitest";
 import { db } from "@workspace/db";
-import { recruitingContactsTable, projectsTable } from "@workspace/db/schema";
+import {
+  recruitingContactsTable,
+  projectsTable,
+  rpDocsTable,
+  marssimSurveysTable,
+} from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
 
 const HAS_DB = Boolean(process.env.DATABASE_URL);
@@ -22,12 +27,30 @@ const MARKER = `__ledger_smoke_${Date.now()}__`;
 
 const createdContactIds: number[] = [];
 const createdProjectIds: number[] = [];
+const createdRpDocIds: number[] = [];
+const createdMarssimSurveyIds: number[] = [];
 
 describe.skipIf(!HAS_DB)("feature ledger storage smoke (fresh DB)", () => {
   afterAll(async () => {
     for (const id of createdContactIds) {
       try {
         await db.delete(recruitingContactsTable).where(eq(recruitingContactsTable.id, id));
+      } catch {
+        // best-effort cleanup
+      }
+    }
+    for (const id of createdRpDocIds) {
+      try {
+        await db.delete(rpDocsTable).where(eq(rpDocsTable.id, id));
+      } catch {
+        // best-effort cleanup
+      }
+    }
+    // marssim_surveys carries an FK to projects, so drop surveys before the
+    // projects they hang off of.
+    for (const id of createdMarssimSurveyIds) {
+      try {
+        await db.delete(marssimSurveysTable).where(eq(marssimSurveysTable.id, id));
       } catch {
         // best-effort cleanup
       }
@@ -97,5 +120,74 @@ describe.skipIf(!HAS_DB)("feature ledger storage smoke (fresh DB)", () => {
     expect(stored.status).toBe("active");
     expect(stored.overallCompletion).toBe(0);
     expect(stored.createdAt).toBeInstanceOf(Date);
+  });
+
+  it("rp corpus ledger: writes and reads back a doc with its column defaults", async () => {
+    const [inserted] = await db
+      .insert(rpDocsTable)
+      .values({
+        slug: `${MARKER}-lanl-p121`,
+        title: `${MARKER} Radiation Protection Manual`,
+      })
+      .returning();
+
+    expect(inserted).toBeTruthy();
+    expect(inserted.id).toBeGreaterThan(0);
+    createdRpDocIds.push(inserted.id);
+
+    const [stored] = await db
+      .select()
+      .from(rpDocsTable)
+      .where(eq(rpDocsTable.id, inserted.id));
+
+    expect(stored).toBeTruthy();
+    expect(stored.slug).toBe(`${MARKER}-lanl-p121`);
+    expect(stored.title).toBe(`${MARKER} Radiation Protection Manual`);
+    // Column default provisioned by the schema must materialize on a fresh DB.
+    expect(stored.ingestedAt).toBeInstanceOf(Date);
+  });
+
+  it("marssim ledger: writes and reads back a survey with its column defaults", async () => {
+    // marssim_surveys requires a parent project (FK), so provision one first.
+    const [project] = await db
+      .insert(projectsTable)
+      .values({
+        name: `${MARKER} MARSSIM Project`,
+        clientName: `${MARKER} Client`,
+        ownerEmail: `${MARKER}@example.com`,
+      })
+      .returning();
+    createdProjectIds.push(project.id);
+
+    const [inserted] = await db
+      .insert(marssimSurveysTable)
+      .values({
+        projectId: project.id,
+        surveyName: `${MARKER} Final Status Survey`,
+      })
+      .returning();
+
+    expect(inserted).toBeTruthy();
+    expect(inserted.id).toBeGreaterThan(0);
+    createdMarssimSurveyIds.push(inserted.id);
+
+    const [stored] = await db
+      .select()
+      .from(marssimSurveysTable)
+      .where(eq(marssimSurveysTable.id, inserted.id));
+
+    expect(stored).toBeTruthy();
+    expect(stored.surveyName).toBe(`${MARKER} Final Status Survey`);
+    expect(stored.projectId).toBe(project.id);
+    // Column defaults provisioned by the schema must materialize on a fresh DB.
+    expect(stored.surveyType).toBe("final_status");
+    expect(stored.regulatoryFramework).toBe("epa_nirma");
+    expect(stored.releaseScenario).toBe("unrestricted");
+    expect(stored.alphaValue).toBe(0.05);
+    expect(stored.betaValue).toBe(0.1);
+    expect(stored.status).toBe("planning");
+    expect(stored.totalSurveyUnits).toBe(0);
+    expect(stored.createdAt).toBeInstanceOf(Date);
+    expect(stored.updatedAt).toBeInstanceOf(Date);
   });
 });
