@@ -19,10 +19,12 @@ import {
   listRuns,
   getRunDetail,
   replayRun,
+  replayStaleRuns,
   type RunSummary,
   type RunStability,
   type RunDetail,
   type ReplayResult,
+  type ReplayStaleResult,
   type Verdict,
 } from "@/lib/api";
 
@@ -116,6 +118,10 @@ export default function Replay() {
   const [replayError, setReplayError] = useState<string | null>(null);
   const [replay, setReplay] = useState<ReplayResult | null>(null);
 
+  const [batchReplaying, setBatchReplaying] = useState(false);
+  const [batchError, setBatchError] = useState<string | null>(null);
+  const [batchResult, setBatchResult] = useState<ReplayStaleResult | null>(null);
+
   async function refresh() {
     setLoading(true);
     setLoadError(null);
@@ -147,6 +153,21 @@ export default function Replay() {
       setDetailError(e?.message ?? "Failed to load run.");
     } finally {
       setDetailLoading(false);
+    }
+  }
+
+  async function handleReplayStale() {
+    setBatchReplaying(true);
+    setBatchError(null);
+    setBatchResult(null);
+    try {
+      const result = await replayStaleRuns();
+      setBatchResult(result);
+      await refresh();
+    } catch (e: any) {
+      setBatchError(e?.message ?? "Batch replay failed.");
+    } finally {
+      setBatchReplaying(false);
     }
   }
 
@@ -182,6 +203,20 @@ export default function Replay() {
               <Database className="w-3.5 h-3.5" /> Knowledgebase
             </Link>
             <button
+              onClick={handleReplayStale}
+              disabled={batchReplaying}
+              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+              data-testid="button-replay-stale"
+              title="Re-replay live runs whose latest replay is stale, so stability badges stay fresh"
+            >
+              {batchReplaying ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <RefreshCw className="w-3.5 h-3.5" />
+              )}
+              {batchReplaying ? "Replaying stale…" : "Replay stale runs"}
+            </button>
+            <button
               onClick={refresh}
               className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
               data-testid="button-refresh"
@@ -197,6 +232,83 @@ export default function Replay() {
           should stay within tolerance.
           {engineVersion && <span className="ml-1 font-mono text-xs">Engine {engineVersion}.</span>}
         </p>
+
+        {batchError && (
+          <div
+            className="mb-6 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 flex items-start gap-2"
+            data-testid="batch-replay-error"
+          >
+            <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+            <span>{batchError}</span>
+          </div>
+        )}
+
+        {batchResult && (
+          <div
+            className="mb-6 rounded-xl border border-border bg-card p-5"
+            data-testid="batch-replay-result"
+          >
+            <div className="flex items-start gap-2 mb-3">
+              {batchResult.newlyUnstable > 0 ? (
+                <ShieldAlert className="w-5 h-5 mt-0.5 shrink-0 text-amber-600" />
+              ) : (
+                <ShieldCheck className="w-5 h-5 mt-0.5 shrink-0 text-emerald-600" />
+              )}
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-foreground">
+                  Replayed {batchResult.replayed} stale run{batchResult.replayed === 1 ? "" : "s"}
+                  {batchResult.newlyUnstable > 0 && (
+                    <span className="text-amber-700"> · {batchResult.newlyUnstable} flagged unstable</span>
+                  )}
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Scanned {batchResult.scanned} live run{batchResult.scanned === 1 ? "" : "s"};{" "}
+                  {batchResult.staleFound} stale (older than {batchResult.thresholdHours}h or never replayed).
+                  {batchResult.skippedDueToCap > 0 &&
+                    ` ${batchResult.skippedDueToCap} more left for the next batch.`}
+                  {batchResult.failed > 0 && ` ${batchResult.failed} failed.`}
+                </p>
+              </div>
+            </div>
+            {batchResult.results.length > 0 && (
+              <ul className="space-y-1.5 mt-3">
+                {batchResult.results.map((r) => (
+                  <li
+                    key={r.runId}
+                    className="flex items-start gap-2 text-xs"
+                    data-testid={`batch-item-${r.runId}`}
+                  >
+                    {r.error ? (
+                      <XCircle className="w-3.5 h-3.5 mt-0.5 shrink-0 text-red-600" />
+                    ) : r.stable ? (
+                      <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 shrink-0 text-emerald-600" />
+                    ) : (
+                      <ShieldAlert className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-600" />
+                    )}
+                    <span className="min-w-0 text-foreground">
+                      <span className="truncate">{r.question || r.runId}</span>
+                      {r.error ? (
+                        <span className="text-red-700"> — {r.error}</span>
+                      ) : r.stable ? (
+                        <span className="text-emerald-700"> — stable</span>
+                      ) : (
+                        <span className="text-amber-700">
+                          {" "}
+                          — unstable{r.primaryReason ? ` (${r.primaryReason})` : ""}
+                        </span>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {batchResult.staleFound === 0 && (
+              <p className="text-xs text-muted-foreground" data-testid="batch-none-stale">
+                No stale runs — every live run's stability badge is already fresh.
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
           {/* Run list */}

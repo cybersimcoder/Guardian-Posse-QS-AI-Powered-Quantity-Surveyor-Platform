@@ -9,7 +9,7 @@
 import { createHash } from "node:crypto";
 import { db } from "@workspace/db";
 import { legalVerifyRunsTable } from "@workspace/db/schema";
-import { eq, desc, inArray } from "drizzle-orm";
+import { eq, desc, inArray, and, isNull } from "drizzle-orm";
 import type { RunManifest } from "./legalVerifyEngine.js";
 
 // ── Hashing helpers ───────────────────────────────────────────────────────────
@@ -121,6 +121,25 @@ export async function getLatestReplaysByOriginal(runIds: string[]) {
     if (row.replayOf && !map.has(row.replayOf)) map.set(row.replayOf, row);
   }
   return map;
+}
+
+/**
+ * List live (source="ai") ORIGINAL runs — i.e. runs that are not themselves a
+ * replay (replayOf is null). These are the only runs eligible for automatic
+ * re-replay: curated runs are deterministic by construction and replay rows are
+ * not re-replayed (they descend from an original). Most recent first.
+ */
+export async function listReplayableOriginals(limit = 200) {
+  const lim = Math.max(1, Math.min(limit, 500));
+  return db
+    .select({
+      runId: legalVerifyRunsTable.runId,
+      createdAt: legalVerifyRunsTable.createdAt,
+    })
+    .from(legalVerifyRunsTable)
+    .where(and(eq(legalVerifyRunsTable.source, "ai"), isNull(legalVerifyRunsTable.replayOf)))
+    .orderBy(desc(legalVerifyRunsTable.createdAt))
+    .limit(lim);
 }
 
 export async function listRuns(limit = 50) {

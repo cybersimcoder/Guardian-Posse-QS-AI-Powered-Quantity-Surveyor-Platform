@@ -36,6 +36,7 @@ import {
   listRuns,
   getRunsByIds,
   getLatestReplaysByOriginal,
+  listReplayableOriginals,
 } from "../services/legalVerifyLedger.js";
 import {
   finalize,
@@ -185,6 +186,60 @@ async function buildStabilityMap(runIds: string[]): Promise<Map<string, RunStabi
     );
   }
   return out;
+}
+
+// Re-run a stored live run under its OWN pinned config (model id + pass
+// temperatures), persist the replay linked to the original, and compute the
+// structured stability diff using the same pure contract functions everywhere.
+// Shared by the single-run replay endpoint and the batch "replay stale" action.
+async function performReplay(
+  original: Awaited<ReturnType<typeof getRun>> & {},
+  userId: string | null,
+) {
+  const { result, manifest } = await runGemini(original.question, original.jurisdiction ?? "", {
+    modelId: original.modelId,
+    draftTemperature: original.draftTemperature,
+    verifyTemperature: original.verifyTemperature,
+  });
+  const replayRunId = await recordRun({
+    manifest,
+    replayOf: original.runId,
+    createdBy: userId,
+  });
+
+  const inputHashMatch = original.inputHash === computeInputHash(original.question, original.jurisdiction ?? "");
+  const diff = computeReplayDiff(
+    {
+      verdict: original.verdict,
+      confidence: Number(original.confidence),
+      groundedCitations: original.groundedCitations,
+      groundedCitationCount: Number(original.groundedCitationCount ?? 0),
+      engineVersion: original.engineVersion,
+      modelId: original.modelId,
+      draftTemperature: original.draftTemperature,
+      verifyTemperature: original.verifyTemperature,
+      draftPromptVersion: original.draftPromptVersion,
+      verifyPromptVersion: original.verifyPromptVersion,
+      groundingHash: original.groundingHash ?? null,
+      outputHash: original.outputHash,
+    },
+    {
+      verdict: result.verdict,
+      confidence: manifest.confidence,
+      groundedCitations: manifest.groundedCitations,
+      groundedCitationCount: manifest.groundedCitationCount,
+      engineVersion: manifest.engineVersion,
+      modelId: manifest.modelId,
+      draftTemperature: manifest.draftTemperature,
+      verifyTemperature: manifest.verifyTemperature,
+      groundingHash: manifest.groundingHash ?? null,
+      outputHash: manifest.outputHash,
+    },
+    inputHashMatch,
+  );
+  const stable = isReplayStable(diff);
+  const explanation = explainReplayDiff(diff);
+  return { result, manifest, replayRunId, diff, stable, explanation };
 }
 
 // ── Curated scenarios (safe fallback + seed examples) ──────────────────────────
@@ -514,55 +569,12 @@ router.post("/legal-verify/replay/:runId", requireClerkAdmin, async (req, res) =
     // temperatures), not the current global defaults. Prompt/engine versions
     // cannot be reconstructed (we do not store historical prompt text), so the
     // diff below surfaces any version drift explicitly instead of hiding it.
-    const { result, manifest } = await runGemini(original.question, original.jurisdiction ?? "", {
-      modelId: original.modelId,
-      draftTemperature: original.draftTemperature,
-      verifyTemperature: original.verifyTemperature,
-    });
-    const replayRunId = await recordRun({
-      manifest,
-      replayOf: original.runId,
-      createdBy: (req as any).clerkUserId ?? null,
-    });
-
-    // Grounded-citation SET: the set of authorities the engine actually anchored
-    // to the verified corpus — the most meaningful stability signal. The diff +
-    // stability gate are pure (see legalVerifyContract); inputHashMatch is
-    // computed here because it depends on the engine's input hashing.
-    const inputHashMatch = original.inputHash === computeInputHash(original.question, original.jurisdiction ?? "");
-    const diff = computeReplayDiff(
-      {
-        verdict: original.verdict,
-        confidence: Number(original.confidence),
-        groundedCitations: original.groundedCitations,
-        groundedCitationCount: Number(original.groundedCitationCount ?? 0),
-        engineVersion: original.engineVersion,
-        modelId: original.modelId,
-        draftTemperature: original.draftTemperature,
-        verifyTemperature: original.verifyTemperature,
-        draftPromptVersion: original.draftPromptVersion,
-        verifyPromptVersion: original.verifyPromptVersion,
-        groundingHash: original.groundingHash ?? null,
-        outputHash: original.outputHash,
-      },
-      {
-        verdict: result.verdict,
-        confidence: manifest.confidence,
-        groundedCitations: manifest.groundedCitations,
-        groundedCitationCount: manifest.groundedCitationCount,
-        engineVersion: manifest.engineVersion,
-        modelId: manifest.modelId,
-        draftTemperature: manifest.draftTemperature,
-        verifyTemperature: manifest.verifyTemperature,
-        groundingHash: manifest.groundingHash ?? null,
-        outputHash: manifest.outputHash,
-      },
-      inputHashMatch,
+    const { result, manifest, replayRunId, diff, stable, explanation } = await performReplay(
+      original,
+      (req as any).clerkUserId ?? null,
     );
     const origGrounded = diff.originalGroundedCitations.length;
     const replayGrounded = diff.replayGroundedCitations.length;
-    const stable = isReplayStable(diff);
-    const explanation = explainReplayDiff(diff);
 
     res.json({
       stable,
@@ -590,6 +602,112 @@ router.post("/legal-verify/replay/:runId", requireClerkAdmin, async (req, res) =
     });
   } catch (err: any) {
     res.status(500).json({ error: "Replay failed.", detail: err?.message ?? String(err) });
+  }
+});
+
+// Batch re-replay every STALE live run so stability badges stay fresh without a
+// human re-running each one. A run is "stale" when it has never been replayed,
+// or when its most recent replay is older than the threshold. Curated runs and
+// replay rows are skipped (only original source="ai" runs are candidates). The
+// replays are persisted, so the next /runs list reflects updated stability.
+const STALE_REPLAY_DEFAULT_HOURS = 24;
+const STALE_REPLAY_MAX_BATCH = 10; // cap model calls per invocation
+
+router.post("/legal-verify/replay-stale", requireClerkAdmin, async (req, res) => {
+  try {
+    if (!isGeminiConfigured()) {
+      return res.status(503).json({ error: "Live model unavailable; cannot replay." });
+    }
+
+    const rawHours = Number(req.query.thresholdHours ?? req.body?.thresholdHours);
+    const thresholdHours = Number.isFinite(rawHours) && rawHours >= 0 ? rawHours : STALE_REPLAY_DEFAULT_HOURS;
+    const thresholdMs = thresholdHours * 60 * 60 * 1000;
+
+    const rawMax = Number(req.query.max ?? req.body?.max);
+    const maxBatch =
+      Number.isFinite(rawMax) && rawMax >= 1 ? Math.min(Math.floor(rawMax), STALE_REPLAY_MAX_BATCH) : STALE_REPLAY_MAX_BATCH;
+
+    // Candidate set: all live original runs. Then keep only the stale ones.
+    const originals = await listReplayableOriginals();
+    const latestReplays = await getLatestReplaysByOriginal(originals.map((o) => o.runId));
+    const now = Date.now();
+    const stale = originals.filter((o) => {
+      const latest = latestReplays.get(o.runId);
+      if (!latest) return true; // never replayed
+      const replayedAt = latest.createdAt ? new Date(latest.createdAt).getTime() : 0;
+      return now - replayedAt > thresholdMs;
+    });
+
+    const batch = stale.slice(0, maxBatch);
+    const fullRows = await getRunsByIds(batch.map((b) => b.runId));
+    const rowById = new Map(fullRows.map((r) => [r.runId, r]));
+    const userId = (req as any).clerkUserId ?? null;
+
+    const results: Array<{
+      runId: string;
+      question: string;
+      stable: boolean | null;
+      primaryReason: string | null;
+      replayRunId: string | null;
+      persisted: boolean;
+      error: string | null;
+    }> = [];
+
+    // Replay sequentially: each replay is a live model call, and the engine's
+    // grounding retrieval is shared state we don't want to hammer concurrently.
+    for (const candidate of batch) {
+      const original = rowById.get(candidate.runId);
+      if (!original) {
+        results.push({
+          runId: candidate.runId,
+          question: "",
+          stable: null,
+          primaryReason: null,
+          replayRunId: null,
+          persisted: false,
+          error: "Run row not found.",
+        });
+        continue;
+      }
+      try {
+        const { replayRunId, stable, explanation } = await performReplay(original, userId);
+        results.push({
+          runId: original.runId,
+          question: original.question,
+          stable,
+          primaryReason: stable ? null : explanation.primaryReason,
+          replayRunId: replayRunId ?? null,
+          persisted: replayRunId !== null,
+          error: null,
+        });
+      } catch (err: any) {
+        // One failing replay must not abort the whole batch.
+        console.warn("[legal-verify] batch replay failed for", original.runId, err?.message ?? err);
+        results.push({
+          runId: original.runId,
+          question: original.question,
+          stable: null,
+          primaryReason: null,
+          replayRunId: null,
+          persisted: false,
+          error: err?.message ?? String(err),
+        });
+      }
+    }
+
+    const replayed = results.filter((r) => r.error === null).length;
+    res.json({
+      thresholdHours,
+      scanned: originals.length,
+      staleFound: stale.length,
+      replayed,
+      failed: results.length - replayed,
+      skippedDueToCap: Math.max(0, stale.length - batch.length),
+      newlyUnstable: results.filter((r) => r.stable === false).length,
+      results,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: "Batch replay failed.", detail: err?.message ?? String(err) });
   }
 });
 

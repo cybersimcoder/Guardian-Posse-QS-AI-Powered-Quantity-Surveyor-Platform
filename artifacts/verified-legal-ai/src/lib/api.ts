@@ -333,6 +333,41 @@ export async function getRunDetail(runId: string): Promise<RunDetail> {
   return data.run as RunDetail;
 }
 
+// Outcome of the batch "replay all stale runs" action. A run is stale when it
+// has never been replayed, or its latest replay is older than the threshold.
+export interface ReplayStaleItem {
+  runId: string;
+  question: string;
+  stable: boolean | null;
+  primaryReason: string | null;
+  replayRunId: string | null;
+  persisted: boolean;
+  error: string | null;
+}
+
+export interface ReplayStaleResult {
+  thresholdHours: number;
+  scanned: number;
+  staleFound: number;
+  replayed: number;
+  failed: number;
+  skippedDueToCap: number;
+  newlyUnstable: number;
+  results: ReplayStaleItem[];
+}
+
+export async function replayStaleRuns(): Promise<ReplayStaleResult> {
+  const res = await fetch(`${API_BASE}legal-verify/replay-stale`, {
+    method: "POST",
+    credentials: "include",
+  });
+  if (res.status === 401) throw new Error("Please sign in.");
+  if (res.status === 403) throw new Error("Admin access required to replay runs.");
+  if (res.status === 503) throw new Error("Live model unavailable; cannot replay.");
+  if (!res.ok) throw new Error(await parseError(res, "Batch replay failed."));
+  return res.json();
+}
+
 export async function replayRun(runId: string): Promise<ReplayResult> {
   const res = await fetch(`${API_BASE}legal-verify/replay/${encodeURIComponent(runId)}`, {
     method: "POST",
