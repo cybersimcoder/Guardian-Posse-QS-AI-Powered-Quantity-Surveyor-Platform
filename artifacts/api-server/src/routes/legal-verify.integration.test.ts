@@ -27,10 +27,14 @@ import type { AddressInfo } from "node:net";
 // and the verify pass is driven by a queue so a replay can be made to diverge.
 const h = vi.hoisted(() => {
   const verifyResponseQueue: string[] = [];
-  const state = { draftResponseJson: "", draftCalls: 0, verifyCalls: 0, corpusCalls: 0 };
+  const state = { draftResponseJson: "", draftCalls: 0, verifyCalls: 0, corpusCalls: 0, modelMode: "ok" as "ok" | "throw" | "garbage" };
   let passages: unknown[] = [];
 
   const generateContent = async (args: any) => {
+    // Force the HYBRID curated-fallback path: the route's try/catch falls back
+    // when the live model throws or returns output the contract can't parse.
+    if (state.modelMode === "throw") throw new Error("test: simulated model outage");
+    if (state.modelMode === "garbage") return { text: "not json at all — model returned garbage" };
     const system: string = args?.config?.systemInstruction ?? "";
     if (system.includes("verification engine")) {
       state.verifyCalls++;
@@ -212,6 +216,7 @@ describe.skipIf(!HAS_DB)("legal-verify route layer (HTTP)", () => {
     state.draftCalls = 0;
     state.verifyCalls = 0;
     state.corpusCalls = 0;
+    state.modelMode = "ok";
     h.setPassages(FIXTURE_PASSAGES);
     verifyResponseQueue.length = 0;
   });
@@ -250,6 +255,77 @@ describe.skipIf(!HAS_DB)("legal-verify route layer (HTTP)", () => {
       expect(res.status).toBe(400);
       const body = await readJson(res);
       expect(typeof body.error).toBe("string");
+    });
+  });
+
+  it("POST /legal-verify rejects a too-long question (>1000 chars) with 400", async () => {
+    await withServer(async (base) => {
+      const res = await fetch(`${base}/api/legal-verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question: "a".repeat(1001) }),
+      });
+      expect(res.status).toBe(400);
+      const body = await readJson(res);
+      expect(typeof body.error).toBe("string");
+    });
+  });
+
+  it("POST /legal-verify falls back to a curated result when the model throws", async () => {
+    state.modelMode = "throw";
+
+    await withServer(async (base) => {
+      const question = `${MARKER} Is a nationwide employee non-compete enforceable?`;
+      const res = await fetch(`${base}/api/legal-verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question, jurisdiction: "United States (federal + state)" }),
+      });
+      expect(res.status).toBe(200);
+      const body = await readJson(res);
+
+      // HYBRID fallback path — curated, not live model.
+      expect(body.source).toBe("curated");
+      expect(typeof body.verdict).toBe("string");
+      expect(typeof body.verifiedAnswer).toBe("string");
+      expect(Array.isArray(body.agents)).toBe(true);
+      expect(body.agents).toHaveLength(4);
+      expect(Array.isArray(body.citations)).toBe(true);
+      expect(typeof body.confidence).toBe("number");
+
+      // Curated runs are auditable too: a curated manifest is persisted.
+      expect(body.audit).toBeTruthy();
+      expect(typeof body.audit.runId).toBe("string");
+      expect(body.audit.persisted).toBe(true);
+      expect(typeof body.audit.engineVersion).toBe("string");
+      expect(typeof body.audit.inputHash).toBe("string");
+      expect(typeof body.audit.outputHash).toBe("string");
+      expect(body.audit.thresholds).toBeTruthy();
+
+      createdRunIds.push(body.audit.runId);
+    });
+  });
+
+  it("POST /legal-verify falls back to a curated result when the model returns malformed output", async () => {
+    state.modelMode = "garbage";
+
+    await withServer(async (base) => {
+      const question = `${MARKER} Can an at-will employee challenge their termination?`;
+      const res = await fetch(`${base}/api/legal-verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question, jurisdiction: "United States (federal + state)" }),
+      });
+      expect(res.status).toBe(200);
+      const body = await readJson(res);
+
+      expect(body.source).toBe("curated");
+      expect(body.agents).toHaveLength(4);
+      expect(body.audit).toBeTruthy();
+      expect(body.audit.persisted).toBe(true);
+      expect(typeof body.audit.runId).toBe("string");
+
+      createdRunIds.push(body.audit.runId);
     });
   });
 
