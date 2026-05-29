@@ -5,9 +5,14 @@ export default function Header() {
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Link href="/" className="flex items-center gap-2" data-testid="link-home">
+          <Link href="/" className="flex items-center gap-2.5" data-testid="link-home">
             <div className="w-4 h-4 bg-primary rounded-sm" />
-            <span className="font-serif font-semibold text-lg tracking-tight">Verified Legal AI</span>
+            <div className="flex flex-col leading-none gap-0.5">
+              <span className="font-serif font-semibold text-lg tracking-tight">Verified Legal AI</span>
+              <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
+                A Kojie<span className="text-primary">.works</span> system
+              </span>
+            </div>
           </Link>
         </div>
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">

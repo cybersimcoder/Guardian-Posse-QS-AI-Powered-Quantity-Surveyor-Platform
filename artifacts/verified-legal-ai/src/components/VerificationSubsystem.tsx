@@ -25,25 +25,25 @@ export default function VerificationSubsystem() {
   ];
 
   return (
-    <section id="verification" className="py-24 bg-primary text-primary-foreground">
+    <section id="verification" className="py-24 bg-secondary/30 border-y border-border/50">
       <div className="container mx-auto px-4 md:px-8 max-w-6xl">
         <div className="mb-16">
           <h2 className="text-3xl md:text-4xl font-serif font-medium tracking-tight mb-4">
             The Verification Subsystem
           </h2>
-          <p className="text-primary-foreground/70 text-lg max-w-2xl font-light">
+          <p className="text-muted-foreground text-lg max-w-2xl font-light">
             A multi-agent, adversarial check that sits beneath the Verification Gate. It feeds pass, flag, or block decisions back up to the main pipeline.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {agents.map((agent, i) => (
-            <div key={i} className="bg-primary-foreground/5 border border-primary-foreground/10 rounded-xl p-8 hover:bg-primary-foreground/10 transition-colors">
-              <div className="w-12 h-12 rounded-lg bg-primary-foreground/10 flex items-center justify-center mb-6 text-primary-foreground">
+            <div key={i} className="bg-background border border-border rounded-xl p-8 transition-all duration-300 hover:border-primary/30 hover:shadow-md">
+              <div className="w-12 h-12 rounded-lg bg-primary/5 flex items-center justify-center mb-6 text-primary">
                 {agent.icon}
               </div>
               <h3 className="text-xl font-serif font-medium mb-3">{agent.title}</h3>
-              <p className="text-primary-foreground/70 leading-relaxed font-light">
+              <p className="text-muted-foreground leading-relaxed font-light">
                 {agent.desc}
               </p>
             </div>
