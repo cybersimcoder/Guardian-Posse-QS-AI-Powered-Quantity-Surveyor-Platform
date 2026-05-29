@@ -43,7 +43,19 @@ createdb -h 127.0.0.1 -p "$PG_PORT" -U postgres "$PG_DBNAME"
 export DATABASE_URL="postgresql://postgres@127.0.0.1:${PG_PORT}/${PG_DBNAME}"
 echo "[ephemeral-db] DATABASE_URL -> $DATABASE_URL"
 
-echo "[ephemeral-db] applying schema"
+# Step 1: push the full drizzle schema. This is the source-of-truth for ALL
+# feature tables (recruiting, qs_*, rp_*, legal_*, marssim_*). Without this,
+# bootstrap-test-db.ts (which only runs createIndexes) would emit dozens of
+# benign "relation does not exist" warnings for tables whose CREATE TABLE DDL
+# lives in the drizzle schema rather than createIndexes' TABLES list — meaning
+# those tables never get provisioned on the throwaway DB and their storage
+# regressions could ship unnoticed. --force runs non-interactively.
+echo "[ephemeral-db] pushing drizzle schema (all feature tables)"
+( cd "$API_DIR" && pnpm --filter @workspace/db run push-force )
+
+# Step 2: layer on the idempotent indexes + the handful of feature tables whose
+# DDL only lives in createIndexes (additive; CREATE ... IF NOT EXISTS).
+echo "[ephemeral-db] applying indexes"
 ( cd "$API_DIR" && pnpm exec tsx scripts/bootstrap-test-db.ts )
 
 echo "[ephemeral-db] running test suite"
