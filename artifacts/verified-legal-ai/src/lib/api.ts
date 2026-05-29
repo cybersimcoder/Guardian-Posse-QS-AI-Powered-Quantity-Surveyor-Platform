@@ -23,6 +23,8 @@ export interface Citation {
   pinpoint: string;
 }
 
+export type Verdict = "verified" | "caveated" | "abstained";
+
 export interface VerificationResult {
   source: "ai" | "curated";
   question: string;
@@ -31,6 +33,8 @@ export interface VerificationResult {
   verifiedAnswer: string;
   confidence: number;
   confidenceLabel: string;
+  verdict: Verdict;
+  passes: string[];
   agents: AgentReport[];
   citations: Citation[];
   caveats: string[];

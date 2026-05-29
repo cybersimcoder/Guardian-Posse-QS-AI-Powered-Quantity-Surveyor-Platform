@@ -12,6 +12,9 @@ import {
   ArrowRight,
   BookOpen,
   Sparkles,
+  ShieldAlert,
+  Ban,
+  Layers,
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -325,9 +328,7 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
-            <ShieldCheck className="w-3.5 h-3.5" /> Verified
-          </span>
+          <VerdictBadge verdict={result.verdict} />
           <span className="text-xs text-muted-foreground">
             Source: {result.source === "ai" ? "live model + verification" : "curated example"}
           </span>
@@ -383,6 +384,24 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
         </div>
       )}
 
+      {result.passes && result.passes.length > 0 && (
+        <div>
+          <p className="text-xs font-mono uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1.5">
+            <Layers className="w-3.5 h-3.5" /> Independent passes
+          </p>
+          <ol className="space-y-1.5">
+            {result.passes.map((p, i) => (
+              <li key={i} className="flex gap-2 text-xs text-muted-foreground leading-relaxed">
+                <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[9px] font-semibold text-primary">
+                  {i + 1}
+                </span>
+                <span>{p}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
       <details className="group">
         <summary className="cursor-pointer text-xs font-mono uppercase tracking-wide text-muted-foreground hover:text-foreground flex items-center gap-1.5">
           <ScrollText className="w-3.5 h-3.5" /> Provenance trail
@@ -403,6 +422,32 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
         Demonstration only — not legal advice and not a substitute for a licensed attorney.
       </p>
     </div>
+  );
+}
+
+function VerdictBadge({ verdict }: { verdict: VerificationResult["verdict"] }) {
+  const map = {
+    verified: {
+      icon: <ShieldCheck className="w-3.5 h-3.5" />,
+      label: "Verified",
+      cls: "bg-primary/10 text-primary",
+    },
+    caveated: {
+      icon: <ShieldAlert className="w-3.5 h-3.5" />,
+      label: "Verified with caveats",
+      cls: "bg-amber-500/10 text-amber-700",
+    },
+    abstained: {
+      icon: <Ban className="w-3.5 h-3.5" />,
+      label: "Abstained",
+      cls: "bg-red-500/10 text-red-700",
+    },
+  } as const;
+  const v = map[verdict] ?? map.caveated;
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${v.cls}`}>
+      {v.icon} {v.label}
+    </span>
   );
 }
 

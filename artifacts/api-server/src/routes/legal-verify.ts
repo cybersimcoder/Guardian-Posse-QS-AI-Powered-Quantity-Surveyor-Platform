@@ -61,6 +61,8 @@ interface Citation {
   pinpoint: string;
 }
 
+type Verdict = "verified" | "caveated" | "abstained";
+
 interface VerificationResult {
   source: "ai" | "curated";
   question: string;
@@ -69,6 +71,8 @@ interface VerificationResult {
   verifiedAnswer: string;
   confidence: number;
   confidenceLabel: string;
+  verdict: Verdict;
+  passes: string[];
   agents: AgentReport[];
   citations: Citation[];
   caveats: string[];
@@ -76,7 +80,7 @@ interface VerificationResult {
 }
 
 // ── Curated scenarios (safe fallback + seed examples) ──────────────────────────
-const CURATED: Record<string, Omit<VerificationResult, "source" | "question" | "jurisdiction">> = {
+const CURATED: Record<string, Omit<VerificationResult, "source" | "question" | "jurisdiction" | "verdict" | "passes">> = {
   "non-compete": {
     draftThesis:
       "A nationwide non-compete in an employment agreement is generally enforceable so long as it protects a legitimate business interest.",
@@ -305,29 +309,173 @@ function confidenceLabel(c: number): string {
   return "Abstain — insufficient verified support";
 }
 
-// ── AI prompt ──────────────────────────────────────────────────────────────────
-const SYSTEM_INSTRUCTION = `You are the verification engine behind Verified Legal AI, a product of Guardian Posse, LLC. Your core thesis: a legal answer is never trusted on a single model pass. A drafting model proposes a thesis, then FOUR independent verification agents interrogate it before anything reaches the user.
+// ── Deterministic reconciliation layer ──────────────────────────────────────────
+// The verification layer — not the model — has the final say on the verdict.
+//
+// Semantics note: an agent "fail" means a *defect in the untrusted draft* was
+// caught and corrected. That is the system working as intended, NOT a reason to
+// abstain. Abstention is driven by genuine LOW CONFIDENCE in the corrected answer.
+const BAD_LAW = /overrul|reversed|vacat|set aside|superseded|inoperative|repealed|abrogat|depublish/i;
+const REQUIRED_AGENT_IDS = ["citation", "good-law", "adversarial", "provenance"] as const;
 
-The four agents:
-1. "Citation Verifier" — every authority cited must actually exist and stand for the proposition claimed.
-2. "Good-Law Citator" — cited authority must still be good law (not overruled, reversed, vacated, superseded).
-3. "Adversarial Reviewer" — argue the opposing side to surface missing exceptions, overreach, and weaknesses.
-4. "Provenance & Confidence" — assemble the audit trail and score confidence; ABSTAIN rather than guess when support is thin.
+function deriveVerdict(confidence: number, agents: AgentReport[], citations: Citation[]): Verdict {
+  if (confidence < 50) return "abstained";
+  if (confidence < 85) return "caveated";
+  // High confidence still earns only "caveated" if any check is unresolved or any
+  // cited authority is no longer good law.
+  const unresolved = agents.some((a) => a.status !== "pass");
+  const badLaw = citations.some((c) => BAD_LAW.test(c.treatment));
+  return unresolved || badLaw ? "caveated" : "verified";
+}
 
-You are a demonstration of a verification methodology, NOT a licensed attorney, and your output is NOT legal advice. Be accurate, cite only real authorities you are confident exist, and prefer abstention over fabrication. If you are unsure an authority exists, do not cite it. Confidence must reflect genuine certainty.
+function finalize(
+  base: Omit<VerificationResult, "source" | "question" | "jurisdiction" | "verdict" | "passes" | "confidenceLabel"> & {
+    confidenceLabel?: string;
+  },
+  meta: { source: "ai" | "curated"; question: string; jurisdiction: string; passes: string[] },
+): VerificationResult {
+  const failCount = base.agents.filter((a) => a.status === "fail").length;
+  const flagCount = base.agents.filter((a) => a.status === "flag").length;
+  const badLawCites = base.citations.filter((c) => BAD_LAW.test(c.treatment));
 
-Respond ONLY with JSON matching the requested schema.`;
+  let confidence = Math.max(0, Math.min(100, Math.round(Number(base.confidence) || 0)));
+  // Guardrail applies ONLY to live model output (curated fixtures are hand-tuned and
+  // internally consistent — re-capping them would contradict their own narrative).
+  if (meta.source === "ai") {
+    if (failCount > 0) confidence = Math.min(confidence, 84); // a caught defect ⇒ not "certain"
+    if (badLawCites.length > 0) confidence = Math.min(confidence, 80);
+    confidence = Math.max(0, Math.min(100, Math.round(confidence)));
+  }
 
-function buildPrompt(question: string, jurisdiction: string): string {
+  const caveats = [...base.caveats];
+  if (badLawCites.length > 0 && !caveats.some((c) => /no-longer-good-law/i.test(c))) {
+    caveats.push(
+      `Authority no longer good law was excluded from the basis: ${badLawCites.map((c) => c.authority).join("; ")}.`,
+    );
+  }
+
+  const verdict = deriveVerdict(confidence, base.agents, base.citations);
+  const provenance = [
+    ...base.provenance,
+    `Reconciliation layer: ${failCount} failed, ${flagCount} flagged, ${badLawCites.length} no-longer-good-law; final confidence ${confidence}% → ${verdict}.`,
+  ];
+
+  return {
+    source: meta.source,
+    question: meta.question,
+    jurisdiction: meta.jurisdiction || "United States (general)",
+    draftThesis: base.draftThesis,
+    verifiedAnswer: base.verifiedAnswer,
+    confidence,
+    confidenceLabel: confidenceLabel(confidence),
+    verdict,
+    passes: meta.passes,
+    agents: base.agents,
+    citations: base.citations,
+    caveats,
+    provenance,
+  };
+}
+
+// ── Pass 1: independent drafting model ──────────────────────────────────────────
+// A deliberately naive single-pass model. It answers fast and confidently with no
+// self-checking — exactly the failure mode the verification layer exists to catch.
+const DRAFT_SYSTEM = `You are a fast, confident single-pass legal drafting model with NO verification step. Answer the question directly the way an unchecked LLM would: state a thesis and list the authorities you would cite. Do NOT hedge, do NOT self-critique, do NOT verify whether your citations are real or still good law. This draft will be independently audited by a separate system. Respond ONLY with JSON.`;
+
+function buildDraftPrompt(question: string, jurisdiction: string): string {
   return `Legal question: ${JSON.stringify(question)}
 Jurisdiction context: ${JSON.stringify(jurisdiction || "United States (general)")}
 
-Produce a verification run. First, an initial (possibly flawed) "draftThesis" a naive single-pass model might give. Then run the four agents, each with a status of "pass" | "flag" | "fail", a one-sentence summary, and 2-4 concrete findings. Then produce the corrected "verifiedAnswer" (2-5 sentences), an integer "confidence" 0-100, a list of real "citations" (authority, type, treatment, pinpoint), "caveats", and an ordered "provenance" trail of 4-6 steps.
-
-Only cite authorities you are genuinely confident are real. If the question is outside settled law, lower confidence and say so in caveats.`;
+Give: "draftThesis" (1-2 sentence confident answer), "naiveAnswer" (2-4 sentences), and "candidateCitations" (authorities you'd cite, each with authority + type + the proposition you think it supports). Do not verify anything.`;
 }
 
-const RESPONSE_SCHEMA = {
+const DRAFT_SCHEMA = {
+  type: "object",
+  properties: {
+    draftThesis: { type: "string" },
+    naiveAnswer: { type: "string" },
+    candidateCitations: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          authority: { type: "string" },
+          type: { type: "string" },
+          proposition: { type: "string" },
+        },
+        required: ["authority", "type", "proposition"],
+      },
+    },
+  },
+  required: ["draftThesis", "naiveAnswer", "candidateCitations"],
+};
+
+interface DraftResult {
+  draftThesis: string;
+  naiveAnswer: string;
+  candidateCitations: { authority: string; type: string; proposition: string }[];
+}
+
+async function runDraft(question: string, jurisdiction: string): Promise<DraftResult> {
+  const resp = await Promise.race([
+    getGemini().models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: [{ role: "user", parts: [{ text: buildDraftPrompt(question, jurisdiction) }] }],
+      config: {
+        systemInstruction: DRAFT_SYSTEM,
+        responseMimeType: "application/json",
+        responseSchema: DRAFT_SCHEMA as any,
+        maxOutputTokens: 1536,
+        temperature: 0.7,
+      },
+    }),
+    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("draft_timeout")), 11_000)),
+  ]);
+
+  const text = (resp as any).text;
+  if (!text) throw new Error("empty_draft_response");
+  const parsed = JSON.parse(text);
+  return {
+    draftThesis: String(parsed.draftThesis ?? ""),
+    naiveAnswer: String(parsed.naiveAnswer ?? ""),
+    candidateCitations: Array.isArray(parsed.candidateCitations)
+      ? parsed.candidateCitations.slice(0, 8).map((c: any) => ({
+          authority: String(c.authority ?? ""),
+          type: String(c.type ?? ""),
+          proposition: String(c.proposition ?? ""),
+        }))
+      : [],
+  };
+}
+
+// ── Pass 2: independent verification model ───────────────────────────────────────
+// Receives ONLY the draft as evidence and interrogates it. It does not assume the
+// draft is correct — its job is to break it.
+const VERIFY_SYSTEM = `You are the verification engine behind Verified Legal AI, a product of Guardian Posse, LLC. A SEPARATE, unchecked drafting model has produced a draft answer and a list of candidate citations. Treat that draft as an untrusted claim to be audited — NOT as truth.
+
+Run FOUR independent verification agents against the draft:
+1. "Citation Verifier" — does each candidate authority actually exist and stand for the proposition the draft claims? Reject fabricated or misread authority (status "fail" if the core claim rests on unsupported citation).
+2. "Good-Law Citator" — is each surviving authority still good law (not overruled, reversed, vacated, superseded, repealed)? Use treatment language like "Good law", "Set aside / inoperative", "Overruled in part".
+3. "Adversarial Reviewer" — argue the opposing side: missing exceptions, overreach, jurisdictional dependence, contrary authority.
+4. "Provenance & Confidence" — assemble the audit trail and propose a confidence 0-100; prefer ABSTENTION over a confident guess when verified support is thin.
+
+Then write the corrected "verifiedAnswer" (2-5 sentences) that survives all four checks. Output ONLY authorities you are genuinely confident exist; if unsure, drop the citation rather than inventing a treatment. You are a verification methodology demo, NOT a licensed attorney; this is NOT legal advice. Respond ONLY with JSON.`;
+
+function buildVerifyPrompt(question: string, jurisdiction: string, draft: DraftResult): string {
+  return `Legal question: ${JSON.stringify(question)}
+Jurisdiction context: ${JSON.stringify(jurisdiction || "United States (general)")}
+
+UNTRUSTED DRAFT TO AUDIT:
+${JSON.stringify(
+  { draftThesis: draft.draftThesis, naiveAnswer: draft.naiveAnswer, candidateCitations: draft.candidateCitations },
+  null,
+  2,
+)}
+
+Audit this draft. Echo back the "draftThesis" you were given (verbatim). Run ALL FOUR agents — use exactly these "id" values, in this order: "citation" (Citation Verifier), "good-law" (Good-Law Citator), "adversarial" (Adversarial Reviewer), "provenance" (Provenance & Confidence). Each agent: id, name, role, status "pass"|"flag"|"fail", one-sentence summary, 2-4 concrete findings. Then produce the corrected "verifiedAnswer", an integer "confidence" 0-100, verified "citations" (authority, type, treatment, pinpoint), "caveats", and an ordered "provenance" trail of 4-6 steps describing how the draft was interrogated and corrected.`;
+}
+
+const VERIFY_SCHEMA = {
   type: "object",
   properties: {
     draftThesis: { type: "string" },
@@ -367,56 +515,83 @@ const RESPONSE_SCHEMA = {
   required: ["draftThesis", "verifiedAnswer", "confidence", "agents", "citations", "caveats", "provenance"],
 };
 
-async function runGemini(question: string, jurisdiction: string): Promise<VerificationResult> {
+async function runVerify(question: string, jurisdiction: string, draft: DraftResult) {
   const resp = await Promise.race([
     getGemini().models.generateContent({
       model: "gemini-2.5-flash",
-      contents: [{ role: "user", parts: [{ text: buildPrompt(question, jurisdiction) }] }],
+      contents: [{ role: "user", parts: [{ text: buildVerifyPrompt(question, jurisdiction, draft) }] }],
       config: {
-        systemInstruction: SYSTEM_INSTRUCTION,
+        systemInstruction: VERIFY_SYSTEM,
         responseMimeType: "application/json",
-        responseSchema: RESPONSE_SCHEMA as any,
+        responseSchema: VERIFY_SCHEMA as any,
         maxOutputTokens: 8192,
-        temperature: 0.4,
+        temperature: 0.3,
       },
     }),
-    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("gemini_timeout")), 28_000)),
+    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("verify_timeout")), 17_000)),
   ]);
 
   const text = (resp as any).text;
-  if (!text) throw new Error("empty_gemini_response");
+  if (!text) throw new Error("empty_verify_response");
   const parsed = JSON.parse(text);
+  if (!Array.isArray(parsed.agents)) throw new Error("no_agents");
 
-  const confidence = Math.max(0, Math.min(100, Math.round(Number(parsed.confidence) || 0)));
-  if (!Array.isArray(parsed.agents) || parsed.agents.length === 0) throw new Error("no_agents");
+  const agents = parsed.agents.slice(0, 4).map((a: any) => ({
+    id: String(a.id ?? ""),
+    name: String(a.name ?? ""),
+    role: String(a.role ?? ""),
+    status: (["pass", "flag", "fail"].includes(a.status) ? a.status : "flag") as AgentStatus,
+    summary: String(a.summary ?? ""),
+    findings: Array.isArray(a.findings) ? a.findings.map(String).slice(0, 5) : [],
+  })) as AgentReport[];
+
+  // Fail closed: the verification contract requires all four named agents. A partial
+  // audit must NOT be presented as verified — fall back to a curated scenario instead.
+  const ids = new Set(agents.map((a) => a.id));
+  const hasAllAgents = REQUIRED_AGENT_IDS.every((id) => ids.has(id));
+  if (agents.length < 4 || !hasAllAgents) throw new Error("incomplete_agents");
 
   return {
-    source: "ai",
-    question,
-    jurisdiction: jurisdiction || "United States (general)",
-    draftThesis: String(parsed.draftThesis ?? ""),
+    draftThesis: String(parsed.draftThesis ?? draft.draftThesis ?? ""),
     verifiedAnswer: String(parsed.verifiedAnswer ?? ""),
-    confidence,
-    confidenceLabel: confidenceLabel(confidence),
-    agents: parsed.agents.slice(0, 4).map((a: any) => ({
-      id: String(a.id ?? ""),
-      name: String(a.name ?? ""),
-      role: String(a.role ?? ""),
-      status: (["pass", "flag", "fail"].includes(a.status) ? a.status : "flag") as AgentStatus,
-      summary: String(a.summary ?? ""),
-      findings: Array.isArray(a.findings) ? a.findings.map(String).slice(0, 5) : [],
-    })),
-    citations: Array.isArray(parsed.citations)
-      ? parsed.citations.map((c: any) => ({
-          authority: String(c.authority ?? ""),
-          type: String(c.type ?? ""),
-          treatment: String(c.treatment ?? ""),
-          pinpoint: String(c.pinpoint ?? ""),
-        }))
-      : [],
+    confidence: Math.max(0, Math.min(100, Math.round(Number(parsed.confidence) || 0))),
+    agents,
+    citations: (Array.isArray(parsed.citations) ? parsed.citations : []).map((c: any) => ({
+      authority: String(c.authority ?? ""),
+      type: String(c.type ?? ""),
+      treatment: String(c.treatment ?? ""),
+      pinpoint: String(c.pinpoint ?? ""),
+    })) as Citation[],
     caveats: Array.isArray(parsed.caveats) ? parsed.caveats.map(String) : [],
     provenance: Array.isArray(parsed.provenance) ? parsed.provenance.map(String) : [],
   };
+}
+
+// Two independent passes → deterministic reconciliation.
+async function runGemini(question: string, jurisdiction: string): Promise<VerificationResult> {
+  const draft = await runDraft(question, jurisdiction);
+  const verified = await runVerify(question, jurisdiction, draft);
+  return finalize(
+    {
+      draftThesis: verified.draftThesis || draft.draftThesis,
+      verifiedAnswer: verified.verifiedAnswer,
+      confidence: verified.confidence,
+      agents: verified.agents,
+      citations: verified.citations,
+      caveats: verified.caveats,
+      provenance: verified.provenance,
+    },
+    {
+      source: "ai",
+      question,
+      jurisdiction,
+      passes: [
+        "Pass 1 — independent drafting model (gemini-2.5-flash, unchecked)",
+        "Pass 2 — independent verification model (gemini-2.5-flash, 4-agent audit)",
+        "Pass 3 — deterministic reconciliation layer (rule-based confidence + verdict)",
+      ],
+    },
+  );
 }
 
 // ── Routes ─────────────────────────────────────────────────────────────────────
@@ -442,15 +617,21 @@ router.post("/legal-verify", requireClerkAuth, async (req, res) => {
     const result = await runGemini(question, jurisdiction);
     return res.json(result);
   } catch (err: any) {
-    // HYBRID fallback — never break the demo.
+    // HYBRID fallback — never break the demo. Curated answers run through the same
+    // deterministic reconciliation layer so the verdict + provenance stay consistent.
     console.warn("[legal-verify] Gemini path failed, using curated fallback:", err?.message ?? err);
     const curated = pickCurated(question);
-    return res.json({
-      source: "curated",
-      question,
-      jurisdiction: jurisdiction || "United States (general)",
-      ...curated,
-    } satisfies VerificationResult);
+    return res.json(
+      finalize(curated, {
+        source: "curated",
+        question,
+        jurisdiction,
+        passes: [
+          "Curated verification scenario (live model unavailable)",
+          "Deterministic reconciliation layer (rule-based confidence + verdict)",
+        ],
+      }),
+    );
   }
 });
 
