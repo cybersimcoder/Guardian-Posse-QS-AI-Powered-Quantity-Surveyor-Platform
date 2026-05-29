@@ -23,6 +23,13 @@ export default function Footer() {
           </nav>
         </div>
 
+        <p className="text-sm text-muted-foreground font-medium text-center md:text-left" data-testid="text-partnership">
+          <span className="text-foreground">Kojie.Works</span>
+          <span className="mx-1.5 text-primary">&times;</span>
+          <span className="text-foreground">Energration</span>
+          <span className="ml-2 text-muted-foreground font-light">&middot; A partnership</span>
+        </p>
+
         <p className="text-sm text-muted-foreground font-light text-center md:text-left">
           A product in the Verified AI Systems family. &copy; {new Date().getFullYear()} Guardian Posse, LLC &middot; <a href="/" className="hover:text-foreground underline decoration-muted-foreground/30 underline-offset-4 transition-colors" data-testid="link-kojie-works">kojie.works</a>
           <br className="hidden md:block" />
