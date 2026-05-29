@@ -76,12 +76,109 @@ export default function MathVerification() {
     { label: "Verified Out", sub: "Value ± σ + κ + sha256(payload+parents)",   color: blue,    icon: "✓" },
   ];
 
+  type WorkedAgent = { name: string; value: number; cite: string; delta: number; ok: boolean };
+  type Worked = {
+    domain: string;
+    title: string;
+    meta: string;
+    decimals: number;
+    domainFormula: string | null;
+    agents: WorkedAgent[];
+    consensus: { value: number; sigma: number; citation: string; cv: string };
+    passLine: React.ReactNode;
+    note: React.ReactNode;
+  };
+
+  const worked: Worked[] = [
+    {
+      domain: "Nuclear Decommissioning",
+      title: "DCGL for C-14 — surface activity, dpm/100cm²",
+      meta: "query #q-7f41a3 · projectId pj-marssim-04 · ts 2026-05-06T14:22:08Z",
+      decimals: 0,
+      domainFormula: null,
+      agents,
+      consensus: { value: consensus, sigma: stdDev, citation: "10 CFR 20.1402 (∩ all citations)", cv },
+      passLine: (
+        <>CV = 0.212% &lt; 1.0% ✓ &nbsp; max |Mᵢ| = 0.95 &lt; 3.5 ✓ &nbsp; κ = 1.00 (perfect agreement on equivalence class) ✓ &nbsp; quorum q = 4 ≥ 3 ✓ &nbsp; <span style={{ color: primary, fontWeight: 700 }}>VERIFIED.</span></>
+      ),
+      note: (
+        <>Citation equivalence class <span style={{ color: mutedHi }}>EC-DCGL-C14</span> = { "{" } 10 CFR 20.1402, NUREG-1757 Vol 2 §4.4.1, NUREG-1575 Rev 1 §6.7.1 { "}" } — release-criterion + implementation guidance for the same regulated quantity. All 4 agents map into EC-DCGL-C14, so categorical raters agree → κ = 1.00. Statistics derived from sample SD on n=4 (σ = √(Σ(xᵢ−μ)²/(n−1)) = √(338/3) = 10.6); MAD = 8.5.</>
+      ),
+    },
+    {
+      domain: "Water & Desalination",
+      title: "Specific Energy — SWRO 35 g/L · 45% recovery · isobaric PX",
+      meta: "query #q-d9e2b5 · projectId pj-rodesal-01 · ts 2026-05-29T09:14:02Z",
+      decimals: 2,
+      domainFormula: "π = 0.00279·TDS(g/L)·T(K)     SEC = (Q_f·P_f − Q_c·P_c·η_erd) / (η_pump·Q_p)",
+      agents: [
+        { name: "Agent A — GPT-4o",        value: 2.43, cite: "Voutchkov 2018 §7.4",      delta: -1.22, ok: true },
+        { name: "Agent B — Claude Sonnet", value: 2.45, cite: "FilmTec 609-00071",        delta:  1.22, ok: true },
+        { name: "Agent C — Gemini 2.5",    value: 2.44, cite: "Stover 2007 (ERD)",         delta:  0.00, ok: true },
+        { name: "Agent D — Grok-2",        value: 2.44, cite: "AWWA M46 (2007)",           delta:  0.00, ok: true },
+      ],
+      consensus: { value: 2.44, sigma: 0.008, citation: "EC-SEC-SWRO (∩ all citations)", cv: "0.33" },
+      passLine: (
+        <>CV = 0.33% &lt; 1.0% ✓ &nbsp; max |Mᵢ| = 1.35 &lt; 3.5 ✓ &nbsp; κ = 1.00 (perfect agreement on equivalence class) ✓ &nbsp; quorum q = 4 ≥ 3 ✓ &nbsp; <span style={{ color: primary, fontWeight: 700 }}>VERIFIED.</span></>
+      ),
+      note: (
+        <>Citation equivalence class <span style={{ color: mutedHi }}>EC-SEC-SWRO</span> = { "{" } Voutchkov 2018 (Desalination Engineering), DuPont FilmTec Technical Manual 609-00071, Stover 2007 (isobaric ERD), AWWA M46 { "}" } — all four resolve the same regulated quantity: kWh/m³ permeate for seawater RO with energy recovery. Feed chain: π_feed 28.6 bar, π_conc 52.0 bar, π_avg 40.3 bar + NDP 25 → P_f 65.3 bar; PX recovers Q_c·(P_f−3)·η_erd = 847 kW of 1,681 kW hydraulic; net 1,017 kW_e ÷ 416.7 m³/h permeate = 2.44 kWh/m³. σ = √(Σ(xᵢ−μ)²/(n−1)) = 0.008.</>
+      ),
+    },
+  ];
+
+  const renderWorked = (ex: Worked) => (
+    <div key={ex.title} style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 16, padding: 24, marginBottom: 20 }}>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
+        <div>
+          <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.16em", margin: "0 0 4px" }}>Worked Example · {ex.domain}</p>
+          <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, fontWeight: 700, margin: 0 }}>{ex.title}</h2>
+        </div>
+        <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: muted }}>{ex.meta}</div>
+      </div>
+
+      {ex.domainFormula && (
+        <div style={{ padding: "10px 12px", background: card, border: `1px solid ${borderHi}`, borderRadius: 8, fontFamily: "'JetBrains Mono', monospace", fontSize: 13, color: fg, lineHeight: 1.7, marginBottom: 12, overflowX: "auto", whiteSpace: "nowrap" }}>
+          {ex.domainFormula}
+        </div>
+      )}
+
+      <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr 1.6fr 1fr 0.8fr", padding: "10px 14px", background: "rgba(255,255,255,0.025)", border: `1px solid ${border}`, borderRadius: 10, fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 0 }}>
+        <span>Agent</span><span style={{ textAlign: "right" }}>xᵢ</span><span>Citation</span><span style={{ textAlign: "right" }}>(xᵢ−μ)/σ</span><span style={{ textAlign: "center" }}>Kept?</span>
+      </div>
+      {ex.agents.map(a => (
+        <div key={a.name} style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr 1.6fr 1fr 0.8fr", padding: "12px 14px", borderLeft: `1px solid ${border}`, borderRight: `1px solid ${border}`, borderBottom: `1px solid ${border}`, fontSize: 13, alignItems: "center", background: card }}>
+          <span style={{ color: fg, fontWeight: 600 }}>{a.name}</span>
+          <span style={{ color: primary, fontFamily: "'JetBrains Mono', monospace", textAlign: "right", fontWeight: 700 }}>{a.value.toLocaleString(undefined, { minimumFractionDigits: ex.decimals, maximumFractionDigits: ex.decimals })}</span>
+          <span style={{ color: mutedHi, fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>{a.cite}</span>
+          <span style={{ fontFamily: "'JetBrains Mono', monospace", textAlign: "right", color: Math.abs(a.delta) > 2 ? red : muted }}>{a.delta.toFixed(2)}σ</span>
+          <span style={{ textAlign: "center", color: a.ok ? primary : red, fontWeight: 700 }}>{a.ok ? "✓" : "✗"}</span>
+        </div>
+      ))}
+
+      <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr 1.6fr 1fr 0.8fr", padding: "14px 14px", border: `1px solid ${primaryBorder}`, background: primaryDim, borderRadius: "0 0 10px 10px", marginTop: -1, fontSize: 13, alignItems: "center" }}>
+        <span style={{ color: primary, fontWeight: 700, fontFamily: "'Cormorant Garamond', serif", fontSize: 16 }}>μ ± σ  →  Consensus</span>
+        <span style={{ color: primary, fontFamily: "'JetBrains Mono', monospace", textAlign: "right", fontWeight: 700, fontSize: 16 }}>{ex.consensus.value.toLocaleString(undefined, { minimumFractionDigits: ex.decimals, maximumFractionDigits: ex.decimals })} ± {ex.consensus.sigma}</span>
+        <span style={{ color: primary, fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>{ex.consensus.citation}</span>
+        <span style={{ color: primary, fontFamily: "'JetBrains Mono', monospace", textAlign: "right" }}>CV = {ex.consensus.cv}%</span>
+        <span style={{ textAlign: "center", color: primary, fontWeight: 700 }}>4/4</span>
+      </div>
+
+      <p style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: muted, marginTop: 12, marginBottom: 6, letterSpacing: "0.02em" }}>
+        {ex.passLine}
+      </p>
+      <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: "rgba(255,255,255,0.72)", marginTop: 0, marginBottom: 0, letterSpacing: "0.02em", lineHeight: 1.6 }}>
+        {ex.note}
+      </p>
+    </div>
+  );
+
   return (
     <>
       <SiteMeta
         title="Math Verification Layer — How Verified AI Systems Eliminates Hallucinations | Kojie"
-        description="The statistical math behind multi-agent verification: weighted consensus, modified Z-score outlier rejection, Fleiss' kappa citation agreement, supermajority quorum, and crypto-signed audit chain. The proof layer behind every Kojie calculator."
-        keywords="multi-agent verification, AI hallucination prevention, modified Z-score, Fleiss kappa, statistical consensus, AI audit trail, sha256 audit chain, NUREG-1757, 10 CFR 20.1402, regulatory AI verification"
+        description="The statistical math behind multi-agent verification: weighted consensus, modified Z-score outlier rejection, Fleiss' kappa citation agreement, supermajority quorum, and crypto-signed audit chain. Worked across domains — nuclear DCGL and RO desalination specific energy. The proof layer behind every Kojie calculator."
+        keywords="multi-agent verification, AI hallucination prevention, modified Z-score, Fleiss kappa, statistical consensus, AI audit trail, sha256 audit chain, NUREG-1757, 10 CFR 20.1402, RO desalination specific energy, FilmTec, Voutchkov, regulatory AI verification"
         path="/math-verification"
         jsonLd={[
           {
@@ -146,47 +243,14 @@ export default function MathVerification() {
             ))}
           </div>
 
-          {/* Worked example */}
-          <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 16, padding: 24, marginBottom: 36 }}>
-            <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
-              <div>
-                <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.16em", margin: "0 0 4px" }}>Worked Example</p>
-                <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, fontWeight: 700, margin: 0 }}>DCGL for C-14 — surface activity, dpm/100cm²</h2>
-              </div>
-              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: muted }}>
-                query #q-7f41a3 · projectId pj-marssim-04 · ts 2026-05-06T14:22:08Z
-              </div>
-            </div>
-
-            {/* Agents table header */}
-            <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr 1.6fr 1fr 0.8fr", padding: "10px 14px", background: "rgba(255,255,255,0.025)", border: `1px solid ${border}`, borderRadius: 10, fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 0 }}>
-              <span>Agent</span><span style={{ textAlign: "right" }}>xᵢ</span><span>Citation</span><span style={{ textAlign: "right" }}>(xᵢ−μ)/σ</span><span style={{ textAlign: "center" }}>Kept?</span>
-            </div>
-            {agents.map(a => (
-              <div key={a.name} style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr 1.6fr 1fr 0.8fr", padding: "12px 14px", borderLeft: `1px solid ${border}`, borderRight: `1px solid ${border}`, borderBottom: `1px solid ${border}`, fontSize: 13, alignItems: "center", background: card }}>
-                <span style={{ color: fg, fontWeight: 600 }}>{a.name}</span>
-                <span style={{ color: primary, fontFamily: "'JetBrains Mono', monospace", textAlign: "right", fontWeight: 700 }}>{a.value.toLocaleString()}</span>
-                <span style={{ color: mutedHi, fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>{a.cite}</span>
-                <span style={{ fontFamily: "'JetBrains Mono', monospace", textAlign: "right", color: Math.abs(a.delta) > 2 ? red : muted }}>{a.delta.toFixed(2)}σ</span>
-                <span style={{ textAlign: "center", color: a.ok ? primary : red, fontWeight: 700 }}>{a.ok ? "✓" : "✗"}</span>
-              </div>
-            ))}
-
-            {/* Consensus row */}
-            <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr 1.6fr 1fr 0.8fr", padding: "14px 14px", border: `1px solid ${primaryBorder}`, background: primaryDim, borderRadius: "0 0 10px 10px", marginTop: -1, fontSize: 13, alignItems: "center" }}>
-              <span style={{ color: primary, fontWeight: 700, fontFamily: "'Cormorant Garamond', serif", fontSize: 16 }}>μ ± σ  →  Consensus</span>
-              <span style={{ color: primary, fontFamily: "'JetBrains Mono', monospace", textAlign: "right", fontWeight: 700, fontSize: 16 }}>{consensus.toLocaleString()} ± {stdDev}</span>
-              <span style={{ color: primary, fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>10 CFR 20.1402 (∩ all citations)</span>
-              <span style={{ color: primary, fontFamily: "'JetBrains Mono', monospace", textAlign: "right" }}>CV = {cv}%</span>
-              <span style={{ textAlign: "center", color: primary, fontWeight: 700 }}>4/4</span>
-            </div>
-
-            <p style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: muted, marginTop: 12, marginBottom: 6, letterSpacing: "0.02em" }}>
-              CV = 0.212% &lt; 1.0% ✓ &nbsp; max |Mᵢ| = 0.95 &lt; 3.5 ✓ &nbsp; κ = 1.00 (perfect agreement on equivalence class) ✓ &nbsp; quorum q = 4 ≥ 3 ✓ &nbsp; <span style={{ color: primary, fontWeight: 700 }}>VERIFIED.</span>
-            </p>
-            <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: "rgba(255,255,255,0.72)", marginTop: 0, marginBottom: 0, letterSpacing: "0.02em", lineHeight: 1.6 }}>
-              Citation equivalence class <span style={{ color: mutedHi }}>EC-DCGL-C14</span> = { "{" } 10 CFR 20.1402, NUREG-1757 Vol 2 §4.4.1, NUREG-1575 Rev 1 §6.7.1 { "}" } — release-criterion + implementation guidance for the same regulated quantity. All 4 agents map into EC-DCGL-C14, so categorical raters agree → κ = 1.00. Statistics derived from sample SD on n=4 (σ = √(Σ(xᵢ−μ)²/(n−1)) = √(338/3) = 10.6); MAD = 8.5.
-            </p>
+          {/* Worked examples — one per regulated domain */}
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
+            <div style={{ height: 1, flex: 1, background: border }} />
+            <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>Worked examples · same gates, every domain</p>
+            <div style={{ height: 1, flex: 1, background: border }} />
+          </div>
+          <div style={{ marginBottom: 36 }}>
+            {worked.map(renderWorked)}
           </div>
 
           {/* The four tests */}
@@ -292,7 +356,7 @@ export default function MathVerification() {
           {/* Authority footer */}
           <div style={{ textAlign: "center", paddingTop: 24, borderTop: `1px solid ${border}` }}>
             <p style={{ fontSize: 12.5, color: "rgba(255,255,255,0.78)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
-              VERIFIED AI SYSTEMS · Math Layer v1.0 · Iglewicz &amp; Hoaglin (1993) · Fleiss (1971) · Landis &amp; Koch (1977) · Guardian Posse, LLC
+              VERIFIED AI SYSTEMS · Math Layer v1.0 · Iglewicz &amp; Hoaglin (1993) · Fleiss (1971) · Landis &amp; Koch (1977) · FilmTec 609-00071 · Voutchkov (2018) · Guardian Posse, LLC
             </p>
           </div>
         </div>
