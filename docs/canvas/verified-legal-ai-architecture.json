@@ -1,0 +1,35 @@
+{
+  "name": "Verified Legal AI — Reference Architecture",
+  "description": "Saved canvas snapshot. Re-import the `shapes` array onto the canvas via applyCanvasActions (one `create` action per shape, passing each object's fields plus its `id`). Shapes are positioned in the canvas band starting around y=5500.",
+  "savedAt": "2026-05-29",
+  "origin": { "x": 0, "y": 5500 },
+  "shapes": [
+    { "id": "law-title", "type": "text", "x": 0, "y": 5500, "w": 2600, "h": 100, "color": "black", "text": "Verified Legal AI — Reference Architecture" },
+    { "id": "law-sub", "type": "text", "x": 0, "y": 5610, "w": 2700, "h": 100, "color": "grey", "text": "Chain of custody for legal reasoning: every claim traced to primary authority, every citation independently verified before it reaches the user." },
+
+    { "id": "law-corpus", "type": "geo", "geo": "rectangle", "x": 720, "y": 5760, "w": 1180, "h": 150, "color": "blue", "fill": "semi", "text": "PRIMARY AUTHORITY CORPUS\nStatutes · Case law · Regulations · Secondary sources\n(vector + full-text index)" },
+    { "id": "law-a-corpus", "type": "geo", "geo": "arrow-down", "x": 1150, "y": 5915, "w": 64, "h": 60, "color": "grey", "fill": "solid" },
+
+    { "id": "law-p1", "type": "geo", "geo": "rectangle", "x": 0, "y": 5980, "w": 520, "h": 200, "color": "light-blue", "fill": "semi", "text": "1 · LEGAL QUERY\nQuestion + jurisdiction + matter context" },
+    { "id": "law-p2", "type": "geo", "geo": "rectangle", "x": 640, "y": 5980, "w": 520, "h": 200, "color": "violet", "fill": "semi", "text": "2 · FRONTIER LLM ORCHESTRATOR\nDecomposes the issue, plans sub-questions, routes retrieval" },
+    { "id": "law-p3", "type": "geo", "geo": "rectangle", "x": 1280, "y": 5980, "w": 520, "h": 200, "color": "violet", "fill": "semi", "text": "3 · DRAFTING AGENT\nComposes the argument; attaches candidate citations from retrieved authority" },
+    { "id": "law-p4", "type": "geo", "geo": "rectangle", "x": 1920, "y": 5980, "w": 520, "h": 200, "color": "orange", "fill": "semi", "text": "4 · VERIFICATION GATE\nNothing ships unverified — pass / flag / block" },
+    { "id": "law-p5", "type": "geo", "geo": "rectangle", "x": 2560, "y": 5980, "w": 520, "h": 200, "color": "green", "fill": "semi", "text": "5 · VERIFIED ANSWER\nReasoned answer + verified citations + confidence + provenance" },
+
+    { "id": "law-ar1", "type": "geo", "geo": "arrow-right", "x": 525, "y": 6048, "w": 110, "h": 64, "color": "grey", "fill": "solid" },
+    { "id": "law-ar2", "type": "geo", "geo": "arrow-right", "x": 1165, "y": 6048, "w": 110, "h": 64, "color": "grey", "fill": "solid" },
+    { "id": "law-ar3", "type": "geo", "geo": "arrow-right", "x": 1805, "y": 6048, "w": 110, "h": 64, "color": "grey", "fill": "solid" },
+    { "id": "law-ar4", "type": "geo", "geo": "arrow-right", "x": 2445, "y": 6048, "w": 110, "h": 64, "color": "grey", "fill": "solid" },
+
+    { "id": "law-a-down", "type": "geo", "geo": "arrow-down", "x": 2060, "y": 6190, "w": 64, "h": 210, "color": "orange", "fill": "solid" },
+    { "id": "law-a-up", "type": "geo", "geo": "arrow-down", "x": 2300, "y": 6190, "w": 64, "h": 210, "color": "green", "fill": "solid" },
+
+    { "id": "law-vhdr", "type": "text", "x": 640, "y": 6330, "w": 1900, "h": 100, "color": "black", "text": "VERIFICATION SUBSYSTEM — multi-agent, adversarial" },
+    { "id": "law-v1", "type": "geo", "geo": "rectangle", "x": 640, "y": 6410, "w": 440, "h": 220, "color": "red", "fill": "semi", "text": "CITATION-VERIFIER AGENT\nResolves every cite to a real source; confirms it actually supports the proposition. Kills hallucinated or misquoted authority." },
+    { "id": "law-v2", "type": "geo", "geo": "rectangle", "x": 1120, "y": 6410, "w": 440, "h": 220, "color": "red", "fill": "semi", "text": "CITATOR / GOOD-LAW CHECK\nFlags overruled, reversed, or superseded authority before it is relied on." },
+    { "id": "law-v3", "type": "geo", "geo": "rectangle", "x": 1600, "y": 6410, "w": 440, "h": 220, "color": "red", "fill": "semi", "text": "ADVERSARIAL REVIEWER\nRed-teams the reasoning: jurisdiction fit, holding vs dicta, missing counter-authority." },
+    { "id": "law-v4", "type": "geo", "geo": "rectangle", "x": 2080, "y": 6410, "w": 440, "h": 220, "color": "orange", "fill": "semi", "text": "PROVENANCE & CONFIDENCE\nScores certainty, attaches source trail, escalates low-confidence to a human." },
+
+    { "id": "law-callout", "type": "note", "x": 2600, "y": 6410, "w": 220, "h": 220, "color": "yellow", "text": "WHY THIS WORKS — same pattern as the nuclear-decommissioning math-verification layer in Kojie Tools: an independent agent must re-derive and approve before any output ships. Here, legal citations are the 'calculations' being independently checked." }
+  ]
+}
