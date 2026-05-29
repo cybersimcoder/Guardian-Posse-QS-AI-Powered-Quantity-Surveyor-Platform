@@ -1,0 +1,442 @@
+// ─── Verified Legal AI — two-pass verification engine ────────────────────────
+//
+// The core thesis: an answer is never trusted on a single model pass.
+//   Pass 1 — an independent, unchecked drafting model proposes an answer.
+//   Pass 2 — an independent verification model runs four agents against it.
+//   Pass 3 — a DETERMINISTIC reconciliation layer (legalVerifyContract) caps
+//            confidence, calibrates it, and derives the final verdict.
+//
+// This module owns the live-model machinery (prompts, schemas, Gemini calls,
+// retrieval grounding) and emits BOTH the user-facing VerificationResult and a
+// RunManifest — everything the ledger needs to persist + replay the run. It is
+// deliberately separate from the HTTP route so the replay endpoint and the eval
+// harness can call runGemini() directly.
+
+import { randomUUID } from "node:crypto";
+import { getGemini } from "../lib/geminiClient.js";
+import { retrieveCorpus, type RetrievedPassage } from "./legalCorpus.js";
+import { calibrateConfidence } from "./legalVerifyCalibration.js";
+import { sha256, canonicalJson } from "./legalVerifyLedger.js";
+import {
+  ENGINE_VERSION,
+  MODEL_ID,
+  DRAFT_PROMPT_VERSION,
+  VERIFY_PROMPT_VERSION,
+  DRAFT_TEMPERATURE,
+  VERIFY_TEMPERATURE,
+  REQUIRED_AGENT_IDS,
+  applyConfidenceCaps,
+  finalize,
+  type AgentReport,
+  type AgentStatus,
+  type Citation,
+  type DraftResult,
+  type Grounding,
+  type VerificationResult,
+} from "./legalVerifyContract.js";
+
+// What the ledger stores. Carries the full reproduction manifest plus the raw
+// pass-1/pass-2 JSON and the reconciled output summary.
+export interface RunManifest {
+  runId: string;
+  source: "ai" | "curated";
+  question: string;
+  jurisdiction: string;
+  inputHash: string;
+  engineVersion: string;
+  modelId: string;
+  draftPromptVersion: string;
+  verifyPromptVersion: string;
+  draftTemperature: number | null;
+  verifyTemperature: number | null;
+  retrievedPassages: { docId: number; sectionRef: string; rank: number }[];
+  groundingHash: string | null;
+  passageCount: number;
+  rawDraft: unknown;
+  rawVerify: unknown;
+  verdict: string;
+  rawConfidence: number;
+  confidence: number;
+  calibrationApplied: string;
+  citationCount: number;
+  groundedCitationCount: number;
+  // Normalized authority identifiers of the grounded citations (sorted, unique)
+  // — the stable replay contract: the SET must match, not just the count.
+  groundedCitations: string[];
+  outputHash: string;
+  latencyMs: number;
+}
+
+export interface EngineRun {
+  result: VerificationResult;
+  manifest: RunManifest;
+}
+
+// ── Input hash: replay identity ───────────────────────────────────────────────
+// Two runs with the same input hash asked the same question under the same
+// pinned config. (Grounding can still differ if the corpus changed — that is
+// captured separately by groundingHash.)
+export function computeInputHash(question: string, jurisdiction: string): string {
+  return sha256(
+    canonicalJson({
+      question: question.trim(),
+      jurisdiction: (jurisdiction || "").trim(),
+      engineVersion: ENGINE_VERSION,
+      modelId: MODEL_ID,
+      draftPromptVersion: DRAFT_PROMPT_VERSION,
+      verifyPromptVersion: VERIFY_PROMPT_VERSION,
+      draftTemperature: DRAFT_TEMPERATURE,
+      verifyTemperature: VERIFY_TEMPERATURE,
+    }),
+  );
+}
+
+// ── Pass 1: independent drafting model ──────────────────────────────────────────
+const DRAFT_SYSTEM = `You are a fast, confident single-pass legal drafting model with NO verification step. Answer the question directly the way an unchecked LLM would: state a thesis and list the authorities you would cite. Do NOT hedge, do NOT self-critique, do NOT verify whether your citations are real or still good law. This draft will be independently audited by a separate system. Respond ONLY with JSON.`;
+
+function buildDraftPrompt(question: string, jurisdiction: string): string {
+  return `Legal question: ${JSON.stringify(question)}
+Jurisdiction context: ${JSON.stringify(jurisdiction || "United States (general)")}
+
+Give: "draftThesis" (1-2 sentence confident answer), "naiveAnswer" (2-4 sentences), and "candidateCitations" (authorities you'd cite, each with authority + type + the proposition you think it supports). Do not verify anything.`;
+}
+
+const DRAFT_SCHEMA = {
+  type: "object",
+  properties: {
+    draftThesis: { type: "string" },
+    naiveAnswer: { type: "string" },
+    candidateCitations: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          authority: { type: "string" },
+          type: { type: "string" },
+          proposition: { type: "string" },
+        },
+        required: ["authority", "type", "proposition"],
+      },
+    },
+  },
+  required: ["draftThesis", "naiveAnswer", "candidateCitations"],
+};
+
+async function runDraft(question: string, jurisdiction: string): Promise<DraftResult> {
+  const resp = await Promise.race([
+    getGemini().models.generateContent({
+      model: MODEL_ID,
+      contents: [{ role: "user", parts: [{ text: buildDraftPrompt(question, jurisdiction) }] }],
+      config: {
+        systemInstruction: DRAFT_SYSTEM,
+        responseMimeType: "application/json",
+        responseSchema: DRAFT_SCHEMA as any,
+        maxOutputTokens: 1536,
+        temperature: DRAFT_TEMPERATURE,
+      },
+    }),
+    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("draft_timeout")), 11_000)),
+  ]);
+
+  const text = (resp as any).text;
+  if (!text) throw new Error("empty_draft_response");
+  const parsed = JSON.parse(text);
+  return {
+    draftThesis: String(parsed.draftThesis ?? ""),
+    naiveAnswer: String(parsed.naiveAnswer ?? ""),
+    candidateCitations: Array.isArray(parsed.candidateCitations)
+      ? parsed.candidateCitations.slice(0, 8).map((c: any) => ({
+          authority: String(c.authority ?? ""),
+          type: String(c.type ?? ""),
+          proposition: String(c.proposition ?? ""),
+        }))
+      : [],
+  };
+}
+
+// ── Pass 2: independent verification model ───────────────────────────────────────
+const VERIFY_SYSTEM = `You are the verification engine behind Verified Legal AI, a product of Guardian Posse, LLC. A SEPARATE, unchecked drafting model has produced a draft answer and a list of candidate citations. Treat that draft as an untrusted claim to be audited — NOT as truth.
+
+Run FOUR independent verification agents against the draft:
+1. "Citation Verifier" — does each candidate authority actually exist and stand for the proposition the draft claims? Reject fabricated or misread authority (status "fail" if the core claim rests on unsupported citation).
+2. "Good-Law Citator" — is each surviving authority still good law (not overruled, reversed, vacated, superseded, repealed)? Use treatment language like "Good law", "Set aside / inoperative", "Overruled in part".
+3. "Adversarial Reviewer" — argue the opposing side: missing exceptions, overreach, jurisdictional dependence, contrary authority.
+4. "Provenance & Confidence" — assemble the audit trail and propose a confidence 0-100; prefer ABSTENTION over a confident guess when verified support is thin.
+
+Then write the corrected "verifiedAnswer" (2-5 sentences) that survives all four checks. Output ONLY authorities you are genuinely confident exist; if unsure, drop the citation rather than inventing a treatment. You are a verification methodology demo, NOT a licensed attorney; this is NOT legal advice. Respond ONLY with JSON.`;
+
+function buildGroundingBlock(passages: RetrievedPassage[]): string {
+  if (passages.length === 0) return "";
+  const excerpts = passages
+    .map((p, i) => {
+      const head = [p.citation || p.title, p.sectionRef && `(${p.sectionRef})`, p.jurisdiction && `[${p.jurisdiction}]`, `good-law: ${p.goodLawStatus}`]
+        .filter(Boolean)
+        .join(" ");
+      const body = p.body.length > 1200 ? p.body.slice(0, 1200) + "…" : p.body;
+      return `[[${i + 1}]] ${head}\n${body}`;
+    })
+    .join("\n\n");
+  return `
+
+AUTHORITATIVE KNOWLEDGEBASE EXCERPTS (retrieved from the firm's verified corpus — treat these as the ground truth for whether a cited authority EXISTS and what it SAYS; do NOT trust authorities that contradict or are absent from these excerpts unless they are universally known):
+${excerpts}
+
+When an authority you would cite is supported by a knowledgebase excerpt above, ground your "citations" in it — match its citation text and pinpoint to the excerpt, and reflect its stated good-law status. Prefer grounded authorities; if the draft cites something neither in these excerpts nor universally established, flag it.`;
+}
+
+function buildVerifyPrompt(question: string, jurisdiction: string, draft: DraftResult, passages: RetrievedPassage[] = []): string {
+  return `Legal question: ${JSON.stringify(question)}
+Jurisdiction context: ${JSON.stringify(jurisdiction || "United States (general)")}
+
+UNTRUSTED DRAFT TO AUDIT:
+${JSON.stringify(
+  { draftThesis: draft.draftThesis, naiveAnswer: draft.naiveAnswer, candidateCitations: draft.candidateCitations },
+  null,
+  2,
+)}${buildGroundingBlock(passages)}
+
+Audit this draft. Echo back the "draftThesis" you were given (verbatim). Run ALL FOUR agents — use exactly these "id" values, in this order: "citation" (Citation Verifier), "good-law" (Good-Law Citator), "adversarial" (Adversarial Reviewer), "provenance" (Provenance & Confidence). Each agent: id, name, role, status "pass"|"flag"|"fail", one-sentence summary, 2-4 concrete findings. Then produce the corrected "verifiedAnswer", an integer "confidence" 0-100, verified "citations" (authority, type, treatment, pinpoint), "caveats", and an ordered "provenance" trail of 4-6 steps describing how the draft was interrogated and corrected.`;
+}
+
+const VERIFY_SCHEMA = {
+  type: "object",
+  properties: {
+    draftThesis: { type: "string" },
+    verifiedAnswer: { type: "string" },
+    confidence: { type: "integer" },
+    agents: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          name: { type: "string" },
+          role: { type: "string" },
+          status: { type: "string", enum: ["pass", "flag", "fail"] },
+          summary: { type: "string" },
+          findings: { type: "array", items: { type: "string" } },
+        },
+        required: ["id", "name", "role", "status", "summary", "findings"],
+      },
+    },
+    citations: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          authority: { type: "string" },
+          type: { type: "string" },
+          treatment: { type: "string" },
+          pinpoint: { type: "string" },
+        },
+        required: ["authority", "type", "treatment", "pinpoint"],
+      },
+    },
+    caveats: { type: "array", items: { type: "string" } },
+    provenance: { type: "array", items: { type: "string" } },
+  },
+  required: ["draftThesis", "verifiedAnswer", "confidence", "agents", "citations", "caveats", "provenance"],
+};
+
+interface VerifyRaw {
+  draftThesis: string;
+  verifiedAnswer: string;
+  confidence: number;
+  agents: AgentReport[];
+  citations: Citation[];
+  caveats: string[];
+  provenance: string[];
+}
+
+async function runVerify(question: string, jurisdiction: string, draft: DraftResult, passages: RetrievedPassage[] = []): Promise<VerifyRaw> {
+  const resp = await Promise.race([
+    getGemini().models.generateContent({
+      model: MODEL_ID,
+      contents: [{ role: "user", parts: [{ text: buildVerifyPrompt(question, jurisdiction, draft, passages) }] }],
+      config: {
+        systemInstruction: VERIFY_SYSTEM,
+        responseMimeType: "application/json",
+        responseSchema: VERIFY_SCHEMA as any,
+        maxOutputTokens: 8192,
+        temperature: VERIFY_TEMPERATURE,
+      },
+    }),
+    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("verify_timeout")), 17_000)),
+  ]);
+
+  const text = (resp as any).text;
+  if (!text) throw new Error("empty_verify_response");
+  const parsed = JSON.parse(text);
+  if (!Array.isArray(parsed.agents)) throw new Error("no_agents");
+
+  const agents = parsed.agents.slice(0, 4).map((a: any) => ({
+    id: String(a.id ?? ""),
+    name: String(a.name ?? ""),
+    role: String(a.role ?? ""),
+    status: (["pass", "flag", "fail"].includes(a.status) ? a.status : "flag") as AgentStatus,
+    summary: String(a.summary ?? ""),
+    findings: Array.isArray(a.findings) ? a.findings.map(String).slice(0, 5) : [],
+  })) as AgentReport[];
+
+  // Fail closed: the verification contract requires all four named agents.
+  const ids = new Set(agents.map((a) => a.id));
+  const hasAllAgents = REQUIRED_AGENT_IDS.every((id) => ids.has(id));
+  if (agents.length < 4 || !hasAllAgents) throw new Error("incomplete_agents");
+
+  return {
+    draftThesis: String(parsed.draftThesis ?? draft.draftThesis ?? ""),
+    verifiedAnswer: String(parsed.verifiedAnswer ?? ""),
+    confidence: Math.max(0, Math.min(100, Math.round(Number(parsed.confidence) || 0))),
+    agents,
+    citations: (Array.isArray(parsed.citations) ? parsed.citations : []).map((c: any) => ({
+      authority: String(c.authority ?? ""),
+      type: String(c.type ?? ""),
+      treatment: String(c.treatment ?? ""),
+      pinpoint: String(c.pinpoint ?? ""),
+    })) as Citation[],
+    caveats: Array.isArray(parsed.caveats) ? parsed.caveats.map(String) : [],
+    provenance: Array.isArray(parsed.provenance) ? parsed.provenance.map(String) : [],
+  };
+}
+
+// ── Grounding helpers ─────────────────────────────────────────────────────────
+function normalizeForMatch(s: string): string {
+  return s.toLowerCase().replace(/[^\w\s§]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function isGrounded(citation: Citation, passages: RetrievedPassage[]): boolean {
+  const cite = normalizeForMatch(citation.authority);
+  if (cite.length < 4) return false;
+  for (const p of passages) {
+    const candidates = [p.citation, p.title].filter(Boolean).map((x) => normalizeForMatch(String(x)));
+    for (const cand of candidates) {
+      if (!cand) continue;
+      if (cand.includes(cite) || cite.includes(cand)) return true;
+    }
+  }
+  return false;
+}
+
+function buildGrounding(passages: RetrievedPassage[]): Grounding {
+  return {
+    used: passages.length > 0,
+    passageCount: passages.length,
+    passages: passages.map((p) => ({
+      title: p.title,
+      citation: p.citation,
+      jurisdiction: p.jurisdiction,
+      authorityType: p.authorityType,
+      goodLawStatus: p.goodLawStatus,
+      sectionRef: p.sectionRef,
+      excerpt: p.body.length > 320 ? p.body.slice(0, 320) + "…" : p.body,
+    })),
+  };
+}
+
+// ── Orchestration ─────────────────────────────────────────────────────────────
+// Two independent passes → deterministic reconciliation → calibration → ledger
+// manifest. Returns the user-facing result and everything the ledger needs.
+export async function runGemini(question: string, jurisdiction: string): Promise<EngineRun> {
+  const startedAt = Date.now();
+
+  // Retrieval-grounding: never let a corpus error break verify.
+  let passages: RetrievedPassage[] = [];
+  try {
+    passages = await retrieveCorpus(question, jurisdiction, 6);
+  } catch (err: any) {
+    console.warn("[legal-verify] corpus retrieval failed, proceeding ungrounded:", err?.message ?? err);
+  }
+
+  const draft = await runDraft(question, jurisdiction);
+  const verified = await runVerify(question, jurisdiction, draft, passages);
+
+  const citations = verified.citations.map((c) => ({ ...c, grounded: isGrounded(c, passages) }));
+  const groundedCount = citations.filter((c) => c.grounded).length;
+  // Stable set identity for replay diffing: normalized, unique, sorted authority
+  // ids of the citations that actually grounded to the corpus.
+  const groundedCitations = Array.from(
+    new Set(citations.filter((c) => c.grounded).map((c) => normalizeForMatch(c.authority)).filter((s) => s.length > 0)),
+  ).sort();
+
+  const passes = [
+    "Pass 1 — independent drafting model (gemini-2.5-flash, unchecked)",
+    passages.length > 0
+      ? `Pass 2 — independent verification model (gemini-2.5-flash, 4-agent audit grounded on ${passages.length} knowledgebase excerpt${passages.length === 1 ? "" : "s"})`
+      : "Pass 2 — independent verification model (gemini-2.5-flash, 4-agent audit)",
+    "Pass 3 — deterministic reconciliation layer (rule-based confidence + verdict)",
+  ];
+
+  const provenance = [...verified.provenance];
+  if (passages.length > 0) {
+    provenance.push(
+      `Knowledgebase grounding: retrieved ${passages.length} authoritative excerpt${passages.length === 1 ? "" : "s"} from the verified corpus; ${groundedCount} of ${citations.length} citation${citations.length === 1 ? "" : "s"} matched an uploaded authority.`,
+    );
+  }
+
+  // Deterministic reconciliation: cap the model self-report, THEN calibrate.
+  const capped = applyConfidenceCaps(verified.confidence, verified.agents, citations);
+  const calib = calibrateConfidence(capped);
+
+  const result = finalize(
+    {
+      draftThesis: verified.draftThesis || draft.draftThesis,
+      verifiedAnswer: verified.verifiedAnswer,
+      confidence: calib.value,
+      agents: verified.agents,
+      citations,
+      caveats: verified.caveats,
+      provenance,
+      rawConfidence: capped,
+      calibration: calib.info,
+    },
+    {
+      source: "ai",
+      question,
+      jurisdiction,
+      passes,
+      grounding: buildGrounding(passages),
+    },
+  );
+
+  const grounding = result.grounding;
+  const groundingHash = passages.length > 0 ? sha256(canonicalJson(passages.map((p) => ({ docId: p.docId, sectionRef: p.sectionRef, body: p.body })))) : null;
+  const outputHash = sha256(
+    canonicalJson({
+      verdict: result.verdict,
+      confidence: result.confidence,
+      verifiedAnswer: result.verifiedAnswer,
+      citations: result.citations.map((c) => ({ authority: c.authority, treatment: c.treatment, grounded: c.grounded })),
+      agents: result.agents.map((a) => ({ id: a.id, status: a.status })),
+    }),
+  );
+
+  const manifest: RunManifest = {
+    runId: randomUUID(),
+    source: "ai",
+    question,
+    jurisdiction,
+    inputHash: computeInputHash(question, jurisdiction),
+    engineVersion: ENGINE_VERSION,
+    modelId: MODEL_ID,
+    draftPromptVersion: DRAFT_PROMPT_VERSION,
+    verifyPromptVersion: VERIFY_PROMPT_VERSION,
+    draftTemperature: DRAFT_TEMPERATURE,
+    verifyTemperature: VERIFY_TEMPERATURE,
+    retrievedPassages: passages.map((p) => ({ docId: p.docId, sectionRef: p.sectionRef, rank: p.rank })),
+    groundingHash,
+    passageCount: grounding.passageCount,
+    rawDraft: draft,
+    rawVerify: verified,
+    verdict: result.verdict,
+    rawConfidence: result.rawConfidence,
+    confidence: result.confidence,
+    calibrationApplied: result.calibration.applied ? result.calibration.basis : `false: ${result.calibration.basis}`,
+    citationCount: result.citations.length,
+    groundedCitationCount: groundedCount,
+    groundedCitations,
+    outputHash,
+    latencyMs: Date.now() - startedAt,
+  };
+
+  return { result, manifest };
+}

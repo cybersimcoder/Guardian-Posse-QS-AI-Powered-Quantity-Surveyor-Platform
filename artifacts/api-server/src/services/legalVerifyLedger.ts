@@ -1,0 +1,121 @@
+// ─── Verified Legal AI — verification run ledger ─────────────────────────────
+//
+// Best-effort, immutable audit trail for every verification run. Writes here
+// MUST NEVER break the user response — recordRun swallows its own errors and
+// logs them. The ledger is what makes a stochastic engine measurable: it stores
+// enough (pinned config, retrieved grounding snapshot, raw pass-1/pass-2 JSON,
+// reconciled verdict, hashes) to replay a run and diff it for stability.
+
+import { createHash } from "node:crypto";
+import { db } from "@workspace/db";
+import { legalVerifyRunsTable } from "@workspace/db/schema";
+import { eq, desc } from "drizzle-orm";
+import type { RunManifest } from "./legalVerifyEngine.js";
+
+// ── Hashing helpers ───────────────────────────────────────────────────────────
+export function sha256(input: string): string {
+  return createHash("sha256").update(input, "utf8").digest("hex");
+}
+
+/** Stable JSON: sort object keys so a hash is invariant to key order. */
+export function canonicalJson(value: unknown): string {
+  return JSON.stringify(sortKeys(value));
+}
+
+function sortKeys(value: any): any {
+  if (Array.isArray(value)) return value.map(sortKeys);
+  if (value && typeof value === "object") {
+    return Object.keys(value)
+      .sort()
+      .reduce((acc: Record<string, any>, k) => {
+        acc[k] = sortKeys(value[k]);
+        return acc;
+      }, {});
+  }
+  return value;
+}
+
+// ── Write ─────────────────────────────────────────────────────────────────────
+export interface RecordRunInput {
+  manifest: RunManifest;
+  /** When this run is a replay of a stored run, the original run id. */
+  replayOf?: string | null;
+  createdBy?: string | null;
+}
+
+/**
+ * Persist a run. Returns the run id on success, null on failure. Never throws —
+ * a ledger outage must not degrade the product.
+ */
+export async function recordRun(input: RecordRunInput): Promise<string | null> {
+  const m = input.manifest;
+  try {
+    await db.insert(legalVerifyRunsTable).values({
+      runId: m.runId,
+      source: m.source,
+      replayOf: input.replayOf ?? null,
+      question: m.question,
+      jurisdiction: m.jurisdiction || null,
+      inputHash: m.inputHash,
+      engineVersion: m.engineVersion,
+      modelId: m.modelId,
+      draftPromptVersion: m.draftPromptVersion,
+      verifyPromptVersion: m.verifyPromptVersion,
+      draftTemperature: m.draftTemperature,
+      verifyTemperature: m.verifyTemperature,
+      retrievedPassages: m.retrievedPassages,
+      groundingHash: m.groundingHash,
+      passageCount: m.passageCount,
+      rawDraft: m.rawDraft ?? null,
+      rawVerify: m.rawVerify ?? null,
+      verdict: m.verdict,
+      rawConfidence: m.rawConfidence,
+      confidence: m.confidence,
+      calibrationApplied: m.calibrationApplied,
+      citationCount: m.citationCount,
+      groundedCitationCount: m.groundedCitationCount,
+      groundedCitations: m.groundedCitations,
+      outputHash: m.outputHash,
+      latencyMs: m.latencyMs,
+      createdBy: input.createdBy ?? null,
+    });
+    return m.runId;
+  } catch (err: any) {
+    console.warn("[legal-verify] ledger write failed (non-fatal):", err?.message ?? err);
+    return null;
+  }
+}
+
+// ── Read ──────────────────────────────────────────────────────────────────────
+export async function getRun(runId: string) {
+  const [row] = await db
+    .select()
+    .from(legalVerifyRunsTable)
+    .where(eq(legalVerifyRunsTable.runId, runId))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function listRuns(limit = 50) {
+  const lim = Math.max(1, Math.min(limit, 200));
+  return db
+    .select({
+      runId: legalVerifyRunsTable.runId,
+      source: legalVerifyRunsTable.source,
+      replayOf: legalVerifyRunsTable.replayOf,
+      question: legalVerifyRunsTable.question,
+      jurisdiction: legalVerifyRunsTable.jurisdiction,
+      engineVersion: legalVerifyRunsTable.engineVersion,
+      verdict: legalVerifyRunsTable.verdict,
+      confidence: legalVerifyRunsTable.confidence,
+      rawConfidence: legalVerifyRunsTable.rawConfidence,
+      calibrationApplied: legalVerifyRunsTable.calibrationApplied,
+      passageCount: legalVerifyRunsTable.passageCount,
+      groundedCitationCount: legalVerifyRunsTable.groundedCitationCount,
+      latencyMs: legalVerifyRunsTable.latencyMs,
+      createdAt: legalVerifyRunsTable.createdAt,
+    })
+    .from(legalVerifyRunsTable)
+    .orderBy(desc(legalVerifyRunsTable.createdAt))
+    .limit(lim);
+}

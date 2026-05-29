@@ -365,6 +365,44 @@ const TABLES: { name: string; ddl: string }[] = [
       order_idx   INTEGER NOT NULL
     )`,
   },
+  {
+    // Verified Legal AI — verification run ledger. Schema source-of-truth in
+    // lib/db/src/schema/legal-corpus.ts (legalVerifyRunsTable). Immutable audit
+    // record per /api/legal-verify run (and replay). Best-effort writes; a
+    // ledger failure must never break the user response.
+    name: "legal_verify_runs",
+    ddl: `CREATE TABLE IF NOT EXISTS legal_verify_runs (
+      id                    SERIAL PRIMARY KEY,
+      run_id                TEXT NOT NULL,
+      source                TEXT NOT NULL,
+      replay_of             TEXT,
+      question              TEXT NOT NULL,
+      jurisdiction          TEXT,
+      input_hash            TEXT NOT NULL,
+      engine_version        TEXT NOT NULL,
+      model_id              TEXT NOT NULL,
+      draft_prompt_version  TEXT NOT NULL,
+      verify_prompt_version TEXT NOT NULL,
+      draft_temperature     DOUBLE PRECISION,
+      verify_temperature    DOUBLE PRECISION,
+      retrieved_passages    JSONB,
+      grounding_hash        TEXT,
+      passage_count         INTEGER NOT NULL DEFAULT 0,
+      raw_draft             JSONB,
+      raw_verify            JSONB,
+      verdict               TEXT NOT NULL,
+      raw_confidence        INTEGER,
+      confidence            INTEGER NOT NULL,
+      calibration_applied   TEXT,
+      citation_count          INTEGER NOT NULL DEFAULT 0,
+      grounded_citation_count INTEGER NOT NULL DEFAULT 0,
+      grounded_citations    JSONB,
+      output_hash           TEXT NOT NULL,
+      latency_ms            INTEGER,
+      created_by            TEXT,
+      created_at            TIMESTAMP NOT NULL DEFAULT NOW()
+    )`,
+  },
 ];
 
 const INDEXES: { name: string; ddl: string }[] = [
@@ -444,6 +482,12 @@ const INDEXES: { name: string; ddl: string }[] = [
   { name: "legal_corpus_docs_slug_unique",      ddl: "CREATE UNIQUE INDEX IF NOT EXISTS legal_corpus_docs_slug_unique      ON legal_corpus_docs (slug)" },
   { name: "legal_corpus_sections_doc_order_idx",ddl: "CREATE INDEX IF NOT EXISTS legal_corpus_sections_doc_order_idx       ON legal_corpus_sections (doc_id, order_idx)" },
   { name: "legal_corpus_sections_body_tsv_gin", ddl: "CREATE INDEX IF NOT EXISTS legal_corpus_sections_body_tsv_gin        ON legal_corpus_sections USING GIN (to_tsvector('english', body))" },
+  // Verify run ledger: opaque run_id is the replay + audit key (unique), and
+  // created_at DESC backs the admin run-list view.
+  { name: "legal_verify_runs_grounded_citations_col", ddl: "ALTER TABLE legal_verify_runs ADD COLUMN IF NOT EXISTS grounded_citations JSONB" },
+  { name: "legal_verify_runs_run_id_unique", ddl: "CREATE UNIQUE INDEX IF NOT EXISTS legal_verify_runs_run_id_unique ON legal_verify_runs (run_id)" },
+  { name: "legal_verify_runs_created_idx",   ddl: "CREATE INDEX IF NOT EXISTS legal_verify_runs_created_idx        ON legal_verify_runs (created_at DESC)" },
+  { name: "legal_verify_runs_replay_of_idx", ddl: "CREATE INDEX IF NOT EXISTS legal_verify_runs_replay_of_idx      ON legal_verify_runs (replay_of) WHERE replay_of IS NOT NULL" },
   { name: "rp_glossary_doc_term_kind_unique",   ddl: "CREATE UNIQUE INDEX IF NOT EXISTS rp_glossary_doc_term_kind_unique   ON rp_glossary (doc_id, term_normalized, kind)" },
   { name: "rp_glossary_term_norm_idx",          ddl: "CREATE INDEX IF NOT EXISTS rp_glossary_term_norm_idx                 ON rp_glossary (term_normalized)" },
   // pg_trgm-backed GIN indexes are intentionally NOT created here right now.

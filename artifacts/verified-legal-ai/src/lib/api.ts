@@ -42,6 +42,37 @@ export interface Grounding {
   passages: GroundingPassage[];
 }
 
+export interface CalibrationInfo {
+  applied: boolean;
+  basis: string;
+}
+
+export interface VerdictThresholds {
+  ABSTAIN_BELOW: number;
+  CAVEAT_BELOW: number;
+}
+
+export interface RunAudit {
+  runId: string;
+  persisted: boolean;
+  engineVersion: string;
+  model: string;
+  promptVersions: { draft: string; verify: string };
+  temperatures: { draft: number | null; verify: number | null };
+  rawConfidence: number;
+  calibratedConfidence: number;
+  calibrationApplied: string;
+  inputHash: string;
+  outputHash: string;
+  groundingHash: string | null;
+  passageCount: number;
+  citationCount: number;
+  groundedCitationCount: number;
+  latencyMs: number;
+  thresholds: VerdictThresholds;
+  thresholdContract: string;
+}
+
 export interface VerificationResult {
   source: "ai" | "curated";
   question: string;
@@ -50,6 +81,8 @@ export interface VerificationResult {
   verifiedAnswer: string;
   confidence: number;
   confidenceLabel: string;
+  rawConfidence: number;
+  calibration: CalibrationInfo;
   verdict: Verdict;
   passes: string[];
   agents: AgentReport[];
@@ -57,6 +90,7 @@ export interface VerificationResult {
   caveats: string[];
   provenance: string[];
   grounding: Grounding;
+  audit?: RunAudit;
 }
 
 export interface SeedScenario {

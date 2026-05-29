@@ -15,7 +15,7 @@
 // shape. Table DDL + indexes live in api-server/src/lib/createIndexes.ts
 // (same boot-time idempotent pattern as rp_*); Drizzle here is typed access.
 
-import { pgTable, serial, integer, text, date, timestamp, index, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, serial, integer, doublePrecision, text, date, timestamp, jsonb, index, uniqueIndex } from "drizzle-orm/pg-core";
 
 // ── Source authorities ──────────────────────────────────────────────────────
 // `slug` is the stable id used for idempotent upsert and URLs (e.g.
@@ -52,4 +52,75 @@ export const legalCorpusSectionsTable = pgTable("legal_corpus_sections", {
   orderIdx:   integer("order_idx").notNull(),
 }, (t) => ({
   docOrder: index("legal_corpus_sections_doc_order_idx").on(t.docId, t.orderIdx),
+}));
+
+// ─── Verified Legal AI — verification run ledger ─────────────────────────────
+//
+// An immutable audit record written for every `/api/legal-verify` run (and
+// every replay). The verification engine's Gemini passes are stochastic, so we
+// do NOT promise bit-exact reproducibility; instead we capture everything
+// needed to (a) reconstruct exactly what was asked and how it was configured,
+// (b) re-run it under pinned config and diff the result for stability, and
+// (c) hold the engine to an explicit eval bar. This is the proof-of-pattern
+// for turning a stochastic system into a measurable, replayable one.
+//
+// Table DDL + indexes live in api-server/src/lib/createIndexes.ts (same
+// boot-time idempotent pattern as the corpus tables); Drizzle here is typed
+// access. Writes are best-effort and MUST never break the user response.
+export const legalVerifyRunsTable = pgTable("legal_verify_runs", {
+  id:                serial("id").primaryKey(),
+  // Public, opaque run id (crypto.randomUUID) used for replay + frontend audit.
+  runId:             text("run_id").notNull(),
+  // "ai" (live two-pass model) | "curated" (fallback fixture).
+  source:            text("source").notNull(),
+  // When this run is a replay of an earlier run, its run_id; else null.
+  replayOf:          text("replay_of"),
+
+  // ── Inputs ────────────────────────────────────────────────────────────────
+  question:          text("question").notNull(),
+  jurisdiction:      text("jurisdiction"),
+  // sha256 over the canonical {question, jurisdiction, config} — replay identity.
+  inputHash:         text("input_hash").notNull(),
+
+  // ── Pinned config (everything needed to reproduce the call) ────────────────
+  engineVersion:     text("engine_version").notNull(),
+  modelId:           text("model_id").notNull(),
+  draftPromptVersion:  text("draft_prompt_version").notNull(),
+  verifyPromptVersion: text("verify_prompt_version").notNull(),
+  draftTemperature:  doublePrecision("draft_temperature"),
+  verifyTemperature: doublePrecision("verify_temperature"),
+
+  // ── Retrieved grounding snapshot ───────────────────────────────────────────
+  // [{docId, sectionRef, rank}] — the exact passages injected into pass 2.
+  retrievedPassages: jsonb("retrieved_passages"),
+  // sha256 over the concatenated passage bodies — detects corpus drift on replay.
+  groundingHash:     text("grounding_hash"),
+  passageCount:      integer("passage_count").notNull().default(0),
+
+  // ── Raw model output (un-reconciled) ───────────────────────────────────────
+  rawDraft:          jsonb("raw_draft"),
+  rawVerify:         jsonb("raw_verify"),
+
+  // ── Reconciled / calibrated result ─────────────────────────────────────────
+  verdict:           text("verdict").notNull(),
+  // Model self-reported confidence after deterministic caps, before calibration.
+  rawConfidence:     integer("raw_confidence"),
+  // Final confidence surfaced to the user (calibrated when a trustworthy fit
+  // exists, else pass-through — `calibrationApplied` records which).
+  confidence:        integer("confidence").notNull(),
+  calibrationApplied: text("calibration_applied"), // "true" | "false" | basis note
+  citationCount:        integer("citation_count").notNull().default(0),
+  groundedCitationCount: integer("grounded_citation_count").notNull().default(0),
+  // Normalized identifiers of the citations actually grounded to the corpus —
+  // the stable replay contract (set, not just count, must match).
+  groundedCitations:    jsonb("grounded_citations"),
+
+  // sha256 over the canonical result (verdict, confidence, citations, …).
+  outputHash:        text("output_hash").notNull(),
+  latencyMs:         integer("latency_ms"),
+  createdBy:         text("created_by"), // Clerk user id
+  createdAt:         timestamp("created_at").defaultNow().notNull(),
+}, (t) => ({
+  runIdUnique: uniqueIndex("legal_verify_runs_run_id_unique").on(t.runId),
+  createdIdx:  index("legal_verify_runs_created_idx").on(t.createdAt),
 }));

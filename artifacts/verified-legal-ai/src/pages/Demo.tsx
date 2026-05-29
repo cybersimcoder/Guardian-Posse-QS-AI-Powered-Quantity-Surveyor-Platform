@@ -358,7 +358,16 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
         </div>
       </div>
 
-      <p className="text-xs text-muted-foreground">{result.confidenceLabel}</p>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <p className="text-xs text-muted-foreground">{result.confidenceLabel}</p>
+        {typeof result.rawConfidence === "number" && result.calibration && (
+          <span className="text-[11px] text-muted-foreground/80">
+            {result.calibration.applied
+              ? `· calibrated from ${result.rawConfidence}% (${result.calibration.basis})`
+              : `· uncalibrated (${result.calibration.basis})`}
+          </span>
+        )}
+      </div>
 
       <p className="text-[15px] text-foreground leading-relaxed">{result.verifiedAnswer}</p>
 
@@ -466,9 +475,66 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
         </ol>
       </details>
 
+      {result.audit && (
+        <details className="group">
+          <summary className="cursor-pointer text-xs font-mono uppercase tracking-wide text-muted-foreground hover:text-foreground flex items-center gap-1.5">
+            <ScrollText className="w-3.5 h-3.5" /> Audit record
+            <span className="ml-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground normal-case tracking-normal">
+              {result.audit.persisted ? "logged" : "not stored"}
+            </span>
+          </summary>
+          <div className="mt-2 space-y-2 rounded-md border border-border bg-background p-3">
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
+              Every run is pinned to an explicit engine configuration and recorded so it can be
+              re-run and checked for stability. The model passes are stochastic; the verdict and
+              grounded-citation set are the stable contract.
+            </p>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
+              <AuditRow label="Run ID" value={result.audit.runId} mono />
+              <AuditRow label="Engine" value={result.audit.engineVersion} mono />
+              <AuditRow label="Model" value={result.audit.model} mono />
+              <AuditRow
+                label="Prompts"
+                value={`${result.audit.promptVersions.draft} / ${result.audit.promptVersions.verify}`}
+                mono
+              />
+              <AuditRow
+                label="Temperatures"
+                value={`${result.audit.temperatures.draft ?? "—"} / ${result.audit.temperatures.verify ?? "—"}`}
+                mono
+              />
+              <AuditRow
+                label="Confidence"
+                value={`${result.audit.rawConfidence}% raw → ${result.audit.calibratedConfidence}%`}
+              />
+              <AuditRow
+                label="Grounded cites"
+                value={`${result.audit.groundedCitationCount} / ${result.audit.citationCount}`}
+              />
+              <AuditRow label="Passages" value={String(result.audit.passageCount)} />
+              <AuditRow label="Input hash" value={result.audit.inputHash.slice(0, 16) + "…"} mono />
+              <AuditRow label="Output hash" value={result.audit.outputHash.slice(0, 16) + "…"} mono />
+              <AuditRow label="Latency" value={`${result.audit.latencyMs} ms`} />
+            </dl>
+            <p className="text-[11px] text-muted-foreground/80 leading-relaxed border-t border-border pt-2">
+              {result.audit.thresholdContract}
+            </p>
+          </div>
+        </details>
+      )}
+
       <p className="text-[11px] text-muted-foreground border-t border-border pt-3">
         Demonstration only — not legal advice and not a substitute for a licensed attorney.
       </p>
+    </div>
+  );
+}
+
+function AuditRow({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+  return (
+    <div className="flex flex-col">
+      <dt className="text-muted-foreground/70 uppercase tracking-wide text-[9px]">{label}</dt>
+      <dd className={`text-foreground ${mono ? "font-mono" : ""} break-all`}>{value}</dd>
     </div>
   );
 }
