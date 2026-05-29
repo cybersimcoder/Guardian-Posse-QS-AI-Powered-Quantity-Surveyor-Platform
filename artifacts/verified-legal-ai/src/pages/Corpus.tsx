@@ -7,7 +7,9 @@ import {
   FileText,
   AlertTriangle,
   CheckCircle2,
+  History,
 } from "lucide-react";
+import { Link } from "wouter";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import {
@@ -114,9 +116,18 @@ export default function Corpus() {
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
       <main className="flex-1 mx-auto w-full max-w-5xl px-4 py-10">
-        <div className="flex items-center gap-2.5 mb-1.5">
-          <Database className="w-5 h-5 text-primary" />
-          <h1 className="font-serif text-2xl text-foreground">Knowledgebase</h1>
+        <div className="flex items-start justify-between gap-4 mb-1.5">
+          <div className="flex items-center gap-2.5">
+            <Database className="w-5 h-5 text-primary" />
+            <h1 className="font-serif text-2xl text-foreground">Knowledgebase</h1>
+          </div>
+          <Link
+            href="/replay"
+            className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+            data-testid="link-replay"
+          >
+            <History className="w-3.5 h-3.5" /> Run ledger
+          </Link>
         </div>
         <p className="text-sm text-muted-foreground mb-8 max-w-2xl leading-relaxed">
           Upload the legal authority the verification engine grounds against. Each document is chunked and full-text indexed; the verification pass retrieves the most relevant excerpts and checks every cited authority against this corpus instead of model memory.

@@ -17,6 +17,7 @@ import {
   Layers,
   Database,
   Link2,
+  History,
 } from "lucide-react";
 import { Link } from "wouter";
 import Header from "@/components/Header";
@@ -144,13 +145,22 @@ export default function Demo() {
               <p className="text-xs font-mono uppercase tracking-wider text-primary mb-2 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" /> Verification Workspace
               </p>
-              <Link
-                href="/corpus"
-                className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
-                data-testid="link-corpus"
-              >
-                <Database className="w-3.5 h-3.5" /> Knowledgebase
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/corpus"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+                  data-testid="link-corpus"
+                >
+                  <Database className="w-3.5 h-3.5" /> Knowledgebase
+                </Link>
+                <Link
+                  href="/replay"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+                  data-testid="link-replay"
+                >
+                  <History className="w-3.5 h-3.5" /> Run ledger
+                </Link>
+              </div>
             </div>
             <h1 className="text-2xl md:text-3xl font-serif font-bold text-foreground tracking-tight">
               From thesis to verified answer

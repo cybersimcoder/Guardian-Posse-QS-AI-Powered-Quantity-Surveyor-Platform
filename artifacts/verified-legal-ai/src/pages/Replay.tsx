@@ -1,0 +1,436 @@
+import { useEffect, useState } from "react";
+import {
+  History,
+  Loader2,
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
+  RefreshCw,
+  ChevronRight,
+  ShieldCheck,
+  ShieldAlert,
+  Database,
+  ArrowLeft,
+} from "lucide-react";
+import { Link } from "wouter";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import {
+  listRuns,
+  getRunDetail,
+  replayRun,
+  type RunSummary,
+  type RunDetail,
+  type ReplayResult,
+  type Verdict,
+} from "@/lib/api";
+
+function verdictMeta(v: Verdict) {
+  switch (v) {
+    case "verified":
+      return { color: "text-emerald-700", bg: "bg-emerald-50", border: "border-emerald-200", label: "Verified" };
+    case "abstained":
+      return { color: "text-red-700", bg: "bg-red-50", border: "border-red-200", label: "Abstained" };
+    default:
+      return { color: "text-amber-700", bg: "bg-amber-50", border: "border-amber-200", label: "Caveated" };
+  }
+}
+
+function fmtDate(iso?: string | null) {
+  if (!iso) return "—";
+  try {
+    return new Date(iso).toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return iso;
+  }
+}
+
+function CheckRow({ ok, label, detail }: { ok: boolean; label: string; detail?: string }) {
+  return (
+    <div className="flex items-start gap-2 py-1.5">
+      {ok ? (
+        <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" />
+      ) : (
+        <XCircle className="w-4 h-4 mt-0.5 shrink-0 text-red-600" />
+      )}
+      <div className="min-w-0">
+        <p className="text-sm text-foreground">{label}</p>
+        {detail && <p className="text-xs text-muted-foreground mt-0.5">{detail}</p>}
+      </div>
+    </div>
+  );
+}
+
+export default function Replay() {
+  const [runs, setRuns] = useState<RunSummary[]>([]);
+  const [engineVersion, setEngineVersion] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [detail, setDetail] = useState<RunDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState<string | null>(null);
+
+  const [replaying, setReplaying] = useState(false);
+  const [replayError, setReplayError] = useState<string | null>(null);
+  const [replay, setReplay] = useState<ReplayResult | null>(null);
+
+  async function refresh() {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const { runs, engineVersion } = await listRuns(100);
+      setRuns(runs);
+      setEngineVersion(engineVersion);
+    } catch (e: any) {
+      setLoadError(e?.message ?? "Failed to load runs.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    refresh();
+  }, []);
+
+  async function openRun(runId: string) {
+    setSelectedId(runId);
+    setDetail(null);
+    setReplay(null);
+    setReplayError(null);
+    setDetailError(null);
+    setDetailLoading(true);
+    try {
+      setDetail(await getRunDetail(runId));
+    } catch (e: any) {
+      setDetailError(e?.message ?? "Failed to load run.");
+    } finally {
+      setDetailLoading(false);
+    }
+  }
+
+  async function handleReplay(runId: string) {
+    setReplaying(true);
+    setReplayError(null);
+    setReplay(null);
+    try {
+      setReplay(await replayRun(runId));
+      await refresh();
+    } catch (e: any) {
+      setReplayError(e?.message ?? "Replay failed.");
+    } finally {
+      setReplaying(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      <Header />
+      <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-10">
+        <div className="flex items-start justify-between gap-4 mb-1.5">
+          <div className="flex items-center gap-2.5">
+            <History className="w-5 h-5 text-primary" />
+            <h1 className="font-serif text-2xl text-foreground">Run Ledger &amp; Replay</h1>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/corpus"
+              className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+              data-testid="link-corpus"
+            >
+              <Database className="w-3.5 h-3.5" /> Knowledgebase
+            </Link>
+            <button
+              onClick={refresh}
+              className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+              data-testid="button-refresh"
+            >
+              <RefreshCw className="w-3.5 h-3.5" /> Refresh
+            </button>
+          </div>
+        </div>
+        <p className="text-sm text-muted-foreground mb-8 max-w-2xl leading-relaxed">
+          Every verification run is recorded immutably with its pinned config, retrieved grounding,
+          and reconciled verdict. Open a run to inspect its full audit manifest, or replay a live-model
+          run to measure stability — the verdict and grounded-citation set should hold, and confidence
+          should stay within tolerance.
+          {engineVersion && <span className="ml-1 font-mono text-xs">Engine {engineVersion}.</span>}
+        </p>
+
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+          {/* Run list */}
+          <div>
+            <p className="text-xs font-mono uppercase tracking-wide text-muted-foreground mb-3">
+              Recent runs ({runs.length})
+            </p>
+            {loading ? (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground py-8 justify-center">
+                <Loader2 className="w-4 h-4 animate-spin" /> Loading…
+              </div>
+            ) : loadError ? (
+              <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+                <span>{loadError}</span>
+              </div>
+            ) : runs.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
+                No runs recorded yet. Run a verification from the workspace to populate the ledger.
+              </div>
+            ) : (
+              <ul className="space-y-2">
+                {runs.map((r) => {
+                  const vm = verdictMeta(r.verdict);
+                  const active = selectedId === r.runId;
+                  return (
+                    <li key={r.runId}>
+                      <button
+                        onClick={() => openRun(r.runId)}
+                        className={`w-full text-left rounded-lg border px-4 py-3 transition-colors ${
+                          active ? "border-primary/50 bg-primary/[0.03]" : "border-border bg-card hover:border-primary/30"
+                        }`}
+                        data-testid={`run-${r.runId}`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-foreground truncate">{r.question}</p>
+                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+                              <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${vm.bg} ${vm.color}`}>
+                                {vm.label}
+                              </span>
+                              <span>· {r.confidence}% conf</span>
+                              <span>· {r.groundedCitationCount} grounded</span>
+                              <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium">
+                                {r.source === "ai" ? "live" : "curated"}
+                              </span>
+                              {r.replayOf && (
+                                <span className="rounded-full bg-indigo-50 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700">
+                                  replay
+                                </span>
+                              )}
+                              <span>· {fmtDate(r.createdAt)}</span>
+                            </div>
+                          </div>
+                          <ChevronRight className="w-4 h-4 shrink-0 text-muted-foreground mt-0.5" />
+                        </div>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+
+          {/* Detail + replay */}
+          <div>
+            {!selectedId ? (
+              <div className="rounded-xl border border-dashed border-border px-4 py-16 text-center text-sm text-muted-foreground">
+                Select a run to inspect its audit manifest and replay it.
+              </div>
+            ) : detailLoading ? (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground py-8 justify-center">
+                <Loader2 className="w-4 h-4 animate-spin" /> Loading run…
+              </div>
+            ) : detailError ? (
+              <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+                <span>{detailError}</span>
+              </div>
+            ) : detail ? (
+              <div className="space-y-5">
+                {/* Audit manifest */}
+                <div className="rounded-xl border border-border bg-card p-5">
+                  <div className="flex items-center justify-between gap-3 mb-3">
+                    <p className="text-xs font-mono uppercase tracking-wide text-muted-foreground">Audit manifest</p>
+                    <button
+                      onClick={() => setSelectedId(null)}
+                      className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                      data-testid="button-close-detail"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" /> Close
+                    </button>
+                  </div>
+                  <p className="text-sm font-medium text-foreground mb-1">{detail.question}</p>
+                  {detail.jurisdiction && (
+                    <p className="text-xs text-muted-foreground mb-3">{detail.jurisdiction}</p>
+                  )}
+                  <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                    <Field label="Run ID" value={detail.runId} mono />
+                    <Field label="Source" value={detail.source === "ai" ? "live model" : "curated"} />
+                    <Field label="Verdict" value={verdictMeta(detail.verdict).label} />
+                    <Field label="Confidence" value={`${detail.confidence}% (raw ${detail.rawConfidence}%)`} />
+                    <Field label="Engine" value={detail.engineVersion} mono />
+                    <Field label="Model" value={detail.modelId} mono />
+                    <Field label="Draft prompt" value={detail.draftPromptVersion} mono />
+                    <Field label="Verify prompt" value={detail.verifyPromptVersion} mono />
+                    <Field
+                      label="Temperatures"
+                      value={`draft ${detail.draftTemperature ?? "—"} / verify ${detail.verifyTemperature ?? "—"}`}
+                    />
+                    <Field label="Calibration" value={detail.calibrationApplied} />
+                    <Field label="Passages" value={String(detail.passageCount)} />
+                    <Field
+                      label="Citations"
+                      value={`${detail.groundedCitationCount} grounded / ${detail.citationCount} total`}
+                    />
+                    <Field label="Latency" value={`${detail.latencyMs} ms`} />
+                    <Field label="Created" value={fmtDate(detail.createdAt)} />
+                    <Field label="Input hash" value={detail.inputHash} mono truncate />
+                    <Field label="Output hash" value={detail.outputHash} mono truncate />
+                    <Field label="Grounding hash" value={detail.groundingHash ?? "—"} mono truncate />
+                    {detail.replayOf && <Field label="Replay of" value={detail.replayOf} mono truncate />}
+                  </dl>
+
+                  {Array.isArray(detail.groundedCitations) && detail.groundedCitations.length > 0 && (
+                    <div className="mt-4">
+                      <p className="text-xs font-mono uppercase tracking-wide text-muted-foreground mb-1.5">
+                        Grounded citations
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {detail.groundedCitations.map((c) => (
+                          <span key={c} className="rounded-md bg-muted px-2 py-0.5 text-xs text-foreground">
+                            {c}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="mt-5 flex items-center gap-3">
+                    <button
+                      onClick={() => handleReplay(detail.runId)}
+                      disabled={replaying || detail.source !== "ai"}
+                      className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                      data-testid="button-replay"
+                    >
+                      {replaying ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+                      {replaying ? "Replaying…" : "Replay run"}
+                    </button>
+                    {detail.source !== "ai" && (
+                      <span className="text-xs text-muted-foreground">
+                        Curated runs are deterministic by construction — not replayable.
+                      </span>
+                    )}
+                  </div>
+                  {replayError && (
+                    <div className="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+                      <span>{replayError}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Replay stability diff */}
+                {replay && (
+                  <div
+                    className={`rounded-xl border p-5 ${
+                      replay.stable ? "border-emerald-200 bg-emerald-50/40" : "border-amber-200 bg-amber-50/40"
+                    }`}
+                    data-testid="replay-result"
+                  >
+                    <div className="flex items-center gap-2 mb-3">
+                      {replay.stable ? (
+                        <ShieldCheck className="w-5 h-5 text-emerald-600" />
+                      ) : (
+                        <ShieldAlert className="w-5 h-5 text-amber-600" />
+                      )}
+                      <p className={`text-sm font-semibold ${replay.stable ? "text-emerald-800" : "text-amber-800"}`}>
+                        {replay.stable ? "Stable — reproduced within tolerance" : "Unstable — drift detected"}
+                      </p>
+                    </div>
+
+                    {/* Side-by-side summary */}
+                    <div className="grid grid-cols-2 gap-3 mb-4">
+                      <ReplayCol title="Original" side={replay.original} />
+                      <ReplayCol title="Replay" side={replay.replay} />
+                    </div>
+
+                    <div className="rounded-lg border border-border bg-card px-4 py-2 divide-y divide-border/60">
+                      <CheckRow ok={replay.diff.verdictMatch} label="Verdict match" />
+                      <CheckRow
+                        ok={replay.diff.groundedCitationSetMatch}
+                        label="Grounded-citation set match"
+                        detail={
+                          replay.diff.groundedCitationSetMatch
+                            ? undefined
+                            : `original: ${replay.diff.originalGroundedCitations.join(", ") || "—"} · replay: ${
+                                replay.diff.replayGroundedCitations.join(", ") || "—"
+                              }`
+                        }
+                      />
+                      <CheckRow
+                        ok={replay.diff.confidenceWithinTolerance}
+                        label="Confidence within tolerance"
+                        detail={`Δ ${replay.diff.confidenceDelta} (tolerance ±${replay.diff.tolerance})`}
+                      />
+                      <CheckRow ok={replay.diff.engineVersionMatch} label="Engine version match" />
+                      <CheckRow ok={replay.diff.modelMatch} label="Model match" />
+                      <CheckRow ok={replay.diff.temperatureMatch} label="Temperature match" />
+                      <CheckRow
+                        ok={replay.diff.promptVersionMatch}
+                        label="Prompt version match"
+                        detail={
+                          replay.diff.promptVersionMatch
+                            ? undefined
+                            : "Prompt text is not stored historically — version drift means this is not a strict reproduction."
+                        }
+                      />
+                      <CheckRow ok={replay.diff.inputHashMatch} label="Input hash match" />
+                      <CheckRow ok={replay.diff.groundingHashMatch} label="Grounding snapshot match" />
+                      <CheckRow ok={replay.diff.outputHashMatch} label="Output hash match (exact, not required)" />
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+function Field({
+  label,
+  value,
+  mono,
+  truncate,
+}: {
+  label: string;
+  value: string;
+  mono?: boolean;
+  truncate?: boolean;
+}) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</dt>
+      <dd className={`text-foreground ${mono ? "font-mono text-[11px]" : "text-xs"} ${truncate ? "truncate" : ""}`} title={truncate ? value : undefined}>
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function ReplayCol({ title, side }: { title: string; side: import("@/lib/api").ReplaySide }) {
+  const vm = verdictMeta(side.verdict);
+  return (
+    <div className="rounded-lg border border-border bg-card px-3 py-2.5">
+      <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-1">{title}</p>
+      <span className={`inline-block rounded-full px-1.5 py-0.5 text-[10px] font-medium ${vm.bg} ${vm.color}`}>
+        {vm.label}
+      </span>
+      <p className="mt-1.5 text-xs text-foreground">{side.confidence}% conf (raw {side.rawConfidence}%)</p>
+      <p className="text-xs text-muted-foreground">{side.groundedCitationCount} grounded</p>
+      <p className="mt-1 font-mono text-[10px] text-muted-foreground truncate" title={side.runId}>
+        {side.runId}
+      </p>
+    </div>
+  );
+}

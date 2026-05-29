@@ -11,6 +11,7 @@ import Home from "@/pages/Home";
 import Legal from "@/pages/Legal";
 import Demo from "@/pages/Demo";
 import Corpus from "@/pages/Corpus";
+import Replay from "@/pages/Replay";
 
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
@@ -114,6 +115,19 @@ function CorpusGate() {
   );
 }
 
+function ReplayGate() {
+  return (
+    <>
+      <Show when="signed-in">
+        <Replay />
+      </Show>
+      <Show when="signed-out">
+        <Redirect to="/sign-in" />
+      </Show>
+    </>
+  );
+}
+
 function Router() {
   return (
     <Switch>
@@ -121,6 +135,7 @@ function Router() {
       <Route path="/legal" component={Legal} />
       <Route path="/demo" component={DemoGate} />
       <Route path="/corpus" component={CorpusGate} />
+      <Route path="/replay" component={ReplayGate} />
       <Route path="/sign-in/*?" component={SignInPage} />
       <Route path="/sign-up/*?" component={SignUpPage} />
       <Route component={NotFound} />

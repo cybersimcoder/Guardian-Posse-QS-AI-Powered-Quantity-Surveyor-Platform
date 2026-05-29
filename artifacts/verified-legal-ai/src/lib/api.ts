@@ -211,3 +211,106 @@ export async function deleteCorpusDoc(id: number): Promise<void> {
   if (res.status === 403) throw new Error("Admin access required to manage the knowledgebase.");
   if (!res.ok) throw new Error(await parseError(res, "Delete failed."));
 }
+
+// ── Verification run ledger (admin replay dashboard) ──────────────────────────
+export interface RunSummary {
+  runId: string;
+  source: "ai" | "curated";
+  replayOf: string | null;
+  question: string;
+  jurisdiction: string | null;
+  engineVersion: string;
+  verdict: Verdict;
+  confidence: number;
+  rawConfidence: number;
+  calibrationApplied: string;
+  passageCount: number;
+  groundedCitationCount: number;
+  latencyMs: number;
+  createdAt: string;
+}
+
+export interface RunDetail extends RunSummary {
+  inputHash: string;
+  modelId: string;
+  draftPromptVersion: string;
+  verifyPromptVersion: string;
+  draftTemperature: number | null;
+  verifyTemperature: number | null;
+  retrievedPassages: unknown;
+  groundingHash: string | null;
+  rawDraft: unknown;
+  rawVerify: unknown;
+  citationCount: number;
+  groundedCitations: string[] | null;
+  outputHash: string;
+  createdBy: string | null;
+}
+
+export interface ReplayDiff {
+  verdictMatch: boolean;
+  groundedCitationCountMatch: boolean;
+  groundedCitationSetMatch: boolean;
+  confidenceDelta: number;
+  confidenceWithinTolerance: boolean;
+  tolerance: number;
+  engineVersionMatch: boolean;
+  modelMatch: boolean;
+  temperatureMatch: boolean;
+  promptVersionMatch: boolean;
+  inputHashMatch: boolean;
+  groundingHashMatch: boolean;
+  outputHashMatch: boolean;
+  originalGroundedCitations: string[];
+  replayGroundedCitations: string[];
+}
+
+export interface ReplaySide {
+  runId: string;
+  verdict: Verdict;
+  confidence: number;
+  rawConfidence: number;
+  groundedCitationCount: number;
+  engineVersion: string;
+  createdAt?: string;
+  persisted?: boolean;
+  audit?: RunAudit;
+}
+
+export interface ReplayResult {
+  stable: boolean;
+  diff: ReplayDiff;
+  original: ReplaySide;
+  replay: ReplaySide;
+}
+
+export async function listRuns(limit = 50): Promise<{ runs: RunSummary[]; engineVersion: string }> {
+  const res = await fetch(`${API_BASE}legal-verify/runs?limit=${limit}`, { credentials: "include" });
+  if (res.status === 401) throw new Error("Please sign in.");
+  if (res.status === 403) throw new Error("Admin access required to view the run ledger.");
+  if (!res.ok) throw new Error(await parseError(res, "Failed to load runs."));
+  const data = await res.json();
+  return { runs: Array.isArray(data?.runs) ? data.runs : [], engineVersion: data?.engineVersion ?? "" };
+}
+
+export async function getRunDetail(runId: string): Promise<RunDetail> {
+  const res = await fetch(`${API_BASE}legal-verify/runs/${encodeURIComponent(runId)}`, { credentials: "include" });
+  if (res.status === 401) throw new Error("Please sign in.");
+  if (res.status === 403) throw new Error("Admin access required to view the run ledger.");
+  if (res.status === 404) throw new Error("Run not found.");
+  if (!res.ok) throw new Error(await parseError(res, "Failed to load run."));
+  const data = await res.json();
+  return data.run as RunDetail;
+}
+
+export async function replayRun(runId: string): Promise<ReplayResult> {
+  const res = await fetch(`${API_BASE}legal-verify/replay/${encodeURIComponent(runId)}`, {
+    method: "POST",
+    credentials: "include",
+  });
+  if (res.status === 401) throw new Error("Please sign in.");
+  if (res.status === 403) throw new Error("Admin access required to replay runs.");
+  if (res.status === 404) throw new Error("Run not found.");
+  if (!res.ok) throw new Error(await parseError(res, "Replay failed."));
+  return res.json();
+}
