@@ -43,7 +43,7 @@ integrations = ["google-mail:1.0.0", "twilio:1.0.0", "elevenlabs:1.0.0"]
 
 [postMerge]
 path = "scripts/post-merge.sh"
-timeoutMs = 20000
+timeoutMs = 120000
 
 [nix]
 channel = "stable-25_05"

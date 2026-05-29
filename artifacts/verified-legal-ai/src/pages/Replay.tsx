@@ -123,12 +123,75 @@ function stabilityCounts(runs: RunSummary[]) {
   return { unstable, stable, notReplayed };
 }
 
+interface UnstableEntry {
+  run: RunSummary;
+  confidenceDelta: number | null;
+}
+
+interface StabilityOverview {
+  liveCount: number;
+  replayedCount: number;
+  stableCount: number;
+  stablePct: number | null;
+  avgConfidenceDelta: number | null;
+  pairedReplayCount: number;
+  unstable: UnstableEntry[];
+}
+
+/**
+ * Aggregate the last-known replay stability across the loaded ledger into a
+ * trend: how many live runs have been replayed, the share that held stable,
+ * the average confidence drift between a run and its latest replay (computed
+ * only where the replay row is also loaded), and the most-unstable questions
+ * ranked by confidence drift (falling back to recency).
+ */
+function computeStabilityOverview(runs: RunSummary[]): StabilityOverview {
+  const byId = new Map(runs.map((r) => [r.runId, r]));
+  const liveOriginals = runs.filter((r) => r.replayOf === null && r.source === "ai");
+  const replayed = liveOriginals.filter((r) => r.stability.state !== "not_replayed");
+  const stableCount = replayed.filter((r) => r.stability.state === "stable").length;
+
+  const deltas: number[] = [];
+  const unstable: UnstableEntry[] = [];
+  for (const r of replayed) {
+    const replayRow = r.stability.replayRunId ? byId.get(r.stability.replayRunId) : undefined;
+    const confidenceDelta = replayRow ? Math.abs(replayRow.confidence - r.confidence) : null;
+    if (confidenceDelta !== null) deltas.push(confidenceDelta);
+    if (r.stability.state === "unstable") unstable.push({ run: r, confidenceDelta });
+  }
+
+  unstable.sort((a, b) => {
+    const da = a.confidenceDelta ?? -1;
+    const db = b.confidenceDelta ?? -1;
+    if (db !== da) return db - da;
+    return new Date(b.run.createdAt).getTime() - new Date(a.run.createdAt).getTime();
+  });
+
+  return {
+    liveCount: liveOriginals.length,
+    replayedCount: replayed.length,
+    stableCount,
+    stablePct: replayed.length ? Math.round((stableCount / replayed.length) * 100) : null,
+    avgConfidenceDelta: deltas.length
+      ? Math.round((deltas.reduce((a, b) => a + b, 0) / deltas.length) * 10) / 10
+      : null,
+    pairedReplayCount: deltas.length,
+    unstable,
+  };
+}
+
 export default function Replay() {
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [engineVersion, setEngineVersion] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [sortMode, setSortMode] = useState<SortMode>("stability");
+
+  // Filters — applied client-side over the loaded runs.
+  const [search, setSearch] = useState("");
+  const [verdictFilter, setVerdictFilter] = useState<"all" | Verdict>("all");
+  const [sourceFilter, setSourceFilter] = useState<"all" | "ai" | "curated">("all");
+  const [replayOnly, setReplayOnly] = useState(false);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<RunDetail | null>(null);
@@ -162,15 +225,38 @@ export default function Replay() {
     refresh();
   }, []);
 
-  const counts = stabilityCounts(runs);
+  const filtersActive =
+    search.trim() !== "" || verdictFilter !== "all" || sourceFilter !== "all" || replayOnly;
+
+  const filteredRuns = runs.filter((r) => {
+    if (verdictFilter !== "all" && r.verdict !== verdictFilter) return false;
+    if (sourceFilter !== "all" && r.source !== sourceFilter) return false;
+    if (replayOnly && !r.replayOf) return false;
+    const q = search.trim().toLowerCase();
+    if (q) {
+      const hay = `${r.question} ${r.jurisdiction ?? ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const counts = stabilityCounts(filteredRuns);
+  const overview = computeStabilityOverview(runs);
   const sortedRuns =
     sortMode === "stability"
-      ? [...runs].sort((a, b) => {
+      ? [...filteredRuns].sort((a, b) => {
           const order = STABILITY_ORDER[a.stability.state] - STABILITY_ORDER[b.stability.state];
           if (order !== 0) return order;
           return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
         })
-      : runs;
+      : filteredRuns;
+
+  function clearFilters() {
+    setSearch("");
+    setVerdictFilter("all");
+    setSourceFilter("all");
+    setReplayOnly(false);
+  }
 
   async function openRun(runId: string) {
     setSelectedId(runId);
@@ -391,12 +477,101 @@ export default function Replay() {
           </div>
         )}
 
+        {!loading && !loadError && overview.liveCount > 0 && (
+          <div
+            className="mb-8 rounded-xl border border-border bg-card p-5"
+            data-testid="stability-overview"
+          >
+            <div className="flex items-baseline justify-between gap-2 mb-4">
+              <p className="text-xs font-mono uppercase tracking-wide text-muted-foreground">
+                Stability overview
+              </p>
+              <p className="text-[10px] text-muted-foreground">latest {runs.length} loaded</p>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-1">
+              <OverviewStat
+                label="Replayed"
+                value={`${overview.replayedCount} / ${overview.liveCount}`}
+                detail="live runs"
+              />
+              <OverviewStat
+                label="Stable"
+                value={overview.stablePct !== null ? `${overview.stablePct}%` : "—"}
+                detail={
+                  overview.replayedCount > 0
+                    ? `${overview.stableCount} of ${overview.replayedCount} held`
+                    : "none replayed yet"
+                }
+                tone={
+                  overview.stablePct === null
+                    ? undefined
+                    : overview.stablePct >= 90
+                      ? "good"
+                      : overview.stablePct >= 70
+                        ? "warn"
+                        : "bad"
+                }
+              />
+              <OverviewStat
+                label="Unstable"
+                value={String(overview.unstable.length)}
+                detail="runs drifted"
+                tone={overview.unstable.length === 0 ? "good" : "warn"}
+              />
+              <OverviewStat
+                label="Avg conf. drift"
+                value={overview.avgConfidenceDelta !== null ? `±${overview.avgConfidenceDelta}%` : "—"}
+                detail={
+                  overview.avgConfidenceDelta !== null
+                    ? `from ${overview.pairedReplayCount} of ${overview.replayedCount} paired`
+                    : "no paired replays loaded"
+                }
+              />
+            </div>
+
+            {overview.unstable.length > 0 && (
+              <div className="mt-4">
+                <p className="text-[10px] font-mono uppercase tracking-wide text-muted-foreground mb-2">
+                  Most unstable questions
+                </p>
+                <ul className="space-y-1.5" data-testid="overview-unstable-list">
+                  {overview.unstable.slice(0, 5).map(({ run, confidenceDelta }) => (
+                    <li key={run.runId}>
+                      <button
+                        onClick={() => openRun(run.runId)}
+                        className="w-full text-left flex items-start gap-2 text-xs rounded-md px-2 py-1.5 hover:bg-muted/60 transition-colors"
+                        data-testid={`overview-unstable-${run.runId}`}
+                      >
+                        <ShieldAlert className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-600" />
+                        <span className="min-w-0">
+                          <span className="text-foreground">{run.question}</span>
+                          {run.stability.primaryReason && (
+                            <span className="text-amber-700"> — {run.stability.primaryReason}</span>
+                          )}
+                          {confidenceDelta !== null && confidenceDelta > 0 && (
+                            <span className="text-muted-foreground"> (conf. drift ±{confidenceDelta}%)</span>
+                          )}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {overview.replayedCount > 0 && overview.unstable.length === 0 && (
+              <p className="text-xs text-muted-foreground mt-4" data-testid="overview-all-stable">
+                Every replayed run held its verdict — no drift detected.
+              </p>
+            )}
+          </div>
+        )}
+
         <div className="grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
           {/* Run list */}
           <div>
             <div className="flex items-center justify-between gap-2 mb-2">
               <p className="text-xs font-mono uppercase tracking-wide text-muted-foreground">
-                Recent runs ({runs.length})
+                {filtersActive ? `Runs (${filteredRuns.length} of ${runs.length})` : `Recent runs (${runs.length})`}
               </p>
               <div className="inline-flex rounded-md border border-border overflow-hidden text-[11px] font-medium">
                 <button
@@ -423,6 +598,62 @@ export default function Replay() {
                 </button>
               </div>
             </div>
+            {!loading && !loadError && runs.length > 0 && (
+              <div className="mb-3 space-y-2" data-testid="run-filters">
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search question or jurisdiction…"
+                  className="w-full rounded-md border border-border bg-card px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
+                  data-testid="input-search"
+                />
+                <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                  <select
+                    value={verdictFilter}
+                    onChange={(e) => setVerdictFilter(e.target.value as "all" | Verdict)}
+                    className="rounded-md border border-border bg-card px-2 py-1 text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
+                    data-testid="select-verdict"
+                  >
+                    <option value="all">All verdicts</option>
+                    <option value="verified">Verified</option>
+                    <option value="caveated">Caveated</option>
+                    <option value="abstained">Abstained</option>
+                  </select>
+                  <select
+                    value={sourceFilter}
+                    onChange={(e) => setSourceFilter(e.target.value as "all" | "ai" | "curated")}
+                    className="rounded-md border border-border bg-card px-2 py-1 text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
+                    data-testid="select-source"
+                  >
+                    <option value="all">All sources</option>
+                    <option value="ai">Live</option>
+                    <option value="curated">Curated</option>
+                  </select>
+                  <label
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 font-medium text-muted-foreground cursor-pointer select-none"
+                    data-testid="toggle-replay-only"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={replayOnly}
+                      onChange={(e) => setReplayOnly(e.target.checked)}
+                      className="h-3 w-3 accent-primary"
+                    />
+                    Replays only
+                  </label>
+                  {filtersActive && (
+                    <button
+                      onClick={clearFilters}
+                      className="rounded-md px-2 py-1 font-medium text-muted-foreground hover:text-foreground"
+                      data-testid="button-clear-filters"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
             {!loading && !loadError && runs.length > 0 && (
               <div
                 className="flex flex-wrap items-center gap-2 mb-3 text-[11px] font-medium"
@@ -451,6 +682,16 @@ export default function Replay() {
             ) : runs.length === 0 ? (
               <div className="rounded-xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
                 No runs recorded yet. Run a verification from the workspace to populate the ledger.
+              </div>
+            ) : sortedRuns.length === 0 ? (
+              <div
+                className="rounded-xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground"
+                data-testid="no-runs-match"
+              >
+                No runs match your filters.{" "}
+                <button onClick={clearFilters} className="text-primary hover:underline" data-testid="button-clear-filters-empty">
+                  Clear filters
+                </button>
               </div>
             ) : (
               <ul className="space-y-2">
@@ -703,6 +944,34 @@ function Field({
       <dd className={`text-foreground ${mono ? "font-mono text-[11px]" : "text-xs"} ${truncate ? "truncate" : ""}`} title={truncate ? value : undefined}>
         {value}
       </dd>
+    </div>
+  );
+}
+
+function OverviewStat({
+  label,
+  value,
+  detail,
+  tone,
+}: {
+  label: string;
+  value: string;
+  detail?: string;
+  tone?: "good" | "warn" | "bad";
+}) {
+  const valueColor =
+    tone === "good"
+      ? "text-emerald-700"
+      : tone === "warn"
+        ? "text-amber-700"
+        : tone === "bad"
+          ? "text-red-700"
+          : "text-foreground";
+  return (
+    <div className="min-w-0">
+      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className={`mt-0.5 font-serif text-2xl ${valueColor}`}>{value}</p>
+      {detail && <p className="text-[11px] text-muted-foreground mt-0.5">{detail}</p>}
     </div>
   );
 }
