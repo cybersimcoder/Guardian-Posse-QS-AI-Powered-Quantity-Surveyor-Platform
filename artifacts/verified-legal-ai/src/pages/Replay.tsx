@@ -121,6 +121,7 @@ export default function Replay() {
   const [batchReplaying, setBatchReplaying] = useState(false);
   const [batchError, setBatchError] = useState<string | null>(null);
   const [batchResult, setBatchResult] = useState<ReplayStaleResult | null>(null);
+  const [batchProgress, setBatchProgress] = useState<{ replayed: number; total: number } | null>(null);
 
   async function refresh() {
     setLoading(true);
@@ -160,14 +161,59 @@ export default function Replay() {
     setBatchReplaying(true);
     setBatchError(null);
     setBatchResult(null);
+    setBatchProgress(null);
+    // Auto-continue across multiple waves until the stale backlog is cleared.
+    // Each wave respects the server's live-model batch cap (skippedDueToCap > 0
+    // means more remain), so the model is never flooded between waves.
+    const MAX_WAVES = 100; // hard safety stop against an unexpected non-draining backlog
     try {
-      const result = await replayStaleRuns();
-      setBatchResult(result);
+      let totalBacklog = 0;
+      let accReplayed = 0;
+      let accFailed = 0;
+      let accNewlyUnstable = 0;
+      // Dedupe by runId: a run that errored in one wave may be retried in a
+      // later wave, so keep only its latest outcome.
+      const resultsById = new Map<string, ReplayStaleResult["results"][number]>();
+      let last: ReplayStaleResult | null = null;
+
+      for (let wave = 0; wave < MAX_WAVES; wave++) {
+        const result = await replayStaleRuns();
+        last = result;
+        // The first wave's staleFound is the full backlog we set out to clear.
+        if (wave === 0) totalBacklog = result.staleFound;
+        accReplayed += result.replayed;
+        accFailed += result.failed;
+        accNewlyUnstable += result.newlyUnstable;
+        for (const item of result.results) resultsById.set(item.runId, item);
+
+        setBatchProgress({ replayed: accReplayed, total: Math.max(totalBacklog, accReplayed) });
+
+        // Backlog cleared.
+        if (result.skippedDueToCap <= 0) break;
+        // No forward progress this wave (e.g. every candidate errored, so none
+        // were persisted as fresh): stop to avoid retrying the same batch
+        // forever. Errors are still surfaced in the accumulated results.
+        if (result.replayed === 0) break;
+      }
+
+      if (last) {
+        setBatchResult({
+          thresholdHours: last.thresholdHours,
+          scanned: last.scanned,
+          staleFound: totalBacklog,
+          replayed: accReplayed,
+          failed: accFailed,
+          skippedDueToCap: last.skippedDueToCap,
+          newlyUnstable: accNewlyUnstable,
+          results: [...resultsById.values()],
+        });
+      }
       await refresh();
     } catch (e: any) {
       setBatchError(e?.message ?? "Batch replay failed.");
     } finally {
       setBatchReplaying(false);
+      setBatchProgress(null);
     }
   }
 
@@ -207,14 +253,18 @@ export default function Replay() {
               disabled={batchReplaying}
               className="inline-flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
               data-testid="button-replay-stale"
-              title="Re-replay live runs whose latest replay is stale, so stability badges stay fresh"
+              title="Re-replay every stale live run, auto-continuing in capped waves until the backlog clears, so stability badges stay fresh"
             >
               {batchReplaying ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
               ) : (
                 <RefreshCw className="w-3.5 h-3.5" />
               )}
-              {batchReplaying ? "Replaying stale…" : "Replay stale runs"}
+              {batchReplaying
+                ? batchProgress
+                  ? `Replaying ${batchProgress.replayed} of ${batchProgress.total}…`
+                  : "Replaying stale…"
+                : "Replay all stale runs"}
             </button>
             <button
               onClick={refresh}
