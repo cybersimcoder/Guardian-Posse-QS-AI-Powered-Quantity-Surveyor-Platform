@@ -69,7 +69,7 @@
   --secondary-foreground: 222 47% 11%;
 
   --muted: 210 40% 96.1%;
-  --muted-foreground: 215 19% 34%;
+  --muted-foreground: 215 30% 26%;
 
   --accent: 210 40% 96.1%;
   --accent-foreground: 222 47% 11%;
@@ -96,5 +96,61 @@
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-serif tracking-tight;
+  }
+}
+
+@layer utilities {
+  @keyframes float-slow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-16px); }
+  }
+  @keyframes drift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(24px, -12px) scale(1.06); }
+  }
+  @keyframes sheen {
+    0% { background-position: -180% 0; }
+    100% { background-position: 180% 0; }
+  }
+
+  .animate-float-slow { animation: float-slow 7s ease-in-out infinite; }
+  .animate-drift { animation: drift 18s ease-in-out infinite; }
+
+  .glow-blob {
+    border-radius: 9999px;
+    filter: blur(64px);
+    will-change: transform;
+  }
+
+  .card-lift {
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .card-lift:hover {
+    transform: translateY(-5px);
+  }
+
+  .text-sheen {
+    background: linear-gradient(
+      100deg,
+      hsl(var(--muted-foreground)) 30%,
+      hsl(var(--primary)) 50%,
+      hsl(var(--muted-foreground)) 70%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: sheen 6s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-drift,
+  .text-sheen {
+    animation: none;
+  }
+  .card-lift:hover {
+    transform: none;
   }
 }

@@ -157,7 +157,7 @@ export default function Demo() {
               rows={3}
               disabled={busy}
               data-testid="input-question"
-              className="w-full resize-none rounded-md border border-input bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ring/40 disabled:opacity-60"
+              className="w-full resize-none rounded-md border border-input bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40 disabled:opacity-60"
             />
             <div className="flex flex-col sm:flex-row gap-3 mt-3">
               <input
@@ -166,7 +166,7 @@ export default function Demo() {
                 placeholder="Jurisdiction (optional) — e.g. California"
                 disabled={busy}
                 data-testid="input-jurisdiction"
-                className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ring/40 disabled:opacity-60"
+                className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40 disabled:opacity-60"
               />
               <button
                 onClick={() => run(question, jurisdiction)}
@@ -217,7 +217,7 @@ export default function Demo() {
                 ) : result ? (
                   <div className="rounded-md bg-muted/60 border border-border px-3.5 py-3">
                     <p className="text-xs font-mono uppercase tracking-wide text-muted-foreground mb-1">Unverified draft</p>
-                    <p className="text-sm text-foreground/90 leading-relaxed">{result.draftThesis}</p>
+                    <p className="text-sm text-foreground leading-relaxed">{result.draftThesis}</p>
                   </div>
                 ) : null}
               </PipelineStep>
@@ -307,11 +307,11 @@ function AgentCard({ agent, revealed }: { agent: AgentReport; revealed: boolean 
         </span>
       </div>
       <p className="text-xs text-muted-foreground mb-2">{agent.role}</p>
-      <p className="text-sm text-foreground/90 mb-2 leading-relaxed">{agent.summary}</p>
+      <p className="text-sm text-foreground mb-2 leading-relaxed">{agent.summary}</p>
       <ul className="space-y-1">
         {agent.findings.map((f, i) => (
           <li key={i} className="flex gap-1.5 text-xs text-muted-foreground leading-relaxed">
-            <ArrowRight className="w-3 h-3 mt-0.5 shrink-0 text-primary/60" />
+            <ArrowRight className="w-3 h-3 mt-0.5 shrink-0 text-primary" />
             <span>{f}</span>
           </li>
         ))}
@@ -399,7 +399,7 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
         </ol>
       </details>
 
-      <p className="text-[11px] text-muted-foreground/80 border-t border-border pt-3">
+      <p className="text-[11px] text-muted-foreground border-t border-border pt-3">
         Demonstration only — not legal advice and not a substitute for a licensed attorney.
       </p>
     </div>
