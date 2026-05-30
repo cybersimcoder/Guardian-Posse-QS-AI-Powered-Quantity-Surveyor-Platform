@@ -160,6 +160,49 @@ export default function Verigate() {
             calibration is an honest pass-through. Latency is a measured target
             on this host, not a fielded guarantee.
           </div>
+
+          <div className="mt-4 rounded-md border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-900">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="inline-flex items-center rounded-full bg-indigo-600 text-white px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
+                Proposed
+              </span>
+              <strong>
+                Codeword Round-Trip Attestation (CRTA) — Guardian Posse, LLC
+              </strong>
+            </div>
+            <p className="leading-relaxed">
+              <strong>The gap.</strong> Today the gate verifies the{" "}
+              <em>decoded payload</em> — codebook id/version, schema, value
+              range, decode-size drift, and an optional self-checksum. It does{" "}
+              <strong>not</strong> yet prove that the codebook{" "}
+              <strong>codeword</strong> the decoder consumed is bit-identical to
+              the codeword the <strong>encoder</strong> emitted. A drifted or
+              substituted codebook can decode to a structurally valid payload
+              that silently differs from the source and passes every current
+              check.
+            </p>
+            <p className="leading-relaxed mt-2">
+              <strong>The proposal.</strong> The encoder stamps each codeword
+              block with a compact <em>keyed</em> tag over (codebook id,
+              version, codeword bits, sequence). At the{" "}
+              <strong>decode window</strong> — in real time, not against an
+              at-rest document — verigate's multi-agent layer recomputes the tag
+              from the codeword the decoder <em>actually</em> consumed and
+              reaches consensus that encoder-tag == decoder-recomputed-tag. Any
+              mismatch is <strong>rejected at the decode boundary</strong> before
+              the payload is acted on. This becomes a sixth check:{" "}
+              <code className="font-mono">codeword.roundtrip</code>.
+            </p>
+            <p className="leading-relaxed mt-2">
+              <strong>Honest scope.</strong> CRTA requires encoder-side
+              cooperation to emit the tag and a shared key (true authentication,
+              unlike today's non-keyed digest). It is a{" "}
+              <strong>proposal</strong> here, <strong>not built</strong>.
+              Adjacent gaps it pairs with: per-node receipt signing, a signed
+              codebook manifest (refuse unknown/unsigned codebook hashes), and a
+              per-stream sequence/nonce window to defeat replay and reordering.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-3 mb-8">

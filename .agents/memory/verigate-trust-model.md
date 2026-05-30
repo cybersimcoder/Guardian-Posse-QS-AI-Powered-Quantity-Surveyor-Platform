@@ -31,6 +31,17 @@ forged-receipt bypass. Keep the smoke test's forged-receipt and no-payload cases
 (`lib/verigate-edge/smoke.ts`) as the regression guard. Authenticity (per-node
 Ed25519 signing) is documented as future work, not implemented.
 
+## Known unaddressed gap — codeword round-trip
+The edge checks verify the DECODED payload only. They do NOT prove the codebook
+codeword the decoder consumed is bit-identical to the codeword the encoder
+emitted, so a drifted/substituted codebook can decode to a structurally valid
+payload that passes all checks. The proposed fill is Codeword Round-Trip
+Attestation (CRTA): encoder stamps each codeword block with a keyed MAC over
+(codebook id, version, codeword bits, sequence); at the decode window verigate
+recomputes and the agents require encoder-tag == decoder-recomputed-tag, else
+reject. Documented as PROPOSED (not built) in lib/verigate-edge/README.md
+("Gap analysis") and the /verigate page card.
+
 ## Honesty naming
 The field is `digest` (not `signature`); helpers are `digestReceipt` /
 `verifyReceiptDigest`. Docs/UI must say "digest"/"non-keyed integrity checksum

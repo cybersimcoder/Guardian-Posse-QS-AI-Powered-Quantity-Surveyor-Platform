@@ -113,6 +113,52 @@ per-call latency, and uplinks flagged/rejected receipts to the core tier.
 - **Latency is a measured target on the host**, not a fielded guarantee. The
   benchmark reports the percentiles so the `<1 ms` budget can be checked locally.
 
+## Gap analysis & proposed work (Guardian Posse, LLC)
+
+The current gate verifies the **decoded payload**. The largest unaddressed gap is
+that it does **not** verify the **codeword round-trip** — that the codebook
+codeword the decoder consumed is bit-identical to the codeword the encoder
+emitted. A drifted or substituted codebook can decode to a structurally valid
+payload that silently differs from the source and passes all five checks today.
+
+### Proposed: Codeword Round-Trip Attestation (CRTA)
+
+A sixth check, `codeword.roundtrip`, run **at the decode window** (in real time,
+not against an at-rest document):
+
+1. The **encoder** stamps each codeword block with a compact **keyed** tag — a
+   MAC over `(codebook id, codebook version, codeword bits, sequence)` — carried
+   alongside the compacted stream.
+2. At decode, verigate recomputes the tag from the codeword the decoder
+   **actually** consumed and the locally-provisioned codebook, and the
+   multi-agent layer reaches consensus that `encoder-tag == decoder-recomputed-tag`.
+3. Any mismatch is **rejected at the decode boundary**, before the payload is
+   acted on.
+
+**Honest scope:** CRTA requires encoder-side cooperation to emit the tag and a
+shared key (true authentication, unlike today's non-keyed digest). It is a
+**proposal**, not built.
+
+### Adjacent gaps and opportunities
+
+- **Authenticity (real signing).** The receipt `digest` is non-keyed
+  tamper-evidence. Per-node **Ed25519 signing** gives real provenance.
+- **Signed codebook manifest.** Codebook drift is only `soft` today. Provision a
+  signed manifest (issuer + hash + version) and **refuse unknown/unsigned
+  codebook hashes** to close codebook substitution.
+- **Sequence / replay integrity.** No monotonic sequence or nonce check — a
+  replayed or reordered codeword block passes. Add a **per-stream sequence/nonce
+  window**.
+- **Mandatory self-checksum.** `corruption.*` passes as informational when no
+  checksum is present. Require the encoder to always emit one, else cap
+  confidence.
+- **Real decoder adapter.** Telemetry is synthetic; wire an adapter to a real
+  NeurPac decoder output.
+- **Calibration golden set.** Confidence is an honest pass-through; fit Platt
+  scaling on a labeled eval set for true probability.
+- **Key management / enclave.** MAC keys and codebook generation belong in
+  approved secure enclaves / air-gapped environments per deployment.
+
 ## Contract
 
 `@workspace/verigate-contract` is the shared, versioned schema package
