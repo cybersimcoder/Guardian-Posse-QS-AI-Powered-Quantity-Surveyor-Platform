@@ -1,0 +1,37 @@
+Build a new project called "verigate" — an edge verification gate for NeurPac-decoded
+autonomy data. This is a DARPA-context R&D prototype, not production. Be honest about
+what is real vs. stubbed; never fake results.
+ARCHITECTURE — strict two-tier split with a hard boundary:
+1) EDGE TIER ("verigate-edge") — a small, dependency-light, independently deployable
+   artifact that runs at the decoder on the autonomy hot path. DETERMINISTIC ONLY,
+   no LLM, no required network call to render a verdict. It must:
+   - accept a decoded payload + codebook metadata (id, version, source node)
+   - run fast checks: codebook id/version match, schema/protocol validity, value
+     range/physics sanity, codebook-consistency + drift detection, corruption check
+   - output a verdict {verified|caveated|rejected}, a confidence score (0-100), and a
+     content-addressable SHA-256 attestation receipt over (input hash, codebook
+     version, checks run, verdict, timestamp)
+   - target a <1 ms added-latency budget; instrument and report actual per-call latency
+   - expose a clean library API AND a tiny standalone runner so it can be deployed by
+     itself, with zero dependency on the backend tier
+2) BACKEND TIER ("verigate-core") — stays on the full platform. Runs a deferred
+   multi-agent consensus deep-check on sampled/flagged payloads: independent
+   adversarial verification agents, a deterministic reconciliation layer that caps
+   confidence on any agent failure (AI cannot override assurance logic), calibrated
+   confidence, and replay-stability checks. It ingests edge receipts, audits them,
+   and tunes the edge thresholds.
+3) CONTRACT — design this FIRST as a shared, versioned schema package:
+   payload envelope, verdict, confidence, and attestation-receipt formats, plus the
+   edge->backend uplink message. Both tiers depend only on this contract, never on
+   each other's internals.
+DELIVERABLES:
+- the shared contract/schema package
+- verigate-edge as a separate buildable/deployable bundle with a latency benchmark
+- verigate-core with the consensus + reconciliation + receipt-audit pipeline
+- a demo that pipes synthetic decoded telemetry (clean + corrupted + drifted +
+  injected-codeword cases) through the edge gate, shows verdicts/receipts/latency,
+  and forwards flagged cases to the backend deep-check
+- a README that clearly states the latency budget is a target, the telemetry grounding
+  is synthetic, and which parts are real vs. stubbed
+Start by proposing the contract schema and the repo/artifact layout, then confirm
+before building.
