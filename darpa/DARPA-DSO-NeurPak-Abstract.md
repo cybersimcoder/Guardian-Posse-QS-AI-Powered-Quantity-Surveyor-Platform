@@ -18,6 +18,7 @@
 | **Core technology partner** | AtomBeam Technologies — **NeurPac** codebook compaction (SDK + Silicon IP) |
 | **Proposal preparation** | Guardian Posse, LLC (BAA capture & proposal development) |
 | **Proposed verification-gate provider (Leap C)** | Guardian Posse, LLC — **kojie.works** multi-agent verification platform (proposed; adaptation work scoped in Section 11) |
+| **Proposed integration lead (reference drone deployment)** | Guardian Posse, LLC — encoder/decoder + verification-gate integration into a UAS/drone-network reference deployment (proposed; SME & platform/waveform access dependencies in Section 11) |
 | **DSO thematic alignment** | Computation; Autonomy; Collective Intelligence; Sensing; AI-enabled science |
 | **BAA coordinator (for reference)** | HR001125S0013@darpa.mil |
 
@@ -92,6 +93,33 @@ Design and demonstrate a **multi-agent consensus** verification gate at the head
 
 **Integration:** A contested-RF emulation testbed (configurable loss, jitter, jamming windows) carrying a representative defense workload (Link 16-class telemetry and/or UAS mission/ISR streams) exercises all three leaps end-to-end, instrumented for throughput, fidelity, security, and assurance simultaneously.
 
+### 4.3 Reference integration — drone-network encoder/decoder deployment (Guardian Posse as integrator)
+
+To make the three leaps concrete — and reviewable by a subject-matter expert — we anchor the program in a single, detailed reference deployment: installing a NeurPac **encoder** and **decoder** across a tactical **UAS (drone) network**, with the kojie.works verification gate inline at the decode point. This subsection is written as a standalone integration artifact a UAS-datalink/autonomy SME can review.
+
+**Topology.**
+
+- **Airborne edge (encoder):** the NeurPac encoder SDK runs on each drone's mission/flight computer (Cortex-M / SoC class), operating **inside the payload layer** of the existing datalink (MAVLink / STANAG 4586 C2 and Link 16-class ISR), so no waveform or radio change is required. It compacts position/attitude/health telemetry, EO/IR/SAR detection tracks, and mission/C2 messages into 3–10-bit codewords before they reach the contested RF link, and stamps each codeword block with the **CRTA keyed tag** (Section 4.2).
+- **Ground/headend (decoder + verification gate):** the NeurPac decoder at the Ground Control Station (GCS) or forward C2 node restores payloads bit-exactly; the kojie.works **edge verification tier** runs inline at the decode window (deterministic fast path, <1 ms target), recomputes the CRTA tag, and emits a confidence-scored attestation receipt per payload. Rejected/flagged payloads and receipts route to the **deferred core tier** (multi-agent consensus) for audit and threshold feedback off the hot path.
+- **Swarm codebook plane (Leap A):** drones co-evolve a shared codebook peer-to-peer under intermittent links; the decoder and verification gate track codebook id/version drift and reject on CRTA mismatch before autonomy acts on the data.
+
+**Data classes carried (representative):** C2 uplink commands; position/attitude/health telemetry; EO/IR/SAR detection tracks (Link 16/JREAP-class); and mission/ISR sensor streams.
+
+**Integration interfaces an SME would review:** datalink/waveform and message schemas (MAVLink / STANAG 4586 / Link 16 / JREAP); airborne MCU/SoC compute and latency budget; field key-management/enclave for the asymmetric dual-codebook and CRTA keys; the GCS decode-and-verify insertion point; and the instrumentation taps for throughput, fidelity, security, and assurance.
+
+**Guardian Posse, LLC as integrator (Kojie).** Beyond providing the Leap C gate, Guardian Posse is proposed as the **integration lead** for this reference deployment: packaging the airborne encoder, standing up the GCS decode-and-verify node, implementing CRTA keying and key management, instrumenting the swarm codebook plane, and building the end-to-end contested-RF test harness that exercises all three leaps together. This positions kojie.works as the **assurance-and-integration layer** that turns the AtomBeam/Energration transport primitive into a fielded, certified drone-network capability. The integration role, teaming, and statement of work are **proposed** (Section 11), and the deployment requires **SME and platform/waveform access** the team does not yet hold (Section 11).
+
+### 4.4 How kojie.works advances the exact DSO mission
+
+The DSO Office-wide BAA (HR001125S0013) seeks *revolutionary* advances for national security and explicitly excludes incremental or evolutionary engineering. kojie.works maps onto the BAA's named thrusts as the assurance layer that makes high-risk autonomy *trustworthy* — not as a compression add-on:
+
+- **Autonomy.** Autonomy can only act on data it can trust. kojie.works converts raw decoded throughput into **assured** throughput — every payload carries a confidence-scored, content-addressable attestation, and CRTA closes the encoder→decoder codeword-integrity gap so a drifted/substituted codebook cannot silently feed corrupted data into an autonomy loop.
+- **Collective intelligence.** The verification gate is itself a collective-intelligence mechanism: **independent adversarial agents reaching consensus** under a deterministic reconciliation layer that no single agent (or the AI) can override. It pairs naturally with the swarm's distributed codebook co-evolution (Leap A) — collective intelligence applied to both the *channel* and its *trust*.
+- **Computation.** **Tiered verification** — a deterministic <1 ms fast path inline plus a deferred heavyweight multi-agent consensus — is a new computation pattern for assurance at the tactical edge, where the trust decision must fit inside an autonomy cycle on constrained hardware.
+- **Sensing / AI-enabled science.** By certifying decoded sensor/ISR payloads before they are consumed, kojie.works grounds downstream sensing and AI on **verified** inputs, with calibrated confidence and replayable, auditable receipts — directly supporting trustworthy AI-enabled science.
+
+**Why this is revolutionary, not incremental.** This is not a CRC/MAC bolt-on after the fact; it is a **semantic-layer, multi-agent assurance primitive co-designed with the codebook transport**, operating at the decode boundary inside the latency budget of autonomy. The existing, operational kojie.works platform de-risks it from a green-field build — the *science* is the telemetry re-grounding, the <1 ms tiering, and the CRTA round-trip guarantee (all scoped in Section 11).
+
 ---
 
 ## 5. Heilmeier Catechism
@@ -135,7 +163,7 @@ Section 6 metrics. Midterm: self-forming codebook converges on a novel distribut
 - **Base, Months 1–4 — Feasibility & instrumentation.** Stand up contested-RF emulation testbed; integrate NeurPac baseline; independently re-measure partner throughput numbers; define adversary model.
 - **Base, Months 5–8 — Leaps A & B.** Prototype self-forming distributed codebook; first security-reduction sketch; randomness batteries. **Midterm exam (M2, M3 gates).**
 - **Base, Months 9–12 — Leap C & integration.** Stand up the verification gate; end-to-end contested demo; **Base final exam (M1, M4, M5).**
-- **Option, Months 13–18 — Hardening & field/HIL.** Hardware-in-the-loop on a representative defense data link (Link 16-class and/or UAS telemetry); transition packaging; independent red-team.
+- **Option, Months 13–18 — Hardening & field/HIL.** Hardware-in-the-loop on the **drone-network reference deployment** (Section 4.3; Link 16-class and/or UAS telemetry), led by Guardian Posse as integrator; transition packaging; independent red-team.
 
 **Cost basis (seedling):** small core team (PI + research engineers + a verification engineer), testbed/emulation compute, representative MCU/SoC hardware, and partner (AtomBeam) NeurPac SDK/IP engineering support. Detailed Cost Volume to follow per BAA template upon Abstract encouragement.
 
@@ -145,7 +173,7 @@ Section 6 metrics. Midterm: self-forming codebook converges on a novel distribut
 
 - **Energration, LLC (Prime / performer):** holds the award, leads program execution, integration, and the contested-RF testbed; owns delivery of the three research leaps and the program metrics.
 - **AtomBeam (core technology partner):** the codebook primitive itself — fielded SDK + Silicon IP, ~70 issued U.S. patents / 110+ pending, and government-validated results (SDA Link 16, 86–89% reduction, contract expanded). This removes the "does the core thing even work" risk so program dollars are spent on genuine science.
-- **Guardian Posse, LLC (proposal preparation; proposed Leap C verification-gate provider):** BAA capture and proposal development for this submission, and — via its **kojie.works** multi-agent verification platform — the proposed provider of the Leap C assurance gate (independent adversarial agents, deterministic confidence caps, calibrated confidence, SHA-256 attestation receipts, replay stability). The platform is operational today on a document/text-grounded application; the telemetry re-grounding and latency tiering required for Leap C are scoped as research in Section 11.
+- **Guardian Posse, LLC (proposal preparation; proposed Leap C verification-gate provider *and* integration lead):** BAA capture and proposal development for this submission; via its **kojie.works** multi-agent verification platform, the proposed provider of the Leap C assurance gate (independent adversarial agents, deterministic confidence caps, calibrated confidence, SHA-256 attestation receipts, replay stability); and the proposed **integration lead** for the drone-network reference deployment (Section 4.3) — airborne encoder packaging, GCS decode-and-verify node, CRTA keying/key-management, swarm-codebook instrumentation, and the end-to-end contested-RF test harness. The platform is operational today on a document/text-grounded application; the telemetry re-grounding, latency tiering, and integration teaming are scoped as research and dependencies in Section 11.
 
 ---
 
@@ -169,7 +197,7 @@ Section 6 metrics. Midterm: self-forming codebook converges on a novel distribut
 
 ## 11. Gaps & Substantiation Status
 
-*This section consolidates every open item, unproven claim, and unsourced capability so reviewers see the program's risk honestly in one place. None of these caveats appear in the body above by design.*
+*This section consolidates every open item, unproven claim, and unsourced capability so reviewers see the program's risk honestly in one place. Key caveats are also flagged inline where they arise (Sections 4.2–4.4, 7, 8); this section gathers them so nothing is hidden.*
 
 **Partner-reported figures not yet independently verified by the team.**
 All quantitative NeurPac results in this Abstract — ~4× typical reduction, the 68.6%–92.1% / 3.2×–12.6× SDA test spread, the 58% / 2×+ Link 16/JREAP (L3Harris) sample, ~70% oilfield reduction, microsecond/~1 ms latency, and ~70 issued / 110+ pending patents — are AtomBeam-reported (primary source: the AtomBeam NeurPac / Energration technical deck, 2026, plus the SDA validation). They have **not** yet been re-measured by the proposing team. Program Months 1–4 independently re-measure each figure under instrumented, adversarial conditions before it is reported as a program result.
@@ -181,11 +209,14 @@ All quantitative NeurPac results in this Abstract — ~4× typical reduction, th
 
 **Sourcing / staffing gaps.**
 - *Leap C provider* is proposed as **Guardian Posse, LLC (kojie.works)** via subcontract, adapting its existing verification platform; final teaming and statement of work to be confirmed.
+- *Integration lead* is proposed as **Guardian Posse, LLC** for the drone-network reference deployment (Section 4.3) in addition to the Leap C gate; division of labor with Energration/AtomBeam, final teaming, and statement of work to be confirmed.
 - *Verification engineering* capacity is a hiring/subcontract dependency for the base period.
 
 **Access / data gaps.**
 - *Representative defense data:* the contested-RF demonstration assumes access to Link 16-class telemetry and/or UAS mission/ISR datasets; government-furnished data or a partner data path may be required.
 - *Defense data-link HIL* (option period) depends on access to representative radio hardware.
+- *Drone-network reference deployment (Section 4.3):* requires a **UAS datalink / autonomy subject-matter expert** to review the integration artifact, plus government-furnished or partner access to a representative drone platform, waveform, and message sets (MAVLink / STANAG 4586 / Link 16 / JREAP). The integration topology is **proposed and not yet built**.
+- *CRTA keying (Section 4.2/4.3):* the round-trip codeword attestation depends on encoder-side cooperation to emit the keyed tag and on field **key management** for the shared key; neither is implemented today.
 
 **TRL summary.**
 - NeurPac primitive (clean link), incl. ML codebook generation + distributed topology: ~TRL 6–7 (partner-reported).

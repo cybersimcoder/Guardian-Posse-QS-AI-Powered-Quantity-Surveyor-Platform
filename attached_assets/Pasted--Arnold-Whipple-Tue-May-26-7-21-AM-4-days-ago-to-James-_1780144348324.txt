@@ -1,0 +1,106 @@
+
+Arnold Whipple
+Tue, May 26, 7:21 AM (4 days ago)
+to James, me, Lou
+
+I found the official solicitation.
+
+DARPA Defense Sciences Office (DSO) Office-wide BAA
+
+Solicitation Number: HR001125S0013
+Agency: DARPA – Defense Sciences Office (DSO)
+Deadline: June 2, 2026 at 4:00 PM EDT
+Type: Office-wide Broad Agency Announcement (BAA) (SAM.gov)
+
+Official Sources
+
+DARPA page:
+DARPA DSO Office-wide BAA
+SAM.gov solicitation:
+SAM.gov HR001125S0013
+Grants.gov listing:
+Grants.gov Opportunity Listing
+Core Focus
+
+DSO is seeking:
+
+“innovative approaches that enable revolutionary advances in science, devices, or systems for national security applications.” (Simpler Grants)
+
+DARPA explicitly excludes:
+
+incremental improvements,
+standard engineering optimization,
+evolutionary technology upgrades.
+This is high-risk / high-payoff research territory.
+
+Relevant Technical Areas
+
+DSO themes commonly include:
+
+advanced materials,
+quantum science,
+sensing,
+AI-enabled science,
+biology,
+energy systems,
+computation,
+photonics,
+autonomy,
+collective intelligence,
+physics-based breakthroughs,
+unconventional defense technologies. (Wikipedia)
+Submission Pathways
+
+You can submit:
+
+Executive Summary
+Abstract
+Full Proposal
+DARPA strongly encourages abstract submission before a full proposal. (Grantable)
+
+Important Attachments Available
+
+The solicitation includes templates for:
+
+Executive Summary
+Abstract
+Technical Volume
+Cost Volume
+Proposal Summary Slides
+Accelerated Award Option
+OT Agreements
+CUI guidance
+Classified submission procedures (Simpler Grants)
+Accelerated Award Option
+
+For proposals under $2M, DARPA offers an accelerated award pathway intended to move “seedling” projects rapidly into award execution. (Grantable)
+
+Strategic Observations
+
+This office-wide BAA is often used by:
+
+startups,
+advanced R&D firms,
+universities,
+skunkworks teams,
+dual-use technology companies,
+nontraditional defense contractors.
+Successful submissions usually:
+
+articulate a non-obvious technical insight,
+define a measurable “revolutionary” leap,
+address a hard national security problem,
+and show credible scientific grounding despite technical risk.
+Contact
+
+BAA Coordinator:
+HR001125S0013@darpa.mil (SAM.gov)
+
+If you want, I can next help with:
+
+identifying high-probability topic areas,
+DARPA positioning strategy,
+Heilmeier Catechism responses,
+executive summary drafting,
+white paper architecture,
+or evaluating whether your concept is “DARPA-grade.”
