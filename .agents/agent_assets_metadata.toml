@@ -431,3 +431,9 @@ id = "Q2uhlC1IMJD_1Q3LLz5Ae"
 uri = "file://exports/rp_prod_seed.zip"
 type = "unspecified"
 title = "rp_prod_seed.zip — schema + data SQL (Windows)"
+
+[[outputs]]
+id = "QQAWYyt0dE3rXTdRuZ1tj"
+uri = "file://darpa/DARPA-DSO-NeurPak-Abstract.md"
+type = "text"
+title = "DARPA DSO BAA Abstract — NEURPAK-DEFEND"
