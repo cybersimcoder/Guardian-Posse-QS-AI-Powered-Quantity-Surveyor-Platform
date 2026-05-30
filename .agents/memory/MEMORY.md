@@ -1,1 +1,2 @@
 - [VeriGate digest invariants](verigate-digest-invariants.md) — what may/may not enter the digested receipt body, and the edge⇄core check-list sync rule.
+- [kojie.works honesty convention](kojie-honesty-convention.md) — label every not-built/unproven capability (prototype/synthetic/proposed) at point-of-claim; keep DARPA doc ↔ site copy in sync.

@@ -16,6 +16,7 @@ import { Markets } from '@/components/Markets';
 import { DeploymentStack } from '@/components/DeploymentStack';
 import { PatentPortfolio } from '@/components/PatentPortfolio';
 import { SDAProof } from '@/components/SDAProof';
+import { ProofMetrics } from '@/components/ProofMetrics';
 
 export default function Home() {
   return (
@@ -25,6 +26,7 @@ export default function Home() {
       <Markets />
       <Explainer />
       <SDAProof />
+      <ProofMetrics />
       <Comparison />
       <Architecture />
       <DeploymentStack />
