@@ -1,0 +1,1 @@
+- [Verigate trust model](verigate-trust-model.md) — core deep-check must re-derive ground truth from payload; never trust receipt self-report; digest is non-keyed (tamper-evidence, not auth).

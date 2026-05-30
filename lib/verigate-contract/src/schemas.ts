@@ -54,8 +54,12 @@ export type CheckResult = z.infer<typeof CheckResultSchema>;
 
 /**
  * Content-addressable attestation produced by the edge gate for every payload.
- * `signature` is a SHA-256 over the canonicalized receipt body (all fields
- * except `signature` itself).
+ * `digest` is a non-keyed SHA-256 over the canonicalized receipt body (all
+ * fields except `digest` itself). It is tamper-EVIDENCE for transport — it
+ * detects accidental corruption — NOT authentication: anyone can recompute it,
+ * so it is forgeable. Authenticity (per-node Ed25519 signing) is future work;
+ * the core's real integrity guarantee comes from re-deriving the verdict from
+ * the payload, not from trusting this digest.
  */
 export const AttestationReceiptSchema = z.object({
   receiptId: z.string().min(1),
@@ -68,11 +72,11 @@ export const AttestationReceiptSchema = z.object({
   confidence: z.number().min(0).max(100),
   latencyMicros: z.number().nonnegative(),
   issuedAt: z.string().min(1),
-  signature: z.string().length(64),
+  digest: z.string().length(64),
 });
 export type AttestationReceipt = z.infer<typeof AttestationReceiptSchema>;
-/** Receipt body before signing — the signature is computed over this. */
-export type UnsignedReceipt = Omit<AttestationReceipt, "signature">;
+/** Receipt body before digesting — the digest is computed over this. */
+export type UnsignedReceipt = Omit<AttestationReceipt, "digest">;
 
 /** Why a receipt was uplinked to the core tier for deep-check. */
 export const UplinkReasonSchema = z.enum(["rejected", "flagged", "sampled"]);

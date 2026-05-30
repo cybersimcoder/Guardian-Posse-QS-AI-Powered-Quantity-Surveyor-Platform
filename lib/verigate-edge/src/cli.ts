@@ -25,7 +25,7 @@ function printReceipt(label: string, env: ReturnType<typeof makeTrack>) {
   console.log(`confidence   : ${receipt.confidence}`);
   console.log(`latency      : ${receipt.latencyMicros} µs`);
   console.log(`inputHash    : ${receipt.inputHash.slice(0, 24)}…`);
-  console.log(`signature    : ${receipt.signature.slice(0, 24)}…`);
+  console.log(`digest       : ${receipt.digest.slice(0, 24)}…`);
   if (failed.length) {
     for (const c of failed) {
       console.log(`  [${c.severity}] ${c.checkId}: ${c.detail ?? ""}`);

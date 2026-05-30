@@ -8,20 +8,34 @@
  * pattern (independent agents → reconciliation that caps confidence on failure
  * → calibrated confidence → replay stability).
  *
+ * TRUST MODEL: the core does NOT trust the uplinked receipt. When a payload is
+ * supplied it RE-DERIVES the ground truth by re-running the edge verifier here,
+ * and judges the re-derived checks — not the receipt's self-reported ones. A
+ * forged receipt (e.g. flipped to "verified" with all checks faked) is caught
+ * because the independent re-derivation disagrees.
+ *
+ * A payload is REQUIRED for every deep-check. Without it the ground truth cannot
+ * be re-derived, so the core NEVER falls back to the receipt's self-reported
+ * verdict/checks (those are forgeable, and the digest is non-keyed). A
+ * payload-less uplink fails closed to "rejected".
+ *
  * HONESTY NOTE: in this prototype the agents are DETERMINISTIC HEURISTICS over
- * the receipt and (when present) the payload — NOT LLM-grounded. Re-grounding
- * the consensus in real decoded-telemetry models is the Leap C research, not
- * something this prototype claims to have done. Nothing here fabricates a
- * result; every verdict is derived from the inputs.
+ * the re-derived checks — NOT LLM-grounded. Re-grounding consensus in real
+ * decoded-telemetry models is the Leap C research, not something this prototype
+ * claims to have done. The receipt `digest` is a non-keyed checksum (tamper-
+ * evidence, not authentication); authenticity via per-node signing is future
+ * work. Nothing here fabricates a result; every verdict is derived from inputs.
  */
 import {
-  verifyReceiptSignature,
-  hashInput,
+  canonicalize,
+  verifyReceiptDigest,
   type AgentVerdict,
+  type CheckResult,
   type DeepCheckResult,
   type UplinkMessage,
   type Verdict,
 } from "@workspace/verigate-contract";
+import { verifyPayload } from "@workspace/verigate-edge";
 
 const VERDICT_RANK: Record<Verdict, number> = {
   verified: 0,
@@ -33,28 +47,96 @@ function worst(a: Verdict, b: Verdict): Verdict {
   return VERDICT_RANK[a] >= VERDICT_RANK[b] ? a : b;
 }
 
-/** Agent 1 — integrity auditor: receipt signature + input-hash consistency. */
-function integrityAuditor(msg: UplinkMessage): AgentVerdict {
-  const sigOk = verifyReceiptSignature(msg.receipt);
-  let hashOk = true;
+/**
+ * Independently re-derive the edge verdict from the payload. This is the core's
+ * source of truth; the uplinked receipt is only cross-checked against it.
+ */
+interface Authoritative {
+  checks: CheckResult[];
+  verdict: Verdict;
+  inputHash: string;
+  reDerived: boolean;
+}
+
+function deriveTruth(msg: UplinkMessage): Authoritative {
   if (msg.payload) {
-    hashOk = hashInput(msg.payload) === msg.receipt.inputHash;
+    const fresh = verifyPayload(msg.payload).receipt;
+    return {
+      checks: fresh.checksRun,
+      verdict: fresh.verdict,
+      inputHash: fresh.inputHash,
+      reDerived: true,
+    };
   }
-  const passed = sigOk && hashOk;
+  // No payload: ground truth cannot be re-derived, so we trust NOTHING in the
+  // receipt for the verdict. Base verdict fails closed to "rejected" and the
+  // check set is empty (the receipt's self-reported checks are forgeable and are
+  // never used as truth). The receipt inputHash is kept only for display.
   return {
-    agentId: "integrity-auditor",
-    role: "receipt signature & input-hash integrity",
-    passed,
-    confidence: passed ? 96 : 5,
-    rationale: passed
-      ? "signature valid" + (msg.payload ? " and input hash matches payload" : " (payload not supplied; hash not re-derivable)")
-      : `integrity failure: ${!sigOk ? "signature mismatch" : "input-hash mismatch with supplied payload"}`,
+    checks: [],
+    verdict: "rejected",
+    inputHash: msg.receipt.inputHash,
+    reDerived: false,
   };
 }
 
-/** Agent 2 — drift auditor: re-weighs soft/drift signals in the receipt. */
-function driftAuditor(msg: UplinkMessage): AgentVerdict {
-  const drift = msg.receipt.checksRun.filter(
+/**
+ * Agent 1 — integrity auditor: receipt digest, payload availability, and
+ * agreement between the uplinked receipt and the independent re-derivation.
+ */
+function integrityAuditor(msg: UplinkMessage, truth: Authoritative): AgentVerdict {
+  const digestOk = verifyReceiptDigest(msg.receipt);
+
+  if (!msg.payload) {
+    return {
+      agentId: "integrity-auditor",
+      role: "receipt digest, payload availability & re-derivation agreement",
+      passed: false,
+      confidence: 4,
+      rationale: `"${msg.reason}" uplink without payload — ground truth cannot be re-derived; failing closed (receipt self-report is never trusted for the verdict)`,
+    };
+  }
+
+  if (truth.reDerived) {
+    const hashOk = msg.receipt.inputHash === truth.inputHash;
+    const verdictOk = msg.receipt.verdict === truth.verdict;
+    const checksOk =
+      canonicalize(msg.receipt.checksRun) === canonicalize(truth.checks);
+    const agrees = hashOk && verdictOk && checksOk;
+    const passed = digestOk && agrees;
+    let rationale: string;
+    if (!digestOk) rationale = "receipt digest mismatch — tampered in transit";
+    else if (agrees) rationale = "digest valid and receipt agrees with independent re-derivation";
+    else {
+      const diffs: string[] = [];
+      if (!hashOk) diffs.push("input hash");
+      if (!verdictOk) diffs.push(`verdict (claims ${msg.receipt.verdict}, re-derived ${truth.verdict})`);
+      if (!checksOk) diffs.push("checks");
+      rationale = `receipt disagrees with independent re-derivation (forged/stale): ${diffs.join(", ")}`;
+    }
+    return {
+      agentId: "integrity-auditor",
+      role: "receipt digest, payload availability & re-derivation agreement",
+      passed,
+      confidence: passed ? 96 : 5,
+      rationale,
+    };
+  }
+
+  // Unreachable: a payload is present (handled above) yet truth was not
+  // re-derived. Fail closed rather than trust anything.
+  return {
+    agentId: "integrity-auditor",
+    role: "receipt digest, payload availability & re-derivation agreement",
+    passed: false,
+    confidence: 4,
+    rationale: "ground truth not re-derived; failing closed",
+  };
+}
+
+/** Agent 2 — drift auditor: re-weighs soft/drift signals in the re-derived checks. */
+function driftAuditor(truth: Authoritative): AgentVerdict {
+  const drift = truth.checks.filter(
     (c) => !c.passed && (c.checkId.startsWith("drift") || c.checkId.startsWith("codebook")),
   );
   const passed = drift.length === 0;
@@ -64,16 +146,14 @@ function driftAuditor(msg: UplinkMessage): AgentVerdict {
     passed,
     confidence: passed ? 90 : 55,
     rationale: passed
-      ? "no codebook/drift anomalies in the edge checks"
+      ? "no codebook/drift anomalies in the re-derived checks"
       : `drift signals: ${drift.map((c) => c.checkId).join(", ")}`,
   };
 }
 
 /** Agent 3 — injection adversary: argues the payload was adversarially injected. */
-function injectionAdversary(msg: UplinkMessage): AgentVerdict {
-  const hard = msg.receipt.checksRun.filter(
-    (c) => !c.passed && c.severity === "hard",
-  );
+function injectionAdversary(truth: Authoritative): AgentVerdict {
+  const hard = truth.checks.filter((c) => !c.passed && c.severity === "hard");
   const corruption = hard.find((c) => c.checkId.startsWith("corruption"));
   const range = hard.find((c) => c.checkId.startsWith("range"));
   const passed = hard.length === 0;
@@ -95,7 +175,10 @@ function injectionAdversary(msg: UplinkMessage): AgentVerdict {
 }
 
 /** Agent 4 — provenance & confidence: assembles the trail, proposes confidence. */
-function provenanceConfidence(msg: UplinkMessage, peers: AgentVerdict[]): AgentVerdict {
+function provenanceConfidence(
+  truth: Authoritative,
+  peers: AgentVerdict[],
+): AgentVerdict {
   const peerMean =
     peers.reduce((acc, a) => acc + a.confidence, 0) / Math.max(1, peers.length);
   const allPeersPass = peers.every((a) => a.passed);
@@ -103,8 +186,8 @@ function provenanceConfidence(msg: UplinkMessage, peers: AgentVerdict[]): AgentV
     agentId: "provenance-confidence",
     role: "audit-trail assembly & confidence proposal",
     passed: allPeersPass,
-    confidence: Math.round(Math.min(peerMean, msg.receipt.confidence)),
-    rationale: `peer mean ${peerMean.toFixed(0)}, edge-reported ${msg.receipt.confidence}; ${
+    confidence: Math.round(peerMean),
+    rationale: `peer mean ${peerMean.toFixed(0)}; re-derived verdict ${truth.verdict}; ${
       allPeersPass ? "all agents concur" : "at least one agent dissents"
     }`,
   };
@@ -113,16 +196,17 @@ function provenanceConfidence(msg: UplinkMessage, peers: AgentVerdict[]): AgentV
 /**
  * Deterministic reconciliation. The agents propose; this layer decides, and the
  * AI cannot override it: any hard integrity/adversarial failure forces rejected,
- * and confidence is capped on any dissent.
+ * and confidence is capped on any dissent. The base verdict is the RE-DERIVED
+ * truth, never the receipt's claim.
  */
 function reconcile(
-  edgeVerdict: Verdict,
+  truthVerdict: Verdict,
   agents: AgentVerdict[],
 ): { verdict: Verdict; confidence: number } {
   const integrity = agents.find((a) => a.agentId === "integrity-auditor");
   const adversary = agents.find((a) => a.agentId === "injection-adversary");
 
-  let verdict: Verdict = edgeVerdict;
+  let verdict: Verdict = truthVerdict;
   if (integrity && !integrity.passed) verdict = "rejected";
   if (adversary && !adversary.passed) verdict = "rejected";
   if (verdict !== "rejected" && agents.some((a) => !a.passed)) {
@@ -147,24 +231,24 @@ function calibrate(reconciledConfidence: number): number {
   return reconciledConfidence;
 }
 
-function runAgents(msg: UplinkMessage): AgentVerdict[] {
-  const integrity = integrityAuditor(msg);
-  const drift = driftAuditor(msg);
-  const adversary = injectionAdversary(msg);
-  const provenance = provenanceConfidence(msg, [integrity, drift, adversary]);
+function runAgents(msg: UplinkMessage, truth: Authoritative): AgentVerdict[] {
+  const integrity = integrityAuditor(msg, truth);
+  const drift = driftAuditor(truth);
+  const adversary = injectionAdversary(truth);
+  const provenance = provenanceConfidence(truth, [integrity, drift, adversary]);
   return [integrity, drift, adversary, provenance];
 }
 
 export function deepCheck(msg: UplinkMessage): DeepCheckResult {
-  const agents = runAgents(msg);
-  const { verdict, confidence } = reconcile(msg.receipt.verdict, agents);
+  const truth = deriveTruth(msg);
+  const agents = runAgents(msg, truth);
+  const { verdict, confidence } = reconcile(truth.verdict, agents);
 
-  // Replay stability: the agents are deterministic, so a second pass under
+  // Replay stability: the pipeline is deterministic, so a second pass under
   // identical inputs must reproduce the verdict and confidence exactly.
-  const replayAgents = runAgents(msg);
-  const replay = reconcile(msg.receipt.verdict, replayAgents);
-  const stable =
-    replay.verdict === verdict && replay.confidence === confidence;
+  const replayTruth = deriveTruth(msg);
+  const replay = reconcile(replayTruth.verdict, runAgents(msg, replayTruth));
+  const stable = replay.verdict === verdict && replay.confidence === confidence;
 
   return {
     receiptId: msg.receipt.receiptId,
@@ -173,6 +257,9 @@ export function deepCheck(msg: UplinkMessage): DeepCheckResult {
     calibratedConfidence: calibrate(confidence),
     stable,
     notes:
-      "Prototype: agents are deterministic heuristics over the receipt/payload, not LLM-grounded; calibration is an honest pass-through (no fitted golden set).",
+      (truth.reDerived
+        ? "Verdict re-derived independently from the payload (receipt not trusted). "
+        : "No payload supplied; ground truth could not be re-derived, so this failed closed to rejected (receipt self-report is never trusted). ") +
+      "Agents are deterministic heuristics, not LLM-grounded; calibration is an honest pass-through (no fitted golden set).",
   };
 }

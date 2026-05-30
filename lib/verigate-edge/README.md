@@ -1,0 +1,122 @@
+# verigate
+
+An edge verification gate for NeurPac-decoded autonomy data — the Leap C
+prototype proposed in the DARPA DSO BAA abstract. It answers one question at the
+point of decode: **can this decoded payload be trusted enough to act on?**
+
+This is an honest R&D prototype. Read [Real vs. stubbed](#real-vs-stubbed)
+before quoting anything.
+
+## Two-tier architecture (hard split)
+
+The split is deliberate and enforced by package boundaries.
+
+### Edge tier — `@workspace/verigate-edge` (this package)
+
+The hot path. Deterministic, dependency-light (depends only on
+`@workspace/verigate-contract`), and runs anywhere — Node, browser, or an
+embedded runtime. For every decoded `PayloadEnvelope` it runs five ordered
+checks and emits a **digest-stamped `AttestationReceipt`** (the digest is a
+non-keyed SHA-256 — tamper-evidence, **not** authentication):
+
+1. `codebook.known` — is the codebook id recognized?
+2. `schema.shape` — does the payload match the declared schema?
+3. `range.bounds` — are field values physically possible? (hard)
+4. `drift.version` — is the codebook version in the accepted set? (soft)
+5. `corruption.checksum` — does the self-checksum match? (hard)
+
+The verdict is one of `verified` / `caveated` / `rejected`, with a confidence
+score. Hard failures force `rejected`; soft failures cap at `caveated`.
+
+### Core tier — `verigate-core` (in `@workspace/api-server`)
+
+The deferred path. Runs **off the hot path** on receipts that the edge flagged,
+rejected, or sampled. It re-examines them with independent agents
+(integrity auditor, drift auditor, injection adversary, provenance/confidence),
+a **deterministic reconciliation layer** that the agents cannot override, an
+honest calibration pass, and a replay-stability check. This mirrors the
+kojie.works verification pattern (independent agents → reconciliation that caps
+confidence on dissent → calibrated confidence → replay stability).
+
+```
+decode → [EDGE: 5 checks → digest-stamped receipt]  ──act/drop now──▶
+                       │ flagged / rejected / sampled
+                       ▼
+            [CORE: agents → reconcile → calibrate → replay] ──audit / threshold feedback──▶
+```
+
+## Run it
+
+From the repo root:
+
+```bash
+# Verify one synthetic envelope of each scenario, print receipts
+pnpm --filter @workspace/verigate-edge run verify
+
+# Verify a single scenario
+pnpm --filter @workspace/verigate-edge exec tsx ./src/cli.ts corrupted
+
+# Verify an envelope from stdin
+cat envelope.json | pnpm --filter @workspace/verigate-edge exec tsx ./src/cli.ts -
+
+# Latency benchmark (percentiles vs the <1 ms target)
+pnpm --filter @workspace/verigate-edge run bench
+```
+
+The core tier is exercised over HTTP once `api-server` is running:
+
+```bash
+curl -s localhost:8080/api/verigate/deep-check \
+  -H 'content-type: application/json' \
+  -d @uplink.json          # { receipt, reason, payload? }
+
+curl -s localhost:8080/api/verigate/runs?limit=10
+```
+
+A clickable demo lives in the **Verified Legal AI** app at `/verigate`: it pushes
+synthetic telemetry through the edge tier in the browser, shows the receipts and
+per-call latency, and uplinks flagged/rejected receipts to the core tier.
+
+## Synthetic scenarios
+
+`makeTrack(kind)` builds a Link 16-class track envelope:
+
+| scenario    | what it models                         | expected edge verdict |
+| ----------- | -------------------------------------- | --------------------- |
+| `clean`     | valid track, current codebook          | `verified`            |
+| `drifted`   | unknown codebook version               | `caveated` (soft)     |
+| `corrupted` | field mutated after checksum           | `rejected` (hard)     |
+| `injected`  | physically impossible value            | `rejected` (hard)     |
+
+## Real vs. stubbed
+
+**Real, and runs locally:**
+
+- The five edge checks and the verdict/confidence derivation.
+- SHA-256 canonicalization, hashing, and receipt digest/verification
+  (non-keyed integrity checksum — tamper-evidence, not authentication)
+  (the sha256 implementation is verified against NIST test vectors).
+- The deterministic reconciliation layer in the core tier — including the rule
+  that any hard integrity or adversarial failure forces `rejected`, which the
+  agents cannot override.
+- Replay stability (the core re-runs and must reproduce the verdict).
+
+**Stubbed / synthetic — does NOT claim research results:**
+
+- **Telemetry is synthetic.** There is no real NeurPac decoder wired in; the
+  envelopes are generated.
+- **The core "agents" are deterministic heuristics** over the receipt and
+  payload, **not LLM-grounded**. Re-grounding consensus in real decoded-telemetry
+  models is the Leap C research, not something this prototype has done.
+- **Calibration is an honest pass-through** (calibrated == reconciled). There is
+  no fitted golden eval set yet; Platt scaling would slot in here.
+- **Latency is a measured target on the host**, not a fielded guarantee. The
+  benchmark reports the percentiles so the `<1 ms` budget can be checked locally.
+
+## Contract
+
+`@workspace/verigate-contract` is the shared, versioned schema package
+(`CONTRACT_VERSION`). Both tiers depend on it so a receipt produced at the edge
+is exactly the receipt the core verifies. It carries zod schemas + types,
+canonicalization, and the sha256/digest/verify helpers — pure, with no Node-only
+dependencies, so the edge tier can run in any runtime.

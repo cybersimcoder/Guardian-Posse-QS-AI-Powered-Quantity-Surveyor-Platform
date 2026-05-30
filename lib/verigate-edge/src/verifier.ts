@@ -1,7 +1,7 @@
 import {
   CONTRACT_VERSION,
   hashInput,
-  signReceipt,
+  digestReceipt,
   type AttestationReceipt,
   type CheckResult,
   type PayloadEnvelope,
@@ -47,7 +47,7 @@ export interface VerifyResult {
 
 /**
  * A configured edge verifier. Holds the local config once; `verify` is a pure,
- * synchronous hot-path call that returns a signed attestation receipt.
+ * synchronous hot-path call that returns a digest-stamped attestation receipt.
  */
 export class EdgeVerifier {
   constructor(private readonly cfg: VerifierConfig = DEFAULT_CONFIG) {}
@@ -75,7 +75,7 @@ export class EdgeVerifier {
 
     const receipt: AttestationReceipt = {
       ...body,
-      signature: signReceipt(body),
+      digest: digestReceipt(body),
     };
 
     return { receipt };
