@@ -26,11 +26,11 @@
 
 Modern defense autonomy is starved at the last tactical mile. Sensors, drones, undersea nodes, and dispersed C2 generate orders of magnitude more data than contested RF links can carry. The standard responses — buy more spectrum, add satellites, or lossy-throw-away data — are incremental, and DSO rightly excludes incremental engineering.
 
-We propose a different premise: **treat the wire not as a byte pipe but as a learned, shared latent channel.** AtomBeam's NeurPak already demonstrates the seed of this idea as a fielded compaction product — replacing 64/128/200-bit *sourceblocks* with 3–10-bit *codewords* via a trained codebook, stateless per packet, lossless, in ~1 ms on a microcontroller. In U.S. Space Development Agency validation it reduced Link 16 satellite-tactical streams by 86–89%, multiplying effective RF throughput 7–9× with bit-exact reconstruction.
+We propose a different premise: **treat the wire not as a byte pipe but as a learned, shared latent channel.** AtomBeam's NeurPak already demonstrates the seed of this idea as a fielded compaction product — machine learning discovers recurring payload patterns and **self-generates a codebook**, replacing *sourceblocks* with 3–10-bit *codewords* via that codebook, stateless per packet, lossless, with microsecond-class encode/decode, deployed in a distributed **Trainer → Encoder (edge) → Decoder (headend)** topology. In 100%-lossless SDA testing it delivered **68.6%–92.1% reduction (3.2×–12.6× added bandwidth)**; on a Link 16 / JREAP sample (L3Harris PCAP, 1,465 packets) it averaged **58% reduction (2×+ bandwidth)**; and on remote-oilfield telemetry it achieved **~70% reduction, enabling 100% data delivery** over bandwidth-limited satellite/cellular links that previously had to drop data — all with bit-exact reconstruction.
 
 That is a remarkable product. The revolutionary leap NEURPAK-DEFEND pursues is to ask — and answer with proofs and instrumented demonstrations — three questions no compression product has answered:
 
-1. **Can the codebook *form itself in the field*?** Today codebooks are trained offline from representative samples. We will build codebooks that **co-evolve across a disconnected swarm** under intermittent links, tracking *never-before-seen* payload distributions (new emitters, new mission data) **without a headend round-trip** — collective intelligence at the information layer.
+1. **Can the codebook *form itself in the field*?** Today codebooks already *self-form* — ML generates them from payload patterns (partner-demonstrated) — but only via a **central, offline Trainer**. We will build codebooks that **co-evolve across a disconnected swarm** under intermittent links, tracking *never-before-seen* payload distributions (new emitters, new mission data) **without a headend round-trip** — collective intelligence at the information layer.
 2. **Can one transform deliver compression + confidentiality + integrity as a single, provable information-theoretic primitive?** AtomBeam's asymmetric dual-codebook makes the wire "look like noise." We will move that to a **formal indistinguishability bound** with a quantified attacker advantage — establishing whether codebook transport is genuinely *harvest-now-decrypt-later* immune because there is **no factorable algebraic structure on the wire**.
 3. **Can decoded data be *certified* fast enough to trust autonomy?** A proposed **multi-agent verification gate** at the headend will detect codebook drift, adversarial mismatch injection, and silent corruption — turning raw throughput into **assured** throughput.
 
@@ -69,16 +69,17 @@ The **non-obvious** part — and the reason this is research, not product — is
 
 ### 4.1 Baseline we build from — NeurPak today
 
-- **Mechanism:** offline-trained codebook; encoder replaces 64/128/200-bit sourceblocks with 3–10-bit codewords; decoder reverse-lookup restores data **bit-exactly**.
-- **Footprint / latency:** SDK for MCUs and Silicon IP for SoCs; ~**1 ms** execution on low-end microcontrollers; operates entirely **inside the payload layer** (zero protocol changes).
-- **Throughput:** ~**75% reduction (~4×)** typical; **86–89%** reduction / **7–9×** effective bandwidth on Link 16-class defense links (SDA validation, contract expanded).
-- **Security seed:** asymmetric **dual-codebook** so an attacker who compromises an edge encoder still cannot decode the wire; payload appears as random noise; inherent quantum-resistance from the absence of algebraic wire structure.
+- **Self-forming codebook (ML-generated):** codebooks are not hand-designed — machine learning analyzes representative payloads, discovers recurring patterns, and **assigns codewords automatically** to optimize compaction. Deployed in a distributed **Trainer → Encoder (edge) → Decoder (headend/cloud)** topology.
+- **Mechanism:** encoder replaces sourceblocks with 3–10-bit codewords via the codebook; decoder reverse-lookup restores data **bit-exactly**; a mismatch-probability fallback handles never-seen payloads so the wire never silently reverts to raw bytes.
+- **Footprint / latency:** SDK for MCUs and Silicon IP for SoCs; **microsecond-class** encode/decode on capable hardware (~1 ms on low-end MCUs); operates entirely **inside the payload layer** (zero protocol changes); stateless per packet, so a dropped packet never corrupts the next decode.
+- **Throughput (measured, 100% lossless):** ~**75% reduction (~4×)** typical, with per-scenario SDA test results spanning **68.6%–92.1% reduction (3.2×–12.6× added bandwidth)**; a Link 16 / JREAP sample (L3Harris PCAP, 1,465 packets, 30–450 B) at **58% reduction (2×+ bandwidth)**; and remote-oilfield telemetry at **~70% reduction**, enabling **100% data delivery** over bandwidth-limited satellite/cellular (9.5 MB/min → 2.8 MB/min).
+- **Security seed:** asymmetric **dual-codebook** so an attacker who compromises an edge encoder still cannot decode the wire; no original data is transmitted (only codewords), giving deep obfuscation; codewords can additionally be encrypted; inherent quantum-resistance from the absence of algebraic wire structure.
 - **IP estate:** ~70 issued U.S. patents, 110+ pending, incl. US 11,232,076 B2 and US 11,700,013 B2 (codebook/sourceblock architecture), US 12,407,364 B2 / US 12,566,548 B2 (asymmetric dual-codebooks), US 11,687,241 B2 (mismatch-probability fallback), US 12,199,643 B1 (VQ-VAE + LSTM neural modes).
 
 ### 4.2 The proposed research — three revolutionary leaps
 
 **Leap A — Self-forming, mission-adaptive codebooks under contested links.**
-Replace offline codebook training with **distributed, online codebook co-evolution** across a swarm experiencing intermittent connectivity and packet loss. Research questions: How fast can a shared codebook converge on a *novel* payload distribution without a headend round-trip? What is the residual-reduction penalty versus an oracle static codebook? How do nodes reconcile divergent codebooks after a comms blackout without a re-sync handshake?
+NeurPak already self-generates codebooks via ML and runs a distributed Trainer/Encoder/Decoder topology (Section 4.1) — but training is **central and offline**. The leap is to move codebook formation **into the field**: **distributed, online codebook co-evolution** across a swarm experiencing intermittent connectivity and packet loss. Research questions: How fast can a shared codebook converge on a *novel* payload distribution without a central-Trainer/headend round-trip? What is the residual-reduction penalty versus an oracle static codebook? How do nodes reconcile divergent codebooks after a comms blackout without a re-sync handshake?
 
 **Leap B — From "looks like noise" to a proven indistinguishability bound.**
 Formally characterize the asymmetric dual-codebook construction. Deliver a **security reduction** quantifying an attacker's distinguishing advantage given partial codebook compromise, and validate the wire output against NIST-class randomness batteries. Establish the conditions (codebook size, refresh cadence, sourceblock entropy) under which codebook transport is provably **HNDL-immune**.
@@ -99,7 +100,7 @@ Move far more battlefield data over jammed, watched, narrow radio links — and 
 Today: discard data, add satellites/spectrum, or stack separate compression + encryption + integrity layers. Limits: lossy compression destroys mission signal; new RF assets are slow, costly, and attackable; stacked layers add latency and attack surface; conventional encryption is exposed to harvest-now-decrypt-later; and all codebook/compression schemes assume a *static, pre-trained* model that fails on novel, contested data.
 
 **3. What is new, and why will it succeed?**
-New: (A) codebooks that **self-form across a disconnected swarm**, (B) a **formal security proof** that one transform delivers compression+confidentiality+integrity, (C) a **verification gate** that certifies decoded data. Why it will succeed: the underlying codebook primitive is already **fielded and government-validated at 7–9×** on Link 16 — we are not betting on the primitive existing; we are advancing it from product to provable, adaptive, assured science.
+New: (A) codebooks that **self-form across a disconnected swarm** (extending today's central, offline ML codebook generation into the contested field), (B) a **formal security proof** that one transform delivers compression+confidentiality+integrity, (C) a **verification gate** that certifies decoded data. Why it will succeed: the underlying codebook primitive is already **fielded and government-validated** — 100%-lossless SDA tests reaching up to 12.6× and a Link 16/JREAP sample at 2×+ — so we are not betting on the primitive existing; we are advancing it from product to provable, adaptive, assured science.
 
 **4. Who cares? What difference if it works?**
 Every bandwidth-denied mission: UAS swarms, undersea/maritime ISR, SDA/space data links, contested C2, and dual-use critical-infrastructure (grid/utility OT). Difference: **8–10× more trusted data per link**, HNDL-immune, certified for autonomy, on a microcontroller — without buying spectrum or aircraft.
@@ -116,7 +117,7 @@ Section 6 metrics. Midterm: self-forming codebook converges on a novel distribut
 
 | # | Objective | Baseline | Program target (revolutionary leap) | Go/No-Go gate |
 |---|---|---|---|---|
-| M1 | Effective throughput on **contested/degraded** RF emulation, bit-exact | ~4× typical; 7–9× clean-link | **≥ 8×** under ≥10% loss + jamming windows | ≥6× by midterm |
+| M1 | Effective throughput on **contested/degraded** RF emulation, bit-exact | ~4× typical; up to 12.6× in favorable clean-link SDA scenarios | **≥ 8×** under ≥10% loss + jamming windows | ≥6× by midterm |
 | M2 | **Self-forming** codebook adaptation to a novel payload distribution, no headend retrain | static, offline-trained | Converge within a bounded packet budget; **≤15%** residual-reduction penalty vs. oracle static codebook | Convergence demonstrated under ≥10% loss |
 | M3 | **Formal security**: attacker distinguishing advantage with partial codebook compromise | empirical "looks like noise" | Proven indistinguishability bound; pass NIST-class randomness battery | Proof sketch + battery pass at midterm |
 | M4 | **Verification gate**: adversarial mismatch/injection detection | none | **≥ 99%** detection, **< 1%** false-positive, **< 1 ms** added latency | ≥95% detection at midterm |
@@ -169,10 +170,10 @@ Section 6 metrics. Midterm: self-forming codebook converges on a novel distribut
 *This section consolidates every open item, unproven claim, and unsourced capability so reviewers see the program's risk honestly in one place. None of these caveats appear in the body above by design.*
 
 **Partner-reported figures not yet independently verified by the team.**
-All quantitative NeurPak results in this Abstract — ~4× typical reduction, 7–9× effective bandwidth, 86–89% Link 16 reduction, ~1 ms MCU latency, ~70 issued / 110+ pending patents — are AtomBeam-reported (including the SDA validation). They have **not** yet been re-measured by the proposing team. Program Months 1–4 independently re-measure each figure under instrumented, adversarial conditions before it is reported as a program result.
+All quantitative NeurPak results in this Abstract — ~4× typical reduction, the 68.6%–92.1% / 3.2×–12.6× SDA test spread, the 58% / 2×+ Link 16/JREAP (L3Harris) sample, ~70% oilfield reduction, microsecond/~1 ms latency, and ~70 issued / 110+ pending patents — are AtomBeam-reported (primary source: the AtomBeam NeurPak / Energration technical deck, 2026, plus the SDA validation). They have **not** yet been re-measured by the proposing team. Program Months 1–4 independently re-measure each figure under instrumented, adversarial conditions before it is reported as a program result.
 
 **Capabilities that do not exist today (core research risk).**
-- *Self-forming distributed codebook (Leap A):* does not exist; convergence speed and stability under packet loss are unproven. TRL 2–3.
+- *Self-forming distributed codebook (Leap A):* Partner evidence (the technical deck) demonstrates **ML-generated codebooks** and a **distributed Trainer/Encoder/Decoder** topology with 100%-lossless multi-scenario results. What remains **unproven** is *online, in-field codebook co-evolution across a disconnected swarm without a central-Trainer/headend round-trip*, and its convergence/stability under packet loss. Demonstrated training is offline/centralized; the contested-edge online adaptation is the research delta.
 - *Formal indistinguishability bound (Leap B):* security is presently an empirical "looks like noise" claim; **no formal proof exists**, and quantum-resistance is asserted from the absence of algebraic structure rather than proven. TRL 2–3.
 - *Verification gate (Leap C):* required by the architecture but **no committed software or provider** exists today; the <1 ms latency budget is a target, not a measured result. Proposed as new development.
 
@@ -185,8 +186,9 @@ All quantitative NeurPak results in this Abstract — ~4× typical reduction, 7�
 - *Defense data-link HIL* (option period) depends on access to representative radio hardware.
 
 **TRL summary.**
-- NeurPak primitive (clean link): ~TRL 6–7 (partner-reported).
-- The three proposed leaps (A/B/C): TRL 2–3 — this is where the program's high-risk/high-payoff science lives.
+- NeurPak primitive (clean link), incl. ML codebook generation + distributed topology: ~TRL 6–7 (partner-reported).
+- Leap A *online, in-field codebook co-evolution under contested links*: TRL 2–3 (the demonstrated self-forming/distributed pieces are higher, but the headless field-adaptation delta is early).
+- Leaps B and C: TRL 2–3 — this is where the program's high-risk/high-payoff science lives.
 
 ---
 
@@ -200,8 +202,11 @@ All quantitative NeurPak results in this Abstract — ~4× typical reduction, 7�
 
 ## Appendix A — Validation & IP References (partner-reported)
 
-- **SDA / Link 16:** 86–89% reduction of satellite-tactical data streams; 7–9× effective bandwidth on the same RF link; bit-exact reconstruction; contract expanded.
-- **Latency/footprint:** ~1 ms on low-end MCUs; SDK + Silicon IP; operates inside the payload layer (zero protocol changes); stateless per packet.
+- **AtomBeam NeurPak technical deck (Energration, 2026):** ML-generated codebooks from payload patterns; distributed Trainer/Encoder/Decoder; microsecond-class encode/decode; deep obfuscation (only codewords on the wire; codewords can be encrypted).
+- **SDA testing (100% lossless):** 9 scenarios spanning **68.6%–92.1% reduction (3.2×–12.6× added bandwidth)**; bit-exact reconstruction.
+- **Link 16 / JREAP:** L3Harris PCAP sample, 1,465 TCP packets (30–450 B), **58% average reduction → 2×+** JREAP bandwidth; positioned as a seamless bandwidth upgrade to aging Link 16.
+- **Remote-edge (oilfield):** **~70% reduction**, 9.5 MB/min → 2.8 MB/min, enabling **100% data delivery** over bandwidth-limited satellite/cellular.
+- **Latency/footprint:** microsecond-class (≈1 ms on low-end MCUs); SDK + Silicon IP; inside the payload layer (zero protocol changes); stateless per packet.
 - **Patents (representative):** US 11,232,076 B2; US 11,700,013 B2; US 12,407,364 B2; US 12,566,548 B2; US 11,687,241 B2; US 12,199,643 B1. Estate: ~70 issued U.S. / 110+ pending.
 
 *Substantiation status for all Appendix A figures is tracked in Section 11 (Gaps).*
