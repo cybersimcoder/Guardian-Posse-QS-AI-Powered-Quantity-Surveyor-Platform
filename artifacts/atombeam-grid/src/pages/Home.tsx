@@ -1,3 +1,4 @@
+import { Link } from 'wouter';
 import { Header } from '@/components/Header';
 import { Hero } from '@/components/Hero';
 import { Explainer } from '@/components/Explainer';
@@ -69,12 +70,12 @@ export default function Home() {
             >
               Start Your Proof of Concept
             </a>
-            <a 
-              href="/verified-legal-ai/verigate"
+            <Link
+              href="/verigate"
               className="inline-flex px-8 py-4 border border-border bg-background/50 backdrop-blur-sm text-foreground font-bold rounded hover:bg-background transition-all uppercase tracking-wide text-sm"
             >
               See the Edge Verification Gate
-            </a>
+            </Link>
           </div>
         </div>
       </section>

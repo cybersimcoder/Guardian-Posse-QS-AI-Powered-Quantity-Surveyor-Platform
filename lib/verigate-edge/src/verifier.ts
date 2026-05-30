@@ -41,8 +41,19 @@ function deriveConfidence(
   return trust;
 }
 
+export interface EdgeTiming {
+  /** Measured hot-path latency in microseconds. */
+  totalMicros: number;
+  /** Configured fast-path budget in microseconds. */
+  budgetMicros: number;
+  /** Whether the measured latency stayed within budget on this host. */
+  withinBudget: boolean;
+}
+
 export interface VerifyResult {
   receipt: AttestationReceipt;
+  /** Latency-tiering telemetry for the deterministic fast path. */
+  timing: EdgeTiming;
 }
 
 /**
@@ -78,7 +89,15 @@ export class EdgeVerifier {
       digest: digestReceipt(body),
     };
 
-    return { receipt };
+    const budgetMicros = this.cfg.fastPathBudgetMicros;
+    return {
+      receipt,
+      timing: {
+        totalMicros: latencyMicros,
+        budgetMicros,
+        withinBudget: latencyMicros <= budgetMicros,
+      },
+    };
   }
 }
 

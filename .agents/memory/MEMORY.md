@@ -1,2 +1,1 @@
-- [Verigate trust model](verigate-trust-model.md) — core deep-check must re-derive ground truth from payload; never trust receipt self-report; digest is non-keyed (tamper-evidence, not auth).
-- [Editing .docx without pandoc](docx-editing-no-pandoc.md) — edit word/document.xml as a string + rezip; .md and .docx must stay in lockstep; Section 11 gaps are inline runs, not bullets.
+- [VeriGate digest invariants](verigate-digest-invariants.md) — what may/may not enter the digested receipt body, and the edge⇄core check-list sync rule.

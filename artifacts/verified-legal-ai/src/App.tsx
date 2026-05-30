@@ -12,7 +12,6 @@ import Legal from "@/pages/Legal";
 import Demo from "@/pages/Demo";
 import Corpus from "@/pages/Corpus";
 import Replay from "@/pages/Replay";
-import Verigate from "@/pages/Verigate";
 
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
@@ -134,7 +133,6 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/legal" component={Legal} />
-      <Route path="/verigate" component={Verigate} />
       <Route path="/demo" component={DemoGate} />
       <Route path="/corpus" component={CorpusGate} />
       <Route path="/replay" component={ReplayGate} />

@@ -4,7 +4,7 @@ import {
   type CheckResult,
   type PayloadEnvelope,
 } from "@workspace/verigate-contract";
-import type { VerifierConfig } from "./registry.js";
+import type { FieldPredicate, VerifierConfig } from "./registry.js";
 
 /**
  * The deterministic edge checks, run in order. Each returns a CheckResult.
@@ -165,6 +165,63 @@ export function checkCorruption(env: PayloadEnvelope): CheckResult {
   return { checkId: "corruption.ok", passed: true, severity: "info" };
 }
 
+/** Evaluate a relational predicate over a single decoded field. */
+function evalPredicate(
+  data: Record<string, unknown>,
+  p: FieldPredicate,
+): boolean {
+  const v = data[p.field];
+  if (p.op === "eq") return v === p.value;
+  if (p.op === "ne") return v !== p.value;
+  if (typeof v !== "number" || typeof p.value !== "number") return false;
+  switch (p.op) {
+    case "lt":
+      return v < p.value;
+    case "lte":
+      return v <= p.value;
+    case "gt":
+      return v > p.value;
+    case "gte":
+      return v >= p.value;
+    default:
+      return false;
+  }
+}
+
+/**
+ * 6. Cross-field protocol/telemetry consistency. Evaluates the schema's
+ * declarative consistency rules: a rule fails when its antecedent (`if`) holds
+ * but its consequent (`then`) does not — an impossible *combination* of fields
+ * that the per-field range checks accept individually. Returns the first
+ * violation. No schema / no rules ⇒ informational skip.
+ */
+export function checkConsistency(
+  env: PayloadEnvelope,
+  cfg: VerifierConfig,
+): CheckResult {
+  const rules = cfg.schemas[env.schemaId]?.consistencyRules;
+  if (!rules || rules.length === 0) {
+    return { checkId: "consistency.skip", passed: true, severity: "info" };
+  }
+  for (const rule of rules) {
+    if (!evalPredicate(env.data, rule.if)) continue;
+    if (!evalPredicate(env.data, rule.then)) {
+      return {
+        checkId: rule.id,
+        passed: false,
+        severity: rule.severity,
+        detail: rule.detail,
+        observed: {
+          [rule.if.field]: env.data[rule.if.field],
+          [rule.then.field]: env.data[rule.then.field],
+        },
+        expected: rule.then,
+      };
+    }
+  }
+  return { checkId: "consistency.ok", passed: true, severity: "info" };
+}
+
 /** Run all checks in canonical order. */
 export function runChecks(
   env: PayloadEnvelope,
@@ -176,5 +233,6 @@ export function runChecks(
     checkRanges(env, cfg),
     checkDrift(env, cfg),
     checkCorruption(env),
+    checkConsistency(env, cfg),
   ];
 }

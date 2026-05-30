@@ -1,4 +1,9 @@
-export { EdgeVerifier, verifyPayload, type VerifyResult } from "./verifier.js";
+export {
+  EdgeVerifier,
+  verifyPayload,
+  type VerifyResult,
+  type EdgeTiming,
+} from "./verifier.js";
 export {
   runChecks,
   checkCodebook,
@@ -6,6 +11,7 @@ export {
   checkRanges,
   checkDrift,
   checkCorruption,
+  checkConsistency,
 } from "./checks.js";
 export {
   DEFAULT_CONFIG,
@@ -15,6 +21,9 @@ export {
   type CodebookSpec,
   type FieldSpec,
   type ConfidencePolicy,
+  type ConsistencyRule,
+  type FieldPredicate,
+  type PredicateOp,
 } from "./registry.js";
 export {
   makeTrack,

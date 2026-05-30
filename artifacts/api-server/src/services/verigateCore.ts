@@ -137,17 +137,21 @@ function integrityAuditor(msg: UplinkMessage, truth: Authoritative): AgentVerdic
 /** Agent 2 — drift auditor: re-weighs soft/drift signals in the re-derived checks. */
 function driftAuditor(truth: Authoritative): AgentVerdict {
   const drift = truth.checks.filter(
-    (c) => !c.passed && (c.checkId.startsWith("drift") || c.checkId.startsWith("codebook")),
+    (c) =>
+      !c.passed &&
+      (c.checkId.startsWith("drift") ||
+        c.checkId.startsWith("codebook") ||
+        c.checkId.startsWith("consistency")),
   );
   const passed = drift.length === 0;
   return {
     agentId: "drift-auditor",
-    role: "codebook drift / version consistency",
+    role: "codebook drift / version & cross-field consistency",
     passed,
     confidence: passed ? 90 : 55,
     rationale: passed
-      ? "no codebook/drift anomalies in the re-derived checks"
-      : `drift signals: ${drift.map((c) => c.checkId).join(", ")}`,
+      ? "no codebook-drift or cross-field consistency anomalies in the re-derived checks"
+      : `drift / consistency signals: ${drift.map((c) => c.checkId).join(", ")}`,
   };
 }
 

@@ -16,11 +16,38 @@ export interface FieldSpec {
   rangeSeverity?: Severity;
 }
 
+/**
+ * A simple relational predicate over one decoded field. Used to express
+ * stateless cross-field protocol/telemetry consistency rules in the registry.
+ */
+export type PredicateOp = "lt" | "lte" | "gt" | "gte" | "eq" | "ne";
+export interface FieldPredicate {
+  field: string;
+  op: PredicateOp;
+  value: number | string | boolean;
+}
+
+/**
+ * Cross-field consistency rule. The rule fires (fails) when its antecedent
+ * (`if`) holds for a payload but its consequent (`then`) does NOT — an
+ * impossible *combination* of fields that the per-field range checks accept
+ * individually (e.g. supersonic speed at ground level).
+ */
+export interface ConsistencyRule {
+  id: string;
+  severity: Severity;
+  detail: string;
+  if: FieldPredicate;
+  then: FieldPredicate;
+}
+
 export interface SchemaSpec {
   fields: Record<string, FieldSpec>;
   requiredFields: string[];
   /** Expected decoded size window; outside ⇒ soft drift flag. */
   expectedBytes?: { min: number; max: number };
+  /** Stateless cross-field consistency rules for this protocol. */
+  consistencyRules?: ConsistencyRule[];
 }
 
 export interface CodebookSpec {
@@ -43,6 +70,13 @@ export interface VerifierConfig {
   codebooks: Record<string, CodebookSpec>;
   schemas: Record<string, SchemaSpec>;
   confidence: ConfidencePolicy;
+  /**
+   * Hot-path latency budget for the deterministic edge tier, in microseconds.
+   * The fast path ALWAYS returns a verdict; this is only the target it is
+   * measured against — a measured target on the running host, NOT a fielded
+   * real-time guarantee.
+   */
+  fastPathBudgetMicros: number;
 }
 
 export const DEFAULT_CONFIDENCE: ConfidencePolicy = {
@@ -72,6 +106,16 @@ export const DEFAULT_CONFIG: VerifierConfig = {
         checksum: { type: "string" },
       },
       expectedBytes: { min: 48, max: 512 },
+      consistencyRules: [
+        {
+          id: "consistency.supersonic-lowalt",
+          severity: "soft",
+          detail:
+            "supersonic speed at very low altitude — kinematically implausible for this track class",
+          if: { field: "speedMps", op: "gt", value: 600 },
+          then: { field: "altM", op: "gte", value: 1000 },
+        },
+      ],
     },
     "uas.mission": {
       requiredFields: ["missionId", "lat", "lon", "altM", "batteryPct"],
@@ -84,7 +128,17 @@ export const DEFAULT_CONFIG: VerifierConfig = {
         checksum: { type: "string" },
       },
       expectedBytes: { min: 40, max: 512 },
+      consistencyRules: [
+        {
+          id: "consistency.airborne-deadbattery",
+          severity: "hard",
+          detail: "airborne with zero battery — impossible power state",
+          if: { field: "altM", op: "gt", value: 0 },
+          then: { field: "batteryPct", op: "gt", value: 0 },
+        },
+      ],
     },
   },
   confidence: DEFAULT_CONFIDENCE,
+  fastPathBudgetMicros: 1000,
 };

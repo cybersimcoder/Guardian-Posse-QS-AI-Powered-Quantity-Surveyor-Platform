@@ -9,7 +9,12 @@ import {
  * real NeurPac-decoded payloads so the gate can be exercised end to end. The
  * four cases map to the demo scenarios.
  */
-export type ScenarioKind = "clean" | "drifted" | "corrupted" | "injected";
+export type ScenarioKind =
+  | "clean"
+  | "drifted"
+  | "corrupted"
+  | "injected"
+  | "incoherent";
 
 function attachChecksum(data: Record<string, unknown>): Record<string, unknown> {
   const { checksum: _drop, ...rest } = data;
@@ -35,6 +40,7 @@ let seq = 0;
  * - drifted: unknown codebook version ⇒ caveated (soft)
  * - corrupted: a field mutated after checksum ⇒ rejected (hard, checksum)
  * - injected: physically impossible value ⇒ rejected (hard, range)
+ * - incoherent: in-range fields, impossible combination ⇒ caveated (soft, consistency)
  */
 export function makeTrack(kind: ScenarioKind): PayloadEnvelope {
   const n = seq++;
@@ -55,6 +61,12 @@ export function makeTrack(kind: ScenarioKind): PayloadEnvelope {
     // An injected codeword decodes to a structurally-valid but impossible value.
     const bad = { ...data, lat: 412.7 };
     withChecksum = attachChecksum(bad);
+  } else if (kind === "incoherent") {
+    // Each field is individually in-range, but the COMBINATION is impossible:
+    // supersonic speed at very low altitude. Caught only by the cross-field
+    // consistency rule, never by the per-field range checks.
+    const bad = { ...data, speedMps: 900, altM: 200 };
+    withChecksum = attachChecksum(bad);
   }
 
   return {
@@ -72,4 +84,5 @@ export const SCENARIOS: ScenarioKind[] = [
   "drifted",
   "corrupted",
   "injected",
+  "incoherent",
 ];
