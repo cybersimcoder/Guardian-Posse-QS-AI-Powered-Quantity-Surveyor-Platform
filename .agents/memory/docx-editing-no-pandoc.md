@@ -26,3 +26,21 @@ manipulating `word/document.xml` as a string, then rezip.
 
 **Why:** Re-deriving this each time is slow; the inline-gaps quirk in Section 11 is easy to
 get wrong (it looks like a bullet list but is one paragraph).
+
+## Gotcha: string-surgery zips can be "corrupt" in Word even when all checks pass
+
+Hand-building the .docx zip (reusing source ZipInfo objects) can yield a package
+**Microsoft Word rejects as corrupt** even though `zipfile.testzip()` is None, every
+XML part parses, tags are balanced, and all styles/numIds are defined. python-docx
+(lxml) will also open it fine — so those checks are NOT sufficient to prove Word will.
+
+**Fix (reliable):** load the file with python-docx and immediately re-save it — the
+re-serialization produces a Word-canonical package that opens cleanly. Verify the
+re-saved copy still contains your insertions + correct section order, then swap it in.
+
+**Install note:** the managed `installLanguagePackages({language:"python",...})` failed
+for python-docx here; `python3 -m pip install --target /tmp/pylibs python-docx` then
+`PYTHONPATH=/tmp/pylibs python3 ...` works as a throwaway.
+
+**How to apply:** after ANY direct document.xml string surgery, always finish by
+round-tripping through python-docx before presenting the file to the user.
