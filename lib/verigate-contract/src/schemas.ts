@@ -1,0 +1,117 @@
+import { z } from "zod";
+
+/**
+ * verigate wire schemas — the single source of truth shared by the edge and
+ * core tiers. Neither tier imports the other; both import these.
+ */
+
+/** Final verdict from any verification pass. */
+export const VerdictSchema = z.enum(["verified", "caveated", "rejected"]);
+export type Verdict = z.infer<typeof VerdictSchema>;
+
+/**
+ * Severity of an individual check failure.
+ * - info: observational, never changes the verdict
+ * - soft: at least one soft failure ⇒ caveated (unless a hard failure rejects)
+ * - hard: any hard failure ⇒ rejected
+ */
+export const SeveritySchema = z.enum(["info", "soft", "hard"]);
+export type Severity = z.infer<typeof SeveritySchema>;
+
+/** Identifies the codebook used to decode a payload. */
+export const CodebookRefSchema = z.object({
+  id: z.string().min(1),
+  version: z.string().min(1),
+  sourceNode: z.string().min(1),
+});
+export type CodebookRef = z.infer<typeof CodebookRefSchema>;
+
+/** A decoded payload presented to the edge gate for verification. */
+export const PayloadEnvelopeSchema = z.object({
+  payloadId: z.string().min(1),
+  codebook: CodebookRefSchema,
+  /** Names the expected schema/protocol of `data` (e.g. "link16.j2.2"). */
+  schemaId: z.string().min(1),
+  /** ISO-8601 timestamp of decode. */
+  decodedAt: z.string().min(1),
+  /** The decoded fields. Synthetic in this prototype. */
+  data: z.record(z.string(), z.unknown()),
+  /** Optional size of the decoded payload, for drift/consistency heuristics. */
+  decodedBytes: z.number().int().nonnegative().optional(),
+});
+export type PayloadEnvelope = z.infer<typeof PayloadEnvelopeSchema>;
+
+/** Result of a single deterministic edge check. */
+export const CheckResultSchema = z.object({
+  checkId: z.string().min(1),
+  passed: z.boolean(),
+  severity: SeveritySchema,
+  detail: z.string().optional(),
+  observed: z.unknown().optional(),
+  expected: z.unknown().optional(),
+});
+export type CheckResult = z.infer<typeof CheckResultSchema>;
+
+/**
+ * Content-addressable attestation produced by the edge gate for every payload.
+ * `signature` is a SHA-256 over the canonicalized receipt body (all fields
+ * except `signature` itself).
+ */
+export const AttestationReceiptSchema = z.object({
+  receiptId: z.string().min(1),
+  contractVersion: z.string().min(1),
+  /** SHA-256 over the canonicalized PayloadEnvelope. */
+  inputHash: z.string().length(64),
+  codebookVersion: z.string().min(1),
+  checksRun: z.array(CheckResultSchema),
+  verdict: VerdictSchema,
+  confidence: z.number().min(0).max(100),
+  latencyMicros: z.number().nonnegative(),
+  issuedAt: z.string().min(1),
+  signature: z.string().length(64),
+});
+export type AttestationReceipt = z.infer<typeof AttestationReceiptSchema>;
+/** Receipt body before signing — the signature is computed over this. */
+export type UnsignedReceipt = Omit<AttestationReceipt, "signature">;
+
+/** Why a receipt was uplinked to the core tier for deep-check. */
+export const UplinkReasonSchema = z.enum(["rejected", "flagged", "sampled"]);
+export type UplinkReason = z.infer<typeof UplinkReasonSchema>;
+
+/**
+ * Edge → core message. The payload is included only when the core needs to
+ * re-examine it (rejected/flagged); pure sampling can omit it.
+ */
+export const UplinkMessageSchema = z.object({
+  receipt: AttestationReceiptSchema,
+  reason: UplinkReasonSchema,
+  payload: PayloadEnvelopeSchema.optional(),
+});
+export type UplinkMessage = z.infer<typeof UplinkMessageSchema>;
+
+/** One agent's vote in the core consensus pass. */
+export const AgentVerdictSchema = z.object({
+  agentId: z.string().min(1),
+  role: z.string().min(1),
+  passed: z.boolean(),
+  confidence: z.number().min(0).max(100),
+  rationale: z.string(),
+});
+export type AgentVerdict = z.infer<typeof AgentVerdictSchema>;
+
+/**
+ * Core deep-check result. `reconciledVerdict`/`calibratedConfidence` are the
+ * output of the deterministic reconciliation layer, NOT the raw agent average.
+ */
+export const DeepCheckResultSchema = z.object({
+  receiptId: z.string().min(1),
+  agents: z.array(AgentVerdictSchema),
+  reconciledVerdict: VerdictSchema,
+  calibratedConfidence: z.number().min(0).max(100),
+  /** True if a replay under identical config reproduced the verdict. */
+  stable: z.boolean(),
+  /** Suggested adjustment to an edge threshold, if the core recommends one. */
+  thresholdDelta: z.number().optional(),
+  notes: z.string().optional(),
+});
+export type DeepCheckResult = z.infer<typeof DeepCheckResultSchema>;

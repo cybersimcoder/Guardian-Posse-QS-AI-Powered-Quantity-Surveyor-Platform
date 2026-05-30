@@ -208,6 +208,9 @@ importers:
       '@workspace/db':
         specifier: workspace:*
         version: link:../../lib/db
+      '@workspace/verigate-contract':
+        specifier: workspace:*
+        version: link:../../lib/verigate-contract
       compression:
         specifier: ^1.8.1
         version: 1.8.1
@@ -1723,6 +1726,25 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.2.14
+
+  lib/verigate-contract:
+    dependencies:
+      zod:
+        specifier: 'catalog:'
+        version: 3.25.76
+
+  lib/verigate-edge:
+    dependencies:
+      '@workspace/verigate-contract':
+        specifier: workspace:*
+        version: link:../verigate-contract
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 25.3.5
+      tsx:
+        specifier: 'catalog:'
+        version: 4.21.0
 
   scripts:
     devDependencies:
