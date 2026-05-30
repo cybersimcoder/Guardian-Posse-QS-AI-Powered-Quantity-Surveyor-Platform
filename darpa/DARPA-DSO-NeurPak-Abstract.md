@@ -1,6 +1,6 @@
 # Codebook-Native Information Transport for Assured Autonomy in Contested, Bandwidth-Denied Environments
 
-**Program concept codename: NEURPAK-DEFEND**
+**Program concept codename: NEURPAC-DEFEND**
 
 > Elevating a learned codebook from a data-compaction *product* into a foundational, self-forming, provably-secure information-transport *primitive* for the contested tactical edge.
 
@@ -15,7 +15,7 @@
 | **Award pathway requested** | Accelerated Award Option (seedling, total cost < $2M) |
 | **Deadline targeted** | On or before 2 June 2026, 4:00 PM EDT |
 | **Prime organization (performer)** | **Energration, LLC** |
-| **Core technology partner** | AtomBeam Technologies — **NeurPak** codebook compaction (SDK + Silicon IP) |
+| **Core technology partner** | AtomBeam Technologies — **NeurPac** codebook compaction (SDK + Silicon IP) |
 | **Proposal preparation** | Guardian Posse, LLC (BAA capture & proposal development; not a software provider on this effort) |
 | **DSO thematic alignment** | Computation; Autonomy; Collective Intelligence; Sensing; AI-enabled science |
 | **BAA coordinator (for reference)** | HR001125S0013@darpa.mil |
@@ -26,9 +26,9 @@
 
 Modern defense autonomy is starved at the last tactical mile. Sensors, drones, undersea nodes, and dispersed C2 generate orders of magnitude more data than contested RF links can carry. The standard responses — buy more spectrum, add satellites, or lossy-throw-away data — are incremental, and DSO rightly excludes incremental engineering.
 
-We propose a different premise: **treat the wire not as a byte pipe but as a learned, shared latent channel.** AtomBeam's NeurPak already demonstrates the seed of this idea as a fielded compaction product — machine learning discovers recurring payload patterns and **self-generates a codebook**, replacing *sourceblocks* with 3–10-bit *codewords* via that codebook, stateless per packet, lossless, with microsecond-class encode/decode, deployed in a distributed **Trainer → Encoder (edge) → Decoder (headend)** topology. In 100%-lossless SDA testing it delivered **68.6%–92.1% reduction (3.2×–12.6× added bandwidth)**; on a Link 16 / JREAP sample (L3Harris PCAP, 1,465 packets) it averaged **58% reduction (2×+ bandwidth)**; and on remote-oilfield telemetry it achieved **~70% reduction, enabling 100% data delivery** over bandwidth-limited satellite/cellular links that previously had to drop data — all with bit-exact reconstruction.
+We propose a different premise: **treat the wire not as a byte pipe but as a learned, shared latent channel.** AtomBeam's NeurPac already demonstrates the seed of this idea as a fielded compaction product — machine learning discovers recurring payload patterns and **self-generates a codebook**, replacing *sourceblocks* with 3–10-bit *codewords* via that codebook, stateless per packet, lossless, with microsecond-class encode/decode, deployed in a distributed **Trainer → Encoder (edge) → Decoder (headend)** topology. In 100%-lossless SDA testing it delivered **68.6%–92.1% reduction (3.2×–12.6× added bandwidth)**; on a Link 16 / JREAP sample (L3Harris PCAP, 1,465 packets) it averaged **58% reduction (2×+ bandwidth)**; and on remote-oilfield telemetry it achieved **~70% reduction, enabling 100% data delivery** over bandwidth-limited satellite/cellular links that previously had to drop data — all with bit-exact reconstruction.
 
-That is a remarkable product. The revolutionary leap NEURPAK-DEFEND pursues is to ask — and answer with proofs and instrumented demonstrations — three questions no compression product has answered:
+That is a remarkable product. The revolutionary leap NEURPAC-DEFEND pursues is to ask — and answer with proofs and instrumented demonstrations — three questions no compression product has answered:
 
 1. **Can the codebook *form itself in the field*?** Today codebooks already *self-form* — ML generates them from payload patterns (partner-demonstrated) — but only via a **central, offline Trainer**. We will build codebooks that **co-evolve across a disconnected swarm** under intermittent links, tracking *never-before-seen* payload distributions (new emitters, new mission data) **without a headend round-trip** — collective intelligence at the information layer.
 2. **Can one transform deliver compression + confidentiality + integrity as a single, provable information-theoretic primitive?** AtomBeam's asymmetric dual-codebook makes the wire "look like noise." We will move that to a **formal indistinguishability bound** with a quantified attacker advantage — establishing whether codebook transport is genuinely *harvest-now-decrypt-later* immune because there is **no factorable algebraic structure on the wire**.
@@ -61,13 +61,13 @@ Once two endpoints share a codebook trained on the *structure* of their data, th
 | **Encryption** (algebraic, factorable, HNDL-exposed) | Without the codebook the wire is structureless noise — **no factorable algebraic structure to attack**. |
 | **Integrity / assurance** (CRC, MAC, after the fact) | A mismatch-probability fallback plus a verification gate makes corruption and adversarial injection *detectable at the semantic layer*. |
 
-The **non-obvious** part — and the reason this is research, not product — is that *collapsing these three into one learned transform is only safe and useful if the codebook can adapt in the field and if the security can be proven, not asserted.* That is the open scientific frontier NEURPAK-DEFEND attacks.
+The **non-obvious** part — and the reason this is research, not product — is that *collapsing these three into one learned transform is only safe and useful if the codebook can adapt in the field and if the security can be proven, not asserted.* That is the open scientific frontier NEURPAC-DEFEND attacks.
 
 ---
 
 ## 4. Technical Approach
 
-### 4.1 Baseline we build from — NeurPak today
+### 4.1 Baseline we build from — NeurPac today
 
 - **Self-forming codebook (ML-generated):** codebooks are not hand-designed — machine learning analyzes representative payloads, discovers recurring patterns, and **assigns codewords automatically** to optimize compaction. Deployed in a distributed **Trainer → Encoder (edge) → Decoder (headend/cloud)** topology.
 - **Mechanism:** encoder replaces sourceblocks with 3–10-bit codewords via the codebook; decoder reverse-lookup restores data **bit-exactly**; a mismatch-probability fallback handles never-seen payloads so the wire never silently reverts to raw bytes.
@@ -79,7 +79,7 @@ The **non-obvious** part — and the reason this is research, not product — is
 ### 4.2 The proposed research — three revolutionary leaps
 
 **Leap A — Self-forming, mission-adaptive codebooks under contested links.**
-NeurPak already self-generates codebooks via ML and runs a distributed Trainer/Encoder/Decoder topology (Section 4.1) — but training is **central and offline**. The leap is to move codebook formation **into the field**: **distributed, online codebook co-evolution** across a swarm experiencing intermittent connectivity and packet loss. Research questions: How fast can a shared codebook converge on a *novel* payload distribution without a central-Trainer/headend round-trip? What is the residual-reduction penalty versus an oracle static codebook? How do nodes reconcile divergent codebooks after a comms blackout without a re-sync handshake?
+NeurPac already self-generates codebooks via ML and runs a distributed Trainer/Encoder/Decoder topology (Section 4.1) — but training is **central and offline**. The leap is to move codebook formation **into the field**: **distributed, online codebook co-evolution** across a swarm experiencing intermittent connectivity and packet loss. Research questions: How fast can a shared codebook converge on a *novel* payload distribution without a central-Trainer/headend round-trip? What is the residual-reduction penalty versus an oracle static codebook? How do nodes reconcile divergent codebooks after a comms blackout without a re-sync handshake?
 
 **Leap B — From "looks like noise" to a proven indistinguishability bound.**
 Formally characterize the asymmetric dual-codebook construction. Deliver a **security reduction** quantifying an attacker's distinguishing advantage given partial codebook compromise, and validate the wire output against NIST-class randomness batteries. Establish the conditions (codebook size, refresh cadence, sourceblock entropy) under which codebook transport is provably **HNDL-immune**.
@@ -129,12 +129,12 @@ Section 6 metrics. Midterm: self-forming codebook converges on a novel distribut
 
 **Structure:** Accelerated Award seedling, **total < $2M**, **12-month base + 6-month option**.
 
-- **Base, Months 1–4 — Feasibility & instrumentation.** Stand up contested-RF emulation testbed; integrate NeurPak baseline; independently re-measure partner throughput numbers; define adversary model.
+- **Base, Months 1–4 — Feasibility & instrumentation.** Stand up contested-RF emulation testbed; integrate NeurPac baseline; independently re-measure partner throughput numbers; define adversary model.
 - **Base, Months 5–8 — Leaps A & B.** Prototype self-forming distributed codebook; first security-reduction sketch; randomness batteries. **Midterm exam (M2, M3 gates).**
 - **Base, Months 9–12 — Leap C & integration.** Stand up the verification gate; end-to-end contested demo; **Base final exam (M1, M4, M5).**
 - **Option, Months 13–18 — Hardening & field/HIL.** Hardware-in-the-loop on a representative defense data link (Link 16-class and/or UAS telemetry); transition packaging; independent red-team.
 
-**Cost basis (seedling):** small core team (PI + research engineers + a verification engineer), testbed/emulation compute, representative MCU/SoC hardware, and partner (AtomBeam) NeurPak SDK/IP engineering support. Detailed Cost Volume to follow per BAA template upon Abstract encouragement.
+**Cost basis (seedling):** small core team (PI + research engineers + a verification engineer), testbed/emulation compute, representative MCU/SoC hardware, and partner (AtomBeam) NeurPac SDK/IP engineering support. Detailed Cost Volume to follow per BAA template upon Abstract encouragement.
 
 ---
 
@@ -150,7 +150,7 @@ Section 6 metrics. Midterm: self-forming codebook converges on a novel distribut
 ## 9. Transition & Dual-Use
 
 - **Defense:** SDA/space data links, UAS/swarm autonomy, undersea/maritime ISR, contested C2 — drop-in at the payload layer (zero protocol changes), so transition does not require re-architecting radios.
-- **Civil/critical infrastructure:** grid and industrial OT backhaul (substations, DERs, smart metering) — directly relevant to homeland resilience and an active commercial pursuit for the NeurPak primitive.
+- **Civil/critical infrastructure:** grid and industrial OT backhaul (substations, DERs, smart metering) — directly relevant to homeland resilience and an active commercial pursuit for the NeurPac primitive.
 - **Acquisition fit:** Silicon IP + SDK packaging suits both program-of-record integration and rapid OT-agreement seedling-to-scale paths.
 
 ---
@@ -170,7 +170,7 @@ Section 6 metrics. Midterm: self-forming codebook converges on a novel distribut
 *This section consolidates every open item, unproven claim, and unsourced capability so reviewers see the program's risk honestly in one place. None of these caveats appear in the body above by design.*
 
 **Partner-reported figures not yet independently verified by the team.**
-All quantitative NeurPak results in this Abstract — ~4× typical reduction, the 68.6%–92.1% / 3.2×–12.6× SDA test spread, the 58% / 2×+ Link 16/JREAP (L3Harris) sample, ~70% oilfield reduction, microsecond/~1 ms latency, and ~70 issued / 110+ pending patents — are AtomBeam-reported (primary source: the AtomBeam NeurPak / Energration technical deck, 2026, plus the SDA validation). They have **not** yet been re-measured by the proposing team. Program Months 1–4 independently re-measure each figure under instrumented, adversarial conditions before it is reported as a program result.
+All quantitative NeurPac results in this Abstract — ~4× typical reduction, the 68.6%–92.1% / 3.2×–12.6× SDA test spread, the 58% / 2×+ Link 16/JREAP (L3Harris) sample, ~70% oilfield reduction, microsecond/~1 ms latency, and ~70 issued / 110+ pending patents — are AtomBeam-reported (primary source: the AtomBeam NeurPac / Energration technical deck, 2026, plus the SDA validation). They have **not** yet been re-measured by the proposing team. Program Months 1–4 independently re-measure each figure under instrumented, adversarial conditions before it is reported as a program result.
 
 **Capabilities that do not exist today (core research risk).**
 - *Self-forming distributed codebook (Leap A):* Partner evidence (the technical deck) demonstrates **ML-generated codebooks** and a **distributed Trainer/Encoder/Decoder** topology with 100%-lossless multi-scenario results. What remains **unproven** is *online, in-field codebook co-evolution across a disconnected swarm without a central-Trainer/headend round-trip*, and its convergence/stability under packet loss. Demonstrated training is offline/centralized; the contested-edge online adaptation is the research delta.
@@ -186,7 +186,7 @@ All quantitative NeurPak results in this Abstract — ~4× typical reduction, th
 - *Defense data-link HIL* (option period) depends on access to representative radio hardware.
 
 **TRL summary.**
-- NeurPak primitive (clean link), incl. ML codebook generation + distributed topology: ~TRL 6–7 (partner-reported).
+- NeurPac primitive (clean link), incl. ML codebook generation + distributed topology: ~TRL 6–7 (partner-reported).
 - Leap A *online, in-field codebook co-evolution under contested links*: TRL 2–3 (the demonstrated self-forming/distributed pieces are higher, but the headless field-adaptation delta is early).
 - Leaps B and C: TRL 2–3 — this is where the program's high-risk/high-payoff science lives.
 
@@ -196,13 +196,13 @@ All quantitative NeurPak results in this Abstract — ~4× typical reduction, th
 
 **We are proposing** a revolutionary, measurable leap with a non-obvious technical insight, a hard national-security problem, and credible scientific grounding (a government-validated primitive plus three falsifiable research leaps with go/no-go exams). This squarely fits DSO themes in **computation, autonomy, collective intelligence, and sensing**.
 
-**We are explicitly *not* proposing** incremental compression improvements, standard engineering optimization of an existing product, or an evolutionary radio upgrade. The product (NeurPak) is the *starting line*, not the deliverable. The deliverable is the **science** of self-forming, provably-secure, assurance-certified codebook transport for the contested edge.
+**We are explicitly *not* proposing** incremental compression improvements, standard engineering optimization of an existing product, or an evolutionary radio upgrade. The product (NeurPac) is the *starting line*, not the deliverable. The deliverable is the **science** of self-forming, provably-secure, assurance-certified codebook transport for the contested edge.
 
 ---
 
 ## Appendix A — Validation & IP References (partner-reported)
 
-- **AtomBeam NeurPak technical deck (Energration, 2026):** ML-generated codebooks from payload patterns; distributed Trainer/Encoder/Decoder; microsecond-class encode/decode; deep obfuscation (only codewords on the wire; codewords can be encrypted).
+- **AtomBeam NeurPac technical deck (Energration, 2026):** ML-generated codebooks from payload patterns; distributed Trainer/Encoder/Decoder; microsecond-class encode/decode; deep obfuscation (only codewords on the wire; codewords can be encrypted).
 - **SDA testing (100% lossless):** 9 scenarios spanning **68.6%–92.1% reduction (3.2×–12.6× added bandwidth)**; bit-exact reconstruction.
 - **Link 16 / JREAP:** L3Harris PCAP sample, 1,465 TCP packets (30–450 B), **58% average reduction → 2×+** JREAP bandwidth; positioned as a seamless bandwidth upgrade to aging Link 16.
 - **Remote-edge (oilfield):** **~70% reduction**, 9.5 MB/min → 2.8 MB/min, enabling **100% data delivery** over bandwidth-limited satellite/cellular.
@@ -213,4 +213,4 @@ All quantitative NeurPak results in this Abstract — ~4× typical reduction, th
 
 ---
 
-*Prepared by Guardian Posse, LLC for Energration, LLC (Prime), in partnership with AtomBeam (NeurPak). For DARPA DSO Office-wide BAA HR001125S0013. Draft for internal review.*
+*Prepared by Guardian Posse, LLC for Energration, LLC (Prime), in partnership with AtomBeam (NeurPac). For DARPA DSO Office-wide BAA HR001125S0013. Draft for internal review.*
