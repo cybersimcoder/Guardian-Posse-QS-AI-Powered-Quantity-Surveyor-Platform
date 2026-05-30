@@ -16,7 +16,8 @@
 | **Deadline targeted** | On or before 2 June 2026, 4:00 PM EDT |
 | **Prime organization (performer)** | **Energration, LLC** |
 | **Core technology partner** | AtomBeam Technologies — **NeurPac** codebook compaction (SDK + Silicon IP) |
-| **Proposal preparation** | Guardian Posse, LLC (BAA capture & proposal development; not a software provider on this effort) |
+| **Proposal preparation** | Guardian Posse, LLC (BAA capture & proposal development) |
+| **Proposed verification-gate provider (Leap C)** | Guardian Posse, LLC — **kojie.works** multi-agent verification platform (proposed; adaptation work scoped in Section 11) |
 | **DSO thematic alignment** | Computation; Autonomy; Collective Intelligence; Sensing; AI-enabled science |
 | **BAA coordinator (for reference)** | HR001125S0013@darpa.mil |
 
@@ -85,7 +86,7 @@ NeurPac already self-generates codebooks via ML and runs a distributed Trainer/E
 Formally characterize the asymmetric dual-codebook construction. Deliver a **security reduction** quantifying an attacker's distinguishing advantage given partial codebook compromise, and validate the wire output against NIST-class randomness batteries. Establish the conditions (codebook size, refresh cadence, sourceblock entropy) under which codebook transport is provably **HNDL-immune**.
 
 **Leap C — Verified-AI assurance gate for decoded autonomy data (proposed solution).**
-Design and demonstrate a **multi-agent consensus** verification gate at the headend that certifies each decoded payload: detect codebook drift, adversarial mismatch/codeword-injection, and silent corruption, emitting a confidence-scored, cryptographically receipted attestation — within a **<1 ms added latency** budget so autonomy loops are not broken. This capability is required by the architecture and is proposed as new development under the program; it is not an existing product committed by any team member, and its staffing path (in-house build vs. subcontract) is identified in the Gaps section.
+Design and demonstrate a **multi-agent consensus** verification gate at the headend that certifies each decoded payload: detect codebook drift, adversarial mismatch/codeword-injection, and silent corruption, emitting a confidence-scored, cryptographically receipted attestation — within a **<1 ms added latency** budget so autonomy loops are not broken. The proposed solution **adapts a team-owned, operational verification platform — Guardian Posse, LLC's kojie.works multi-agent verification system** — whose pattern maps directly onto this gate: independent adversarial agents reaching consensus, a *deterministic reconciliation layer* that caps confidence on any agent failure (the AI cannot override the assurance logic), Platt-calibrated confidence fitted to a golden eval set, content-addressable **SHA-256 attestation receipts**, and **replay-stability** checks. The **research delta** is twofold: (1) **re-grounding** the consensus from a document/text corpus to *decoded telemetry integrity* — protocol, physics, and codebook-consistency checks rather than citation grounding; and (2) meeting the tactical latency budget via **tiered verification** — a lightweight deterministic fast path inline, with the heavyweight multi-agent consensus running as a *deferred deep-check* off the hot path. The platform de-risks this leap from a green-field build to an adaptation of demonstrated software; the telemetry re-grounding and the <1 ms operating point remain to be proven (Section 11).
 
 **Integration:** A contested-RF emulation testbed (configurable loss, jitter, jamming windows) carrying a representative defense workload (Link 16-class telemetry and/or UAS mission/ISR streams) exercises all three leaps end-to-end, instrumented for throughput, fidelity, security, and assurance simultaneously.
 
@@ -142,8 +143,7 @@ Section 6 metrics. Midterm: self-forming codebook converges on a novel distribut
 
 - **Energration, LLC (Prime / performer):** holds the award, leads program execution, integration, and the contested-RF testbed; owns delivery of the three research leaps and the program metrics.
 - **AtomBeam (core technology partner):** the codebook primitive itself — fielded SDK + Silicon IP, ~70 issued U.S. patents / 110+ pending, and government-validated results (SDA Link 16, 86–89% reduction, contract expanded). This removes the "does the core thing even work" risk so program dollars are spent on genuine science.
-- **Guardian Posse, LLC (proposal preparation):** BAA capture and proposal development for this submission. Guardian Posse is not contributing software or a deliverable component under this effort.
-- **Verification-gate provider (Leap C):** to be staffed in-house by the Prime or via subcontract; identified as an open item in Section 11.
+- **Guardian Posse, LLC (proposal preparation; proposed Leap C verification-gate provider):** BAA capture and proposal development for this submission, and — via its **kojie.works** multi-agent verification platform — the proposed provider of the Leap C assurance gate (independent adversarial agents, deterministic confidence caps, calibrated confidence, SHA-256 attestation receipts, replay stability). The platform is operational today on a document/text-grounded application; the telemetry re-grounding and latency tiering required for Leap C are scoped as research in Section 11.
 
 ---
 
@@ -175,10 +175,10 @@ All quantitative NeurPac results in this Abstract — ~4× typical reduction, th
 **Capabilities that do not exist today (core research risk).**
 - *Self-forming distributed codebook (Leap A):* Partner evidence (the technical deck) demonstrates **ML-generated codebooks** and a **distributed Trainer/Encoder/Decoder** topology with 100%-lossless multi-scenario results. What remains **unproven** is *online, in-field codebook co-evolution across a disconnected swarm without a central-Trainer/headend round-trip*, and its convergence/stability under packet loss. Demonstrated training is offline/centralized; the contested-edge online adaptation is the research delta.
 - *Formal indistinguishability bound (Leap B):* security is presently an empirical "looks like noise" claim; **no formal proof exists**, and quantum-resistance is asserted from the absence of algebraic structure rather than proven. TRL 2–3.
-- *Verification gate (Leap C):* required by the architecture but **no committed software or provider** exists today; the <1 ms latency budget is a target, not a measured result. Proposed as new development.
+- *Verification gate (Leap C):* the proposed provider is **Guardian Posse, LLC (kojie.works)**, contributing an **operational** multi-agent verification platform — a real de-risking versus a green-field build. However, that platform today grounds in a **document/text corpus**, not decoded telemetry, and runs as a **two-pass LLM at human timescales**, not the <1 ms inline budget. The **domain re-grounding** (to telemetry/protocol/codebook-consistency checks) and the **latency tiering** (deterministic fast path + deferred consensus) are **unproven** for this application and constitute the Leap C research; the <1 ms figure is a target, not a measured result.
 
 **Sourcing / staffing gaps.**
-- *Leap C provider* is unassigned — to be built in-house by the Prime or subcontracted; selection pending.
+- *Leap C provider* is proposed as **Guardian Posse, LLC (kojie.works)** via subcontract, adapting its existing verification platform; final teaming and statement of work to be confirmed.
 - *Verification engineering* capacity is a hiring/subcontract dependency for the base period.
 
 **Access / data gaps.**
