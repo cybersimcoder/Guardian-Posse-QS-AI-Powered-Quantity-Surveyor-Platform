@@ -61,13 +61,21 @@ export default function Home() {
             <div>Passion</div>
           </div>
 
-          <a 
-            href="https://energration.com/contact" 
-            target="_blank" rel="noreferrer"
-            className="inline-flex px-8 py-4 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-sm shadow-[0_0_30px_rgba(212,255,0,0.2)] hover:shadow-[0_0_40px_rgba(212,255,0,0.3)]"
-          >
-            Start Your Proof of Concept
-          </a>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <a 
+              href="https://energration.com/contact" 
+              target="_blank" rel="noreferrer"
+              className="inline-flex px-8 py-4 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-sm shadow-[0_0_30px_rgba(212,255,0,0.2)] hover:shadow-[0_0_40px_rgba(212,255,0,0.3)]"
+            >
+              Start Your Proof of Concept
+            </a>
+            <a 
+              href="/verified-legal-ai/verigate"
+              className="inline-flex px-8 py-4 border border-border bg-background/50 backdrop-blur-sm text-foreground font-bold rounded hover:bg-background transition-all uppercase tracking-wide text-sm"
+            >
+              See the Edge Verification Gate
+            </a>
+          </div>
         </div>
       </section>
       
