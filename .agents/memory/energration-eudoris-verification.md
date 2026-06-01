@@ -5,7 +5,7 @@ description: What energration.com actually says, and why "Eudoris" must not be p
 
 # Energration & "Eudoris" — verified against public sources
 
-**Rule:** Do NOT name "Eudoris" as Energration's software on any kojie.works artifact. Do not assert Energration is a grid-integration / delivery-center company without the user's explicit confirmation.
+**Rule:** Do NOT name "Eudoris" as Energration's software on any kojie.works artifact. The grid-integration / delivery-center framing of Energration on atombeam-grid is authoritative per the user (they hold private/authoritative info) — keep it; do NOT re-flag it against the public website.
 
 **Why (evidence, verified via webFetch/webSearch):**
 - `eudoris.com` belongs to **Canine Tactical** — "Eudoris®" is a service-dog genotype / "Active Shooter K9®" brand. The EUDORIS trademark (Canine Tactical, LLC) is unrelated to software. There is **zero** public tie between "Eudoris" and Energration. Naming it risks an unverifiable claim + collision with an active unrelated trademark.
