@@ -43,6 +43,24 @@ const SCENARIO_LABELS: Record<ScenarioKind, { title: string; blurb: string }> = 
   },
 };
 
+const TESTBED_ARTIFACTS: { file: string; kind: string; label: string }[] = [
+  {
+    file: "neurpak-measurement-report.pdf",
+    kind: "PDF",
+    label: "Measurement report",
+  },
+  {
+    file: "neurpak-cmmc-mapping.pdf",
+    kind: "PDF",
+    label: "CMMC 2.0 / NIST 800-171 mapping",
+  },
+  {
+    file: "neurpak-telemetry.jsonl",
+    kind: "JSONL",
+    label: "Tamper-evident audit log",
+  },
+];
+
 const VERDICT_STYLE: Record<Verdict, string> = {
   verified: "border-primary/40 bg-primary/10 text-primary",
   caveated: "border-amber-500/40 bg-amber-500/10 text-amber-300",
@@ -270,6 +288,27 @@ export default function Verigate() {
               AtomBeam SDK leaves every downstream stage — metrics, drift,
               adversarial, report, telemetry, CMMC mapping — unchanged.
             </p>
+            <div className="mt-3 border-t border-emerald-500/20 pt-3">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-emerald-200/80 mb-2">
+                Mock-run artifacts (synthetic · surrogate codec)
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {TESTBED_ARTIFACTS.map((a) => (
+                  <a
+                    key={a.file}
+                    href={`${import.meta.env.BASE_URL}testbed/${a.file}`}
+                    download
+                    className="inline-flex items-center gap-1.5 border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 text-xs font-medium text-emerald-100 transition-colors"
+                    data-testid={`link-artifact-${a.file}`}
+                  >
+                    <span className="font-mono text-[10px] text-emerald-300">
+                      {a.kind}
+                    </span>
+                    {a.label}
+                  </a>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 
