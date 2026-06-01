@@ -117,17 +117,32 @@ function resolveConfig(override?: EngineConfigOverride): ResolvedConfig {
 // Two runs with the same input hash asked the same question under the same
 // pinned config. (Grounding can still differ if the corpus changed — that is
 // captured separately by groundingHash.)
-export function computeInputHash(question: string, jurisdiction: string): string {
+//
+// The hash is derived from the EFFECTIVE config of a specific run, never from
+// the module-level defaults. This is what makes the identity check honest: a run
+// recorded with an override (or recorded before the defaults drifted) still
+// hashes to the config it actually used, so a replay can recompute the hash from
+// the STORED config and the match is immune to later default changes.
+export interface InputHashConfig {
+  engineVersion: string;
+  modelId: string;
+  draftPromptVersion: string;
+  verifyPromptVersion: string;
+  draftTemperature: number | null;
+  verifyTemperature: number | null;
+}
+
+export function computeInputHash(question: string, jurisdiction: string, cfg: InputHashConfig): string {
   return sha256(
     canonicalJson({
       question: question.trim(),
       jurisdiction: (jurisdiction || "").trim(),
-      engineVersion: ENGINE_VERSION,
-      modelId: MODEL_ID,
-      draftPromptVersion: DRAFT_PROMPT_VERSION,
-      verifyPromptVersion: VERIFY_PROMPT_VERSION,
-      draftTemperature: DRAFT_TEMPERATURE,
-      verifyTemperature: VERIFY_TEMPERATURE,
+      engineVersion: cfg.engineVersion,
+      modelId: cfg.modelId,
+      draftPromptVersion: cfg.draftPromptVersion,
+      verifyPromptVersion: cfg.verifyPromptVersion,
+      draftTemperature: cfg.draftTemperature ?? null,
+      verifyTemperature: cfg.verifyTemperature ?? null,
     }),
   );
 }
@@ -457,7 +472,14 @@ export async function runGemini(question: string, jurisdiction: string, override
     source: "ai",
     question,
     jurisdiction,
-    inputHash: computeInputHash(question, jurisdiction),
+    inputHash: computeInputHash(question, jurisdiction, {
+      engineVersion: ENGINE_VERSION,
+      modelId: cfg.modelId,
+      draftPromptVersion: DRAFT_PROMPT_VERSION,
+      verifyPromptVersion: VERIFY_PROMPT_VERSION,
+      draftTemperature: cfg.draftTemperature,
+      verifyTemperature: cfg.verifyTemperature,
+    }),
     engineVersion: ENGINE_VERSION,
     modelId: cfg.modelId,
     draftPromptVersion: DRAFT_PROMPT_VERSION,
@@ -507,7 +529,14 @@ export function buildCuratedManifest(result: VerificationResult, question: strin
     source: "curated",
     question,
     jurisdiction,
-    inputHash: computeInputHash(question, jurisdiction),
+    inputHash: computeInputHash(question, jurisdiction, {
+      engineVersion: ENGINE_VERSION,
+      modelId: CURATED_MODEL_ID,
+      draftPromptVersion: CURATED_PROMPT_VERSION,
+      verifyPromptVersion: CURATED_PROMPT_VERSION,
+      draftTemperature: null,
+      verifyTemperature: null,
+    }),
     engineVersion: ENGINE_VERSION,
     modelId: CURATED_MODEL_ID,
     draftPromptVersion: CURATED_PROMPT_VERSION,

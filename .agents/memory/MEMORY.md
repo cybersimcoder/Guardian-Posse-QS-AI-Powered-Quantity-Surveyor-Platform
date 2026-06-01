@@ -1,1 +1,1 @@
-- [VeriGate check-shape reconciliation](verigate-reconciliation.md) — api-server core trusts checksRun only via strict canonicalize() equality vs its own re-derivation; any edge check-output change must stay deterministic & ship in lockstep.
+- [Reproducibility input-hash identity](legal-verify-input-hash.md) — replay-identity hashes must be pinned to a run's STORED effective config, never module defaults.

@@ -51,7 +51,19 @@ export async function performReplay(
     createdBy: userId,
   });
 
-  const inputHashMatch = original.inputHash === computeInputHash(original.question, original.jurisdiction ?? "");
+  // Recompute the identity hash from the ORIGINAL's STORED config — never from
+  // the current module defaults — so the match reflects the run as recorded and
+  // is immune to default drift between the original run and this replay.
+  const inputHashMatch =
+    original.inputHash ===
+    computeInputHash(original.question, original.jurisdiction ?? "", {
+      engineVersion: original.engineVersion,
+      modelId: original.modelId,
+      draftPromptVersion: original.draftPromptVersion,
+      verifyPromptVersion: original.verifyPromptVersion,
+      draftTemperature: original.draftTemperature,
+      verifyTemperature: original.verifyTemperature,
+    });
   const diff = computeReplayDiff(
     {
       verdict: original.verdict,

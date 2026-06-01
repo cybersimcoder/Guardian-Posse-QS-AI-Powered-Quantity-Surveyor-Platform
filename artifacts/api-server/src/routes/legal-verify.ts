@@ -145,7 +145,16 @@ async function buildStabilityMap(runIds: string[]): Promise<Map<string, RunStabi
     const replay = replayMap.get(origId);
     if (!original || !replay) continue;
 
-    const inputHashMatch = original.inputHash === computeInputHash(original.question, original.jurisdiction ?? "");
+    const inputHashMatch =
+      original.inputHash ===
+      computeInputHash(original.question, original.jurisdiction ?? "", {
+        engineVersion: original.engineVersion,
+        modelId: original.modelId,
+        draftPromptVersion: original.draftPromptVersion,
+        verifyPromptVersion: original.verifyPromptVersion,
+        draftTemperature: original.draftTemperature,
+        verifyTemperature: original.verifyTemperature,
+      });
     const diff = computeReplayDiff(
       {
         verdict: original.verdict,

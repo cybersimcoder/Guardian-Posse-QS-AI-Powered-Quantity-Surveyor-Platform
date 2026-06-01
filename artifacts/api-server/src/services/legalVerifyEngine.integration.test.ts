@@ -224,7 +224,16 @@ describe.skipIf(!HAS_DB)("legalVerifyEngine live-pipeline integration", () => {
 
     // Manifest carries the pinned config + reproducible hashes.
     expect(manifest.modelId).toBe("gemini-2.5-flash");
-    expect(manifest.inputHash).toBe(computeInputHash(question, jurisdiction));
+    expect(manifest.inputHash).toBe(
+      computeInputHash(question, jurisdiction, {
+        engineVersion: manifest.engineVersion,
+        modelId: manifest.modelId,
+        draftPromptVersion: manifest.draftPromptVersion,
+        verifyPromptVersion: manifest.verifyPromptVersion,
+        draftTemperature: manifest.draftTemperature,
+        verifyTemperature: manifest.verifyTemperature,
+      }),
+    );
     expect(manifest.groundingHash).toBeTruthy();
     expect(manifest.outputHash).toBeTruthy();
     expect(manifest.rawDraft).toBeTruthy();
@@ -292,9 +301,18 @@ describe.skipIf(!HAS_DB)("legalVerifyEngine live-pipeline integration", () => {
     // Replay only grounded §16600 — the made-up statute is absent from the corpus.
     expect(replayManifest.groundedCitations).toEqual(["cal bus prof code § 16600"]);
 
-    // 3) Diff exactly as the replay route composes it.
+    // 3) Diff exactly as the replay route composes it. The identity hash is
+    //    recomputed from the ORIGINAL's stored config, not module defaults.
     const inputHashMatch =
-      original!.inputHash === computeInputHash(original!.question, original!.jurisdiction ?? "");
+      original!.inputHash ===
+      computeInputHash(original!.question, original!.jurisdiction ?? "", {
+        engineVersion: original!.engineVersion,
+        modelId: original!.modelId,
+        draftPromptVersion: original!.draftPromptVersion,
+        verifyPromptVersion: original!.verifyPromptVersion,
+        draftTemperature: original!.draftTemperature,
+        verifyTemperature: original!.verifyTemperature,
+      });
     const diff = computeReplayDiff(
       {
         verdict: original!.verdict,
@@ -368,7 +386,16 @@ describe.skipIf(!HAS_DB)("legalVerifyEngine live-pipeline integration", () => {
     if (replayRunId) createdRunIds.push(replayRunId);
 
     const inputHashMatch =
-      original!.inputHash === computeInputHash(original!.question, original!.jurisdiction ?? "");
+      original!.inputHash ===
+      computeInputHash(original!.question, original!.jurisdiction ?? "", {
+        engineVersion: original!.engineVersion,
+        modelId: original!.modelId,
+        draftPromptVersion: original!.draftPromptVersion,
+        verifyPromptVersion: original!.verifyPromptVersion,
+        draftTemperature: original!.draftTemperature,
+        verifyTemperature: original!.verifyTemperature,
+      });
+    expect(inputHashMatch).toBe(true);
     const diff = computeReplayDiff(
       {
         verdict: original!.verdict,
@@ -402,5 +429,56 @@ describe.skipIf(!HAS_DB)("legalVerifyEngine live-pipeline integration", () => {
     expect(diff.groundedCitationSetMatch).toBe(true);
     expect(diff.verdictMatch).toBe(true);
     expect(isReplayStable(diff)).toBe(true);
+  });
+});
+
+// Pure (no-DB) unit tests for the input-hash identity contract. These run
+// regardless of DATABASE_URL because the property under test — that the hash is
+// pinned to a run's OWN config, not the module defaults — is what makes replay
+// auditing trustworthy across config drift.
+describe("computeInputHash identity contract", () => {
+  const baseCfg = {
+    engineVersion: "1.0.0",
+    modelId: "gemini-2.5-flash",
+    draftPromptVersion: "draft-v1",
+    verifyPromptVersion: "verify-v1",
+    draftTemperature: 0.7,
+    verifyTemperature: 0.3,
+  };
+  const q = "Is a nationwide employee non-compete enforceable?";
+  const j = "United States (federal + state)";
+
+  it("is deterministic and depends only on its arguments, not module state", () => {
+    expect(computeInputHash(q, j, baseCfg)).toBe(computeInputHash(q, j, { ...baseCfg }));
+  });
+
+  it("changes when ANY pinned config field changes", () => {
+    const h0 = computeInputHash(q, j, baseCfg);
+    expect(computeInputHash(q, j, { ...baseCfg, modelId: "gemini-1.5-pro" })).not.toBe(h0);
+    expect(computeInputHash(q, j, { ...baseCfg, engineVersion: "2.0.0" })).not.toBe(h0);
+    expect(computeInputHash(q, j, { ...baseCfg, draftPromptVersion: "draft-v2" })).not.toBe(h0);
+    expect(computeInputHash(q, j, { ...baseCfg, verifyPromptVersion: "verify-v2" })).not.toBe(h0);
+    expect(computeInputHash(q, j, { ...baseCfg, draftTemperature: 0.6 })).not.toBe(h0);
+    expect(computeInputHash(q, j, { ...baseCfg, verifyTemperature: null })).not.toBe(h0);
+    expect(computeInputHash(q, "California", baseCfg)).not.toBe(h0);
+  });
+
+  it("is immune to module-default drift: replay recomputes from the STORED config", () => {
+    // A run was recorded under baseCfg; its stored hash pins exactly that config.
+    const storedHash = computeInputHash(q, j, baseCfg);
+    // Module defaults later drift (newer model/prompt/temperature). The replay
+    // path recomputes the identity from the run's STORED config, so the match
+    // still holds — the original run is unchanged by the drift.
+    const recomputedFromStored = computeInputHash(q, j, baseCfg);
+    expect(recomputedFromStored).toBe(storedHash);
+    // Had replay (incorrectly) hashed the NEW defaults instead, it would mismatch:
+    const driftedDefaults = {
+      ...baseCfg,
+      modelId: "gemini-3.0-flash",
+      engineVersion: "1.1.0",
+      draftPromptVersion: "draft-v2",
+      draftTemperature: 0.5,
+    };
+    expect(computeInputHash(q, j, driftedDefaults)).not.toBe(storedHash);
   });
 });
