@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Link } from 'wouter';
 import { Radio, Cpu, ShieldCheck, ScrollText, ClipboardCheck, Boxes, Bot, ArrowUpRight } from 'lucide-react';
 
@@ -48,10 +48,16 @@ const RELAY = [
 ];
 
 export function Ecosystem() {
+  const reduce = useReducedMotion();
   return (
     <section id="ecosystem" className="py-24 bg-card border-t border-border relative overflow-hidden">
       <div className="absolute inset-0 bg-grid opacity-10" />
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[44rem] h-64 bg-primary/5 blur-[140px] pointer-events-none" />
+      <motion.div
+        aria-hidden
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-[44rem] h-64 bg-primary/5 blur-[140px] pointer-events-none"
+        animate={reduce ? undefined : { opacity: [0.45, 0.9, 0.45], scale: [1, 1.12, 1] }}
+        transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+      />
 
       <div className="container mx-auto px-6 max-w-5xl relative z-10">
         <div className="text-center mb-14">
@@ -76,10 +82,11 @@ export function Ecosystem() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: i * 0.08 }}
-              className="group block border border-border bg-background rounded-xl p-6 hover:border-primary/40 transition-colors"
+              whileHover={reduce ? undefined : { y: -4 }}
+              className="group block border border-border bg-background rounded-xl p-6 hover:border-primary/40 hover:shadow-[0_0_30px_-12px_rgba(212,255,0,0.35)] transition-all"
             >
               <div className="flex items-center justify-between mb-4">
-                <div className="w-10 h-10 rounded bg-primary/10 border border-primary/20 flex items-center justify-center">
+                <div className="w-10 h-10 rounded bg-primary/10 border border-primary/20 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0">
                   <p.icon className="w-5 h-5 text-primary" />
                 </div>
                 <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
@@ -113,14 +120,22 @@ export function Ecosystem() {
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
-              {RELAY.map((r) => (
-                <div key={r.title} className="border border-border bg-card rounded-lg p-5">
-                  <div className="w-9 h-9 rounded bg-primary/10 border border-primary/20 flex items-center justify-center mb-3">
+              {RELAY.map((r, i) => (
+                <motion.div
+                  key={r.title}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: i * 0.08 }}
+                  whileHover={reduce ? undefined : { y: -4 }}
+                  className="group border border-border bg-card rounded-lg p-5 hover:border-primary/30 transition-colors"
+                >
+                  <div className="w-9 h-9 rounded bg-primary/10 border border-primary/20 flex items-center justify-center mb-3 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0">
                     <r.icon className="w-4 h-4 text-primary" />
                   </div>
                   <h3 className="font-bold text-foreground text-sm mb-2">{r.title}</h3>
                   <p className="text-muted-foreground text-sm leading-relaxed">{r.body}</p>
-                </div>
+                </motion.div>
               ))}
             </div>
 
