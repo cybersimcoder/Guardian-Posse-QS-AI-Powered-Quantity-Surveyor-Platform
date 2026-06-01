@@ -152,7 +152,14 @@ export default function Verigate() {
               verigate
             </span>
           </Link>
-          <nav className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+          <nav className="flex items-center gap-4 text-xs font-mono uppercase tracking-widest text-muted-foreground">
+            <a
+              href="https://kojie.works"
+              className="hover:text-foreground transition-colors"
+              data-testid="link-kojie-works"
+            >
+              Kojie.Works ↗
+            </a>
             <Link href="/" className="hover:text-foreground transition-colors">
               ← AtomBeam × Energration
             </Link>
@@ -161,6 +168,41 @@ export default function Verigate() {
       </header>
 
       <main className="container mx-auto px-4 md:px-8 py-10 max-w-5xl">
+        <div className="mb-8 border border-border bg-card px-4 py-4 text-sm">
+          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">
+            Kojie.Works × Energration
+          </div>
+          <p className="leading-relaxed text-muted-foreground">
+            <a
+              href="https://kojie.works"
+              className="font-semibold text-foreground hover:text-primary transition-colors"
+              data-testid="link-about-kojie-works"
+            >
+              Kojie.Works
+            </a>{" "}
+            is the home of <strong className="text-foreground">Verified AI Systems</strong>{" "}
+            by Guardian Posse, LLC — a multi-agent verification discipline applied
+            across engineering calculators, nuclear decommissioning, talent, and
+            legal reasoning, where an independent layer re-derives a result before
+            it is trusted.{" "}
+            <strong className="text-foreground">Energration</strong> is our
+            energy- and grid-modernization partner; together with{" "}
+            <strong className="text-foreground">AtomBeam</strong> data compaction,
+            the partnership pushes more data through constrained links at the edge.
+          </p>
+          <p className="leading-relaxed text-muted-foreground mt-2">
+            <strong className="text-foreground">What VeriGate does here.</strong>{" "}
+            This page applies that same verification discipline at the{" "}
+            <em>decode boundary</em>: a deterministic edge gate that checks decoded
+            autonomy telemetry and returns{" "}
+            <span className="text-primary">verified</span> /{" "}
+            <span className="text-amber-300">caveated</span> /{" "}
+            <span className="text-red-300">rejected</span> before autonomy acts,
+            with a tamper-evident receipt the core re-derives independently. It is
+            the edge-autonomy member of the Kojie.Works Verified AI Systems family.
+          </p>
+        </div>
+
         <div className="mb-8">
           <p className="text-xs font-mono tracking-widest text-primary uppercase mb-3">
             DARPA DSO · Leap C prototype
