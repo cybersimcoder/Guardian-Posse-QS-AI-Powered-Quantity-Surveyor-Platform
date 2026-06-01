@@ -39,16 +39,16 @@ const METRICS: Metric[] = [
     to: 12.6,
     decimals: 1,
     suffix: '×',
-    label: 'Added bandwidth',
-    sub: '68.6 – 92.1% reduction across 9 SDA scenarios · 100% lossless, bit-exact',
+    label: 'Added bandwidth · peak of 9 SDA scenarios',
+    sub: 'Full SDA spread 68.6 – 92.1% reduction (Link 16: 7 – 9×) · 100% lossless, bit-exact',
   },
   {
     icon: Activity,
     to: 58,
     decimals: 0,
     suffix: '%',
-    label: 'Link 16 / JREAP reduction',
-    sub: '2×+ JREAP bandwidth · L3Harris PCAP sample, 1,465 packets (30 – 450 B)',
+    label: 'JREAP sample reduction',
+    sub: '2×+ bandwidth · separate L3Harris Link 16 / JREAP PCAP, 1,465 packets (30 – 450 B)',
   },
   {
     icon: ShieldCheck,
@@ -101,7 +101,7 @@ const item = {
 export function ProofMetrics() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: '-80px' });
-  const headline = useCountUp(12.6, 1, inView);
+  const headline = useCountUp(8, 0, inView);
 
   return (
     <section
@@ -125,7 +125,7 @@ export function ProofMetrics() {
             Defense-Validated Performance
           </div>
           <h2 className="text-3xl md:text-5xl font-bold leading-[1.05] mb-6">
-            Up to{' '}
+            Around{' '}
             <span className="text-gradient-volt italic font-serif tabular-nums">
               {headline}×
             </span>{' '}
@@ -134,9 +134,12 @@ export function ProofMetrics() {
           <p className="text-muted-foreground text-lg leading-relaxed">
             These are not modeled best-cases — they are the harder numbers from defense
             evaluation and field telemetry: 100%-lossless SDA testing, a Link&nbsp;16 / JREAP
-            packet capture, and a bandwidth-starved remote-edge deployment. The program target
-            is <span className="text-foreground font-semibold">≥&nbsp;8×</span> under ≥10% loss
-            and active jamming — bit-exact, every packet.
+            packet capture, and a bandwidth-starved remote-edge deployment. Across nine SDA
+            scenarios the measured spread is{' '}
+            <span className="text-foreground font-semibold">3.2&nbsp;–&nbsp;12.6×</span>{' '}
+            (68.6&nbsp;–&nbsp;92.1% reduction); Link&nbsp;16 alone runs 7&nbsp;–&nbsp;9×. The
+            program target is <span className="text-foreground font-semibold">≥&nbsp;8×</span>{' '}
+            under ≥10% loss and active jamming — bit-exact, every packet.
           </p>
         </motion.div>
 

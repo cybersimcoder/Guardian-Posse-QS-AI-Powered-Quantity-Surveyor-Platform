@@ -20,6 +20,8 @@ export function SDAProof() {
               The U.S. Space Development Agency expanded its AtomBeam contract after the
               compaction layer reduced Link 16 satellite-tactical data streams by 86&nbsp;–&nbsp;89%
               — multiplying effective bandwidth by seven to nine times over the same RF link.
+              Link 16 is one of nine SDA test scenarios; across all nine, AtomBeam reports
+              68.6&nbsp;–&nbsp;92.1% reduction (3.2&nbsp;–&nbsp;12.6× bandwidth).
             </p>
             <p className="text-muted-foreground leading-relaxed mb-8">
               The defense-grade payload profile (tight latency budget, lossless reconstruction,
@@ -80,7 +82,7 @@ export function SDAProof() {
               <div className="mt-6 pt-6 border-t border-border/60 grid grid-cols-3 gap-4 text-center">
                 <div>
                   <div className="font-mono text-2xl text-primary font-bold">7 – 9×</div>
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Bandwidth multiplier</div>
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Link 16 multiplier</div>
                 </div>
                 <div>
                   <div className="font-mono text-2xl text-primary font-bold">Lossless</div>
