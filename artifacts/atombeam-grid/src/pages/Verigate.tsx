@@ -161,7 +161,7 @@ export default function Verigate() {
             server, off the hot path.
           </p>
 
-          <div className="mt-5 border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-amber-200/90">
+          <div className="mt-5 border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-amber-100">
             <strong className="text-amber-200">Honesty note.</strong> Telemetry
             is <strong>synthetic</strong>. The edge checks are real and run
             locally — including a deterministic{" "}
@@ -180,7 +180,7 @@ export default function Verigate() {
             real-time guarantee.
           </div>
 
-          <div className="mt-4 border border-sky-500/30 bg-sky-500/5 px-4 py-3 text-sm text-sky-200/90">
+          <div className="mt-4 border border-sky-500/30 bg-sky-500/5 px-4 py-3 text-sm text-sky-100">
             <div className="flex items-center gap-2 mb-1">
               <span className="inline-flex items-center bg-sky-500/80 text-background px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest">
                 Proposed
