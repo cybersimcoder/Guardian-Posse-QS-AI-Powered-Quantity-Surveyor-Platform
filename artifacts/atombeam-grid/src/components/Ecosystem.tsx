@@ -5,15 +5,15 @@ import { Radio, Cpu, ShieldCheck, ScrollText, ClipboardCheck, Boxes, Bot, ArrowU
 const PILLARS = [
   {
     name: 'Energration',
-    role: 'Go-to-market & delivery',
-    body: 'Owns the customer relationship and the delivery infrastructure — turning the technology into deployed grid and network integrations. Our primary customer-facing layer.',
+    role: 'Software · Eudoris · delivery',
+    body: 'Owns the customer relationship and runs Eudoris, Energration’s software layer, taking the technology into the field. Our primary customer-facing layer.',
     icon: Radio,
     href: 'https://energration.com',
     hrefLabel: 'energration.com',
   },
   {
     name: 'AtomBeam',
-    role: 'Compaction physics',
+    role: 'Compaction technology',
     body: 'NeurPac “Data-as-Codewords” moves far more telemetry over the links that already exist — software-only, lossless, with no hardware changes (AtomBeam’s own published claims).',
     icon: Cpu,
     href: 'https://www.atombeamtech.com/',
@@ -21,7 +21,7 @@ const PILLARS = [
   },
   {
     name: 'Guardian Posse\u2122',
-    role: 'Relay · tokenizer · ecosystem',
+    role: 'The team · relay · ecosystem',
     body: 'A team of 12 agents that runs the relay — cybersecurity audit trails and automated compliance — and serves as the tokenizer and prime ecosystem platform across the portfolio.',
     icon: ShieldCheck,
     href: 'https://kojie.works',
@@ -62,12 +62,15 @@ export function Ecosystem() {
       <div className="container mx-auto px-6 max-w-5xl relative z-10">
         <div className="text-center mb-14">
           <span className="text-xs font-mono uppercase tracking-widest text-primary border border-primary/30 bg-primary/5 rounded-full px-3 py-1">
-            The ecosystem
+            The ecosystem · the bridge
           </span>
-          <h2 className="text-3xl md:text-5xl font-bold mt-6 mb-5">Three roles, one data plane.</h2>
+          <h2 className="text-3xl md:text-5xl font-bold mt-6 mb-5">The bridge is the team.</h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
-            AtomBeam makes the link bigger. Energration puts it in the field. Guardian Posse&trade; keeps every byte
-            accountable — and ties the whole portfolio together.
+            Team, software, and technology fused into one data plane:{' '}
+            <strong className="text-foreground">Guardian Posse&trade;</strong> brings the team,{' '}
+            <strong className="text-foreground">Energration</strong> brings Eudoris and the field, and{' '}
+            <strong className="text-foreground">AtomBeam</strong> brings the compaction technology. The combination
+            is the bridge — and the bridge is the innovation.
           </p>
         </div>
 
