@@ -101,7 +101,7 @@ const item = {
 export function ProofMetrics() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: '-80px' });
-  const headline = useCountUp(8, 0, inView);
+  const headline = useCountUp(12.6, 1, inView);
 
   return (
     <section
@@ -125,7 +125,7 @@ export function ProofMetrics() {
             Defense-Validated Performance
           </div>
           <h2 className="text-3xl md:text-5xl font-bold leading-[1.05] mb-6">
-            Around{' '}
+            Up to{' '}
             <span className="text-gradient-volt italic font-serif tabular-nums">
               {headline}×
             </span>{' '}
