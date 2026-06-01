@@ -271,7 +271,7 @@ export default function RiskReport() {
                 {project?.projectNumber && <div>Project No: <span className="text-foreground font-mono">{project.projectNumber}</span></div>}
                 {project?.licenseeNumber && <div>Licensee: <span className="text-foreground font-mono">{project.licenseeNumber}</span></div>}
                 <div>Prepared by: <span className="text-foreground">{preparer}</span></div>
-                <div>CPWE AI — Guardian Posse QS</div>
+                <div>Guardian Posse, LLC — Guardian Posse QS</div>
               </div>
             </div>
           </div>
@@ -559,7 +559,7 @@ export default function RiskReport() {
 
         {/* Report footer */}
         <div className="bg-card border border-border/40 rounded-lg px-5 py-4 flex items-center justify-between text-[10px] text-muted-foreground">
-          <div>Guardian Posse QS — CPWE AI · Confidential — Project Controller Use Only</div>
+          <div>Guardian Posse QS — Guardian Posse, LLC · Confidential — Project Controller Use Only</div>
           <div>Generated: {reportDate} · Prepared by: {preparer}</div>
         </div>
       </div>

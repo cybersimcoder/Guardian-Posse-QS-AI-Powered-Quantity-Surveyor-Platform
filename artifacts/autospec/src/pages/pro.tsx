@@ -3,7 +3,7 @@ import { Check, Lock, FileText, FolderGit2, History, GitBranch, ArrowUpRight } f
 
 const FREE = [
   "All 30 AutoSpec I&C calculators",
-  "200+ calculators across Kojie.works",
+  "263 calculators across Kojie.works",
   "Full physics-first math — no black boxes",
   "Every standard reference shown inline",
   "Copy IEEE / footnote citations",

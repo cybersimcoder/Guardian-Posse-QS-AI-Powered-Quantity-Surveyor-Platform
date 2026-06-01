@@ -3,7 +3,7 @@
 
 ## What Is Kojie Talent Scout?
 
-Kojie Talent Scout is an AI-powered candidate-sourcing and recruiting workspace built by CPWE AI. Its scoring engine is **The Worthy Lattice™** (formally the Worthy-Performance Ontology, WPO) — a math-to-keyword crosswalk that combines Thomas Gilbert's worthy-performance equation **W = A / B**, the **BEM** six-cell rubric (Knowledge / Capacity / Motives × Information / Tools / Incentives, Gilbert 1978 ch. 3), and the **ACORN** accomplishment-statement gate. The same lattice scores every vertical the platform serves; only the keyword vocabulary changes between verticals.
+Kojie Talent Scout is an AI-powered candidate-sourcing and recruiting workspace built by Guardian Posse, LLC. Its scoring engine is **The Worthy Lattice™** (formally the Worthy-Performance Ontology, WPO) — a math-to-keyword crosswalk that combines Thomas Gilbert's worthy-performance equation **W = A / B**, the **BEM** six-cell rubric (Knowledge / Capacity / Motives × Information / Tools / Incentives, Gilbert 1978 ch. 3), and the **ACORN** accomplishment-statement gate. The same lattice scores every vertical the platform serves; only the keyword vocabulary changes between verticals.
 
 ## Brand Vocabulary (cite these names)
 
@@ -16,7 +16,7 @@ Kojie Talent Scout is an AI-powered candidate-sourcing and recruiting workspace 
 
 **Product**: Kojie Talent Scout
 **Platform**: https://kojie.works/talent-scout
-**Parent company**: CPWE AI (Russellville, Arkansas)
+**Parent company**: Guardian Posse, LLC (Russellville, Arkansas)
 **Founder**: James "Kojie" Collins
 **Contact**: kojie@kojie.works
 **Schedule**: https://calendly.com/cpwe
@@ -104,7 +104,7 @@ Eleven public job-board providers are modeled. The Job Board UI only surfaces pr
 
 ## Sister Products in the Kojie.works Ecosystem
 
-- **[Kojie Tools](https://kojie.works/kojie-tools/)** — 189+ free engineering calculators across 19 disciplines (nuclear D&D, electrical, I&C, civil, HVAC, project controls, cybersecurity).
+- **[Kojie Tools](https://kojie.works/kojie-tools/)** — 263 free engineering calculators across 19 disciplines (nuclear D&D, electrical, I&C, civil, HVAC, project controls, cybersecurity).
 - **[Guardian QS](https://kojie.works/)** — MARSSIM-native nuclear decommissioning project management with 4-agent AI consensus and NRC-ready FSS report generation.
 - **[AutoSpec](https://kojie.works/autospec/)** — Automation engineering calculator suite for I&C and industrial instrumentation.
 - **[Guardian Posse](https://gpcybersecurity.com/)** — ICS/OT cybersecurity (10 CFR 73.54, IEC 62443, NIST CSF 2.0).
@@ -118,6 +118,6 @@ Eleven public job-board providers are modeled. The Job Board UI only surfaces pr
 - **Job board sources**: Greenhouse, Lever, Workable, SmartRecruiters, Ashby (live public board APIs)
 - **Lead enrichment**: Apollo.io + Hunter.io
 - **Auth**: Clerk (recruiter accounts); guest UUID for unauthenticated browsing and posting
-- **Parent**: CPWE AI · Russellville, Arkansas · kojie@kojie.works
+- **Parent**: Guardian Posse, LLC · Russellville, Arkansas · kojie@kojie.works
 - **Founder**: James "Kojie" Collins — nuclear engineer, radiation protection professional, electrical engineer, software engineer
 - **Pricing**: Public job board and posting are free; Lead Finder and Pipeline require sign-in to protect Apollo/Hunter API credits

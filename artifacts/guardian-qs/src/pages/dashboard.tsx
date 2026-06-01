@@ -162,7 +162,7 @@ export default function Dashboard() {
               Engineering reports you can <em className="text-amber-400 not-italic">prove</em>, not just print.
             </div>
             <div className="text-xs text-muted-foreground mt-1">
-              4× AI consensus · sha256 receipts · 24/7 reg monitor · 216+ calculators · 30+ regulations
+              4× AI consensus · sha256 receipts · 24/7 reg monitor · 263 calculators · 30+ regulations
             </div>
           </div>
           <div className="text-sm font-mono text-primary group-hover:translate-x-1 transition-transform">
@@ -175,7 +175,7 @@ export default function Dashboard() {
         <div>
           <h1 className="text-3xl font-display font-bold text-foreground">Active Projects</h1>
           <p className="text-muted-foreground mt-1">
-            Kojie command center — nuclear D&D project management and gateway to 216+ free engineering calculators across 22 domains.
+            Kojie command center — nuclear D&D project management and gateway to 263 free engineering calculators across 22 domains.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -321,7 +321,7 @@ export default function Dashboard() {
       <CollapsibleSection
         storageKey="dashboard.section.disciplines"
         titleNode={<h2 className="text-xl font-display font-bold text-foreground">Engineering Quick Start</h2>}
-        subtitleNode={<p className="text-xs text-muted-foreground mt-0.5 font-mono">216+ free calculators across 22 engineering domains — click any card to open that category</p>}
+        subtitleNode={<p className="text-xs text-muted-foreground mt-0.5 font-mono">263 free calculators across 22 engineering domains — click any card to open that category</p>}
         rightSlot={(
           <a
             href={KOJIE_BASE}

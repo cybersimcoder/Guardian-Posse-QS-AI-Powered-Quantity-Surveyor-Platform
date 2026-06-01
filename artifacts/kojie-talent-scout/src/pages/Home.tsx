@@ -209,7 +209,7 @@ function IntelligentLayerPanel() {
       <div className="px-5 pt-6 pb-5 border-b border-border/60">
         <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-3 inline-flex items-center gap-1.5">
           <Sigma className="w-3 h-3 text-gold" />
-          flawless math · worthy-performance kernel
+          auditable math · worthy-performance kernel
         </div>
         <div className="text-3xl md:text-[2.1rem] font-display leading-tight tracking-tight">
           {term(0, <>W</>)} <span className="text-foreground/40">=</span>{" "}

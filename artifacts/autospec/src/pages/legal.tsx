@@ -134,7 +134,7 @@ export default function Legal() {
           <CardTitle className="font-mono text-sm uppercase tracking-wider">Operator Information</CardTitle>
         </CardHeader>
         <CardContent className="space-y-1 text-sm font-mono text-muted-foreground">
-          <p><span className="text-foreground">Legal entity:</span> cpwe.biz (Guardian Posse), LLC</p>
+          <p><span className="text-foreground">Legal entity:</span> Guardian Posse, LLC</p>
           <p><span className="text-foreground">Principal:</span> Robert A. Collins, P.E.</p>
           <p><span className="text-foreground">Location:</span> Russellville, AR 72801</p>
           <p><span className="text-foreground">Contact:</span> kojie@kojie.works</p>

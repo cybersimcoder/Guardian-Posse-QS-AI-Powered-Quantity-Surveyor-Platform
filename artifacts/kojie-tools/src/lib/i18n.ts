@@ -39,9 +39,9 @@ const en = {
   },
   hero: {
     badge: "VERIFIED AI SYSTEMS",
-    headline1: "Kojie Eliminates Hallucinations in AI",
+    headline1: "Kojie Catches Hallucinations in AI",
     headline2: "With Multi-Agent Verification.",
-    subtext: "Every calculation, every regulatory decision, every report — checked by four independent AI agents that must agree before a number lands in your output. No silent hallucinations. No solo-LLM guesses. Just verified math, verified citations, and verified compliance across 200+ engineering calculators.",
+    subtext: "Every calculation, every regulatory decision, every report — checked by four independent AI agents that must agree before a number lands in your output. Hallucinations get caught, not hidden. No solo-LLM guesses. Just verified math, verified citations, and verified compliance across 263 engineering calculators.",
   },
   blog: {
     title: "Knowledge Base",
@@ -117,9 +117,9 @@ const es: typeof en = {
   },
   hero: {
     badge: "SISTEMAS DE IA VERIFICADA",
-    headline1: "Kojie Elimina las Alucinaciones de la IA",
+    headline1: "Kojie Detecta las Alucinaciones de la IA",
     headline2: "Con Verificación Multi-Agente.",
-    subtext: "Cada cálculo, cada decisión regulatoria, cada informe — verificado por cuatro agentes de IA independientes que deben coincidir antes de que un número llegue a su resultado. Sin alucinaciones silenciosas. Sin conjeturas de un solo LLM. Solo matemáticas verificadas, citas verificadas y cumplimiento verificado en más de 200 calculadoras de ingeniería.",
+    subtext: "Cada cálculo, cada decisión regulatoria, cada informe — verificado por cuatro agentes de IA independientes que deben coincidir antes de que un número llegue a su resultado. Las alucinaciones se detectan, no se ocultan. Sin conjeturas de un solo LLM. Solo matemáticas verificadas, citas verificadas y cumplimiento verificado en 263 calculadoras de ingeniería.",
   },
   blog: {
     title: "Base de conocimiento",

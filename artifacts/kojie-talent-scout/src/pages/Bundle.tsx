@@ -140,7 +140,7 @@ export default function Bundle() {
             "@type": "Service",
             name: "Compliance + Cleared Hiring bundle — Guardian Posse × Kojie Talent Scout",
             description: META_DESCRIPTION,
-            provider: { "@type": "Organization", name: "CPWE AI", url: "https://kojie.works/" },
+            provider: { "@type": "Organization", name: "Guardian Posse, LLC", url: "https://kojie.works/" },
             areaServed: "United States",
             serviceType: "Defense subcontractor compliance and cleared staffing bundle",
             url: CANONICAL,

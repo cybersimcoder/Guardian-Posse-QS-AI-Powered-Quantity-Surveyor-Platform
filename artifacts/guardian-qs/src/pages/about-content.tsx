@@ -28,7 +28,7 @@ export function AboutPage({
 
   const products: { id: Product; name: string; tag: string; desc: string; accent: string; url: string }[] = [
     { id: "guardian-qs", name: "GUARDIAN QS",  tag: "Nuclear D&D",           desc: "MARSSIM-native survey management, AI vision consensus, FSS reports.",   accent: primary, url: "https://guardian-posse.com/" },
-    { id: "kojie",       name: "KOJIE TOOLS",  tag: "Open Calculators",      desc: "263+ free engineering calculators across 22 disciplines.",                accent: gold,    url: "https://kojie.works/kojie-tools/" },
+    { id: "kojie",       name: "KOJIE TOOLS",  tag: "Open Calculators",      desc: "263 free engineering calculators across 22 disciplines.",                accent: gold,    url: "https://kojie.works/kojie-tools/" },
     { id: "autospec",    name: "AUTOSPEC",     tag: "Industrial Automation", desc: "VFD, IEEE-519, NEMA WK², LOPA, IEC 61511, process safety.",              accent: orange,  url: "https://kojie.works/autospec/" },
   ];
 
@@ -65,7 +65,7 @@ export function AboutPage({
             ◆ THE COMPANY · EST. 2024
           </div>
           <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(40px, 7vw, 68px)", fontWeight: 700, lineHeight: 0.98, margin: "0 auto 14px", letterSpacing: "-0.015em", maxWidth: 940 }}>
-            We eliminate hallucinations.<br />
+            We catch hallucinations.<br />
             <span style={{ color: gold }}>Cryptographically.</span>
           </h1>
           <p style={{ fontSize: 17, color: mutedHi, lineHeight: 1.55, margin: "0 auto", maxWidth: 720 }}>
@@ -244,7 +244,7 @@ export function AboutPage({
             VERIFIED AI SYSTEMS · Powered by Guardian Posse · Russellville, AR 72802
           </p>
           <p style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
-            We eliminate hallucinations. Cryptographically.
+            We catch hallucinations. Cryptographically.
           </p>
         </div>
       </div>

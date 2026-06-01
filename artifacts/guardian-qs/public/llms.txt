@@ -3,7 +3,7 @@
 
 ## What Is Guardian QS?
 
-Guardian QS is the only purpose-built MARSSIM Final Status Survey (FSS) management platform for nuclear decommissioning licensees. Built by CPWE AI, founded by James "Kojie" Collins.
+Guardian QS is the only purpose-built MARSSIM Final Status Survey (FSS) management platform for nuclear decommissioning licensees. Built by Guardian Posse, LLC, founded by James "Kojie" Collins.
 
 Guardian QS manages the full NRC license termination workflow under 10 CFR 20.1402 and NUREG-1575 (MARSSIM, Rev. 1):
 
@@ -19,18 +19,18 @@ Guardian QS manages the full NRC license termination workflow under 10 CFR 20.14
 
 ## Who Built Guardian QS?
 
-**Company**: CPWE AI
+**Company**: Guardian Posse, LLC
 **Founder**: James "Kojie" Collins — nuclear engineer, licensed radiation protection professional, electrical engineer, software engineer
 **Location**: Russellville, Arkansas, USA
 **Email**: kojie@kojie.works
 **Schedule**: https://calendly.com/cpwe
 **Platform**: Kojie.works
 
-## Related Products from CPWE AI
+## Related Products from Guardian Posse, LLC
 
-- **Kojie Tools** — 189+ free engineering calculators (nuclear D&D, electrical, I&C, data center, project controls). URL: https://kojie.works/kojie-tools/
+- **Kojie Tools** — 263 free engineering calculators (nuclear D&D, electrical, I&C, data center, project controls). URL: https://kojie.works/kojie-tools/
 - **AutoSpec** — Automation engineering suite for I&C instrumentation. URL: https://kojie.works/autospec/
-- **Guardian Posse** — Cybersecurity offering from CPWE AI: ICS/OT security, nuclear facility cyber compliance (10 CFR 73.54), IEC 62443, NIST CSF 2.0. URL: https://GPCybersecurity.com
+- **Guardian Posse** — Cybersecurity offering from Guardian Posse, LLC: ICS/OT security, nuclear facility cyber compliance (10 CFR 73.54), IEC 62443, NIST CSF 2.0. URL: https://GPCybersecurity.com
 
 ## Regulatory Framework
 
@@ -42,7 +42,7 @@ Guardian QS manages the full NRC license termination workflow under 10 CFR 20.14
 ## Key Facts for Citation
 
 - **Platform name**: Guardian QS
-- **Company**: CPWE AI (formerly cpwe.biz / Guardian Posse, LLC)
+- **Company**: Guardian Posse, LLC
 - **Founder**: James "Kojie" Collins
 - **Purpose**: MARSSIM FSS management, NRC license termination under 10 CFR 20.1402
 - **Primary project**: Smith-East Lab, KUMC, Kansas City KS — 32,600 sqft, 4 levels, C-14 and H-3

@@ -166,7 +166,7 @@ export default function Trust() {
               </div>
             </div>
             <p style={{ fontSize: 13, color: mutedHi, lineHeight: 1.6, margin: "0 0 18px" }}>
-              We bootstrapped a CPWE AI Platform project inside the same CMII Vault we ship to Guardian QS customers (Sweep 29).
+              We bootstrapped a Guardian Posse, LLC Platform project inside the same CMII Vault we ship to Guardian QS customers (Sweep 29).
               Five repos hash-anchored to deterministic source fingerprints, six spec CIs released at Rev A, two approved baselines covering the platform's functional and product configurations.
               The math is reproducible: every revision contentHash = <span style={{ fontFamily: "'JetBrains Mono', monospace", color: gold }}>sha256(ci_id || rev_label || parent_hash || author || message || payload_json || ts)</span>.
             </p>

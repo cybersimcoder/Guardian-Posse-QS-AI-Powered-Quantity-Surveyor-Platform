@@ -140,7 +140,7 @@ export default function Careers() {
           </div>
           <div style={{ display: "flex", gap: 24, justifyContent: "center", marginTop: 40, flexWrap: "wrap", color: PALETTE.textMuted, fontSize: 13 }}>
             <Stat value="4×" label="independent AI agents per decision" />
-            <Stat value="200+" label="verified engineering calculators" />
+            <Stat value="263" label="verified engineering calculators" />
             <Stat value="5" label="curated U.S. nuclear regions" />
           </div>
         </div>
@@ -154,7 +154,7 @@ export default function Careers() {
             <Capability
               icon={<ShieldCheck size={20} />}
               title="Multi-Agent Verification"
-              body="Four independent AI agents must agree before any number, citation, or compliance call lands in your output. No silent hallucinations."
+              body="Four independent AI agents must agree before any number, citation, or compliance call lands in your output. Hallucinations get caught, not hidden."
             />
             <Capability
               icon={<Sparkles size={20} />}

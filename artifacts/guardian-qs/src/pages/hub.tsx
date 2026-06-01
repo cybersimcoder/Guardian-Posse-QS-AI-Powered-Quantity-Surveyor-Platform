@@ -107,7 +107,7 @@ const PRODUCTS: Product[] = [
     title: "Verified Legal AI",
     tagline: "A chain of custody for legal reasoning",
     description:
-      "Every claim traced to primary authority, every citation independently verified before it reaches a lawyer. A multi-agent verification gate kills hallucinated cites, flags overruled law, and red-teams the reasoning — the same independent-verification discipline applied to legal work.",
+      "Every claim traced to primary authority, every citation independently verified before it reaches a lawyer. A multi-agent verification gate catches hallucinated cites, flags overruled law, and red-teams the reasoning — the same independent-verification discipline applied to legal work.",
     href: "/verified-legal-ai/",
     icon: Scale,
     accent: "text-indigo-400 border-indigo-400/30 hover:border-indigo-400",
@@ -166,7 +166,7 @@ export default function Hub() {
             </a>
           </div>
           <p className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            We eliminate hallucinations in AI using multi-agent verification.
+            We catch AI hallucinations using multi-agent verification.
             Four products serving nuclear decommissioning, engineering, recruiting,
             and industrial automation — all built on a verified-AI stack by{" "}
             <span className="text-foreground font-medium">Guardian Posse, LLC</span>.

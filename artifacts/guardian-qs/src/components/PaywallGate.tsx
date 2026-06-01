@@ -391,7 +391,7 @@ function FlawlessMathPanel({ reduce }: { reduce: boolean | null }) {
         className="mt-1 text-2xl leading-tight text-foreground"
         style={{ fontFamily: "'Cormorant Garamond', serif" }}
       >
-        <span className="italic" style={{ color: "#00cca0" }}>Flawless mathematics</span>
+        <span className="italic" style={{ color: "#00cca0" }}>Auditable mathematics</span>
         <span className="text-foreground/85"> — mapped to the regulations that pay for it.</span>
       </h3>
       <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
@@ -1165,7 +1165,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
               free-access cross-links and quote. */}
           <div className="space-y-7 order-2 lg:order-1">
 
-            {/* Flawless mathematics → regulations */}
+            {/* Auditable mathematics → regulations */}
             <FlawlessMathPanel reduce={prefersReducedMotion} />
 
             {/* Features — same motion cadence as hero, gold accent kept */}
@@ -1577,7 +1577,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             <Atom className="w-3 h-3 animate-pulse" /> Verified AI Systems
           </div>
           <h1 className="text-4xl md:text-5xl font-display font-black text-foreground">
-            We Eliminate Hallucinations in AI<br /><span className="text-primary">Using Multi-Agent Verification.</span>
+            We Catch AI Hallucinations<br /><span className="text-primary">Using Multi-Agent Verification.</span>
           </h1>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             Four independent AI agents must agree before any number lands in your output. Verified math. Verified citations. Verified compliance — across MARSSIM, EVM, and 263 engineering calculators. Choose your plan below.

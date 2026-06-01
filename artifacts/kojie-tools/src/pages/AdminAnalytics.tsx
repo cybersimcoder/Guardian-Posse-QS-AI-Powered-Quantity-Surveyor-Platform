@@ -124,7 +124,7 @@ export default function AdminAnalytics() {
               Unlock Dashboard
             </button>
           </div>
-          <p className="text-[13px] text-muted-foreground text-center">CPWE AI · Kojie.works · Admin</p>
+          <p className="text-[13px] text-muted-foreground text-center">Guardian Posse, LLC · Kojie.works · Admin</p>
         </div>
       </div>
     );
@@ -351,7 +351,7 @@ export default function AdminAnalytics() {
         </section>
 
         <p className="text-[13px] text-muted-foreground text-center font-mono">
-          CPWE AI · Internal Admin Dashboard · This page is not indexed, not linked from any public page, and requires the ADMIN_KEY to access.
+          Guardian Posse, LLC · Internal Admin Dashboard · This page is not indexed, not linked from any public page, and requires the ADMIN_KEY to access.
         </p>
       </div>
     </div>

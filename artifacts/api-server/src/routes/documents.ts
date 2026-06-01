@@ -706,7 +706,7 @@ router.get("/documents/marssim-checklist", async (_req, res) => {
           new Paragraph({
             alignment: AlignmentType.CENTER,
             children: [new TextRun({
-              text: `KOJIE.WORKS · cpwe.biz (Guardian Posse), LLC · Generated ${today} · For professional use only`,
+              text: `KOJIE.WORKS · Guardian Posse, LLC · Generated ${today} · For professional use only`,
               size: 16, font: "Calibri", italics: true, color: "AAAAAA",
             })],
           }),

@@ -16,7 +16,7 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
 
 const EFFECTIVE_DATE = "27 May 2026";
 const VERSION = "v1.0.1";
-const COMPANY = "cpwe.biz (Guardian Posse), LLC";
+const COMPANY = "Guardian Posse, LLC";
 const PRODUCT = "Kojie Talent Scout";
 const PLATFORM = "Kojie.works";
 const CONTACT = "kojie@kojie.works";

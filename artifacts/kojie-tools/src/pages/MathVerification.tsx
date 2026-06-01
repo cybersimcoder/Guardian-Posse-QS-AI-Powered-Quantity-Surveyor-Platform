@@ -176,7 +176,7 @@ export default function MathVerification() {
   return (
     <>
       <SiteMeta
-        title="Math Verification Layer — How Verified AI Systems Eliminates Hallucinations | Kojie"
+        title="Math Verification Layer — How Verified AI Systems Catches Hallucinations | Kojie"
         description="The statistical math behind multi-agent verification: weighted consensus, modified Z-score outlier rejection, Fleiss' kappa citation agreement, supermajority quorum, and crypto-signed audit chain. Worked across domains — nuclear DCGL and RO desalination specific energy. The proof layer behind every Kojie calculator."
         keywords="multi-agent verification, AI hallucination prevention, modified Z-score, Fleiss kappa, statistical consensus, AI audit trail, sha256 audit chain, NUREG-1757, 10 CFR 20.1402, RO desalination specific energy, FilmTec, Voutchkov, regulatory AI verification"
         path="/math-verification"
@@ -192,7 +192,7 @@ export default function MathVerification() {
           {
             "@context": "https://schema.org",
             "@type": "TechArticle",
-            "headline": "How the Math Verification Layer Eliminates Hallucinations in AI",
+            "headline": "How the Math Verification Layer Catches Hallucinations in AI",
             "description": "The four-gate statistical verification pipeline used across all Kojie and Guardian Posse calculators: numerical consensus, modified Z-score outlier rejection, Fleiss' kappa citation agreement, and supermajority quorum — with crypto-signed audit chain.",
             "author": { "@type": "Organization", "name": "Verified AI Systems", "parentOrganization": { "@type": "Organization", "name": "Guardian Posse, LLC" } },
           },
@@ -220,7 +220,7 @@ export default function MathVerification() {
           {/* Hero */}
           <div style={{ textAlign: "center", marginBottom: 14 }}>
             <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(34px, 6vw, 52px)", fontWeight: 700, lineHeight: 1.05, margin: "0 0 8px", letterSpacing: "-0.01em" }}>
-              How Kojie's Math Eliminates Hallucinations.
+              How Kojie's Math Catches Hallucinations.
             </h1>
             <p style={{ fontSize: 14, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.04em", margin: 0 }}>
               Four independent agents · Statistical consensus · Citation agreement · Crypto-signed audit chain

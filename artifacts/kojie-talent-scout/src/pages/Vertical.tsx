@@ -53,7 +53,7 @@ export default function Vertical({ slug }: { slug: VerticalSlug | string }) {
             "@type": "Service",
             name: `${v.label} recruiting — Kojie Talent Scout`,
             description: v.metaDescription,
-            provider: { "@type": "Organization", name: "CPWE AI", url: "https://kojie.works/" },
+            provider: { "@type": "Organization", name: "Guardian Posse, LLC", url: "https://kojie.works/" },
             areaServed: "United States",
             serviceType: v.occupationalCategory,
             url: canonical,
@@ -255,7 +255,7 @@ export default function Vertical({ slug }: { slug: VerticalSlug | string }) {
       </main>
 
       <footer className="bg-background border-t border-border py-8 px-6 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} CPWE AI · Kojie Talent Scout ·{" "}
+        © {new Date().getFullYear()} Guardian Posse, LLC · Kojie Talent Scout ·{" "}
         <Link href="/legal" className="hover:text-primary">Legal Center</Link>
       </footer>
     </div>

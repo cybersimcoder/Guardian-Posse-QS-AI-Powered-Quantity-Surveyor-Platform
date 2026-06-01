@@ -485,7 +485,7 @@ router.post("/calendar/notify-deadlines", async (req, res) => {
           </thead>
           <tbody>${rows}</tbody>
         </table>
-        <p style="color:#555;font-size:11px;margin-top:24px">Sent automatically by Guardian QS · CPWE AI · Russellville, AR · <em>precision to problem solving, always connected and protected</em></p>
+        <p style="color:#555;font-size:11px;margin-top:24px">Sent automatically by Guardian QS · Guardian Posse, LLC · Russellville, AR · <em>precision to problem solving, always connected and protected</em></p>
       </div>
     `;
 

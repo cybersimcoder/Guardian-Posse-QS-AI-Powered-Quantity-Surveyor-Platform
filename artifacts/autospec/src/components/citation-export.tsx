@@ -68,14 +68,14 @@ export function CitationExport({
     : calcSummary;
 
   const citation = [
-    `CPWE AI, "AutoSpec — ${resolvedName}," calculation tool, ${today}.`,
+    `Guardian Posse, LLC, "AutoSpec — ${resolvedName}," calculation tool, ${today}.`,
     resolvedStandards ? `Standard reference: ${resolvedStandards}.` : null,
     outputSummary ? `Calculation summary: ${outputSummary}.` : null,
     `URL: https://autospec.cpweai.com · Accessed: ${today}.`,
     `Note: Results are engineering estimates only. Verify against applicable code edition and site-specific conditions before use in regulatory submittals.`,
   ].filter(Boolean).join(" ");
 
-  const footnoteCitation = `[AutoSpec/${resolvedCode}, ${isoDate}] CPWE AI AutoSpec — ${resolvedName}. ${resolvedStandards}. calc. note. ${isoDate}.`;
+  const footnoteCitation = `[AutoSpec/${resolvedCode}, ${isoDate}] Guardian Posse, LLC AutoSpec — ${resolvedName}. ${resolvedStandards}. calc. note. ${isoDate}.`;
 
   const copy = (text: string) => {
     navigator.clipboard.writeText(text);

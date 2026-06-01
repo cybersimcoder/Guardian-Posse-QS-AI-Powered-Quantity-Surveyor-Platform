@@ -19,7 +19,7 @@ const text = "rgba(255,255,255,0.92)";
 
 // ── Headline counts (sourced from real fixtures elsewhere in the codebase) ──
 const STATS = [
-  { value: "216+", label: "Engineering calculators",  sub: "across 22 disciplines" },
+  { value: "263", label: "Engineering calculators",  sub: "across 22 disciplines" },
   { value: "30+",  label: "Regulations covered",       sub: "NRC · MARSSIM · NUREG · CFR" },
   { value: String(BLOG_COUNT), label: "Technical articles", sub: "MARSSIM · DCGL · ALARA · LLW" },
   { value: "24/7", label: "Verifiable monitoring",     sub: "sha256-receipted audit chain" },
@@ -39,7 +39,7 @@ const NODES: Node[] = [
 const NODE_COPY: Record<string, string> = {
   capture:  "360° panoramas, drone passes, instrument logs — uploaded with chain-of-custody.",
   analyze:  "4× independent AI agents reach consensus (κ ≥ 0.75, CV ≤ 1.0%) on every measurement.",
-  calculate:"DCGL, WRS, Sign Test, MDA, ALARA, sample size — 216+ calculators run on consensus data.",
+  calculate:"DCGL, WRS, Sign Test, MDA, ALARA, sample size — 263 calculators run on consensus data.",
   report:   "MARSSIM FSS, License Termination, EVM, NCR — partner-grade PDFs with cited sources.",
   audit:    "Every calculation is sha256-receipted into a tamper-evident chain — re-derivable on demand.",
   regs:     "NRC NUREG-1757 / 1575, MARSSIM, 10 CFR 20.1402 / 61.55 — feeds back into 24/7 monitoring.",

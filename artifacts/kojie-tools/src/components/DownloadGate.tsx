@@ -198,7 +198,7 @@ function DownloadGateModal({ onClose, label }: { onClose: () => void; label: str
 
         {/* Body */}
         <p className="text-sm text-zinc-400 mb-5 leading-relaxed">
-          You can use all 189 calculators for free. Downloading and printing requires a
+          You can use all 263 calculators for free. Downloading and printing requires a
           subscription so every exported document has a verified owner and full data lineage —
           a hard requirement for NRC and DOE submittals.
         </p>

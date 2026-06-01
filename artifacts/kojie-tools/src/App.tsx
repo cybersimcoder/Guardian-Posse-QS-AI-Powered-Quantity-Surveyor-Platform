@@ -702,7 +702,7 @@ function App() {
         {/*
          * No identity gate on Kojie Tools — all 274 calculators are
          * friction-free per the public promise on the Guardian QS
-         * landing ("189 Free Engineering Calculators — no account,
+         * landing ("263 Free Engineering Calculators — no account,
          * no gate, ever"). Anonymous usage is still fully tracked:
          *   · Plausible Analytics (page views, visitors)
          *   · /api/calc-events → audit_logs (IP-hashed, UA, tool, payload)

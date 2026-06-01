@@ -9,9 +9,9 @@ export default function About() {
   return (
     <>
       <SiteMeta
-        title="About Verified AI Systems — We Eliminate Hallucinations Using Multi-Agent Verification | Kojie"
+        title="About Verified AI Systems — We Catch AI Hallucinations Using Multi-Agent Verification | Kojie"
         description="Verified AI Systems by Guardian Posse, LLC. Founded by James 'Kojie' Collins. Three product lines (Guardian QS, Kojie Tools, AutoSpec) all ship the same multi-agent-verified AI engine — math-gated, sha256-receipt-chained, audit-ready by construction."
-        keywords="Verified AI Systems, multi-agent AI, AI hallucination elimination, Guardian Posse, James Collins, Kojie Collins, NRC AI verification, engineering AI peer review, sha256 audit trail"
+        keywords="Verified AI Systems, multi-agent AI, AI hallucination detection, Guardian Posse, James Collins, Kojie Collins, NRC AI verification, engineering AI peer review, sha256 audit trail"
         path="/about"
       />
       <AboutPage activeProduct="kojie" navInternal={(p) => nav(p)} platformUrl={PLATFORM_URL} />
@@ -47,7 +47,7 @@ export function AboutPage({
 
   const products: { id: Product; name: string; tag: string; desc: string; accent: string; url: string }[] = [
     { id: "guardian-qs", name: "GUARDIAN QS",  tag: "Nuclear D&D",           desc: "MARSSIM-native survey management, AI vision consensus, FSS reports.",   accent: primary, url: "https://guardian-posse.com/" },
-    { id: "kojie",       name: "KOJIE TOOLS",  tag: "Open Calculators",      desc: "189+ free engineering calculators across 22 disciplines.",                accent: gold,    url: "https://kojie.works/kojie-tools/" },
+    { id: "kojie",       name: "KOJIE TOOLS",  tag: "Open Calculators",      desc: "263 free engineering calculators across 22 disciplines.",                accent: gold,    url: "https://kojie.works/kojie-tools/" },
     { id: "autospec",    name: "AUTOSPEC",     tag: "Industrial Automation", desc: "VFD, IEEE-519, NEMA WK², LOPA, IEC 61511, process safety.",              accent: orange,  url: "https://kojie.works/autospec/" },
   ];
 
@@ -86,7 +86,7 @@ export function AboutPage({
             ◆ THE COMPANY · EST. 2024
           </div>
           <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(40px, 7vw, 68px)", fontWeight: 700, lineHeight: 0.98, margin: "0 auto 14px", letterSpacing: "-0.015em", maxWidth: 940 }}>
-            Kojie eliminates hallucinations.<br />
+            Kojie catches hallucinations.<br />
             <span style={{ color: gold }}>Cryptographically.</span>
           </h1>
           <p style={{ fontSize: 17, color: mutedHi, lineHeight: 1.55, margin: "0 auto", maxWidth: 720 }}>
@@ -274,7 +274,7 @@ export function AboutPage({
             VERIFIED AI SYSTEMS · Powered by Guardian Posse · Russellville, AR 72802
           </p>
           <p style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
-            We eliminate hallucinations. Cryptographically.
+            We catch hallucinations. Cryptographically.
           </p>
         </div>
       </div>

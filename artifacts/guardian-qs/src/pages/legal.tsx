@@ -17,7 +17,7 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
 
 const EFFECTIVE_DATE = "23 May 2026";
 const VERSION = "v4.5.1";
-const COMPANY = "cpwe.biz (Guardian Posse), LLC";
+const COMPANY = "Guardian Posse, LLC";
 const PLATFORM = "Kojie.works";
 
 interface Section {
@@ -237,7 +237,7 @@ function TermsOfService() {
       </div>
 
       <SectionBlock title="1. Acceptance of Terms" icon={<FileText className="w-4 h-4" />}>
-        <P>By accessing or using {PLATFORM} ("the Platform"), you agree to be bound by these Terms of Service ("Terms"). The Platform encompasses two service tiers: (a) the <Highlight>Guardian QS</Highlight> nuclear decommissioning project management suite, access to which is restricted to personnel authorised under the applicable Client / Consultant service agreement for the specified decommissioning project; and (b) <Highlight>Kojie Tools</Highlight>, 180 free engineering calculators across 19 engineering domains accessible without registration, covering nuclear decommissioning, electrical, mechanical, computer, civil, data center, construction management, project controls, oil &amp; gas, software engineering, industrial engineering, and SCADA/controls disciplines. These Terms apply to both tiers. Regulatory obligations described in §2 apply exclusively to Guardian QS project data and do not apply to use of the free Kojie Tools calculators.</P>
+        <P>By accessing or using {PLATFORM} ("the Platform"), you agree to be bound by these Terms of Service ("Terms"). The Platform encompasses two service tiers: (a) the <Highlight>Guardian QS</Highlight> nuclear decommissioning project management suite, access to which is restricted to personnel authorised under the applicable Client / Consultant service agreement for the specified decommissioning project; and (b) <Highlight>Kojie Tools</Highlight>, 263 free engineering calculators across 19 engineering domains accessible without registration, covering nuclear decommissioning, electrical, mechanical, computer, civil, data center, construction management, project controls, oil &amp; gas, software engineering, industrial engineering, and SCADA/controls disciplines. These Terms apply to both tiers. Regulatory obligations described in §2 apply exclusively to Guardian QS project data and do not apply to use of the free Kojie Tools calculators.</P>
         <P>These Terms are governed by the laws of the <Highlight>State of Kansas</Highlight>, without regard to conflict of law principles. Any dispute arising from use of this Platform shall be subject to the exclusive jurisdiction of the courts of <Highlight>Wyandotte County, Kansas</Highlight>.</P>
       </SectionBlock>
 
@@ -625,7 +625,7 @@ function DataProcessingAgreement() {
                 { name: "OpenAI GPT-4o Vision", purpose: "AiOracle — photo quantity analysis & intent parsing for NL questions", location: "US (no training)" },
                 { name: "Anthropic Claude Sonnet Vision", purpose: "ComplianceChief — MARSSIM regulatory validation via Claude native Messages API", location: "US (no training)" },
                 { name: "xAI Grok-2 Vision", purpose: "SecuritySentinel — image integrity & chain of custody", location: "US (no training)" },
-                { name: "Guardian Posse (gpcybersecurity.com)", purpose: "Local Agent Relay — task dispatch, orchestration, and Sovereign 144 verification hub. Receives consensus measurement results when relay tasks are dispatched by the Agent Guild. No raw photo data is transmitted — only derived measurement results, confidence scores, and sovereign hashes.", location: "US (cpwe.biz — same legal entity)" },
+                { name: "Guardian Posse (gpcybersecurity.com)", purpose: "Local Agent Relay — task dispatch, orchestration, and Sovereign 144 verification hub. Receives consensus measurement results when relay tasks are dispatched by the Agent Guild. No raw photo data is transmitted — only derived measurement results, confidence scores, and sovereign hashes.", location: "US (Guardian Posse, LLC — same legal entity)" },
                 { name: "Neon PostgreSQL", purpose: "Relational database for project, survey, claims & platform settings data", location: "US (us-east-1)" },
                 { name: "Stripe", purpose: "Payment processing & subscription management", location: "US (PCI DSS Level 1)" },
                 { name: "US Bureau of Labor Statistics (BLS)", purpose: "Public API — CPI (Consumer Price Index) and PPI (Producer Price Index) data displayed in Labor Rate Calculator and Data Center TCO. No user data transmitted; only public economic series requested.", location: "US Government (bls.gov)" },

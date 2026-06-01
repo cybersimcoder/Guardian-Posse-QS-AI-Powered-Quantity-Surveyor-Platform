@@ -96,7 +96,7 @@ const PLG_CARDS = [
   {
     co: "Figma",
     tactic: "Free tier with unlimited projects, paid for collaboration",
-    our: "172 free calculators, no account. Guardian QS for project management."
+    our: "263 free calculators, no account. Guardian QS for project management."
   },
   {
     co: "Notion",
@@ -122,7 +122,7 @@ export default function ConstructionManagement() {
     <div className="min-h-screen bg-background text-foreground">
       <SiteMeta
         title="Construction Management Tools for Executives | Initial Design Planning Guide | Kojie"
-        description="How C-suite executives use 172 free Kojie.works engineering calculators for construction project initial design — from feasibility through commissioning. Pre-development budget, structural review, MEP coordination, and construction phase controls."
+        description="How C-suite executives use 263 free Kojie.works engineering calculators for construction project initial design — from feasibility through commissioning. Pre-development budget, structural review, MEP coordination, and construction phase controls."
         keywords="construction management software executives, construction project planning tools, building feasibility calculator CEO, construction initial design tools, commercial construction budget estimator, construction management C suite, construction project controls dashboard, how to plan construction project executive"
         canonical="https://kojie.works/kojie-tools/construction-management"
       />
@@ -137,7 +137,7 @@ export default function ConstructionManagement() {
             Their Construction Projects
           </h1>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto mb-8">
-            172 free calculators. No login. No sales call. The same numbers your structural engineers, MEP consultants, and commissioning agents run — available to you right now, in your browser.
+            263 free calculators. No login. No sales call. The same numbers your structural engineers, MEP consultants, and commissioning agents run — available to you right now, in your browser.
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
             <button
@@ -239,7 +239,7 @@ export default function ConstructionManagement() {
           </div>
           <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
             <p className="text-sm text-foreground">
-              <strong className="text-primary">Our growth model:</strong> 172 free calculators drive organic traffic and word-of-mouth. Engineers use the tools, share them with their teams, and their project managers subscribe to Guardian QS. Construction project owners use the feasibility tool, get hooked, and bring their whole project team onto the platform. No sales team required — the tools sell themselves.
+              <strong className="text-primary">Our growth model:</strong> 263 free calculators drive organic traffic and word-of-mouth. Engineers use the tools, share them with their teams, and their project managers subscribe to Guardian QS. Construction project owners use the feasibility tool, get hooked, and bring their whole project team onto the platform. No sales team required — the tools sell themselves.
             </p>
           </div>
         </div>
@@ -278,7 +278,7 @@ export default function ConstructionManagement() {
             </a>
             <button onClick={() => nav("/")}
               className="flex items-center gap-2 border border-border text-foreground font-bold px-5 py-2.5 rounded-xl hover:border-primary/50 hover:text-primary transition-colors text-sm">
-              Browse All 172 Calculators
+              Browse All 263 Calculators
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

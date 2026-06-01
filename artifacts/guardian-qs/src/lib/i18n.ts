@@ -60,9 +60,9 @@ const en = {
       },
     },
     paywall: {
-      freeCalcsLink: "All 200+ Free Calculators — No Account",
-      browseFree: "Browse 200+ free calculators — no account needed",
-      searchPlaceholder: "Search 200+ calculators, tools & features…",
+      freeCalcsLink: "All 263 Free Calculators — No Account",
+      browseFree: "Browse 263 free calculators — no account needed",
+      searchPlaceholder: "Search 263 calculators, tools & features…",
     },
   },
   common: {
@@ -229,8 +229,8 @@ const es: typeof en = {
       },
     },
     paywall: {
-      freeCalcsLink: "Más de 200 calculadoras gratuitas — sin cuenta",
-      browseFree: "Explorar más de 200 calculadoras gratuitas — sin cuenta",
+      freeCalcsLink: "263 calculadoras gratuitas — sin cuenta",
+      browseFree: "Explorar 263 calculadoras gratuitas — sin cuenta",
       searchPlaceholder: "Buscar calculadoras, herramientas y funciones…",
     },
   },

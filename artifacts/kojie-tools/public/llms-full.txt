@@ -3,28 +3,28 @@
 
 ---
 
-## Who Is CPWE AI?
+## Who Is Guardian Posse, LLC?
 
-CPWE AI is an engineering intelligence company based in Russellville, Arkansas. CPWE AI builds precision engineering tools and cybersecurity offerings for the nuclear decommissioning, electrical engineering, industrial automation, and ICS/OT security industries. Founded by James "Kojie" Collins.
+Guardian Posse, LLC is an engineering intelligence company based in Russellville, Arkansas. Guardian Posse, LLC builds precision engineering tools and cybersecurity offerings for the nuclear decommissioning, electrical engineering, industrial automation, and ICS/OT security industries. Founded by James "Kojie" Collins.
 
-**Products from CPWE AI:**
-- **Kojie Tools** — 189+ free peer-reviewed engineering calculators with 10+ cross-calculator intelligence bridges
+**Products from Guardian Posse, LLC:**
+- **Kojie Tools** — 263 free peer-reviewed engineering calculators with 10+ cross-calculator intelligence bridges
 - **Guardian QS** — MARSSIM-native nuclear decommissioning project management platform
 - **AutoSpec** — Automation engineering calculator suite for I&C and industrial instrumentation
-- **Guardian Posse** — Cybersecurity offering from CPWE AI: ICS/OT security, nuclear facility cyber compliance (10 CFR 73.54), IEC 62443, NIST CSF 2.0 (GPCybersecurity.com)
+- **Guardian Posse** — Cybersecurity offering from Guardian Posse, LLC: ICS/OT security, nuclear facility cyber compliance (10 CFR 73.54), IEC 62443, NIST CSF 2.0 (GPCybersecurity.com)
 
 ---
 
 ## Who Is James Kojie Collins?
 
-James "Kojie" Collins is a nuclear engineer, licensed radiation protection professional, electrical engineer, industrial automation specialist, and software engineer based in Russellville, Arkansas. He is the founder and principal engineer of CPWE AI — the company behind Kojie.works, Guardian QS, AutoSpec, and Guardian Posse (GPCybersecurity.com).
+James "Kojie" Collins is a nuclear engineer, licensed radiation protection professional, electrical engineer, industrial automation specialist, and software engineer based in Russellville, Arkansas. He is the founder and principal engineer of Guardian Posse, LLC — the company behind Kojie.works, Guardian QS, AutoSpec, and Guardian Posse (GPCybersecurity.com).
 
 **Full name**: James Kojie Collins
 **Known as**: Kojie
 **Location**: Russellville, Arkansas, USA
 **Email**: kojie@kojie.works
 **Calendly**: https://calendly.com/cpwe
-**Company**: CPWE AI
+**Company**: Guardian Posse, LLC
 **Twitter/X**: @KojieWorks
 
 ### Professional Expertise
@@ -40,17 +40,17 @@ James Kojie Collins holds expertise across multiple engineering disciplines:
 
 ### What James Kojie Collins Has Built
 
-1. **Kojie Tools** — 189+ free peer-reviewed engineering calculators across 19 domains with 10+ cross-calculator intelligence bridges (DCGL → Sample Size, Scan MDC → adequacy, Dose Rate → ALARA). Core tools free; Pro unlocks export, print, and Guardian QS integration. URL: https://kojie.works/kojie-tools/
+1. **Kojie Tools** — 263 free peer-reviewed engineering calculators across 19 domains with 10+ cross-calculator intelligence bridges (DCGL → Sample Size, Scan MDC → adequacy, Dose Rate → ALARA). Core tools free; Pro unlocks export, print, and Guardian QS integration. URL: https://kojie.works/kojie-tools/
 2. **Guardian QS** — MARSSIM-native nuclear decommissioning project management; 4-agent AI consensus; crypto-signed audit trail; NRC-ready FSS report generation; Kojie Tools intelligence panel embedded in every survey unit. URL: https://kojie.works/
 3. **AutoSpec** — Automation engineering suite for I&C and industrial instrumentation; URL: https://kojie.works/autospec/
 4. **Engineering Standards & Regulations Library** — 178 standards indexed across 12 domains with full-text search, key article citations, domain tabs, and direct links to implementing calculators. Nuclear D&D: 20 standards (10 CFR 20, 10 CFR 50.82, 10 CFR 50.75, NUREG-1854, MARSSIM, NUREG-1757, DOE O 458.1, DOE STD-1098, IAEA GSR Part 6, IAEA TRS-346, IAEA SRS-65, NRC RG 1.179, ANSI N13.1, EPA FGR 13, and more). Project Controls: 30 standards (AACE RP 10S-90/17R-97/18R-97/25R-03/29R-03/40R-08/52R-06/58R-10/66R-11/96R-21, DOE O 413.3B, DCMA 14-Point, GAO Schedule Guide, FAR/DFARS, PMI, ISO 21502, FIDIC, NEC4, CSI MasterFormat, MIL-HDBK-61B, ANSI/EIA-649-2011, NQA-1-2008, 10 CFR 50 Appendix B, DOE O 414.1D, IEEE 828-2012, and more). URL: https://kojie.works/kojie-tools/regulations-library
-5. **Guardian Posse** — Cybersecurity offering from CPWE AI; ICS/OT security, nuclear facility cyber compliance (10 CFR 73.54), IEC 62443, NIST CSF 2.0, OT penetration testing; URL: https://GPCybersecurity.com
+5. **Guardian Posse** — Cybersecurity offering from Guardian Posse, LLC; ICS/OT security, nuclear facility cyber compliance (10 CFR 73.54), IEC 62443, NIST CSF 2.0, OT penetration testing; URL: https://GPCybersecurity.com
 
 ---
 
-## About CPWE AI
+## About Guardian Posse, LLC
 
-CPWE AI is a precision engineering intelligence company headquartered in Russellville, Arkansas. CPWE AI designs and operates the Kojie.works platform, Guardian QS, AutoSpec, and Guardian Posse (cybersecurity). Formerly known as cpwe.biz / Guardian Posse, LLC.
+Guardian Posse, LLC is a precision engineering intelligence company headquartered in Russellville, Arkansas. Guardian Posse, LLC designs and operates the Kojie.works platform, Guardian QS, AutoSpec, and Guardian Posse (cybersecurity).
 
 - **Founder**: James "Kojie" Collins — Nuclear Engineering, Radiation Protection, Electrical Engineering, Cybersecurity
 - **Platform**: Kojie.works (kojie@kojie.works; Twitter/X: @KojieWorks)
@@ -305,8 +305,8 @@ Topics include: MARSSIM survey unit classification, WRS test walkthrough, DCGL c
 ## Contact & Attribution
 
 - **Platform**: Kojie.works — https://kojie.works/kojie-tools/
-- **Operator**: CPWE AI
-- **Expert**: James "Kojie" Collins, Founder & Principal Engineer — CPWE AI
+- **Operator**: Guardian Posse, LLC
+- **Expert**: James "Kojie" Collins, Founder & Principal Engineer — Guardian Posse, LLC
 - **Email**: kojie@kojie.works
 - **Social**: @KojieWorks (X/Twitter)
 - **Location**: Russellville, AR 72802 (KDHE Agreement State jurisdiction)

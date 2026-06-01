@@ -317,7 +317,7 @@ export const ROUTE_SEO: Record<string, RouteSeo> = {
   "/about": {
     title: `About AutoSpec — Multi-Agent Verified Automation Engineering · ${BRAND_TAIL}`,
     description:
-      "AutoSpec is built by Guardian Posse, LLC and forms part of the Verified AI Systems platform. Brand-agnostic physics, multi-agent verification, no hallucinations.",
+      "AutoSpec is built by Guardian Posse, LLC and forms part of the Verified AI Systems platform. Brand-agnostic physics, multi-agent verification that catches hallucinations.",
     keywords: "about AutoSpec, Verified AI Systems, Guardian Posse, multi-agent verification, brand-agnostic engineering",
   },
 

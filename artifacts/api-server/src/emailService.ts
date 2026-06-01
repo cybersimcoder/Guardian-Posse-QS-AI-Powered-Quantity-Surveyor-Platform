@@ -199,7 +199,7 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<void> 
   <div class="body">
     <p class="greeting">Dear ${firstName},</p>
     <p class="intro">
-      Thank you for registering with Kojie.works. Your access to 180 free engineering calculators is active immediately — no subscription required, no credit card, no paywall.
+      Thank you for registering with Kojie.works. Your access to 263 free engineering calculators is active immediately — no subscription required, no credit card, no paywall.
     </p>
     <p class="intro-p">
       Kojie.works covers 19 engineering domains: nuclear decommissioning (DCGL, MARSSIM, ALARA, WRS), electrical &amp; instrumentation (arc flash, NEC wire sizing, transformer sizing), data center commissioning (NFPA 110 load bank testing, UPS transfer, N+1/2N redundancy, MTBF/system availability), construction management (project feasibility estimator for executives, structural design, MEP sizing), project controls (EVM, TCPI, Monte Carlo), oil &amp; gas process engineering, civil &amp; structural, HVAC, pipefitters, machine shop, and more. Every tool calibrated to the actual code standard.
@@ -305,7 +305,7 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<void> 
 
   const text = `Dear ${firstName},
 
-Thank you for registering with Kojie.works. Your access to 180 free engineering calculators is active immediately — no subscription required, no credit card, no paywall.
+Thank you for registering with Kojie.works. Your access to 263 free engineering calculators is active immediately — no subscription required, no credit card, no paywall.
 
 Kojie.works covers 19 engineering domains: nuclear decommissioning (DCGL, MARSSIM, ALARA, WRS), electrical & instrumentation (arc flash, NEC wire sizing, transformer sizing), data center commissioning (NFPA 110 load bank testing, UPS transfer, N+1/2N redundancy, MTBF/availability), construction management (project feasibility estimator for C-suite initial design, structural, MEP sizing), project controls (EVM, TCPI, Monte Carlo), oil & gas process engineering, civil & structural, HVAC, pipefitters, machine shop, and more. Every tool calibrated to the actual code standard.
 

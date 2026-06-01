@@ -315,11 +315,11 @@ export default function Home() {
       <section className="border-t border-border/50 pt-12">
         <div className="flex items-center gap-3 mb-4">
           <h2 className="text-xs font-mono font-bold tracking-[0.2em] text-muted-foreground uppercase">Also on Kojie Tools</h2>
-          <span className="bg-primary/10 text-primary text-[10px] font-mono px-2 py-0.5 rounded tracking-wider">200+ FREE</span>
+          <span className="bg-primary/10 text-primary text-[10px] font-mono px-2 py-0.5 rounded tracking-wider">263 FREE</span>
           <div className="flex-1 h-px bg-border/60" />
         </div>
         <p className="text-muted-foreground text-sm mb-6 border-l-2 border-primary/30 pl-4 leading-relaxed">
-          AutoSpec is part of the Kojie.works engineering platform — 200+ free calculators across 22 disciplines. No login, no paywall, ever.
+          AutoSpec is part of the Kojie.works engineering platform — 263 free calculators across 22 disciplines. No login, no paywall, ever.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {ALSO_ON_KOJIE.map(item => (
