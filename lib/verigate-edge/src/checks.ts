@@ -9,7 +9,28 @@ import type { FieldPredicate, VerifierConfig } from "./registry.js";
 /**
  * The deterministic edge checks, run in order. Each returns a CheckResult.
  * No LLM, no network — pure functions over the envelope and the local config.
+ *
+ * Continuous checks (range, drift) attach a `margin` ∈ [0,1] describing HOW
+ * comfortably the payload passed (1 = dead-center, 0 = at the boundary). The
+ * VeriGate Trust Score combiner turns that comfort into reliability; structural
+ * checks (codebook/schema/corruption/consistency) are binary and omit margin.
  */
+
+/**
+ * Continuous "comfort" margin for a value inside a closed numeric window:
+ * 1 at the window center, 0 at either bound, `undefined` when the window is not
+ * two-sided (no comfort gradient to measure). Clamped to [0,1].
+ */
+function insideMargin(
+  value: number,
+  min?: number,
+  max?: number,
+): number | undefined {
+  if (min === undefined || max === undefined || max <= min) return undefined;
+  const half = (max - min) / 2;
+  const m = 1 - Math.abs(value - (min + max) / 2) / half;
+  return Math.max(0, Math.min(1, m));
+}
 
 /** 1. Codebook id/version match against the locally-provisioned registry. */
 export function checkCodebook(
@@ -25,6 +46,7 @@ export function checkCodebook(
       detail: `unknown codebook id "${env.codebook.id}"`,
       observed: env.codebook.id,
       expected: Object.keys(cfg.codebooks),
+      margin: 0,
     };
   }
   if (!spec.versions.includes(env.codebook.version)) {
@@ -35,6 +57,7 @@ export function checkCodebook(
       detail: `codebook version "${env.codebook.version}" not in accepted set — possible drift`,
       observed: env.codebook.version,
       expected: spec.versions,
+      margin: 0,
     };
   }
   return { checkId: "codebook.match", passed: true, severity: "info" };
@@ -54,6 +77,7 @@ export function checkSchema(
       detail: `unknown schema "${env.schemaId}"`,
       observed: env.schemaId,
       expected: Object.keys(cfg.schemas),
+      margin: 0,
     };
   }
   const missing = spec.requiredFields.filter((f) => !(f in env.data));
@@ -65,6 +89,7 @@ export function checkSchema(
       detail: `missing required field(s): ${missing.join(", ")}`,
       observed: Object.keys(env.data),
       expected: spec.requiredFields,
+      margin: 0,
     };
   }
   for (const [key, value] of Object.entries(env.data)) {
@@ -78,6 +103,7 @@ export function checkSchema(
         detail: `field "${key}" expected ${fieldSpec.type}, got ${typeof value}`,
         observed: typeof value,
         expected: fieldSpec.type,
+        margin: 0,
       };
     }
   }
@@ -91,6 +117,7 @@ export function checkRanges(
 ): CheckResult {
   const spec = cfg.schemas[env.schemaId];
   if (!spec) return { checkId: "range.skip", passed: true, severity: "info" };
+  let worstMargin: number | undefined;
   for (const [key, value] of Object.entries(env.data)) {
     const fieldSpec = spec.fields[key];
     if (!fieldSpec || fieldSpec.type !== "number" || typeof value !== "number") {
@@ -106,10 +133,16 @@ export function checkRanges(
         detail: `field "${key}"=${value} outside [${fieldSpec.min ?? "-∞"}, ${fieldSpec.max ?? "∞"}]`,
         observed: value,
         expected: { min: fieldSpec.min, max: fieldSpec.max },
+        margin: 0,
       };
     }
+    // The check's comfort is the WORST (closest-to-a-bound) field.
+    const fm = insideMargin(value, fieldSpec.min, fieldSpec.max);
+    if (fm !== undefined) {
+      worstMargin = worstMargin === undefined ? fm : Math.min(worstMargin, fm);
+    }
   }
-  return { checkId: "range.ok", passed: true, severity: "info" };
+  return { checkId: "range.ok", passed: true, severity: "info", margin: worstMargin };
 }
 
 /** 4. Codebook-consistency / drift: decoded size within the expected window. */
@@ -118,21 +151,38 @@ export function checkDrift(
   cfg: VerifierConfig,
 ): CheckResult {
   const spec = cfg.schemas[env.schemaId];
-  if (!spec?.expectedBytes || env.decodedBytes === undefined) {
+  const decoded = env.decodedBytes;
+  if (!spec?.expectedBytes || decoded === undefined) {
     return { checkId: "drift.skip", passed: true, severity: "info" };
   }
-  const { min, max } = spec.expectedBytes;
-  if (env.decodedBytes < min || env.decodedBytes > max) {
+  if (!Number.isFinite(decoded)) {
     return {
       checkId: "drift.size",
       passed: false,
       severity: "soft",
-      detail: `decoded size ${env.decodedBytes}B outside expected [${min}, ${max}]B — possible codebook drift`,
-      observed: env.decodedBytes,
-      expected: { min, max },
+      detail: `decoded size "${decoded}" is not a finite byte count`,
+      observed: decoded,
+      margin: 0,
     };
   }
-  return { checkId: "drift.ok", passed: true, severity: "info" };
+  const { min, max } = spec.expectedBytes;
+  if (decoded < min || decoded > max) {
+    return {
+      checkId: "drift.size",
+      passed: false,
+      severity: "soft",
+      detail: `decoded size ${decoded}B outside expected [${min}, ${max}]B — possible codebook drift`,
+      observed: decoded,
+      expected: { min, max },
+      margin: 0,
+    };
+  }
+  return {
+    checkId: "drift.ok",
+    passed: true,
+    severity: "info",
+    margin: insideMargin(decoded, min, max),
+  };
 }
 
 /**
@@ -160,6 +210,7 @@ export function checkCorruption(env: PayloadEnvelope): CheckResult {
       detail: "self-checksum mismatch — silent corruption or tampering",
       observed: claimed.slice(0, 16),
       expected: computed.slice(0, 16),
+      margin: 0,
     };
   }
   return { checkId: "corruption.ok", passed: true, severity: "info" };
@@ -216,6 +267,7 @@ export function checkConsistency(
           [rule.then.field]: env.data[rule.then.field],
         },
         expected: rule.then,
+        margin: 0,
       };
     }
   }

@@ -8,7 +8,7 @@ import {
   type UnsignedReceipt,
   type Verdict,
 } from "@workspace/verigate-contract";
-import { DEFAULT_CONFIG, type VerifierConfig } from "./registry.js";
+import { DEFAULT_CONFIG, type VerifierConfig, type VtsPolicy } from "./registry.js";
 import { runChecks } from "./checks.js";
 
 let receiptCounter = 0;
@@ -20,25 +20,68 @@ function deriveVerdict(checks: CheckResult[]): Verdict {
   return "verified";
 }
 
-function deriveConfidence(
-  checks: CheckResult[],
-  verdict: Verdict,
-  cfg: VerifierConfig,
-): number {
-  const p = cfg.confidence;
-  let trust = 100;
+/**
+ * Map a single check to a reliability rᵢ ∈ [ε_hard, 1]:
+ *   - failed HARD check  → ε_hard
+ *   - failed SOFT check  → ε_soft   (ε_hard ≪ ε_soft)
+ *   - passing check with a continuous margin m → ρ_floor + (1−ρ_floor)·m
+ *   - passing structural/binary check (no margin) → 1 (identity)
+ * A failed "info" check (which the verdict logic never produces) is treated
+ * conservatively as ε_hard so it cannot silently inflate the score.
+ */
+function reliabilityOf(c: CheckResult, p: VtsPolicy): number {
+  if (!c.passed) {
+    return c.severity === "soft" ? p.epsSoft : p.epsHard;
+  }
+  if (c.margin === undefined) return 1;
+  return p.rhoFloor + (1 - p.rhoFloor) * c.margin;
+}
+
+/** Weight for a check family (the checkId prefix before the first "."). */
+function weightOf(checkId: string, p: VtsPolicy): number {
+  const family = checkId.split(".")[0] ?? checkId;
+  return p.weights[family] ?? p.defaultWeight;
+}
+
+/**
+ * VeriGate Trust Score (VTS) — a deterministic evidence combiner.
+ *
+ * Each check is mapped to a reliability rᵢ ∈ [ε_hard, 1] (see `reliabilityOf`)
+ * and combined as a WEIGHTED GEOMETRIC MEAN in the log domain:
+ *
+ *     T = exp( Σ wᵢ·ln rᵢ / Σ wᵢ )  ∈ [ε_hard, 1],   confidence = round(100·T)
+ *
+ * The combiner is classical — the weighted noisy-AND / log-evidence family; we
+ * do NOT claim to have invented it. What is bespoke to VeriGate is the per-check
+ * margin/reliability definitions, and those margins are designed heuristics
+ * calibrated on SYNTHETIC data, not fielded-validated.
+ *
+ * Provable properties (documented on the Verigate page):
+ *  1. Bounded:  T ∈ [ε_hard, 1].
+ *  2. Monotone: raising any check's margin never lowers T.
+ *  3. Intrinsic severity gating: a single hard failure bounds T ≤ ε_hard^(wᵢ/Σw)
+ *     — gating falls out of the math, it is not a post-hoc clamp.
+ */
+export function computeVts(checks: CheckResult[], p: VtsPolicy): number {
+  let wSum = 0;
+  let wLnSum = 0;
   for (const c of checks) {
-    if (c.passed) continue;
-    if (c.severity === "hard") trust -= p.hardPenalty;
-    else if (c.severity === "soft") trust -= p.softPenalty;
-    else trust -= p.infoPenalty;
+    const wRaw = weightOf(c.checkId, p);
+    // A non-positive or non-finite weight would break the convex combination;
+    // fall back to a unit weight so the check still counts.
+    const w = Number.isFinite(wRaw) && wRaw > 0 ? wRaw : 1;
+    const rRaw = reliabilityOf(c, p);
+    // Fail closed: a non-finite reliability (e.g. a poisoned margin) collapses to
+    // ε_hard, so it can never inflate the score or violate the proven bounds.
+    const r = Math.min(
+      1,
+      Math.max(p.epsHard, Number.isFinite(rRaw) ? rRaw : p.epsHard),
+    );
+    wSum += w;
+    wLnSum += w * Math.log(r);
   }
-  trust = Math.max(0, Math.min(100, trust));
-  if (verdict === "rejected") return Math.min(trust, p.rejectedCap);
-  if (verdict === "caveated") {
-    return Math.max(p.caveatedFloor, Math.min(trust, p.caveatedCap));
-  }
-  return trust;
+  const T = wSum > 0 ? Math.exp(wLnSum / wSum) : 1;
+  return Math.round(100 * Math.min(1, Math.max(p.epsHard, T)));
 }
 
 export interface EdgeTiming {
@@ -68,7 +111,7 @@ export class EdgeVerifier {
 
     const checks = runChecks(env, this.cfg);
     const verdict = deriveVerdict(checks);
-    const confidence = deriveConfidence(checks, verdict, this.cfg);
+    const confidence = computeVts(checks, this.cfg.vts);
     const inputHash = hashInput(env);
     const latencyMicros = Math.round((performance.now() - start) * 1000);
 

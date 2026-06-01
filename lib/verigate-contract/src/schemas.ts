@@ -49,6 +49,13 @@ export const CheckResultSchema = z.object({
   detail: z.string().optional(),
   observed: z.unknown().optional(),
   expected: z.unknown().optional(),
+  /**
+   * Continuous pass-comfort margin in [0,1] for checks that have one (e.g.
+   * distance inside a numeric range, or from a drift-window center): 1 = maximal
+   * comfort, 0 = at the boundary / failed. Absent for structural-binary checks,
+   * which the VeriGate Trust Score combiner treats as the identity (reliability 1).
+   */
+  margin: z.number().min(0).max(1).optional(),
 });
 export type CheckResult = z.infer<typeof CheckResultSchema>;
 

@@ -1,6 +1,7 @@
 export {
   EdgeVerifier,
   verifyPayload,
+  computeVts,
   type VerifyResult,
   type EdgeTiming,
 } from "./verifier.js";
@@ -15,12 +16,12 @@ export {
 } from "./checks.js";
 export {
   DEFAULT_CONFIG,
-  DEFAULT_CONFIDENCE,
+  DEFAULT_VTS,
   type VerifierConfig,
   type SchemaSpec,
   type CodebookSpec,
   type FieldSpec,
-  type ConfidencePolicy,
+  type VtsPolicy,
   type ConsistencyRule,
   type FieldPredicate,
   type PredicateOp,

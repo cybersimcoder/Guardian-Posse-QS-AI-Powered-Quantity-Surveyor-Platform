@@ -9,6 +9,8 @@
   "scripts": {
     "verify": "tsx ./src/cli.ts",
     "bench": "tsx ./src/bench.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
@@ -16,6 +18,7 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "tsx": "catalog:"
+    "tsx": "catalog:",
+    "vitest": "^2.1.9"
   }
 }

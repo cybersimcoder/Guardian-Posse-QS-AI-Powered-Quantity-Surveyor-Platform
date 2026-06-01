@@ -54,22 +54,36 @@ export interface CodebookSpec {
   versions: string[];
 }
 
-export interface ConfidencePolicy {
-  hardPenalty: number;
-  softPenalty: number;
-  infoPenalty: number;
-  /** Trust confidence is capped at this value when the verdict is rejected. */
-  rejectedCap: number;
-  /** Trust confidence is capped at this value when the verdict is caveated. */
-  caveatedCap: number;
-  /** Trust confidence floor for a caveated verdict. */
-  caveatedFloor: number;
+/**
+ * VeriGate Trust Score (VTS) policy — parameters for the deterministic evidence
+ * combiner that maps per-check results to a single confidence in [0,100].
+ *
+ * Each check is mapped to a reliability rᵢ ∈ [ε_hard, 1]:
+ *   - a passing check with a continuous margin m gives `rhoFloor + (1−rhoFloor)·m`
+ *   - a passing structural/binary check (no margin) gives 1 (identity)
+ *   - a failed check gives `epsHard` (hard) or `epsSoft` (soft), with epsHard ≪ epsSoft
+ * and combined as a weighted geometric mean in the log domain (see verifier.ts).
+ *
+ * These are designed heuristics calibrated on SYNTHETIC data, NOT fielded-validated.
+ */
+export interface VtsPolicy {
+  /** Reliability floor for a passing check at zero margin (ρ_floor ∈ (0,1]). */
+  rhoFloor: number;
+  /** Reliability assigned to a failed HARD check (ε_hard; must be ≪ epsSoft). */
+  epsHard: number;
+  /** Reliability assigned to a failed SOFT check (ε_soft). */
+  epsSoft: number;
+  /** Per-check-family weight (keyed by the checkId prefix before the first "."). */
+  weights: Record<string, number>;
+  /** Weight used for any check family not listed in `weights`. */
+  defaultWeight: number;
 }
 
 export interface VerifierConfig {
   codebooks: Record<string, CodebookSpec>;
   schemas: Record<string, SchemaSpec>;
-  confidence: ConfidencePolicy;
+  /** VeriGate Trust Score combiner parameters. */
+  vts: VtsPolicy;
   /**
    * Hot-path latency budget for the deterministic edge tier, in microseconds.
    * The fast path ALWAYS returns a verdict; this is only the target it is
@@ -79,13 +93,19 @@ export interface VerifierConfig {
   fastPathBudgetMicros: number;
 }
 
-export const DEFAULT_CONFIDENCE: ConfidencePolicy = {
-  hardPenalty: 45,
-  softPenalty: 15,
-  infoPenalty: 3,
-  rejectedCap: 25,
-  caveatedCap: 80,
-  caveatedFloor: 40,
+export const DEFAULT_VTS: VtsPolicy = {
+  rhoFloor: 0.85,
+  epsHard: 1e-4,
+  epsSoft: 0.5,
+  weights: {
+    codebook: 2.5,
+    schema: 2.5,
+    range: 2.5,
+    corruption: 2.5,
+    drift: 0.8,
+    consistency: 1.5,
+  },
+  defaultWeight: 1.0,
 };
 
 export const DEFAULT_CONFIG: VerifierConfig = {
@@ -139,6 +159,6 @@ export const DEFAULT_CONFIG: VerifierConfig = {
       ],
     },
   },
-  confidence: DEFAULT_CONFIDENCE,
+  vts: DEFAULT_VTS,
   fastPathBudgetMicros: 1000,
 };

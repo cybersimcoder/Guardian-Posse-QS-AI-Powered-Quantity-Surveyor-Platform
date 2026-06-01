@@ -310,6 +310,82 @@ export default function Verigate() {
               </div>
             </div>
           </div>
+
+          <div className="mt-4 border border-violet-500/30 bg-violet-500/5 px-4 py-3 text-sm text-violet-100">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="inline-flex items-center bg-violet-500/80 text-background px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest">
+                Built
+              </span>
+              <strong className="text-violet-50">
+                VeriGate Trust Score (VTS) — how the confidence number is computed
+              </strong>
+            </div>
+            <p className="leading-relaxed">
+              <strong>Per-check margins.</strong> Each check emits more than
+              pass/fail: a continuous <em>margin</em>{" "}
+              <code className="font-mono text-violet-100">mᵢ ∈ [0,1]</code> for how
+              comfortably the payload cleared it — distance inside a numeric range,
+              or the decoded size's distance from the center of its drift window
+              (1 = dead-center, 0 = at the boundary). Structural pass/fail checks
+              (codebook, schema, checksum, cross-field consistency) are binary and
+              carry no margin.
+            </p>
+            <p className="leading-relaxed mt-2">
+              <strong>Margin → reliability.</strong> Each check maps to a
+              reliability{" "}
+              <code className="font-mono text-violet-100">rᵢ ∈ [ε_hard, 1]</code>:
+              a passing check with a margin gives{" "}
+              <code className="font-mono text-violet-100">
+                ρ_floor + (1−ρ_floor)·mᵢ
+              </code>
+              ; a passing structural check gives{" "}
+              <code className="font-mono text-violet-100">1</code> (identity); a
+              failed check gives a fixed floor by severity,{" "}
+              <code className="font-mono text-violet-100">ε_hard ≪ ε_soft</code>.
+            </p>
+            <p className="leading-relaxed mt-2">
+              <strong>Combine.</strong> The score is the weighted geometric mean of
+              the reliabilities, evaluated in the log domain:
+            </p>
+            <div className="my-2 border border-violet-500/30 bg-background/40 px-3 py-2 text-center font-mono text-violet-100">
+              T = exp( Σ wᵢ·ln rᵢ / Σ wᵢ ) ∈ [ε_hard, 1] &nbsp;·&nbsp; confidence =
+              round(100·T)
+            </div>
+            <p className="leading-relaxed">
+              <strong>Provable properties.</strong>
+            </p>
+            <ol className="list-decimal pl-5 mt-1 space-y-1">
+              <li>
+                <strong>Bounded.</strong> T always lies in{" "}
+                <code className="font-mono text-violet-100">[ε_hard, 1]</code>, so
+                confidence is well-defined in [0,100].
+              </li>
+              <li>
+                <strong>Monotone.</strong> Raising any single check's margin never
+                lowers the score — more comfort can only help.
+              </li>
+              <li>
+                <strong>Intrinsic severity gating.</strong> A single hard failure
+                bounds{" "}
+                <code className="font-mono text-violet-100">
+                  T ≤ ε_hard^(wᵢ/Σw)
+                </code>
+                . Gating falls out of the math; it is not a post-hoc clamp on the
+                final number.
+              </li>
+            </ol>
+            <p className="leading-relaxed mt-2">
+              <strong>Honest scope.</strong> The combiner itself is{" "}
+              <strong>classical</strong> — the weighted noisy-AND / log-evidence
+              family — and is <strong>not</strong> claimed as a VeriGate invention.
+              What is bespoke is the <em>per-check margin definitions</em>. Those
+              margins are{" "}
+              <strong>designed heuristics calibrated on synthetic data</strong>,{" "}
+              <strong>not</strong> fielded-validated; the weights and floors
+              (ρ_floor, ε_hard, ε_soft) are tunable policy, not empirically fitted
+              from operational telemetry.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-3 mb-8">

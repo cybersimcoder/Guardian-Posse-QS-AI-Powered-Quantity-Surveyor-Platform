@@ -1,3 +1,1 @@
-- [Kojie honesty convention](kojie-honesty-convention.md) — every not-built/unproven capability MUST be labeled; user is fluent, terse, no emojis.
-- [NeurPac harness design](neurpac-harness.md) — synthetic+surrogate measurement testbed: batch payloads, stationary null control, feature-based drift, threshold above noise floor.
-- [api-zod orval export collision](api-zod-orval-export-collision.md) — orval emits param shapes as both zod value and TS type; `export *` in api-zod barrel → TS2308 → publish build fails; fix with explicit re-export.
+- [VeriGate check-shape reconciliation](verigate-reconciliation.md) — api-server core trusts checksRun only via strict canonicalize() equality vs its own re-derivation; any edge check-output change must stay deterministic & ship in lockstep.
