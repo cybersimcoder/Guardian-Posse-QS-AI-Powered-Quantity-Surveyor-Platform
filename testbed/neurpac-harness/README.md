@@ -1,4 +1,4 @@
-# NeurPak Measurement Harness (scaffold)
+# NeurPac Measurement Harness (scaffold)
 
 A defensible experimental harness for evaluating codebook-based data compaction,
 implementing the pipeline:
@@ -18,10 +18,10 @@ AtomBeam.
 
 ```bash
 # from the repo root, using the project venv
-.venv/bin/python testbed/neurpak-harness/run.py
+.venv/bin/python testbed/neurpac-harness/run.py
 ```
 
-Outputs land in `testbed/neurpak-harness/out/`:
+Outputs land in `testbed/neurpac-harness/out/`:
 
 | Artifact | What it is |
 |----------|------------|

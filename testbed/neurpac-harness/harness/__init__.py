@@ -1,4 +1,4 @@
-"""NeurPak measurement harness (scaffold).
+"""NeurPac measurement harness (scaffold).
 
 A defensible experimental harness for evaluating codebook-based data
 compaction. The pipeline runs end-to-end on SYNTHETIC data using a

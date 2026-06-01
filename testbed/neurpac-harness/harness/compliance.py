@@ -78,7 +78,7 @@ def generate(telemetry_summary: dict, path: Path) -> Path:
     story: list = []
     story += pb.title_block(
         "CMMC 2.0 / NIST SP 800-171 — Evidence Mapping",
-        "How the NeurPak measurement harness's telemetry & logging support specific practices",
+        "How the NeurPac measurement harness's telemetry & logging support specific practices",
         st,
     )
     story.append(pb.banner(STATUS_NOTE, st))
@@ -107,4 +107,4 @@ def generate(telemetry_summary: dict, path: Path) -> Path:
         "evidence for. A full CMMC assessment spans all 14 control families and organizational, "
         "physical and personnel controls not represented here.", st["small"]))
 
-    return pb.build_pdf(path, "CMMC Evidence Mapping — NeurPak Harness", story)
+    return pb.build_pdf(path, "CMMC Evidence Mapping — NeurPac Harness", story)

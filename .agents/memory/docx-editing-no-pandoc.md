@@ -15,7 +15,7 @@ manipulating `word/document.xml` as a string, then rezip.
   insertions are present and section order is correct.
 - Keep the `.md` source and the `.docx` in lockstep — make the same edit in both.
 
-**Style map for `darpa/DARPA-DSO-NeurPak-Abstract.docx`:**
+**Style map for `darpa/DARPA-DSO-NeurPac-Abstract.docx`:**
 - `## N.` top sections → `pStyle="Heading2"`; `### N.N` → `Heading3`; body → `BodyText`.
 - Bullets → `pStyle="Compact"` + `numPr ilvl 0`; numId varies per list (e.g. 1003 generic,
   1004 Section 7 list, 1005 Section 8 list). Reuse the nearby list's numId for bullets.

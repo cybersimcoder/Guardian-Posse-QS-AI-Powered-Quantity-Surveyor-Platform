@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Entrypoint: run the NeurPak measurement harness end-to-end.
+"""Entrypoint: run the NeurPac measurement harness end-to-end.
 
-    python testbed/neurpak-harness/run.py
+    python testbed/neurpac-harness/run.py
 
 Produces, under ./out/:
   * example_report-<run>.pdf   — the staged measurement report
@@ -25,7 +25,7 @@ def main() -> None:
     results = run_pipeline(cfg)
     art = results["artifacts"]
     tel = results["telemetry"]
-    print("NeurPak harness run complete (SYNTHETIC data, SURROGATE codec).")
+    print("NeurPac harness run complete (SYNTHETIC data, SURROGATE codec).")
     print(f"  run id        : {cfg.run_id}")
     print(f"  telemetry     : {art['telemetry_jsonl']}")
     print(f"  audit records : {tel['records']}  chain_ok={tel['chain_ok']}")

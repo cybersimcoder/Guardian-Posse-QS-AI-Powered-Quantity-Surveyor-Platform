@@ -45,17 +45,17 @@ const SCENARIO_LABELS: Record<ScenarioKind, { title: string; blurb: string }> = 
 
 const TESTBED_ARTIFACTS: { file: string; kind: string; label: string }[] = [
   {
-    file: "neurpak-measurement-report.pdf",
+    file: "neurpac-measurement-report.pdf",
     kind: "PDF",
     label: "Measurement report",
   },
   {
-    file: "neurpak-cmmc-mapping.pdf",
+    file: "neurpac-cmmc-mapping.pdf",
     kind: "PDF",
     label: "CMMC 2.0 / NIST 800-171 mapping",
   },
   {
-    file: "neurpak-telemetry.jsonl",
+    file: "neurpac-telemetry.jsonl",
     kind: "JSONL",
     label: "Tamper-evident audit log",
   },

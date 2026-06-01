@@ -434,12 +434,12 @@ title = "rp_prod_seed.zip — schema + data SQL (Windows)"
 
 [[outputs]]
 id = "QQAWYyt0dE3rXTdRuZ1tj"
-uri = "file://darpa/DARPA-DSO-NeurPak-Abstract.md"
+uri = "file://darpa/DARPA-DSO-NeurPac-Abstract.md"
 type = "text"
 title = "DARPA DSO BAA Abstract — NEURPAC-DEFEND (Markdown)"
 
 [[outputs]]
 id = "4RQYi7oJtMX7MsZfABiEi"
-uri = "file://darpa/DARPA-DSO-NeurPak-Abstract.docx"
+uri = "file://darpa/DARPA-DSO-NeurPac-Abstract.docx"
 type = "word_document"
 title = "DARPA DSO NeurPac Abstract (repaired)"
