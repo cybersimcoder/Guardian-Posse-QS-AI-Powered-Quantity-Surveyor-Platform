@@ -1,0 +1,153 @@
+import { motion } from 'framer-motion';
+import { Link } from 'wouter';
+import { Radio, Cpu, ShieldCheck, ScrollText, ClipboardCheck, Boxes, Bot, ArrowUpRight } from 'lucide-react';
+
+const PILLARS = [
+  {
+    name: 'Energration',
+    role: 'Go-to-market & delivery',
+    body: 'Owns the customer relationship and the delivery infrastructure — turning the technology into deployed grid and network integrations. Our primary customer-facing layer.',
+    icon: Radio,
+    href: 'https://energration.com',
+    hrefLabel: 'energration.com',
+  },
+  {
+    name: 'AtomBeam',
+    role: 'Compaction physics',
+    body: 'NeurPac “Data-as-Codewords” moves far more telemetry over the links that already exist — software-only, lossless, with no hardware changes (AtomBeam’s own published claims).',
+    icon: Cpu,
+    href: 'https://www.atombeamtech.com/',
+    hrefLabel: 'atombeamtech.com',
+  },
+  {
+    name: 'Guardian Posse\u2122',
+    role: 'Relay · tokenizer · ecosystem',
+    body: 'A team of 12 agents that runs the relay — cybersecurity audit trails and automated compliance — and serves as the tokenizer and prime ecosystem platform across the portfolio.',
+    icon: ShieldCheck,
+    href: 'https://kojie.works',
+    hrefLabel: 'kojie.works',
+  },
+];
+
+const RELAY = [
+  {
+    icon: ScrollText,
+    title: 'Cybersecurity audit trails',
+    body: 'As AtomBeam compacts and Energration delivers, the relay is designed to record a tamper-evident trail of compaction, decode, and delivery events — so the data plane is reviewable, not a black box.',
+  },
+  {
+    icon: ClipboardCheck,
+    title: 'Automated compliance',
+    body: 'Those records roll up into continuous compliance evidence rather than point-in-time audits — the paperwork is generated from what actually happened on the wire.',
+  },
+  {
+    icon: Boxes,
+    title: 'Tokenizer & prime ecosystem platform',
+    body: 'Guardian Posse\u2122 tokenizes the data plane into verifiable units and hosts the portfolio’s projects on one platform — the common spine the rest of the ecosystem plugs into.',
+  },
+];
+
+export function Ecosystem() {
+  return (
+    <section id="ecosystem" className="py-24 bg-card border-t border-border relative overflow-hidden">
+      <div className="absolute inset-0 bg-grid opacity-10" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[44rem] h-64 bg-primary/5 blur-[140px] pointer-events-none" />
+
+      <div className="container mx-auto px-6 max-w-5xl relative z-10">
+        <div className="text-center mb-14">
+          <span className="text-xs font-mono uppercase tracking-widest text-primary border border-primary/30 bg-primary/5 rounded-full px-3 py-1">
+            The ecosystem
+          </span>
+          <h2 className="text-3xl md:text-5xl font-bold mt-6 mb-5">Three roles, one data plane.</h2>
+          <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
+            AtomBeam makes the link bigger. Energration puts it in the field. Guardian Posse&trade; keeps every byte
+            accountable — and ties the whole portfolio together.
+          </p>
+        </div>
+
+        {/* Three pillars */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+          {PILLARS.map((p, i) => (
+            <motion.a
+              key={p.name}
+              href={p.href}
+              target="_blank" rel="noreferrer"
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4, delay: i * 0.08 }}
+              className="group block border border-border bg-background rounded-xl p-6 hover:border-primary/40 transition-colors"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-10 h-10 rounded bg-primary/10 border border-primary/20 flex items-center justify-center">
+                  <p.icon className="w-5 h-5 text-primary" />
+                </div>
+                <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+              </div>
+              <div className="font-bold text-foreground text-lg">{p.name}</div>
+              <div className="text-xs font-mono uppercase tracking-widest text-primary mb-3">{p.role}</div>
+              <p className="text-muted-foreground text-sm leading-relaxed mb-4">{p.body}</p>
+              <span className="text-xs font-mono text-muted-foreground/80 group-hover:text-foreground transition-colors">{p.hrefLabel}</span>
+            </motion.a>
+          ))}
+        </div>
+
+        {/* Guardian Posse relay spotlight */}
+        <div className="border border-primary/30 bg-background rounded-xl p-8 md:p-10 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-72 h-72 bg-primary/5 blur-[120px] pointer-events-none" />
+          <div className="relative z-10">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+                <Bot className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <div className="font-bold text-foreground">Guardian Posse&trade; — the relay</div>
+                <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">A team of 12 agents · trademarked</div>
+              </div>
+            </div>
+
+            <p className="text-muted-foreground leading-relaxed max-w-3xl mb-8">
+              The relay is how the savings stay trustworthy. It sits across the AtomBeam × Energration data plane and
+              turns raw activity into an accountable record — the same multi-agent verification discipline behind VeriGate,
+              applied to security and compliance instead of just the decode boundary.
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+              {RELAY.map((r) => (
+                <div key={r.title} className="border border-border bg-card rounded-lg p-5">
+                  <div className="w-9 h-9 rounded bg-primary/10 border border-primary/20 flex items-center justify-center mb-3">
+                    <r.icon className="w-4 h-4 text-primary" />
+                  </div>
+                  <h3 className="font-bold text-foreground text-sm mb-2">{r.title}</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">{r.body}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-4">
+              <Link
+                href="/verigate"
+                className="inline-flex items-center justify-center px-6 py-3 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-sm"
+              >
+                See the relay discipline in VeriGate
+              </Link>
+              <a
+                href="https://kojie.works"
+                target="_blank" rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-border bg-card text-foreground font-bold rounded hover:bg-background transition-all uppercase tracking-wide text-sm"
+              >
+                Explore the ecosystem <ArrowUpRight className="w-4 h-4" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <p className="text-xs font-mono text-muted-foreground/80 leading-relaxed mt-8 max-w-3xl">
+          Guardian Posse&trade; is a trademark of Guardian Posse, LLC. Audit-trail, compliance, and tokenization roles
+          describe platform capabilities, not a certification — no deployment is represented as safety- or
+          compliance-certified without separate written validation.
+        </p>
+      </div>
+    </section>
+  );
+}

@@ -18,6 +18,7 @@ import { PatentPortfolio } from '@/components/PatentPortfolio';
 import { SDAProof } from '@/components/SDAProof';
 import { ProofMetrics } from '@/components/ProofMetrics';
 import { FeaturedArticle } from '@/components/FeaturedArticle';
+import { Ecosystem } from '@/components/Ecosystem';
 
 export default function Home() {
   return (
@@ -35,6 +36,7 @@ export default function Home() {
       <UseCases />
       <SecurityBenefit />
       <FeaturedArticle />
+      <Ecosystem />
       <PatentPortfolio />
       <Calculator />
       <DCPipeline />
