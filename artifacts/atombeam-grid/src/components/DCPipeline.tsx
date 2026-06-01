@@ -94,7 +94,7 @@ export function DCPipeline() {
           </h2>
           <p className="text-muted-foreground text-lg leading-relaxed">
             Energration designs the data-center readiness layer as a single commercial package — not
-            separate engineering silos. AtomBeam's Neurpac encode/decode pair sits in-line between
+            separate engineering silos. AtomBeam's NeurPac encode/decode pair sits in-line between
             collectors and destinations, compacting structured telemetry by 4× typical without
             touching the applications above or the transport below.
           </p>
@@ -130,7 +130,7 @@ export function DCPipeline() {
           <div className="flex-1">
             <Stage
               icon={Cpu}
-              title="Neurpac Encoder"
+              title="NeurPac Encoder"
               subtitle="Data → codewords"
               chips={['ML codebook', '~4× typical', 'In-line']}
               highlight
@@ -144,7 +144,7 @@ export function DCPipeline() {
           <div className="flex-1">
             <Stage
               icon={Cpu}
-              title="Neurpac Decoder"
+              title="NeurPac Decoder"
               subtitle="Restore usable data"
               chips={['Bit-exact', 'Sub-ms', 'In-line']}
               highlight

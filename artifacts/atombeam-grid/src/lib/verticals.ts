@@ -281,7 +281,7 @@ export const VERTICALS: Vertical[] = [
     benchmark: 'pending-validation',
     positioning: 'Operational telemetry, logistics, infrastructure messaging, and commercial/autonomous deployments — not direct military drone operational systems without rider.',
     cautions: [
-      'No claims of flight-critical, deterministic, or onboard avionics use without separate rider, benchmark plan, and Atom Beam written validation.',
+      'No claims of flight-critical, deterministic, or onboard avionics use without separate rider, benchmark plan, and AtomBeam written validation.',
       'Onboard drone systems and certification-sensitive environments require a dedicated SOW.',
     ],
     industries: ['Commercial UAS Operators', 'Logistics-Drone Fleets', 'Public-Safety UAS', 'Autonomous Platforms'],
