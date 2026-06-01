@@ -14,7 +14,7 @@ import AutoSpecAIPanel from "@/components/AutoSpecAIPanel";
 // Math grounded in:
 //   • DOW/DuPont FilmTec Reverse Osmosis Membrane Technical Manual (Form 609-00071)
 //   • Van't Hoff osmotic pressure approximation for NaCl-dominant water:
-//       π (bar) ≈ 0.0805 · TDS(g/L) · T(K) / 298       [≈ 0.78 bar per g/L at 25 °C]
+//       π (bar) ≈ i · (TDS(g/L)/MW_NaCl) · R · T · φ    [≈ 0.79 bar per g/L at 25 °C]
 //   • Specific Energy Consumption (SEC) per Stover (2007), Voutchkov (2018):
 //       SEC = (Qf·Pf − Qc·Pc·η_erd) / (η_pump · Qp)     kWh/m³ permeate
 //   • LCOW levelized: CRF · CAPEX + Σ OPEX / annual production
@@ -69,13 +69,13 @@ const ERD_PRESETS: Record<ERDType, { label: string; eff: number; note: string }>
 // Osmotic pressure for NaCl-dominant water, van't Hoff with activity correction:
 //   π = i · (TDS_gL / MW_NaCl) · R · T · φ
 //   i = 2, MW = 58.44 g/mol, R = 0.08314 L·bar/mol·K, φ ≈ 0.93 (seawater activity)
-//   →  coefficient ≈ 0.00279 bar / (g/L · K)
-// Reality check: 35 g/L at 293 K → ≈ 28.6 bar (matches Voutchkov 2018 ~28 bar
+//   →  coefficient = 2/58.44 · 0.08314 · 0.93 ≈ 0.00265 bar / (g/L · K)
+// Reality check: 35 g/L at 293 K → ≈ 27.2 bar (matches Voutchkov 2018 ~28 bar
 // and FilmTec rule-of-thumb 0.77–0.80 bar per g/L at 25 °C).
 function osmoticPressureBar(tds_mgL: number, T_C: number): number {
   const tds_gL = tds_mgL / 1000;
   const T_K = T_C + 273.15;
-  return 0.00279 * tds_gL * T_K;
+  return 0.00265 * tds_gL * T_K;
 }
 
 // Temperature correction factor (TCF) for membrane flux — FilmTec form:
@@ -567,7 +567,7 @@ export default function RoDesal() {
             <CollapsibleContent>
               <Card className="border-border/50 bg-card/50 mt-2">
                 <CardContent className="pt-5 text-xs font-mono text-muted-foreground space-y-3">
-                  <div><p className="text-foreground mb-1">Osmotic pressure (van't Hoff + activity)</p><p>π (bar) ≈ 0.00279 · TDS(g/L) · T(K)   →  ≈ 0.83 bar per g/L at 25 °C (NaCl-dominant, φ ≈ 0.93)</p><p>Seawater @ 35 g/L, 20 °C → π ≈ 28.5 bar (matches Voutchkov 2018)</p></div>
+                  <div><p className="text-foreground mb-1">Osmotic pressure (van't Hoff + activity)</p><p>π (bar) ≈ 0.00265 · TDS(g/L) · T(K)   →  ≈ 0.79 bar per g/L at 25 °C (NaCl-dominant, φ ≈ 0.93)</p><p>Seawater @ 35 g/L, 20 °C → π ≈ 27.2 bar (matches Voutchkov 2018)</p></div>
                   <div><p className="text-foreground mb-1">Mass balance</p><p>Q_f = Q_p / r   |   Q_c = Q_f − Q_p   |   TDS_c = TDS_f / (1 − r)   |   TDS_p = TDS_f · (1 − R_salt)</p></div>
                   <div><p className="text-foreground mb-1">Required feed pressure</p><p>P_feed = π_avg + NDP    where π_avg = (π_feed + π_conc) / 2</p></div>
                   <div><p className="text-foreground mb-1">Specific Energy Consumption</p><p>SEC = (Q_f · P_feed − Q_c · P_conc · η_erd) / (η_pump · Q_p)   [kWh/m³]</p><p>Theoretical SWRO minimum @ 50% recovery, 35 g/L: ≈ 1.06 kWh/m³ (Elimelech &amp; Phillip 2011). Modern SWRO with PX ERD: 2.5–4.0 kWh/m³.</p></div>
