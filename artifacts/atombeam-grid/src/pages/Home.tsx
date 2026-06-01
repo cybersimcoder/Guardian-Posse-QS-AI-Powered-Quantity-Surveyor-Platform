@@ -17,6 +17,7 @@ import { DeploymentStack } from '@/components/DeploymentStack';
 import { PatentPortfolio } from '@/components/PatentPortfolio';
 import { SDAProof } from '@/components/SDAProof';
 import { ProofMetrics } from '@/components/ProofMetrics';
+import { FeaturedArticle } from '@/components/FeaturedArticle';
 
 export default function Home() {
   return (
@@ -33,6 +34,7 @@ export default function Home() {
       <Visualizer />
       <UseCases />
       <SecurityBenefit />
+      <FeaturedArticle />
       <PatentPortfolio />
       <Calculator />
       <DCPipeline />

@@ -128,9 +128,10 @@ export function FeaturedArticle() {
         </div>
 
         <p className="text-xs font-mono text-muted-foreground/80 leading-relaxed mt-8 max-w-3xl">
-          Note: this is a forward-looking value proposition, not a press release. No joint partnership or commercial
-          relationship has been formally announced. AtomBeam performance figures (≈75% reduction, ≈4× bandwidth, zero
-          hardware changes) are AtomBeam’s own published claims; verify against your payloads before relying on them.
+          Note: this is a forward-looking value proposition — not a press release or formal announcement. No joint
+          statement, milestone, or commercial terms have been published yet; this lays out the case for working as a
+          team. AtomBeam performance figures (≈75% reduction, ≈4× bandwidth, zero hardware changes) are AtomBeam’s own
+          published claims; verify against your payloads before relying on them.
         </p>
       </div>
     </section>
