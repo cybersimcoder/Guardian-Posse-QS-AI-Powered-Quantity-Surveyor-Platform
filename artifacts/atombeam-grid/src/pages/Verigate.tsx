@@ -203,6 +203,108 @@ export default function Verigate() {
             measurement pipeline, <strong>not</strong> NeurPac performance.
           </div>
 
+          <div className="mt-4 border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-foreground">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="inline-flex items-center bg-primary text-primary-foreground px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest">
+                Posture
+              </span>
+              <strong className="text-foreground">
+                Where VeriGate operates — the edge-autonomy customer base
+              </strong>
+            </div>
+            <p className="leading-relaxed text-muted-foreground">
+              <strong className="text-foreground">Who this is for.</strong> The
+              environments we are <strong>pursuing</strong> — not deployed in —
+              are the ones where the cloud is not in the decision loop:{" "}
+              <strong>drones and UAS</strong>,{" "}
+              <strong>ground and industrial robots</strong> and AMR fleets,{" "}
+              <strong>autonomous and crewed vessels</strong>,{" "}
+              <strong>satellites and ISR sensors</strong>, and{" "}
+              <strong>field and clinical systems</strong>. In each, latency,
+              connectivity, and safety cannot be delegated upstream, so{" "}
+              <em>refusing bad data</em> has to happen locally, in real time.
+            </p>
+            <p className="leading-relaxed text-muted-foreground mt-2">
+              <strong className="text-foreground">The fit.</strong>{" "}
+              Persistent-cognition and edge-autonomy platforms claim to learn at
+              the edge and to <em>refuse when uncertain</em>. VeriGate is the
+              layer that makes that refusal <strong>verifiable</strong>: a
+              deterministic, no-LLM gate that returns{" "}
+              <span className="text-primary">verified</span> /{" "}
+              <span className="text-amber-300">caveated</span> /{" "}
+              <span className="text-red-300">rejected</span> on decoded data
+              before autonomy acts, and emits a receipt the core can
+              independently re-derive. It is a <strong>standalone gate</strong>;
+              architectural fit with a persistent-cognition stack (including
+              AtomBeam's own edge story) is the <em>intent</em> —{" "}
+              <strong>no such integration is claimed here</strong>.
+            </p>
+            <div className="mt-3 grid gap-1.5 text-muted-foreground">
+              <div className="flex items-start gap-2">
+                <span className="mt-0.5 inline-flex shrink-0 items-center bg-emerald-500/80 text-background px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest">
+                  Built
+                </span>
+                <span>
+                  Deterministic, dependency-light gate —{" "}
+                  <strong>no model inference on the hot path</strong>; the
+                  verdict is a pure function of the payload and local config.
+                </span>
+              </div>
+              <div className="flex items-start gap-2">
+                <span className="mt-0.5 inline-flex shrink-0 items-center bg-emerald-500/80 text-background px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest">
+                  Built
+                </span>
+                <span>
+                  <strong>Refusal is structural</strong> — hard checks reject,
+                  soft checks caveat; the gate falls out of the VTS math (a
+                  single hard failure bounds the score), not a post-hoc clamp.
+                </span>
+              </div>
+              <div className="flex items-start gap-2">
+                <span className="mt-0.5 inline-flex shrink-0 items-center bg-primary text-primary-foreground px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest">
+                  Measured
+                </span>
+                <span>
+                  Fast-path latency is{" "}
+                  <strong>measured against a budget on this host</strong> (tens
+                  of microseconds in-browser) — a measured target,{" "}
+                  <strong>not</strong> a fielded real-time guarantee.
+                </span>
+              </div>
+              <div className="flex items-start gap-2">
+                <span className="mt-0.5 inline-flex shrink-0 items-center bg-emerald-500/80 text-background px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest">
+                  Built
+                </span>
+                <span>
+                  <strong>Tamper-evident receipt</strong> — the core re-derives
+                  the verdict from the payload, so a forged receipt is caught.
+                </span>
+              </div>
+              <div className="flex items-start gap-2">
+                <span className="mt-0.5 inline-flex shrink-0 items-center bg-sky-500/80 text-background px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest">
+                  Proposed
+                </span>
+                <span>
+                  The receipt digest is <strong>non-keyed</strong>
+                  (tamper-evidence, not authentication). Per-node signing and
+                  keyed codeword attestation (CRTA, below) are{" "}
+                  <strong>future work</strong>.
+                </span>
+              </div>
+              <div className="flex items-start gap-2">
+                <span className="mt-0.5 inline-flex shrink-0 items-center bg-amber-500/80 text-background px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest">
+                  Synthetic
+                </span>
+                <span>
+                  All telemetry here is <strong>synthetic</strong> through a
+                  surrogate codec; figures validate the harness,{" "}
+                  <strong>not</strong> NeurPac performance or any fielded
+                  deployment.
+                </span>
+              </div>
+            </div>
+          </div>
+
           <div className="mt-4 border border-sky-500/30 bg-sky-500/5 px-4 py-3 text-sm text-sky-100">
             <div className="flex items-center gap-2 mb-1">
               <span className="inline-flex items-center bg-sky-500/80 text-background px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest">
