@@ -177,7 +177,12 @@ export default function Verigate() {
             <strong>deterministic heuristics</strong>, not LLM-grounded;
             calibration is an honest pass-through. The latency budget is a{" "}
             <strong>measured target on this host</strong>, not a fielded
-            real-time guarantee.
+            real-time guarantee. Separately, an offline{" "}
+            <strong>Python measurement testbed</strong> (below) produces the
+            tamper-evident evidence behind these claims — but on{" "}
+            <strong>synthetic</strong> telemetry through a{" "}
+            <strong>surrogate codec</strong>, so its figures validate the
+            measurement pipeline, <strong>not</strong> NeurPac performance.
           </div>
 
           <div className="mt-4 border border-sky-500/30 bg-sky-500/5 px-4 py-3 text-sm text-sky-100">
@@ -217,6 +222,53 @@ export default function Verigate() {
               cooperation to emit the tag and a shared key (true authentication,
               unlike today's non-keyed digest). It is a{" "}
               <strong>proposal</strong> here, <strong>not built</strong>.
+            </p>
+          </div>
+
+          <div className="mt-4 border border-emerald-500/30 bg-emerald-500/5 px-4 py-3 text-sm text-emerald-100">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="inline-flex items-center bg-emerald-500/80 text-background px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest">
+                Built
+              </span>
+              <strong className="text-emerald-50">
+                Python measurement testbed — defensible compaction evidence
+              </strong>
+            </div>
+            <p className="leading-relaxed">
+              <strong>Why Python.</strong> Trust comes from{" "}
+              <em>reproducible, auditable measurement</em>, not assertions. A
+              standalone Python application runs the full evaluation pipeline —{" "}
+              <code className="font-mono text-emerald-100">
+                corpus → encode/decode → timing/size/hash → entropy → drift →
+                adversarial → report
+              </code>{" "}
+              — end-to-end on one command, so every figure is regenerable from
+              raw inputs.
+            </p>
+            <p className="leading-relaxed mt-2">
+              <strong>What it produces.</strong> Three artifacts per run: a
+              staged <strong>measurement report PDF</strong>, a{" "}
+              <strong>CMMC 2.0 / NIST SP 800-171 evidence-mapping PDF</strong>,
+              and a <strong>hash-chained, tamper-evident</strong> JSONL audit log
+              that re-verifies its own chain. It checks{" "}
+              <strong>bit-perfect</strong> SHA-256 round-trips, tail-percentile
+              encode/decode timing against a fast-path budget, entropy-relative
+              compaction efficiency, distribution <strong>drift</strong>{" "}
+              (Jensen-Shannon / KS / Wasserstein) against a stationary no-drift
+              control, and <strong>adversarial negative controls</strong> (random
+              and pre-compressed inputs are correctly rejected as
+              incompressible).
+            </p>
+            <p className="leading-relaxed mt-2">
+              <strong>Honest scope.</strong> It runs on{" "}
+              <strong>synthetic</strong> telemetry through a{" "}
+              <strong>surrogate codec</strong> (a trained zstd dictionary
+              standing in for the learned codebook). It is{" "}
+              <strong>not</strong> AtomBeam NeurPac and emits{" "}
+              <strong>no NeurPac performance claims</strong>; the figures are
+              illustrative of the harness. Swapping the codec interface for the
+              AtomBeam SDK leaves every downstream stage — metrics, drift,
+              adversarial, report, telemetry, CMMC mapping — unchanged.
             </p>
           </div>
         </div>
