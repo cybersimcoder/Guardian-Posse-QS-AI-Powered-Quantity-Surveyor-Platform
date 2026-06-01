@@ -443,3 +443,9 @@ id = "4RQYi7oJtMX7MsZfABiEi"
 uri = "file://darpa/DARPA-DSO-NeurPac-Abstract.docx"
 type = "word_document"
 title = "DARPA DSO NeurPac Abstract (repaired)"
+
+[[outputs]]
+id = "hOd3yfq4zyYlxCbOYCgyZ"
+uri = "file://attached_assets/DARPA-DSO-NeurPac-Kojie_Notes_revised.docx"
+type = "word_document"
+title = "NEURPAC-DEFEND Abstract — Revised (current posture)"
