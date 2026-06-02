@@ -65,6 +65,14 @@ export type Vertical = {
   benchmark: BenchmarkStatus;
   positioning: string;
   cautions?: string[];
+  // Optional pointer to a shipping product that proves this vertical.
+  liveProduct?: {
+    name: string;
+    url: string;
+    tagline: string;
+    cta: string;
+    processUrl?: string;
+  };
   // Public-facing extensions
   industries: string[];
   edgeDevices: string[];
@@ -391,6 +399,13 @@ export const VERTICALS: Vertical[] = [
     exclusivity: 'requested',
     benchmark: 'pending-validation',
     positioning: 'Secure infrastructure efficiency, operational data movement, and AI-workflow backend systems — not direct privileged-workflow claims without benchmark validation.',
+    liveProduct: {
+      name: 'Verified Legal AI',
+      url: '/verified-legal-ai/',
+      processUrl: '/verified-legal-ai/process',
+      cta: 'Open Verified Legal AI',
+      tagline: 'This vertical is not just positioning — it ships. Verified Legal AI gates every answer behind multi-agent re-derivation, with auditable ingestion integrity (content hashing, citation detection, quality scoring) and a public, documented verification process. The same discipline behind VeriGate, applied to legal AI.',
+    },
     cautions: [
       'Positioning is backend / non-customer-facing only until benchmarks validate.',
       'No claims about legal outcomes or privileged-workflow optimization without validation.',

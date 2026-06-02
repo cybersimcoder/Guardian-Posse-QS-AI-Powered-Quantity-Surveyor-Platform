@@ -13,6 +13,7 @@ import { DCReadinessCalculator } from '@/components/DCReadinessCalculator';
 import { Faq } from '@/components/Faq';
 import { CtaBand } from '@/components/CtaBand';
 import { Markets } from '@/components/Markets';
+import { LiveProductCta } from '@/components/LiveProductCta';
 import { DeploymentStack } from '@/components/DeploymentStack';
 import { PatentPortfolio } from '@/components/PatentPortfolio';
 import { SDAProof } from '@/components/SDAProof';
@@ -26,6 +27,7 @@ export default function Home() {
       <Header />
       <Hero />
       <Markets />
+      <LiveProductCta />
       <Explainer />
       <SDAProof />
       <ProofMetrics />

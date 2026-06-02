@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Link } from 'wouter';
-import { Radio, Cpu, ShieldCheck, ScrollText, ClipboardCheck, Boxes, Bot, ArrowUpRight } from 'lucide-react';
+import { Radio, Cpu, ShieldCheck, ScrollText, ClipboardCheck, Boxes, Bot, ArrowUpRight, Scale } from 'lucide-react';
 
 const PILLARS = [
   {
@@ -100,6 +100,30 @@ export function Ecosystem() {
               <span className="text-xs font-mono text-muted-foreground/80 group-hover:text-foreground transition-colors">{p.hrefLabel}</span>
             </motion.a>
           ))}
+        </div>
+
+        {/* Live in the field — shipping products built on the bridge */}
+        <div className="mb-6 border border-primary/30 bg-background rounded-xl p-5 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+              <Scale className="w-4 h-4 text-primary" />
+            </div>
+            <div>
+              <div className="text-xs font-mono uppercase tracking-widest text-primary mb-1">Live in the field</div>
+              <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
+                <strong className="text-foreground">Verified Legal AI</strong> is the legal vertical, shipping — answers gated by
+                multi-agent re-derivation with auditable ingestion integrity. The same relay discipline behind VeriGate,
+                applied to legal AI.
+              </p>
+            </div>
+          </div>
+          <a
+            href="/verified-legal-ai/"
+            data-testid="link-verified-legal-ai"
+            className="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 border border-primary/40 bg-primary/5 text-foreground font-bold rounded hover:bg-primary/10 transition-all uppercase tracking-wide text-xs"
+          >
+            Open product <ArrowUpRight className="w-4 h-4 text-primary" />
+          </a>
         </div>
 
         {/* Guardian Posse relay spotlight */}
