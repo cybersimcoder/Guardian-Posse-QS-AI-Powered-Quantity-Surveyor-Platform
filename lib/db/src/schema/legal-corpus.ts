@@ -34,6 +34,11 @@ export const legalCorpusDocsTable = pgTable("legal_corpus_docs", {
   sourceUrl:     text("source_url"),
   sourceFilename:text("source_filename"),
   charCount:     integer("char_count"),
+  // ── Ingestion receipt (auditable integrity + quality signals) ──────────────
+  contentHash:       text("content_hash"),                  // sha256 of normalized body
+  citationCount:     integer("citation_count").default(0),  // distinct legal citations detected
+  structureCoverage: integer("structure_coverage").default(0), // % chunks starting on a marker
+  qualityScore:      integer("quality_score").default(0),   // 0–100 composite ingestion quality
   uploadedBy:    text("uploaded_by"),         // Clerk user id
   createdAt:     timestamp("created_at").defaultNow().notNull(),
 }, (t) => ({

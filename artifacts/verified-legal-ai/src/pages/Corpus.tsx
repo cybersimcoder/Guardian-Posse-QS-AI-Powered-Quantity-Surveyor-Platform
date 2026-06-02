@@ -8,6 +8,10 @@ import {
   AlertTriangle,
   CheckCircle2,
   History,
+  Fingerprint,
+  Gauge,
+  Quote,
+  ListTree,
 } from "lucide-react";
 import { Link } from "wouter";
 import Header from "@/components/Header";
@@ -18,7 +22,15 @@ import {
   deleteCorpusDoc,
   type CorpusDoc,
   type CorpusUploadInput,
+  type IngestionReceipt,
 } from "@/lib/api";
+
+function qualityTone(score: number | null | undefined): string {
+  if (score == null) return "bg-muted text-muted-foreground";
+  if (score >= 75) return "bg-emerald-100 text-emerald-700";
+  if (score >= 50) return "bg-amber-100 text-amber-700";
+  return "bg-red-100 text-red-700";
+}
 
 const AUTHORITY_TYPES = ["statute", "case", "regulation", "secondary"];
 const GOOD_LAW = ["good", "questioned", "bad"] as const;
@@ -42,6 +54,7 @@ export default function Corpus() {
   const [form, setForm] = useState<CorpusUploadInput>(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState<{ kind: "ok" | "err"; msg: string } | null>(null);
+  const [receipt, setReceipt] = useState<IngestionReceipt | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
   async function refresh() {
@@ -67,6 +80,7 @@ export default function Corpus() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setNotice(null);
+    setReceipt(null);
     if (!form.title.trim() || !form.body.trim()) {
       setNotice({ kind: "err", msg: "Title and document text are required." });
       return;
@@ -85,6 +99,7 @@ export default function Corpus() {
         sourceUrl: form.sourceUrl?.trim() || undefined,
       };
       const res = await uploadCorpusDoc(payload);
+      setReceipt(res);
       setNotice({ kind: "ok", msg: `Ingested "${form.title.trim()}" — ${res.sections} section${res.sections === 1 ? "" : "s"} indexed.` });
       setForm(EMPTY_FORM);
       await refresh();
@@ -227,6 +242,54 @@ export default function Corpus() {
               {submitting ? "Ingesting…" : "Ingest into knowledgebase"}
             </button>
             <p className="text-[11px] text-muted-foreground">Re-uploading a document with the same title (slug) replaces its existing sections.</p>
+
+            {receipt && (
+              <div className="rounded-lg border border-primary/30 bg-primary/[0.04] p-4 space-y-3" data-testid="ingestion-receipt">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-mono uppercase tracking-wide text-primary flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Ingestion receipt
+                  </p>
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${qualityTone(receipt.signals.qualityScore)}`} data-testid="receipt-quality">
+                    quality {receipt.signals.qualityScore}/100
+                  </span>
+                </div>
+
+                <div className="flex items-start gap-1.5 text-[11px] text-muted-foreground font-mono break-all">
+                  <Fingerprint className="w-3.5 h-3.5 mt-px shrink-0 text-foreground/60" />
+                  <span data-testid="receipt-hash">sha256:{receipt.contentHash.slice(0, 16)}…</span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="rounded-md border border-border bg-card px-2 py-1.5">
+                    <p className="text-sm font-semibold text-foreground">{receipt.signals.structureCoverage}%</p>
+                    <p className="text-[10px] text-muted-foreground">structure</p>
+                  </div>
+                  <div className="rounded-md border border-border bg-card px-2 py-1.5">
+                    <p className="text-sm font-semibold text-foreground">{receipt.signals.chunkSizeHealth}%</p>
+                    <p className="text-[10px] text-muted-foreground">size health</p>
+                  </div>
+                  <div className="rounded-md border border-border bg-card px-2 py-1.5">
+                    <p className="text-sm font-semibold text-foreground">{receipt.signals.retrievability}%</p>
+                    <p className="text-[10px] text-muted-foreground">retrievability</p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                  <span className="inline-flex items-center gap-1"><ListTree className="w-3 h-3" /> {receipt.sections} section{receipt.sections === 1 ? "" : "s"}</span>
+                  <span className="inline-flex items-center gap-1"><Quote className="w-3 h-3" /> {receipt.signals.citationCount} citation{receipt.signals.citationCount === 1 ? "" : "s"}</span>
+                  <span>{receipt.charCount.toLocaleString()} chars</span>
+                </div>
+
+                {receipt.signals.treatmentFlag && (
+                  <div className="flex items-start gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800" data-testid="receipt-treatment-flag">
+                    <AlertTriangle className="w-3.5 h-3.5 mt-px shrink-0" />
+                    <span>
+                      Treatment language detected ({receipt.signals.treatmentTerms.slice(0, 4).join(", ")}). Flagged for human review — good-law status is never changed automatically.
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
           </form>
 
           {/* Document list */}
@@ -262,6 +325,28 @@ export default function Corpus() {
                           <span>· {d.sectionCount} section{d.sectionCount === 1 ? "" : "s"}</span>
                           {d.goodLawStatus !== "good" && (
                             <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-700">{d.goodLawStatus} law</span>
+                          )}
+                        </div>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                          {d.qualityScore != null && (
+                            <span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-medium ${qualityTone(d.qualityScore)}`} data-testid={`badge-quality-${d.id}`}>
+                              <Gauge className="w-3 h-3" /> {d.qualityScore}
+                            </span>
+                          )}
+                          {d.structureCoverage != null && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                              <ListTree className="w-3 h-3" /> {d.structureCoverage}%
+                            </span>
+                          )}
+                          {d.citationCount != null && d.citationCount > 0 && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                              <Quote className="w-3 h-3" /> {d.citationCount}
+                            </span>
+                          )}
+                          {d.contentHash && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground" title={`sha256:${d.contentHash}`}>
+                              <Fingerprint className="w-3 h-3" /> {d.contentHash.slice(0, 8)}
+                            </span>
                           )}
                         </div>
                       </div>

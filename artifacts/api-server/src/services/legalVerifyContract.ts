@@ -510,3 +510,100 @@ export function thresholdContractText(): string {
     `Live runs are capped at ${CONFIDENCE_CAPS.ON_AGENT_FAIL}% when a draft defect is caught and ${CONFIDENCE_CAPS.ON_BAD_LAW}% when bad-law is cited, before calibration.`,
   ].join(" ");
 }
+
+// ── Public gate-math summary (intent, not secrets) ────────────────────────────
+// A structured, presentable description of HOW the verification gate scores
+// itself, assembled from the same constants the engine actually enforces — so
+// the documentation can never drift from the running thresholds. This is meant
+// for the public "math behind the gate" explainer. It conveys the INTENT and
+// the exact decision boundaries (which are not secret — a verdict you can't
+// reason about can't be trusted) while deliberately WITHHOLDING the proprietary
+// internals (prompt templates, calibration coefficients, retrieval tuning).
+export interface GateMathStage {
+  /** Stable identifier. */
+  id: string;
+  /** Short stage title. */
+  title: string;
+  /** What this stage does and the trust property it provides. */
+  intent: string;
+  /** The concrete rule, with the exact numbers the engine enforces. */
+  rule: string;
+}
+
+export interface GateMathSummary {
+  engineVersion: string;
+  thresholds: { abstainBelow: number; caveatBelow: number };
+  caps: { onAgentFail: number; onBadLaw: number };
+  replayTolerance: number;
+  requiredAgents: readonly string[];
+  /** Ordered description of each guard the answer passes through. */
+  stages: GateMathStage[];
+  /** What we deliberately do not expose, each with the reason. */
+  withheld: { item: string; why: string }[];
+  /** One-line plain-language threshold contract (reused from above). */
+  thresholdContract: string;
+}
+
+export function gateMathSummary(): GateMathSummary {
+  const { ABSTAIN_BELOW, CAVEAT_BELOW } = VERDICT_THRESHOLDS;
+  const { ON_AGENT_FAIL, ON_BAD_LAW } = CONFIDENCE_CAPS;
+  return {
+    engineVersion: ENGINE_VERSION,
+    thresholds: { abstainBelow: ABSTAIN_BELOW, caveatBelow: CAVEAT_BELOW },
+    caps: { onAgentFail: ON_AGENT_FAIL, onBadLaw: ON_BAD_LAW },
+    replayTolerance: CONFIDENCE_REPLAY_TOLERANCE,
+    requiredAgents: REQUIRED_AGENT_IDS,
+    stages: [
+      {
+        id: "quorum",
+        title: "Agent quorum",
+        intent:
+          "No answer is scored until all four independent agents have reported. A partial audit is never presented as verified — missing scrutiny is treated as scrutiny that failed.",
+        rule: `All ${REQUIRED_AGENT_IDS.length} agents (${REQUIRED_AGENT_IDS.join(", ")}) must return a report before a verdict is computed.`,
+      },
+      {
+        id: "caps",
+        title: "Deterministic confidence caps",
+        intent:
+          "The model's self-reported confidence is never taken at face value when a defect was caught. A caught defect means the draft was wrong — that is the system working, not grounds to claim certainty.",
+        rule: `On any agent "fail", live confidence is capped at ${ON_AGENT_FAIL}%. If a cited authority is no longer good law, it is capped at ${ON_BAD_LAW}%. Caps apply before calibration.`,
+      },
+      {
+        id: "calibration",
+        title: "Confidence calibration",
+        intent:
+          "A self-report is not a probability. Confidence is mapped through a calibrator fitted on a labeled eval set, so the number means \"estimated probability the verdict is correct.\" When no trustworthy fit exists we do not fake precision — we pass the raw number through and label it uncalibrated.",
+        rule: "Platt scaling fitted offline against the golden eval set (outcome = did the verdict match expected). Applied only when the fit clears a minimum-sample heuristic; otherwise reported as uncalibrated.",
+      },
+      {
+        id: "verdict",
+        title: "Verdict thresholds",
+        intent:
+          "The verification layer — not the model — has the final say. Abstention is driven by genuine low confidence in the corrected answer, not by the mere presence of a caught defect.",
+        rule: `< ${ABSTAIN_BELOW}% → abstained. ${ABSTAIN_BELOW}–${CAVEAT_BELOW - 1}% → caveated. ≥ ${CAVEAT_BELOW}% → verified, unless any agent is non-passing or a cited authority is no longer good law (then caveated).`,
+      },
+      {
+        id: "stability",
+        title: "Replay stability",
+        intent:
+          "A stochastic model is held to a measurable bar. Every run is re-runnable under its pinned config; we don't demand bit-identical output, we demand the meaningful signals hold.",
+        rule: `A replay is "stable" when the verdict matches, the grounded-authority SET matches, confidence drifts ≤ ${CONFIDENCE_REPLAY_TOLERANCE}%, and engine/model/prompt versions match.`,
+      },
+    ],
+    withheld: [
+      {
+        item: "Prompt templates",
+        why: "The drafting and agent prompts are the engineered core; we version them (and detect version drift on replay) but do not publish their text.",
+      },
+      {
+        item: "Calibration coefficients",
+        why: "The fitted Platt parameters are derived from our private eval set; we publish what the calibration MEANS and when it applies, not the fitted numbers.",
+      },
+      {
+        item: "Retrieval tuning",
+        why: "Chunking bounds, ranking, and jurisdiction-boost weights are surfaced as behavior (recall-first OR retrieval, soft jurisdiction boost) without the exact constants.",
+      },
+    ],
+    thresholdContract: thresholdContractText(),
+  };
+}

@@ -290,6 +290,34 @@ describe.skipIf(!HAS_DB)("legal-verify route layer (HTTP)", () => {
     });
   });
 
+  it("GET /contract returns the gate-math contract (no auth required)", async () => {
+    await withServer(async (base) => {
+      const res = await fetch(`${base}/api/legal-verify/contract`);
+      expect(res.status).toBe(200);
+      const body = await readJson(res);
+      expect(typeof body.thresholdContractText).toBe("string");
+      expect(body.thresholdContractText.length).toBeGreaterThan(0);
+      const s = body.summary;
+      expect(typeof s.engineVersion).toBe("string");
+      expect(typeof s.thresholds.abstainBelow).toBe("number");
+      expect(typeof s.thresholds.caveatBelow).toBe("number");
+      expect(typeof s.caps.onAgentFail).toBe("number");
+      expect(typeof s.replayTolerance).toBe("number");
+      expect(Array.isArray(s.requiredAgents)).toBe(true);
+      expect(s.requiredAgents.length).toBe(4);
+      expect(Array.isArray(s.stages)).toBe(true);
+      expect(s.stages.length).toBeGreaterThan(0);
+      for (const stage of s.stages) {
+        expect(typeof stage.id).toBe("string");
+        expect(typeof stage.title).toBe("string");
+        expect(typeof stage.intent).toBe("string");
+        expect(typeof stage.rule).toBe("string");
+      }
+      expect(Array.isArray(s.withheld)).toBe(true);
+      expect(s.withheld.length).toBeGreaterThan(0);
+    });
+  });
+
   it("POST /legal-verify rejects a too-short question with 400", async () => {
     await withServer(async (base) => {
       const res = await fetch(`${base}/api/legal-verify`, {

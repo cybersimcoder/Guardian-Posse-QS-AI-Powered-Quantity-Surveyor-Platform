@@ -8,12 +8,14 @@
 // the same proven pattern used by the rp_* corpus. No new infra; a pgvector
 // semantic layer can slot in later behind the same retrieveCorpus() surface.
 
+import { createHash } from "node:crypto";
 import { db, pool } from "@workspace/db";
 import {
   legalCorpusDocsTable,
   legalCorpusSectionsTable,
 } from "@workspace/db/schema";
 import { eq, sql, desc } from "drizzle-orm";
+import { BAD_LAW } from "./legalVerifyContract.js";
 
 export type GoodLawStatus = "good" | "questioned" | "bad";
 
@@ -69,6 +71,10 @@ export interface Chunk {
   sectionRef: string;
   heading: string | null;
   body: string;
+  /** True when this chunk began on a detected §/Article/¶ section marker (vs a
+   *  size- or paragraph-based fallback break). Feeds the structure-coverage
+   *  ingestion-quality signal. */
+  markerHit: boolean;
 }
 
 export function chunkText(raw: string): Chunk[] {
@@ -83,6 +89,7 @@ export function chunkText(raw: string): Chunk[] {
   let buf: string[] = [];
   let bufLen = 0;
   let currentRef: string | null = null;
+  let bufMarkerHit = false;
 
   const flush = () => {
     if (buf.length === 0) return;
@@ -92,10 +99,12 @@ export function chunkText(raw: string): Chunk[] {
         sectionRef: currentRef ?? String(chunks.length + 1),
         heading: deriveHeading(body),
         body,
+        markerHit: bufMarkerHit,
       });
     }
     buf = [];
     bufLen = 0;
+    bufMarkerHit = false;
   };
 
   for (const para of paras) {
@@ -105,7 +114,12 @@ export function chunkText(raw: string): Chunk[] {
     if (startsNewSection || bufLen + para.length > MAX_CHARS) {
       flush();
     }
-    if (markerMatch) currentRef = markerMatch[1].trim().slice(0, 60);
+    if (markerMatch) {
+      currentRef = markerMatch[1].trim().slice(0, 60);
+      // Record the marker only when it opens a fresh chunk, so coverage counts
+      // chunks that START on real structure (not ones that merely contain it).
+      if (buf.length === 0) bufMarkerHit = true;
+    }
 
     // A single paragraph longer than MAX_CHARS gets hard-split.
     if (para.length > MAX_CHARS) {
@@ -130,11 +144,154 @@ function deriveHeading(body: string): string | null {
   return null;
 }
 
+// ── Integrity + quality signals ───────────────────────────────────────────────
+// Every ingested authority gets an auditable receipt: a content hash (so the
+// exact text is fingerprinted and re-uploads are detectable), a count of
+// detected legal citations, a structure-coverage measure, and a 0–100 quality
+// score with named, defensible sub-scores. These are INGESTION-quality signals
+// (did the text chunk cleanly and will it retrieve?), not judgments about the
+// legal merit of the content.
+
+// Normalize whitespace before hashing so trivial reformatting (CRLF, nbsp,
+// runs of spaces/blank lines) does not change the fingerprint of identical text.
+function normalizeForHash(body: string): string {
+  return body
+    .replace(/\r\n/g, "\n")
+    .replace(/\u00a0/g, " ")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+export function contentHash(body: string): string {
+  return createHash("sha256").update(normalizeForHash(body), "utf8").digest("hex");
+}
+
+// Common US legal citation shapes. Patterns run in priority order and matched
+// spans are blanked out before the next pattern, so a bare "§ 1030" inside
+// "18 U.S.C. § 1030" is not double-counted. This is a STRUCTURAL signal (did the
+// parser find real authority references?), never a correctness claim.
+const CITATION_PATTERNS: RegExp[] = [
+  /\b\d{1,4}\s+U\.?\s?S\.?\s+\d{1,4}\b/g, // 514 U.S. 211
+  /\b\d{1,4}\s+S\.?\s?Ct\.?\s+\d{1,4}\b/g, // 115 S. Ct. 1232
+  /\b\d{1,4}\s+F\.\s?(?:2d|3d|4th|App'?x|Supp\.?(?:\s?(?:2d|3d))?)\s+\d{1,4}\b/g, // F.3d, F. Supp. 2d
+  /\b\d{1,3}\s+U\.?\s?S\.?\s?C\.?\s+§*\s?\d+[\w().-]*\b/g, // 18 U.S.C. § 1030
+  /\b\d{1,3}\s+C\.?\s?F\.?\s?R\.?\s+§*\s?\d+[\w().-]*\b/g, // 29 C.F.R. § 825
+  /§+\s?\d+[\w().-]*/g, // § 16600(a)
+];
+
+export function detectCitations(text: string): string[] {
+  let work = text;
+  const found: string[] = [];
+  for (const re of CITATION_PATTERNS) {
+    work = work.replace(re, (m) => {
+      found.push(m.replace(/\s+/g, " ").trim());
+      return " ".repeat(m.length); // blank the span so later patterns can't re-match it
+    });
+  }
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const c of found) {
+    const key = c.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(c);
+    }
+  }
+  return out;
+}
+
+const HEALTHY_MIN_CHARS = 200;
+
+function indexableTermCount(body: string): number {
+  const terms = body
+    .toLowerCase()
+    .replace(/[^\w\s-]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 3 && !STOPWORDS.has(w));
+  return new Set(terms).size;
+}
+
+export interface QualitySignals {
+  /** 0–100 composite of the meaningful sub-scores for this document. */
+  qualityScore: number;
+  /** % of chunks that START on a detected section marker (informational for
+   *  single-chunk docs; weighted into the composite only when ≥2 chunks). */
+  structureCoverage: number;
+  /** % of chunks within a healthy size band (last chunk may be a short remainder). */
+  chunkSizeHealth: number;
+  /** % of chunks with ≥3 distinct indexable terms (ties to full-text retrieval). */
+  retrievability: number;
+  /** Distinct legal citations detected in the body. */
+  citationCount: number;
+  /** True when bad-law treatment language is present — a FLAG for human review,
+   *  never an automatic goodLawStatus change. */
+  treatmentFlag: boolean;
+  /** Distinct matched treatment terms, for the reviewer. */
+  treatmentTerms: string[];
+}
+
+export function computeQualitySignals(body: string, chunks: Chunk[]): QualitySignals {
+  const n = chunks.length;
+  const clamp = (num: number) => Math.max(0, Math.min(100, Math.round(num)));
+
+  const markerHits = chunks.filter((c) => c.markerHit).length;
+  const structureCoverage = n === 0 ? 0 : clamp((markerHits / n) * 100);
+
+  const healthy = chunks.filter((c, i) => {
+    const len = c.body.length;
+    if (len > MAX_CHARS) return false;
+    if (i === n - 1) return true; // the final chunk may legitimately be a short remainder
+    return len >= HEALTHY_MIN_CHARS;
+  }).length;
+  const chunkSizeHealth = n === 0 ? 0 : clamp((healthy / n) * 100);
+
+  const retrievable = chunks.filter((c) => indexableTermCount(c.body) >= 3).length;
+  const retrievability = n === 0 ? 0 : clamp((retrievable / n) * 100);
+
+  // Composite: retrievability weighted highest (it directly predicts whether
+  // this content can be found at query time). Structure coverage only counts
+  // when the doc is long enough to HAVE internal structure (≥2 chunks).
+  const components: { score: number; weight: number }[] = [
+    { score: retrievability, weight: 2 },
+    { score: chunkSizeHealth, weight: 1 },
+  ];
+  if (n >= 2) components.push({ score: structureCoverage, weight: 1 });
+  const totalWeight = components.reduce((s, c) => s + c.weight, 0);
+  const qualityScore = clamp(
+    components.reduce((s, c) => s + c.score * c.weight, 0) / totalWeight,
+  );
+
+  const treatmentTerms = [
+    ...new Set((body.match(new RegExp(BAD_LAW.source, "gi")) ?? []).map((t) => t.toLowerCase().trim())),
+  ];
+
+  return {
+    qualityScore,
+    structureCoverage,
+    chunkSizeHealth,
+    retrievability,
+    citationCount: detectCitations(body).length,
+    treatmentFlag: treatmentTerms.length > 0,
+    treatmentTerms,
+  };
+}
+
+export interface IngestionReceipt {
+  id: number;
+  slug: string;
+  sections: number;
+  charCount: number;
+  /** sha256 of the normalized body. */
+  contentHash: string;
+  signals: QualitySignals;
+}
+
 // ── Ingestion ─────────────────────────────────────────────────────────────────
 // Upsert by slug: re-uploading the same authority replaces its sections so
 // edits are idempotent. Runs in a transaction so a doc is never left
 // half-chunked.
-export async function ingestDocument(input: IngestInput): Promise<{ id: number; slug: string; sections: number }> {
+export async function ingestDocument(input: IngestInput): Promise<IngestionReceipt> {
   const title = input.title.trim();
   const body = input.body.trim();
   if (!title) throw new Error("title_required");
@@ -143,6 +300,9 @@ export async function ingestDocument(input: IngestInput): Promise<{ id: number; 
   const slug = (input.slug?.trim() || slugify(title)).slice(0, 80);
   const chunks = chunkText(body);
   if (chunks.length === 0) throw new Error("no_content_after_chunking");
+
+  const signals = computeQualitySignals(body, chunks);
+  const hash = contentHash(body);
 
   const docValues = {
     slug,
@@ -156,6 +316,10 @@ export async function ingestDocument(input: IngestInput): Promise<{ id: number; 
     sourceUrl: input.sourceUrl?.trim() || null,
     sourceFilename: input.sourceFilename?.trim() || null,
     charCount: body.length,
+    contentHash: hash,
+    citationCount: signals.citationCount,
+    structureCoverage: signals.structureCoverage,
+    qualityScore: signals.qualityScore,
     uploadedBy: input.uploadedBy || null,
   };
 
@@ -189,7 +353,14 @@ export async function ingestDocument(input: IngestInput): Promise<{ id: number; 
       })),
     );
 
-    return { id: docId, slug, sections: chunks.length };
+    return {
+      id: docId,
+      slug,
+      sections: chunks.length,
+      charCount: body.length,
+      contentHash: hash,
+      signals,
+    };
   });
 }
 
@@ -208,6 +379,10 @@ export async function listDocuments() {
       goodLawStatus: legalCorpusDocsTable.goodLawStatus,
       sourceUrl: legalCorpusDocsTable.sourceUrl,
       charCount: legalCorpusDocsTable.charCount,
+      contentHash: legalCorpusDocsTable.contentHash,
+      citationCount: legalCorpusDocsTable.citationCount,
+      structureCoverage: legalCorpusDocsTable.structureCoverage,
+      qualityScore: legalCorpusDocsTable.qualityScore,
       createdAt: legalCorpusDocsTable.createdAt,
     })
     .from(legalCorpusDocsTable)

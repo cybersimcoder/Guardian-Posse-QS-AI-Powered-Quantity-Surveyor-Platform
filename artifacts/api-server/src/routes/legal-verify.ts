@@ -40,6 +40,7 @@ import {
 import {
   finalize,
   thresholdContractText,
+  gateMathSummary,
   computeReplayDiff,
   explainReplayDiff,
   ENGINE_VERSION,
@@ -425,6 +426,16 @@ function pickCurated(question: string) {
 // Seed example questions for the workspace UI (no auth needed to list).
 router.get("/legal-verify/scenarios", (_req, res) => {
   res.json({ scenarios: SEED_QUESTIONS });
+});
+
+// Public gate-math contract (no auth) — the single source of truth for the
+// "math behind the gate" explainer. Built from the same constants the engine
+// enforces, so the docs can never drift from the running thresholds.
+router.get("/legal-verify/contract", (_req, res) => {
+  res.json({
+    summary: gateMathSummary(),
+    thresholdContractText: thresholdContractText(),
+  });
 });
 
 router.post("/legal-verify", requireClerkAuth, async (req, res) => {

@@ -8,6 +8,8 @@ import {
   isReplayStable,
   explainReplayDiff,
   confidenceLabel,
+  gateMathSummary,
+  thresholdContractText,
   VERDICT_THRESHOLDS,
   CONFIDENCE_CAPS,
   CONFIDENCE_REPLAY_TOLERANCE,
@@ -15,6 +17,7 @@ import {
   MODEL_ID,
   DRAFT_PROMPT_VERSION,
   VERIFY_PROMPT_VERSION,
+  REQUIRED_AGENT_IDS,
   type AgentReport,
   type AgentStatus,
   type Citation,
@@ -477,5 +480,54 @@ describe("explainReplayDiff", () => {
     );
     const ex = explainReplayDiff(diff);
     expect(ex.primaryReason).toBe("verdict changed");
+  });
+});
+
+// ── gateMathSummary ──────────────────────────────────────────────────────────
+describe("gateMathSummary", () => {
+  const summary = gateMathSummary();
+
+  it("ties thresholds, caps, tolerance, and version to the engine constants", () => {
+    expect(summary.engineVersion).toBe(ENGINE_VERSION);
+    expect(summary.thresholds.abstainBelow).toBe(VERDICT_THRESHOLDS.ABSTAIN_BELOW);
+    expect(summary.thresholds.caveatBelow).toBe(VERDICT_THRESHOLDS.CAVEAT_BELOW);
+    expect(summary.caps.onAgentFail).toBe(CONFIDENCE_CAPS.ON_AGENT_FAIL);
+    expect(summary.caps.onBadLaw).toBe(CONFIDENCE_CAPS.ON_BAD_LAW);
+    expect(summary.replayTolerance).toBe(CONFIDENCE_REPLAY_TOLERANCE);
+    expect(summary.requiredAgents).toEqual(REQUIRED_AGENT_IDS);
+  });
+
+  it("exposes the five gate stages in order with non-empty intent and rule", () => {
+    expect(summary.stages.map((s) => s.id)).toEqual([
+      "quorum",
+      "caps",
+      "calibration",
+      "verdict",
+      "stability",
+    ]);
+    for (const stage of summary.stages) {
+      expect(stage.title.length).toBeGreaterThan(0);
+      expect(stage.intent.length).toBeGreaterThan(0);
+      expect(stage.rule.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("documents what is deliberately withheld, each with a reason", () => {
+    const items = summary.withheld.map((w) => w.item.toLowerCase()).join(" ");
+    expect(items).toContain("prompt");
+    expect(items).toContain("calibration");
+    expect(items).toContain("retrieval");
+    for (const w of summary.withheld) expect(w.why.length).toBeGreaterThan(0);
+  });
+
+  it("reuses the one-line threshold contract", () => {
+    expect(summary.thresholdContract).toBe(thresholdContractText());
+  });
+
+  it("does not leak the actual numeric thresholds being self-contradictory", () => {
+    // The verdict stage rule must mention both decision boundaries verbatim.
+    const verdict = summary.stages.find((s) => s.id === "verdict")!;
+    expect(verdict.rule).toContain(String(VERDICT_THRESHOLDS.ABSTAIN_BELOW));
+    expect(verdict.rule).toContain(String(VERDICT_THRESHOLDS.CAVEAT_BELOW));
   });
 });

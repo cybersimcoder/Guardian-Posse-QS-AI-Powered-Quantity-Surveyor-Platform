@@ -151,8 +151,34 @@ export interface CorpusDoc {
   goodLawStatus: string;
   sourceUrl: string | null;
   charCount: number | null;
+  // Ingestion receipt signals (auditable integrity + quality).
+  contentHash: string | null;
+  citationCount: number | null;
+  structureCoverage: number | null;
+  qualityScore: number | null;
   createdAt: string;
   sectionCount: number;
+}
+
+// Per-document quality sub-scores returned by the ingestion receipt.
+export interface QualitySignals {
+  qualityScore: number;
+  structureCoverage: number;
+  chunkSizeHealth: number;
+  retrievability: number;
+  citationCount: number;
+  treatmentFlag: boolean;
+  treatmentTerms: string[];
+}
+
+export interface IngestionReceipt {
+  ok: true;
+  id: number;
+  slug: string;
+  sections: number;
+  charCount: number;
+  contentHash: string;
+  signals: QualitySignals;
 }
 
 export interface CorpusUploadInput {
@@ -189,7 +215,7 @@ export async function listCorpus(): Promise<CorpusDoc[]> {
 
 export async function uploadCorpusDoc(
   input: CorpusUploadInput,
-): Promise<{ ok: true; id: number; slug: string; sections: number }> {
+): Promise<IngestionReceipt> {
   const res = await fetch(`${API_BASE}legal-corpus`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -378,4 +404,37 @@ export async function replayRun(runId: string): Promise<ReplayResult> {
   if (res.status === 404) throw new Error("Run not found.");
   if (!res.ok) throw new Error(await parseError(res, "Replay failed."));
   return res.json();
+}
+
+// ── Gate-math contract (public) ───────────────────────────────────────────────
+// The single source of truth for the "math behind the gate" explainer, served
+// from the backend so the docs can never drift from the running thresholds.
+export interface GateMathStage {
+  id: string;
+  title: string;
+  intent: string;
+  rule: string;
+}
+
+export interface GateMathWithheld {
+  item: string;
+  why: string;
+}
+
+export interface GateMathSummary {
+  engineVersion: string;
+  thresholds: { abstainBelow: number; caveatBelow: number };
+  caps: { onAgentFail: number; onBadLaw: number };
+  replayTolerance: number;
+  requiredAgents: string[];
+  stages: GateMathStage[];
+  withheld: GateMathWithheld[];
+  thresholdContract: string;
+}
+
+export async function fetchGateContract(): Promise<GateMathSummary> {
+  const res = await fetch(`${API_BASE}legal-verify/contract`, { credentials: "include" });
+  if (!res.ok) throw new Error(await parseError(res, "Failed to load the gate contract."));
+  const data = await res.json();
+  return data.summary as GateMathSummary;
 }

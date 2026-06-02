@@ -1,1 +1,2 @@
 - [Reproducibility input-hash identity](legal-verify-input-hash.md) — replay-identity hashes must be pinned to a run's STORED effective config, never module defaults.
+- [Screenshot proxy vs /api-server rewrite](screenshot-proxy-api-base.md) — frontend API calls 502 under app_preview screenshot (localhost:80) but work for real users; never change API_BASE to fix it.

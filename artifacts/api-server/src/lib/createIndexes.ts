@@ -350,6 +350,10 @@ const TABLES: { name: string; ddl: string }[] = [
       source_url      TEXT,
       source_filename TEXT,
       char_count      INTEGER,
+      content_hash       TEXT,
+      citation_count     INTEGER DEFAULT 0,
+      structure_coverage INTEGER DEFAULT 0,
+      quality_score      INTEGER DEFAULT 0,
       uploaded_by     TEXT,
       created_at      TIMESTAMP NOT NULL DEFAULT NOW()
     )`,
@@ -482,6 +486,11 @@ const INDEXES: { name: string; ddl: string }[] = [
   { name: "legal_corpus_docs_slug_unique",      ddl: "CREATE UNIQUE INDEX IF NOT EXISTS legal_corpus_docs_slug_unique      ON legal_corpus_docs (slug)" },
   { name: "legal_corpus_sections_doc_order_idx",ddl: "CREATE INDEX IF NOT EXISTS legal_corpus_sections_doc_order_idx       ON legal_corpus_sections (doc_id, order_idx)" },
   { name: "legal_corpus_sections_body_tsv_gin", ddl: "CREATE INDEX IF NOT EXISTS legal_corpus_sections_body_tsv_gin        ON legal_corpus_sections USING GIN (to_tsvector('english', body))" },
+  // Ingestion-receipt columns (added without a formal migration; idempotent).
+  { name: "legal_corpus_docs_content_hash_col",       ddl: "ALTER TABLE legal_corpus_docs ADD COLUMN IF NOT EXISTS content_hash TEXT" },
+  { name: "legal_corpus_docs_citation_count_col",     ddl: "ALTER TABLE legal_corpus_docs ADD COLUMN IF NOT EXISTS citation_count INTEGER DEFAULT 0" },
+  { name: "legal_corpus_docs_structure_coverage_col", ddl: "ALTER TABLE legal_corpus_docs ADD COLUMN IF NOT EXISTS structure_coverage INTEGER DEFAULT 0" },
+  { name: "legal_corpus_docs_quality_score_col",      ddl: "ALTER TABLE legal_corpus_docs ADD COLUMN IF NOT EXISTS quality_score INTEGER DEFAULT 0" },
   // Verify run ledger: opaque run_id is the replay + audit key (unique), and
   // created_at DESC backs the admin run-list view.
   { name: "legal_verify_runs_grounded_citations_col", ddl: "ALTER TABLE legal_verify_runs ADD COLUMN IF NOT EXISTS grounded_citations JSONB" },
