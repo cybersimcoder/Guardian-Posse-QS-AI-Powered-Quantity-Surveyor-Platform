@@ -5,8 +5,8 @@ import { Radio, Cpu, ShieldCheck, ScrollText, ClipboardCheck, Boxes, Bot, ArrowU
 const PILLARS = [
   {
     name: 'Energration',
-    role: 'Software · Eudoris · delivery',
-    body: 'Owns the customer relationship and runs Eudoris — Energration’s software and a key driver of how the technology integrates into the field and ties to the team. Our primary customer-facing layer.',
+    role: 'Software · Eudorus · delivery',
+    body: 'Owns the customer relationship and runs Eudorus — Energration’s software and a key driver of how the technology integrates into the field and ties to the team. Our primary customer-facing layer.',
     icon: Radio,
     href: 'https://energration.com',
     hrefLabel: 'energration.com',
@@ -68,7 +68,7 @@ export function Ecosystem() {
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
             Team, software, and technology fused into one data plane:{' '}
             <strong className="text-foreground">Guardian Posse&trade;</strong> brings the team,{' '}
-            <strong className="text-foreground">Energration</strong> brings Eudoris and the field, and{' '}
+            <strong className="text-foreground">Energration</strong> brings Eudorus and the field, and{' '}
             <strong className="text-foreground">AtomBeam</strong> brings the compaction technology. The combination
             is the bridge — and the bridge is the innovation.
           </p>
