@@ -105,12 +105,27 @@ export default function Verigate() {
     };
   }
 
+  // Fire-and-forget: every produced receipt is relayed to the durable ledger on
+  // the core (kojie.works api-server), which in turn pushes it to Guardian Posse.
+  // Best-effort — a failed relay never blocks or breaks the edge demo.
+  function relayReceipt(receipt: AttestationReceipt) {
+    fetch(`${API_BASE}verigate/receipts`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ receipt }),
+    }).catch(() => {});
+  }
+
   function runAll() {
-    setRows(SCENARIOS.map(build));
+    const next = SCENARIOS.map(build);
+    setRows(next);
+    next.forEach((r) => relayReceipt(r.receipt));
   }
 
   function runOne(scenario: ScenarioKind) {
-    setRows((prev) => [build(scenario), ...prev].slice(0, 12));
+    const row = build(scenario);
+    setRows((prev) => [row, ...prev].slice(0, 12));
+    relayReceipt(row.receipt);
   }
 
   async function deepCheck(idx: number) {

@@ -30,6 +30,10 @@ interface RelayState {
   lastCheckin: Date | null;
   activeJobs:  number;
   errors:      number;
+  evidencePushed:     number;
+  evidenceFailed:     number;
+  lastEvidenceAt:     Date | null;
+  lastEvidenceDigest: string | null;
 }
 
 export const relayState: RelayState = {
@@ -40,6 +44,10 @@ export const relayState: RelayState = {
   lastCheckin: null,
   activeJobs:  0,
   errors:      0,
+  evidencePushed:     0,
+  evidenceFailed:     0,
+  lastEvidenceAt:     null,
+  lastEvidenceDigest: null,
 };
 
 // ── Relay registration ────────────────────────────────────────────────────────
@@ -84,7 +92,11 @@ async function register(): Promise<void> {
       const data = await res.json() as { relay_id?: string; api_key?: string };
       relayState.relayId     = data.relay_id  ?? null;
       relayState.relayApiKey = data.api_key   ?? null;
-      relayState.registered  = true;
+      // "registered" must imply we actually hold a usable session — both an id
+      // AND a key. A 200 with a missing credential is NOT a live session, and
+      // reporting it as registered would let /relay-status falsely claim "live"
+      // while the evidence path stays local-only.
+      relayState.registered  = !!(data.relay_id && data.api_key);
       relayState.online      = true;
       console.log(`[Relay] Registered with Guardian Posse. relay_id=${relayState.relayId}`);
     } else {
@@ -332,6 +344,98 @@ async function submitResult(
     }
   } catch (err: any) {
     console.warn(`[Relay] Result submission failed for ${dispatchId}:`, err?.message ?? err);
+  }
+}
+
+// ── Outbound: push a VeriGate attestation receipt to Guardian Posse ──────────
+// PROPOSED contract (pending GP confirmation of the ingest endpoint):
+//   POST {GP_BASE}/local-agent/api/relay/evidence
+//   auth: X-Relay-ID / X-Relay-Key from the registered relay session.
+//
+// No-op until configured: if the relay has not registered with GP (which only
+// happens when CROSS_PLATFORM_SSO_SECRET is set AND GP's Fleet API answers),
+// this returns { status: "local-only" } and pushes nothing. Never throws.
+const EVIDENCE_PATH = "/local-agent/api/relay/evidence";
+
+export interface RelayReceipt {
+  receiptId:       string;
+  contractVersion: string;
+  inputHash:       string;
+  codebookVersion: string;
+  verdict:         string;
+  confidence:      number;
+  checksRun:       Array<{ checkId: string; passed: boolean; severity: string; margin?: number }>;
+  latencyMicros:   number;
+  issuedAt:        string;
+  digest:          string;
+}
+
+export type EvidenceStatus = "local-only" | "relayed" | "failed";
+
+export async function submitEvidence(
+  receipt: RelayReceipt,
+): Promise<{ relayed: boolean; status: EvidenceStatus; ack?: unknown }> {
+  // Dormant until a live GP session exists — the documented graceful fallback.
+  if (!relayState.registered || !relayState.relayId || !relayState.relayApiKey) {
+    return { relayed: false, status: "local-only" };
+  }
+
+  // Hostname allowlist — refuse to POST anywhere but Guardian Posse.
+  let url: URL;
+  try {
+    url = new URL(GP_BASE + EVIDENCE_PATH);
+  } catch {
+    relayState.evidenceFailed++;
+    return { relayed: false, status: "failed" };
+  }
+  if (url.hostname.toLowerCase() !== "gpcybersecurity.com") {
+    relayState.evidenceFailed++;
+    return { relayed: false, status: "failed" };
+  }
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Relay-ID":   relayState.relayId,
+        "X-Relay-Key":  relayState.relayApiKey,
+      },
+      body: JSON.stringify({
+        kind:     "verigate_attestation",
+        relay_id: relayState.relayId,
+        receipt: {
+          receipt_id:       receipt.receiptId,
+          contract_version: receipt.contractVersion,
+          input_hash:       receipt.inputHash,
+          codebook_version: receipt.codebookVersion,
+          verdict:          receipt.verdict,
+          confidence:       receipt.confidence,
+          checks_run:       receipt.checksRun,
+          latency_micros:   receipt.latencyMicros,
+          issued_at:        receipt.issuedAt,
+          digest:           receipt.digest,
+        },
+      }),
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+
+    if (!res.ok) {
+      relayState.evidenceFailed++;
+      return { relayed: false, status: "failed" };
+    }
+
+    const ack = await res.json().catch(() => ({}));
+    relayState.evidencePushed++;
+    relayState.lastEvidenceAt     = new Date();
+    relayState.lastEvidenceDigest = receipt.digest;
+    return { relayed: true, status: "relayed", ack };
+  } catch (err: any) {
+    relayState.evidenceFailed++;
+    if (relayState.evidenceFailed % 10 === 1) {
+      console.warn("[Relay] Evidence push unreachable:", err?.message ?? err);
+    }
+    return { relayed: false, status: "failed" };
   }
 }
 

@@ -444,7 +444,7 @@ export default function CmmcReadiness() {
               Closing the gap — partner platform
             </span>
             <span className="inline-flex items-center border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-emerald-200">
-              Partner-stated · relay available
+              Partner-stated · relay wired (dormant)
             </span>
           </div>
           <div className="px-5 md:px-8 py-6">
@@ -464,11 +464,13 @@ export default function CmmcReadiness() {
                 gpcybersecurity.com
               </a>
               , which already names <strong>kojie.works</strong> as a
-              cross-platform partner for the nuclear vertical. This codebase has{" "}
-              <strong>relay capability</strong> to that platform — a pathway to
-              carry VeriGate evidence into a dedicated compliance surface; it is{" "}
-              <strong>not</strong> a live, wired integration in this repository
-              today.
+              cross-platform partner for the nuclear vertical. This codebase now{" "}
+              <strong>implements that relay</strong>: every VeriGate attestation
+              receipt is written to a durable ledger here, and a push path carries
+              it to that platform&rsquo;s compliance surface. The push runs in{" "}
+              <strong>no-op / local-only mode</strong> &mdash; it is{" "}
+              <strong>wired but dormant</strong>, exchanging no live evidence until
+              Guardian Posse&rsquo;s ingest endpoint is configured and confirmed.
             </p>
 
             <div className="mt-5 text-[10px] font-mono uppercase tracking-widest text-emerald-300/70 mb-2">
