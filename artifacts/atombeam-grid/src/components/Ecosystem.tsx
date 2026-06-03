@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Link } from 'wouter';
-import { Radio, Cpu, ShieldCheck, ScrollText, ClipboardCheck, Boxes, Bot, ArrowUpRight, Scale } from 'lucide-react';
+import { Radio, Cpu, ShieldCheck, ScrollText, ClipboardCheck, Boxes, Bot, ArrowUpRight, Scale, HeartHandshake } from 'lucide-react';
 
 const PILLARS = [
   {
@@ -138,6 +138,24 @@ export function Ecosystem() {
                 <div className="font-bold text-foreground">Guardian Posse&trade; — the relay</div>
                 <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">A team of 12 agents · trademarked</div>
               </div>
+            </div>
+
+            {/* The why behind the consensus — Family */}
+            <div className="border-l-2 border-primary/60 pl-5 md:pl-6 mb-8">
+              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-primary mb-3">
+                <HeartHandshake className="w-4 h-4" />
+                Why we build this way · Family
+              </div>
+              <p className="text-foreground/90 leading-relaxed max-w-3xl text-lg md:text-xl">
+                Guardian Posse&trade; was founded on one rule: <strong className="text-foreground">never act alone.</strong>{' '}
+                Every agent has someone watching behind it and beside it — so no single point can be fooled, turned, or
+                coerced.
+              </p>
+              <p className="text-muted-foreground leading-relaxed max-w-3xl mt-3">
+                Multi-agent consensus is that principle written in code. An adversary can&rsquo;t compromise a team that
+                checks itself — which is exactly why VeriGate, the relay, and the legal gate all re-derive before they
+                trust. The verification is the technology; <span className="text-foreground">Family is the reason.</span>
+              </p>
             </div>
 
             <p className="text-muted-foreground leading-relaxed max-w-3xl mb-8">
