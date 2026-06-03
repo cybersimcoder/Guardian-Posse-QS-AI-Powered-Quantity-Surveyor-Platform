@@ -22,7 +22,7 @@ const PILLARS = [
   {
     name: 'Guardian Posse\u2122',
     role: 'The team · relay · ecosystem',
-    body: 'A team of 12 agents that runs the relay — cybersecurity audit trails and automated compliance — and serves as the tokenizer and prime ecosystem platform across the portfolio.',
+    body: 'Branded the \u201Cteam of 12 agents,\u201D the relay keeps the portfolio\u2019s cybersecurity audit trails and automated compliance, and serves as the tokenizer and prime ecosystem platform across it.',
     icon: ShieldCheck,
     href: 'https://kojie.works',
     hrefLabel: 'kojie.works',
@@ -136,7 +136,7 @@ export function Ecosystem() {
               </div>
               <div>
                 <div className="font-bold text-foreground">Guardian Posse&trade; — the relay</div>
-                <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">A team of 12 agents · trademarked</div>
+                <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">&ldquo;Team of 12&rdquo; relay&trade; · audit &amp; compliance</div>
               </div>
             </div>
 
