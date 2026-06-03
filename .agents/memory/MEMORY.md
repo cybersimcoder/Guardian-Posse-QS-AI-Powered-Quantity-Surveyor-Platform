@@ -1,4 +1,5 @@
 - [Reproducibility input-hash identity](legal-verify-input-hash.md) — replay-identity hashes must be pinned to a run's STORED effective config, never module defaults.
 - [Screenshot proxy vs /api-server rewrite](screenshot-proxy-api-base.md) — frontend API calls 502 under app_preview screenshot (localhost:80) but work for real users; never change API_BASE to fix it.
 - [Cross-artifact linking](cross-artifact-linking.md) — link sibling artifacts with root-relative plain <a> (not wouter Link, which prepends the base path); also min-h-screen hero screenshot trap.
+- [CORS prod sibling domains](cors-prod-sibling-domains.md) — api-server ALLOWED_ORIGINS must list every live deployment domain or same-origin fetches 500; canonical redirect loses the race.
 - [Verification-claims honesty](verification-claims-honesty.md) — only VeriGate + legal gate truly re-derive; the Guardian Posse relay/"12 agents" is narrative — never claim it re-derives.

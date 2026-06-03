@@ -40,6 +40,8 @@ const ALLOWED_ORIGINS = [
   /localhost/,
   /127\.0\.0\.1/,
   /^https?:\/\/(www\.)?kojie\.works$/,
+  /^https?:\/\/(www\.)?kojieai\.com$/,
+  /^https?:\/\/(www\.)?kojak\.works$/,
   /^https?:\/\/(www\.)?guardianposse\.com$/,
   /^https?:\/\/(www\.)?gpcybersecurity\.com$/,
 ];
