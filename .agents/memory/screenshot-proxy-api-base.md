@@ -1,36 +1,48 @@
 ---
-name: Screenshot proxy vs dev-domain /api-server rewrite
-description: Why frontend API calls "fail" under the app_preview screenshot tool but work for real users in this monorepo
+name: Screenshot proxy vs /api-server routing for api-server calls
+description: Why frontend api-server calls "fail" (502) under screenshots and at the dev-domain root, but work in prod and through the vite proxy
 ---
 
-# localhost:80 screenshot proxy does NOT rewrite /api-server → /api
+# /api-server is a vite-dev-proxy prefix, NOT a top-level artifact path
 
 In this pnpm monorepo, web artifacts call the api-server via an `API_BASE` that
-resolves to `/api-server/api/` in dev and `/api/` in prod. This convention is
-identical across every web artifact (atombeam-grid, kojie-talent-scout,
-verified-legal-ai) and is the established, correct pattern.
+resolves to `/api-server/api/` in **dev** and `/api/` in **prod**. This convention
+is identical across every web artifact (kojie-tools, atombeam-grid,
+kojie-talent-scout, verified-legal-ai) and is the established, correct pattern.
 
-**The trap:** the `screenshot` tool (app_preview) captures via `http://localhost:80/...`.
-That localhost:80 workspace proxy routes the api-server at `/api` (per each
-artifact.toml `paths = ["/api"]`) but does NOT implement the `/api-server/` →
-`/api/` rewrite. So:
-- `curl localhost:80/api/legal-verify/...` → 200
-- `curl localhost:80/api-server/api/legal-verify/...` → 502
-- The real dev-domain (mTLS) proxy AND production DO implement the `/api-server/`
-  rewrite, so the same call works for real users.
+The api-server artifact's real `previewPath` is **`/api`** (see
+`artifacts/api-server/.replit-artifact/artifact.toml`, `paths = ["/api", ...]`,
+`localPort = 8080`). There is **no** artifact registered at `/api-server`. The
+`/api-server` prefix only exists as a **vite dev-server proxy rule** inside each
+web artifact's `vite.config.ts` (`"/api-server/api"` → `http://localhost:8080`,
+rewrite strips `/api-server`).
 
-Result: a page that fetches from `API_BASE` shows "Failed to load" / 502 in the
-**screenshot**, even though the backend is healthy (200 on `localhost:8080`) and
-the feature works in a real browser.
+## What actually resolves (verified by curl on the real dev-domain)
+- `localhost:8080/api/rp/docs` → 200 (server healthy; reliable backend check)
+- `https://<dev-domain>/api/rp/docs` → 200 (api-server previewPath `/api`)
+- `https://<dev-domain>/kojie-tools/api-server/api/rp/docs` → 200 (request transits
+  the kojie-tools vite server, whose proxy handles the `/api-server` prefix)
+- `https://<dev-domain>/api-server/api/rp/docs` → **502** (root `/api-server` maps
+  to no artifact; the dev-domain proxy does NOT rewrite it)
 
-**Why:** the screenshot proxy and the dev-domain proxy are different layers with
-different path maps; only the dev-domain/prod layer knows the `/api-server` slug
-prefix.
+The browser builds the URL as `${window.location.origin}/api-server/api/...`, which
+is **root-relative** (origin has no base path). So in the dev workspace preview /
+screenshot it can hit the root `/api-server` → 502. In **prod** the `API_BASE`
+PROD branch uses `/api`, which routes straight to the api-server → 200. So
+production is unaffected; the engine/page deliverables that are client-side work
+regardless of corpus reachability.
 
-**How to apply:** Do NOT "fix" this by changing `API_BASE` — that breaks the real
-dev-domain and prod convention shared by all artifacts. To verify a frontend→api
-feature, trust: (1) backend returns 200 on `localhost:8080/api/...`, (2) the code
-uses the same `API_BASE` as other working calls in that file, (3) tsc + tests
-pass. The screenshot's API failure is an environment artifact, not a bug. The
-shell cannot reach the dev-domain proxy either (mTLS → curl HTTP 000), so
-`localhost:8080` is the reliable backend check.
+**Correction to earlier note:** the shell CAN reach the dev-domain proxy (returns
+real 200/502, not mTLS HTTP 000). And the dev-domain does NOT implement an
+`/api-server`→`/api` rewrite at the root — only the per-artifact vite proxy does,
+and only when the request is nested under that artifact's base path.
+
+## How to apply
+- Do NOT "fix" the 502 by prepending `BASE_URL` or changing `API_BASE`. In prod
+  that yields `/<artifact>/api/...` (e.g. `/kojie-tools/api/...`), which the
+  api-server (previewPath `/api`) does NOT serve → it would break the deployed app.
+- To verify a frontend→api feature: (1) `localhost:8080/api/...` → 200,
+  (2) `https://<dev-domain>/api/...` → 200 (prod path), (3) the code uses the same
+  `API_BASE` as other working calls, (4) tsc + build pass. A 502 banner in the
+  app_preview screenshot or at the dev-domain root `/api-server/...` is a routing
+  artifact, not a backend bug.
