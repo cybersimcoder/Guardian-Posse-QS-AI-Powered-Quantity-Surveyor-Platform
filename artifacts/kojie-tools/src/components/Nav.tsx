@@ -43,6 +43,7 @@ export const CATEGORIES = [
       { label: "Data Normalizer",           path: "/data-normalizer",               desc: "Lab CSV → net dpm/100cm² + DCGL check" },
       { label: "Decon Method Selector",     path: "/decon-method-selector",         desc: "Required DF → recommended technique" },
       { label: "Groundwater Dose Model",   path: "/groundwater-dose-model",        desc: "Soil → leachate → well dose · RESRAD · NUREG-1757" },
+      { label: "Reactor Water-Cleaning Sizer", path: "/reactor-water-sizing",      desc: "How many reactors to clean water → ZLD · seawater/brackish RO · high-salinity hot-brine thermal (MED/MVC) · hot-brine heat credit · kWh/m³ energy balance · micro/SMR/PWR" },
       { label: "Decom Cost Estimate",      path: "/decom-cost-estimate",           desc: "10 CFR 50.75 · NUREG/CR-6174 WBS cost estimator" },
       { label: "50.59 Change Screener",    path: "/cfr-5059-screener",             desc: "10 CFR 50.59 — 8-criterion LAR vs. NLAR evaluation" },
       { label: "NFPA 72 Detector Spacing", path: "/nfpa72-detector-spacing",        desc: "Spot heat & smoke — NFPA 72 Table 17.6.3.5.1 · 10 CFR 50 App. R" },
