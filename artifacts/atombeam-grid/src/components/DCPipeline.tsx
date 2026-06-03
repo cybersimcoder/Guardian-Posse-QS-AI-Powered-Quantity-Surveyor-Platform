@@ -132,7 +132,7 @@ export function DCPipeline() {
               icon={Cpu}
               title="NeurPac Encoder"
               subtitle="Data → codewords"
-              chips={['ML codebook', '~4× typical', 'In-line']}
+              chips={['Codebook', '~4× typical', 'In-line']}
               highlight
             />
           </div>

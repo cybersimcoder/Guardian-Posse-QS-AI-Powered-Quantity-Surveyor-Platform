@@ -12,7 +12,7 @@ const COMPARISON = [
     feature: "Latency on a low-end MCU",
     gzip: { value: "10s of ms", detail: "High CPU cost" },
     zstd: { value: "Variable", detail: "Depends on window" },
-    atombeam: { value: "~1 ms", detail: "Lightweight inference", isBest: true }
+    atombeam: { value: "~1 ms", detail: "Lightweight encode/decode", isBest: true }
   },
   {
     feature: "Stateful between packets",

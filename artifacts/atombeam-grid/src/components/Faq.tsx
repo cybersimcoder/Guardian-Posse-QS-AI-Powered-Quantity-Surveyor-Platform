@@ -12,7 +12,7 @@ const FAQS = [
   },
   {
     q: "What's the CPU/RAM cost on the edge device?",
-    a: "Minimal. Inference takes ~1 ms on a standard Cortex-M-class MCU and requires only kilobytes of RAM. It was explicitly designed for constrained IoT hardware."
+    a: "Minimal. Encode/decode takes ~1 ms on a standard Cortex-M-class MCU and requires only kilobytes of RAM. It was explicitly designed for constrained IoT hardware."
   },
   {
     q: "How is the codebook trained and updated?",

@@ -111,9 +111,9 @@ export function Ecosystem() {
             <div>
               <div className="text-xs font-mono uppercase tracking-widest text-primary mb-1">Live in the field</div>
               <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-                <strong className="text-foreground">Verified Legal AI</strong> is the legal vertical, shipping — answers gated by
+                <strong className="text-foreground">Verified Legal AI</strong> is the legal-data vertical, shipping — answers gated by
                 multi-agent re-derivation with auditable ingestion integrity. The same relay discipline behind VeriGate,
-                applied to legal AI.
+                available for licensing and integration.
               </p>
             </div>
           </div>

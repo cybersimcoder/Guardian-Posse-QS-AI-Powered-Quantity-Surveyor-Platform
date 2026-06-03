@@ -17,8 +17,8 @@ const PROBLEMS = [
   },
   {
     icon: ServerCog,
-    title: 'Data-center readiness for the AI buildout',
-    body: 'The cost of moving data is becoming the constraint on AI. Software-only compaction cuts what has to traverse the network — paired with Energration’s delivery-layer engineering for the sites that have to be ready first.',
+    title: 'Data-center readiness for the compute buildout',
+    body: 'The cost of moving data is becoming the constraint on modern compute. Software-only compaction cuts what has to traverse the network — paired with Energration’s delivery-layer engineering for the sites that have to be ready first.',
   },
   {
     icon: ShieldCheck,
