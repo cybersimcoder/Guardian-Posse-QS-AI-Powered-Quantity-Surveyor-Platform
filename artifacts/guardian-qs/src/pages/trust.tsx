@@ -261,6 +261,65 @@ export default function Trust() {
         </div>
       </section>
 
+      {/* ── The intelligence layer ───────────────────────────────────── */}
+      <section style={{ padding: "8px 28px 48px", maxWidth: 1100, margin: "0 auto" }}>
+        <div style={{ marginBottom: 16, textAlign: "center" }}>
+          <div style={{ fontSize: 11, letterSpacing: "0.2em", color: teal, marginBottom: 8 }}>
+            THE INTELLIGENCE LAYER
+          </div>
+          <h2 style={{
+            fontFamily: "'Cormorant Garamond', serif", fontSize: 30, fontWeight: 500,
+            margin: "0 0 8px", lineHeight: 1.2,
+          }}>
+            One verification engine, <em style={{ color: gold }}>start to seal.</em>
+          </h2>
+          <p style={{ color: muted, maxWidth: 720, margin: "0 auto", fontSize: 14, lineHeight: 1.55 }}>
+            The regulated number itself is computed deterministically from the cited clause — the LLM layer never generates it. This is the verification engine that rides on top: it corroborates the inputs, gates the agreement, and seals the result before anything can be cited. Each stage is a real gate — not a label.
+          </p>
+        </div>
+        <div style={{
+          display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12,
+        }}>
+          {[
+            { icon: Network, color: teal, step: "01 · PANEL", title: "Four-agent corroboration",
+              body: "Four independent frontier models cross-check the inputs and interpret free-text (operator notes, ADAMS narrative) in parallel — SecuritySentinel (Grok), AiOracle (GPT-4o), DataWizard (Gemini), ComplianceChief (Claude). They corroborate the work; they are never the generator of the regulated number." },
+            { icon: CheckCircle2, color: teal, step: "02 · MATH GATES", title: "Four statistical gates",
+              body: "Agent agreement must clear four gates before it counts: Coefficient of Variation (CV), Modified Z-score, Fleiss' Kappa (κ) and Quorum. Any failure is surfaced UNVERIFIED — never silently published." },
+            { icon: ShieldCheck, color: gold, step: "03 · VERIGATE", title: "Two-tier verification gate",
+              body: "An edge tier renders a fast, deterministic hot-path verdict; a deferred core re-derives the verdict from the source payload, fails closed on any mismatch, and never trusts a receipt's self-report." },
+            { icon: Cable, color: gold, step: "04 · EVIDENCE RELAY", title: "Cross-platform audit",
+              body: "Each sealed receipt can be relayed to the Guardian Posse platform (gpcybersecurity.com) for cross-platform audit. The relay transports and ledgers evidence — it does not re-derive — and stays dormant (local-only, nothing transmitted) until the cross-platform credential is configured." },
+          ].map((c) => {
+            const Ico = c.icon;
+            return (
+              <div key={c.step} style={{
+                padding: "16px 18px", borderRadius: 12,
+                background: card, border: `1px solid ${border}`,
+              }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+                  <div style={{
+                    width: 30, height: 30, borderRadius: 8,
+                    background: `${c.color}12`, border: `1px solid ${c.color}55`,
+                    display: "flex", alignItems: "center", justifyContent: "center", color: c.color,
+                  }}>
+                    <Ico size={15} />
+                  </div>
+                  <span style={{
+                    fontFamily: "ui-monospace, monospace", fontSize: 10,
+                    letterSpacing: "1.2px", color: c.color,
+                  }}>{c.step}</span>
+                </div>
+                <div style={{
+                  fontFamily: "'Cormorant Garamond', serif", fontSize: 19,
+                  fontWeight: 600, lineHeight: 1.15, color: text, marginBottom: 6,
+                }}>{c.title}</div>
+                <div style={{ fontSize: 12.5, color: muted, lineHeight: 1.55 }}>{c.body}</div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       {/* ── Integrity at every layer (compact strip) ─────────────────── */}
       <section style={{ padding: "8px 28px 48px", maxWidth: 1100, margin: "0 auto" }}>
         <div style={{ marginBottom: 14, textAlign: "center" }}>

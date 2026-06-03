@@ -144,6 +144,34 @@ export function AboutPage({
 
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
           <div style={{ height: 1, flex: 1, background: border }} />
+          <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>VeriGate · the verification gate</p>
+          <div style={{ height: 1, flex: 1, background: border }} />
+        </div>
+        <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 16, padding: "24px 24px", marginBottom: 36 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: 12 }}>
+            {[
+              { ic: "⚡", title: "Edge tier", color: blue, desc: "A fast, deterministic hot-path verdict on every value — sub-millisecond, no model call required to render it." },
+              { ic: "△", title: "Deep-check core", color: violet, desc: "A deferred four-agent deep-check independently RE-DERIVES the verdict from the source payload. It fails closed on any mismatch and never trusts a receipt's self-reported result." },
+              { ic: "◆", title: "Sealed receipt", color: gold, desc: "The verdict is sealed into a tamper-evident sha256 attestation receipt — query, agent votes, math gates, signer — re-derivable on demand." },
+            ].map(s => (
+              <div key={s.title} style={{ padding: "16px 18px", background: card, border: `1px solid ${border}`, borderTop: `2px solid ${s.color}`, borderRadius: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                  <span style={{ fontFamily: "'JetBrains Mono', monospace", color: s.color, fontWeight: 700, fontSize: 16 }}>{s.ic}</span>
+                  <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, color: fg, fontWeight: 700 }}>{s.title}</span>
+                </div>
+                <p style={{ fontSize: 12.5, color: mutedHi, lineHeight: 1.55, margin: 0 }}>{s.desc}</p>
+              </div>
+            ))}
+          </div>
+          <div style={{ marginTop: 14, padding: "12px 14px", background: card, border: `1px solid ${border}`, borderRadius: 10 }}>
+            <p style={{ fontSize: 12, color: muted, lineHeight: 1.55, margin: 0 }}>
+              <span style={{ color: gold, fontWeight: 700 }}>Cross-platform relay.</span> Verified receipts can be relayed to the Guardian Posse platform (gpcybersecurity.com) for cross-platform audit. The relay transports and ledgers evidence — it does not itself re-derive results — and stays in local-only (dormant) mode, transmitting nothing, until the cross-platform credential is configured.
+            </p>
+          </div>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
+          <div style={{ height: 1, flex: 1, background: border }} />
           <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>One engine · three products · three audiences</p>
           <div style={{ height: 1, flex: 1, background: border }} />
         </div>

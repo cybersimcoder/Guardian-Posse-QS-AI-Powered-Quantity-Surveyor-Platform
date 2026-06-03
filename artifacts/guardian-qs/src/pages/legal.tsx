@@ -145,6 +145,11 @@ function PrivacyPolicy() {
           <p className="text-xs font-bold text-foreground mb-1.5">Text-mode LLM use (Schedule Q&amp;A, Site Intelligence Brief, document chat)</p>
           <p className="text-xs text-muted-foreground leading-relaxed">In addition to vision analysis, the Platform uses the same enterprise LLM providers (xAI Grok, OpenAI GPT-4o, Google Gemini, Anthropic Claude) in <Highlight>text mode</Highlight> to answer natural-language questions about uploaded schedules (Primavera P6 XER), the Site Intelligence Brief, and other parsed documents. When a user asks a schedule question, the Platform sends a deterministic, structured context block — project header, summary statistics, schedule diff stats, and the activity rows most relevant to the question (task code, name, dates, float, status) — together with the user's question to the selected provider. The provider returns a text answer that is shown to the user and is <Highlight>not retained in the AI Interaction Log beyond the request</Highlight> unless the user explicitly saves it. The same no-training enterprise contracts apply.</p>
         </div>
+
+        <div className="bg-background/50 border border-border rounded-lg p-3 mt-2">
+          <p className="text-xs font-bold text-foreground mb-1.5">VeriGate verification gate &amp; statistical gating</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">Consensus outputs pass through <Highlight>VeriGate</Highlight>, a two-tier verification gate, before any value is cited. An edge tier renders a fast, deterministic verdict; a deferred core tier independently re-derives the verdict from the source payload, fails closed on any mismatch, and never trusts a receipt's self-reported result. Agent outputs must additionally clear four statistical gates — Coefficient of Variation (CV), Modified Z-score, Fleiss' Kappa (κ), and Quorum — and any failure is recorded as UNVERIFIED in the AI Interaction Log rather than published. These verification mechanisms process derived numeric and categorical results only; they introduce no new collection or transmission of personal data beyond what is described in this Policy.</p>
+        </div>
       </SectionBlock>
 
       <SectionBlock title="4. Sovereign 144 Verification" icon={<Fingerprint className="w-4 h-4" />}>

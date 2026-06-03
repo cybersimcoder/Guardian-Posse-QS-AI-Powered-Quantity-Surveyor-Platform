@@ -27,3 +27,15 @@ overstated. The relay is record-keeping, not recomputation.
 **How to apply:** when propagating the "Family / never act alone" message, only attach the
 re-derive claim to VeriGate and the legal gate. For the relay, say it keeps the accountable
 record. Don't unilaterally rewrite the trademarked "12 agents" branding — flag it to the user.
+
+## The 4-agent LLM consensus is NEVER the generator of a regulated number
+Regulated numbers (DCGL, WRS/Sign Test, MDA, etc.) are computed deterministically from
+closed-form formulas coded from the cited NUREG/MARSSIM/10 CFR clause. The four-LLM
+consensus + the four math gates (CV, Modified Z-score, Fleiss' κ, Quorum) CORROBORATE /
+cross-check inputs and interpret free-text — they ride on top, they don't produce the value.
+**Why:** intelligence-layer "pipeline" copy that says "every regulated value travels the
+same path" with step 1 = four-agent consensus reads as if the LLMs generate/gate the number,
+contradicting the canonical trust-page line "never the generator of a regulated number"
+(architect flagged this). **How to apply:** frame the agent panel as "corroboration", the
+math gates as gating *agreement* (not the number), and state up front that the number is
+computed deterministically. Reserve "re-derive" for VeriGate core only.

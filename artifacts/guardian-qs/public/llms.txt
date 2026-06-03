@@ -17,6 +17,18 @@ Guardian QS manages the full NRC license termination workflow under 10 CFR 20.14
 - **RWP / Work Permit Management** — Radiological Work Permit issuance, control levels, dose tracking
 - **Photo Documentation** — Field photos with AI-powered deficiency detection and MARSSIM annotation
 
+## Intelligence Layer — Verified AI Systems
+
+Regulated numbers in Guardian QS are computed deterministically from closed-form formulas coded directly from the cited NUREG / MARSSIM / 10 CFR clause — the LLM layer never generates a regulated number. On top of that deterministic math sits one verification engine that corroborates inputs, gates agreement, and seals the result before it can be cited:
+
+- **Four-agent corroboration** — Four independent frontier models cross-check inputs and interpret free-text (operator notes, ADAMS narrative) in parallel: SecuritySentinel (xAI Grok Vision), AiOracle (OpenAI GPT-4o), DataWizard (Google Gemini), ComplianceChief (Anthropic Claude). They corroborate the work; they are never the generator of a regulated number.
+- **Four math gates** — Agent agreement must clear four statistical gates before it counts: Coefficient of Variation (CV), Modified Z-score, Fleiss' Kappa (κ), and Quorum. Any failure is surfaced as UNVERIFIED — never silently published.
+- **VeriGate** — A two-tier verification gate. The edge tier renders a fast, deterministic hot-path verdict; the core tier runs a deferred multi-agent deep-check that independently re-derives the verdict from the source payload, fails closed on any mismatch, and never trusts a receipt's self-reported result.
+- **Sovereign 144 receipts** — Each verified value is sealed into a tamper-evident SHA-256 attestation receipt chain, re-derivable by any auditor years later.
+- **Guardian Posse evidence relay** — Verified receipts are relayed to the Guardian Posse platform (gpcybersecurity.com) for cross-platform audit. The relay transports and ledgers evidence; it does not itself re-derive results. It runs in local-only (dormant) mode with no data transmitted until the cross-platform credential is configured.
+
+The math gates and verification layer were built before the products. Reference: https://sovereign144.com
+
 ## Who Built Guardian QS?
 
 **Company**: Guardian Posse, LLC
