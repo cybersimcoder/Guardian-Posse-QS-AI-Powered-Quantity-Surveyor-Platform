@@ -305,6 +305,7 @@ import FiberCarrierProximityScreener from "@/pages/FiberCarrierProximityScreener
 import ReactorWaterSizing from "@/pages/ReactorWaterSizing";
 import BrineMineralRecovery from "@/pages/BrineMineralRecovery";
 import SoilGwRemediation from "@/pages/SoilGwRemediation";
+import GeothermalDirectionalDrilling from "@/pages/GeothermalDirectionalDrilling";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -371,6 +372,7 @@ function Router() {
           <Route path="/reactor-water-sizing" component={ReactorWaterSizing} />
           <Route path="/brine-mineral-recovery" component={BrineMineralRecovery} />
           <Route path="/soil-gw-remediation" component={SoilGwRemediation} />
+          <Route path="/geothermal-directional-drilling" component={GeothermalDirectionalDrilling} />
           <Route path="/decom-cost-estimate" component={DecomCostEstimate} />
           <Route path="/cfr-5059-screener" component={CFR5059Screener} />
           <Route path="/nfpa72-detector-spacing" component={NFPA72DetectorSpacing} />
