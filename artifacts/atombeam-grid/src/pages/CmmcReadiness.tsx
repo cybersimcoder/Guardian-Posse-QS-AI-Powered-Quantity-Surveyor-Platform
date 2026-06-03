@@ -437,6 +437,81 @@ export default function CmmcReadiness() {
           ))}
         </div>
 
+        {/* Partner relay */}
+        <section className="mt-10 border border-emerald-500/30 bg-emerald-500/[0.04]">
+          <div className="flex items-center justify-between gap-3 border-b border-emerald-500/20 px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em]">
+            <span className="text-emerald-300/90">
+              Closing the gap — partner platform
+            </span>
+            <span className="inline-flex items-center border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-emerald-200">
+              Partner-stated · relay available
+            </span>
+          </div>
+          <div className="px-5 md:px-8 py-6">
+            <h2 className="font-serif text-xl md:text-2xl font-bold tracking-tight text-foreground">
+              Guardian Posse — Provable Cybersecurity
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground">
+              The organizational and assessment gaps above are the remit of our
+              sister platform,{" "}
+              <a
+                href="https://gpcybersecurity.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-emerald-300 underline decoration-emerald-500/40 underline-offset-4 hover:text-emerald-200"
+                data-testid="link-gpcyber"
+              >
+                gpcybersecurity.com
+              </a>
+              , which already names <strong>kojie.works</strong> as a
+              cross-platform partner for the nuclear vertical. This codebase has{" "}
+              <strong>relay capability</strong> to that platform — a pathway to
+              carry VeriGate evidence into a dedicated compliance surface; it is{" "}
+              <strong>not</strong> a live, wired integration in this repository
+              today.
+            </p>
+
+            <div className="mt-5 text-[10px] font-mono uppercase tracking-widest text-emerald-300/70 mb-2">
+              What the partner platform claims to provide
+            </div>
+            <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground">
+              <li>
+                <strong>220 deterministic CI checks</strong> across 28 regression
+                suites, recomputed per commit — presented as addressing the
+                scanning/assessment evidence needs in <strong>RA</strong> and{" "}
+                <strong>CA</strong>.
+              </li>
+              <li>
+                <strong>SHA-256 deploy receipts</strong> an auditor can re-derive —
+                offered as external corroboration alongside our (still non-keyed){" "}
+                <strong>AU</strong> hash-chain.
+              </li>
+              <li>
+                <strong>10-lens crosswalk auditor</strong> (CMMC L2/L3, 800-171,
+                800-53, RMF) — positioned as the machine-citable crosswalk an{" "}
+                <strong>SSP</strong> needs (<strong>CA</strong>).
+              </li>
+              <li>
+                Boot-time corpus-parity self-check — claimed as a
+                continuous-monitoring posture supporting <strong>SI</strong> /{" "}
+                <strong>CA</strong>.
+              </li>
+            </ul>
+
+            <p className="mt-5 border-l-2 border-amber-500/50 bg-amber-500/5 px-4 py-3 text-xs leading-relaxed text-amber-100/80 [&_strong]:text-amber-200">
+              <strong>Honesty note.</strong> The claims above are{" "}
+              <strong>Guardian Posse&rsquo;s own representations</strong> about its
+              platform, not measurements made by this codebase. A partner platform
+              does not by itself satisfy any 800-171 practice for{" "}
+              <em>this</em> system — it still requires a defined CUI enclave, an
+              SSP/POA&amp;M, MFA, FIPS-validated crypto, and a C3PAO assessment.
+              Guardian Posse itself marks HIPAA, SOC&nbsp;2, ISO&nbsp;27001, and EU
+              AI Act as roadmap, not shipped. The relay reduces effort; it does not
+              confer certification.
+            </p>
+          </div>
+        </section>
+
         {/* Attestation */}
         <section className="mt-10 border-2 border-border bg-card px-5 md:px-8 py-6">
           <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary mb-3">
