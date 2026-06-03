@@ -18,9 +18,10 @@
 // MARSSIM…) the same UI surfaces them all without code changes.
 
 import React, { useEffect, useMemo, useState } from "react";
-import { BookOpen, Search, Library, Loader2, ExternalLink } from "lucide-react";
+import { BookOpen, Search, Library, Loader2, ExternalLink, Workflow } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { trackCalcUse } from "@/lib/calcTrack";
+import RpScenarioEngine from "@/components/RpScenarioEngine";
 
 const API_BASE = () => `${window.location.origin}${import.meta.env.PROD ? "/api" : "/api-server/api"}`;
 
@@ -87,7 +88,7 @@ function renderSnippet(snippet: string): React.ReactNode[] {
   });
 }
 
-type Tab = "glossary" | "search" | "browse";
+type Tab = "scenario" | "glossary" | "search" | "browse";
 
 export default function RpKnowledge() {
   useEffect(() => { trackCalcUse("rp-knowledge"); }, []);
@@ -96,7 +97,7 @@ export default function RpKnowledge() {
   const [docSlug, setDocSlug]         = useState<string>("");
   const [sections, setSections]       = useState<RpSectionMeta[]>([]);
   const [activeSection, setActiveSec] = useState<RpSection | null>(null);
-  const [tab, setTab]                 = useState<Tab>("glossary");
+  const [tab, setTab]                 = useState<Tab>("scenario");
   const [loadingDocs, setLoadingDocs] = useState(true);
   const [docError, setDocError]       = useState<string | null>(null);
 
@@ -171,12 +172,13 @@ export default function RpKnowledge() {
   }, [glossaryQ, glossaryKind, docSlug, tab]);
 
   // ── Full-text search (explicit submit, not debounced — heavier query) ───
-  async function runSearch() {
-    if (!searchQ.trim()) { setSearchHits([]); setSearchError(null); return; }
+  async function runSearch(queryOverride?: string) {
+    const q = (queryOverride ?? searchQ).trim();
+    if (!q) { setSearchHits([]); setSearchError(null); return; }
     setSearchLoading(true);
     setSearchError(null);
     try {
-      const params = new URLSearchParams({ q: searchQ.trim(), limit: "20" });
+      const params = new URLSearchParams({ q, limit: "20" });
       if (docSlug) params.set("doc", docSlug);
       const r = await fetch(`${API_BASE()}/rp/search?${params}`);
       if (!r.ok) {
@@ -202,6 +204,13 @@ export default function RpKnowledge() {
       setActiveSec(data.section);
       setDocSlug(slug);
     } catch { /* swallow — UI just stays put */ }
+  }
+
+  // ── Cite-into-corpus: jump from a decision-engine citation to the ingested text
+  function citeInCorpus(query: string) {
+    setSearchQ(query);
+    setTab("search");
+    runSearch(query);
   }
 
   const activeDoc = useMemo(() => docs.find((d) => d.slug === docSlug) ?? null, [docs, docSlug]);
@@ -275,6 +284,7 @@ export default function RpKnowledge() {
           {/* Tab bar */}
           <div className="flex gap-1 border-b border-border">
             {([
+              { k: "scenario", label: "Scenario Engine", icon: Workflow },
               { k: "glossary", label: "Glossary",     icon: BookOpen },
               { k: "search",   label: "Search",       icon: Search },
               { k: "browse",   label: "Browse TOC",   icon: Library },
@@ -290,6 +300,21 @@ export default function RpKnowledge() {
           </div>
 
           {/* Tab content + persistent section reader on the right */}
+          {/* SCENARIO DECISION ENGINE (full width) */}
+          {tab === "scenario" && (
+            <div className="space-y-4">
+              <div className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
+                Enter a measured radiological scenario below. The engine returns the governing
+                area posting, required controls and RWP triggers, applicable dose limits, and an
+                ALARA tier — each citing the controlling 10 CFR 835 subsection. Click any citation
+                to find the matching text in the ingested corpus.
+              </div>
+              <RpScenarioEngine onCite={citeInCorpus} />
+            </div>
+          )}
+
+          {/* Tab content + persistent section reader on the right */}
+          {tab !== "scenario" && (
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-6">
             <div className="space-y-4">
               {/* GLOSSARY */}
@@ -435,6 +460,7 @@ export default function RpKnowledge() {
               )}
             </div>
           </div>
+          )}
         </div>
       </div>
     </>

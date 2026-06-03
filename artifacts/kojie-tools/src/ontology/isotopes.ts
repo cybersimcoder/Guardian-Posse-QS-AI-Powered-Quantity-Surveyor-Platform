@@ -90,7 +90,7 @@ export const NUCLIDES: readonly Nuclide[] = [
   {
     id: "Sr-90", symbol: "Sr-90", label: "Strontium-90 (Sr-90)",
     halfLife: "28.8 years", type: "beta",
-    surfaceGroup: "beta-gamma",
+    surfaceGroup: "other-alpha",
     dcglW_dpm_100cm2: 4200, scannable: true,
     dac_uCi_mL: 3e-9, dacForm: "Class Y",
     wasteTable: 2, classA_Ci_m3: 0.04, classB_Ci_m3: 150, classC_Ci_m3: 7000,
@@ -208,7 +208,7 @@ export const NUCLIDES: readonly Nuclide[] = [
   {
     id: "Ra-226", symbol: "Ra-226", label: "Radium-226 (Ra-226)",
     halfLife: "1,600 years", type: "alpha",
-    surfaceGroup: "other-alpha",
+    surfaceGroup: "tru-alpha",
     dcglW_dpm_100cm2: 1, scannable: false,
     dac_uCi_mL: 3e-11, dacForm: "Class W",
     // REVISION 2026-05-23-b: added classA, corrected classC 0.1 → 3.
