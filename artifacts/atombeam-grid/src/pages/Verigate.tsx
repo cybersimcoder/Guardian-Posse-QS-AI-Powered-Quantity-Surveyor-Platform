@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import {
   makeTrack,
@@ -91,6 +91,7 @@ function reasonFor(verdict: Verdict): UplinkReason {
 
 export default function Verigate() {
   const [rows, setRows] = useState<Row[]>([]);
+  const issued = new Date().getFullYear();
 
   function build(scenario: ScenarioKind): Row {
     const payload = makeTrack(scenario);
@@ -167,503 +168,681 @@ export default function Verigate() {
         </div>
       </header>
 
-      <main className="container mx-auto px-4 md:px-8 py-10 max-w-5xl">
-        <div className="mb-8 border border-border bg-card px-4 py-4 text-sm">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">
-            Kojie.Works × Energration
+      <main className="container mx-auto px-4 md:px-8 py-10 max-w-4xl">
+        {/* ── Document masthead / letterhead ──────────────────────── */}
+        <article className="border-2 border-border bg-card">
+          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+            <span>Guardian Posse, LLC · Verified AI Systems</span>
+            <span className="text-amber-300/90">
+              Unclassified // Synthetic Evidence
+            </span>
           </div>
-          <p className="leading-relaxed text-muted-foreground">
-            <a
-              href="https://kojie.works"
-              className="font-semibold text-foreground hover:text-primary transition-colors"
-              data-testid="link-about-kojie-works"
-            >
-              Kojie.Works
-            </a>{" "}
-            is the home of <strong className="text-foreground">Verified AI Systems</strong>{" "}
-            by Guardian Posse, LLC — a multi-agent verification discipline applied
-            across engineering calculators, nuclear decommissioning, talent, and
-            legal reasoning, where an independent layer re-derives a result before
-            it is trusted.{" "}
-            <strong className="text-foreground">Energration</strong> is our
-            energy- and grid-modernization partner; together with{" "}
-            <strong className="text-foreground">AtomBeam</strong> data compaction,
-            the partnership pushes more data through constrained links at the edge.
+
+          <div className="px-5 md:px-10 py-8 text-center">
+            <div className="text-[10px] font-mono uppercase tracking-[0.35em] text-primary mb-4">
+              DARPA DSO · Leap C Prototype
+            </div>
+            <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
+              VeriGate
+            </h1>
+            <p className="font-serif text-base md:text-lg text-foreground/90 mt-2">
+              Edge Verification Gate — Technical Specification &amp; Disclosure
+              of Capability
+            </p>
+            <p className="text-xs md:text-sm text-muted-foreground mt-2 italic">
+              for NeurPac-decoded autonomy data, at the decode boundary
+            </p>
+          </div>
+
+          <dl className="grid grid-cols-2 md:grid-cols-4 border-t border-border divide-x divide-y md:divide-y-0 divide-border text-center">
+            {[
+              { k: "Document No.", v: "VG-SPEC-001" },
+              { k: "Revision", v: "rev. B" },
+              { k: "Issued", v: `${issued}` },
+              { k: "Status", v: "Prototype" },
+            ].map((m) => (
+              <div key={m.k} className="px-3 py-3">
+                <dt className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+                  {m.k}
+                </dt>
+                <dd className="font-mono text-sm font-semibold mt-0.5">
+                  {m.v}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </article>
+
+        {/* ── Recitals / preamble ─────────────────────────────────── */}
+        <section className="mt-8">
+          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-3">
+            Recitals
+          </div>
+          <div className="border-l-2 border-border pl-4 space-y-3 text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground">
+            <p>
+              <a
+                href="https://kojie.works"
+                className="font-semibold text-foreground hover:text-primary transition-colors"
+                data-testid="link-about-kojie-works"
+              >
+                Kojie.Works
+              </a>{" "}
+              is the home of <strong>Verified AI Systems</strong> by Guardian
+              Posse, LLC — a multi-agent verification discipline applied across
+              engineering calculators, nuclear decommissioning, talent, and legal
+              reasoning, where an independent layer re-derives a result before it
+              is trusted. <strong>Energration</strong> is the energy- and
+              grid-modernization partner; together with <strong>AtomBeam</strong>{" "}
+              data compaction, the partnership pushes more data through
+              constrained links at the edge.
+            </p>
+            <p>
+              <strong>Purpose of this instrument.</strong> VeriGate applies that
+              same verification discipline at the <em>decode boundary</em>: a
+              deterministic edge gate that checks decoded autonomy telemetry and
+              returns <span className="text-primary">verified</span> /{" "}
+              <span className="text-amber-300">caveated</span> /{" "}
+              <span className="text-red-300">rejected</span> before autonomy acts,
+              with a tamper-evident receipt the core re-derives independently. It
+              is the edge-autonomy member of the Kojie.Works Verified AI Systems
+              family. This document specifies what is built, what is measured, and
+              what is proposed — and is binding only as a statement of current
+              capability, not of fielded performance.
+            </p>
+          </div>
+        </section>
+
+        {/* ── §1 Scope & architecture ─────────────────────────────── */}
+        <Article
+          n="1"
+          kicker="Scope of the instrument"
+          title="A two-tier, latency-tiered verification gate"
+        >
+          <p>
+            The <strong>edge tier</strong> runs in your browser here —
+            deterministic, dependency-light, sub-millisecond — and renders a
+            digest-stamped attestation receipt against a measured fast-path
+            budget. Flagged or rejected receipts are uplinked to the deferred{" "}
+            <strong>core tier</strong> (multi-agent consensus + deterministic
+            reconciliation) in the API server, off the hot path.
           </p>
-          <p className="leading-relaxed text-muted-foreground mt-2">
-            <strong className="text-foreground">What VeriGate does here.</strong>{" "}
-            This page applies that same verification discipline at the{" "}
-            <em>decode boundary</em>: a deterministic edge gate that checks decoded
-            autonomy telemetry and returns{" "}
+          <p>
+            <strong>Why two tiers.</strong> The split exists for the rule
+            Guardian Posse was founded on — <strong>never act alone</strong>. The
+            edge proposes a verdict; the core refuses to take it on faith and{" "}
+            <strong>re-derives it from the payload</strong>, trusting the answer
+            only when both derivations agree. A forged receipt has nothing to
+            agree with, so it is caught.
+          </p>
+        </Article>
+
+        {/* ── §2 Material limitations & honest disclosure ─────────── */}
+        <Article
+          n="2"
+          kicker="Material limitations"
+          title="Honest disclosure of scope"
+          accent="border-amber-500/60"
+          seal={<Seal tone="disclosure">Disclosure</Seal>}
+          bodyClass="text-amber-100/90"
+        >
+          <p>
+            Telemetry is <strong className="text-amber-200">synthetic</strong>.
+            The edge checks are real and run locally — including a deterministic{" "}
+            <strong className="text-amber-200">cross-field consistency</strong>{" "}
+            check that flags impossible field <em>combinations</em> the per-field
+            range checks accept (rules are <em>soft</em> ⇒ caveat or{" "}
+            <em>hard</em> ⇒ reject; the shipped supersonic-low-altitude rule is
+            soft, so it caveats). The core does{" "}
+            <strong className="text-amber-200">not</strong> trust the receipt — it{" "}
+            <strong className="text-amber-200">
+              re-derives the verdict from the payload
+            </strong>
+            , so a forged receipt is caught.
+          </p>
+          <p>
+            The receipt digest is a non-keyed checksum (tamper-evidence,{" "}
+            <strong className="text-amber-200">not</strong> authentication);
+            per-node signing is future work. The core &ldquo;agents&rdquo; are{" "}
+            <strong className="text-amber-200">deterministic heuristics</strong>,
+            not LLM-grounded; calibration is an honest pass-through. The latency
+            budget is a{" "}
+            <strong className="text-amber-200">measured target on this host</strong>
+            , not a fielded real-time guarantee. The offline Python testbed (§5)
+            produces the tamper-evident evidence behind these claims — but on{" "}
+            <strong className="text-amber-200">synthetic</strong> telemetry
+            through a <strong className="text-amber-200">surrogate codec</strong>,
+            so its figures validate the measurement pipeline,{" "}
+            <strong className="text-amber-200">not</strong> NeurPac performance.
+          </p>
+        </Article>
+
+        {/* ── §3 Operating domain & customer base ─────────────────── */}
+        <Article
+          n="3"
+          kicker="Operating domain"
+          title="Intended customer base — the edge-autonomy frontier"
+          accent="border-primary/60"
+          seal={<Seal tone="posture">Posture</Seal>}
+        >
+          <p>
+            <strong>Who this is for.</strong> The environments under{" "}
+            <strong>pursuit</strong> — not deployment — are the ones where the
+            cloud is not in the decision loop: <strong>drones and UAS</strong>,{" "}
+            <strong>ground and industrial robots</strong> and AMR fleets,{" "}
+            <strong>autonomous and crewed vessels</strong>,{" "}
+            <strong>satellites and ISR sensors</strong>, and{" "}
+            <strong>field and clinical systems</strong>. In each, latency,
+            connectivity, and safety cannot be delegated upstream, so{" "}
+            <em>refusing bad data</em> has to happen locally, in real time.
+          </p>
+          <p>
+            <strong>The fit.</strong> Persistent-cognition and edge-autonomy
+            platforms claim to learn at the edge and to <em>refuse when
+            uncertain</em>. VeriGate is the layer that makes that refusal{" "}
+            <strong>verifiable</strong>: a deterministic, no-LLM gate returning{" "}
             <span className="text-primary">verified</span> /{" "}
             <span className="text-amber-300">caveated</span> /{" "}
-            <span className="text-red-300">rejected</span> before autonomy acts,
-            with a tamper-evident receipt the core re-derives independently. It is
-            the edge-autonomy member of the Kojie.Works Verified AI Systems family.
+            <span className="text-red-300">rejected</span> on decoded data before
+            autonomy acts, and emitting a receipt the core can independently
+            re-derive. It is a <strong>standalone gate</strong>; architectural
+            fit with a persistent-cognition stack (including AtomBeam&rsquo;s own
+            edge story) is the <em>intent</em> —{" "}
+            <strong>no such integration is claimed here</strong>.
           </p>
-        </div>
+          <div className="grid gap-2 pt-1">
+            <Provision tone="built">
+              Deterministic, dependency-light gate —{" "}
+              <strong>no model inference on the hot path</strong>; the verdict is
+              a pure function of the payload and local config.
+            </Provision>
+            <Provision tone="built">
+              <strong>Refusal is structural</strong> — hard checks reject, soft
+              checks caveat; the gate falls out of the VTS math (a single hard
+              failure bounds the score), not a post-hoc clamp.
+            </Provision>
+            <Provision tone="measured">
+              Fast-path latency is{" "}
+              <strong>measured against a budget on this host</strong> (tens of
+              microseconds in-browser) — a measured target,{" "}
+              <strong>not</strong> a fielded real-time guarantee.
+            </Provision>
+            <Provision tone="built">
+              <strong>Tamper-evident receipt</strong> — the core re-derives the
+              verdict from the payload, so a forged receipt is caught.
+            </Provision>
+            <Provision tone="proposed">
+              The receipt digest is <strong>non-keyed</strong> (tamper-evidence,
+              not authentication). Per-node signing and keyed codeword
+              attestation (CRTA, §4) are <strong>future work</strong>.
+            </Provision>
+            <Provision tone="synthetic">
+              All telemetry here is <strong>synthetic</strong> through a surrogate
+              codec; figures validate the harness, <strong>not</strong> NeurPac
+              performance or any fielded deployment.
+            </Provision>
+          </div>
+        </Article>
 
-        <div className="mb-8">
-          <p className="text-xs font-mono tracking-widest text-primary uppercase mb-3">
-            DARPA DSO · Leap C prototype
+        {/* ── §4 Proposed extension — CRTA ────────────────────────── */}
+        <Article
+          n="4"
+          kicker="Proposed extension"
+          title="Codeword Round-Trip Attestation (CRTA)"
+          accent="border-sky-500/60"
+          seal={<Seal tone="proposed">Proposed</Seal>}
+          bodyClass="text-sky-100/90"
+        >
+          <p>
+            <strong className="text-sky-100">The gap.</strong> Today the gate
+            verifies the <em>decoded payload</em> — codebook id/version, schema,
+            value range, decode-size drift, cross-field consistency, and an
+            optional self-checksum. It does{" "}
+            <strong className="text-sky-100">not</strong> yet prove that the
+            codebook <strong className="text-sky-100">codeword</strong> the
+            decoder consumed is bit-identical to the codeword the{" "}
+            <strong className="text-sky-100">encoder</strong> emitted. A drifted
+            or substituted codebook can decode to a structurally valid payload
+            that silently differs from the source and passes every current check.
           </p>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
-            Edge verification gate for NeurPac-decoded autonomy data
-          </h1>
-          <p className="text-muted-foreground leading-relaxed max-w-3xl">
-            A two-tier latency-tiered gate. The{" "}
-            <strong className="text-foreground">edge tier</strong> runs in your
-            browser here — deterministic, dependency-light, sub-millisecond — and
-            renders a digest-stamped attestation receipt against a measured
-            fast-path budget. Flagged or rejected receipts are uplinked to the
-            deferred <strong className="text-foreground">core tier</strong>{" "}
-            (multi-agent consensus + deterministic reconciliation) in the API
-            server, off the hot path.
+          <p>
+            <strong className="text-sky-100">The proposal.</strong> The encoder
+            stamps each codeword block with a compact <em>keyed</em> tag over
+            (codebook id, version, codeword bits, sequence). At the{" "}
+            <strong className="text-sky-100">decode window</strong> — in real
+            time, not against an at-rest document — verigate&rsquo;s multi-agent
+            layer recomputes the tag from the codeword the decoder{" "}
+            <em>actually</em> consumed and reaches consensus that encoder-tag ==
+            decoder-recomputed-tag. Any mismatch is{" "}
+            <strong className="text-sky-100">
+              rejected at the decode boundary
+            </strong>{" "}
+            before the payload is acted on. This becomes a seventh check:{" "}
+            <code className="text-sky-100">codeword.roundtrip</code>.
           </p>
+          <p>
+            <strong className="text-sky-100">Honest scope.</strong> CRTA requires
+            encoder-side cooperation to emit the tag and a shared key (true
+            authentication, unlike today&rsquo;s non-keyed digest). It is a{" "}
+            <strong className="text-sky-100">proposal</strong> here,{" "}
+            <strong className="text-sky-100">not built</strong>.
+          </p>
+        </Article>
 
-          <div className="mt-5 border-l-2 border-primary/60 pl-4">
-            <p className="text-xs font-mono uppercase tracking-widest text-primary mb-1">
-              Why two tiers · Family
-            </p>
-            <p className="text-sm leading-relaxed text-foreground max-w-3xl">
-              The split exists for the rule Guardian Posse was founded on —{" "}
-              <strong>never act alone.</strong> The edge proposes a verdict; the
-              core refuses to take it on faith and{" "}
-              <strong>re-derives it from the payload</strong>, trusting the
-              answer only when both derivations agree. A forged receipt has
-              nothing to agree with, so it is caught.
-            </p>
-          </div>
-
-          <div className="mt-5 border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-amber-100">
-            <strong className="text-amber-200">Honesty note.</strong> Telemetry
-            is <strong>synthetic</strong>. The edge checks are real and run
-            locally — including a deterministic{" "}
-            <strong>cross-field consistency</strong> check that flags
-            impossible field <em>combinations</em> the per-field range checks
-            accept (rules are <em>soft</em> ⇒ caveat or <em>hard</em> ⇒ reject;
-            the shipped supersonic-low-altitude rule is soft, so it caveats).
-            The core does <strong>not</strong> trust the receipt — it{" "}
-            <strong>re-derives the verdict from the payload</strong>, so a forged
-            receipt is caught. The receipt digest is a non-keyed checksum
-            (tamper-evidence, <strong>not</strong> authentication); per-node
-            signing is future work. The core "agents" are{" "}
-            <strong>deterministic heuristics</strong>, not LLM-grounded;
-            calibration is an honest pass-through. The latency budget is a{" "}
-            <strong>measured target on this host</strong>, not a fielded
-            real-time guarantee. Separately, an offline{" "}
-            <strong>Python measurement testbed</strong> (below) produces the
-            tamper-evident evidence behind these claims — but on{" "}
-            <strong>synthetic</strong> telemetry through a{" "}
-            <strong>surrogate codec</strong>, so its figures validate the
-            measurement pipeline, <strong>not</strong> NeurPac performance.
-          </div>
-
-          <div className="mt-4 border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-foreground">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="inline-flex items-center bg-primary text-primary-foreground px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest">
-                Posture
-              </span>
-              <strong className="text-foreground">
-                Where VeriGate operates — the edge-autonomy customer base
-              </strong>
+        {/* ── §5 Measurement testbed ──────────────────────────────── */}
+        <Article
+          n="5"
+          kicker="Evidence of method"
+          title="Python measurement testbed — defensible compaction evidence"
+          accent="border-emerald-500/60"
+          seal={<Seal tone="built">Built</Seal>}
+          bodyClass="text-emerald-100/90"
+        >
+          <p>
+            <strong className="text-emerald-50">Why Python.</strong> Trust comes
+            from <em>reproducible, auditable measurement</em>, not assertions. A
+            standalone Python application runs the full evaluation pipeline —{" "}
+            <code className="text-emerald-100">
+              corpus → encode/decode → timing/size/hash → entropy → drift →
+              adversarial → report
+            </code>{" "}
+            — end-to-end on one command, so every figure is regenerable from raw
+            inputs.
+          </p>
+          <p>
+            <strong className="text-emerald-50">What it produces.</strong> Three
+            artifacts per run: a staged{" "}
+            <strong className="text-emerald-50">measurement report PDF</strong>, a{" "}
+            <strong className="text-emerald-50">
+              CMMC 2.0 / NIST SP 800-171 evidence-mapping PDF
+            </strong>
+            , and a{" "}
+            <strong className="text-emerald-50">hash-chained, tamper-evident</strong>{" "}
+            JSONL audit log that re-verifies its own chain. It checks{" "}
+            <strong className="text-emerald-50">bit-perfect</strong> SHA-256
+            round-trips, tail-percentile encode/decode timing against a fast-path
+            budget, entropy-relative compaction efficiency, distribution{" "}
+            <strong className="text-emerald-50">drift</strong> (Jensen-Shannon /
+            KS / Wasserstein) against a stationary no-drift control, and{" "}
+            <strong className="text-emerald-50">adversarial negative controls</strong>{" "}
+            (random and pre-compressed inputs are correctly rejected as
+            incompressible).
+          </p>
+          <p>
+            <strong className="text-emerald-50">Honest scope.</strong> It runs on{" "}
+            <strong className="text-emerald-50">synthetic</strong> telemetry
+            through a{" "}
+            <strong className="text-emerald-50">surrogate codec</strong> (a
+            trained zstd dictionary standing in for the learned codebook). It is{" "}
+            <strong className="text-emerald-50">not</strong> AtomBeam NeurPac and
+            emits <strong className="text-emerald-50">no NeurPac performance
+            claims</strong>; the figures are illustrative of the harness.
+            Swapping the codec interface for the AtomBeam SDK leaves every
+            downstream stage — metrics, drift, adversarial, report, telemetry,
+            CMMC mapping — unchanged.
+          </p>
+          <div className="pt-1">
+            <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-emerald-200/80 mb-2">
+              Schedule A — mock-run artifacts (synthetic · surrogate codec)
             </div>
-            <p className="leading-relaxed text-muted-foreground">
-              <strong className="text-foreground">Who this is for.</strong> The
-              environments we are <strong>pursuing</strong> — not deployed in —
-              are the ones where the cloud is not in the decision loop:{" "}
-              <strong>drones and UAS</strong>,{" "}
-              <strong>ground and industrial robots</strong> and AMR fleets,{" "}
-              <strong>autonomous and crewed vessels</strong>,{" "}
-              <strong>satellites and ISR sensors</strong>, and{" "}
-              <strong>field and clinical systems</strong>. In each, latency,
-              connectivity, and safety cannot be delegated upstream, so{" "}
-              <em>refusing bad data</em> has to happen locally, in real time.
-            </p>
-            <p className="leading-relaxed text-muted-foreground mt-2">
-              <strong className="text-foreground">The fit.</strong>{" "}
-              Persistent-cognition and edge-autonomy platforms claim to learn at
-              the edge and to <em>refuse when uncertain</em>. VeriGate is the
-              layer that makes that refusal <strong>verifiable</strong>: a
-              deterministic, no-LLM gate that returns{" "}
-              <span className="text-primary">verified</span> /{" "}
-              <span className="text-amber-300">caveated</span> /{" "}
-              <span className="text-red-300">rejected</span> on decoded data
-              before autonomy acts, and emits a receipt the core can
-              independently re-derive. It is a <strong>standalone gate</strong>;
-              architectural fit with a persistent-cognition stack (including
-              AtomBeam's own edge story) is the <em>intent</em> —{" "}
-              <strong>no such integration is claimed here</strong>.
-            </p>
-            <div className="mt-3 grid gap-1.5 text-muted-foreground">
-              <div className="flex items-start gap-2">
-                <span className="mt-0.5 inline-flex shrink-0 items-center bg-emerald-500/80 text-background px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest">
-                  Built
-                </span>
-                <span>
-                  Deterministic, dependency-light gate —{" "}
-                  <strong>no model inference on the hot path</strong>; the
-                  verdict is a pure function of the payload and local config.
-                </span>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="mt-0.5 inline-flex shrink-0 items-center bg-emerald-500/80 text-background px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest">
-                  Built
-                </span>
-                <span>
-                  <strong>Refusal is structural</strong> — hard checks reject,
-                  soft checks caveat; the gate falls out of the VTS math (a
-                  single hard failure bounds the score), not a post-hoc clamp.
-                </span>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="mt-0.5 inline-flex shrink-0 items-center bg-primary text-primary-foreground px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest">
-                  Measured
-                </span>
-                <span>
-                  Fast-path latency is{" "}
-                  <strong>measured against a budget on this host</strong> (tens
-                  of microseconds in-browser) — a measured target,{" "}
-                  <strong>not</strong> a fielded real-time guarantee.
-                </span>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="mt-0.5 inline-flex shrink-0 items-center bg-emerald-500/80 text-background px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest">
-                  Built
-                </span>
-                <span>
-                  <strong>Tamper-evident receipt</strong> — the core re-derives
-                  the verdict from the payload, so a forged receipt is caught.
-                </span>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="mt-0.5 inline-flex shrink-0 items-center bg-sky-500/80 text-background px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest">
-                  Proposed
-                </span>
-                <span>
-                  The receipt digest is <strong>non-keyed</strong>
-                  (tamper-evidence, not authentication). Per-node signing and
-                  keyed codeword attestation (CRTA, below) are{" "}
-                  <strong>future work</strong>.
-                </span>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="mt-0.5 inline-flex shrink-0 items-center bg-amber-500/80 text-background px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest">
-                  Synthetic
-                </span>
-                <span>
-                  All telemetry here is <strong>synthetic</strong> through a
-                  surrogate codec; figures validate the harness,{" "}
-                  <strong>not</strong> NeurPac performance or any fielded
-                  deployment.
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-4 border border-sky-500/30 bg-sky-500/5 px-4 py-3 text-sm text-sky-100">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="inline-flex items-center bg-sky-500/80 text-background px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest">
-                Proposed
-              </span>
-              <strong className="text-sky-100">
-                Codeword Round-Trip Attestation (CRTA) — Guardian Posse, LLC
-              </strong>
-            </div>
-            <p className="leading-relaxed">
-              <strong>The gap.</strong> Today the gate verifies the{" "}
-              <em>decoded payload</em> — codebook id/version, schema, value
-              range, decode-size drift, cross-field consistency, and an optional
-              self-checksum. It does <strong>not</strong> yet prove that the
-              codebook <strong>codeword</strong> the decoder consumed is
-              bit-identical to the codeword the <strong>encoder</strong> emitted.
-              A drifted or substituted codebook can decode to a structurally
-              valid payload that silently differs from the source and passes
-              every current check.
-            </p>
-            <p className="leading-relaxed mt-2">
-              <strong>The proposal.</strong> The encoder stamps each codeword
-              block with a compact <em>keyed</em> tag over (codebook id, version,
-              codeword bits, sequence). At the{" "}
-              <strong>decode window</strong> — in real time, not against an
-              at-rest document — verigate's multi-agent layer recomputes the tag
-              from the codeword the decoder <em>actually</em> consumed and
-              reaches consensus that encoder-tag == decoder-recomputed-tag. Any
-              mismatch is <strong>rejected at the decode boundary</strong> before
-              the payload is acted on. This becomes a seventh check:{" "}
-              <code className="font-mono text-sky-100">codeword.roundtrip</code>.
-            </p>
-            <p className="leading-relaxed mt-2">
-              <strong>Honest scope.</strong> CRTA requires encoder-side
-              cooperation to emit the tag and a shared key (true authentication,
-              unlike today's non-keyed digest). It is a{" "}
-              <strong>proposal</strong> here, <strong>not built</strong>.
-            </p>
-          </div>
-
-          <div className="mt-4 border border-emerald-500/30 bg-emerald-500/5 px-4 py-3 text-sm text-emerald-100">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="inline-flex items-center bg-emerald-500/80 text-background px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest">
-                Built
-              </span>
-              <strong className="text-emerald-50">
-                Python measurement testbed — defensible compaction evidence
-              </strong>
-            </div>
-            <p className="leading-relaxed">
-              <strong>Why Python.</strong> Trust comes from{" "}
-              <em>reproducible, auditable measurement</em>, not assertions. A
-              standalone Python application runs the full evaluation pipeline —{" "}
-              <code className="font-mono text-emerald-100">
-                corpus → encode/decode → timing/size/hash → entropy → drift →
-                adversarial → report
-              </code>{" "}
-              — end-to-end on one command, so every figure is regenerable from
-              raw inputs.
-            </p>
-            <p className="leading-relaxed mt-2">
-              <strong>What it produces.</strong> Three artifacts per run: a
-              staged <strong>measurement report PDF</strong>, a{" "}
-              <strong>CMMC 2.0 / NIST SP 800-171 evidence-mapping PDF</strong>,
-              and a <strong>hash-chained, tamper-evident</strong> JSONL audit log
-              that re-verifies its own chain. It checks{" "}
-              <strong>bit-perfect</strong> SHA-256 round-trips, tail-percentile
-              encode/decode timing against a fast-path budget, entropy-relative
-              compaction efficiency, distribution <strong>drift</strong>{" "}
-              (Jensen-Shannon / KS / Wasserstein) against a stationary no-drift
-              control, and <strong>adversarial negative controls</strong> (random
-              and pre-compressed inputs are correctly rejected as
-              incompressible).
-            </p>
-            <p className="leading-relaxed mt-2">
-              <strong>Honest scope.</strong> It runs on{" "}
-              <strong>synthetic</strong> telemetry through a{" "}
-              <strong>surrogate codec</strong> (a trained zstd dictionary
-              standing in for the learned codebook). It is{" "}
-              <strong>not</strong> AtomBeam NeurPac and emits{" "}
-              <strong>no NeurPac performance claims</strong>; the figures are
-              illustrative of the harness. Swapping the codec interface for the
-              AtomBeam SDK leaves every downstream stage — metrics, drift,
-              adversarial, report, telemetry, CMMC mapping — unchanged.
-            </p>
-            <div className="mt-3 border-t border-emerald-500/20 pt-3">
-              <div className="text-[10px] font-mono uppercase tracking-widest text-emerald-200/80 mb-2">
-                Mock-run artifacts (synthetic · surrogate codec)
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {TESTBED_ARTIFACTS.map((a) => (
-                  <a
-                    key={a.file}
-                    href={`${import.meta.env.BASE_URL}testbed/${a.file}`}
-                    download
-                    className="inline-flex items-center gap-1.5 border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 text-xs font-medium text-emerald-100 transition-colors"
-                    data-testid={`link-artifact-${a.file}`}
-                  >
-                    <span className="font-mono text-[10px] text-emerald-300">
-                      {a.kind}
-                    </span>
-                    {a.label}
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-4 border border-violet-500/30 bg-violet-500/5 px-4 py-3 text-sm text-violet-100">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="inline-flex items-center bg-violet-500/80 text-background px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest">
-                Built
-              </span>
-              <strong className="text-violet-50">
-                VeriGate Trust Score (VTS) — how the confidence number is computed
-              </strong>
-            </div>
-            <p className="leading-relaxed">
-              <strong>Per-check margins.</strong> Each check emits more than
-              pass/fail: a continuous <em>margin</em>{" "}
-              <code className="font-mono text-violet-100">mᵢ ∈ [0,1]</code> for how
-              comfortably the payload cleared it — distance inside a numeric range,
-              or the decoded size's distance from the center of its drift window
-              (1 = dead-center, 0 = at the boundary). Structural pass/fail checks
-              (codebook, schema, checksum, cross-field consistency) are binary and
-              carry no margin.
-            </p>
-            <p className="leading-relaxed mt-2">
-              <strong>Margin → reliability.</strong> Each check maps to a
-              reliability{" "}
-              <code className="font-mono text-violet-100">rᵢ ∈ [ε_hard, 1]</code>:
-              a passing check with a margin gives{" "}
-              <code className="font-mono text-violet-100">
-                ρ_floor + (1−ρ_floor)·mᵢ
-              </code>
-              ; a passing structural check gives{" "}
-              <code className="font-mono text-violet-100">1</code> (identity); a
-              failed check gives a fixed floor by severity,{" "}
-              <code className="font-mono text-violet-100">ε_hard ≪ ε_soft</code>.
-            </p>
-            <p className="leading-relaxed mt-2">
-              <strong>Combine.</strong> The score is the weighted geometric mean of
-              the reliabilities, evaluated in the log domain:
-            </p>
-            <div className="my-2 border border-violet-500/30 bg-background/40 px-3 py-2 text-center font-mono text-violet-100">
-              T = exp( Σ wᵢ·ln rᵢ / Σ wᵢ ) ∈ [ε_hard, 1] &nbsp;·&nbsp; confidence =
-              round(100·T)
-            </div>
-            <p className="leading-relaxed">
-              <strong>Provable properties.</strong>
-            </p>
-            <ol className="list-decimal pl-5 mt-1 space-y-1">
-              <li>
-                <strong>Bounded.</strong> T always lies in{" "}
-                <code className="font-mono text-violet-100">[ε_hard, 1]</code>, so
-                confidence is well-defined in [0,100].
-              </li>
-              <li>
-                <strong>Monotone.</strong> Raising any single check's margin never
-                lowers the score — more comfort can only help.
-              </li>
-              <li>
-                <strong>Intrinsic severity gating.</strong> A single hard failure
-                bounds{" "}
-                <code className="font-mono text-violet-100">
-                  T ≤ ε_hard^(wᵢ/Σw)
-                </code>
-                . Gating falls out of the math; it is not a post-hoc clamp on the
-                final number.
-              </li>
-            </ol>
-            <p className="leading-relaxed mt-2">
-              <strong>Honest scope.</strong> The combiner itself is{" "}
-              <strong>classical</strong> — the weighted noisy-AND / log-evidence
-              family — and is <strong>not</strong> claimed as a VeriGate invention.
-              What is bespoke is the <em>per-check margin definitions</em>. Those
-              margins are{" "}
-              <strong>designed heuristics calibrated on synthetic data</strong>,{" "}
-              <strong>not</strong> fielded-validated; the weights and floors
-              (ρ_floor, ε_hard, ε_soft) are tunable policy, not empirically fitted
-              from operational telemetry.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap gap-3 mb-8">
-          <button
-            type="button"
-            onClick={runAll}
-            className="inline-flex items-center bg-primary text-primary-foreground text-sm font-bold uppercase tracking-wide h-9 px-4 hover:bg-primary/90 transition-colors"
-            data-testid="button-run-all"
-          >
-            Run all scenarios
-          </button>
-          {SCENARIOS.map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => runOne(s)}
-              className="inline-flex items-center border border-border text-sm font-medium h-9 px-4 hover:bg-muted transition-colors"
-              data-testid={`button-run-${s}`}
-            >
-              {SCENARIO_LABELS[s].title}
-            </button>
-          ))}
-        </div>
-
-        {rows.length === 0 && (
-          <div className="border border-dashed border-border p-10 text-center text-muted-foreground">
-            Run a scenario to push synthetic telemetry through the edge gate.
-          </div>
-        )}
-
-        <div className="space-y-4">
-          {rows.map((row, idx) => {
-            const r = row.receipt;
-            const failed = r.checksRun.filter((c) => !c.passed);
-            return (
-              <div
-                key={`${r.receiptId}-${idx}`}
-                className="border border-border bg-card p-5"
-                data-testid={`row-receipt-${idx}`}
-              >
-                <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
-                  <div>
-                    <div className="font-semibold">
-                      {SCENARIO_LABELS[row.scenario].title}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {SCENARIO_LABELS[row.scenario].blurb}
-                    </div>
-                  </div>
-                  <span
-                    className={`inline-flex items-center border px-3 py-1 text-xs font-bold uppercase tracking-widest ${VERDICT_STYLE[r.verdict]}`}
-                    data-testid={`badge-verdict-${idx}`}
-                  >
-                    {r.verdict}
+            <div className="flex flex-wrap gap-2">
+              {TESTBED_ARTIFACTS.map((a) => (
+                <a
+                  key={a.file}
+                  href={`${import.meta.env.BASE_URL}testbed/${a.file}`}
+                  download
+                  className="inline-flex items-center gap-1.5 border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 text-xs font-medium text-emerald-100 transition-colors"
+                  data-testid={`link-artifact-${a.file}`}
+                >
+                  <span className="font-mono text-[10px] text-emerald-300">
+                    {a.kind}
                   </span>
-                </div>
+                  {a.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </Article>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm mb-3">
-                  <Metric label="Confidence" value={`${r.confidence}`} />
-                  <Metric
-                    label="Edge latency"
-                    value={`${r.latencyMicros} µs`}
-                  />
-                  <Metric
-                    label="Digest"
-                    value={row.digestValid ? "intact" : "TAMPERED"}
-                  />
-                  <Metric label="Checks" value={`${r.checksRun.length}`} />
-                </div>
+        {/* ── §6 Trust score method (VTS) ─────────────────────────── */}
+        <Article
+          n="6"
+          kicker="Method — DARPA-prototyped algorithm"
+          title="VeriGate Trust Score (VTS) — how the confidence number is computed"
+          accent="border-violet-500/60"
+          seal={<Seal tone="built">Built</Seal>}
+          bodyClass="text-violet-100/90"
+        >
+          <p>
+            <strong className="text-violet-50">Per-check margins.</strong> Each
+            check emits more than pass/fail: a continuous <em>margin</em>{" "}
+            <code className="text-violet-100">mᵢ ∈ [0,1]</code> for how comfortably
+            the payload cleared it — distance inside a numeric range, or the
+            decoded size&rsquo;s distance from the center of its drift window (1 =
+            dead-center, 0 = at the boundary). Structural pass/fail checks
+            (codebook, schema, checksum, cross-field consistency) are binary and
+            carry no margin.
+          </p>
+          <p>
+            <strong className="text-violet-50">Margin → reliability.</strong> Each
+            check maps to a reliability{" "}
+            <code className="text-violet-100">rᵢ ∈ [ε_hard, 1]</code>: a passing
+            check with a margin gives{" "}
+            <code className="text-violet-100">ρ_floor + (1−ρ_floor)·mᵢ</code>; a
+            passing structural check gives{" "}
+            <code className="text-violet-100">1</code> (identity); a failed check
+            gives a fixed floor by severity,{" "}
+            <code className="text-violet-100">ε_hard ≪ ε_soft</code>.
+          </p>
+          <p>
+            <strong className="text-violet-50">Combine.</strong> The score is the
+            weighted geometric mean of the reliabilities, evaluated in the log
+            domain:
+          </p>
+          <div className="my-1 border border-violet-500/30 bg-background/40 px-3 py-2 text-center font-mono text-violet-100">
+            T = exp( Σ wᵢ·ln rᵢ / Σ wᵢ ) ∈ [ε_hard, 1] &nbsp;·&nbsp; confidence =
+            round(100·T)
+          </div>
+          <p>
+            <strong className="text-violet-50">Provable properties.</strong> The
+            method is not asserted — it is{" "}
+            <strong className="text-violet-50">proven</strong> to satisfy:
+          </p>
+          <ol className="list-decimal pl-5 space-y-1">
+            <li>
+              <strong className="text-violet-50">Bounded.</strong> T always lies
+              in <code className="text-violet-100">[ε_hard, 1]</code>, so
+              confidence is well-defined in [0,100].
+            </li>
+            <li>
+              <strong className="text-violet-50">Monotone.</strong> Raising any
+              single check&rsquo;s margin never lowers the score — more comfort
+              can only help.
+            </li>
+            <li>
+              <strong className="text-violet-50">
+                Intrinsic severity gating.
+              </strong>{" "}
+              A single hard failure bounds{" "}
+              <code className="text-violet-100">T ≤ ε_hard^(wᵢ/Σw)</code>. Gating
+              falls out of the math; it is not a post-hoc clamp on the final
+              number.
+            </li>
+          </ol>
+          <p>
+            <strong className="text-violet-50">Honest scope.</strong> The combiner
+            itself is <strong className="text-violet-50">classical</strong> — the
+            weighted noisy-AND / log-evidence family — and is{" "}
+            <strong className="text-violet-50">not</strong> claimed as a VeriGate
+            invention. What is bespoke is the{" "}
+            <em>per-check margin definitions</em>. Those margins are{" "}
+            <strong className="text-violet-50">
+              designed heuristics calibrated on synthetic data
+            </strong>
+            , <strong className="text-violet-50">not</strong> fielded-validated;
+            the weights and floors (ρ_floor, ε_hard, ε_soft) are tunable policy,
+            not empirically fitted from operational telemetry. They{" "}
+            <strong className="text-violet-50">may or may not require revision</strong>{" "}
+            as real deployment data arrives.
+          </p>
+        </Article>
 
-                <TierBar timing={row.timing} checks={r.checksRun} />
+        {/* ── §7 Live demonstration ───────────────────────────────── */}
+        <Article
+          n="7"
+          kicker="Exhibit — runs locally"
+          title="Live demonstration of the edge gate"
+        >
+          <p>
+            Push synthetic telemetry through the in-browser edge tier and inspect
+            the digest-stamped receipt. Uplink any receipt to the core tier to
+            watch it re-derive the verdict independently.
+          </p>
 
-                {failed.length > 0 && (
-                  <ul className="my-3 space-y-1 text-xs">
-                    {failed.map((c) => (
-                      <li key={c.checkId} className="text-muted-foreground">
-                        <span className="font-mono text-[10px] text-muted-foreground/70 mr-1">
-                          T{tierOf(c.checkId)}
-                        </span>
-                        <span
-                          className={`font-mono ${c.severity === "hard" ? "text-red-400" : "text-amber-300"}`}
-                        >
-                          [{c.severity}] {c.checkId}
-                        </span>{" "}
-                        — {c.detail}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+          <div className="flex flex-wrap gap-3 pt-1">
+            <button
+              type="button"
+              onClick={runAll}
+              className="inline-flex items-center bg-primary text-primary-foreground text-sm font-bold uppercase tracking-wide h-9 px-4 hover:bg-primary/90 transition-colors"
+              data-testid="button-run-all"
+            >
+              Run all scenarios
+            </button>
+            {SCENARIOS.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => runOne(s)}
+                className="inline-flex items-center border border-border text-sm font-medium h-9 px-4 hover:bg-muted transition-colors"
+                data-testid={`button-run-${s}`}
+              >
+                {SCENARIO_LABELS[s].title}
+              </button>
+            ))}
+          </div>
 
-                <div className="flex items-center gap-2 text-xs text-muted-foreground mt-3">
-                  <code className="font-mono">
-                    hash {r.inputHash.slice(0, 16)}… · digest{" "}
-                    {r.digest.slice(0, 16)}…
-                  </code>
-                </div>
+          {rows.length === 0 && (
+            <div className="border border-dashed border-border p-10 text-center text-muted-foreground">
+              Run a scenario to push synthetic telemetry through the edge gate.
+            </div>
+          )}
 
-                <div className="mt-4 border-t border-border pt-4">
-                  <button
-                    type="button"
-                    onClick={() => deepCheck(idx)}
-                    disabled={row.deep === "loading"}
-                    className="inline-flex items-center border border-border text-xs font-medium h-8 px-3 hover:bg-muted transition-colors disabled:opacity-50"
-                    data-testid={`button-deepcheck-${idx}`}
-                  >
-                    {row.deep === "loading"
-                      ? "Running core consensus…"
-                      : `Uplink to core — Tier 2 (${reasonFor(r.verdict)})`}
-                  </button>
+          <div className="space-y-4">
+            {rows.map((row, idx) => {
+              const r = row.receipt;
+              const failed = r.checksRun.filter((c) => !c.passed);
+              return (
+                <div
+                  key={`${r.receiptId}-${idx}`}
+                  className="border border-border bg-card p-5"
+                  data-testid={`row-receipt-${idx}`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+                    <div>
+                      <div className="font-semibold text-foreground">
+                        {SCENARIO_LABELS[row.scenario].title}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {SCENARIO_LABELS[row.scenario].blurb}
+                      </div>
+                    </div>
+                    <span
+                      className={`inline-flex items-center border px-3 py-1 text-xs font-bold uppercase tracking-widest ${VERDICT_STYLE[r.verdict]}`}
+                      data-testid={`badge-verdict-${idx}`}
+                    >
+                      {r.verdict}
+                    </span>
+                  </div>
 
-                  {row.deep && row.deep !== "loading" && (
-                    <DeepPanel deep={row.deep} />
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm mb-3">
+                    <Metric label="Confidence" value={`${r.confidence}`} />
+                    <Metric
+                      label="Edge latency"
+                      value={`${r.latencyMicros} µs`}
+                    />
+                    <Metric
+                      label="Digest"
+                      value={row.digestValid ? "intact" : "TAMPERED"}
+                    />
+                    <Metric label="Checks" value={`${r.checksRun.length}`} />
+                  </div>
+
+                  <TierBar timing={row.timing} checks={r.checksRun} />
+
+                  {failed.length > 0 && (
+                    <ul className="my-3 space-y-1 text-xs">
+                      {failed.map((c) => (
+                        <li key={c.checkId} className="text-muted-foreground">
+                          <span className="font-mono text-[10px] text-muted-foreground/70 mr-1">
+                            T{tierOf(c.checkId)}
+                          </span>
+                          <span
+                            className={`font-mono ${c.severity === "hard" ? "text-red-400" : "text-amber-300"}`}
+                          >
+                            [{c.severity}] {c.checkId}
+                          </span>{" "}
+                          — {c.detail}
+                        </li>
+                      ))}
+                    </ul>
                   )}
+
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground mt-3">
+                    <code className="font-mono">
+                      hash {r.inputHash.slice(0, 16)}… · digest{" "}
+                      {r.digest.slice(0, 16)}…
+                    </code>
+                  </div>
+
+                  <div className="mt-4 border-t border-border pt-4">
+                    <button
+                      type="button"
+                      onClick={() => deepCheck(idx)}
+                      disabled={row.deep === "loading"}
+                      className="inline-flex items-center border border-border text-xs font-medium h-8 px-3 hover:bg-muted transition-colors disabled:opacity-50"
+                      data-testid={`button-deepcheck-${idx}`}
+                    >
+                      {row.deep === "loading"
+                        ? "Running core consensus…"
+                        : `Uplink to core — Tier 2 (${reasonFor(r.verdict)})`}
+                    </button>
+
+                    {row.deep && row.deep !== "loading" && (
+                      <DeepPanel deep={row.deep} />
+                    )}
+                  </div>
                 </div>
+              );
+            })}
+          </div>
+        </Article>
+
+        {/* ── Attestation & revision block ────────────────────────── */}
+        <section className="mt-10 border-2 border-border bg-card px-5 md:px-8 py-6">
+          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary mb-3">
+            Attestation &amp; revision
+          </div>
+          <p className="text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground max-w-3xl">
+            This specification reflects the <strong>current implementation</strong>{" "}
+            of VeriGate, prototyped under DARPA DSO Leap C framing. Its methods
+            are <strong>deterministic and reproducible</strong>, and its
+            algorithmic properties (bounded, monotone, intrinsic severity gating)
+            are <strong>proven</strong>. All quantitative figures derive from{" "}
+            <strong>synthetic telemetry through a surrogate codec</strong> and are
+            therefore <strong>illustrative of the harness, not of NeurPac or any
+            fielded deployment</strong>. Heuristics, weights, and floors are
+            tunable policy and <strong>may or may not require updates</strong> as
+            operational data arrives. Nothing herein constitutes a flight-critical,
+            safety-certified, or certification-ready claim without separate written
+            validation per deployment.
+          </p>
+          <div className="mt-5 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-t border-border pt-4">
+            <div>
+              <div className="font-serif text-lg text-foreground">
+                Guardian Posse, LLC
               </div>
-            );
-          })}
-        </div>
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
+                Verified AI Systems · Kojie.Works × Energration × AtomBeam
+              </div>
+            </div>
+            <div className="text-right text-xs font-mono uppercase tracking-widest text-muted-foreground">
+              VG-SPEC-001 · rev. B · {issued}
+            </div>
+          </div>
+        </section>
       </main>
     </div>
+  );
+}
+
+type SealTone =
+  | "built"
+  | "measured"
+  | "proposed"
+  | "synthetic"
+  | "disclosure"
+  | "posture";
+
+const SEAL_STYLE: Record<SealTone, string> = {
+  built: "bg-emerald-500/80 text-background",
+  measured: "bg-primary text-primary-foreground",
+  proposed: "bg-sky-500/80 text-background",
+  synthetic: "bg-amber-500/80 text-background",
+  disclosure: "bg-amber-500/80 text-background",
+  posture: "bg-primary text-primary-foreground",
+};
+
+function Seal({ tone, children }: { tone: SealTone; children: ReactNode }) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest ${SEAL_STYLE[tone]}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+function Provision({
+  tone,
+  children,
+}: {
+  tone: SealTone;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex items-start gap-2 text-muted-foreground">
+      <span
+        className={`mt-0.5 inline-flex shrink-0 items-center px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest ${SEAL_STYLE[tone]}`}
+      >
+        {tone}
+      </span>
+      <span>{children}</span>
+    </div>
+  );
+}
+
+function Article({
+  n,
+  title,
+  kicker,
+  accent = "border-border",
+  seal,
+  bodyClass = "",
+  children,
+}: {
+  n: string;
+  title: string;
+  kicker?: string;
+  accent?: string;
+  seal?: ReactNode;
+  bodyClass?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="mt-8 pt-6 border-t border-border">
+      <div className="flex items-baseline gap-3 mb-4">
+        <span className="font-mono text-sm font-bold text-primary shrink-0 tabular-nums">
+          §{n}
+        </span>
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            {kicker && (
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+                {kicker}
+              </span>
+            )}
+            {seal}
+          </div>
+          <h2 className="font-serif text-xl md:text-2xl font-bold tracking-tight leading-tight text-foreground">
+            {title}
+          </h2>
+        </div>
+      </div>
+      <div
+        className={`border-l-2 ${accent} pl-4 md:pl-6 space-y-3 text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground [&_code]:font-mono [&_code]:text-xs ${bodyClass}`}
+      >
+        {children}
+      </div>
+    </section>
   );
 }
 
@@ -703,9 +882,7 @@ function TierBar({
         {timing.totalMicros} / {timing.budgetMicros} µs
       </span>
       <span
-        className={
-          timing.withinBudget ? "text-primary" : "text-red-400"
-        }
+        className={timing.withinBudget ? "text-primary" : "text-red-400"}
         data-testid="badge-budget"
       >
         {timing.withinBudget ? "within budget" : "over budget"}

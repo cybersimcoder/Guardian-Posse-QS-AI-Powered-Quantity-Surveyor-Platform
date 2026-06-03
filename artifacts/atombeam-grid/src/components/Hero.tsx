@@ -34,7 +34,7 @@ export function Hero() {
           <div className="flex flex-col sm:flex-row gap-4">
             <a
               href="#markets"
-              className="px-8 py-4 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all text-center uppercase tracking-wide text-sm"
+              className="px-8 py-4 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all text-center uppercase tracking-wide text-sm shadow-[0_0_30px_rgba(212,255,0,0.2)] hover:shadow-[0_0_45px_rgba(212,255,0,0.35)]"
             >
               See Named Accounts
             </a>
@@ -44,6 +44,24 @@ export function Hero() {
             >
               Calculate ROI
             </a>
+            <a
+              href={`${import.meta.env.BASE_URL}verigate`}
+              className="px-8 py-4 text-muted-foreground hover:text-foreground font-bold transition-all text-center uppercase tracking-wide text-sm underline decoration-border underline-offset-4"
+            >
+              Read the Spec
+            </a>
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+            <span className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 bg-primary" /> Deterministic — no model on the hot path
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 bg-primary" /> Tamper-evident receipts
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 bg-primary" /> Proven math, honest scope
+            </span>
           </div>
         </div>
       </div>
