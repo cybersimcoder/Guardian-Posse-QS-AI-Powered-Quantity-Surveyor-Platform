@@ -221,6 +221,20 @@ export default function Verigate() {
             server, off the hot path.
           </p>
 
+          <div className="mt-5 border-l-2 border-primary/60 pl-4">
+            <p className="text-xs font-mono uppercase tracking-widest text-primary mb-1">
+              Why two tiers · Family
+            </p>
+            <p className="text-sm leading-relaxed text-foreground max-w-3xl">
+              The split exists for the rule Guardian Posse was founded on —{" "}
+              <strong>never act alone.</strong> The edge proposes a verdict; the
+              core refuses to take it on faith and{" "}
+              <strong>re-derives it from the payload</strong>, trusting the
+              answer only when both derivations agree. A forged receipt has
+              nothing to agree with, so it is caught.
+            </p>
+          </div>
+
           <div className="mt-5 border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-amber-100">
             <strong className="text-amber-200">Honesty note.</strong> Telemetry
             is <strong>synthetic</strong>. The edge checks are real and run

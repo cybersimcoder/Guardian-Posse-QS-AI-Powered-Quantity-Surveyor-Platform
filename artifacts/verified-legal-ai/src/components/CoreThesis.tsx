@@ -43,6 +43,11 @@ export default function CoreThesis() {
             <p className="text-muted-foreground leading-relaxed">
               Here, legal citations are the "calculations" that get independently checked. We do not trust the drafting agent. We verify every assertion against the primary authority corpus.
             </p>
+            <p className="mt-6 text-sm leading-relaxed text-foreground border-l-2 border-primary/60 pl-4">
+              It traces back to the rule Guardian Posse was founded on — <span className="text-primary font-medium">never act alone.</span>{" "}
+              Nothing the drafting agent claims is trusted until a second, independent agent re-derives it and the two agree.
+              Family is the reason; verification is how we keep it.
+            </p>
           </Reveal>
 
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">

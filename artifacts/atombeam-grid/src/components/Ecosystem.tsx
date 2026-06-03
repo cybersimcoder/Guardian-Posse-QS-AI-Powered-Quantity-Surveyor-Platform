@@ -152,9 +152,11 @@ export function Ecosystem() {
                 coerced.
               </p>
               <p className="text-muted-foreground leading-relaxed max-w-3xl mt-3">
-                Multi-agent consensus is that principle written in code. An adversary can&rsquo;t compromise a team that
-                checks itself — which is exactly why VeriGate, the relay, and the legal gate all re-derive before they
-                trust. The verification is the technology; <span className="text-foreground">Family is the reason.</span>
+                That principle is written into the code where it matters most: VeriGate and the legal gate don&rsquo;t take
+                a result on faith — each independently <span className="text-foreground">re-derives</span> the answer and
+                only trusts it when the two derivations agree. The relay keeps the accountable record across it all. An
+                adversary can&rsquo;t compromise a team that checks itself; the verification is the technology, and{' '}
+                <span className="text-foreground">Family is the reason.</span>
               </p>
             </div>
 

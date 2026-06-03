@@ -1,0 +1,29 @@
+---
+name: Verification-claims honesty mapping
+description: Which "re-derive before they trust" copy claims are backed by real code vs narrative-only, for honest marketing copy across kojie.works artifacts.
+---
+
+Under the project's STRICT HONESTY ethos, marketing copy that says a mechanism
+"independently re-derives before it trusts" must map to real recomputation in code.
+Verified mapping (re-check code before reusing — these are claims about state when written):
+
+- **VeriGate** (`artifacts/api-server` verigateCore.ts + `artifacts/atombeam-grid` Verigate.tsx):
+  REAL re-derivation. Core does NOT trust the uplinked receipt; it re-runs the edge
+  verifier on the raw payload and trusts only when re-derived hash/verdict/checks agree.
+  Safe to call "independent re-derivation".
+- **verified-legal-ai legal gate** (legalVerifyEngine.ts): REAL re-derivation. Two-pass —
+  Pass 1 untrusted draft, Pass 2 separate verifier treats the draft as an untrusted claim
+  and re-derives/audits against the verified corpus, deterministic reconciliation + confidence
+  caps. Safe to call "independent re-derivation".
+- **Guardian Posse "relay / team of 12 agents"** (guardianPosseRelay.ts): NARRATIVE-ONLY.
+  Real heartbeat/dispatch client to gpcybersecurity.com (capabilities like vision_analysis,
+  consensus_engine, compliance_check) — but there are NOT 12 distinct agents and it does NOT
+  re-derive. Describe it as the accountable record / audit-trail / dispatch layer, NEVER as
+  "re-derives". "12 agents · trademarked" is branding, not a code claim.
+
+**Why:** copy once lumped "the relay" into a "all re-derive before they trust" claim, which
+overstated. The relay is record-keeping, not recomputation.
+
+**How to apply:** when propagating the "Family / never act alone" message, only attach the
+re-derive claim to VeriGate and the legal gate. For the relay, say it keeps the accountable
+record. Don't unilaterally rewrite the trademarked "12 agents" branding — flag it to the user.
