@@ -154,6 +154,13 @@ export default function Verigate() {
             </span>
           </Link>
           <nav className="flex items-center gap-4 text-xs font-mono uppercase tracking-widest text-muted-foreground">
+            <Link
+              href="/cmmc"
+              className="hover:text-foreground transition-colors"
+              data-testid="link-cmmc"
+            >
+              Readiness Map
+            </Link>
             <a
               href="https://kojie.works"
               className="hover:text-foreground transition-colors"
@@ -481,6 +488,17 @@ export default function Verigate() {
             CMMC mapping — unchanged.
           </p>
           <div className="pt-1">
+            <p className="mb-2">
+              The CMMC 2.0 / NIST 800-171 mapping below is exercised live in the{" "}
+              <Link
+                href="/cmmc"
+                className="text-emerald-100 underline decoration-emerald-500/40 underline-offset-4 hover:text-emerald-50"
+                data-testid="link-readiness-map"
+              >
+                control-family readiness map
+              </Link>{" "}
+              — a self-assessment of the codebase, not a certification.
+            </p>
             <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-emerald-200/80 mb-2">
               Schedule A — mock-run artifacts (synthetic · surrogate codec)
             </div>

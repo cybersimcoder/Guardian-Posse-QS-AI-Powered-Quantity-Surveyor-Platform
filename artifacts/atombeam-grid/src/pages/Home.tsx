@@ -84,6 +84,12 @@ export default function Home() {
             >
               See the Edge Verification Gate
             </Link>
+            <Link
+              href="/cmmc"
+              className="inline-flex px-8 py-4 text-muted-foreground hover:text-foreground font-bold transition-all uppercase tracking-wide text-sm underline decoration-border underline-offset-4"
+            >
+              CMMC Readiness Map
+            </Link>
           </div>
         </div>
       </section>

@@ -1,0 +1,519 @@
+import { Link } from "wouter";
+import type { ReactNode } from "react";
+
+type Status = "partial" | "notStarted" | "inherited";
+
+const STATUS_META: Record<
+  Status,
+  { label: string; badge: string; dot: string }
+> = {
+  partial: {
+    label: "Partial",
+    badge: "border-amber-500/40 bg-amber-500/10 text-amber-300",
+    dot: "bg-amber-400",
+  },
+  notStarted: {
+    label: "Not started",
+    badge: "border-red-500/40 bg-red-500/10 text-red-300",
+    dot: "bg-red-400",
+  },
+  inherited: {
+    label: "Provider-inherited",
+    badge: "border-sky-500/40 bg-sky-500/10 text-sky-300",
+    dot: "bg-sky-400",
+  },
+};
+
+interface Family {
+  ref: string;
+  code: string;
+  name: string;
+  controls: number;
+  status: Status;
+  built: ReactNode;
+  gap: ReactNode;
+}
+
+const FAMILIES: Family[] = [
+  {
+    ref: "3.1",
+    code: "AC",
+    name: "Access Control",
+    controls: 22,
+    status: "partial",
+    built: (
+      <>
+        Clerk-managed identities with JWT sessions; server-to-server routes gated
+        by a <strong>constant-time API-key</strong> check; admin routes behind an{" "}
+        <strong>RBAC</strong> claim; a same-origin guard protects cookie-auth
+        routes against CSRF / data exfiltration.
+      </>
+    ),
+    gap: (
+      <>
+        No documented account-management lifecycle, least-privilege review,
+        session-lock/timeout policy, remote-access or portable-device control, or
+        enforced CUI data-flow boundaries — and no CUI scope defined yet to apply
+        them to.
+      </>
+    ),
+  },
+  {
+    ref: "3.2",
+    code: "AT",
+    name: "Awareness & Training",
+    controls: 3,
+    status: "notStarted",
+    built: <span className="text-muted-foreground/60">—</span>,
+    gap: (
+      <>
+        Security-awareness and role-based training are organizational; no program
+        in place. No code nexus.
+      </>
+    ),
+  },
+  {
+    ref: "3.3",
+    code: "AU",
+    name: "Audit & Accountability",
+    controls: 9,
+    status: "partial",
+    built: (
+      <>
+        <strong>auditMiddleware</strong> records every API request (method, path,
+        status, actor, IP, latency) to an audit store; a structured{" "}
+        <strong>compliance logger</strong> captures safety/quality-significant
+        events with explicit regulatory citations; VeriGate emits a{" "}
+        <strong>hash-chained, tamper-evident</strong> log that re-verifies its own
+        chain.
+      </>
+    ),
+    gap: (
+      <>
+        Audit-record protection is tamper-evident but <strong>non-keyed</strong>{" "}
+        (no authenticated origin); no time-synchronization control, audit-review /
+        reporting workflow, alerting on audit failure, or defined retention.
+      </>
+    ),
+  },
+  {
+    ref: "3.4",
+    code: "CM",
+    name: "Configuration Management",
+    controls: 9,
+    status: "partial",
+    built: (
+      <>
+        Single pinned monorepo; the API surface is{" "}
+        <strong>generated from an OpenAPI spec</strong> (Zod), reducing drift;
+        environment presence checks fail closed.
+      </>
+    ),
+    gap: (
+      <>
+        No documented configuration baselines, formal change control,
+        least-functionality / allowlisting, or security-impact analysis.
+      </>
+    ),
+  },
+  {
+    ref: "3.5",
+    code: "IA",
+    name: "Identification & Authentication",
+    controls: 11,
+    status: "partial",
+    built: (
+      <>
+        Clerk identities, JWT session signing, and{" "}
+        <strong>constant-time API-key</strong> comparison for machine callers.
+      </>
+    ),
+    gap: (
+      <>
+        <strong>MFA not evidenced</strong>; no authenticator/password policy,
+        replay-resistant auth for privileged access, or identifier-management
+        lifecycle.
+      </>
+    ),
+  },
+  {
+    ref: "3.6",
+    code: "IR",
+    name: "Incident Response",
+    controls: 3,
+    status: "notStarted",
+    built: <span className="text-muted-foreground/60">—</span>,
+    gap: (
+      <>
+        Incident-response plan, testing, and reporting channels are
+        organizational; none in place.
+      </>
+    ),
+  },
+  {
+    ref: "3.7",
+    code: "MA",
+    name: "Maintenance",
+    controls: 6,
+    status: "notStarted",
+    built: <span className="text-muted-foreground/60">—</span>,
+    gap: (
+      <>
+        Maintenance controls (tools, personnel, remote maintenance) are
+        organizational / operational; not addressed.
+      </>
+    ),
+  },
+  {
+    ref: "3.8",
+    code: "MP",
+    name: "Media Protection",
+    controls: 9,
+    status: "notStarted",
+    built: <span className="text-muted-foreground/60">—</span>,
+    gap: (
+      <>
+        Media marking, handling, sanitization, and transport are organizational.
+        Field-level DB encryption exists but addresses data at rest, not media
+        protection per se.
+      </>
+    ),
+  },
+  {
+    ref: "3.9",
+    code: "PS",
+    name: "Personnel Security",
+    controls: 2,
+    status: "notStarted",
+    built: <span className="text-muted-foreground/60">—</span>,
+    gap: (
+      <>
+        Personnel screening and transfer/termination procedures are
+        organizational; not in place.
+      </>
+    ),
+  },
+  {
+    ref: "3.10",
+    code: "PE",
+    name: "Physical Protection",
+    controls: 6,
+    status: "inherited",
+    built: (
+      <>
+        Datacenter / physical security is <strong>inherited</strong> from the
+        cloud hosting provider&rsquo;s controls.
+      </>
+    ),
+    gap: (
+      <>
+        Inheritance must be documented (shared-responsibility matrix); any
+        office/endpoint physical controls remain the organization&rsquo;s
+        responsibility.
+      </>
+    ),
+  },
+  {
+    ref: "3.11",
+    code: "RA",
+    name: "Risk Assessment",
+    controls: 3,
+    status: "notStarted",
+    built: <span className="text-muted-foreground/60">—</span>,
+    gap: (
+      <>
+        Periodic risk assessment and vulnerability scanning are not yet
+        performed. SAST / dependency-audit tooling is readily available but{" "}
+        <strong>not configured or run</strong> in the repo.
+      </>
+    ),
+  },
+  {
+    ref: "3.12",
+    code: "CA",
+    name: "Security Assessment",
+    controls: 4,
+    status: "partial",
+    built: (
+      <>
+        This self-assessed readiness map and the reproducible VeriGate{" "}
+        <strong>measurement testbed</strong> are early assessment artifacts.
+      </>
+    ),
+    gap: (
+      <>
+        No formal <strong>System Security Plan (SSP)</strong>,{" "}
+        <strong>POA&amp;M</strong>, or continuous-monitoring program; no C3PAO
+        assessment.
+      </>
+    ),
+  },
+  {
+    ref: "3.13",
+    code: "SC",
+    name: "System & Communications Protection",
+    controls: 16,
+    status: "partial",
+    built: (
+      <>
+        TLS in transit (deployment-managed); same-origin guard; prompt-injection
+        guard on AI routes; field-level DB encryption; SHA-256 integrity hashing.
+      </>
+    ),
+    gap: (
+      <>
+        <strong>No FIPS-140-validated crypto modules</strong> (explicit gap); no
+        documented boundary protection / segmentation, key management, or
+        authenticated (keyed) session/codeword integrity. CUI in transit and at
+        rest must use validated crypto.
+      </>
+    ),
+  },
+  {
+    ref: "3.14",
+    code: "SI",
+    name: "System & Information Integrity",
+    controls: 7,
+    status: "partial",
+    built: (
+      <>
+        <strong>VeriGate deterministic integrity gate</strong>{" "}
+        (verified/caveated/rejected) with cross-field consistency and drift
+        detection; tamper-evident hash-chained audit log; Zod request/response
+        validation; prompt-injection guard. This is the most mature family.
+      </>
+    ),
+    gap: (
+      <>
+        No malicious-code protection (AV), flaw-remediation / patch SLA, or
+        security monitoring / alerting; flaw identification depends on the
+        scanning that is not yet wired (see RA).
+      </>
+    ),
+  },
+];
+
+const TOTAL_CONTROLS = FAMILIES.reduce((s, f) => s + f.controls, 0);
+const COUNT = {
+  partial: FAMILIES.filter((f) => f.status === "partial").length,
+  notStarted: FAMILIES.filter((f) => f.status === "notStarted").length,
+  inherited: FAMILIES.filter((f) => f.status === "inherited").length,
+};
+
+export default function CmmcReadiness() {
+  const issued = new Date().getFullYear();
+
+  return (
+    <div className="min-h-[100dvh] bg-background text-foreground">
+      <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur">
+        <div className="container mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2.5">
+            <div className="w-3.5 h-3.5 bg-primary" />
+            <span className="font-mono font-bold text-base tracking-widest uppercase">
+              readiness map
+            </span>
+          </Link>
+          <nav className="flex items-center gap-4 text-xs font-mono uppercase tracking-widest text-muted-foreground">
+            <Link
+              href="/verigate"
+              className="hover:text-foreground transition-colors"
+              data-testid="link-verigate"
+            >
+              VeriGate Spec
+            </Link>
+            <Link href="/" className="hover:text-foreground transition-colors">
+              ← AtomBeam × Energration
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-4 md:px-8 py-10 max-w-4xl">
+        {/* Masthead */}
+        <article className="border-2 border-border bg-card">
+          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+            <span>Guardian Posse, LLC · Verified AI Systems</span>
+            <span className="text-amber-300/90">
+              Unclassified // Self-Assessed Readiness
+            </span>
+          </div>
+          <div className="px-5 md:px-10 py-8 text-center">
+            <div className="text-[10px] font-mono uppercase tracking-[0.35em] text-primary mb-4">
+              NIST SP 800-171 rev. 2 · CMMC 2.0 Level 2
+            </div>
+            <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
+              Control-Family Readiness Map
+            </h1>
+            <p className="font-serif text-base md:text-lg text-foreground/90 mt-2">
+              Self-assessed posture of the Kojie.Works codebase against the 110
+              practices
+            </p>
+            <p className="text-xs md:text-sm text-muted-foreground mt-2 italic">
+              what the code plausibly supports vs. what remains organizational
+            </p>
+          </div>
+          <dl className="grid grid-cols-2 md:grid-cols-4 border-t border-border divide-x divide-y md:divide-y-0 divide-border text-center">
+            {[
+              { k: "Document No.", v: "CMMC-MAP-001" },
+              { k: "Revision", v: "rev. A" },
+              { k: "Issued", v: `${issued}` },
+              { k: "Basis", v: `${TOTAL_CONTROLS} practices` },
+            ].map((m) => (
+              <div key={m.k} className="px-3 py-3">
+                <dt className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+                  {m.k}
+                </dt>
+                <dd className="font-mono text-sm font-semibold mt-0.5">{m.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </article>
+
+        {/* Honesty banner */}
+        <div className="mt-8 border-l-2 border-amber-500/60 bg-amber-500/5 px-4 py-3 text-sm leading-relaxed text-amber-100/90 [&_strong]:text-amber-200">
+          <strong>Honesty note.</strong> This is a{" "}
+          <strong>self-assessment of the codebase</strong>, not a certification
+          and not a C3PAO assessment. It is scored at the{" "}
+          <strong>control-family level</strong>, not per-practice, and reflects
+          technical mechanisms that <em>exist in the repository</em> — it is{" "}
+          <strong>not</strong> an SPRS score. CMMC certifies an{" "}
+          <em>organization handling CUI</em>; most of the gap below is
+          organizational (policy, an SSP/POA&amp;M, MFA, FIPS-validated crypto,
+          scanning, training, incident response) and a defined{" "}
+          <strong>CUI enclave</strong>, not application code. NIST 800-171 rev. 3
+          reorganizes these families; this map uses <strong>rev. 2</strong>, the
+          basis CMMC 2.0 currently assesses against.
+        </div>
+
+        {/* Summary */}
+        <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-px bg-border border border-border">
+          {[
+            { label: "Fully met", value: "0", tone: "text-muted-foreground" },
+            { label: "Partial", value: `${COUNT.partial}`, tone: "text-amber-300" },
+            {
+              label: "Not started",
+              value: `${COUNT.notStarted}`,
+              tone: "text-red-300",
+            },
+            {
+              label: "Provider-inherited",
+              value: `${COUNT.inherited}`,
+              tone: "text-sky-300",
+            },
+          ].map((s) => (
+            <div key={s.label} className="bg-card px-4 py-4 text-center">
+              <div className={`font-mono text-2xl font-bold ${s.tone}`}>
+                {s.value}
+              </div>
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">
+                {s.label}
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground leading-relaxed">
+          No family is assessed as fully met. The technical{" "}
+          <strong className="text-foreground">integrity (SI)</strong>,{" "}
+          <strong className="text-foreground">audit (AU)</strong>, and{" "}
+          <strong className="text-foreground">authentication (AC/IA)</strong>{" "}
+          families are the most mature; the dominant remaining effort is
+          organizational.
+        </p>
+
+        {/* Legend */}
+        <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+          {(["partial", "notStarted", "inherited"] as Status[]).map((s) => (
+            <span key={s} className="flex items-center gap-2">
+              <span className={`h-2 w-2 ${STATUS_META[s].dot}`} />
+              {STATUS_META[s].label}
+            </span>
+          ))}
+        </div>
+
+        {/* Family rows */}
+        <div className="mt-4 border-t border-border">
+          {FAMILIES.map((f) => (
+            <FamilyRow key={f.code} family={f} />
+          ))}
+        </div>
+
+        {/* Attestation */}
+        <section className="mt-10 border-2 border-border bg-card px-5 md:px-8 py-6">
+          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary mb-3">
+            Attestation &amp; revision
+          </div>
+          <p className="text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground max-w-3xl">
+            This map reflects mechanisms <strong>observed in the codebase</strong>{" "}
+            at time of writing and is offered in good faith as a{" "}
+            <strong>readiness baseline</strong>, not an assertion of compliance.
+            Family statuses are coarse and <strong>may or may not require
+            revision</strong> as a CUI boundary is defined, controls are
+            implemented, and evidence is collected. Achieving CMMC Level 2 will
+            require a defined enclave, an SSP and POA&amp;M, organizational
+            policy and process, and a third-party (C3PAO) assessment. Nothing
+            here constitutes certification, an ATO, or authorization to process
+            CUI.
+          </p>
+          <div className="mt-5 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-t border-border pt-4">
+            <div>
+              <div className="font-serif text-lg text-foreground">
+                Guardian Posse, LLC
+              </div>
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
+                Verified AI Systems · Kojie.Works × Energration × AtomBeam
+              </div>
+            </div>
+            <div className="text-right text-xs font-mono uppercase tracking-widest text-muted-foreground">
+              CMMC-MAP-001 · rev. A · {issued}
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+function FamilyRow({ family }: { family: Family }) {
+  const meta = STATUS_META[family.status];
+  return (
+    <div
+      className="border-b border-border py-5"
+      data-testid={`family-${family.code}`}
+    >
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <div className="flex items-baseline gap-3">
+          <span className="font-mono text-xs text-muted-foreground tabular-nums shrink-0">
+            {family.ref}
+          </span>
+          <div>
+            <h2 className="font-serif text-lg md:text-xl font-bold tracking-tight leading-tight text-foreground">
+              {family.code} — {family.name}
+            </h2>
+            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
+              {family.controls} practices
+            </div>
+          </div>
+        </div>
+        <span
+          className={`inline-flex shrink-0 items-center border px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest ${meta.badge}`}
+        >
+          {meta.label}
+        </span>
+      </div>
+      <div className="grid md:grid-cols-2 gap-x-6 gap-y-3 md:pl-8">
+        <div className="text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground">
+          <div className="text-[10px] font-mono uppercase tracking-widest text-emerald-300/80 mb-1">
+            In the codebase
+          </div>
+          {family.built}
+        </div>
+        <div className="text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground">
+          <div className="text-[10px] font-mono uppercase tracking-widest text-amber-300/80 mb-1">
+            Still required
+          </div>
+          {family.gap}
+        </div>
+      </div>
+    </div>
+  );
+}
