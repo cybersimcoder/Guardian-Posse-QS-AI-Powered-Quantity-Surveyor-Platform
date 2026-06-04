@@ -187,7 +187,7 @@ export function MaritimeReadiness() {
             Built for the{' '}
             <span className="text-gradient-volt italic font-serif">contested maritime edge.</span>
           </h2>
-          <p className="text-muted-foreground text-lg leading-relaxed">
+          <p className="text-foreground/85 text-xl leading-relaxed">
             A stated NIWC mission maps cleanly onto the NeurPac transport primitive — but
             we keep an explicit line between what is <strong>measured</strong>, what is{' '}
             <strong>supported in principle</strong>, and what is a{' '}
@@ -223,7 +223,7 @@ export function MaritimeReadiness() {
                 <div className="flex items-center justify-between mb-5">
                   <div className="inline-flex items-center gap-2 text-foreground">
                     <Icon className="w-5 h-5 text-primary" />
-                    <span className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+                    <span className="text-[11px] font-mono uppercase tracking-widest text-foreground/70">
                       {a.tag}
                     </span>
                   </div>
@@ -250,19 +250,19 @@ export function MaritimeReadiness() {
                   </div>
                 )}
 
-                <p className="text-sm text-muted-foreground leading-relaxed mb-5">{a.body}</p>
+                <p className="text-base text-foreground/85 leading-relaxed mb-5">{a.body}</p>
 
                 {a.panel && (
                   <div className="mb-5 border border-border/60 rounded-lg divide-y divide-border/60">
-                    <div className="px-3 py-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                    <div className="px-3 py-2 text-[11px] font-mono uppercase tracking-widest text-foreground/70">
                       {a.panel.title}
                     </div>
                     {a.panel.rows.map((r) => (
                       <div key={r.k} className="px-3 py-2 flex items-start justify-between gap-3">
-                        <span className="text-xs text-foreground/90 leading-snug">{r.k}</span>
+                        <span className="text-sm text-foreground leading-snug">{r.k}</span>
                         <span
-                          className={`text-[10px] font-mono text-right leading-snug shrink-0 max-w-[55%] ${
-                            a.panel!.tone === 'synthetic' ? 'text-amber-300/80' : 'text-sky-300/80'
+                          className={`text-[11px] font-mono text-right leading-snug shrink-0 max-w-[55%] ${
+                            a.panel!.tone === 'synthetic' ? 'text-amber-300' : 'text-sky-300'
                           }`}
                         >
                           {r.v}
@@ -273,10 +273,10 @@ export function MaritimeReadiness() {
                 )}
 
                 <div className="mt-auto pt-4 border-t border-border/60">
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">
+                  <div className="text-[11px] font-mono uppercase tracking-widest text-foreground/70 mb-2">
                     Honest boundary
                   </div>
-                  <p className="text-xs text-muted-foreground/90 leading-relaxed">{a.honest}</p>
+                  <p className="text-sm text-foreground/80 leading-relaxed">{a.honest}</p>
                 </div>
               </motion.div>
             );
@@ -291,7 +291,7 @@ export function MaritimeReadiness() {
               PMW 160 sponsorship
             </span>
           </div>
-          <p className="text-sm text-muted-foreground leading-relaxed">
+          <p className="text-base text-foreground/85 leading-relaxed">
             PMW 160 is the enabling dependency: it unlocks the real J-series data, the
             terminal benches, and the NIEF path. <strong>Action 1</strong> is the item we
             can move on now (methodology plus existing samples); <strong>Action 3</strong>{' '}
@@ -307,7 +307,7 @@ export function MaritimeReadiness() {
           </a>
         </div>
 
-        <p className="mt-4 text-[11px] font-mono text-muted-foreground leading-relaxed max-w-4xl">
+        <p className="mt-4 text-xs font-mono text-foreground/70 leading-relaxed max-w-4xl">
           Program names (NIWC Pacific / Atlantic, NMT, SubHDR, CANES, NIEF, PMW 160) denote
           alignment targets, not endorsements or in-place integrations. Throughput figures
           are AtomBeam-disclosed; maritime-terminal compatibility is not represented as
