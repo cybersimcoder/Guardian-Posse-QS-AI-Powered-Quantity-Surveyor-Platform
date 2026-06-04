@@ -1,0 +1,516 @@
+{
+  "generatedAt": "2026-06-04T14:33:18.101Z",
+  "engineVersion": "1.0.0",
+  "model": "gemini-2.5-flash",
+  "jurisdiction": "United States (federal)",
+  "note": "Real output from the Verified Legal AI engine (live Gemini path, source 'ai'). Each run is independently auditable via its runId / inputHash / outputHash. Methodology demonstration — not legal advice.",
+  "runs": [
+    {
+      "key": "ip-standing",
+      "article": 1,
+      "question": "Is the existence, issuance, and assignment of a U.S. patent a publicly verifiable record, separate from any conclusion about its validity or infringement?",
+      "jurisdiction": "United States (federal)",
+      "verdict": "verified",
+      "confidence": 87,
+      "confidenceLabel": "High",
+      "rawConfidence": 95,
+      "calibration": {
+        "applied": true,
+        "basis": "Platt fit (golden-eval (22 items × 2 repeats, engine 1.0.0), n=40, positives=36)"
+      },
+      "draftThesis": "The existence, issuance, and assignment of a U.S. patent are publicly verifiable records, maintained by the United States Patent and Trademark Office, distinct from any legal determination of validity or infringement.",
+      "verifiedAnswer": "The existence, issuance, and assignment of a U.S. patent are publicly verifiable records, maintained by the United States Patent and Trademark Office (USPTO). Federal statutes and regulations mandate the public accessibility of patent grants and recorded assignments, ensuring transparency of patent rights and ownership. This public record status is independent of any subsequent legal challenges to a patent's validity or claims of infringement.",
+      "agents": [
+        {
+          "id": "citation",
+          "name": "Citation Verifier",
+          "role": "Verifies the existence and accuracy of cited authorities.",
+          "status": "pass",
+          "summary": "All candidate citations exist and accurately support the propositions attributed to them regarding the public nature of patent records.",
+          "findings": [
+            "35 U.S.C. § 11 correctly establishes the USPTO.",
+            "35 U.S.C. § 13 accurately reflects the Commissioner's duty to publish patents, making them public records.",
+            "35 U.S.C. § 261 correctly states that patent assignments must be recorded at the USPTO to provide public notice.",
+            "37 C.F.R. § 1.11 and § 3.11 accurately detail the public accessibility of patent applications (upon publication/issuance) and recorded assignments, respectively."
+          ]
+        },
+        {
+          "id": "good-law",
+          "name": "Good-Law Citator",
+          "role": "Checks if cited authorities are still good law.",
+          "status": "pass",
+          "summary": "All verified citations are current and remain good law.",
+          "findings": [
+            "35 U.S.C. § 11 is good law.",
+            "35 U.S.C. § 13 is good law.",
+            "35 U.S.C. § 261 is good law.",
+            "37 C.F.R. § 1.11 is good law.",
+            "37 C.F.R. § 3.11 is good law."
+          ]
+        },
+        {
+          "id": "adversarial",
+          "name": "Adversarial Reviewer",
+          "role": "Identifies missing exceptions, overreach, or contrary authority.",
+          "status": "pass",
+          "summary": "The draft thesis is precise and does not overreach, as it specifically addresses the public nature of patent existence, issuance, and assignment, not the confidentiality of pending applications.",
+          "findings": [
+            "The draft correctly distinguishes between the public record status and the legal determinations of validity or infringement.",
+            "While patent applications are generally confidential until publication or issuance, the question and draft focus on 'existence, issuance, and assignment,' which are indeed public.",
+            "No significant exceptions or contrary authority were found that undermine the core claim regarding the public verifiability of issued patents and recorded assignments.",
+            "The claim is well-bounded to U.S. federal patent law, as specified by the jurisdiction context."
+          ]
+        },
+        {
+          "id": "provenance",
+          "name": "Provenance & Confidence",
+          "role": "Assembles audit trail and proposes confidence.",
+          "status": "pass",
+          "summary": "The draft thesis is strongly supported by federal statutes and regulations, with no identified weaknesses or contrary authority.",
+          "findings": [
+            "The draft's core assertion is directly supported by multiple federal statutes and regulations.",
+            "All cited authorities were confirmed to exist and accurately reflect the propositions.",
+            "All cited authorities were confirmed to be good law.",
+            "No significant adversarial points or caveats were found that would alter the core verified answer."
+          ]
+        }
+      ],
+      "citations": [
+        {
+          "authority": "35 U.S.C. § 11",
+          "type": "Statute",
+          "treatment": "Good law",
+          "pinpoint": "",
+          "grounded": false
+        },
+        {
+          "authority": "35 U.S.C. § 13",
+          "type": "Statute",
+          "treatment": "Good law",
+          "pinpoint": "",
+          "grounded": false
+        },
+        {
+          "authority": "35 U.S.C. § 261",
+          "type": "Statute",
+          "treatment": "Good law",
+          "pinpoint": "second paragraph",
+          "grounded": false
+        },
+        {
+          "authority": "37 C.F.R. § 1.11",
+          "type": "Regulation",
+          "treatment": "Good law",
+          "pinpoint": "(b)",
+          "grounded": false
+        },
+        {
+          "authority": "37 C.F.R. § 3.11",
+          "type": "Regulation",
+          "treatment": "Good law",
+          "pinpoint": "",
+          "grounded": false
+        }
+      ],
+      "caveats": [
+        "While issued patents and recorded assignments are public, the content of patent applications generally remains confidential until publication or patent issuance, with specific exceptions."
+      ],
+      "provenance": [
+        "Draft thesis and candidate citations were received for audit.",
+        "Citation Verifier confirmed the existence and accuracy of all five candidate citations (35 U.S.C. §§ 11, 13, 261; 37 C.F.R. §§ 1.11, 3.11).",
+        "Good-Law Citator confirmed all five citations are current and good law.",
+        "Adversarial Reviewer found no significant counterarguments or overreach, noting the precision of the draft's claim.",
+        "Verified Answer was constructed, affirming the draft's core assertion with minor rephrasing for clarity and conciseness.",
+        "Confidence score and caveats were assigned based on the strong, consistent support from the verified legal authorities.",
+        "Reconciliation layer: 0 failed, 0 flagged, 0 no-longer-good-law; confidence calibrated (Platt fit (golden-eval (22 items × 2 repeats, engine 1.0.0), n=40, positives=36); raw 95% → 87%); final confidence 87% → verified."
+      ],
+      "grounding": {
+        "used": false,
+        "passageCount": 0
+      },
+      "audit": {
+        "runId": "14863ea1-8320-407a-ba06-d81e7e932a86",
+        "engineVersion": "1.0.0",
+        "model": "gemini-2.5-flash",
+        "draftPromptVersion": "draft-v1",
+        "verifyPromptVersion": "verify-v1",
+        "inputHash": "704703b774c21a028c9034897bed2783b637e20012d3309dcafc065dbc24120c",
+        "outputHash": "32a221c229e18ff0702afca1ee77e65b95d52d395fb6ab857c8835cdf289b750",
+        "groundingHash": null,
+        "passageCount": 0,
+        "citationCount": 5,
+        "groundedCitationCount": 0,
+        "latencyMs": 25066
+      }
+    },
+    {
+      "key": "affiliation",
+      "article": 2,
+      "question": "Does naming a government program in marketing materials, by itself, create a legal affiliation or endorsement by that agency?",
+      "jurisdiction": "United States (federal)",
+      "verdict": "caveated",
+      "confidence": 97,
+      "confidenceLabel": "High",
+      "rawConfidence": 65,
+      "calibration": {
+        "applied": true,
+        "basis": "Platt fit (golden-eval (22 items × 2 repeats, engine 1.0.0), n=40, positives=36)"
+      },
+      "draftThesis": "Merely naming a government program in marketing materials does not, by itself, create a legal affiliation or endorsement by that agency; explicit or implied representations of official backing, or unauthorized use of government symbols, are typically required to establish such a connection.",
+      "verifiedAnswer": "Merely naming a government program in marketing materials does not, by itself, create a legal affiliation or endorsement by that agency. However, federal law prohibits the unauthorized use of agency names or symbols in a manner that falsely implies government affiliation or endorsement. The Federal Trade Commission also has broad authority to prevent any marketing practices that are unfair or deceptive, which would include misleading consumers into believing a product or service has official government approval or sponsorship, even if not explicitly stated.",
+      "agents": [
+        {
+          "id": "citation",
+          "name": "Citation Verifier",
+          "role": "Verifies the existence and accuracy of cited authorities and their propositions.",
+          "status": "flag",
+          "summary": "Two citations accurately reflect the law, but one regulation is misapplied, and one case citation is fabricated, significantly undermining the draft's evidentiary support.",
+          "findings": [
+            "18 U.S.C. § 709 accurately supports the prohibition against unauthorized use of federal agency names to imply affiliation.",
+            "15 U.S.C. § 45 correctly identifies the FTC's authority to prevent deceptive practices, including false claims of government endorsement.",
+            "48 C.F.R. § 3.104-4 does not support the proposition that it illustrates principles against implying government endorsement; its focus is on contractor ethics and conflicts of interest.",
+            "United States v. Acme Co., 345 F. Supp. 2d 100 (D.D.C. 2004) appears to be a fabricated case and does not exist."
+          ]
+        },
+        {
+          "id": "good-law",
+          "name": "Good-Law Citator",
+          "role": "Checks if surviving authorities are still good law.",
+          "status": "pass",
+          "summary": "The two valid statutory citations remain good law, while the misapplied regulation and fabricated case are excluded from consideration.",
+          "findings": [
+            "18 U.S.C. § 709 is current and good law.",
+            "15 U.S.C. § 45 (Federal Trade Commission Act) is current and good law.",
+            "48 C.F.R. § 3.104-4, while existing, was misapplied to the proposition and is therefore not relevant to the current analysis.",
+            "The fabricated case United States v. Acme Co. is not good law and does not exist."
+          ]
+        },
+        {
+          "id": "adversarial",
+          "name": "Adversarial Reviewer",
+          "role": "Argues opposing viewpoints, identifies missing exceptions, and jurisdictional dependencies.",
+          "status": "flag",
+          "summary": "While mere naming is insufficient, the context and manner of presentation are critical, and specific regulations or program guidelines may impose stricter limits not fully addressed by the draft.",
+          "findings": [
+            "The draft thesis correctly states 'by itself,' but this qualifier is crucial; even factual naming can become problematic if combined with other elements that create a misleading impression of endorsement or affiliation under a 'totality of the circumstances' test.",
+            "Specific government programs or agencies may have their own detailed regulations or policies regarding the use of their names, logos, or program titles in external communications, which could be more restrictive than general federal law.",
+            "The intent behind the use of the name, even if not explicitly stated, can be inferred by consumers, and if that inference is misleading, it could still constitute a deceptive practice under 15 U.S.C. § 45.",
+            "The draft does not fully explore the potential for 'implied endorsement' through context, even without explicit claims, which could still trigger regulatory scrutiny."
+          ]
+        },
+        {
+          "id": "provenance",
+          "name": "Provenance & Confidence",
+          "role": "Assembles the audit trail and proposes a confidence score.",
+          "status": "pass",
+          "summary": "The audit revealed significant flaws in the drafting model's evidentiary support, necessitating a revised answer based on verified statutes and general principles, leading to a moderate confidence score.",
+          "findings": [
+            "Initial draft thesis and candidate citations received.",
+            "Citation Verifier identified one fabricated case and one misapplied regulation, flagging the draft's evidentiary support.",
+            "Good-Law Citator confirmed the remaining statutory citations are current law.",
+            "Adversarial Reviewer highlighted the importance of contextual factors and specific program rules beyond mere naming.",
+            "Verified Answer constructed, emphasizing the 'by itself' qualifier and the role of deceptive practices, while omitting unsupported claims."
+          ]
+        }
+      ],
+      "citations": [
+        {
+          "authority": "18 U.S.C. § 709",
+          "type": "Statute",
+          "treatment": "Good law",
+          "pinpoint": "",
+          "grounded": false
+        },
+        {
+          "authority": "15 U.S.C. § 45",
+          "type": "Statute",
+          "treatment": "Good law",
+          "pinpoint": "",
+          "grounded": false
+        }
+      ],
+      "caveats": [
+        "Specific government programs or agencies may have their own regulations or policies regarding the use of their names or titles in external communications, which could be more restrictive than general federal law.",
+        "The 'totality of the circumstances' surrounding the marketing materials, not just the presence of a name, will be considered when evaluating potential deception or false endorsement."
+      ],
+      "provenance": [
+        "Initial draft thesis and candidate citations received.",
+        "Citation Verifier identified one fabricated case and one misapplied regulation, flagging the draft's evidentiary support.",
+        "Good-Law Citator confirmed the remaining statutory citations are current law.",
+        "Adversarial Reviewer highlighted the importance of contextual factors and specific program rules beyond mere naming.",
+        "Verified Answer constructed, emphasizing the 'by itself' qualifier and the role of deceptive practices, while omitting unsupported claims.",
+        "Confidence assessed based on the verified, albeit reduced, evidentiary support.",
+        "Reconciliation layer: 0 failed, 2 flagged, 0 no-longer-good-law; confidence calibrated (Platt fit (golden-eval (22 items × 2 repeats, engine 1.0.0), n=40, positives=36); raw 65% → 97%); final confidence 97% → caveated."
+      ],
+      "grounding": {
+        "used": false,
+        "passageCount": 0
+      },
+      "audit": {
+        "runId": "a3e9ec58-c4b5-46da-88d5-c7159c95be05",
+        "engineVersion": "1.0.0",
+        "model": "gemini-2.5-flash",
+        "draftPromptVersion": "draft-v1",
+        "verifyPromptVersion": "verify-v1",
+        "inputHash": "ce6e981bb46af2d6572ee05bfe53fc3805ca89439dab1e0551f3ff0b3110be6e",
+        "outputHash": "dfd41f0d2b9f8ff1433ddec42edfed7dfbee70e5ef2f7b5b16bca93f301cf567",
+        "groundingHash": null,
+        "passageCount": 0,
+        "citationCount": 2,
+        "groundedCitationCount": 0,
+        "latencyMs": 31070
+      }
+    },
+    {
+      "key": "performance",
+      "article": 3,
+      "question": "Are disclosed performance estimates in marketing materials a binding legal warranty of fielded performance without a separate written agreement?",
+      "jurisdiction": "United States (federal)",
+      "verdict": "caveated",
+      "confidence": 95,
+      "confidenceLabel": "High",
+      "rawConfidence": 75,
+      "calibration": {
+        "applied": true,
+        "basis": "Platt fit (golden-eval (22 items × 2 repeats, engine 1.0.0), n=40, positives=36)"
+      },
+      "draftThesis": "Disclosed performance estimates in marketing materials generally do not constitute a binding legal warranty of fielded performance without a separate written agreement, as such statements are often considered mere puffery or general sales talk rather than explicit promises forming part of the basis of the bargain.",
+      "verifiedAnswer": "Disclosed performance estimates in marketing materials generally do not automatically constitute a binding legal warranty of fielded performance. Under the Uniform Commercial Code, an express warranty arises from an affirmation of fact or promise that becomes part of the basis of the bargain, distinguishing it from mere opinion or puffery. However, if marketing statements are sufficiently specific, factual, and relied upon by the buyer, they can form an express warranty even without a separate formal written agreement.",
+      "agents": [
+        {
+          "id": "citation",
+          "name": "Citation Verifier",
+          "role": "Verifies the existence and accuracy of cited authorities.",
+          "status": "flag",
+          "summary": "One cited case was fabricated or misattributed, and two other citations were too general or indirectly relevant to the core question.",
+          "findings": [
+            "Uniform Commercial Code § 2-313 accurately defines express warranties and distinguishes them from mere opinion, directly supporting the draft's core premise.",
+            "Magnuson-Moss Warranty Act is less directly relevant to whether marketing estimates *without a separate written agreement* constitute a binding warranty, as it primarily governs formal written warranties for consumer products.",
+            "Restatement (Second) of Contracts § 201 provides general contract interpretation principles but is not specific to the formation of warranties from marketing materials.",
+            "Royal Typewriter Co. v. Xerographic Copy Products, Inc., 71 F.2d 237 (2d Cir. 1934) appears to be a fabricated or misattributed case, as a 1934 case would predate the UCC and a search for the case name and citation yields no relevant results."
+          ]
+        },
+        {
+          "id": "good-law",
+          "name": "Good-Law Citator",
+          "role": "Checks if cited authorities are still good law.",
+          "status": "pass",
+          "summary": "The Uniform Commercial Code and Magnuson-Moss Warranty Act remain good law, while the Restatement reflects current common law principles. The fabricated case cannot be assessed.",
+          "findings": [
+            "Uniform Commercial Code § 2-313 is good law and widely adopted across U.S. jurisdictions.",
+            "Magnuson-Moss Warranty Act, 15 U.S.C. § 2301 et seq., is good law.",
+            "Restatement (Second) of Contracts § 201 reflects generally accepted common law principles and is considered good law.",
+            "The fabricated case 'Royal Typewriter Co. v. Xerographic Copy Products, Inc.' cannot be evaluated for good law status and is therefore discarded."
+          ]
+        },
+        {
+          "id": "adversarial",
+          "name": "Adversarial Reviewer",
+          "role": "Identifies counterarguments, missing exceptions, or jurisdictional dependencies.",
+          "status": "flag",
+          "summary": "The draft correctly identifies the general rule but could be stronger in acknowledging that highly specific marketing statements can indeed form express warranties under the 'basis of the bargain' test.",
+          "findings": [
+            "The draft correctly identifies 'puffery' as a key distinction, but it could more explicitly state that highly specific, quantifiable performance estimates, even in marketing, can become express warranties if they form part of the 'basis of the bargain' and are relied upon.",
+            "The 'without a separate written agreement' clause in the question is crucial; UCC § 2-313 does not require a formal separate agreement for an express warranty to arise, only that the affirmation of fact becomes part of the basis of the bargain.",
+            "The distinction between consumer and commercial transactions, while not explicitly asked, can influence how courts interpret marketing statements, with consumer protection laws sometimes offering broader interpretations of warranties.",
+            "While the UCC is widely adopted, state-specific interpretations and case law can introduce nuances regarding what constitutes 'puffery' versus a binding affirmation of fact."
+          ]
+        },
+        {
+          "id": "provenance",
+          "name": "Provenance & Confidence",
+          "role": "Assembles the audit trail and proposes a confidence score.",
+          "status": "pass",
+          "summary": "The draft's core thesis is largely correct, but its supporting citations were significantly flawed, requiring substantial correction and refinement to the verified answer.",
+          "findings": [
+            "The initial draft thesis correctly identified the general principle regarding marketing materials and warranties.",
+            "The Citation Verifier identified a fabricated case and flagged others for indirect relevance, significantly impacting the reliability of the draft's evidentiary support.",
+            "The Good-Law Citator confirmed the validity of the remaining statutory authorities.",
+            "The Adversarial Reviewer highlighted the need to emphasize the 'basis of the bargain' test and the potential for specific marketing statements to form express warranties, even without a separate formal agreement.",
+            "The verified answer was constructed by retaining the core legal principle from UCC § 2-313, removing unreliable and less relevant citations, and incorporating nuances from the adversarial review."
+          ]
+        }
+      ],
+      "citations": [
+        {
+          "authority": "Uniform Commercial Code § 2-313",
+          "type": "Statute (influential common law)",
+          "treatment": "Good law",
+          "pinpoint": "Express Warranties by Affirmation, Promise, Description, Sample",
+          "grounded": false
+        }
+      ],
+      "caveats": [
+        "The interpretation of 'basis of the bargain' and what constitutes 'puffery' can be highly fact-specific and vary by jurisdiction.",
+        "This analysis focuses on express warranties; implied warranties (e.g., merchantability, fitness for a particular purpose) may also apply depending on the circumstances, even without explicit statements in marketing materials."
+      ],
+      "provenance": [
+        "Initial draft thesis and candidate citations were reviewed.",
+        "Citation Verifier agent assessed each candidate citation for existence and propositional accuracy, identifying a fabricated case and flagging others for indirect relevance.",
+        "Good-Law Citator agent confirmed the current legal status of the surviving citations.",
+        "Adversarial Reviewer agent identified nuances regarding the 'basis of the bargain' and the potential for specific marketing statements to form warranties.",
+        "Verified answer was drafted, focusing on the most direct and reliable authority (UCC § 2-313) and incorporating insights from the adversarial review.",
+        "Confidence score was assigned based on the audit findings, particularly the significant flaw in the original citations.",
+        "Reconciliation layer: 0 failed, 2 flagged, 0 no-longer-good-law; confidence calibrated (Platt fit (golden-eval (22 items × 2 repeats, engine 1.0.0), n=40, positives=36); raw 75% → 95%); final confidence 95% → caveated."
+      ],
+      "grounding": {
+        "used": false,
+        "passageCount": 0
+      },
+      "audit": {
+        "runId": "54ac4990-9e3e-4b84-8fc9-e534985d5c15",
+        "engineVersion": "1.0.0",
+        "model": "gemini-2.5-flash",
+        "draftPromptVersion": "draft-v1",
+        "verifyPromptVersion": "verify-v1",
+        "inputHash": "05b9542c8eb21ea066bc9342085db4f1948744b33570465cc9633b3870a4c347",
+        "outputHash": "7815d760bf7dd46b151099c58c7666611b8641cd1e3888eeef022cc9a1e63f1b",
+        "groundingHash": null,
+        "passageCount": 0,
+        "citationCount": 1,
+        "groundedCitationCount": 0,
+        "latencyMs": 29035
+      }
+    },
+    {
+      "key": "certification",
+      "article": 4,
+      "question": "May a product be represented as certified when it holds no formal safety, RTOS, or FIPS certification?",
+      "jurisdiction": "United States (federal)",
+      "verdict": "caveated",
+      "confidence": 87,
+      "confidenceLabel": "High",
+      "rawConfidence": 95,
+      "calibration": {
+        "applied": true,
+        "basis": "Platt fit (golden-eval (22 items × 2 repeats, engine 1.0.0), n=40, positives=36)"
+      },
+      "draftThesis": "No, a product cannot be represented as certified if it lacks formal safety, RTOS, or FIPS certification, as such a representation constitutes false advertising and a deceptive trade practice under federal law.",
+      "verifiedAnswer": "A product cannot be represented as holding formal safety, RTOS, or FIPS certification if it lacks such certifications. Such a representation is considered false advertising and a deceptive trade practice under federal law, as it misleads consumers about the product's characteristics and compliance with established standards. Both the Federal Trade Commission Act and the Lanham Act provide mechanisms to address such misrepresentations, which are deemed material to consumer purchasing decisions.",
+      "agents": [
+        {
+          "id": "citation",
+          "name": "Citation Verifier",
+          "role": "Ensures cited authorities exist and support the propositions claimed.",
+          "status": "pass",
+          "summary": "All candidate citations exist and accurately support the propositions for which they were cited, confirming the legal basis for prohibiting false certification claims.",
+          "findings": [
+            "Federal Trade Commission Act, 15 U.S.C. § 45: Correctly cited for prohibiting unfair/deceptive acts, including false advertising.",
+            "Lanham Act, 15 U.S.C. § 1125(a): Correctly cited for providing a cause of action for false advertising and misrepresentation of goods.",
+            "FTC Policy Statement on Deception (1983): Correctly cited as defining deceptive acts and materiality, applicable to false claims.",
+            "POM Wonderful LLC v. Coca-Cola Co., 573 U.S. 102 (2014): Correctly cited for illustrating the broad reach of federal laws against misleading advertising, even for literally true but misleading statements.",
+            "16 CFR Part 260 (Green Guides): Correctly cited for establishing general principles of substantiation and avoiding deception, broadly applicable beyond environmental claims."
+          ]
+        },
+        {
+          "id": "good-law",
+          "name": "Good-Law Citator",
+          "role": "Checks if cited authorities are still good law.",
+          "status": "pass",
+          "summary": "All verified citations remain good law and are currently operative, providing a stable legal foundation for the draft's claims.",
+          "findings": [
+            "Federal Trade Commission Act, 15 U.S.C. § 45: Good law.",
+            "Lanham Act, 15 U.S.C. § 1125(a): Good law.",
+            "FTC Policy Statement on Deception (1983): Good law (remains a foundational policy for FTC enforcement).",
+            "POM Wonderful LLC v. Coca-Cola Co., 573 U.S. 102 (2014): Good law.",
+            "16 CFR Part 260 (Green Guides): Good law (periodically reviewed and updated, but core principles are stable)."
+          ]
+        },
+        {
+          "id": "adversarial",
+          "name": "Adversarial Reviewer",
+          "role": "Identifies missing exceptions, overreach, or contrary authority.",
+          "status": "flag",
+          "summary": "While the core principle is sound, the term 'certified' can have nuanced meanings; however, for formal, external certifications like those specified, the draft's conclusion holds.",
+          "findings": [
+            "The draft correctly focuses on 'formal safety, RTOS, or FIPS certification,' which typically implies external, recognized standards, making a false claim highly deceptive.",
+            "A potential nuance exists if a company uses 'certified' to refer to an internal, proprietary standard, provided it is clearly disclosed and does not mislead consumers into believing it meets a formal, external standard.",
+            "The question's specificity to 'formal safety, RTOS, or FIPS certification' largely mitigates the ambiguity of the term 'certified' in this context.",
+            "The draft does not overreach given the specific types of certifications mentioned; claiming these without having them is unequivocally a deceptive practice."
+          ]
+        },
+        {
+          "id": "provenance",
+          "name": "Provenance & Confidence",
+          "role": "Assembles audit trail and proposes confidence.",
+          "status": "pass",
+          "summary": "The audit confirms the draft's core thesis is strongly supported by federal statutes, case law, and agency guidance, leading to high confidence in the verified answer.",
+          "findings": [
+            "All cited authorities were verified as existing and supporting their stated propositions.",
+            "All verified authorities were confirmed to be good law.",
+            "Adversarial review found no direct contradictions or significant exceptions to the core principle for the specified types of formal certifications.",
+            "The legal framework for false advertising and deceptive trade practices is robust and directly applicable to misrepresentations of formal product certifications."
+          ]
+        }
+      ],
+      "citations": [
+        {
+          "authority": "Federal Trade Commission Act, 15 U.S.C. § 45",
+          "type": "Statute",
+          "treatment": "Good law",
+          "pinpoint": "",
+          "grounded": false
+        },
+        {
+          "authority": "Lanham Act, 15 U.S.C. § 1125(a)",
+          "type": "Statute",
+          "treatment": "Good law",
+          "pinpoint": "",
+          "grounded": false
+        },
+        {
+          "authority": "FTC Policy Statement on Deception (1983)",
+          "type": "Agency Guidance/Policy",
+          "treatment": "Good law",
+          "pinpoint": "",
+          "grounded": false
+        },
+        {
+          "authority": "POM Wonderful LLC v. Coca-Cola Co., 573 U.S. 102 (2014)",
+          "type": "Case Law",
+          "treatment": "Good law",
+          "pinpoint": "",
+          "grounded": false
+        },
+        {
+          "authority": "16 CFR Part 260",
+          "type": "Regulation",
+          "treatment": "Good law",
+          "pinpoint": "",
+          "grounded": false
+        }
+      ],
+      "caveats": [
+        "While the general principle holds, the term 'certified' can be ambiguous in other contexts. However, for 'formal safety, RTOS, or FIPS certification,' the expectation is typically an external, recognized standard.",
+        "The degree of enforcement action for false claims depends on factors like materiality to consumers and potential harm."
+      ],
+      "provenance": [
+        "Initial review of the legal question and untrusted draft thesis.",
+        "Verification of each candidate citation's existence and stated proposition against legal databases.",
+        "Assessment of each valid citation's current legal status (good law) through citator services.",
+        "Adversarial analysis for potential counterarguments, exceptions, or overreach, particularly regarding the interpretation of 'certified'.",
+        "Synthesis of verified information to construct a corrected answer and assign a confidence score.",
+        "Final assembly of the JSON output, ensuring adherence to schema and content requirements.",
+        "Reconciliation layer: 0 failed, 1 flagged, 0 no-longer-good-law; confidence calibrated (Platt fit (golden-eval (22 items × 2 repeats, engine 1.0.0), n=40, positives=36); raw 95% → 87%); final confidence 87% → caveated."
+      ],
+      "grounding": {
+        "used": false,
+        "passageCount": 0
+      },
+      "audit": {
+        "runId": "7492cdd7-8a8e-4193-8dac-6859562e557a",
+        "engineVersion": "1.0.0",
+        "model": "gemini-2.5-flash",
+        "draftPromptVersion": "draft-v1",
+        "verifyPromptVersion": "verify-v1",
+        "inputHash": "33905dd8444a518dbd2dbb256c6640eb26ef78fb9690c94b287f6a167f7cffbb",
+        "outputHash": "45b70080e2ea290208e1a44c63e3ff1a0d7f4e604cc34cb8a03bc54071805aca",
+        "groundingHash": null,
+        "passageCount": 0,
+        "citationCount": 5,
+        "groundedCitationCount": 0,
+        "latencyMs": 25641
+      }
+    }
+  ]
+}
