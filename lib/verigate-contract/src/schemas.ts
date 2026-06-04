@@ -26,6 +26,29 @@ export const CodebookRefSchema = z.object({
 });
 export type CodebookRef = z.infer<typeof CodebookRefSchema>;
 
+/**
+ * Codeword Round-Trip Attestation (CRTA) carried alongside a decoded payload.
+ *
+ * The encoder stamps `tag` = HMAC(key, {codebookId, codebookVersion, bits,
+ * sequence}). At the decode window the verifier recomputes the tag from the
+ * codeword the decoder actually consumed (`bits`/`sequence`) and the codebook it
+ * believes it used, and accepts only on agreement. Unlike the receipt digest
+ * (non-keyed, forgeable), this is a KEYED authentication of the codeword↔codebook
+ * binding. SCOPE: `bits` are synthetic stand-ins in this prototype and the key is
+ * a co-located demo key (real deployments provision per-link keys out of band).
+ */
+export const CodewordAttestationSchema = z.object({
+  /** Which shared key the verifier should use to recompute the tag. */
+  keyId: z.string().min(1),
+  /** The codeword block the decoder consumed (hex stand-in in this prototype). */
+  bits: z.string().min(1),
+  /** Monotonic block sequence number (binds ordering / resists replay). */
+  sequence: z.number().int().nonnegative(),
+  /** The encoder's keyed HMAC-SHA256 tag, hex-encoded. */
+  tag: z.string().min(1),
+});
+export type CodewordAttestation = z.infer<typeof CodewordAttestationSchema>;
+
 /** A decoded payload presented to the edge gate for verification. */
 export const PayloadEnvelopeSchema = z.object({
   payloadId: z.string().min(1),
@@ -38,6 +61,8 @@ export const PayloadEnvelopeSchema = z.object({
   data: z.record(z.string(), z.unknown()),
   /** Optional size of the decoded payload, for drift/consistency heuristics. */
   decodedBytes: z.number().int().nonnegative().optional(),
+  /** Optional keyed codeword round-trip attestation (CRTA). */
+  codeword: CodewordAttestationSchema.optional(),
 });
 export type PayloadEnvelope = z.infer<typeof PayloadEnvelopeSchema>;
 

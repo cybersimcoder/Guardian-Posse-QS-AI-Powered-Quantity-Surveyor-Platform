@@ -178,7 +178,41 @@ function injectionAdversary(truth: Authoritative): AgentVerdict {
   };
 }
 
-/** Agent 4 — provenance & confidence: assembles the trail, proposes confidence. */
+/**
+ * Agent 4 — codeword auditor: reports the re-derived Codeword Round-Trip
+ * Attestation (CRTA) result. The keyed `codeword.roundtrip` check is a real
+ * authentication of the codeword↔codebook binding (HMAC, unlike the non-keyed
+ * receipt digest). The deterministic verdict already gates on a hard mismatch
+ * via the re-derived truth; this agent surfaces it in the consensus.
+ */
+function codewordAuditor(truth: Authoritative): AgentVerdict {
+  const cw = truth.checks.find((c) => c.checkId.startsWith("codeword"));
+  if (!cw || cw.checkId === "codeword.noattestation") {
+    return {
+      agentId: "codeword-auditor",
+      role: "codeword round-trip attestation (CRTA)",
+      passed: true,
+      confidence: 70,
+      rationale:
+        "no codeword attestation present; CRTA not applicable to this payload (binding not independently authenticated)",
+    };
+  }
+  const passed = cw.passed;
+  const isHard = cw.checkId === "codeword.roundtrip" && !passed;
+  return {
+    agentId: "codeword-auditor",
+    role: "codeword round-trip attestation (CRTA)",
+    passed,
+    confidence: passed ? 94 : isHard ? 6 : 40,
+    rationale: passed
+      ? "codeword round-trip tag re-derived and authenticated under the shared key (codeword↔codebook binding intact)"
+      : isHard
+        ? `codeword round-trip tag mismatch — ${cw.detail ?? "binding broken (substituted/drifted codebook or tampered codeword)"}`
+        : `codeword attestation present but unverifiable — ${cw.detail ?? cw.checkId}`,
+  };
+}
+
+/** Agent 5 — provenance & confidence: assembles the trail, proposes confidence. */
 function provenanceConfidence(
   truth: Authoritative,
   peers: AgentVerdict[],
@@ -239,8 +273,14 @@ function runAgents(msg: UplinkMessage, truth: Authoritative): AgentVerdict[] {
   const integrity = integrityAuditor(msg, truth);
   const drift = driftAuditor(truth);
   const adversary = injectionAdversary(truth);
-  const provenance = provenanceConfidence(truth, [integrity, drift, adversary]);
-  return [integrity, drift, adversary, provenance];
+  const codeword = codewordAuditor(truth);
+  const provenance = provenanceConfidence(truth, [
+    integrity,
+    drift,
+    adversary,
+    codeword,
+  ]);
+  return [integrity, drift, adversary, codeword, provenance];
 }
 
 export function deepCheck(msg: UplinkMessage): DeepCheckResult {

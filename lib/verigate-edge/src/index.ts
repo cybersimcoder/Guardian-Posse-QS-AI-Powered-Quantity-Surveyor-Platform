@@ -13,10 +13,13 @@ export {
   checkDrift,
   checkCorruption,
   checkConsistency,
+  checkCodewordRoundtrip,
 } from "./checks.js";
 export {
   DEFAULT_CONFIG,
   DEFAULT_VTS,
+  DEMO_CODEWORD_KEY_ID,
+  DEMO_CODEWORD_KEY,
   type VerifierConfig,
   type SchemaSpec,
   type CodebookSpec,

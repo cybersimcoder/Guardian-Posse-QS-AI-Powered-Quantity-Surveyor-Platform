@@ -1,5 +1,6 @@
 import {
   canonicalize,
+  codewordTag,
   sha256hex,
   type CheckResult,
   type PayloadEnvelope,
@@ -274,6 +275,73 @@ export function checkConsistency(
   return { checkId: "consistency.ok", passed: true, severity: "info" };
 }
 
+/**
+ * 7. Codeword Round-Trip Attestation (CRTA). If the payload carries a keyed
+ * codeword tag, recompute it from the codeword the decoder actually consumed
+ * (`bits`/`sequence`) and the codebook the decoder believes it used, and compare
+ * to the encoder's tag. This is a KEYED authentication of the codeword↔codebook
+ * binding (HMAC), unlike the non-keyed receipt digest — an attacker without the
+ * shared key cannot forge a matching tag, so a substituted/drifted codebook or a
+ * tampered codeword is caught even when it decodes to a structurally valid
+ * payload.
+ *
+ *  - no attestation        ⇒ informational (binding not independently verifiable)
+ *  - attestation, no key    ⇒ soft (claimed but unverifiable here ⇒ caveat)
+ *  - tag mismatch           ⇒ hard (forged/substituted/tampered ⇒ rejected)
+ */
+export function checkCodewordRoundtrip(
+  env: PayloadEnvelope,
+  cfg: VerifierConfig,
+): CheckResult {
+  const att = env.codeword;
+  if (!att) {
+    return {
+      checkId: "codeword.noattestation",
+      passed: true,
+      severity: "info",
+      detail:
+        "no codeword round-trip attestation present; codeword↔codebook binding not independently verifiable",
+    };
+  }
+  const key = cfg.codewordKeys?.[att.keyId];
+  if (!key) {
+    return {
+      checkId: "codeword.nokey",
+      passed: false,
+      severity: "soft",
+      detail: `codeword attestation present for keyId "${att.keyId}" but no shared key is provisioned to verify it`,
+      observed: att.keyId,
+      expected: Object.keys(cfg.codewordKeys ?? {}),
+      margin: 0,
+    };
+  }
+  const expected = codewordTag(key, {
+    codebookId: env.codebook.id,
+    codebookVersion: env.codebook.version,
+    bits: att.bits,
+    sequence: att.sequence,
+  });
+  if (expected !== att.tag) {
+    return {
+      checkId: "codeword.roundtrip",
+      passed: false,
+      severity: "hard",
+      detail:
+        "codeword round-trip tag mismatch — the (codebook id/version, codeword, sequence) the encoder keyed does not match what the decoder consumed (substituted/drifted codebook or tampered codeword)",
+      observed: att.tag.slice(0, 16),
+      expected: expected.slice(0, 16),
+      margin: 0,
+    };
+  }
+  return {
+    checkId: "codeword.roundtrip",
+    passed: true,
+    severity: "info",
+    detail:
+      "codeword round-trip tag verified — codeword↔codebook binding authenticated under the shared key",
+  };
+}
+
 /** Run all checks in canonical order. */
 export function runChecks(
   env: PayloadEnvelope,
@@ -286,5 +354,6 @@ export function runChecks(
     checkDrift(env, cfg),
     checkCorruption(env),
     checkConsistency(env, cfg),
+    checkCodewordRoundtrip(env, cfg),
   ];
 }

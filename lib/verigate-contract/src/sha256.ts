@@ -1,9 +1,12 @@
 /**
- * Pure, synchronous, dependency-free SHA-256 (hex output).
+ * Pure, synchronous, dependency-free SHA-256.
  *
  * Kept zero-dependency and environment-agnostic on purpose: the edge tier must
  * be deployable on its own (browser, Node, or a constrained runtime) with no
  * native crypto binding and no async ceremony on the hot path.
+ *
+ * `sha256bytes` is the byte-level core (used by the HMAC construction in
+ * `hmac.ts`); `sha256hex` is the convenience string→hex wrapper.
  */
 
 const K = new Uint32Array([
@@ -24,8 +27,8 @@ function rotr(x: number, n: number): number {
   return (x >>> n) | (x << (32 - n));
 }
 
-export function sha256hex(message: string): string {
-  const msg = new TextEncoder().encode(message);
+/** SHA-256 over a raw byte sequence, returning the 32-byte digest. */
+export function sha256bytes(msg: Uint8Array): Uint8Array {
   const l = msg.length;
   const bitLen = l * 8;
   const withOne = l + 1;
@@ -94,8 +97,29 @@ export function sha256hex(message: string): string {
     h7 = (h7 + h) >>> 0;
   }
 
-  const hex = (n: number) => (n >>> 0).toString(16).padStart(8, "0");
-  return (
-    hex(h0) + hex(h1) + hex(h2) + hex(h3) + hex(h4) + hex(h5) + hex(h6) + hex(h7)
-  );
+  const out = new Uint8Array(32);
+  const odv = new DataView(out.buffer);
+  odv.setUint32(0, h0 >>> 0, false);
+  odv.setUint32(4, h1 >>> 0, false);
+  odv.setUint32(8, h2 >>> 0, false);
+  odv.setUint32(12, h3 >>> 0, false);
+  odv.setUint32(16, h4 >>> 0, false);
+  odv.setUint32(20, h5 >>> 0, false);
+  odv.setUint32(24, h6 >>> 0, false);
+  odv.setUint32(28, h7 >>> 0, false);
+  return out;
+}
+
+/** Lowercase hex encoding of a byte sequence. */
+export function bytesToHex(bytes: Uint8Array): string {
+  let hex = "";
+  for (let i = 0; i < bytes.length; i++) {
+    hex += bytes[i].toString(16).padStart(2, "0");
+  }
+  return hex;
+}
+
+/** SHA-256 of a UTF-8 string, hex output. */
+export function sha256hex(message: string): string {
+  return bytesToHex(sha256bytes(new TextEncoder().encode(message)));
 }

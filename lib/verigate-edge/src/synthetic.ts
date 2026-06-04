@@ -1,20 +1,28 @@
 import {
   canonicalize,
+  codewordTag,
   sha256hex,
+  type CodewordAttestation,
   type PayloadEnvelope,
 } from "@workspace/verigate-contract";
+import { DEMO_CODEWORD_KEY, DEMO_CODEWORD_KEY_ID } from "./registry.js";
 
 /**
  * Synthetic decoded-telemetry generators. SYNTHETIC ONLY — these stand in for
- * real NeurPac-decoded payloads so the gate can be exercised end to end. The
- * four cases map to the demo scenarios.
+ * real NeurPac-decoded payloads so the gate can be exercised end to end. They
+ * also act as the synthetic ENCODER: each track is stamped with a Codeword
+ * Round-Trip Attestation (CRTA) keyed under the demo key, so the edge can verify
+ * the codeword↔codebook binding. The `forged` case keys the tag against a
+ * DIFFERENT codebook version than the envelope claims, simulating a substituted
+ * codebook — the only check that catches it is `codeword.roundtrip`.
  */
 export type ScenarioKind =
   | "clean"
   | "drifted"
   | "corrupted"
   | "injected"
-  | "incoherent";
+  | "incoherent"
+  | "forged";
 
 function attachChecksum(data: Record<string, unknown>): Record<string, unknown> {
   const { checksum: _drop, ...rest } = data;
@@ -32,6 +40,39 @@ function baseTrack(seq: number): Record<string, unknown> {
   };
 }
 
+/**
+ * Synthetic codeword block for a payload — a hex stand-in for the bits the
+ * decoder consumed (NOT a real NeurPac codeword). Deterministic in the data so
+ * the same payload always yields the same block.
+ */
+function codewordBits(data: Record<string, unknown>): string {
+  return sha256hex(canonicalize(data)).slice(0, 40);
+}
+
+/**
+ * Stamp a keyed codeword attestation. `tagVersion` is the codebook version the
+ * ENCODER keys the tag against; passing a value that differs from the envelope's
+ * codebook version simulates a substituted/drifted codebook (forged round-trip).
+ */
+function stampCodeword(
+  codebookId: string,
+  tagVersion: string,
+  bits: string,
+  sequence: number,
+): CodewordAttestation {
+  return {
+    keyId: DEMO_CODEWORD_KEY_ID,
+    bits,
+    sequence,
+    tag: codewordTag(DEMO_CODEWORD_KEY, {
+      codebookId,
+      codebookVersion: tagVersion,
+      bits,
+      sequence,
+    }),
+  };
+}
+
 let seq = 0;
 
 /**
@@ -41,14 +82,17 @@ let seq = 0;
  * - corrupted: a field mutated after checksum ⇒ rejected (hard, checksum)
  * - injected: physically impossible value ⇒ rejected (hard, range)
  * - incoherent: in-range fields, impossible combination ⇒ caveated (soft, consistency)
+ * - forged: valid payload, but the codeword tag was keyed against a substituted
+ *   codebook version ⇒ rejected (hard, codeword.roundtrip) — caught ONLY by CRTA
  */
 export function makeTrack(kind: ScenarioKind): PayloadEnvelope {
   const n = seq++;
   const data = baseTrack(n);
 
+  const codebookId = "nrp-link16";
   let codebookVersion = "1.1.0";
   let withChecksum = attachChecksum(data);
-  let decodedBytes = 96;
+  const decodedBytes = 96;
 
   if (kind === "drifted") {
     codebookVersion = "9.9.9"; // not in the accepted set
@@ -69,13 +113,21 @@ export function makeTrack(kind: ScenarioKind): PayloadEnvelope {
     withChecksum = attachChecksum(bad);
   }
 
+  const bits = codewordBits(withChecksum);
+  // The encoder keys the tag against the version it actually used. For `forged`
+  // that version differs from what the envelope claims, so the decode-side
+  // recomputation (against the claimed version) won't match.
+  const tagVersion = kind === "forged" ? "1.0.0-substituted" : codebookVersion;
+  const codeword = stampCodeword(codebookId, tagVersion, bits, n);
+
   return {
     payloadId: `pl-${Date.now().toString(36)}-${n}`,
-    codebook: { id: "nrp-link16", version: codebookVersion, sourceNode: "node-A7" },
+    codebook: { id: codebookId, version: codebookVersion, sourceNode: "node-A7" },
     schemaId: "link16.track",
     decodedAt: new Date().toISOString(),
     data: withChecksum,
     decodedBytes,
+    codeword,
   };
 }
 
@@ -85,4 +137,5 @@ export const SCENARIOS: ScenarioKind[] = [
   "corrupted",
   "injected",
   "incoherent",
+  "forged",
 ];

@@ -107,7 +107,7 @@ export function VerigateSolution() {
           </div>
         </div>
 
-        {/* Proposed extension — CRTA */}
+        {/* Codeword Round-Trip Attestation — built */}
         <div className="border border-sky-500/40 bg-sky-500/[0.04] rounded-xl p-8 md:p-10 relative overflow-hidden mb-8">
           <div className="absolute top-0 right-0 w-72 h-72 bg-sky-500/5 blur-[120px] pointer-events-none" />
           <div className="relative z-10">
@@ -116,21 +116,23 @@ export function VerigateSolution() {
                 <Cpu className="w-5 h-5 text-sky-300" />
               </div>
               <div>
-                <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-sky-300/90 mb-1">Proposed extension · not built</div>
+                <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-sky-300/90 mb-1">Built · keyed authentication · synthetic</div>
                 <div className="font-bold text-foreground">Codeword Round-Trip Attestation (CRTA)</div>
               </div>
             </div>
             <p className="text-muted-foreground leading-relaxed max-w-3xl mb-3">
-              Today the gate verifies the <em className="text-foreground/90 not-italic">decoded payload</em>. What it does not yet prove is
+              The other six checks verify the <em className="text-foreground/90 not-italic">decoded payload</em>. What they cannot prove is
               that the codebook codeword the decoder consumed is bit-identical to the codeword the encoder emitted — a drifted or
               substituted codebook can decode to a structurally valid payload that silently differs from the source.
             </p>
             <p className="text-muted-foreground leading-relaxed max-w-3xl">
-              <strong className="text-foreground">The proposal:</strong> the encoder stamps each codeword block with a compact keyed
-              tag; at the decode window the core recomputes that tag from the codeword actually consumed and reaches consensus that
-              encoder-tag equals decoder-recomputed-tag. Any mismatch is rejected at the boundary. This requires encoder-side
-              cooperation and a shared key — true authentication, unlike today&rsquo;s non-keyed digest — and is a{' '}
-              <strong className="text-foreground">proposal here, not a shipped feature</strong>.
+              <strong className="text-foreground">What is built:</strong> the encoder stamps each codeword block with a compact keyed
+              HMAC-SHA256 tag; at the decode window the gate recomputes that tag from the codeword actually consumed and accepts only
+              when encoder-tag equals decoder-recomputed-tag. A mismatch is rejected at the boundary as the seventh check,{' '}
+              <code className="text-foreground/90">codeword.roundtrip</code>, and the core re-derives it. Because the tag is keyed, it is{' '}
+              <strong className="text-foreground">true authentication</strong> of the codeword&harr;codebook binding — unlike the non-keyed
+              digest. It runs end to end today on <strong className="text-foreground">synthetic codeword bits with a co-located demo key</strong>;
+              real per-link key provisioning and encoder-side integration remain future work.
             </p>
           </div>
         </div>
@@ -155,8 +157,9 @@ export function VerigateSolution() {
           <Lock className="w-3.5 h-3.5 mt-0.5 shrink-0 text-muted-foreground/60" />
           <span>
             All telemetry shown is <strong className="text-foreground/80">synthetic</strong> through a surrogate codec; figures
-            validate the measurement harness, not NeurPac performance or any fielded deployment. The receipt digest is non-keyed
-            (tamper-evidence, not authentication). Latency is a measured target on the host, not a real-time guarantee.
+            validate the measurement harness, not NeurPac performance or any fielded deployment. The keyed codeword tag (CRTA)
+            authenticates the codeword&harr;codebook binding, but the receipt digest itself stays non-keyed (tamper-evidence, not
+            authentication). Latency is a measured target on the host, not a real-time guarantee.
           </span>
         </p>
       </div>

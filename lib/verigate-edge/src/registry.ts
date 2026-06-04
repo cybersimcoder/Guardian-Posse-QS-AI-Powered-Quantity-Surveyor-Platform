@@ -82,6 +82,13 @@ export interface VtsPolicy {
 export interface VerifierConfig {
   codebooks: Record<string, CodebookSpec>;
   schemas: Record<string, SchemaSpec>;
+  /**
+   * Shared keys for Codeword Round-Trip Attestation (CRTA), keyed by keyId. The
+   * verifier recomputes a payload's codeword tag with the matching key. In a real
+   * deployment these are per-link secrets provisioned to the decoder node out of
+   * band; here they are SYNTHETIC demo keys co-located for the prototype.
+   */
+  codewordKeys?: Record<string, string>;
   /** VeriGate Trust Score combiner parameters. */
   vts: VtsPolicy;
   /**
@@ -102,11 +109,23 @@ export const DEFAULT_VTS: VtsPolicy = {
     schema: 2.5,
     range: 2.5,
     corruption: 2.5,
+    codeword: 2.5,
     drift: 0.8,
     consistency: 1.5,
   },
   defaultWeight: 1.0,
 };
+
+/**
+ * SYNTHETIC demo key for Codeword Round-Trip Attestation. This is NOT a real
+ * provisioned secret — it is a fixed, public demo value so the in-browser
+ * prototype can both stamp (encoder) and verify (decoder) codeword tags. Real
+ * deployments provision per-link keys out of band and never ship them in client
+ * code. It protects nothing real; do not treat it as a credential.
+ */
+export const DEMO_CODEWORD_KEY_ID = "demo-link16-2025";
+export const DEMO_CODEWORD_KEY =
+  "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff";
 
 export const DEFAULT_CONFIG: VerifierConfig = {
   codebooks: {
@@ -159,6 +178,7 @@ export const DEFAULT_CONFIG: VerifierConfig = {
       ],
     },
   },
+  codewordKeys: { [DEMO_CODEWORD_KEY_ID]: DEMO_CODEWORD_KEY },
   vts: DEFAULT_VTS,
   fastPathBudgetMicros: 1000,
 };

@@ -41,6 +41,11 @@ const SCENARIO_LABELS: Record<ScenarioKind, { title: string; blurb: string }> = 
     blurb:
       "In-range fields, impossible combination (supersonic at low altitude). Expected: CAVEATED (soft consistency).",
   },
+  forged: {
+    title: "Forged codeword",
+    blurb:
+      "Valid payload, but the keyed codeword tag was stamped against a substituted codebook. Caught only by CRTA. Expected: REJECTED (hard).",
+  },
 };
 
 const TESTBED_ARTIFACTS: { file: string; kind: string; label: string }[] = [
@@ -219,7 +224,7 @@ export default function Verigate() {
           <dl className="grid grid-cols-2 md:grid-cols-4 border-t border-border divide-x divide-y md:divide-y-0 divide-border text-center">
             {[
               { k: "Document No.", v: "VG-SPEC-001" },
-              { k: "Revision", v: "rev. B" },
+              { k: "Revision", v: "rev. C" },
               { k: "Issued", v: `${issued}` },
               { k: "Status", v: "Prototype" },
             ].map((m) => (
@@ -392,10 +397,16 @@ export default function Verigate() {
               <strong>Tamper-evident receipt</strong> — the core re-derives the
               verdict from the payload, so a forged receipt is caught.
             </Provision>
+            <Provision tone="built">
+              Keyed <strong>codeword round-trip attestation</strong> (CRTA, §4)
+              is <strong>built</strong> — an HMAC binding of the codeword to its
+              codebook, recomputed at decode (true authentication on synthetic
+              codewords with a co-located demo key).
+            </Provision>
             <Provision tone="proposed">
-              The receipt digest is <strong>non-keyed</strong> (tamper-evidence,
-              not authentication). Per-node signing and keyed codeword
-              attestation (CRTA, §4) are <strong>future work</strong>.
+              The receipt digest is still <strong>non-keyed</strong>
+              (tamper-evidence, not authentication); per-node receipt signing and
+              real per-link key provisioning are <strong>future work</strong>.
             </Provision>
             <Provision tone="synthetic">
               All telemetry here is <strong>synthetic</strong> through a surrogate
@@ -405,48 +416,57 @@ export default function Verigate() {
           </div>
         </Article>
 
-        {/* ── §4 Proposed extension — CRTA ────────────────────────── */}
+        {/* ── §4 Codeword Round-Trip Attestation — built ──────────── */}
         <Article
           n="4"
-          kicker="Proposed extension"
+          kicker="Keyed authentication"
           title="Codeword Round-Trip Attestation (CRTA)"
           accent="border-sky-500/60"
-          seal={<Seal tone="proposed">Proposed</Seal>}
+          seal={<Seal tone="built">Built</Seal>}
           bodyClass="text-sky-100/90"
         >
           <p>
-            <strong className="text-sky-100">The gap.</strong> Today the gate
-            verifies the <em>decoded payload</em> — codebook id/version, schema,
-            value range, decode-size drift, cross-field consistency, and an
-            optional self-checksum. It does{" "}
-            <strong className="text-sky-100">not</strong> yet prove that the
-            codebook <strong className="text-sky-100">codeword</strong> the
+            <strong className="text-sky-100">The gap it closes.</strong> The
+            other six checks verify the <em>decoded payload</em> — codebook
+            id/version, schema, value range, decode-size drift, cross-field
+            consistency, and an optional self-checksum. None of them proves that
+            the codebook <strong className="text-sky-100">codeword</strong> the
             decoder consumed is bit-identical to the codeword the{" "}
             <strong className="text-sky-100">encoder</strong> emitted. A drifted
             or substituted codebook can decode to a structurally valid payload
-            that silently differs from the source and passes every current check.
+            that silently differs from the source and passes every other check.
           </p>
           <p>
-            <strong className="text-sky-100">The proposal.</strong> The encoder
-            stamps each codeword block with a compact <em>keyed</em> tag over
+            <strong className="text-sky-100">What is built.</strong> The encoder
+            stamps each codeword block with a compact{" "}
+            <strong className="text-sky-100">keyed HMAC-SHA256 tag</strong> over
             (codebook id, version, codeword bits, sequence). At the{" "}
-            <strong className="text-sky-100">decode window</strong> — in real
-            time, not against an at-rest document — verigate&rsquo;s multi-agent
-            layer recomputes the tag from the codeword the decoder{" "}
-            <em>actually</em> consumed and reaches consensus that encoder-tag ==
-            decoder-recomputed-tag. Any mismatch is{" "}
+            <strong className="text-sky-100">decode window</strong> the gate
+            recomputes the tag from the codeword the decoder{" "}
+            <em>actually</em> consumed and the codebook it believes it used, and
+            accepts only when encoder-tag == decoder-recomputed-tag. A mismatch is{" "}
             <strong className="text-sky-100">
               rejected at the decode boundary
             </strong>{" "}
-            before the payload is acted on. This becomes a seventh check:{" "}
-            <code className="text-sky-100">codeword.roundtrip</code>.
+            as the seventh deterministic check,{" "}
+            <code className="text-sky-100">codeword.roundtrip</code>, and the core
+            deep-check re-derives it and surfaces it through a dedicated{" "}
+            <code className="text-sky-100">codeword-auditor</code> agent. Because
+            the tag is <em>keyed</em>, an adversary without the shared key cannot
+            forge a matching tag — this is{" "}
+            <strong className="text-sky-100">true authentication</strong> of the
+            codeword&harr;codebook binding, unlike the non-keyed receipt digest.
           </p>
           <p>
-            <strong className="text-sky-100">Honest scope.</strong> CRTA requires
-            encoder-side cooperation to emit the tag and a shared key (true
-            authentication, unlike today&rsquo;s non-keyed digest). It is a{" "}
-            <strong className="text-sky-100">proposal</strong> here,{" "}
-            <strong className="text-sky-100">not built</strong>.
+            <strong className="text-sky-100">Honest scope.</strong> The keyed
+            round-trip mechanism is real and runs end to end, but on{" "}
+            <strong className="text-sky-100">synthetic</strong> codeword bits
+            (stand-ins, not real NeurPac codewords) with a{" "}
+            <strong className="text-sky-100">co-located demo key</strong>. A
+            fielded deployment provisions per-link keys out of band (never shipped
+            in client code) and stamps tags inside the real encoder; that
+            encoder-side integration and key provisioning are{" "}
+            <strong className="text-sky-100">future work</strong>.
           </p>
         </Article>
 
@@ -778,7 +798,7 @@ export default function Verigate() {
               </div>
             </div>
             <div className="text-right text-xs font-mono uppercase tracking-widest text-muted-foreground">
-              VG-SPEC-001 · rev. B · {issued}
+              VG-SPEC-001 · rev. C · {issued}
             </div>
           </div>
         </section>
