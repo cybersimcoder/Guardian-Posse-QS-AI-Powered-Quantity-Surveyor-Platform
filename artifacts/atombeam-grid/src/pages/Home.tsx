@@ -16,6 +16,7 @@ import { Markets } from '@/components/Markets';
 import { LiveProductCta } from '@/components/LiveProductCta';
 import { DeploymentStack } from '@/components/DeploymentStack';
 import { PatentPortfolio } from '@/components/PatentPortfolio';
+import { LegalPosture } from '@/components/LegalPosture';
 import { SDAProof } from '@/components/SDAProof';
 import { ProofMetrics } from '@/components/ProofMetrics';
 import { MaritimeReadiness } from '@/components/MaritimeReadiness';
@@ -44,6 +45,7 @@ export default function Home() {
       <VerigateSolution />
       <Ecosystem />
       <PatentPortfolio />
+      <LegalPosture />
       <Calculator />
       <DCPipeline />
       <DCReadinessCalculator />
