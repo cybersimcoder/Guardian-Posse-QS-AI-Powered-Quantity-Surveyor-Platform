@@ -39,10 +39,17 @@ const SEAL = {
     label: 'Synthetic surrogate',
     cls: 'border-amber-300/40 text-amber-300 bg-amber-300/5',
   },
+  proposed: { label: 'Proposed', cls: 'border-sky-300/40 text-sky-300 bg-sky-300/5' },
   gfe: { label: 'Needs GFE', cls: 'border-sky-300/40 text-sky-300 bg-sky-300/5' },
 } as const;
 
 type SealKey = keyof typeof SEAL;
+
+type Panel = {
+  title: string;
+  tone: 'synthetic' | 'dependency';
+  rows: { k: string; v: string }[];
+};
 
 type Action = {
   tag: string;
@@ -51,7 +58,7 @@ type Action = {
   title: string;
   body: React.ReactNode;
   seals?: SealKey[];
-  corpus?: { family: string; note: string }[];
+  panel?: Panel;
   honest: React.ReactNode;
 };
 
@@ -74,11 +81,15 @@ const ACTIONS: Action[] = [
         word formats.
       </>
     ),
-    corpus: [
-      { family: 'Position / PPLI-class reports', note: 'synthetic position & identity frames' },
-      { family: 'Surveillance tracks', note: 'synthetic periodic track updates' },
-      { family: 'Network status / management', note: 'synthetic status & housekeeping frames' },
-    ],
+    panel: {
+      title: 'Synthetic surrogate corpus',
+      tone: 'synthetic',
+      rows: [
+        { k: 'Position / PPLI-class reports', v: 'synthetic position & identity frames' },
+        { k: 'Surveillance tracks', v: 'synthetic periodic track updates' },
+        { k: 'Network status / management', v: 'synthetic status & housekeeping frames' },
+      ],
+    },
     honest: (
       <>
         Both throughput figures are <strong>AtomBeam-reported</strong> (as cited in the
@@ -96,19 +107,33 @@ const ACTIONS: Action[] = [
     icon: Satellite,
     tier: 'principle',
     title: 'SATCOM / NMT / SubHDR inline compatibility',
+    seals: ['proposed', 'gfe'],
     body: (
       <>
         NeurPac operates <strong>inside the payload layer with zero waveform or
         radio change</strong> — it rides <em>above</em> NMT and SubHDR rather than
         touching them, so it is terminal-agnostic by construction. That makes inline
-        compatibility architecturally sound.
+        compatibility architecturally plausible — a design position, <em>not</em> a
+        terminal test result.
       </>
     ),
+    panel: {
+      title: 'Evidence preconditions',
+      tone: 'dependency',
+      rows: [
+        { k: 'NMT interface spec / ICD', v: 'government-furnished (GFE)' },
+        { k: 'SubHDR bench access', v: 'required · not yet available' },
+        { k: 'Link latency / MTU profile', v: 'per-terminal · to be captured' },
+        { k: 'Inline pass/fail bench run', v: 'not yet performed' },
+      ],
+    },
     honest: (
       <>
         There is <strong>no NMT or SubHDR integration or bench test on record</strong>.
         This is a feasibility position — &ldquo;designed to be terminal-transparent,&rdquo;
-        not a demonstrated result against those specific terminals.
+        not a demonstrated result against those specific terminals. The boundary above
+        <strong> may or may not require updates or revision</strong> once real terminal
+        interfaces and bench data are available.
       </>
     ),
   },
@@ -117,18 +142,32 @@ const ACTIONS: Action[] = [
     icon: Network,
     tier: 'dependency',
     title: 'CANES baseline integration via NIWC Atlantic NIEF',
+    seals: ['proposed', 'gfe'],
     body: (
       <>
         Because the encoder/decoder is <strong>payload-layer software</strong>, it can
         host on CANES infrastructure. NIWC Atlantic&rsquo;s NIEF is the natural
-        lab-integration route toward a CANES baseline.
+        lab-integration route toward a CANES baseline — a stated path, with{' '}
+        <em>no work started</em>.
       </>
     ),
+    panel: {
+      title: 'Transition preconditions',
+      tone: 'dependency',
+      rows: [
+        { k: 'PMW 160 sponsorship', v: 'enabling dependency' },
+        { k: 'NIWC Atlantic NIEF lab access', v: 'lab-integration route' },
+        { k: 'RMF / accreditation (ATO)', v: 'required before baseline' },
+        { k: 'GFE traffic profiles', v: 'to be furnished' },
+      ],
+    },
     honest: (
       <>
         Nothing here is built or scoped beyond feasibility. CANES baseline integration
         is a formal <strong>NIEF lab-integration + RMF / accreditation</strong> effort
-        that depends on sponsorship and facility access.
+        that depends on sponsorship and facility access. The path above{' '}
+        <strong>may or may not require updates or revision</strong> as the program is
+        scoped.
       </>
     ),
   },
@@ -213,16 +252,20 @@ export function MaritimeReadiness() {
 
                 <p className="text-sm text-muted-foreground leading-relaxed mb-5">{a.body}</p>
 
-                {a.corpus && (
+                {a.panel && (
                   <div className="mb-5 border border-border/60 rounded-lg divide-y divide-border/60">
                     <div className="px-3 py-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-                      Synthetic surrogate corpus
+                      {a.panel.title}
                     </div>
-                    {a.corpus.map((c) => (
-                      <div key={c.family} className="px-3 py-2 flex items-start justify-between gap-3">
-                        <span className="text-xs text-foreground/90 leading-snug">{c.family}</span>
-                        <span className="text-[10px] font-mono text-amber-300/80 text-right leading-snug shrink-0 max-w-[55%]">
-                          {c.note}
+                    {a.panel.rows.map((r) => (
+                      <div key={r.k} className="px-3 py-2 flex items-start justify-between gap-3">
+                        <span className="text-xs text-foreground/90 leading-snug">{r.k}</span>
+                        <span
+                          className={`text-[10px] font-mono text-right leading-snug shrink-0 max-w-[55%] ${
+                            a.panel!.tone === 'synthetic' ? 'text-amber-300/80' : 'text-sky-300/80'
+                          }`}
+                        >
+                          {r.v}
                         </span>
                       </div>
                     ))}
