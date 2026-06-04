@@ -5,3 +5,4 @@
 - [AtomBeam AI-claims boundary](atombeam-ai-claims-boundary.md) — lawyer "pull back AI" edits: reframe capability CLAIMS (incl. index.html meta/JSON-LD), keep factual identifiers (brands, patents, real co names, no-LLM disclaimers).
 - [CORS prod sibling domains](cors-prod-sibling-domains.md) — api-server ALLOWED_ORIGINS must list every live deployment domain or same-origin fetches 500; canonical redirect loses the race.
 - [Verification-claims honesty](verification-claims-honesty.md) — only VeriGate + legal gate truly re-derive; the Guardian Posse relay/"12 agents" is narrative — never claim it re-derives.
+- [Audit keyed integrity (AU-3.3)](audit-keyed-integrity.md) — HMAC audit origin must bind envelope identity (keyId/nonce/signedAt) + validate envelope; detects content-alteration only (no replay); dormant-until-keyed, non-FIPS.

@@ -83,16 +83,24 @@ const FAMILIES: Family[] = [
         <strong>auditMiddleware</strong> records every API request (method, path,
         status, actor, IP, latency) to an audit store; a structured{" "}
         <strong>compliance logger</strong> captures safety/quality-significant
-        events with explicit regulatory citations; VeriGate emits a{" "}
-        <strong>hash-chained, tamper-evident</strong> log that re-verifies its own
-        chain.
+        events with explicit regulatory citations and binds each record's{" "}
+        <strong>security-significant fields</strong>, key identity, and a
+        per-record nonce to a server-held key — an{" "}
+        <strong>HMAC-SHA256 authenticated origin</strong> re-derived on read, so
+        after-the-fact alteration of a signed record fails verification. VeriGate
+        emits a <strong>hash-chained, tamper-evident</strong> log that re-verifies
+        its own chain.
       </>
     ),
     gap: (
       <>
-        Audit-record protection is tamper-evident but <strong>non-keyed</strong>{" "}
-        (no authenticated origin); no time-synchronization control, audit-review /
-        reporting workflow, alerting on audit failure, or defined retention.
+        The keyed origin is <strong>dormant until a signing key is provisioned</strong>{" "}
+        out of band (no demo key is shipped; an unsigned record states so on its
+        face) and uses a <strong>non-FIPS-validated</strong> HMAC. It detects
+        content alteration but <strong>not replay or re-ordering</strong> — a
+        copied genuine row still verifies, since a hash-chained sequence over the
+        DB rows is not yet in place. No time-synchronization control, audit-review
+        / reporting workflow, alerting on audit failure, or defined retention.
       </>
     ),
   },
@@ -218,13 +226,21 @@ const FAMILIES: Family[] = [
     code: "RA",
     name: "Risk Assessment",
     controls: 3,
-    status: "notStarted",
-    built: <span className="text-muted-foreground/60">—</span>,
+    status: "partial",
+    built: (
+      <>
+        The dependency-audit, SAST, and privacy-dataflow scanners have been{" "}
+        <strong>run across the monorepo</strong> and the findings triaged: every
+        high-severity static finding resolved to a false positive or a safe
+        allowlist pattern, and a dependency-vulnerability register is tracked for
+        remediation.
+      </>
+    ),
     gap: (
       <>
-        Periodic risk assessment and vulnerability scanning are not yet
-        performed. SAST / dependency-audit tooling is readily available but{" "}
-        <strong>not configured or run</strong> in the repo.
+        Scanning is not yet <strong>periodic or gated in CI</strong>; there is no
+        documented risk-assessment program or scored risk register, and the
+        tracked third-party dependency vulnerabilities are not yet remediated.
       </>
     ),
   },
@@ -236,8 +252,10 @@ const FAMILIES: Family[] = [
     status: "partial",
     built: (
       <>
-        This self-assessed readiness map and the reproducible VeriGate{" "}
-        <strong>measurement testbed</strong> are early assessment artifacts.
+        This self-assessed readiness map, the reproducible VeriGate{" "}
+        <strong>measurement testbed</strong>, and a <strong>performed security
+        scan</strong> (dependency / SAST / dataflow) are early assessment
+        artifacts.
       </>
     ),
     gap: (
@@ -292,8 +310,9 @@ const FAMILIES: Family[] = [
     gap: (
       <>
         No malicious-code protection (AV), flaw-remediation / patch SLA, or
-        security monitoring / alerting; flaw identification depends on the
-        scanning that is not yet wired (see RA).
+        security monitoring / alerting. Flaw identification is now{" "}
+        <strong>performed</strong> via the RA scanners, but is not yet continuous
+        or gated.
       </>
     ),
   },
@@ -445,7 +464,7 @@ export default function CmmcReadiness() {
           <dl className="grid grid-cols-2 md:grid-cols-4 border-t border-border divide-x divide-y md:divide-y-0 divide-border text-center">
             {[
               { k: "Document No.", v: "CMMC-MAP-001" },
-              { k: "Revision", v: "rev. B" },
+              { k: "Revision", v: "rev. C" },
               { k: "Issued", v: `${issued}` },
               { k: "Basis", v: `${TOTAL_CONTROLS} practices` },
             ].map((m) => (
@@ -698,7 +717,7 @@ export default function CmmcReadiness() {
               </div>
             </div>
             <div className="text-right text-xs font-mono uppercase tracking-widest text-muted-foreground">
-              CMMC-MAP-001 · rev. B · {issued}
+              CMMC-MAP-001 · rev. C · {issued}
             </div>
           </div>
         </section>

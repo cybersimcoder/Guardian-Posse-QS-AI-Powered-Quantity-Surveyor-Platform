@@ -37,6 +37,7 @@ import {
   type RegulationId,
 } from "@workspace/db";
 import { getUserEmail } from "../middleware/security.js";
+import { signAuditRecord } from "./audit-integrity.js";
 
 export type ComplianceEventType =
   | "compliance:wo.create"
@@ -124,7 +125,34 @@ export async function logComplianceEvent(ev: ComplianceEvent): Promise<number | 
     : null;
   const ua = ev.req ? ((ev.req.headers["user-agent"] as string) ?? null) : null;
 
+  const baseMetadata: Record<string, unknown> = {
+    projectId: ev.projectId,
+    entityKind: ev.entityKind,
+    entityId: ev.entityId,
+    summary: ev.summary,
+    regulations: regulationIds,
+    bundles: ev.bundles ?? [],
+    detail: ev.detail ?? {},
+    schemaVersion: 1,
+  };
+
   try {
+    // Authenticated origin (AU-3.3 / 3.3.8): bind the record to a server-held
+    // key so after-the-fact alteration of a compliance record fails
+    // verification. Dormant until AUDIT_SIGNING_KEY is provisioned out of band;
+    // the envelope records the unsigned state explicitly rather than implying
+    // authenticity. Kept inside the try so a serialization fault can never
+    // escape and break the user's action over a log write.
+    const integrity = signAuditRecord({
+      eventType: ev.type,
+      userEmail,
+      ipAddress: ip,
+      method: ev.req?.method ?? null,
+      path: ev.req?.path ?? null,
+      statusCode: 200,
+      metadata: baseMetadata,
+    });
+
     const [row] = await db
       .insert(auditLogsTable)
       .values({
@@ -136,16 +164,7 @@ export async function logComplianceEvent(ev: ComplianceEvent): Promise<number | 
         path: ev.req?.path ?? null,
         statusCode: 200,
         latencyMs: 0,
-        metadata: {
-          projectId: ev.projectId,
-          entityKind: ev.entityKind,
-          entityId: ev.entityId,
-          summary: ev.summary,
-          regulations: regulationIds,
-          bundles: ev.bundles ?? [],
-          detail: ev.detail ?? {},
-          schemaVersion: 1,
-        } as Record<string, unknown>,
+        metadata: { ...baseMetadata, integrity } as Record<string, unknown>,
       })
       .returning({ id: auditLogsTable.id });
     return row?.id ?? null;

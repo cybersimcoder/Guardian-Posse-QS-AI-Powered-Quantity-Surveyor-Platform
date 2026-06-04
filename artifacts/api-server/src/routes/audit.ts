@@ -3,6 +3,11 @@ import { db } from "@workspace/db";
 import { auditLogsTable } from "@workspace/db";
 import { desc, eq, and, gte } from "drizzle-orm";
 import { getUserEmail } from "../middleware/security.js";
+import {
+  verifyAuditRecord,
+  type AuditIntegrity,
+  type SignableAuditRecord,
+} from "../lib/audit-integrity.js";
 
 const router = Router();
 
@@ -113,6 +118,39 @@ router.get("/admin/audit/security", async (req, res) => {
     })),
     recentUnauthorized: unauthorized.slice(0, 50),
   });
+});
+
+// ─── Audit-record authenticity verification (AU-3.3) ─────────────────────────
+// Re-derives the HMAC over a stored compliance record and reports whether its
+// authenticated origin still holds. Admin-gated, read-only.
+router.get("/admin/audit/:id/verify", async (req, res) => {
+  const adminKey = req.headers["x-admin-key"] as string | undefined;
+  if (!ADMIN_KEY || adminKey !== ADMIN_KEY) return res.status(403).json({ error: "Forbidden" });
+
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) return res.status(400).json({ error: "bad_id" });
+
+  const [row] = await db
+    .select()
+    .from(auditLogsTable)
+    .where(eq(auditLogsTable.id, id))
+    .limit(1);
+  if (!row) return res.status(404).json({ error: "not_found" });
+
+  const metadata = (row.metadata as Record<string, unknown> | null) ?? null;
+  const integrity = (metadata?.integrity as AuditIntegrity | undefined) ?? null;
+  const signable: SignableAuditRecord = {
+    eventType: row.eventType,
+    userEmail: row.userEmail,
+    ipAddress: row.ipAddress,
+    method: row.method,
+    path: row.path,
+    statusCode: row.statusCode,
+    metadata,
+  };
+  const verification = verifyAuditRecord(signable, integrity);
+
+  res.json({ id, eventType: row.eventType, integrity, verification });
 });
 
 // ─── Idea Engineering / Innovation Forge audit endpoint ──────────────────────
