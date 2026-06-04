@@ -1,5 +1,5 @@
-import { motion } from 'framer-motion';
 import { Cpu, Network, Zap } from 'lucide-react';
+import { LatencyPath } from './LatencyPath';
 
 export function Explainer() {
   return (
@@ -45,47 +45,7 @@ export function Explainer() {
             </div>
           </div>
 
-          <div className="relative border border-border bg-card rounded-xl p-8 overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 blur-[100px] pointer-events-none" />
-            
-            <div className="space-y-8 relative z-10">
-              <div>
-                <div className="text-xs font-mono text-muted-foreground mb-2 uppercase tracking-widest">Traditional Transmission</div>
-                <div className="flex flex-wrap gap-1 opacity-50">
-                  {Array.from({ length: 48 }).map((_, i) => (
-                    <div key={i} className="w-4 h-4 bg-muted-foreground/30 rounded-sm" />
-                  ))}
-                </div>
-                <div className="text-[10px] font-mono mt-2 text-right">100% Bandwidth</div>
-              </div>
-
-              <div className="h-px bg-border/50 w-full" />
-
-              <div>
-                <div className="text-xs font-mono text-primary mb-2 uppercase tracking-widest flex justify-between">
-                  <span>AtomBeam Compaction</span>
-                  <span>~75% Reduction</span>
-                </div>
-                <div className="flex gap-4 items-center">
-                  <div className="flex flex-wrap gap-1">
-                    {Array.from({ length: 12 }).map((_, i) => (
-                      <motion.div 
-                        key={i} 
-                        initial={{ scale: 0.8, opacity: 0 }}
-                        whileInView={{ scale: 1, opacity: 1 }}
-                        transition={{ delay: i * 0.05 }}
-                        viewport={{ once: true }}
-                        className="w-4 h-4 bg-primary rounded-sm shadow-[0_0_8px_rgba(212,255,0,0.4)]" 
-                      />
-                    ))}
-                  </div>
-                  <div className="text-xs font-mono text-muted-foreground">
-                    Codewords only
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <LatencyPath />
 
         </div>
       </div>
