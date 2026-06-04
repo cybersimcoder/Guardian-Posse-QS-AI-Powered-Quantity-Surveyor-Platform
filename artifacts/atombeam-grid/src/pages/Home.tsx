@@ -19,6 +19,7 @@ import { PatentPortfolio } from '@/components/PatentPortfolio';
 import { SDAProof } from '@/components/SDAProof';
 import { ProofMetrics } from '@/components/ProofMetrics';
 import { FeaturedArticle } from '@/components/FeaturedArticle';
+import { VerigateSolution } from '@/components/VerigateSolution';
 import { Ecosystem } from '@/components/Ecosystem';
 
 export default function Home() {
@@ -38,6 +39,7 @@ export default function Home() {
       <UseCases />
       <SecurityBenefit />
       <FeaturedArticle />
+      <VerigateSolution />
       <Ecosystem />
       <PatentPortfolio />
       <Calculator />
