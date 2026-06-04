@@ -47,6 +47,7 @@ export function Header() {
         <nav className="hidden md:flex items-center gap-8 text-sm font-mono uppercase tracking-wider text-muted-foreground">
           <a href="#visualizer" className="hover:text-primary transition-colors">Visualizer</a>
           <a href="#how-it-works" className="hover:text-primary transition-colors">Technology</a>
+          <a href="#maritime" className="hover:text-primary transition-colors">Maritime</a>
           <a href="#patents" className="hover:text-primary transition-colors">Patents</a>
           <a href="#calculator" className="hover:text-primary transition-colors">ROI Calculator</a>
           <a href="https://energration.com/contact" target="_blank" rel="noreferrer" className="text-foreground hover:text-primary transition-colors border border-border px-4 py-2 rounded">
@@ -89,6 +90,7 @@ export function Header() {
             <nav className="flex flex-col items-center justify-center flex-1 gap-8 text-xl font-mono uppercase tracking-wider text-foreground pb-20">
               <a href="#visualizer" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Visualizer</a>
               <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Technology</a>
+              <a href="#maritime" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Maritime</a>
               <a href="#patents" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Patents</a>
               <a href="#calculator" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">ROI Calculator</a>
               <a href="https://energration.com/contact" target="_blank" rel="noreferrer" onClick={() => setMobileMenuOpen(false)} className="text-primary hover:text-primary/80 transition-colors border border-primary px-8 py-4 rounded mt-4">

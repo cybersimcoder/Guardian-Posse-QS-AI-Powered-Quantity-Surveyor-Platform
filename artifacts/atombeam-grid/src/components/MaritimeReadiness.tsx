@@ -108,7 +108,7 @@ const ACTIONS: Action[] = [
 
 export function MaritimeReadiness() {
   return (
-    <section className="py-24 bg-background border-t border-border relative overflow-hidden">
+    <section id="maritime" className="py-24 bg-background border-t border-border relative overflow-hidden scroll-mt-20">
       <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-primary/5 blur-[140px] rounded-full pointer-events-none" />
 
       <div className="container mx-auto px-6 max-w-6xl relative z-10">
