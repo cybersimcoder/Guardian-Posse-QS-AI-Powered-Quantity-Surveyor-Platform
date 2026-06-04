@@ -29,12 +29,29 @@ const TIER: Record<Tier, { label: string; dot: string; chip: string }> = {
   },
 };
 
+const SEAL = {
+  measured: { label: 'Measured', cls: 'border-primary/40 text-primary bg-primary/5' },
+  disclosed: {
+    label: 'AtomBeam-disclosed',
+    cls: 'border-amber-300/40 text-amber-300 bg-amber-300/5',
+  },
+  synthetic: {
+    label: 'Synthetic surrogate',
+    cls: 'border-amber-300/40 text-amber-300 bg-amber-300/5',
+  },
+  gfe: { label: 'Needs GFE', cls: 'border-sky-300/40 text-sky-300 bg-sky-300/5' },
+} as const;
+
+type SealKey = keyof typeof SEAL;
+
 type Action = {
   tag: string;
   icon: typeof Radio;
   tier: Tier;
   title: string;
   body: React.ReactNode;
+  seals?: SealKey[];
+  corpus?: { family: string; note: string }[];
   honest: React.ReactNode;
 };
 
@@ -44,22 +61,33 @@ const ACTIONS: Action[] = [
     icon: Radio,
     tier: 'evidenced',
     title: 'J-series (Link 16 / TADIL-J) benchmarking',
+    seals: ['disclosed', 'synthetic', 'gfe'],
     body: (
       <>
         Not a cold start. A Link 16 / JREAP sample (L3Harris PCAP, 1,465 packets)
         compacted <strong>~58% (2×+ bandwidth)</strong>, and the SDA Link 16 test
         scenario reached <strong>86–89%</strong> (AtomBeam-disclosed; SDA contract
-        expanded). The benchmark methodology can run immediately on synthetic
-        surrogate frames.
+        expanded) — <em>vendor-reported, not independently reproduced</em>. Our
+        harness exercises the methodology now on a{' '}
+        <strong>synthetic surrogate corpus</strong> structured to resemble J-series
+        traffic profiles — generic message families only, no controlled MIL-STD-6016
+        word formats.
       </>
     ),
+    corpus: [
+      { family: 'Position / PPLI-class reports', note: 'synthetic position & identity frames' },
+      { family: 'Surveillance tracks', note: 'synthetic periodic track updates' },
+      { family: 'Network status / management', note: 'synthetic status & housekeeping frames' },
+    ],
     honest: (
       <>
-        Both figures are <strong>AtomBeam-reported</strong> (as cited in the
+        Both throughput figures are <strong>AtomBeam-reported</strong> (as cited in the
         NEURPAC-DEFEND abstract; no independent government test report is presented
-        here), not yet re-measured by our team, and the harness currently runs{' '}
-        <strong>synthetic Link-16-class surrogate frames</strong>. A PMW 160-grade
-        benchmark needs real J-series captures (GFE).
+        here) and not yet re-measured by our team; the corpus above is{' '}
+        <strong>synthetic</strong>, not real J-series traffic. A PMW 160-grade
+        benchmark needs real J-series captures (GFE), and codebook and framing
+        parameters <strong>may or may not require updates or revision</strong> as real
+        captures and operational data arrive.
       </>
     ),
   },
@@ -169,7 +197,37 @@ export function MaritimeReadiness() {
                 </div>
 
                 <h3 className="text-lg font-bold mb-3 leading-snug">{a.title}</h3>
+
+                {a.seals && (
+                  <div className="flex flex-wrap gap-1.5 mb-4">
+                    {a.seals.map((s) => (
+                      <span
+                        key={s}
+                        className={`inline-flex items-center px-2 py-0.5 rounded border text-[9px] font-mono uppercase tracking-widest ${SEAL[s].cls}`}
+                      >
+                        {SEAL[s].label}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
                 <p className="text-sm text-muted-foreground leading-relaxed mb-5">{a.body}</p>
+
+                {a.corpus && (
+                  <div className="mb-5 border border-border/60 rounded-lg divide-y divide-border/60">
+                    <div className="px-3 py-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                      Synthetic surrogate corpus
+                    </div>
+                    {a.corpus.map((c) => (
+                      <div key={c.family} className="px-3 py-2 flex items-start justify-between gap-3">
+                        <span className="text-xs text-foreground/90 leading-snug">{c.family}</span>
+                        <span className="text-[10px] font-mono text-amber-300/80 text-right leading-snug shrink-0 max-w-[55%]">
+                          {c.note}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 <div className="mt-auto pt-4 border-t border-border/60">
                   <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">
