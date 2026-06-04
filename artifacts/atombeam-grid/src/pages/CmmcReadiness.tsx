@@ -258,14 +258,20 @@ const FAMILIES: Family[] = [
       <>
         TLS in transit (deployment-managed); same-origin guard; prompt-injection
         guard on AI routes; field-level DB encryption; SHA-256 integrity hashing.
+        VeriGate adds <strong>keyed codeword integrity</strong> — a{" "}
+        <strong>round-trip HMAC-SHA256 attestation</strong> (CRTA) that
+        authenticates the codeword&harr;codebook binding offline and rejects any
+        mismatch.
       </>
     ),
     gap: (
       <>
-        <strong>No FIPS-140-validated crypto modules</strong> (explicit gap); no
-        documented boundary protection / segmentation, key management, or
-        authenticated (keyed) session/codeword integrity. CUI in transit and at
-        rest must use validated crypto.
+        Codeword integrity is now <strong>keyed</strong> (CRTA), but on{" "}
+        <em>synthetic</em> codewords with a co-located demo key, and{" "}
+        <strong>not via a FIPS-140-validated module</strong> (explicit gap).
+        Session integrity, documented boundary protection / segmentation, and key
+        management remain open; CUI in transit and at rest must use validated
+        crypto with real, out-of-band keys.
       </>
     ),
   },
@@ -299,6 +305,90 @@ const COUNT = {
   notStarted: FAMILIES.filter((f) => f.status === "notStarted").length,
   inherited: FAMILIES.filter((f) => f.status === "inherited").length,
 };
+
+/**
+ * Cross-cutting "offline software test" security posture. Each property is a
+ * real characteristic of how verification + measurement run (no network, no LLM,
+ * deterministic, re-derivable) and the 800-171 practice families it *supports*
+ * (evidences) — deliberately not "satisfies" (see honesty note in the section).
+ */
+interface Posture {
+  title: string;
+  detail: ReactNode;
+  supports: string[];
+}
+
+const OFFLINE_POSTURE: Posture[] = [
+  {
+    title: "No network egress at verification",
+    detail: (
+      <>
+        The edge checks and the deep-check core are{" "}
+        <strong>deterministic local functions</strong> over the payload and uplink
+        metadata — no outbound calls, no LLM, no third-party service in the
+        decision path. An air-gapped decoder can run the full gate.
+      </>
+    ),
+    supports: ["SC 3.13", "CM 3.4", "SI 3.14"],
+  },
+  {
+    title: "Deterministic re-derivation",
+    detail: (
+      <>
+        The core never trusts the uplinked receipt; it{" "}
+        <strong>re-runs the verifier</strong> on the raw payload and accepts only
+        when the re-derived hash, verdict, and checks agree. Same input always
+        yields the same verdict.
+      </>
+    ),
+    supports: ["SI 3.14", "CA 3.12"],
+  },
+  {
+    title: "Keyed codeword authentication (CRTA)",
+    detail: (
+      <>
+        Each codeword block carries a <strong>keyed HMAC-SHA256 tag</strong> bound
+        to (codebook id, version, codeword bits, sequence); the gate recomputes it
+        offline and rejects any mismatch — true authentication of the
+        codeword&harr;codebook binding, not a checksum.
+      </>
+    ),
+    supports: ["SC 3.13", "SI 3.14", "AU 3.3"],
+  },
+  {
+    title: "Tamper-evident audit trail",
+    detail: (
+      <>
+        Every run appends to a <strong>hash-chained</strong> JSONL log that{" "}
+        re-verifies its own chain offline; any edit breaks the chain and is
+        detected on replay.
+      </>
+    ),
+    supports: ["AU 3.3", "CA 3.12"],
+  },
+  {
+    title: "Reproducible measurement testbed",
+    detail: (
+      <>
+        A standalone Python pipeline <strong>regenerates every figure</strong> from
+        raw inputs in one command — bit-perfect SHA-256 round-trips, tail-percentile
+        timing — so an assessor can re-derive the evidence on a disconnected host.
+      </>
+    ),
+    supports: ["CA 3.12", "SI 3.14", "AU 3.3"],
+  },
+  {
+    title: "Synthetic-only test data",
+    detail: (
+      <>
+        The test path carries <strong>synthetic stand-ins, never CUI</strong>. No
+        controlled data transits the offline harness, so the harness itself stays
+        outside the CUI boundary.
+      </>
+    ),
+    supports: ["MP 3.8", "SC 3.13"],
+  },
+];
 
 export default function CmmcReadiness() {
   const issued = new Date().getFullYear();
@@ -355,7 +445,7 @@ export default function CmmcReadiness() {
           <dl className="grid grid-cols-2 md:grid-cols-4 border-t border-border divide-x divide-y md:divide-y-0 divide-border text-center">
             {[
               { k: "Document No.", v: "CMMC-MAP-001" },
-              { k: "Revision", v: "rev. A" },
+              { k: "Revision", v: "rev. B" },
               { k: "Issued", v: `${issued}` },
               { k: "Basis", v: `${TOTAL_CONTROLS} practices` },
             ].map((m) => (
@@ -436,6 +526,73 @@ export default function CmmcReadiness() {
             <FamilyRow key={f.code} family={f} />
           ))}
         </div>
+
+        {/* Offline-test security posture */}
+        <section className="mt-10 border border-primary/30 bg-primary/[0.04]">
+          <div className="flex items-center justify-between gap-3 border-b border-primary/20 px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em]">
+            <span className="text-primary/90">
+              Distinctive posture — offline software test
+            </span>
+            <span className="inline-flex items-center border border-primary/40 bg-primary/10 px-2 py-0.5 text-primary">
+              Built · deterministic · no network
+            </span>
+          </div>
+          <div className="px-5 md:px-8 py-6">
+            <h2 className="font-serif text-xl md:text-2xl font-bold tracking-tight text-foreground">
+              How the offline software test maps to 800-171
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground">
+              Verification and measurement run as an{" "}
+              <strong>offline software test</strong> — no network, no external
+              model, fully deterministic and re-derivable. That posture is itself a
+              security control: it shrinks the attack surface and produces evidence
+              an assessor can recompute on a disconnected host. Each property below
+              <strong> supports</strong> (evidences) the listed 800-171 practice
+              families — it does not on its own satisfy them.
+            </p>
+
+            <div className="mt-5 grid sm:grid-cols-2 gap-px bg-primary/10 border border-primary/15">
+              {OFFLINE_POSTURE.map((p) => (
+                <div
+                  key={p.title}
+                  className="bg-card px-4 py-4"
+                  data-testid={`posture-${p.title.split(" ")[0].toLowerCase()}`}
+                >
+                  <div className="font-serif text-base font-bold tracking-tight text-foreground">
+                    {p.title}
+                  </div>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground [&_em]:text-foreground/90 [&_em]:not-italic">
+                    {p.detail}
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                    <span className="text-[9px] font-mono uppercase tracking-widest text-primary/70 mr-1">
+                      Supports
+                    </span>
+                    {p.supports.map((s) => (
+                      <span
+                        key={s}
+                        className="inline-flex items-center border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px] font-mono font-semibold tracking-wide text-primary"
+                      >
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <p className="mt-5 border-l-2 border-amber-500/50 bg-amber-500/5 px-4 py-3 text-xs leading-relaxed text-amber-100/80 [&_strong]:text-amber-200 [&_em]:text-amber-100">
+              <strong>Honesty note.</strong> An offline-test posture{" "}
+              <em>evidences and supports</em> these practices; it does not{" "}
+              <em>satisfy</em> them. The keyed tag uses HMAC-SHA256 but{" "}
+              <strong>not a FIPS-140-validated module</strong>, and the codewords
+              and key here are <strong>synthetic / demo</strong>. Satisfying
+              800-171 for real CUI still requires a defined enclave,
+              FIPS-validated crypto with out-of-band keys, an SSP/POA&amp;M, and a
+              C3PAO assessment.
+            </p>
+          </div>
+        </section>
 
         {/* Partner relay */}
         <section className="mt-10 border border-emerald-500/30 bg-emerald-500/[0.04]">
@@ -541,7 +698,7 @@ export default function CmmcReadiness() {
               </div>
             </div>
             <div className="text-right text-xs font-mono uppercase tracking-widest text-muted-foreground">
-              CMMC-MAP-001 · rev. A · {issued}
+              CMMC-MAP-001 · rev. B · {issued}
             </div>
           </div>
         </section>
