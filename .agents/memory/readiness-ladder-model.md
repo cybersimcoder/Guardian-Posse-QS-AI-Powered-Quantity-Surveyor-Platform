@@ -51,3 +51,14 @@ AC/AU/CM/IA/SC/SI have code nexus (present tense OK for the evidenced parts); AT
 organizational; PE is provider-inherited; RA is scan-only (point-in-time, not a program). 13 docs
 drafted; 4 items stay `missing` (ci-gated-scan, fips-crypto, mfa-evidence machine; validation-c3pao
 assessment) — not authorable as drafts.
+
+**Assessor packet + scan-gating constraint:** the capstone "Assessment Readiness Packet"
+(`.local/gen_assessor_packet.py` → cover .docx + .zip bundling SSP+POA&M+13 policies+MANIFEST,
+served at `/atombeam-grid/packets/AtomBeam_AssessmentReadinessPacket_DRAFT.zip`, registered as
+`doc-assessor-packet` status `draft`) is a *compilation of drafts* — promotes no rung, lists the 4
+open items as explicitly NOT included. **Why ci-gated-scan can't be honestly "published":** only
+`pnpm audit` (dependency) is a real CLI gate; `runSastScan`/`runHoundDogScan` are agent-only tool
+callbacks (code_execution), NOT shell commands, so they cannot be wired into a CLI validation step,
+and "periodic/scheduled" is CI/operator-owned — claiming a full CI-gated SAST/dataflow gate would
+overclaim. **How to apply:** packet cover says "CMMC 2.0 L2 readiness target" (not "Level 2" as a
+claim); zip builder raises if any bundled doc is missing — regenerate policies first, then packet.

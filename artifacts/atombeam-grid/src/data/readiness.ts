@@ -190,6 +190,14 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     href: "/atombeam-grid/readiness",
     note: "This page — aggregates every domain on the start-at-minimum ladder.",
   },
+  {
+    id: "doc-assessor-packet",
+    title: "Assessment Readiness Packet — draft",
+    kind: "document",
+    status: "draft",
+    href: "/atombeam-grid/packets/AtomBeam_AssessmentReadinessPacket_DRAFT.zip",
+    note: "DRAFT .zip: cover/index + SSP + POA&M + 13 policy drafts + manifest. A compilation of drafts; not adopted, not an assessment, promotes no rung.",
+  },
 
   // ---- Missing: the backlog that earns the next rung -------------------------
   {
