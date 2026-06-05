@@ -7,3 +7,4 @@
 - [Verification-claims honesty](verification-claims-honesty.md) — only VeriGate + legal gate truly re-derive; the Guardian Posse relay/"12 agents" is narrative — never claim it re-derives.
 - [Audit keyed integrity (AU-3.3)](audit-keyed-integrity.md) — HMAC audit origin must bind envelope identity (keyId/nonce/signedAt) + validate envelope; detects content-alteration only (no replay); dormant-until-keyed, non-FIPS.
 - [Live legal-engine output in marketing](legal-rubric-vs-live-engine.md) — rendering REAL Verified Legal AI runs: engine answers GENERAL law, map-to-specifics is authored; show raw→cal confidence, "general question of law" label, ungrounded citations, verdict=flags not confidence.
+- [Enclave FIPS + hash-chain posture](enclave-fips-audit-posture.md) — report crypto.getFips() state (cmvpValidated always false, fail-closed ENCLAVE_REQUIRE_FIPS); chain prevMac bound only when present; full-stream-or-not-valid; FedRAMP out for air-gap.

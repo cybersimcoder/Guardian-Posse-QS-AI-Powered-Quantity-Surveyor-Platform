@@ -12,10 +12,13 @@
 // SCOPE — what this does and does NOT do (honest boundary):
 //   * Detects after-the-fact alteration of a signed record's content or its
 //     envelope identity by anyone without the key. ✓
-//   * Does NOT provide replay / sequence integrity: a byte-for-byte copy of a
-//     genuinely signed row re-inserted as a new row still verifies, because the
-//     MAC cannot bind the DB-assigned row id at sign time. Detecting duplicate
-//     or reordered records requires a hash-chained sequence (future work). ✗
+//   * Replay / sequence integrity is provided ONLY for records written through
+//     the chained appender (see signAuditRecord's `prevMac` option and
+//     verifyAuditChain below): each chained record binds the MAC of the record
+//     before it, so deleting, reordering, or splicing in a copied row breaks the
+//     chain. A record signed WITHOUT a prevMac carries content-origin integrity
+//     only — a byte-for-byte copy of it still verifies in isolation. ✗ for
+//     unchained rows, ✓ for the chained stream.
 //
 // HONEST POSTURE — dormant until configured:
 //   * The key (AUDIT_SIGNING_KEY) is provisioned out of band and lives only on
@@ -43,11 +46,22 @@ export interface AuditIntegrity {
   signedAt?: string;
   /** Hex HMAC-SHA256 over the canonical record + envelope identity, or null. */
   mac: string | null;
+  /**
+   * The `mac` of the immediately preceding record in the chained stream, bound
+   * into THIS record's MAC. Present only on chained records; its presence is
+   * what upgrades a record from content-origin integrity to sequence integrity.
+   * The first record in a stream uses the genesis anchor (GENESIS_PREV_MAC).
+   */
+  prevMac?: string;
   /** True only when a real key signed the record. */
   keyed: boolean;
   /** Why a record is unsigned (only present when keyed === false). */
   reason?: string;
 }
+
+/** Anchor bound as `prevMac` for the first record of a chained stream. */
+export const GENESIS_PREV_MAC =
+  "0000000000000000000000000000000000000000000000000000000000000000";
 
 /** The subset of an audit row whose authenticity the tag protects. */
 export interface SignableAuditRecord {
@@ -72,6 +86,8 @@ interface BoundEnvelope {
   keyId: string;
   nonce: string;
   signedAt: string;
+  /** Chain link — omitted entirely for unchained records (backward compatible). */
+  prevMac?: string;
 }
 
 function resolveKey(explicitKey?: string): { key: string | null; keyId: string } {
@@ -110,6 +126,15 @@ function canonicalPayload(rec: SignableAuditRecord, bound: BoundEnvelope): Recor
     md = { ...rec.metadata };
     delete (md as Record<string, unknown>).integrity;
   }
+  // Envelope identity — bound so altering keyId/nonce/signedAt breaks the MAC.
+  // prevMac is included ONLY when present, so unchained records produce the exact
+  // same payload (and MAC) as before this field existed — backward compatible.
+  const env: Record<string, unknown> = {
+    keyId: bound.keyId,
+    nonce: bound.nonce,
+    signedAt: bound.signedAt,
+  };
+  if (bound.prevMac !== undefined) env.prevMac = bound.prevMac;
   return {
     eventType: rec.eventType,
     userEmail: rec.userEmail ?? null,
@@ -118,8 +143,7 @@ function canonicalPayload(rec: SignableAuditRecord, bound: BoundEnvelope): Recor
     path: rec.path ?? null,
     statusCode: rec.statusCode ?? null,
     metadata: md,
-    // Envelope identity — bound so altering keyId/nonce/signedAt breaks the MAC.
-    _env: { keyId: bound.keyId, nonce: bound.nonce, signedAt: bound.signedAt },
+    _env: env,
   };
 }
 
@@ -133,6 +157,12 @@ function computeMac(rec: SignableAuditRecord, key: string, bound: BoundEnvelope)
 export interface SignOptions {
   nonce?: string;
   signedAt?: string;
+  /**
+   * MAC of the previous record in the chained stream. Supply this (via the
+   * chained appender) to gain sequence/replay integrity. Omit for a standalone
+   * content-origin record. Use GENESIS_PREV_MAC for the first record.
+   */
+  prevMac?: string;
 }
 
 /**
@@ -156,8 +186,19 @@ export function signAuditRecord(
   }
   const nonce = opts.nonce ?? randomUUID();
   const signedAt = opts.signedAt ?? new Date().toISOString();
-  const mac = computeMac(rec, key, { keyId, nonce, signedAt });
-  return { alg: AUDIT_INTEGRITY_ALG, keyId, nonce, signedAt, mac, keyed: true };
+  const bound: BoundEnvelope = { keyId, nonce, signedAt };
+  if (opts.prevMac !== undefined) bound.prevMac = opts.prevMac;
+  const mac = computeMac(rec, key, bound);
+  const env: AuditIntegrity = {
+    alg: AUDIT_INTEGRITY_ALG,
+    keyId,
+    nonce,
+    signedAt,
+    mac,
+    keyed: true,
+  };
+  if (opts.prevMac !== undefined) env.prevMac = opts.prevMac;
+  return env;
 }
 
 /**
@@ -192,15 +233,106 @@ export function verifyAuditRecord(
       reason: "AUDIT_SIGNING_KEY not configured — cannot verify a keyed record",
     };
   }
-  const expected = Buffer.from(
-    computeMac(rec, key, { keyId: integrity.keyId, nonce: integrity.nonce, signedAt: integrity.signedAt }),
-    "hex",
-  );
+  const bound: BoundEnvelope = {
+    keyId: integrity.keyId,
+    nonce: integrity.nonce,
+    signedAt: integrity.signedAt,
+  };
+  if (integrity.prevMac !== undefined) bound.prevMac = integrity.prevMac;
+  const expected = Buffer.from(computeMac(rec, key, bound), "hex");
   const stored = Buffer.from(integrity.mac, "hex");
   const valid = expected.length === stored.length && timingSafeEqual(expected, stored);
   return {
     keyed: true,
     valid,
     reason: valid ? "authenticated" : "MAC mismatch — record altered or signed with a different key",
+  };
+}
+
+/** One link in a chained audit stream: the signable record + its stored envelope. */
+export interface ChainedAuditEntry {
+  /** Stable ordering key (e.g. the DB row id). Reported, not bound into the MAC. */
+  id: number | string;
+  record: SignableAuditRecord;
+  integrity: AuditIntegrity;
+}
+
+export interface ChainVerification {
+  /** True only when every link verifies AND the chain is intact end to end. */
+  valid: boolean;
+  /** Number of entries examined. */
+  count: number;
+  /** Index of the first broken link (0-based), or -1 when intact. */
+  brokenAt: number;
+  /** Human-readable reason. */
+  reason: string;
+}
+
+/**
+ * Verify an ORDERED sequence of chained audit records. Detects three classes of
+ * tampering that per-record verification alone cannot:
+ *   1. Content/origin alteration — each link's own MAC is re-derived.
+ *   2. Reorder/splice/replay — each link must carry the previous link's MAC as
+ *      its prevMac; the first must anchor to GENESIS_PREV_MAC.
+ *   3. Deletion — a removed middle record breaks the prevMac linkage of its
+ *      successor.
+ *
+ * HONESTY: this only certifies the chained stream you pass in. Records written
+ * WITHOUT a prevMac are not part of any chain; verifying a mixed list will fail
+ * at the first unchained record (reported, not hidden). Cross-process write
+ * ordering must be serialized by the appender for the chain to be meaningful.
+ *
+ * @param entries records in ascending chain order (oldest first).
+ */
+export function verifyAuditChain(entries: ChainedAuditEntry[]): ChainVerification {
+  if (entries.length === 0) {
+    return { valid: true, count: 0, brokenAt: -1, reason: "empty chain" };
+  }
+  let expectedPrev = GENESIS_PREV_MAC;
+  for (let i = 0; i < entries.length; i++) {
+    const { record, integrity } = entries[i];
+    if (!integrity.keyed || integrity.mac === null) {
+      return {
+        valid: false,
+        count: entries.length,
+        brokenAt: i,
+        reason: `entry ${i} is unsigned — not part of a verifiable chain`,
+      };
+    }
+    if (integrity.prevMac === undefined) {
+      return {
+        valid: false,
+        count: entries.length,
+        brokenAt: i,
+        reason: `entry ${i} carries no prevMac — content-origin only, not chained`,
+      };
+    }
+    if (integrity.prevMac !== expectedPrev) {
+      return {
+        valid: false,
+        count: entries.length,
+        brokenAt: i,
+        reason:
+          i === 0
+            ? `entry 0 does not anchor to genesis — chain head missing or reordered`
+            : `entry ${i} prevMac does not match entry ${i - 1} mac — reorder, splice, or deletion`,
+      };
+    }
+    const link = verifyAuditRecord(record, integrity);
+    if (!link.valid) {
+      return {
+        valid: false,
+        count: entries.length,
+        brokenAt: i,
+        reason: `entry ${i}: ${link.reason}`,
+      };
+    }
+    expectedPrev = integrity.mac;
+  }
+  return {
+    valid: true,
+    count: entries.length,
+    brokenAt: -1,
+    reason: "chain intact — all links authenticated and correctly sequenced",
   };
 }

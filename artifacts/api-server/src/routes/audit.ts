@@ -8,6 +8,7 @@ import {
   type AuditIntegrity,
   type SignableAuditRecord,
 } from "../lib/audit-integrity.js";
+import { loadAndVerifyChain } from "../lib/audit-chain.js";
 
 const router = Router();
 
@@ -151,6 +152,23 @@ router.get("/admin/audit/:id/verify", async (req, res) => {
   const verification = verifyAuditRecord(signable, integrity);
 
   res.json({ id, eventType: row.eventType, integrity, verification });
+});
+
+// ─── Hash-chained stream verification (AU-3.3 sequence integrity) ────────────
+// Walks the WHOLE chained audit stream in append order (paginated) and reports
+// whether the chain is intact — detecting deletion, reorder, splice, and replay
+// that per-record verification cannot. Admin-gated, read-only. Honest scope:
+// only rows written through the chained appender for this stream are part of the
+// chain; `truncated` flags when a safety cap prevented a full read (then the
+// verdict is forced not-valid); `scope` notes that tail truncation needs an
+// external head anchor to detect.
+router.get("/admin/audit/chain/:stream/verify", async (req, res) => {
+  const adminKey = req.headers["x-admin-key"] as string | undefined;
+  if (!ADMIN_KEY || adminKey !== ADMIN_KEY) return res.status(403).json({ error: "Forbidden" });
+
+  const stream = String(req.params.stream).slice(0, 128);
+  const result = await loadAndVerifyChain(stream);
+  res.json({ stream, ...result });
 });
 
 // ─── Idea Engineering / Innovation Forge audit endpoint ──────────────────────

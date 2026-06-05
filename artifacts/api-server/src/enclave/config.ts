@@ -14,6 +14,8 @@
  * the allowlist are actively denied and recorded.
  */
 
+import { cryptoAttestation } from "../lib/cryptoAttest.js";
+
 const TRUTHY = new Set(["1", "true", "yes", "on"]);
 
 /** True when the process should run as a zero-egress verification enclave. */
@@ -65,7 +67,10 @@ export function enclaveInfo() {
     allowlist: enclaveAllowlist(),
     node: process.version,
     // Honest crypto posture: SHA-256 HMAC is used for keyed integrity / CRTA,
-    // but it is NOT a FIPS 140-validated cryptographic module.
+    // but it is NOT a FIPS 140-validated cryptographic module. `fipsValidated`
+    // is retained for backward-compat; the live runtime detail (FIPS mode on/off,
+    // requested-vs-active, OpenSSL version) is in `crypto`.
     fipsValidated: false,
+    crypto: cryptoAttestation(),
   };
 }

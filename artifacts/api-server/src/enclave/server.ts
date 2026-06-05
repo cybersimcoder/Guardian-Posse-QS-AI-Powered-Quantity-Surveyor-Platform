@@ -41,8 +41,10 @@ app.get("/health", health);
 app.get("/api/health", health);
 app.get("/api-server/api/health", health);
 
-// Runtime attestation of the enclave posture: offline flag, allowlist, and the
-// live egress counters (blocked attempts are evidence the guard is enforcing).
+// Runtime attestation of the enclave posture: offline flag, allowlist, the live
+// egress counters (blocked attempts are evidence the guard is enforcing), and
+// the crypto attestation (FIPS mode on/off — honest, never a CMVP claim, exposed
+// under enclaveInfo().crypto).
 const status = (_req: Request, res: Response) =>
   res.json({ enclave: enclaveInfo(), egress: getEgressStats() });
 app.get("/api/enclave/status", status);

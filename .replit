@@ -34,6 +34,10 @@ args = "enclave-egress"
 task = "workflow.run"
 args = "enclave-typecheck"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "enclave-monitor"
+
 [[workflows.workflow]]
 name = "test"
 author = "agent"
@@ -63,6 +67,17 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "pnpm --filter @workspace/api-server exec tsc -p tsconfig.json --noEmit"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "enclave-monitor"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm --filter @workspace/api-server run enclave:monitor"
 
 [workflows.workflow.metadata]
 isValidation = true

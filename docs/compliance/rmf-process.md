@@ -74,11 +74,21 @@ inherited from the host organization.
     air gap.
 
 ### 7. Monitor
-- Runtime attestation: `GET /api/enclave/status` returns the live egress posture
-  and any blocked-attempt counters (continuous evidence the guard is enforcing).
-- Audit ledger: queryable, HMAC-verifiable record of enclave activity.
-- *Operator action:* schedule periodic re-runs of the assessment checks, SBOM
-  refresh on dependency change, and review of blocked-egress attempts.
+- Runtime attestation: `GET /api/enclave/status` returns the live egress posture,
+  any blocked-attempt counters, and the **crypto/FIPS state** (`enclave.crypto` —
+  `fipsModeActive`, never a CMVP claim).
+- Audit ledger: queryable, HMAC-verifiable record of enclave activity, plus
+  **hash-chained sequence integrity** for opt-in streams
+  (`GET /admin/audit/chain/:stream/verify`) that detects replay/reorder/deletion.
+- **Continuous monitoring program:** `pnpm --filter @workspace/api-server run
+  enclave:monitor` (validation step `enclave-monitor`) re-checks egress
+  default-deny, crypto/FIPS posture, SBOM freshness, and audit-chain integrity;
+  exits non-zero on failure; reports unavailable checks as `skip`, never a silent
+  pass. Log-based — wiring its exit/JSON into alerting is the operator's step.
+- *Operator action:* schedule the monitor (cron/systemd), wire alerting
+  (AU-3.3.4), refresh the SBOM on dependency change, and review blocked-egress
+  attempts. See `posture-roadmap.md` for the full FIPS/HITRUST/RMF roadmap and
+  `control-crosswalk-800-53-hitrust.md` for the 800-53 + HITRUST crosswalk.
 
 ## Evidence index
 
