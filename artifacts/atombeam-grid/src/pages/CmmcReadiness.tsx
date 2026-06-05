@@ -434,6 +434,13 @@ export default function CmmcReadiness() {
           </Link>
           <nav className="flex items-center gap-4 text-xs font-mono uppercase tracking-widest text-muted-foreground">
             <Link
+              href="/readiness"
+              className="hover:text-foreground transition-colors"
+              data-testid="link-readiness"
+            >
+              Readiness Dashboard
+            </Link>
+            <Link
               href="/verigate"
               className="hover:text-foreground transition-colors"
               data-testid="link-verigate"

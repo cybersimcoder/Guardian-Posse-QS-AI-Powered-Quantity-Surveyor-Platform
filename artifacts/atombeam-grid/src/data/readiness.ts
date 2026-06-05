@@ -1,0 +1,621 @@
+/**
+ * Shared readiness model — the single source of truth for the "start at minimum"
+ * posture used by the Control-Family Readiness Map, the Ask Kojie compliance
+ * terminal, and the Unified Readiness Dashboard.
+ *
+ * Honesty contract:
+ *   Every item DEFAULTS to L0 (Not started). It only climbs the ladder when a
+ *   named, re-derivable ARTIFACT justifies the rung. No artifact, no rung. This
+ *   makes readiness an earned, auditable posture — never an assertion of
+ *   compliance. The "artifacts we need to create" are tracked explicitly in
+ *   ARTIFACTS below, so the gap between today and the next rung is always visible.
+ *
+ *   Ladder semantics:
+ *     L0 Not started   — assumed by default; nothing claimed.
+ *     L1 Scoped        — boundary / applicability written down.
+ *     L2 Implemented   — a real code or control nexus exists in the system.
+ *     L3 Evidenced     — a re-derivable artifact backs it (doc, test, log, packet).
+ *     L4 Validated     — independent / third-party confirmation.
+ */
+
+export type Rung = 0 | 1 | 2 | 3 | 4;
+
+export interface RungMeta {
+  level: Rung;
+  key: string;
+  label: string;
+  blurb: string;
+  badge: string;
+  dot: string;
+  bar: string;
+}
+
+export const RUNGS: Record<Rung, RungMeta> = {
+  0: {
+    level: 0,
+    key: "L0",
+    label: "Not started",
+    blurb: "Assumed by default. Nothing claimed until an artifact earns a rung.",
+    badge: "border-zinc-500/40 bg-zinc-500/10 text-zinc-300",
+    dot: "bg-zinc-500",
+    bar: "bg-zinc-600",
+  },
+  1: {
+    level: 1,
+    key: "L1",
+    label: "Scoped",
+    blurb: "Boundary and applicability are written down — no implementation yet.",
+    badge: "border-sky-500/40 bg-sky-500/10 text-sky-300",
+    dot: "bg-sky-400",
+    bar: "bg-sky-500",
+  },
+  2: {
+    level: 2,
+    key: "L2",
+    label: "Implemented",
+    blurb: "A real code or control nexus exists in the running system.",
+    badge: "border-amber-500/40 bg-amber-500/10 text-amber-300",
+    dot: "bg-amber-400",
+    bar: "bg-amber-500",
+  },
+  3: {
+    level: 3,
+    key: "L3",
+    label: "Evidenced",
+    blurb: "A re-derivable artifact backs it: document, test, log, or packet.",
+    badge: "border-primary/40 bg-primary/10 text-primary",
+    dot: "bg-primary",
+    bar: "bg-primary",
+  },
+  4: {
+    level: 4,
+    key: "L4",
+    label: "Validated",
+    blurb: "Independently confirmed by a third party / assessor.",
+    badge: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
+    dot: "bg-emerald-400",
+    bar: "bg-emerald-500",
+  },
+};
+
+export const RUNG_ORDER: Rung[] = [0, 1, 2, 3, 4];
+
+/** The four artifact families the readiness map is built to track / produce. */
+export type ArtifactKind = "document" | "page" | "packet" | "machine";
+
+export type ArtifactStatus = "missing" | "draft" | "published";
+
+export interface ReadinessArtifact {
+  id: string;
+  title: string;
+  kind: ArtifactKind;
+  status: ArtifactStatus;
+  /** Route (root-relative) or note where the artifact lives, when it exists. */
+  href?: string;
+  /** One line: what evidence this artifact provides. */
+  note: string;
+}
+
+export const ARTIFACT_KIND_META: Record<ArtifactKind, { label: string }> = {
+  document: { label: "Evidence document" },
+  page: { label: "Site surface" },
+  packet: { label: "Assessor packet" },
+  machine: { label: "Machine-checkable" },
+};
+
+export const ARTIFACT_STATUS_META: Record<
+  ArtifactStatus,
+  { label: string; badge: string; dot: string }
+> = {
+  published: {
+    label: "Published",
+    badge: "border-primary/40 bg-primary/10 text-primary",
+    dot: "bg-primary",
+  },
+  draft: {
+    label: "Draft",
+    badge: "border-amber-500/40 bg-amber-500/10 text-amber-300",
+    dot: "bg-amber-400",
+  },
+  missing: {
+    label: "To create",
+    badge: "border-red-500/40 bg-red-500/10 text-red-300",
+    dot: "bg-red-400",
+  },
+};
+
+/**
+ * Artifact registry — both what exists today (published) and the explicit
+ * backlog of what must be created to climb (missing). Keep this honest: only
+ * mark an artifact "published" when it genuinely exists and is re-derivable.
+ */
+export const ARTIFACTS: ReadinessArtifact[] = [
+  // ---- Published: things that genuinely exist today --------------------------
+  {
+    id: "page-readiness-map",
+    title: "Control-Family Readiness Map",
+    kind: "page",
+    status: "published",
+    href: "/atombeam-grid/cmmc",
+    note: "Self-assessed posture against all 110 NIST SP 800-171 practices.",
+  },
+  {
+    id: "page-verigate-spec",
+    title: "VeriGate Specification",
+    kind: "page",
+    status: "published",
+    href: "/atombeam-grid/verigate",
+    note: "Deterministic integrity-gate spec (verified / caveated / rejected).",
+  },
+  {
+    id: "packet-rtos-note",
+    title: "RTOS SDK Engineering Note (assessor packet)",
+    kind: "packet",
+    status: "published",
+    note: "Re-typeset Energration note + standards cross-reference (.docx export).",
+  },
+  {
+    id: "machine-testbed",
+    title: "VeriGate measurement testbed",
+    kind: "machine",
+    status: "published",
+    note: "One-command Python pipeline regenerates every figure from raw inputs.",
+  },
+  {
+    id: "machine-hashchain",
+    title: "Hash-chained audit-log self-verifier",
+    kind: "machine",
+    status: "published",
+    note: "Re-verifies its own chain offline; any edit breaks the chain on replay.",
+  },
+  {
+    id: "machine-egress-guard",
+    title: "Default-deny egress guard + status endpoint",
+    kind: "machine",
+    status: "published",
+    note: "Enforced, test-proven zero-egress; live at /api/enclave/status.",
+  },
+  {
+    id: "machine-security-scan",
+    title: "Dependency / SAST / dataflow scan",
+    kind: "machine",
+    status: "published",
+    note: "Run across the monorepo; high-severity static findings triaged.",
+  },
+  {
+    id: "page-readiness-dashboard",
+    title: "Unified Readiness Dashboard",
+    kind: "page",
+    status: "published",
+    href: "/atombeam-grid/readiness",
+    note: "This page — aggregates every domain on the start-at-minimum ladder.",
+  },
+
+  // ---- Missing: the backlog that earns the next rung -------------------------
+  {
+    id: "doc-ssp",
+    title: "System Security Plan (SSP)",
+    kind: "document",
+    status: "missing",
+    note: "Defines the CUI boundary, system description, and per-practice posture.",
+  },
+  {
+    id: "doc-poam",
+    title: "Plan of Action & Milestones (POA&M)",
+    kind: "document",
+    status: "missing",
+    note: "Tracks every open gap with owner, milestone, and remediation date.",
+  },
+  {
+    id: "doc-access-control-policy",
+    title: "Access Control policy + least-privilege review",
+    kind: "document",
+    status: "missing",
+    note: "Account lifecycle, session lock/timeout, remote-access, data-flow boundaries.",
+  },
+  {
+    id: "doc-config-baseline",
+    title: "Configuration baseline + change control",
+    kind: "document",
+    status: "missing",
+    note: "Documented baselines, least-functionality allowlist, security-impact analysis.",
+  },
+  {
+    id: "doc-audit-policy",
+    title: "Audit & Accountability policy + retention",
+    kind: "document",
+    status: "missing",
+    note: "Review/reporting workflow, alerting on audit failure, time-sync, retention.",
+  },
+  {
+    id: "doc-ir-plan",
+    title: "Incident Response plan",
+    kind: "document",
+    status: "missing",
+    note: "Handling, testing, and reporting channels for security incidents.",
+  },
+  {
+    id: "doc-risk-assessment",
+    title: "Risk Assessment report + scored register",
+    kind: "document",
+    status: "missing",
+    note: "Documented program and scored risk register beyond raw scan output.",
+  },
+  {
+    id: "doc-shared-responsibility",
+    title: "Shared-Responsibility Matrix",
+    kind: "document",
+    status: "missing",
+    note: "Documents provider-inherited physical / infrastructure controls.",
+  },
+  {
+    id: "doc-media-protection",
+    title: "Media Protection policy",
+    kind: "document",
+    status: "missing",
+    note: "Media marking, handling, sanitization, and transport for CUI.",
+  },
+  {
+    id: "doc-awareness-training",
+    title: "Security Awareness & Training plan",
+    kind: "document",
+    status: "missing",
+    note: "Role-based security training program and records.",
+  },
+  {
+    id: "doc-maintenance",
+    title: "Maintenance procedures",
+    kind: "document",
+    status: "missing",
+    note: "Tools, personnel, and remote-maintenance controls.",
+  },
+  {
+    id: "doc-personnel-security",
+    title: "Personnel Security procedures",
+    kind: "document",
+    status: "missing",
+    note: "Screening and transfer/termination procedures.",
+  },
+  {
+    id: "doc-auth-policy",
+    title: "Authenticator / MFA policy",
+    kind: "document",
+    status: "missing",
+    note: "Authenticator and password policy; replay-resistant privileged auth.",
+  },
+  {
+    id: "doc-boundary-protection",
+    title: "Boundary protection / segmentation doc",
+    kind: "document",
+    status: "missing",
+    note: "Documented network boundary, segmentation, and session integrity.",
+  },
+  {
+    id: "doc-flaw-remediation",
+    title: "Flaw remediation / patch SLA",
+    kind: "document",
+    status: "missing",
+    note: "Malicious-code protection, patch SLA, and monitoring/alerting.",
+  },
+  {
+    id: "ci-gated-scan",
+    title: "CI-gated periodic scanning",
+    kind: "machine",
+    status: "missing",
+    note: "Make the dependency/SAST/dataflow scan periodic and CI-blocking.",
+  },
+  {
+    id: "fips-crypto",
+    title: "FIPS-140-validated crypto + out-of-band keys",
+    kind: "machine",
+    status: "missing",
+    note: "Replace demo/non-validated HMAC with a validated module and real keys.",
+  },
+  {
+    id: "mfa-evidence",
+    title: "Evidenced MFA for privileged access",
+    kind: "machine",
+    status: "missing",
+    note: "Enforce and evidence MFA on administrative / privileged paths.",
+  },
+  {
+    id: "validation-c3pao",
+    title: "Independent C3PAO assessment",
+    kind: "document",
+    status: "missing",
+    note: "Third-party confirmation — the only path to any L4 (Validated) rung.",
+  },
+];
+
+export type Domain = "cmmc" | "enclave";
+
+export const DOMAIN_META: Record<
+  Domain,
+  { label: string; blurb: string }
+> = {
+  cmmc: {
+    label: "CMMC 2.0 L2 · NIST SP 800-171 control families",
+    blurb:
+      "The 14 control families. Each starts at L0 and earns its rung from a code nexus (L2) or a published, re-derivable artifact (L3+).",
+  },
+  enclave: {
+    label: "Verification enclave · offline-test security posture",
+    blurb:
+      "Cross-cutting properties of how verification runs — deterministic, no network, re-derivable. These are AtomBeam's genuinely earned strengths.",
+  },
+};
+
+export interface ReadinessItem {
+  id: string;
+  domain: Domain;
+  code: string;
+  name: string;
+  /** Weight for aggregate roll-up (CMMC: practice count; others: 1). */
+  weight: number;
+  /** Current EARNED rung — L0 unless a real nexus / artifact lifts it. */
+  rung: Rung;
+  /** Artifact ids that justify the current rung (evidence that exists). */
+  evidencedBy: string[];
+  /** Artifact ids that must be created to reach the next rung. */
+  nextRungNeeds: string[];
+  /** One-line honest note. */
+  note: string;
+}
+
+/**
+ * CMMC families + enclave postures, posted at their HONEST earned rung under the
+ * start-at-minimum rule. Sector standards are derived from COMPLIANCE_MAP at the
+ * call site (see sectorRungFromRelevance) to avoid duplication.
+ */
+export const READINESS_ITEMS: ReadinessItem[] = [
+  // ---- CMMC families ---------------------------------------------------------
+  {
+    id: "cmmc-ac",
+    domain: "cmmc",
+    code: "AC",
+    name: "Access Control",
+    weight: 22,
+    rung: 2,
+    evidencedBy: [],
+    nextRungNeeds: ["doc-access-control-policy"],
+    note: "Code nexus: Clerk identities, RBAC, constant-time API-key, same-origin guard. Policy + least-privilege review needed to evidence (L3).",
+  },
+  {
+    id: "cmmc-at",
+    domain: "cmmc",
+    code: "AT",
+    name: "Awareness & Training",
+    weight: 3,
+    rung: 0,
+    evidencedBy: [],
+    nextRungNeeds: ["doc-awareness-training"],
+    note: "Organizational; no code nexus. A training plan would scope it (L1).",
+  },
+  {
+    id: "cmmc-au",
+    domain: "cmmc",
+    code: "AU",
+    name: "Audit & Accountability",
+    weight: 9,
+    rung: 2,
+    evidencedBy: ["machine-hashchain"],
+    nextRungNeeds: ["doc-audit-policy", "fips-crypto"],
+    note: "Code nexus: audit middleware + HMAC-authenticated origin + hash-chained log. Keyed origin is dormant until a key is provisioned; review workflow + retention needed.",
+  },
+  {
+    id: "cmmc-cm",
+    domain: "cmmc",
+    code: "CM",
+    name: "Configuration Management",
+    weight: 9,
+    rung: 2,
+    evidencedBy: [],
+    nextRungNeeds: ["doc-config-baseline"],
+    note: "Code nexus: pinned monorepo, OpenAPI-generated surface, fail-closed env checks. Baselines + change control needed to evidence.",
+  },
+  {
+    id: "cmmc-ia",
+    domain: "cmmc",
+    code: "IA",
+    name: "Identification & Authentication",
+    weight: 11,
+    rung: 2,
+    evidencedBy: [],
+    nextRungNeeds: ["mfa-evidence", "doc-auth-policy"],
+    note: "Code nexus: Clerk identities, JWT signing, constant-time API-key. MFA not yet evidenced; no authenticator policy.",
+  },
+  {
+    id: "cmmc-ir",
+    domain: "cmmc",
+    code: "IR",
+    name: "Incident Response",
+    weight: 3,
+    rung: 0,
+    evidencedBy: [],
+    nextRungNeeds: ["doc-ir-plan"],
+    note: "Organizational; none in place.",
+  },
+  {
+    id: "cmmc-ma",
+    domain: "cmmc",
+    code: "MA",
+    name: "Maintenance",
+    weight: 6,
+    rung: 0,
+    evidencedBy: [],
+    nextRungNeeds: ["doc-maintenance"],
+    note: "Operational; not addressed.",
+  },
+  {
+    id: "cmmc-mp",
+    domain: "cmmc",
+    code: "MP",
+    name: "Media Protection",
+    weight: 9,
+    rung: 0,
+    evidencedBy: [],
+    nextRungNeeds: ["doc-media-protection"],
+    note: "Organizational. Field-level DB encryption covers data at rest, not media protection per se.",
+  },
+  {
+    id: "cmmc-ps",
+    domain: "cmmc",
+    code: "PS",
+    name: "Personnel Security",
+    weight: 2,
+    rung: 0,
+    evidencedBy: [],
+    nextRungNeeds: ["doc-personnel-security"],
+    note: "Organizational; not in place.",
+  },
+  {
+    id: "cmmc-pe",
+    domain: "cmmc",
+    code: "PE",
+    name: "Physical Protection",
+    weight: 6,
+    rung: 1,
+    evidencedBy: [],
+    nextRungNeeds: ["doc-shared-responsibility"],
+    note: "Inherited from the cloud provider. A shared-responsibility matrix is needed to evidence the inheritance.",
+  },
+  {
+    id: "cmmc-ra",
+    domain: "cmmc",
+    code: "RA",
+    name: "Risk Assessment",
+    weight: 3,
+    rung: 2,
+    evidencedBy: ["machine-security-scan"],
+    nextRungNeeds: ["doc-risk-assessment", "ci-gated-scan"],
+    note: "Dependency/SAST/dataflow scanners run and findings triaged. Not yet periodic/CI-gated; no scored risk-assessment program.",
+  },
+  {
+    id: "cmmc-ca",
+    domain: "cmmc",
+    code: "CA",
+    name: "Security Assessment",
+    weight: 4,
+    rung: 2,
+    evidencedBy: ["page-readiness-map", "machine-testbed", "machine-security-scan"],
+    nextRungNeeds: ["doc-ssp", "doc-poam"],
+    note: "Readiness map + reproducible testbed + performed scan are early assessment artifacts. No SSP / POA&M / C3PAO yet.",
+  },
+  {
+    id: "cmmc-sc",
+    domain: "cmmc",
+    code: "SC",
+    name: "System & Communications Protection",
+    weight: 16,
+    rung: 2,
+    evidencedBy: ["machine-egress-guard"],
+    nextRungNeeds: ["doc-boundary-protection", "fips-crypto"],
+    note: "Code nexus: TLS, same-origin guard, CRTA keyed integrity, enforced default-deny egress. Boundary/segmentation docs + validated crypto needed.",
+  },
+  {
+    id: "cmmc-si",
+    domain: "cmmc",
+    code: "SI",
+    name: "System & Information Integrity",
+    weight: 7,
+    rung: 3,
+    evidencedBy: ["machine-testbed", "machine-hashchain"],
+    nextRungNeeds: ["doc-flaw-remediation", "validation-c3pao"],
+    note: "Most mature: deterministic VeriGate gate + tamper-evident log + reproducible testbed. No AV / patch SLA / continuous monitoring.",
+  },
+
+  // ---- Enclave / offline-test posture ---------------------------------------
+  {
+    id: "enc-egress",
+    domain: "enclave",
+    code: "EGRESS",
+    name: "No network egress at verification",
+    weight: 1,
+    rung: 3,
+    evidencedBy: ["machine-egress-guard"],
+    nextRungNeeds: ["validation-c3pao"],
+    note: "Enforced, test-proven default-deny egress exposed at /api/enclave/status.",
+  },
+  {
+    id: "enc-rederive",
+    domain: "enclave",
+    code: "REDERIVE",
+    name: "Deterministic re-derivation",
+    weight: 1,
+    rung: 3,
+    evidencedBy: ["machine-testbed"],
+    nextRungNeeds: ["validation-c3pao"],
+    note: "Re-runs the verifier on raw payload; same input always yields the same verdict.",
+  },
+  {
+    id: "enc-crta",
+    domain: "enclave",
+    code: "CRTA",
+    name: "Keyed codeword authentication (CRTA)",
+    weight: 1,
+    rung: 2,
+    evidencedBy: [],
+    nextRungNeeds: ["fips-crypto"],
+    note: "Implemented HMAC-SHA256 codeword↔codebook binding — on synthetic data with a demo key, non-FIPS.",
+  },
+  {
+    id: "enc-audit",
+    domain: "enclave",
+    code: "AUDIT",
+    name: "Tamper-evident audit trail",
+    weight: 1,
+    rung: 3,
+    evidencedBy: ["machine-hashchain"],
+    nextRungNeeds: ["doc-audit-policy"],
+    note: "Hash-chained JSONL log re-verifies its own chain offline.",
+  },
+  {
+    id: "enc-testbed",
+    domain: "enclave",
+    code: "TESTBED",
+    name: "Reproducible measurement testbed",
+    weight: 1,
+    rung: 3,
+    evidencedBy: ["machine-testbed"],
+    nextRungNeeds: ["validation-c3pao"],
+    note: "Regenerates every figure from raw inputs in one command.",
+  },
+  {
+    id: "enc-synthetic",
+    domain: "enclave",
+    code: "SYNTH",
+    name: "Synthetic-only test data",
+    weight: 1,
+    rung: 2,
+    evidencedBy: [],
+    nextRungNeeds: ["doc-media-protection"],
+    note: "The test path carries synthetic stand-ins, never CUI.",
+  },
+];
+
+/** Map the compliance terminal's relevance tag onto the readiness ladder. */
+export function sectorRungFromRelevance(
+  relevance: "governs" | "evidenced" | "gated",
+): Rung {
+  if (relevance === "evidenced") return 2;
+  if (relevance === "governs") return 1;
+  return 0;
+}
+
+export function artifactById(id: string): ReadinessArtifact | undefined {
+  return ARTIFACTS.find((a) => a.id === id);
+}
+
+export function rungCounts(items: ReadinessItem[]): Record<Rung, number> {
+  const counts: Record<Rung, number> = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
+  for (const it of items) counts[it.rung] += 1;
+  return counts;
+}
+
+export function itemsByDomain(domain: Domain): ReadinessItem[] {
+  return READINESS_ITEMS.filter((it) => it.domain === domain);
+}
+
+export function artifactsByStatus(status: ArtifactStatus): ReadinessArtifact[] {
+  return ARTIFACTS.filter((a) => a.status === status);
+}

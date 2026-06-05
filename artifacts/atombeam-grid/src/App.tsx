@@ -6,6 +6,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import Verigate from "@/pages/Verigate";
 import CmmcReadiness from "@/pages/CmmcReadiness";
+import ReadinessDashboard from "@/pages/ReadinessDashboard";
 
 const queryClient = new QueryClient();
 
@@ -15,6 +16,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/verigate" component={Verigate} />
       <Route path="/cmmc" component={CmmcReadiness} />
+      <Route path="/readiness" component={ReadinessDashboard} />
       <Route component={NotFound} />
     </Switch>
   );
