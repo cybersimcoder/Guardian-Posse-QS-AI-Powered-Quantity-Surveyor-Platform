@@ -1,0 +1,10 @@
+# NOTE: .dockerignore only takes effect at the BUILD CONTEXT root. Since this
+# image builds from the repo root, see /.dockerignore — this copy documents the
+# intended excludes for anyone relocating the build context.
+node_modules
+**/node_modules
+**/dist
+.git
+.local
+**/.turbo
+**/*.log

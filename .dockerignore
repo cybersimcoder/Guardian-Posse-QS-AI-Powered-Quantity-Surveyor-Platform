@@ -1,0 +1,11 @@
+# Build-context excludes for the Verification Enclave air-gap image
+# (deploy/airgap/Dockerfile builds from this repo root). Keeps the image small
+# and avoids copying host node_modules / build output into the build.
+node_modules
+**/node_modules
+**/dist
+.git
+.local
+attached_assets
+**/.turbo
+**/*.log

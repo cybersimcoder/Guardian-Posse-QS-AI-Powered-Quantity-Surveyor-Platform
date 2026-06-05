@@ -279,15 +279,24 @@ const FAMILIES: Family[] = [
         VeriGate adds <strong>keyed codeword integrity</strong> — a{" "}
         <strong>round-trip HMAC-SHA256 attestation</strong> (CRTA) that
         authenticates the codeword&harr;codebook binding offline and rejects any
-        mismatch.
+        mismatch. The <strong>Verification Enclave</strong> build adds{" "}
+        <strong>enforced default-deny egress</strong>: an application-layer guard
+        intercepts <code>net</code>/<code>tls</code>/<code>dns</code>/
+        <code>fetch</code> and denies + records any outbound to a non-allowlisted
+        host (loopback + local DB only), proven by an automated test and exposed
+        at runtime via <code>/api/enclave/status</code>; the air-gap bundle pairs
+        it with an <code>internal</code> Docker network (no gateway).
       </>
     ),
     gap: (
       <>
         Codeword integrity is now <strong>keyed</strong> (CRTA), but on{" "}
         <em>synthetic</em> codewords with a co-located demo key, and{" "}
-        <strong>not via a FIPS-140-validated module</strong> (explicit gap).
-        Session integrity, documented boundary protection / segmentation, and key
+        <strong>not via a FIPS-140-validated module</strong> (explicit gap). The
+        zero-egress guard is <strong>enforced and tested</strong>, but it is
+        defense-in-depth — the <strong>physical air gap itself is an operator
+        responsibility</strong>, not something the software provides. Session
+        integrity, documented boundary protection / segmentation, and key
         management remain open; CUI in transit and at rest must use validated
         crypto with real, out-of-band keys.
       </>
@@ -492,6 +501,23 @@ export default function CmmcReadiness() {
           <strong>CUI enclave</strong>, not application code. NIST 800-171 rev. 3
           reorganizes these families; this map uses <strong>rev. 2</strong>, the
           basis CMMC 2.0 currently assesses against.
+        </div>
+
+        {/* Offline Verification Enclave */}
+        <div className="mt-4 border-l-2 border-emerald-500/60 bg-emerald-500/5 px-4 py-3 text-sm leading-relaxed text-emerald-100/90 [&_strong]:text-emerald-200">
+          <strong>Offline Verification Enclave.</strong> A defined air-gap-capable
+          boundary now exists for the <strong>verification core only</strong>
+          {" "}(VeriGate edge+core, CRTA, keyed audit, local Postgres) — LLM
+          grounding and external lookups are deliberately{" "}
+          <strong>outside</strong> it. Egress is{" "}
+          <strong>default-deny, enforced and tested</strong> (an application-layer
+          guard plus an <code>internal</code> Docker network with no gateway), and
+          the live posture is attested at <code>/api/enclave/status</code>. The
+          process mapping and 800-171 / CMMC L2 control mapping live in{" "}
+          <code>docs/compliance/rmf-process.md</code> and{" "}
+          <code>docs/compliance/enclave-control-mapping.md</code>. This narrows the
+          assessable surface; it is <strong>not</strong> a certification, and the
+          physical air gap remains an operator responsibility.
         </div>
 
         {/* Summary */}
