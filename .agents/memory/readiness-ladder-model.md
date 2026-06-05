@@ -39,3 +39,15 @@ exact overclaim the ladder exists to prevent. **How to apply:** keep generator F
 data mirrored to `readiness.ts` (rungs, gaps, nextRungNeeds incl. `validation-c3pao` on CA);
 scope code claims precisely (auditMiddleware records the request *envelope*, mounted globally;
 hash-chain integrity is enclave single-writer only). Regenerate the .docx after any text/data fix.
+
+**Policy-prose honesty rule (from `.local/gen_policy_docs.py`, the 13 doc-* drafts):** in a
+DRAFT policy/plan/procedure, present-tense assertions ("X is enforced / changes follow / clocks
+are synchronized") are allowed ONLY for controls actually evidenced in the running software. Every
+org- or operator-owned control that is not yet implemented MUST be phrased as a `[ORG: ...]`
+pending action, never as an in-force statement. **Why:** a draft that reads like adopted policy
+overclaims exactly what the ladder prevents; architect review failed the first pass on AC session
+lock, CM change-control, and AU time-sync for this. **How to apply:** classify each family —
+AC/AU/CM/IA/SC/SI have code nexus (present tense OK for the evidenced parts); AT/IR/MA/MP/PS are
+organizational; PE is provider-inherited; RA is scan-only (point-in-time, not a program). 13 docs
+drafted; 4 items stay `missing` (ci-gated-scan, fips-crypto, mfa-evidence machine; validation-c3pao
+assessment) — not authorable as drafts.
