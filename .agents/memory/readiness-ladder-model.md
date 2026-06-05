@@ -28,3 +28,14 @@ next rung into an explicit, trackable backlog (`ARTIFACTS` with `status: "missin
 - Phased plan: the dashboard + model shipped first; refactoring `/cmmc` and the terminal to
   consume rungs from this model, plus generating the missing evidence docs / assessor packet /
   machine-checkable scripts, are the follow-on phases.
+
+**Generated evidence-doc drafts (decision):** when an `ARTIFACTS` doc is produced as a DRAFT
+(e.g. SSP, POA&M via `.local/gen_ssp_poam.py` → `artifacts/atombeam-grid/public/packets/*.docx`,
+served at `/atombeam-grid/packets/...`), give it `status: "draft"` + a downloadable `href` —
+NOT `"published"`. A draft does NOT promote the family rung: CA stays L2 even though draft
+SSP+POA&M exist, because L3 needs an *adopted/re-derivable* artifact and L4 needs independent
+(C3PAO) validation. **Why:** a draft is not adopted evidence; promoting on a draft would be the
+exact overclaim the ladder exists to prevent. **How to apply:** keep generator FAMILIES/POA&M
+data mirrored to `readiness.ts` (rungs, gaps, nextRungNeeds incl. `validation-c3pao` on CA);
+scope code claims precisely (auditMiddleware records the request *envelope*, mounted globally;
+hash-chain integrity is enclave single-writer only). Regenerate the .docx after any text/data fix.

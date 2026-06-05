@@ -194,17 +194,19 @@ export const ARTIFACTS: ReadinessArtifact[] = [
   // ---- Missing: the backlog that earns the next rung -------------------------
   {
     id: "doc-ssp",
-    title: "System Security Plan (SSP)",
+    title: "System Security Plan (SSP) — draft",
     kind: "document",
-    status: "missing",
-    note: "Defines the CUI boundary, system description, and per-practice posture.",
+    status: "draft",
+    href: "/atombeam-grid/packets/AtomBeam_SSP_DRAFT.docx",
+    note: "DRAFT .docx generated from this model: CUI boundary, system description, per-family posture. Not yet org-adopted.",
   },
   {
     id: "doc-poam",
-    title: "Plan of Action & Milestones (POA&M)",
+    title: "Plan of Action & Milestones (POA&M) — draft",
     kind: "document",
-    status: "missing",
-    note: "Tracks every open gap with owner, milestone, and remediation date.",
+    status: "draft",
+    href: "/atombeam-grid/packets/AtomBeam_POAM_DRAFT.docx",
+    note: "DRAFT .docx generated from this model: every open gap with responsible layer, remediation, and draft target. Owners/dates set by the org.",
   },
   {
     id: "doc-access-control-policy",
@@ -498,8 +500,8 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     weight: 4,
     rung: 2,
     evidencedBy: ["page-readiness-map", "machine-testbed", "machine-security-scan"],
-    nextRungNeeds: ["doc-ssp", "doc-poam"],
-    note: "Readiness map + reproducible testbed + performed scan are early assessment artifacts. No SSP / POA&M / C3PAO yet.",
+    nextRungNeeds: ["doc-ssp", "doc-poam", "validation-c3pao"],
+    note: "Readiness map + reproducible testbed + performed scan are early assessment artifacts. DRAFT SSP + POA&M now exist (downloadable) but are not org-adopted, and no C3PAO assessment has occurred — so CA stays at L2.",
   },
   {
     id: "cmmc-sc",
