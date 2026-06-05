@@ -209,6 +209,16 @@ export const COMPLIANCE_MAP: Sector[] = [
         relevance: "gated",
         bridge: TS("embedded-rtos", "Embedded / RTOS"),
       },
+      {
+        id: "common-criteria",
+        name: "Common Criteria",
+        citation: "ISO/IEC 15408 (EAL)",
+        scope: "Security functional & assurance evaluation for high-assurance platforms.",
+        posture:
+          "High-assurance RTOS targets carry CC evaluations (e.g. QNX at EAL 4+, INTEGRITY separation kernel at EAL 6+). AtomBeam holds no CC evaluation — it is a platform gate, not a product claim.",
+        relevance: "gated",
+        bridge: TS("embedded-rtos", "Embedded / RTOS"),
+      },
     ],
   },
   {
@@ -235,6 +245,16 @@ export const COMPLIANCE_MAP: Sector[] = [
         scope: "Avionics application software partitioning for integrated modular avionics.",
         posture:
           "Applies to partitioned avionics platforms. The compaction SDK is not represented as an ARINC 653-hosted partition without separate validation.",
+        relevance: "gated",
+        bridge: TS("embedded-rtos", "Embedded / RTOS"),
+      },
+      {
+        id: "face",
+        name: "FACE Technical Standard",
+        citation: "The Open Group FACE",
+        scope: "Portable, reusable avionics software components (Future Airborne Capability Environment).",
+        posture:
+          "Governs FACE-conformant avionics software on certified paths (e.g. LynxOS-178 / INTEGRITY-178). AtomBeam claims no FACE conformance — it is a certification gate, not a current capability.",
         relevance: "gated",
         bridge: TS("embedded-rtos", "Embedded / RTOS"),
       },
@@ -299,9 +319,9 @@ export const COMPLIANCE_MAP: Sector[] = [
         id: "posix-pse52",
         name: "POSIX PSE52",
         citation: "IEEE Std 1003.13 (POSIX real-time profiles)",
-        scope: "Real-time application portability across embedded RTOS targets (VxWorks / QNX / Zephyr).",
+        scope: "Real-time application portability across embedded RTOS targets (Zephyr / FreeRTOS / VxWorks / QNX).",
         posture:
-          "Relevant to an RTOS deployment target. 'RTOS-ready' is a build goal requiring written validation per deployment — not a certified real-time guarantee.",
+          "Per Energration's RTOS SDK engineering note (2026-06-04), feasibility stays UNPROVEN until an RTOS gate clears — target RTOS/BSP/ABI, bounded latency, and a blocking/ISR contract. A wrapper does not prove timing, memory, packaging, or ABI. 'RTOS-ready' is a conversion strategy, not a certified guarantee.",
         relevance: "gated",
         bridge: TS("embedded-rtos", "Embedded / RTOS"),
       },

@@ -449,3 +449,9 @@ id = "hOd3yfq4zyYlxCbOYCgyZ"
 uri = "file://attached_assets/DARPA-DSO-NeurPac-Kojie_Notes_revised.docx"
 type = "word_document"
 title = "NEURPAC-DEFEND Abstract — Revised (current posture)"
+
+[[outputs]]
+id = "Xa8dnKWqlq_wqEPBHy8hv"
+uri = "file://exports/RTOS_SDK_Engineering_Note_Revised_2026-06-04.docx"
+type = "word_document"
+title = "RTOS SDK Engineering Note — Revised (with Standards Cross-Reference)"
