@@ -7,6 +7,8 @@
     "dev": "NODE_ENV=development tsx ./src/index.ts",
     "enclave": "ENCLAVE_OFFLINE=1 tsx ./src/enclave/server.ts",
     "enclave:monitor": "ENCLAVE_OFFLINE=1 tsx ./src/enclave/monitor.ts",
+    "enclave:sbom": "tsx ./src/enclave/sbom.ts",
+    "enclave:anchor": "tsx ./src/enclave/anchor-cli.ts",
     "build": "tsx ./build.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",

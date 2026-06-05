@@ -128,6 +128,64 @@ export async function appendChainedAudit(
   return next;
 }
 
+/**
+ * Lightweight current-state snapshot of a chained stream: the head id/MAC, the
+ * total chained row count, and the ordered list of per-record MACs. Used by the
+ * external head-anchor (tail-truncation detection) without re-verifying links.
+ * Paginates to exhaustion like loadAndVerifyChain so the count is the true count.
+ */
+export interface ChainState {
+  stream: string;
+  headId: number | null;
+  headMac: string | null;
+  count: number;
+  /** Per-record MACs in append order (oldest first); nulls for unsigned rows. */
+  macs: (string | null)[];
+  /** True when a safety cap stopped a full read (count/macs are then partial). */
+  truncated: boolean;
+}
+
+export async function chainState(
+  stream: string,
+  batchSize = 2000,
+  hardMax = 200_000,
+): Promise<ChainState> {
+  const macs: (string | null)[] = [];
+  let lastId = 0;
+  let headId: number | null = null;
+  let truncated = false;
+  for (;;) {
+    const rows = await db
+      .select()
+      .from(auditLogsTable)
+      .where(
+        and(
+          sql`${auditLogsTable.metadata} -> 'chain' ->> 'stream' = ${stream}`,
+          gt(auditLogsTable.id, lastId),
+        ),
+      )
+      .orderBy(asc(auditLogsTable.id))
+      .limit(batchSize);
+    if (rows.length === 0) break;
+    for (const row of rows) macs.push(readMac(row.metadata));
+    lastId = rows[rows.length - 1].id;
+    headId = lastId;
+    if (rows.length < batchSize) break;
+    if (macs.length >= hardMax) {
+      truncated = true;
+      break;
+    }
+  }
+  return {
+    stream,
+    headId,
+    headMac: macs.length ? macs[macs.length - 1] : null,
+    count: macs.length,
+    macs,
+    truncated,
+  };
+}
+
 /** Map a stored audit row to a ChainedAuditEntry for verification. */
 function rowToEntry(row: typeof auditLogsTable.$inferSelect): ChainedAuditEntry {
   const metadata = (row.metadata as Record<string, unknown> | null) ?? null;

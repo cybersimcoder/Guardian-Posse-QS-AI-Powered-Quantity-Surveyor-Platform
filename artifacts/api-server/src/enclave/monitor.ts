@@ -20,6 +20,17 @@ import { statSync } from "node:fs";
 import path from "node:path";
 import { hostAllowed } from "./egressGuard.js";
 import { cryptoAttestation } from "../lib/cryptoAttest.js";
+import { DEFAULT_SECURITY_STREAM } from "./securityEvents.js";
+
+/**
+ * A stable, non-sensitive reason code for a caught error. Raw exception messages
+ * can carry connection strings or internal paths, and these details are surfaced
+ * in the publicly-renderable posture page — so we expose only `code`/`name`,
+ * never the free-form message body.
+ */
+function errCode(err: any): string {
+  return String(err?.code ?? err?.name ?? "error");
+}
 
 export type CheckStatus = "pass" | "fail" | "skip";
 
@@ -111,18 +122,21 @@ export function checkCryptoPosture(): CheckResult {
  * passed. Imported lazily so the pure checks above need no DB.
  */
 export async function checkAuditChain(
-  stream = process.env.ENCLAVE_AUDIT_CHAIN_STREAM ?? "",
+  stream = (process.env.ENCLAVE_AUDIT_CHAIN_STREAM ?? "").trim() ||
+    DEFAULT_SECURITY_STREAM,
 ): Promise<CheckResult> {
-  if (!stream) {
-    return {
-      name: "audit-chain",
-      status: "skip",
-      detail: "ENCLAVE_AUDIT_CHAIN_STREAM not set — no chained stream to verify",
-    };
-  }
   try {
     const { loadAndVerifyChain } = await import("../lib/audit-chain.js");
     const r = await loadAndVerifyChain(stream);
+    // An empty stream is legitimately "intact" but reporting a confident pass
+    // would be misleading — nothing has been chained yet. Report it as a skip.
+    if (r.count === 0) {
+      return {
+        name: "audit-chain",
+        status: "skip",
+        detail: `stream "${stream}" has no chained records yet — nothing to verify (not passed)`,
+      };
+    }
     return {
       name: "audit-chain",
       status: r.valid ? "pass" : "fail",
@@ -132,7 +146,41 @@ export async function checkAuditChain(
     return {
       name: "audit-chain",
       status: "skip",
-      detail: `chain check could not run (${err?.message}) — reported as skipped, not passed`,
+      detail: `chain check could not run (reason: ${errCode(err)}) — reported as skipped, not passed`,
+    };
+  }
+}
+
+/**
+ * Tail-truncation check: compares the live chain head against the last EXTERNAL
+ * head anchor. A hash chain alone cannot detect removal of its most recent rows;
+ * an off-box append-only anchor closes that gap (only as strongly as the anchor
+ * store is trusted). Skipped honestly when no anchor exists. Requires DB access.
+ */
+export async function checkAuditAnchor(
+  stream = (process.env.ENCLAVE_AUDIT_CHAIN_STREAM ?? "").trim() ||
+    DEFAULT_SECURITY_STREAM,
+): Promise<CheckResult> {
+  try {
+    const { verifyAgainstAnchor } = await import("../lib/audit-anchor.js");
+    const r = await verifyAgainstAnchor(stream);
+    if (r.status === "no-anchor") {
+      return {
+        name: "audit-anchor",
+        status: "skip",
+        detail: `no external head anchor for "${stream}" — tail truncation undetectable until one is written (enclave:anchor)`,
+      };
+    }
+    return {
+      name: "audit-anchor",
+      status: r.status === "intact" ? "pass" : "fail",
+      detail: `stream "${stream}": ${r.reason}`,
+    };
+  } catch (err: any) {
+    return {
+      name: "audit-anchor",
+      status: "skip",
+      detail: `anchor check could not run (reason: ${errCode(err)}) — reported as skipped, not passed`,
     };
   }
 }
@@ -150,6 +198,7 @@ export async function runMonitor(): Promise<MonitorReport> {
     checkCryptoPosture(),
     checkSbomFreshness(),
     await checkAuditChain(),
+    await checkAuditAnchor(),
   ];
   const ok = checks.every((c) => c.status !== "fail");
   return { ts: new Date().toISOString(), ok, checks };

@@ -68,6 +68,19 @@ export function hostAllowed(host: string | null | undefined): boolean {
   return state.allow.has(h);
 }
 
+/**
+ * Optional sink notified on every DENIED egress attempt. Used by the enclave to
+ * route denials into the hash-chained security audit stream. Kept as an injected
+ * callback so this low-level module stays free of any DB/import dependency and
+ * cannot recurse into the network paths it intercepts. Fire-and-forget.
+ */
+type EgressDenialSink = (e: { host: string; port?: number }) => void;
+let denialSink: EgressDenialSink | null = null;
+
+export function setEgressDenialSink(sink: EgressDenialSink | null): void {
+  denialSink = sink;
+}
+
 function record(host: string, port: number | undefined, ok: boolean): void {
   if (ok) {
     state.allowed++;
@@ -76,6 +89,13 @@ function record(host: string, port: number | undefined, ok: boolean): void {
   state.blocked++;
   state.attempts.push({ host, port, ts: new Date().toISOString() });
   if (state.attempts.length > 100) state.attempts.shift();
+  if (denialSink) {
+    try {
+      denialSink({ host, port });
+    } catch {
+      /* a sink failure must never break the deny path */
+    }
+  }
 }
 
 const orig = {

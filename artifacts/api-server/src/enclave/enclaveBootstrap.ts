@@ -6,9 +6,10 @@
  * import order, so a leading side-effect import installs the egress guard before
  * the rest of the app is evaluated.
  */
-import { installEgressGuard } from "./egressGuard.js";
+import { installEgressGuard, setEgressDenialSink } from "./egressGuard.js";
 import { isEnclaveOffline, enclaveAllowlist, enclaveInfo } from "./config.js";
 import { assertCryptoPolicy, cryptoAttestation } from "../lib/cryptoAttest.js";
+import { recordSecurityEvent, securityStream } from "./securityEvents.js";
 
 if (isEnclaveOffline()) {
   // Fail closed BEFORE installing anything: if the operator demanded FIPS mode
@@ -16,9 +17,28 @@ if (isEnclaveOffline()) {
   // non-validated crypto under a FIPS banner.
   assertCryptoPolicy();
   const allowlist = enclaveAllowlist();
+  // Route denied egress attempts into the hash-chained security stream. This is
+  // single-writer (only the enclave process appends) so the chain stays sound.
+  setEgressDenialSink((e) => {
+    void recordSecurityEvent("egress.denied", {
+      host: e.host,
+      port: e.port ?? null,
+      statusCode: 502,
+    });
+  });
   installEgressGuard({ allowlist });
   const info = enclaveInfo();
   const c = cryptoAttestation();
+  // Anchor a boot event into the chain so the stream has a verifiable head and
+  // the crypto posture at start is part of the tamper-evident record.
+  void recordSecurityEvent("enclave.boot", {
+    stream: securityStream(),
+    node: info.node,
+    fipsModeRequested: c.fipsModeRequested,
+    fipsModeActive: c.fipsModeActive,
+    cmvpValidated: c.cmvpValidated,
+    opensslVersion: c.opensslVersion,
+  });
   const fipsLine = c.fipsModeActive
     ? "FIPS mode ACTIVE (OpenSSL) — NOT a CMVP-validation claim (host-dependent)."
     : c.fipsModeRequested

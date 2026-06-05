@@ -20,6 +20,8 @@ import rateLimit from "express-rate-limit";
 import { buildEnclaveRouter } from "./routes.js";
 import { getEgressStats } from "./egressGuard.js";
 import { enclaveInfo } from "./config.js";
+import { runMonitor } from "./monitor.js";
+import { renderPostureHtml, type PostureView } from "./posture.js";
 
 const app: Express = express();
 app.set("trust proxy", 1);
@@ -49,6 +51,42 @@ const status = (_req: Request, res: Response) =>
   res.json({ enclave: enclaveInfo(), egress: getEgressStats() });
 app.get("/api/enclave/status", status);
 app.get("/api-server/api/enclave/status", status);
+
+// Operator posture dashboard: a read-only HTML rendering of the same honest
+// posture as /status plus the live continuous-monitor checks (pass/fail/skip).
+// It adds the monitor summary (SBOM age, chain/anchor presence) but no raw
+// secrets: monitor error details are reduced to stable reason codes (see
+// monitor.ts errCode), and all dynamic values are HTML-escaped on render.
+const posture = async (_req: Request, res: Response) => {
+  const info = enclaveInfo();
+  const egress = getEgressStats();
+  const monitor = await runMonitor();
+  const view: PostureView = {
+    generatedAt: new Date().toISOString(),
+    enclave: {
+      offline: info.offline,
+      node: info.node,
+      allowlist: info.allowlist,
+      crypto: {
+        keyedAlgorithm: info.crypto.keyedAlgorithm,
+        fipsModeRequested: info.crypto.fipsModeRequested,
+        fipsModeActive: info.crypto.fipsModeActive,
+        cmvpValidated: info.crypto.cmvpValidated,
+        opensslVersion: info.crypto.opensslVersion,
+      },
+    },
+    egress: {
+      installed: egress.installed,
+      blocked: egress.blocked,
+      allowed: egress.allowed,
+      allowlist: egress.allowlist,
+    },
+    monitor,
+  };
+  res.type("html").send(renderPostureHtml(view));
+};
+app.get("/api/enclave/posture", posture);
+app.get("/api-server/api/enclave/posture", posture);
 
 const enclaveRouter = buildEnclaveRouter();
 app.use("/api", enclaveRouter);
