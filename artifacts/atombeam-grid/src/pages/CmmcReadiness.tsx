@@ -1,29 +1,15 @@
 import { Link } from "wouter";
 import type { ReactNode } from "react";
 import { ComplianceTerminal } from "@/components/ComplianceTerminal";
+import { RungBadge, RungLadder } from "@/components/RungBadge";
+import {
+  itemsByDomain,
+  rungCounts,
+  RUNGS,
+  RUNG_ORDER,
+} from "@/data/readiness";
 
 type Status = "partial" | "notStarted" | "inherited";
-
-const STATUS_META: Record<
-  Status,
-  { label: string; badge: string; dot: string }
-> = {
-  partial: {
-    label: "Partial",
-    badge: "border-amber-500/40 bg-amber-500/10 text-amber-300",
-    dot: "bg-amber-400",
-  },
-  notStarted: {
-    label: "Not started",
-    badge: "border-red-500/40 bg-red-500/10 text-red-300",
-    dot: "bg-red-400",
-  },
-  inherited: {
-    label: "Provider-inherited",
-    badge: "border-sky-500/40 bg-sky-500/10 text-sky-300",
-    dot: "bg-sky-400",
-  },
-};
 
 interface Family {
   ref: string;
@@ -329,11 +315,13 @@ const FAMILIES: Family[] = [
 ];
 
 const TOTAL_CONTROLS = FAMILIES.reduce((s, f) => s + f.controls, 0);
-const COUNT = {
-  partial: FAMILIES.filter((f) => f.status === "partial").length,
-  notStarted: FAMILIES.filter((f) => f.status === "notStarted").length,
-  inherited: FAMILIES.filter((f) => f.status === "inherited").length,
-};
+
+/** Earned rung per family, sourced from the shared readiness model so this map,
+ * the dashboard, and the terminal all speak the same ladder. */
+const CMMC_RUNG_COUNTS = rungCounts(itemsByDomain("cmmc"));
+const RUNG_BY_CODE = new Map(
+  itemsByDomain("cmmc").map((i) => [i.code, i.rung] as const),
+);
 
 /**
  * Cross-cutting "offline software test" security posture. Each property is a
@@ -528,28 +516,15 @@ export default function CmmcReadiness() {
           physical air gap remains an operator responsibility.
         </div>
 
-        {/* Summary */}
-        <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-px bg-border border border-border">
-          {[
-            { label: "Fully met", value: "0", tone: "text-muted-foreground" },
-            { label: "Partial", value: `${COUNT.partial}`, tone: "text-amber-300" },
-            {
-              label: "Not started",
-              value: `${COUNT.notStarted}`,
-              tone: "text-red-300",
-            },
-            {
-              label: "Provider-inherited",
-              value: `${COUNT.inherited}`,
-              tone: "text-sky-300",
-            },
-          ].map((s) => (
-            <div key={s.label} className="bg-card px-4 py-4 text-center">
-              <div className={`font-mono text-2xl font-bold ${s.tone}`}>
-                {s.value}
+        {/* Summary — by earned rung, from the shared readiness model */}
+        <div className="mt-4 grid grid-cols-3 md:grid-cols-5 gap-px bg-border border border-border">
+          {RUNG_ORDER.map((r) => (
+            <div key={r} className="bg-card px-4 py-4 text-center">
+              <div className="font-mono text-2xl font-bold text-foreground">
+                {CMMC_RUNG_COUNTS[r]}
               </div>
               <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">
-                {s.label}
+                {RUNGS[r].key} · {RUNGS[r].label}
               </div>
             </div>
           ))}
@@ -563,12 +538,12 @@ export default function CmmcReadiness() {
           organizational.
         </p>
 
-        {/* Legend */}
+        {/* Legend — the shared readiness ladder */}
         <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
-          {(["partial", "notStarted", "inherited"] as Status[]).map((s) => (
-            <span key={s} className="flex items-center gap-2">
-              <span className={`h-2 w-2 ${STATUS_META[s].dot}`} />
-              {STATUS_META[s].label}
+          {RUNG_ORDER.map((r) => (
+            <span key={r} className="flex items-center gap-2">
+              <span className={`h-2 w-2 rounded-full ${RUNGS[r].dot}`} />
+              {RUNGS[r].key} · {RUNGS[r].label}
             </span>
           ))}
         </div>
@@ -763,7 +738,7 @@ export default function CmmcReadiness() {
 }
 
 function FamilyRow({ family }: { family: Family }) {
-  const meta = STATUS_META[family.status];
+  const rung = RUNG_BY_CODE.get(family.code) ?? 0;
   return (
     <div
       className="border-b border-border py-5"
@@ -783,11 +758,10 @@ function FamilyRow({ family }: { family: Family }) {
             </div>
           </div>
         </div>
-        <span
-          className={`inline-flex shrink-0 items-center border px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest ${meta.badge}`}
-        >
-          {meta.label}
-        </span>
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
+          <RungBadge rung={rung} />
+          <RungLadder rung={rung} />
+        </div>
       </div>
       <div className="grid md:grid-cols-2 gap-x-6 gap-y-3 md:pl-8">
         <div className="text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground">

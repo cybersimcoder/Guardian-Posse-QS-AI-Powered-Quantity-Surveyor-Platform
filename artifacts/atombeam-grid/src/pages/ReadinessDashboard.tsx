@@ -12,39 +12,11 @@ import {
   artifactById,
   artifactsByStatus,
   sectorRungFromRelevance,
-  type Rung,
   type ReadinessItem,
   type Domain,
 } from "@/data/readiness";
 import { COMPLIANCE_MAP } from "@/data/complianceMap";
-
-function RungBadge({ rung }: { rung: Rung }) {
-  const m = RUNGS[rung];
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest ${m.badge}`}
-    >
-      <span className={`h-1.5 w-1.5 rounded-full ${m.dot}`} />
-      {m.key} · {m.label}
-    </span>
-  );
-}
-
-/** A small five-segment ladder bar showing the earned rung. */
-function RungLadder({ rung }: { rung: Rung }) {
-  return (
-    <div className="flex items-center gap-0.5" aria-hidden="true">
-      {RUNG_ORDER.map((r) => (
-        <span
-          key={r}
-          className={`h-1.5 w-5 rounded-sm ${
-            r <= rung ? RUNGS[rung].bar : "bg-border"
-          }`}
-        />
-      ))}
-    </div>
-  );
-}
+import { RungBadge, RungLadder } from "@/components/RungBadge";
 
 function ArtifactChip({ id }: { id: string }) {
   const a = artifactById(id);

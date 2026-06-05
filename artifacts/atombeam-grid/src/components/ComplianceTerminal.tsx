@@ -8,6 +8,8 @@ import {
   RELEVANCE_META,
   type Relevance,
 } from '@/data/complianceMap';
+import { sectorRungFromRelevance } from '@/data/readiness';
+import { RungBadge } from '@/components/RungBadge';
 
 const ORDER: Relevance[] = ['evidenced', 'governs', 'gated'];
 
@@ -115,6 +117,7 @@ export function ComplianceTerminal() {
                 <div className="space-y-3">
                   {sector.standards.map((std) => {
                     const meta = RELEVANCE_META[std.relevance];
+                    const rung = sectorRungFromRelevance(std.relevance);
                     return (
                       <div
                         key={std.id}
@@ -136,6 +139,9 @@ export function ComplianceTerminal() {
                             <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
                             {meta.label}
                           </span>
+                        </div>
+                        <div className="mb-2">
+                          <RungBadge rung={rung} />
                         </div>
                         <p className="text-xs text-muted-foreground leading-relaxed mb-1.5">
                           <span className="text-foreground/70">Governs:</span> {std.scope}
@@ -198,6 +204,9 @@ export function ComplianceTerminal() {
                 </span>
               ))}
             </div>
+            <div className="mt-3 text-[10px] uppercase tracking-widest text-muted-foreground/80">
+              Readiness ladder · evidenced → L2 · governs → L1 · gated → L0
+            </div>
           </div>
         </div>
 
@@ -222,6 +231,13 @@ export function ComplianceTerminal() {
             className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-border bg-card text-foreground font-bold rounded hover:bg-background transition-all uppercase tracking-wide text-sm"
           >
             <ShieldCheck className="w-4 h-4" /> CMMC readiness map
+          </Link>
+          <Link
+            href="/readiness"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-border bg-card text-foreground font-bold rounded hover:bg-background transition-all uppercase tracking-wide text-sm"
+            data-testid="link-readiness-terminal"
+          >
+            <ShieldCheck className="w-4 h-4" /> Readiness dashboard
           </Link>
           <a
             href="/talent-scout/"
