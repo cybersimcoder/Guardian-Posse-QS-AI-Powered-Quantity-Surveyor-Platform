@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import type { ReactNode } from "react";
+import { ComplianceTerminal } from "@/components/ComplianceTerminal";
 
 type Status = "partial" | "notStarted" | "inherited";
 
@@ -748,6 +749,8 @@ export default function CmmcReadiness() {
           </div>
         </section>
       </main>
+
+      <ComplianceTerminal />
     </div>
   );
 }

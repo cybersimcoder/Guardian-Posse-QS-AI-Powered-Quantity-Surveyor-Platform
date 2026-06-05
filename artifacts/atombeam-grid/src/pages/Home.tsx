@@ -22,6 +22,7 @@ import { ProofMetrics } from '@/components/ProofMetrics';
 import { MaritimeReadiness } from '@/components/MaritimeReadiness';
 import { FeaturedArticle } from '@/components/FeaturedArticle';
 import { VerigateSolution } from '@/components/VerigateSolution';
+import { ComplianceTerminal } from '@/components/ComplianceTerminal';
 import { Ecosystem } from '@/components/Ecosystem';
 
 export default function Home() {
@@ -43,6 +44,7 @@ export default function Home() {
       <SecurityBenefit />
       <FeaturedArticle />
       <VerigateSolution />
+      <ComplianceTerminal />
       <Ecosystem />
       <PatentPortfolio />
       <LegalPosture />

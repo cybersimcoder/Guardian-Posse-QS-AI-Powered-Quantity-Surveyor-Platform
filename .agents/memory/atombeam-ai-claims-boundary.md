@@ -16,3 +16,7 @@ When lawyer feedback asks to pull AI/ML capability claims "back to licensing + i
 **Why:** STRICT HONESTY brand. The goal is removing overstated capability claims, not erasing true facts. A reframe that makes a true patent/brand statement false trades one legal exposure for another.
 
 **How to apply:** grep the whole artifact for `\bA\.?I\b|LLM|machine learning|\bML\b|inference|neural` AND check `index.html` metadata/JSON-LD. After edits, run architect review — it caught the index.html/OG/JSON-LD misses on the first pass.
+
+---
+
+**Deterministic "standards map" terminals (e.g. ComplianceTerminal):** when building a sector→standards lookup on this page, keep the standards list PURE — list only real governing standards/frameworks (with accurate citations), each tagged with an honest relevance: `governs` (applies to the customer's system; compaction is one component), `evidenced` (AtomBeam/VeriGate posture supplies supporting evidence, NEVER certification), `gated` (flight-critical/RTOS/FIPS/safety claims not made without separate written validation). Products/capabilities (e.g. Verified Legal AI, "RTOS-ready" roadmap) are NOT standards — render them as a separate "evidence bridge" block, not standards rows. Avoid absolute copy like "exactly which standards apply" (use "commonly govern"). Architect flagged both the product-as-standard mixing and the absolute wording on first pass.
