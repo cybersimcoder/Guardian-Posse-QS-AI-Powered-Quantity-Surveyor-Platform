@@ -115,6 +115,24 @@ export const ROLE_FAMILIES: readonly RoleFamily[] = [
     typicalSkillIds: ["aace-estimating", "evm"],
     aliases: ["cost estimator", "estimating engineer"],
   },
+
+  // ── Embedded / RTOS ──────────────────────────────────────────────
+  {
+    id: "embedded-rtos-engineer",
+    label: "Embedded / RTOS Engineer",
+    disciplineId: "embedded-rtos",
+    class: "engineer",
+    typicalSkillIds: ["portable-rtos-core", "vxworks", "qnx", "freertos"],
+    aliases: ["firmware engineer", "embedded software engineer", "real-time software engineer", "RTOS developer"],
+  },
+  {
+    id: "avionics-software-engineer",
+    label: "Avionics / Safety-Critical Software Engineer",
+    disciplineId: "embedded-rtos",
+    class: "engineer",
+    typicalSkillIds: ["do178c-arinc653", "integrity-178", "lynxos-178", "vxworks"],
+    aliases: ["DO-178C software engineer", "safety-critical software engineer", "avionics software developer"],
+  },
 ];
 
 export function findRoleFamily(id: string): RoleFamily | undefined {

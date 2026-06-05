@@ -31,7 +31,8 @@ export type DisciplineId =
   | "instrumentation-controls"
   | "radiation-protection"
   | "ics-cybersecurity"
-  | "project-controls";
+  | "project-controls"
+  | "embedded-rtos";
 
 /** Coarse role family within a discipline (Engineer, Technician, Scientist, …). */
 export type RoleClass = "engineer" | "technician" | "scientist" | "manager" | "specialist" | "executive";

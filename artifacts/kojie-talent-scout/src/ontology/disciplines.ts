@@ -90,6 +90,28 @@ export const DISCIPLINES: readonly Discipline[] = [
       "PMO analyst nuclear",
     ],
   },
+  {
+    // Real-time embedded systems for mission-critical and safety-/security-
+    // certifiable platforms. The skillset intent (not just product names) is:
+    // own the OS-agnostic portable C/C++ core first (the true portability
+    // boundary — no heap/Linux/filesystem assumptions), then prove it on the
+    // RTOS the platform actually uses. Commercial defaults are VxWorks and QNX;
+    // open RTOS (Zephyr/FreeRTOS) are the cheap early-integration harness;
+    // INTEGRITY-178 / LynxOS-178 only when high-assurance avionics certification
+    // is required. Tactical data link (Link-16) terminal-class work sits here.
+    id: "embedded-rtos",
+    label: "Embedded / RTOS",
+    blurb:
+      "Real-time embedded software for mission-critical and safety-certifiable platforms — OS-agnostic portable C/C++ cores, commercial RTOS (VxWorks, QNX), open RTOS (Zephyr, FreeRTOS), high-assurance separation-kernel/avionics targets (INTEGRITY-178, LynxOS-178), and Link-16 tactical-data-link terminal work.",
+    occupationalCategory: "15-1252 — Software Developers (Embedded / Firmware)",
+    keywords: [
+      "embedded firmware engineer jobs",
+      "RTOS software engineer",
+      "VxWorks / QNX developer",
+      "Zephyr FreeRTOS firmware",
+      "DO-178C avionics software",
+    ],
+  },
 ];
 
 export function findDiscipline(id: string): Discipline | undefined {

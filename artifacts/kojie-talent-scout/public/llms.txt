@@ -49,8 +49,9 @@ Talent Scout is *opinionated* about a small set of disciplines — these are the
 - **radiation-protection** — Radiation Protection. Health physicists, RadCon technicians, and dosimetry analysts under 10 CFR 20, 10 CFR 835, and DOE-STD-1098 in commercial-power, DOE-complex, and medical-isotope environments. Typical roles: Health Physicist, RadCon Technician.
 - **ics-cybersecurity** — ICS Cybersecurity. Industrial control system, operational technology, and critical-infrastructure cybersecurity — 10 CFR 73.54, IEC 62443, NIST CSF 2.0, and Purdue-model network architecture roles. Typical roles: ICS/OT Cybersecurity Engineer, Cybersecurity Analyst (Critical Infrastructure).
 - **project-controls** — Project Controls. Schedulers, cost engineers, EVM analysts, and PMOs supporting capital nuclear, energy, and infrastructure projects — Primavera P6, Earned Value Management, AACE-aligned cost estimating. Typical roles: Project Scheduler, Cost Engineer.
+- **embedded-rtos** — Embedded / RTOS. Real-time embedded software for mission-critical and safety-certifiable platforms — OS-agnostic portable C/C++ cores (the true portability boundary), commercial RTOS (VxWorks, QNX Neutrino), open RTOS (Zephyr, FreeRTOS, ThreadX), high-assurance separation-kernel/avionics targets (INTEGRITY-178, LynxOS-178), DO-178C / ARINC 653, and Link-16 tactical-data-link terminal work. Typical roles: Embedded / RTOS Engineer, Avionics / Safety-Critical Software Engineer.
 
-Full machine-readable definitions live in `src/ontology/` (types, disciplines, roleFamilies, skills, stages, sources). Ontology revision identifier: `2026-05-23.1`.
+Full machine-readable definitions live in `src/ontology/` (types, disciplines, roleFamilies, skills, stages, sources). Ontology revision identifier: `2026-06-05.1`.
 
 ---
 

@@ -79,6 +79,10 @@ const DISCIPLINE_MATCHERS: Record<DisciplineId, RegExp> = {
   "radiation-protection": /\b(health\s+physic\w*|radiation\s+protection|radcon|rad\s+con|dosimetry|alara|10\s*cfr\s*20|10\s*cfr\s*835|doe[-\s]?std[-\s]?1098|rp\s+technician|radiological\s+(control|engineer))\b/i,
   "ics-cybersecurity": /\b(ics\s+(cyber|security)|ot\s+(cyber|security)|operational\s+technology|10\s*cfr\s*73\.54|iec\s*62443|critical\s+infrastructure\s+(cyber|security)|purdue\s+model|scada\s+security|industrial\s+control\s+system\s+(cyber|security))\b/i,
   "project-controls": /\b(project\s+controls?|scheduler|primavera\s*p6|\bp6\b|earned\s+value|evm|cost\s+(engineer|estimator)|aacei?|pmo\s+(analyst|lead)|planner\s*\/?\s*scheduler)\b/i,
+  // Distinctive RTOS / embedded tokens — product names, safety standards, and
+  // tactical-data-link acronyms. Avoids noisy bare words like "embedded" or
+  // "real-time" on their own.
+  "embedded-rtos": /\b(rtos|vxworks|qnx|neutrino|lynx\s*os|integrity[-\s]?178|green\s*hills\s+integrity|threadx|zephyr|freertos|nuttx|rtems|do[-\s]?178[abc]?|arinc[-\s]?653|link[-\s]?16|tactical\s+data\s+link|tadil|separation\s+kernel|bare[-\s]?metal|firmware\s+(engineer|developer)|embedded\s+(real[-\s]?time|firmware))\b/i,
 };
 
 // ── Compensation display ────────────────────────────────────────────────────

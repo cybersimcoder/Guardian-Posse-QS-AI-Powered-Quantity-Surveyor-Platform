@@ -75,6 +75,12 @@
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
+  <url>
+    <loc>https://kojie.works/talent-scout/jobs?discipline=embedded-rtos</loc>
+    <lastmod>2026-06-05</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
 
   <!-- ── Vertical landing pages — Worthy Lattice surfaces ─────────
        One indexable URL per vertical Talent Scout ships starter scouts for.

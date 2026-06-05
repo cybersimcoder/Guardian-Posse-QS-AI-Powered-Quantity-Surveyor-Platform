@@ -39,6 +39,21 @@ export const SKILLS: readonly Skill[] = [
   { id: "p6", label: "Primavera P6 scheduling", disciplineIds: ["project-controls"] },
   { id: "evm", label: "Earned Value Management", disciplineIds: ["project-controls"], reference: "EIA-748 / EVMS" },
   { id: "aace-estimating", label: "AACE-aligned cost estimating", disciplineIds: ["project-controls"], reference: "AACE RP 18R-97" },
+
+  // Embedded / RTOS — the skillset INTENT behind each named RTOS, not just the
+  // product brand. The first entry is the real product portability boundary;
+  // the rest are the specific targets the AI scout should recognise in a JD.
+  { id: "portable-rtos-core", label: "OS-agnostic portable C/C++ real-time core (true portability boundary)", disciplineIds: ["embedded-rtos"], reference: "freestanding C/C++ — no heap / Linux / filesystem assumptions" },
+  { id: "vxworks", label: "VxWorks / VxWorks Cert / VxWorks 653 RTOS development", disciplineIds: ["embedded-rtos"], reference: "Wind River VxWorks; ARINC 653 / DO-178C apply to the VxWorks 653 / Cert variants" },
+  { id: "qnx", label: "QNX Neutrino / QNX OS for Safety", disciplineIds: ["embedded-rtos"], reference: "QNX Neutrino — POSIX PSE52" },
+  { id: "integrity-178", label: "Green Hills INTEGRITY-178 separation-kernel RTOS", disciplineIds: ["embedded-rtos"], reference: "INTEGRITY-178 (separation kernel, DO-178C)" },
+  { id: "lynxos-178", label: "LynxOS-178 safety-critical avionics RTOS", disciplineIds: ["embedded-rtos"], reference: "LynxOS-178 (DO-178C, FACE)" },
+  { id: "zephyr", label: "Zephyr RTOS portability & CI board-breadth", disciplineIds: ["embedded-rtos"], reference: "Zephyr Project (Linux Foundation)" },
+  { id: "freertos", label: "FreeRTOS low-footprint MCU development", disciplineIds: ["embedded-rtos"], reference: "FreeRTOS (AWS)" },
+  { id: "threadx", label: "Eclipse ThreadX deeply-embedded RTOS", disciplineIds: ["embedded-rtos"], reference: "Eclipse ThreadX" },
+  { id: "posix-rtos-port", label: "POSIX-like open-RTOS portability (NuttX / RTEMS)", disciplineIds: ["embedded-rtos"], reference: "Apache NuttX / RTEMS (space heritage)" },
+  { id: "do178c-arinc653", label: "DO-178C / ARINC 653 safety-certifiable software", disciplineIds: ["embedded-rtos"], reference: "RTCA DO-178C / ARINC 653" },
+  { id: "link16-tdl", label: "Link-16 / tactical data link terminal software", disciplineIds: ["embedded-rtos"], reference: "MIL-STD-6016 (Link-16 / TADIL-J)" },
 ];
 
 export function findSkill(id: string): Skill | undefined {
