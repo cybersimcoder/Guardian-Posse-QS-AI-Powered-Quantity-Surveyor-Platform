@@ -455,3 +455,9 @@ id = "Xa8dnKWqlq_wqEPBHy8hv"
 uri = "file://exports/RTOS_SDK_Engineering_Note_Revised_2026-06-04.docx"
 type = "word_document"
 title = "RTOS SDK Engineering Note — Revised (with Standards Cross-Reference)"
+
+[[outputs]]
+id = "vJ6FOsM6Zr9aK3GHjfrtY"
+uri = "file://exports/Guardian_Posse_Org_Chart_and_Responsibilities_DRAFT.docx"
+type = "word_document"
+title = "Guardian Posse — Org Chart & Responsibilities (DRAFT)"
