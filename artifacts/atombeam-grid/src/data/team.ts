@@ -98,6 +98,8 @@ export interface Highlight {
 export interface TeamMember {
   id: string;
   name: string;
+  /** Optional avatar initials override (defaults to initials derived from name). */
+  initials?: string;
   role: string;
   tagline: string;
   location?: string;
@@ -901,7 +903,259 @@ const james: TeamMember = {
   recognition: [],
 };
 
-export const TEAM: TeamMember[] = [james, travis, greg, chris];
+const jeremy: TeamMember = {
+  id: "jeremy-millen",
+  name: "Jeremy Millen",
+  role: "Hardware & Fabrication Lead · Client Partnerships",
+  tagline:
+    "Hardware, maintenance, and fabrication specialist with 20+ years across 3D printing and schematic design — and a key client-facing partner at Guardian Posse who finds creative ways to extend the team.",
+  basis: "self-reported",
+  yearsExperience: 20,
+  summary:
+    "Brings 20+ years of hands-on hardware, maintenance, 3D printing, and schematic-design experience. A key client-facing member of Guardian Posse, LLC, where he interfaces directly with customers and finds creative ways to add capability to the team. Holds a B.S. in Business Management. Ratings below reflect his stated areas of specialization; a detailed record is pending a résumé.",
+  highlights: [
+    { metric: "20+", detail: "years in hardware, maintenance, 3D printing, and schematics" },
+    { metric: "3D Printing", detail: "additive manufacturing and rapid prototyping" },
+    { metric: "Client-Facing", detail: "key partnership role at Guardian Posse, LLC" },
+    { metric: "B.S.", detail: "Business Management" },
+  ],
+  domains: [
+    {
+      id: "hardware-maint",
+      name: "Hardware & Maintenance",
+      capabilities: [
+        {
+          name: "Hardware Engineering & Repair",
+          level: 4,
+          evidence:
+            "Stated specialization — 20+ years building, maintaining, and repairing hardware systems.",
+        },
+        {
+          name: "Preventive & Corrective Maintenance",
+          level: 4,
+          evidence:
+            "Two decades keeping equipment serviceable through preventive and corrective maintenance.",
+        },
+        {
+          name: "Systems Troubleshooting & Diagnostics",
+          level: 3,
+          evidence:
+            "Diagnoses and resolves hardware faults across mechanical and electronic systems.",
+        },
+      ],
+    },
+    {
+      id: "fabrication-3d",
+      name: "3D Printing & Fabrication",
+      capabilities: [
+        {
+          name: "Additive Manufacturing / 3D Printing",
+          level: 4,
+          evidence:
+            "Stated specialization — designs and produces parts via 3D printing / additive manufacturing.",
+        },
+        {
+          name: "Prototyping & Fabrication",
+          level: 3,
+          evidence:
+            "Builds working prototypes and fabricated parts to support new designs.",
+        },
+        {
+          name: "Design for Manufacturability",
+          level: 3,
+          evidence:
+            "Shapes designs so they can be reliably produced and assembled.",
+        },
+      ],
+    },
+    {
+      id: "schematics-design",
+      name: "Schematics & Technical Design",
+      capabilities: [
+        {
+          name: "Schematic Design & Capture",
+          level: 4,
+          evidence:
+            "Stated specialization — produces and reads schematics for hardware and systems.",
+        },
+        {
+          name: "Technical Documentation",
+          level: 3,
+          evidence:
+            "Documents designs and builds so they can be reproduced and maintained.",
+        },
+      ],
+    },
+    {
+      id: "client-partnerships",
+      name: "Client Partnerships & Business",
+      capabilities: [
+        {
+          name: "Client-Facing Partnership",
+          level: 3,
+          evidence:
+            "Key client-facing member of Guardian Posse — interfaces directly with customers.",
+        },
+        {
+          name: "Creative Solutioning & Team Building",
+          level: 3,
+          evidence:
+            "Finds creative ways to add capability and extend the team for customer needs.",
+        },
+        {
+          name: "Business Management",
+          level: 3,
+          evidence:
+            "Holds a B.S. in Business Management; supports business operations.",
+        },
+      ],
+    },
+  ],
+  certifications: [],
+  coreSkills: [
+    "Hardware Engineering",
+    "Maintenance",
+    "3D Printing",
+    "Fabrication",
+    "Schematics",
+    "Prototyping",
+    "Client Partnerships",
+    "Business Management",
+  ],
+  education: [],
+  recognition: [],
+};
+
+const chrisGrauel: TeamMember = {
+  id: "chris-grauel",
+  name: "Chris Grauel",
+  role: "Red Team Lead · Founder & CEO, Ark-Tos",
+  tagline:
+    "Red-team penetration tester and telemetry-forensics expert with 10+ years in offensive security, paired with hardware and software programming depth — and a customer-facing founder as CEO of Ark-Tos.",
+  basis: "self-reported",
+  yearsExperience: 10,
+  summary:
+    "Offensive-security specialist with 10+ years as a Red Team penetration tester and a forensics expert in telemetry, backed by hardware and software programming skills. Founder and CEO of Ark-Tos, with extensive business-development experience facing the customer. Ratings below reflect his stated areas of specialization; a detailed record is pending a résumé.",
+  highlights: [
+    { metric: "10+", detail: "years as a Red Team penetration tester" },
+    { metric: "Forensics", detail: "telemetry forensics and investigation" },
+    { metric: "HW + SW", detail: "hardware and software programming" },
+    { metric: "Founder", detail: "CEO & founder of Ark-Tos — customer-facing BDM" },
+  ],
+  domains: [
+    {
+      id: "offensive-security",
+      name: "Offensive Security (Red Team)",
+      capabilities: [
+        {
+          name: "Penetration Testing",
+          level: 4,
+          evidence:
+            "Stated specialization — 10+ years performing penetration tests against systems and networks.",
+        },
+        {
+          name: "Red Team Operations",
+          level: 4,
+          evidence:
+            "Leads red-team engagements that emulate real-world adversaries end to end.",
+        },
+        {
+          name: "Vulnerability Assessment & Exploitation",
+          level: 4,
+          evidence:
+            "Identifies, validates, and exploits vulnerabilities to demonstrate real impact.",
+        },
+      ],
+    },
+    {
+      id: "forensics-telemetry",
+      name: "Digital Forensics & Telemetry",
+      capabilities: [
+        {
+          name: "Telemetry Forensics",
+          level: 4,
+          evidence:
+            "Stated specialization — forensic expert analyzing telemetry to reconstruct events.",
+        },
+        {
+          name: "Incident Analysis",
+          level: 3,
+          evidence:
+            "Analyzes signals and artifacts to determine what happened and how.",
+        },
+        {
+          name: "Forensic Investigation",
+          level: 3,
+          evidence:
+            "Investigates systems and data to recover and interpret evidence.",
+        },
+      ],
+    },
+    {
+      id: "hw-sw-programming",
+      name: "Hardware & Software Programming",
+      capabilities: [
+        {
+          name: "Hardware Programming",
+          level: 4,
+          evidence:
+            "Stated specialization — programs hardware and low-level / embedded systems.",
+        },
+        {
+          name: "Software Programming",
+          level: 4,
+          evidence:
+            "Builds software tooling to support offensive and forensic work.",
+        },
+        {
+          name: "Reverse Engineering",
+          level: 3,
+          evidence:
+            "Applies hardware and software depth to reverse-engineer systems under test.",
+        },
+      ],
+    },
+    {
+      id: "bdm-leadership",
+      name: "Business Development & Leadership",
+      capabilities: [
+        {
+          name: "Founder & CEO Leadership",
+          level: 4,
+          evidence:
+            "Founder and CEO of Ark-Tos — runs the company and sets its direction.",
+        },
+        {
+          name: "Business Development (BDM)",
+          level: 4,
+          evidence:
+            "Extensive business-development experience facing the customer.",
+        },
+        {
+          name: "Client Relationship Management",
+          level: 3,
+          evidence:
+            "Builds and manages customer relationships as a company founder.",
+        },
+      ],
+    },
+  ],
+  certifications: [],
+  coreSkills: [
+    "Penetration Testing",
+    "Red Team",
+    "Telemetry Forensics",
+    "Digital Forensics",
+    "Hardware Programming",
+    "Software Programming",
+    "Business Development",
+    "Leadership",
+  ],
+  education: [],
+  recognition: [],
+};
+
+export const TEAM: TeamMember[] = [james, travis, greg, chris, jeremy, chrisGrauel];
 
 /** A teammate who is joining but whose dossier is not yet filled in. */
 export interface IncomingMember {
@@ -910,9 +1164,7 @@ export interface IncomingMember {
   role?: string;
 }
 
-export const INCOMING: IncomingMember[] = [
-  { id: "chris-grauel", name: "Chris Grauel" },
-];
+export const INCOMING: IncomingMember[] = [];
 
 /** Average proficiency level across a member's capabilities (1 decimal). */
 export function memberAverage(member: TeamMember): number {

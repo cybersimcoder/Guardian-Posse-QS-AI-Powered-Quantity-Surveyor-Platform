@@ -116,11 +116,7 @@ function MemberDossier({ member }: { member: TeamMember }) {
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
           <div className="flex items-start gap-5">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center border-2 border-primary/60 bg-primary/10 font-mono text-2xl font-bold text-primary">
-              {member.name
-                .split(" ")
-                .map((p) => p[0])
-                .slice(0, 2)
-                .join("")}
+              {member.initials ?? initials(member.name)}
             </div>
             <div>
               <div className="text-[10px] font-mono uppercase tracking-[0.35em] text-primary mb-1.5">
