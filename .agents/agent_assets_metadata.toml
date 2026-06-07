@@ -461,3 +461,9 @@ id = "vJ6FOsM6Zr9aK3GHjfrtY"
 uri = "file://exports/Guardian_Posse_Org_Chart_and_Responsibilities_DRAFT.docx"
 type = "word_document"
 title = "Guardian Posse — Org Chart & Responsibilities (DRAFT)"
+
+[[outputs]]
+id = "jO_dNnRJEzlJSOvoexqB3"
+uri = "file://attached_assets/Energration_Team_Capability_Matrix_ENR-TCM-001.pdf"
+type = "pdf"
+title = "Energration Team Capability Matrix — ENR-TCM-001"
