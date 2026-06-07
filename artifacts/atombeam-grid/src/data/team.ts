@@ -384,129 +384,125 @@ const travis: TeamMember = {
 const greg: TeamMember = {
   id: "greg-hyatt",
   name: "Greg Hyatt",
-  role: "Website Infrastructure & Media Director",
+  role: "COO, CPWE AI · Web & Application Development Leader",
   tagline:
-    "Web infrastructure and digital media leader with 20+ years building and managing websites — WordPress at the core, extending through social media management and in-house communications.",
-  basis: "self-reported",
+    "Web design and application development leader with 20+ years building practical digital solutions — and COO of CPWE AI, connecting strategy, design, technology, and product execution into clean, useful outcomes.",
+  basis: "resume",
+  location: "Pottsville, AR",
   yearsExperience: 20,
   summary:
-    "Specializes in website infrastructure and management, with deep WordPress expertise spanning build, hosting, administration, and ongoing maintenance. Owns the digital media surface end to end — social media management, brand content, and in-house communications including pitch decks. Detailed achievement record is pending; ratings below reflect his stated areas of specialization.",
+    "Web design and application development professional with over 20 years building practical digital solutions — web hosting architecture, proper semantic design, corporate branding, data analysis and reporting, and mid-level application-stack development and deployment. Currently Chief Operating Officer of CPWE AI, working closely with James Collins to move products from idea to implementation and keep client-facing solutions launch-ready. Known for connecting strategy, design, technology, and product execution into clean, useful outcomes.",
   highlights: [
-    { metric: "20+", detail: "years in website infrastructure and management" },
-    { metric: "WordPress", detail: "core platform specialty — build, host, administer, maintain" },
-    { metric: "Social", detail: "end-to-end social media management across channels" },
-    { metric: "Decks", detail: "in-house communications and pitch-deck production" },
+    { metric: "20+", detail: "years in web design and application development" },
+    { metric: "COO", detail: "Chief Operating Officer of CPWE AI" },
+    { metric: "Hosting", detail: "web hosting architecture and deployment planning" },
+    { metric: "SEO/AEO", detail: "semantic structure and search/answer-engine readiness" },
   ],
   domains: [
     {
-      id: "web-infra",
-      name: "Website Infrastructure & Management",
+      id: "web-design",
+      name: "Web Design & Front-End",
       capabilities: [
         {
-          name: "WordPress Development & Administration",
+          name: "Web & Semantic Design",
           level: 4,
           evidence:
-            "Primary platform specialty across 20+ years — theme and plugin work, site administration, and ongoing maintenance.",
+            "20+ years of web design built on proper semantic structure for usability, accessibility, and search visibility.",
         },
         {
-          name: "Web Hosting & Infrastructure",
+          name: "WordPress Implementation",
           level: 4,
           evidence:
-            "Two decades managing website infrastructure: hosting, deployments, and environment upkeep.",
+            "Implements and customizes WordPress sites as part of practical, client-ready web solutions.",
         },
         {
-          name: "CMS Architecture & Maintenance",
+          name: "Corporate Branding & Identity",
           level: 4,
           evidence:
-            "Designs and maintains content-management structures so sites stay organized, current, and easy to update.",
+            "Develops brand-focused web experiences that improve trust, clarity, and customer engagement.",
         },
         {
-          name: "Domain, DNS & SSL Management",
+          name: "SEO / AEO Readiness",
           level: 3,
           evidence:
-            "Manages domains, DNS configuration, and certificates that keep sites reachable and secure.",
-        },
-        {
-          name: "Site Performance & Uptime",
-          level: 3,
-          evidence:
-            "Maintains availability and responsiveness across managed sites as part of day-to-day operations.",
+            "Applies semantic structure and content organization to improve usability, accessibility, and search/answer-engine visibility.",
         },
       ],
     },
     {
-      id: "social-media",
-      name: "Social Media Management",
+      id: "hosting-appdev",
+      name: "Hosting & Application Development",
       capabilities: [
         {
-          name: "Social Media Strategy",
+          name: "Web Hosting Architecture",
           level: 4,
           evidence:
-            "Stated specialization — plans and runs social presence aligned to organizational messaging.",
+            "Designs hosting and deployment approaches focused on stability, speed, performance, and future growth.",
         },
         {
-          name: "Content Scheduling & Publishing",
-          level: 4,
-          evidence:
-            "Manages the content calendar and publishing cadence across social channels.",
-        },
-        {
-          name: "Community Engagement",
+          name: "Application Stack Development",
           level: 3,
           evidence:
-            "Handles audience interaction and response across social platforms.",
+            "Mid-level application-stack development and deployment supporting client-facing solutions.",
         },
         {
-          name: "Social Analytics & Reporting",
+          name: "Deployment Planning & Workflows",
           level: 3,
           evidence:
-            "Tracks reach and engagement to inform what gets published next.",
+            "Plans deployment workflows that carry projects from early concept through launch and ongoing improvement.",
+        },
+        {
+          name: "Custom Application Planning",
+          level: 3,
+          evidence:
+            "Scopes custom application work, translating business needs and technical requirements into clear next steps.",
         },
       ],
     },
     {
-      id: "media-comms",
-      name: "Media & Internal Communications",
+      id: "data-product",
+      name: "Data, Product & Delivery",
       capabilities: [
         {
-          name: "Pitch Deck & Presentation Design",
+          name: "Client & Stakeholder Communication",
           level: 4,
           evidence:
-            "Produces in-house communication and pitch decks for internal and stakeholder use.",
+            "Bridges business needs, technical requirements, and product development into clear next steps with clients and leadership.",
         },
         {
-          name: "In-house Communications",
-          level: 4,
-          evidence:
-            "Owns internal communications, keeping messaging consistent across the organization.",
-        },
-        {
-          name: "Visual & Brand Content",
+          name: "Product Roadmapping & Delivery",
           level: 3,
           evidence:
-            "Creates brand-aligned visual content for web and social surfaces.",
+            "Supports product planning, delivery priorities, and execution across client-facing solutions as COO of CPWE AI.",
         },
         {
-          name: "Digital Asset Management",
+          name: "Data Analysis & Reporting",
           level: 3,
           evidence:
-            "Organizes and maintains media assets used across sites and campaigns.",
+            "Translates business data into reports and insights that help teams make better decisions.",
+        },
+        {
+          name: "QA Review & Documentation",
+          level: 3,
+          evidence:
+            "Reviews quality and documents work so delivery stays consistent and repeatable.",
         },
       ],
     },
   ],
   certifications: [],
   coreSkills: [
+    "Web Design",
     "WordPress",
-    "Web Hosting",
-    "CMS Architecture",
-    "DNS / SSL",
-    "Social Media Strategy",
-    "Content Scheduling",
-    "Pitch Deck Design",
-    "Brand Content",
-    "Internal Comms",
-    "Web Analytics",
+    "Web Hosting Architecture",
+    "Semantic Design",
+    "Corporate Branding",
+    "SEO / AEO",
+    "Application Stack Dev",
+    "Deployment Planning",
+    "Data Analysis & Reporting",
+    "Product Roadmapping",
+    "Client Communication",
   ],
   education: [],
   recognition: [],
@@ -523,9 +519,10 @@ const chris: TeamMember = {
   yearsExperience: 17,
   yearsMilitary: 9,
   summary:
-    "Senior IT Analyst with the U.S. Department of Veterans Affairs (Office of Information & Technology), where he has worked in healthcare IT since 2008 — currently on the Health Infrastructure and Systems Management team (GS-2210-13). As a VistA System Administrator he was responsible for the availability and protection of medical-center VistA databases across roughly ten VAMC sites in VISN 16/17, safeguarding patient data from unauthorized access, alteration, or loss. Co-Owner/CTO of CPWE AI / Guardian Posse, where he leads software development and business operations; his stated current focus is local/offline LLM integration. ITIL v3-certified with a Master of Management, and a U.S. Air Force veteran (C-130 Crew Chief).",
+    "Senior IT Analyst with the U.S. Department of Veterans Affairs (Office of Information & Technology), where he has worked in healthcare IT since 2008 — currently a Senior IT Analyst on the Health Infrastructure and Systems Management team (GS-2210-13), supporting roughly 30 sites across VISN 12, 15, 16, 17, and 23. As a VistA System Administrator he was responsible for the availability and protection of medical-center VistA databases across roughly ten VAMC sites in VISN 16/17, safeguarding patient data from unauthorized access, alteration, or loss. Co-Owner/CTO of CPWE AI / Guardian Posse, where he leads software development and business operations; his stated current focus is local/offline LLM integration. ITIL v3-certified with a Master of Management, and a U.S. Air Force veteran (C-130 Crew Chief).",
   highlights: [
     { metric: "17+", detail: "years in VA healthcare IT (Office of Information & Technology)" },
+    { metric: "30 sites", detail: "Senior IT Analyst supporting VISN 12, 15, 16, 17, and 23" },
     { metric: "VISN 16/17", detail: "VistA System Administrator across ~10 VA medical-center sites" },
     { metric: "ITIL v3", detail: "Foundations + Intermediate (Service Strategy & Service Transition)" },
     { metric: "USAF", detail: "Air Force veteran — C-130 Crew Chief" },
@@ -912,12 +909,12 @@ const jeremy: TeamMember = {
   basis: "self-reported",
   yearsExperience: 20,
   summary:
-    "Brings 20+ years of hands-on hardware, maintenance, 3D printing, and schematic-design experience. A key client-facing member of Guardian Posse, LLC, where he interfaces directly with customers and finds creative ways to add capability to the team. Holds a B.S. in Business Management. Ratings below reflect his stated areas of specialization; a detailed record is pending a résumé.",
+    "Brings 20+ years of hands-on hardware, maintenance, 3D printing, and schematic-design experience. A key client-facing member of Guardian Posse, LLC, where he interfaces directly with customers and finds creative ways to add capability to the team. Holds a B.S. in Management from the University of Maryland, plus associate-level credentials in Management Studies and Avionics from the Community College of the Air Force. Ratings below reflect his stated areas of specialization; a detailed record is pending a résumé.",
   highlights: [
     { metric: "20+", detail: "years in hardware, maintenance, 3D printing, and schematics" },
     { metric: "3D Printing", detail: "additive manufacturing and rapid prototyping" },
     { metric: "Client-Facing", detail: "key partnership role at Guardian Posse, LLC" },
-    { metric: "B.S.", detail: "Business Management" },
+    { metric: "B.S.", detail: "Management — University of Maryland" },
   ],
   domains: [
     {
@@ -1006,7 +1003,7 @@ const jeremy: TeamMember = {
           name: "Business Management",
           level: 3,
           evidence:
-            "Holds a B.S. in Business Management; supports business operations.",
+            "Holds a B.S. in Management (University of Maryland); supports business operations.",
         },
       ],
     },
@@ -1022,7 +1019,23 @@ const jeremy: TeamMember = {
     "Client Partnerships",
     "Business Management",
   ],
-  education: [],
+  education: [
+    {
+      degree: "B.S.",
+      field: "Management",
+      institution: "University of Maryland",
+    },
+    {
+      degree: "A.A.",
+      field: "Management Studies",
+      institution: "Community College of the Air Force",
+    },
+    {
+      degree: "A.A.S.",
+      field: "Avionics",
+      institution: "Community College of the Air Force",
+    },
+  ],
   recognition: [],
 };
 
