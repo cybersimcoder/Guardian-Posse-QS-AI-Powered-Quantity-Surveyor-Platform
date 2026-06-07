@@ -649,20 +649,21 @@ const chris: TeamMember = {
 
 const james: TeamMember = {
   id: "james-collins",
-  name: "James Collins",
-  role: "Founder & Chief Architect",
+  name: "James (Kojie) Collins",
+  role: "Telemetry Whisperer & Cybersecurity Engineer",
   tagline:
     'Architect and builder of this platform. 15+ years as a Software Configuration Manager leading software teams in DOD, with end-to-end command of software engineering, configuration management, compliance, and server operations. Known to friends as "Kojie."',
   basis: "self-reported",
   yearsExperience: 15,
   yearsManagement: 15,
+  yearsMilitary: 16,
   summary:
-    "Founder and the hands-on architect behind this platform — the Energration × AtomBeam grid work, Verified Legal AI, and the surrounding verification and compliance tooling. Over 15 years as a Software Configuration Manager leading software teams in Department of Defense environments, pairing disciplined configuration management with full-stack engineering. Operates across the whole stack: writes and architects the software, manages the configuration and release discipline, owns the compliance posture, and runs the servers. Holds a B.S. in Computer Programming Technologies and a stack of industry certifications; detailed engagement history is self-reported pending a full record.",
+    "Founder and the hands-on architect behind this platform — the Energration × AtomBeam grid work, Verified Legal AI, and the surrounding verification and compliance tooling. A 16-year military veteran whose primary role was video production and broadcasting, including weapon systems video. Over 15 years as a Software Configuration Manager leading software teams in Department of Defense environments, pairing disciplined configuration management with full-stack engineering. Operates across the whole stack: writes and architects the software, manages the configuration and release discipline, owns the compliance posture, and runs the servers. Holds a B.S. in Computer Programming Technologies and a stack of industry certifications; detailed engagement history is self-reported pending a full record.",
   highlights: [
+    { metric: "16-yr", detail: "military veteran — video production, broadcasting & weapon systems video" },
     { metric: "15+", detail: "years as a Software Configuration Manager in DOD" },
     { metric: "Builder", detail: "architect of this platform and its verification tooling" },
     { metric: "6", detail: "industry certifications across security, networking, and Linux" },
-    { metric: "Full-stack", detail: "engineering, configuration management, compliance, and servers" },
   ],
   domains: [
     {
@@ -797,6 +798,36 @@ const james: TeamMember = {
         },
       ],
     },
+    {
+      id: "telemetry-video",
+      name: "Telemetry & Broadcast Video Systems",
+      capabilities: [
+        {
+          name: "Weapon Systems Video",
+          level: 4,
+          evidence:
+            "Military video work centered on weapon systems video — capture, instrumentation imagery, and review.",
+        },
+        {
+          name: "Military Video Production",
+          level: 4,
+          evidence:
+            "Primary role across a 16-year military career: video production and broadcasting.",
+        },
+        {
+          name: "Broadcast Engineering",
+          level: 3,
+          evidence:
+            "Operated broadcast production for military video over a 16-year career.",
+        },
+        {
+          name: "Telemetry & Instrumentation Capture",
+          level: 3,
+          evidence:
+            "Weapon systems video involves capturing and presenting instrumentation and telemetry imagery.",
+        },
+      ],
+    },
   ],
   certifications: [
     { abbr: "A+", name: "CompTIA A+", issuer: "CompTIA" },
@@ -817,6 +848,8 @@ const james: TeamMember = {
     "Linux Administration",
     "Windows Server",
     "Compliance & CMMC",
+    "Weapon Systems Video",
+    "Broadcast Production",
   ],
   education: [
     {
