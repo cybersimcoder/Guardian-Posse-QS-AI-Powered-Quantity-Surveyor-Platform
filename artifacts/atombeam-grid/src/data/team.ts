@@ -697,12 +697,13 @@ const james: TeamMember = {
   yearsManagement: 15,
   yearsMilitary: 16,
   summary:
-    "Founder and the hands-on architect behind this platform — the Energration × AtomBeam grid work, Verified Legal AI, and the surrounding verification and compliance tooling. A 16-year military veteran whose primary role was video production and broadcasting, including weapon systems video. Over 15 years as a Software Configuration Manager leading software teams in Department of Defense environments, pairing disciplined configuration management with full-stack engineering. Operates across the whole stack: writes and architects the software, manages the configuration and release discipline, owns the compliance posture, and runs the servers. Holds a B.S. in Computer Programming Technologies and a stack of industry certifications; detailed engagement history is self-reported pending a full record.",
+    "Founder and the hands-on architect behind this platform — the Energration × AtomBeam grid work, Verified Legal AI, and the surrounding verification and compliance tooling. A 16-year military veteran whose primary role was video production and broadcasting, including weapon systems video. Over 15 years as a Software Configuration Manager leading software teams in Department of Defense environments, pairing disciplined configuration management with full-stack engineering. Operates across the whole stack: writes and architects the software, manages the configuration and release discipline, owns the compliance posture, and runs the servers. Career history includes ~13 years at Lockheed Martin RMS (2008–2021) in software and simulation management and courseware programming, cybersecurity and networking at Rockwell Automation / CED (2023), and founding Nova Technologies — Sim Tech (2024–present) for cybersecurity consulting. Holds a B.A. in Computer Programming Software Technologies (Southwestern College) and an A.A.S. in Video Production (Community College of the Air Force), with a stack of industry certifications and hands-on AI/SaaS delivery — his résumé cites 75+ custom AI applications shipped to a working SaaS deployment via Docker, Python, HuggingFace, and CI/CD.",
   highlights: [
     { metric: "16-yr", detail: "military veteran — video production, broadcasting & weapon systems video" },
     { metric: "15+", detail: "years as a Software Configuration Manager in DOD" },
+    { metric: "Lockheed", detail: "~13 yrs at Lockheed Martin RMS — software & simulation management (2008–2021)" },
     { metric: "Builder", detail: "architect of this platform and its verification tooling" },
-    { metric: "6", detail: "industry certifications across security, networking, and Linux" },
+    { metric: "7", detail: "industry certifications across security, networking, Linux & virtualization" },
   ],
   domains: [
     {
@@ -767,7 +768,7 @@ const james: TeamMember = {
           name: "AI / LLM Application Integration",
           level: 3,
           evidence:
-            "Integrates AI/LLM capabilities into production applications across the platform.",
+            "Integrates AI/LLM capabilities into production applications across the platform; résumé cites 75+ custom AI applications shipped to a working SaaS deployment via Docker, Python, HuggingFace, and CI/CD.",
         },
         {
           name: "Frontend Engineering (React / TypeScript)",
@@ -875,6 +876,7 @@ const james: TeamMember = {
     { abbr: "Linux+", name: "CompTIA Linux+", issuer: "CompTIA" },
     { abbr: "MCSA", name: "Microsoft Certified Solutions Associate", issuer: "Microsoft" },
     { abbr: "SuSE CLA", name: "SuSE Certified Linux Administrator", issuer: "SuSE" },
+    { abbr: "VMware", name: "VMware Certification", issuer: "VMware" },
   ],
   coreSkills: [
     "Software Configuration Management",
@@ -889,15 +891,25 @@ const james: TeamMember = {
     "Compliance & CMMC",
     "Weapon Systems Video",
     "Broadcast Production",
+    "Python",
+    "Docker / CI-CD",
+    "C / C++",
   ],
   education: [
     {
-      degree: "B.S.",
-      field: "Computer Programming Technologies",
+      degree: "B.A.",
+      field: "Computer Programming Software Technologies",
       institution: "Southwestern College",
     },
+    {
+      degree: "A.A.S.",
+      field: "Video Production",
+      institution: "Community College of the Air Force",
+    },
   ],
-  recognition: [],
+  recognition: [
+    "Top performance evaluation at Lockheed Martin RMS — 10 consecutive years",
+  ],
 };
 
 const jeremy: TeamMember = {

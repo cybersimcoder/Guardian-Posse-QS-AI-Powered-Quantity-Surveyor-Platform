@@ -243,6 +243,17 @@ TEAM.forEach((m, idx) => {
     doc.moveDown(0.4);
   }
 
+  if (m.recognition && m.recognition.length) {
+    ensure(24);
+    doc.font("Helvetica-Bold").fontSize(7.5).fillColor(FAINT).text("RECOGNITION", L, doc.y);
+    doc.moveDown(0.25);
+    m.recognition.forEach((r) => {
+      ensure(14);
+      doc.font("Helvetica").fontSize(8.5).fillColor(SUB).text("• " + r, L, doc.y, { width: W, lineGap: 1.2 });
+    });
+    doc.moveDown(0.4);
+  }
+
   doc.moveDown(0.2);
   hr(doc.y, "#cbd5e1");
   doc.moveDown(0.4);
