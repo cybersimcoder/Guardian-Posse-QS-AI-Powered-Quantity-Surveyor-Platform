@@ -52,3 +52,15 @@ dep-free.
 whole dossier sections (they exceed a page). The print handler restores
 `document.title` on `afterprint` AND a setTimeout fallback (some webviews never
 fire `afterprint`).
+
+## Résumé ingestion: PII + provenance discipline
+When promoting a member to `basis: "resume"` from an uploaded résumé:
+- The uploaded source file (e.g. `attached_assets/*.doc`) almost always carries
+  PII — street address, phone, personal/work email. This artifact is no-PII, so
+  DELETE the source file from the repo after extracting; don't leave it tracked.
+  An architect security review will flag it even if `team.ts` omits those fields.
+- A `basis:"resume"` profile must contain ONLY résumé-verifiable claims. If the
+  user verbally adds a specialty the résumé doesn't substantiate (e.g. Chris's
+  "offline LLM" focus — résumé only proves the CTO role at the AI company),
+  keep it but label that single capability's evidence as "(Self-reported; not
+  detailed in his résumé.)" so résumé-backed and self-reported aren't conflated.

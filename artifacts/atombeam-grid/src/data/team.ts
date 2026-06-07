@@ -515,135 +515,175 @@ const chris: TeamMember = {
   name: "Christopher Stephens",
   role: "Server Architect · Offline LLM Training & Integration Specialist",
   tagline:
-    "Server architect with 20+ years in healthcare infrastructure (Veterans Affairs hospital), specializing in local, offline LLM training and integration and the secure management and transmission of personal data and records.",
-  basis: "self-reported",
-  yearsExperience: 20,
+    "Senior IT Analyst with the U.S. Department of Veterans Affairs and a former VistA System Administrator, with 17+ years securing healthcare systems and patient data. Co-Owner/CTO of CPWE AI / Guardian Posse, leading software development — with a stated focus on local, offline LLM integration. U.S. Air Force veteran.",
+  basis: "resume",
+  location: "Beebe, AR",
+  yearsExperience: 17,
+  yearsMilitary: 9,
   summary:
-    "Designs and operates server infrastructure built for sensitive environments, with two decades supporting a Veterans Affairs hospital. Expert in the management and transmission of personal data and records, and specializes in standing up and integrating large language models entirely offline / on-prem — keeping models and data inside a controlled boundary. Detailed achievement record is pending; ratings below reflect his stated areas of specialization.",
+    "Senior IT Analyst with the U.S. Department of Veterans Affairs (Office of Information & Technology), where he has worked in healthcare IT since 2008 — currently on the Health Infrastructure and Systems Management team (GS-2210-13). As a VistA System Administrator he was responsible for the availability and protection of medical-center VistA databases across roughly ten VAMC sites in VISN 16/17, safeguarding patient data from unauthorized access, alteration, or loss. Co-Owner/CTO of CPWE AI / Guardian Posse, where he leads software development and business operations; his stated current focus is local/offline LLM integration. ITIL v3-certified with a Master of Management, and a U.S. Air Force veteran (C-130 Crew Chief).",
   highlights: [
-    { metric: "20+", detail: "years in server architecture" },
-    { metric: "VA Hospital", detail: "infrastructure for a Veterans Affairs hospital environment" },
-    { metric: "Offline LLM", detail: "local / air-gapped LLM training and integration specialty" },
-    { metric: "PHI / PII", detail: "secure management and transmission of personal data and records" },
+    { metric: "17+", detail: "years in VA healthcare IT (Office of Information & Technology)" },
+    { metric: "VISN 16/17", detail: "VistA System Administrator across ~10 VA medical-center sites" },
+    { metric: "ITIL v3", detail: "Foundations + Intermediate (Service Strategy & Service Transition)" },
+    { metric: "USAF", detail: "Air Force veteran — C-130 Crew Chief" },
   ],
   domains: [
     {
-      id: "server-arch",
-      name: "Server Architecture & Infrastructure",
+      id: "server-systems",
+      name: "Server & Systems Administration (Healthcare)",
       capabilities: [
         {
-          name: "Server Architecture & Design",
+          name: "VistA System Administration",
           level: 4,
           evidence:
-            "20+ years architecting server infrastructure, including for a Veterans Affairs hospital environment.",
+            "VistA System Administrator for the Central Arkansas Veterans Healthcare System; maintained VistA/VMS/Cache systems and databases across ~10 VAMC sites in VISN 16/17.",
         },
         {
-          name: "Systems Administration & Operations",
+          name: "Systems Administration & Maintenance",
           level: 4,
           evidence:
-            "Runs day-to-day server operations — provisioning, patching, monitoring, and lifecycle management.",
+            "Maintains baseline system security, manages accounts and access, and performs OS upgrades, patching, and routine system maintenance across VA systems.",
         },
         {
-          name: "Virtualization & Compute Provisioning",
+          name: "Network Infrastructure",
           level: 3,
           evidence:
-            "Provisions and manages virtualized compute to match workload and capacity needs.",
+            "Installs and maintains network infrastructure device OS (IOS, firmware) and integrates new systems into existing network architecture.",
         },
         {
-          name: "High Availability & Disaster Recovery",
+          name: "Backup & Recovery",
           level: 3,
           evidence:
-            "Designs for uptime and recoverability — redundancy, backup, and restore in sensitive settings.",
+            "Develops and implements network backup and recovery procedures for VA systems.",
         },
         {
-          name: "Network & Server Security",
+          name: "Datacenter Migration",
           level: 3,
           evidence:
-            "Hardens servers and network boundaries appropriate to a healthcare data environment.",
+            "Provided on-site and remote lead support during Region 02 VistA datacenter migrations into the DISA/DECC.",
         },
       ],
     },
     {
-      id: "offline-llm",
-      name: "Offline LLM Training & Integration",
+      id: "healthcare-data",
+      name: "Healthcare Data Security & Records",
       capabilities: [
         {
-          name: "Local / Offline LLM Deployment",
+          name: "VistA Database Protection",
           level: 4,
           evidence:
-            "Stated specialization — stands up large language models fully offline / on-prem so models and data stay inside a controlled boundary.",
+            "Responsible for protecting VistA systems and databases from unauthorized access, release, alteration, or loss of data.",
         },
         {
-          name: "Model Fine-Tuning & Training",
-          level: 3,
+          name: "System Security & Access Management",
+          level: 4,
           evidence:
-            "Trains and fine-tunes models against local datasets without external dependencies.",
+            "Maintains baseline system security per organizational policy and administers accounts, network rights, and access to systems and equipment.",
         },
         {
-          name: "LLM Integration & Pipelines",
+          name: "Network Vulnerability Remediation",
           level: 3,
           evidence:
-            "Integrates offline models into applications and data pipelines.",
+            "Patches network vulnerabilities to safeguard information against outside parties.",
         },
         {
-          name: "GPU / Inference Hardware Provisioning",
+          name: "Patient Data Stewardship (PHI)",
           level: 3,
           evidence:
-            "Specs and provisions the compute and inference hardware that local models run on.",
+            "Over a decade safeguarding protected health information across VA medical-center systems.",
         },
       ],
     },
     {
-      id: "sensitive-data",
-      name: "Sensitive Data & Records Management",
+      id: "itsm-config",
+      name: "IT Service & Configuration Management",
       capabilities: [
         {
-          name: "PHI / PII Data Management",
+          name: "Change & Configuration Management",
           level: 4,
           evidence:
-            "Expert in managing personal data and records in a healthcare (VA hospital) setting.",
+            "Change and Configuration Team member (2009–2014); developed and implemented CM processes, regional policy/SOPs, KPIs, and Critical Success Factors for Region 02.",
         },
         {
-          name: "Secure Data Transmission",
+          name: "ITIL Service Management",
           level: 4,
           evidence:
-            "Specializes in the secure transmission of personal data and records between systems.",
+            "ITIL v3 certified — Foundations plus Intermediate Life Cycle in Service Strategy and Service Transition (2011).",
         },
         {
-          name: "Records Management & Retention",
+          name: "IT Policy & Documentation",
           level: 3,
           evidence:
-            "Manages how sensitive records are stored, retained, and disposed of over their lifecycle.",
+            "Established regional policy and SOP documents and developed standardized reporting mechanisms.",
         },
         {
-          name: "Healthcare Data Handling (HIPAA-aligned)",
+          name: "Team Leadership",
           level: 3,
           evidence:
-            "Two decades handling protected health information in a VA hospital environment.",
+            "Printer Team Lead for the Region 02 BSSL; chaired weekly team meetings and tracked projects to schedule.",
+        },
+      ],
+    },
+    {
+      id: "software-ai",
+      name: "Software Development & AI Leadership",
+      capabilities: [
+        {
+          name: "Software Development & Business Operations",
+          level: 3,
+          evidence:
+            "Co-Owner/CTO of CPWE AI / Guardian Posse, leading software development and business operations.",
         },
         {
-          name: "Access Control & Data Governance",
+          name: "AI Technology Leadership",
           level: 3,
           evidence:
-            "Applies access controls and governance so sensitive data is reachable only by the right people.",
+            "Serves as Chief Technology Officer of an AI venture (CPWE AI / Guardian Posse).",
+        },
+        {
+          name: "Local / Offline LLM Integration",
+          level: 4,
+          evidence:
+            "Stated current focus as CTO — standing up and integrating LLMs locally / offline so models and data stay inside a controlled boundary. (Self-reported; this specialty is not detailed in his résumé.)",
         },
       ],
     },
   ],
-  certifications: [],
+  certifications: [
+    { abbr: "ITIL v3 Found.", name: "ITIL v3 Foundations (2011)", issuer: "ITIL v3" },
+    { abbr: "ITIL v3 SS", name: "ITIL v3 Intermediate — Service Strategy (2011)", issuer: "ITIL v3" },
+    { abbr: "ITIL v3 ST", name: "ITIL v3 Intermediate — Service Transition (2011)", issuer: "ITIL v3" },
+    { abbr: "A+", name: "CompTIA A+ (2007)", issuer: "CompTIA" },
+    { abbr: "Network+", name: "CompTIA Network+ (2007)", issuer: "CompTIA" },
+  ],
   coreSkills: [
-    "Server Architecture",
-    "Virtualization",
-    "Offline LLM",
-    "Model Fine-Tuning",
-    "GPU Provisioning",
-    "PHI / PII",
-    "Secure Transmission",
-    "Records Management",
-    "HIPAA-aligned",
-    "Disaster Recovery",
+    "VistA Administration",
+    "Systems Administration",
+    "Network Infrastructure",
+    "Healthcare Data Security",
+    "Change & Config Management",
+    "ITIL v3",
+    "Backup & Recovery",
+    "Offline LLM Integration",
+    "Software Development",
   ],
-  education: [],
+  education: [
+    {
+      degree: "Master of Management",
+      institution: "University of Phoenix",
+    },
+    {
+      degree: "B.S.",
+      field: "Management",
+      institution: "University of Phoenix",
+    },
+    {
+      degree: "A.S.",
+      field: "Aerospace Technologies",
+      institution: "Community College of the Air Force",
+    },
+  ],
   recognition: [],
 };
 
