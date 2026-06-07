@@ -47,7 +47,9 @@ function MemberDossier({ member }: { member: TeamMember }) {
         <span className={member.basis === "resume" ? "text-emerald-300/90" : "text-amber-300/90"}>
           {member.basis === "resume"
             ? "Résumé-backed record"
-            : "Self-reported · record pending"}
+            : member.certifications.length > 0 || member.education.length > 0
+              ? "Self-reported · credentials listed"
+              : "Self-reported · record pending"}
         </span>
       </div>
 
@@ -353,9 +355,9 @@ export default function TeamMatrix() {
           <span className="text-emerald-200">résumé-backed</span> entries are
           grounded in a verifiable career record, while{" "}
           <span className="text-amber-200">self-reported</span> entries reflect a
-          member's stated specialization with the detailed record still pending.
-          Every capability lists the basis for its level so claims can be checked,
-          not just asserted.
+          member's stated specialization — and may list real credentials — while
+          full record verification is still pending. Every capability lists the
+          basis for its level so claims can be checked, not just asserted.
         </div>
 
         {/* Members */}

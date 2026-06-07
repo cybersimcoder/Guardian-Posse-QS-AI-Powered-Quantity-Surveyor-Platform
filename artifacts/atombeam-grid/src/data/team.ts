@@ -647,7 +647,188 @@ const chris: TeamMember = {
   recognition: [],
 };
 
-export const TEAM: TeamMember[] = [travis, greg, chris];
+const james: TeamMember = {
+  id: "james-collins",
+  name: "James Collins",
+  role: "Founder & Chief Architect",
+  tagline:
+    'Architect and builder of this platform. 15+ years as a Software Configuration Manager leading software teams in DOD, with end-to-end command of software engineering, configuration management, compliance, and server operations. Known to friends as "Kojie."',
+  basis: "self-reported",
+  yearsExperience: 15,
+  yearsManagement: 15,
+  summary:
+    "Founder and the hands-on architect behind this platform — the Energration × AtomBeam grid work, Verified Legal AI, and the surrounding verification and compliance tooling. Over 15 years as a Software Configuration Manager leading software teams in Department of Defense environments, pairing disciplined configuration management with full-stack engineering. Operates across the whole stack: writes and architects the software, manages the configuration and release discipline, owns the compliance posture, and runs the servers. Holds a B.S. in Computer Programming Technologies and a stack of industry certifications; detailed engagement history is self-reported pending a full record.",
+  highlights: [
+    { metric: "15+", detail: "years as a Software Configuration Manager in DOD" },
+    { metric: "Builder", detail: "architect of this platform and its verification tooling" },
+    { metric: "6", detail: "industry certifications across security, networking, and Linux" },
+    { metric: "Full-stack", detail: "engineering, configuration management, compliance, and servers" },
+  ],
+  domains: [
+    {
+      id: "scm-dod",
+      name: "Software Configuration Management & DOD Delivery",
+      capabilities: [
+        {
+          name: "Software Configuration Management",
+          level: 4,
+          evidence:
+            "15+ years as a Software Configuration Manager — baselines, version control discipline, and traceability across software teams.",
+        },
+        {
+          name: "DOD Software Delivery & Compliance",
+          level: 4,
+          evidence:
+            "Managed software delivery inside Department of Defense environments and their compliance expectations.",
+        },
+        {
+          name: "Release & Build Management",
+          level: 4,
+          evidence:
+            "Owns build, release, and change discipline so what ships is what was reviewed and approved.",
+        },
+        {
+          name: "Software Team Leadership",
+          level: 4,
+          evidence:
+            "15+ years managing software teams — direction, process, and delivery accountability.",
+        },
+        {
+          name: "Requirements & Change Control",
+          level: 3,
+          evidence:
+            "Runs formal change control — requirements, impact, and configuration baselines.",
+        },
+      ],
+    },
+    {
+      id: "software-eng",
+      name: "Software Engineering & Programming",
+      capabilities: [
+        {
+          name: "Full-Stack Application Development",
+          level: 4,
+          evidence:
+            "Architect and builder of this platform — the apps, APIs, and tooling shown across these artifacts.",
+        },
+        {
+          name: "System Architecture & Design",
+          level: 4,
+          evidence:
+            "Designs the end-to-end architecture spanning multiple integrated applications and services.",
+        },
+        {
+          name: "API & Integration Engineering",
+          level: 4,
+          evidence:
+            "Builds and integrates the APIs that connect the platform's services and external systems.",
+        },
+        {
+          name: "AI / LLM Application Integration",
+          level: 3,
+          evidence:
+            "Integrates AI/LLM capabilities into production applications across the platform.",
+        },
+        {
+          name: "Frontend Engineering (React / TypeScript)",
+          level: 3,
+          evidence:
+            "Builds the React/TypeScript interfaces used throughout these artifacts.",
+        },
+      ],
+    },
+    {
+      id: "compliance-cm",
+      name: "Compliance & Cybersecurity",
+      capabilities: [
+        {
+          name: "Configuration Management for Compliance",
+          level: 4,
+          evidence:
+            "Overlaps configuration-management discipline with compliance — controlled baselines as evidence.",
+        },
+        {
+          name: "Security Posture & CMMC Alignment",
+          level: 3,
+          evidence:
+            "Maps platform controls to compliance frameworks and readiness posture.",
+        },
+        {
+          name: "Security Hardening",
+          level: 3,
+          evidence:
+            "Security+ certified; hardens applications and systems against common threats.",
+        },
+        {
+          name: "Audit & Documentation",
+          level: 3,
+          evidence:
+            "Maintains the documentation and traceability that audits depend on.",
+        },
+      ],
+    },
+    {
+      id: "systems-admin",
+      name: "Systems & Server Administration",
+      capabilities: [
+        {
+          name: "Linux Administration",
+          level: 4,
+          evidence:
+            "Linux+ and SuSE Certified Linux Administrator; runs Linux servers day to day.",
+        },
+        {
+          name: "Windows Server Administration",
+          level: 3,
+          evidence:
+            "MCSA certified; administers Windows Server environments.",
+        },
+        {
+          name: "Server & Infrastructure Operations",
+          level: 3,
+          evidence:
+            "Currently owns server operations across the platform end to end.",
+        },
+        {
+          name: "Networking",
+          level: 3,
+          evidence:
+            "Network+ certified; configures and troubleshoots networked systems.",
+        },
+      ],
+    },
+  ],
+  certifications: [
+    { abbr: "A+", name: "CompTIA A+", issuer: "CompTIA" },
+    { abbr: "Network+", name: "CompTIA Network+", issuer: "CompTIA" },
+    { abbr: "Security+", name: "CompTIA Security+", issuer: "CompTIA" },
+    { abbr: "Linux+", name: "CompTIA Linux+", issuer: "CompTIA" },
+    { abbr: "MCSA", name: "Microsoft Certified Solutions Associate", issuer: "Microsoft" },
+    { abbr: "SuSE CLA", name: "SuSE Certified Linux Administrator", issuer: "SuSE" },
+  ],
+  coreSkills: [
+    "Software Configuration Management",
+    "DOD Software Delivery",
+    "Release Management",
+    "Software Team Leadership",
+    "Full-Stack Engineering",
+    "System Architecture",
+    "AI / LLM Integration",
+    "Linux Administration",
+    "Windows Server",
+    "Compliance & CMMC",
+  ],
+  education: [
+    {
+      degree: "B.S.",
+      field: "Computer Programming Technologies",
+      institution: "Southwestern College",
+    },
+  ],
+  recognition: [],
+};
+
+export const TEAM: TeamMember[] = [james, travis, greg, chris];
 
 /** Average proficiency level across a member's capabilities (1 decimal). */
 export function memberAverage(member: TeamMember): number {
