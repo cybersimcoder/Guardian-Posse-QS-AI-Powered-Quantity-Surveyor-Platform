@@ -8,6 +8,7 @@ import Verigate from "@/pages/Verigate";
 import CmmcReadiness from "@/pages/CmmcReadiness";
 import ReadinessDashboard from "@/pages/ReadinessDashboard";
 import RtosGate from "@/pages/RtosGate";
+import RtosSdkCheck from "@/pages/RtosSdkCheck";
 
 const queryClient = new QueryClient();
 
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/cmmc" component={CmmcReadiness} />
       <Route path="/readiness" component={ReadinessDashboard} />
       <Route path="/rtos" component={RtosGate} />
+      <Route path="/rtos-sdk" component={RtosSdkCheck} />
       <Route component={NotFound} />
     </Switch>
   );

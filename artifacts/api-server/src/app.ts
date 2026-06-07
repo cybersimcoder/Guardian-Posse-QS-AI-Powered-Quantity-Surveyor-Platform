@@ -266,6 +266,11 @@ app.use([
   "/api-server/api/recruiting/me/resume",
   "/api/recruiting/scouts/:id/resume",
   "/api-server/api/recruiting/scouts/:id/resume",
+  // SDK→RTOS validator — guest upload that invokes Gemini for advisory
+  // guidance. Bind to the 20/min AI cap so the deterministic scan stays
+  // open but the LLM path can't be replayed to drain token credit.
+  "/api/rtos-sdk-check",
+  "/api-server/api/rtos-sdk-check",
 ], aiLimiter);
 
 // External API proxy rate limiter

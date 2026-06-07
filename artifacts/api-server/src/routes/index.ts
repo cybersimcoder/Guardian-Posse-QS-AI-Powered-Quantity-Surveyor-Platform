@@ -85,6 +85,7 @@ import regwatchRouter from "./regwatch";
 import rpRouter from "./rp";
 import legalVerifyRouter from "./legal-verify";
 import legalCorpusRouter from "./legal-corpus";
+import rtosSdkCheckRouter from "./rtos-sdk-check";
 import verigateRouter from "./verigate";
 
 const router: IRouter = Router();
@@ -115,6 +116,7 @@ router.use(ndaIsotopeIdRouter);
 router.use(leadOnPipeAiRouter);
 router.use(legalVerifyRouter);
 router.use(legalCorpusRouter);
+router.use(rtosSdkCheckRouter);
 router.use(verigateRouter);
 router.use(fredRouter);
 router.use(radnetRouter);

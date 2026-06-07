@@ -343,6 +343,22 @@ export default function RtosGate() {
             separate written validation per deployment.
           </p>
 
+          <div className="mb-6 border border-primary/30 bg-primary/5 p-5 flex flex-wrap items-center justify-between gap-3 max-w-3xl">
+            <div className="text-sm text-muted-foreground">
+              <span className="font-bold text-foreground">
+                Porting your own SDK?
+              </span>{" "}
+              Upload its source to the SDK → RTOS Compatibility Validator for a
+              deterministic signal scan plus an advisory step-by-step plan.
+            </div>
+            <a
+              href={`${BASE}rtos-sdk`}
+              className="shrink-0 inline-flex items-center gap-2 rounded bg-primary px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              Open validator →
+            </a>
+          </div>
+
           <ol className="space-y-3">
             {ROADMAP.map((r, i) => {
               const m = ROADMAP_STATUS_META[r.status];
