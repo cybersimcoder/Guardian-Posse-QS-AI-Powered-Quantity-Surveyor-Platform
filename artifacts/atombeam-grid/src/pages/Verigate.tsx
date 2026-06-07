@@ -175,6 +175,13 @@ export default function Verigate() {
           </Link>
           <nav className="flex items-center gap-4 text-xs font-mono uppercase tracking-widest text-muted-foreground">
             <Link
+              href="/rtos-sdk"
+              className="text-primary hover:text-primary/80 transition-colors"
+              data-testid="link-rtos-sdk"
+            >
+              SDK Validator
+            </Link>
+            <Link
               href="/cmmc"
               className="hover:text-foreground transition-colors"
               data-testid="link-cmmc"

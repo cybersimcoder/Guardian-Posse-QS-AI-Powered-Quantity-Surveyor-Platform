@@ -71,8 +71,14 @@ function RtosGateSection() {
 
         <div className="flex flex-col sm:flex-row items-center gap-4">
           <a
-            href={`${BASE}rtos`}
+            href={`${BASE}rtos-sdk`}
             className="inline-flex px-8 py-4 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-sm shadow-[0_0_30px_rgba(212,255,0,0.2)]"
+          >
+            Run the SDK Validator
+          </a>
+          <a
+            href={`${BASE}rtos`}
+            className="inline-flex px-8 py-4 border border-border bg-background/50 text-foreground font-bold rounded hover:bg-background transition-all uppercase tracking-wide text-sm"
           >
             Read the RTOS Spec
           </a>
