@@ -17,6 +17,122 @@ import {
 } from "@/data/readiness";
 import { COMPLIANCE_MAP } from "@/data/complianceMap";
 import { RungBadge, RungLadder } from "@/components/RungBadge";
+import oscalSummary from "@/data/oscalExport.generated.json";
+
+const BASE = import.meta.env.BASE_URL;
+
+/**
+ * How to drive the readiness toolset — honest, runnable instructions. Every row is
+ * a real command or download that exists in this repo today; nothing here is
+ * aspirational. Claims are scoped to what each tool actually proves.
+ */
+const TOOLSET: {
+  name: string;
+  run: string;
+  does: string;
+  proves: string;
+}[] = [
+  {
+    name: "RTOS portability + codec gate",
+    run: "make gate  (in native/atombeam-codec-harness)",
+    does: "Compiles the freestanding core, scans symbols/headers against an allowlist, runs correctness + determinism checks, and writes build/gate-report.json.",
+    proves:
+      "An OS-independent portability boundary and codec correctness on the build host. Not RTOS execution or certification.",
+  },
+  {
+    name: "OSCAL readiness export",
+    run: "pnpm --filter @workspace/atombeam-grid run gen:oscal",
+    does: "Transforms this dashboard's source-of-truth model into a NIST OSCAL component-definition (v1.1.2) at public/oscal/.",
+    proves:
+      "A machine-readable, re-derivable mirror of the on-screen posture. Self-asserted and family-level; validate with NIST oscal-cli before relying on it.",
+  },
+  {
+    name: "VeriGate measurement testbed",
+    run: "one-command Python pipeline (testbed)",
+    does: "Regenerates every published figure and the compliance mapping from raw synthetic inputs.",
+    proves:
+      "Determinism and re-derivability of the measurements — same inputs, same outputs. Synthetic data only.",
+  },
+  {
+    name: "Hash-chained audit self-verifier",
+    run: "offline chain replay",
+    does: "Re-verifies the audit log's hash chain end to end without a network.",
+    proves:
+      "Tamper-evidence: any edit to a record breaks the chain on replay. Single-writer integrity, non-FIPS demo key.",
+  },
+];
+
+function ToolsetSection() {
+  return (
+    <section className="mt-12" data-testid="toolset-section">
+      <h2 className="font-serif text-2xl font-bold tracking-tight">
+        How to use this readiness toolset
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground max-w-3xl">
+        Each tool below is real and runnable in this repository today. The
+        &ldquo;proves&rdquo; column is deliberately narrow — it states exactly
+        what the tool establishes and, just as importantly, what it does not.
+      </p>
+
+      <div className="mt-4 grid gap-2">
+        {TOOLSET.map((t) => (
+          <div
+            key={t.name}
+            className="border border-border bg-card/40 p-4"
+            data-testid={`toolset-${t.name}`}
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <span className="font-semibold">{t.name}</span>
+              <code className="font-mono text-[11px] text-primary/90 bg-primary/5 border border-primary/20 rounded px-2 py-0.5">
+                {t.run}
+              </code>
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">{t.does}</p>
+            <p className="mt-1.5 text-xs text-muted-foreground/90">
+              <span className="font-mono uppercase tracking-widest text-[10px] text-foreground/70 mr-1.5">
+                Proves
+              </span>
+              {t.proves}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* OSCAL export download */}
+      <div className="mt-5 border border-primary/30 bg-primary/5 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="font-semibold">
+              Machine-readable export · NIST OSCAL
+            </div>
+            <div className="mt-1 text-xs text-muted-foreground">
+              component-definition v{oscalSummary.oscalVersion} ·{" "}
+              {oscalSummary.familyCount} families ·{" "}
+              {oscalSummary.evidenceLinkCount} evidence links · generated{" "}
+              {oscalSummary.generatedAt.slice(0, 10)}
+            </div>
+          </div>
+          <a
+            href={`${BASE}oscal/atombeam-cmmc-oscal.json`}
+            download
+            className="inline-flex items-center gap-2 rounded bg-primary px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground transition-colors hover:bg-primary/90"
+            data-testid="link-oscal-download"
+          >
+            Download OSCAL JSON
+          </a>
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground/90 max-w-3xl">
+          Self-asserted and family-level — generated from the same model this page
+          renders by re-running <code className="font-mono text-[11px]">gen:oscal</code>,
+          so it mirrors the on-screen posture as of its last generation (regenerate
+          after any model change to keep them aligned). It is not a System Security
+          Plan, not per-practice, and not validated by NIST oscal-cli in this
+          environment. No control is exported at L4 (independently validated).
+        </p>
+      </div>
+    </section>
+  );
+}
 
 function ArtifactChip({ id }: { id: string }) {
   const a = artifactById(id);
@@ -272,6 +388,7 @@ export default function ReadinessDashboard() {
         <DomainSection domain="cmmc" />
         <DomainSection domain="enclave" />
         <SectorSection />
+        <ToolsetSection />
 
         {/* Artifact backlog */}
         <section className="mt-12">

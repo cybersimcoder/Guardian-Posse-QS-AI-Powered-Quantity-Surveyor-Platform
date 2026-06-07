@@ -1,0 +1,644 @@
+{
+  "component-definition": {
+    "uuid": "d6d45a96-16a0-5fcd-8481-878a1fa58d4f",
+    "metadata": {
+      "title": "AtomBeam Edge Verification Gate — NIST SP 800-171 Rev. 2 self-asserted component definition",
+      "published": "2026-06-07T10:23:29Z",
+      "last-modified": "2026-06-07T10:23:29Z",
+      "version": "2026.06.07",
+      "oscal-version": "1.1.2",
+      "roles": [
+        {
+          "id": "provider",
+          "title": "Software provider (self-assessor)"
+        },
+        {
+          "id": "assessor",
+          "title": "Independent assessor (C3PAO) — none engaged"
+        }
+      ],
+      "parties": [
+        {
+          "uuid": "e262b34f-3a6e-50b3-ab3f-434b1f723724",
+          "type": "organization",
+          "name": "Guardian Posse, LLC (Kojie.Works)",
+          "links": [
+            {
+              "href": "https://kojie.works",
+              "rel": "website"
+            }
+          ]
+        }
+      ],
+      "remarks": "SELF-ASSERTED, FAMILY-LEVEL readiness export generated from the same source of truth as the Unified Readiness Dashboard. It is NOT a System Security Plan, NOT per-practice, NOT validated by NIST oscal-cli in this environment, and NOT a C3PAO assessment. No control is represented at L4 (independently Validated). Validate with NIST oscal-cli before relying on this document."
+    },
+    "components": [
+      {
+        "uuid": "4ab823bf-18b5-5f06-a9ba-a6b686fab59f",
+        "type": "software",
+        "title": "AtomBeam × Energration Edge Verification Gate (reference)",
+        "description": "Deterministic, offline verification enclave: integrity gate (verified/caveated/rejected), hash-chained audit log, default-deny egress, and a freestanding portability + codec-correctness harness. Demonstrates the verification methodology; the reference codec is not AtomBeam's proprietary codec.",
+        "purpose": "Provide a re-derivable, self-assessed readiness posture against NIST SP 800-171 Rev. 2 for a CMMC 2.0 Level 2 readiness target.",
+        "responsible-roles": [
+          {
+            "role-id": "provider",
+            "party-uuids": [
+              "e262b34f-3a6e-50b3-ab3f-434b1f723724"
+            ]
+          }
+        ],
+        "control-implementations": [
+          {
+            "uuid": "2ccf723e-fd50-5573-931a-772550c05c9f",
+            "source": "https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final",
+            "description": "Family-level self-assessed implementation posture against NIST SP 800-171 Rev. 2, as enforced for CMMC 2.0 Level 2 readiness (Rev. 2 remains the enforced baseline).",
+            "implemented-requirements": [
+              {
+                "uuid": "2b4aa59e-86a3-5374-91dd-69967b722b64",
+                "control-id": "c-3_1",
+                "description": "NIST SP 800-171 Rev. 2 family 3.1 (AC — Access Control). Self-asserted, family-level posture: Code nexus: Clerk identities, RBAC, constant-time API-key, same-origin guard. Policy + least-privilege review needed to evidence (L3).",
+                "props": [
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-code",
+                    "value": "AC"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-800-171",
+                    "value": "3.1"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung",
+                    "value": "L2"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung-label",
+                    "value": "Implemented"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "practice-weight",
+                    "value": "22"
+                  },
+                  {
+                    "name": "implementation-status",
+                    "value": "partial"
+                  }
+                ],
+                "links": [],
+                "remarks": "To reach the next rung (Implemented → up): Access Control policy + least-privilege review — draft."
+              },
+              {
+                "uuid": "db64fbfe-aa74-5607-a0cb-2b4442729623",
+                "control-id": "c-3_2",
+                "description": "NIST SP 800-171 Rev. 2 family 3.2 (AT — Awareness & Training). Self-asserted, family-level posture: Organizational; no code nexus. A training plan would scope it (L1).",
+                "props": [
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-code",
+                    "value": "AT"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-800-171",
+                    "value": "3.2"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung",
+                    "value": "L0"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung-label",
+                    "value": "Not started"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "practice-weight",
+                    "value": "3"
+                  },
+                  {
+                    "name": "implementation-status",
+                    "value": "planned"
+                  }
+                ],
+                "links": [],
+                "remarks": "To reach the next rung (Not started → up): Security Awareness & Training plan — draft."
+              },
+              {
+                "uuid": "80fac548-e167-57bb-aa24-965d5918bcf7",
+                "control-id": "c-3_3",
+                "description": "NIST SP 800-171 Rev. 2 family 3.3 (AU — Audit & Accountability). Self-asserted, family-level posture: Code nexus: audit middleware + HMAC-authenticated origin + hash-chained log. Keyed origin is dormant until a key is provisioned; review workflow + retention needed.",
+                "props": [
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-code",
+                    "value": "AU"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-800-171",
+                    "value": "3.3"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung",
+                    "value": "L2"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung-label",
+                    "value": "Implemented"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "practice-weight",
+                    "value": "9"
+                  },
+                  {
+                    "name": "implementation-status",
+                    "value": "partial"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "#machine-hashchain",
+                    "rel": "evidence",
+                    "text": "Hash-chained audit-log self-verifier — Re-verifies its own chain offline; any edit breaks the chain on replay."
+                  }
+                ],
+                "remarks": "To reach the next rung (Implemented → up): Audit & Accountability policy + retention — draft; FIPS-140-validated crypto + out-of-band keys."
+              },
+              {
+                "uuid": "f96e13ca-3ebd-55cc-b294-44f3950fef22",
+                "control-id": "c-3_4",
+                "description": "NIST SP 800-171 Rev. 2 family 3.4 (CM — Configuration Management). Self-asserted, family-level posture: Code nexus: pinned monorepo, OpenAPI-generated surface, fail-closed env checks. Baselines + change control needed to evidence.",
+                "props": [
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-code",
+                    "value": "CM"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-800-171",
+                    "value": "3.4"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung",
+                    "value": "L2"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung-label",
+                    "value": "Implemented"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "practice-weight",
+                    "value": "9"
+                  },
+                  {
+                    "name": "implementation-status",
+                    "value": "partial"
+                  }
+                ],
+                "links": [],
+                "remarks": "To reach the next rung (Implemented → up): Configuration baseline + change control — draft."
+              },
+              {
+                "uuid": "d50e5cae-b19f-5ce3-a387-4dc1e57ceac3",
+                "control-id": "c-3_5",
+                "description": "NIST SP 800-171 Rev. 2 family 3.5 (IA — Identification & Authentication). Self-asserted, family-level posture: Code nexus: Clerk identities, JWT signing, constant-time API-key. MFA not yet evidenced; no authenticator policy.",
+                "props": [
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-code",
+                    "value": "IA"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-800-171",
+                    "value": "3.5"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung",
+                    "value": "L2"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung-label",
+                    "value": "Implemented"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "practice-weight",
+                    "value": "11"
+                  },
+                  {
+                    "name": "implementation-status",
+                    "value": "partial"
+                  }
+                ],
+                "links": [],
+                "remarks": "To reach the next rung (Implemented → up): Evidenced MFA for privileged access; Authenticator / MFA policy — draft."
+              },
+              {
+                "uuid": "fdc29516-a5bb-5246-ad8f-6fbafe90c474",
+                "control-id": "c-3_6",
+                "description": "NIST SP 800-171 Rev. 2 family 3.6 (IR — Incident Response). Self-asserted, family-level posture: Organizational; none in place.",
+                "props": [
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-code",
+                    "value": "IR"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-800-171",
+                    "value": "3.6"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung",
+                    "value": "L0"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung-label",
+                    "value": "Not started"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "practice-weight",
+                    "value": "3"
+                  },
+                  {
+                    "name": "implementation-status",
+                    "value": "planned"
+                  }
+                ],
+                "links": [],
+                "remarks": "To reach the next rung (Not started → up): Incident Response plan — draft."
+              },
+              {
+                "uuid": "7efae7a9-1485-5f6f-a817-5b235b6ca144",
+                "control-id": "c-3_7",
+                "description": "NIST SP 800-171 Rev. 2 family 3.7 (MA — Maintenance). Self-asserted, family-level posture: Operational; not addressed.",
+                "props": [
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-code",
+                    "value": "MA"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-800-171",
+                    "value": "3.7"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung",
+                    "value": "L0"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung-label",
+                    "value": "Not started"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "practice-weight",
+                    "value": "6"
+                  },
+                  {
+                    "name": "implementation-status",
+                    "value": "planned"
+                  }
+                ],
+                "links": [],
+                "remarks": "To reach the next rung (Not started → up): Maintenance procedures — draft."
+              },
+              {
+                "uuid": "5a7795f2-7bf6-56c1-be06-57a6b6bef91e",
+                "control-id": "c-3_8",
+                "description": "NIST SP 800-171 Rev. 2 family 3.8 (MP — Media Protection). Self-asserted, family-level posture: Organizational. Field-level DB encryption covers data at rest, not media protection per se.",
+                "props": [
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-code",
+                    "value": "MP"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-800-171",
+                    "value": "3.8"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung",
+                    "value": "L0"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung-label",
+                    "value": "Not started"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "practice-weight",
+                    "value": "9"
+                  },
+                  {
+                    "name": "implementation-status",
+                    "value": "planned"
+                  }
+                ],
+                "links": [],
+                "remarks": "To reach the next rung (Not started → up): Media Protection policy — draft."
+              },
+              {
+                "uuid": "5c3476b5-8258-536b-a45e-f6c7236769c3",
+                "control-id": "c-3_9",
+                "description": "NIST SP 800-171 Rev. 2 family 3.9 (PS — Personnel Security). Self-asserted, family-level posture: Organizational; not in place.",
+                "props": [
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-code",
+                    "value": "PS"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-800-171",
+                    "value": "3.9"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung",
+                    "value": "L0"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung-label",
+                    "value": "Not started"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "practice-weight",
+                    "value": "2"
+                  },
+                  {
+                    "name": "implementation-status",
+                    "value": "planned"
+                  }
+                ],
+                "links": [],
+                "remarks": "To reach the next rung (Not started → up): Personnel Security procedures — draft."
+              },
+              {
+                "uuid": "50ddb4e1-9de4-5327-982b-fd6a217f6d30",
+                "control-id": "c-3_10",
+                "description": "NIST SP 800-171 Rev. 2 family 3.10 (PE — Physical Protection). Self-asserted, family-level posture: Inherited from the cloud provider. A shared-responsibility matrix is needed to evidence the inheritance.",
+                "props": [
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-code",
+                    "value": "PE"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-800-171",
+                    "value": "3.10"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung",
+                    "value": "L1"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung-label",
+                    "value": "Scoped"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "practice-weight",
+                    "value": "6"
+                  },
+                  {
+                    "name": "implementation-status",
+                    "value": "planned"
+                  }
+                ],
+                "links": [],
+                "remarks": "To reach the next rung (Scoped → up): Shared-Responsibility Matrix — draft."
+              },
+              {
+                "uuid": "92d51da7-733a-5155-bd1c-4b1ed881a7a0",
+                "control-id": "c-3_11",
+                "description": "NIST SP 800-171 Rev. 2 family 3.11 (RA — Risk Assessment). Self-asserted, family-level posture: Dependency/SAST/dataflow scanners run and findings triaged. Not yet periodic/CI-gated; no scored risk-assessment program.",
+                "props": [
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-code",
+                    "value": "RA"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-800-171",
+                    "value": "3.11"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung",
+                    "value": "L2"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung-label",
+                    "value": "Implemented"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "practice-weight",
+                    "value": "3"
+                  },
+                  {
+                    "name": "implementation-status",
+                    "value": "partial"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "#machine-security-scan",
+                    "rel": "evidence",
+                    "text": "Dependency / SAST / dataflow scan — Run across the monorepo; high-severity static findings triaged."
+                  }
+                ],
+                "remarks": "To reach the next rung (Implemented → up): Risk Assessment report + scored register — draft; CI-gated periodic scanning."
+              },
+              {
+                "uuid": "6dfb5611-e81a-59a2-9b8f-9b0aa8650ff5",
+                "control-id": "c-3_12",
+                "description": "NIST SP 800-171 Rev. 2 family 3.12 (CA — Security Assessment). Self-asserted, family-level posture: Readiness map + reproducible testbed + performed scan + machine-readable OSCAL export are early assessment artifacts. DRAFT SSP + POA&M now exist (downloadable) but are not org-adopted, and no C3PAO assessment has occurred — so CA stays at L2.",
+                "props": [
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-code",
+                    "value": "CA"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-800-171",
+                    "value": "3.12"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung",
+                    "value": "L2"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung-label",
+                    "value": "Implemented"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "practice-weight",
+                    "value": "4"
+                  },
+                  {
+                    "name": "implementation-status",
+                    "value": "partial"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "/atombeam-grid/cmmc",
+                    "rel": "evidence",
+                    "text": "Control-Family Readiness Map — Self-assessed posture against all 110 NIST SP 800-171 practices."
+                  },
+                  {
+                    "href": "#machine-testbed",
+                    "rel": "evidence",
+                    "text": "VeriGate measurement testbed — One-command Python pipeline regenerates every figure from raw inputs."
+                  },
+                  {
+                    "href": "#machine-security-scan",
+                    "rel": "evidence",
+                    "text": "Dependency / SAST / dataflow scan — Run across the monorepo; high-severity static findings triaged."
+                  },
+                  {
+                    "href": "/atombeam-grid/oscal/atombeam-cmmc-oscal.json",
+                    "rel": "evidence",
+                    "text": "OSCAL machine-readable readiness export — NIST OSCAL component-definition (v1.1.2) regenerated from this model by `gen:oscal`; self-asserted, family-level, not oscal-cli-validated here, not a C3PAO assessment."
+                  }
+                ],
+                "remarks": "To reach the next rung (Implemented → up): System Security Plan (SSP) — draft; Plan of Action & Milestones (POA&M) — draft; Independent C3PAO assessment."
+              },
+              {
+                "uuid": "2cd622d7-7d7e-5b18-9ec3-6e2f44cdc224",
+                "control-id": "c-3_13",
+                "description": "NIST SP 800-171 Rev. 2 family 3.13 (SC — System & Communications Protection). Self-asserted, family-level posture: Code nexus: TLS, same-origin guard, CRTA keyed integrity, enforced default-deny egress. Boundary/segmentation docs + validated crypto needed.",
+                "props": [
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-code",
+                    "value": "SC"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-800-171",
+                    "value": "3.13"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung",
+                    "value": "L2"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung-label",
+                    "value": "Implemented"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "practice-weight",
+                    "value": "16"
+                  },
+                  {
+                    "name": "implementation-status",
+                    "value": "partial"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "#machine-egress-guard",
+                    "rel": "evidence",
+                    "text": "Default-deny egress guard + status endpoint — Enforced, test-proven zero-egress; live at /api/enclave/status."
+                  }
+                ],
+                "remarks": "To reach the next rung (Implemented → up): Boundary protection / segmentation doc — draft; FIPS-140-validated crypto + out-of-band keys."
+              },
+              {
+                "uuid": "c8eda0ad-5e63-5532-a9ec-ebbc095a953f",
+                "control-id": "c-3_14",
+                "description": "NIST SP 800-171 Rev. 2 family 3.14 (SI — System & Information Integrity). Self-asserted, family-level posture: Most mature: deterministic VeriGate gate + tamper-evident log + reproducible testbed. No AV / patch SLA / continuous monitoring.",
+                "props": [
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-code",
+                    "value": "SI"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "family-800-171",
+                    "value": "3.14"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung",
+                    "value": "L3"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "readiness-rung-label",
+                    "value": "Evidenced"
+                  },
+                  {
+                    "ns": "https://kojie.works/ns/oscal",
+                    "name": "practice-weight",
+                    "value": "7"
+                  },
+                  {
+                    "name": "implementation-status",
+                    "value": "implemented"
+                  }
+                ],
+                "links": [
+                  {
+                    "href": "#machine-testbed",
+                    "rel": "evidence",
+                    "text": "VeriGate measurement testbed — One-command Python pipeline regenerates every figure from raw inputs."
+                  },
+                  {
+                    "href": "#machine-hashchain",
+                    "rel": "evidence",
+                    "text": "Hash-chained audit-log self-verifier — Re-verifies its own chain offline; any edit breaks the chain on replay."
+                  }
+                ],
+                "remarks": "To reach the next rung (Evidenced → up): Flaw remediation / patch SLA — draft; Independent C3PAO assessment."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -18,6 +18,72 @@ import {
 const BASE = import.meta.env.BASE_URL;
 const totals = gateTotals();
 
+/**
+ * On-target validation roadmap — the honest gap between what the host gate proves
+ * and what real RTOS validation looks like. Each step references a real, public
+ * conformance approach we do NOT run yet; this is a roadmap, not a claim.
+ */
+const ROADMAP: {
+  step: string;
+  status: "done" | "next" | "future";
+  body: string;
+  ref?: { label: string; href: string };
+}[] = [
+  {
+    step: "Host portability boundary + correctness",
+    status: "done",
+    body: "Freestanding strict compile, allowlist symbol/header scan, correctness + determinism — all on the build host. This is what the gate above proves today.",
+  },
+  {
+    step: "Compile under each target RTOS toolchain",
+    status: "next",
+    body: "Build the core with the target's SDK (e.g. Zephyr west + its Newlib/Picolibc, FreeRTOS port headers) to confirm the freestanding boundary holds against that platform's libc and ABI — still a build-time proof, now on the real toolchain.",
+    ref: {
+      label: "zephyrproject-rtos/zephyr",
+      href: "https://github.com/zephyrproject-rtos/zephyr",
+    },
+  },
+  {
+    step: "On-target conformance + RTOS API validation",
+    status: "future",
+    body: "Run the codec inside a target image and exercise it from the RTOS scheduler under a real conformance harness — the level of evidence ARM's CMSIS-RTOS2 validation suite and Zephyr's ztest/twister produce. We do not run these yet.",
+    ref: {
+      label: "ARM-software/CMSIS-RTOS2_Validation",
+      href: "https://github.com/ARM-software/CMSIS-RTOS2_Validation",
+    },
+  },
+  {
+    step: "Timing & footprint characterization on hardware",
+    status: "future",
+    body: "Measure worst-case path timing and memory footprint on representative MCU hardware (the role of an RTOS benchmark suite). Required before any timing or determinism claim — none is made here.",
+    ref: {
+      label: "zephyrproject-rtos/rtos-benchmark",
+      href: "https://github.com/zephyrproject-rtos/rtos-benchmark",
+    },
+  },
+];
+
+const ROADMAP_STATUS_META: Record<
+  (typeof ROADMAP)[number]["status"],
+  { label: string; badge: string; dot: string }
+> = {
+  done: {
+    label: "Proven today",
+    badge: "border-primary/40 bg-primary/10 text-primary",
+    dot: "bg-primary",
+  },
+  next: {
+    label: "Next step",
+    badge: "border-sky-500/40 bg-sky-500/10 text-sky-300",
+    dot: "bg-sky-400",
+  },
+  future: {
+    label: "Not done yet",
+    badge: "border-amber-500/40 bg-amber-500/10 text-amber-300",
+    dot: "bg-amber-400",
+  },
+};
+
 function CheckRow({ check }: { check: GateCheck }) {
   return (
     <div className="flex items-start gap-3 py-2 border-b border-border/40 last:border-0">
@@ -205,6 +271,19 @@ export default function RtosGate() {
             <span>host: {GATE_REPORT.host.system}/{GATE_REPORT.host.machine}</span>
             <span>compiler: {GATE_REPORT.host.compiler}</span>
           </div>
+
+          <div className="mt-4 border-l-2 border-primary/40 bg-primary/5 pl-4 py-3 max-w-3xl text-sm text-muted-foreground">
+            <span className="font-mono uppercase tracking-widest text-[10px] text-foreground/70 mr-2">
+              Run it yourself
+            </span>
+            Clone the repo and run{" "}
+            <code className="font-mono text-xs text-foreground">make gate</code> in{" "}
+            <code className="font-mono text-xs text-foreground">native/atombeam-codec-harness</code>.
+            It fails hard if the compiler, <code className="font-mono text-xs text-foreground">nm</code>,{" "}
+            <code className="font-mono text-xs text-foreground">grep</code>, or{" "}
+            <code className="font-mono text-xs text-foreground">python3</code> is missing — a
+            skipped check never reads as a pass — and it republishes this exact report.
+          </div>
         </article>
 
         {/* Article 3 — RTOS target posture */}
@@ -250,10 +329,65 @@ export default function RtosGate() {
           ))}
         </article>
 
-        {/* Article 4 — Override rule */}
+        {/* Article 4 — On-target validation roadmap */}
+        <article>
+          <h2 className="font-serif text-2xl font-bold mb-2">
+            <span className="text-primary font-mono text-base mr-3">§4</span>
+            On-target validation roadmap
+          </h2>
+          <p className="text-muted-foreground leading-relaxed max-w-3xl mb-6">
+            The gate above proves a host-side boundary. Real RTOS validation is a
+            ladder beyond it. Each step below names a public, real-world conformance
+            approach &mdash; the steps marked <em>not done yet</em> are honestly
+            outside what this harness establishes today, and would proceed under
+            separate written validation per deployment.
+          </p>
+
+          <ol className="space-y-3">
+            {ROADMAP.map((r, i) => {
+              const m = ROADMAP_STATUS_META[r.status];
+              return (
+                <li
+                  key={r.step}
+                  className="border border-border bg-background/40 p-5 flex gap-4"
+                >
+                  <div className="font-mono text-sm text-muted-foreground/60 pt-0.5">
+                    {String(i + 1).padStart(2, "0")}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold text-foreground">{r.step}</span>
+                      <span
+                        className={`shrink-0 inline-flex items-center gap-1.5 rounded px-2 py-1 text-[10px] font-mono uppercase tracking-widest ${m.badge}`}
+                      >
+                        <span className={`h-1.5 w-1.5 rounded-full ${m.dot}`} />
+                        {m.label}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                      {r.body}
+                    </p>
+                    {r.ref && (
+                      <a
+                        href={r.ref.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-2 inline-block font-mono text-xs text-primary/90 hover:text-primary underline decoration-primary/30 underline-offset-4"
+                      >
+                        {r.ref.label} ↗
+                      </a>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </article>
+
+        {/* Article 5 — Override rule */}
         <article>
           <h2 className="font-serif text-2xl font-bold mb-4">
-            <span className="text-primary font-mono text-base mr-3">§4</span>
+            <span className="text-primary font-mono text-base mr-3">§5</span>
             Override rule
           </h2>
           <div className="border-l-2 border-primary/50 bg-primary/5 pl-4 py-3 max-w-3xl">
@@ -264,7 +398,7 @@ export default function RtosGate() {
         {/* Article 5 — Attestation */}
         <article>
           <h2 className="font-serif text-2xl font-bold mb-4">
-            <span className="text-primary font-mono text-base mr-3">§5</span>
+            <span className="text-primary font-mono text-base mr-3">§6</span>
             Attestation
           </h2>
           <div className="border border-border bg-background/40 p-5 max-w-3xl text-sm text-muted-foreground leading-relaxed space-y-3">

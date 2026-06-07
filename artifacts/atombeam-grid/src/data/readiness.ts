@@ -191,6 +191,14 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     note: "Run across the monorepo; high-severity static findings triaged.",
   },
   {
+    id: "machine-oscal-export",
+    title: "OSCAL machine-readable readiness export",
+    kind: "machine",
+    status: "published",
+    href: "/atombeam-grid/oscal/atombeam-cmmc-oscal.json",
+    note: "NIST OSCAL component-definition (v1.1.2) regenerated from this model by `gen:oscal`; self-asserted, family-level, not oscal-cli-validated here, not a C3PAO assessment.",
+  },
+  {
     id: "page-readiness-dashboard",
     title: "Unified Readiness Dashboard",
     kind: "page",
@@ -528,9 +536,14 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     name: "Security Assessment",
     weight: 4,
     rung: 2,
-    evidencedBy: ["page-readiness-map", "machine-testbed", "machine-security-scan"],
+    evidencedBy: [
+      "page-readiness-map",
+      "machine-testbed",
+      "machine-security-scan",
+      "machine-oscal-export",
+    ],
     nextRungNeeds: ["doc-ssp", "doc-poam", "validation-c3pao"],
-    note: "Readiness map + reproducible testbed + performed scan are early assessment artifacts. DRAFT SSP + POA&M now exist (downloadable) but are not org-adopted, and no C3PAO assessment has occurred — so CA stays at L2.",
+    note: "Readiness map + reproducible testbed + performed scan + machine-readable OSCAL export are early assessment artifacts. DRAFT SSP + POA&M now exist (downloadable) but are not org-adopted, and no C3PAO assessment has occurred — so CA stays at L2.",
   },
   {
     id: "cmmc-sc",
