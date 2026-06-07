@@ -691,17 +691,16 @@ const james: TeamMember = {
   name: "James (Kojie) Collins",
   role: "Telemetry Whisperer & Cybersecurity Engineer",
   tagline:
-    'Architect and builder of this platform. 15+ years as a Software Configuration Manager leading software teams in DOD, with end-to-end command of software engineering, configuration management, compliance, and server operations. Known to friends as "Kojie."',
+    'Architect and builder of this platform. 13 years at Lockheed Martin RMS — starting as a graphics programmer in ActionScript and progressing into software configuration management — with end-to-end command of software engineering, configuration management, compliance, and server operations. Known to friends as "Kojie."',
   basis: "self-reported",
   yearsExperience: 15,
   yearsManagement: 15,
   yearsMilitary: 16,
   summary:
-    "Founder and the hands-on architect behind this platform — the Energration × AtomBeam grid work, Verified Legal AI, and the surrounding verification and compliance tooling. A 16-year military veteran whose primary role was video production and broadcasting, including weapon systems video. Over 15 years as a Software Configuration Manager leading software teams in Department of Defense environments, pairing disciplined configuration management with full-stack engineering. Operates across the whole stack: writes and architects the software, manages the configuration and release discipline, owns the compliance posture, and runs the servers. Career history includes ~13 years at Lockheed Martin RMS (2008–2021) in software and simulation management and courseware programming, cybersecurity and networking at Rockwell Automation / CED (2023), and founding Nova Technologies — Sim Tech (2024–present) for cybersecurity consulting. Holds a B.A. in Computer Programming Software Technologies (Southwestern College) and an A.A.S. in Video Production (Community College of the Air Force), with a stack of industry certifications and hands-on AI/SaaS delivery — his résumé cites 75+ custom AI applications shipped to a working SaaS deployment via Docker, Python, HuggingFace, and CI/CD.",
+    "Founder and the hands-on architect behind this platform — the Energration × AtomBeam grid work, Verified Legal AI, and the surrounding verification and compliance tooling. A 16-year military veteran whose primary role was video production and broadcasting, including weapon systems video. Pairs disciplined configuration management with full-stack engineering, operating across the whole stack: writes and architects the software, manages the configuration and release discipline, owns the compliance posture, and runs the servers. Career history includes 13 years at Lockheed Martin RMS (2008–2021) — starting as a graphics programmer in ActionScript and progressing into software configuration management — plus cybersecurity and networking at Rockwell Automation / CED (2023), and founding Nova Technologies — Sim Tech (2024–present) for cybersecurity consulting. Holds a B.A. in Computer Programming Software Technologies (Southwestern College) and an A.A.S. in Video Production (Community College of the Air Force), with a stack of industry certifications and hands-on AI/SaaS delivery — his résumé cites 75+ custom AI applications shipped to a working SaaS deployment via Docker, Python, HuggingFace, and CI/CD.",
   highlights: [
     { metric: "16-yr", detail: "military veteran — video production, broadcasting & weapon systems video" },
-    { metric: "15+", detail: "years as a Software Configuration Manager in DOD" },
-    { metric: "Lockheed", detail: "~13 yrs at Lockheed Martin RMS — software & simulation management (2008–2021)" },
+    { metric: "13-yr", detail: "at Lockheed Martin RMS — graphics programmer (ActionScript) to software configuration management (2008–2021)" },
     { metric: "Builder", detail: "architect of this platform and its verification tooling" },
     { metric: "7", detail: "industry certifications across security, networking, Linux & virtualization" },
   ],
@@ -714,7 +713,7 @@ const james: TeamMember = {
           name: "Software Configuration Management",
           level: 4,
           evidence:
-            "15+ years as a Software Configuration Manager — baselines, version control discipline, and traceability across software teams.",
+            "Progressed into software configuration management at Lockheed Martin RMS — baselines, version control discipline, and traceability across software teams.",
         },
         {
           name: "DOD Software Delivery & Compliance",
@@ -732,7 +731,7 @@ const james: TeamMember = {
           name: "Software Team Leadership",
           level: 4,
           evidence:
-            "15+ years managing software teams — direction, process, and delivery accountability.",
+            "Software-team leadership through configuration management — direction, process, and delivery accountability.",
         },
         {
           name: "Requirements & Change Control",
