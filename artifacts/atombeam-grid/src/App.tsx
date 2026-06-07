@@ -9,6 +9,7 @@ import CmmcReadiness from "@/pages/CmmcReadiness";
 import ReadinessDashboard from "@/pages/ReadinessDashboard";
 import RtosGate from "@/pages/RtosGate";
 import RtosSdkCheck from "@/pages/RtosSdkCheck";
+import TeamMatrix from "@/pages/TeamMatrix";
 
 const queryClient = new QueryClient();
 
@@ -21,6 +22,7 @@ function Router() {
       <Route path="/readiness" component={ReadinessDashboard} />
       <Route path="/rtos" component={RtosGate} />
       <Route path="/rtos-sdk" component={RtosSdkCheck} />
+      <Route path="/team" component={TeamMatrix} />
       <Route component={NotFound} />
     </Switch>
   );

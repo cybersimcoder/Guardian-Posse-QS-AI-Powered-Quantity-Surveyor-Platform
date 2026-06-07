@@ -1,0 +1,376 @@
+import { Link } from "wouter";
+import {
+  TEAM,
+  LEVELS,
+  LEVEL_ORDER,
+  memberAverage,
+  memberCapabilityCount,
+  type Level,
+  type TeamMember,
+} from "@/data/team";
+
+function LevelLadder({ level }: { level: Level }) {
+  return (
+    <div className="flex items-center gap-0.5" aria-hidden="true">
+      {LEVEL_ORDER.map((l) => (
+        <span
+          key={l}
+          className={`h-1.5 w-5 rounded-sm ${l <= level ? LEVELS[level].bar : "bg-border"}`}
+        />
+      ))}
+    </div>
+  );
+}
+
+function LevelBadge({ level }: { level: Level }) {
+  const m = LEVELS[level];
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest ${m.badge}`}
+      data-testid={`level-badge-${m.key}`}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${m.dot}`} />
+      {m.key} · {m.label}
+    </span>
+  );
+}
+
+function MemberDossier({ member }: { member: TeamMember }) {
+  const avg = memberAverage(member);
+  const capCount = memberCapabilityCount(member);
+
+  return (
+    <section className="border-2 border-border bg-card" data-testid={`member-${member.id}`}>
+      {/* Identity bar */}
+      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+        <span>Energration Team · Capability Dossier</span>
+        <span className="text-amber-300/90">Evidence-backed self-assessment</span>
+      </div>
+
+      {/* Header */}
+      <div className="px-5 md:px-10 py-8">
+        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
+          <div className="flex items-start gap-5">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center border-2 border-primary/60 bg-primary/10 font-mono text-2xl font-bold text-primary">
+              {member.name
+                .split(" ")
+                .map((p) => p[0])
+                .slice(0, 2)
+                .join("")}
+            </div>
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-[0.35em] text-primary mb-1.5">
+                {member.role}
+              </div>
+              <h2 className="text-2xl md:text-3xl font-bold tracking-tight leading-tight">
+                {member.name}
+              </h2>
+              <p className="text-muted-foreground text-sm mt-2 max-w-xl leading-relaxed">
+                {member.tagline}
+              </p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+                <span>{member.location}</span>
+                {member.clearance && (
+                  <span className="text-emerald-300/90">{member.clearance}</span>
+                )}
+                {member.yearsManagement && (
+                  <span>{member.yearsManagement} yrs management</span>
+                )}
+                {member.yearsMilitary && (
+                  <span>{member.yearsMilitary}-yr veteran</span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Quick metrics */}
+          <div className="grid grid-cols-3 gap-px bg-border border border-border shrink-0">
+            <div className="bg-card px-4 py-3 text-center">
+              <div className="font-mono text-xl font-bold text-primary">{avg.toFixed(1)}</div>
+              <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
+                Avg level
+              </div>
+            </div>
+            <div className="bg-card px-4 py-3 text-center">
+              <div className="font-mono text-xl font-bold text-foreground">{capCount}</div>
+              <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
+                Capabilities
+              </div>
+            </div>
+            <div className="bg-card px-4 py-3 text-center">
+              <div className="font-mono text-xl font-bold text-foreground">
+                {member.certifications.length}
+              </div>
+              <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
+                Certs
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p className="text-sm text-foreground/80 leading-relaxed mt-6 max-w-3xl border-l-2 border-primary/40 pl-4">
+          {member.summary}
+        </p>
+      </div>
+
+      {/* Signature achievements */}
+      <div className="border-t border-border px-5 md:px-10 py-6">
+        <h3 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
+          Signature Achievements
+        </h3>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-px bg-border border border-border">
+          {member.highlights.map((h, i) => (
+            <div key={i} className="bg-card px-4 py-4">
+              <div className="font-mono text-2xl font-bold text-primary leading-none">
+                {h.metric}
+              </div>
+              <div className="text-xs text-muted-foreground mt-2 leading-snug">{h.detail}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Capability matrix */}
+      <div className="border-t border-border px-5 md:px-10 py-6">
+        <h3 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
+          Capability Matrix
+        </h3>
+        <div className="space-y-6">
+          {member.domains.map((domain) => (
+            <div key={domain.id} data-testid={`domain-${domain.id}`}>
+              <div className="flex items-center gap-3 mb-2">
+                <span className="h-1.5 w-1.5 bg-primary" />
+                <h4 className="text-sm font-bold uppercase tracking-wider">{domain.name}</h4>
+                <div className="h-px flex-1 bg-border" />
+              </div>
+              <div className="border border-border divide-y divide-border">
+                {domain.capabilities.map((cap) => (
+                  <div
+                    key={cap.name}
+                    className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-2 md:gap-6 px-4 py-3 hover:bg-background/40 transition-colors"
+                  >
+                    <div>
+                      <div className="text-sm font-semibold">{cap.name}</div>
+                      <div className="text-xs text-muted-foreground mt-1 leading-snug">
+                        {cap.evidence}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 md:flex-col md:items-end md:gap-1.5 md:justify-center">
+                      <LevelBadge level={cap.level} />
+                      <LevelLadder level={cap.level} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Certifications + Core skills */}
+      <div className="border-t border-border grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border">
+        <div className="px-5 md:px-10 py-6">
+          <h3 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
+            Certifications
+          </h3>
+          <ul className="space-y-2.5">
+            {member.certifications.map((c) => (
+              <li key={c.abbr} className="flex items-baseline gap-3">
+                <span className="font-mono text-xs font-bold text-primary shrink-0 w-20">
+                  {c.abbr}
+                </span>
+                <span className="text-sm text-foreground/90 leading-snug">
+                  {c.name}
+                  {c.issuer && (
+                    <span className="text-muted-foreground"> · {c.issuer}</span>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="px-5 md:px-10 py-6">
+          <h3 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
+            Core Skills
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {member.coreSkills.map((s) => (
+              <span
+                key={s}
+                className="text-[11px] font-mono uppercase tracking-wider border border-border bg-background/50 px-2.5 py-1 text-muted-foreground"
+              >
+                {s}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Education + Recognition */}
+      <div className="border-t border-border grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border">
+        <div className="px-5 md:px-10 py-6">
+          <h3 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
+            Education
+          </h3>
+          <ul className="space-y-4">
+            {member.education.map((e, i) => (
+              <li key={i}>
+                <div className="text-sm font-semibold">{e.degree}</div>
+                {e.field && (
+                  <div className="text-xs text-muted-foreground mt-0.5">{e.field}</div>
+                )}
+                <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground/80 mt-1">
+                  {e.institution}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="px-5 md:px-10 py-6">
+          <h3 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
+            Recognition
+          </h3>
+          <ul className="space-y-2.5">
+            {member.recognition.map((r, i) => (
+              <li key={i} className="flex items-start gap-2.5 text-sm text-foreground/90">
+                <span className="mt-1.5 h-1.5 w-1.5 bg-primary shrink-0" />
+                <span className="leading-snug">{r}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function TeamMatrix() {
+  const issued = new Date().getFullYear();
+
+  return (
+    <div className="min-h-[100dvh] bg-background text-foreground">
+      <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur">
+        <div className="container mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
+          <Link href="/team" className="flex items-center gap-2.5">
+            <div className="w-3.5 h-3.5 bg-primary" />
+            <span className="font-mono font-bold text-base tracking-widest uppercase">
+              team matrix
+            </span>
+          </Link>
+          <nav className="flex items-center gap-4 text-xs font-mono uppercase tracking-widest text-muted-foreground">
+            <Link href="/cmmc" className="hover:text-foreground transition-colors">
+              CMMC Map
+            </Link>
+            <Link href="/" className="hover:text-foreground transition-colors">
+              ← AtomBeam × Energration
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-4 md:px-8 py-10 max-w-4xl">
+        {/* Masthead */}
+        <article className="border-2 border-border bg-card">
+          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+            <span>Energration · Delivery Infrastructure</span>
+            <span className="text-amber-300/90">Team Capability Matrix</span>
+          </div>
+          <div className="px-5 md:px-10 py-8 text-center">
+            <div className="text-[10px] font-mono uppercase tracking-[0.35em] text-primary mb-4">
+              People · Capabilities · Evidence
+            </div>
+            <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
+              Energration Team Capability Matrix
+            </h1>
+            <p className="text-base md:text-lg text-foreground/90 mt-3 max-w-2xl mx-auto">
+              Who does the work, what they can do, and the verifiable record behind
+              every rating.
+            </p>
+          </div>
+          <dl className="grid grid-cols-2 md:grid-cols-4 border-t border-border divide-x divide-y md:divide-y-0 divide-border text-center">
+            {[
+              { k: "Document No.", v: "ENR-TCM-001" },
+              { k: "Revision", v: "rev. A" },
+              { k: "Issued", v: `${issued}` },
+              { k: "Members", v: `${TEAM.length}` },
+            ].map((m) => (
+              <div key={m.k} className="px-3 py-3">
+                <dt className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+                  {m.k}
+                </dt>
+                <dd className="font-mono text-sm font-semibold mt-0.5">{m.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </article>
+
+        {/* Legend */}
+        <div className="mt-6 border border-border bg-card px-5 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
+              Proficiency scale
+            </span>
+            <div className="flex flex-wrap items-center gap-4">
+              {LEVEL_ORDER.map((l) => (
+                <div key={l} className="flex items-center gap-2">
+                  <LevelBadge level={l} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Honesty note */}
+        <div className="mt-4 border-l-2 border-amber-500/60 bg-amber-500/5 px-4 py-3 text-sm leading-relaxed text-amber-100/90 [&_strong]:text-amber-200">
+          <strong>How to read this.</strong> Proficiency levels are an{" "}
+          <strong>evidence-backed self-assessment</strong> grounded in each member's
+          verifiable career record — not a certification or a third-party rating.
+          Every capability lists the documented basis for its level so claims can be
+          checked, not just asserted.
+        </div>
+
+        {/* Members */}
+        <div className="mt-8 space-y-10">
+          {TEAM.map((member) => (
+            <MemberDossier key={member.id} member={member} />
+          ))}
+        </div>
+
+        {/* Roadmap note */}
+        <div className="mt-10 border border-dashed border-border bg-card/50 px-5 py-6 text-center">
+          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-2">
+            More of the team, coming
+          </div>
+          <p className="text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
+            This matrix grows as the Energration team is added. A downloadable
+            version of this document will be available from this page next.
+          </p>
+        </div>
+      </main>
+
+      <footer className="py-10 border-t border-border bg-background text-center text-xs font-mono text-muted-foreground flex flex-col items-center gap-4">
+        <div className="flex items-center gap-3 text-sm uppercase tracking-wider">
+          <span className="font-bold text-foreground">
+            Kojie<span className="text-primary">.Works</span>
+          </span>
+          <span className="text-muted-foreground">×</span>
+          <span className="font-bold text-foreground">Energration</span>
+          <span className="text-primary">×</span>
+          <span className="font-bold text-primary">AtomBeam</span>
+        </div>
+        <div className="opacity-90">
+          A product in the Verified AI Systems family. &copy; {issued} Guardian
+          Posse, LLC ·{" "}
+          <a
+            href="https://kojie.works"
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-foreground underline decoration-muted-foreground/30 underline-offset-4 transition-colors"
+          >
+            kojie.works
+          </a>
+        </div>
+      </footer>
+    </div>
+  );
+}
