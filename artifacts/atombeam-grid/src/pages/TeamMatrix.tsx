@@ -1,13 +1,71 @@
 import { Link } from "wouter";
 import {
   TEAM,
+  INCOMING,
   LEVELS,
   LEVEL_ORDER,
   memberAverage,
   memberCapabilityCount,
   type Level,
   type TeamMember,
+  type IncomingMember,
 } from "@/data/team";
+
+function initials(name: string): string {
+  return name
+    .replace(/\([^)]*\)/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+}
+
+const PRINT_TITLE = "Energration Team Capability Matrix — ENR-TCM-001";
+
+function downloadDossier() {
+  const original = document.title;
+  let restored = false;
+  const restore = () => {
+    if (restored) return;
+    restored = true;
+    document.title = original;
+    window.removeEventListener("afterprint", restore);
+  };
+  document.title = PRINT_TITLE;
+  window.addEventListener("afterprint", restore);
+  // Fallback: some browsers/webviews don't fire `afterprint`.
+  window.setTimeout(restore, 60000);
+  window.print();
+}
+
+function IncomingCard({ member }: { member: IncomingMember }) {
+  return (
+    <section
+      className="border-2 border-dashed border-border bg-card/40"
+      data-testid={`incoming-${member.id}`}
+    >
+      <div className="flex items-center justify-between gap-3 border-b border-dashed border-border px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+        <span>Energration Team · Capability Dossier</span>
+        <span className="text-amber-300/90">Joining soon</span>
+      </div>
+      <div className="flex items-center gap-5 px-5 md:px-10 py-7">
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center border-2 border-dashed border-primary/40 bg-primary/5 font-mono text-2xl font-bold text-primary/70">
+          {initials(member.name)}
+        </div>
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight text-foreground/90">
+            {member.name}
+          </h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            {member.role ?? "Role to be announced"} — dossier coming soon.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function LevelLadder({ level }: { level: Level }) {
   return (
@@ -275,7 +333,7 @@ export default function TeamMatrix() {
   const issued = new Date().getFullYear();
 
   return (
-    <div className="min-h-[100dvh] bg-background text-foreground">
+    <div className="team-matrix-doc min-h-[100dvh] bg-background text-foreground">
       <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur">
         <div className="container mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
           <Link href="/team" className="flex items-center gap-2.5">
@@ -331,6 +389,18 @@ export default function TeamMatrix() {
           </dl>
         </article>
 
+        {/* Download action */}
+        <div className="no-print mt-4 flex justify-end">
+          <button
+            type="button"
+            onClick={downloadDossier}
+            data-testid="button-download-dossier"
+            className="inline-flex items-center gap-2 border border-primary/60 bg-primary/10 px-4 py-2 text-[11px] font-mono uppercase tracking-[0.2em] text-primary transition-colors hover:bg-primary/20"
+          >
+            ↓ Download document (PDF)
+          </button>
+        </div>
+
         {/* Legend */}
         <div className="mt-6 border border-border bg-card px-5 py-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -367,14 +437,29 @@ export default function TeamMatrix() {
           ))}
         </div>
 
+        {/* Incoming members */}
+        {INCOMING.length > 0 && (
+          <div className="mt-10">
+            <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-3">
+              Joining the roster
+            </div>
+            <div className="space-y-6">
+              {INCOMING.map((member) => (
+                <IncomingCard key={member.id} member={member} />
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Roadmap note */}
         <div className="mt-10 border border-dashed border-border bg-card/50 px-5 py-6 text-center">
           <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-2">
             More of the team, coming
           </div>
           <p className="text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            This matrix grows as the Energration team is added. A downloadable
-            version of this document will be available from this page next.
+            This matrix grows as the Energration team is added. Use{" "}
+            <span className="text-foreground">Download document (PDF)</span> above
+            to save the current roster as a shareable document.
           </p>
         </div>
       </main>

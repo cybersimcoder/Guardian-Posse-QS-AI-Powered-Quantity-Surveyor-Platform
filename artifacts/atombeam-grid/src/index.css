@@ -137,3 +137,33 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+
+/* Print / Save-as-PDF: render the team dossier as a clean document.
+   Scoped to the team-matrix page so other artifact pages are unaffected. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  .team-matrix-doc,
+  .team-matrix-doc *,
+  .team-matrix-doc *::before,
+  .team-matrix-doc *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .team-matrix-doc > header,
+  .team-matrix-doc > footer,
+  .team-matrix-doc .no-print {
+    display: none !important;
+  }
+  .team-matrix-doc main {
+    padding-top: 0 !important;
+    max-width: none !important;
+  }
+  /* Keep small blocks intact; let long dossier sections break naturally. */
+  .team-matrix-doc article,
+  .team-matrix-doc [data-testid^="incoming-"] {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

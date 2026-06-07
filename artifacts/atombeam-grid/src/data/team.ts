@@ -863,6 +863,17 @@ const james: TeamMember = {
 
 export const TEAM: TeamMember[] = [james, travis, greg, chris];
 
+/** A teammate who is joining but whose dossier is not yet filled in. */
+export interface IncomingMember {
+  id: string;
+  name: string;
+  role?: string;
+}
+
+export const INCOMING: IncomingMember[] = [
+  { id: "chris-grauel", name: "Chris Grauel" },
+];
+
 /** Average proficiency level across a member's capabilities (1 decimal). */
 export function memberAverage(member: TeamMember): number {
   const caps = member.domains.flatMap((d) => d.capabilities);

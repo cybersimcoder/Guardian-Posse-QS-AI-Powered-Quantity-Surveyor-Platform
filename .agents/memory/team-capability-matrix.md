@@ -31,3 +31,24 @@ member was added.
 
 Proficiency scale is a fixed 4-level model (`LEVELS`/`LEVEL_ORDER`, L1 Working →
 L4 Expert), styling mirrors the readiness-dashboard RungLadder/RungBadge pattern.
+
+## "Coming soon" teammates
+Incoming members who have no dossier yet are a SEPARATE lightweight model
+(`IncomingMember` / `INCOMING` in `team.ts`), NOT empty `TeamMember` entries —
+an empty `TeamMember` would render a broken dossier and skew the avg/cap counts.
+They render as dashed "Joining soon" cards and are excluded from the masthead
+member count (which stays `TEAM.length`).
+
+## Downloadable document = browser print-to-PDF
+There is no PDF library; "Download document (PDF)" calls `window.print()` and the
+user picks "Save as PDF". The on-page document IS the export.
+**Why:** html2canvas/jspdf choke on this artifact's Tailwind v4 oklch colors, and
+the page is already laid out as a formatted document — print is faithful and
+dep-free.
+**How to apply:** print rules live in `index.css` `@media print`, scoped to the
+`.team-matrix-doc` page-root class so other artifact pages are unaffected. Keep
+`print-color-adjust: exact` (so the dark/volt theme renders), hide `header`/
+`footer`/`.no-print`, and only `break-inside: avoid` small blocks (cards) — never
+whole dossier sections (they exceed a page). The print handler restores
+`document.title` on `afterprint` AND a setTimeout fallback (some webviews never
+fire `afterprint`).
