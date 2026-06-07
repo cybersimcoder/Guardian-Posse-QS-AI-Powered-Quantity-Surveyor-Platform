@@ -16,7 +16,7 @@ export default function Footer() {
           </div>
 
           <nav className="flex items-center gap-5 text-sm text-muted-foreground">
-            <Link href="/demo" className="hover:text-foreground transition-colors" data-testid="link-footer-demo">Demo</Link>
+            <Link href="/demo" className="hover:text-foreground transition-colors" data-testid="link-footer-demo">Demo <span className="text-[11px] text-muted-foreground/60">(sign-in)</span></Link>
             <Link href="/legal?tab=privacy" className="hover:text-foreground transition-colors" data-testid="link-footer-privacy">Privacy</Link>
             <Link href="/legal?tab=terms" className="hover:text-foreground transition-colors" data-testid="link-footer-terms">Terms</Link>
             <Link href="/legal?tab=cookies" className="hover:text-foreground transition-colors" data-testid="link-footer-cookies">Cookies</Link>

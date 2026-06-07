@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { Show, useUser, useClerk } from "@clerk/react";
+import { Lock } from "lucide-react";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -68,10 +69,13 @@ export default function Header() {
             </Link>
             <Link
               href="/demo"
-              className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2"
+              className="inline-flex items-center gap-1.5 justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2"
               data-testid="link-try-demo"
+              title="The live demo requires a free sign-in"
             >
+              <Lock className="w-3.5 h-3.5" />
               Try the demo
+              <span className="hidden lg:inline text-[11px] font-normal text-primary-foreground/75">· sign-in required</span>
             </Link>
           </Show>
         </div>

@@ -130,8 +130,10 @@ export default function Process() {
               href="/corpus"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
               data-testid="link-to-corpus"
+              title="The Knowledgebase requires a free sign-in"
             >
-              See the ingestion receipt in the Knowledgebase <ArrowRight className="w-3.5 h-3.5" />
+              <Lock className="w-3.5 h-3.5" />
+              See the ingestion receipt in the Knowledgebase <span className="text-xs font-normal text-muted-foreground">(sign-in required)</span> <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </section>
