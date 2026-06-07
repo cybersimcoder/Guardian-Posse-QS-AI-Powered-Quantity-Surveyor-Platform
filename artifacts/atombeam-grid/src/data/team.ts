@@ -4,9 +4,11 @@
  * Single source of truth for the team page. Designed to scale: add members to
  * TEAM and the matrix, roster, and per-member dossier all render from here.
  *
- * Proficiency is a documented, evidence-backed self-assessment drawn from each
- * member's verifiable career record — not a certification or a third-party
- * rating. Every capability carries the evidence it is grounded in.
+ * Proficiency is a self-assessment, not a certification or third-party rating.
+ * Provenance is explicit per member via `basis`: "resume" entries are grounded
+ * in a verifiable career record; "self-reported" entries reflect a member's
+ * stated specialization with the detailed record still pending. Every capability
+ * carries the basis it is grounded in.
  */
 
 export type Level = 1 | 2 | 3 | 4;
@@ -62,7 +64,11 @@ export const LEVEL_ORDER: Level[] = [1, 2, 3, 4];
 export interface Capability {
   name: string;
   level: Level;
-  /** Short, verifiable basis for the rating, paraphrased from the record. */
+  /**
+   * Short basis for the rating. For "resume" members this paraphrases the
+   * verifiable record; for "self-reported" members it states the specialization
+   * the level reflects.
+   */
   evidence: string;
 }
 
@@ -94,10 +100,17 @@ export interface TeamMember {
   name: string;
   role: string;
   tagline: string;
-  location: string;
+  location?: string;
   clearance?: string;
+  yearsExperience?: number;
   yearsManagement?: number;
   yearsMilitary?: number;
+  /**
+   * Provenance of this dossier. "resume" = backed by a verifiable career
+   * record; "self-reported" = supplied directly, detailed record pending.
+   * Drives the honesty label shown on the dossier.
+   */
+  basis: "resume" | "self-reported";
   summary: string;
   highlights: Highlight[];
   domains: CapabilityDomain[];
@@ -115,6 +128,7 @@ const travis: TeamMember = {
     "Cybersecurity and IT leader pairing an 18-year management career with a 20-year military veteran track record across risk, accreditation, and secure operations.",
   location: "Vilonia, AR",
   clearance: "Active TS · eligible for SCI",
+  basis: "resume",
   yearsManagement: 18,
   yearsMilitary: 20,
   summary:
@@ -365,7 +379,138 @@ const travis: TeamMember = {
   ],
 };
 
-export const TEAM: TeamMember[] = [travis];
+const greg: TeamMember = {
+  id: "greg-hyatt",
+  name: "Greg Hyatt",
+  role: "Website Infrastructure & Media Director",
+  tagline:
+    "Web infrastructure and digital media leader with 20+ years building and managing websites — WordPress at the core, extending through social media management and in-house communications.",
+  basis: "self-reported",
+  yearsExperience: 20,
+  summary:
+    "Specializes in website infrastructure and management, with deep WordPress expertise spanning build, hosting, administration, and ongoing maintenance. Owns the digital media surface end to end — social media management, brand content, and in-house communications including pitch decks. Detailed achievement record is pending; ratings below reflect his stated areas of specialization.",
+  highlights: [
+    { metric: "20+", detail: "years in website infrastructure and management" },
+    { metric: "WordPress", detail: "core platform specialty — build, host, administer, maintain" },
+    { metric: "Social", detail: "end-to-end social media management across channels" },
+    { metric: "Decks", detail: "in-house communications and pitch-deck production" },
+  ],
+  domains: [
+    {
+      id: "web-infra",
+      name: "Website Infrastructure & Management",
+      capabilities: [
+        {
+          name: "WordPress Development & Administration",
+          level: 4,
+          evidence:
+            "Primary platform specialty across 20+ years — theme and plugin work, site administration, and ongoing maintenance.",
+        },
+        {
+          name: "Web Hosting & Infrastructure",
+          level: 4,
+          evidence:
+            "Two decades managing website infrastructure: hosting, deployments, and environment upkeep.",
+        },
+        {
+          name: "CMS Architecture & Maintenance",
+          level: 4,
+          evidence:
+            "Designs and maintains content-management structures so sites stay organized, current, and easy to update.",
+        },
+        {
+          name: "Domain, DNS & SSL Management",
+          level: 3,
+          evidence:
+            "Manages domains, DNS configuration, and certificates that keep sites reachable and secure.",
+        },
+        {
+          name: "Site Performance & Uptime",
+          level: 3,
+          evidence:
+            "Maintains availability and responsiveness across managed sites as part of day-to-day operations.",
+        },
+      ],
+    },
+    {
+      id: "social-media",
+      name: "Social Media Management",
+      capabilities: [
+        {
+          name: "Social Media Strategy",
+          level: 4,
+          evidence:
+            "Stated specialization — plans and runs social presence aligned to organizational messaging.",
+        },
+        {
+          name: "Content Scheduling & Publishing",
+          level: 4,
+          evidence:
+            "Manages the content calendar and publishing cadence across social channels.",
+        },
+        {
+          name: "Community Engagement",
+          level: 3,
+          evidence:
+            "Handles audience interaction and response across social platforms.",
+        },
+        {
+          name: "Social Analytics & Reporting",
+          level: 3,
+          evidence:
+            "Tracks reach and engagement to inform what gets published next.",
+        },
+      ],
+    },
+    {
+      id: "media-comms",
+      name: "Media & Internal Communications",
+      capabilities: [
+        {
+          name: "Pitch Deck & Presentation Design",
+          level: 4,
+          evidence:
+            "Produces in-house communication and pitch decks for internal and stakeholder use.",
+        },
+        {
+          name: "In-house Communications",
+          level: 4,
+          evidence:
+            "Owns internal communications, keeping messaging consistent across the organization.",
+        },
+        {
+          name: "Visual & Brand Content",
+          level: 3,
+          evidence:
+            "Creates brand-aligned visual content for web and social surfaces.",
+        },
+        {
+          name: "Digital Asset Management",
+          level: 3,
+          evidence:
+            "Organizes and maintains media assets used across sites and campaigns.",
+        },
+      ],
+    },
+  ],
+  certifications: [],
+  coreSkills: [
+    "WordPress",
+    "Web Hosting",
+    "CMS Architecture",
+    "DNS / SSL",
+    "Social Media Strategy",
+    "Content Scheduling",
+    "Pitch Deck Design",
+    "Brand Content",
+    "Internal Comms",
+    "Web Analytics",
+  ],
+  education: [],
+  recognition: [],
+};
+
+export const TEAM: TeamMember[] = [travis, greg];
 
 /** Average proficiency level across a member's capabilities (1 decimal). */
 export function memberAverage(member: TeamMember): number {

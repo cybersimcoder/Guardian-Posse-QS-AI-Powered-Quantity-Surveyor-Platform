@@ -44,7 +44,11 @@ function MemberDossier({ member }: { member: TeamMember }) {
       {/* Identity bar */}
       <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
         <span>Energration Team · Capability Dossier</span>
-        <span className="text-amber-300/90">Evidence-backed self-assessment</span>
+        <span className={member.basis === "resume" ? "text-emerald-300/90" : "text-amber-300/90"}>
+          {member.basis === "resume"
+            ? "Résumé-backed record"
+            : "Self-reported · record pending"}
+        </span>
       </div>
 
       {/* Header */}
@@ -69,14 +73,17 @@ function MemberDossier({ member }: { member: TeamMember }) {
                 {member.tagline}
               </p>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
-                <span>{member.location}</span>
+                {member.location && <span>{member.location}</span>}
                 {member.clearance && (
                   <span className="text-emerald-300/90">{member.clearance}</span>
                 )}
-                {member.yearsManagement && (
+                {member.yearsExperience !== undefined && (
+                  <span>{member.yearsExperience}+ yrs experience</span>
+                )}
+                {member.yearsManagement !== undefined && (
                   <span>{member.yearsManagement} yrs management</span>
                 )}
-                {member.yearsMilitary && (
+                {member.yearsMilitary !== undefined && (
                   <span>{member.yearsMilitary}-yr veteran</span>
                 )}
               </div>
@@ -173,21 +180,27 @@ function MemberDossier({ member }: { member: TeamMember }) {
           <h3 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
             Certifications
           </h3>
-          <ul className="space-y-2.5">
-            {member.certifications.map((c) => (
-              <li key={c.abbr} className="flex items-baseline gap-3">
-                <span className="font-mono text-xs font-bold text-primary shrink-0 w-20">
-                  {c.abbr}
-                </span>
-                <span className="text-sm text-foreground/90 leading-snug">
-                  {c.name}
-                  {c.issuer && (
-                    <span className="text-muted-foreground"> · {c.issuer}</span>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
+          {member.certifications.length > 0 ? (
+            <ul className="space-y-2.5">
+              {member.certifications.map((c) => (
+                <li key={c.abbr} className="flex items-baseline gap-3">
+                  <span className="font-mono text-xs font-bold text-primary shrink-0 w-20">
+                    {c.abbr}
+                  </span>
+                  <span className="text-sm text-foreground/90 leading-snug">
+                    {c.name}
+                    {c.issuer && (
+                      <span className="text-muted-foreground"> · {c.issuer}</span>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground/70 italic">
+              None on file — record pending.
+            </p>
+          )}
         </div>
         <div className="px-5 md:px-10 py-6">
           <h3 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
@@ -212,32 +225,44 @@ function MemberDossier({ member }: { member: TeamMember }) {
           <h3 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
             Education
           </h3>
-          <ul className="space-y-4">
-            {member.education.map((e, i) => (
-              <li key={i}>
-                <div className="text-sm font-semibold">{e.degree}</div>
-                {e.field && (
-                  <div className="text-xs text-muted-foreground mt-0.5">{e.field}</div>
-                )}
-                <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground/80 mt-1">
-                  {e.institution}
-                </div>
-              </li>
-            ))}
-          </ul>
+          {member.education.length > 0 ? (
+            <ul className="space-y-4">
+              {member.education.map((e, i) => (
+                <li key={i}>
+                  <div className="text-sm font-semibold">{e.degree}</div>
+                  {e.field && (
+                    <div className="text-xs text-muted-foreground mt-0.5">{e.field}</div>
+                  )}
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground/80 mt-1">
+                    {e.institution}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground/70 italic">
+              Not yet on file — record pending.
+            </p>
+          )}
         </div>
         <div className="px-5 md:px-10 py-6">
           <h3 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
             Recognition
           </h3>
-          <ul className="space-y-2.5">
-            {member.recognition.map((r, i) => (
-              <li key={i} className="flex items-start gap-2.5 text-sm text-foreground/90">
-                <span className="mt-1.5 h-1.5 w-1.5 bg-primary shrink-0" />
-                <span className="leading-snug">{r}</span>
-              </li>
-            ))}
-          </ul>
+          {member.recognition.length > 0 ? (
+            <ul className="space-y-2.5">
+              {member.recognition.map((r, i) => (
+                <li key={i} className="flex items-start gap-2.5 text-sm text-foreground/90">
+                  <span className="mt-1.5 h-1.5 w-1.5 bg-primary shrink-0" />
+                  <span className="leading-snug">{r}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground/70 italic">
+              Not yet on file — record pending.
+            </p>
+          )}
         </div>
       </div>
     </section>
@@ -322,11 +347,15 @@ export default function TeamMatrix() {
 
         {/* Honesty note */}
         <div className="mt-4 border-l-2 border-amber-500/60 bg-amber-500/5 px-4 py-3 text-sm leading-relaxed text-amber-100/90 [&_strong]:text-amber-200">
-          <strong>How to read this.</strong> Proficiency levels are an{" "}
-          <strong>evidence-backed self-assessment</strong> grounded in each member's
-          verifiable career record — not a certification or a third-party rating.
-          Every capability lists the documented basis for its level so claims can be
-          checked, not just asserted.
+          <strong>How to read this.</strong> Proficiency levels are a{" "}
+          <strong>self-assessment</strong>, not a certification or a third-party
+          rating. Each dossier is labelled by provenance:{" "}
+          <span className="text-emerald-200">résumé-backed</span> entries are
+          grounded in a verifiable career record, while{" "}
+          <span className="text-amber-200">self-reported</span> entries reflect a
+          member's stated specialization with the detailed record still pending.
+          Every capability lists the basis for its level so claims can be checked,
+          not just asserted.
         </div>
 
         {/* Members */}
