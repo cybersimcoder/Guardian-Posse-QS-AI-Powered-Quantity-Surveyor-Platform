@@ -510,7 +510,144 @@ const greg: TeamMember = {
   recognition: [],
 };
 
-export const TEAM: TeamMember[] = [travis, greg];
+const chris: TeamMember = {
+  id: "christopher-stephens",
+  name: "Christopher Stephens",
+  role: "Server Architect · Offline LLM Training & Integration Specialist",
+  tagline:
+    "Server architect with 20+ years in healthcare infrastructure (Veterans Affairs hospital), specializing in local, offline LLM training and integration and the secure management and transmission of personal data and records.",
+  basis: "self-reported",
+  yearsExperience: 20,
+  summary:
+    "Designs and operates server infrastructure built for sensitive environments, with two decades supporting a Veterans Affairs hospital. Expert in the management and transmission of personal data and records, and specializes in standing up and integrating large language models entirely offline / on-prem — keeping models and data inside a controlled boundary. Detailed achievement record is pending; ratings below reflect his stated areas of specialization.",
+  highlights: [
+    { metric: "20+", detail: "years in server architecture" },
+    { metric: "VA Hospital", detail: "infrastructure for a Veterans Affairs hospital environment" },
+    { metric: "Offline LLM", detail: "local / air-gapped LLM training and integration specialty" },
+    { metric: "PHI / PII", detail: "secure management and transmission of personal data and records" },
+  ],
+  domains: [
+    {
+      id: "server-arch",
+      name: "Server Architecture & Infrastructure",
+      capabilities: [
+        {
+          name: "Server Architecture & Design",
+          level: 4,
+          evidence:
+            "20+ years architecting server infrastructure, including for a Veterans Affairs hospital environment.",
+        },
+        {
+          name: "Systems Administration & Operations",
+          level: 4,
+          evidence:
+            "Runs day-to-day server operations — provisioning, patching, monitoring, and lifecycle management.",
+        },
+        {
+          name: "Virtualization & Compute Provisioning",
+          level: 3,
+          evidence:
+            "Provisions and manages virtualized compute to match workload and capacity needs.",
+        },
+        {
+          name: "High Availability & Disaster Recovery",
+          level: 3,
+          evidence:
+            "Designs for uptime and recoverability — redundancy, backup, and restore in sensitive settings.",
+        },
+        {
+          name: "Network & Server Security",
+          level: 3,
+          evidence:
+            "Hardens servers and network boundaries appropriate to a healthcare data environment.",
+        },
+      ],
+    },
+    {
+      id: "offline-llm",
+      name: "Offline LLM Training & Integration",
+      capabilities: [
+        {
+          name: "Local / Offline LLM Deployment",
+          level: 4,
+          evidence:
+            "Stated specialization — stands up large language models fully offline / on-prem so models and data stay inside a controlled boundary.",
+        },
+        {
+          name: "Model Fine-Tuning & Training",
+          level: 3,
+          evidence:
+            "Trains and fine-tunes models against local datasets without external dependencies.",
+        },
+        {
+          name: "LLM Integration & Pipelines",
+          level: 3,
+          evidence:
+            "Integrates offline models into applications and data pipelines.",
+        },
+        {
+          name: "GPU / Inference Hardware Provisioning",
+          level: 3,
+          evidence:
+            "Specs and provisions the compute and inference hardware that local models run on.",
+        },
+      ],
+    },
+    {
+      id: "sensitive-data",
+      name: "Sensitive Data & Records Management",
+      capabilities: [
+        {
+          name: "PHI / PII Data Management",
+          level: 4,
+          evidence:
+            "Expert in managing personal data and records in a healthcare (VA hospital) setting.",
+        },
+        {
+          name: "Secure Data Transmission",
+          level: 4,
+          evidence:
+            "Specializes in the secure transmission of personal data and records between systems.",
+        },
+        {
+          name: "Records Management & Retention",
+          level: 3,
+          evidence:
+            "Manages how sensitive records are stored, retained, and disposed of over their lifecycle.",
+        },
+        {
+          name: "Healthcare Data Handling (HIPAA-aligned)",
+          level: 3,
+          evidence:
+            "Two decades handling protected health information in a VA hospital environment.",
+        },
+        {
+          name: "Access Control & Data Governance",
+          level: 3,
+          evidence:
+            "Applies access controls and governance so sensitive data is reachable only by the right people.",
+        },
+      ],
+    },
+  ],
+  certifications: [],
+  coreSkills: [
+    "Server Architecture",
+    "Virtualization",
+    "Offline LLM",
+    "Model Fine-Tuning",
+    "GPU Provisioning",
+    "PHI / PII",
+    "Secure Transmission",
+    "Records Management",
+    "HIPAA-aligned",
+    "Disaster Recovery",
+  ],
+  education: [],
+  recognition: [],
+};
+
+export const TEAM: TeamMember[] = [travis, greg, chris];
 
 /** Average proficiency level across a member's capabilities (1 decimal). */
 export function memberAverage(member: TeamMember): number {
