@@ -12,3 +12,4 @@
 - [AtomBeam readiness ladder model](readiness-ladder-model.md) — shared "start at minimum" L0–L4 model in readiness.ts; no artifact, no rung; sector relevance→rung mapping; single source of truth for /readiness, /cmmc, terminal.
 - [Resume Vault storage model](resume-vault-storage.md) — resumes stored as extracted text + parsed JSON (no raw binary); vault search is owner-scoped ILIKE over 3 tables, no migration/object-storage; app rows have no resume text.
 - [Enclave FIPS + hash-chain posture](enclave-fips-audit-posture.md) — report crypto.getFips() state (cmvpValidated always false, fail-closed ENCLAVE_REQUIRE_FIPS); chain prevMac bound only when present; full-stream-or-not-valid; FedRAMP out for air-gap.
+- [RTOS portability gate honesty](rtos-portability-gate-honesty.md) — harness proves portability BOUNDARY + correctness on build host ONLY (not RTOS exec/cert); static gate uses allowlists not blacklists; web imports generated JSON to avoid drift.

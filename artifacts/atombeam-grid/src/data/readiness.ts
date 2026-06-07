@@ -162,6 +162,14 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     note: "One-command Python pipeline regenerates every figure from raw inputs.",
   },
   {
+    id: "machine-rtos-harness",
+    title: "RTOS portability + codec-correctness gate",
+    kind: "machine",
+    status: "published",
+    href: "/atombeam-grid/rtos",
+    note: "make gate proves an OS-independent core (freestanding, no heap/OS symbols) + codec correctness; not RTOS execution or certification.",
+  },
+  {
     id: "machine-hashchain",
     title: "Hash-chained audit-log self-verifier",
     kind: "machine",

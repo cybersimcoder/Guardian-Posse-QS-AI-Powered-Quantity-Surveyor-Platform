@@ -7,6 +7,7 @@ import Home from "@/pages/Home";
 import Verigate from "@/pages/Verigate";
 import CmmcReadiness from "@/pages/CmmcReadiness";
 import ReadinessDashboard from "@/pages/ReadinessDashboard";
+import RtosGate from "@/pages/RtosGate";
 
 const queryClient = new QueryClient();
 
@@ -17,6 +18,7 @@ function Router() {
       <Route path="/verigate" component={Verigate} />
       <Route path="/cmmc" component={CmmcReadiness} />
       <Route path="/readiness" component={ReadinessDashboard} />
+      <Route path="/rtos" component={RtosGate} />
       <Route component={NotFound} />
     </Switch>
   );

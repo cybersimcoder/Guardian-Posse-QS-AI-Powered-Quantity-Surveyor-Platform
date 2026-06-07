@@ -24,6 +24,69 @@ import { FeaturedArticle } from '@/components/FeaturedArticle';
 import { VerigateSolution } from '@/components/VerigateSolution';
 import { ComplianceTerminal } from '@/components/ComplianceTerminal';
 import { Ecosystem } from '@/components/Ecosystem';
+import { gateTotals, GATE_REPORT } from '@/data/rtosGateReport';
+import { RTOS_TARGETS } from '@/data/rtosTargets';
+
+const BASE = import.meta.env.BASE_URL;
+
+function RtosGateSection() {
+  const totals = gateTotals();
+  return (
+    <section className="py-24 border-t border-border relative overflow-hidden">
+      <div className="absolute inset-0 bg-grid opacity-10" />
+      <div className="container mx-auto px-6 max-w-5xl relative z-10">
+        <div className="inline-flex items-center gap-2 mb-6 px-3 py-1.5 rounded-full border border-border bg-background/50 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+          <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+          Edge Gate · RTOS Portability
+        </div>
+        <h2 className="text-3xl md:text-4xl font-bold mb-4 max-w-3xl">
+          A real harness proves the portability boundary — not an RTOS certificate.
+        </h2>
+        <p className="text-muted-foreground text-lg mb-10 max-w-3xl leading-relaxed">
+          An OS-independent C++ reference codec compiles freestanding-strict, links no
+          heap or OS symbols, runs deterministically, and respects its output bound — and
+          passes a full correctness gate (round-trip, tamper detection, deterministic
+          fuzz). It does not run on, or certify for, any RTOS. That boundary is the
+          honest precondition for targeting one.
+        </p>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border border border-border mb-10">
+          <div className="bg-background px-4 py-5 text-center">
+            <div className="text-3xl font-bold text-primary">{totals.passed}/{totals.total}</div>
+            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Gate checks pass</div>
+          </div>
+          <div className="bg-background px-4 py-5 text-center">
+            <div className="text-3xl font-bold text-foreground uppercase">{GATE_REPORT.overall}</div>
+            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">make gate</div>
+          </div>
+          <div className="bg-background px-4 py-5 text-center">
+            <div className="text-3xl font-bold text-foreground">2</div>
+            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Correctness + portability</div>
+          </div>
+          <div className="bg-background px-4 py-5 text-center">
+            <div className="text-3xl font-bold text-foreground">{RTOS_TARGETS.length}</div>
+            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">RTOS targets surveyed</div>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-center gap-4">
+          <a
+            href={`${BASE}rtos`}
+            className="inline-flex px-8 py-4 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-sm shadow-[0_0_30px_rgba(212,255,0,0.2)]"
+          >
+            Read the RTOS Spec
+          </a>
+          <a
+            href={`${BASE}verigate`}
+            className="inline-flex px-8 py-4 border border-border bg-background/50 text-foreground font-bold rounded hover:bg-background transition-all uppercase tracking-wide text-sm"
+          >
+            Edge Verification Gate
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function Home() {
   return (
@@ -44,6 +107,7 @@ export default function Home() {
       <SecurityBenefit />
       <FeaturedArticle />
       <VerigateSolution />
+      <RtosGateSection />
       <ComplianceTerminal />
       <Ecosystem />
       <PatentPortfolio />

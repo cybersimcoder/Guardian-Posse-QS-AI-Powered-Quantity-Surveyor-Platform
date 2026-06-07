@@ -1,0 +1,159 @@
+{
+  "tool": "abcodec-harness",
+  "schema": 1,
+  "scope": "Reference codec + verification harness. Demonstrates the verification methodology for AtomBeam's edge gate against an OS-independent C++ core.",
+  "disclaimer": "Proves the portability BOUNDARY (freestanding, no heap, no OS dependency) and codec correctness ON THIS HOST only. It is NOT execution on, or certification for, any RTOS (Zephyr/FreeRTOS/VxWorks/QNX/INTEGRITY/LynxOS/NuttX/RTEMS). The reference codec is not AtomBeam's proprietary codec; the CRTA tag uses a demonstration key and a non-FIPS software HMAC-SHA256. Targeting a named customer RTOS may or may not require updates as the real deployment platform and operational data arrive.",
+  "generatedAt": "2026-06-07T10:10:47Z",
+  "host": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "compiler": "g++ (GCC) 14.3.0"
+  },
+  "gates": {
+    "correctness": {
+      "title": "Codec correctness",
+      "kind": "runtime",
+      "total": 18,
+      "failed": 0,
+      "checks": [
+        {
+          "name": "kat_sha256_abc",
+          "ok": true,
+          "detail": "FIPS 180-4 SHA-256(\"abc\")"
+        },
+        {
+          "name": "kat_sha256_empty",
+          "ok": true,
+          "detail": "SHA-256(\"\")"
+        },
+        {
+          "name": "kat_hmac_sha256_rfc4231_1",
+          "ok": true,
+          "detail": "RFC 4231 HMAC-SHA256 test case 1"
+        },
+        {
+          "name": "kat_crc32_check_value",
+          "ok": true,
+          "detail": "CRC-32/ISO-HDLC check value"
+        },
+        {
+          "name": "roundtrip_empty",
+          "ok": true,
+          "detail": "0-byte input"
+        },
+        {
+          "name": "roundtrip_single_literal",
+          "ok": true,
+          "detail": "1 literal byte"
+        },
+        {
+          "name": "roundtrip_all_esc",
+          "ok": true,
+          "detail": "64 ESC (0x00) bytes \u2014 exercises literal-escape path"
+        },
+        {
+          "name": "roundtrip_codebook_heavy",
+          "ok": true,
+          "detail": "dense codebook hits"
+        },
+        {
+          "name": "roundtrip_mixed_text",
+          "ok": true,
+          "detail": "JSON-like telemetry"
+        },
+        {
+          "name": "roundtrip_all_byte_values",
+          "ok": true,
+          "detail": "every byte value 0x00..0xFF"
+        },
+        {
+          "name": "tamper_payload_rejected",
+          "ok": true,
+          "detail": "decode = LengthMismatch"
+        },
+        {
+          "name": "tamper_magic_rejected",
+          "ok": true,
+          "detail": "decode = BadMagic"
+        },
+        {
+          "name": "tamper_version_rejected",
+          "ok": true,
+          "detail": "decode = VersionMismatch"
+        },
+        {
+          "name": "tamper_truncation_rejected",
+          "ok": true,
+          "detail": "decode = Truncated"
+        },
+        {
+          "name": "wrong_crta_key_rejected",
+          "ok": true,
+          "detail": "decode = CrtaMismatch"
+        },
+        {
+          "name": "output_too_small_rejected",
+          "ok": true,
+          "detail": "encode = OutputTooSmall"
+        },
+        {
+          "name": "codebook_invalid_rejected",
+          "ok": true,
+          "detail": "encode = CodebookInvalid"
+        },
+        {
+          "name": "fuzz_roundtrip_identity",
+          "ok": true,
+          "detail": "3000 deterministic cases; failures=0"
+        }
+      ]
+    },
+    "portability_static": {
+      "title": "RTOS portability \u2014 static boundary",
+      "kind": "static",
+      "total": 3,
+      "failed": 0,
+      "checks": [
+        {
+          "name": "freestanding_strict_compile",
+          "ok": true,
+          "detail": "core compiles with -ffreestanding -fno-exceptions -fno-rtti -Wall -Wextra -Werror -pedantic-errors"
+        },
+        {
+          "name": "no_heap_no_os_symbols",
+          "ok": true,
+          "detail": "no undefined symbols outside the freestanding allowlist (memcpy memmove memset memcmp); object references: none"
+        },
+        {
+          "name": "no_os_headers_in_core",
+          "ok": true,
+          "detail": "only freestanding headers (allowlist: cstdint cstddef); core includes: <cstddef> <cstdint>"
+        }
+      ]
+    },
+    "portability_runtime": {
+      "title": "RTOS portability \u2014 runtime properties",
+      "kind": "runtime",
+      "total": 3,
+      "failed": 0,
+      "checks": [
+        {
+          "name": "determinism_encode",
+          "ok": true,
+          "detail": "identical frames across repeated encodes; mismatches=0"
+        },
+        {
+          "name": "determinism_decode",
+          "ok": true,
+          "detail": "identical decodes across repeated decodes; mismatches=0"
+        },
+        {
+          "name": "output_bound_conformance",
+          "ok": true,
+          "detail": "frame length <= frameBound(inLen) for all cases; violations=0"
+        }
+      ]
+    }
+  },
+  "overall": "pass"
+}

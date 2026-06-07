@@ -1,0 +1,331 @@
+import { Header } from "@/components/Header";
+import {
+  GATE_REPORT,
+  gateTotals,
+  type GateGroup,
+  type GateCheck,
+} from "@/data/rtosGateReport";
+import {
+  RTOS_TARGETS,
+  ATOMBEAM_STATUS_META,
+  TARGET_CERT_META,
+  TIER_META,
+  OVERRIDE_RULE,
+  targetsByTier,
+  type RtosTarget,
+} from "@/data/rtosTargets";
+
+const BASE = import.meta.env.BASE_URL;
+const totals = gateTotals();
+
+function CheckRow({ check }: { check: GateCheck }) {
+  return (
+    <div className="flex items-start gap-3 py-2 border-b border-border/40 last:border-0">
+      <span
+        className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+          check.ok
+            ? "bg-primary/15 text-primary"
+            : "bg-red-500/15 text-red-300"
+        }`}
+        aria-hidden
+      >
+        {check.ok ? "✓" : "✕"}
+      </span>
+      <div className="min-w-0">
+        <div className="font-mono text-xs text-foreground">{check.name}</div>
+        <div className="text-xs text-muted-foreground">{check.detail}</div>
+      </div>
+    </div>
+  );
+}
+
+function GateColumn({ group }: { group: GateGroup }) {
+  const passed = group.total - group.failed;
+  const clean = group.failed === 0;
+  return (
+    <div className="border border-border bg-background/40 rounded-none">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+        <div>
+          <div className="text-sm font-bold">{group.title}</div>
+          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+            {group.kind === "static" ? "Static analysis" : "Runtime execution"}
+          </div>
+        </div>
+        <span
+          className={`shrink-0 rounded px-2 py-1 text-[10px] font-mono uppercase tracking-widest ${
+            clean
+              ? "border border-primary/40 bg-primary/10 text-primary"
+              : "border border-red-500/40 bg-red-500/10 text-red-300"
+          }`}
+        >
+          {passed}/{group.total}
+        </span>
+      </div>
+      <div className="px-4 py-2">
+        {group.checks.map((c) => (
+          <CheckRow key={c.name} check={c} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function TargetCard({ target }: { target: RtosTarget }) {
+  const ab = ATOMBEAM_STATUS_META[target.atomBeamStatus];
+  const cert = TARGET_CERT_META[target.targetCert];
+  return (
+    <div className="border border-border bg-background/40 p-5 rounded-none flex flex-col gap-3">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <div className="font-bold text-foreground">{target.name}</div>
+          <div className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+            {target.vendor} · {target.license}
+          </div>
+        </div>
+        <span className={`shrink-0 rounded px-2 py-1 text-[10px] font-mono uppercase tracking-widest flex items-center gap-1.5 ${ab.badge}`}>
+          <span className={`h-1.5 w-1.5 rounded-full ${ab.dot}`} />
+          {ab.label}
+        </span>
+      </div>
+
+      <div>
+        <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
+          Target&rsquo;s own posture
+        </div>
+        <span className={`inline-block rounded px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest ${cert.badge}`}>
+          {cert.label}
+        </span>
+        <ul className="mt-2 space-y-1">
+          {target.standards.map((s) => (
+            <li key={s} className="text-xs text-muted-foreground flex gap-2">
+              <span className="text-primary/60">·</span>
+              <span>{s}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <p className="text-xs text-muted-foreground leading-relaxed border-t border-border/40 pt-3">
+        {target.note}
+      </p>
+    </div>
+  );
+}
+
+export default function RtosGate() {
+  return (
+    <div className="min-h-screen w-full flex flex-col font-sans bg-background">
+      <Header />
+
+      {/* Masthead / letterhead */}
+      <section className="pt-32 pb-12 border-b border-border relative overflow-hidden">
+        <div className="absolute inset-0 bg-grid opacity-10" />
+        <div className="container mx-auto px-6 max-w-5xl relative z-10">
+          <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-widest text-muted-foreground mb-6">
+            <span className="font-bold text-foreground">AtomBeam</span>
+            <span>×</span>
+            <span>Energration</span>
+            <span className="text-primary">·</span>
+            <span>Edge Verification Gate</span>
+          </div>
+          <h1 className="font-serif text-4xl md:text-5xl font-bold leading-tight mb-4">
+            RTOS Portability &amp; Target-Compliance Specification
+          </h1>
+          <p className="text-muted-foreground text-lg max-w-3xl leading-relaxed">
+            A formal specification of what the verification harness proves about the
+            codec&rsquo;s portability boundary, and an honest posture toward each
+            real-time operating system a deployment might target.
+          </p>
+
+          <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-px bg-border border border-border text-center">
+            <div className="bg-background px-4 py-4">
+              <div className="text-2xl font-bold text-primary">{totals.passed}/{totals.total}</div>
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Gate checks</div>
+            </div>
+            <div className="bg-background px-4 py-4">
+              <div className="text-2xl font-bold text-foreground uppercase">{GATE_REPORT.overall}</div>
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Overall</div>
+            </div>
+            <div className="bg-background px-4 py-4">
+              <div className="text-2xl font-bold text-foreground">2</div>
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Gates: correctness + portability</div>
+            </div>
+            <div className="bg-background px-4 py-4">
+              <div className="text-2xl font-bold text-foreground">{RTOS_TARGETS.length}</div>
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Targets surveyed</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <main className="container mx-auto px-6 max-w-5xl py-12 flex flex-col gap-16">
+        {/* Article 1 — Scope */}
+        <article>
+          <h2 className="font-serif text-2xl font-bold mb-4">
+            <span className="text-primary font-mono text-base mr-3">§1</span>
+            Scope &amp; honest boundary
+          </h2>
+          <div className="space-y-4 text-muted-foreground leading-relaxed max-w-3xl">
+            <p>
+              The harness builds an <strong className="text-foreground">OS-independent C++ reference codec</strong> and
+              subjects it to two gates: <strong className="text-foreground">Correctness</strong> (round-trip identity,
+              tamper detection, deterministic fuzz, known-answer tests for SHA-256 / HMAC-SHA256 / CRC-32) and
+              <strong className="text-foreground"> RTOS Portability</strong> (freestanding strict compile of the core,
+              a symbol scan proving no heap / OS / libc dependency, no OS headers, runtime determinism, and bounded output).
+            </p>
+            <div className="border-l-2 border-amber-500/50 bg-amber-500/5 pl-4 py-3 text-sm">
+              <p className="text-amber-200/90 font-semibold mb-1">What this proves — and what it does not.</p>
+              <p>{GATE_REPORT.disclaimer}</p>
+            </div>
+          </div>
+        </article>
+
+        {/* Article 2 — Live gate report */}
+        <article>
+          <h2 className="font-serif text-2xl font-bold mb-2">
+            <span className="text-primary font-mono text-base mr-3">§2</span>
+            Machine-checked gate report
+          </h2>
+          <p className="text-muted-foreground leading-relaxed max-w-3xl mb-6">
+            Emitted by <code className="font-mono text-xs text-foreground">make gate</code> in{" "}
+            <code className="font-mono text-xs text-foreground">native/atombeam-codec-harness</code>. Static portability
+            checks run under the compiler and <code className="font-mono text-xs text-foreground">nm</code>; correctness and
+            runtime checks run the compiled harness. This page renders that same report verbatim.
+          </p>
+
+          <div className="grid lg:grid-cols-3 gap-4">
+            <GateColumn group={GATE_REPORT.gates.correctness} />
+            <GateColumn group={GATE_REPORT.gates.portability_static} />
+            <GateColumn group={GATE_REPORT.gates.portability_runtime} />
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[11px] font-mono text-muted-foreground">
+            <span>tool: {GATE_REPORT.tool}</span>
+            <span>generated: {GATE_REPORT.generatedAt}</span>
+            <span>host: {GATE_REPORT.host.system}/{GATE_REPORT.host.machine}</span>
+            <span>compiler: {GATE_REPORT.host.compiler}</span>
+          </div>
+        </article>
+
+        {/* Article 3 — RTOS target posture */}
+        <article>
+          <h2 className="font-serif text-2xl font-bold mb-2">
+            <span className="text-primary font-mono text-base mr-3">§3</span>
+            RTOS-target compliance posture
+          </h2>
+          <p className="text-muted-foreground leading-relaxed max-w-3xl mb-4">
+            Each target below lists <em>its own</em> certification posture — the regime that platform carries or pursues —
+            reproduced as the gate criteria a deployment would have to clear. The colored status is{" "}
+            <strong className="text-foreground">AtomBeam&rsquo;s honest position</strong> toward that target today, not a
+            claim that any regime has been satisfied.
+          </p>
+
+          {/* Status legend */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+            {(["boundary", "precondition", "unproven", "conditional"] as const).map((s) => {
+              const m = ATOMBEAM_STATUS_META[s];
+              return (
+                <div key={s} className="border border-border bg-background/40 p-3">
+                  <span className={`inline-flex items-center gap-1.5 rounded px-2 py-1 text-[10px] font-mono uppercase tracking-widest ${m.badge}`}>
+                    <span className={`h-1.5 w-1.5 rounded-full ${m.dot}`} />
+                    {m.label}
+                  </span>
+                  <p className="text-xs text-muted-foreground mt-2 leading-relaxed">{m.blurb}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          {targetsByTier().map(({ tier, targets }) => (
+            <div key={tier} className="mb-8 last:mb-0">
+              <h3 className="text-sm font-mono uppercase tracking-widest text-foreground border-b border-border pb-2 mb-4">
+                {TIER_META[tier].label}
+              </h3>
+              <div className="grid md:grid-cols-2 gap-4">
+                {targets.map((t) => (
+                  <TargetCard key={t.id} target={t} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </article>
+
+        {/* Article 4 — Override rule */}
+        <article>
+          <h2 className="font-serif text-2xl font-bold mb-4">
+            <span className="text-primary font-mono text-base mr-3">§4</span>
+            Override rule
+          </h2>
+          <div className="border-l-2 border-primary/50 bg-primary/5 pl-4 py-3 max-w-3xl">
+            <p className="text-muted-foreground leading-relaxed">{OVERRIDE_RULE}</p>
+          </div>
+        </article>
+
+        {/* Article 5 — Attestation */}
+        <article>
+          <h2 className="font-serif text-2xl font-bold mb-4">
+            <span className="text-primary font-mono text-base mr-3">§5</span>
+            Attestation
+          </h2>
+          <div className="border border-border bg-background/40 p-5 max-w-3xl text-sm text-muted-foreground leading-relaxed space-y-3">
+            <p>
+              <strong className="text-foreground">Built &amp; measured:</strong> the codec core, the verification harness,
+              and the gate report on this page are real and re-derivable from{" "}
+              <code className="font-mono text-xs text-foreground">native/atombeam-codec-harness</code> via{" "}
+              <code className="font-mono text-xs text-foreground">make gate</code>.
+            </p>
+            <p>
+              <strong className="text-foreground">Synthetic / reference:</strong> the reference codec is a demonstration of
+              the verification methodology — it is <em>not</em> AtomBeam&rsquo;s proprietary codec. The CRTA tag uses a
+              demonstration HMAC key and a non-FIPS software HMAC-SHA256.
+            </p>
+            <p>
+              <strong className="text-foreground">Not represented:</strong> nothing here is represented as flight-critical,
+              deterministic on, RTOS-certified, or safety-certified for any vertical. Targeting a named customer RTOS may or
+              may not require updates as the real deployment platform and operational data arrive, and would proceed under
+              separate written validation per deployment.
+            </p>
+          </div>
+        </article>
+
+        <div className="flex flex-wrap gap-4 pt-4 border-t border-border">
+          <a
+            href="https://energration.com/contact"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex px-7 py-3.5 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-sm shadow-[0_0_30px_rgba(212,255,0,0.2)]"
+          >
+            Scope a target RTOS proof
+          </a>
+          <a
+            href={`${BASE}verigate`}
+            className="inline-flex px-7 py-3.5 border border-border bg-background/50 text-foreground font-bold rounded hover:bg-background transition-all uppercase tracking-wide text-sm"
+          >
+            ← Edge Verification Gate
+          </a>
+          <a
+            href={`${BASE}readiness`}
+            className="inline-flex px-7 py-3.5 text-muted-foreground hover:text-foreground font-bold transition-all uppercase tracking-wide text-sm underline decoration-border underline-offset-4"
+          >
+            Readiness dashboard
+          </a>
+        </div>
+      </main>
+
+      <footer className="py-10 border-t border-border bg-background text-center text-xs font-mono text-muted-foreground flex flex-col items-center gap-4">
+        <div className="flex items-center gap-3 text-sm uppercase tracking-wider">
+          <span className="font-bold text-foreground">Kojie<span className="text-primary">.Works</span></span>
+          <span className="text-muted-foreground">×</span>
+          <span className="font-bold text-foreground">Energration</span>
+          <span className="text-primary">×</span>
+          <span className="font-bold text-primary">AtomBeam</span>
+        </div>
+        <div className="opacity-80 max-w-3xl px-6">
+          The portability gate proves an OS-independent boundary and codec correctness on the build host only. It is not
+          execution on, or certification for, any RTOS. RTOS certification regimes named above are each target&rsquo;s own
+          posture, reproduced as gate criteria — not AtomBeam claims.
+        </div>
+      </footer>
+    </div>
+  );
+}
