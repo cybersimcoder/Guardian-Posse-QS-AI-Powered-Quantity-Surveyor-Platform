@@ -21,7 +21,7 @@ import {
   insertRecruitingPipelineSchema,
   insertRecruitingNoteSchema,
 } from "@workspace/db";
-import { desc, eq, and, notInArray, sql, inArray } from "drizzle-orm";
+import { desc, eq, and, notInArray, sql, inArray, or, ilike } from "drizzle-orm";
 import { serp, synthesize, geminiText, webSearchCapabilities } from "../lib/webSearch.js";
 import { chat } from "../lib/aiClient.js";
 import {
@@ -3955,6 +3955,252 @@ router.post("/recruiting/scouts/:scoutId/resumes/:resumeId/regenerate", async (r
     });
   } catch (err: any) {
     return res.status(500).json({ error: safeErrorMessage(err, "regenerate_failed") });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Resume Vault — unified search across EVERY stored resume.
+//
+//  Recruiter scenario: a candidate says "I already sent you my resume." Rather
+//  than hunting scout-by-scout, the vault searches all three resume surfaces
+//  this owner has — per-scout candidate uploads (recruiting_resumes), the
+//  operator's own primary resume (recruiting_user_resumes), and candidate
+//  job-board applications (recruiting_job_applications) — by name, email,
+//  phone, skills, filename, company, job title, and full extracted text, in
+//  one round trip. An empty q returns the most recent so the page doubles as a
+//  browse-all view. Strictly owner-scoped (never leaks across tenants),
+//  read-only (no LLM, no writes). Searches the text/JSON we already persist —
+//  no migration, no object storage; raw binaries are not retained today.
+// ─────────────────────────────────────────────────────────────────────────────
+function vaultParsedBits(parsed: any): { name: string | null; email: string | null; phone: string | null; skills: string[] } {
+  const p = parsed && typeof parsed === "object" ? parsed : {};
+  const skills = Array.isArray(p.skills)
+    ? p.skills.filter((s: any) => typeof s === "string" && s.trim()).slice(0, 12)
+    : [];
+  return {
+    name: typeof p.fullName === "string" ? p.fullName : null,
+    email: typeof p.email === "string" ? p.email : null,
+    phone: typeof p.phone === "string" ? p.phone : null,
+    skills,
+  };
+}
+
+// A short excerpt of the extracted text centered on the first match, so the
+// recruiter sees WHY a resume matched (e.g. the line mentioning "SCWE") without
+// opening it. Returns null when q is empty or doesn't appear in the body.
+function vaultSnippet(text: string | null | undefined, q: string): string | null {
+  if (!text || !q) return null;
+  const i = text.toLowerCase().indexOf(q.toLowerCase());
+  if (i < 0) return null;
+  const start = Math.max(0, i - 60);
+  const end = Math.min(text.length, i + q.length + 60);
+  const core = text.slice(start, end).replace(/\s+/g, " ").trim();
+  return `${start > 0 ? "…" : ""}${core}${end < text.length ? "…" : ""}`;
+}
+
+router.get("/recruiting/vault/search", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+    const q = String(req.query.q ?? "").trim().slice(0, 120);
+    const has = q.length > 0;
+    // Escape LIKE wildcards so a literal % or _ in the query doesn't widen it.
+    const pat = `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
+
+    // 1. Per-scout candidate uploads — joined to the scout for a context label.
+    const scoutWhere = has
+      ? and(eq(recruitingResumesTable.ownerKey, owner), or(
+          ilike(recruitingResumesTable.filename, pat),
+          ilike(recruitingResumesTable.extractedText, pat),
+          sql`${recruitingResumesTable.parsed}::text ILIKE ${pat}`,
+        ))
+      : eq(recruitingResumesTable.ownerKey, owner);
+    const scoutRowsP = db.select({
+      id: recruitingResumesTable.id,
+      scoutId: recruitingResumesTable.scoutId,
+      contactId: recruitingResumesTable.contactId,
+      filename: recruitingResumesTable.filename,
+      parsed: recruitingResumesTable.parsed,
+      extractedText: recruitingResumesTable.extractedText,
+      fitScore: recruitingResumesTable.fitScore,
+      isSelfApply: recruitingResumesTable.isSelfApply,
+      createdAt: recruitingResumesTable.createdAt,
+      scoutName: recruiterSequencesTable.name,
+    }).from(recruitingResumesTable)
+      .leftJoin(recruiterSequencesTable, eq(recruitingResumesTable.scoutId, recruiterSequencesTable.id))
+      .where(scoutWhere)
+      .orderBy(desc(recruitingResumesTable.createdAt))
+      .limit(50);
+
+    // 2. Candidate job-board applications (no extracted text persisted here).
+    const appWhere = has
+      ? and(eq(recruitingJobApplicationsTable.ownerKey, owner), or(
+          ilike(recruitingJobApplicationsTable.candidateName, pat),
+          ilike(recruitingJobApplicationsTable.candidateEmail, pat),
+          ilike(recruitingJobApplicationsTable.resumeFilename, pat),
+          ilike(recruitingJobApplicationsTable.jobTitle, pat),
+          ilike(recruitingJobApplicationsTable.companyName, pat),
+        ))
+      : eq(recruitingJobApplicationsTable.ownerKey, owner);
+    const appRowsP = db.select().from(recruitingJobApplicationsTable)
+      .where(appWhere)
+      .orderBy(desc(recruitingJobApplicationsTable.createdAt))
+      .limit(50);
+
+    // 3. Operator's own primary resume (one row per owner).
+    const primWhere = has
+      ? and(eq(recruitingUserResumesTable.ownerKey, owner), or(
+          ilike(recruitingUserResumesTable.filename, pat),
+          ilike(recruitingUserResumesTable.extractedText, pat),
+          sql`${recruitingUserResumesTable.parsed}::text ILIKE ${pat}`,
+        ))
+      : eq(recruitingUserResumesTable.ownerKey, owner);
+    const primRowsP = db.select().from(recruitingUserResumesTable).where(primWhere).limit(1);
+
+    // Run all three source queries concurrently — they're independent.
+    const [scoutRows, appRows, primRows] = await Promise.all([scoutRowsP, appRowsP, primRowsP]);
+
+    const results: any[] = [];
+    for (const r of scoutRows) {
+      const bits = vaultParsedBits(r.parsed);
+      results.push({
+        key: `scout:${r.id}`,
+        source: "scout",
+        id: r.id,
+        candidateName: bits.name,
+        email: bits.email,
+        phone: bits.phone,
+        filename: r.filename,
+        skills: bits.skills,
+        context: r.scoutName
+          ? `${r.isSelfApply ? "Applied to" : "Candidate for"} ${r.scoutName}`
+          : "Candidate upload",
+        scoutId: r.scoutId,
+        fitScore: r.fitScore,
+        createdAt: r.createdAt,
+        snippet: vaultSnippet(r.extractedText, q),
+      });
+    }
+    for (const a of appRows) {
+      results.push({
+        key: `application:${a.id}`,
+        source: "application",
+        id: a.id,
+        candidateName: a.candidateName,
+        email: a.candidateEmail,
+        phone: null,
+        filename: a.resumeFilename,
+        skills: [],
+        context: `Applied: ${a.jobTitle}${a.companyName ? ` @ ${a.companyName}` : ""}`,
+        scoutId: null,
+        fitScore: a.fitScore,
+        createdAt: a.createdAt,
+        snippet: null,
+      });
+    }
+    for (const u of primRows) {
+      const bits = vaultParsedBits(u.parsed);
+      results.push({
+        key: "primary:me",
+        source: "primary",
+        id: "me",
+        candidateName: bits.name,
+        email: bits.email,
+        phone: bits.phone,
+        filename: u.filename,
+        skills: bits.skills,
+        context: "Your primary resume",
+        scoutId: null,
+        fitScore: null,
+        createdAt: u.createdAt,
+        snippet: vaultSnippet(u.extractedText, q),
+      });
+    }
+    // Most-recent first across all sources, then cap the merged set.
+    results.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return res.json({ query: q, total: results.length, results: results.slice(0, 80) });
+  } catch (err: any) {
+    return res.status(500).json({ error: safeErrorMessage(err, "vault_search_failed") });
+  }
+});
+
+// Full detail for one vault entry. `source` selects the table; `id` is the
+// numeric resume/application id (or "me" for the primary resume). Owner-scoped.
+router.get("/recruiting/vault/resume/:source/:id", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+    const source = req.params.source;
+
+    if (source === "scout") {
+      if (!/^\d+$/.test(req.params.id)) return res.status(400).json({ error: "bad_id" });
+      const id = Number.parseInt(req.params.id, 10);
+      const [row] = await db.select({
+        id: recruitingResumesTable.id,
+        scoutId: recruitingResumesTable.scoutId,
+        filename: recruitingResumesTable.filename,
+        mimeType: recruitingResumesTable.mimeType,
+        parsed: recruitingResumesTable.parsed,
+        extractedText: recruitingResumesTable.extractedText,
+        fitScore: recruitingResumesTable.fitScore,
+        fitBreakdown: recruitingResumesTable.fitBreakdown,
+        isSelfApply: recruitingResumesTable.isSelfApply,
+        createdAt: recruitingResumesTable.createdAt,
+        scoutName: recruiterSequencesTable.name,
+        scoutRole: recruiterSequencesTable.roleTitle,
+      }).from(recruitingResumesTable)
+        .leftJoin(recruiterSequencesTable, eq(recruitingResumesTable.scoutId, recruiterSequencesTable.id))
+        .where(and(eq(recruitingResumesTable.id, id), eq(recruitingResumesTable.ownerKey, owner)))
+        .limit(1);
+      if (!row) return res.status(404).json({ error: "not_found" });
+      return res.json({ record: {
+        source, id: row.id, filename: row.filename, mimeType: row.mimeType,
+        parsed: row.parsed, extractedText: row.extractedText,
+        fitScore: row.fitScore, fitBreakdown: row.fitBreakdown,
+        scoutId: row.scoutId, scoutName: row.scoutName, scoutRole: row.scoutRole,
+        context: row.scoutName
+          ? `${row.isSelfApply ? "Applied to" : "Candidate for"} ${row.scoutName}`
+          : "Candidate upload",
+        createdAt: row.createdAt,
+      } });
+    }
+
+    if (source === "primary") {
+      // The primary resume is unique per owner; the id segment is a fixed "me"
+      // sentinel (see client). Reject anything else so the contract is exact.
+      if (req.params.id !== "me") return res.status(400).json({ error: "bad_id" });
+      const [row] = await db.select().from(recruitingUserResumesTable)
+        .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1);
+      if (!row) return res.status(404).json({ error: "not_found" });
+      return res.json({ record: {
+        source, id: "me", filename: row.filename, mimeType: row.mimeType,
+        parsed: row.parsed, extractedText: row.extractedText,
+        fitScore: null, fitBreakdown: null, scoutId: null,
+        context: "Your primary resume", createdAt: row.createdAt,
+      } });
+    }
+
+    if (source === "application") {
+      if (!/^\d+$/.test(req.params.id)) return res.status(400).json({ error: "bad_id" });
+      const id = Number.parseInt(req.params.id, 10);
+      const [row] = await db.select().from(recruitingJobApplicationsTable)
+        .where(and(eq(recruitingJobApplicationsTable.id, id), eq(recruitingJobApplicationsTable.ownerKey, owner)))
+        .limit(1);
+      if (!row) return res.status(404).json({ error: "not_found" });
+      return res.json({ record: {
+        source, id: row.id, filename: row.resumeFilename, mimeType: null,
+        parsed: null, extractedText: null, fitScore: row.fitScore, fitBreakdown: null,
+        scoutId: null,
+        context: `Applied: ${row.jobTitle}${row.companyName ? ` @ ${row.companyName}` : ""}`,
+        candidateName: row.candidateName, email: row.candidateEmail,
+        applyUrl: row.applyUrl, jobTitle: row.jobTitle, companyName: row.companyName,
+        notes: row.notes, status: row.status, createdAt: row.createdAt,
+      } });
+    }
+
+    return res.status(400).json({ error: "bad_source" });
+  } catch (err: any) {
+    return res.status(500).json({ error: safeErrorMessage(err, "vault_fetch_failed") });
   }
 });
 

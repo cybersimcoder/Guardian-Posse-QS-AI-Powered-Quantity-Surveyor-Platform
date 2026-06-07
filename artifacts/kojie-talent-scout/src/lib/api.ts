@@ -361,6 +361,59 @@ export async function submitMyResumeForJob(
   });
 }
 
+// ── Resume Vault ───────────────────────────────────────────────────────────
+// Unified, owner-scoped search across every stored resume surface (per-scout
+// candidate uploads, the operator's primary resume, candidate job-board
+// applications). Solves "the candidate says they sent us a resume" — search by
+// name, email, phone, skills, filename, company, job title, or full text and
+// pull the record up instantly. Empty q returns the most recent (browse mode).
+export type VaultSource = "scout" | "primary" | "application";
+export interface VaultResult {
+  key: string;
+  source: VaultSource;
+  id: number | string;
+  candidateName: string | null;
+  email: string | null;
+  phone: string | null;
+  filename: string;
+  skills: string[];
+  context: string;
+  scoutId: number | null;
+  fitScore: number | null;
+  createdAt: string;
+  snippet: string | null;
+}
+export async function searchVault(q: string): Promise<{ query: string; total: number; results: VaultResult[] }> {
+  const qs = q.trim() ? `?q=${encodeURIComponent(q.trim())}` : "";
+  return jsonFetch(`recruiting/vault/search${qs}`);
+}
+
+export interface VaultRecord {
+  source: VaultSource;
+  id: number | string;
+  filename: string;
+  mimeType: string | null;
+  parsed: ParsedResume | null;
+  extractedText: string | null;
+  fitScore: number | null;
+  fitBreakdown: { matched: string[]; missing: string[]; extra: string[] } | null;
+  scoutId: number | null;
+  scoutName?: string | null;
+  scoutRole?: string | null;
+  context: string;
+  candidateName?: string | null;
+  email?: string | null;
+  applyUrl?: string | null;
+  jobTitle?: string | null;
+  companyName?: string | null;
+  notes?: string | null;
+  status?: string | null;
+  createdAt: string;
+}
+export async function getVaultResume(source: VaultSource, id: number | string): Promise<{ record: VaultRecord }> {
+  return jsonFetch(`recruiting/vault/resume/${source}/${encodeURIComponent(String(id))}`);
+}
+
 export async function fetchIntegrationsStatus() {
   return jsonFetch("recruiting/integrations/status");
 }
