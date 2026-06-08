@@ -64,3 +64,18 @@ When promoting a member to `basis: "resume"` from an uploaded résumé:
   "offline LLM" focus — résumé only proves the CTO role at the AI company),
   keep it but label that single capability's evidence as "(Self-reported; not
   detailed in his résumé.)" so résumé-backed and self-reported aren't conflated.
+
+## Provenance-vs-PII tension (recurring architect flag)
+An architect review will rate résumé additions a "Fail" on *auditability* because
+the source résumé was deleted, so it cannot re-verify highly specific claims
+(project codenames, unit-test counts, revenue/sales metrics). This is EXPECTED and
+NOT a real fabrication finding.
+**Why:** the two requirements genuinely conflict — strict no-PII says delete the
+source; strict auditability wants the source kept. This project's settled
+resolution: faithful paraphrase into `evidence` + the `basis:"resume"` label IS the
+accepted provenance. Do NOT re-commit a résumé to satisfy a reviewer.
+**How to apply:** before deleting the source, verify each `evidence`/`highlight`
+line is faithful to it and years aren't inflated; keep new résumé-backed members
+consistent with how existing ones (e.g. Travis) present their own résumé metrics —
+don't single out one member for softening. Do not build an unrequested separate
+provenance/claim-map file unless the user asks.
