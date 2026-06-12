@@ -1,0 +1,2 @@
+# Zephyr build output — never commit this (it's large and machine-specific).
+build/
