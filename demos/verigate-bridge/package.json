@@ -1,0 +1,19 @@
+{
+  "name": "@workspace/verigate-bridge-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end VeriGate demo: edge attestation \u2192 core re-derivation \u2192 Guardian Posse bridge, driven from one command.",
+  "scripts": {
+    "demo": "tsx ./src/run.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@workspace/verigate-contract": "workspace:*",
+    "@workspace/verigate-edge": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "tsx": "catalog:"
+  }
+}

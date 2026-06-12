@@ -1,5 +1,6 @@
 packages:
   - artifacts/*
+  - demos/*
   - desktop/*
   - lib/*
   - lib/i18n
