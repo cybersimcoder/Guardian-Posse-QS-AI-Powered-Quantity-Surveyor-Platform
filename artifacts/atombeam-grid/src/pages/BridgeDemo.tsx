@@ -248,8 +248,57 @@ export default function BridgeDemo() {
           </div>
         </Article>
 
+        {/* Downloads: integration white paper + RTOS gate sketch */}
+        <Article
+          n="4"
+          title="Integration white paper & RTOS gate sketch"
+          kicker="Engineering reference"
+          seal={<Seal tone="built">Real files</Seal>}
+        >
+          <p>
+            The engineering work behind this proposed visual is written up as a
+            downloadable white paper with a concrete, per-team integration
+            checklist (decoder, encoder, SDK/keys, core/ops) and the RTOS port
+            requirements. These are <strong className="text-foreground">real files in the repository</strong>, not mockups.
+          </p>
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+            <a
+              href="/atombeam-grid/bridge/VeriGate-Bridge-Integration-Whitepaper.md"
+              download
+              data-testid="link-download-whitepaper"
+              className="block border border-primary/40 bg-primary/5 hover:bg-primary/10 transition-colors p-4 group"
+            >
+              <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                VG-BRIDGE-WP · rev. A
+              </div>
+              <div className="mt-1 font-mono font-bold text-primary group-hover:underline">
+                ↓ Download white paper + checklist (.md)
+              </div>
+              <div className="mt-1 text-xs text-muted-foreground">
+                Plain-language explainer, the wire contract, a per-team checklist,
+                and the RTOS validation ladder.
+              </div>
+            </a>
+            <div className="block border border-dashed border-border bg-background/40 p-4">
+              <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                Freestanding gate interface · sketch
+              </div>
+              <div className="mt-1 font-mono font-bold text-foreground">
+                abgate.hpp
+              </div>
+              <div className="mt-1 text-xs text-muted-foreground">
+                In-repo at{" "}
+                <code>native/atombeam-codec-harness/include/abgate/abgate.hpp</code>.
+                An interface sketch (no implementation) that parses under the same
+                freestanding flags as the codec core — it pins the on-target API
+                shape, it does not run on any RTOS.
+              </div>
+            </div>
+          </div>
+        </Article>
+
         {/* Honesty footer */}
-        <Article n="4" title="Honesty & status" kicker="Disclosure" seal={<Seal tone="disclosure">Disclosure</Seal>}>
+        <Article n="5" title="Honesty & status" kicker="Disclosure" seal={<Seal tone="disclosure">Disclosure</Seal>}>
           <Provision tone="proposed">
             This page is a <strong>proposed design</strong>. The in-browser bridge
             visualization is <strong>not implemented</strong>.
