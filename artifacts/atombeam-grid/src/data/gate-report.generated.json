@@ -3,7 +3,7 @@
   "schema": 1,
   "scope": "Reference codec + verification harness. Demonstrates the verification methodology for AtomBeam's edge gate against an OS-independent C++ core.",
   "disclaimer": "Proves the portability BOUNDARY (freestanding, no heap, no OS dependency) and codec correctness ON THIS HOST only. It is NOT execution on, or certification for, any RTOS (Zephyr/FreeRTOS/VxWorks/QNX/INTEGRITY/LynxOS/NuttX/RTEMS). The reference codec is not AtomBeam's proprietary codec; the CRTA tag uses a demonstration key and a non-FIPS software HMAC-SHA256. Targeting a named customer RTOS may or may not require updates as the real deployment platform and operational data arrive.",
-  "generatedAt": "2026-06-07T10:10:47Z",
+  "generatedAt": "2026-06-16T05:35:32Z",
   "host": {
     "system": "Linux",
     "machine": "x86_64",
@@ -13,7 +13,7 @@
     "correctness": {
       "title": "Codec correctness",
       "kind": "runtime",
-      "total": 18,
+      "total": 27,
       "failed": 0,
       "checks": [
         {
@@ -102,6 +102,51 @@
           "detail": "encode = CodebookInvalid"
         },
         {
+          "name": "edgegate_clean_verified",
+          "ok": true,
+          "detail": "status=Ok verdict=verified confidence=98"
+        },
+        {
+          "name": "edgegate_determinism",
+          "ok": true,
+          "detail": "digest+receiptId+confidence stable across calls; digest=529704dbb2621c1e\u2026"
+        },
+        {
+          "name": "edgegate_stale_codebook_caveated",
+          "ok": true,
+          "detail": "verdict=caveated confidence=87"
+        },
+        {
+          "name": "edgegate_corruption_rejected",
+          "ok": true,
+          "detail": "verdict=rejected"
+        },
+        {
+          "name": "edgegate_injection_rejected",
+          "ok": true,
+          "detail": "verdict=rejected confidence=20"
+        },
+        {
+          "name": "edgegate_incoherence_caveated",
+          "ok": true,
+          "detail": "verdict=caveated"
+        },
+        {
+          "name": "edgegate_forged_codeword_rejected",
+          "ok": true,
+          "detail": "verdict=rejected"
+        },
+        {
+          "name": "edgegate_confidence_ordering",
+          "ok": true,
+          "detail": "clean=98 > stale=87 > injection=20"
+        },
+        {
+          "name": "edgegate_failclosed_nocrypto",
+          "ok": true,
+          "detail": "status=NoCrypto"
+        },
+        {
           "name": "fuzz_roundtrip_identity",
           "ok": true,
           "detail": "3000 deterministic cases; failures=0"
@@ -117,17 +162,17 @@
         {
           "name": "freestanding_strict_compile",
           "ok": true,
-          "detail": "core compiles with -ffreestanding -fno-exceptions -fno-rtti -Wall -Wextra -Werror -pedantic-errors"
+          "detail": "abcodec + abgate compile with -ffreestanding -fno-exceptions -fno-rtti -Wall -Wextra -Werror -pedantic-errors"
         },
         {
           "name": "no_heap_no_os_symbols",
           "ok": true,
-          "detail": "no undefined symbols outside the freestanding allowlist (memcpy memmove memset memcmp); object references: none"
+          "detail": "no undefined symbols outside the freestanding allowlist (memcpy memmove memset memcmp); objects reference: none"
         },
         {
           "name": "no_os_headers_in_core",
           "ok": true,
-          "detail": "only freestanding headers (allowlist: cstdint cstddef); core includes: <cstddef> <cstdint>"
+          "detail": "only freestanding headers (allowlist: cstdint cstddef); cores include: <cstddef> <cstdint>"
         }
       ]
     },

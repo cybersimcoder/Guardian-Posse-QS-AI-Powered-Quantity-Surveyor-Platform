@@ -37,21 +37,30 @@ for tool in "$CXX" nm grep python3; do
   fi
 done
 
-# 1) Freestanding strict-conformance compile of the core (portability boundary).
-if $CXX $FS_FLAGS -c src/abcodec.cpp -o build/abcodec.fs.o 2> build/fs_compile.log; then
-  FREESTANDING_OK=true
-  FREESTANDING_DETAIL="core compiles with -ffreestanding -fno-exceptions -fno-rtti -Wall -Wextra -Werror -pedantic-errors"
-else
+# 1) Freestanding strict-conformance compile of the portability boundary. BOTH
+#    OS-independent cores must compile under the strict flags: the reference codec
+#    (abcodec) AND the freestanding edge gate (abgate).
+FREESTANDING_OK=true
+if ! $CXX $FS_FLAGS -c src/abcodec.cpp -o build/abcodec.fs.o 2> build/fs_compile.log; then
   FREESTANDING_OK=false
+fi
+if ! $CXX $FS_FLAGS -c src/abgate.cpp -o build/abgate.fs.o 2>> build/fs_compile.log; then
+  FREESTANDING_OK=false
+fi
+if [ "$FREESTANDING_OK" = true ]; then
+  FREESTANDING_DETAIL="abcodec + abgate compile with -ffreestanding -fno-exceptions -fno-rtti -Wall -Wextra -Werror -pedantic-errors"
+else
   pass='false'
   FREESTANDING_DETAIL="freestanding compile FAILED (see build/fs_compile.log)"
 fi
 
-# 2) Undefined-symbol ALLOWLIST scan. Collect every undefined (U) symbol the core
-#    object references; subtract the freestanding allowlist; anything left fails.
+# 2) Undefined-symbol ALLOWLIST scan. Collect every undefined (U) symbol BOTH
+#    freestanding objects reference; subtract the freestanding allowlist; anything
+#    left fails. (abgate's crypto + math are injected vtables → indirect calls, so
+#    it references no external symbols at all.)
 NOHEAP_OK=false
 if [ "$FREESTANDING_OK" = true ]; then
-  UNDEF="$(nm -u -C build/abcodec.fs.o 2>/dev/null | sed -E 's/^[[:space:]]*U[[:space:]]+//' | sort -u)"
+  UNDEF="$(nm -u -C build/abcodec.fs.o build/abgate.fs.o 2>/dev/null | sed -E 's/^[[:space:]]*U[[:space:]]+//' | grep -vE '^[^[:space:]]+\.fs\.o:?$' | grep -v '^$' | sort -u)"
   DISALLOWED=""
   while IFS= read -r sym; do
     [ -z "$sym" ] && continue
@@ -64,7 +73,7 @@ if [ "$FREESTANDING_OK" = true ]; then
     NOHEAP_OK=true
     FOUND="$(echo "$UNDEF" | xargs 2>/dev/null || true)"
     [ -z "$FOUND" ] && FOUND="none"
-    NOHEAP_DETAIL="no undefined symbols outside the freestanding allowlist ($SYMBOL_ALLOWLIST); object references: $FOUND"
+    NOHEAP_DETAIL="no undefined symbols outside the freestanding allowlist ($SYMBOL_ALLOWLIST); objects reference: $FOUND"
   else
     pass='false'
     NOHEAP_DETAIL="forbidden undefined symbol(s) outside allowlist: $DISALLOWED"
@@ -74,10 +83,12 @@ else
   NOHEAP_DETAIL="skipped: freestanding object not built"
 fi
 
-# 3) Header ALLOWLIST scan. Every angle-bracket include in the core must be in the
-#    freestanding allowlist; any other (incl. <cstring>, <cstdlib>, <vector>, OS
-#    headers, …) fails.
-INCS="$(grep -hoE '#include[[:space:]]*<[^>]+>' src/abcodec.cpp include/abcodec/abcodec.hpp \
+# 3) Header ALLOWLIST scan. Every angle-bracket include in EITHER core must be in
+#    the freestanding allowlist; any other (incl. <cstring>, <cstdlib>, <vector>,
+#    <cmath>, OS headers, …) fails.
+INCS="$(grep -hoE '#include[[:space:]]*<[^>]+>' \
+  src/abcodec.cpp include/abcodec/abcodec.hpp \
+  src/abgate.cpp include/abgate/abgate.hpp \
   | sed -E 's/.*<([^>]+)>.*/\1/' | sort -u)"
 BAD_INC=""
 while IFS= read -r inc; do
@@ -90,7 +101,7 @@ BAD_INC="$(echo "$BAD_INC" | xargs 2>/dev/null || true)"
 FOUND_INC="$(echo "$INCS" | sed 's/^/</; s/$/>/' | xargs 2>/dev/null || true)"
 if [ -z "$BAD_INC" ]; then
   NOOS_OK=true
-  NOOS_DETAIL="only freestanding headers (allowlist: $INCLUDE_ALLOWLIST); core includes: $FOUND_INC"
+  NOOS_DETAIL="only freestanding headers (allowlist: $INCLUDE_ALLOWLIST); cores include: $FOUND_INC"
 else
   NOOS_OK=false
   pass='false'
@@ -103,7 +114,10 @@ HARNESS_BUILD_OK=true
 if ! $CXX $HOSTED_FLAGS -c src/abcodec.cpp -o build/abcodec.o 2> build/host_compile.log; then
   HARNESS_BUILD_OK=false; pass='false'
 fi
-if [ "$HARNESS_BUILD_OK" = true ] && ! $CXX $HOSTED_FLAGS harness/harness_main.cpp build/abcodec.o -o build/abharness 2>> build/host_compile.log; then
+if [ "$HARNESS_BUILD_OK" = true ] && ! $CXX $HOSTED_FLAGS -c src/abgate.cpp -o build/abgate.o 2>> build/host_compile.log; then
+  HARNESS_BUILD_OK=false; pass='false'
+fi
+if [ "$HARNESS_BUILD_OK" = true ] && ! $CXX $HOSTED_FLAGS harness/harness_main.cpp build/abcodec.o build/abgate.o -o build/abharness 2>> build/host_compile.log; then
   HARNESS_BUILD_OK=false; pass='false'
 fi
 

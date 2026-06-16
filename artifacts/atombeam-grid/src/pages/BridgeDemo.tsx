@@ -248,10 +248,10 @@ export default function BridgeDemo() {
           </div>
         </Article>
 
-        {/* Downloads: integration white paper + RTOS gate sketch */}
+        {/* Downloads: integration white paper + freestanding edge gate */}
         <Article
           n="4"
-          title="Integration white paper & RTOS gate sketch"
+          title="Integration white paper & freestanding edge gate"
           kicker="Engineering reference"
           seal={<Seal tone="built">Real files</Seal>}
         >
@@ -279,19 +279,24 @@ export default function BridgeDemo() {
                 and the RTOS validation ladder.
               </div>
             </a>
-            <div className="block border border-dashed border-border bg-background/40 p-4">
+            <div className="block border border-border bg-background/40 p-4">
               <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                Freestanding gate interface · sketch
+                Freestanding edge gate · implemented & wired
               </div>
               <div className="mt-1 font-mono font-bold text-foreground">
-                abgate.hpp
+                abgate.hpp + abgate.cpp
               </div>
               <div className="mt-1 text-xs text-muted-foreground">
                 In-repo at{" "}
-                <code>native/atombeam-codec-harness/include/abgate/abgate.hpp</code>.
-                An interface sketch (no implementation) that parses under the same
-                freestanding flags as the codec core — it pins the on-target API
-                shape, it does not run on any RTOS.
+                <code>native/atombeam-codec-harness/{"{include/abgate/abgate.hpp, src/abgate.cpp}"}</code>.
+                A real freestanding implementation — no heap, no exceptions, no OS
+                or libc dependency beyond the {"<cstdint>/<cstddef>"} allowlist; crypto
+                and math are caller-injected vtables. It compiles under the same
+                strict freestanding flags as the codec core and is wired into the
+                portability gate: the harness exercises it with clean / stale /
+                corrupted / forged / incoherent inputs and the gate verifies the
+                verdicts and confidence ordering on every run. It pins the on-target
+                API shape and logic; it still does not execute on any RTOS here.
               </div>
             </div>
           </div>

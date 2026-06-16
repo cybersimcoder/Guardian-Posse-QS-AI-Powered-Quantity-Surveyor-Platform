@@ -25,12 +25,27 @@ Home section, plus a published `machine-rtos-harness` readiness artifact.
 `<cstring>`, runtime helpers), so the "no heap/OS/libc dependency" claim would be an
 overclaim — fatal in a STRICT-HONESTY context (architect flagged this as blocking).
 **How to apply:** `run_gate.sh` collects ALL undefined symbols (`nm -u`) and ALL
-angle-bracket includes, then fails on anything outside a curated allowlist:
+angle-bracket includes across BOTH freestanding cores, then fails on anything outside
+a curated allowlist:
 - symbol allowlist = the C-standard freestanding-required `memcpy/memmove/memset/memcmp`
 - include allowlist = `cstdint cstddef`
-Report the ACTUAL found symbols/includes in the check detail (currently "none" /
-`<cstddef> <cstdint>`), not a generic "no forbidden X" sentence. Fail HARD (exit 2) if
-`nm`/`grep`/`python3`/compiler are missing — a skipped check must never read as pass.
+Report the ACTUAL found symbols/includes in the check detail, not a generic "no
+forbidden X" sentence. Fail HARD (exit 2) if `nm`/`grep`/`python3`/compiler are
+missing — a skipped check must never read as pass.
+
+## The gate now scans TWO freestanding cores
+The portability boundary is `abcodec.cpp` (reference codec) AND `abgate.cpp` (the real
+freestanding edge gate, behind `include/abgate/abgate.hpp`). Both must compile under the
+freestanding flags and pass the symbol/include allowlist scans; the harness links BOTH
+into `abharness`. `abgate` keeps zero external symbols because crypto AND math (`ln`/`exp`)
+are caller-injected vtables → indirect calls. The edge gate is exercised by
+`edgeGateTests()` folded into the existing `gCorrectness` bucket (clean→Verified,
+stale→Caveated, corruption/injection/forgery→Rejected, incoherence→Caveated, plus
+determinism + fail-closed-no-crypto + confidence-ordering). Folding into correctness
+keeps `rtosGateReport.ts`'s 3-gate JSON shape stable — no TS/assemble_report.py change.
+**Honesty:** abgate is REAL + host-verified by the gate, but still does NOT execute on
+an RTOS and on-target WCET is unproven; white-paper §3.1 and BridgeDemo §4 say exactly
+that — never let it drift to "runs on target".
 
 ## No report drift
 `make gate` copies `build/gate-report.json` → `artifacts/atombeam-grid/src/data/

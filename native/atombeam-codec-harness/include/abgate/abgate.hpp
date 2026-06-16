@@ -1,25 +1,39 @@
-// abgate.hpp — Freestanding VeriGate edge-gate interface SKETCH (RTOS side).
+// abgate.hpp — Freestanding VeriGate edge-gate interface (RTOS side).
 //
 // SCOPE / HONESTY (read this first):
-//   * This is an INTERFACE SKETCH, not an implementation. There are NO definitions
-//     here and nothing is wired into the build or the portability gate report. It
-//     exists to pin down the on-target API surface so the encoder/decoder, SDK, and
-//     embedded teams can agree on shapes before any RTOS port is attempted.
-//   * It claims NOTHING about running on, or being certified for, any RTOS. The
-//     repo's harness proves a portability BOUNDARY + codec correctness on the BUILD
-//     HOST only; this header inherits that boundary and nothing more.
+//   * This header IS implemented (see src/abgate.cpp) and IS wired into the repo's
+//     verification gate: src/abgate.cpp is compiled under the same freestanding
+//     strict-conformance flags as the codec core and its undefined-symbol / header
+//     allowlists are enforced by tools/run_gate.sh, and the hosted harness runs the
+//     gate on sample payloads and checks the resulting verdicts. That proves a
+//     portability BOUNDARY + verdict correctness on the BUILD HOST ONLY.
+//   * It claims NOTHING about running on, or being certified for, any RTOS. Passing
+//     the freestanding gate means the core has no hidden heap/OS/libc dependency on
+//     this host — it is a necessary precondition for an RTOS port, not the port and
+//     not a certification. No on-target execution, timing, or accreditation is
+//     implied.
 //   * The design mirrors abcodec.hpp's freestanding discipline: depends only on the
 //     freestanding headers <cstdint>/<cstddef>, declares no dynamic allocation, no
 //     locks, no files, no OS service, and no hidden statics on the hot path.
-//   * Crypto is INJECTED by the caller (see CryptoVtbl) so the gate core stays
-//     freestanding and the target supplies its own (FIPS / hardware / secure
-//     element) implementation. The HMAC here is conceptually the same non-FIPS
-//     software primitive used by the reference codec unless the target replaces it.
+//   * Crypto AND the two transcendental math primitives (ln/exp, used only by the
+//     VTS combiner) are INJECTED by the caller (see CryptoVtbl / MathVtbl) so the
+//     gate core links no libc/libm at the boundary and the target supplies its own
+//     (FIPS / hardware / secure-element) implementations. The reference HMAC/SHA are
+//     the same non-FIPS software primitives the reference codec uses unless replaced.
+//   * The freestanding core does NOT read a wall clock (no OS): it cannot measure
+//     its own latency. `latencyMicros`/`Timing` are left at 0 on target; real WCET
+//     must be measured by the integrator on the actual hardware.
 //
 // This header is the C++ analogue of the TypeScript edge verifier
 // (lib/verigate-edge): runChecks -> deriveVerdict -> computeVts -> stamped receipt.
 // Field names intentionally track @workspace/verigate-contract so the wire contract
-// stays the single source of truth across host and target.
+// stays the single source of truth across host and target. The check FAMILIES,
+// verdict rule, and VTS math mirror the TS reference; the digest/inputHash preimage
+// uses a native canonical form (self-consistent on target — it is NOT required to be
+// byte-identical to the host JSON canonicalizer, since cross-tier trust comes from
+// the core's independent re-derivation and the keyed CRTA, not from matching the
+// edge's non-keyed digest). The bundled check set is a REFERENCE battery, not
+// AtomBeam's proprietary production checks.
 
 #ifndef ABGATE_ABGATE_HPP
 #define ABGATE_ABGATE_HPP
@@ -43,6 +57,13 @@ inline constexpr std::size_t kMaxFamilyLen   = 24u;  // checkId prefix (the "fam
 inline constexpr std::size_t kDigestLen      = 32u;  // SHA-256
 inline constexpr std::size_t kTagLen         = 32u;  // HMAC-SHA256 / CRTA tag
 inline constexpr std::size_t kMaxCodewordLen = 64u;  // CRTA codeword block bytes
+inline constexpr std::size_t kMaxVersions    = 8u;   // accepted codebook versions / id
+inline constexpr std::size_t kMaxRules       = 8u;   // cross-field consistency rules
+inline constexpr std::size_t kCanonCap       = 4096u;// canonical preimage buffer cap
+
+// The wire-contract version this gate implements. Mirrors CONTRACT_VERSION in
+// @workspace/verigate-contract; bump in lockstep with the TS constant.
+inline constexpr const char* kContractVersion = "0.1.0";
 
 // ---- Enums (mirror the wire contract) ---------------------------------------
 
@@ -151,6 +172,62 @@ struct KeyResolver {
   void* ctx;                           // resolver-private (e.g. secure-element handle)
 };
 
+// ---- Math injection (keeps the gate core free of libm) ----------------------
+//
+// The VTS combiner is a weighted geometric mean in the log domain, so it needs
+// ln and exp. Rather than link libm (which would break the freestanding boundary
+// and the undefined-symbol allowlist), the caller injects them — symmetric with
+// CryptoVtbl. The host harness supplies std::log/std::exp; a target supplies its
+// own (libm, a CORDIC/poly approximation, or a hardware unit). Double precision
+// mirrors the TS reference (Math.log/Math.exp) so the confidence agrees.
+struct MathVtbl {
+  double (*ln)(double x) noexcept;     // natural log; domain x ∈ (0,1]
+  double (*exp)(double x) noexcept;    // e^x; argument is <= 0 here
+};
+
+// ---- Node acceptance config (the local registry; mirrors registry.ts) -------
+//
+// Provisioned to the decoder node out of band: which codebooks/versions it accepts
+// and the expected schema of each decoded stream. All fixed-capacity, no heap.
+enum class PredOp : std::uint8_t { Lt = 0, Lte = 1, Gt = 2, Gte = 3, Eq = 4, Ne = 5 };
+
+struct FieldSpec {
+  const char* name;            // not owned; NUL-terminated
+  FieldType   type;            // expected decoded type
+  bool        hasMin; double min;
+  bool        hasMax; double max;
+  Severity    rangeSeverity;   // severity when outside [min,max] (typically Hard)
+};
+
+// A relational predicate over one numeric decoded field (cross-field rules only).
+struct FieldPredicate {
+  const char* field;           // not owned
+  PredOp      op;
+  double      value;           // numeric comparison operand
+};
+
+// Cross-field consistency rule: fires (fails) when `ifP` holds but `thenP` does not.
+struct ConsistencyRule {
+  const char*    checkId;      // not owned; e.g. "consistency.supersonic-lowalt"
+  Severity       severity;
+  FieldPredicate ifP;
+  FieldPredicate thenP;
+};
+
+struct SchemaSpec {
+  const char* schemaId;        // not owned
+  const FieldSpec* fields;     std::size_t fieldCount;
+  const char* const* required; std::size_t requiredCount;  // required field names
+  bool        hasExpectedBytes; std::size_t expBytesMin; std::size_t expBytesMax;
+  const ConsistencyRule* rules; std::size_t ruleCount;
+};
+
+struct CodebookSpec {
+  const char* codebookId;            // not owned
+  const char* const* versions;       // accepted versions
+  std::size_t versionCount;          // <= kMaxVersions
+};
+
 // ---- VTS policy (mirrors VtsPolicy) -----------------------------------------
 //
 // The deterministic evidence combiner: confidence = round(100 * weighted geometric
@@ -179,7 +256,13 @@ struct Config {
   VtsPolicy   vts;
   std::uint32_t fastPathBudgetMicros;  // advisory WCET budget for this call
   CryptoVtbl  crypto;                  // required (hmacSha256 + sha256 non-null)
+  MathVtbl    math;                    // required (ln + exp non-null)
   KeyResolver keys;                    // required when payloads carry a CRTA
+  // Local registry the node was provisioned with (see registry.ts). Pointers are
+  // not owned and must outlive the call. Empty sets are allowed (the dependent
+  // checks then degrade to informational skips, exactly like the TS verifier).
+  const CodebookSpec* codebooks; std::size_t codebookCount;
+  const SchemaSpec*   schemas;   std::size_t schemaCount;
 };
 
 // ---- Receipt the gate emits (mirrors AttestationReceipt) ---------------------

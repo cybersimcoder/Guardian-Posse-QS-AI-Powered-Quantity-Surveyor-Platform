@@ -24,21 +24,26 @@ all: binaries
 $(BUILD):
 	mkdir -p $(BUILD)
 
-# Hosted core object + harness binary.
+# Hosted core objects + harness binary. The harness links BOTH cores: the codec
+# (abcodec) and the freestanding edge gate (abgate).
 $(BUILD)/abcodec.o: src/abcodec.cpp include/abcodec/abcodec.hpp | $(BUILD)
 	$(CXX) $(HOSTED_FLAGS) -c src/abcodec.cpp -o $@
 
-$(BUILD)/abharness: harness/harness_main.cpp $(BUILD)/abcodec.o | $(BUILD)
-	$(CXX) $(HOSTED_FLAGS) harness/harness_main.cpp $(BUILD)/abcodec.o -o $@
+$(BUILD)/abgate.o: src/abgate.cpp include/abgate/abgate.hpp | $(BUILD)
+	$(CXX) $(HOSTED_FLAGS) -c src/abgate.cpp -o $@
+
+$(BUILD)/abharness: harness/harness_main.cpp $(BUILD)/abcodec.o $(BUILD)/abgate.o | $(BUILD)
+	$(CXX) $(HOSTED_FLAGS) harness/harness_main.cpp $(BUILD)/abcodec.o $(BUILD)/abgate.o -o $@
 
 binaries: $(BUILD)/abharness
 
 harness: binaries
 	./$(BUILD)/abharness
 
-# Freestanding strict-conformance compile of the core only (portability gate).
+# Freestanding strict-conformance compile of BOTH cores (portability gate).
 core-freestanding: | $(BUILD)
 	$(CXX) $(FREESTANDING_FLAGS) -c src/abcodec.cpp -o $(BUILD)/abcodec.fs.o
+	$(CXX) $(FREESTANDING_FLAGS) -c src/abgate.cpp -o $(BUILD)/abgate.fs.o
 
 # Full gate: static portability checks + harness, assembled into one JSON report.
 gate: | $(BUILD)

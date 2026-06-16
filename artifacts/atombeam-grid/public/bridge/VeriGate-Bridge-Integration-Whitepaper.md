@@ -163,20 +163,36 @@ Check each box only when the item produces **real** data, not a stand-in.
 > real embedded port, not a config flip.
 
 ### 3.1 A freestanding edge gate
-- [ ] Reimplement the gate in C/C++ (or Rust `no_std`): **no heap on the hot path**,
+- [x] Reimplement the gate in C/C++ (or Rust `no_std`): **no heap on the hot path**,
       no OS/libc beyond freestanding (`memcpy/memset/memmove/memcmp`), typically no
       exceptions/RTTI. Reuse the harness's **allowlist** symbol/include scan as the
       boundary check (allowlist, never blacklist — a blacklist can pass while missing
-      a real dependency).
-- [ ] Replace dynamic schemas: `data` becomes a **fixed-size typed struct** over a
-      fixed wire format. Zod/JSON validation is host-only.
-- [ ] Make execution **bounded and deterministic**: same input → same output; the
+      a real dependency). **Done in-repo:** `abgate.cpp` implements the seven checks,
+      verdict derivation, the VTS combiner, and the native canonical input-hash /
+      digest with **zero** undefined symbols outside the `memcpy/memmove/memset/memcmp`
+      allowlist and includes only `<cstdint>/<cstddef>`. It compiles under the same
+      strict freestanding flags as the codec core and is wired into the portability
+      gate, which exercises clean / stale / corrupted / forged / incoherent inputs
+      and verifies the verdicts and confidence ordering on every run.
+- [x] Replace dynamic schemas: `data` becomes a **fixed-size typed struct** over a
+      fixed wire format. Zod/JSON validation is host-only. **Done in-repo:** the
+      freestanding config uses fixed-capacity codebook/schema/rule tables and a
+      bounded canonical buffer; no dynamic allocation.
+- [x] Make execution **bounded and deterministic**: same input → same output; the
       VTS combiner (weighted geometric mean in the log domain) needs fixed-point or
-      carefully bounded float; every check is O(bounded).
+      carefully bounded float; every check is O(bounded). **Done in-repo:** `ln`/`exp`
+      are caller-injected through a math vtable, the combiner clamps to
+      `[epsHard, 1]`, and the gate's determinism check confirms a stable
+      digest / receiptId / confidence across repeated calls.
 - [ ] Establish a measured **WCET that fits the budget on the target hardware** —
-      not the host's `withinBudget` flag.
+      not the host's `withinBudget` flag. **Still required:** the in-repo proof is
+      build-host only; on-target timing is unproven.
 
-See the companion interface sketch: `native/atombeam-codec-harness/include/abgate/abgate.hpp`.
+The freestanding gate is real and gate-verified on the build host:
+`native/atombeam-codec-harness/include/abgate/abgate.hpp` (interface) +
+`native/atombeam-codec-harness/src/abgate.cpp` (implementation). This is **not**
+execution on an RTOS — it pins the on-target API shape and logic, host-verified;
+3.2–3.5 below are still required for an actual target.
 
 ### 3.2 Crypto on-target
 - [ ] Provide HMAC-SHA256 (CRTA) and, for future signing, Ed25519, via a vetted

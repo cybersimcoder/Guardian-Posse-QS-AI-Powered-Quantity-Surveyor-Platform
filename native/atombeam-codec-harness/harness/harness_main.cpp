@@ -4,14 +4,19 @@
 // the test harness, not the portability boundary. It exercises the freestanding
 // core (abcodec) and emits a machine-readable JSON result describing two gates:
 //   * correctness  — primitive known-answer tests, round-trip identity, tamper
-//                    detection, and error-path coverage.
+//                    detection, error-path coverage, AND edge-gate verdict tests
+//                    that run the freestanding abgate core (host-injected crypto +
+//                    math) on representative payloads and check the verdicts.
 //   * portability  — RUNTIME portability properties of the core: determinism and
 //                    output-bound conformance. (Static portability properties —
-//                    freestanding compile, no-heap/no-OS symbols — are checked by
-//                    tools/run_gate.sh and merged into the final gate report.)
+//                    freestanding compile, no-heap/no-OS symbols, for BOTH abcodec
+//                    and abgate — are checked by tools/run_gate.sh and merged into
+//                    the final gate report.)
 
 #include "abcodec/abcodec.hpp"
+#include "abgate/abgate.hpp"
 
+#include <cmath>
 #include <cstdint>
 #include <cstddef>
 #include <fstream>
@@ -302,6 +307,310 @@ void tamperAndErrors() {
   }
 }
 
+// ---- Correctness: edge-gate verdict tests (runs the freestanding abgate) ----
+//
+// We drive the SAME freestanding abgate core that run_gate.sh compiles under the
+// strict boundary, supplying its injected crypto (the codec's SHA-256/HMAC) and
+// math (host libm) vtables. Each scenario checks that the verdict rule + VTS behave
+// as the TS edge verifier specifies. Honest scope: build-host execution only.
+
+// Host-injected vtable thunks (noexcept to match the abgate vtable signatures).
+void hostSha256(const uint8_t* d, size_t n, uint8_t out[32]) noexcept {
+  abcodec::sha256(d, n, out);
+}
+bool hostHmac(const uint8_t* k, size_t kl, const uint8_t* m, size_t ml,
+              uint8_t out[32]) noexcept {
+  abcodec::hmacSha256(k, kl, m, ml, out);
+  return true;
+}
+double hostLn(double x) noexcept { return std::log(x); }
+double hostExp(double x) noexcept { return std::exp(x); }
+
+// CRTA preimage — MUST mirror abgate.cpp's checkCodewordRoundtrip layout:
+//   codebookId 0x1F codebookVersion 0x1F bits 0x1F sequence(8 LE).
+// If the two ever drift, the valid-CRTA scenario below fails loudly (a guard).
+void crtaPreimage(std::vector<uint8_t>& m, const char* cbId, const char* cbVer,
+                  const uint8_t* bits, size_t bitsLen, uint64_t seq) {
+  auto app = [&](const char* s) {
+    for (const char* p = s; *p; ++p) m.push_back(static_cast<uint8_t>(*p));
+  };
+  app(cbId); m.push_back(0x1F);
+  app(cbVer); m.push_back(0x1F);
+  for (size_t i = 0; i < bitsLen; ++i) m.push_back(bits[i]);
+  m.push_back(0x1F);
+  for (int i = 0; i < 8; ++i) m.push_back(static_cast<uint8_t>((seq >> (i * 8)) & 0xFF));
+}
+
+bool hostResolve(void* ctx, const char* keyId, const uint8_t** keyOut,
+                 size_t* keyLenOut) noexcept {
+  (void)ctx;
+  // Single demonstration per-link key. Unknown ids fail to resolve (→ soft skip).
+  bool match = keyId && keyId[0] == 'l';  // "link-key-1"
+  for (const char* a = "link-key-1", *b = keyId ? keyId : ""; match; ++a, ++b) {
+    if (*a != *b) { match = false; break; }
+    if (*a == '\0') break;
+  }
+  if (!match) return false;
+  *keyOut = kDemoKey;
+  *keyLenOut = sizeof kDemoKey;
+  return true;
+}
+
+abgate::FieldView ffNum(const char* k, double v) {
+  abgate::FieldView f{};
+  f.key = k;
+  f.type = abgate::FieldType::F64;
+  f.f64 = v;
+  return f;
+}
+abgate::FieldView ffBytes(const char* k, const uint8_t* d, size_t n) {
+  abgate::FieldView f{};
+  f.key = k;
+  f.type = abgate::FieldType::Bytes;
+  f.data = d;
+  f.len = n;
+  return f;
+}
+
+const char* verdictName(abgate::Verdict v) {
+  switch (v) {
+    case abgate::Verdict::Verified: return "verified";
+    case abgate::Verdict::Caveated: return "caveated";
+    case abgate::Verdict::Rejected: return "rejected";
+  }
+  return "?";
+}
+
+void edgeGateTests() {
+  using abgate::FieldType;
+  using abgate::PredOp;
+  using abgate::Severity;
+
+  // --- Node acceptance config (the local registry; mirrors registry.ts) ---
+  static const abgate::FieldSpec kFields[] = {
+      {"altM", FieldType::F64, true, 0.0, true, 20000.0, Severity::Hard},
+      {"speedMps", FieldType::F64, true, 0.0, true, 1200.0, Severity::Hard},
+      {"batteryPct", FieldType::F64, true, 0.0, true, 100.0, Severity::Soft},
+      {"checksum", FieldType::Bytes, false, 0.0, false, 0.0, Severity::Hard},
+  };
+  static const char* const kRequired[] = {"altM", "speedMps"};
+  static const abgate::ConsistencyRule kRules[] = {
+      {"consistency.supersonic-lowalt", Severity::Soft,
+       {"speedMps", PredOp::Gt, 600.0}, {"altM", PredOp::Gte, 1000.0}},
+  };
+  static const abgate::SchemaSpec kSchemas[] = {
+      {"track", kFields, 4, kRequired, 2, true, 16, 64, kRules, 1},
+  };
+  static const char* const kVersions[] = {"1.0.0"};
+  static const abgate::CodebookSpec kCb[] = {{"cb-link16", kVersions, 1}};
+
+  abgate::Config cfg{};
+  cfg.vts.epsHard = 1e-4f;
+  cfg.vts.epsSoft = 0.5f;
+  cfg.vts.rhoFloor = 0.85f;
+  cfg.vts.defaultWeight = 1.0f;
+  const struct { const char* fam; float w; } kFW[] = {
+      {"codebook", 2.5f}, {"schema", 2.5f}, {"range", 2.5f}, {"corruption", 2.5f},
+      {"codeword", 2.5f}, {"drift", 0.8f}, {"consistency", 1.5f}};
+  cfg.vts.weightCount = sizeof kFW / sizeof kFW[0];
+  for (size_t i = 0; i < cfg.vts.weightCount; ++i) {
+    size_t j = 0;
+    for (; kFW[i].fam[j] && j + 1 < abgate::kMaxFamilyLen; ++j)
+      cfg.vts.weights[i].family[j] = kFW[i].fam[j];
+    cfg.vts.weights[i].family[j] = '\0';
+    cfg.vts.weights[i].weight = kFW[i].w;
+  }
+  cfg.fastPathBudgetMicros = 1000;
+  cfg.crypto.hmacSha256 = hostHmac;
+  cfg.crypto.sha256 = hostSha256;
+  cfg.crypto.ed25519Sign = nullptr;
+  cfg.math.ln = hostLn;
+  cfg.math.exp = hostExp;
+  cfg.keys.resolve = hostResolve;
+  cfg.keys.ctx = nullptr;
+  cfg.codebooks = kCb;
+  cfg.codebookCount = 1;
+  cfg.schemas = kSchemas;
+  cfg.schemaCount = 1;
+
+  auto base = [](abgate::PayloadView& in) {
+    in.payloadId = "pl-0001";
+    in.codebookId = "cb-link16";
+    in.codebookVersion = "1.0.0";
+    in.sourceNode = "node-7";
+    in.schemaId = "track";
+    in.decodedAtUnixMicros = 1700000000000000ULL;
+    in.decodedBytes = 32;
+    in.codeword = nullptr;
+  };
+
+  struct Outcome {
+    abgate::Status st;
+    abgate::Verdict v;
+    int conf;
+    std::string digest;
+    std::string rid;
+  };
+  auto run = [&](const abgate::PayloadView& in) -> Outcome {
+    abgate::Receipt r{};
+    abgate::Timing t{};
+    const abgate::Status st = abgate::verify(in, cfg, r, t);
+    return {st, r.verdict, static_cast<int>(r.confidence), toHex(r.digest, 32),
+            std::string(r.receiptId)};
+  };
+
+  int confClean = 0, confDrift = 0, confInjection = 0;
+
+  // 1) Clean payload WITH a valid CRTA → Verified.
+  {
+    const uint8_t bits[] = {0xDE, 0xAD, 0xBE, 0xEF};
+    std::vector<uint8_t> pre;
+    crtaPreimage(pre, "cb-link16", "1.0.0", bits, sizeof bits, 42);
+    uint8_t tag[32];
+    abcodec::hmacSha256(kDemoKey, sizeof kDemoKey, pre.data(), pre.size(), tag);
+    abgate::CodewordView cw{};
+    cw.keyId = "link-key-1";
+    cw.bits = bits;
+    cw.bitsLen = sizeof bits;
+    cw.sequence = 42;
+    for (int i = 0; i < 32; ++i) cw.tag[i] = tag[i];
+
+    abgate::FieldView fs[] = {ffNum("altM", 10000.0), ffNum("speedMps", 250.0),
+                              ffNum("batteryPct", 80.0)};
+    abgate::PayloadView in{};
+    base(in);
+    in.fields = fs;
+    in.fieldCount = 3;
+    in.codeword = &cw;
+    const Outcome o = run(in);
+    confClean = o.conf;
+    add(gCorrectness, "edgegate_clean_verified",
+        o.st == abgate::Status::Ok && o.v == abgate::Verdict::Verified,
+        std::string("status=") + abgate::statusName(o.st) + " verdict=" +
+            verdictName(o.v) + " confidence=" + std::to_string(o.conf));
+
+    const Outcome o2 = run(in);  // determinism: identical receipt (modulo timing)
+    add(gCorrectness, "edgegate_determinism",
+        o2.digest == o.digest && o2.rid == o.rid && o2.conf == o.conf,
+        std::string("digest+receiptId+confidence stable across calls; digest=") +
+            o.digest.substr(0, 16) + "…");
+  }
+
+  // 2) Stale codebook version (not in accept-set) → soft → Caveated.
+  {
+    abgate::FieldView fs[] = {ffNum("altM", 10000.0), ffNum("speedMps", 250.0),
+                              ffNum("batteryPct", 80.0)};
+    abgate::PayloadView in{};
+    base(in);
+    in.codebookVersion = "9.9.9";
+    in.fields = fs;
+    in.fieldCount = 3;
+    const Outcome o = run(in);
+    confDrift = o.conf;
+    add(gCorrectness, "edgegate_stale_codebook_caveated",
+        o.v == abgate::Verdict::Caveated,
+        std::string("verdict=") + verdictName(o.v) + " confidence=" +
+            std::to_string(o.conf));
+  }
+
+  // 3) Silent corruption: a present-but-wrong self-checksum → hard → Rejected.
+  {
+    uint8_t badsum[64];
+    for (int i = 0; i < 64; ++i) badsum[i] = static_cast<uint8_t>('a');
+    abgate::FieldView fs[] = {ffNum("altM", 10000.0), ffNum("speedMps", 250.0),
+                              ffBytes("checksum", badsum, 64)};
+    abgate::PayloadView in{};
+    base(in);
+    in.fields = fs;
+    in.fieldCount = 3;
+    const Outcome o = run(in);
+    add(gCorrectness, "edgegate_corruption_rejected",
+        o.v == abgate::Verdict::Rejected,
+        std::string("verdict=") + verdictName(o.v));
+  }
+
+  // 4) Codeword injection: physically impossible value out of range → Rejected.
+  {
+    abgate::FieldView fs[] = {ffNum("altM", 500.0), ffNum("speedMps", 5000.0)};
+    abgate::PayloadView in{};
+    base(in);
+    in.fields = fs;
+    in.fieldCount = 2;
+    const Outcome o = run(in);
+    confInjection = o.conf;
+    add(gCorrectness, "edgegate_injection_rejected",
+        o.v == abgate::Verdict::Rejected,
+        std::string("verdict=") + verdictName(o.v) + " confidence=" +
+            std::to_string(o.conf));
+  }
+
+  // 5) Cross-field incoherence: supersonic at low altitude → soft → Caveated.
+  {
+    abgate::FieldView fs[] = {ffNum("altM", 200.0), ffNum("speedMps", 700.0),
+                              ffNum("batteryPct", 90.0)};
+    abgate::PayloadView in{};
+    base(in);
+    in.fields = fs;
+    in.fieldCount = 3;
+    const Outcome o = run(in);
+    add(gCorrectness, "edgegate_incoherence_caveated",
+        o.v == abgate::Verdict::Caveated,
+        std::string("verdict=") + verdictName(o.v));
+  }
+
+  // 6) Forged codeword: CRTA tag does not recompute → hard → Rejected.
+  {
+    const uint8_t bits[] = {0xDE, 0xAD, 0xBE, 0xEF};
+    std::vector<uint8_t> pre;
+    crtaPreimage(pre, "cb-link16", "1.0.0", bits, sizeof bits, 42);
+    uint8_t tag[32];
+    abcodec::hmacSha256(kDemoKey, sizeof kDemoKey, pre.data(), pre.size(), tag);
+    tag[0] ^= 0x01;  // single-bit forgery
+    abgate::CodewordView cw{};
+    cw.keyId = "link-key-1";
+    cw.bits = bits;
+    cw.bitsLen = sizeof bits;
+    cw.sequence = 42;
+    for (int i = 0; i < 32; ++i) cw.tag[i] = tag[i];
+
+    abgate::FieldView fs[] = {ffNum("altM", 10000.0), ffNum("speedMps", 250.0)};
+    abgate::PayloadView in{};
+    base(in);
+    in.fields = fs;
+    in.fieldCount = 2;
+    in.codeword = &cw;
+    const Outcome o = run(in);
+    add(gCorrectness, "edgegate_forged_codeword_rejected",
+        o.v == abgate::Verdict::Rejected,
+        std::string("verdict=") + verdictName(o.v));
+  }
+
+  // 7) VTS ordering: clean > caveated(soft) > rejected(hard). Severity gating
+  //    falls out of the weighted-geometric-mean math, it is not a post-hoc clamp.
+  add(gCorrectness, "edgegate_confidence_ordering",
+      confClean > confDrift && confDrift > confInjection,
+      "clean=" + std::to_string(confClean) + " > stale=" +
+          std::to_string(confDrift) + " > injection=" +
+          std::to_string(confInjection));
+
+  // 8) Fail-closed: missing injected crypto → NoCrypto, receipt untouched.
+  {
+    abgate::FieldView fs[] = {ffNum("altM", 10000.0), ffNum("speedMps", 250.0)};
+    abgate::PayloadView in{};
+    base(in);
+    in.fields = fs;
+    in.fieldCount = 2;
+    abgate::Config bad = cfg;
+    bad.crypto.sha256 = nullptr;
+    abgate::Receipt r{};
+    abgate::Timing t{};
+    const abgate::Status st = abgate::verify(in, bad, r, t);
+    add(gCorrectness, "edgegate_failclosed_nocrypto",
+        st == abgate::Status::NoCrypto,
+        std::string("status=") + abgate::statusName(st));
+  }
+}
+
 // ---- Correctness + portability: deterministic fuzz -------------------------
 
 void fuzzCorpus(std::vector<std::vector<uint8_t>>& corpus) {
@@ -430,6 +739,7 @@ int main() {
   katPrimitives();
   roundTrips();
   tamperAndErrors();
+  edgeGateTests();
 
   std::vector<std::vector<uint8_t>> corpus;
   fuzzCorpus(corpus);
