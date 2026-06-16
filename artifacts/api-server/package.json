@@ -62,8 +62,8 @@
     "@types/mailparser": "^3.4.6",
     "@types/node": "catalog:",
     "@types/ws": "^8.18.1",
-    "esbuild": "^0.27.3",
+    "esbuild": "^0.28.1",
     "tsx": "catalog:",
-    "vitest": "^2.1.9"
+    "vitest": "^3.2.6"
   }
 }

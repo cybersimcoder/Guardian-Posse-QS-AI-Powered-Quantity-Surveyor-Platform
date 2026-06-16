@@ -3,24 +3,6 @@
   "threshold": "high",
   "waivers": [
     {
-      "id": "GHSA-5xrq-8626-4rwp",
-      "package": "vitest",
-      "severity": "critical",
-      "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
-      "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
-    },
-    {
-      "id": "GHSA-2v35-w6hq-6mfw",
-      "package": "@xmldom/xmldom",
-      "severity": "high",
-      "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
-      "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
-    },
-    {
       "id": "GHSA-34x7-hfp2-rc4v",
       "package": "tar",
       "severity": "high",
@@ -57,15 +39,6 @@
       "expires": "2026-09-14"
     },
     {
-      "id": "GHSA-5wm8-gmm8-39j9",
-      "package": "fast-xml-builder",
-      "severity": "high",
-      "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
-      "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
-    },
-    {
       "id": "GHSA-8337-3p73-46f4",
       "package": "electron",
       "severity": "high",
@@ -93,15 +66,6 @@
       "expires": "2026-09-14"
     },
     {
-      "id": "GHSA-96hv-2xvq-fx4p",
-      "package": "ws",
-      "severity": "high",
-      "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
-      "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
-    },
-    {
       "id": "GHSA-9ppj-qmqm-q256",
       "package": "tar",
       "severity": "high",
@@ -120,71 +84,8 @@
       "expires": "2026-09-14"
     },
     {
-      "id": "GHSA-f6ww-3ggp-fr8h",
-      "package": "@xmldom/xmldom",
-      "severity": "high",
-      "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
-      "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
-    },
-    {
-      "id": "GHSA-fx2h-pf6j-xcff",
-      "package": "vite",
-      "severity": "high",
-      "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
-      "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
-    },
-    {
-      "id": "GHSA-gv7w-rqvm-qjhr",
-      "package": "esbuild",
-      "severity": "high",
-      "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
-      "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
-    },
-    {
-      "id": "GHSA-hmw2-7cc7-3qxx",
-      "package": "form-data",
-      "severity": "high",
-      "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
-      "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
-    },
-    {
-      "id": "GHSA-j759-j44w-7fr8",
-      "package": "@xmldom/xmldom",
-      "severity": "high",
-      "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
-      "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
-    },
-    {
       "id": "GHSA-jjp3-mq3x-295m",
       "package": "electron",
-      "severity": "high",
-      "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
-      "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
-    },
-    {
-      "id": "GHSA-ph9p-34f9-6g65",
-      "package": "tmp",
-      "severity": "high",
-      "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
-      "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
-    },
-    {
-      "id": "GHSA-q3j6-qgpj-74h6",
-      "package": "fast-uri",
       "severity": "high",
       "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
       "addedAt": "2026-06-16",
@@ -201,35 +102,8 @@
       "expires": "2026-09-14"
     },
     {
-      "id": "GHSA-qjx8-664m-686j",
-      "package": "js-cookie",
-      "severity": "high",
-      "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
-      "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
-    },
-    {
       "id": "GHSA-r6q2-hw4h-h46w",
       "package": "tar",
-      "severity": "high",
-      "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
-      "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
-    },
-    {
-      "id": "GHSA-v39h-62p7-jpjc",
-      "package": "fast-uri",
-      "severity": "high",
-      "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
-      "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
-    },
-    {
-      "id": "GHSA-x6wf-f3px-wcqx",
-      "package": "@xmldom/xmldom",
       "severity": "high",
       "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
       "addedAt": "2026-06-16",

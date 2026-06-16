@@ -100,11 +100,11 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
-    "@vitest/ui": "^2.1.9",
+    "@vitest/ui": "^3.2.6",
     "fake-indexeddb": "^6.2.5",
     "jsdom": "^25.0.1",
     "tailwindcss": "catalog:",
     "vite": "catalog:",
-    "vitest": "^2.1.9"
+    "vitest": "^3.2.6"
   }
 }
