@@ -599,7 +599,7 @@ const travis: TeamMember = {
           name: "Program / Project Management",
           level: 4,
           evidence:
-            "Led 16 projects end-to-end (PMBOK); holds an IT Project Management certification and a Certified Professional Manager credential.",
+            "Led 16 projects end-to-end (PMBOK); résumé lists an IT Project Management certification and a Certified Professional Manager credential.",
         },
         {
           name: "Budget & Resource Management",
@@ -810,7 +810,7 @@ const chris: TeamMember = {
   yearsExperience: 17,
   yearsMilitary: 9,
   summary:
-    "Senior IT Analyst with the U.S. Department of Veterans Affairs (Office of Information & Technology), where he has worked in healthcare IT since 2008 — currently a Senior IT Analyst on the Health Infrastructure and Systems Management team (GS-2210-13), supporting roughly 30 sites across VISN 12, 15, 16, 17, and 23. As a VistA System Administrator he was responsible for the availability and protection of medical-center VistA databases across roughly ten VAMC sites in VISN 16/17, safeguarding patient data from unauthorized access, alteration, or loss. Co-Owner/CTO of CPWE AI / Guardian Posse, where he leads software development and business operations; his stated current focus is local/offline LLM integration. ITIL v3-certified with a Master of Management, and a U.S. Air Force veteran (C-130 Crew Chief).",
+    "Senior IT Analyst with the U.S. Department of Veterans Affairs (Office of Information & Technology), where he has worked in healthcare IT since 2008 — currently a Senior IT Analyst on the Health Infrastructure and Systems Management team (GS-2210-13), supporting roughly 30 sites across VISN 12, 15, 16, 17, and 23. As a VistA System Administrator he was responsible for the availability and protection of medical-center VistA databases across roughly ten VAMC sites in VISN 16/17, safeguarding patient data from unauthorized access, alteration, or loss. Co-Owner/CTO of CPWE AI / Guardian Posse, where he leads software development and business operations; his stated current focus is local/offline LLM integration. His résumé lists ITIL v3 (Foundations + Intermediate) and a Master of Management, and he is a U.S. Air Force veteran (C-130 Crew Chief).",
   highlights: [
     { metric: "17+", detail: "years in VA healthcare IT (Office of Information & Technology)" },
     { metric: "30 sites", detail: "Senior IT Analyst supporting VISN 12, 15, 16, 17, and 23" },
@@ -899,7 +899,7 @@ const chris: TeamMember = {
           name: "ITIL Service Management",
           level: 4,
           evidence:
-            "ITIL v3 certified — Foundations plus Intermediate Life Cycle in Service Strategy and Service Transition (2011).",
+            "Résumé lists ITIL v3 — Foundations plus Intermediate Life Cycle in Service Strategy and Service Transition (2011).",
         },
         {
           name: "IT Policy & Documentation",
@@ -1089,7 +1089,7 @@ const james: TeamMember = {
           name: "Security Hardening",
           level: 3,
           evidence:
-            "Security+ certified; hardens applications and systems against common threats.",
+            "Résumé lists Security+; hardens applications and systems against common threats.",
         },
         {
           name: "Audit & Documentation",
@@ -1107,13 +1107,13 @@ const james: TeamMember = {
           name: "Linux Administration",
           level: 4,
           evidence:
-            "Linux+ and SuSE Certified Linux Administrator; runs Linux servers day to day.",
+            "Résumé lists Linux+ and SuSE Certified Linux Administrator; runs Linux servers day to day.",
         },
         {
           name: "Windows Server Administration",
           level: 3,
           evidence:
-            "MCSA certified; administers Windows Server environments.",
+            "Résumé lists MCSA; administers Windows Server environments.",
         },
         {
           name: "Server & Infrastructure Operations",
@@ -1125,7 +1125,7 @@ const james: TeamMember = {
           name: "Networking",
           level: 3,
           evidence:
-            "Network+ certified; configures and troubleshoots networked systems.",
+            "Résumé lists Network+; configures and troubleshoots networked systems.",
         },
       ],
     },
