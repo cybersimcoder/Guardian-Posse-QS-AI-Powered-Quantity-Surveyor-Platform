@@ -1,246 +1,261 @@
-# VeriGate Bridge — Live-Data Integration & RTOS Port
+# VeriGate Bridge — How We Take It Live, and What an On-Device Port Needs
 
 **Document:** VG-BRIDGE-WP · rev. A
-**Status:** Engineering white paper + integration checklist
-**Audience:** encoder/decoder engineers, SDK engineers, core/ops, embedded/RTOS engineers
+**What this is:** An engineering guide plus a step-by-step checklist.
+**Who it's for:** The encoder and decoder teams, the SDK team, the core/ops team, and the embedded/RTOS team.
 
-> **Honesty note (read first).** This document describes how to take the VeriGate
-> attestation chain from its current state — a real, runnable command-line demo on
-> *synthetic* data — to a *live* deployment, and what an RTOS port would require. It
-> separates **what exists today** from **what must be built**. Nothing here claims a
-> capability that is not in the repository. The on-page `/bridge` visualization is a
-> *proposed design* and is not implemented; this paper is the spec behind it.
+> **Read this first (the honesty note).** This guide shows how to take VeriGate from
+> what it is today — a real demo you can run from the command line, but only on
+> *made-up* data — to a real, live system. It also explains what it would take to run
+> it on a small device. We keep two lists separate the whole way: **what works today**
+> and **what still has to be built**. Nothing here claims more than what is in the
+> code. The `/bridge` web page is a *picture of a plan*. It is **not built**. This
+> guide is the plan behind that picture.
 
 ---
 
-## 0. Plain-language explainer (start here if the rest looks dense)
+## 0. The simple version (start here)
 
-VeriGate answers one question: **"can I trust this decoded message?"** It does that
-in four hops. Picture a letter arriving at a guard post:
+VeriGate answers one question: **"Can I trust this message after it was decoded?"**
 
-1. **EDGE — the guard at the door.** A message comes off the decoder. A small,
-   fast, deterministic checker (the "gate") runs a fixed list of sanity checks on
-   it — is the format right, is the value physically possible, does it agree with
-   itself — and stamps a **receipt** describing what it saw. This runs in
-   microseconds and never phones home.
+Think of a letter arriving at a guard post. The message goes through four steps.
 
-2. **UPLINK — filing the receipt.** The receipt is sent to a central **ledger** so
-   there's a record. Only suspicious or sampled messages also send the full payload
-   along for a second look.
+1. **EDGE — the guard at the door.** A message comes out of the decoder. A small,
+   fast checker (we call it the "gate") runs a short list of sanity tests on it. Is
+   the format right? Is the value even possible? Does the message agree with itself?
+   The gate then writes a short **receipt** that says what it saw. This takes only
+   millionths of a second, and it never calls home.
 
-3. **CORE — the independent auditor.** The central tier does **not** trust the
-   receipt. It takes the *original payload* and **re-derives the verdict from
-   scratch**. If its answer matches the edge's, you have two independent witnesses.
-   This re-derivation — not the receipt's checksum — is the real integrity
-   guarantee.
+2. **UPLINK — filing the receipt.** The receipt is sent to a central **logbook** so
+   there is a record. Only messages that look odd (or a few picked at random) also
+   send the full message along for a closer look.
 
-4. **BRIDGE — telling a partner system.** Optionally, the result is relayed to an
-   external partner platform (Guardian Posse). This stays **switched off** until
-   it's both keyed locally *and* the remote side agrees to accept it.
+3. **CORE — the second checker.** The central system does **not** just trust the
+   receipt. It takes the *original message* and **does the whole check again from
+   scratch.** If its answer matches the gate's answer, you now have two checkers that
+   agree. This redo — not the receipt's stamp — is what really proves the message is
+   sound.
 
-**The single most important honesty point:** the receipt carries a `digest` — a
-plain SHA-256 checksum. A checksum proves the receipt **wasn't accidentally
-corrupted in transit**. It does **not** prove **who wrote it**, because anyone can
-compute the same checksum. Detecting tampering and proving authorship are different
-problems. Today VeriGate solves the first with the digest and the second with
-*re-derivation at the core*. Cryptographic authorship (signing each receipt) is
-listed below as future work.
+4. **BRIDGE — telling a partner system.** If you want, the result can also be sent to
+   an outside partner system (Guardian Posse). This stays **turned off** until two
+   things are true: it is set up with a key here, *and* the partner agrees to accept
+   it.
 
-**What's real vs. pretend right now:**
+**The most important honesty point.** The receipt carries a `digest`. A digest is a
+plain checksum — a short code worked out from the receipt. A checksum can tell you the
+receipt **was not damaged by accident on the way over.** It **cannot** tell you **who
+wrote it,** because anyone can work out the same code. "Was this changed by accident?"
+and "Who really wrote this?" are two different questions. Today VeriGate answers the
+first one with the digest, and it answers the second one by **redoing the check at the
+core.** Signing each receipt with a private key (true proof of the writer) is listed
+later as future work.
+
+**What is real, and what is pretend, right now:**
 
 | Thing | Today |
 |---|---|
-| The edge gate, the checks, the scoring math | **Real** — runs in `pnpm demo:verigate` |
-| The core re-derivation + ledger API | **Real** — server endpoints exist |
-| The *messages* being checked | **Synthetic** — hand-made test tracks (`makeTrack`) |
-| The codeword authentication keys | **Demo key**, co-located, non-FIPS |
-| Per-receipt cryptographic signature | **Not built** — re-derivation stands in for it |
-| The `/bridge` web visualization | **Not built** — proposed design only |
-| The external Guardian Posse relay | **Dormant** — remote returns HTTP 403 |
-| Anything running on an actual RTOS | **Not built** — host-only today |
+| The gate, the checks, and the scoring math | **Real** — runs with `pnpm demo:verigate` |
+| The core redo + the logbook (the API) | **Real** — the server endpoints exist |
+| The *messages* being checked | **Pretend** — hand-made test data (`makeTrack`) |
+| The keys used to check codewords | **A demo key**, kept next to the code, not FIPS-approved |
+| A real signature on each receipt | **Not built** — the core redo stands in for it |
+| The `/bridge` web page | **Not built** — it is a plan only |
+| The outside Guardian Posse link | **Off** — the far side returns "no" (HTTP 403) |
+| Anything running on a real device (RTOS) | **Not built** — it only runs on a normal computer today |
 
-"Going live" means three different teams each replace one *pretend* with one *real*
-thing. The rest of this paper is the precise list.
+"Going live" means each team swaps one *pretend* thing for one *real* thing. The rest
+of this guide is the exact list.
 
 ---
 
-## 1. The data contract (the shapes everyone must agree on)
+## 1. The shared shapes (what every team must agree on)
 
-All tiers share one set of wire schemas (`@workspace/verigate-contract`). Neither
-tier imports the other; both import these. The three that matter for live data:
+All three tiers use one shared set of message shapes (`@workspace/verigate-contract`).
+The edge and the core do not import each other. They both import these shapes. Here are
+the three that matter most for live data.
 
 ### 1.1 `PayloadEnvelope` — a decoded message handed to the gate
 ```
-payloadId     string   stable id of this decoded message
+payloadId     a stable name for this decoded message
 codebook      { id, version, sourceNode }   which codebook the decoder used
-schemaId      string   protocol/schema of `data` (e.g. "link16.j2.2")
-decodedAt     string   ISO-8601 decode timestamp
-data          record   the decoded fields            ← TODAY: synthetic
-decodedBytes? number   size of the decoded payload   ← drift/consistency heuristic
-codeword?     CRTA     keyed codeword attestation (see 1.2)
+schemaId      which message type `data` is (for example, "link16.j2.2")
+decodedAt     the time it was decoded (ISO-8601)
+data          the decoded fields            ← TODAY: pretend
+decodedBytes? how big the decoded message was   ← used as a sanity hint
+codeword?     the keyed codeword proof (see 1.2)
 ```
 
-### 1.2 `CodewordAttestation` (CRTA) — the *real* authentication seam
+### 1.2 `CodewordAttestation` (CRTA) — the *real* proof seam
 ```
-keyId     string   which shared key the verifier recomputes the tag with
-bits      string   the codeword block the decoder consumed  ← TODAY: synthetic hex
-sequence  number   monotonic block number (binds ordering, resists replay)
-tag       string   HMAC-SHA256(key, {codebookId, codebookVersion, bits, sequence})
+keyId     which shared key the checker uses to re-figure the tag
+bits      the codeword block the decoder read   ← TODAY: pretend hex
+sequence  a count that goes up by one each block (locks the order, blocks replays)
+tag       HMAC-SHA256(key, {codebookId, codebookVersion, bits, sequence})
 ```
-The encoder stamps `tag`. At the decode window the verifier recomputes it from the
-codeword the decoder *actually consumed* and accepts only on agreement. Unlike the
-digest, this is a **keyed** binding of codeword ↔ codebook. **Scope today:** `bits`
-are synthetic stand-ins and the key is a co-located demo key. Real deployments
-provision per-link keys out of band.
+An HMAC is a short code made with a shared secret key. Only someone with the key can
+make it match. The encoder stamps the `tag`. When the message is decoded, the checker
+works the tag out again from the codeword the decoder *actually read*, and accepts the
+message only if the two match. Unlike the digest, this is a **keyed** link between the
+codeword and the codebook. **What's real today:** the `bits` are made-up stand-ins, and
+the key is a demo key kept right next to the code. A real system would hand out one key
+per link, kept somewhere safe.
 
-### 1.3 `AttestationReceipt` — what the gate emits
+### 1.3 `AttestationReceipt` — what the gate writes
 ```
-receiptId, contractVersion, inputHash (SHA-256 of the envelope),
+receiptId, contractVersion, inputHash (a code worked out from the whole message),
 codebookVersion, checksRun[], verdict, confidence, latencyMicros, issuedAt,
-digest    SHA-256 over the receipt body  ← corruption-EVIDENCE, NOT authentication
+digest    a checksum over the receipt body  ← proof of NO ACCIDENTAL DAMAGE, not proof of the writer
 ```
-> `digest` is non-keyed and therefore forgeable. It detects accidental corruption,
-> not forgery. Authenticity (per-node Ed25519 signing) is future work; the core's
-> integrity guarantee comes from **re-deriving** the verdict, not from trusting this
-> digest.
+> The `digest` has no secret key, so anyone can fake it. It catches accidental damage.
+> It does **not** catch forgery. Real proof of the writer (signing each receipt with a
+> per-node Ed25519 key) is future work. Today the core's real proof comes from
+> **redoing** the check, not from trusting this digest.
 
 ---
 
-## 2. Concrete integration checklist
+## 2. The step-by-step checklist
 
-Check each box only when the item produces **real** data, not a stand-in.
+Only check a box when the item makes **real** data, not a stand-in.
 
-### 2.1 Decoder team — emit a real `PayloadEnvelope`
-- [ ] Replace `makeTrack()` synthetic source with the real decode output path.
-- [ ] Populate `data` with the **actual decoded fields** (the core deliverable).
-- [ ] Populate `codebook {id, version, sourceNode}` from the codec runtime — the
-      codebook the decoder *actually* used, not a literal.
-- [ ] Populate `decodedBytes` with the real decoded size (feeds drift heuristics).
-- [ ] Populate `schemaId`, `decodedAt`, `payloadId` from the real message.
-- [ ] Capture the **actual codeword `bits` consumed** + `sequence` for the CRTA.
+### 2.1 Decoder team — send a real `PayloadEnvelope`
+- [ ] Swap the made-up `makeTrack()` source for the real decoder output.
+- [ ] Fill `data` with the **real decoded fields** (this is the main goal).
+- [ ] Fill `codebook {id, version, sourceNode}` from the live codec — the codebook the
+      decoder *actually* used, not a fixed value typed in.
+- [ ] Fill `decodedBytes` with the real decoded size (it feeds the sanity hints).
+- [ ] Fill `schemaId`, `decodedAt`, and `payloadId` from the real message.
+- [ ] Capture the **real codeword `bits` that were read** and the `sequence` for the CRTA.
 
-### 2.2 Encoder team — produce a real CRTA
-- [ ] At encode time, compute `tag = HMAC(key, {codebookId, codebookVersion, bits,
-      sequence})` over the **real** codeword block and a monotonic `sequence`.
-- [ ] Emit `keyId` so the verifier can resolve the matching key.
-- [ ] Guarantee `sequence` monotonicity per link (replay resistance).
+### 2.2 Encoder team — make a real CRTA
+- [ ] When encoding, work out `tag = HMAC(key, {codebookId, codebookVersion, bits,
+      sequence})` over the **real** codeword block and a `sequence` that goes up by one.
+- [ ] Send `keyId` so the checker can find the matching key.
+- [ ] Make sure `sequence` always goes up per link (this blocks replays).
 
-### 2.3 SDK / key-management team
-- [ ] Replace the co-located demo key with **per-link keys provisioned out of band**
-      (back the existing `keyId` indirection with a real provisioning interface).
-- [ ] Add key rotation + revocation.
-- [ ] Move off non-FIPS software HMAC if the deployment requires a validated module.
-- [ ] Wire the call path: decoder → `verifyPayload(envelope)` → POST receipt to the
-      core `/verigate/receipts`; include the payload for `rejected`/`flagged`.
-- [ ] (Future, for true authorship) add a per-node signing identity and a signature
-      field so receipts are **signed**, not just digested.
+### 2.3 SDK / key team
+- [ ] Replace the demo key (kept next to the code) with **one key per link, handed out
+      safely from somewhere else.** The `keyId` slot for this already exists.
+- [ ] Add a way to rotate keys and to cancel them.
+- [ ] Move off the software, non-FIPS HMAC if the job needs an approved crypto module.
+- [ ] Wire the path: decoder → `verifyPayload(envelope)` → send the receipt to the core
+      at `/verigate/receipts`. Include the full message when the verdict is
+      `rejected` or `flagged`.
+- [ ] (Future, for true writer proof) give each node a signing key and add a signature
+      field, so receipts are **signed**, not just stamped with a digest.
 
 ### 2.4 Core / ops team
-- [ ] Confirm `/verigate/receipts` + deep-check endpoints accept the real traffic.
-- [ ] Set the `VerifierConfig` / `VtsPolicy` from the **real** codec/protocol:
-      codebook accept-set (current vs drift versions), schema registry, check
-      weights, `epsHard`/`epsSoft`, `rhoFloor`, and the `fastPathBudgetMicros`.
-- [ ] **Re-calibrate on real data.** Today's thresholds are tuned on synthetic data;
-      this is an honest pass-through, not a fitted golden set.
-- [ ] To activate the BRIDGE: set `CROSS_PLATFORM_SSO_SECRET` on the core **and**
-      get the remote Fleet API to accept the relay session (currently HTTP 403).
+- [ ] Confirm `/verigate/receipts` and the deep-check endpoints can take the real load.
+- [ ] Set the `VerifierConfig` / `VtsPolicy` from the **real** codec and protocol:
+      which codebook versions to accept (current and older), the schema list, the check
+      weights, `epsHard` / `epsSoft`, `rhoFloor`, and `fastPathBudgetMicros`.
+- [ ] **Re-tune on real data.** Today's thresholds were set using made-up data. This is
+      an honest pass-through — not numbers fit to a special test set.
+- [ ] To turn on the BRIDGE: set `CROSS_PLATFORM_SSO_SECRET` on the core **and** get the
+      partner's Fleet API to accept the link (today it returns "no", HTTP 403).
 
-### 2.5 Flip the page to live (smallest step, do last)
-- [ ] Swap the `/bridge` static constants for `fetch` of real receipts +
+### 2.5 Flip the web page to live (smallest step, do it last)
+- [ ] Swap the fixed numbers on `/bridge` for a real `fetch` of receipts and
       `/verigate/relay-status`.
-- [ ] Flip the `illustrative` / `proposed` seals to live labels.
-- [ ] Keep every honesty disclosure block; change **labels only** when wiring is
-      actually real.
+- [ ] Change the "illustrative" and "proposed" labels to "live" labels.
+- [ ] Keep every honesty note. Change **only the labels** when the wiring is truly real.
 
 ---
 
-## 3. RTOS implementation
+## 3. Running it on a small device (the on-device port)
 
-> **Honest starting point.** The repo's `atombeam-codec-harness` proves a
-> **portability boundary + codec correctness on the build host only** — it is *not*
-> execution on an RTOS or certification for one. The SDK validator reports
-> **signals, not a certification** (zero findings ≠ portable). The work below is a
-> real embedded port, not a config flip.
+> **An honest starting point.** The `atombeam-codec-harness` in this repo proves two
+> things on a normal build computer: the code *can* be moved to a small device, and the
+> codec gives the right answers. It does **not** prove the code runs on a real device,
+> and it is **not** a certificate for one. The SDK scanner gives **hints, not a
+> certificate** (zero findings does not mean it is portable). The work below is a real
+> embedded port, not a quick setting change.
+>
+> "RTOS" means a special operating system used in machines like planes, cars, and
+> medical gear, where timing has to be exact.
 
-### 3.1 A freestanding edge gate
-- [x] Reimplement the gate in C/C++ (or Rust `no_std`): **no heap on the hot path**,
-      no OS/libc beyond freestanding (`memcpy/memset/memmove/memcmp`), typically no
-      exceptions/RTTI. Reuse the harness's **allowlist** symbol/include scan as the
-      boundary check (allowlist, never blacklist — a blacklist can pass while missing
-      a real dependency). **Done in-repo:** `abgate.cpp` implements the seven checks,
-      verdict derivation, the VTS combiner, and the native canonical input-hash /
-      digest with **zero** undefined symbols outside the `memcpy/memmove/memset/memcmp`
-      allowlist and includes only `<cstdint>/<cstddef>`. It compiles under the same
-      strict freestanding flags as the codec core and is wired into the portability
-      gate, which exercises clean / stale / corrupted / forged / incoherent inputs
-      and verifies the verdicts and confidence ordering on every run.
-- [x] Replace dynamic schemas: `data` becomes a **fixed-size typed struct** over a
-      fixed wire format. Zod/JSON validation is host-only. **Done in-repo:** the
-      freestanding config uses fixed-capacity codebook/schema/rule tables and a
-      bounded canonical buffer; no dynamic allocation.
-- [x] Make execution **bounded and deterministic**: same input → same output; the
-      VTS combiner (weighted geometric mean in the log domain) needs fixed-point or
-      carefully bounded float; every check is O(bounded). **Done in-repo:** `ln`/`exp`
-      are caller-injected through a math vtable, the combiner clamps to
-      `[epsHard, 1]`, and the gate's determinism check confirms a stable
-      digest / receiptId / confidence across repeated calls.
-- [ ] Establish a measured **WCET that fits the budget on the target hardware** —
-      not the host's `withinBudget` flag. **Still required:** the in-repo proof is
-      build-host only; on-target timing is unproven.
+### 3.1 A small, self-contained gate
+- [x] Rebuild the gate in C/C++ (or Rust `no_std`) with **no memory grabbing on the hot
+      path**, no operating system or standard library beyond the basics
+      (`memcpy/memset/memmove/memcmp`), and usually no exceptions or RTTI. Use the
+      harness's **allowlist** symbol and header scan as the boundary test. (An allowlist
+      lists what *is* allowed. A blacklist lists what is banned — and a blacklist can
+      pass while it quietly misses a real dependency.) **Done in this repo:** `abgate.cpp`
+      does the seven checks, picks the verdict, runs the scoring math, and works out the
+      message code and the digest. It pulls in **zero** outside symbols beyond the
+      `memcpy/memmove/memset/memcmp` allowlist, and it includes only `<cstdint>` and
+      `<cstddef>`. It builds under the same strict self-contained flags as the codec, and
+      it is wired into the gate. The gate runs it on clean, stale, damaged, faked, and
+      self-contradicting messages, and it checks that the verdicts and the confidence
+      order come out right every time.
+- [x] Drop the flexible message shapes: `data` becomes a **fixed-size, fixed-layout
+      struct.** The JSON / Zod checks stay on the normal computer only. **Done in this
+      repo:** the self-contained config uses fixed-size tables for codebooks, schemas,
+      and rules, plus a fixed-size work buffer. Nothing grabs memory while it runs.
+- [x] Make it **predictable**: the same input must always give the same output. The
+      scoring math (a weighted average worked out in the log domain) needs careful,
+      bounded math. Every check must take a bounded amount of work. **Done in this
+      repo:** `ln` and `exp` are passed in by the caller through a small math table, the
+      score is clamped to the range `[epsHard, 1]`, and the gate's own test confirms the
+      digest, the receipt id, and the confidence stay the same across repeated runs.
+- [ ] Measure the **worst-case run time on the real device** and confirm it fits the
+      budget — not the normal computer's "within budget" flag. **Still to do:** the proof
+      in this repo is on the build computer only. The on-device timing is not proven.
 
-The freestanding gate is real and gate-verified on the build host:
-`native/atombeam-codec-harness/include/abgate/abgate.hpp` (interface) +
-`native/atombeam-codec-harness/src/abgate.cpp` (implementation). This is **not**
-execution on an RTOS — it pins the on-target API shape and logic, host-verified;
-3.2–3.5 below are still required for an actual target.
+The self-contained gate is real and checked on the build computer:
+`native/atombeam-codec-harness/include/abgate/abgate.hpp` (the interface) and
+`native/atombeam-codec-harness/src/abgate.cpp` (the code). This is **not** running on an
+RTOS. It locks in the on-device shape and logic, checked on the build computer. Steps
+3.2 through 3.5 below are still needed for a real device.
 
-### 3.2 Crypto on-target
-- [ ] Provide HMAC-SHA256 (CRTA) and, for future signing, Ed25519, via a vetted
-      embedded crypto path: mbedTLS / wolfSSL, or a **hardware crypto / secure
-      element**. Today's HMAC is non-FIPS software.
-- [ ] Store keys in **secure storage** (TrustZone / secure element), not co-located.
-- [ ] Inject crypto through the gate's function-pointer seam so the gate core stays
-      freestanding and the target chooses the implementation.
+### 3.2 Crypto on the device
+- [ ] Provide HMAC-SHA256 (for the CRTA) and, for future signing, Ed25519, through a
+      trusted embedded crypto path: mbedTLS, wolfSSL, or a **hardware crypto chip /
+      secure element.** Today's HMAC is software and not FIPS-approved.
+- [ ] Keep keys in **secure storage** (TrustZone or a secure element), not next to the
+      code.
+- [ ] Pass crypto in through the gate's function-pointer slot, so the gate core stays
+      self-contained and the device picks the crypto it wants.
 
-### 3.3 The on-target validation ladder (the real proof)
-1. [ ] **Cross-compile clean** with the target toolchain/arch.
-2. [ ] **RTOS conformance suite:** Zephyr `ztest`/`twister`, ARM CMSIS-RTOS2
-       validation, or the target's own regime.
-3. [ ] **Hardware timing + footprint:** measured WCET, stack high-water, ROM/RAM
-       within budget.
-> Only after all three can you claim "runs on target." The static scan/harness are
-> the *preconditions*, not the finish line.
+### 3.3 The on-device proof ladder (the real proof)
+1. [ ] **Build clean** with the device's own toolchain and chip.
+2. [ ] **Run the RTOS test suite:** Zephyr `ztest`/`twister`, ARM CMSIS-RTOS2, or the
+       device's own set.
+3. [ ] **Measure on real hardware:** worst-case run time, peak stack use, and ROM/RAM
+       use — all within budget.
+> Only after all three can you say "it runs on the device." The scan and the harness are
+> the **first steps**, not the finish line.
 
-### 3.4 Certification posture belongs to the target, not AtomBeam
-- [ ] If DO-178C / ASIL D / EAL6+ is required, that is each RTOS's regime (VxWorks
-      Cert, QNX Safety, INTEGRITY-178). The gate reproduces those as criteria; the
-      codec does not inherit them. Keep AtomBeam's status
-      (boundary / precondition / unproven / conditional) separate from the target's
-      cert (certified / pursuing / qualifiable / uncertified).
+### 3.4 Certificates belong to the device, not to AtomBeam
+- [ ] If DO-178C, ASIL D, or EAL6+ is needed, that is each RTOS's own program (VxWorks
+      Cert, QNX Safety, INTEGRITY-178). The gate copies those rules as test criteria; the
+      codec does not magically inherit them. Keep AtomBeam's status
+      (boundary / first-step / unproven / conditional) separate from the device's own
+      certificate (certified / pursuing / qualifiable / uncertified).
 
-### 3.5 Transport from a constrained node
-- [ ] `/verigate/receipts` assumes HTTP/JSON. A constrained, intermittently-connected
-      node needs a **compact binary receipt + store-and-forward buffering** in the
-      SDK. The "produce at the edge, uplink when connectivity allows" model already
-      fits — the SDK supplies the transport and queue.
-
----
-
-## 4. Honesty boundaries (do not weaken in any derived material)
-
-- The receipt **digest is corruption-evidence, not authentication** (forgeable).
-- The CRTA is a keyed binding but uses a **demo co-located key** and **synthetic
-  `bits`** today; non-FIPS software HMAC.
-- The **core's re-derivation** is the real integrity guarantee, not the digest.
-- Core agents are **deterministic heuristics**, not LLM-grounded; calibration is an
-  honest pass-through (no fitted golden set).
-- The reference codec is **not AtomBeam's proprietary production codec**.
-- The portability harness proves a **boundary + correctness on the build host
-  only**; the SDK scan reports **signals, not certification** — zero findings ≠
-  portable.
-- The Guardian Posse bridge is **dormant** until keyed locally and accepted remotely.
+### 3.5 Sending from a small, often-offline device
+- [ ] `/verigate/receipts` expects HTTP and JSON. A small device that drops on and off
+      the network needs a **small binary receipt and a store-and-forward queue** in the
+      SDK. The "make it at the edge, send it when the network is back" idea already fits
+      — the SDK adds the queue and the sending.
 
 ---
 
-*VG-BRIDGE-WP · rev. A — describes proposed/future work alongside what exists today;
-labels change only when the wiring is actually real.*
+## 4. Honesty rules (do not soften these anywhere)
+
+- The receipt **digest catches accidental damage. It does not prove the writer** (it can
+  be faked).
+- The CRTA is a keyed link, but today it uses a **demo key kept next to the code** and
+  **made-up `bits`**, with a software, non-FIPS HMAC.
+- The **core's redo** is the real proof, not the digest.
+- The core's checkers are **fixed rules, not an AI / language model.** The tuning is an
+  honest pass-through, not numbers fit to a special test set.
+- The codec here is a **stand-in, not AtomBeam's real production codec.**
+- The portability harness proves the code **can be moved and is correct on the build
+  computer only.** The SDK scan gives **hints, not a certificate** — zero findings does
+  not mean portable.
+- The Guardian Posse link is **off** until it is keyed here and accepted by the partner.
+
+---
+
+*VG-BRIDGE-WP · rev. A — this describes planned and future work next to what works
+today. Labels change only when the wiring is truly real.*
