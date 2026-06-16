@@ -1,0 +1,29 @@
+name: Security audit (dependency advisories)
+
+# Periodic + on-change dependency-advisory gate. This is the CI mechanism that
+# makes the scan periodic; whether it actually runs depends on this repo's CI
+# being enabled (operator-owned). The gate itself is also runnable locally via
+# `pnpm run security:audit` and as a Replit validation check.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Weekly, Monday 07:00 UTC
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Dependency-advisory gate
+        run: pnpm run security:audit

@@ -3,8 +3,8 @@
     "uuid": "d6d45a96-16a0-5fcd-8481-878a1fa58d4f",
     "metadata": {
       "title": "AtomBeam Edge Verification Gate — NIST SP 800-171 Rev. 2 self-asserted component definition",
-      "published": "2026-06-07T10:23:29Z",
-      "last-modified": "2026-06-07T10:23:29Z",
+      "published": "2026-06-16T11:01:30Z",
+      "last-modified": "2026-06-16T11:01:30Z",
       "version": "2026.06.07",
       "oscal-version": "1.1.2",
       "roles": [
@@ -442,7 +442,7 @@
               {
                 "uuid": "92d51da7-733a-5155-bd1c-4b1ed881a7a0",
                 "control-id": "c-3_11",
-                "description": "NIST SP 800-171 Rev. 2 family 3.11 (RA — Risk Assessment). Self-asserted, family-level posture: Dependency/SAST/dataflow scanners run and findings triaged. Not yet periodic/CI-gated; no scored risk-assessment program.",
+                "description": "NIST SP 800-171 Rev. 2 family 3.11 (RA — Risk Assessment). Self-asserted, family-level posture: Dependency/SAST/dataflow scanners run and findings triaged; the dependency-advisory scan is now a shell-runnable, CI-blockable gate (baseline + threshold). SAST/dataflow are not yet CI-gated and there is no scored, org-owned risk-assessment program — so RA stays at L2.",
                 "props": [
                   {
                     "ns": "https://kojie.works/ns/oscal",
@@ -479,9 +479,14 @@
                     "href": "#machine-security-scan",
                     "rel": "evidence",
                     "text": "Dependency / SAST / dataflow scan — Run across the monorepo; high-severity static findings triaged."
+                  },
+                  {
+                    "href": "#machine-dep-audit-gate",
+                    "rel": "evidence",
+                    "text": "Dependency-advisory CI gate (pnpm audit) — Shell-runnable `pnpm audit` gate (threshold: high) wired as a Replit validation check and a scheduled GitHub Actions workflow (weekly + on PR/push). Fails on any NEW high/critical advisory not in a committed, 90-day time-boxed baseline of currently-known advisories (tracked debt, not a safety determination). Dependency advisories only — not SAST/dataflow, and not a scored risk-assessment program."
                   }
                 ],
-                "remarks": "To reach the next rung (Implemented → up): Risk Assessment report + scored register — draft; CI-gated periodic scanning."
+                "remarks": "To reach the next rung (Implemented → up): Risk Assessment report + scored register — draft; CI-gated periodic SAST / dataflow scan."
               },
               {
                 "uuid": "6dfb5611-e81a-59a2-9b8f-9b0aa8650ff5",

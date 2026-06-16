@@ -191,6 +191,13 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     note: "Run across the monorepo; high-severity static findings triaged.",
   },
   {
+    id: "machine-dep-audit-gate",
+    title: "Dependency-advisory CI gate (pnpm audit)",
+    kind: "machine",
+    status: "published",
+    note: "Shell-runnable `pnpm audit` gate (threshold: high) wired as a Replit validation check and a scheduled GitHub Actions workflow (weekly + on PR/push). Fails on any NEW high/critical advisory not in a committed, 90-day time-boxed baseline of currently-known advisories (tracked debt, not a safety determination). Dependency advisories only — not SAST/dataflow, and not a scored risk-assessment program.",
+  },
+  {
     id: "machine-oscal-export",
     title: "OSCAL machine-readable readiness export",
     kind: "machine",
@@ -338,10 +345,10 @@ export const ARTIFACTS: ReadinessArtifact[] = [
   },
   {
     id: "ci-gated-scan",
-    title: "CI-gated periodic scanning",
+    title: "CI-gated periodic SAST / dataflow scan",
     kind: "machine",
     status: "missing",
-    note: "Make the dependency/SAST/dataflow scan periodic and CI-blocking.",
+    note: "Dependency-advisory portion is now wired (see machine-dep-audit-gate). Still open: periodic SAST/dataflow scanning (agent-only tools today, not CLI-gatable here) and a scored, org-owned risk-assessment program.",
   },
   {
     id: "fips-crypto",
@@ -525,9 +532,9 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     name: "Risk Assessment",
     weight: 3,
     rung: 2,
-    evidencedBy: ["machine-security-scan"],
+    evidencedBy: ["machine-security-scan", "machine-dep-audit-gate"],
     nextRungNeeds: ["doc-risk-assessment", "ci-gated-scan"],
-    note: "Dependency/SAST/dataflow scanners run and findings triaged. Not yet periodic/CI-gated; no scored risk-assessment program.",
+    note: "Dependency/SAST/dataflow scanners run and findings triaged; the dependency-advisory scan is now a shell-runnable, CI-blockable gate (baseline + threshold). SAST/dataflow are not yet CI-gated and there is no scored, org-owned risk-assessment program — so RA stays at L2.",
   },
   {
     id: "cmmc-ca",

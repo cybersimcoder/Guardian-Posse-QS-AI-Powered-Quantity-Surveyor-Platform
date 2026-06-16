@@ -38,6 +38,10 @@ args = "enclave-typecheck"
 task = "workflow.run"
 args = "enclave-monitor"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "security"
+
 [[workflows.workflow]]
 name = "test"
 author = "agent"
@@ -78,6 +82,17 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "pnpm --filter @workspace/api-server run enclave:monitor"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "security"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm run security:audit"
 
 [workflows.workflow.metadata]
 isValidation = true
