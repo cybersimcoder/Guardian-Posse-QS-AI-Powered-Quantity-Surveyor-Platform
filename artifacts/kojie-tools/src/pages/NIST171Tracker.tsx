@@ -159,6 +159,7 @@ export default function NIST171Tracker() {
 
         <div className="bg-card border border-border rounded-xl p-4 text-xs text-muted-foreground space-y-1.5">
           <p className="font-semibold text-foreground/80">Export / Next Steps</p>
+          <p className="text-emerald-400/80"><strong>CMMC class scheduled: July 13–17, 2026.</strong> A preparation step toward formal assessment — not a certification.</p>
           <p>A DoD CMMC Level 2 assessment requires third-party assessment by a C3PAO (CMMC Third Party Assessor Organization). This self-assessment identifies gaps for remediation before that formal assessment. Scores below 110 points require a Plan of Action & Milestones (POA&M) submitted to the Supplier Performance Risk System (SPRS). NIST 800-172 provides enhanced requirements for CUI associated with critical programs and high-value assets — 35 additional practices beyond 800-171.</p>
           <p>For integration with Sovereign144 compliance verification, this score maps directly to the System Security Plan (SSP) control status table. GPCybersecurity.com provides the full 2800-tool red/blue/purple team framework mapped to each of these control families.</p>
         </div>

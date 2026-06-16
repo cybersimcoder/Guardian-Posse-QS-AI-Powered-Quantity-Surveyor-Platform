@@ -496,7 +496,10 @@ export default function CmmcReadiness() {
           scanning, training, incident response) and a defined{" "}
           <strong>CUI enclave</strong>, not application code. NIST 800-171 rev. 3
           reorganizes these families; this map uses <strong>rev. 2</strong>, the
-          basis CMMC 2.0 currently assesses against.
+          basis CMMC 2.0 currently assesses against. A{" "}
+          <strong>CMMC class is scheduled for July 13–17, 2026</strong> — a
+          preparation step toward assessment, <strong>not</strong> a
+          certification.
         </div>
 
         {/* Offline Verification Enclave */}
