@@ -14,6 +14,53 @@
 
 ---
 
+## The big picture (what this whole project is)
+
+If you read nothing else, read this part. It explains the whole project in plain words.
+
+**The problem.** Power grids, ships, planes, and military gear all carry lots of small
+sensors. Those sensors make a flood of data every second. We call that flood
+**telemetry**. The trouble is the "pipe" that carries the data home is often tiny,
+costly, or under attack. A satellite link, a battlefield radio (Link 16), or an old
+factory network can only push so many bits. So you have a huge amount of data and a
+small pipe. That gap is the heart of the problem.
+
+**The partners.** Three groups work together on this.
+
+- **AtomBeam** makes the data smaller. Its method (called NeurPac) takes big chunks of
+  data and swaps them for tiny codes. A 64- to 128-bit chunk can become a 3- to 10-bit
+  code. The key promise is that the data comes back out **bit-for-bit exact** — nothing
+  is lost or changed. Smaller data means the small pipe can carry far more.
+- **Energration** is the delivery side. It runs the centers and the gear that put this
+  technology to work on real grids around the world.
+- **Guardian Posse / Kojie.Works** builds the checking system that proves the data can
+  be trusted after it is made small and then rebuilt.
+
+**The catch (and why VeriGate exists).** Making data smaller and then rebuilding it is
+powerful, but it raises a fair question: *how do you know the rebuilt data is right?* A
+machine — say, a self-steering system on a ship — should never act on data that is
+broken, out of date, or faked. So this project adds a checking step called **VeriGate**.
+VeriGate looks at each rebuilt message and asks, "Can I trust this?" It checks the
+format, checks that the values are even possible, checks that the message agrees with
+itself, and checks a keyed stamp that ties the message to the right codebook. Only then
+does the message get a verdict: trust it, treat it with care, or reject it.
+
+**How the pieces fit.**
+
+- **Make it small** — AtomBeam shrinks the data at the edge (near the sensor).
+- **Send it** — it travels over the small or contested pipe (the grid).
+- **Check it** — VeriGate makes sure the rebuilt data is exact and makes sense before
+  anything acts on it.
+
+**The honesty rule.** This whole project follows one strict rule: **say only what we can
+prove.** Every claim is marked as either *real today* or *still to be built*. Big test
+numbers are labeled as vendor-reported or made-up test data until real-world gear proves
+them. This guide is part of that rule. The rest of it zooms in on **VeriGate** — the
+checking chain — and shows exactly how to take it from a demo to a live system, and what
+it would take to run it on a small device.
+
+---
+
 ## 0. The simple version (start here)
 
 VeriGate answers one question: **"Can I trust this message after it was decoded?"**

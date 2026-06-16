@@ -262,23 +262,33 @@ export default function BridgeDemo() {
             requirements. These are <strong className="text-foreground">real files in the repository</strong>, not mockups.
           </p>
           <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
-            <a
-              href="/atombeam-grid/bridge/VeriGate-Bridge-Integration-Whitepaper.md"
-              download
-              data-testid="link-download-whitepaper"
-              className="block border border-primary/40 bg-primary/5 hover:bg-primary/10 transition-colors p-4 group"
-            >
-              <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                VG-BRIDGE-WP · rev. A
-              </div>
-              <div className="mt-1 font-mono font-bold text-primary group-hover:underline">
-                ↓ Download white paper + checklist (.md)
-              </div>
-              <div className="mt-1 text-xs text-muted-foreground">
-                Plain-language explainer, the wire contract, a per-team checklist,
-                and the RTOS validation ladder.
-              </div>
-            </a>
+            <div className="block border border-primary/40 bg-primary/5 hover:bg-primary/10 transition-colors p-4 group">
+              <a
+                href="/atombeam-grid/bridge/VeriGate-Bridge-Integration-Whitepaper.pdf"
+                download
+                data-testid="link-download-whitepaper"
+                className="block"
+              >
+                <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                  VG-BRIDGE-WP · rev. A
+                </div>
+                <div className="mt-1 font-mono font-bold text-primary group-hover:underline">
+                  ↓ Download white paper + checklist (PDF)
+                </div>
+                <div className="mt-1 text-xs text-muted-foreground">
+                  Print-ready PDF: a plain-language big-picture explainer, the wire
+                  contract, a per-team checklist, and the RTOS validation ladder.
+                </div>
+              </a>
+              <a
+                href="/atombeam-grid/bridge/VeriGate-Bridge-Integration-Whitepaper.md"
+                download
+                data-testid="link-download-whitepaper-md"
+                className="mt-2 inline-block font-mono text-[10px] text-muted-foreground hover:text-foreground underline"
+              >
+                or get the Markdown source
+              </a>
+            </div>
             <div className="block border border-border bg-background/40 p-4">
               <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                 Freestanding edge gate · implemented & wired
