@@ -1345,29 +1345,53 @@ const jeremy: TeamMember = {
 const chrisGrauel: TeamMember = {
   id: "chris-grauel",
   name: "Chris Grauel",
-  role: "Red Team Lead · Founder & CEO, Ark-Tos",
+  role: "Founder & CEO, Ark-Tos · Defense Technology Architect & AI/Cyber Lead",
   tagline:
-    "Red-team penetration tester and telemetry-forensics expert with 10+ years in offensive security, paired with hardware and software programming depth — and a customer-facing founder as CEO of Ark-Tos.",
-  basis: "self-reported",
-  yearsExperience: 10,
+    "Veteran-owned founder and technical architect spanning AI workflow automation, offensive security and forensics, and tactical defense systems — a court-qualified cybersecurity expert and sole inventor on a filed energy patent.",
+  basis: "resume",
   summary:
-    "Offensive-security specialist with 10+ years as a Red Team penetration tester and a forensics expert in telemetry, backed by hardware and software programming skills. Founder and CEO of Ark-Tos, with extensive business-development experience facing the customer. Ratings below reflect his stated areas of specialization; a detailed record is pending a résumé.",
+    "Founder and CEO of Ark-Tos and a hands-on technical architect working across AI engineering, cybersecurity, and defense technology. Builds Claude-based, multi-model LLM workflow automation and has delivered a signed, paid industrial AI system as prime contractor. Runs a Veteran-Owned Small Business providing penetration testing, incident response, and forensics to healthcare- and financial-sector clients, and is a court-qualified cybersecurity expert. Designed a TRL 7 tactical mesh communication system integrating mesh radios, ATAK, and drone reconnaissance, and is sole inventor on a filed USPTO provisional patent for an advanced plasma energy device. Holds a B.S. in Computer Science. Client names and engagement specifics are withheld by request; ratings reflect capabilities evidenced in his résumé.",
   highlights: [
-    { metric: "10+", detail: "years as a Red Team penetration tester" },
-    { metric: "Forensics", detail: "telemetry forensics and investigation" },
-    { metric: "HW + SW", detail: "hardware and software programming" },
-    { metric: "Founder", detail: "CEO & founder of Ark-Tos — customer-facing BDM" },
+    { metric: "TRL 7", detail: "tactical mesh communications prototype — mesh radios, ATAK, and drone reconnaissance integrated" },
+    { metric: "Patent", detail: "sole inventor on a filed USPTO provisional patent (advanced plasma energy device)" },
+    { metric: "Court-qualified", detail: "cybersecurity expert — qualification materials accepted by legal counsel" },
+    { metric: "Prime", detail: "delivered a signed, paid industrial AI system, replacing a competitor at ~24% of cost" },
+    { metric: "VOSB", detail: "founder & CEO of a Veteran-Owned Small Business (NAICS 541512)" },
   ],
   domains: [
     {
+      id: "ai-engineering",
+      name: "AI Engineering & Automation",
+      capabilities: [
+        {
+          name: "AI Workflow Automation",
+          level: 4,
+          evidence:
+            "Builds Claude-based, multi-model LLM workflow automation on a model-agnostic base-agent framework.",
+        },
+        {
+          name: "Commercial AI Delivery",
+          level: 4,
+          evidence:
+            "Delivered a signed, paid industrial AI configuration-and-quoting system as prime contractor, replacing a competitor solution at roughly a quarter of its cost.",
+        },
+        {
+          name: "System Architecture & Visualization",
+          level: 3,
+          evidence:
+            "Engineered a multi-layer system architecture map (JSON + interactive HTML) and Python/Tkinter tooling with a tiered pricing overlay across a large plant network.",
+        },
+      ],
+    },
+    {
       id: "offensive-security",
-      name: "Offensive Security (Red Team)",
+      name: "Offensive Security & Forensics",
       capabilities: [
         {
           name: "Penetration Testing",
           level: 4,
           evidence:
-            "Stated specialization — 10+ years performing penetration tests against systems and networks.",
+            "Founder-led penetration-testing practice for healthcare- and financial-sector clients; court-qualified cybersecurity expert.",
         },
         {
           name: "Red Team Operations",
@@ -1376,102 +1400,142 @@ const chrisGrauel: TeamMember = {
             "Leads red-team engagements that emulate real-world adversaries end to end.",
         },
         {
-          name: "Vulnerability Assessment & Exploitation",
-          level: 4,
+          name: "Incident Response & CSIRT Design",
+          level: 3,
           evidence:
-            "Identifies, validates, and exploits vulnerabilities to demonstrate real impact.",
+            "Co-authored a healthcare cybersecurity incident-response plan and designs CSIRT processes for institutional readiness.",
+        },
+        {
+          name: "Network & Telemetry Forensics",
+          level: 3,
+          evidence:
+            "Analyzes network signals, telemetry, and artifacts to reconstruct events and recover evidence.",
         },
       ],
     },
     {
-      id: "forensics-telemetry",
-      name: "Digital Forensics & Telemetry",
+      id: "security-compliance",
+      name: "Security Compliance & Risk",
       capabilities: [
         {
-          name: "Telemetry Forensics",
-          level: 4,
-          evidence:
-            "Stated specialization — forensic expert analyzing telemetry to reconstruct events.",
-        },
-        {
-          name: "Incident Analysis",
+          name: "Healthcare & Privacy Compliance",
           level: 3,
           evidence:
-            "Analyzes signals and artifacts to determine what happened and how.",
+            "HIPAA compliance consulting and program management for healthcare clients.",
         },
         {
-          name: "Forensic Investigation",
+          name: "Security Frameworks & Risk",
           level: 3,
           evidence:
-            "Investigates systems and data to recover and interpret evidence.",
+            "Applies NIST CSF in client programs; familiar with utility and financial-sector frameworks (FERC/NERC CIP, FFIEC/NCUA) and NRC-regulated contexts.",
         },
       ],
     },
     {
-      id: "hw-sw-programming",
-      name: "Hardware & Software Programming",
+      id: "defense-technology",
+      name: "Defense Technology & Tactical Systems",
       capabilities: [
         {
-          name: "Hardware Programming",
-          level: 4,
-          evidence:
-            "Stated specialization — programs hardware and low-level / embedded systems.",
-        },
-        {
-          name: "Software Programming",
-          level: 4,
-          evidence:
-            "Builds software tooling to support offensive and forensic work.",
-        },
-        {
-          name: "Reverse Engineering",
+          name: "Tactical Mesh Communications",
           level: 3,
           evidence:
-            "Applies hardware and software depth to reverse-engineer systems under test.",
+            "Designed a TRL 7 tactical mesh communication system; presented it at a defense innovation program.",
+        },
+        {
+          name: "ATAK / Drone-UAV Integration",
+          level: 3,
+          evidence:
+            "Integrated ATAK situational awareness and drone/UAV reconnaissance into a forward-operations comms system.",
+        },
+        {
+          name: "Embedded & Hardware Engineering",
+          level: 3,
+          evidence:
+            "Works across embedded systems, PCB manufacturing, and 3D printing using TRL methodology.",
         },
       ],
     },
     {
-      id: "bdm-leadership",
-      name: "Business Development & Leadership",
+      id: "product-ip",
+      name: "Product Architecture & IP",
+      capabilities: [
+        {
+          name: "Product Architecture",
+          level: 4,
+          evidence:
+            "Architects products end to end across an AI platform, tactical comms, and disaster-recovery documentation lines.",
+        },
+        {
+          name: "Intellectual Property & Patents",
+          level: 3,
+          evidence:
+            "Sole inventor on a filed USPTO provisional patent; structures IP strategy across his ventures.",
+        },
+        {
+          name: "Advanced Energy / Materials R&D",
+          level: 2,
+          evidence:
+            "Provisional-stage research in plasma physics, graphene, piezoelectric materials, and MHD induction.",
+        },
+      ],
+    },
+    {
+      id: "executive-strategy",
+      name: "Executive Strategy & GovCon",
       capabilities: [
         {
           name: "Founder & CEO Leadership",
           level: 4,
           evidence:
-            "Founder and CEO of Ark-Tos — runs the company and sets its direction.",
+            "Founder and CEO of Ark-Tos — runs the company and sets its direction as a Veteran-Owned Small Business.",
         },
         {
-          name: "Business Development (BDM)",
-          level: 4,
-          evidence:
-            "Extensive business-development experience facing the customer.",
-        },
-        {
-          name: "Client Relationship Management",
+          name: "Federal / GovCon Positioning",
           level: 3,
           evidence:
-            "Builds and manages customer relationships as a company founder.",
+            "Positions a VOSB (NAICS 541512) for federal and government markets, including SBIR/STTR pathways.",
+        },
+        {
+          name: "Business Development & Investor Strategy",
+          level: 4,
+          evidence:
+            "Customer-facing business development plus seed-stage investor materials and dual-entity IP structuring.",
         },
       ],
     },
   ],
   certifications: [],
   coreSkills: [
+    "AI Workflow Automation",
+    "Multi-Model LLM",
+    "Python",
     "Penetration Testing",
     "Red Team",
-    "Telemetry Forensics",
-    "Digital Forensics",
-    "Hardware Programming",
-    "Software Programming",
-    "Business Development",
+    "Incident Response",
+    "Network Forensics",
+    "HIPAA / NIST CSF",
+    "Tactical Mesh / ATAK",
+    "Embedded Systems",
+    "Product Architecture",
+    "IP & Patents",
+    "GovCon Strategy",
     "Leadership",
   ],
-  education: [],
-  recognition: [],
+  education: [
+    {
+      degree: "B.S.",
+      field: "Computer Science",
+      institution: "Arkansas Tech University",
+    },
+  ],
+  recognition: [
+    "Court-qualified cybersecurity expert — qualification materials accepted by legal counsel (2025).",
+    "Sole inventor on a filed USPTO provisional patent for an advanced plasma energy device.",
+    "Selected participant in a defense innovation program and a national emerging-biotechnology roadshow.",
+  ],
 };
 
-export const TEAM: TeamMember[] = [arnold, lou, james, travis, greg, chris, jeremy, chrisGrauel];
+export const TEAM: TeamMember[] = [arnold, lou, james, travis, greg, chris, chrisGrauel, jeremy];
 
 /** A teammate who is joining but whose dossier is not yet filled in. */
 export interface IncomingMember {

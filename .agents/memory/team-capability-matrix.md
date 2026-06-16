@@ -64,6 +64,14 @@ When promoting a member to `basis: "resume"` from an uploaded résumé:
   "offline LLM" focus — résumé only proves the CTO role at the AI company),
   keep it but label that single capability's evidence as "(Self-reported; not
   detailed in his résumé.)" so résumé-backed and self-reported aren't conflated.
+- Client-name anonymization on privacy request: if a member is private, strip ALL
+  third-party client/engagement names from every field (evidence, highlights,
+  summary, recognition) — replace with sector descriptors ("healthcare- and
+  financial-sector clients") and add a summary line like "Client names and
+  engagement specifics are withheld by request." The member's OWN brand/ventures
+  and OWN IP (e.g. a filed provisional patent) are NOT client leaks — keep those.
+  Drop forward-looking projections (revenue/seed targets) since they aren't
+  achievements. Display order is the `TEAM` array order, not source-definition order.
 
 ## Provenance-vs-PII tension (recurring architect flag)
 An architect review will rate résumé additions a "Fail" on *auditability* because
