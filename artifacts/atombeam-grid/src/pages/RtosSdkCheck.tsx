@@ -59,12 +59,86 @@ interface Guidance {
   caveats?: string[];
 }
 
+type Coverage = "none" | "signal" | "partial";
+
+interface Deliverable {
+  id: string;
+  title: string;
+  plainTitle: string;
+  meaning: string;
+  sowBasis: string;
+  coverage: Coverage;
+  coverageNote: string;
+  relatedCategories: string[];
+  flagged: number;
+}
+
+interface RegFamily {
+  id: string;
+  label: string;
+  blurb: string;
+}
+
+interface Regulation {
+  id: string;
+  short: string;
+  full: string;
+  family: string;
+  appliesTo: string;
+  coversCategories: string[];
+  note: string;
+  flagged: number;
+}
+
+interface PathStep {
+  n: number;
+  title: string;
+  detail: string;
+}
+
+interface PathForward {
+  note: string;
+  summary: string;
+  steps: PathStep[];
+  bottomLine: string;
+  bySeverity: { severity: Severity; plain: string }[];
+}
+
+interface Requirements {
+  intro: string;
+  deliverables: Deliverable[];
+}
+
+interface Regulations {
+  intro: string;
+  families: RegFamily[];
+  items: Regulation[];
+}
+
 interface ApiResponse {
   scan: ScanResult;
   guidance: Guidance | null;
   guidanceNote: string;
   disclaimer: string;
+  requirements?: Requirements;
+  regulations?: Regulations;
+  pathForward?: PathForward;
 }
+
+const COVERAGE_META: Record<Coverage, { label: string; cls: string }> = {
+  none: {
+    label: "Not covered — on-target work",
+    cls: "border-zinc-500/40 bg-zinc-500/10 text-zinc-300",
+  },
+  signal: {
+    label: "Early signal only",
+    cls: "border-amber-500/40 bg-amber-500/10 text-amber-300",
+  },
+  partial: {
+    label: "Partly addressed",
+    cls: "border-sky-500/40 bg-sky-500/10 text-sky-300",
+  },
+};
 
 interface PreparedFile {
   path: string;
@@ -325,8 +399,29 @@ export default function RtosSdkCheck() {
         {/* Results */}
         {result && (
           <>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                Analysis complete
+              </p>
+              <button
+                onClick={() => downloadReport(result)}
+                className="rounded bg-primary px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground transition-colors hover:bg-primary/90"
+                data-testid="button-download-report"
+              >
+                ↓ Download report (.md)
+              </button>
+            </div>
             <ScanSummary scan={result.scan} disclaimer={result.disclaimer} />
             <FindingsList scan={result.scan} />
+            {result.requirements && (
+              <RequirementsPanel requirements={result.requirements} />
+            )}
+            {result.regulations && (
+              <RegulationsPanel regulations={result.regulations} />
+            )}
+            {result.pathForward && (
+              <PathForwardPanel path={result.pathForward} />
+            )}
             <GuidancePanel
               guidance={result.guidance}
               note={result.guidanceNote}
@@ -472,7 +567,7 @@ function GuidancePanel({
   return (
     <section data-testid="guidance-panel">
       <h2 className="font-serif text-2xl font-bold mb-2">
-        <span className="text-primary font-mono text-base mr-3">3</span>
+        <span className="text-primary font-mono text-base mr-3">6</span>
         Advisory remediation plan
       </h2>
       <p className="text-xs text-muted-foreground mb-5 max-w-3xl">
@@ -563,4 +658,332 @@ function GuidancePanel({
       )}
     </section>
   );
+}
+
+function RequirementsPanel({ requirements }: { requirements: Requirements }) {
+  return (
+    <section data-testid="requirements-panel">
+      <h2 className="font-serif text-2xl font-bold mb-2">
+        <span className="text-primary font-mono text-base mr-3">3</span>
+        Requirements coverage — Statement of Work
+      </h2>
+      <p className="text-sm text-muted-foreground mb-5 max-w-3xl leading-relaxed">
+        {requirements.intro}
+      </p>
+      <div className="flex flex-col gap-2">
+        {requirements.deliverables.map((d) => {
+          const m = COVERAGE_META[d.coverage];
+          return (
+            <div
+              key={d.id}
+              className="border border-border bg-background/40 p-4"
+              data-testid={`deliverable-${d.id}`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="font-bold text-foreground">{d.title}</span>
+                  <span className="ml-2 text-sm text-muted-foreground">
+                    ({d.plainTitle})
+                  </span>
+                </div>
+                <span
+                  className={`shrink-0 inline-flex items-center gap-1.5 rounded px-2 py-1 text-[10px] font-mono uppercase tracking-widest ${m.cls}`}
+                >
+                  {m.label}
+                  {d.flagged > 0 && (
+                    <span className="opacity-80">· {d.flagged} flagged</span>
+                  )}
+                </span>
+              </div>
+              <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
+                {d.meaning}
+              </p>
+              <p className="mt-1.5 text-sm text-foreground/80 leading-relaxed">
+                <span className="font-mono uppercase tracking-widest text-[10px] text-primary/80 mr-1.5">
+                  This scan
+                </span>
+                {d.coverageNote}
+              </p>
+              <p className="mt-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/50">
+                {d.sowBasis}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function RegulationsPanel({ regulations }: { regulations: Regulations }) {
+  return (
+    <section data-testid="regulations-panel">
+      <h2 className="font-serif text-2xl font-bold mb-2">
+        <span className="text-primary font-mono text-base mr-3">4</span>
+        Regulations &amp; standards that govern this work
+      </h2>
+      <p className="text-sm text-muted-foreground mb-5 max-w-3xl leading-relaxed">
+        {regulations.intro}
+      </p>
+      <div className="flex flex-col gap-6">
+        {regulations.families.map((fam) => {
+          const items = regulations.items.filter((r) => r.family === fam.id);
+          if (items.length === 0) return null;
+          return (
+            <div key={fam.id} data-testid={`reg-family-${fam.id}`}>
+              <h3 className="font-bold text-foreground">{fam.label}</h3>
+              <p className="text-xs text-muted-foreground/80 mb-3 max-w-3xl">
+                {fam.blurb}
+              </p>
+              <div className="grid md:grid-cols-2 gap-2">
+                {items.map((r) => (
+                  <div
+                    key={r.id}
+                    className="border border-border bg-background/40 p-4"
+                    data-testid={`reg-${r.id}`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold text-foreground">{r.short}</span>
+                      {r.flagged > 0 && (
+                        <span className="shrink-0 inline-flex items-center rounded px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest border border-amber-500/40 bg-amber-500/10 text-amber-300">
+                          {r.flagged} touches
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground/80">{r.full}</p>
+                    <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                      <span className="font-mono uppercase tracking-widest text-[10px] text-primary/80 mr-1.5">
+                        Applies
+                      </span>
+                      {r.appliesTo}
+                    </p>
+                    <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
+                      {r.note}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function PathForwardPanel({ path }: { path: PathForward }) {
+  return (
+    <section data-testid="path-forward-panel">
+      <h2 className="font-serif text-2xl font-bold mb-2">
+        <span className="text-primary font-mono text-base mr-3">5</span>
+        Your path forward
+      </h2>
+      <p className="text-xs text-muted-foreground mb-4 max-w-3xl">
+        <span className="font-mono uppercase tracking-widest text-[10px] text-sky-300/80 mr-1.5">
+          Plain language
+        </span>
+        {path.note}
+      </p>
+      <p className="text-sm text-muted-foreground mb-5 max-w-3xl leading-relaxed">
+        {path.summary}
+      </p>
+
+      <div className="flex flex-wrap gap-2 mb-6">
+        {path.bySeverity.map((s) => {
+          const m = SEV_META[s.severity];
+          return (
+            <div
+              key={s.severity}
+              className={`flex items-start gap-2 rounded border px-3 py-2 text-sm max-w-xs ${m.cls}`}
+            >
+              <span className={`mt-1.5 h-1.5 w-1.5 rounded-full shrink-0 ${m.dot}`} />
+              <span>
+                <span className="font-bold">{m.label}:</span> {s.plain}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      <ol className="flex flex-col gap-2">
+        {path.steps.map((s) => (
+          <li
+            key={s.n}
+            className="border border-border bg-background/40 p-5 flex gap-4"
+            data-testid={`path-step-${s.n}`}
+          >
+            <div className="font-mono text-sm text-primary/70 pt-0.5">
+              {String(s.n).padStart(2, "0")}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="font-bold text-foreground">{s.title}</div>
+              <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
+                {s.detail}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <div className="mt-5 border-l-2 border-primary/50 bg-primary/5 pl-4 py-3 max-w-3xl">
+        <p className="text-sm text-foreground/90 leading-relaxed font-semibold">
+          {path.bottomLine}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/** Build a plain-text Markdown report from the full API response and download it. */
+function downloadReport(result: ApiResponse) {
+  const md = buildReportMarkdown(result);
+  const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const stamp = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `rtos-sdk-report-${stamp}.md`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function buildReportMarkdown(result: ApiResponse): string {
+  const { scan, requirements, regulations, pathForward, guidance } = result;
+  const L: string[] = [];
+  const now = new Date().toISOString().replace("T", " ").slice(0, 16) + " UTC";
+
+  L.push("# SDK → RTOS Compatibility Report");
+  L.push("");
+  L.push("AtomBeam × Energration — Edge Verification Gate");
+  L.push(`Generated: ${now}`);
+  L.push("");
+  L.push("> **What this is — and what it is not.** This is a *signal scan*, not a proof.");
+  L.push("> Flagged patterns are concerns to review; a clean result is **not** a certification.");
+  L.push("> Real proof is the on-target validation ladder (compile under the target toolchain →");
+  L.push("> RTOS conformance suite → hardware timing/footprint), which this tool does not perform.");
+  L.push("");
+
+  L.push("## 1. Scan summary");
+  L.push("");
+  L.push(`- Files scanned: ${scan.filesScanned}`);
+  L.push(`- Lines scanned: ${scan.linesScanned}`);
+  L.push(`- Blockers: ${scan.bySeverity.blocker}`);
+  L.push(`- Concerns: ${scan.bySeverity.concern}`);
+  L.push(`- Notes: ${scan.bySeverity.note}`);
+  if (scan.truncated) L.push("- Note: output was capped (large SDK).");
+  L.push("");
+  L.push(`> ${result.disclaimer}`);
+  L.push("");
+
+  L.push("## 2. Findings");
+  L.push("");
+  if (scan.findings.length === 0) {
+    L.push("No flagged patterns in the scanned files. This is **not** a portability");
+    L.push("certification — the scan cannot see build flags, linker scripts, or runtime");
+    L.push("behaviour. Proceed to on-target validation.");
+  } else {
+    const order: Severity[] = ["blocker", "concern", "note"];
+    const sorted = [...scan.findings].sort(
+      (a, b) => order.indexOf(a.severity) - order.indexOf(b.severity),
+    );
+    for (const f of sorted) {
+      L.push(`### [${SEV_META[f.severity].label}] ${f.label}`);
+      L.push(`- Location: \`${f.file}:${f.line}\``);
+      L.push(`- Code: \`${f.snippet}\``);
+      L.push(`- Why: ${f.why}`);
+      L.push(`- Fix: ${f.fix}`);
+      L.push("");
+    }
+  }
+  L.push("");
+
+  if (requirements) {
+    L.push("## 3. Requirements coverage — Statement of Work");
+    L.push("");
+    L.push(requirements.intro);
+    L.push("");
+    for (const d of requirements.deliverables) {
+      const cov = COVERAGE_META[d.coverage].label;
+      const flag = d.flagged > 0 ? ` (${d.flagged} flagged)` : "";
+      L.push(`### ${d.title} — ${d.plainTitle}`);
+      L.push(`- Coverage by this scan: **${cov}**${flag}`);
+      L.push(`- What it means: ${d.meaning}`);
+      L.push(`- This scan: ${d.coverageNote}`);
+      L.push(`- SOW basis: ${d.sowBasis}`);
+      L.push("");
+    }
+  }
+
+  if (regulations) {
+    L.push("## 4. Regulations & standards that govern this work");
+    L.push("");
+    L.push(regulations.intro);
+    L.push("");
+    for (const fam of regulations.families) {
+      const items = regulations.items.filter((r) => r.family === fam.id);
+      if (items.length === 0) continue;
+      L.push(`### ${fam.label}`);
+      L.push(fam.blurb);
+      L.push("");
+      for (const r of items) {
+        const flag = r.flagged > 0 ? ` — ${r.flagged} touches` : "";
+        L.push(`- **${r.short}**${flag}: ${r.full}`);
+        L.push(`  - Applies: ${r.appliesTo}`);
+        L.push(`  - ${r.note}`);
+      }
+      L.push("");
+    }
+  }
+
+  if (pathForward) {
+    L.push("## 5. Your path forward (plain language)");
+    L.push("");
+    L.push(pathForward.summary);
+    L.push("");
+    for (const s of pathForward.bySeverity) {
+      L.push(`- **${SEV_META[s.severity].label}:** ${s.plain}`);
+    }
+    L.push("");
+    for (const s of pathForward.steps) {
+      L.push(`${s.n}. **${s.title}** — ${s.detail}`);
+    }
+    L.push("");
+    L.push(`> ${pathForward.bottomLine}`);
+    L.push("");
+  }
+
+  if (guidance) {
+    L.push("## 6. Advisory remediation plan (AI-generated — advisory only)");
+    L.push("");
+    if (guidance.overview) {
+      L.push(guidance.overview);
+      L.push("");
+    }
+    if (Array.isArray(guidance.steps)) {
+      for (const s of guidance.steps) {
+        L.push(`${s.order}. **${s.title}**`);
+        if (s.rationale) L.push(`   - Why: ${s.rationale}`);
+        if (s.action) L.push(`   - Action: ${s.action}`);
+      }
+      L.push("");
+    }
+    if (guidance.validationGate) {
+      L.push(`> Validation gate: ${guidance.validationGate}`);
+      L.push("");
+    }
+    if (Array.isArray(guidance.caveats) && guidance.caveats.length > 0) {
+      for (const c of guidance.caveats) L.push(`- Caveat: ${c}`);
+      L.push("");
+    }
+  }
+
+  L.push("---");
+  L.push("");
+  L.push("This report is a signal scan and a planning aid. It is not a certification");
+  L.push("and not on-target validation. No RTOS-readiness claim should be made until the");
+  L.push("on-target ladder (build → conformance suite → hardware timing/footprint) is complete.");
+
+  return L.join("\n");
 }

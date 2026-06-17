@@ -23,6 +23,13 @@ import {
 } from "../lib/rtosScan.js";
 import { getGemini, isGeminiConfigured } from "../lib/geminiClient.js";
 import { sanitizeForPrompt } from "../lib/promptSanitizer.js";
+import {
+  buildRequirementsReport,
+  REG_FAMILIES,
+  REQUIREMENTS_INTRO,
+  REGULATIONS_INTRO,
+  PATH_FORWARD,
+} from "../lib/rtosRequirements.js";
 
 const router = Router();
 
@@ -121,12 +128,26 @@ router.post("/rtos-sdk-check", async (req, res) => {
     }
   }
 
+  // Deterministic requirements + regulatory map — always returned, independent
+  // of the AI layer, so the downloadable report is complete and reproducible.
+  const report = buildRequirementsReport(scan);
+
   return res.json({
     scan,
     guidance,
     guidanceNote,
     disclaimer:
       "Signal scan, not a proof. Flagged patterns are concerns to review; zero findings is not a certification. On-target validation (toolchain compile → RTOS conformance suite → hardware timing/footprint) is required before any compatibility claim.",
+    requirements: {
+      intro: REQUIREMENTS_INTRO,
+      deliverables: report.deliverables,
+    },
+    regulations: {
+      intro: REGULATIONS_INTRO,
+      families: REG_FAMILIES,
+      items: report.regulations,
+    },
+    pathForward: PATH_FORWARD,
   });
 });
 
