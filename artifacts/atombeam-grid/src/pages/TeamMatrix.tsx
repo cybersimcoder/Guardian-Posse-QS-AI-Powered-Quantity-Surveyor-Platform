@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { EnergrationWordmark } from "@/components/EnergrationWordmark";
 import {
   TEAM,
   INCOMING,
@@ -466,7 +467,7 @@ export default function TeamMatrix() {
             Kojie<span className="text-primary">.Works</span>
           </span>
           <span className="text-muted-foreground">×</span>
-          <span className="font-bold text-foreground">Energration</span>
+          <EnergrationWordmark className="text-sm" showTM={false} />
           <span className="text-primary">×</span>
           <span className="font-bold text-primary">AtomBeam</span>
         </div>

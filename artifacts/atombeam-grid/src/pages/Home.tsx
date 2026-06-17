@@ -1,5 +1,6 @@
 import { Link } from 'wouter';
 import { Header } from '@/components/Header';
+import { EnergrationWordmark } from '@/components/EnergrationWordmark';
 import { Hero } from '@/components/Hero';
 import { Explainer } from '@/components/Explainer';
 import { Visualizer } from '@/components/Visualizer';
@@ -130,10 +131,13 @@ export default function Home() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl h-64 bg-primary/5 blur-[120px] pointer-events-none" />
         
         <div className="container mx-auto px-6 max-w-4xl text-center relative z-10">
-          <div className="inline-flex items-center gap-3 mb-8 px-4 py-2 rounded-full border border-border bg-background/50 backdrop-blur-sm">
-            <span className="text-xs font-mono uppercase tracking-widest text-foreground">Energration Delivery Infrastructure</span>
+          <div className="mb-3">
+            <EnergrationWordmark className="text-5xl md:text-7xl" />
           </div>
-          
+          <div className="text-xs md:text-sm font-mono uppercase tracking-[0.35em] mb-10" style={{ color: '#8fa1cc' }}>
+            People · Performance · Results
+          </div>
+
           <h2 className="text-3xl md:text-5xl font-bold mb-6">Delivered by Energration.<br />Powered by AtomBeam.</h2>
           <p className="text-muted-foreground text-lg mb-12 max-w-2xl mx-auto leading-relaxed">
             Energration operates delivery centers on four continents with a 95% on-time, on-budget delivery record. 
@@ -182,7 +186,7 @@ export default function Home() {
         <div className="flex items-center gap-3 text-sm uppercase tracking-wider">
           <span className="font-bold text-foreground">Kojie<span className="text-primary">.Works</span></span>
           <span className="text-muted-foreground">×</span>
-          <span className="font-bold text-foreground">Energration</span>
+          <EnergrationWordmark className="text-sm" showTM={false} />
           <span className="text-primary">×</span>
           <span className="font-bold text-primary">AtomBeam</span>
         </div>
