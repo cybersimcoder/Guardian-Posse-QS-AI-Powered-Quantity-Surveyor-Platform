@@ -43,9 +43,9 @@ export default function Header() {
           </Link>
         </div>
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">
-          <a href="#thesis" className="hover:text-foreground transition-colors" data-testid="link-nav-thesis">Thesis</a>
-          <a href="#architecture" className="hover:text-foreground transition-colors" data-testid="link-nav-architecture">Architecture</a>
-          <a href="#verification" className="hover:text-foreground transition-colors" data-testid="link-nav-verification">Verification</a>
+          <a href={`${basePath}/#thesis`} className="hover:text-foreground transition-colors" data-testid="link-nav-thesis">Thesis</a>
+          <a href={`${basePath}/#architecture`} className="hover:text-foreground transition-colors" data-testid="link-nav-architecture">Architecture</a>
+          <a href={`${basePath}/#verification`} className="hover:text-foreground transition-colors" data-testid="link-nav-verification">Verification</a>
           <Link href="/process" className="hover:text-foreground transition-colors" data-testid="link-nav-process">Process</Link>
         </nav>
         <div className="flex items-center gap-4">
