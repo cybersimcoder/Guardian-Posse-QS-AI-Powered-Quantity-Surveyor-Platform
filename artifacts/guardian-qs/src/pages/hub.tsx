@@ -139,6 +139,11 @@ export default function Hub() {
             <Sparkles className="h-3.5 w-3.5" />
             Verified AI Systems · Multi-Agent Consensus
           </div>
+          <img
+            src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+            alt="Guardian Posse"
+            className="mx-auto mb-6 h-28 w-28 sm:h-36 sm:w-36 object-contain drop-shadow-[0_0_24px_rgba(56,189,248,0.25)]"
+          />
           <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-foreground">
             Guardian Posse<span className="text-primary">™</span>
           </h1>

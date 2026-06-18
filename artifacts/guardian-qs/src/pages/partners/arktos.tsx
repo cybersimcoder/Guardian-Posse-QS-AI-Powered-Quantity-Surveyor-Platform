@@ -96,6 +96,11 @@ export default function ArktosPartner() {
             <ShieldCheck className="h-3.5 w-3.5" />
             Featured Partner
           </div>
+          <img
+            src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+            alt="Guardian Posse"
+            className="mx-auto mb-6 h-24 w-24 object-contain drop-shadow-[0_0_24px_rgba(56,189,248,0.25)]"
+          />
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-foreground">
             Ark-Tos <span className="text-border">×</span>{" "}
             <span className="whitespace-nowrap">

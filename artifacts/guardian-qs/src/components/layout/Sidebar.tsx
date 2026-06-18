@@ -519,9 +519,11 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
     }>
       {/* Logo */}
       <div className="p-5 flex items-center gap-3 border-b border-border/40">
-        <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center shrink-0">
-          <Atom className="w-4 h-4 text-emerald-400" />
-        </div>
+        <img
+          src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+          alt="Guardian Posse"
+          className="w-9 h-9 object-contain shrink-0"
+        />
         <div className="flex-1 min-w-0">
           <h1 className="font-display font-black leading-none tracking-wider text-base">
             <span className="text-emerald-400">GUARDIAN</span><span className="text-foreground"> POSSE™</span>

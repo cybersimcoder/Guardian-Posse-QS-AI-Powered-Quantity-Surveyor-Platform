@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Menu, X, Atom, ShieldCheck } from "lucide-react";
+import { Menu, X, ShieldCheck } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useLocation } from "wouter";
 import { Sidebar } from "./Sidebar";
@@ -28,9 +28,11 @@ function MobileHeader({ onOpenNav }: { onOpenNav: () => void }) {
   return (
     <header className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-card/95 backdrop-blur border-b border-border/50 shrink-0">
       <div className="flex items-center gap-2.5">
-        <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
-          <Atom className="w-3.5 h-3.5 text-emerald-400" />
-        </div>
+        <img
+          src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+          alt="Guardian Posse"
+          className="w-8 h-8 object-contain shrink-0"
+        />
         <div className="leading-none">
           <span className="font-display font-black text-sm tracking-wider leading-none">
             <span className="text-emerald-400">GUARDIAN</span>
