@@ -47,6 +47,7 @@ import Legal from "@/pages/legal";
 import About from "@/pages/about";
 import Trust from "@/pages/trust";
 import ArktosPartner from "@/pages/partners/arktos";
+import NLSPartner from "@/pages/partners/nls";
 import Leads from "@/pages/leads";
 import Blogs from "@/pages/blogs";
 import Community from "@/pages/community";
@@ -209,6 +210,7 @@ function Router() {
         <Route path="/legal" component={Legal} />
         <Route path="/about" component={About} />
         <Route path="/partners/arktos" component={ArktosPartner} />
+        <Route path="/partners/nls" component={NLSPartner} />
         <Route path="/leads" component={Leads} />
         <Route path="/blogs" component={Blogs} />
         <Route path="/community" component={Community} />
@@ -265,6 +267,11 @@ function PublicOrGated() {
   // procurement-shareable, so it must render without a paywall.
   if (normalized === "/partners/arktos") {
     return <PublicShell><ArktosPartner /></PublicShell>;
+  }
+  // Partner careers showcase (Next Logical Step). Shareable with candidates and
+  // procurement, so it must render without a paywall.
+  if (normalized === "/partners/nls") {
+    return <PublicShell><NLSPartner /></PublicShell>;
   }
   if (normalized === "/careers") {
     return <PublicShell><Careers /></PublicShell>;

@@ -3,7 +3,7 @@ import SiteMeta from "@/components/SiteMeta";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale,
-  ShieldCheck, ArrowUpRight, Network, Lock, Bot,
+  ShieldCheck, ArrowUpRight, Network, Lock, Bot, Building2,
 } from "lucide-react";
 
 const CALENDLY_URL = "https://calendly.com/guardianposse/30min";
@@ -417,6 +417,45 @@ export default function Hub() {
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </p>
+
+          {/* Partner careers — Next Logical Step */}
+          <a
+            href="/partners/nls"
+            className="group relative mt-6 block rounded-xl border border-border bg-card/50 backdrop-blur p-7 transition-all hover:bg-card hover:border-primary hover:shadow-lg hover:-translate-y-0.5"
+            data-testid="hub-partner-nls"
+          >
+            <span className="absolute top-4 right-4 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-400/10 border border-emerald-400/30 text-emerald-300">
+              Now Hiring
+            </span>
+            <div className="inline-flex items-center justify-center h-12 w-12 rounded-lg bg-foreground/5 text-primary">
+              <Building2 className="h-6 w-6" />
+            </div>
+            <h3 className="mt-5 text-xl font-semibold text-foreground">
+              Next Logical Step
+            </h3>
+            <p className="mt-1 text-sm font-medium text-primary">
+              Construction project controls · Cost engineering
+            </p>
+            <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
+              A partner company hiring now. Two open project-controls roles —
+              Cost Control Engineer and Cost Control Manager — on data center,
+              healthcare, and mission-critical construction. Apply directly to NLS.
+            </p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {["Procore · Primavera P6", "Earned value (EVM)", "Cost Control Engineer", "Cost Control Manager"].map((b) => (
+                <li
+                  key={b}
+                  className="text-xs px-2 py-1 rounded-md bg-foreground/5 text-muted-foreground border border-border/50"
+                >
+                  {b}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
+              View open roles
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </div>
+          </a>
         </div>
       </section>
 

@@ -1,11 +1,17 @@
 import { useEffect } from "react";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 import SiteMeta from "@/components/SiteMeta";
 import {
   ShieldCheck, ArrowUpRight, ArrowRight, Cpu, Crosshair, Radio,
-  FileBadge, Building2, ExternalLink, Shield,
+  FileBadge, Building2, ExternalLink, Shield, Bot, Network, Lock,
+  Activity, Eye, ScrollText, CheckCircle2, Gauge, Workflow,
 } from "lucide-react";
 
 const ARKTOS_URL = "https://ark-tos.com/";
+const GP_CYBER_URL = "https://gpcybersecurity.com";
+const CAMPFIRE_URL = "https://gpcybersecurity.com/campfire-blog";
+
+/* ---------------------------------------------------------------- data --- */
 
 type Capability = {
   title: string;
@@ -75,72 +81,327 @@ const CAPABILITIES: Capability[] = [
   },
 ];
 
+/**
+ * The matrix weaves what Ark-Tos brings (résumé-backed) with the Guardian
+ * Posse™ verified-AI discipline. The "Guardian Posse" column describes the
+ * verification/agentic layer; per the project's honesty posture, the agents
+ * do the work and the math gates independently re-derive the result before it
+ * is trusted — the agents themselves are not claimed to re-derive anything.
+ */
+type MatrixRow = {
+  domain: string;
+  icon: typeof Cpu;
+  arktos: string;
+  guardian: string;
+  outcome: string;
+};
+
+const MATRIX: MatrixRow[] = [
+  {
+    domain: "AI workflow automation",
+    icon: Workflow,
+    arktos: "Model-agnostic agent framework; shipped a paid industrial AI quoting system as prime contractor.",
+    guardian: "Verified-AI math gates re-derive agent output before anyone acts on it.",
+    outcome: "Automation you can put in front of a regulator.",
+  },
+  {
+    domain: "Offensive security & forensics",
+    icon: Crosshair,
+    arktos: "Founder-led pen-testing, red-team, CSIRT design, and court-qualified expert testimony.",
+    guardian: "KAIROS agentic triage and evidence reconstruction, each step gate-checked.",
+    outcome: "Findings that hold up in court and in audit.",
+  },
+  {
+    domain: "Defense & tactical systems",
+    icon: Radio,
+    arktos: "TRL 7 tactical mesh — radios, ATAK, and UAV reconnaissance integrated.",
+    guardian: "Edge-decision gating in the VeriGate discipline, with a tamper-evident receipt.",
+    outcome: "Edge autonomy that leaves proof behind.",
+  },
+  {
+    domain: "Compliance & assurance",
+    icon: Gauge,
+    arktos: "VOSB GovCon posture with SBIR/STTR pathways.",
+    guardian: "gpcybersecurity.com compliance posture and readiness ladders mapped to evidence.",
+    outcome: "Federal-ready compliance backed by artifacts, not checklists.",
+  },
+];
+
+/**
+ * Forward-looking services. These describe proposed and in-development
+ * offerings via gpcybersecurity.com and the KAIROS agentic architecture —
+ * intended capability, not delivered, fielded performance. Items marked
+ * "Available via Ark-Tos" reflect Chris Grauel's verifiable career record.
+ */
+type ForwardService = {
+  title: string;
+  icon: typeof Cpu;
+  status: "Proposed" | "In development" | "Available via Ark-Tos";
+  desc: string;
+};
+
+const FORWARD_SERVICES: ForwardService[] = [
+  {
+    title: "Agentic threat monitoring",
+    icon: Activity,
+    status: "Proposed",
+    desc: "KAIROS' twelve-agent posse watching telemetry side by side — each alert cross-examined by peer agents and gate-checked before it escalates to a human.",
+  },
+  {
+    title: "Continuous compliance posture",
+    icon: Gauge,
+    status: "In development",
+    desc: "Live CMMC and NIST SP 800-171 readiness scoring through gpcybersecurity.com, mapped to evidence so a control is either proven or visibly open.",
+  },
+  {
+    title: "Court-grade incident forensics",
+    icon: ScrollText,
+    status: "Available via Ark-Tos",
+    desc: "Incident reconstruction and evidence handling led by a court-qualified expert, packaged to survive cross-examination.",
+  },
+  {
+    title: "Verified red-team & assurance",
+    icon: Eye,
+    status: "Proposed",
+    desc: "Offensive testing whose findings are re-derived and receipted, so a remediation claim is provable rather than asserted.",
+  },
+];
+
+const STATUS_STYLE: Record<ForwardService["status"], string> = {
+  "Proposed": "border-amber-400/30 bg-amber-400/10 text-amber-300",
+  "In development": "border-cyan-400/30 bg-cyan-400/10 text-cyan-300",
+  "Available via Ark-Tos": "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
+};
+
+const TRUST_PILLARS = [
+  {
+    icon: FileBadge,
+    title: "Verifiable record",
+    body: "Every Ark-Tos claim traces to a résumé record, not a sales deck. Self-assessed proficiency is labeled as such.",
+  },
+  {
+    icon: Shield,
+    title: "Court-qualified",
+    body: "Chris Grauel is a court-qualified cybersecurity expert — accepted by a court of law to give expert testimony.",
+  },
+  {
+    icon: CheckCircle2,
+    title: "Receipted verification",
+    body: "Guardian Posse™ output passes through math gates that independently re-derive results and leave a tamper-evident receipt.",
+  },
+  {
+    icon: Lock,
+    title: "Confidentials withheld",
+    body: "No figures, customers, or unreleased products from any confidential investor material are reproduced anywhere on this page.",
+  },
+];
+
+/* ------------------------------------------------------------ animation --- */
+
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+const fadeUp: Variants = {
+  hidden: { opacity: 0, y: 24 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
+};
+
+const stagger: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.08 } },
+};
+
+/* ------------------------------------------------------------- component -- */
+
 export default function ArktosPartner() {
+  const reduce = useReducedMotion();
   useEffect(() => {
     document.title = "Ark-Tos × Guardian Posse™ — Featured Partner";
   }, []);
+
+  const reveal = {
+    initial: reduce ? undefined : "hidden",
+    whileInView: reduce ? undefined : "show",
+    viewport: { once: true, margin: "-80px" },
+  } as const;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-background/95">
       <SiteMeta
         title="Ark-Tos × Guardian Posse™ — Featured Partner"
-        description="Ark-Tos is a featured partner in the Guardian Posse™ network — defense technology, AI workflow automation, and offensive cybersecurity led by founder Chris Grauel, alongside Verified AI Systems by James 'Kojie' Collins."
+        description="Ark-Tos is a featured partner in the Guardian Posse™ network — defense technology, AI workflow automation, and offensive cybersecurity led by founder Chris Grauel, woven into the verified-AI discipline and KAIROS agentic architecture behind Guardian Posse™."
         canonical="https://kojie.works/partners/arktos"
       />
 
-      {/* Hero */}
+      {/* ============================================================ HERO */}
       <section className="relative overflow-hidden border-b border-border/50">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" />
-        <div className="relative mx-auto max-w-5xl px-6 py-20 sm:py-24 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-4 py-1.5 text-sm text-primary mb-6">
+        {/* moving grid backdrop */}
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-[0.07]"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",
+            backgroundSize: "44px 44px",
+            color: "var(--primary)",
+            maskImage: "radial-gradient(ellipse at top, black, transparent 70%)",
+            WebkitMaskImage: "radial-gradient(ellipse at top, black, transparent 70%)",
+          }}
+        />
+        {!reduce && (
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-primary/20 to-transparent blur-2xl"
+            animate={{ opacity: [0.25, 0.55, 0.25] }}
+            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+          />
+        )}
+
+        <motion.div
+          variants={reduce ? undefined : stagger}
+          initial={reduce ? undefined : "hidden"}
+          animate={reduce ? undefined : "show"}
+          className="relative mx-auto max-w-5xl px-6 py-20 sm:py-28 text-center"
+        >
+          <motion.div variants={fadeUp} className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-4 py-1.5 text-sm text-primary mb-6">
             <ShieldCheck className="h-3.5 w-3.5" />
             Featured Partner
-          </div>
-          <img
+          </motion.div>
+          <motion.img
+            variants={fadeUp}
             src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
             alt="Guardian Posse"
             className="mx-auto mb-6 h-24 w-24 object-contain drop-shadow-[0_0_24px_rgba(56,189,248,0.25)]"
           />
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-foreground">
+          <motion.h1 variants={fadeUp} className="text-4xl sm:text-6xl font-bold tracking-tight text-foreground">
             Ark-Tos <span className="text-border">×</span>{" "}
             <span className="whitespace-nowrap">
               Guardian Posse<span className="text-primary">™</span>
             </span>
-          </h1>
-          <p className="mt-4 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Threat intelligence, defense technology, and AI workflow automation —
-            paired with the verified-AI discipline behind Guardian Posse™. A
-            partnership grounded in two builders: <span className="text-foreground font-medium">Chris Grauel</span> of
-            Ark-Tos and <span className="text-foreground font-medium">James &ldquo;Kojie&rdquo; Collins</span> of
-            Guardian Posse™.
-          </p>
+          </motion.h1>
+          <motion.p variants={fadeUp} className="mt-5 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+            Two builders, one discipline. <span className="text-foreground font-medium">Chris Grauel</span> brings
+            threat intelligence, defense technology, and AI workflow automation; <span className="text-foreground font-medium">James &ldquo;Kojie&rdquo; Collins</span> brings
+            the verified-AI math gates and the <span className="text-primary font-medium">KAIROS</span> agentic
+            architecture. This page shows how they weave together — and where they&rsquo;re headed next.
+          </motion.p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <motion.div variants={fadeUp} className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <a
+              href="#matrix"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              data-testid="link-matrix-anchor"
+            >
+              See the capability matrix
+              <ArrowRight className="h-4 w-4" />
+            </a>
+            <a
+              href="#forward"
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card/50 px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+              data-testid="link-forward-anchor"
+            >
+              Forward cybersecurity services
+            </a>
             <a
               href={ARKTOS_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              className="inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary"
               data-testid="link-arktos-external"
             >
               Visit ark-tos.com
               <ArrowUpRight className="h-4 w-4" />
             </a>
-            <a
-              href="/atombeam-grid/team"
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card/50 px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
-              data-testid="link-chris-grauel"
-            >
-              Chris Grauel — capability profile
-              <ArrowRight className="h-4 w-4" />
-            </a>
-          </div>
+          </motion.div>
+        </motion.div>
+      </section>
+
+      {/* ====================================================== THE MATRIX */}
+      <section id="matrix" className="relative border-b border-border/50 overflow-hidden">
+        <div className="mx-auto max-w-6xl px-6 py-20">
+          <motion.div variants={fadeUp} {...reveal} className="text-center mb-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono mb-4">
+              <Network className="h-3.5 w-3.5" />
+              <span>Where Ark-Tos meets Guardian Posse™</span>
+            </div>
+            <h2 className="text-2xl sm:text-4xl font-semibold text-foreground">
+              The capability matrix
+            </h2>
+            <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
+              Ark-Tos brings the field record. Guardian Posse™ brings the layer that
+              re-derives, gates, and receipts it. Read each row left to right.
+            </p>
+          </motion.div>
+
+          {/* column legend */}
+          <motion.div
+            variants={fadeUp}
+            {...reveal}
+            className="mt-10 hidden md:grid grid-cols-12 gap-4 text-xs font-mono uppercase tracking-widest text-muted-foreground/70 px-2"
+          >
+            <div className="col-span-5 flex items-center gap-2"><Crosshair className="h-3.5 w-3.5 text-red-400" /> Ark-Tos brings</div>
+            <div className="col-span-2 text-center">verified by</div>
+            <div className="col-span-5 flex items-center gap-2 justify-end"><ShieldCheck className="h-3.5 w-3.5 text-primary" /> Guardian Posse™</div>
+          </motion.div>
+
+          <motion.div variants={stagger} {...reveal} className="mt-4 space-y-4">
+            {MATRIX.map((row) => {
+              const Icon = row.icon;
+              return (
+                <motion.div
+                  key={row.domain}
+                  variants={fadeUp}
+                  className="group rounded-2xl border border-border bg-card/40 backdrop-blur p-5 sm:p-6 transition-colors hover:border-primary/50"
+                  data-testid={`matrix-row-${row.domain.toLowerCase().replace(/[^a-z]+/g, "-")}`}
+                >
+                  <div className="flex items-center gap-2.5 mb-4">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-foreground/5 text-primary">
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <span className="text-sm font-semibold text-foreground">{row.domain}</span>
+                  </div>
+
+                  <div className="grid md:grid-cols-12 gap-4 items-center">
+                    {/* Ark-Tos */}
+                    <div className="md:col-span-5 rounded-xl border border-red-400/20 bg-red-400/[0.04] p-4">
+                      <p className="text-sm text-muted-foreground leading-relaxed">{row.arktos}</p>
+                    </div>
+
+                    {/* animated connector */}
+                    <div className="md:col-span-2 flex md:flex-col items-center justify-center gap-2 py-1">
+                      <div className="relative h-px md:h-px w-full overflow-hidden rounded-full bg-gradient-to-r from-red-400/40 via-primary to-primary/40">
+                        {!reduce && (
+                          <motion.span
+                            className="absolute top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_10px_2px] shadow-primary/60"
+                            animate={{ left: ["-5%", "105%"] }}
+                            transition={{ duration: 2.4, repeat: Infinity, ease: "linear" }}
+                          />
+                        )}
+                      </div>
+                      <ArrowRight className="h-4 w-4 shrink-0 text-primary md:rotate-90" />
+                    </div>
+
+                    {/* Guardian Posse */}
+                    <div className="md:col-span-5 rounded-xl border border-primary/20 bg-primary/[0.05] p-4">
+                      <p className="text-sm text-muted-foreground leading-relaxed">{row.guardian}</p>
+                    </div>
+                  </div>
+
+                  {/* outcome */}
+                  <div className="mt-4 flex items-start gap-2 rounded-xl bg-foreground/[0.03] border border-border/60 px-4 py-3">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                    <p className="text-sm text-foreground font-medium">{row.outcome}</p>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </motion.div>
         </div>
       </section>
 
-      {/* Capabilities */}
-      <section className="mx-auto max-w-5xl px-6 py-16">
-        <div className="text-center mb-12">
+      {/* ============================================ DEMONSTRATED CAPABILITIES */}
+      <section className="mx-auto max-w-5xl px-6 py-20">
+        <motion.div variants={fadeUp} {...reveal} className="text-center mb-12">
           <h2 className="text-2xl sm:text-3xl font-semibold text-foreground">
             Demonstrated capabilities
           </h2>
@@ -148,15 +409,16 @@ export default function ArktosPartner() {
             What Ark-Tos brings to the partnership — grounded in a verifiable
             career record, not a sales pitch.
           </p>
-        </div>
+        </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <motion.div variants={stagger} {...reveal} className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {CAPABILITIES.map((cap) => {
             const Icon = cap.icon;
             return (
-              <div
+              <motion.div
+                variants={fadeUp}
                 key={cap.title}
-                className="rounded-xl border border-border bg-card/50 backdrop-blur p-7"
+                className="rounded-xl border border-border bg-card/50 backdrop-blur p-7 transition-all hover:border-primary/40 hover:-translate-y-0.5"
                 data-testid={`arktos-capability-${cap.title.toLowerCase().replace(/[^a-z]+/g, "-")}`}
               >
                 <div className={`inline-flex items-center justify-center h-12 w-12 rounded-lg bg-foreground/5 ${cap.accent}`}>
@@ -173,10 +435,10 @@ export default function ArktosPartner() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </motion.div>
             );
           })}
-        </div>
+        </motion.div>
 
         <p className="mt-8 text-center text-xs text-muted-foreground max-w-3xl mx-auto leading-relaxed">
           Capabilities reflect Chris Grauel&rsquo;s résumé record; proficiency is a
@@ -187,16 +449,146 @@ export default function ArktosPartner() {
         </p>
       </section>
 
-      {/* Principals */}
-      <section className="border-t border-border/50 bg-background/50">
-        <div className="mx-auto max-w-5xl px-6 py-16">
-          <div className="text-center mb-10">
+      {/* ============================================== KAIROS SPOTLIGHT */}
+      <section className="relative border-y border-border/50 bg-background/60 overflow-hidden">
+        {!reduce && (
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute -right-24 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-primary/10 blur-3xl"
+            animate={{ scale: [1, 1.15, 1], opacity: [0.4, 0.7, 0.4] }}
+            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          />
+        )}
+        <div className="relative mx-auto max-w-5xl px-6 py-20">
+          <motion.div variants={fadeUp} {...reveal} className="grid md:grid-cols-[auto_1fr] gap-6 items-start">
+            <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 border border-primary/30 text-primary">
+              <Bot className="h-7 w-7" />
+            </div>
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono mb-3">
+                <Network className="h-3.5 w-3.5" />
+                <span>Hermes agentic AI architecture</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-semibold text-foreground">
+                KAIROS &amp; the twelve-agent Guardian Posse
+              </h2>
+              <p className="mt-3 text-muted-foreground leading-relaxed max-w-3xl">
+                KAIROS is a coordinated team of twelve specialized agents that work side by
+                side — drafting, checking, and cross-examining one another. It is the
+                operating layer that will carry Guardian Posse&rsquo;s cybersecurity work
+                forward: triage, correlation, reporting, and response, moving at machine
+                speed. But nothing an agent produces is trusted on its own.
+                <span className="text-foreground font-medium"> Every result passes through the same
+                verified-AI math gates behind each product, where an independent layer
+                re-derives it before it ships.</span> The agents move fast; the gates make
+                them accountable.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                {["Drafts", "Peer cross-examination", "Gate-checked", "Tamper-evident receipt"].map((t) => (
+                  <span key={t} className="text-xs px-2.5 py-1 rounded-md bg-foreground/5 text-muted-foreground border border-border/60">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ============================================ FORWARD SERVICES */}
+      <section id="forward" className="mx-auto max-w-6xl px-6 py-20">
+        <motion.div variants={fadeUp} {...reveal} className="text-center mb-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono mb-4">
+            <Activity className="h-3.5 w-3.5" />
+            <span>Where this is headed</span>
+          </div>
+          <h2 className="text-2xl sm:text-4xl font-semibold text-foreground">
+            Forward cybersecurity services
+          </h2>
+          <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
+            Services we are building toward through{" "}
+            <a href={GP_CYBER_URL} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">gpcybersecurity.com</a>{" "}
+            and the KAIROS agentic architecture. Each card states its honest stage.
+          </p>
+        </motion.div>
+
+        <motion.div variants={stagger} {...reveal} className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+          {FORWARD_SERVICES.map((s) => {
+            const Icon = s.icon;
+            return (
+              <motion.div
+                variants={fadeUp}
+                key={s.title}
+                className="group relative rounded-2xl border border-border bg-card/40 backdrop-blur p-7 transition-all hover:border-primary/50 hover:-translate-y-0.5"
+                data-testid={`forward-service-${s.title.toLowerCase().replace(/[^a-z]+/g, "-")}`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="inline-flex items-center justify-center h-12 w-12 rounded-lg bg-foreground/5 text-primary">
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <span className={`text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full border ${STATUS_STYLE[s.status]}`}>
+                    {s.status}
+                  </span>
+                </div>
+                <h3 className="mt-5 text-lg font-semibold text-foreground">{s.title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
+              </motion.div>
+            );
+          })}
+        </motion.div>
+
+        <p className="mt-8 text-center text-xs text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+          Forward-looking services describe proposed and in-development offerings via
+          gpcybersecurity.com and the KAIROS agentic architecture. They state intended
+          capability, not delivered, fielded performance. Items marked
+          &ldquo;Available via Ark-Tos&rdquo; reflect Chris Grauel&rsquo;s verifiable
+          career record.
+        </p>
+      </section>
+
+      {/* ============================================ TRUST BAND */}
+      <section className="border-y border-border/50 bg-background/50">
+        <div className="mx-auto max-w-6xl px-6 py-20">
+          <motion.div variants={fadeUp} {...reveal} className="text-center mb-12">
+            <h2 className="text-2xl sm:text-3xl font-semibold text-foreground">
+              Why this partnership holds up
+            </h2>
+            <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
+              Character is easy to claim and hard to prove. Here is what makes
+              these claims checkable.
+            </p>
+          </motion.div>
+          <motion.div variants={stagger} {...reveal} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {TRUST_PILLARS.map((p) => {
+              const Icon = p.icon;
+              return (
+                <motion.div
+                  variants={fadeUp}
+                  key={p.title}
+                  className="rounded-xl border border-border bg-card/50 p-6"
+                  data-testid={`trust-pillar-${p.title.toLowerCase().replace(/[^a-z]+/g, "-")}`}
+                >
+                  <Icon className="h-6 w-6 text-primary" />
+                  <h3 className="mt-4 text-base font-semibold text-foreground">{p.title}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{p.body}</p>
+                </motion.div>
+              );
+            })}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ============================================ PRINCIPALS */}
+      <section className="bg-background/50">
+        <div className="mx-auto max-w-5xl px-6 py-20">
+          <motion.div variants={fadeUp} {...reveal} className="text-center mb-10">
             <h2 className="text-2xl sm:text-3xl font-semibold text-foreground">
               The people behind it
             </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <a
+          </motion.div>
+          <motion.div variants={stagger} {...reveal} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <motion.a
+              variants={fadeUp}
               href="/atombeam-grid/team"
               className="group rounded-xl border border-border bg-card/50 p-7 transition-all hover:border-primary hover:-translate-y-0.5"
               data-testid="link-principal-grauel"
@@ -214,8 +606,9 @@ export default function ArktosPartner() {
                 View full capability matrix
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </span>
-            </a>
-            <a
+            </motion.a>
+            <motion.a
+              variants={fadeUp}
               href="/about"
               className="group rounded-xl border border-border bg-card/50 p-7 transition-all hover:border-primary hover:-translate-y-0.5"
               data-testid="link-principal-collins"
@@ -232,24 +625,46 @@ export default function ArktosPartner() {
                 Read the origin story
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </span>
-            </a>
-          </div>
+            </motion.a>
+          </motion.div>
         </div>
       </section>
 
-      {/* CTA / footer */}
+      {/* ============================================ CTA / FOOTER */}
       <section className="border-t border-border/50">
-        <div className="mx-auto max-w-5xl px-6 py-12 text-center">
-          <a
-            href={ARKTOS_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-            data-testid="link-arktos-external-footer"
-          >
-            <ExternalLink className="h-4 w-4" />
-            Explore Ark-Tos
-          </a>
+        <div className="mx-auto max-w-5xl px-6 py-14 text-center">
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <a
+              href={ARKTOS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              data-testid="link-arktos-external-footer"
+            >
+              <ExternalLink className="h-4 w-4" />
+              Explore Ark-Tos
+            </a>
+            <a
+              href={GP_CYBER_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card/50 px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+              data-testid="link-gpcyber-footer"
+            >
+              gpcybersecurity.com
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+            <a
+              href={CAMPFIRE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary"
+              data-testid="link-campfire-footer"
+            >
+              Read the Campfire Tales
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+          </div>
           <div className="mt-8 flex items-center justify-center gap-2 text-sm text-muted-foreground">
             <Shield className="h-4 w-4 text-primary" />
             <span>
