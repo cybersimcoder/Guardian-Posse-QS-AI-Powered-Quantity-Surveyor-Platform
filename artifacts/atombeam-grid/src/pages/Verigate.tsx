@@ -18,6 +18,7 @@ import {
   type Verdict,
 } from "@workspace/verigate-contract";
 import { API_BASE } from "@/lib/api";
+import { PatentBadge } from "@/components/PatentBadge";
 
 const SCENARIO_LABELS: Record<ScenarioKind, { title: string; blurb: string }> = {
   clean: {
@@ -432,6 +433,10 @@ export default function Verigate() {
           seal={<Seal tone="built">Built</Seal>}
           bodyClass="text-sky-100/90"
         >
+          <PatentBadge
+            className="mb-5"
+            scope="Covers the keyed codeword round-trip attestation (CRTA) method described in this section. Patent record held off-site; status reflects actual filing stage."
+          />
           <p>
             <strong className="text-sky-100">The gap it closes.</strong> The
             other six checks verify the <em>decoded payload</em> — codebook

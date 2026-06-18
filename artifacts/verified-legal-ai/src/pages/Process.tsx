@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { PatentBadge } from "@/components/PatentBadge";
 import { fetchGateContract, type GateMathSummary } from "@/lib/api";
 
 const STAGE_ICONS: Record<string, React.ReactNode> = {
@@ -148,6 +149,11 @@ export default function Process() {
             <p className="text-sm text-muted-foreground mb-6 max-w-2xl leading-relaxed">
               A drafting model proposes an answer; independent agents interrogate it; then a deterministic layer — not the model — decides what you see. The values below are served live from the engine's own constants, so this documentation can never drift from what actually runs.
             </p>
+
+            <PatentBadge
+              className="mb-6 max-w-2xl"
+              scope="Covers the replay-identity and grounded-citation verdict method described below. Patent record held off-site; status reflects actual filing stage."
+            />
 
             {loading ? (
               <div className="flex items-center gap-2 text-sm text-muted-foreground py-10 justify-center">

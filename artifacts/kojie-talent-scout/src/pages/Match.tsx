@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { SdvosbBadge } from "@/components/SdvosbBadge";
+import { PatentBadge } from "@/components/PatentBadge";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { KojieLogo } from "@/components/Logo";
@@ -158,6 +159,9 @@ export default function Match() {
               our catalog — same engine our recruiters use to qualify
               candidates, just pointed the other direction.
             </p>
+            <div className="mt-6 max-w-xl mx-auto text-left">
+              <PatentBadge scope="Covers the explainable BEM-rubric matching method that powers this engine. Patent record held off-site; status reflects actual filing stage." />
+            </div>
           </div>
 
           {/* Upload card */}
