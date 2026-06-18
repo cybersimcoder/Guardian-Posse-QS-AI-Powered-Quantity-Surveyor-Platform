@@ -377,8 +377,8 @@ export default function Jobs() {
             content via -z-0, with a relative z-10 wrapper around the page
             body so cards stay above the wash. */}
         <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden -z-0">
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[1200px] h-[1200px] bg-primary/25 blur-[180px] rounded-full" />
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/30 blur-[120px] rounded-full" />
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[760px] h-[760px] bg-primary/12 blur-[170px] rounded-full" />
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] bg-primary/15 blur-[110px] rounded-full" />
         </div>
         <div className="max-w-7xl mx-auto relative z-10">
           {/* Cross-app recruiting nav — same chips visible on Moderation,
@@ -773,6 +773,91 @@ function FeaturedPartnerBFS({ isAdmin, onChange }: { isAdmin: boolean; onChange:
   );
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  Featured-partner card — Next Logical Step (NLS).
+//
+//  NLS's two construction project-controls roles are static (served by
+//  /api/recruiting/partner-nls/featured), so this card is read-only — no
+//  admin form. Apply links open a pre-addressed email to NLS; "View all
+//  openings" links to the full JDs on the Guardian QS partner careers page.
+// ─────────────────────────────────────────────────────────────────────────────
+function FeaturedPartnerNLS() {
+  const [partner, setPartner] = useState<BfsPartner | null>(null);
+  const [jobs, setJobs] = useState<BfsJob[]>([]);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const r = await fetch(`${API_BASE}/api/recruiting/partner-nls/featured`);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const d = await r.json();
+        if (!alive) return;
+        setPartner(d.partner ?? null);
+        setJobs(Array.isArray(d.jobs) ? d.jobs : []);
+      } catch { /* render still works without the data — partner stays null */ }
+    })();
+    return () => { alive = false; };
+  }, []);
+
+  if (!partner) return null;
+
+  return (
+    <div className="rounded-xl border-2 border-gold/50 bg-gradient-to-br from-gold/5 via-card to-card p-5">
+      <div className="flex items-start justify-between gap-4 mb-3">
+        <div className="min-w-0">
+          <div className="text-[11px] font-mono uppercase tracking-wider text-gold mb-1.5">
+            ★ Featured Partner Employer
+          </div>
+          <div className="font-display text-2xl font-bold leading-tight">
+            {partner.companyName}
+          </div>
+          <div className="text-sm text-foreground/80 mt-0.5">{partner.tagline}</div>
+        </div>
+        <div className="shrink-0 flex flex-col items-end gap-1.5">
+          <a
+            href={partner.careersUrl} target="_blank" rel="noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gold text-background text-xs font-medium hover:bg-gold/90 transition-colors"
+          >
+            View all openings <ExternalLink className="w-3 h-3" />
+          </a>
+          <a
+            href={partner.website} target="_blank" rel="noreferrer"
+            className="text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+          >
+            nls.solutions <ExternalLink className="w-2.5 h-2.5" />
+          </a>
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground leading-relaxed mb-3">{partner.description}</p>
+
+      {jobs.length > 0 && (
+        <div className="grid gap-1.5 mb-1">
+          {jobs.map((j) => (
+            <div key={j.id} className="flex items-center gap-2 rounded-md bg-card/60 border border-border px-3 py-2">
+              <span className="shrink-0 px-1.5 py-0.5 rounded text-[9.5px] font-mono tracking-widest bg-gold/15 text-gold border border-gold/40">
+                NLS
+              </span>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-medium truncate">{j.title}</div>
+                <div className="text-[11px] text-muted-foreground truncate">
+                  {[j.department, j.location, j.workType].filter(Boolean).join(" · ") || "Open role"}
+                </div>
+              </div>
+              <a
+                href={j.applyUrl} target="_blank" rel="noreferrer"
+                className="shrink-0 text-[11.5px] text-primary hover:underline inline-flex items-center gap-1"
+              >
+                Apply <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function JobBoardTab({ onFindPeople, discipline, onSwitchToPostings }: { onFindPeople: (job: any) => void; discipline: DisciplineId | null; onSwitchToPostings: () => void }) {
   const session = useSession();
   // Clone & Revise — admin-only rewrite path. Click on an aggregated card
@@ -1094,6 +1179,7 @@ function JobBoardTab({ onFindPeople, discipline, onSwitchToPostings }: { onFindP
     <div className="space-y-5">
       {/* Featured partner — manually curated, public to all visitors */}
       <FeaturedPartnerBFS isAdmin={!!session?.isAdmin} onChange={reload} />
+      <FeaturedPartnerNLS />
 
       {/* Aggregator card — operator-only. The aggregate POST hits external
           partner ATS APIs on Kojie's IP, so visitors see only the read view

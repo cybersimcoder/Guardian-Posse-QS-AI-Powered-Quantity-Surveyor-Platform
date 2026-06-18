@@ -91,15 +91,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </aside>
       <main className="flex-1 overflow-y-auto relative">
         {/* Brand-teal splash decoration — centered lighting pattern. One
-            large outer halo for ambient color across the whole canvas, plus a
-            tighter inner hotspot so the eye reads a defined light source in
-            the middle of the workspace instead of a flat wash. Bumped from
-            primary/15+/10 corners to primary/30+/25 centered so the green
-            actually reads against the dark background. Fixed positioning
-            keeps it behind every AppLayout page without per-page wiring. */}
+            contained outer halo for a hint of ambient color, plus a tighter
+            inner hotspot so the eye reads a defined light source instead of a
+            flat wash. Toned down 2026-06-18 (was primary/25+/30 at 1200/600px)
+            to a darker, smaller glow so the deep navy reads through and green
+            text sits on a darker field. Fixed positioning keeps it behind every
+            AppLayout page without per-page wiring. */}
         <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden -z-0">
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[1200px] h-[1200px] bg-primary/25 blur-[180px] rounded-full" />
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/30 blur-[120px] rounded-full" />
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[760px] h-[760px] bg-primary/12 blur-[170px] rounded-full" />
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] bg-primary/15 blur-[110px] rounded-full" />
         </div>
         <div className="p-8 max-w-5xl mx-auto relative z-10">
           <RecruitingNav current={currentChip} />

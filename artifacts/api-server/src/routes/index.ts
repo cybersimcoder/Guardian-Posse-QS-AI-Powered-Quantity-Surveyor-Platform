@@ -3,6 +3,7 @@ import { auditMiddleware, requireAuth, optionalAuth, requireApiKey, requireParen
 import agentsRouter from "./agents";
 import partnerRouter from "./partner";
 import partnerBfsRouter from "./partner-bfs";
+import partnerNlsRouter from "./partner-nls";
 import healthRouter from "./health";
 import projectsRouter from "./projects";
 import storageRouter from "./storage";
@@ -258,6 +259,7 @@ router.use("/partner", requireParentOrigin, requireApiKey, partnerRouter);
 // Public GET, admin-gated POST/DELETE handled per-handler inside the router
 // so signed-out visitors can still see the BFS card on the Jobs page.
 router.use(partnerBfsRouter);
+router.use(partnerNlsRouter);
 
 router.use(protectedRouter);
 
