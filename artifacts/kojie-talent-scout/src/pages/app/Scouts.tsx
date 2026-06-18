@@ -1447,9 +1447,10 @@ function FeaturedClientNLS() {
               <a
                 href={j.applyUrl}
                 target="_blank" rel="noreferrer"
+                title="Open a pre-addressed email to NLS"
                 className="shrink-0 text-[11.5px] text-primary hover:underline inline-flex items-center gap-1"
               >
-                Apply <ExternalLink className="w-3 h-3" />
+                <Mail className="w-3 h-3" /> Email NLS
               </a>
             </div>
           ))}

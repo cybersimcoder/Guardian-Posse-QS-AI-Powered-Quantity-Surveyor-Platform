@@ -778,8 +778,11 @@ function FeaturedPartnerBFS({ isAdmin, onChange }: { isAdmin: boolean; onChange:
 //
 //  NLS's two construction project-controls roles are static (served by
 //  /api/recruiting/partner-nls/featured), so this card is read-only — no
-//  admin form. Apply links open a pre-addressed email to NLS; "View all
-//  openings" links to the full JDs on the Guardian QS partner careers page.
+//  admin form. "Apply" funnels the candidate into the in-app /match page
+//  (upload résumé → matched against open scouts + the job board), which is
+//  how Kojie routes matched candidates to NLS. A secondary email icon keeps
+//  the honest direct-to-NLS path; "View all openings" links to the full JDs
+//  on the Guardian QS partner careers page.
 // ─────────────────────────────────────────────────────────────────────────────
 function FeaturedPartnerNLS() {
   const [partner, setPartner] = useState<BfsPartner | null>(null);
@@ -844,14 +847,28 @@ function FeaturedPartnerNLS() {
                   {[j.department, j.location, j.workType].filter(Boolean).join(" · ") || "Open role"}
                 </div>
               </div>
-              <a
-                href={j.applyUrl} target="_blank" rel="noreferrer"
-                className="shrink-0 text-[11.5px] text-primary hover:underline inline-flex items-center gap-1"
-              >
-                Apply <ExternalLink className="w-3 h-3" />
-              </a>
+              <div className="shrink-0 flex items-center gap-2">
+                <Link
+                  href="/match"
+                  className="inline-flex items-center gap-1 rounded-md bg-primary/15 border border-primary/40 text-primary px-2.5 py-1 text-[11.5px] font-medium hover:bg-primary/25 transition-colors"
+                >
+                  Apply <ArrowRight className="w-3 h-3" />
+                </Link>
+                <a
+                  href={j.applyUrl} target="_blank" rel="noreferrer"
+                  title="Prefer to apply directly? Email NLS."
+                  className="text-muted-foreground hover:text-foreground inline-flex items-center"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                </a>
+              </div>
             </div>
           ))}
+          <p className="text-[10.5px] text-muted-foreground mt-1 leading-relaxed">
+            <span className="text-primary font-medium">Apply</span> takes you to the match page to upload your résumé —
+            we score you against every open scout and the live job board, then route strong matches to our recruiter
+            team for NLS consideration. Prefer to apply directly? Use the <Mail className="inline w-3 h-3 -mt-0.5" /> email link.
+          </p>
         </div>
       )}
     </div>
