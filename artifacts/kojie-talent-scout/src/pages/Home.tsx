@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { KojieLogo } from "@/components/Logo";
 import SiteMeta from "@/components/SiteMeta";
+import { SdvosbBadge } from "@/components/SdvosbBadge";
 import {
   CheckCircle2, Shield, ArrowRight, BrainCircuit, Activity, Lock, Layers,
   ThumbsUp, Gauge, Sigma, Radio,
@@ -710,6 +711,9 @@ export default function Home() {
       </main>
 
       <footer className="bg-background border-t border-border py-12 px-6">
+        <div className="max-w-7xl mx-auto flex justify-center mb-6">
+          <SdvosbBadge />
+        </div>
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="text-muted-foreground text-sm font-sans flex items-center gap-2">
             <Shield className="w-4 h-4 text-primary" />

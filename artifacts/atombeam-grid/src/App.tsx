@@ -1,5 +1,6 @@
 import { Switch, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ShieldCheck } from "lucide-react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
@@ -36,6 +37,17 @@ function App() {
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <Router />
+          <footer className="border-t border-border bg-background py-5 px-6">
+            <div className="container mx-auto flex justify-center">
+              <div className="inline-flex items-center gap-2.5 rounded-lg border border-primary/40 bg-primary/10 px-3.5 py-2">
+                <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
+                <div className="leading-tight text-left">
+                  <div className="text-xs font-bold tracking-wider text-foreground">SDVOSB</div>
+                  <div className="text-[10px] text-muted-foreground tracking-wide">Service-Disabled Veteran-Owned Small Business &middot; Guardian Posse, LLC</div>
+                </div>
+              </div>
+            </div>
+          </footer>
         </WouterRouter>
         <Toaster />
       </TooltipProvider>

@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { ShieldAlert } from "lucide-react";
+import { SdvosbBadge } from "@/components/SdvosbBadge";
 
 export default function NotFound() {
   return (
@@ -21,6 +22,9 @@ export default function NotFound() {
             Return to Base
           </Button>
         </Link>
+      </div>
+      <div className="mt-12">
+        <SdvosbBadge />
       </div>
     </div>
   );

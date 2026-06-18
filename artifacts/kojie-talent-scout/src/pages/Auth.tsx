@@ -7,6 +7,7 @@ import { KojieLogo } from "@/components/Logo";
 import { sendOtp, verifyOtp } from "@/lib/api";
 import { setSession } from "@/lib/auth";
 import { Shield, AlertCircle } from "lucide-react";
+import { SdvosbBadge } from "@/components/SdvosbBadge";
 
 export default function Auth() {
   const [step, setStep] = useState<"email" | "code">("email");
@@ -156,7 +157,10 @@ export default function Auth() {
           )}
         </div>
 
-        <p className="text-center text-xs text-muted-foreground mt-8 font-mono">
+        <div className="flex justify-center mt-8">
+          <SdvosbBadge />
+        </div>
+        <p className="text-center text-xs text-muted-foreground mt-6 font-mono">
           Passwordless OTP via Resend · 15-minute code TTL · 30-day session
         </p>
       </div>

@@ -1,4 +1,5 @@
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
+import { ShieldCheck } from "lucide-react";
 import { useEffect } from "react";
 import { trackCalcUse } from "@/lib/calcTrack";
 import Recruiting from "@/pages/Recruiting";
@@ -658,6 +659,16 @@ function Router() {
                 Peer-reviewed technical articles from licensed engineers — nuclear decommissioning (MARSSIM, DCGL, NRC licence termination), electrical (arc flash, NEC), mechanical, civil &amp; structural, data center, and O&amp;G process engineering.
               </p>
             </button>
+          </div>
+
+          <div className="flex justify-center">
+            <div className="inline-flex items-center gap-2.5 rounded-lg border border-primary/40 bg-primary/10 px-3.5 py-2">
+              <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
+              <div className="leading-tight text-left">
+                <div className="text-xs font-bold tracking-wider text-foreground">SDVOSB</div>
+                <div className="text-[10px] text-muted-foreground tracking-wide">Service-Disabled Veteran-Owned Small Business · Guardian Posse, LLC</div>
+              </div>
+            </div>
           </div>
 
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground border-t border-border pt-6">

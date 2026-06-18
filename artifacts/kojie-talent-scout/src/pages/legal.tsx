@@ -4,6 +4,7 @@ import { Shield, Lock, Eye, FileText, AlertTriangle, CheckCircle2, Globe, Cpu, D
 import { KojieLogo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { SdvosbBadge } from "@/components/SdvosbBadge";
 
 type Tab = "privacy" | "terms" | "cookies" | "candidate-rights";
 
@@ -474,6 +475,7 @@ export default function Legal() {
       </main>
 
       <footer className="bg-background border-t border-border py-8 px-6">
+        <div className="max-w-7xl mx-auto flex justify-center mb-4"><SdvosbBadge /></div>
         <div className="max-w-7xl mx-auto text-center text-xs text-muted-foreground">
           © {new Date().getFullYear()} {COMPANY} · {PRODUCT} · <a href="/" className="hover:text-primary">Platform Legal Center</a> · <a href={`mailto:${CONTACT}`} className="hover:text-primary">{CONTACT}</a>
         </div>

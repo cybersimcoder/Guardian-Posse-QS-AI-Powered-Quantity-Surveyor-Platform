@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import SiteMeta from "@/components/SiteMeta";
 import { findVertical, type VerticalSlug } from "@/data/verticals";
 import NotFound from "@/pages/not-found";
+import { SdvosbBadge } from "@/components/SdvosbBadge";
 
 // Vertical landing page — fully data-driven from src/data/verticals.ts.
 // Each vertical (nuclear-dd, reactor-engineering, ics-cybersecurity, medical)
@@ -255,6 +256,7 @@ export default function Vertical({ slug }: { slug: VerticalSlug | string }) {
       </main>
 
       <footer className="bg-background border-t border-border py-8 px-6 text-center text-xs text-muted-foreground">
+        <div className="flex justify-center mb-4"><SdvosbBadge /></div>
         © {new Date().getFullYear()} Guardian Posse, LLC · Kojie Talent Scout ·{" "}
         <Link href="/legal" className="hover:text-primary">Legal Center</Link>
       </footer>

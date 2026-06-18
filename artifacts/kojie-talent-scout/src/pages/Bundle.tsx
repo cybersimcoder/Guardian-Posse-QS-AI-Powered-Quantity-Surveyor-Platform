@@ -12,6 +12,7 @@ import {
 import { KojieLogo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import SiteMeta from "@/components/SiteMeta";
+import { SdvosbBadge } from "@/components/SdvosbBadge";
 
 const CANONICAL = "https://kojie.works/talent-scout/compliance-and-cleared-hiring";
 
@@ -364,6 +365,9 @@ export default function Bundle() {
           </div>
         </section>
       </main>
+      <footer className="bg-background border-t border-border py-8 px-6">
+        <div className="flex justify-center"><SdvosbBadge /></div>
+      </footer>
     </div>
   );
 }

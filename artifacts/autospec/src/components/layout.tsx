@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
+import { ShieldCheck } from "lucide-react";
 import { VerificationBar } from "@/components/VerificationBar";
 import SiteMeta from "@/components/SiteMeta";
 import { getRouteSeo } from "@/lib/routeSeo";
@@ -198,6 +199,13 @@ export function Layout({ children }: { children: ReactNode }) {
       
       <footer className="border-t border-border py-6 mt-12 bg-card/30">
         <div className="container mx-auto px-4 text-xs font-mono text-muted-foreground flex flex-col sm:flex-row justify-between items-center gap-3">
+          <div className="inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 normal-case">
+            <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
+            <div className="leading-tight text-left">
+              <div className="text-[11px] font-bold tracking-wider text-foreground">SDVOSB</div>
+              <div className="text-[9px] tracking-wide text-muted-foreground">Service-Disabled Veteran-Owned Small Business</div>
+            </div>
+          </div>
           <p>AUTOSPEC v2.0.0 // NO BLACK BOXES · PHYSICS-FIRST CALCULATIONS</p>
           <div className="flex items-center gap-3">
             <a href="/kojie-tools/" className="hover:text-foreground transition-colors">KOJIE.WORKS ↗</a>

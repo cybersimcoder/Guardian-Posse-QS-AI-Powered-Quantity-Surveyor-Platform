@@ -37,6 +37,7 @@ import {
   type ReceivedApplication, type SavedAggJob,
 } from "@/lib/api";
 import { DISCIPLINES, findDiscipline, type DisciplineId } from "@/ontology";
+import { SdvosbBadge } from "@/components/SdvosbBadge";
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Public Job Board (Greenhouse / Lever / Workable / SmartRecruiters / Ashby
@@ -538,6 +539,9 @@ export default function Jobs() {
       </section>
 
       <footer className="bg-background border-t border-border py-10 px-6">
+        <div className="max-w-7xl mx-auto flex justify-center mb-6">
+          <SdvosbBadge />
+        </div>
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="text-muted-foreground text-sm font-sans flex items-center gap-2">
             <Shield className="w-4 h-4 text-primary" />

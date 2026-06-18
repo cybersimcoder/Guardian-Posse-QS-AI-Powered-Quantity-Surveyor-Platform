@@ -13,6 +13,7 @@ import {
 
 import { getApiBase, storeSession, clearSession, getStoredEmail, getStoredToken } from "@/lib/api";
 import { isAdminEmail } from "@workspace/admin-emails";
+import { SdvosbBadge } from "@/components/SdvosbBadge";
 const API_BASE = getApiBase();
 
 const KOJIE_TOOLS_BASE = `${window.location.origin}/kojie-tools`;
@@ -1998,6 +1999,9 @@ export function PaywallGate({ children }: PaywallGateProps) {
           </div>
         </div>
 
+        <div className="flex justify-center mb-4">
+          <SdvosbBadge />
+        </div>
         <p className="text-center text-xs text-muted-foreground">
           Verified AI Systems · Guardian Posse, LLC · Russellville, AR 72802 ·{" "}
           <a href="mailto:kojie@kojie.works" className="text-primary hover:underline">kojie@kojie.works</a>

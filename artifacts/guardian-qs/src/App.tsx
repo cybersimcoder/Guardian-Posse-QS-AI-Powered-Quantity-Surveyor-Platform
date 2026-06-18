@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { SdvosbBadge } from "@/components/SdvosbBadge";
 import { logNav } from "@/lib/api";
 
 import { PaywallGate } from "@/components/PaywallGate";
@@ -236,17 +237,30 @@ function Router() {
   );
 }
 
+function PublicShell({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      {children}
+      <footer className="border-t border-border bg-background py-5 px-6">
+        <div className="flex justify-center">
+          <SdvosbBadge />
+        </div>
+      </footer>
+    </>
+  );
+}
+
 function PublicOrGated() {
   const [location] = useLocation();
   const normalized = location.replace(/\/+$/, "") || "/";
   if (normalized === "/about") {
-    return <About />;
+    return <PublicShell><About /></PublicShell>;
   }
   if (normalized === "/trust") {
-    return <Trust />;
+    return <PublicShell><Trust /></PublicShell>;
   }
   if (normalized === "/careers") {
-    return <Careers />;
+    return <PublicShell><Careers /></PublicShell>;
   }
   // Downloads is a procurement-shareable landing page for the Kojie
   // Field Toolkit (Windows installer, Linux AppImage, Spark/Ollama
@@ -254,7 +268,7 @@ function PublicOrGated() {
   // DOE IT vetters, and SCCM admins receive the URL directly and
   // verify SHA-256 / Authenticode / GPG signatures before deploying.
   if (normalized === "/downloads") {
-    return <Downloads />;
+    return <PublicShell><Downloads /></PublicShell>;
   }
   // AI Console renders a SaaS-mode landing in the browser explaining
   // the toolkit's on-prem AI (NVIDIA Spark / Ollama) setup and links
@@ -263,7 +277,7 @@ function PublicOrGated() {
   // discoverable from marketing / sidebar without bouncing through the
   // paywall.
   if (normalized === "/ai-console") {
-    return <AIConsole />;
+    return <PublicShell><AIConsole /></PublicShell>;
   }
   // Recruiting moved to kojie-tools as a free, no-signup tool. Redirect old
   // bookmarks BEFORE the paywall gate so signed-out users land on the new

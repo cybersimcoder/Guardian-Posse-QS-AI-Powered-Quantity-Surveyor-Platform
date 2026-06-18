@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { ShieldCheck } from "lucide-react";
 
 export default function Footer() {
   return (
@@ -21,6 +22,16 @@ export default function Footer() {
             <Link href="/legal?tab=terms" className="hover:text-foreground transition-colors" data-testid="link-footer-terms">Terms</Link>
             <Link href="/legal?tab=cookies" className="hover:text-foreground transition-colors" data-testid="link-footer-cookies">Cookies</Link>
           </nav>
+        </div>
+
+        <div className="flex justify-center md:justify-start">
+          <div className="inline-flex items-center gap-2.5 rounded-lg border border-primary/40 bg-primary/10 px-3.5 py-2" data-testid="badge-sdvosb">
+            <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
+            <div className="leading-tight text-left">
+              <div className="text-xs font-bold tracking-wider text-foreground">SDVOSB</div>
+              <div className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Service-Disabled Veteran-Owned Small Business</div>
+            </div>
+          </div>
         </div>
 
         <p className="text-sm text-muted-foreground font-medium text-center md:text-left" data-testid="text-partnership">

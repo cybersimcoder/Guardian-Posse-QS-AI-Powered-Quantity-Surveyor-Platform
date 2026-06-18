@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { SdvosbBadge } from "@/components/SdvosbBadge";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { KojieLogo } from "@/components/Logo";
@@ -313,6 +314,9 @@ export default function Match() {
           )}
         </div>
       </main>
+      <footer className="bg-background border-t border-border py-8 px-6">
+        <div className="flex justify-center"><SdvosbBadge /></div>
+      </footer>
     </div>
   );
 }
