@@ -108,7 +108,7 @@ const MATRIX: MatrixRow[] = [
     domain: "Offensive security & forensics",
     icon: Crosshair,
     arktos: "Founder-led pen-testing, red-team, CSIRT design, and court-qualified expert testimony.",
-    guardian: "KAIROS agentic triage and evidence reconstruction, each step gate-checked.",
+    guardian: "Every finding re-derived and gate-checked, then sealed with a tamper-evident receipt.",
     outcome: "Findings that hold up in court and in audit.",
   },
   {
@@ -228,7 +228,7 @@ export default function ArktosPartner() {
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-background/95">
       <SiteMeta
         title="Ark-Tos × Guardian Posse™ — Featured Partner"
-        description="Ark-Tos is a featured partner in the Guardian Posse™ network — defense technology, AI workflow automation, and offensive cybersecurity led by founder Chris Grauel, woven into the verified-AI discipline and KAIROS agentic architecture behind Guardian Posse™."
+        description="Ark-Tos is a featured partner in the Guardian Posse™ network — the KAIROS agentic AI architecture and AI workflow automation led by founder Chris Grauel, woven into the verified-AI math gates, threat intelligence, and gpcybersecurity.com defense work of James 'Kojie' Collins."
         canonical="https://kojie.works/partners/arktos"
       />
 
@@ -280,9 +280,9 @@ export default function ArktosPartner() {
             </span>
           </motion.h1>
           <motion.p variants={fadeUp} className="mt-5 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Two builders, one discipline. <span className="text-foreground font-medium">Chris Grauel</span> brings
-            threat intelligence, defense technology, and AI workflow automation; <span className="text-foreground font-medium">James &ldquo;Kojie&rdquo; Collins</span> brings
-            the verified-AI math gates and the <span className="text-primary font-medium">KAIROS</span> agentic
+            Two builders, one discipline. <span className="text-foreground font-medium">James &ldquo;Kojie&rdquo; Collins</span> brings
+            threat intelligence, defense technology, gpcybersecurity.com, and the verified-AI math gates; <span className="text-foreground font-medium">Chris Grauel</span> brings
+            AI workflow automation and the <span className="text-primary font-medium">KAIROS</span> agentic
             architecture. This page shows how they weave together — and where they&rsquo;re headed next.
           </motion.p>
 
@@ -473,15 +473,15 @@ export default function ArktosPartner() {
                 KAIROS &amp; the twelve-agent Guardian Posse
               </h2>
               <p className="mt-3 text-muted-foreground leading-relaxed max-w-3xl">
-                KAIROS is a coordinated team of twelve specialized agents that work side by
+                Built by Ark-Tos founder <span className="text-foreground font-medium">Chris Grauel</span>, KAIROS
+                is a coordinated team of twelve specialized agents that work side by
                 side — drafting, checking, and cross-examining one another. It is the
-                operating layer that will carry Guardian Posse&rsquo;s cybersecurity work
+                operating layer that will carry the partnership&rsquo;s cybersecurity work
                 forward: triage, correlation, reporting, and response, moving at machine
                 speed. But nothing an agent produces is trusted on its own.
-                <span className="text-foreground font-medium"> Every result passes through the same
-                verified-AI math gates behind each product, where an independent layer
-                re-derives it before it ships.</span> The agents move fast; the gates make
-                them accountable.
+                <span className="text-foreground font-medium"> Every result passes through James &ldquo;Kojie&rdquo; Collins&rsquo;
+                verified-AI math gates, where an independent layer re-derives it before
+                it ships.</span> The agents move fast; the gates make them accountable.
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
                 {["Drafts", "Peer cross-examination", "Gate-checked", "Tamper-evident receipt"].map((t) => (
@@ -596,11 +596,11 @@ export default function ArktosPartner() {
               <p className="text-xs font-mono uppercase tracking-widest text-primary">Ark-Tos</p>
               <h3 className="mt-2 text-xl font-semibold text-foreground">Chris Grauel</h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                Founder &amp; CEO, Ark-Tos · Defense Technology Architect &amp; AI/Cyber Lead.
-                Veteran-owned founder spanning AI workflow automation, offensive security
-                and forensics, and tactical defense systems. A court-qualified
-                cybersecurity expert — accepted by a court of law to provide expert
-                testimony.
+                Founder &amp; CEO, Ark-Tos · Architect of the KAIROS agentic AI system.
+                Veteran-owned founder spanning the KAIROS Hermes agentic architecture, AI
+                workflow automation, offensive security and forensics, and tactical defense
+                systems. A court-qualified cybersecurity expert — accepted by a court of
+                law to provide expert testimony.
               </p>
               <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
                 View full capability matrix
@@ -616,10 +616,11 @@ export default function ArktosPartner() {
               <p className="text-xs font-mono uppercase tracking-widest text-primary">Guardian Posse™</p>
               <h3 className="mt-2 text-xl font-semibold text-foreground">James &ldquo;Kojie&rdquo; Collins</h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                Founder of Verified AI Systems. Built the multi-agent verification
-                engine behind Guardian QS, Kojie Tools, and AutoSpec — the math gates
-                that come before any product — now extended by KAIROS, a Hermes agentic
-                AI architecture coordinating the twelve-agent Guardian Posse.
+                Founder of Verified AI Systems and Guardian Posse, LLC. Built the
+                multi-agent verification engine behind Guardian QS, Kojie Tools, and
+                AutoSpec — the math gates that come before any product — and operates
+                gpcybersecurity.com, bringing defense technology and active threat
+                intelligence to the partnership.
               </p>
               <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
                 Read the origin story

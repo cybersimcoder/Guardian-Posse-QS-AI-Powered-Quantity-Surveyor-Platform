@@ -318,7 +318,7 @@ export default function Hub() {
               <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
                 Built side by side with{" "}
                 <a href="/partners/arktos" className="text-primary hover:underline">Ark-Tos</a>{" "}
-                for defense, threat intelligence, and AI workflow automation, and with{" "}
+                for the KAIROS agentic AI architecture and AI workflow automation, and with{" "}
                 <a href="https://energration.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Energration</a>{" "}
                 for energy and grid modernization.
               </p>
@@ -335,12 +335,12 @@ export default function Hub() {
                   KAIROS &amp; the twelve-agent Guardian Posse
                 </h3>
                 <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-                  KAIROS is our Hermes agentic AI architecture: a coordinated team of
-                  twelve specialized agents that work side by side — drafting, checking,
-                  and cross-examining each other&rsquo;s work. Nothing they produce is
-                  trusted on its own. Every result passes through the same verified-AI
-                  math gates that sit behind each product, where an independent layer
-                  re-derives it before it ships.
+                  KAIROS is the Hermes agentic AI architecture built by our partner
+                  Chris Grauel of Ark-Tos: a coordinated team of twelve specialized
+                  agents that work side by side — drafting, checking, and cross-examining
+                  each other&rsquo;s work. Nothing they produce is trusted on its own.
+                  Every result passes through our verified-AI math gates that sit behind
+                  each product, where an independent layer re-derives it before it ships.
                 </p>
               </div>
             </div>
@@ -379,17 +379,17 @@ export default function Hub() {
               Ark-Tos
             </h3>
             <p className="mt-1 text-sm font-medium text-primary">
-              Threat intelligence · Defense technology · AI workflow automation
+              KAIROS agentic AI · AI workflow automation · Offensive cyber &amp; forensics
             </p>
             <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
               A featured partner in the Guardian Posse™ network. Founder Chris Grauel
-              brings AI workflow automation, offensive cybersecurity and forensics, and
-              tactical defense systems — paired with the verified-AI discipline of
-              James &ldquo;Kojie&rdquo; Collins. Capabilities grounded in a verifiable
-              career record.
+              brings the KAIROS agentic AI architecture, AI workflow automation, offensive
+              cybersecurity and forensics, and tactical defense systems — paired with the
+              verified-AI math gates of James &ldquo;Kojie&rdquo; Collins. Capabilities
+              grounded in a verifiable career record.
             </p>
             <ul className="mt-4 flex flex-wrap gap-2">
-              {["AI automation", "Court-qualified cyber", "TRL 7 tactical mesh", "VOSB · SBIR/STTR"].map((b) => (
+              {["KAIROS agentic AI", "Court-qualified cyber", "TRL 7 tactical mesh", "VOSB · SBIR/STTR"].map((b) => (
                 <li
                   key={b}
                   className="text-xs px-2 py-1 rounded-md bg-foreground/5 text-muted-foreground border border-border/50"
