@@ -125,7 +125,7 @@ export default function Careers() {
             Build the Verified Nuclear Future
           </h1>
           <p style={{ fontSize: 19, color: PALETTE.textMuted, maxWidth: 720, margin: "0 auto 36px", lineHeight: 1.55 }}>
-            Kojie.works is hiring engineers, scientists, health physicists, and operators
+            Guardian Posse™ is hiring engineers, scientists, health physicists, and operators
             for the U.S. sites driving decommissioning, advanced reactor R&D, and
             national-security cleanup. We pair human expertise with multi-agent verified AI
             so every calculation, citation, and compliance call is checked four ways.
@@ -308,8 +308,8 @@ function TopBar() {
           <Atom size={18} color={PALETTE.bg} />
         </div>
         <div>
-          <div style={{ fontWeight: 700, letterSpacing: 0.5 }}>KOJIE.WORKS</div>
-          <div style={{ fontSize: 9, color: PALETTE.textMuted, letterSpacing: 1.5 }}>BY GUARDIAN POSSE · VERIFIED AI</div>
+          <div style={{ fontWeight: 700, letterSpacing: 0.5 }}>GUARDIAN POSSE™</div>
+          <div style={{ fontSize: 9, color: PALETTE.textMuted, letterSpacing: 1.5 }}>VERIFIED AI SYSTEMS</div>
         </div>
       </Link>
       <div style={{ display: "flex", gap: 24, alignItems: "center" }}>
@@ -329,7 +329,7 @@ function Footer() {
       color: PALETTE.textMuted, fontSize: 13, textAlign: "center",
     }}>
       <div style={{ marginBottom: 8 }}>
-        Kojie.works · Verified AI Systems for Nuclear Engineering
+        Guardian Posse™ · Verified AI Systems for Nuclear Engineering
       </div>
       <div style={{ fontSize: 11 }}>
         Equal-opportunity employer. Some positions require U.S. citizenship and Q/L clearance eligibility.
@@ -450,7 +450,7 @@ function JobRow({ job, locations }: { job: CareerJob; locations: Location[] }) {
             <span style={{
               padding: "2px 8px", borderRadius: 4, fontSize: 10, fontWeight: 700, letterSpacing: 1,
               background: `${PALETTE.gold}22`, color: PALETTE.gold, border: `1px solid ${PALETTE.gold}44`,
-            }}>KOJIE.WORKS</span>
+            }}>GUARDIAN POSSE™</span>
           )}
         </div>
         <div style={{ display: "flex", gap: 16, marginTop: 6, color: PALETTE.textMuted, fontSize: 13, flexWrap: "wrap" }}>

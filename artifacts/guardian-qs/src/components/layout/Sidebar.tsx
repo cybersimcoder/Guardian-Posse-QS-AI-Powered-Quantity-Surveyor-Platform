@@ -524,7 +524,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         </div>
         <div className="flex-1 min-w-0">
           <h1 className="font-display font-black leading-none tracking-wider text-base">
-            <span className="text-emerald-400">KOJIE</span><span className="text-foreground">.WORKS</span>
+            <span className="text-emerald-400">GUARDIAN</span><span className="text-foreground"> POSSE™</span>
           </h1>
           <a
             href="https://gpcybersecurity.com"

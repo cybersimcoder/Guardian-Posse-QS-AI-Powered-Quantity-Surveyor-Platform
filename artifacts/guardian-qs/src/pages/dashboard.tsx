@@ -157,7 +157,7 @@ export default function Dashboard() {
       >
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <div className="text-[10px] tracking-[0.2em] text-amber-400 mb-1.5">KOJIE.WORKS · BY GUARDIAN POSSE · INTELLIGENCE LAYER</div>
+            <div className="text-[10px] tracking-[0.2em] text-amber-400 mb-1.5">GUARDIAN POSSE™ · NUCLEAR D&amp;D INTELLIGENCE LAYER</div>
             <div className="font-display text-xl text-foreground">
               Engineering reports you can <em className="text-amber-400 not-italic">prove</em>, not just print.
             </div>
@@ -505,7 +505,7 @@ function EmptyState({
           Your workspace is ready.
         </h2>
         <p className="text-muted-foreground text-base leading-relaxed max-w-lg">
-          Welcome to Kojie.works. Create your first project and the intelligence layer wires everything
+          Welcome to Guardian Posse™. Create your first project and the intelligence layer wires everything
           together automatically — or explore a fully-loaded demo project to see it in action.
         </p>
         {userEmail && (

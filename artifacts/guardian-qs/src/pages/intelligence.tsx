@@ -261,7 +261,7 @@ export default function IntelligenceShowcase() {
           fontSize: 11, letterSpacing: "0.18em", color: gold, marginBottom: 28,
         }}>
           <span style={{ width: 6, height: 6, borderRadius: 999, background: gold }} />
-          KOJIE.WORKS · BY GUARDIAN POSSE · NUCLEAR D&D INTELLIGENCE LAYER
+          GUARDIAN POSSE™ · NUCLEAR D&D INTELLIGENCE LAYER
         </div>
 
         <h1 style={{
@@ -275,7 +275,7 @@ export default function IntelligenceShowcase() {
         </h1>
 
         <p style={{ fontSize: 18, lineHeight: 1.55, color: muted, maxWidth: 740, margin: "0 0 36px" }}>
-          Kojie.works is a nuclear decommissioning platform built on an
+          Guardian Posse™ is a nuclear decommissioning platform built on an
           <strong style={{ color: text }}> ontology-aligned typed model</strong> of the regs and instruments,
           gated by <strong style={{ color: text }}>SHACL-style constraint shapes</strong>, anchored in
           <strong style={{ color: text }}> 4× AI consensus</strong>, and sealed with a
@@ -809,7 +809,7 @@ export default function IntelligenceShowcase() {
               padding: "14px 26px", borderRadius: 12, background: "transparent",
               color: text, fontWeight: 600, fontSize: 14, textDecoration: "none",
               border: `1px solid ${border}`,
-            }}>About Kojie.works</Link>
+            }}>About Guardian Posse™</Link>
           </div>
         </div>
       </section>

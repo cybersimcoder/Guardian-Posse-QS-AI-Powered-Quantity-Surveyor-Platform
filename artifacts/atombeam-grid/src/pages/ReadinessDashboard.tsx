@@ -471,7 +471,7 @@ export default function ReadinessDashboard() {
 
       <footer className="border-t border-border">
         <div className="container mx-auto px-4 md:px-8 py-6 text-[10px] font-mono uppercase tracking-widest text-muted-foreground flex flex-wrap items-center justify-between gap-2">
-          <span>Guardian Posse, LLC · Kojie.Works</span>
+          <span>Guardian Posse™, LLC</span>
           <span>Readiness Dashboard · READY-MAP-001</span>
         </div>
       </footer>

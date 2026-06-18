@@ -37,7 +37,7 @@ export function Header() {
       <div className="container mx-auto px-6 h-20 flex items-center justify-between">
         <div className="flex items-center gap-5">
           <div className="flex flex-col">
-            <span className="font-bold text-lg leading-none tracking-tight">Kojie<span className="text-primary">.Works</span></span>
+            <span className="font-bold text-lg leading-none tracking-tight">Guardian Posse<span className="text-primary">™</span></span>
             <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-mono">Verified AI Systems</span>
           </div>
           <div className="h-8 w-px bg-border transform rotate-12" />
@@ -84,7 +84,7 @@ export function Header() {
           >
             <div className="container mx-auto px-6 h-20 flex items-center justify-between border-b border-border/50">
               <div className="flex items-center gap-3">
-                <span className="font-bold text-lg leading-none tracking-tight">Kojie<span className="text-primary">.Works</span></span>
+                <span className="font-bold text-lg leading-none tracking-tight">Guardian Posse<span className="text-primary">™</span></span>
                 <span className="text-muted-foreground">×</span>
                 <EnergrationWordmark className="text-lg" showTM={false} />
                 <span className="text-primary">×</span>

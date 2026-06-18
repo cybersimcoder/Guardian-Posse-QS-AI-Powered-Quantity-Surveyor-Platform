@@ -23,7 +23,7 @@ const PROBLEMS = [
   {
     icon: ShieldCheck,
     title: 'Compaction and security in one pass',
-    body: 'AtomBeam reports that NeurPac compacts and encrypts in a single Data-as-Codewords operation. Kojie.Works adds a verification gate at the decode boundary so the savings never come at the cost of trust in the bytes.',
+    body: 'AtomBeam reports that NeurPac compacts and encrypts in a single Data-as-Codewords operation. Guardian Posse™ adds a verification gate at the decode boundary so the savings never come at the cost of trust in the bytes.',
   },
 ];
 
@@ -79,7 +79,7 @@ export function FeaturedArticle() {
             Energration
           </a>{' '}
           comes in — delivery centers across four continents and a 95% on-time, on-budget record turning a codebook into
-          a deployed grid integration. And <span className="text-foreground/90 font-medium">Kojie.Works</span> brings the
+          a deployed grid integration. And <span className="text-foreground/90 font-medium">Guardian Posse™</span> brings the
           verification discipline that keeps a smaller, faster wire format trustworthy. Three roles, one idea:
           move more data, prove every byte, and don’t make anyone rebuild their network to do it.
         </p>

@@ -11,7 +11,7 @@ export default function Footer() {
             <div className="flex flex-col leading-none gap-0.5">
               <span className="font-serif font-medium">Verified Legal AI</span>
               <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
-                A Kojie<span className="text-primary">.works</span> system
+                A Guardian Posse<span className="text-primary">™</span> system
               </span>
             </div>
           </div>
@@ -35,7 +35,7 @@ export default function Footer() {
         </div>
 
         <p className="text-sm text-muted-foreground font-medium text-center md:text-left" data-testid="text-partnership">
-          <span className="text-foreground">Kojie.Works</span>
+          <span className="text-foreground">Guardian Posse™</span>
           <span className="mx-1.5 text-primary">&times;</span>
           <span className="text-foreground">Energration</span>
           <span className="ml-2 text-muted-foreground font-light">&middot; A partnership</span>

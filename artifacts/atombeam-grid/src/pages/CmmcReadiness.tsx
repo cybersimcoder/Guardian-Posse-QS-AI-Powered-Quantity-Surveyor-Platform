@@ -459,7 +459,7 @@ export default function CmmcReadiness() {
               Control-Family Readiness Map
             </h1>
             <p className="font-serif text-base md:text-lg text-foreground/90 mt-2">
-              Self-assessed posture of the Kojie.Works codebase against the 110
+              Self-assessed posture of the Guardian Posse™ codebase against the 110
               practices
             </p>
             <p className="text-xs md:text-sm text-muted-foreground mt-2 italic">
@@ -725,7 +725,7 @@ export default function CmmcReadiness() {
                 Guardian Posse, LLC
               </div>
               <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
-                Verified AI Systems · Kojie.Works × Energration × AtomBeam
+                Verified AI Systems · Guardian Posse™ × Energration × AtomBeam
               </div>
             </div>
             <div className="text-right text-xs font-mono uppercase tracking-widest text-muted-foreground">

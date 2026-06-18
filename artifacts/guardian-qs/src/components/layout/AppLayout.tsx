@@ -33,8 +33,8 @@ function MobileHeader({ onOpenNav }: { onOpenNav: () => void }) {
         </div>
         <div className="leading-none">
           <span className="font-display font-black text-sm tracking-wider leading-none">
-            <span className="text-emerald-400">KOJIE</span>
-            <span className="text-foreground">.WORKS</span>
+            <span className="text-emerald-400">GUARDIAN</span>
+            <span className="text-foreground"> POSSE™</span>
           </span>
           <div className="text-[8px] font-mono font-bold tracking-widest uppercase leading-none mt-0.5">
             <span className="text-muted-foreground/50">×</span> <span className="text-emerald-400">Energration</span>

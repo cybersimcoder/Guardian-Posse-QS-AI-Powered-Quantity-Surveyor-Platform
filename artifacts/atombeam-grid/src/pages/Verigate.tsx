@@ -194,7 +194,7 @@ export default function Verigate() {
               className="hover:text-foreground transition-colors"
               data-testid="link-kojie-works"
             >
-              Kojie.Works ↗
+              Guardian Posse™ ↗
             </a>
             <Link href="/" className="hover:text-foreground transition-colors">
               ← AtomBeam × Energration
@@ -260,10 +260,10 @@ export default function Verigate() {
                 className="font-semibold text-foreground hover:text-primary transition-colors"
                 data-testid="link-about-kojie-works"
               >
-                Kojie.Works
+                Guardian Posse™
               </a>{" "}
-              is the home of <strong>Verified AI Systems</strong> by Guardian
-              Posse, LLC — a multi-agent verification discipline applied across
+              is the home of <strong>Verified AI Systems</strong> — a
+              multi-agent verification discipline applied across
               engineering calculators, nuclear decommissioning, talent, and legal
               reasoning, where an independent layer re-derives a result before it
               is trusted. <strong>Energration</strong> is the energy- and
@@ -279,7 +279,7 @@ export default function Verigate() {
               <span className="text-amber-300">caveated</span> /{" "}
               <span className="text-red-300">rejected</span> before autonomy acts,
               with a tamper-evident receipt the core re-derives independently. It
-              is the edge-autonomy member of the Kojie.Works Verified AI Systems
+              is the edge-autonomy member of the Guardian Posse™ Verified AI Systems
               family. This document specifies what is built, what is measured, and
               what is proposed — and is binding only as a statement of current
               capability, not of fielded performance.
@@ -806,7 +806,7 @@ export default function Verigate() {
                 Guardian Posse, LLC
               </div>
               <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
-                Verified AI Systems · Kojie.Works × Energration × AtomBeam
+                Verified AI Systems · Guardian Posse™ × Energration × AtomBeam
               </div>
             </div>
             <div className="text-right text-xs font-mono uppercase tracking-widest text-muted-foreground">

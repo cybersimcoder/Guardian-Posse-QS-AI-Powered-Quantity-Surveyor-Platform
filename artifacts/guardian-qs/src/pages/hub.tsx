@@ -3,6 +3,7 @@ import SiteMeta from "@/components/SiteMeta";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale,
+  ShieldCheck, ArrowUpRight,
 } from "lucide-react";
 
 const CALENDLY_URL = "https://calendly.com/guardianposse/30min";
@@ -139,14 +140,14 @@ export default function Hub() {
             Verified AI Systems · Multi-Agent Consensus
           </div>
           <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-foreground">
-            Kojie<span className="text-primary">.works</span>
+            Guardian Posse<span className="text-primary">™</span>
           </h1>
           <p className="mt-3 text-sm sm:text-base font-semibold text-foreground/80 tracking-wide">
-            Guardian Posse Nuclear Cybersecurity &amp; Data Center Operations
+            Nuclear Cybersecurity &amp; Data Center Operations
           </p>
           <div className="mt-4 inline-flex items-center gap-2.5 text-xs sm:text-sm font-mono uppercase tracking-widest text-muted-foreground">
             <span className="font-bold text-foreground">
-              Kojie<span className="text-primary">.Works</span>
+              Guardian Posse<span className="text-primary">™</span>
             </span>
             <span className="text-border">×</span>
             <a
@@ -248,6 +249,78 @@ export default function Hub() {
               </a>
             );
           })}
+        </div>
+      </section>
+
+      {/* Featured partner — Ark-Tos */}
+      <section className="border-t border-border/50">
+        <div className="mx-auto max-w-6xl px-6 py-16">
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono mb-4">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>Featured Partner</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-semibold text-foreground">
+              Ark-Tos <span className="text-border">×</span>{" "}
+              <span className="whitespace-nowrap">
+                Guardian Posse<span className="text-primary">™</span>
+              </span>
+            </h2>
+          </div>
+
+          <a
+            href="/partners/arktos"
+            className="group relative block rounded-xl border border-primary/30 bg-card/50 backdrop-blur p-7 transition-all hover:bg-card hover:border-primary hover:shadow-lg hover:-translate-y-0.5"
+            data-testid="hub-partner-arktos"
+          >
+            <span className="absolute top-4 right-4 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-foreground/5 border border-border">
+              Partner
+            </span>
+            <div className="inline-flex items-center justify-center h-12 w-12 rounded-lg bg-foreground/5 text-primary">
+              <ShieldCheck className="h-6 w-6" />
+            </div>
+            <h3 className="mt-5 text-xl font-semibold text-foreground">
+              Ark-Tos
+            </h3>
+            <p className="mt-1 text-sm font-medium text-primary">
+              Threat intelligence · Defense technology · AI workflow automation
+            </p>
+            <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
+              A featured partner in the Guardian Posse™ network. Founder Chris Grauel
+              brings AI workflow automation, offensive cybersecurity and forensics, and
+              tactical defense systems — paired with the verified-AI discipline of
+              James &ldquo;Kojie&rdquo; Collins. Capabilities grounded in a verifiable
+              career record.
+            </p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {["AI automation", "Court-qualified cyber", "TRL 7 tactical mesh", "VOSB · SBIR/STTR"].map((b) => (
+                <li
+                  key={b}
+                  className="text-xs px-2 py-1 rounded-md bg-foreground/5 text-muted-foreground border border-border/50"
+                >
+                  {b}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
+              See the partnership
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </div>
+          </a>
+
+          <p className="mt-4 text-center text-sm text-muted-foreground">
+            Or visit{" "}
+            <a
+              href="https://ark-tos.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-primary hover:underline"
+              data-testid="hub-partner-arktos-external"
+            >
+              ark-tos.com
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          </p>
         </div>
       </section>
 

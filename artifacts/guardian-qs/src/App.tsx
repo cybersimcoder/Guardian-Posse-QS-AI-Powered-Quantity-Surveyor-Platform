@@ -46,6 +46,7 @@ import Settings from "@/pages/settings";
 import Legal from "@/pages/legal";
 import About from "@/pages/about";
 import Trust from "@/pages/trust";
+import ArktosPartner from "@/pages/partners/arktos";
 import Leads from "@/pages/leads";
 import Blogs from "@/pages/blogs";
 import Community from "@/pages/community";
@@ -207,6 +208,7 @@ function Router() {
         <Route path="/settings" component={Settings} />
         <Route path="/legal" component={Legal} />
         <Route path="/about" component={About} />
+        <Route path="/partners/arktos" component={ArktosPartner} />
         <Route path="/leads" component={Leads} />
         <Route path="/blogs" component={Blogs} />
         <Route path="/community" component={Community} />
@@ -258,6 +260,11 @@ function PublicOrGated() {
   }
   if (normalized === "/trust") {
     return <PublicShell><Trust /></PublicShell>;
+  }
+  // Featured-partner showcase (Ark-Tos × Guardian Posse). Partner- and
+  // procurement-shareable, so it must render without a paywall.
+  if (normalized === "/partners/arktos") {
+    return <PublicShell><ArktosPartner /></PublicShell>;
   }
   if (normalized === "/careers") {
     return <PublicShell><Careers /></PublicShell>;
