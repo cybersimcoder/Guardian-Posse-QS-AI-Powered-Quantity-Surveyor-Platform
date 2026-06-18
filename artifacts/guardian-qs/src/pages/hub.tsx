@@ -3,7 +3,7 @@ import SiteMeta from "@/components/SiteMeta";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale,
-  ShieldCheck, ArrowUpRight,
+  ShieldCheck, ArrowUpRight, Network, Lock, Bot,
 } from "lucide-react";
 
 const CALENDLY_URL = "https://calendly.com/guardianposse/30min";
@@ -257,6 +257,97 @@ export default function Hub() {
         </div>
       </section>
 
+      {/* Guardian Posse Web Ecosystem */}
+      <section className="border-t border-border/50 bg-background/50">
+        <div className="mx-auto max-w-6xl px-6 py-16">
+          <div className="text-center mb-10">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono mb-4">
+              <Network className="h-3.5 w-3.5" />
+              <span>One owner · one ecosystem</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-semibold text-foreground">
+              The Guardian Posse<span className="text-primary">™</span> Web Ecosystem
+            </h2>
+            <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
+              Every tool on this site is owned and operated by Guardian Posse, LLC —
+              built on one verified-AI discipline, delivered with named partners, and
+              held to the compliance standard of gpcybersecurity.com.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="rounded-xl border border-border bg-card/50 p-7">
+              <div className="inline-flex items-center justify-center h-12 w-12 rounded-lg bg-foreground/5 text-primary">
+                <Shield className="h-6 w-6" />
+              </div>
+              <h3 className="mt-5 text-lg font-semibold text-foreground">We own it</h3>
+              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                Guardian QS, Kojie Tools, AutoSpec, Talent Scout, and the AtomBeam ×
+                Energration grid work are all owned and operated by Guardian Posse, LLC —
+                one company, one accountable team, one verification discipline behind
+                every product.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-border bg-card/50 p-7">
+              <div className="inline-flex items-center justify-center h-12 w-12 rounded-lg bg-foreground/5 text-primary">
+                <Lock className="h-6 w-6" />
+              </div>
+              <h3 className="mt-5 text-lg font-semibold text-foreground">Compliance &amp; security</h3>
+              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                Security advisory, compliance posture, and the Campfire Tales field notes
+                run out of{" "}
+                <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">gpcybersecurity.com</a>.
+              </p>
+              <a
+                href="https://gpcybersecurity.com/campfire-blog"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                data-testid="link-campfire-blog"
+              >
+                Read the Campfire Tales <ArrowUpRight className="h-4 w-4" />
+              </a>
+            </div>
+
+            <div className="rounded-xl border border-border bg-card/50 p-7">
+              <div className="inline-flex items-center justify-center h-12 w-12 rounded-lg bg-foreground/5 text-primary">
+                <ShieldCheck className="h-6 w-6" />
+              </div>
+              <h3 className="mt-5 text-lg font-semibold text-foreground">Named partners</h3>
+              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                Built side by side with{" "}
+                <a href="/partners/arktos" className="text-primary hover:underline">Ark-Tos</a>{" "}
+                for defense, threat intelligence, and AI workflow automation, and with{" "}
+                <a href="https://energration.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Energration</a>{" "}
+                for energy and grid modernization.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 rounded-xl border border-primary/30 bg-card/50 p-7">
+            <div className="flex items-start gap-4">
+              <div className="inline-flex items-center justify-center h-12 w-12 shrink-0 rounded-lg bg-foreground/5 text-primary">
+                <Bot className="h-6 w-6" />
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-foreground">
+                  KAIROS &amp; the twelve-agent Guardian Posse
+                </h3>
+                <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                  KAIROS is our Hermes agentic AI architecture: a coordinated team of
+                  twelve specialized agents that work side by side — drafting, checking,
+                  and cross-examining each other&rsquo;s work. Nothing they produce is
+                  trusted on its own. Every result passes through the same verified-AI
+                  math gates that sit behind each product, where an independent layer
+                  re-derives it before it ships.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Featured partner — Ark-Tos */}
       <section className="border-t border-border/50">
         <div className="mx-auto max-w-6xl px-6 py-16">
@@ -391,6 +482,14 @@ export default function Hub() {
             <a href="/trust" className="hover:text-foreground">Trust</a>
             <a href="https://gpcybersecurity.com" className="hover:text-foreground" rel="noopener">
               GP Cyber
+            </a>
+            <a
+              href="https://gpcybersecurity.com/campfire-blog"
+              className="hover:text-foreground"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Campfire Tales
             </a>
             <a
               href="https://energration.com"

@@ -206,7 +206,9 @@ export default function ArktosPartner() {
               <p className="mt-1 text-sm text-muted-foreground">
                 Founder &amp; CEO, Ark-Tos · Defense Technology Architect &amp; AI/Cyber Lead.
                 Veteran-owned founder spanning AI workflow automation, offensive security
-                and forensics, and tactical defense systems.
+                and forensics, and tactical defense systems. A court-qualified
+                cybersecurity expert — accepted by a court of law to provide expert
+                testimony.
               </p>
               <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
                 View full capability matrix
@@ -223,7 +225,8 @@ export default function ArktosPartner() {
               <p className="mt-1 text-sm text-muted-foreground">
                 Founder of Verified AI Systems. Built the multi-agent verification
                 engine behind Guardian QS, Kojie Tools, and AutoSpec — the math gates
-                that come before any product.
+                that come before any product — now extended by KAIROS, a Hermes agentic
+                AI architecture coordinating the twelve-agent Guardian Posse.
               </p>
               <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
                 Read the origin story
