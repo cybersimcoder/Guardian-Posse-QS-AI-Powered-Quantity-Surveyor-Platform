@@ -118,6 +118,7 @@ The novel combination is: Platt scaling applied to multi-pass LLM-based legal ve
 ## Relationship to other inventions
 
 This invention is most tightly related to:
+- **#09 (Domain-Agnostic AI Confidence Certification)**: #08 is the FIRST CERTIFIED INSTANTIATION of the #09 parent protocol. The theorems in `Calibration_Properties.thy` are domain-specific instances of the CERT1/CERT2/CERT3 parent lemmas in `Calibration_Certification.thy`. If #09 issues as a patent, #08 should be filed as a continuation or cited as a child claim.
 - **#04 (Verified Legal AI)**: the replay-identity system stores the calibration parameters as part of the effective config hash, so runs with different calibration fits produce different inputHashes.
 - **#07 (LCRA)**: citation groundedness score is a separate confidence signal; the Platt calibration is applied to the AI confidence, not the groundedness fraction.
 - **#06 (Adversarial-Verifier Duality)**: the sensitivity analysis from #06 can be applied to the calibration caps — the cap that, if loosened, would most increase the calibrated confidence is the adversary's target.

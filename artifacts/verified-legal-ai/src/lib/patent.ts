@@ -32,6 +32,9 @@ export const PATENT_07: PatentStatus = { stage: "preparing" };
 /** Invention #08 — Platt Calibration Formal Bounds for Legal AI Confidence. */
 export const PATENT_08: PatentStatus = { stage: "preparing" };
 
+/** Invention #09 — Domain-Agnostic Formally Verified AI Confidence Certification (parent lemma + DARPA-rigor protocol). */
+export const PATENT_09: PatentStatus = { stage: "preparing" };
+
 /** Default: covers all three legal-platform inventions. */
 export const PATENT_STATUS: PatentStatus = PATENT_04;
 

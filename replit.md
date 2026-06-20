@@ -20,26 +20,47 @@
 | 06 | Adversarial-Verifier Duality + VTS Sensitivity Analysis | disclosure-ready | *Patent application in preparation* | AtomBeam VeriGate pipeline |
 | 07 | Legal Citation Round-Trip Attestation (LCRA) | disclosure-ready | *Patent application in preparation* | Verified Legal AI `/demo` |
 | 08 | Platt Calibration Formal Bounds — machine-checked monotonicity | disclosure-ready | *Patent application in preparation* | Verified Legal AI `/demo` |
+| 09 | Domain-Agnostic Formally Verified AI Confidence Certification — parent lemma + protocol (DARPA-rigor) | disclosure-ready | *Patent application in preparation* | All products (cross-portfolio parent) |
 
 ### Where formal math lives
 
-| Isabelle theory file | Theorems | Invention(s) |
-|---|---|---|
-| `formal/VeriGate/VTS_Properties.thy` | 6 sorry-free theorems | #01 #02 #05 #06 |
-| `formal/LegalVerify/LCRA_Properties.thy` | 7 sorry-free theorems | #07 |
-| `formal/LegalVerify/Calibration_Properties.thy` | 7 sorry-free theorems | #08 |
-| `formal/LeapB/NeurPac_Codebook.thy` | lossless theorem | #01 |
-| `formal/LeapB/NeurPac_SecurityReduction.thy` | HNDL_regime | #01 |
-| `formal/compliance-manifest.json` | Machine-readable theorem registry | All |
+| Isabelle theory file | Theorems | Invention(s) | Role |
+|---|---|---|---|
+| `formal/Calibration_Certification.thy` | 9 sorry-free theorems | **#09** | **Parent lemma — domain-agnostic CERT1/CERT2/CERT3** |
+| `formal/LegalVerify/Calibration_Properties.thy` | 7 sorry-free theorems | #08 | First certified child instantiation of #09 |
+| `formal/LegalVerify/LCRA_Properties.thy` | 7 sorry-free theorems | #07 | Legal citation attestation chain |
+| `formal/VeriGate/VTS_Properties.thy` | 6 sorry-free theorems | #01 #02 #05 #06 | Edge attestation + adversarial duality |
+| `formal/LeapB/NeurPac_Codebook.thy` | lossless theorem | #01 | Codeword round-trip |
+| `formal/LeapB/NeurPac_SecurityReduction.thy` | HNDL_regime | #01 | Security reduction |
+| `formal/compliance-manifest.json` | Machine-readable theorem registry | All | Cross-product manifest |
 
-### Law platform patent detail (Inventions #04, #07, #08)
+### DARPA formal methods posture (Invention #09)
 
-The **Verified Legal AI** platform is the flagship law-facing product.  Three
+Invention #09 is the **cross-portfolio parent theorem**: a domain-agnostic
+Isabelle/HOL proof that any AI confidence pipeline satisfying the
+`cert_pipeline` interface is:
+
+- **CERT1 probability-valid** — output ∈ (0, 1), always a valid probability
+- **CERT2 monotone** — higher raw score always → higher certified score
+- **CERT3 conservative** — audit reconciliation can only lower confidence
+
+This is the same Isabelle/HOL proof infrastructure used for the **seL4
+formally verified OS kernel** (Klein et al., SOSP 2009), and the target
+assurance level of DARPA's ARCOS and ANSR programs.
+
+Every domain product (legal AI, AtomBeam edge signal, kojie-tools nuclear
+criticality, Guardian Posse verdict) becomes a **certified instantiation** of
+the same three theorems. The machine-checked build log is the certificate.
+
+### Law platform patent detail (Inventions #04, #07, #08, #09)
+
+The **Verified Legal AI** platform is the flagship law-facing product.  Four
 inventions address distinct layers of the verification pipeline:
 
 - **#04 Replay-Identity**: `inputHash = SHA-256(question || jurisdiction || effectiveConfig)` pins every run to its exact model, prompt, and temperature — any replay with different inputs produces a different hash and a new ledger entry.
 - **#07 LCRA**: `lcraTag = HMAC(key, {queryHash, docId, contentHash, citationText, position[, prevTag]})` — each grounded citation is cryptographically bound to the corpus document it was retrieved from.  Detects corpus drift, citation reordering, and forgery.
 - **#08 Calibration Bounds**: Platt scaling applied to the 4-agent audit confidence, with machine-checked formal proofs that the calibrator is bounded in (0,1), strictly monotone, and that the reconciliation layer is conservative (caps only lower confidence).
+- **#09 Confidence Certification (parent)**: Domain-agnostic parent lemma + certification protocol. #08 is the first child instantiation. AtomBeam signal confidence and kojie-tools safety flags are planned instantiations. The Isabelle build log is the regulatory artifact.
 
 #### Law firm workflow integration (community service angle)
 

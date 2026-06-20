@@ -4,7 +4,7 @@
 **Stage:** disclosure-ready → attorney-review pending  
 **Inventor(s):** TODO (fill legal name(s))  
 **Conception date:** TODO  
-**Related inventions:** #01 (CRTA — structural analog), #04 (Verified Legal AI replay-identity), #06 (Adversarial-Verifier Duality)
+**Related inventions:** #01 (CRTA — structural analog), #04 (Verified Legal AI replay-identity), #06 (Adversarial-Verifier Duality), #09 (LCRA groundedness fraction is one signal that a #09-certified pipeline could certify as a sub-score)
 
 ---
 

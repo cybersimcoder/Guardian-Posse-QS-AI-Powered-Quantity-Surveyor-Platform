@@ -252,6 +252,27 @@
       "description": "Computes per-check gradient (passing checks) and counterfactual lift factor (failing checks), formally backed by the machine-proved duality theorem vts_dual_symmetry. The highest-lift failing check is the adversary's optimal target by theorem; the table is sorted accordingly and included in every AttestationReceipt under checkSensitivity as part of the SHA-256 digest.",
       "patentCandidate": true,
       "patentFile": "patent-filing/inventions/06-vts-adversarial-duality.md"
+    },
+    "DomainAgnosticConfidenceCertification": {
+      "name": "Domain-Agnostic Formally Verified AI Confidence Certification (parent lemma)",
+      "file": "formal/Calibration_Certification.thy",
+      "description": "Domain-free Isabelle/HOL parent theorem library proving three properties (CERT1 probability-valid, CERT2 monotone, CERT3 conservative) for any AI pipeline whose confidence passes through Platt scaling + conservative cap. Defines cert_pipeline typed interface and certification protocol: a domain system imports this theory, states a domain_cert_instance theorem, and submits the Isabelle build log as a machine-checked certificate. First certified instantiation: Calibration_Properties.thy (Invention #08, legal AI confidence). Planned instantiations: AtomBeam signal confidence, Kojie-tools nuclear-criticality flags, Guardian Posse verdict scores. Same Isabelle/HOL infrastructure as seL4 (Klein 2009) and DARPA ARCOS program target.",
+      "patentCandidate": true,
+      "patentFile": "patent-filing/inventions/09-formal-ai-confidence-certification.md",
+      "theorems": [
+        "sigmoid_pos_gen",
+        "sigmoid_lt_one_gen",
+        "platt_bounded_gen",
+        "sigmoid_strict_mono_gen",
+        "platt_monotone_gen",
+        "cap_conservative_gen",
+        "caps_compose_gen",
+        "pipeline_bounded_gen",
+        "cert_pipeline_valid"
+      ],
+      "childInstantiations": [
+        "Calibration_Properties.thy (Invention #08 — legal AI confidence, deployed)"
+      ]
     }
   }
 }
