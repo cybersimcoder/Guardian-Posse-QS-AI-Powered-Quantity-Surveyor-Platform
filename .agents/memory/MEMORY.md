@@ -27,3 +27,4 @@
 - [Dependency-advisory CI gate](dependency-audit-gate.md) — only `pnpm audit` is CLI-gatable (SAST/dataflow are agent-only); baseline = tracked debt not a safety claim; --update-baseline refreshes expiry; gate ≠ RA program so RA stays L2.
 - [KAIROS authorship attribution](kairos-attribution.md) — KAIROS=Chris Grauel/Ark-Tos; verified-AI math gates + gpcyber/threat-intel=Kojie Collins; never blanket-swap names (keep founders with real companies).
 - [Legal AI regulatory evidence layer](legal-regulatory-evidence-layer.md) — per-run ABA+NIST AI RMF+EU AI Act bundle; RunManifest.regulatoryEvidence; runId/inputHash must be hoisted before manifest object; /certification page is the RTOS "what you buy" concept.
+- [Truth Sequence cohort fitness (Invention #10)](truth-sequence-cohort-fitness.md) — Ω formula implemented in cohortFitness.ts; Φ_W is sequence-level BEM Cell C fraction (not per-candidate); formula alone fails 35 USC 101 Alice/Mayo — patent is on the system.

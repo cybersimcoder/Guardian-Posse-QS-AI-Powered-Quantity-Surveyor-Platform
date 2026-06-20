@@ -35,6 +35,7 @@ import {
 } from "../services/selectionScoring.js";
 import { profileToTags } from "../services/scoutScoring.js";
 import { buildEnrichmentHaystack } from "../services/enrichmentHaystack.js";
+import { computeCohortFitness } from "../services/cohortFitness.js";
 
 const router: IRouter = Router();
 router.use("/recruiter", requireAuth, requireAdmin);
@@ -1352,6 +1353,48 @@ router.post("/recruiter/contacts/:id/mood-board", handle(async (req, res) => {
       error: err?.message ?? String(err) });
     res.status(502).json({ error: "moodboard_failed", detail: err?.message ?? String(err) });
   }
+}));
+
+// ── Cohort Fitness — Truth Sequence Ω (Invention #10) ───────────────────────
+//
+//  GET /recruiter/sequences/:id/cohort-fitness
+//
+//  Returns Ω = (1/N)·Σ(Φ_W · R · Ψ_B · δ_A)ᵢ computed from the sequence's
+//  sent+replied messages. See services/cohortFitness.ts for full derivation.
+
+router.get("/recruiter/sequences/:id/cohort-fitness", handle(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) { res.status(400).json({ error: "bad_id" }); return; }
+  const [seq] = await db.select({
+    id: recruiterSequencesTable.id,
+    bemCellWeightsJson: recruiterSequencesTable.bemCellWeightsJson,
+  }).from(recruiterSequencesTable).where(eq(recruiterSequencesTable.id, id)).limit(1);
+  if (!seq) { res.status(404).json({ error: "sequence_not_found" }); return; }
+
+  const messages = await db.select({
+    sentAt: recruiterMessagesTable.sentAt,
+    status: recruiterMessagesTable.status,
+  }).from(recruiterMessagesTable)
+    .where(and(
+      eq(recruiterMessagesTable.sequenceId, id),
+      inArray(recruiterMessagesTable.status, ["sent", "replied", "bounced"]),
+    ))
+    .orderBy(asc(recruiterMessagesTable.sentAt));
+
+  const entries = messages
+    .filter((m) => m.sentAt !== null)
+    .map((m) => ({
+      sentAt: m.sentAt!,
+      replied: m.status === "replied",
+      creditCost: 1,
+    }));
+
+  const result = computeCohortFitness(
+    entries,
+    { cellWeights: seq.bemCellWeightsJson ?? {} },
+  );
+  audit({ action: "selection.cohort_fitness.read", actor: actor(req), sequenceId: id, n: result.n });
+  res.json({ sequenceId: id, ...result });
 }));
 
 // Read missing-musts written by the run handler onto a recruiter_messages row.

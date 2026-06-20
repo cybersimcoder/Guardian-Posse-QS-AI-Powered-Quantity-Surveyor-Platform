@@ -767,6 +767,35 @@ export interface CalibrationResponse {
 export async function getCalibration(sequenceId: number): Promise<CalibrationResponse> {
   return jsonFetch(`recruiter/sequences/${sequenceId}/calibration`);
 }
+
+// ── Truth Sequence — Cohort Fitness Ω (Invention #10) ────────────────────────
+
+export interface CohortFitnessContribution {
+  sentAt: string;
+  replied: boolean;
+  r: number;
+  phi_w: number;
+  psi_b: number;
+  delta_a: number;
+  contribution: number;
+}
+
+export interface CohortFitnessResult {
+  sequenceId: number;
+  omega: number;
+  n: number;
+  replied: number;
+  phi_w_sequence: number;
+  r_mean_replied: number | null;
+  psi_b_default: number;
+  contributions: CohortFitnessContribution[];
+  interpretation: string;
+  computedAt: string;
+}
+
+export async function getCohortFitness(sequenceId: number): Promise<CohortFitnessResult> {
+  return jsonFetch(`recruiter/sequences/${sequenceId}/cohort-fitness`);
+}
 export async function runCalibrate(sequenceId: number): Promise<CalibrationResponse & {
   sampleProbe: { at25: number; at50: number; at75: number };
 }> {

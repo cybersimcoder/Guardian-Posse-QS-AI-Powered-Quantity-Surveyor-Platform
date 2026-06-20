@@ -16,6 +16,7 @@ number and filing date, and then update the public-site patent markers (see
 | 07 | Legal Citation Round-Trip Attestation (LCRA) — corpus-bound citation chain | disclosure-ready | — | — | — | TODO |
 | 08 | Platt Calibration Formal Bounds — machine-checked monotonicity + conservatism | disclosure-ready | — | — | — | TODO |
 | 09 | Domain-Agnostic Formally Verified AI Confidence Certification — parent lemma + protocol (DARPA-rigor) | disclosure-ready | — | — | — | TODO |
+| 10 | Truth Sequence Cohort Fitness Scoring System — Ω = (1/N)·Σ(Φ_W·R·Ψ_B·δ_A), BEM-gated + recency-weighted reply velocity per unit behavior cost | disclosure-ready | — | — | — | TODO |
 
 Stage values: `idea` → `disclosure-ready` → `attorney-review` → `filed` →
 `pending` → `granted` / `abandoned`.

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
-import { listMessages, listScouts, listScoutRuns, getBiasAudit, getCalibration, runCalibrate, type ScoutMessage, type Scout, type ScoutRun } from "@/lib/api";
+import { listMessages, listScouts, listScoutRuns, getBiasAudit, getCalibration, runCalibrate, getCohortFitness, type ScoutMessage, type Scout, type ScoutRun, type CohortFitnessResult } from "@/lib/api";
 import { Mail, GitBranch, Users, Briefcase, CheckCircle2, Clock, Calculator, ArrowUp, ArrowDown, ArrowUpDown, Scale, Activity, Loader2 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
@@ -565,7 +565,10 @@ export default function Scorecard() {
         {/* ── 6. Score calibration (Platt) ───────────────────────────────── */}
         <CalibrationCard sequences={sequences} />
 
-        {/* ── 7. Per-scout performance ────────────────────────────────────── */}
+        {/* ── 7. Truth Sequence · Cohort Fitness Ω ───────────────────────── */}
+        <CohortFitnessCard sequences={sequences} />
+
+        {/* ── 8. Per-scout performance ────────────────────────────────────── */}
         <Card className="p-6 bg-card border-border">
           <div className="flex items-center gap-2 mb-3">
             <Users className="w-4 h-4 text-primary" />
@@ -955,6 +958,100 @@ function HeroTile({ icon: Icon, label, value, sub }:
       </div>
       <div className="font-display text-4xl font-bold mt-2">{value}</div>
       <div className="text-[11px] text-muted-foreground/80 mt-1 font-mono">{sub}</div>
+    </Card>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  CohortFitnessCard — Truth Sequence Ω per scout (Invention #10)
+//
+//  Ω = (1/N)·Σ(Φ_W · R · Ψ_B · δ_A)ᵢ
+//  Larger Ω → more accomplishment per unit behavior cost, recency-adjusted.
+// ─────────────────────────────────────────────────────────────────────────────
+
+function CohortFitnessCard({ sequences }: { sequences: Scout[] }) {
+  const [seqId, setSeqId] = useState<number | null>(null);
+  useEffect(() => { if (seqId === null && sequences[0]) setSeqId(sequences[0].id); }, [sequences, seqId]);
+
+  const q = useQuery<CohortFitnessResult>({
+    queryKey: ["cohortFitness", seqId],
+    queryFn: () => getCohortFitness(seqId!),
+    enabled: seqId !== null,
+    staleTime: 30_000,
+  });
+
+  const data = q.data;
+  const omegaFmt = (v: number) => v === 0 ? "0" : v.toFixed(5);
+
+  return (
+    <Card className="p-6 bg-card border-border">
+      <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
+        <div className="flex items-center gap-2">
+          <Calculator className="w-4 h-4 text-primary" />
+          <h2 className="font-display font-bold">Truth Sequence · Cohort Fitness Ω</h2>
+        </div>
+        <div className="flex items-center gap-2">
+          <Label htmlFor="cf-scope" className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Scout</Label>
+          <select
+            id="cf-scope"
+            className="h-8 px-2 rounded-md border border-border bg-background text-sm font-mono max-w-[280px] truncate"
+            value={seqId ?? ""}
+            onChange={(e) => setSeqId(Number(e.target.value))}
+          >
+            {sequences.map((s) => (
+              <option key={s.id} value={s.id}>{s.name || s.roleTitle || `Scout ${s.id}`}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground mb-3">
+        Ω = (1/N)·Σ(Φ_W · R · Ψ_B · δ_A) — evidence-weighted reply velocity per unit behavior cost, recency-adjusted (t½ = 12 mo). Patent application in preparation.
+      </p>
+      {q.isLoading && (
+        <div className="text-sm text-muted-foreground italic flex items-center gap-2">
+          <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading…
+        </div>
+      )}
+      {q.error && (
+        <div className="text-sm text-destructive font-mono">Load failed: {(q.error as Error).message}</div>
+      )}
+      {data && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="border border-border rounded-md p-3 bg-background/40">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Ω</div>
+              <div className={`font-mono text-xl font-bold ${data.omega > 0 ? "text-emerald-400" : "text-muted-foreground"}`}>
+                {omegaFmt(data.omega)}
+              </div>
+              <div className="text-[10px] font-mono text-muted-foreground mt-1">cohort fitness</div>
+            </div>
+            <div className="border border-border rounded-md p-3 bg-background/40">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Φ_W</div>
+              <div className="font-mono text-xl font-bold">{data.phi_w_sequence.toFixed(3)}</div>
+              <div className="text-[10px] font-mono text-muted-foreground mt-1">capacity fraction</div>
+            </div>
+            <div className="border border-border rounded-md p-3 bg-background/40">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">R̄ (replied)</div>
+              <div className="font-mono text-xl font-bold">
+                {data.r_mean_replied !== null ? data.r_mean_replied.toFixed(3) : "—"}
+              </div>
+              <div className="text-[10px] font-mono text-muted-foreground mt-1">mean recency</div>
+            </div>
+            <div className="border border-border rounded-md p-3 bg-background/40">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">N</div>
+              <div className="font-mono text-xl font-bold">{data.n}</div>
+              <div className="text-[10px] font-mono text-muted-foreground mt-1">{data.replied} replied</div>
+            </div>
+          </div>
+          <div className="text-xs font-mono text-muted-foreground italic border border-border/40 rounded-md px-3 py-2 bg-background/20">
+            {data.interpretation}
+          </div>
+          <div className="text-[10px] font-mono text-muted-foreground leading-snug">
+            Φ_W = BEM Cell C weight / Σ(all cell weights) · R = exp(−ln2·months/12) · Ψ_B = 1/credit · δ_A = 1 if replied.
+            Math vocabulary shared with Sovereign144 Platt calibration (t½ parameterisation).
+          </div>
+        </div>
+      )}
     </Card>
   );
 }
