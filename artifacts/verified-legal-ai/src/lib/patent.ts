@@ -23,9 +23,17 @@ export interface PatentStatus {
   patentNumber?: string;
 }
 
-/** Covers the replay-identity + grounded-verdict verification method.
- *  See /patent-filing/inventions/04. */
-export const PATENT_STATUS: PatentStatus = { stage: "preparing" };
+/** Invention #04 — Replay-identity + grounded-verdict verification method. */
+export const PATENT_04: PatentStatus = { stage: "preparing" };
+
+/** Invention #07 — Legal Citation Round-Trip Attestation (LCRA). */
+export const PATENT_07: PatentStatus = { stage: "preparing" };
+
+/** Invention #08 — Platt Calibration Formal Bounds for Legal AI Confidence. */
+export const PATENT_08: PatentStatus = { stage: "preparing" };
+
+/** Default: covers all three legal-platform inventions. */
+export const PATENT_STATUS: PatentStatus = PATENT_04;
 
 export function patentLabel(s: PatentStatus = PATENT_STATUS): string {
   switch (s.stage) {

@@ -13,6 +13,8 @@ number and filing date, and then update the public-site patent markers (see
 | 04 | Verified Legal AI — replay-identity + verdict | disclosure-ready | — | — | — | TODO |
 | 05 | OPM — Outvoting-Prevention Monitor (runtime formal property assertion) | disclosure-ready | — | — | — | TODO |
 | 06 | Adversarial-Verifier Duality + VTS Sensitivity Analysis | disclosure-ready | — | — | — | TODO |
+| 07 | Legal Citation Round-Trip Attestation (LCRA) — corpus-bound citation chain | disclosure-ready | — | — | — | TODO |
+| 08 | Platt Calibration Formal Bounds — machine-checked monotonicity + conservatism | disclosure-ready | — | — | — | TODO |
 
 Stage values: `idea` → `disclosure-ready` → `attorney-review` → `filed` →
 `pending` → `granted` / `abandoned`.

@@ -52,6 +52,17 @@ export interface VerdictThresholds {
   CAVEAT_BELOW: number;
 }
 
+/** A single LCRA citation attestation link (Invention #07). */
+export interface LcraAttestationLink {
+  tag: string;
+  citationText: string;
+  docId: string;
+  contentHash: string;
+  position: number;
+  prevTag?: string;
+  chained: boolean;
+}
+
 export interface RunAudit {
   runId: string;
   persisted: boolean;
@@ -71,6 +82,8 @@ export interface RunAudit {
   latencyMs: number;
   thresholds: VerdictThresholds;
   thresholdContract: string;
+  /** LCRA citation attestation chain — Patent application in preparation (#07) */
+  lcraChain?: LcraAttestationLink[];
 }
 
 export interface VerificationResult {

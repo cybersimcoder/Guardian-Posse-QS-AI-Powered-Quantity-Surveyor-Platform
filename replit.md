@@ -1,86 +1,193 @@
 # Verified AI Systems — Multi-Product Engineering Platform
 
+## Patent Portfolio (STRICT-HONESTY — public-facing math labels)
+
+> **All patent markers on public-facing pages follow the legal requirement:**
+> Only inventions listed as `filed` with a real application number may display
+> "Patent Pending."  All current inventions display "Patent application in
+> preparation."  Do not change any marker to `pending` until STATUS.md shows
+> that invention as `filed` with a real application number.
+>
+> Authoritative source of truth: `patent-filing/STATUS.md`
+
+| # | Invention | Stage | Public math label | Product / page |
+|---|-----------|-------|-------------------|----------------|
+| 01 | CRTA — Codeword Round-Trip Attestation (+ Chain Binding) | disclosure-ready | *Patent application in preparation* | AtomBeam VeriGate `/verigate` |
+| 02 | VeriGate Edge Attestation + Trust Score (VTS) | disclosure-ready | *Patent application in preparation* | AtomBeam VeriGate `/verigate` |
+| 03 | Talent Scout — BEM Calibrated Matching | disclosure-ready | *Patent application in preparation* | Kojie Talent Scout `/` |
+| 04 | Verified Legal AI — Replay-Identity + Verdict | disclosure-ready | *Patent application in preparation* | Verified Legal AI `/demo` |
+| 05 | OPM — Outvoting-Prevention Monitor | disclosure-ready | *Patent application in preparation* | AtomBeam VeriGate (runtime) |
+| 06 | Adversarial-Verifier Duality + VTS Sensitivity Analysis | disclosure-ready | *Patent application in preparation* | AtomBeam VeriGate pipeline |
+| 07 | Legal Citation Round-Trip Attestation (LCRA) | disclosure-ready | *Patent application in preparation* | Verified Legal AI `/demo` |
+| 08 | Platt Calibration Formal Bounds — machine-checked monotonicity | disclosure-ready | *Patent application in preparation* | Verified Legal AI `/demo` |
+
+### Where formal math lives
+
+| Isabelle theory file | Theorems | Invention(s) |
+|---|---|---|
+| `formal/VeriGate/VTS_Properties.thy` | 6 sorry-free theorems | #01 #02 #05 #06 |
+| `formal/LegalVerify/LCRA_Properties.thy` | 7 sorry-free theorems | #07 |
+| `formal/LegalVerify/Calibration_Properties.thy` | 7 sorry-free theorems | #08 |
+| `formal/LeapB/NeurPac_Codebook.thy` | lossless theorem | #01 |
+| `formal/LeapB/NeurPac_SecurityReduction.thy` | HNDL_regime | #01 |
+| `formal/compliance-manifest.json` | Machine-readable theorem registry | All |
+
+### Law platform patent detail (Inventions #04, #07, #08)
+
+The **Verified Legal AI** platform is the flagship law-facing product.  Three
+inventions address distinct layers of the verification pipeline:
+
+- **#04 Replay-Identity**: `inputHash = SHA-256(question || jurisdiction || effectiveConfig)` pins every run to its exact model, prompt, and temperature — any replay with different inputs produces a different hash and a new ledger entry.
+- **#07 LCRA**: `lcraTag = HMAC(key, {queryHash, docId, contentHash, citationText, position[, prevTag]})` — each grounded citation is cryptographically bound to the corpus document it was retrieved from.  Detects corpus drift, citation reordering, and forgery.
+- **#08 Calibration Bounds**: Platt scaling applied to the 4-agent audit confidence, with machine-checked formal proofs that the calibrator is bounded in (0,1), strictly monotone, and that the reconciliation layer is conservative (caps only lower confidence).
+
+#### Law firm workflow integration (community service angle)
+
+The system is designed to serve law firms using enterprise AI platforms
+(internally deployed Claude, GPT-4, co-pilot tools):
+
+| Workflow gap | How this system addresses it |
+|---|---|
+| **Enterprise Claude outputs are not independently auditable** | The 4-agent dual-pass system re-derives the answer and produces a signed receipt; the receipt is bound to the effective config via `inputHash`, making any unilateral model change detectable |
+| **Spreadsheet digitization → corpus** | Firm uploads spreadsheet rows as corpus documents; LCRA (#07) binds AI analyses to the specific spreadsheet rows cited, giving the digitized data a provenance chain |
+| **CRM / matter integration** | `inputHash` can include a `matterId`; every receipt is per-matter, so the firm's CRM (or Guardian Posse API) can query: "show all verified analyses for matter #1234" with full audit trail |
+| **Citation drift** | When case law is superseded or overruled, the corpus updates; LCRA tag mismatch flags any prior analysis that relied on the changed authority |
+| **Regulatory submissions** | LCRA receipts give machine-checkable audit trail for AI-assisted briefs, motions, or regulatory filings — the court or regulator can independently verify which corpus documents were cited |
+
+---
+
 ## Overview
 
-**Master brand: Verified AI Systems** by Guardian Posse, LLC. Tagline: *"We eliminate hallucinations in AI using multi-agent verification."* Three product lines all deliver the same multi-agent-verified AI stack to different audiences:
+**Master brand: Verified AI Systems** by Guardian Posse, LLC.
+Tagline: *"We eliminate hallucinations in AI using multi-agent verification."*
 
-- **Guardian QS** (a Verified AI Systems product) — MARSSIM-native nuclear D&D project management. 4-agent vision consensus, crypto-signed audit trail, DCGL tracking, NRC-ready FSS reports.
-- **AutoSpec** (a Verified AI Systems product) — Brand-agnostic industrial automation calculators with multi-agent verified AI engineering review. VFD/drives, IEEE 519, NEMA WK², process safety.
-- **Kojie Tools** (a Verified AI Systems product) — 189+ free engineering calculators spanning 22 disciplines (nuclear, electrical, mechanical, project controls, HVAC, ICS cybersecurity), with multi-agent verified AI peer review.
+Product lines — all backed by the same multi-agent-verified AI stack:
 
-**Brand lockup pattern (Step 2 visual system):** Atom-icon-square + product wordmark + gold "A VERIFIED AI SYSTEMS PRODUCT" tagline (#d4a843, 9px font-mono, uppercase, tracking-widest). Footers across all 3 apps + email templates use "Verified AI Systems · Guardian Posse, LLC · Kansas City, KS".
+| Product | Audience | URL |
+|---|---|---|
+| **Verified Legal AI** | Law firms, legal-tech | `/verified-legal-ai` |
+| **AtomBeam × Energration** | Defense / embedded systems (ARTOS, VxWorks, RISC-V) | `/atombeam-grid` |
+| **Kojie Talent Scout** | Engineering recruiting | `/kojie-talent-scout` |
+| **Kojie Tools** | Engineering calculators (nuclear, electrical, mechanical, ICS) | `/kojie-tools` |
+| **AutoSpec** | Industrial automation (VFD, IEEE 519, NEMA WK²) | `/autospec` |
+| **Guardian QS** | Nuclear D&D project management (MARSSIM, NRC) | `/guardian-qs` |
 
-The platform provides advanced AI, robust data management, and comprehensive toolsets to revolutionize accuracy, and compliance in engineering and construction.
+**Brand lockup pattern (Step 2 visual system):** Atom-icon-square + product
+wordmark + gold "A VERIFIED AI SYSTEMS PRODUCT" tagline (#d4a843, 9px
+font-mono, uppercase, tracking-widest).  Footers across all apps + email
+templates use "Verified AI Systems · Guardian Posse, LLC · Kansas City, KS".
+
+---
 
 ## User Preferences
 
-I want iterative development and prompt feedback on major changes. I prefer to use simple language and concise explanations. Ask before making major changes. I want to be able to understand the overall architecture and how different components interact. I prefer a clear and organized codebase. I want all code to be well-documented.
+I want iterative development and prompt feedback on major changes.  I prefer to
+use simple language and concise explanations.  Ask before making major changes.
+I want to be able to understand the overall architecture and how different
+components interact.  I prefer a clear and organized codebase.  I want all code
+to be well-documented.
+
+**STRICT-HONESTY posture** (applies to all public-facing copy): only claim what
+the system actually does.  Never describe a verifier that "re-derives" unless
+it truly re-runs the computation from inputs.  Never set a patent marker to
+`pending` until the application is actually filed with a real number.
+
+---
 
 ## System Architecture
 
-The application is a monorepo built with `pnpm workspaces`. The frontend is a React application using Vite, and the API server is built with Express. Data persistence is managed by PostgreSQL with Drizzle ORM. Orval Codegen is used for generating API clients and Zod schemas for type safety. Google Cloud Storage (GCS) handles object storage. The application is designed for containerization within the Replit environment.
+The application is a pnpm monorepo.  The frontend is React + Vite; the API
+server is Express.  Data persistence is PostgreSQL with Drizzle ORM.  Orval
+Codegen generates API clients and Zod schemas.  GCS handles object storage.
+
+### Monorepo layout
+
+```
+artifacts/
+  api-server/           — Express API, Gemini/Claude AI calls, verification engine
+    src/services/
+      legalVerifyEngine.ts       — 2-pass legal verification + LCRA chain
+      legalVerifyCalibration.ts  — Platt calibration (Invention #08)
+      plattCalibration.ts        — sigmoid / Platt primitives
+  verified-legal-ai/    — Law platform React app
+  atombeam-grid/        — AtomBeam × Energration React app (VeriGate demo)
+  kojie-talent-scout/   — Talent Scout React app
+  kojie-tools/          — Engineering calculators React app
+  autospec/             — AutoSpec React app
+  guardian-qs/          — Guardian QS React app
+
+lib/
+  verigate-contract/    — Shared contract types + CRTA + LCRA + VTS schemas
+    src/
+      crta.ts           — Codeword Round-Trip Attestation (Invention #01)
+      lcra.ts           — Legal Citation Round-Trip Attestation (Invention #07)
+      schemas.ts        — AttestationReceipt, VTS, CRTA schemas
+  verigate-edge/        — VTS engine + OPM (Inventions #02, #05, #06)
+  db/                   — Drizzle ORM schema
+
+formal/
+  VeriGate/
+    VTS_Properties.thy           — 6 sorry-free Isabelle theorems (#01 #02 #05 #06)
+  LegalVerify/
+    LCRA_Properties.thy          — 7 sorry-free theorems (Invention #07)
+    Calibration_Properties.thy   — 7 sorry-free theorems (Invention #08)
+  LeapA/, LeapB/                 — NeurPac / DARPA formal models
+  compliance-manifest.json       — Machine-readable theorem registry
+
+patent-filing/
+  STATUS.md             — Single source of truth for all 8 inventions
+  inventions/           — Invention disclosure documents 01–08
+```
 
 ### UI/UX Decisions
-- **Color Scheme**: Primary: Teal, Cyan, Gold. MARSSIM accent: Safety Orange. Background: Dark. Specific themes for AutoSpec and various Kojie.works engineering domains.
-- **Fonts**: Space Mono (measurements), Inter (body).
-- **Core Pages**: Projects Dashboard, Project Detail, Photo Library, AI Vision Analysis, MARSSIM Surveys, Project Timeline, Risk Register, Executive KPI Panel, Project Calendar, Knowledge Graph, Database Intelligence, Command Log, Supply Chain Intelligence, and Regulatory Intelligence Assistant.
-- **Calendar System**: Features include secure authentication, timezone-safe date handling, NCR and MARSSIM survey displays, natural language date extraction, and event management.
-- **Pro Tools (per-project)**: Engineering Calc Audit Log, Instrument Loop Datasheet Generator, SCADA Tag Register, Control Loop Performance Log, Motor & Drive Asset Register, OEE Production Dashboard.
-- **Theming**: A `useTheme.tsx` hook provides a Dark/Light theme system.
+- **Color Scheme**: Primary: Teal (#00c8a0), Gold (#d4a843). Background: Dark (#080b0d, #0f1316).
+- **Fonts**: Space Mono (measurements), Inter (body), Cormorant Garamond (display), JetBrains Mono (technical).
+- **Verification Bar**: Thin sticky header strip across all apps — pulsing teal dot, `VERIFIED AI` label, `4× agent consensus · CV ≤ 1.0% · Fleiss' κ ≥ 0.75 · sha256 receipted`.
 
 ### Technical Implementations & Feature Specifications
-- **AI Agent Consensus**: Leverages xAI Grok Vision, OpenAI GPT-4o Vision, Google Gemini 2.5 Flash Vision, and Anthropic Claude Sonnet Vision for analyzing construction photos, achieving statistical consensus, and generating a Sovereign 144 hash.
-- **Natural Language Vision Interface**: Allows natural language queries about photos, processed by GPT-4o with a 4-agent consensus for answers.
-- **Photo Upload & Storage**: Utilizes presigned URLs to GCS, supporting standard photos and 360° panoramas with Sharp for auto-stitching.
-- **MARSSIM Radiation Survey Module**: Implements MARSSIM guidelines with statistical testing, AI guidance, regulatory citations, in-browser ML analytics (TensorFlow.js), ALARA Worker Dose Tracking, NCR auto-triggering, and sample count validation against NUREG-1575.
-- **AI Security Hardening**: Implements prompt injection defense using `promptSanitizer.ts` with comprehensive detection patterns and audit logging.
-- **Authentication & Security**: JWT session token system with `security.ts` for token management and `requireAuth` middleware for route protection. Admin access is controlled via `ADMIN_KEY`.
-- **Database Intelligence**: Provides secure remote SQL connectors for SQL Server, PostgreSQL, and MySQL with read-only enforcement and AES-256-GCM credential encryption.
-- **AutoSpec Gear Recommendations**: Integrated into calculators with a brand-agnostic product database.
-- **AutoSpec AI Engineering Review**: GPT-4o provides peer review of calculations against industry standards.
-- **Kojie Tools Nuclear AI Interpreter**: GPT-4o offers Health Physicist peer review of nuclear calculator results, including NRC regulatory interpretations.
-- **Regulatory Intelligence Assistant**: A GPT-4o compliance advisor for various regulations.
-- **NRC D&D Document Builders**: Provides builders for License Termination Plan, Decommissioning Funding Plan Status Report, License Termination Readiness Checklist, MARSSIM Survey Plan & DQO Summary, Decommissioning Work Plan, and Survey Unit Classification Report.
-- **AI Document Co-Pilot**: An endpoint `/api/document-assist` offers per-section NRC regulatory guidance with confidence levels.
-- **Cross-Document Data Flows**: `useProjectHub.ts` and `HubAutoFill.tsx` facilitate data sharing between document builders.
-- **Command Log**: A centralized system for notes, tasks, agent communication, and webhook processing.
-- **Supply Chain Intelligence**: Tracks vendor contacts, action items, regulatory gaps, and supports AI report building.
-- **Issue Log**: Formal risk materialization pathway with CRUD functionality for active issues.
-- **Risk Report Generator**: Formatted monthly risk management report aggregating live data from Risk Register, Issue Log, and EVM Snapshots.
-- **Cross-App localStorage Data Bridges**: Bidirectional data flows connect Guardian QS, AutoSpec, and Kojie.works for seamless data sharing (e.g., Risk Register to Program Dashboard, DCE to Funding Plan, Arc Flash to Supply Chain, Motor & Compliance data to Program Dashboard).
-- **Program Dashboard KPIs**: Expanded KPI strip to include "Fund Coverage %" and "Risk EMV" cards, Business Development Pipeline health, Operations Intelligence, Infrastructure Reliability Benchmark, and Supply Chain Risk Portfolio panels.
-- **Payment Structure**: Project-configurable payment tranches stored in the database, with API routes for management and dynamic rendering on the claims page.
-- **Monthly PM Report**: Full project controller's monthly deliverable, pulling data from multiple API endpoints, including EVM performance, change order status, look-ahead activities, risk register summary, and open issues. Includes Format 1 and Format 5 EVMS templated outputs.
-- **EVM Snapshot Entry Form**: Allows logging EVM periods, updating real SPI/CPI data on the KPI strip.
-- **PCO / Change Log Summary Panel**: Surfaces pending/approved PCOs and quick-add functionality on the project overview.
-- **EVM Bridge**: EVM Calculator in Kojie Tools auto-populates a live EVM dashboard on every Guardian QS project page.
-- **3-Week Look-Ahead Panel**: Displays planned activities, tracks progress, and manages overdue items using localStorage.
-- **Data Center Tab Audit**: Ensured all Data Center tools are routed correctly and integrated with relevant bridges.
-- **Cybersecurity Governance Tools**: NIST CSF 2.0 Maturity Assessor, IEC 62443 Security Level Assessor, NIST AI RMF Governance Scorer, and 10 CFR 73.54 CDA Screener, integrated into Kojie Tools and the Guardian QS dashboard.
-- **Universal Data Atom Pipeline**: Parses various inputs into typed atomic units (`DataAtom`) for consistent processing across MARSSIM entries, WRS tests, DCGL compliance, and FSS reports.
-- **Trust / Self-Compliance page (Kojie Tools `/trust`)**: Public-facing brand page proving "our own front door is locked" — the same scoring tools, frameworks, math gates, and hash chain we sell to customers, applied to ourselves. Source: `artifacts/kojie-tools/src/pages/Trust.tsx`. Sections: kicker `VERIFIED AI SYSTEMS · SELF-COMPLIANCE POSTURE · v1.0` → "Our Own Front Door Is *Locked.*" headline → 4-up Frameworks-applied-to-ourselves grid (NIST CSF 2.0 Tier 3 with per-function scores · IEC 62443-3-3 SL-T 2 across 7 FRs · NIST AI RMF GOVERN/MAP/MEASURE/MANAGE scores · 10 CFR 73.54 CDA self-screen) — every card cites the regulation and links into the actual scorer tool route on Kojie (`/nist-csf-assessment`, `/iec62443-sl-assessor`, `/nist-ai-rmf`, `/nuclear-cyber-screener`) so visitors can run the same scorer on themselves → CMII Vault Project #3 self-baseline strip (5 repos hash-anchored · 6 spec CIs · 2 approved baselines: FBL/PBL-PLATFORM-SWEEP28 · 1 supersedure recorded · CMII Principle 7 status accounting) → 4-up Working-as-a-Team RACI (ENGINEERING: Kojie Collins · VERIFICATION: 4× independent AI agents · RECORDS: CMII Vault project #3 · COMPLIANCE: Guardian Posse, LLC) → 6-row Controls strip where every line cites the driving regulation (IDENTITY/TRANSIT/SECRETS/AUDIT/DEPLOY/AI INTEGRITY mapped to NIST CSF 2.0 controls + IEC 62443-3-3 SR + NIST SP 800-52/800-92 + NIST AI RMF MEASURE 2.5 + Iglewicz/Fleiss + EIA-649C + 10 CFR 50.59) → CTA back into Math Layer + Audit Chain → footer with full citation strip. SiteMeta + BreadcrumbList + TechArticle JSON-LD. Wired via wouter route `/trust` in `kojie-tools/App.tsx` and surfaced in all 3 product apps' VerificationBar header strip (`Trust →` teal link — internal nav in kojie-tools, absolute `https://kojie.works/kojie-tools/trust` from autospec + guardian-qs).
-- **Math Verification Intelligence Layer (persistent header strip across all 3 apps)**: Thin sticky `VerificationBar` mounted directly under each app's primary header so the verified-AI thesis is visible on EVERY page, not just marketing surfaces. Component lives at `artifacts/{kojie-tools,autospec,guardian-qs}/src/components/VerificationBar.tsx` (per-app inline-styled copies — same visual contract: pulsing teal `#00c8a0` dot · `VERIFIED AI` label · `4× agent consensus · CV ≤ 1.0% · Fleiss' κ ≥ 0.75 · sha256 receipted` · right-aligned `Math layer →` (teal) + `Audit chain →` (gold) deep-links). Kojie Tools uses internal wouter nav to `/math-verification` + `/audit-trail`; AutoSpec + Guardian QS use absolute `https://kojie.works/kojie-tools/...` URLs (those routes only exist in Kojie Tools) and add a third `About →` link. Wired in `kojie-tools/App.tsx` (under `<Nav />`), `autospec/components/layout.tsx` (between header and main), `guardian-qs/components/layout/AppLayout.tsx` (under MobileHeader, inside the AppLayout — only visible to authenticated users; unauthenticated visitors still get the existing PaywallGate landing).
-- **About page (graduated to all 3 product apps at `/about`)**: Unified Verified AI Systems brand-story page graduated from canvas mockup, deployed in Kojie Tools, AutoSpec, and Guardian QS. Source: `artifacts/kojie-tools/src/pages/About.tsx` (with SiteMeta) + portable shared content `artifacts/{autospec,guardian-qs}/src/pages/about-content.tsx` (identical copies, lucide-react + inline styles only). Sections: VAS lockup → "We eliminate hallucinations. Cryptographically." headline → § Origin (Kojie Collins, Kansas City) → 3-up Thesis (Multi-Agent / Math-Gated / Hash-Chained) → "Anatomy of one verified answer" with worked DCGL example + cross-links to `/math-verification` and `/audit-trail` on kojie.works → 3-up Product cards (Guardian QS / Kojie / AutoSpec) where the active app gets a "YOU ARE HERE" gold pill and siblings link to absolute kojie.works URLs → regulatory-citation strip → CTA → footer. Guardian QS `/about` is rendered OUTSIDE `PaywallGate` via `PublicOrGated` switch in `App.tsx` so unauthenticated visitors can read the brand story. Visual system locked to bg `#080b0d` + card `#0f1316` + teal `#00c8a0` + gold `#d4a843`, Cormorant Garamond / Raleway / JetBrains Mono.
-- **Audit Trail page (Kojie Tools `/audit-trail`)**: Public-facing crypto-receipt-chain value-prop page graduated from canvas mockup `kojie-hero/AuditTrail` (brand-v4). Shows a 4-block sha256 hash chain (VERIFIED OUTPUT → AGENT VOTES → PROMPT CONSTRUCTION → QUERY RECEIVED) with hash/parent/signer per block, "Why a hash chain not a log file" 3-up (Tamper-evident / Reproducible / Defensible — citing EIA-649C, ASME NQA-1 Req.3, 10 CFR 50.59, NIST SP 800-92), and stat strip (12,847 verified outputs · 0 unaudited · 0 silent fallbacks · 100% reproducible · sha256). Linked bidirectionally with `/math-verification` (math = the gate, audit-trail = the receipt). SiteMeta + BreadcrumbList + TechArticle JSON-LD. CTA from MathVerification page + Home MARSSIM section both surface "See the Audit Chain →" in gold. Visual system: dark `#080b0d` + teal `#00c8a0` + gold `#d4a843`, Cormorant Garamond display + JetBrains Mono technical.
-- **Brand exploration mockups (canvas)**: Step-2 brand directions live in `artifacts/mockup-sandbox/src/components/mockups/kojie-hero/` and on the canvas: `BuiltFromTheStandard` (brand-v1, x=3200), `RegulationDrivesEverything` (brand-v2, x=4600), `MathVerificationLayer` (math layer, x=5930), `FourModelsOneTruth` (brand-v3, x=7400, four-models-converging visual), `AuditTrail` (brand-v4, x=8800, hash-chain receipts — graduated to `/audit-trail`), and `BrandSystem` (master design system v1.0 below the brand row at x=3200, y=2700: §01 lockup + per-product co-brand, §02 11 color tokens with CSS vars + role descriptions, §03 typography (Cormorant/Raleway/JetBrains Mono), §04 buttons + verdict pills, §05 spacing/radii scales, §06 signature patterns, §07 Do/Don't). Brand system is the source-of-truth style guide locking all 3 product apps + every future hero variant together.
-- **Math Verification Layer page (Kojie Tools `/math-verification`)**: Public-facing proof-of-verification value-prop page graduated from canvas mockup `kojie-hero/MathVerificationLayer`. Documents the four-gate statistical pipeline that backs every Kojie/Guardian-QS/AutoSpec calculator: (1) Numerical Consensus (weighted μ, σ, CV ≤ 1.0%), (2) Outlier Rejection via Modified Z-score |Mᵢ| > 3.5 (Iglewicz & Hoaglin 1993), (3) Citation Agreement via Fleiss' κ ≥ 0.75 (Landis & Koch), (4) Vote Quorum ≥ ⌈3n/4⌉. Includes worked DCGL-C14 example (4 agents → μ=5000 ± 10.6 dpm/100cm², CV=0.212%, κ=1.00, q=4/4 → VERIFIED), JSON output payload schema with sha256 hash chain, and explicit failure modes (no silent fallback). SiteMeta + TechArticle JSON-LD for SEO. Linked from Home MARSSIM CTA section as "See the Verification Math →" between "Access Guardian Posse" and "Learn More". Visual system: dark `#080b0d` + teal `#00c8a0` + gold `#d4a843`, Cormorant Garamond display + JetBrains Mono technical, matching Step 2 brand language.
-- **Sweep 30.1 (CMII Vault DB-Level Integrity + Audit-Trail UI)**: Follow-up pass closing the deferred architect items inside the CMII Vault scope. **(a) DB-level enum CHECK constraints** on `qs_cm_config_items.ci_type/classification/status`, `qs_cm_revisions.status`, `qs_cm_baselines.baseline_type/status`, `qs_cm_repositories.kind` — defense-in-depth so the database itself rejects out-of-vocabulary values that would corrupt status accounting (verified: `ciType='rocket'` → 400 `qs_cm_config_items_ci_type_check`, `classification='top-secret'` → 400, `baselineType='unicorn'` → 400). **(b) Partial unique index** `qs_cm_baselines_project_type_approved_uniq` on `(projectId, baselineType) WHERE status='approved'` — closes the architect-flagged baseline-approval race window so at most one APPROVED baseline per (project, type) can ever exist (the existing `/baselines/:id/approve` handler already supersedes-then-approves atomically; this index is the database safety net). **(c) Shared `pgConstraintError` helper** in `cm.ts` maps Postgres error codes (23505 unique, 23514 check, 23503 FK) to clean 4xx responses with named-constraint diagnostics on **all 9 mutating endpoints** (CI POST/PATCH, Revision POST, Baseline POST/APPROVE, Repo POST, Commit POST, Branch POST, Tag POST). Architect-reviewed: redacts the raw "Failing row contains (...)" Postgres detail string before returning to prevent internal-ID/value disclosure. **(d) Audit Trail tab** added to `cm-vault.tsx` (5th tab, `Activity` icon) — live UI view of every `cm.*` event from Sweep 30 with auto-refresh 15s, event-type counter strip, CR# badges per row, and `EVM↔CMII bridge pinned` callout when `metadata.hasEvmBridge=true`. Surfaces CMII Principle 7 (Status Accounting) interactively, not just in the .md export. Smoke-tested green on platform project #3: 4 audit events render with proper subjects (CI numbers, baseline refs, CR#3 badges).
-- **Sweep 30 (CMII Vault Circular-Logic Wiring — "flawless math, real-world loops")**: Closed three open data loops in the Sweep 28 CMII Vault so change-control, status-accounting, and cost-schedule actually feed each other instead of running as parallel silos. **(a) Change-Authority Validation**: `cm.ts` formerly accepted `changeRequestId` on revisions, baselines, and commits but never verified it. Added `validateChangeRequest(projectId, crId)` helper enforcing same-project + `status='approved'` (rejects pending / on-hold / cross-project / bogus IDs with HTTP 400 `change_request_not_found_in_project` or `change_request_not_approved`); wired into the three POST handlers. New endpoint `GET /cm/change-requests/:crId/impact` reverses the lookup — given a CR, return every revision/baseline/commit it actually drove (with CI + repo joins). Records-Plan Section 5 enriched: each CR row now carries `Revs/BLs/Commits` counts plus a `CR → CM Impact Detail` block listing exact rev hashes, baseline refs, and commit hashes. **(b) CM Audit Trail**: `cm.ts` was writing zero `qs_audit_logs` rows, leaving Sweep 28's status-accounting timeline invisible to admin/audit dashboards. Added `audit(req, eventType, metadata)` helper that emits `cm.<event>` events with rich metadata (projectId, ciId/baselineId/repoId, hashes, CR refs, item counts, EVM-bridge flag). Wired into all 12 mutating endpoints: ci.created/updated/deleted, revision.drafted/released, baseline.created/approved, repo.created/deleted, commit.created, branch.created, tag.created. New `GET /projects/:projectId/cm/audit?limit=N` filters `cm.*` events by `metadata.projectId` so the UI can render the timeline without ADMIN_KEY. **(c) EVM ↔ CMII Bridge**: `qs_baselines` (cost-schedule, BAC, B0/B1) and `qs_cm_baselines` (configuration) coexisted disconnected even though `changeLogTable.rebaselineApprovalId → qs_approvals.baselineId` proved the loop was supposed to exist. Now: when a CMII baseline of type `product` or `operational` is created, `latestActiveEvmBaseline(projectId)` is auto-snapshotted into the CMII baseline's `snapshot[]` as an `evmBridge` entry (capturing evmBaselineId, code, name, snapshotBac, status, lockedAt/By). Records-Plan adds Section 6 (`EVM ↔ CMII Bridge`) listing every CMII baseline with its pinned EVM baseline. Smoke test on platform project #3: PCO-S30-002 (approved CR) drove revision `B` of CI-PLATFORM-001 + product baseline PBL-S30-002, which auto-pinned EVM baseline B0; pending PCO-S30-001 was correctly blocked from the CM record; audit log shows `cm.revision.released` + `cm.baseline.created` (with `hasEvmBridge: true`) events; CR-impact endpoint returned the exact rev/baseline pair. The three loops are now mathematically closed: every CM artifact traces back to an approved CR, every CR projects forward to its CM impact, every product baseline pins its cost-schedule baseline at freeze, and every mutation leaves an immutable `qs_audit_logs` receipt.
-- **Sweep 29 (Platform Self-CM — "eat your own dogfood")**: Bootstrapped the platform's own CMII baseline using the Sweep 28 vault. Created project #3 "CPWE AI Platform — Internal CM" and seeded it with: 5 software repositories (`cpwe-ai/autospec`, `cpwe-ai/guardian-qs`, `cpwe-ai/kojie-tools`, `cpwe-ai/api-server`, `cpwe-ai/mockup-sandbox`) each with an initial commit anchored to a deterministic per-artifact source fingerprint = `sha256(sort(sha256(file)) for *.{ts,tsx,json,css,html} excluding node_modules,dist)` and tagged `v1.0.0-sweep28`; 6 spec/document CIs (`CI-PLATFORM-001`…`006` covering `.replit`, `package.json`, `cm.ts`, `projects.ts`, `cm-vault.tsx`, `replit.md`) released at Rev A with `contentSha256` of the actual file bytes plus the anchor git commit `38d9298`; and two approved baselines `FBL-PLATFORM-SWEEP28` (functional, 6 CIs) + `PBL-PLATFORM-SWEEP28` (product, 6 CIs). The hardened atomic-approve from Sweep 28 was proven in production: an earlier pair of empty baselines (created during a field-name bug pass) was automatically superseded the moment the v2 pair was approved, leaving exactly one approved baseline per type. Records Management Plan exports a 5752-byte Markdown report covering CMII Principles 1, 2, 4, 6, 7 for the platform itself. Math is reproducible: every revision contentHash = `sha256(ci_id || rev_label || parent_hash || author || message || payload_json || ts)`, every commit hash = `sha256(parent_hashes || repo_id || branch || message || tree_json || author || ts)`. Visible in Guardian QS at Project 3 → Configuration Vault.
-- **Sweep 28 (CMII Configuration Management Vault)**: Built CMII-Institute-aligned (Vince Guess, 13 Principles) Configuration Management Vault for Guardian QS, anchored on EIA-649C, ASME NQA-1 Req.3, 10 CFR 50.59, DOE O 413.3B. (1) Schema: 7 new tables — `qs_cm_config_items` (CIs typed document/drawing/photo/spec/procedure/software/firmware/hardware with safety classification + change authority), `qs_cm_revisions` (immutable, hash-chained: `contentHash` includes the parent's hash for cryptographic chain-of-custody), `qs_cm_baselines` (Functional/Allocated/Product/Operational, snapshotting current released CIs), `qs_cm_repositories` + `qs_cm_commits` + `qs_cm_branches` + `qs_cm_tags` (git-style version control for software/firmware/config-as-code, with optional baseline-pinning of tags). (2) API router `artifacts/api-server/src/routes/cm.ts` exposes full CRUD + lifecycle: `/cm/config-items` (CRUD), `/cm/config-items/:id/revisions` (POST commits new rev, alpha/numeric/semver schemes, `approve` flag), `/cm/baselines` (GET/POST), `/cm/baselines/:id/approve`, `/cm/baselines/:idA/diff/:idB` (added/removed/changed/unchanged sets), `/cm/repositories` + `/log` + `/branches` + `/tags` + `/commits`, and `/cm/records-export` (auto-generates a Markdown Records Management Plan covering CMII Principles 1, 2, 4, 6, 7). (3) UI page `artifacts/guardian-qs/src/pages/project/cm-vault.tsx` with 4 tabs (Config Items, Baselines, Software Repos, Records Plan), KPI strip, baseline diff selector, repo-detail dialog with commit log + branch/tag managers, and live MD preview. (4) Sidebar link added under Risk & Project Controls; route registered in App.tsx. (5) Hardening pass after architect review closed three HIGH findings: project-scope guards (`ownsCi/ownsBaseline/ownsRepo`) on every mutating + sensitive-read endpoint to defeat cross-project IDOR (returns 404 `not_found_in_project`); baseline approval and revision lifecycle wrapped in `db.transaction(...)` for atomicity; draft revisions no longer supersede the currently released revision (CMII Principle 6 requires the prior baseline remain in force until the successor is approved). End-to-end smoke test PASSED: cross-project IDOR rejected, draft rev leaves released rev intact, atomic baseline approve releases & supersedes correctly.
-- **Sweep 27 (Nuclear Change-Control Hardening)**: Closed three CM/regulatory gaps in Project Controls. (1) `changeLogTable` extended with `designBasisImpact` (none/indirect/direct/unknown), `licensingImpact` (none/tech-spec/license-amendment/unknown), `safetyClassification` (non-safety/augmented/safety-related/safety-significant/unknown), `screeningStatus`, `screeningAnswers` jsonb, `screeningCompletedBy/At`, `cdGateBreached`, and `rebaselineApprovalId`. PCO modal now captures CM Classification per ASME NQA-1 Req.3. Tags shown in change-register table and `ChangeLogSummaryPanel` chips. (2) New `Section5059ScreeningModal` implements 10 CFR 50.59 / NEI 96-07 Rev.1 — 3-question applicability screening + conditional 8-question 50.59(c)(2) evaluation, deriving status (`screened-out` / `proceed-under-50.59` / `requires-license-amendment`); persisted via `POST /change-log/:id/screening`. Trigger button auto-shown on rows with direct/indirect design-basis impact. (3) DOE O 413.3B CD-Gate auto-flag: `evm.ts` `reconcileCdGate()` recomputes cumulative approved cost/schedule deltas on every PCO write, breaches when |Δcost| > min($5M, 5% BAC) or |Δschedule| > 180d, auto-creates a pending `re-baseline-required` approval in `qs_approvals`, and toggles `cdGateBreached` on all approved PCOs. Red banner above the Change Register surfaces breach status and links to the auto-generated CCB approval. New `GET /change-log/cd-gate-status` powers the UI. `lib/db` dist rebuilt to expose new columns to the api-server typecheck.
-- **Sweep 26 (TS Hardening)**: Drove all 5 artifacts (guardian-qs, api-server, kojie-tools, autospec, mockup-sandbox) to **0 TypeScript errors**. Fixes: (a) `guardian-qs/pages/project/index.tsx` coerces route param `id` to `""` when undefined; (b) `api-server/routes/demo-seed.ts` computes required `oeePct` from availability×performance×quality; (c) `api-server/routes/marssim.ts` uses `null` (not `undefined`) for nullable Drizzle columns; (d) `api-server/routes/worldsocial.ts` coerces nullable `image_url` via `?? undefined`; (e) `autospec/components/AutoSpecAIPanel.tsx` Props extended with optional `toolName?`/`toolId?`; (f) `lib/db/dist` rebuilt via `tsc -b` (was stale, missing `nuclideType`); (g) added `build`/`typecheck` scripts to `lib/db/package.json` to prevent recurrence; (h) fixed `kojie-tools/index.html` favicon path to base-prefixed `/kojie-tools/favicon.svg`. Architect review: PASS (no critical/high issues). E2E smoke test: PASS across guardian-qs, autospec (lopa, psv-sizing), kojie-tools.
+- **AI Agent Consensus**: xAI Grok Vision, OpenAI GPT-4o Vision, Google Gemini 2.5 Flash Vision, Anthropic Claude Sonnet Vision — statistical consensus + Sovereign 144 hash.
+- **Natural Language Vision Interface**: Natural language queries processed by GPT-4o with 4-agent consensus.
+- **Photo Upload & Storage**: Presigned URLs to GCS; Sharp for auto-stitching 360° panoramas.
+- **MARSSIM Radiation Survey Module**: MARSSIM guidelines, WRS tests, DCGL compliance, NUREG-1575 validation, ALARA Worker Dose Tracking, NCR auto-triggering.
+- **AI Security Hardening**: `promptSanitizer.ts` — prompt injection defense with comprehensive detection patterns and audit logging.
+- **Authentication & Security**: JWT session token system (`security.ts`), `requireAuth` middleware, Clerk Auth for Verified Legal AI.
+- **Database Intelligence**: Secure remote SQL connectors (SQL Server, PostgreSQL, MySQL) with read-only enforcement and AES-256-GCM credential encryption.
+- **AutoSpec AI Engineering Review**: GPT-4o peer review of calculations against industry standards.
+- **Kojie Tools Nuclear AI Interpreter**: GPT-4o Health Physicist peer review including NRC regulatory interpretations.
+- **Regulatory Intelligence Assistant**: GPT-4o compliance advisor.
+- **NRC D&D Document Builders**: License Termination Plan, Decommissioning Funding Plan, MARSSIM Survey Plan & DQO Summary, and more.
+- **AI Document Co-Pilot**: `/api/document-assist` — per-section NRC regulatory guidance with confidence levels.
+- **Cross-Document Data Flows**: `useProjectHub.ts` + `HubAutoFill.tsx` facilitate data sharing between document builders.
+- **Command Log**: Centralized notes, tasks, agent communication, webhook processing.
+- **Supply Chain Intelligence**: Vendor contacts, action items, regulatory gaps, AI report building.
+- **Issue Log**: Formal risk materialization pathway with CRUD for active issues.
+- **Risk Report Generator**: Monthly risk management report from Risk Register, Issue Log, EVM Snapshots.
+- **Cross-App localStorage Data Bridges**: Bidirectional flows between Guardian QS, AutoSpec, Kojie.works.
+- **Program Dashboard KPIs**: Fund Coverage %, Risk EMV, Business Development Pipeline, Operations Intelligence, Infrastructure Reliability, Supply Chain Risk.
+- **CMII Configuration Management Vault**: EIA-649C, ASME NQA-1 Req.3, 10 CFR 50.59, DOE O 413.3B — 7 tables, full lifecycle, baseline diff, Sweep 28–30.1.
+- **Trust / Self-Compliance page** (`/trust`): Public-facing self-compliance posture — NIST CSF 2.0 Tier 3, IEC 62443-3-3 SL-T 2, NIST AI RMF, 10 CFR 73.54 CDA self-screen.
+- **Math Verification Layer** (`/math-verification`): Four-gate statistical pipeline — Numerical Consensus (CV ≤ 1.0%), Modified Z-score outlier rejection (|Mᵢ| > 3.5), Fleiss' κ ≥ 0.75, Vote Quorum ≥ ⌈3n/4⌉.
+- **Audit Trail page** (`/audit-trail`): SHA-256 hash-chain receipt viewer, 4-block chain, "Why a hash chain not a log file" value-prop.
+- **About page** (`/about`): Unified VAS brand story — deployed across Kojie Tools, AutoSpec, Guardian QS.
+- **RTOS SDK Validator**: Static scan + AI guidance for VxWorks/ARTOS portability; Gemini 2.5 Flash proxy.
+- **AtomBeam VeriGate CRTA Pipeline** (`/pipeline`): Live 5-attack-mode demo (clean, drift, inject, crta_forge, chain_break), ledger, receipt stream, adversarial-verifier duality table.
+- **AtomBeam Readiness Ladder** (`/readiness`): L0–L4 shared model in `readiness.ts`, single source of truth for `/readiness`, `/cmmc`, terminal.
+- **Talent Scout**: BEM-calibrated matching, DisciplineId taxonomy, sitemap.xml, llms.txt.
+- **Sweep 26–30.1 (TS Hardening, Nuclear CM, CMII)**: Progressive hardening passes closing architect review items.
+
+---
 
 ## External Dependencies
 
-- **Replit Object Storage**: GCS-backed object storage via `@google-cloud/storage`.
+- **Replit Object Storage**: GCS-backed via `@google-cloud/storage`.
 - **AI Model Providers**: xAI Grok Vision, OpenAI GPT-4o Vision, Google Gemini 2.5 Flash Vision, Anthropic Claude Sonnet Vision.
-- **PostgreSQL**: Relational database.
-- **Uppy v5**: Client-side file upload library.
-- **Sharp**: Image processing library.
-- **Recharts**: Charting library.
-- **Framer Motion**: Animation library.
+- **PostgreSQL**: Relational database (Drizzle ORM).
+- **Uppy v5**: Client-side file upload.
+- **Sharp**: Image processing.
+- **Recharts**: Charting.
+- **Framer Motion**: Animation.
 - **React Dropzone**: File drop component.
-- **date-fns**: Date utility library.
-- **TensorFlow.js**: In-browser machine learning library.
-- **Live External APIs (proxied)**: IAEA NuDat 3 / ENSDF, USGS Seismic Hazard Design Services, NIST Chemistry WebBook, USDA NRCS SSURGO, BLS Public API v2 + US Treasury Yield Curve + NY Fed, NCRP Report No. 160 + EPA RadNet, EPA ECHO, NOAA PFDS Atlas 14, EIA API, Census Bureau Geocoder.
+- **date-fns**: Date utilities.
+- **TensorFlow.js**: In-browser ML.
+- **Live External APIs (proxied)**: IAEA NuDat 3 / ENSDF, USGS Seismic Hazard, NIST Chemistry WebBook, USDA NRCS SSURGO, BLS Public API v2, US Treasury Yield Curve, NY Fed, NCRP Report No. 160, EPA RadNet, EPA ECHO, NOAA PFDS Atlas 14, EIA API, Census Bureau Geocoder.
+- **Isabelle 2024**: Formal proof checker (offline, not a runtime dependency — used to machine-check formal properties).

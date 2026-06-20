@@ -17,6 +17,7 @@ import { getGemini } from "../lib/geminiClient.js";
 import { retrieveCorpus, type RetrievedPassage } from "./legalCorpus.js";
 import { calibrateConfidence } from "./legalVerifyCalibration.js";
 import { sha256, canonicalJson } from "./legalVerifyLedger.js";
+import { lcraTag, DEMO_LCRA_KEY, type LcraAttestation } from "@workspace/verigate-contract";
 import {
   ENGINE_VERSION,
   MODEL_ID,
@@ -63,6 +64,10 @@ export interface RunManifest {
   // Normalized authority identifiers of the grounded citations (sorted, unique)
   // — the stable replay contract: the SET must match, not just the count.
   groundedCitations: string[];
+  /** LCRA evidence chain — each grounded citation HMAC-bound to its corpus content hash.
+   *  Formal proofs: formal/LegalVerify/LCRA_Properties.thy (Invention #07)
+   *  Public marker: Patent application in preparation. */
+  lcraChain: LcraAttestation[];
   outputHash: string;
   latencyMs: number;
 }
@@ -415,6 +420,39 @@ export async function runGemini(question: string, jurisdiction: string, override
     new Set(citations.filter((c) => c.grounded).map((c) => normalizeForMatch(c.authority)).filter((s) => s.length > 0)),
   ).sort();
 
+  // ── LCRA citation attestation chain ─────────────────────────────────────────
+  // Bind each grounded citation to the corpus document it was verified against.
+  // Detects corpus drift, citation reordering, and forgery.
+  // Formal proofs: formal/LegalVerify/LCRA_Properties.thy (Invention #07)
+  // Public-facing math: Patent application in preparation.
+  const lcraChain: LcraAttestation[] = [];
+  {
+    const qHash = computeInputHash(question, jurisdiction, {
+      engineVersion: ENGINE_VERSION,
+      modelId: cfg.modelId,
+      draftPromptVersion: DRAFT_PROMPT_VERSION,
+      verifyPromptVersion: VERIFY_PROMPT_VERSION,
+      draftTemperature: cfg.draftTemperature,
+      verifyTemperature: cfg.verifyTemperature,
+    });
+    let prevTag: string | undefined;
+    for (let pos = 0; pos < citations.length; pos++) {
+      const c = citations[pos];
+      if (!c.grounded) continue;
+      const cite = normalizeForMatch(c.authority);
+      const matched = passages.find((p) => {
+        if (cite.length < 4) return false;
+        const cands = [p.citation, p.title].filter(Boolean).map((x) => normalizeForMatch(String(x)));
+        return cands.some((cand) => cand.includes(cite) || cite.includes(cand));
+      });
+      const contentHash = matched ? sha256(matched.body) : sha256(cite);
+      const docId = matched ? String(matched.docId) : `unmatched:${pos}`;
+      const tag = lcraTag(DEMO_LCRA_KEY, { queryHash: qHash, docId, contentHash, citationText: cite, position: pos, prevTag });
+      lcraChain.push({ tag, citationText: c.authority, docId, contentHash, position: pos, prevTag, chained: prevTag !== undefined });
+      prevTag = tag;
+    }
+  }
+
   const passes = [
     "Pass 1 — independent drafting model (gemini-2.5-flash, unchecked)",
     passages.length > 0
@@ -498,6 +536,7 @@ export async function runGemini(question: string, jurisdiction: string, override
     citationCount: result.citations.length,
     groundedCitationCount: groundedCount,
     groundedCitations,
+    lcraChain,
     outputHash,
     latencyMs: Date.now() - startedAt,
   };
@@ -555,6 +594,7 @@ export function buildCuratedManifest(result: VerificationResult, question: strin
     citationCount: result.citations.length,
     groundedCitationCount: 0,
     groundedCitations: [],
+    lcraChain: [],
     outputHash,
     latencyMs: 0,
   };

@@ -18,6 +18,8 @@ import {
   Database,
   Link2,
   History,
+  Hash,
+  Shield,
 } from "lucide-react";
 import { Link } from "wouter";
 import Header from "@/components/Header";
@@ -29,6 +31,7 @@ import {
   type AgentReport,
   type SeedScenario,
 } from "@/lib/api";
+import { PATENT_07, PATENT_08, patentLabel } from "@/lib/patent";
 
 const AGENT_ICONS: Record<string, React.ReactNode> = {
   citation: <FileSearch className="w-4 h-4" />,
@@ -377,14 +380,16 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
               : `· uncalibrated (${result.calibration.basis})`}
           </span>
         )}
+        <PatentMarker label={patentLabel(PATENT_08)} title="Platt Calibration Formal Bounds — Invention #08" />
       </div>
 
       <p className="text-[15px] text-foreground leading-relaxed">{result.verifiedAnswer}</p>
 
       {result.citations.length > 0 && (
         <div>
-          <p className="text-xs font-mono uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1.5">
+          <p className="text-xs font-mono uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1.5 flex-wrap">
             <BookOpen className="w-3.5 h-3.5" /> Authorities cited
+            <PatentMarker label={patentLabel(PATENT_07)} title="Legal Citation Round-Trip Attestation — Invention #07" />
           </p>
           <div className="space-y-1.5">
             {result.citations.map((c, i) => (
@@ -402,6 +407,57 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
             ))}
           </div>
         </div>
+      )}
+
+      {result.audit?.lcraChain && result.audit.lcraChain.length > 0 && (
+        <details className="group">
+          <summary className="cursor-pointer text-xs font-mono uppercase tracking-wide text-muted-foreground hover:text-foreground flex items-center gap-1.5 flex-wrap">
+            <Link2 className="w-3.5 h-3.5" /> Citation attestation chain
+            <span className="ml-1 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 normal-case tracking-normal">
+              {result.audit.lcraChain.length} grounded link{result.audit.lcraChain.length === 1 ? "" : "s"}
+            </span>
+            <PatentMarker label={patentLabel(PATENT_07)} title="Invention #07 — Legal Citation Round-Trip Attestation" />
+          </summary>
+          <div className="mt-2 rounded-lg border border-blue-200 bg-blue-50/30 p-3 space-y-2">
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
+              Each grounded citation is HMAC-bound to the corpus document it was retrieved from
+              at run time (<code className="font-mono">lcraTag = HMAC(key, &#123;queryHash, docId, contentHash, citation, position[, prevTag]&#125;)</code>).
+              If the corpus changes, the tag will no longer verify — detecting citation drift.
+              The <code className="font-mono">chained</code> flag means this link's tag also binds the previous citation's tag,
+              making reordering detectable.
+            </p>
+            <div className="space-y-1.5">
+              {result.audit.lcraChain.map((link, i) => (
+                <div key={i} className="rounded-md border border-blue-200/60 bg-background px-3 py-2 text-[11px] space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <Hash className="w-3 h-3 text-blue-600 shrink-0" />
+                    <span className="font-medium text-foreground">{link.citationText}</span>
+                    {link.chained && (
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-blue-100 px-1.5 py-0.5 text-[9px] font-medium text-blue-700">
+                        <Link2 className="w-2 h-2" /> chain-bound
+                      </span>
+                    )}
+                  </div>
+                  <div className="font-mono text-[10px] text-muted-foreground grid grid-cols-[auto_1fr] gap-x-2">
+                    <span className="text-muted-foreground/60">tag</span>
+                    <span className="truncate">{link.tag.slice(0, 24)}…</span>
+                    <span className="text-muted-foreground/60">content</span>
+                    <span className="truncate">{link.contentHash.slice(0, 24)}…</span>
+                    {link.prevTag && (
+                      <>
+                        <span className="text-muted-foreground/60">prev</span>
+                        <span className="truncate">{link.prevTag.slice(0, 24)}…</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="text-[10px] text-muted-foreground/70 font-mono">
+              Formal proofs: LCRA_Properties.thy · Patent application in preparation (Invention #07)
+            </p>
+          </div>
+        </details>
       )}
 
       {result.grounding?.used && result.grounding.passages.length > 0 && (
@@ -546,6 +602,18 @@ function AuditRow({ label, value, mono }: { label: string; value: string; mono?:
       <dt className="text-muted-foreground/70 uppercase tracking-wide text-[9px]">{label}</dt>
       <dd className={`text-foreground ${mono ? "font-mono" : ""} break-all`}>{value}</dd>
     </div>
+  );
+}
+
+function PatentMarker({ label, title }: { label: string; title?: string }) {
+  return (
+    <span
+      title={title}
+      className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[9px] font-medium text-amber-700 font-mono uppercase tracking-wide"
+    >
+      <Shield className="w-2.5 h-2.5 shrink-0" />
+      {label}
+    </span>
   );
 }
 

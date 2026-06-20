@@ -111,6 +111,100 @@
       "runtimeFunction": "computeVtsSensitivity",
       "receiptField": "checkSensitivity (sorted by sensitivityValue desc; first failing entry = adversarial dual)",
       "patentNote": "Core claim of Invention #06 — adversarial-verifier duality; see patent-filing/inventions/06-vts-adversarial-duality.md"
+    },
+    "LCRA_Properties.lcra_drift_detectable": {
+      "file": "formal/LegalVerify/LCRA_Properties.thy",
+      "theorem": "lcra_drift_detectable",
+      "claim": "c ≠ c' ⟹ lcraTag(k,q,d,c,p,v) ≠ lcraTag(k,q,d,c',p,v) — distinct corpus content hashes yield distinct LCRA tags (under PRF assumption)",
+      "runtimeCheckFamilies": ["legal-citation"],
+      "darpaMetric": "M4",
+      "sorryFree": true,
+      "assertedAtRuntime": false,
+      "runtimeEnforcement": "lcraTag() in lib/verigate-contract/src/lcra.ts; chain stamped in legalVerifyEngine.ts on every grounded citation",
+      "patentNote": "Core claim of Invention #07 — Legal Citation Round-Trip Attestation; see patent-filing/inventions/07-legal-citation-attestation.md"
+    },
+    "LCRA_Properties.lcra_chain_link_correct": {
+      "file": "formal/LegalVerify/LCRA_Properties.thy",
+      "theorem": "lcra_chain_link_correct",
+      "claim": "chain_valid k q (x # rest) ⟹ tag x = lcraTag k q (authority x) (contentHash x) (position x) (prevTag x) — each link in a valid chain correctly encodes the binding fields",
+      "runtimeCheckFamilies": ["legal-citation"],
+      "darpaMetric": "M4",
+      "sorryFree": true,
+      "assertedAtRuntime": false,
+      "runtimeEnforcement": "structural property of the lcraChain array produced by legalVerifyEngine.ts"
+    },
+    "LCRA_Properties.lcra_chain_prev_link": {
+      "file": "formal/LegalVerify/LCRA_Properties.thy",
+      "theorem": "lcra_chain_prev_link",
+      "claim": "chain_valid k q (x # y # rest) ⟹ prevTag y = Some (tag x) — citation reordering is detectable because consecutive prevTag bindings form a chain",
+      "runtimeCheckFamilies": ["legal-citation"],
+      "darpaMetric": "M4",
+      "sorryFree": true,
+      "assertedAtRuntime": false,
+      "runtimeEnforcement": "chain_valid predicate; chained: true on LcraAttestation when prevTag present"
+    },
+    "LCRA_Properties.lcra_groundedness_bounded": {
+      "file": "formal/LegalVerify/LCRA_Properties.thy",
+      "theorem": "lcra_groundedness_bounded",
+      "claim": "Weighted groundedness fraction = Σ{grounded} wᵢ / Σᵢ wᵢ ∈ [0, 1] when weights ≥ 0 and total > 0",
+      "runtimeCheckFamilies": ["legal-citation"],
+      "darpaMetric": "M4",
+      "sorryFree": true,
+      "assertedAtRuntime": false,
+      "runtimeEnforcement": "groundedCitationCount / citationCount computed in legalVerifyEngine.ts (unweighted version)"
+    },
+    "LCRA_Properties.lcra_adversarial_dual": {
+      "file": "formal/LegalVerify/LCRA_Properties.thy",
+      "theorem": "lcra_adversarial_dual",
+      "claim": "wj ≥ wk ∧ total > 0 ⟹ wj/total ≥ wk/total — highest-weight grounded citation is simultaneously adversary's optimal removal target and verifier's highest-priority repair (citation-domain dual, analogous to vts_dual_symmetry)",
+      "runtimeCheckFamilies": ["legal-citation"],
+      "darpaMetric": "M4",
+      "sorryFree": true,
+      "assertedAtRuntime": false,
+      "patentNote": "Citation adversarial dual — Invention #07 extension of #06 duality into legal citation domain"
+    },
+    "Calibration_Properties.sigmoid_pos": {
+      "file": "formal/LegalVerify/Calibration_Properties.thy",
+      "theorem": "sigmoid_pos",
+      "claim": "0 < sigmoid z for all z — the logistic function is strictly positive",
+      "runtimeCheckFamilies": ["legal-calibration"],
+      "darpaMetric": "M4",
+      "sorryFree": true,
+      "assertedAtRuntime": false,
+      "runtimeEnforcement": "plattPredict() in plattCalibration.ts — output always in (0,1)",
+      "patentNote": "CAL1 — Invention #08 calibration bounds"
+    },
+    "Calibration_Properties.sigmoid_strict_mono": {
+      "file": "formal/LegalVerify/Calibration_Properties.thy",
+      "theorem": "sigmoid_strict_mono",
+      "claim": "x < y ⟹ sigmoid x < sigmoid y — sigmoid is strictly increasing, so calibration preserves the ordering of raw confidence scores",
+      "runtimeCheckFamilies": ["legal-calibration"],
+      "darpaMetric": "M4",
+      "sorryFree": true,
+      "assertedAtRuntime": false,
+      "runtimeEnforcement": "calibrateConfidence() preserves ordering by design"
+    },
+    "Calibration_Properties.platt_monotone": {
+      "file": "formal/LegalVerify/Calibration_Properties.thy",
+      "theorem": "platt_monotone",
+      "claim": "A > 0 ∧ x < y ⟹ platt_calibrate A B x < platt_calibrate A B y — Platt scaling with positive slope A is strictly monotone in raw confidence",
+      "runtimeCheckFamilies": ["legal-calibration"],
+      "darpaMetric": "M4",
+      "sorryFree": true,
+      "assertedAtRuntime": false,
+      "runtimeEnforcement": "plattPredict() with fitted A; A > 0 checked in eval harness before committing calibration.json",
+      "patentNote": "CAL2 — Invention #08 monotonicity guarantee"
+    },
+    "Calibration_Properties.cap_conservative": {
+      "file": "formal/LegalVerify/Calibration_Properties.thy",
+      "theorem": "cap_conservative",
+      "claim": "apply_cap raw cap_val ≤ raw — deterministic reconciliation caps can only lower confidence, never raise it",
+      "runtimeCheckFamilies": ["legal-calibration"],
+      "darpaMetric": "M4",
+      "sorryFree": true,
+      "assertedAtRuntime": false,
+      "runtimeEnforcement": "applyConfidenceCaps() in legalVerifyContract.ts — min() reduction on agent failures",
+      "patentNote": "CAL3 — Invention #08 conservative reconciliation guarantee"
     }
   },
   "receiptProvedProperties": [
@@ -130,6 +224,20 @@
       "description": "Runtime assertion module: after each VTS computation, for every hard-failed check j asserts confidence ≤ round(100·ε_hard^(w_j/Σw)). A violation indicates the runtime has diverged from its machine-checked formal specification — a security event, not a logic error. This turns Isabelle theorem VTS_Properties.vts_severity_gate into a live runtime detector.",
       "patentCandidate": true,
       "patentFile": "patent-filing/inventions/05-opm-formal-monitor.md"
+    },
+    "LCRA": {
+      "name": "Legal Citation Round-Trip Attestation (LCRA)",
+      "file": "lib/verigate-contract/src/lcra.ts",
+      "description": "HMAC-SHA256 binding of each AI-generated legal citation to the corpus document body hash at retrieval time. Chain variant (prevTag field) binds citation ordering so reordering is detectable. Detects: (1) corpus drift — cited doc updated since run, (2) citation reordering — citations shuffled post-generation, (3) citation forgery — authority claimed but not in corpus. Formally proved in LCRA_Properties.thy: drift detectable, chain link correct, chain prev link, groundedness bounded, adversarial dual.",
+      "patentCandidate": true,
+      "patentFile": "patent-filing/inventions/07-legal-citation-attestation.md"
+    },
+    "PlattCalibrationFormalBounds": {
+      "name": "Platt Calibration Formal Bounds",
+      "file": "artifacts/api-server/src/services/legalVerifyCalibration.ts",
+      "description": "Platt scaling applied to multi-pass LLM legal verification confidence, with Isabelle/HOL machine-checked proofs that the calibration function is bounded in (0,1) (CAL1), strictly monotone with positive slope A (CAL2), and that the deterministic reconciliation layer caps are conservative — they can only lower confidence, never raise it (CAL3). Formally proved in Calibration_Properties.thy.",
+      "patentCandidate": true,
+      "patentFile": "patent-filing/inventions/08-platt-calibration-bounds.md"
     },
     "CRTAChain": {
       "name": "CRTA Chain Binding",

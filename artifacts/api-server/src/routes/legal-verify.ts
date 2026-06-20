@@ -116,6 +116,8 @@ function buildAudit(manifest: RunManifest, persisted: boolean) {
     latencyMs: manifest.latencyMs,
     thresholds: VERDICT_THRESHOLDS,
     thresholdContract: thresholdContractText(),
+    /** LCRA citation attestation chain (Invention #07 — Patent application in preparation) */
+    lcraChain: manifest.lcraChain ?? [],
   };
 }
 
