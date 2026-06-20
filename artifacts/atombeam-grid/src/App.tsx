@@ -12,6 +12,7 @@ import ReadinessDashboard from "@/pages/ReadinessDashboard";
 import RtosGate from "@/pages/RtosGate";
 import RtosSdkCheck from "@/pages/RtosSdkCheck";
 import TeamMatrix from "@/pages/TeamMatrix";
+import LivePipeline from "@/pages/LivePipeline";
 
 const queryClient = new QueryClient();
 
@@ -20,6 +21,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/verigate" component={Verigate} />
+      <Route path="/pipeline" component={LivePipeline} />
       <Route path="/bridge" component={BridgeDemo} />
       <Route path="/cmmc" component={CmmcReadiness} />
       <Route path="/readiness" component={ReadinessDashboard} />
