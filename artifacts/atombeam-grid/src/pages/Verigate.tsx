@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "wouter";
 import {
   makeTrack,
@@ -98,6 +99,7 @@ function reasonFor(verdict: Verdict): UplinkReason {
 export default function Verigate() {
   const [rows, setRows] = useState<Row[]>([]);
   const issued = new Date().getFullYear();
+  const reduce = useReducedMotion();
 
   function build(scenario: ScenarioKind): Row {
     const payload = makeTrack(scenario);
@@ -212,28 +214,57 @@ export default function Verigate() {
 
       <main className="container mx-auto px-4 md:px-8 py-10 max-w-4xl">
         {/* ── Document masthead / letterhead ──────────────────────── */}
-        <article className="border-2 border-border bg-card">
+        <motion.article
+          className="border-2 border-border bg-card"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+        >
           <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             <span>Guardian Posse, LLC · Verified AI Systems</span>
-            <span className="text-amber-300/90">
+            <motion.span
+              className="text-amber-300/90"
+              animate={reduce ? undefined : { opacity: [0.7, 1, 0.7] }}
+              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+            >
               Unclassified // Synthetic Evidence
-            </span>
+            </motion.span>
           </div>
 
           <div className="px-5 md:px-10 py-8 text-center">
-            <div className="text-[10px] font-mono uppercase tracking-[0.35em] text-primary mb-4">
+            <motion.div
+              className="text-[10px] font-mono uppercase tracking-[0.35em] text-primary mb-4"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.2, duration: 0.4 }}
+            >
               DARPA DSO · Leap C Prototype
-            </div>
-            <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
+            </motion.div>
+            <motion.h1
+              className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3, duration: 0.5 }}
+            >
               VeriGate
-            </h1>
-            <p className="font-serif text-base md:text-lg text-foreground/90 mt-2">
+            </motion.h1>
+            <motion.p
+              className="font-serif text-base md:text-lg text-foreground/90 mt-2"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.45, duration: 0.5 }}
+            >
               Edge Verification Gate — Technical Specification &amp; Disclosure
               of Capability
-            </p>
-            <p className="text-xs md:text-sm text-muted-foreground mt-2 italic">
+            </motion.p>
+            <motion.p
+              className="text-xs md:text-sm text-muted-foreground mt-2 italic"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.55, duration: 0.5 }}
+            >
               for NeurPac-decoded autonomy data, at the decode boundary
-            </p>
+            </motion.p>
           </div>
 
           <dl className="grid grid-cols-2 md:grid-cols-4 border-t border-border divide-x divide-y md:divide-y-0 divide-border text-center">
@@ -242,21 +273,33 @@ export default function Verigate() {
               { k: "Revision", v: "rev. C" },
               { k: "Issued", v: `${issued}` },
               { k: "Status", v: "Prototype" },
-            ].map((m) => (
-              <div key={m.k} className="px-3 py-3">
+            ].map((m, i) => (
+              <motion.div
+                key={m.k}
+                className="px-3 py-3"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.65 + i * 0.07, duration: 0.35 }}
+              >
                 <dt className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
                   {m.k}
                 </dt>
                 <dd className="font-mono text-sm font-semibold mt-0.5">
                   {m.v}
                 </dd>
-              </div>
+              </motion.div>
             ))}
           </dl>
-        </article>
+        </motion.article>
 
         {/* ── Recitals / preamble ─────────────────────────────────── */}
-        <section className="mt-8">
+        <motion.section
+          className="mt-8"
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+        >
           <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-3">
             Recitals
           </div>
@@ -292,13 +335,13 @@ export default function Verigate() {
               capability, not of fielded performance.
             </p>
           </div>
-        </section>
+        </motion.section>
 
         {/* ── §1 Scope & architecture ─────────────────────────────── */}
         <Article
           n="1"
           kicker="Scope of the instrument"
-          title="A two-tier, latency-tiered verification gate"
+          title="A two-tier, latency-budgeted verification gate"
         >
           <p>
             The <strong>edge tier</strong> runs in your browser here —
@@ -703,10 +746,13 @@ export default function Verigate() {
               const r = row.receipt;
               const failed = r.checksRun.filter((c) => !c.passed);
               return (
-                <div
+                <motion.div
                   key={`${r.receiptId}-${idx}`}
                   className="border border-border bg-card p-5"
                   data-testid={`row-receipt-${idx}`}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
                     <div>
@@ -782,14 +828,94 @@ export default function Verigate() {
                       <DeepPanel deep={row.deep} />
                     )}
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
         </Article>
 
+        {/* ── §8 Live Pipeline — full CRTA stream in action ────────── */}
+        <motion.section
+          className="mt-8 pt-6 border-t border-border"
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+        >
+          <div className="flex items-baseline gap-3 mb-4">
+            <span className="font-mono text-sm font-bold text-primary shrink-0 tabular-nums">
+              §8
+            </span>
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+                  Exhibit — continuous CRTA stream
+                </span>
+                <span className="inline-flex shrink-0 items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-emerald-500/80 text-background">
+                  Built
+                </span>
+              </div>
+              <h2 className="font-serif text-xl md:text-2xl font-bold tracking-tight leading-tight text-foreground">
+                Live Pipeline — CRTA chain running now
+              </h2>
+            </div>
+          </div>
+
+          <div className="border-l-2 border-primary/40 pl-4 md:pl-6 space-y-4 text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground mb-5">
+            <p>
+              The interactive demo above (§7) runs individual scenarios on demand.
+              Below is the <strong>continuous pipeline</strong>: a simulated
+              VxWorks RTOS telemetry stream with CRTA chain binding, processing
+              frames in real time through the same edge gate — clean, drifted,
+              injected, forged, and replay attacks all fire automatically. Watch
+              the chain hash advance, the verdict badges flip, and the uplink
+              counter accumulate receipts in the core ledger.
+            </p>
+            <p>
+              <strong>Nothing here is faked post-hoc.</strong> Each frame is
+              built, stamped, and verified by the same{" "}
+              <code>verifyPayload()</code> call §7 uses — the pipeline just runs
+              it continuously with attack injection on a schedule.
+            </p>
+          </div>
+
+          <div className="border border-primary/30 bg-background rounded overflow-hidden shadow-[0_0_40px_-12px_rgba(212,255,0,0.18)]">
+            <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2 bg-card">
+              <div className="flex items-center gap-2">
+                <motion.div
+                  className="w-2 h-2 rounded-full bg-primary"
+                  animate={{ opacity: [1, 0.3, 1] }}
+                  transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+                />
+                <span className="text-[10px] font-mono uppercase tracking-widest text-primary">
+                  Live · CRTA pipeline
+                </span>
+              </div>
+              <Link
+                href="/pipeline"
+                className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Open full screen ↗
+              </Link>
+            </div>
+            <iframe
+              src={`${import.meta.env.BASE_URL}pipeline`}
+              title="VeriGate CRTA Live Pipeline"
+              className="w-full border-0"
+              style={{ height: "640px" }}
+              loading="lazy"
+            />
+          </div>
+        </motion.section>
+
         {/* ── Attestation & revision block ────────────────────────── */}
-        <section className="mt-10 border-2 border-border bg-card px-5 md:px-8 py-6">
+        <motion.section
+          className="mt-10 border-2 border-border bg-card px-5 md:px-8 py-6"
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+        >
           <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary mb-3">
             Attestation &amp; revision
           </div>
@@ -820,7 +946,7 @@ export default function Verigate() {
               VG-SPEC-001 · rev. C · {issued}
             </div>
           </div>
-        </section>
+        </motion.section>
       </main>
     </div>
   );
@@ -890,7 +1016,13 @@ function Article({
   children: ReactNode;
 }) {
   return (
-    <section className="mt-8 pt-6 border-t border-border">
+    <motion.section
+      className="mt-8 pt-6 border-t border-border"
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.45, ease: "easeOut" }}
+    >
       <div className="flex items-baseline gap-3 mb-4">
         <span className="font-mono text-sm font-bold text-primary shrink-0 tabular-nums">
           §{n}
@@ -914,7 +1046,7 @@ function Article({
       >
         {children}
       </div>
-    </section>
+    </motion.section>
   );
 }
 
