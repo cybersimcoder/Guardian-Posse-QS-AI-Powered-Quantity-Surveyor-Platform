@@ -1,0 +1,26 @@
+session NeurPac_Formal = HOL +
+  description "
+    Isabelle/HOL formalizations for the NEURPAC-DEFEND DARPA DSO BAA (HR001125S0013).
+
+    Three sub-theories:
+      VeriGate  — machine-checked proofs of the three VTS (VeriGate Trust Score)
+                  properties: boundedness, monotonicity, severity gating.
+      LeapA     — formal model of distributed online codebook convergence under
+                  Bernoulli packet loss (BAA metric M2).
+      LeapB     — indistinguishability game and security-reduction skeleton for the
+                  asymmetric dual-codebook construction (BAA metric M3).
+
+    Tool versions pinned: Isabelle 2024 + HOL-Analysis + HOL-Probability.
+    Run:  isabelle build -D .
+  "
+  options [document = false]
+  sessions
+    "HOL-Analysis"
+    "HOL-Probability"
+  theories
+    "VeriGate/VTS_Properties"
+    "LeapA/NeurPac_LossModel"
+    "LeapA/NeurPac_Convergence"
+    "LeapB/NeurPac_Codebook"
+    "LeapB/NeurPac_IndistGame"
+    "LeapB/NeurPac_SecurityReduction"
