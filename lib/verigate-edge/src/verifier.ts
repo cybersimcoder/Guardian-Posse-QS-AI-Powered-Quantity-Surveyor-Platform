@@ -10,6 +10,7 @@ import {
 } from "@workspace/verigate-contract";
 import { DEFAULT_CONFIG, type VerifierConfig, type VtsPolicy } from "./registry.js";
 import { runChecks } from "./checks.js";
+import { runOpm, standardProvedProperties } from "./opm.js";
 
 let receiptCounter = 0;
 
@@ -115,6 +116,8 @@ export class EdgeVerifier {
     const inputHash = hashInput(env);
     const latencyMicros = Math.round((performance.now() - start) * 1000);
 
+    const formalAssertions = runOpm(checks, confidence, this.cfg.vts);
+
     const body: UnsignedReceipt = {
       receiptId: `rcpt-${Date.now().toString(36)}-${(receiptCounter++).toString(36)}`,
       contractVersion: CONTRACT_VERSION,
@@ -125,6 +128,8 @@ export class EdgeVerifier {
       confidence,
       latencyMicros,
       issuedAt: new Date().toISOString(),
+      provedProperties: standardProvedProperties(),
+      formalAssertions,
     };
 
     const receipt: AttestationReceipt = {

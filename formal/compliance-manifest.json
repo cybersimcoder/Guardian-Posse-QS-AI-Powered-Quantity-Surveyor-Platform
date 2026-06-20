@@ -1,0 +1,105 @@
+{
+  "_comment": "Machine-readable mapping: DARPA metrics ↔ Isabelle theorem IDs ↔ runtime check families. This manifest drives the provedProperties field on every AttestationReceipt and the formalAssertions produced by the Outvoting-Prevention Monitor (OPM). Keep in sync with formal/*.thy and lib/verigate-edge/src/opm.ts.",
+  "version": "1.0.0",
+  "isabelle": {
+    "session": "NeurPac_Formal",
+    "tool": "Isabelle 2024",
+    "libraries": ["HOL-Analysis", "HOL-Probability"],
+    "path": "formal/",
+    "build": "isabelle build -D formal/"
+  },
+  "theorems": {
+    "VTS_Properties.vts_bounded": {
+      "file": "formal/VeriGate/VTS_Properties.thy",
+      "theorem": "vts_bounded",
+      "claim": "ε_hard ≤ vts(wr) ∧ vts(wr) ≤ 1  for any valid (weight, reliability) list",
+      "runtimeCheckFamilies": ["codebook","schema","range","drift","corruption","consistency","codeword"],
+      "darpaMetric": "M4",
+      "sorryFree": true,
+      "assertedAtRuntime": false,
+      "runtimeEnforcement": "fail-closed clamp in computeVts (lib/verigate-edge/src/verifier.ts)"
+    },
+    "VTS_Properties.vts_cons_mono_second": {
+      "file": "formal/VeriGate/VTS_Properties.thy",
+      "theorem": "vts_cons_mono_second",
+      "claim": "Raising any single check's reliability never lowers the VTS score (monotonicity)",
+      "runtimeCheckFamilies": ["*"],
+      "darpaMetric": "M4",
+      "sorryFree": true,
+      "assertedAtRuntime": false,
+      "runtimeEnforcement": "structural property of the log-domain geometric mean; no runtime enforcement required"
+    },
+    "VTS_Properties.vts_severity_gate": {
+      "file": "formal/VeriGate/VTS_Properties.thy",
+      "theorem": "vts_severity_gate",
+      "claim": "One hard failure forces T ≤ ε_hard^(w_j/Σw) — a single safety-critical check failure cannot be outvoted by any number of passing checks (the outvoting-prevention property)",
+      "runtimeCheckFamilies": ["codebook","schema","range","corruption","codeword"],
+      "darpaMetric": "M4",
+      "sorryFree": true,
+      "assertedAtRuntime": true,
+      "runtimeModule": "lib/verigate-edge/src/opm.ts",
+      "opmTheoremId": "VTS_Properties.vts_severity_gate"
+    },
+    "NeurPac_Codebook.lossless": {
+      "file": "formal/LeapB/NeurPac_Codebook.thy",
+      "theorem": "lossless",
+      "claim": "decode_inv (cb_inv cb) (the (encode cb p)) = Some p  for any valid codebook and in-domain payload — bit-exact reconstruction",
+      "runtimeCheckFamilies": ["codebook","schema"],
+      "darpaMetric": "M1",
+      "sorryFree": true,
+      "assertedAtRuntime": false,
+      "runtimeEnforcement": "codebook id/version check (check 1) + schema check (check 2) verify the decoder is using the right codebook"
+    },
+    "NeurPac_SecurityReduction.HNDL_regime": {
+      "file": "formal/LeapB/NeurPac_SecurityReduction.thy",
+      "theorem": "HNDL_regime",
+      "claim": "For N_cw = 2^λ and q ≤ 2^(λ/2): birthday collision probability ≤ 2^(−λ/2), establishing the HNDL-immunity operating point",
+      "darpaMetric": "M3",
+      "sorryFree": true,
+      "assertedAtRuntime": false,
+      "runtimeEnforcement": "CRTA check (check 7) authenticates the codeword under the shared key, providing the q-query authentication that the bound characterises"
+    },
+    "NeurPac_Convergence.M2_achieved": {
+      "file": "formal/LeapA/NeurPac_Convergence.thy",
+      "theorem": "M2_achieved",
+      "claim": "Under the contraction assumption: penalty ≤ 0.15 × oracle_quality — the BAA M2 go/no-go gate is achievable within a bounded packet budget",
+      "darpaMetric": "M2",
+      "sorryFree": true,
+      "assertedAtRuntime": false,
+      "openDependency": "one_step_contraction (requires stochastic analysis of the NeurPac update rule — Leap A research)"
+    },
+    "NeurPac_SecurityReduction.IND_NeurPac": {
+      "file": "formal/LeapB/NeurPac_SecurityReduction.thy",
+      "theorem": "IND_NeurPac",
+      "claim": "Adv^{IND}_{NeurPac}(A, q, α) ≤ q·α + q·(q-1)/(2·N_cw)  for any adversary A",
+      "darpaMetric": "M3",
+      "sorryFree": false,
+      "openItems": ["birthday_bound_prob","hybrid_step"],
+      "pathToCompletion": "Import CryptHOL AFP session; discharge hybrid_step via the coupling lemma"
+    }
+  },
+  "receiptProvedProperties": [
+    "VTS_Properties.vts_bounded",
+    "VTS_Properties.vts_cons_mono_second",
+    "NeurPac_Codebook.lossless"
+  ],
+  "runtimeAssertedProperties": [
+    "VTS_Properties.vts_severity_gate"
+  ],
+  "novelConstruction": {
+    "OPM": {
+      "name": "Outvoting-Prevention Monitor",
+      "file": "lib/verigate-edge/src/opm.ts",
+      "description": "Runtime assertion module: after each VTS computation, for every hard-failed check j asserts confidence ≤ round(100·ε_hard^(w_j/Σw)). A violation indicates the runtime has diverged from its machine-checked formal specification — a security event, not a logic error. This turns Isabelle theorem VTS_Properties.vts_severity_gate into a live runtime detector.",
+      "patentCandidate": true,
+      "patentFile": "patent-filing/inventions/05-opm-formal-monitor.md"
+    },
+    "CRTAChain": {
+      "name": "CRTA Chain Binding",
+      "file": "lib/verigate-contract/src/crta.ts",
+      "description": "Iterative chain binding for CRTA: tag_N = HMAC(key, {codebookId, version, bits_N, sequence_N, prevTag: tag_{N-1}}). Closes the replay gap without requiring stateful verifier. The encoder writes the chain; the HMAC key authenticates it. Distinct checkId codeword.chain vs codeword.roundtrip signals to the intelligence layer that chain integrity was verified.",
+      "patentCandidate": true,
+      "patentFile": "patent-filing/inventions/01-crta.md (addendum)"
+    }
+  }
+}

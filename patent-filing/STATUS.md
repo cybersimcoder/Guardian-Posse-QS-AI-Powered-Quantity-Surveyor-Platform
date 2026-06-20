@@ -7,10 +7,11 @@ number and filing date, and then update the public-site patent markers (see
 
 | # | Invention | Stage | Type | App. No. | Filing date | Attorney |
 |---|-----------|-------|------|----------|-------------|----------|
-| 01 | CRTA — Codeword Round-Trip Attestation | disclosure-ready | — | — | — | TODO |
+| 01 | CRTA — Codeword Round-Trip Attestation (+Chain Binding addendum) | disclosure-ready | — | — | — | TODO |
 | 02 | VeriGate edge attestation + Trust Score | disclosure-ready | — | — | — | TODO |
 | 03 | Talent Scout — BEM calibrated matching | disclosure-ready | — | — | — | TODO |
 | 04 | Verified Legal AI — replay-identity + verdict | disclosure-ready | — | — | — | TODO |
+| 05 | OPM — Outvoting-Prevention Monitor (runtime formal property assertion) | disclosure-ready | — | — | — | TODO |
 
 Stage values: `idea` → `disclosure-ready` → `attorney-review` → `filed` →
 `pending` → `granted` / `abandoned`.

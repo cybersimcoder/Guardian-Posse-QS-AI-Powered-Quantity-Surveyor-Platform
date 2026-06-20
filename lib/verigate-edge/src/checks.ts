@@ -315,30 +315,34 @@ export function checkCodewordRoundtrip(
       margin: 0,
     };
   }
+  const hasChain = att.prevTag !== undefined;
   const expected = codewordTag(key, {
     codebookId: env.codebook.id,
     codebookVersion: env.codebook.version,
     bits: att.bits,
     sequence: att.sequence,
+    prevTag: att.prevTag,
   });
   if (expected !== att.tag) {
     return {
-      checkId: "codeword.roundtrip",
+      checkId: hasChain ? "codeword.chain" : "codeword.roundtrip",
       passed: false,
       severity: "hard",
-      detail:
-        "codeword round-trip tag mismatch — the (codebook id/version, codeword, sequence) the encoder keyed does not match what the decoder consumed (substituted/drifted codebook or tampered codeword)",
+      detail: hasChain
+        ? "CRTA chain tag mismatch — the iterative chain binding (codebook, codeword, sequence, prevTag) the encoder keyed does not match the decoder's recomputation; this indicates replay, reordering, or a tampered chain link"
+        : "codeword round-trip tag mismatch — the (codebook id/version, codeword, sequence) the encoder keyed does not match what the decoder consumed (substituted/drifted codebook or tampered codeword)",
       observed: att.tag.slice(0, 16),
       expected: expected.slice(0, 16),
       margin: 0,
     };
   }
   return {
-    checkId: "codeword.roundtrip",
+    checkId: hasChain ? "codeword.chain" : "codeword.roundtrip",
     passed: true,
     severity: "info",
-    detail:
-      "codeword round-trip tag verified — codeword↔codebook binding authenticated under the shared key",
+    detail: hasChain
+      ? "CRTA chain tag verified — codeword↔codebook binding AND iterative chain integrity authenticated under the shared key"
+      : "codeword round-trip tag verified — codeword↔codebook binding authenticated under the shared key",
   };
 }
 

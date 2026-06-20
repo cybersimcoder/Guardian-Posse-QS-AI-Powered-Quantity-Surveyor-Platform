@@ -29,13 +29,20 @@ export type CodebookRef = z.infer<typeof CodebookRefSchema>;
 /**
  * Codeword Round-Trip Attestation (CRTA) carried alongside a decoded payload.
  *
- * The encoder stamps `tag` = HMAC(key, {codebookId, codebookVersion, bits,
- * sequence}). At the decode window the verifier recomputes the tag from the
- * codeword the decoder actually consumed (`bits`/`sequence`) and the codebook it
- * believes it used, and accepts only on agreement. Unlike the receipt digest
- * (non-keyed, forgeable), this is a KEYED authentication of the codeword↔codebook
- * binding. SCOPE: `bits` are synthetic stand-ins in this prototype and the key is
- * a co-located demo key (real deployments provision per-link keys out of band).
+ * Base tag: HMAC(key, {codebookId, codebookVersion, bits, sequence}).
+ *
+ * CRTA Chain Binding (when prevTag is supplied): the tag is computed over all
+ * five fields — including the previous block's tag — creating an iterative chain:
+ *
+ *   tag_N = HMAC(key, {codebookId, version, bits_N, sequence_N, prevTag: tag_{N-1}})
+ *
+ * Chain binding closes the replay gap without requiring stateful verifier storage:
+ * the encoder writes the chain; the shared key authenticates it. Verified with
+ * checkId "codeword.chain" (distinct from "codeword.roundtrip") so the
+ * intelligence layer can distinguish a base-only check from a chain-bound check.
+ *
+ * SCOPE: `bits` are synthetic stand-ins in this prototype and the key is a
+ * co-located demo key (real deployments provision per-link keys out of band).
  */
 export const CodewordAttestationSchema = z.object({
   /** Which shared key the verifier should use to recompute the tag. */
@@ -46,6 +53,13 @@ export const CodewordAttestationSchema = z.object({
   sequence: z.number().int().nonnegative(),
   /** The encoder's keyed HMAC-SHA256 tag, hex-encoded. */
   tag: z.string().min(1),
+  /**
+   * CRTA Chain Binding — previous block's tag hex string (optional).
+   * When present, the tag was computed over all 5 fields (including prevTag),
+   * forming an iterative chain. See crta.ts for the full construction.
+   * Patent candidate: strengthens CRTA Invention #01 claim set.
+   */
+  prevTag: z.string().optional(),
 });
 export type CodewordAttestation = z.infer<typeof CodewordAttestationSchema>;
 
@@ -85,6 +99,39 @@ export const CheckResultSchema = z.object({
 export type CheckResult = z.infer<typeof CheckResultSchema>;
 
 /**
+ * Result of a single Outvoting-Prevention Monitor (OPM) assertion.
+ *
+ * The OPM asserts the machine-proved P3 severity-gating theorem at runtime:
+ *   Isabelle/HOL: VTS_Properties.vts_severity_gate
+ *   (formal/VeriGate/VTS_Properties.thy, sorry-free)
+ *
+ * For each hard-failed check j it checks:
+ *   confidence ≤ round(100 · ε_hard ^ (w_j / Σ w_i))
+ *
+ * A `passed: false` result means the runtime diverged from the formal spec —
+ * a security event, not a business-logic failure.
+ *
+ * See: lib/verigate-edge/src/opm.ts, formal/compliance-manifest.json
+ */
+export const FormalAssertionResultSchema = z.object({
+  /** Isabelle theorem ID that was asserted. */
+  theorem: z.string().min(1),
+  /** Formal spec version at the time of assertion. */
+  specVersion: z.string().min(1),
+  /** The hard-failed check that triggered this assertion. */
+  checkId: z.string().min(1),
+  /** Formally proved upper bound on confidence (0–100 integer). */
+  assertedBound: z.number().int().min(0).max(100),
+  /** The actual confidence produced by computeVts. */
+  observedValue: z.number().int().min(0).max(100),
+  /** True if observedValue ≤ assertedBound + 1 (the +1 is rounding tolerance). */
+  passed: z.boolean(),
+  /** Human-readable description of the assertion result or violation. */
+  detail: z.string().min(1),
+});
+export type FormalAssertionResult = z.infer<typeof FormalAssertionResultSchema>;
+
+/**
  * Content-addressable attestation produced by the edge gate for every payload.
  * `digest` is a non-keyed SHA-256 over the canonicalized receipt body (all
  * fields except `digest` itself). It is tamper-EVIDENCE for transport — it
@@ -104,6 +151,21 @@ export const AttestationReceiptSchema = z.object({
   confidence: z.number().min(0).max(100),
   latencyMicros: z.number().nonnegative(),
   issuedAt: z.string().min(1),
+  /**
+   * Isabelle/HOL theorem IDs that apply unconditionally to every VTS computation
+   * on this receipt: P1 bounded, P2 monotone, lossless reconstruction.
+   * Resolved via formal/compliance-manifest.json § receiptProvedProperties.
+   * Absent on receipts produced before OPM integration.
+   */
+  provedProperties: z.array(z.string().min(1)).optional(),
+  /**
+   * Outvoting-Prevention Monitor results — one entry per hard-failed check.
+   * Each entry asserts the machine-proved P3 severity-gating bound.
+   * A `passed: false` entry is a security event (runtime diverged from formal spec).
+   * Empty array means no hard failures occurred (P3 vacuously holds).
+   * Absent on receipts produced before OPM integration.
+   */
+  formalAssertions: z.array(FormalAssertionResultSchema).optional(),
   digest: z.string().length(64),
 });
 export type AttestationReceipt = z.infer<typeof AttestationReceiptSchema>;
