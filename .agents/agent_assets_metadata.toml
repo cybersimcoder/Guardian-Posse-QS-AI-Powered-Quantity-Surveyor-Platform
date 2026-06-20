@@ -467,3 +467,9 @@ id = "jO_dNnRJEzlJSOvoexqB3"
 uri = "file://attached_assets/Energration_Team_Capability_Matrix_ENR-TCM-001.pdf"
 type = "pdf"
 title = "Energration Team Capability Matrix (ENR-TCM-001)"
+
+[[outputs]]
+id = "ErBqnVulQJ0p-8iukSPxx"
+uri = "file://docs/guardian-posse-valuation-2026.zip"
+type = "unspecified"
+title = "Guardian Posse × AtomBeam — Valuation Summary 2026"

@@ -25,6 +25,7 @@ import { FeaturedArticle } from '@/components/FeaturedArticle';
 import { VerigateSolution } from '@/components/VerigateSolution';
 import { ComplianceTerminal } from '@/components/ComplianceTerminal';
 import { Ecosystem } from '@/components/Ecosystem';
+import { Download, FileText, ExternalLink } from 'lucide-react';
 import { gateTotals, GATE_REPORT } from '@/data/rtosGateReport';
 import { RTOS_TARGETS } from '@/data/rtosTargets';
 
@@ -123,6 +124,55 @@ export default function Home() {
       <DCPipeline />
       <DCReadinessCalculator />
       <Faq />
+
+      {/* Valuation Document Download */}
+      <section className="py-12 border-t border-border bg-card/40 relative overflow-hidden">
+        <div className="absolute inset-0 bg-grid opacity-10 pointer-events-none" />
+        <div className="container mx-auto px-6 max-w-5xl relative z-10">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div>
+              <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-2">
+                Investor Documents
+              </div>
+              <h3 className="text-xl font-bold text-foreground mb-1">
+                Guardian Posse × AtomBeam — Valuation Summary 2026
+              </h3>
+              <p className="text-sm text-muted-foreground max-w-xl">
+                Independent methodology. Three scenarios: bear $8–12M, base $22–30M, bull $50–80M.
+                Includes patent runway, TAM build-up, and team execution assessment.
+                Self-prepared — not an investment prospectus.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+              <a
+                href={`${BASE}valuation-2026.html`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 border border-border bg-background hover:bg-muted px-5 py-3 text-sm font-bold uppercase tracking-wide transition-all text-foreground"
+              >
+                <ExternalLink className="w-4 h-4 text-primary" />
+                Open in Browser
+              </a>
+              <a
+                href={`${BASE}guardian-posse-valuation-2026.zip`}
+                download
+                className="inline-flex items-center gap-2 bg-foreground text-background hover:bg-foreground/90 px-5 py-3 text-sm font-bold uppercase tracking-wide transition-all"
+              >
+                <Download className="w-4 h-4" />
+                Download ZIP
+              </a>
+            </div>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-4 text-[10px] font-mono text-muted-foreground/70 uppercase tracking-widest border-t border-border/40 pt-4">
+            <span className="flex items-center gap-1.5"><FileText className="w-3 h-3" /> guardian-posse-valuation-2026.html</span>
+            <span>·</span>
+            <span>Self-prepared · Not a prospectus or audit</span>
+            <span>·</span>
+            <span>Print to PDF via browser</span>
+          </div>
+        </div>
+      </section>
+
       <CtaBand />
       
       {/* Energration Co-brand Block */}
