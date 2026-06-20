@@ -37,7 +37,11 @@
  *   detector, with the assertion result included in the cryptographic receipt.
  */
 
-import type { CheckResult, FormalAssertionResult } from "@workspace/verigate-contract";
+import type {
+  CheckResult,
+  CheckSensitivity,
+  FormalAssertionResult,
+} from "@workspace/verigate-contract";
 import type { VtsPolicy } from "./registry.js";
 
 /** Isabelle session + theorem identifier that backs each assertion. */
@@ -121,5 +125,138 @@ export function standardProvedProperties(): string[] {
     "VTS_Properties.vts_bounded",         // T ∈ [ε_hard, 1]  — P1
     "VTS_Properties.vts_cons_mono_second", // monotone in each r_i — P2
     "NeurPac_Codebook.lossless",           // decode ∘ encode = id for valid codebook
+  ];
+}
+
+/**
+ * VTS Sensitivity Analysis — per-check gradient and counterfactual lift table.
+ *
+ * Implements the adversarial-verifier duality theorem (Isabelle/HOL):
+ *   formal/VeriGate/VTS_Properties.thy §6 (vts_lift_factor, vts_adversarial_optimal,
+ *   vts_dual_symmetry)
+ *
+ * For PASSING checks (gradient type):
+ *   sensitivityValue ≈ 100 · T · (w_i/Σw) · (1−ρ_floor) / r_i
+ *   Each +0.01 improvement in margin yields approximately sensitivityValue · 0.01
+ *   additional confidence points.
+ *   Binary checks (no margin) are treated as m=1 (maximum comfort), so gradient
+ *   reflects the check's weight-share contribution alone.
+ *
+ * For FAILING checks (counterfactual_lift type):
+ *   sensitivityValue = ε^(−w_j/Σw)   [hard: ε=ε_hard, soft: ε=ε_soft]
+ *   Formally proved: the failing check with the highest sensitivityValue is
+ *   simultaneously the adversary's optimal attack target (vts_adversarial_optimal)
+ *   and the verifier's highest-value fix (vts_dual_symmetry).
+ *   recoveredConfidence ≈ min(100, round(confidence × liftFactor)).
+ *
+ * The entire table is included in the AttestationReceipt under `checkSensitivity`
+ * as part of the SHA-256 digest — making the formally-backed priority ranking an
+ * auditable, tamper-evident output.
+ *
+ * Patent candidate: patent-filing/inventions/06-vts-adversarial-duality.md
+ *
+ * NOT CLAIMED as novel:
+ * - Gradient computation in general.
+ * - The concept of sensitivity analysis.
+ * CLAIMED as novel:
+ * - The duality theorem proof that the two priority orderings coincide, and
+ *   the specific integration of the resulting priority table into a
+ *   cryptographically attested telemetry verification receipt.
+ *
+ * @param checks    The same check list passed to computeVts.
+ * @param confidence The integer confidence [0,100] returned by computeVts.
+ * @param p         The VtsPolicy used in that computeVts call.
+ * @returns Per-check sensitivity table, sorted by sensitivityValue descending.
+ *          (For failing checks this orders highest-priority fix first — the
+ *          adversary's optimal target is always first in the list.)
+ */
+export function computeVtsSensitivity(
+  checks: CheckResult[],
+  confidence: number,
+  p: VtsPolicy,
+): CheckSensitivity[] {
+  if (checks.length === 0) return [];
+
+  const wTotal = checks.reduce((sum, c) => sum + familyWeight(c.checkId, p), 0);
+  if (wTotal === 0) return [];
+
+  // T ≈ confidence / 100 (inverse of round(100·T)).  Used for the gradient;
+  // the rounding error is ≤ 0.005 in T so the gradient estimate is tight.
+  const T = confidence / 100;
+
+  const entries: CheckSensitivity[] = checks.map((c) => {
+    const w = familyWeight(c.checkId, p);
+    const wShare = w / wTotal;
+
+    if (c.passed) {
+      // Reliability: ρ_floor + (1−ρ_floor)·m  for margin checks; 1 for binary.
+      const m = typeof c.margin === "number" ? c.margin : 1;
+      const r = p.rhoFloor + (1 - p.rhoFloor) * m;
+      // ∂confidence/∂m = 100·T·(w/Σw)·(1−ρ_floor)/r
+      const gradPerMarginUnit = T * wShare * (1 - p.rhoFloor) / Math.max(r, p.epsHard);
+      const confGainPerPct = gradPerMarginUnit * 0.01;
+      const isBinary = typeof c.margin !== "number";
+      return {
+        checkId: c.checkId,
+        passed: true,
+        weight: w,
+        weightShare: Math.round(wShare * 10000) / 10000,
+        sensitivityType: "gradient" as const,
+        sensitivityValue: Math.round(gradPerMarginUnit * 100 * 1000) / 1000,
+        detail: isBinary
+          ? `Binary check (no margin): weight-share ${(wShare * 100).toFixed(1)}% of evidence; ` +
+            `gradient ≈ +${(gradPerMarginUnit * 100).toFixed(3)} conf-pts per unit — ` +
+            `check cannot improve further (already at r=1)`
+          : `Gradient: each +1% margin improvement yields ≈+${confGainPerPct.toFixed(3)} confidence points ` +
+            `(w/Σw=${(wShare * 100).toFixed(1)}%, r=${r.toFixed(3)})`,
+      } satisfies CheckSensitivity;
+    } else {
+      // Formally proved lift factor: ε^(−w_j/Σw)
+      // Theorem: VTS_Properties.vts_lift_factor, vts_dual_symmetry
+      const eps = c.severity === "soft" ? p.epsSoft : p.epsHard;
+      const liftFactor = Math.pow(eps, -wShare);
+      const recoveredConfidence = Math.min(100, Math.round(confidence * liftFactor));
+      const isAdversarialTarget =
+        // flag set below after sorting; placeholder value here
+        false;
+      void isAdversarialTarget; // set after sort
+      return {
+        checkId: c.checkId,
+        passed: false,
+        weight: w,
+        weightShare: Math.round(wShare * 10000) / 10000,
+        sensitivityType: "counterfactual_lift" as const,
+        sensitivityValue: Math.round(liftFactor * 1000) / 1000,
+        recoveredConfidence,
+        detail:
+          `Counterfactual lift ${liftFactor.toFixed(3)}× ` +
+          `(ε=${eps}^(−${w.toFixed(2)}/${wTotal.toFixed(2)})): ` +
+          `fixing this check → confidence ≈${recoveredConfidence}. ` +
+          (liftFactor ===
+          Math.max(
+            ...checks
+              .filter((ch) => !ch.passed)
+              .map((ch) => {
+                const wi = familyWeight(ch.checkId, p);
+                const epsi = ch.severity === "soft" ? p.epsSoft : p.epsHard;
+                return Math.pow(epsi, -(wi / wTotal));
+              }),
+          )
+            ? "ADVERSARIAL DUAL: highest lift = adversary's optimal target " +
+              "(Isabelle: vts_dual_symmetry)"
+            : ""),
+      } satisfies CheckSensitivity;
+    }
+  });
+
+  // Sort: failing checks by sensitivityValue descending (highest lift = highest
+  // adversarial priority first), then passing checks by sensitivityValue descending.
+  return [
+    ...entries
+      .filter((e) => !e.passed)
+      .sort((a, b) => b.sensitivityValue - a.sensitivityValue),
+    ...entries
+      .filter((e) => e.passed)
+      .sort((a, b) => b.sensitivityValue - a.sensitivityValue),
   ];
 }

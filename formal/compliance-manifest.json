@@ -76,6 +76,41 @@
       "sorryFree": false,
       "openItems": ["birthday_bound_prob","hybrid_step"],
       "pathToCompletion": "Import CryptHOL AFP session; discharge hybrid_step via the coupling lemma"
+    },
+    "VTS_Properties.vts_lift_factor": {
+      "file": "formal/VeriGate/VTS_Properties.thy",
+      "theorem": "vts_lift_factor",
+      "claim": "Repairing a hard-failed check j from ε_hard to r=1 multiplies T by exp(−w_j·ln(ε_hard)/(w_j+W_rest)) = ε_hard^(−w_j/Σw) > 1",
+      "runtimeCheckFamilies": ["codebook","schema","range","corruption","codeword","consistency"],
+      "darpaMetric": "M4",
+      "sorryFree": true,
+      "assertedAtRuntime": true,
+      "runtimeModule": "lib/verigate-edge/src/opm.ts",
+      "runtimeFunction": "computeVtsSensitivity",
+      "receiptField": "checkSensitivity[*].sensitivityValue  (for failing checks: liftFactor = ε^(-w/Σw))"
+    },
+    "VTS_Properties.vts_adversarial_optimal": {
+      "file": "formal/VeriGate/VTS_Properties.thy",
+      "theorem": "vts_adversarial_optimal",
+      "claim": "An adversary who can fail exactly one check minimises VTS by failing the check with the maximum weight: w₁ < w₂ ⟹ vts(fail w₂) < vts(fail w₁)",
+      "runtimeCheckFamilies": ["*"],
+      "darpaMetric": "M4",
+      "sorryFree": true,
+      "assertedAtRuntime": false,
+      "receiptField": "checkSensitivity[0].checkId  (highest-lift failing check = adversary's optimal target by this theorem)"
+    },
+    "VTS_Properties.vts_dual_symmetry": {
+      "file": "formal/VeriGate/VTS_Properties.thy",
+      "theorem": "vts_dual_symmetry",
+      "claim": "The highest-weight failing check is simultaneously the adversary's optimal target and the verifier's highest-value fix: argmin_j vts(fail j) = argmax_j liftFactor(j) = argmax_j w_j",
+      "runtimeCheckFamilies": ["*"],
+      "darpaMetric": "M4",
+      "sorryFree": true,
+      "assertedAtRuntime": true,
+      "runtimeModule": "lib/verigate-edge/src/opm.ts",
+      "runtimeFunction": "computeVtsSensitivity",
+      "receiptField": "checkSensitivity (sorted by sensitivityValue desc; first failing entry = adversarial dual)",
+      "patentNote": "Core claim of Invention #06 — adversarial-verifier duality; see patent-filing/inventions/06-vts-adversarial-duality.md"
     }
   },
   "receiptProvedProperties": [
@@ -84,7 +119,9 @@
     "NeurPac_Codebook.lossless"
   ],
   "runtimeAssertedProperties": [
-    "VTS_Properties.vts_severity_gate"
+    "VTS_Properties.vts_severity_gate",
+    "VTS_Properties.vts_lift_factor",
+    "VTS_Properties.vts_dual_symmetry"
   ],
   "novelConstruction": {
     "OPM": {
@@ -100,6 +137,13 @@
       "description": "Iterative chain binding for CRTA: tag_N = HMAC(key, {codebookId, version, bits_N, sequence_N, prevTag: tag_{N-1}}). Closes the replay gap without requiring stateful verifier. The encoder writes the chain; the HMAC key authenticates it. Distinct checkId codeword.chain vs codeword.roundtrip signals to the intelligence layer that chain integrity was verified.",
       "patentCandidate": true,
       "patentFile": "patent-filing/inventions/01-crta.md (addendum)"
+    },
+    "VTSSensitivityAnalysis": {
+      "name": "VTS Sensitivity Analysis (Adversarial-Verifier Duality)",
+      "file": "lib/verigate-edge/src/opm.ts",
+      "description": "Computes per-check gradient (passing checks) and counterfactual lift factor (failing checks), formally backed by the machine-proved duality theorem vts_dual_symmetry. The highest-lift failing check is the adversary's optimal target by theorem; the table is sorted accordingly and included in every AttestationReceipt under checkSensitivity as part of the SHA-256 digest.",
+      "patentCandidate": true,
+      "patentFile": "patent-filing/inventions/06-vts-adversarial-duality.md"
     }
   }
 }

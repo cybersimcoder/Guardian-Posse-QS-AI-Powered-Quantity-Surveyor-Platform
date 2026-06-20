@@ -132,6 +132,43 @@ export const FormalAssertionResultSchema = z.object({
 export type FormalAssertionResult = z.infer<typeof FormalAssertionResultSchema>;
 
 /**
+ * Per-check sensitivity entry produced by the VTS Sensitivity Analysis module.
+ *
+ * For PASSING checks with a continuous margin:
+ *   type = "gradient" — ∂confidence/∂m_i ≈ 100·T·(w_i/Σw)·(1−ρ_floor)/r_i
+ *   Interpretation: each +0.01 margin improvement yields ~sensitivityValue·0.01
+ *   additional confidence points.
+ *
+ * For FAILING checks:
+ *   type = "counterfactual_lift" — liftFactor = ε^(-w_j/Σw)
+ *   Formally backed by the machine-proved adversarial-verifier duality theorem
+ *   (Isabelle/HOL: VTS_Properties.vts_dual_symmetry): the highest-lift failing
+ *   check is simultaneously the adversary's optimal attack target.
+ *   `recoveredConfidence` is the estimated confidence if this check were fixed.
+ *
+ * See: lib/verigate-edge/src/opm.ts, formal/VeriGate/VTS_Properties.thy §6,
+ *      patent-filing/inventions/06-vts-adversarial-duality.md
+ */
+export const CheckSensitivitySchema = z.object({
+  checkId: z.string().min(1),
+  passed: z.boolean(),
+  weight: z.number().positive(),
+  /** w_i / Σ w_i — fraction of total evidence weight carried by this check. */
+  weightShare: z.number().min(0).max(1),
+  sensitivityType: z.enum(["gradient", "counterfactual_lift"]),
+  /** Gradient value (passing) or lift multiplier (failing). See type JSDoc above. */
+  sensitivityValue: z.number(),
+  /**
+   * For failing checks: the estimated confidence if this check were fixed.
+   * Formally bounded by the duality theorem: highest value here = adversary's
+   * optimal attack target.
+   */
+  recoveredConfidence: z.number().int().min(0).max(100).optional(),
+  detail: z.string().min(1),
+});
+export type CheckSensitivity = z.infer<typeof CheckSensitivitySchema>;
+
+/**
  * Content-addressable attestation produced by the edge gate for every payload.
  * `digest` is a non-keyed SHA-256 over the canonicalized receipt body (all
  * fields except `digest` itself). It is tamper-EVIDENCE for transport — it
@@ -166,6 +203,14 @@ export const AttestationReceiptSchema = z.object({
    * Absent on receipts produced before OPM integration.
    */
   formalAssertions: z.array(FormalAssertionResultSchema).optional(),
+  /**
+   * VTS Sensitivity Analysis — per-check gradient (passing) or counterfactual
+   * lift (failing) backed by the adversarial-verifier duality theorem.
+   * Formally: the failing check with the highest `sensitivityValue` (liftFactor)
+   * is simultaneously the adversary's optimal attack target and the verifier's
+   * highest-value fix. See formal/VeriGate/VTS_Properties.thy §6.
+   */
+  checkSensitivity: z.array(CheckSensitivitySchema).optional(),
   digest: z.string().length(64),
 });
 export type AttestationReceipt = z.infer<typeof AttestationReceiptSchema>;

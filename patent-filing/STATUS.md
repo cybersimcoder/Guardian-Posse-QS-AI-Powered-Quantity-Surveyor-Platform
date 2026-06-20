@@ -12,6 +12,7 @@ number and filing date, and then update the public-site patent markers (see
 | 03 | Talent Scout — BEM calibrated matching | disclosure-ready | — | — | — | TODO |
 | 04 | Verified Legal AI — replay-identity + verdict | disclosure-ready | — | — | — | TODO |
 | 05 | OPM — Outvoting-Prevention Monitor (runtime formal property assertion) | disclosure-ready | — | — | — | TODO |
+| 06 | Adversarial-Verifier Duality + VTS Sensitivity Analysis | disclosure-ready | — | — | — | TODO |
 
 Stage values: `idea` → `disclosure-ready` → `attorney-review` → `filed` →
 `pending` → `granted` / `abandoned`.

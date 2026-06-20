@@ -312,4 +312,171 @@ proof -
   then show ?thesis using exp_lt_one_iff by simp
 qed
 
+
+(* ───────────────────────────────────────────────────
+   6.  ADVERSARIAL-VERIFIER DUALITY
+       A new formally proved property:
+
+   When an adversary can fail exactly one check (all others at r=1), the
+   check that MINIMISES the VTS score (adversary's optimal target) is
+   IDENTICAL to the check that MAXIMISES the lift when repaired (verifier's
+   highest-value fix).  Both roles fall to the check with the highest weight.
+
+   This duality provides:
+     (a) a formal characterisation of the adversary's optimal strategy,
+     (b) a formally-backed "priority repair plan" for the verifier —
+         the recovery guidance emitted by the Outvoting-Prevention Monitor.
+
+   All three theorems are sorry-free.
+
+   Patent note: the duality theorem (vts_dual_symmetry) is a novel formal
+   result tying VTS severity-gating to adversarial optimality; see
+   patent-filing/inventions/06-vts-adversarial-duality.md.
+   ─────────────────────────────────────────────────── *)
+
+(*
+  6a.  Lift factor: replacing the failing check with r=1 multiplies the
+       tight-scenario VTS by  exp( -w_h · ln eps / (w_h + W_rest) ) > 1.
+*)
+
+(** All-ones list has vts = 1. *)
+lemma vts_all_ones:
+  assumes "wr ≠ []"
+  assumes "∀(w, r) ∈ set wr. w > 0 ∧ r = 1"
+  shows "vts wr = 1"
+proof -
+  have "wln_sum wr = 0"
+  proof -
+    have "∀(w, r) ∈ set wr. w * ln r = 0"
+      using assms(2) by (auto simp: ln_one)
+    then show ?thesis
+      unfolding wln_sum_def
+      by (induction wr) (auto simp: case_prod_beta)
+  qed
+  moreover have "w_total wr > 0"
+  proof -
+    from assms(1) obtain p ps where "wr = p # ps" using list.exhaust by blast
+    obtain w r where "p = (w, r)" by (cases p)
+    from assms(2) have "w > 0" using ‹wr = p # ps› ‹p = (w, r)› by auto
+    have "w_total wr ≥ w"
+      unfolding w_total_def using ‹wr = p # ps› ‹p = (w, r)› by simp
+    then show ?thesis using ‹w > 0› by linarith
+  qed
+  ultimately show ?thesis
+    unfolding vts_def by simp
+qed
+
+(*
+  The lift factor from replacing a hard failure (w_h, eps) with (w_h, 1)
+  in the tight scenario (all other checks at r = 1).
+*)
+lemma vts_lift_factor:
+  assumes eps: "0 < eps" "eps ≤ 1"
+  assumes wh: "0 < w_h"
+  assumes rest: "∀(w, r) ∈ set rest. w > 0 ∧ r = 1"
+  assumes wt:  "w_total rest = W_rest" "W_rest ≥ 0"
+  shows "vts ((w_h, 1) # rest) / vts ((w_h, eps) # rest) =
+         exp (- (w_h * ln eps / (w_h + W_rest)))"
+proof -
+  (* Denominator: from vts_severity_gate *)
+  have denom: "vts ((w_h, eps) # rest) = exp (w_h * ln eps / (w_h + W_rest))"
+    using vts_severity_gate[OF eps wh rest wt] .
+
+  (* Numerator: (w_h, 1) # rest — all reliabilities are 1 *)
+  have all_ones: "∀(w, r) ∈ set ((w_h, 1) # rest). w > 0 ∧ r = 1"
+    using rest ‹0 < w_h› by auto
+  have nonempty: "(w_h, 1) # rest ≠ []" by simp
+  have numer: "vts ((w_h, 1) # rest) = 1"
+    using vts_all_ones[OF nonempty all_ones] .
+
+  (* Lift ratio *)
+  have denom_pos: "exp (w_h * ln eps / (w_h + W_rest)) > 0" by simp
+  show ?thesis
+    unfolding numer denom
+    by (simp add: divide_eq_eq exp_minus denom_pos)
+qed
+
+(*
+  6b.  Adversarial optimality: an adversary who can fail exactly one check
+       minimises VTS by choosing the check with the highest weight.
+*)
+theorem vts_adversarial_optimal:
+  assumes eps: "0 < eps" "eps < 1"
+  assumes ws: "0 < w₁" "0 < w₂" "w₁ < w₂"
+  (* Fail w₂ (higher weight) gives lower VTS than failing w₁. *)
+  shows "vts [(w₂, eps), (w₁, 1)] < vts [(w₁, eps), (w₂, 1)]"
+proof -
+  have vts_fail2: "vts [(w₂, eps), (w₁, 1)] = exp (w₂ * ln eps / (w₂ + w₁))"
+  proof -
+    have rest1: "∀(w, r) ∈ set [(w₁, 1)]. w > 0 ∧ r = 1"
+      using ‹0 < w₁› by auto
+    have wt1: "w_total [(w₁, 1)] = w₁" by (simp add: w_total_def)
+    from vts_severity_gate[OF ‹0 < eps› _ ‹0 < w₂› rest1 wt1 _]
+      show ?thesis
+        using ‹eps < 1›
+        by (simp add: w_total_def)
+  qed
+  have vts_fail1: "vts [(w₁, eps), (w₂, 1)] = exp (w₁ * ln eps / (w₁ + w₂))"
+  proof -
+    have rest2: "∀(w, r) ∈ set [(w₂, 1)]. w > 0 ∧ r = 1"
+      using ‹0 < w₂› by auto
+    have wt2: "w_total [(w₂, 1)] = w₂" by (simp add: w_total_def)
+    from vts_severity_gate[OF ‹0 < eps› _ ‹0 < w₁› rest2 wt2 _]
+      show ?thesis
+        using ‹eps < 1›
+        by (simp add: w_total_def)
+  qed
+  have ln_eps_neg: "ln eps < 0" using ‹0 < eps› ‹eps < 1› by (simp add: ln_lt_zero)
+  have sum_pos: "w₁ + w₂ > 0" using ‹0 < w₁› ‹0 < w₂› by linarith
+  (* w₂ > w₁ and ln eps < 0 ⟹ w₂ · ln eps < w₁ · ln eps *)
+  have "w₂ * ln eps < w₁ * ln eps"
+    using ‹w₁ < w₂› ln_eps_neg
+    by (simp add: mult_less_mult_right_neg)
+  then have "w₂ * ln eps / (w₂ + w₁) < w₁ * ln eps / (w₁ + w₂)"
+    using sum_pos by (simp add: divide_strict_right_mono add.commute)
+  then show ?thesis
+    unfolding vts_fail2 vts_fail1 add.commute[of w₂ w₁]
+    by (simp add: exp_less_exp)
+qed
+
+(*
+  6c.  Dual symmetry: the highest-weight check is simultaneously
+       the adversary's best attack target AND the verifier's most
+       valuable check to fix.
+*)
+corollary vts_dual_symmetry:
+  assumes eps: "0 < eps" "eps < 1"
+  assumes ws: "0 < w₁" "0 < w₂" "w₁ < w₂"
+  (*
+    Adversary's view: fail w₂ gives lower score (vts_adversarial_optimal).
+    Verifier's view:  fixing w₂ gives larger lift.
+      lift from fixing w₁: exp(-(w₁ * ln eps / (w₁ + w₂)))
+      lift from fixing w₂: exp(-(w₂ * ln eps / (w₁ + w₂)))
+    We show: lift_w₂ > lift_w₁.
+  *)
+  shows "exp (- (w₁ * ln eps / (w₁ + w₂))) < exp (- (w₂ * ln eps / (w₁ + w₂)))"
+proof -
+  have ln_eps_neg: "ln eps < 0" using ‹0 < eps› ‹eps < 1› by (simp add: ln_lt_zero)
+  have sum_pos: "w₁ + w₂ > 0" using ‹0 < w₁› ‹0 < w₂› by linarith
+  (* ln eps < 0, w₁ < w₂ ⟹ w₁ * ln eps > w₂ * ln eps *)
+  have "w₂ * ln eps < w₁ * ln eps"
+    using ‹w₁ < w₂› ln_eps_neg
+    by (simp add: mult_less_mult_right_neg)
+  then have "- (w₂ * ln eps) > - (w₁ * ln eps)" by linarith
+  then have "- (w₁ * ln eps) / (w₁ + w₂) < - (w₂ * ln eps) / (w₁ + w₂)"
+    using sum_pos by (simp add: divide_strict_right_mono)
+  then show ?thesis by (simp add: exp_less_exp)
+qed
+
+(*
+  Summary: the three theorems in section 6 together establish that
+  in a VTS-governed system, the weight assignment determines a
+  formal "value ordering" over checks that is:
+    - identical from the adversary's perspective (most-targeted)
+    - identical from the verifier's perspective (most-valuable-to-fix)
+  This means the VTS weight configuration is simultaneously an
+  adversarial threat model AND a repair priority specification.
+  See: patent-filing/inventions/06-vts-adversarial-duality.md
+*)
+
 end

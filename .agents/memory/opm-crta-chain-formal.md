@@ -3,6 +3,26 @@ name: OPM + CRTA Chain + Formal Compliance Propagation
 description: Three novel constructions added to verigate-edge; key design decisions and honesty constraints.
 ---
 
+## Adversarial-Verifier Duality (Invention #06) — added in subsequent session
+
+Three new Isabelle/HOL theorems added to `VTS_Properties.thy` §6, all sorry-free:
+1. `vts_lift_factor` — repairing a hard-failed check multiplies T by ε^(−w_j/Σw)
+2. `vts_adversarial_optimal` — adversary minimises VTS by failing the highest-weight check
+3. `vts_dual_symmetry` — the adversary's optimal target = the verifier's highest-value fix
+
+Runtime: `computeVtsSensitivity` in `opm.ts` — produces per-check gradient (passing checks)
+or counterfactual lift factor (failing checks). Sorted by sensitivityValue desc; first
+failing entry is the adversarial dual by theorem. Wired into every AttestationReceipt
+under `checkSensitivity` (optional, part of SHA-256 digest).
+
+Schema: `CheckSensitivitySchema` in `schemas.ts` BEFORE `AttestationReceiptSchema` (ordering
+matters — forward references will fail). `checkSensitivity?: CheckSensitivity[]` on receipt.
+
+Compliance manifest: `vts_lift_factor`, `vts_adversarial_optimal`, `vts_dual_symmetry` added
+to `formal/compliance-manifest.json` with `runtimeAssertedProperties` updated.
+
+---
+
 ## What was built
 
 ### 1. Outvoting-Prevention Monitor (OPM) — `lib/verigate-edge/src/opm.ts`
