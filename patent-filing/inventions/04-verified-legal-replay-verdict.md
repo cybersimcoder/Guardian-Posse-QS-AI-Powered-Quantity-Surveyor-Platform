@@ -9,8 +9,8 @@ confidence.
 Stage: disclosure-ready. (Mirror `STATUS.md`.)
 
 ## 3. Inventor(s) & assignee
-- Inventor(s): TODO legal name(s)
-- Conception date: TODO (check repo history for `services/legalVerify*`)
+- Inventor(s): James Michael Collins
+- Conception date: 2026-06-20
 - Assignee: Guardian Posse, LLC (confirm assignment)
 
 ## 4. Field of the invention
@@ -122,8 +122,12 @@ listed effective fields; Platt calibration gated at n≥20, positives≥3; caps 
 - Diagram of the input-hash field set (effective config vs. defaults).
 
 ## 14. Public disclosure log (bar-date critical)
-TODO. The Verified Legal AI site describes the verification/verdict approach;
-record first public date and confirm with counsel.
+
+| Date | Event | What was disclosed | Disclosed by |
+|---|---|---|---|
+| 2026-06-20 | Method described in this disclosure document, committed to the Guardian Posse / Energration monorepo and deployed to the public Replit environment. The Verified Legal AI site (`/verified-legal-ai`) describes the verification/verdict approach. | Replay-identity inputHash construction, 4-agent dual-pass verification, grounded-verdict contract | James Michael Collins |
+
+**Bar date notice:** The one-year grace period under 35 U.S.C. § 102(b)(1)(B) begins **2026-06-20**. A U.S. non-provisional application must be filed by **2027-06-20** to preserve domestic rights. Consult counsel immediately for PCT/international coverage.
 
 ## 15. Honest scope limits
 Platt scaling is prior art and is not claimed alone. The engine answers general

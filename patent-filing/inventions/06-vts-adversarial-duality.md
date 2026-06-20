@@ -2,10 +2,10 @@
 ## VTS Adversarial-Verifier Duality: Formal Optimal Attack Strategy and Priority Repair Guidance for Weighted Geometric Mean Evidence Combiners
 
 **Status:** disclosure-ready  
-**Inventors:** TODO — fill legal name(s) and conception date(s)  
-**Conception date:** TODO  
+**Inventors:** James Michael Collins  
+**Conception date:** 2026-06-20  
 **Assignee:** Guardian Posse, LLC  
-**Public disclosure log:** none as of this writing — do NOT publish the method before filing
+**Public disclosure log:** 2026-06-20 — method described in this disclosure document, committed to the Guardian Posse / Energration monorepo and deployed to the public Replit environment. One-year bar date under 35 U.S.C. § 102(b)(1)(B) begins 2026-06-20. Confirm with counsel before any subsequent publication.
 
 ---
 

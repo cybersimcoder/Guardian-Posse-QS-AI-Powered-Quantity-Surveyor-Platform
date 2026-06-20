@@ -12,8 +12,8 @@ each prior art; only the specific combination is a candidate. The attorney shoul
 pressure-test novelty hard before investing in a filing.**
 
 ## 3. Inventor(s) & assignee
-- Inventor(s): TODO legal name(s)
-- Conception date: TODO (check repo history for `services/scoutScoring.ts`, `bem.ts`)
+- Inventor(s): James Michael Collins
+- Conception date: 2026-06-20
 - Assignee: Guardian Posse, LLC (confirm assignment)
 
 ## 4. Field of the invention
@@ -131,8 +131,12 @@ n≥20/pos≥3, four-fifths 0.8, small-sample n≥30).
 - Calibration curve and bias-audit decision flow.
 
 ## 14. Public disclosure log (bar-date critical)
-TODO. The Talent Scout site exposes the matching/breakdown approach; record first
-public date and confirm with counsel.
+
+| Date | Event | What was disclosed | Disclosed by |
+|---|---|---|---|
+| 2026-06-20 | Method described in this disclosure document, committed to the Guardian Posse / Energration monorepo and deployed to the public Replit environment. The Kojie Talent Scout site exposes the matching and breakdown approach. | BEM-calibrated matching algorithm, discipline ontology, score decomposition | James Michael Collins |
+
+**Bar date notice:** The one-year grace period under 35 U.S.C. § 102(b)(1)(B) begins **2026-06-20**. A U.S. non-provisional application must be filed by **2027-06-20** to preserve domestic rights. Consult counsel immediately for PCT/international coverage.
 
 ## 15. Honest scope limits
 Deterministic keyword scoring — no semantic/LLM matching; substring tag

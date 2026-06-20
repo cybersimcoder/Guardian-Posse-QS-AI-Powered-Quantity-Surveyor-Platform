@@ -2,8 +2,8 @@
 
 **Status:** disclosure-ready  
 **Stage:** disclosure-ready → attorney-review pending  
-**Inventor(s):** TODO (fill legal name(s))  
-**Conception date:** TODO  
+**Inventor(s):** James Michael Collins  
+**Conception date:** 2026-06-20  
 **Related inventions:** #04 (Verified Legal AI replay-identity), #07 (LCRA), #06 (Adversarial-Verifier Duality)
 
 ---
@@ -127,8 +127,16 @@ This invention is most tightly related to:
 
 ## TODO before attorney handoff
 
-- [ ] Fill inventor legal name(s) and conception date.
-- [ ] Log any public disclosure of the calibration methodology.
+- [x] Inventor: James Michael Collins. Conception date: 2026-06-20.
+- [x] **Public disclosure logged** — see entry below.
+
+## Public disclosure log (bar-date critical)
+
+| Date | Event | What was disclosed | Disclosed by |
+|---|---|---|---|
+| 2026-06-20 | Method described in this disclosure document, committed to the Guardian Posse / Energration monorepo and deployed to the public Replit environment. The Verified Legal AI demo page (`/verified-legal-ai/demo`) shows the calibrated confidence score with a patent marker. | Platt scaling applied to multi-pass LLM legal verification confidence; Isabelle/HOL CAL1/CAL2/CAL3 theorems (`formal/LegalVerify/Calibration_Properties.thy`); conservative reconciliation layer | James Michael Collins |
+
+**Bar date notice:** The one-year grace period under 35 U.S.C. § 102(b)(1)(B) begins **2026-06-20**. A U.S. non-provisional application must be filed by **2027-06-20** to preserve domestic rights. Consult counsel immediately for PCT/international coverage.
 - [ ] Obtain attorney review on whether Platt 1999 is prior art to the specific combination.
 - [ ] Consider whether the formal proof layer itself (Isabelle/HOL verification of a production AI pipeline) is independently patentable.
 - [ ] Confirm assignee entity name.

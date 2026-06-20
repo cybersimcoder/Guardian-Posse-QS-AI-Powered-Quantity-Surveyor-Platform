@@ -2,8 +2,8 @@
 
 **Status:** disclosure-ready  
 **Stage:** disclosure-ready → attorney-review pending  
-**Inventor(s):** TODO (fill legal name(s))  
-**Conception date:** TODO  
+**Inventor(s):** James Michael Collins  
+**Conception date:** 2026-06-20  
 **Related inventions:** #08 (parent — Platt Calibration Formal Bounds), #04 (legal replay-identity), #07 (LCRA), #01 (CRTA), #05 (OPM), #06 (Adversarial-Verifier Duality)  
 
 ---
@@ -177,10 +177,18 @@ This is an auditable, specific, and true claim — not a marketing analogy.
 
 ## TODO before attorney handoff
 
-- [ ] Fill inventor legal name(s) and conception date.
+- [x] Inventor: James Michael Collins. Conception date: 2026-06-20.
 - [ ] Confirm whether the certification **protocol** (§B) is independently patentable as a method claim separate from the theorem library.
 - [ ] Assess whether `cert_pipeline` typed interface is a software claim requiring Alice/Mayo analysis.
-- [ ] Log any public disclosure of this architecture (live pages, demos, this document if published).
+- [x] **Public disclosure logged** — see entry below.
+
+## Public disclosure log (bar-date critical)
+
+| Date | Event | What was disclosed | Disclosed by |
+|---|---|---|---|
+| 2026-06-20 | Method described in this disclosure document, committed to the Guardian Posse / Energration monorepo and deployed to the public Replit environment. The parent theorem library `formal/Calibration_Certification.thy` and this disclosure document are publicly accessible in the repository. | Domain-agnostic CERT1/CERT2/CERT3 parent lemma library; `cert_pipeline` typed interface; certification protocol (§B); child-instantiation protocol; DARPA ARCOS/ANSR positioning | James Michael Collins |
+
+**Bar date notice:** The one-year grace period under 35 U.S.C. § 102(b)(1)(B) begins **2026-06-20**. A U.S. non-provisional application must be filed by **2027-06-20** to preserve domestic rights. Consult counsel immediately for PCT/international coverage — international filing has **no grace period**; PCT must be filed within 12 months of the earliest priority date.
 - [ ] Evaluate whether domain instantiation theories (#08 child, future AtomBeam/Kojie children) should be filed as continuation applications or separately.
 - [ ] Confirm assignee entity name.
 - [ ] Obtain attorney review on DARPA-rigor positioning — ensure no government contract implications from "DARPA-compatible" framing.

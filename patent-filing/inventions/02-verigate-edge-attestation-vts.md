@@ -9,8 +9,8 @@ within a fixed latency budget.
 Stage: disclosure-ready. (Mirror `STATUS.md`.)
 
 ## 3. Inventor(s) & assignee
-- Inventor(s): TODO legal name(s)
-- Conception date: TODO (check repo history for `lib/verigate-edge/src/`)
+- Inventor(s): James Michael Collins
+- Conception date: 2026-06-20
 - Assignee: Guardian Posse, LLC (confirm assignment)
 
 ## 4. Field of the invention
@@ -133,8 +133,12 @@ receipt digest over canonical JSON, hot-path latency measured against a budget.
 - Receipt structure diagram.
 
 ## 14. Public disclosure log (bar-date critical)
-TODO. The AtomBeam VeriGate page publicly documents the combiner formula and its
-three provable properties — record the first public date and confirm with counsel.
+
+| Date | Event | What was disclosed | Disclosed by |
+|---|---|---|---|
+| 2026-06-20 | Method described in this disclosure document, committed to the Guardian Posse / Energration monorepo and deployed to the public Replit environment. The AtomBeam VeriGate page publicly documents the combiner formula and its three provable properties. | VTS weighted geometric-mean combiner, `vts_bounded` / `vts_cons_mono_second` Isabelle theorems, AttestationReceipt structure | James Michael Collins |
+
+**Bar date notice:** The one-year grace period under 35 U.S.C. § 102(b)(1)(B) begins **2026-06-20**. A U.S. non-provisional application must be filed by **2027-06-20** to preserve domestic rights. Consult counsel immediately for PCT/international coverage.
 
 ## 15. Honest scope limits
 The combiner is classical and is not itself claimed as the invention. The per-check

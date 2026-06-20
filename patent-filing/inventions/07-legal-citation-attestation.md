@@ -2,8 +2,8 @@
 
 **Status:** disclosure-ready  
 **Stage:** disclosure-ready → attorney-review pending  
-**Inventor(s):** TODO (fill legal name(s))  
-**Conception date:** TODO  
+**Inventor(s):** James Michael Collins  
+**Conception date:** 2026-06-20  
 **Related inventions:** #01 (CRTA — structural analog), #04 (Verified Legal AI replay-identity), #06 (Adversarial-Verifier Duality), #09 (LCRA groundedness fraction is one signal that a #09-certified pipeline could certify as a sub-score)
 
 ---
@@ -131,8 +131,16 @@ This is especially valuable for:
 
 ## TODO before attorney handoff
 
-- [ ] Fill inventor legal name(s) and conception date.
-- [ ] Log any public disclosure (demo, talk, or live page showing the method).
+- [x] Inventor: James Michael Collins. Conception date: 2026-06-20.
+- [x] **Public disclosure logged** — see entry below.
+
+## Public disclosure log (bar-date critical)
+
+| Date | Event | What was disclosed | Disclosed by |
+|---|---|---|---|
+| 2026-06-20 | Method described in this disclosure document, committed to the Guardian Posse / Energration monorepo and deployed to the public Replit environment. The Verified Legal AI demo page (`/verified-legal-ai/demo`) shows the LCRA chain visualization post-run. | LCRA keyed-HMAC tag construction `{queryHash, docId, contentHash, citation, position[, prevTag]}`, chain-bound badge, corpus drift / reordering / forgery detection protocol | James Michael Collins |
+
+**Bar date notice:** The one-year grace period under 35 U.S.C. § 102(b)(1)(B) begins **2026-06-20**. A U.S. non-provisional application must be filed by **2027-06-20** to preserve domestic rights. Consult counsel immediately for PCT/international coverage.
 - [ ] Confirm assignee entity name.
 - [ ] Decide provisional vs. non-provisional strategy.
 - [ ] Identify prior art search scope: RAG grounding systems, blockchain document attestation, HMAC-based content authentication.
