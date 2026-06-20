@@ -30,6 +30,8 @@ import {
   type VerificationResult,
   type AgentReport,
   type SeedScenario,
+  type RegulatoryEvidenceItem,
+  type EvidenceStatus,
 } from "@/lib/api";
 import { PATENT_07, PATENT_08, patentLabel } from "@/lib/patent";
 
@@ -589,11 +591,98 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
         </details>
       )}
 
+      {result.audit?.regulatoryEvidence && result.audit.regulatoryEvidence.length > 0 && (
+        <RegulatoryEvidencePanel items={result.audit.regulatoryEvidence} />
+      )}
+
       <p className="text-[11px] text-muted-foreground border-t border-border pt-3">
         Demonstration only — not legal advice and not a substitute for a licensed attorney.
       </p>
     </div>
   );
+}
+
+function RegulatoryEvidencePanel({ items }: { items: RegulatoryEvidenceItem[] }) {
+  return (
+    <details className="group">
+      <summary className="cursor-pointer text-xs font-mono uppercase tracking-wide text-muted-foreground hover:text-foreground flex items-center gap-1.5">
+        <ShieldCheck className="w-3.5 h-3.5" /> Regulatory evidence
+        <span className="ml-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground normal-case tracking-normal">
+          {items.length} items · ABA · NIST AI RMF · EU AI Act
+        </span>
+      </summary>
+      <div className="mt-2 space-y-2 rounded-md border border-border bg-background p-3">
+        <p className="text-[11px] text-muted-foreground leading-relaxed">
+          Deterministic regulatory annotations computed from this run's actual output — not
+          generic claims. Each item cites the specific audit field that evidences it.
+          "Requires-human" means the record is produced but professional judgment is required.
+        </p>
+        <div className="space-y-2 mt-1">
+          {items.map((item) => (
+            <RegulatoryItem key={`${item.framework}-${item.ruleId}`} item={item} />
+          ))}
+        </div>
+        <p className="text-[10px] text-muted-foreground/60 border-t border-border pt-2 mt-2">
+          <a href="/verified-legal-ai/certification" className="hover:text-primary transition-colors underline">
+            View complete certification package →
+          </a>
+        </p>
+      </div>
+    </details>
+  );
+}
+
+function RegulatoryItem({ item }: { item: RegulatoryEvidenceItem }) {
+  const { badge, border, bg } = evidenceStatusMeta(item.status);
+  return (
+    <div className={`rounded border ${border} ${bg} px-3 py-2.5 space-y-1`}>
+      <div className="flex items-start justify-between gap-2 flex-wrap">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="font-mono text-[10px] font-semibold text-foreground/80 shrink-0">
+            {item.framework}
+          </span>
+          <span className="text-muted-foreground/50">·</span>
+          <span className="font-mono text-[10px] font-bold text-foreground shrink-0">{item.ruleId}</span>
+          <span className="text-xs text-muted-foreground truncate hidden sm:block">{item.requirement}</span>
+        </div>
+        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-medium uppercase tracking-wide ${badge}`}>
+          {item.status.replace("-", " ")}
+        </span>
+      </div>
+      <p className="text-xs text-muted-foreground leading-relaxed sm:hidden">{item.requirement}</p>
+      <p className="text-[11px] text-muted-foreground leading-relaxed">{item.evidence}</p>
+      <p className="font-mono text-[9px] text-muted-foreground/50">{item.runArtifact}</p>
+    </div>
+  );
+}
+
+function evidenceStatusMeta(status: EvidenceStatus) {
+  switch (status) {
+    case "evidenced":
+      return {
+        badge: "bg-emerald-100 text-emerald-700",
+        border: "border-emerald-200/70",
+        bg: "bg-emerald-50/40",
+      };
+    case "partial":
+      return {
+        badge: "bg-amber-100 text-amber-700",
+        border: "border-amber-200/70",
+        bg: "bg-amber-50/30",
+      };
+    case "requires-human":
+      return {
+        badge: "bg-sky-100 text-sky-700",
+        border: "border-sky-200/70",
+        bg: "bg-sky-50/30",
+      };
+    default:
+      return {
+        badge: "bg-muted text-muted-foreground",
+        border: "border-border",
+        bg: "bg-background",
+      };
+  }
 }
 
 function AuditRow({ label, value, mono }: { label: string; value: string; mono?: boolean }) {

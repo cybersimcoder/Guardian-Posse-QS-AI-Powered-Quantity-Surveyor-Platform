@@ -26,3 +26,4 @@
 - [Whitepaper PDF export](whitepaper-pdf-export.md) — bridge whitepaper.md → committed PDF via pdfkit subset-renderer (gen:whitepaper-pdf), MANUAL re-run like gen:oscal; renderer must stay faithful to honest md text; download tile uses non-nested <a>.
 - [Dependency-advisory CI gate](dependency-audit-gate.md) — only `pnpm audit` is CLI-gatable (SAST/dataflow are agent-only); baseline = tracked debt not a safety claim; --update-baseline refreshes expiry; gate ≠ RA program so RA stays L2.
 - [KAIROS authorship attribution](kairos-attribution.md) — KAIROS=Chris Grauel/Ark-Tos; verified-AI math gates + gpcyber/threat-intel=Kojie Collins; never blanket-swap names (keep founders with real companies).
+- [Legal AI regulatory evidence layer](legal-regulatory-evidence-layer.md) — per-run ABA+NIST AI RMF+EU AI Act bundle; RunManifest.regulatoryEvidence; runId/inputHash must be hoisted before manifest object; /certification page is the RTOS "what you buy" concept.

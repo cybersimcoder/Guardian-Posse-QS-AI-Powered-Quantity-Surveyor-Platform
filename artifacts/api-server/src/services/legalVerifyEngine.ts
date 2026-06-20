@@ -19,6 +19,10 @@ import { calibrateConfidence } from "./legalVerifyCalibration.js";
 import { sha256, canonicalJson } from "./legalVerifyLedger.js";
 import { lcraTag, DEMO_LCRA_KEY, type LcraAttestation } from "@workspace/verigate-contract";
 import {
+  buildRegulatoryEvidence,
+  type RegulatoryEvidenceItem,
+} from "./legalRegulatoryMap.js";
+import {
   ENGINE_VERSION,
   MODEL_ID,
   DRAFT_PROMPT_VERSION,
@@ -70,6 +74,10 @@ export interface RunManifest {
   lcraChain: LcraAttestation[];
   outputHash: string;
   latencyMs: number;
+  /** Regulatory evidence annotations — ABA Model Rules + NIST AI RMF 1.0 + EU AI Act,
+   *  computed deterministically from this run's actual output. Every item names the
+   *  specific audit field that evidences it so the attorney can locate the record. */
+  regulatoryEvidence: RegulatoryEvidenceItem[];
 }
 
 export interface EngineRun {
@@ -505,19 +513,25 @@ export async function runGemini(question: string, jurisdiction: string, override
     }),
   );
 
+  const runId = randomUUID();
+  const inputHash = computeInputHash(question, jurisdiction, {
+    engineVersion: ENGINE_VERSION,
+    modelId: cfg.modelId,
+    draftPromptVersion: DRAFT_PROMPT_VERSION,
+    verifyPromptVersion: VERIFY_PROMPT_VERSION,
+    draftTemperature: cfg.draftTemperature,
+    verifyTemperature: cfg.verifyTemperature,
+  });
+  const calibrationApplied = result.calibration.applied
+    ? result.calibration.basis
+    : `false: ${result.calibration.basis}`;
+
   const manifest: RunManifest = {
-    runId: randomUUID(),
+    runId,
     source: "ai",
     question,
     jurisdiction,
-    inputHash: computeInputHash(question, jurisdiction, {
-      engineVersion: ENGINE_VERSION,
-      modelId: cfg.modelId,
-      draftPromptVersion: DRAFT_PROMPT_VERSION,
-      verifyPromptVersion: VERIFY_PROMPT_VERSION,
-      draftTemperature: cfg.draftTemperature,
-      verifyTemperature: cfg.verifyTemperature,
-    }),
+    inputHash,
     engineVersion: ENGINE_VERSION,
     modelId: cfg.modelId,
     draftPromptVersion: DRAFT_PROMPT_VERSION,
@@ -532,13 +546,30 @@ export async function runGemini(question: string, jurisdiction: string, override
     verdict: result.verdict,
     rawConfidence: result.rawConfidence,
     confidence: result.confidence,
-    calibrationApplied: result.calibration.applied ? result.calibration.basis : `false: ${result.calibration.basis}`,
+    calibrationApplied,
     citationCount: result.citations.length,
     groundedCitationCount: groundedCount,
     groundedCitations,
     lcraChain,
     outputHash,
     latencyMs: Date.now() - startedAt,
+    regulatoryEvidence: buildRegulatoryEvidence({
+      runId,
+      verdict: result.verdict,
+      confidence: result.confidence,
+      rawConfidence: result.rawConfidence,
+      calibrationApplied,
+      citationCount: result.citations.length,
+      groundedCitationCount: groundedCount,
+      lcraChainLength: lcraChain.length,
+      inputHash,
+      outputHash,
+      engineVersion: ENGINE_VERSION,
+      modelId: cfg.modelId,
+      jurisdiction,
+      source: "ai",
+      hasCaveats: result.caveats.length > 0,
+    }),
   };
 
   return { result, manifest };
@@ -597,5 +628,29 @@ export function buildCuratedManifest(result: VerificationResult, question: strin
     lcraChain: [],
     outputHash,
     latencyMs: 0,
+    regulatoryEvidence: buildRegulatoryEvidence({
+      runId: randomUUID(),
+      verdict: result.verdict,
+      confidence: result.confidence,
+      rawConfidence: result.rawConfidence,
+      calibrationApplied: result.calibration.applied ? result.calibration.basis : `false: ${result.calibration.basis}`,
+      citationCount: result.citations.length,
+      groundedCitationCount: 0,
+      lcraChainLength: 0,
+      inputHash: computeInputHash(question, jurisdiction, {
+        engineVersion: ENGINE_VERSION,
+        modelId: CURATED_MODEL_ID,
+        draftPromptVersion: CURATED_PROMPT_VERSION,
+        verifyPromptVersion: CURATED_PROMPT_VERSION,
+        draftTemperature: null,
+        verifyTemperature: null,
+      }),
+      outputHash,
+      engineVersion: ENGINE_VERSION,
+      modelId: CURATED_MODEL_ID,
+      jurisdiction,
+      source: "curated",
+      hasCaveats: result.caveats.length > 0,
+    }),
   };
 }

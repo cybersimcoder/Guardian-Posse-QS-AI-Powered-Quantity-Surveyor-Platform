@@ -118,6 +118,9 @@ function buildAudit(manifest: RunManifest, persisted: boolean) {
     thresholdContract: thresholdContractText(),
     /** LCRA citation attestation chain (Invention #07 — Patent application in preparation) */
     lcraChain: manifest.lcraChain ?? [],
+    /** Regulatory evidence annotations — ABA Rules + NIST AI RMF 1.0 + EU AI Act,
+     *  computed deterministically from this run's actual output. */
+    regulatoryEvidence: manifest.regulatoryEvidence ?? [],
   };
 }
 

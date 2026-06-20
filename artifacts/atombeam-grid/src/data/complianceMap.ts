@@ -329,52 +329,105 @@ export const COMPLIANCE_MAP: Sector[] = [
   },
   {
     id: "legal_infra",
-    label: "Legal Infrastructure",
-    blurb: "Backend efficiency for high-volume legal data, discovery, and document workflows.",
+    label: "Legal AI & Law Firm Tools",
+    blurb:
+      "AI-assisted legal research, citation verification, and workflow automation for litigators and in-house counsel.",
     caution:
-      "Backend / non-customer-facing infrastructure positioning until benchmarks validate. No claims about legal outcomes or privileged-workflow optimization without validation.",
+      "This system answers general questions of law. It is not legal advice and not a substitute for a licensed attorney. No claims about legal outcomes or attorney-client privilege attach to these outputs.",
     standards: [
+      {
+        id: "aba-1-1",
+        name: "ABA Rule 1.1 (Competence)",
+        citation: "ABA Model Rule 1.1",
+        scope:
+          "Technology competence: lawyers must understand the benefits and risks of AI tools used in practice (Comment 8).",
+        posture:
+          "Engine methodology is publicly documented — model, prompt versions, Platt calibration parameters, and the threshold contract are all committed and auditable. The attorney's duty to understand the tool is not delegable to software, but the method is transparent.",
+        relevance: "governs",
+        bridge: { label: "Open Verified Legal AI", href: "/verified-legal-ai/" },
+      },
+      {
+        id: "aba-1-6",
+        name: "ABA Rule 1.6 (Confidentiality)",
+        citation: "ABA Model Rule 1.6",
+        scope: "Duty to protect client information sent to third-party AI tools.",
+        posture:
+          "No query content is retained beyond a hashed audit record. Client-identifying information must not be included without the firm's own data-handling agreement with the model provider.",
+        relevance: "governs",
+      },
+      {
+        id: "aba-3-3",
+        name: "ABA Rule 3.3 (Candor)",
+        citation: "ABA Model Rule 3.3 — Candor toward tribunal",
+        scope: "Duty not to make false statements of law or cite non-existent authority.",
+        posture:
+          "Each run corpus-grounds citations with HMAC-bound LCRA tags (Invention #07). Grounded citations are verified; ungrounded are flagged. Good-law status is independently checked. This is the strongest technical control against hallucinated citation.",
+        relevance: "evidenced",
+        bridge: { label: "Open Verified Legal AI → Demo", href: "/verified-legal-ai/demo" },
+      },
+      {
+        id: "aba-5-3",
+        name: "ABA Rule 5.3 (Supervise AI)",
+        citation: "ABA Model Rule 5.3 — Supervising nonlawyer assistants",
+        scope: "Attorney must supervise AI output before relying on it in any matter.",
+        posture:
+          "Every run produces a signed audit record (run ID, input hash, output hash) enabling full retrospective review. The system labels all output as demonstration-only and does not auto-file or transmit. Supervision remains the attorney's obligation.",
+        relevance: "governs",
+      },
+      {
+        id: "aba-fo-512",
+        name: "ABA FO 512 (2024) — GenAI",
+        citation: "ABA Formal Opinion 512 (May 2024)",
+        scope:
+          "Competence, supervision, confidentiality, and disclosure obligations when using generative AI.",
+        posture:
+          "Every run is pinned to a deterministic config by inputHash — the attorney can produce a complete process description. Curated and live runs are distinguished in the audit record. The disclosure obligation (to clients and tribunals) is the firm's, not the software's.",
+        relevance: "evidenced",
+        bridge: { label: "Open Verified Legal AI → Demo", href: "/verified-legal-ai/demo" },
+      },
+      {
+        id: "nist-ai-rmf",
+        name: "NIST AI RMF 1.0",
+        citation: "NIST AI Risk Management Framework 1.0 (Jan 2023)",
+        scope:
+          "GOVERN, MAP, MEASURE, MANAGE functions for responsible AI deployment.",
+        posture:
+          "Every run produces regulatory evidence annotations for all four NIST AI RMF functions, computed from the actual run output. MAP: jurisdiction explicit, abstain verdict maps uncertainty. MEASURE: Platt-calibrated confidence with formally proved bounds (Invention #08). MANAGE: conservative reconciliation layer, formally proved (CAL3, no sorry). GOVERN: organizational policy obligation remains with the firm.",
+        relevance: "evidenced",
+        bridge: { label: "Open Verified Legal AI → Demo", href: "/verified-legal-ai/demo" },
+      },
+      {
+        id: "eu-ai-act",
+        name: "EU AI Act (2024/1689)",
+        citation: "Regulation (EU) 2024/1689 — Art. 13 (Transparency), Art. 14 (Human oversight)",
+        scope: "High-risk AI transparency and human oversight requirements.",
+        posture:
+          "Every run includes machine-readable audit record (run ID, hashes, agent verdicts, LCRA chain). Output is labeled demonstration-only; no auto-filing. Attorney review is architecturally required before any use in a matter.",
+        relevance: "governs",
+      },
       {
         id: "soc2",
         name: "SOC 2 Type II",
         citation: "AICPA SOC 2 Type II",
-        scope: "Trust-services criteria (security, availability, confidentiality) for service organizations.",
+        scope: "Trust-services criteria for service organizations.",
         posture:
-          "Governs the hosting infrastructure. AtomBeam compacts data in transit; a SOC 2 report is the operator's, not a software attribute.",
-        relevance: "governs",
-      },
-      {
-        id: "iso-27001",
-        name: "ISO/IEC 27001",
-        citation: "ISO/IEC 27001",
-        scope: "Requirements for an information security management system (ISMS).",
-        posture:
-          "An organizational management-system certification; the SDK is one technical control within a scoped ISMS.",
+          "Governs the hosting infrastructure. A SOC 2 report is the operator's, not a software attribute.",
         relevance: "governs",
       },
       {
         id: "gdpr",
-        name: "GDPR / cross-border",
-        citation: "EU GDPR · cross-border transfer",
+        name: "GDPR",
+        citation: "EU GDPR",
         scope: "Personal-data protection and lawful cross-border data transfer.",
         posture:
-          "Cross-border repository sync must satisfy transfer rules independent of compaction; AtomBeam moves bytes more efficiently, it does not change data-protection obligations.",
-        relevance: "governs",
-      },
-      {
-        id: "aba-1-6",
-        name: "ABA Model Rule 1.6",
-        citation: "ABA Model Rule 1.6 (confidentiality)",
-        scope: "A lawyer's duty to safeguard the confidentiality of client information.",
-        posture:
-          "An ethical duty on the firm. Efficient, integrity-checked data handling supports it; it remains the firm's professional obligation, not a software feature.",
+          "Client-identifying data must not be included in queries without appropriate legal basis. The system handles query hashes, not raw PII, in its audit trail.",
         relevance: "governs",
       },
     ],
     evidence: {
-      label: "Verified Legal AI — live product",
+      label: "Verified Legal AI — live product with per-run regulatory evidence",
       detail:
-        "Not a standard, but a shipping sibling product: every legal answer is gated behind independent re-derivation with auditable ingestion integrity — the same verification discipline behind VeriGate, with a public, documented process.",
+        "Every run of Verified Legal AI produces a machine-readable regulatory evidence bundle: ABA Rules 1.1, 1.6, 3.3, 5.3, FO-512 + NIST AI RMF GOVERN/MAP/MEASURE/MANAGE — each annotated with the specific run artifact that evidences it. The LCRA citation chain, Platt-calibrated confidence, and deterministic audit record are the sellable artifacts.",
       bridge: { label: "Open Verified Legal AI", href: "/verified-legal-ai/" },
     },
   },

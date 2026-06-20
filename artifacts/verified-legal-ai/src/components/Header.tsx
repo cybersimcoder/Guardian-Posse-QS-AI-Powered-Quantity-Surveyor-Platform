@@ -47,6 +47,7 @@ export default function Header() {
           <a href={`${basePath}/#architecture`} className="hover:text-foreground transition-colors" data-testid="link-nav-architecture">Architecture</a>
           <a href={`${basePath}/#verification`} className="hover:text-foreground transition-colors" data-testid="link-nav-verification">Verification</a>
           <Link href="/process" className="hover:text-foreground transition-colors" data-testid="link-nav-process">Process</Link>
+          <Link href="/certification" className="hover:text-foreground transition-colors" data-testid="link-nav-certification">Certification</Link>
         </nav>
         <div className="flex items-center gap-4">
           <Show when="signed-in">

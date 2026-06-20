@@ -52,6 +52,25 @@ export interface VerdictThresholds {
   CAVEAT_BELOW: number;
 }
 
+/** Status of a regulatory evidence item for a given run. */
+export type EvidenceStatus =
+  | "evidenced"       // run artifact directly satisfies the requirement
+  | "partial"         // technical control present; non-technical obligation remains
+  | "requires-human"  // record produced; professional judgment required
+  | "not-applicable";
+
+/** A single regulatory evidence annotation computed from a live run. */
+export interface RegulatoryEvidenceItem {
+  framework: string;
+  ruleId: string;
+  requirement: string;
+  status: EvidenceStatus;
+  /** Plain-English description of what this run produced as evidence. */
+  evidence: string;
+  /** Which audit field(s) are the machine-readable proof. */
+  runArtifact: string;
+}
+
 /** A single LCRA citation attestation link (Invention #07). */
 export interface LcraAttestationLink {
   tag: string;
@@ -84,6 +103,8 @@ export interface RunAudit {
   thresholdContract: string;
   /** LCRA citation attestation chain — Patent application in preparation (#07) */
   lcraChain?: LcraAttestationLink[];
+  /** Regulatory evidence — ABA Rules + NIST AI RMF 1.0 + EU AI Act per-run annotations */
+  regulatoryEvidence?: RegulatoryEvidenceItem[];
 }
 
 export interface VerificationResult {
