@@ -331,7 +331,7 @@ export default function LivePipeline() {
               AtomBeam × Energration · VxWorks RTOS
             </span>
             <div className="text-[9px] uppercase tracking-widest text-muted-foreground border border-border rounded px-2 py-1">
-              Patent appl. in preparation
+              Patent Pending
             </div>
           </div>
         </div>
@@ -740,7 +740,7 @@ export default function LivePipeline() {
           </div>
           <div>
             <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">
-              Patent applications in preparation
+              Patent Pending — filed 2026-06-22
             </div>
             <div className="space-y-1.5">
               {[

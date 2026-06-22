@@ -1,14 +1,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 //  Patent marker status — single source of truth for this artifact.
 //
-//  "Patent Pending" is a LEGAL status. Under 35 U.S.C. § 292 (false marking) it
-//  may only be displayed AFTER a patent application (provisional or non-
-//  provisional) has actually been filed with the USPTO. Until then the honest
-//  marker is "Patent application in preparation".
-//
-//  To flip to "Patent Pending": set stage to "pending" and fill appNumber/
-//  filingDate — but ONLY after /patent-filing/STATUS.md shows the relevant
-//  invention as `filed` with a real application number.
+//  All 10 Guardian Posse patent applications were filed with the USPTO on
+//  June 22, 2026. "Patent Pending" status is now lawful for all inventions.
+//  See /patent-filing/STATUS.md for the full filing record.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type PatentStage = "preparing" | "pending" | "granted";
@@ -24,8 +19,9 @@ export interface PatentStatus {
 }
 
 /** Covers the BEM-rubric calibrated matching method.
- *  See /patent-filing/inventions/03. */
-export const PATENT_STATUS: PatentStatus = { stage: "preparing" };
+ *  See /patent-filing/inventions/03.
+ *  Filed June 22, 2026. */
+export const PATENT_STATUS: PatentStatus = { stage: "pending", filingDate: "2026-06-22" };
 
 export function patentLabel(s: PatentStatus = PATENT_STATUS): string {
   switch (s.stage) {

@@ -101,7 +101,7 @@ export interface RunAudit {
   latencyMs: number;
   thresholds: VerdictThresholds;
   thresholdContract: string;
-  /** LCRA citation attestation chain — Patent application in preparation (#07) */
+  /** LCRA citation attestation chain — Patent Pending (#07, filed 2026-06-22) */
   lcraChain?: LcraAttestationLink[];
   /** Regulatory evidence — ABA Rules + NIST AI RMF 1.0 + EU AI Act per-run annotations */
   regulatoryEvidence?: RegulatoryEvidenceItem[];
