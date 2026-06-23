@@ -16,7 +16,8 @@ import { randomUUID } from "node:crypto";
 import { getGemini } from "../lib/geminiClient.js";
 import { retrieveCorpus, type RetrievedPassage } from "./legalCorpus.js";
 import { calibrateConfidence } from "./legalVerifyCalibration.js";
-import { sha256, canonicalJson } from "./legalVerifyLedger.js";
+import { sha256, canonicalJson, getLatestBundleRoot } from "./legalVerifyLedger.js";
+import { buildBundle, type VerifiableBundle } from "./legalVerifyBundle.js";
 import { lcraTag, DEMO_LCRA_KEY, type LcraAttestation } from "@workspace/verigate-contract";
 import {
   buildRegulatoryEvidence,
@@ -78,6 +79,12 @@ export interface RunManifest {
    *  computed deterministically from this run's actual output. Every item names the
    *  specific audit field that evidences it so the attorney can locate the record. */
   regulatoryEvidence: RegulatoryEvidenceItem[];
+  /** Verifiable Compliance Bundle — Merkle commitment over the six per-run
+   *  compliance leaves, with selective-disclosure proofs and the cross-run
+   *  transparency-chain link. Combination claim only; primitives are classical.
+   *  Formal proofs: formal/LegalVerify/Compliance_Bundle_Properties.thy (#11)
+   *  Public marker: Patent application in preparation. */
+  bundle: VerifiableBundle;
 }
 
 export interface EngineRun {
@@ -526,6 +533,42 @@ export async function runGemini(question: string, jurisdiction: string, override
     ? result.calibration.basis
     : `false: ${result.calibration.basis}`;
 
+  const regulatoryEvidence = buildRegulatoryEvidence({
+    runId,
+    verdict: result.verdict,
+    confidence: result.confidence,
+    rawConfidence: result.rawConfidence,
+    calibrationApplied,
+    citationCount: result.citations.length,
+    groundedCitationCount: groundedCount,
+    lcraChainLength: lcraChain.length,
+    inputHash,
+    outputHash,
+    engineVersion: ENGINE_VERSION,
+    modelId: cfg.modelId,
+    jurisdiction,
+    source: "ai",
+    hasCaveats: result.caveats.length > 0,
+  });
+
+  // Verifiable Compliance Bundle (#11): commit the six compliance leaves and
+  // chain to the prior run. Best-effort prev-root read; degrades to genesis.
+  const prevRoot = await getLatestBundleRoot();
+  const bundle = buildBundle(
+    {
+      inputHash,
+      outputHash,
+      groundingHash,
+      lcraChain,
+      rawConfidence: result.rawConfidence,
+      confidence: result.confidence,
+      calibrationApplied,
+      verdict: result.verdict,
+      regulatoryEvidence,
+    },
+    prevRoot,
+  );
+
   const manifest: RunManifest = {
     runId,
     source: "ai",
@@ -553,23 +596,8 @@ export async function runGemini(question: string, jurisdiction: string, override
     lcraChain,
     outputHash,
     latencyMs: Date.now() - startedAt,
-    regulatoryEvidence: buildRegulatoryEvidence({
-      runId,
-      verdict: result.verdict,
-      confidence: result.confidence,
-      rawConfidence: result.rawConfidence,
-      calibrationApplied,
-      citationCount: result.citations.length,
-      groundedCitationCount: groundedCount,
-      lcraChainLength: lcraChain.length,
-      inputHash,
-      outputHash,
-      engineVersion: ENGINE_VERSION,
-      modelId: cfg.modelId,
-      jurisdiction,
-      source: "ai",
-      hasCaveats: result.caveats.length > 0,
-    }),
+    regulatoryEvidence,
+    bundle,
   };
 
   return { result, manifest };
@@ -584,7 +612,12 @@ export async function runGemini(question: string, jurisdiction: string, override
 export const CURATED_MODEL_ID = "curated-fixture";
 export const CURATED_PROMPT_VERSION = "curated";
 
-export function buildCuratedManifest(result: VerificationResult, question: string, jurisdiction: string): RunManifest {
+export function buildCuratedManifest(
+  result: VerificationResult,
+  question: string,
+  jurisdiction: string,
+  prevRoot: string | null = null,
+): RunManifest {
   const outputHash = sha256(
     canonicalJson({
       verdict: result.verdict,
@@ -594,19 +627,57 @@ export function buildCuratedManifest(result: VerificationResult, question: strin
       agents: result.agents.map((a) => ({ id: a.id, status: a.status })),
     }),
   );
+  const runId = randomUUID();
+  const inputHash = computeInputHash(question, jurisdiction, {
+    engineVersion: ENGINE_VERSION,
+    modelId: CURATED_MODEL_ID,
+    draftPromptVersion: CURATED_PROMPT_VERSION,
+    verifyPromptVersion: CURATED_PROMPT_VERSION,
+    draftTemperature: null,
+    verifyTemperature: null,
+  });
+  const calibrationApplied = result.calibration.applied ? result.calibration.basis : `false: ${result.calibration.basis}`;
+  const regulatoryEvidence = buildRegulatoryEvidence({
+    runId,
+    verdict: result.verdict,
+    confidence: result.confidence,
+    rawConfidence: result.rawConfidence,
+    calibrationApplied,
+    citationCount: result.citations.length,
+    groundedCitationCount: 0,
+    lcraChainLength: 0,
+    inputHash,
+    outputHash,
+    engineVersion: ENGINE_VERSION,
+    modelId: CURATED_MODEL_ID,
+    jurisdiction,
+    source: "curated",
+    hasCaveats: result.caveats.length > 0,
+  });
+
+  // Verifiable Compliance Bundle (#11): the curated path is still a real run the
+  // user saw, so it is committed and chained like any other.
+  const bundle = buildBundle(
+    {
+      inputHash,
+      outputHash,
+      groundingHash: null,
+      lcraChain: [],
+      rawConfidence: result.rawConfidence,
+      confidence: result.confidence,
+      calibrationApplied,
+      verdict: result.verdict,
+      regulatoryEvidence,
+    },
+    prevRoot,
+  );
+
   return {
-    runId: randomUUID(),
+    runId,
     source: "curated",
     question,
     jurisdiction,
-    inputHash: computeInputHash(question, jurisdiction, {
-      engineVersion: ENGINE_VERSION,
-      modelId: CURATED_MODEL_ID,
-      draftPromptVersion: CURATED_PROMPT_VERSION,
-      verifyPromptVersion: CURATED_PROMPT_VERSION,
-      draftTemperature: null,
-      verifyTemperature: null,
-    }),
+    inputHash,
     engineVersion: ENGINE_VERSION,
     modelId: CURATED_MODEL_ID,
     draftPromptVersion: CURATED_PROMPT_VERSION,
@@ -621,36 +692,14 @@ export function buildCuratedManifest(result: VerificationResult, question: strin
     verdict: result.verdict,
     rawConfidence: result.rawConfidence,
     confidence: result.confidence,
-    calibrationApplied: result.calibration.applied ? result.calibration.basis : `false: ${result.calibration.basis}`,
+    calibrationApplied,
     citationCount: result.citations.length,
     groundedCitationCount: 0,
     groundedCitations: [],
     lcraChain: [],
     outputHash,
     latencyMs: 0,
-    regulatoryEvidence: buildRegulatoryEvidence({
-      runId: randomUUID(),
-      verdict: result.verdict,
-      confidence: result.confidence,
-      rawConfidence: result.rawConfidence,
-      calibrationApplied: result.calibration.applied ? result.calibration.basis : `false: ${result.calibration.basis}`,
-      citationCount: result.citations.length,
-      groundedCitationCount: 0,
-      lcraChainLength: 0,
-      inputHash: computeInputHash(question, jurisdiction, {
-        engineVersion: ENGINE_VERSION,
-        modelId: CURATED_MODEL_ID,
-        draftPromptVersion: CURATED_PROMPT_VERSION,
-        verifyPromptVersion: CURATED_PROMPT_VERSION,
-        draftTemperature: null,
-        verifyTemperature: null,
-      }),
-      outputHash,
-      engineVersion: ENGINE_VERSION,
-      modelId: CURATED_MODEL_ID,
-      jurisdiction,
-      source: "curated",
-      hasCaveats: result.caveats.length > 0,
-    }),
+    regulatoryEvidence,
+    bundle,
   };
 }

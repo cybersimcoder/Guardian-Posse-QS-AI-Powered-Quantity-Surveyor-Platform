@@ -1,0 +1,256 @@
+// ─── Verified Legal AI — Verifiable Compliance Bundle (Invention #11) ─────────
+//
+// Ties the six independent per-run compliance artifacts into ONE cryptographic
+// object so a firm can (a) prove nothing was altered after the fact, (b) disclose
+// a subset to a regulator without revealing privileged content, and (c) prove the
+// whole sequence of runs over time was not reordered or deleted.
+//
+//   1. Merkle COMMITMENT — a single root over six domain-separated, labeled
+//      leaves: input hash, output hash, grounding hash, LCRA chain head,
+//      confidence certificate, regulatory-evidence map. Change any artifact and
+//      the root changes.
+//   2. SELECTIVE DISCLOSURE — a Merkle inclusion proof reveals the confidence
+//      certificate + regulatory map (with their sibling HASHES only) so a
+//      regulator can verify those two leaves against the root WITHOUT seeing the
+//      privileged question / answer / corpus-grounding leaves.
+//   3. CROSS-RUN TRANSPARENCY CHAIN — each run's root chains to the prior run's
+//      root, so inserting, deleting, or reordering whole runs is detectable.
+//
+// HONESTY (non-negotiable):
+//   • Merkle trees and hash chains are CLASSICAL primitives. The novelty here is
+//     strictly the COMBINATION — binding a formally-proved confidence certificate
+//     (#08/#09) + citation round-trip attestation (#07) + regulatory-control
+//     mapping into one selectively-disclosable, cross-run-chained governance
+//     object. We never claim the primitives themselves are novel.
+//   • The chain is SINGLE-WRITER (the engine process) and tamper-EVIDENT, not
+//     tamper-proof — it is only as strong as the underlying store's WORM
+//     properties. It detects alteration; it does not prevent a store owner with
+//     write access from rewriting history.
+//   • Binding rests on SHA-256 collision-resistance (the explicit hypothesis of
+//     the Isabelle/HOL proof in formal/LegalVerify/Compliance_Bundle_Properties.thy).
+//
+// Formal proofs: formal/LegalVerify/Compliance_Bundle_Properties.thy (Invention #11)
+// Public marker: Patent application in preparation.
+
+import { sha256, canonicalJson } from "./legalVerifyLedger.js";
+
+export const BUNDLE_VERSION = "vcb-1";
+
+// Domain-separation prefixes. The NUL byte keeps a leaf preimage from ever
+// colliding with a node preimage (second-preimage hardening). Node children are
+// fixed-length 64-hex strings, so their concatenation is unambiguous.
+export const LEAF_PREFIX = "VCB-LEAF-v1\u0000";
+export const NODE_PREFIX = "VCB-NODE-v1\u0000";
+export const CHAIN_PREFIX = "VCB-CHAIN-v1\u0000";
+
+export type BundleLeafLabel =
+  | "input"
+  | "output"
+  | "grounding"
+  | "lcra-head"
+  | "confidence-cert"
+  | "regulatory-map";
+
+// Canonical leaf ORDER. The tree is built in exactly this order; changing it is
+// a breaking change to the commitment scheme.
+export const LEAF_ORDER: BundleLeafLabel[] = [
+  "input",
+  "output",
+  "grounding",
+  "lcra-head",
+  "confidence-cert",
+  "regulatory-map",
+];
+
+// Which leaves are safe to disclose to a third party without revealing
+// privileged matter content. The selective-disclosure demo reveals exactly
+// these; the rest stay hidden (their leaf HASHES still appear as proof siblings,
+// but those are already one-way hashes, never plaintext).
+const DISCLOSABLE: BundleLeafLabel[] = ["confidence-cert", "regulatory-map"];
+
+export interface BundleLeaf {
+  label: BundleLeafLabel;
+  /** The leaf VALUE — always a hash/tag, never plaintext content. */
+  value: string;
+  /** Domain-separated hash of (label, value): the Merkle leaf node. */
+  leafHash: string;
+  /** True iff this leaf may be disclosed without revealing privileged content. */
+  disclosable: boolean;
+}
+
+export interface InclusionStep {
+  hash: string;
+  position: "left" | "right";
+}
+
+export interface DisclosureProof {
+  label: BundleLeafLabel;
+  value: string;
+  leafHash: string;
+  proof: InclusionStep[];
+}
+
+export interface VerifiableBundle {
+  version: string;
+  leafPrefix: string;
+  nodePrefix: string;
+  /** Merkle root over all six leaves in LEAF_ORDER. */
+  root: string;
+  leaves: BundleLeaf[];
+  /** Root of the immediately preceding run, or null for the genesis run. */
+  prevRoot: string | null;
+  /** sha256(CHAIN_PREFIX || (prevRoot ?? GENESIS) || root) — the chained head. */
+  chainedHead: string;
+  /**
+   * Pre-computed selective-disclosure proofs for the disclosable leaves
+   * (confidence certificate + regulatory map). Each verifies against `root`
+   * using only sibling hashes — the privileged leaves are never revealed.
+   */
+  disclosure: DisclosureProof[];
+}
+
+// ── Hashing primitives (domain-separated) ─────────────────────────────────────
+
+export function leafHashOf(label: BundleLeafLabel, value: string): string {
+  return sha256(`${LEAF_PREFIX}${label}\u0000${value}`);
+}
+
+export function nodeHashOf(left: string, right: string): string {
+  return sha256(`${NODE_PREFIX}${left}${right}`);
+}
+
+export function chainHeadOf(prevRoot: string | null, root: string): string {
+  return sha256(`${CHAIN_PREFIX}${prevRoot ?? "GENESIS"}\u0000${root}`);
+}
+
+// ── Merkle tree (promote-odd, no duplication) ─────────────────────────────────
+// When a level has an odd count, the lone node is PROMOTED unchanged to the next
+// level rather than duplicated. Duplication (Bitcoin-style) admits the classic
+// CVE-2012-2459 ambiguity; promotion does not.
+
+function buildLevels(leafHashes: string[]): string[][] {
+  if (leafHashes.length === 0) return [[sha256(`${NODE_PREFIX}EMPTY`)]];
+  const levels: string[][] = [leafHashes];
+  let cur = leafHashes;
+  while (cur.length > 1) {
+    const next: string[] = [];
+    for (let i = 0; i < cur.length; i += 2) {
+      if (i + 1 < cur.length) next.push(nodeHashOf(cur[i], cur[i + 1]));
+      else next.push(cur[i]); // promote the lone node
+    }
+    levels.push(next);
+    cur = next;
+  }
+  return levels;
+}
+
+export function merkleRoot(leafHashes: string[]): string {
+  const levels = buildLevels(leafHashes);
+  return levels[levels.length - 1][0];
+}
+
+export function inclusionProof(leafHashes: string[], index: number): InclusionStep[] {
+  const levels = buildLevels(leafHashes);
+  const proof: InclusionStep[] = [];
+  let idx = index;
+  for (let level = 0; level < levels.length - 1; level++) {
+    const nodes = levels[level];
+    const isRight = idx % 2 === 1;
+    const sibIdx = isRight ? idx - 1 : idx + 1;
+    if (sibIdx < nodes.length) {
+      proof.push({ hash: nodes[sibIdx], position: isRight ? "left" : "right" });
+    }
+    // No sibling ⟹ this node was promoted; the fold simply skips this level.
+    idx = Math.floor(idx / 2);
+  }
+  return proof;
+}
+
+/** Fold a leaf hash up through its proof and compare to the expected root. */
+export function verifyInclusion(leafHash: string, proof: InclusionStep[], root: string): boolean {
+  let acc = leafHash;
+  for (const step of proof) {
+    acc = step.position === "left" ? nodeHashOf(step.hash, acc) : nodeHashOf(acc, step.hash);
+  }
+  return acc === root;
+}
+
+// ── Bundle construction ───────────────────────────────────────────────────────
+
+export interface BundleSource {
+  inputHash: string;
+  outputHash: string;
+  groundingHash: string | null;
+  lcraChain: { tag: string }[];
+  rawConfidence: number;
+  confidence: number;
+  calibrationApplied: string;
+  verdict: string;
+  regulatoryEvidence: unknown;
+}
+
+// Sentinels for absent artifacts keep every leaf value a fixed-shape hash/tag,
+// so an absent grounding leaf is still a well-defined, distinct commitment.
+const GROUNDING_ABSENT = sha256(`${LEAF_PREFIX}grounding:absent`);
+const LCRA_ABSENT = sha256(`${LEAF_PREFIX}lcra:absent`);
+
+function leafValue(label: BundleLeafLabel, src: BundleSource): string {
+  switch (label) {
+    case "input":
+      return src.inputHash;
+    case "output":
+      return src.outputHash;
+    case "grounding":
+      return src.groundingHash ?? GROUNDING_ABSENT;
+    case "lcra-head":
+      return src.lcraChain.length > 0 ? src.lcraChain[src.lcraChain.length - 1].tag : LCRA_ABSENT;
+    case "confidence-cert":
+      return sha256(
+        canonicalJson({
+          rawConfidence: src.rawConfidence,
+          calibratedConfidence: src.confidence,
+          calibrationApplied: src.calibrationApplied,
+          verdict: src.verdict,
+        }),
+      );
+    case "regulatory-map":
+      return sha256(canonicalJson(src.regulatoryEvidence ?? []));
+  }
+}
+
+/** Build the full verifiable bundle for a run, chained to `prevRoot`. */
+export function buildBundle(src: BundleSource, prevRoot: string | null): VerifiableBundle {
+  const leaves: BundleLeaf[] = LEAF_ORDER.map((label) => {
+    const value = leafValue(label, src);
+    return {
+      label,
+      value,
+      leafHash: leafHashOf(label, value),
+      disclosable: DISCLOSABLE.includes(label),
+    };
+  });
+
+  const leafHashes = leaves.map((l) => l.leafHash);
+  const root = merkleRoot(leafHashes);
+
+  const disclosure: DisclosureProof[] = leaves
+    .map((leaf, i) => ({ leaf, i }))
+    .filter(({ leaf }) => leaf.disclosable)
+    .map(({ leaf, i }) => ({
+      label: leaf.label,
+      value: leaf.value,
+      leafHash: leaf.leafHash,
+      proof: inclusionProof(leafHashes, i),
+    }));
+
+  return {
+    version: BUNDLE_VERSION,
+    leafPrefix: LEAF_PREFIX,
+    nodePrefix: NODE_PREFIX,
+    root,
+    leaves,
+    prevRoot,
+    chainedHead: chainHeadOf(prevRoot, root),
+    disclosure,
+  };
+}

@@ -32,8 +32,11 @@ import {
   type SeedScenario,
   type RegulatoryEvidenceItem,
   type EvidenceStatus,
+  type VerifiableBundle,
+  type DisclosureProof,
 } from "@/lib/api";
-import { PATENT_07, PATENT_08, patentLabel } from "@/lib/patent";
+import { verifyDisclosure } from "@/lib/bundleVerify";
+import { PATENT_07, PATENT_08, PATENT_11, patentLabel } from "@/lib/patent";
 
 const AGENT_ICONS: Record<string, React.ReactNode> = {
   citation: <FileSearch className="w-4 h-4" />,
@@ -595,6 +598,8 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
         <RegulatoryEvidencePanel items={result.audit.regulatoryEvidence} />
       )}
 
+      {result.audit?.bundle && <BundlePanel bundle={result.audit.bundle} />}
+
       <p className="text-[11px] text-muted-foreground border-t border-border pt-3">
         Demonstration only — not legal advice and not a substitute for a licensed attorney.
       </p>
@@ -683,6 +688,139 @@ function evidenceStatusMeta(status: EvidenceStatus) {
         bg: "bg-background",
       };
   }
+}
+
+const LEAF_TITLES: Record<string, string> = {
+  input: "Input commitment",
+  output: "Output commitment",
+  grounding: "Grounding commitment",
+  "lcra-head": "LCRA chain head",
+  "confidence-cert": "Confidence certificate",
+  "regulatory-map": "Regulatory evidence map",
+};
+
+function DisclosureRow({
+  bundle,
+  disclosure,
+  tampered,
+}: {
+  bundle: VerifiableBundle;
+  disclosure: DisclosureProof;
+  tampered: boolean;
+}) {
+  // When "tampered" is on, corrupt the disclosed value to prove that a swapped
+  // value no longer folds to the published root. The recomputation runs entirely
+  // in the browser via the same SHA-256 the server uses — no server trust.
+  const shown: DisclosureProof = tampered
+    ? { ...disclosure, value: disclosure.value.replace(/.$/, (c) => (c === "0" ? "1" : "0")) }
+    : disclosure;
+  const ok = verifyDisclosure(bundle, shown);
+  return (
+    <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/30 px-2.5 py-1.5">
+      <div className="min-w-0">
+        <p className="text-[11px] font-medium text-foreground">{LEAF_TITLES[disclosure.label] ?? disclosure.label}</p>
+        <p className="font-mono text-[10px] text-muted-foreground break-all">
+          {shown.value.slice(0, 24)}… · {shown.proof.length}-step proof
+        </p>
+      </div>
+      {ok ? (
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+          <CheckCircle2 className="w-3 h-3" /> Folds to root
+        </span>
+      ) : (
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-500/10 px-1.5 py-0.5 text-[10px] font-medium text-red-700">
+          <XCircle className="w-3 h-3" /> Root mismatch
+        </span>
+      )}
+    </div>
+  );
+}
+
+function BundlePanel({ bundle }: { bundle: VerifiableBundle }) {
+  const [tampered, setTampered] = useState(false);
+  return (
+    <details className="group">
+      <summary className="cursor-pointer text-xs font-mono uppercase tracking-wide text-muted-foreground hover:text-foreground flex items-center gap-1.5">
+        <Layers className="w-3.5 h-3.5" /> Compliance bundle
+        <PatentMarker label={patentLabel(PATENT_11)} title="Invention #11 — Verifiable Compliance Bundle" />
+      </summary>
+      <div className="mt-2 space-y-3 rounded-md border border-border bg-background p-3">
+        <p className="text-[11px] text-muted-foreground leading-relaxed">
+          The six per-run compliance artifacts are bound into one Merkle root with domain-separated
+          leaf/node hashing. The two non-privileged leaves ship with selective-disclosure proofs you
+          can verify here — the privileged leaves (question, answer, grounding, citation chain) stay
+          hidden. Each run's root links to the previous run's, so deleted or reordered runs are
+          detectable. Merkle trees and hash chains are classical; the novelty is the combination.
+        </p>
+
+        <dl className="grid grid-cols-1 gap-y-1.5 text-[11px]">
+          <AuditRow label="Bundle root" value={bundle.root.slice(0, 32) + "…"} mono />
+          <AuditRow
+            label="Previous root"
+            value={bundle.prevRoot ? bundle.prevRoot.slice(0, 32) + "…" : "— (genesis run)"}
+            mono
+          />
+          <AuditRow label="Chained head" value={bundle.chainedHead.slice(0, 32) + "…"} mono />
+        </dl>
+
+        <div>
+          <p className="text-[10px] uppercase tracking-wide text-muted-foreground/70 mb-1.5">
+            Six committed leaves
+          </p>
+          <div className="grid grid-cols-2 gap-1.5">
+            {bundle.leaves.map((leaf) => (
+              <div
+                key={leaf.label}
+                className="flex items-center justify-between gap-1 rounded border border-border px-2 py-1"
+              >
+                <span className="text-[10px] text-foreground truncate">
+                  {LEAF_TITLES[leaf.label] ?? leaf.label}
+                </span>
+                <span
+                  className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-medium ${
+                    leaf.disclosable
+                      ? "bg-sky-500/10 text-sky-700"
+                      : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {leaf.disclosable ? "disclosable" : "private"}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {bundle.disclosure.length > 0 && (
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[10px] uppercase tracking-wide text-muted-foreground/70">
+                Selective-disclosure verification
+              </p>
+              <button
+                type="button"
+                onClick={() => setTampered((t) => !t)}
+                className={`rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                  tampered
+                    ? "border-red-300 bg-red-50 text-red-700"
+                    : "border-border bg-muted/40 text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {tampered ? "Tampering: ON" : "Simulate tamper"}
+              </button>
+            </div>
+            {bundle.disclosure.map((d) => (
+              <DisclosureRow key={d.label} bundle={bundle} disclosure={d} tampered={tampered} />
+            ))}
+            <p className="text-[10px] text-muted-foreground/70 leading-relaxed">
+              {tampered
+                ? "A single flipped character in a disclosed value changes its leaf hash, so the fold no longer reaches the published root."
+                : "Each disclosed value is re-hashed in your browser and folded through its proof — the result equals the published root."}
+            </p>
+          </div>
+        )}
+      </div>
+    </details>
+  );
 }
 
 function AuditRow({ label, value, mono }: { label: string; value: string; mono?: boolean }) {

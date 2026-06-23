@@ -36,6 +36,7 @@ import {
   listRuns,
   getRunsByIds,
   getLatestReplaysByOriginal,
+  getLatestBundleRoot,
 } from "../services/legalVerifyLedger.js";
 import {
   finalize,
@@ -121,6 +122,10 @@ function buildAudit(manifest: RunManifest, persisted: boolean) {
     /** Regulatory evidence annotations — ABA Rules + NIST AI RMF 1.0 + EU AI Act,
      *  computed deterministically from this run's actual output. */
     regulatoryEvidence: manifest.regulatoryEvidence ?? [],
+    /** Verifiable Compliance Bundle (Invention #11 — Patent application in preparation):
+     *  Merkle commitment over the six compliance leaves + selective-disclosure
+     *  proofs + cross-run transparency-chain link. Combination claim only. */
+    bundle: manifest.bundle ?? null,
   };
 }
 
@@ -484,7 +489,8 @@ router.post("/legal-verify", requireClerkAuth, async (req, res) => {
     );
     // Curated runs are auditable too: persist a curated manifest so EVERY
     // /legal-verify invocation lands in the ledger, not just the live-model path.
-    const manifest = buildCuratedManifest(result, question, jurisdiction);
+    const prevRoot = await getLatestBundleRoot();
+    const manifest = buildCuratedManifest(result, question, jurisdiction, prevRoot);
     const runId = await recordRun({ manifest, createdBy: (req as any).clerkUserId ?? null });
     return res.json({ ...result, audit: buildAudit(manifest, runId !== null) });
   }

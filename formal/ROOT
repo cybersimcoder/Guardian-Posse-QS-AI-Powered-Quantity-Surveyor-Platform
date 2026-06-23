@@ -24,3 +24,8 @@ session NeurPac_Formal = HOL +
     "LeapB/NeurPac_Codebook"
     "LeapB/NeurPac_IndistGame"
     "LeapB/NeurPac_SecurityReduction"
+    (* LegalVerify — Verified Legal AI inventions *)
+    "LegalVerify/LCRA_Properties"            (* Invention #07 *)
+    "LegalVerify/Calibration_Properties"     (* Invention #08 *)
+    "LegalVerify/Compliance_Bundle_Properties" (* Invention #11 *)
+    "Calibration_Certification"              (* Invention #09 *)

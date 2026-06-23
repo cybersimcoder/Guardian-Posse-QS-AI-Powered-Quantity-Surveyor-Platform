@@ -9,7 +9,7 @@
 import { createHash } from "node:crypto";
 import { db } from "@workspace/db";
 import { legalVerifyRunsTable } from "@workspace/db/schema";
-import { eq, desc, inArray, and, isNull } from "drizzle-orm";
+import { eq, desc, inArray, and, isNull, isNotNull } from "drizzle-orm";
 import type { RunManifest } from "./legalVerifyEngine.js";
 
 // ── Hashing helpers ───────────────────────────────────────────────────────────
@@ -76,6 +76,9 @@ export async function recordRun(input: RecordRunInput): Promise<string | null> {
       groundedCitationCount: m.groundedCitationCount,
       groundedCitations: m.groundedCitations,
       outputHash: m.outputHash,
+      bundleRoot: m.bundle?.root ?? null,
+      bundlePrevRoot: m.bundle?.prevRoot ?? null,
+      bundleChainedHead: m.bundle?.chainedHead ?? null,
       latencyMs: m.latencyMs,
       createdBy: input.createdBy ?? null,
     });
@@ -94,6 +97,32 @@ export async function getRun(runId: string) {
     .where(eq(legalVerifyRunsTable.runId, runId))
     .limit(1);
   return row ?? null;
+}
+
+/**
+ * Most recent bundle root in the ledger (the cross-run transparency chain head).
+ * The next run chains to this. Returns null when no prior run carries a root
+ * (genesis run, or a fresh DB). Best-effort: a read failure returns null so the
+ * chain degrades to genesis rather than breaking the user response.
+ *
+ * HONESTY/CONCURRENCY: this read is NOT serialized with the subsequent insert.
+ * Two runs racing can both observe the same prevRoot and produce a forked head.
+ * The transparency chain is therefore tamper-EVIDENT under a single writer, not a
+ * globally-serialized append-only log. We do not claim the latter anywhere.
+ */
+export async function getLatestBundleRoot(): Promise<string | null> {
+  try {
+    const [row] = await db
+      .select({ bundleRoot: legalVerifyRunsTable.bundleRoot })
+      .from(legalVerifyRunsTable)
+      .where(isNotNull(legalVerifyRunsTable.bundleRoot))
+      .orderBy(desc(legalVerifyRunsTable.createdAt))
+      .limit(1);
+    return row?.bundleRoot ?? null;
+  } catch (err: any) {
+    console.warn("[legal-verify] bundle-root read failed (non-fatal):", err?.message ?? err);
+    return null;
+  }
 }
 
 /** Batch-fetch full run rows by their opaque run ids (order not guaranteed). */

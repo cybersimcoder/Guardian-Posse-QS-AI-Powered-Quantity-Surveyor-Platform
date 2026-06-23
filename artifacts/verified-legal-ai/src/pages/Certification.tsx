@@ -152,6 +152,13 @@ const FORMAL_PROOFS: ProofEntry[] = [
     claim: "Domain-agnostic: calibration correctness holds for any classification task with bounded output.",
     sorryFree: true,
   },
+  {
+    inventionRef: "#11",
+    theorem: "bundle_root_inj / cert_disclosure_sound / chain_reorder_detectable",
+    file: "formal/LegalVerify/Compliance_Bundle_Properties.thy",
+    claim: "Compliance-bundle binding, selective-disclosure soundness, and chain reorder detection — under an explicit collision-resistance hypothesis.",
+    sorryFree: true,
+  },
 ];
 
 // ── Bundle items ──────────────────────────────────────────────────────────
@@ -202,9 +209,16 @@ const BUNDLE_ITEMS: BundleItem[] = [
   },
   {
     icon: <Layers className="w-5 h-5" />,
+    title: "Verifiable compliance bundle",
+    description: "All six artifacts above bound into one domain-separated Merkle root, with selective-disclosure proofs for the two non-privileged leaves (confidence cert + regulatory map) and a per-run transparency chain. Verify any disclosable leaf against the root without seeing the privileged ones. Merkle trees and hash chains are classical — the novelty is the combination. Patent application in preparation (Invention #11).",
+    badge: "Per run · #11",
+    badgeColor: "bg-amber-500/10 text-amber-700",
+  },
+  {
+    icon: <Layers className="w-5 h-5" />,
     title: "Isabelle/HOL theorem build logs",
-    description: "Three sorry-free .thy files covering LCRA integrity, calibration monotonicity, and domain-agnostic certification. Checkable by any standard Isabelle/HOL installation.",
-    badge: "Static · 3 theorems",
+    description: "Four sorry-free .thy files covering LCRA integrity, calibration monotonicity, domain-agnostic certification, and compliance-bundle binding + selective-disclosure soundness. Checkable by any standard Isabelle/HOL installation.",
+    badge: "Static · 4 theorems",
     badgeColor: "bg-purple-500/10 text-purple-700",
   },
 ];

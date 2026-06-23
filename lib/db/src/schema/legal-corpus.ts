@@ -122,6 +122,15 @@ export const legalVerifyRunsTable = pgTable("legal_verify_runs", {
 
   // sha256 over the canonical result (verdict, confidence, citations, …).
   outputHash:        text("output_hash").notNull(),
+
+  // ── Verifiable Compliance Bundle (Invention #11) ───────────────────────────
+  // Merkle root over the six labeled compliance leaves. bundlePrevRoot is the
+  // prior run's root (cross-run transparency chain); bundleChainedHead binds the
+  // two. Nullable for rows written before #11 shipped.
+  bundleRoot:        text("bundle_root"),
+  bundlePrevRoot:    text("bundle_prev_root"),
+  bundleChainedHead: text("bundle_chained_head"),
+
   latencyMs:         integer("latency_ms"),
   createdBy:         text("created_by"), // Clerk user id
   createdAt:         timestamp("created_at").defaultNow().notNull(),

@@ -22,6 +22,7 @@ display **"Patent Pending"**.
 | 08 | Platt Calibration Formal Bounds — machine-checked monotonicity + conservatism | submitted | provisional | pending assignment | 2026-06-22 | — |
 | 09 | Domain-Agnostic Formally Verified AI Confidence Certification — parent lemma + protocol (DARPA-rigor) | submitted | provisional | pending assignment | 2026-06-22 | — |
 | 10 | Truth Sequence Cohort Fitness Scoring System — Ω = (1/N)·Σ(Φ_W·R·Ψ_B·δ_A), BEM-gated + recency-weighted reply velocity per unit behavior cost | submitted | provisional | pending assignment | 2026-06-22 | — |
+| 11 | Verifiable Compliance Bundle — Merkle commitment over six per-run compliance leaves + selective-disclosure proofs + cross-run transparency chain | preparing | provisional | — | — | — |
 
 Stage values: `idea` → `disclosure-ready` → `attorney-review` → `submitted` →
 `pending` (USPTO receipt confirmed) → `granted` / `abandoned`.

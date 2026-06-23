@@ -36,6 +36,13 @@ export const PATENT_08: PatentStatus = { stage: "submitted", filingDate: "2026-0
 /** Invention #09 — Domain-Agnostic Formally Verified AI Confidence Certification. */
 export const PATENT_09: PatentStatus = { stage: "submitted", filingDate: "2026-06-22" };
 
+/**
+ * Invention #11 — Verifiable Compliance Bundle (Merkle commitment over the six
+ * per-run compliance leaves + selective-disclosure proofs + cross-run chain).
+ * Pre-filing: the application is still being prepared, NOT yet submitted.
+ */
+export const PATENT_11: PatentStatus = { stage: "preparing" };
+
 /** Default: covers all legal-platform inventions. */
 export const PATENT_STATUS: PatentStatus = PATENT_04;
 

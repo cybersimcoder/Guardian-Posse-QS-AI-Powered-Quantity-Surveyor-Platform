@@ -82,6 +82,55 @@ export interface LcraAttestationLink {
   chained: boolean;
 }
 
+/** Canonical label of a Verifiable Compliance Bundle leaf (Invention #11). */
+export type BundleLeafLabel =
+  | "input"
+  | "output"
+  | "grounding"
+  | "lcra-head"
+  | "confidence-cert"
+  | "regulatory-map";
+
+/** One labeled leaf in the per-run Merkle compliance commitment. */
+export interface BundleLeaf {
+  label: BundleLeafLabel;
+  value: string;
+  leafHash: string;
+  /** True iff disclosable to a third party without revealing privileged content. */
+  disclosable: boolean;
+}
+
+export interface InclusionStep {
+  hash: string;
+  position: "left" | "right";
+}
+
+/** A selective-disclosure inclusion proof for one disclosable leaf. */
+export interface DisclosureProof {
+  label: BundleLeafLabel;
+  value: string;
+  leafHash: string;
+  proof: InclusionStep[];
+}
+
+/**
+ * Verifiable Compliance Bundle (Invention #11 — Patent application in preparation).
+ * Merkle commitment over the six per-run compliance leaves, with
+ * selective-disclosure proofs and the cross-run transparency-chain link.
+ * Novelty = the COMBINATION; Merkle trees and hash chains are classical.
+ * Single-writer, tamper-EVIDENT (not tamper-proof).
+ */
+export interface VerifiableBundle {
+  version: string;
+  leafPrefix: string;
+  nodePrefix: string;
+  root: string;
+  leaves: BundleLeaf[];
+  prevRoot: string | null;
+  chainedHead: string;
+  disclosure: DisclosureProof[];
+}
+
 export interface RunAudit {
   runId: string;
   persisted: boolean;
@@ -105,6 +154,8 @@ export interface RunAudit {
   lcraChain?: LcraAttestationLink[];
   /** Regulatory evidence — ABA Rules + NIST AI RMF 1.0 + EU AI Act per-run annotations */
   regulatoryEvidence?: RegulatoryEvidenceItem[];
+  /** Verifiable Compliance Bundle — Merkle commitment + selective disclosure + chain (#11) */
+  bundle?: VerifiableBundle | null;
 }
 
 export interface VerificationResult {
