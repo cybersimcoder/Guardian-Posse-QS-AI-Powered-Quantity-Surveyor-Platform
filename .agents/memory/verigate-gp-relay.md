@@ -37,3 +37,17 @@ from trusting the relayed receipt.
 A GP register 200 with a missing credential is not a usable session. Setting
 `registered=true` on bare `res.ok` lets `/relay-status` falsely claim "live" while
 the evidence path is actually local-only. Derive live = `!!(relayId && relayApiKey)`.
+
+## Rule: GP base host is configurable but trust-bounded by an ALLOWLIST
+Prod `gpcybersecurity.com/local-agent/api/relay/register` returns 403
+`{"error":"Fleet API not configured"}` — an app-level feature-not-enabled response
+that is INDEPENDENT of the secret (same 403 with a valid secret). So a working GP
+session lives elsewhere (a Replit-hosted GP deployment). The base is overridable via
+`GP_RELAY_BASE` (non-secret env var), but registration ships `Authorization: Bearer
+${CROSS_PLATFORM_SSO_SECRET}` — so the target host is a trust boundary.
+**Why:** an arbitrary-https base lets a mis-set var exfiltrate the SSO secret; the
+userinfo form `https://gpcybersecurity.com@evil.tld` parses `hostname==evil.tld`, so
+a `hostname===GP_HOST` self-check is tautological. **How to apply:** validate via
+`isApprovedRelayHost()` (exact gpcybersecurity.com/www + suffix .replit.app/.replit.dev/.repl.co),
+reject embedded credentials and non-https, fall back to prod default; use the SAME
+allowlist (not GP_HOST equality) as the `submitEvidence()` egress check.

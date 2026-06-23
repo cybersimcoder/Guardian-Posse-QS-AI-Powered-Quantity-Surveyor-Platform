@@ -16,7 +16,53 @@ import { db } from "@workspace/db";
 import { measurementsTable, analysisJobsTable, photosTable } from "@workspace/db/schema";
 import { eq, and } from "drizzle-orm";
 
-const GP_BASE    = "https://gpcybersecurity.com";
+// Hosts the relay is permitted to authenticate against. Registration sends
+// `Authorization: Bearer ${CROSS_PLATFORM_SSO_SECRET}`, so the target host is a
+// trust boundary: a mis-set GP_RELAY_BASE must NEVER be able to ship that secret
+// (or the relay session key) to an arbitrary domain. Permit only the Guardian
+// Posse production domain plus Replit-hosted deployments (where a GP staging or
+// preview Fleet API would live). Anything else falls back to the prod default.
+const DEFAULT_GP_BASE        = "https://gpcybersecurity.com";
+const APPROVED_RELAY_HOSTS   = ["gpcybersecurity.com", "www.gpcybersecurity.com"];
+const APPROVED_RELAY_SUFFIXES = [".replit.app", ".replit.dev", ".repl.co"];
+
+export function isApprovedRelayHost(host: string): boolean {
+  const h = (host ?? "").toLowerCase();
+  if (!h) return false;
+  if (APPROVED_RELAY_HOSTS.includes(h)) return true;
+  return APPROVED_RELAY_SUFFIXES.some((suf) => h.endsWith(suf));
+}
+
+// Guardian Posse relay base. Defaults to the production domain; override with
+// GP_RELAY_BASE (a NON-secret env var) when the Fleet API is served from a
+// different APPROVED host (e.g. a Replit staging/preview deployment). Must be
+// https, must not embed credentials, and must resolve to an approved host —
+// otherwise the prod default is used.
+function resolveGpBase(): string {
+  const raw = (process.env.GP_RELAY_BASE ?? "").trim().replace(/\/+$/, "");
+  if (!raw) return DEFAULT_GP_BASE;
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    console.warn(`[Relay] GP_RELAY_BASE is not a valid URL — using default.`);
+    return DEFAULT_GP_BASE;
+  }
+  if (u.protocol !== "https:") {
+    console.warn(`[Relay] GP_RELAY_BASE must be https — using default.`);
+    return DEFAULT_GP_BASE;
+  }
+  if (u.username || u.password) {
+    console.warn(`[Relay] GP_RELAY_BASE must not embed credentials — using default.`);
+    return DEFAULT_GP_BASE;
+  }
+  if (!isApprovedRelayHost(u.hostname)) {
+    console.warn(`[Relay] GP_RELAY_BASE host "${u.hostname}" is not an approved relay host — using default.`);
+    return DEFAULT_GP_BASE;
+  }
+  return `${u.protocol}//${u.host}`;
+}
+const GP_BASE    = resolveGpBase();
 const SSO_SECRET = process.env.CROSS_PLATFORM_SSO_SECRET ?? "";
 const RELAY_NAME = "kojie.works QS Relay";
 const CHECKIN_MS = 30_000;
@@ -388,7 +434,7 @@ export async function submitEvidence(
     relayState.evidenceFailed++;
     return { relayed: false, status: "failed" };
   }
-  if (url.hostname.toLowerCase() !== "gpcybersecurity.com") {
+  if (!isApprovedRelayHost(url.hostname)) {
     relayState.evidenceFailed++;
     return { relayed: false, status: "failed" };
   }
