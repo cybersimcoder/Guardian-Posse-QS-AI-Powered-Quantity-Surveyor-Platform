@@ -2,6 +2,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { build as esbuild } from "esbuild";
 import { rm, readFile } from "fs/promises";
+import { generateVerifierAssets } from "./scripts/gen-verifier-assets.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -42,6 +43,18 @@ const alwaysExternal = ["pg"];
 async function buildAll() {
   const distDir = path.resolve(__dirname, "dist");
   await rm(distDir, { recursive: true, force: true });
+
+  // Prestep: refresh the embedded offline-verifier copies from their source of
+  // truth so the audit-pack download can never ship a stale verifier, even if
+  // someone forgot to re-run the manual codegen. The drift test is the backstop.
+  console.log("refreshing embedded offline verifiers...");
+  const assets = generateVerifierAssets();
+  console.log(
+    `  verify-bundle.html  ${assets.html.bytes} bytes  sha256 ${assets.html.sha256.slice(0, 16)}…`,
+  );
+  console.log(
+    `  verify-bundle.mjs   ${assets.mjs.bytes} bytes  sha256 ${assets.mjs.sha256.slice(0, 16)}…`,
+  );
 
   console.log("building server...");
   const pkgPath = path.resolve(__dirname, "package.json");

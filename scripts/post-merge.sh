@@ -2,3 +2,4 @@
 set -e
 pnpm install --frozen-lockfile
 pnpm --filter db push-force
+pnpm --filter @workspace/api-server run gen:verifier-assets
