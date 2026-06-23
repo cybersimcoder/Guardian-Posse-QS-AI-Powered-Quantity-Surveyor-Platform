@@ -130,6 +130,15 @@ export const legalVerifyRunsTable = pgTable("legal_verify_runs", {
   bundleRoot:        text("bundle_root"),
   bundlePrevRoot:    text("bundle_prev_root"),
   bundleChainedHead: text("bundle_chained_head"),
+  // Full VerifiableBundle (leaves + disclosure proofs + chain link) as built at
+  // run time, stored as the JSON.stringify'd string. Persisting it lets an admin
+  // export a multi-run "audit pack" that an auditor can re-verify offline
+  // leaf-by-leaf AND chain-walk for contiguity, not just trust the stored root.
+  // Every value inside is a hash/tag (no plaintext), so this is safe to persist.
+  // TEXT (not JSONB) because the bundle's domain-separation prefixes embed a NUL
+  // byte (e.g. "VCB-LEAF-v1\u0000") which Postgres JSONB cannot store; the escaped
+  // form round-trips losslessly through TEXT. Nullable for rows written before this.
+  bundle:            text("bundle"),
 
   latencyMs:         integer("latency_ms"),
   createdBy:         text("created_by"), // Clerk user id

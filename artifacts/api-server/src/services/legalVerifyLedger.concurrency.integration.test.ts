@@ -21,6 +21,7 @@ import { legalVerifyRunsTable } from "@workspace/db/schema";
 import { like } from "drizzle-orm";
 import { recordRun } from "./legalVerifyLedger.js";
 import { buildBundle, chainHeadOf } from "./legalVerifyBundle.js";
+import { buildAssuranceCase } from "./assuranceCase.js";
 import type { RunManifest } from "./legalVerifyEngine.js";
 
 const HAS_DB = Boolean(process.env.DATABASE_URL);
@@ -53,6 +54,21 @@ function makeManifest(seed: string): RunManifest {
     },
     null, // tentative prevRoot — recordRun re-binds this authoritatively
   );
+  const assuranceCase = buildAssuranceCase({
+    runId: randomUUID(),
+    jurisdiction: "Test",
+    engineVersion: "test-engine",
+    modelId: "test-model",
+    source: "ai",
+    verdict: "verified",
+    rawConfidence: 80,
+    confidence: 80,
+    calibrationApplied: "false: test",
+    citationCount: 0,
+    groundedCitationCount: 0,
+    regulatoryItemCount: 0,
+    bundle,
+  });
   return {
     runId: randomUUID(),
     source: "ai",
@@ -82,6 +98,7 @@ function makeManifest(seed: string): RunManifest {
     latencyMs: 1,
     regulatoryEvidence: [],
     bundle,
+    assuranceCase,
   };
 }
 

@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   Database,
   ArrowLeft,
+  Download,
 } from "lucide-react";
 import { Link } from "wouter";
 import Header from "@/components/Header";
@@ -20,6 +21,7 @@ import {
   getRunDetail,
   replayRun,
   replayStaleRuns,
+  downloadAuditPack,
   type RunSummary,
   type RunStability,
   type RunDetail,
@@ -207,6 +209,28 @@ export default function Replay() {
   const [batchResult, setBatchResult] = useState<ReplayStaleResult | null>(null);
   const [batchProgress, setBatchProgress] = useState<{ replayed: number; total: number } | null>(null);
 
+  const [exportingPack, setExportingPack] = useState(false);
+  const [packError, setPackError] = useState<string | null>(null);
+  const [packNotice, setPackNotice] = useState<string | null>(null);
+
+  async function handleExportAuditPack() {
+    setExportingPack(true);
+    setPackError(null);
+    setPackNotice(null);
+    try {
+      const count = await downloadAuditPack(100);
+      setPackNotice(
+        count > 0
+          ? `Audit pack downloaded — ${count} run${count === 1 ? "" : "s"}. Re-verify it offline with verify-bundle.html or scripts/verify-bundle.mjs.`
+          : "No runs carry a persisted bundle yet — run the demo to populate the chain, then export again.",
+      );
+    } catch (e: any) {
+      setPackError(e?.message ?? "Audit pack export failed.");
+    } finally {
+      setExportingPack(false);
+    }
+  }
+
   async function refresh() {
     setLoading(true);
     setLoadError(null);
@@ -384,6 +408,20 @@ export default function Replay() {
                 : "Replay all stale runs"}
             </button>
             <button
+              onClick={handleExportAuditPack}
+              disabled={exportingPack}
+              className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 disabled:opacity-50 transition-colors"
+              data-testid="button-audit-pack"
+              title="Download every run's compliance bundle as one audit pack, then re-verify all of them offline (each bundle verifies + the run sequence chain-walks for contiguity) with verify-bundle.html or scripts/verify-bundle.mjs"
+            >
+              {exportingPack ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5" />
+              )}
+              {exportingPack ? "Building pack…" : "Download audit pack"}
+            </button>
+            <button
               onClick={refresh}
               className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
               data-testid="button-refresh"
@@ -407,6 +445,26 @@ export default function Replay() {
           >
             <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
             <span>{batchError}</span>
+          </div>
+        )}
+
+        {packError && (
+          <div
+            className="mb-6 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 flex items-start gap-2"
+            data-testid="audit-pack-error"
+          >
+            <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+            <span>{packError}</span>
+          </div>
+        )}
+
+        {packNotice && (
+          <div
+            className="mb-6 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700 flex items-start gap-2"
+            data-testid="audit-pack-notice"
+          >
+            <Download className="w-4 h-4 mt-0.5 shrink-0" />
+            <span>{packNotice}</span>
           </div>
         )}
 

@@ -494,6 +494,16 @@ const INDEXES: { name: string; ddl: string }[] = [
   // Verify run ledger: opaque run_id is the replay + audit key (unique), and
   // created_at DESC backs the admin run-list view.
   { name: "legal_verify_runs_grounded_citations_col", ddl: "ALTER TABLE legal_verify_runs ADD COLUMN IF NOT EXISTS grounded_citations JSONB" },
+  // Compliance-bundle columns: bundle_root is this run's Merkle root, bundle_prev_root
+  // chains it to the prior run (cross-run transparency), bundle_chained_head binds the
+  // ledger head, and bundle is the full disclosable bundle that re-verifies offline.
+  { name: "legal_verify_runs_bundle_root_col",         ddl: "ALTER TABLE legal_verify_runs ADD COLUMN IF NOT EXISTS bundle_root TEXT" },
+  { name: "legal_verify_runs_bundle_prev_root_col",    ddl: "ALTER TABLE legal_verify_runs ADD COLUMN IF NOT EXISTS bundle_prev_root TEXT" },
+  { name: "legal_verify_runs_bundle_chained_head_col", ddl: "ALTER TABLE legal_verify_runs ADD COLUMN IF NOT EXISTS bundle_chained_head TEXT" },
+  // bundle is TEXT, not JSONB: the bundle's domain-separation prefixes embed a NUL
+  // byte ("VCB-LEAF-v1\u0000") that Postgres JSONB rejects; the JSON.stringify'd
+  // string round-trips losslessly through TEXT (parsed back on read).
+  { name: "legal_verify_runs_bundle_col",              ddl: "ALTER TABLE legal_verify_runs ADD COLUMN IF NOT EXISTS bundle TEXT" },
   { name: "legal_verify_runs_run_id_unique", ddl: "CREATE UNIQUE INDEX IF NOT EXISTS legal_verify_runs_run_id_unique ON legal_verify_runs (run_id)" },
   { name: "legal_verify_runs_created_idx",   ddl: "CREATE INDEX IF NOT EXISTS legal_verify_runs_created_idx        ON legal_verify_runs (created_at DESC)" },
   { name: "legal_verify_runs_replay_of_idx", ddl: "CREATE INDEX IF NOT EXISTS legal_verify_runs_replay_of_idx      ON legal_verify_runs (replay_of) WHERE replay_of IS NOT NULL" },

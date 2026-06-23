@@ -46,6 +46,7 @@ import {
   exportSACM,
   downloadJson,
 } from "@/lib/assuranceCase";
+import { downloadBundle } from "@/lib/bundleExport";
 import { PATENT_07, PATENT_08, PATENT_11, PATENT_12, patentLabel } from "@/lib/patent";
 
 const AGENT_ICONS: Record<string, React.ReactNode> = {
@@ -764,6 +765,37 @@ function BundlePanel({ bundle }: { bundle: VerifiableBundle }) {
           hidden. Each run's root links to the previous run's, so deleted or reordered runs are
           detectable. Merkle trees and hash chains are classical; the novelty is the combination.
         </p>
+
+        <div className="rounded-md border border-dashed border-border bg-muted/20 p-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-foreground">Re-verify it yourself, offline</p>
+              <p className="text-[10px] text-muted-foreground leading-relaxed">
+                Download the bundle and recompute every hash with a standalone verifier — no server,
+                no trust in this UI.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => downloadBundle(bundle)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-[11px] font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              <Download className="w-3.5 h-3.5" /> Download bundle
+            </button>
+          </div>
+          <p className="mt-1.5 text-[10px] text-muted-foreground/70 leading-relaxed">
+            Verify offline with{" "}
+            <a
+              href={`${import.meta.env.BASE_URL}verify-bundle.html`}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-foreground underline underline-offset-2 hover:text-primary"
+            >
+              the standalone page
+            </a>{" "}
+            or <code className="rounded bg-muted px-1 py-0.5">node scripts/verify-bundle.mjs &lt;file&gt;</code>.
+          </p>
+        </div>
 
         <dl className="grid grid-cols-1 gap-y-1.5 text-[11px]">
           <AuditRow label="Bundle root" value={bundle.root.slice(0, 32) + "…"} mono />

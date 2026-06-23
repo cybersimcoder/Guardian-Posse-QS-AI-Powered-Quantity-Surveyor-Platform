@@ -34,10 +34,12 @@ import {
   recordRun,
   getRun,
   listRuns,
+  listRunsWithBundles,
   getRunsByIds,
   getLatestReplaysByOriginal,
   getLatestBundleRoot,
 } from "../services/legalVerifyLedger.js";
+import { LEAF_PREFIX, NODE_PREFIX, CHAIN_PREFIX } from "../services/legalVerifyBundle.js";
 import {
   finalize,
   thresholdContractText,
@@ -527,6 +529,56 @@ router.get("/legal-verify/runs/:runId", requireClerkAdmin, async (req, res) => {
     res.json({ run });
   } catch (err: any) {
     res.status(500).json({ error: "Failed to fetch run.", detail: err?.message ?? String(err) });
+  }
+});
+
+// Multi-run AUDIT PACK export. Returns a single self-describing JSON document
+// containing every persisted run's full Verifiable Compliance Bundle, in
+// chain order (genesis→head). An auditor re-verifies it entirely offline with
+// the SAME standalone verifier used for a single bundle (verify-bundle.html or
+// scripts/verify-bundle.mjs): every run's leaves recompute and fold to its root,
+// and the consecutive roots are CHAIN-WALKED for contiguity — confirming no run
+// was inserted, deleted, or reordered within the exported window.
+//
+// HONESTY: the chain is single-writer + tamper-EVIDENT, not tamper-proof. The
+// pack proves internal consistency of the runs it contains; it does not prove
+// completeness against a store owner who can rewrite history. Curated and live
+// runs are both included and labeled by source.
+router.get("/legal-verify/audit-pack", requireClerkAdmin, async (req, res) => {
+  const limit = Number.parseInt(String(req.query.limit ?? "100"), 10) || 100;
+  try {
+    const rows = await listRunsWithBundles(limit);
+    const runs = rows.map((r) => ({
+      runId: r.runId,
+      source: r.source,
+      question: r.question,
+      jurisdiction: r.jurisdiction,
+      verdict: r.verdict,
+      createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : null,
+      bundle: r.bundle,
+    }));
+    res.json({
+      format: "verified-legal-ai/compliance-audit-pack",
+      formatVersion: "1",
+      exportedAt: new Date().toISOString(),
+      engineVersion: ENGINE_VERSION,
+      runCount: runs.length,
+      // Full commitment scheme so the offline verifier never hardcodes anything.
+      scheme: {
+        leafPrefix: LEAF_PREFIX,
+        nodePrefix: NODE_PREFIX,
+        chainPrefix: CHAIN_PREFIX,
+        genesis: "GENESIS",
+      },
+      howToVerify:
+        "Open verify-bundle.html in any browser (offline) and load this file, " +
+        "or run: node scripts/verify-bundle.mjs <this-file>. Both recompute all " +
+        "leaf/node/chain hashes locally, verify every run's bundle, and chain-walk " +
+        "the run sequence for contiguity — with no server calls.",
+      runs,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: "Failed to build audit pack.", detail: err?.message ?? String(err) });
   }
 });
 

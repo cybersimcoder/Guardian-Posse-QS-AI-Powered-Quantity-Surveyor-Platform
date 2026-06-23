@@ -7,6 +7,7 @@
     "noImplicitReturns": false
   },
   "include": ["src"],
+  "exclude": ["src/services/legalVerifyOfflineVerifier.drift.test.ts"],
   "references": [
     {
       "path": "../../lib/db"

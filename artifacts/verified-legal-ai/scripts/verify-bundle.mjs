@@ -1,0 +1,229 @@
+#!/usr/bin/env node
+// ─── Offline Verifiable Compliance Bundle verifier (CLI) ──────────────────────
+//
+// Re-verifies a downloaded compliance bundle entirely offline: recomputes every
+// leaf, node and chain hash and confirms inclusion against the published Merkle
+// root. ZERO dependencies (Node's built-in crypto only), NO network calls.
+//
+//   node scripts/verify-bundle.mjs <bundle.json>
+//
+// Exit code 0 = verified, 1 = verification failed, 2 = usage/parse error.
+// The commitment scheme (leaf/node/chain prefixes + genesis sentinel) is read
+// from the bundle file itself, so this verifier can never drift from how the
+// bundle was built.
+//
+// It accepts EITHER a single compliance bundle OR a multi-run "audit pack"
+// (format "verified-legal-ai/compliance-audit-pack"): an ordered list of every
+// run's bundle. For a pack it verifies each run's bundle AND chain-walks the
+// sequence — confirming run[i].prevRoot === run[i-1].root so no run was inserted,
+// deleted, or reordered within the exported window.
+
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { pathToFileURL } from "node:url";
+
+const sha256hex = (s) => createHash("sha256").update(s, "utf8").digest("hex");
+const leafHashOf = (p, label, value) => sha256hex(`${p}${label}\u0000${value}`);
+const nodeHashOf = (p, l, r) => sha256hex(`${p}${l}${r}`);
+const chainHeadOf = (p, genesis, prevRoot, root) => sha256hex(`${p}${prevRoot ?? genesis}\u0000${root}`);
+
+function merkleRootOf(nodePrefix, leafHashes) {
+  if (leafHashes.length === 0) return sha256hex(`${nodePrefix}EMPTY`);
+  let cur = leafHashes;
+  while (cur.length > 1) {
+    const next = [];
+    for (let i = 0; i < cur.length; i += 2) {
+      if (i + 1 < cur.length) next.push(nodeHashOf(nodePrefix, cur[i], cur[i + 1]));
+      else next.push(cur[i]);
+    }
+    cur = next;
+  }
+  return cur[0];
+}
+
+function verifyDisclosure(bundle, d) {
+  const recomputed = leafHashOf(bundle.leafPrefix, d.label, d.value);
+  if (recomputed !== d.leafHash) return false;
+  let acc = recomputed;
+  for (const step of d.proof) {
+    acc = step.position === "left"
+      ? nodeHashOf(bundle.nodePrefix, step.hash, acc)
+      : nodeHashOf(bundle.nodePrefix, acc, step.hash);
+  }
+  return acc === bundle.root;
+}
+
+function verify(payload) {
+  const bundle = payload.bundle ?? payload;
+  const scheme = payload.scheme ?? {};
+  if (!bundle || !bundle.root || !Array.isArray(bundle.leaves)) {
+    throw new Error("Not a recognizable compliance bundle (missing root/leaves).");
+  }
+  const chainPrefix = scheme.chainPrefix ?? "VCB-CHAIN-v1\u0000";
+  const genesis = scheme.genesis ?? "GENESIS";
+  const checks = [];
+
+  const recomputed = bundle.leaves.map((l) => leafHashOf(bundle.leafPrefix, l.label, l.value));
+  const leafBad = bundle.leaves.filter((l, i) => recomputed[i] !== l.leafHash);
+  checks.push({
+    label: "Leaf hashes recompute",
+    ok: leafBad.length === 0,
+    detail: leafBad.length === 0
+      ? `all ${bundle.leaves.length} leaf hashes match (label, value)`
+      : `mismatch on: ${leafBad.map((l) => l.label).join(", ")}`,
+  });
+
+  const rebuilt = merkleRootOf(bundle.nodePrefix, bundle.leaves.map((l) => l.leafHash));
+  checks.push({
+    label: "Merkle root rebuilds",
+    ok: rebuilt === bundle.root,
+    detail: rebuilt === bundle.root ? "rebuilt root equals published root" : `rebuilt ${rebuilt.slice(0, 16)}… ≠ published ${bundle.root.slice(0, 16)}…`,
+  });
+
+  const proofs = bundle.disclosure ?? [];
+  const proofBad = proofs.filter((d) => !verifyDisclosure(bundle, d));
+  checks.push({
+    label: "Disclosure proofs fold to root",
+    ok: proofBad.length === 0,
+    detail: proofs.length === 0
+      ? "no selective-disclosure proofs"
+      : proofBad.length === 0
+        ? `all ${proofs.length} disclosed leaves fold to the root`
+        : `failed: ${proofBad.map((d) => d.label).join(", ")}`,
+  });
+
+  const rederived = chainHeadOf(chainPrefix, genesis, bundle.prevRoot ?? null, bundle.root);
+  checks.push({
+    label: "Chained head re-derives",
+    ok: rederived === bundle.chainedHead,
+    detail: rederived === bundle.chainedHead
+      ? (bundle.prevRoot ? "binds this root to the previous run's root" : "binds this genesis root")
+      : "does not re-derive from prevRoot + root",
+  });
+
+  return { ok: checks.every((c) => c.ok), checks, bundle };
+}
+
+// A payload is a multi-run audit pack when it carries an array of runs (each with
+// its own bundle), as opposed to a single bundle.
+function isAuditPack(payload) {
+  return !!payload && Array.isArray(payload.runs);
+}
+
+/**
+ * Verify a multi-run audit pack: every run's bundle re-verifies on its own, AND
+ * the run sequence chain-walks contiguously (run[i].prevRoot === run[i-1].root,
+ * and the genesis run has a null prevRoot). Contiguity failures are surfaced
+ * per-step rather than hidden, so a fork or gap is visible.
+ */
+function verifyAuditPack(payload) {
+  const scheme = payload.scheme ?? {};
+  const runs = payload.runs ?? [];
+  const runReports = runs.map((r) => {
+    const bundle = r.bundle ?? r;
+    let report;
+    try {
+      report = verify({ bundle, scheme });
+    } catch (e) {
+      report = { ok: false, checks: [{ label: "Bundle parses", ok: false, detail: e instanceof Error ? e.message : String(e) }], bundle: bundle ?? {} };
+    }
+    return { runId: r.runId ?? null, source: r.source ?? null, ...report };
+  });
+
+  // Chain-walk: each run links to the immediately preceding run's root.
+  const linkChecks = [];
+  for (let i = 0; i < runs.length; i++) {
+    const cur = runReports[i].bundle ?? {};
+    if (i === 0) {
+      const ok = (cur.prevRoot ?? null) === null;
+      linkChecks.push({
+        index: i,
+        ok,
+        detail: ok ? "genesis run has no previous root" : "first run is not a genesis run (prevRoot is set)",
+      });
+    } else {
+      const prev = runReports[i - 1].bundle ?? {};
+      const ok = (cur.prevRoot ?? null) === prev.root;
+      linkChecks.push({
+        index: i,
+        ok,
+        detail: ok ? "prevRoot matches the previous run's root" : "prevRoot does not match the previous run's root — sequence is not contiguous",
+      });
+    }
+  }
+
+  const allBundlesOk = runReports.every((r) => r.ok);
+  const contiguous = linkChecks.every((c) => c.ok);
+  return { ok: allBundlesOk && contiguous, runReports, linkChecks, contiguous, allBundlesOk };
+}
+
+function printSingle(report) {
+  const { ok, checks, bundle } = report;
+  console.log(`\nVerified Legal AI — offline compliance bundle check`);
+  console.log(`root         ${bundle.root}`);
+  console.log(`prevRoot     ${bundle.prevRoot ?? "— (genesis run)"}`);
+  console.log(`chainedHead  ${bundle.chainedHead}`);
+  console.log(`leaves       ${bundle.leaves.length}\n`);
+  for (const c of checks) {
+    console.log(`  ${c.ok ? "✓" : "✗"} ${c.label} — ${c.detail}`);
+  }
+  console.log("");
+  console.log(ok ? "✓ Bundle verified offline (no server calls)." : "✗ Verification FAILED.");
+  return ok;
+}
+
+function printPack(report) {
+  const { ok, runReports, linkChecks, contiguous } = report;
+  console.log(`\nVerified Legal AI — offline AUDIT PACK check`);
+  console.log(`runs         ${runReports.length}\n`);
+  runReports.forEach((r, i) => {
+    const tag = r.runId ? r.runId.slice(0, 8) : `run ${i}`;
+    console.log(`  ${r.ok ? "✓" : "✗"} [${tag}] ${r.source ?? ""} root ${String(r.bundle?.root ?? "").slice(0, 16)}…`);
+    for (const c of r.checks) {
+      if (!c.ok) console.log(`        ✗ ${c.label} — ${c.detail}`);
+    }
+  });
+  console.log("");
+  console.log(`  Chain walk (${contiguous ? "contiguous" : "NOT contiguous"}):`);
+  for (const c of linkChecks) {
+    console.log(`    ${c.ok ? "✓" : "✗"} run ${c.index} — ${c.detail}`);
+  }
+  console.log("");
+  console.log(
+    ok
+      ? "✓ Audit pack verified offline: every run's bundle verified and the sequence is contiguous (no server calls)."
+      : "✗ Audit pack verification FAILED.",
+  );
+  return ok;
+}
+
+function main() {
+  const path = process.argv[2];
+  if (!path) {
+    console.error("Usage: node scripts/verify-bundle.mjs <bundle-or-audit-pack.json>");
+    process.exit(2);
+  }
+  let payload;
+  try {
+    payload = JSON.parse(readFileSync(path, "utf8"));
+  } catch (e) {
+    console.error(`Could not read/parse ${path}: ${e instanceof Error ? e.message : e}`);
+    process.exit(2);
+  }
+  let ok;
+  try {
+    ok = isAuditPack(payload) ? printPack(verifyAuditPack(payload)) : printSingle(verify(payload));
+  } catch (e) {
+    console.error(e instanceof Error ? e.message : String(e));
+    process.exit(2);
+  }
+  process.exit(ok ? 0 : 1);
+}
+
+// Exported for the cross-artifact drift test (keeps this verifier in lock-step
+// with the server's bundle builder). Only run the CLI when invoked directly.
+export { verify, verifyAuditPack, isAuditPack, sha256hex, leafHashOf, nodeHashOf, chainHeadOf, merkleRootOf };
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  main();
+}

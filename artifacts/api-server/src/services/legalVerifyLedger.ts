@@ -124,6 +124,12 @@ export async function recordRun(input: RecordRunInput): Promise<string | null> {
         bundleRoot,
         bundlePrevRoot,
         bundleChainedHead,
+        // Stored as JSON text (not jsonb): the bundle's domain-separation prefixes
+        // embed a NUL byte ("VCB-LEAF-v1\u0000") that Postgres jsonb rejects; the
+        // escaped form survives losslessly through text and is JSON.parse'd on read.
+        // m.bundle was just mutated with the authoritative prevRoot/chainedHead,
+        // so the serialized JSON matches the bundle*Root columns above.
+        bundle: m.bundle ? JSON.stringify(m.bundle) : null,
         latencyMs: m.latencyMs,
         createdBy: input.createdBy ?? null,
       });
@@ -172,6 +178,48 @@ export async function getLatestBundleRoot(): Promise<string | null> {
     console.warn("[legal-verify] bundle-root read failed (non-fatal):", err?.message ?? err);
     return null;
   }
+}
+
+/**
+ * Fetch runs that carry a full persisted bundle, in CHRONOLOGICAL (oldest-first)
+ * order — the order the cross-run transparency chain was written. This is the
+ * source for the multi-run "audit pack": each row's bundle re-verifies offline
+ * leaf-by-leaf, and consecutive roots are walked for contiguity. Returns at most
+ * `limit` of the MOST RECENT runs, but ordered ascending so the chain reads
+ * genesis→head. Rows written before full-bundle persistence (bundle is null) are
+ * excluded — an audit pack only contains independently re-verifiable runs.
+ */
+export async function listRunsWithBundles(limit = 100) {
+  const lim = Math.max(1, Math.min(limit, 500));
+  // Take the newest `lim` rows that have a bundle, then reverse to ascending so
+  // the exported pack reads in chain order (genesis first).
+  const rows = await db
+    .select({
+      runId: legalVerifyRunsTable.runId,
+      source: legalVerifyRunsTable.source,
+      question: legalVerifyRunsTable.question,
+      jurisdiction: legalVerifyRunsTable.jurisdiction,
+      verdict: legalVerifyRunsTable.verdict,
+      createdAt: legalVerifyRunsTable.createdAt,
+      bundle: legalVerifyRunsTable.bundle,
+    })
+    .from(legalVerifyRunsTable)
+    .where(isNotNull(legalVerifyRunsTable.bundle))
+    .orderBy(desc(legalVerifyRunsTable.createdAt))
+    .limit(lim);
+  // bundle is stored as JSON text (see recordRun) — parse back to the object the
+  // audit pack re-emits. A row whose stored bundle is unparseable is dropped
+  // rather than poisoning the whole pack.
+  return rows
+    .reverse()
+    .map((r) => {
+      try {
+        return { ...r, bundle: r.bundle ? JSON.parse(r.bundle) : null };
+      } catch {
+        return { ...r, bundle: null };
+      }
+    })
+    .filter((r) => r.bundle !== null);
 }
 
 /** Batch-fetch full run rows by their opaque run ids (order not guaranteed). */
