@@ -23,6 +23,13 @@ import {
   VERIFY_BUNDLE_HTML_SHA256,
   VERIFY_BUNDLE_MJS_SHA256,
 } from "./legalVerifyVerifierAssets.generated.js";
+import {
+  VERIFIER_HASHES_PUBLIC_KEY_PEM,
+  VERIFIER_HASHES_KEY_ID,
+  VERIFIER_HASHES_SIGNATURE_B64,
+} from "./legalVerifyVerifierSignature.generated.js";
+import { verifyVerifierHashesSignature } from "./legalVerifyVerifierSigning.js";
+import { createPublicKey } from "node:crypto";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ARTIFACT = resolve(here, "../../../verified-legal-ai");
@@ -46,5 +53,43 @@ describe("embedded offline-verifier assets stay byte-identical to their source",
   it("published sha256 sidecars match the embedded contents", () => {
     expect(VERIFY_BUNDLE_HTML_SHA256).toBe(sha256(VERIFY_BUNDLE_HTML));
     expect(VERIFY_BUNDLE_MJS_SHA256).toBe(sha256(VERIFY_BUNDLE_MJS));
+  });
+});
+
+const RESIGN =
+  "Run `pnpm --filter @workspace/api-server run gen:verifier-signature` to re-sign " +
+  "the verifier hashes (needs VERIFIER_HASHES_SIGNING_KEY in the dev environment).";
+
+describe("the committed detached signature still covers the current verifier hashes", () => {
+  const entries = [
+    { file: "verify-bundle.html", sha256: VERIFY_BUNDLE_HTML_SHA256 },
+    { file: "verify-bundle.mjs", sha256: VERIFY_BUNDLE_MJS_SHA256 },
+  ];
+
+  it("the ed25519 signature verifies against the published public key", () => {
+    expect(
+      verifyVerifierHashesSignature(entries, VERIFIER_HASHES_SIGNATURE_B64, VERIFIER_HASHES_PUBLIC_KEY_PEM),
+      RESIGN,
+    ).toBe(true);
+  });
+
+  it("the published key id is the sha256 of the public key's SPKI DER", () => {
+    const der = createPublicKey(VERIFIER_HASHES_PUBLIC_KEY_PEM).export({ type: "spki", format: "der" });
+    expect(VERIFIER_HASHES_KEY_ID).toBe(createHash("sha256").update(der).digest("hex"));
+  });
+
+  it("the committed static public key .pem matches the embedded constant", () => {
+    const PUB_PEM = resolve(ARTIFACT, "public/verifier-signing-key.pub.pem");
+    expect(readFileSync(PUB_PEM, "utf8")).toBe(VERIFIER_HASHES_PUBLIC_KEY_PEM);
+  });
+
+  it("a tampered hash list does NOT verify under the same signature", () => {
+    const tampered = [
+      { file: "verify-bundle.html", sha256: "0".repeat(64) },
+      { file: "verify-bundle.mjs", sha256: VERIFY_BUNDLE_MJS_SHA256 },
+    ];
+    expect(
+      verifyVerifierHashesSignature(tampered, VERIFIER_HASHES_SIGNATURE_B64, VERIFIER_HASHES_PUBLIC_KEY_PEM),
+    ).toBe(false);
   });
 });

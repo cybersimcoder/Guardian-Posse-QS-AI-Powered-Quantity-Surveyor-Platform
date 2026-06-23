@@ -145,3 +145,10 @@ packages = ["cairo", "ffmpeg-full", "freetype", "ghostscript", "glibcLocales", "
 [userenv.shared]
 WORLDSOCIAL_APP_ID = "6989e2832a115b6e8df33851"
 WORLDSOCIAL_BASE_URL = "https://worldsocialnet.com/api"
+
+[userenv.development]
+VERIFIER_HASHES_SIGNING_KEY = """
+-----BEGIN PRIVATE KEY-----
+MC4CAQAwBQYDK2VwBCIEIJzR1hS88yqP76LMbCkbCfC0Z/nJKEEHDiJsJTy9gbtw
+-----END PRIVATE KEY-----
+"""

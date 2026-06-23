@@ -47,6 +47,16 @@ import {
   VERIFY_BUNDLE_MJS_SHA256,
 } from "../services/legalVerifyVerifierAssets.generated.js";
 import {
+  VERIFIER_SIGNATURE_ALGORITHM,
+  VERIFIER_HASHES_PUBLIC_KEY_PEM,
+  VERIFIER_HASHES_KEY_ID,
+  VERIFIER_HASHES_SIGNATURE_B64,
+} from "../services/legalVerifyVerifierSignature.generated.js";
+import {
+  buildVerifierHashesSigningMessage,
+  VERIFIER_SIGNING_MESSAGE_SPEC,
+} from "../services/legalVerifyVerifierSigning.js";
+import {
   finalize,
   thresholdContractText,
   gateMathSummary,
@@ -468,6 +478,18 @@ router.get("/legal-verify/contract", (_req, res) => {
 // hashes are read from the same embedded constants the .zip ships, so this
 // endpoint can never drift from the bytes actually bundled.
 router.get("/legal-verify/verifier-hashes", (_req, res) => {
+  const verifiers = [
+    {
+      file: "verify-bundle.html",
+      sha256: VERIFY_BUNDLE_HTML_SHA256,
+      bytes: Buffer.byteLength(VERIFY_BUNDLE_HTML, "utf8"),
+    },
+    {
+      file: "verify-bundle.mjs",
+      sha256: VERIFY_BUNDLE_MJS_SHA256,
+      bytes: Buffer.byteLength(VERIFY_BUNDLE_MJS, "utf8"),
+    },
+  ];
   res.json({
     format: "verified-legal-ai/offline-verifier-hashes",
     formatVersion: "1",
@@ -477,18 +499,26 @@ router.get("/legal-verify/verifier-hashes", (_req, res) => {
       "compliance audit-pack .zip. Cross-check the bundled files against these to " +
       "confirm the verifier you received was not doctored to always report PASS. " +
       "This endpoint is served live, independent of any downloaded archive.",
-    verifiers: [
-      {
-        file: "verify-bundle.html",
-        sha256: VERIFY_BUNDLE_HTML_SHA256,
-        bytes: Buffer.byteLength(VERIFY_BUNDLE_HTML, "utf8"),
-      },
-      {
-        file: "verify-bundle.mjs",
-        sha256: VERIFY_BUNDLE_MJS_SHA256,
-        bytes: Buffer.byteLength(VERIFY_BUNDLE_MJS, "utf8"),
-      },
-    ],
+    verifiers,
+    // Detached ed25519 signature over the canonical hash list. Forging the list
+    // now also requires the private signing key, whose PUBLIC half is published
+    // in version control and below. An auditor who trusts the version-controlled
+    // public key can confirm authenticity even if THIS surface is compromised —
+    // the live server cannot re-sign because the private key is held only in the
+    // dev/build environment, never in production runtime.
+    signature: {
+      algorithm: VERIFIER_SIGNATURE_ALGORITHM,
+      keyId: VERIFIER_HASHES_KEY_ID,
+      publicKeyPem: VERIFIER_HASHES_PUBLIC_KEY_PEM,
+      // A fixed, version-controlled location for the public key, independent of
+      // this response, so an auditor can pin the key out-of-band.
+      publicKeyUrl: "/verified-legal-ai/verifier-signing-key.pub.pem",
+      signature: VERIFIER_HASHES_SIGNATURE_B64,
+      // The EXACT message that was signed — reproduce it from `verifiers` to
+      // verify the signature yourself (spec below).
+      signedMessage: buildVerifierHashesSigningMessage(verifiers),
+      signedMessageSpec: VERIFIER_SIGNING_MESSAGE_SPEC,
+    },
   });
 });
 

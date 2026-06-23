@@ -3,6 +3,7 @@ import { fileURLToPath } from "url";
 import { build as esbuild } from "esbuild";
 import { rm, readFile } from "fs/promises";
 import { generateVerifierAssets } from "./scripts/gen-verifier-assets.js";
+import { generateVerifierSignature } from "./scripts/gen-verifier-signature.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -54,6 +55,21 @@ async function buildAll() {
   );
   console.log(
     `  verify-bundle.mjs   ${assets.mjs.bytes} bytes  sha256 ${assets.mjs.sha256.slice(0, 16)}…`,
+  );
+
+  // Prestep: re-sign the canonical verifier hash list so the committed detached
+  // signature always covers the bytes just embedded above. Signing needs the
+  // private key (env VERIFIER_HASHES_SIGNING_KEY), which lives only in the
+  // dev/build environment — in production the key is absent, so this is a no-op
+  // and the committed signature is served as-is. Never throws on a missing key.
+  const sig = generateVerifierSignature([
+    { file: "verify-bundle.html", sha256: assets.html.sha256 },
+    { file: "verify-bundle.mjs", sha256: assets.mjs.sha256 },
+  ]);
+  console.log(
+    sig.signed
+      ? `  verifier-hashes signature refreshed (key id ${sig.keyId?.slice(0, 16)}…)`
+      : `  verifier-hashes signature left as-is (${sig.reason})`,
   );
 
   console.log("building server...");

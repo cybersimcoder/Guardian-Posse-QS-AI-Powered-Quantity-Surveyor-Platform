@@ -42,6 +42,12 @@ import {
   VERIFY_BUNDLE_HTML_SHA256,
   VERIFY_BUNDLE_MJS_SHA256,
 } from "./legalVerifyVerifierAssets.generated.js";
+import {
+  VERIFIER_HASHES_KEY_ID,
+  VERIFIER_HASHES_SIGNATURE_B64,
+  VERIFIER_HASHES_PUBLIC_KEY_PEM,
+} from "./legalVerifyVerifierSignature.generated.js";
+import { buildVerifierHashesSigningMessage } from "./legalVerifyVerifierSigning.js";
 
 export const BUNDLE_VERSION = "vcb-1";
 
@@ -329,6 +335,28 @@ export function auditPackReadme(opts: { verifierHashesUrl?: string } = {}): stri
     "    certutil -hashfile verify-bundle.mjs SHA256           (Windows)\n" +
     "  All three must agree: published URL == this README == your own recompute.\n" +
     "  If any differ, do NOT trust a PASS from the bundled verifier.\n\n" +
+    "OPTIONAL — VERIFY THE SIGNATURE (stronger than the hashes alone):\n" +
+    "  The published hash list above is also covered by a detached ed25519\n" +
+    "  signature, so an attacker who controls the live surface cannot quietly\n" +
+    "  swap a doctored verifier AND matching hashes without ALSO forging the\n" +
+    "  signature. The signing public key is published in version control and at:\n" +
+    "    repo:   artifacts/verified-legal-ai/public/verifier-signing-key.pub.pem\n" +
+    "    served: /verified-legal-ai/verifier-signing-key.pub.pem\n" +
+    `    key id (sha256 of SPKI DER): ${VERIFIER_HASHES_KEY_ID}\n` +
+    "  The verifier-hashes URL above returns `signature.signature` (base64),\n" +
+    "  `signature.signedMessage` (the exact signed bytes) and `signature.publicKeyPem`.\n" +
+    "  Verify offline with Node (built-in crypto only), trusting the\n" +
+    "  version-controlled public key rather than the one in the response:\n" +
+    "    node -e \"const c=require('crypto'),fs=require('fs');\" \\\n" +
+    "      -e \"const r=JSON.parse(fs.readFileSync('resp.json'));\" \\\n" +
+    "      -e \"const k=c.createPublicKey(fs.readFileSync('verifier-signing-key.pub.pem'));\" \\\n" +
+    "      -e \"const ok=c.verify(null,Buffer.from(r.signature.signedMessage),k,Buffer.from(r.signature.signature,'base64'));\" \\\n" +
+    "      -e \"process.exit(ok?0:1)\"\n" +
+    `    Expected signature (base64): ${VERIFIER_HASHES_SIGNATURE_B64}\n` +
+    "  HONESTY: the signature is generated at codegen/build time; the private key\n" +
+    "  lives only in the development/build environment, never in production runtime,\n" +
+    "  so a compromised production server cannot re-sign. The guarantee rests on\n" +
+    "  you trusting the version-controlled public key above.\n\n" +
     "Verify in a browser:\n" +
     "  1. Open verify-bundle.html (double-click; it runs locally, no server).\n" +
     `  2. Load ${AUDIT_PACK_JSON_FILENAME} when prompted.\n\n` +

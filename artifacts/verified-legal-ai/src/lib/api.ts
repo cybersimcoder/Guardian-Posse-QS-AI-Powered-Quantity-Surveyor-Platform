@@ -621,12 +621,24 @@ export interface VerifierHash {
   bytes: number;
 }
 
+export interface VerifierHashesSignature {
+  algorithm: string;
+  keyId: string;
+  publicKeyPem: string;
+  publicKeyUrl: string;
+  signature: string;
+  signedMessage: string;
+  signedMessageSpec: string;
+}
+
 export interface VerifierHashes {
   format: string;
   formatVersion: string;
   algorithm: string;
   note: string;
   verifiers: VerifierHash[];
+  /** Detached ed25519 signature over the canonical hash list (added later — optional for back-compat). */
+  signature?: VerifierHashesSignature;
 }
 
 // The absolute, shareable URL of the canonical verifier-hashes surface — the

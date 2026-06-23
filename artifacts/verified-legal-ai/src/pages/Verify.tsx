@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ShieldCheck, Hash, Terminal, AlertTriangle, CheckCircle2, Copy, Loader2 } from "lucide-react";
+import { ShieldCheck, Hash, Terminal, AlertTriangle, CheckCircle2, Copy, Loader2, KeyRound } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { fetchVerifierHashes, VERIFIER_HASHES_URL, type VerifierHashes } from "@/lib/api";
@@ -152,6 +152,71 @@ export default function Verify() {
               </div>
             )}
           </section>
+
+          {/* Detached signature */}
+          {data?.signature && (
+            <section className="rounded-xl border border-border bg-card p-5 md:p-6 mb-8" data-testid="section-signature">
+              <div className="flex items-center gap-2 mb-3">
+                <KeyRound className="w-4 h-4 text-primary" />
+                <h2 className="font-serif text-lg font-medium">Signed, not just served</h2>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                Hashes only help if you trust the surface serving them. The list above is also
+                covered by a detached <strong className="text-foreground">{data.signature.algorithm}</strong>{" "}
+                signature, so swapping in a doctored verifier <em>and</em> matching hashes also
+                requires forging the signature. The signing key&apos;s public half is published in
+                version control — verify against that, not the value in the live response.
+              </p>
+
+              <div className="space-y-3">
+                <div className="rounded-lg border border-border bg-background p-4">
+                  <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-1">Key ID (sha256 of SPKI DER)</div>
+                  <div className="flex items-center gap-3">
+                    <code className="text-xs break-all text-muted-foreground flex-1" data-testid="text-key-id">{data.signature.keyId}</code>
+                    <CopyButton value={data.signature.keyId} label="key-id" />
+                  </div>
+                </div>
+                <div className="rounded-lg border border-border bg-background p-4">
+                  <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-1">Signature (base64)</div>
+                  <div className="flex items-center gap-3">
+                    <code className="text-xs break-all text-muted-foreground flex-1" data-testid="text-signature">{data.signature.signature}</code>
+                    <CopyButton value={data.signature.signature} label="signature" />
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Public key (fixed, version-controlled):{" "}
+                  <a
+                    href={data.signature.publicKeyUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-foreground underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-foreground break-all"
+                    data-testid="link-public-key"
+                  >
+                    {data.signature.publicKeyUrl}
+                  </a>
+                </p>
+              </div>
+
+              <div className="mt-4">
+                <p className="text-sm text-foreground font-medium mb-2">Verify offline (Node — built-in crypto only):</p>
+                <pre className="rounded-lg border border-border bg-background p-3 overflow-x-auto text-xs text-foreground">
+{`# 1. Save the live response and the published public key locally
+curl -s ${VERIFIER_HASHES_URL} > resp.json
+curl -s <origin>${data.signature.publicKeyUrl} > verifier-signing-key.pub.pem
+
+# 2. Verify the detached signature (exit 0 = valid)
+node -e "const c=require('crypto'),fs=require('fs');\\
+const r=JSON.parse(fs.readFileSync('resp.json'));\\
+const k=c.createPublicKey(fs.readFileSync('verifier-signing-key.pub.pem'));\\
+process.exit(c.verify(null,Buffer.from(r.signature.signedMessage),k,\\
+  Buffer.from(r.signature.signature,'base64'))?0:1)"`}
+                </pre>
+                <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
+                  {data.signature.signedMessageSpec}
+                </p>
+              </div>
+            </section>
+          )}
 
           {/* How to cross-check */}
           <section className="rounded-xl border border-border bg-card p-5 md:p-6 mb-8">
