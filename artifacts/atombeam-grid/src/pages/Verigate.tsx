@@ -238,7 +238,7 @@ export default function Verigate() {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2, duration: 0.4 }}
             >
-              DARPA DSO · Leap C Prototype
+              Prototype · proposed for DARPA DSO Leap C
             </motion.div>
             <motion.h1
               className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]"
@@ -621,7 +621,7 @@ export default function Verigate() {
         {/* ── §6 Trust score method (VTS) ─────────────────────────── */}
         <Article
           n="6"
-          kicker="Method — DARPA-prototyped algorithm"
+          kicker="Method — proposed for DARPA DSO Leap C"
           title="VeriGate Trust Score (VTS) — how the confidence number is computed"
           accent="border-violet-500/60"
           seal={<Seal tone="built">Built</Seal>}
@@ -872,7 +872,7 @@ export default function Verigate() {
               counter accumulate receipts in the core ledger.
             </p>
             <p>
-              <strong>Nothing here is faked post-hoc.</strong> Each frame is
+              <strong>Nothing here is pre-recorded or scripted.</strong> Each frame is
               built, stamped, and verified by the same{" "}
               <code>verifyPayload()</code> call §7 uses — the pipeline just runs
               it continuously with attack injection on a schedule.
@@ -921,7 +921,7 @@ export default function Verigate() {
           </div>
           <p className="text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground max-w-3xl">
             This specification reflects the <strong>current implementation</strong>{" "}
-            of VeriGate, prototyped under DARPA DSO Leap C framing. Its methods
+            of VeriGate, prototyped under a proposed DARPA DSO Leap C framing. Its methods
             are <strong>deterministic and reproducible</strong>, and its
             algorithmic properties (bounded, monotone, intrinsic severity gating)
             are <strong>proven</strong>. All quantitative figures derive from{" "}

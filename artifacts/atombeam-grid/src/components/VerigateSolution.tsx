@@ -29,7 +29,7 @@ const TIERS = [
     icon: FileCheck,
     label: '03 · Accountable record',
     title: 'Every verdict leaves an audit trail',
-    body: 'Each receipt is relayed to the durable ledger on the core and into the Guardian Posse\u2122 relay — best-effort, never blocking the edge. The data plane becomes reviewable instead of a black box, with continuous compliance evidence generated from what actually happened on the wire.',
+    body: 'Each receipt is persisted to the durable ledger on the core and wired to the Guardian Posse\u2122 relay — best-effort, never blocking the edge. The relay stays dormant until a live session is configured. The data plane becomes reviewable instead of a black box, turning every verdict into continuous, regenerable compliance evidence.',
   },
 ];
 
