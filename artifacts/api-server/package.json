@@ -9,6 +9,7 @@
     "enclave:monitor": "ENCLAVE_OFFLINE=1 tsx ./src/enclave/monitor.ts",
     "enclave:sbom": "tsx ./src/enclave/sbom.ts",
     "enclave:anchor": "tsx ./src/enclave/anchor-cli.ts",
+    "gen:verifier-assets": "tsx ./scripts/gen-verifier-assets.ts",
     "build": "tsx ./build.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",

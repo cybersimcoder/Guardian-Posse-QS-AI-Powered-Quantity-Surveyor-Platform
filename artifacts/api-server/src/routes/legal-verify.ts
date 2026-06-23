@@ -39,7 +39,7 @@ import {
   getLatestReplaysByOriginal,
   getLatestBundleRoot,
 } from "../services/legalVerifyLedger.js";
-import { buildAuditPack } from "../services/legalVerifyBundle.js";
+import { buildAuditPack, buildAuditPackArchive } from "../services/legalVerifyBundle.js";
 import {
   finalize,
   thresholdContractText,
@@ -532,13 +532,16 @@ router.get("/legal-verify/runs/:runId", requireClerkAdmin, async (req, res) => {
   }
 });
 
-// Multi-run AUDIT PACK export. Returns a single self-describing JSON document
-// containing every persisted run's full Verifiable Compliance Bundle, in
-// chain order (genesis→head). An auditor re-verifies it entirely offline with
-// the SAME standalone verifier used for a single bundle (verify-bundle.html or
-// scripts/verify-bundle.mjs): every run's leaves recompute and fold to its root,
-// and the consecutive roots are CHAIN-WALKED for contiguity — confirming no run
-// was inserted, deleted, or reordered within the exported window.
+// Multi-run AUDIT PACK export. Returns a downloadable .zip archive that bundles
+// a single self-describing JSON document (every persisted run's full Verifiable
+// Compliance Bundle, in chain order genesis→head) TOGETHER WITH the two
+// zero-dependency offline verifiers (verify-bundle.html + verify-bundle.mjs) and
+// a README. This makes the "verify entirely offline" promise real for an outside
+// regulator: they need zero repo access and zero network calls. An auditor opens
+// verify-bundle.html (or runs verify-bundle.mjs) on the included JSON — every
+// run's leaves recompute and fold to its root, and consecutive roots are
+// CHAIN-WALKED for contiguity, confirming no run was inserted, deleted, or
+// reordered within the exported window.
 //
 // HONESTY: the chain is single-writer + tamper-EVIDENT, not tamper-proof. The
 // pack proves internal consistency of the runs it contains; it does not prove
@@ -548,7 +551,20 @@ router.get("/legal-verify/audit-pack", requireClerkAdmin, async (req, res) => {
   const limit = Number.parseInt(String(req.query.limit ?? "100"), 10) || 100;
   try {
     const rows = await listRunsWithBundles(limit);
-    res.json(buildAuditPack(rows, { engineVersion: ENGINE_VERSION }));
+    const pack = buildAuditPack(rows, { engineVersion: ENGINE_VERSION });
+    const archive = buildAuditPackArchive(pack);
+    const stamp = pack.exportedAt.replace(/[:.]/g, "-");
+    res.setHeader("Content-Type", "application/zip");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="compliance-audit-pack-${stamp}.zip"`,
+    );
+    // Expose the run count so the browser can confirm "N runs" without parsing
+    // the zip (the body is now binary, not JSON). Must be CORS-exposed because
+    // the web app fetches this from a sibling origin with credentials.
+    res.setHeader("X-Audit-Pack-Run-Count", String(pack.runCount));
+    res.setHeader("Access-Control-Expose-Headers", "X-Audit-Pack-Run-Count");
+    res.send(archive);
   } catch (err: any) {
     res.status(500).json({ error: "Failed to build audit pack.", detail: err?.message ?? String(err) });
   }

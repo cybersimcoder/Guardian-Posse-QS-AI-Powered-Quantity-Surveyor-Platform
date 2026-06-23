@@ -221,7 +221,7 @@ export default function Replay() {
       const count = await downloadAuditPack(100);
       setPackNotice(
         count > 0
-          ? `Audit pack downloaded — ${count} run${count === 1 ? "" : "s"}. Re-verify it offline with verify-bundle.html or scripts/verify-bundle.mjs.`
+          ? `Audit pack downloaded — ${count} run${count === 1 ? "" : "s"}. The .zip includes verify-bundle.html and verify-bundle.mjs, so you can re-verify it offline with zero repo access.`
           : "No runs carry a persisted bundle yet — run the demo to populate the chain, then export again.",
       );
     } catch (e: any) {
@@ -412,7 +412,7 @@ export default function Replay() {
               disabled={exportingPack}
               className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 disabled:opacity-50 transition-colors"
               data-testid="button-audit-pack"
-              title="Download every run's compliance bundle as one audit pack, then re-verify all of them offline (each bundle verifies + the run sequence chain-walks for contiguity) with verify-bundle.html or scripts/verify-bundle.mjs"
+              title="Download every run's compliance bundle as one audit pack (.zip) — the offline verifiers verify-bundle.html and verify-bundle.mjs are bundled inside, so you can re-verify all of them offline (each bundle verifies + the run sequence chain-walks for contiguity) with zero repo access"
             >
               {exportingPack ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

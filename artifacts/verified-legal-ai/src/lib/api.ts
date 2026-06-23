@@ -540,11 +540,13 @@ export async function replayStaleRuns(): Promise<ReplayStaleResult> {
   return res.json();
 }
 
-// Fetch the multi-run AUDIT PACK (admin) as a raw JSON document and trigger a
-// browser download. The pack contains every persisted run's full bundle in chain
-// order; an auditor re-verifies it offline with verify-bundle.html or
-// scripts/verify-bundle.mjs (each run's bundle verifies + the sequence
-// chain-walks for contiguity). Returns the run count for a UI confirmation.
+// Fetch the multi-run AUDIT PACK (admin) as a .zip archive and trigger a browser
+// download. The archive bundles every persisted run's full compliance bundle (in
+// chain order) TOGETHER WITH the two zero-dependency offline verifiers
+// (verify-bundle.html + verify-bundle.mjs) and a README — so an auditor verifies
+// offline with zero repo access (each bundle verifies + the sequence chain-walks
+// for contiguity). The run count is read from a response header (the body is now
+// binary). Returns the run count for a UI confirmation.
 export async function downloadAuditPack(limit = 100): Promise<number> {
   const res = await fetch(`${API_BASE}legal-verify/audit-pack?limit=${limit}`, {
     credentials: "include",
@@ -552,19 +554,20 @@ export async function downloadAuditPack(limit = 100): Promise<number> {
   if (res.status === 401) throw new Error("Please sign in.");
   if (res.status === 403) throw new Error("Admin access required to export the audit pack.");
   if (!res.ok) throw new Error(await parseError(res, "Failed to build audit pack."));
-  const pack = await res.json();
-  const json = JSON.stringify(pack, null, 2);
-  const blob = new Blob([json], { type: "application/json" });
+  const blob = await res.blob();
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  const stamp = String(pack?.exportedAt ?? new Date().toISOString()).replace(/[:.]/g, "-");
+  const disposition = res.headers.get("Content-Disposition") ?? "";
+  const named = /filename="?([^"]+)"?/.exec(disposition)?.[1];
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   a.href = url;
-  a.download = `compliance-audit-pack-${stamp}.json`;
+  a.download = named ?? `compliance-audit-pack-${stamp}.zip`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  return Array.isArray(pack?.runs) ? pack.runs.length : 0;
+  const count = Number.parseInt(res.headers.get("X-Audit-Pack-Run-Count") ?? "", 10);
+  return Number.isFinite(count) ? count : 0;
 }
 
 export async function replayRun(runId: string): Promise<ReplayResult> {
