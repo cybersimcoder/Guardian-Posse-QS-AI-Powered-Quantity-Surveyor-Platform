@@ -22,7 +22,7 @@ const PILLARS = [
   {
     name: 'Guardian Posse\u2122',
     role: 'The team · relay · ecosystem',
-    body: 'Branded the \u201Cteam of 12 agents,\u201D the relay keeps the portfolio\u2019s cybersecurity audit trails and automated compliance, and serves as the tokenizer and prime ecosystem platform across it.',
+    body: 'Branded the \u201Cteam of 12 agents,\u201D the relay is designed to keep the portfolio\u2019s cybersecurity audit trails and automated compliance, and serves as the tokenizer and prime ecosystem platform across it.',
     icon: ShieldCheck,
     href: 'https://kojie.works',
     hrefLabel: 'kojie.works',
@@ -38,7 +38,7 @@ const RELAY = [
   {
     icon: ClipboardCheck,
     title: 'Automated compliance',
-    body: 'Those records roll up into continuous compliance evidence rather than point-in-time audits — the paperwork is generated from what actually happened on the wire.',
+    body: 'Those records are designed to roll up into continuous compliance evidence rather than point-in-time audits — paperwork generated from recorded events instead of reconstructed after the fact.',
   },
   {
     icon: Boxes,
@@ -161,9 +161,11 @@ export function Ecosystem() {
             </div>
 
             <p className="text-muted-foreground leading-relaxed max-w-3xl mb-8">
-              The relay is how the savings stay trustworthy. It sits across the AtomBeam × Energration data plane and
-              turns raw activity into an accountable record — the same multi-agent verification discipline behind VeriGate,
-              applied to security and compliance instead of just the decode boundary.
+              The relay is how the savings stay trustworthy. It is designed to sit across the AtomBeam × Energration data
+              plane and turn raw activity into an accountable record — the same multi-agent verification discipline behind
+              VeriGate, applied to security and compliance instead of just the decode boundary. Today it is wired but
+              dormant: receipts persist to the durable ledger, and live evidence exchange begins once a Guardian Posse™
+              session is configured.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
