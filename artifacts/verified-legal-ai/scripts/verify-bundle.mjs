@@ -110,6 +110,23 @@ function isAuditPack(payload) {
   return !!payload && Array.isArray(payload.runs);
 }
 
+// A payload is a BARE bundle (`{ root, leaves, leafPrefix, nodePrefix, … }`)
+// dropped in WITHOUT the `{ scheme, bundle }` export wrapper — exactly the shape
+// verify() accepts through its `payload.bundle ?? payload` fallback. It is an
+// object that is neither a multi-run pack (no `runs`) nor a wrapped single-bundle
+// envelope (no `bundle`), yet carries its own root and a non-empty `leaves`
+// array. Recognizing it lets this CLI accept the SAME bare files the in-app panel
+// does, instead of routing them into singleEnvelopeContractError (which requires
+// a top-level `bundle`) and refusing a file that verify() would happily accept.
+// Mirrors the in-app isBareBundle (src/lib/bundleVerify.ts) and the browser's
+// (public/verify-bundle.html).
+function isBareBundle(payload) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
+  if (Array.isArray(payload.runs)) return false;
+  if (payload.bundle && typeof payload.bundle === "object" && !Array.isArray(payload.bundle)) return false;
+  return !!payload.root && Array.isArray(payload.leaves) && payload.leaves.length > 0;
+}
+
 /**
  * Verify a multi-run audit pack: every run's bundle re-verifies on its own, AND
  * the run sequence chain-walks contiguously (run[i].prevRoot === run[i-1].root,
@@ -308,6 +325,12 @@ function main() {
       console.error(packError);
       process.exit(2);
     }
+  } else if (isBareBundle(payload)) {
+    // A bare bundle (no { scheme, bundle } wrapper) is accepted exactly as the
+    // in-app panel accepts it: verify() applies the published chain-scheme
+    // defaults (the bundle's own leaf/node prefixes travel inside it). Short-
+    // circuit BEFORE the single-envelope contract gate (which requires a top-level
+    // `bundle`) rather than refusing a file that verify() would happily accept.
   } else {
     const contractError = singleEnvelopeContractError(payload);
     if (contractError) {
@@ -328,7 +351,7 @@ function main() {
 
 // Exported for the cross-artifact drift test (keeps this verifier in lock-step
 // with the server's bundle builder). Only run the CLI when invoked directly.
-export { verify, verifyAuditPack, isAuditPack, singleEnvelopeContractError, packEnvelopeContractError, sha256hex, leafHashOf, nodeHashOf, chainHeadOf, merkleRootOf };
+export { verify, verifyAuditPack, isAuditPack, isBareBundle, singleEnvelopeContractError, packEnvelopeContractError, sha256hex, leafHashOf, nodeHashOf, chainHeadOf, merkleRootOf };
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   main();

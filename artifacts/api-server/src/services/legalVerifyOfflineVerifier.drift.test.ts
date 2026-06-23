@@ -43,6 +43,7 @@ import {
   verify as nodeVerify,
   verifyAuditPack as nodeVerifyAuditPack,
   isAuditPack as nodeIsAuditPack,
+  isBareBundle as nodeIsBareBundle,
   singleEnvelopeContractError as nodeSingleEnvelopeContractError,
   packEnvelopeContractError as nodePackEnvelopeContractError,
 } from "../../../verified-legal-ai/scripts/verify-bundle.mjs";
@@ -149,21 +150,26 @@ describe("offline verifier drift — single bundle parity", () => {
 // single-bundle drift suite above only ever feeds WRAPPED export envelopes, so a
 // bare bundle is never compared across tools. Here we feed the SAME bare bundle
 // (clean and tampered) to all three and assert an identical accept/reject verdict
-// — and we pin down the one place they DON'T agree by design: the shared
-// single-envelope contract gate (which requires `payload.bundle`) refuses a bare
-// bundle on every tool, which is precisely why the in-app intake needs its own
-// isBareBundle pre-branch ahead of that gate. If anyone relaxes the gate to admit
-// bare bundles, or drops the in-app isBareBundle branch, this suite fails.
+// — AND we assert FILE-INTAKE parity: every tool recognizes a bare bundle with
+// its own `isBareBundle` and short-circuits to verify() ahead of the shared
+// single-envelope contract gate (which requires `payload.bundle` and so still
+// refuses a bare bundle). Previously only the in-app panel had that pre-branch,
+// so a bare file verified in the app but was refused at intake by the downloadable
+// HTML page and the CLI; now all three accept it identically. If anyone drops one
+// tool's isBareBundle branch — reopening that app-vs-standalone divergence — this
+// suite fails.
 describe("offline verifier drift — bare bundle parity (no { scheme, bundle } wrapper)", () => {
   const html = readFileSync(resolve(ARTIFACT, "public/verify-bundle.html"), "utf8");
 
   // Pull the dependency-free SHA-256 block AND the bundle-verification block
-  // (verify + singleEnvelopeContractError) out of the HTML and evaluate them in
-  // isolation — the EXACT bare-bundle fallback + contract gate a regulator's
-  // browser runs, minus the DOM wiring. If any marker moves, this throws and the
-  // test fails loudly rather than silently skipping.
+  // (verify + isBareBundle + singleEnvelopeContractError) out of the HTML and
+  // evaluate them in isolation — the EXACT bare-bundle recognition + verify
+  // fallback + contract gate a regulator's browser runs, minus the DOM wiring. If
+  // any marker moves, this throws and the test fails loudly rather than silently
+  // skipping.
   function extractEmbeddedVerifier(): {
     verify: (payload: unknown) => { ok: boolean; checks: Array<{ ok: boolean }> };
+    isBareBundle: (payload: unknown) => boolean;
     singleEnvelopeContractError: (payload: unknown) => string | null;
   } {
     const shaStart = html.indexOf("const K = new Uint32Array([");
@@ -189,9 +195,10 @@ describe("offline verifier drift — bare bundle parity (no { scheme, bundle } w
     const bundleSnippet = html.slice(bundleStart, bundleEnd);
     // eslint-disable-next-line @typescript-eslint/no-implied-eval
     return new Function(
-      `${shaSnippet}\n${bundleSnippet}\nreturn { verify, singleEnvelopeContractError };`,
+      `${shaSnippet}\n${bundleSnippet}\nreturn { verify, isBareBundle, singleEnvelopeContractError };`,
     )() as {
       verify: (p: unknown) => { ok: boolean; checks: Array<{ ok: boolean }> };
+      isBareBundle: (p: unknown) => boolean;
       singleEnvelopeContractError: (p: unknown) => string | null;
     };
   }
@@ -242,24 +249,28 @@ describe("offline verifier drift — bare bundle parity (no { scheme, bundle } w
     ).toBe(false);
   });
 
-  it("the single-envelope contract gate refuses a bare bundle on every tool — which is why the in-app intake needs its own isBareBundle pre-branch", () => {
+  it("all three tools recognize a bare bundle and short-circuit to verify() ahead of the contract gate — file-intake parity", () => {
     const b = bare();
 
-    // The in-app intake recognizes a bare bundle (so it can verify it BEFORE the
-    // contract gate ever runs)…
+    // Recognition parity: every tool's file-intake recognizes a bare bundle with
+    // its OWN isBareBundle, so it can verify it BEFORE the contract gate ever runs.
+    // This is the fix: previously only the in-app panel had this branch, so the
+    // CLI and downloadable HTML page refused a bare file the app accepted.
     expect(tsIsBareBundle(b)).toBe(true);
+    expect(nodeIsBareBundle(b)).toBe(true);
+    expect(htmlVerifier.isBareBundle(b)).toBe(true);
 
-    // …because the shared single-envelope contract gate REFUSES a bare bundle on
-    // all three tools: it requires a wrapping `bundle` object, which a bare bundle
-    // (root/leaves at top level) does not have. This is the divergence the test
-    // pins: verify() accepts the bare bundle, but the file-intake contract gate
-    // does not — so the in-app panel must short-circuit to isBareBundle first.
+    // The shared single-envelope contract gate still REFUSES a bare bundle on all
+    // three tools — it requires a wrapping `bundle` object, which a bare bundle
+    // (root/leaves at top level) does not have. That refusal no longer causes a
+    // divergence: because every tool now short-circuits to isBareBundle first, the
+    // gate is never reached for a bare bundle, so all three accept it identically.
     expect(nodeSingleEnvelopeContractError(b)).not.toBeNull();
     expect(htmlVerifier.singleEnvelopeContractError(b)).not.toBeNull();
     expect(tsSingleEnvelopeContractError(b)).not.toBeNull();
 
-    // And all three gates refuse it for the SAME reason (no cross-tool string
-    // drift in how a bare bundle is described at the gate).
+    // And all three gates still describe the refusal with the SAME reason (no
+    // cross-tool string drift in how a bare bundle is described at the gate).
     expect(tsSingleEnvelopeContractError(b)).toBe(nodeSingleEnvelopeContractError(b));
     expect(htmlVerifier.singleEnvelopeContractError(b)).toBe(
       nodeSingleEnvelopeContractError(b),
@@ -1206,6 +1217,21 @@ describe("offline verifier drift — embedded HTML handleFile() handles a bad fi
     expect(result().textContent).not.toContain("Audit pack verified offline");
     expect(result().textContent).not.toContain("Chain walk");
     expect(result().querySelector(".verdict.ok")).not.toBeNull();
+  });
+
+  it("a BARE bundle (no { scheme, bundle } wrapper) routes to render() — not refused at the contract gate", () => {
+    // Exactly the file that verifies in the in-app panel: a raw VerifiableBundle
+    // with no export wrapper. The intake must short-circuit to verify() via
+    // isBareBundle, NOT refuse it with the single-envelope contract gate's
+    // "missing the `bundle` object" error.
+    handleFile({ text: JSON.stringify(buildBundle(source(), null)) });
+
+    expect(result().textContent).toContain("Bundle verified offline");
+    expect(result().querySelector(".verdict.ok")).not.toBeNull();
+    // It must NOT be refused, and must NOT be treated as a multi-run pack.
+    expect(result().querySelector(".panel.err")).toBeNull();
+    expect(result().textContent).not.toContain("missing the `bundle` object");
+    expect(result().textContent).not.toContain("Audit pack verified offline");
   });
 
   it("an unreadable file (FileReader error) surfaces a read error, not a pass", () => {

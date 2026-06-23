@@ -136,6 +136,51 @@ describe("offline verifier CLI — round-trips a REAL single-bundle download exp
   });
 });
 
+describe("offline verifier CLI — accepts a BARE bundle (no { scheme, bundle } wrapper)", () => {
+  // The exact file that verifies in the in-app panel: a raw VerifiableBundle with
+  // NO export wrapper. The in-app intake short-circuits to verify() via
+  // isBareBundle ahead of the single-envelope contract gate; the CLI now does the
+  // same. Without that branch, main() routed a bare bundle into
+  // singleEnvelopeContractError, which refuses it for "missing the `bundle`
+  // object" — so the same file verified in the app but was rejected at the CLI.
+
+  it("PASSES (exit 0) for a bare bundle, matching the in-app panel", () => {
+    // A bare GENESIS bundle — the VerifiableBundle on its own, no wrapper.
+    const bare = buildBundle(source(), null);
+
+    // Sanity: this really is a bare bundle (root/leaves at top level), not the
+    // wrapped export envelope and not an audit pack.
+    expect((bare as { scheme?: unknown }).scheme).toBeUndefined();
+    expect((bare as { bundle?: unknown }).bundle).toBeUndefined();
+    expect((bare as { runs?: unknown }).runs).toBeUndefined();
+    expect(typeof bare.root).toBe("string");
+    expect(Array.isArray(bare.leaves)).toBe(true);
+
+    const { status, stdout, stderr } = runCli(bare);
+
+    expect(status).toBe(0);
+    expect(stdout).toContain("Bundle verified offline");
+    expect(stdout).toContain("offline compliance bundle check");
+    expect(stdout).not.toContain("AUDIT PACK");
+    // It must NOT be refused at the contract gate.
+    expect(stderr).not.toContain("missing the `bundle` object");
+    expect(stdout).not.toContain("✗");
+  });
+
+  it("REJECTS (exit 1) a tampered bare bundle — the pass is not vacuous", () => {
+    const bare = buildBundle(source(), null);
+    const outputLeaf = bare.leaves.find((l) => l.label === "output")!;
+    outputLeaf.value = "f".repeat(64);
+
+    const { status, stdout } = runCli(bare);
+
+    expect(status).toBe(1);
+    expect(stdout).toContain("Verification FAILED");
+    expect(stdout).not.toContain("Bundle verified offline");
+    expect(stdout).toContain("Leaf hashes recompute");
+  });
+});
+
 describe("offline verifier CLI — REJECTS a tampered single-bundle export", () => {
   it("REJECTS (exit 1) the moment a leaf value is tampered", () => {
     // Guards the PASS above against being vacuously green: take the SAME export
