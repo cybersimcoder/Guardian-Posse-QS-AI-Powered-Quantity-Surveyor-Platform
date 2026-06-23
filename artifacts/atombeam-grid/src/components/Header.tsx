@@ -81,7 +81,7 @@ export function Header() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="fixed inset-0 z-[100] bg-background/95 backdrop-blur-xl border-b border-border flex flex-col"
+            className="fixed inset-0 z-[100] bg-background backdrop-blur-xl border-b border-border flex flex-col"
           >
             <div className="container mx-auto px-6 h-20 flex items-center justify-between border-b border-border/50">
               <div className="flex items-center gap-3">

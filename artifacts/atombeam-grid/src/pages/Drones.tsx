@@ -1,6 +1,7 @@
 import { Header } from "@/components/Header";
 import { EnergrationWordmark } from "@/components/EnergrationWordmark";
 import { DronesCertPipeline } from "@/components/DronesCertPipeline";
+import { ValidationMethod } from "@/components/ValidationMethod";
 import { gateTotals } from "@/data/rtosGateReport";
 import { pipelineCounts } from "@/data/dronesCert";
 
@@ -158,6 +159,21 @@ export function Drones() {
             need a licensed toolchain to build.
           </p>
           <DronesCertPipeline />
+        </section>
+
+        {/* §3 — The validation method + context-aware path forward */}
+        <section>
+          <h2 className="font-serif text-2xl font-bold mb-2">
+            <span className="text-primary font-mono text-base mr-3">§3</span>
+            The validation method &amp; the path forward
+          </h2>
+          <p className="text-muted-foreground leading-relaxed max-w-3xl mb-8">
+            The matrix above shows <em>where this repo stands</em>. This shows{" "}
+            <em>how the work is supposed to be done</em> &mdash; a repeatable validation method any SDK
+            can be run through to produce the same kind of regime-grounded evidence, followed by an
+            honest, context-aware projection of the path forward.
+          </p>
+          <ValidationMethod />
         </section>
 
         {/* CTA / cross-links */}
