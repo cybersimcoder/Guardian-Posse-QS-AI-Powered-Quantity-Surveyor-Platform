@@ -7,6 +7,16 @@ import path from "path";
 // same "@" alias the app uses so test imports resolve identically to runtime.
 export default defineConfig({
   plugins: [react()],
+  // The signed verifier-key drift test imports the committed public key from
+  // public/ via `?raw`, and cross-imports the server signer from the sibling
+  // api-server package. Vite's dev-server fs guard would otherwise deny both
+  // (publicDir imports + files outside this project root); relax it under test
+  // only. The production build embeds the `?raw` key the same way.
+  server: {
+    fs: {
+      strict: false,
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "src"),
