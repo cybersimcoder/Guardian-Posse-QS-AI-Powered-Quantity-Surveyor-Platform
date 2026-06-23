@@ -30,6 +30,7 @@ export function Header() {
   );
 
   return (
+    <>
     <motion.header 
       className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
       style={{ backgroundColor, borderBottom, backdropFilter }}
@@ -74,8 +75,9 @@ export function Header() {
           <Menu className="w-6 h-6" />
         </button>
       </div>
+    </motion.header>
 
-      <AnimatePresence>
+    <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div 
             initial={{ opacity: 0, y: -20 }}
@@ -116,6 +118,6 @@ export function Header() {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </>
   );
 }
