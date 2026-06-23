@@ -1,27 +1,33 @@
 // ─────────────────────────────────────────────────────────────────────────────
 //  Patent marker status — single source of truth for this artifact.
 //
-//  All 10 Guardian Posse patent applications were filed with the USPTO on
-//  June 22, 2026. "Patent Pending" status is now lawful for all inventions.
-//  See /patent-filing/STATUS.md for the full filing record.
+//  Stage progression:
+//   preparing  → "Patent application in preparation"   (pre-filing)
+//   submitted  → "Patent application filed"            (filed; awaiting USPTO receipt)
+//   pending    → "Patent Pending"                      (USPTO receipt confirmed)
+//   granted    → "U.S. Patent No. …"
+//
+//  "Patent Pending" may only be displayed AFTER the USPTO issues a filing
+//  receipt. Until receipt is in hand, use stage "submitted".
+//  See /patent-filing/STATUS.md for the filing record.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type PatentStage = "preparing" | "pending" | "granted";
+export type PatentStage = "preparing" | "submitted" | "pending" | "granted";
 
 export interface PatentStatus {
   stage: PatentStage;
-  /** USPTO application number, once filed (stage="pending"). */
-  appNumber?: string;
-  /** Filing date ISO string, once filed. */
+  /** Filing date ISO string (stage="submitted" or "pending"). */
   filingDate?: string;
+  /** USPTO application number, once assigned (stage="pending"). */
+  appNumber?: string;
   /** Granted patent number (stage="granted"). */
   patentNumber?: string;
 }
 
 /** Covers the BEM-rubric calibrated matching method.
  *  See /patent-filing/inventions/03.
- *  Filed June 22, 2026. */
-export const PATENT_STATUS: PatentStatus = { stage: "pending", filingDate: "2026-06-22" };
+ *  Filed June 22, 2026 — awaiting USPTO filing receipt. */
+export const PATENT_STATUS: PatentStatus = { stage: "submitted", filingDate: "2026-06-22" };
 
 export function patentLabel(s: PatentStatus = PATENT_STATUS): string {
   switch (s.stage) {
@@ -31,6 +37,10 @@ export function patentLabel(s: PatentStatus = PATENT_STATUS): string {
       return s.appNumber
         ? `Patent Pending — U.S. App. No. ${s.appNumber}`
         : "Patent Pending";
+    case "submitted":
+      return s.filingDate
+        ? `Patent application filed ${s.filingDate}`
+        : "Patent application filed";
     case "preparing":
     default:
       return "Patent application in preparation";

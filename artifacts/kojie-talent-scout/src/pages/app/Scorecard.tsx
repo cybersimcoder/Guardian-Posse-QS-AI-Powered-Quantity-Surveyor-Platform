@@ -1005,7 +1005,7 @@ function CohortFitnessCard({ sequences }: { sequences: Scout[] }) {
         </div>
       </div>
       <p className="text-xs text-muted-foreground mb-3">
-        Ω = (1/N)·Σ(Φ_W · R · Ψ_B · δ_A) — evidence-weighted reply velocity per unit behavior cost, recency-adjusted (t½ = 12 mo). Patent Pending (Invention #10, filed 2026-06-22).
+        Ω = (1/N)·Σ(Φ_W · R · Ψ_B · δ_A) — evidence-weighted reply velocity per unit behavior cost, recency-adjusted (t½ = 12 mo). Patent application filed 2026-06-22 (Invention #10).
       </p>
       {q.isLoading && (
         <div className="text-sm text-muted-foreground italic flex items-center gap-2">

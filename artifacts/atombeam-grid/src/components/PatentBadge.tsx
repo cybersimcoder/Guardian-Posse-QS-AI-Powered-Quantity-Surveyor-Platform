@@ -1,10 +1,12 @@
 import { PATENT_STATUS, patentLabel, type PatentStatus } from "@/lib/patent";
 
 /**
- * Public patent marker. Honest by construction: before an application is filed
- * it reads "Patent application in preparation"; it only reads "Patent Pending"
- * once the status in src/lib/patent.ts is flipped to a filed stage. See
- * /patent-filing/STATUS.md.
+ * Public patent marker. Honest by construction:
+ *   preparing  → neutral grey — "Patent application in preparation"
+ *   submitted  → blue tint   — "Patent application filed {date}"
+ *   pending    → amber gold  — "Patent Pending"  (only after USPTO filing receipt)
+ *   granted    → amber gold  — "U.S. Patent No. …"
+ * See /patent-filing/STATUS.md.
  */
 export function PatentBadge({
   status = PATENT_STATUS,
@@ -16,20 +18,36 @@ export function PatentBadge({
   className?: string;
 }) {
   const label = patentLabel(status);
-  const filed = status.stage === "pending" || status.stage === "granted";
+  const granted = status.stage === "pending" || status.stage === "granted";
+  const submitted = status.stage === "submitted";
+
+  const borderCls = granted
+    ? "border-amber-500/50 bg-amber-500/10"
+    : submitted
+    ? "border-sky-400/40 bg-sky-400/5"
+    : "border-border bg-background/40";
+
+  const iconCls = granted
+    ? "text-amber-400"
+    : submitted
+    ? "text-sky-400"
+    : "text-muted-foreground";
+
+  const labelCls = granted
+    ? "text-amber-300"
+    : submitted
+    ? "text-sky-300"
+    : "text-foreground";
+
   return (
     <div
-      className={`flex items-start gap-3 rounded-lg border p-4 ${
-        filed
-          ? "border-amber-500/50 bg-amber-500/10"
-          : "border-border bg-background/40"
-      } ${className}`}
+      className={`flex items-start gap-3 rounded-lg border p-4 ${borderCls} ${className}`}
       data-testid="patent-badge"
     >
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
-        className={`mt-0.5 h-5 w-5 shrink-0 ${filed ? "text-amber-400" : "text-muted-foreground"}`}
+        className={`mt-0.5 h-5 w-5 shrink-0 ${iconCls}`}
         fill="none"
         stroke="currentColor"
         strokeWidth="1.8"
@@ -40,9 +58,7 @@ export function PatentBadge({
         <path d="m9 12 2 2 4-4" />
       </svg>
       <div>
-        <div
-          className={`text-sm font-bold uppercase tracking-wider ${filed ? "text-amber-300" : "text-foreground"}`}
-        >
+        <div className={`text-sm font-bold uppercase tracking-wider ${labelCls}`}>
           {label}
         </div>
         {scope ? (

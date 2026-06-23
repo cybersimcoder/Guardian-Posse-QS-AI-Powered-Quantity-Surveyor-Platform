@@ -90,7 +90,7 @@ const REGULATORY_ROWS: RegulatoryRow[] = [
     framework: "NIST AI RMF 1.0",
     ruleId: "MANAGE",
     requirement: "Conservative fail-safe behavior",
-    evidence: "CAL3 theorem (Isabelle/HOL, no sorry): confidence caps only lower, never raise. Formally proved monotone property — Patent Pending (Invention #08, filed 2026-06-22).",
+    evidence: "CAL3 theorem (Isabelle/HOL, no sorry): confidence caps only lower, never raise. Formally proved monotone property — Patent application filed 2026-06-22 (Invention #08).",
     artifact: "audit.thresholds / result.verdict",
     status: "per-run",
   },
@@ -175,7 +175,7 @@ const BUNDLE_ITEMS: BundleItem[] = [
   {
     icon: <Link2 className="w-5 h-5" />,
     title: "LCRA citation attestation chain",
-    description: "Each corpus-grounded citation HMAC-bound to its knowledgebase document. Chain detects citation substitution, reordering, and corpus drift. Patent Pending (Invention #07, filed 2026-06-22).",
+    description: "Each corpus-grounded citation HMAC-bound to its knowledgebase document. Chain detects citation substitution, reordering, and corpus drift. Patent application filed 2026-06-22 (Invention #07).",
     badge: "Per run · #07",
     badgeColor: "bg-amber-500/10 text-amber-700",
   },
@@ -342,7 +342,7 @@ export default function Certification() {
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
               Three Isabelle/HOL theorem files — all sorry-free. Machine-checkable by any standard
-              Isabelle/HOL installation. Patent Pending — Inventions #07, #08, #09 filed 2026-06-22.
+              Isabelle/HOL installation. Patent applications filed 2026-06-22 (Inventions #07, #08, #09).
             </p>
           </div>
           <div className="space-y-3">
@@ -425,10 +425,10 @@ export default function Certification() {
         </section>
 
         <p className="text-[11px] text-muted-foreground text-center border-t border-border pt-4">
-          Patent Pending — all 10 Guardian Posse patent applications filed with the USPTO on
-          2026-06-22; application numbers pending USPTO assignment. OSCAL export is self-asserted
-          and family-level — not a C3PAO assessment. Formal proofs are sorry-free Isabelle/HOL
-          theorems; they do not constitute NIST validation.
+          Patent applications filed with the USPTO on 2026-06-22; awaiting filing receipts and
+          application number assignment. OSCAL export is self-asserted and family-level — not a
+          C3PAO assessment. Formal proofs are sorry-free Isabelle/HOL theorems; they do not
+          constitute NIST validation.
         </p>
       </main>
       <Footer />

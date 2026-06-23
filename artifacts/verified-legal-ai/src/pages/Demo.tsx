@@ -456,7 +456,7 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
               ))}
             </div>
             <p className="text-[10px] text-muted-foreground/70 font-mono">
-              Formal proofs: LCRA_Properties.thy · Patent Pending (Invention #07, filed 2026-06-22)
+              Formal proofs: LCRA_Properties.thy · Patent application filed 2026-06-22 (Invention #07)
             </p>
           </div>
         </details>
