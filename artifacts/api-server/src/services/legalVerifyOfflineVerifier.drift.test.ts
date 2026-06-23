@@ -731,3 +731,196 @@ describe("offline verifier drift — embedded HTML handleFile() handles a bad fi
     expect(esc("<a> & <b>")).toBe("&lt;a&gt; &amp; &lt;b&gt;");
   });
 });
+
+// Every layer above assumes handleFile() is *already called*. But the only thing
+// that actually calls it is the DOM event wiring at the very bottom of the script:
+// the #file `change` listener and the #drop dragenter/dragover/dragleave/drop
+// handlers. That wiring is the bridge from a regulator's real gesture (pick a
+// file, drag a file onto the box) to all the tested logic above. A bug there —
+// the wrong event name, the file never pulled from dataTransfer, a listener that
+// was never attached, the `.over` highlight stuck on or never applied — would
+// mean a dropped/picked file silently does NOTHING, while every test above stays
+// green. So we EXTRACT and EXECUTE the real wiring block under jsdom (with live
+// #drop/#file elements and the stub FileReader), dispatch a real `change` event
+// on the input and a real `drop` event carrying a dataTransfer payload, and
+// assert both gestures route through handleFile() to a rendered verdict in
+// #result — and that the drag hover toggles the `.over` class on and off.
+// Markers are guarded: if the wiring block moves, this throws and fails loudly
+// rather than silently skipping.
+describe("offline verifier drift — embedded HTML DOM wiring routes real gestures to handleFile()", () => {
+  const html = readFileSync(resolve(ARTIFACT, "public/verify-bundle.html"), "utf8");
+
+  // Same stub as the intake suite: handleFile() assigns onload/onerror BEFORE
+  // readAsText(), so we drive them synchronously. A file shaped { text } feeds
+  // reader.result (success); { fail: true } triggers onerror.
+  class StubFileReader {
+    onload: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    result: string | null = null;
+    readAsText(file: { text?: string; fail?: boolean }) {
+      if (file && file.fail) {
+        this.onerror?.();
+        return;
+      }
+      this.result = file && file.text !== undefined ? file.text : String(file);
+      this.onload?.();
+    }
+  }
+
+  // Pull the SHA-256 block, the bundle-verification block, the UI block (esc/
+  // render/renderPack/showError/handleFile) AND the DOM event-wiring block that
+  // follows it, then evaluate the whole thing against a jsdom document that
+  // actually contains #drop/#file/#result + the stub FileReader. Running the
+  // wiring for real attaches the listeners exactly as a regulator's browser does.
+  function extractWiringLayer() {
+    const shaStart = html.indexOf("const K = new Uint32Array([");
+    const shaEndMarker =
+      "const sha256hex = (str) => toHex(sha256bytes(new TextEncoder().encode(str)));";
+    const shaEnd = html.indexOf(shaEndMarker);
+
+    const bundleStartMarker = "// ── Bundle verification (mirrors src/lib/bundleVerify.ts) ──";
+    const bundleStart = html.indexOf(bundleStartMarker);
+
+    const uiStartMarker = "// ── UI ──";
+    const uiStart = html.indexOf(uiStartMarker);
+
+    // The wiring block we MUST exercise begins at the #drop lookup and runs to the
+    // closing </script>. Guard each boundary independently so a moved block fails
+    // loudly here instead of silently dropping coverage.
+    const wiringMarker = 'const drop = document.getElementById("drop");';
+    const wiringStart = html.indexOf(wiringMarker);
+    const scriptEnd = html.indexOf("</script>", wiringStart);
+
+    if (shaStart === -1 || shaEnd === -1) {
+      throw new Error("Could not locate the embedded SHA-256 block in verify-bundle.html");
+    }
+    if (bundleStart === -1 || bundleStart < shaEnd) {
+      throw new Error(
+        "Could not locate the embedded bundle-verification block in verify-bundle.html",
+      );
+    }
+    if (uiStart === -1 || uiStart < bundleStart) {
+      throw new Error("Could not locate the embedded UI block in verify-bundle.html");
+    }
+    if (wiringStart === -1 || wiringStart < uiStart) {
+      throw new Error(
+        "Could not locate the DOM event-wiring block in verify-bundle.html — the wiring moved.",
+      );
+    }
+    if (scriptEnd === -1 || scriptEnd < wiringStart) {
+      throw new Error("Could not locate the closing </script> after the wiring block.");
+    }
+
+    // Sanity-check the wiring actually wires the gestures this test depends on —
+    // if any of these strings vanish, the test would be asserting against dead
+    // wiring, so fail loudly instead.
+    const wiringSrc = html.slice(wiringStart, scriptEnd);
+    for (const needle of [
+      'fileInput.addEventListener("change"',
+      '"dragenter", "dragover"',
+      '"dragleave", "drop"',
+      'drop.addEventListener("drop"',
+      "e.dataTransfer",
+    ]) {
+      if (!wiringSrc.includes(needle)) {
+        throw new Error(`DOM wiring no longer contains expected gesture wiring: ${needle}`);
+      }
+    }
+
+    const shaSnippet = html.slice(shaStart, shaEnd + shaEndMarker.length);
+    const bundleSnippet = html.slice(bundleStart, uiStart);
+    // From "── UI ──" through the end of the wiring: esc/render/renderPack/
+    // showError/handleFile AND the #drop/#file addEventListener calls.
+    const uiPlusWiring = html.slice(uiStart, scriptEnd);
+
+    const dom = new JSDOM(
+      `<!doctype html><body><div id="drop"></div><input id="file" type="file"/><div id="result"></div></body>`,
+    );
+    const { document } = dom.window;
+
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval
+    const factory = new Function(
+      "document",
+      "FileReader",
+      `${shaSnippet}\n${bundleSnippet}\n${uiPlusWiring}`,
+    );
+    // Running the factory ATTACHES the listeners to the live #drop/#file nodes.
+    factory(document, StubFileReader);
+    return { dom, document };
+  }
+
+  const { dom, document } = extractWiringLayer();
+  const result = () => document.getElementById("result")!;
+  const fileInput = () => document.getElementById("file") as HTMLInputElement;
+  const dropEl = () => document.getElementById("drop")!;
+
+  // jsdom won't let us populate a real FileList, so override the input's `files`
+  // getter with our stub-file array; the change listener reads e.target.files[0].
+  function setInputFiles(files: Array<{ text?: string; fail?: boolean }>) {
+    Object.defineProperty(fileInput(), "files", { value: files, configurable: true });
+  }
+
+  // Build a real drop event carrying a dataTransfer payload (the drop handler
+  // reads e.dataTransfer?.files?.[0]).
+  function dropEvent(files: Array<{ text?: string; fail?: boolean }>) {
+    const ev = new dom.window.Event("drop", { bubbles: true, cancelable: true });
+    Object.defineProperty(ev, "dataTransfer", { value: { files }, configurable: true });
+    return ev;
+  }
+
+  it("a real `change` event on #file routes the picked file to handleFile() → rendered verdict", () => {
+    setInputFiles([{ text: JSON.stringify(buildBundle(source(), null)) }]);
+    fileInput().dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+
+    // The picked file flowed through handleFile() → render() into #result.
+    expect(result().textContent).toContain("Bundle verified offline");
+    expect(result().querySelector(".verdict.ok")).not.toBeNull();
+  });
+
+  it("a real `drop` event with a dataTransfer file routes to handleFile() → rendered verdict", () => {
+    dropEl().dispatchEvent(dropEvent([{ text: JSON.stringify(auditPack(buildChain(3))) }]));
+
+    // The dropped file flowed through handleFile() → renderPack() into #result.
+    expect(result().textContent).toContain("Audit pack verified offline");
+    expect(result().querySelector(".verdict.ok")).not.toBeNull();
+  });
+
+  it("a dropped malformed file still routes to handleFile() and shows a visible error — never silent", () => {
+    dropEl().dispatchEvent(dropEvent([{ text: "{ not valid json" }]));
+
+    const errPanel = result().querySelector(".panel.err");
+    expect(errPanel).not.toBeNull();
+    expect(errPanel!.textContent).toContain("⚠");
+    expect(result().querySelector(".verdict.ok")).toBeNull();
+  });
+
+  it("a `drop` with no dataTransfer file is a no-op (no crash, no false verdict)", () => {
+    // Render a known-good state first, then drop nothing: handleFile must NOT run,
+    // so the prior verdict is untouched and nothing throws.
+    setInputFiles([{ text: JSON.stringify(buildBundle(source(), null)) }]);
+    fileInput().dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+    const before = result().innerHTML;
+
+    const ev = new dom.window.Event("drop", { bubbles: true, cancelable: true });
+    Object.defineProperty(ev, "dataTransfer", { value: { files: [] }, configurable: true });
+    expect(() => dropEl().dispatchEvent(ev)).not.toThrow();
+    expect(result().innerHTML).toBe(before);
+  });
+
+  it("dragenter / dragover add the `.over` highlight; dragleave / drop remove it", () => {
+    expect(dropEl().classList.contains("over")).toBe(false);
+
+    dropEl().dispatchEvent(new dom.window.Event("dragenter", { bubbles: true, cancelable: true }));
+    expect(dropEl().classList.contains("over")).toBe(true);
+
+    dropEl().dispatchEvent(new dom.window.Event("dragleave", { bubbles: true, cancelable: true }));
+    expect(dropEl().classList.contains("over")).toBe(false);
+
+    dropEl().dispatchEvent(new dom.window.Event("dragover", { bubbles: true, cancelable: true }));
+    expect(dropEl().classList.contains("over")).toBe(true);
+
+    // A real drop also clears the highlight (it's in the dragleave/drop group).
+    dropEl().dispatchEvent(dropEvent([{ text: JSON.stringify(buildBundle(source(), null)) }]));
+    expect(dropEl().classList.contains("over")).toBe(false);
+  });
+});
