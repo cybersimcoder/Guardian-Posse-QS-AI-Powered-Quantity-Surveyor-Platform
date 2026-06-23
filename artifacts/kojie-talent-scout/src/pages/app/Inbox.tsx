@@ -14,8 +14,87 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Pencil, Save, X, Trash2 } from "lucide-react";
-import { listMessages, approveAndSend, revealSequenceEmails, getMessageBrief, triageMessage, updateContact, deleteContact, type ScoutMessage, type ProspectBrief, type IntentLabel, type ContactPatch } from "@/lib/api";
+import { listMessages, listScouts, approveAndSend, revealSequenceEmails, getMessageBrief, triageMessage, updateContact, deleteContact, type ScoutMessage, type ProspectBrief, type IntentLabel, type ContactPatch } from "@/lib/api";
 import { InterviewPackDialog } from "@/components/InterviewPackDialog";
+import { verticalLabel, compareVerticalGroups, UNCATEGORIZED_VERTICAL } from "@/lib/verticals";
+
+// Scout metadata keyed by scout id. ScoutMessage carries sequenceId +
+// scoutName but NOT the vertical, so the Inbox joins against the scouts list
+// to learn each message's discipline. Built once per render from the cached
+// scouts query; falls back to the message's own scoutName when a scout row
+// is missing (archived mid-session, etc.).
+type ScoutMeta = Map<number, { vertical: string; name: string }>;
+
+// GroupedMessages renders a message list as vertical sections, each holding
+// per-scout sub-groups — the same category grammar the Scouts page uses, so a
+// recruiter reads the inbox and the scout list with one mental model. The
+// caller supplies `renderCard` because each tab wires different handlers
+// (approve on Pending, triage on Replies).
+function GroupedMessages({
+  messages,
+  scoutMeta,
+  renderCard,
+}: {
+  messages: ScoutMessage[];
+  scoutMeta: ScoutMeta;
+  renderCard: (m: ScoutMessage) => React.ReactNode;
+}) {
+  const groups = useMemo(() => {
+    // vertical -> Map<scoutId, { name, msgs }>
+    const byVertical = new Map<string, Map<number, { name: string; msgs: ScoutMessage[] }>>();
+    for (const m of messages) {
+      const meta = scoutMeta.get(m.sequenceId);
+      // Never guess a discipline — bucket unresolved scouts as Uncategorized
+      // rather than defaulting to a real vertical (STRICT-HONESTY).
+      const vertical = meta?.vertical ?? UNCATEGORIZED_VERTICAL;
+      const name = meta?.name ?? m.scoutName ?? `Scout #${m.sequenceId}`;
+      if (!byVertical.has(vertical)) byVertical.set(vertical, new Map());
+      const scoutMap = byVertical.get(vertical)!;
+      if (!scoutMap.has(m.sequenceId)) scoutMap.set(m.sequenceId, { name, msgs: [] });
+      scoutMap.get(m.sequenceId)!.msgs.push(m);
+    }
+    return Array.from(byVertical.entries())
+      .map(([vertical, scoutMap]) => {
+        const scouts = Array.from(scoutMap.entries())
+          .map(([sid, e]) => ({ sid, name: e.name, msgs: e.msgs }))
+          .sort((a, b) => b.msgs.length - a.msgs.length || a.name.localeCompare(b.name));
+        const total = scouts.reduce((n, s) => n + s.msgs.length, 0);
+        return { vertical, scouts, total };
+      })
+      .sort((a, b) => compareVerticalGroups([a.vertical, a.total], [b.vertical, b.total]));
+  }, [messages, scoutMeta]);
+
+  return (
+    <div className="space-y-6">
+      {groups.map((g) => (
+        <div key={g.vertical} className="space-y-3">
+          {/* Vertical band — gold rule mirrors the Scouts page section header
+              so the two surfaces share one category grammar. */}
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#d4a843]">
+              {verticalLabel(g.vertical)}
+            </span>
+            <span className="text-[10px] font-mono text-muted-foreground/55">{g.total}</span>
+            <div className="flex-1 h-px bg-gradient-to-r from-[#d4a843]/25 to-transparent" />
+          </div>
+          {g.scouts.map((s) => (
+            <div key={s.sid} className="space-y-2.5 pl-1">
+              {/* Per-scout sub-header — the brief these messages belong to. */}
+              <div className="flex items-center gap-1.5 text-muted-foreground">
+                <FileText className="w-3.5 h-3.5 shrink-0 opacity-70" />
+                <span className="text-sm font-medium text-foreground/90 truncate">{s.name}</span>
+                <span className="text-[10px] font-mono text-muted-foreground/55">{s.msgs.length}</span>
+              </div>
+              <div className="space-y-3">
+                {s.msgs.map((m) => renderCard(m))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 // Inbox model:
 //   • Pending — drafts the agent wrote that need recruiter approval.
@@ -939,6 +1018,21 @@ export default function Inbox() {
     refetchInterval: 30_000,
   });
 
+  // Scouts list — joined client-side to learn each message's vertical (the
+  // message row carries scoutName but not the discipline). Shares the
+  // ["scouts"] cache key with the Scouts page so it's usually warm already.
+  const scoutsQ = useQuery({
+    queryKey: ["scouts"],
+    queryFn: () => listScouts().then((r) => r.sequences),
+  });
+  const scoutMeta = useMemo<ScoutMeta>(() => {
+    const m: ScoutMeta = new Map();
+    for (const s of scoutsQ.data ?? []) {
+      m.set(s.id, { vertical: (s.vertical ?? "nuclear").toLowerCase(), name: s.name });
+    }
+    return m;
+  }, [scoutsQ.data]);
+
   // Scroll the highlighted message into view once it's rendered.
   useEffect(() => {
     if (!highlightMessageId) return;
@@ -1177,16 +1271,20 @@ export default function Inbox() {
                 body="Run a scout from the Scouts page to generate outreach drafts. They'll appear here for review before any email leaves your inbox."
               />
             ) : (
-              pending.map((m) => (
-                <MessageCard
-                  key={m.id}
-                  msg={m}
-                  onApprove={() => approve.mutate({ id: m.id })}
-                  isApproving={approvingId === m.id}
-                  highlighted={highlightMessageId === String(m.id)}
-                  onSelect={setSelectedMessageId}
-                />
-              ))
+              <GroupedMessages
+                messages={pending}
+                scoutMeta={scoutMeta}
+                renderCard={(m) => (
+                  <MessageCard
+                    key={m.id}
+                    msg={m}
+                    onApprove={() => approve.mutate({ id: m.id })}
+                    isApproving={approvingId === m.id}
+                    highlighted={highlightMessageId === String(m.id)}
+                    onSelect={setSelectedMessageId}
+                  />
+                )}
+              />
             )}
           </TabsContent>
 
@@ -1198,7 +1296,13 @@ export default function Inbox() {
                 body="Approve a draft to send it. Outbound emails appear here with delivery status and reply state."
               />
             ) : (
-              sent.map((m) => <MessageCard key={m.id} msg={m} highlighted={highlightMessageId === String(m.id)} onSelect={setSelectedMessageId} />)
+              <GroupedMessages
+                messages={sent}
+                scoutMeta={scoutMeta}
+                renderCard={(m) => (
+                  <MessageCard key={m.id} msg={m} highlighted={highlightMessageId === String(m.id)} onSelect={setSelectedMessageId} />
+                )}
+              />
             )}
           </TabsContent>
 
@@ -1210,16 +1314,20 @@ export default function Inbox() {
                 body="When a candidate replies to an outbound email, the Gmail inbox poller picks it up within 5 minutes and surfaces it here — and advances the pipeline stage to 'replied'."
               />
             ) : (
-              replies.map((m) => (
-                <MessageCard
-                  key={m.id}
-                  msg={m}
-                  highlighted={highlightMessageId === String(m.id)}
-                  onSelect={setSelectedMessageId}
-                  onTriage={(id) => triage.mutate(id)}
-                  isTriaging={triagingId === m.id}
-                />
-              ))
+              <GroupedMessages
+                messages={replies}
+                scoutMeta={scoutMeta}
+                renderCard={(m) => (
+                  <MessageCard
+                    key={m.id}
+                    msg={m}
+                    highlighted={highlightMessageId === String(m.id)}
+                    onSelect={setSelectedMessageId}
+                    onTriage={(id) => triage.mutate(id)}
+                    isTriaging={triagingId === m.id}
+                  />
+                )}
+              />
             )}
           </TabsContent>
         </Tabs>

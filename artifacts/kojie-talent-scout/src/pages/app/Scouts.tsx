@@ -23,6 +23,7 @@ import {
 import { Sparkles, Wand2, BookOpen, FileUp, Pencil, Save, X, Users, Upload, FileText, Trash2, Target, Star, ExternalLink, Copy } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { API_BASE } from "@/lib/recruitingApi";
+import { verticalLabel, compareVerticalGroups } from "@/lib/verticals";
 
 // Cell colour mapping. Individual cells take the brand teal family;
 // Environment cells take the gold family — visually reinforces Gilbert's
@@ -1480,8 +1481,7 @@ export default function Scouts() {
     const v = (s.vertical ?? "nuclear").toLowerCase();
     verticalCounts.set(v, (verticalCounts.get(v) ?? 0) + 1);
   }
-  const verticals = Array.from(verticalCounts.entries())
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const verticals = Array.from(verticalCounts.entries()).sort(compareVerticalGroups);
   const [activeVertical, setActiveVertical] = useState<string>("all");
   // If the selected vertical no longer matches any scouts (e.g. last scout
   // archived, recategorized via PATCH, or the seed composition changed),
@@ -1500,7 +1500,22 @@ export default function Scouts() {
     ? allScouts
     : allScouts.filter((s) => (s.vertical ?? "nuclear").toLowerCase() === activeVertical);
   const selectedScout = scouts.find((s) => s.id === selectedId) ?? null;
-  const verticalLabel = (v: string) => v === "nuclear" ? "Nuclear" : v === "medical" ? "Medical" : v.replace(/^./, (c) => c.toUpperCase());
+
+  // Group the (already pill-filtered) scouts into vertical sections so the
+  // list reads as composed categories rather than a flat dump. When a single
+  // vertical pill is active this naturally collapses to one section; when
+  // "All" is active every discipline gets its own labelled block. Section
+  // order mirrors the pill order (most-populated first) for muscle memory.
+  const scoutsByVertical = (() => {
+    const groups = new Map<string, typeof scouts>();
+    for (const s of scouts) {
+      const v = (s.vertical ?? "nuclear").toLowerCase();
+      if (!groups.has(v)) groups.set(v, []);
+      groups.get(v)!.push(s);
+    }
+    return Array.from(groups.entries())
+      .sort(([av, a], [bv, b]) => compareVerticalGroups([av, a.length], [bv, b.length]));
+  })();
 
   return (
     <AppLayout>
@@ -1584,62 +1599,76 @@ export default function Scouts() {
               that turns gold when active, echoing the Guardian QS "audited
               outcomes" treatment without leaning on heavy color fills. */}
           <motion.div
-            className="space-y-2"
+            className="space-y-5"
             initial="hidden"
             animate="show"
             variants={{
               hidden: {},
-              show: { transition: { staggerChildren: reduceMotion ? 0 : 0.035 } },
+              show: { transition: { staggerChildren: reduceMotion ? 0 : 0.05 } },
             }}
           >
-            {scouts.map((s) => {
-              const active = selectedId === s.id;
-              return (
-                <motion.button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setSelectedId(s.id)}
-                  variants={{
-                    hidden: reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 },
-                    show:   { opacity: 1, y: 0, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } },
-                  }}
-                  whileHover={reduceMotion ? undefined : { y: -1 }}
-                  transition={{ type: "spring", stiffness: 320, damping: 28 }}
-                  className={`group relative w-full text-left rounded-lg border p-3 pl-4 overflow-hidden transition-colors ${
-                    active
-                      ? "border-primary/40 bg-primary/[0.06] shadow-[0_1px_0_0_rgba(212,168,67,0.18)_inset]"
-                      : "border-border bg-card hover:bg-card/70 hover:border-border/80"
-                  }`}
-                >
-                  {/* Left accent bar — gold when active, muted teal on
-                      hover. The 1.5px width keeps it subtle; classy, not
-                      bossy. */}
-                  <span
-                    aria-hidden
-                    className={`absolute left-0 top-2 bottom-2 w-[2px] rounded-full transition-colors ${
-                      active
-                        ? "bg-[#d4a843]"
-                        : "bg-transparent group-hover:bg-primary/40"
-                    }`}
-                  />
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <div className={`font-medium truncate ${active ? "text-foreground" : ""}`}>{s.name}</div>
-                    <StatusPill status={s.status} />
-                  </div>
-                  <div className="text-xs text-muted-foreground font-mono uppercase tracking-wider truncate">{s.roleTitle}</div>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className={`text-[10px] uppercase tracking-wider rounded border px-1.5 py-0.5 transition-colors ${
-                      active
-                        ? "border-[#d4a843]/40 text-[#d4a843] bg-[#d4a843]/[0.06]"
-                        : "border-border/70 text-muted-foreground/80"
-                    }`}>
-                      {verticalLabel((s.vertical ?? "nuclear").toLowerCase())}
-                    </span>
-                    <span className="text-[11px] text-muted-foreground/70">{formatRelative(s.updatedAt)}</span>
-                  </div>
-                </motion.button>
-              );
-            })}
+            {scoutsByVertical.map(([v, vScouts]) => (
+              <motion.div
+                key={v}
+                className="space-y-2"
+                variants={{
+                  hidden: {},
+                  show: { transition: { staggerChildren: reduceMotion ? 0 : 0.035 } },
+                }}
+              >
+                {/* Vertical section header — gold rule echoes the active-card
+                    accent so the category band reads as part of the same
+                    grammar, not chrome bolted on top. */}
+                <div className="flex items-center gap-2 px-1 pt-0.5">
+                  <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#d4a843]">
+                    {verticalLabel(v)}
+                  </span>
+                  <span className="text-[10px] font-mono text-muted-foreground/55">{vScouts.length}</span>
+                  <div className="flex-1 h-px bg-gradient-to-r from-[#d4a843]/25 to-transparent" />
+                </div>
+                {vScouts.map((s) => {
+                  const active = selectedId === s.id;
+                  return (
+                    <motion.button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setSelectedId(s.id)}
+                      variants={{
+                        hidden: reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 },
+                        show:   { opacity: 1, y: 0, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } },
+                      }}
+                      whileHover={reduceMotion ? undefined : { y: -1 }}
+                      transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                      className={`group relative w-full text-left rounded-lg border p-3 pl-4 overflow-hidden transition-colors ${
+                        active
+                          ? "border-primary/40 bg-primary/[0.06] shadow-[0_1px_0_0_rgba(212,168,67,0.18)_inset]"
+                          : "border-border bg-card hover:bg-card/70 hover:border-border/80"
+                      }`}
+                    >
+                      {/* Left accent bar — gold when active, muted teal on
+                          hover. The 1.5px width keeps it subtle; classy, not
+                          bossy. */}
+                      <span
+                        aria-hidden
+                        className={`absolute left-0 top-2 bottom-2 w-[2px] rounded-full transition-colors ${
+                          active
+                            ? "bg-[#d4a843]"
+                            : "bg-transparent group-hover:bg-primary/40"
+                        }`}
+                      />
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <div className={`font-medium truncate ${active ? "text-foreground" : ""}`}>{s.name}</div>
+                        <StatusPill status={s.status} />
+                      </div>
+                      <div className="text-xs text-muted-foreground font-mono uppercase tracking-wider truncate">{s.roleTitle}</div>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className="text-[11px] text-muted-foreground/70">{formatRelative(s.updatedAt)}</span>
+                      </div>
+                    </motion.button>
+                  );
+                })}
+              </motion.div>
+            ))}
           </motion.div>
 
           {/* Right pane — crossfade between the empty hint and whichever
