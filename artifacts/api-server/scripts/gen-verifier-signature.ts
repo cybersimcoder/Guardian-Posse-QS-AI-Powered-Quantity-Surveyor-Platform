@@ -27,6 +27,7 @@
  *
  * Run manually with: pnpm --filter @workspace/api-server run gen:verifier-signature
  * Mint a NEW keypair (rotation):  tsx ./scripts/gen-verifier-signature.ts --genkey
+ *   Full rotation runbook: artifacts/api-server/docs/verifier-key-rotation.md
  */
 import {
   createPrivateKey,
