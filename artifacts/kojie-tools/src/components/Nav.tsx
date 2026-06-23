@@ -469,8 +469,8 @@ export default function Nav() {
               <Atom className="w-4 h-4 text-primary" />
             </div>
             <div className="text-left">
-              <span className="text-sm font-bold text-primary font-display tracking-wider">
-                KOJIE<span className="text-foreground">.WORKS</span>
+              <span className="text-sm font-bold text-foreground font-display tracking-wider">
+                Guardian<span className="text-primary"> Posse</span><sup className="text-primary text-[8px]">™</sup>
               </span>
               <div className="text-[13px] gold-text font-bold tracking-widest uppercase leading-none">A Verified AI Systems Product</div>
               <div className="flex items-baseline gap-1 text-[9px] font-mono font-bold tracking-[0.2em] leading-none mt-1">

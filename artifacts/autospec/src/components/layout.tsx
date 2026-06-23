@@ -96,13 +96,13 @@ export function Layout({ children }: { children: ReactNode }) {
         <div className="container mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-4 z-50">
             <Link href="/" className="font-mono font-bold text-xl tracking-tighter flex items-center gap-2 text-primary hover:text-primary/80 transition-colors">
-              <span className="text-foreground">AUTO</span>SPEC<span className="text-muted-foreground text-sm font-normal ml-2 tracking-normal hidden sm:inline">// a Verified AI Systems product <span className="text-primary">× Energration</span></span>
+              <span className="text-foreground">AUTO</span>SPEC<span className="text-muted-foreground text-sm font-normal ml-2 tracking-normal hidden sm:inline">// <span className="text-foreground font-semibold">Guardian Posse™</span> <span className="text-primary">× Energration</span></span>
             </Link>
             <a
               href="/kojie-tools/"
               className="hidden sm:flex items-center gap-1 text-[10px] font-mono text-muted-foreground/50 hover:text-muted-foreground border border-border/40 hover:border-border rounded px-2 py-1 transition-all"
             >
-              <span>↑ KOJIE.WORKS</span>
+              <span>↑ Guardian Posse™</span>
             </a>
             <a
               href="/kojie-tools/blog"
