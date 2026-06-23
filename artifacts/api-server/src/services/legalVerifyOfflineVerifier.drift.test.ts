@@ -49,8 +49,13 @@ import {
 
 // The app's own client verifier (mirrors the static ones).
 import {
+  verifyBundle as tsVerifyBundle,
   verifyAuditPack as tsVerifyAuditPack,
+  isBareBundle as tsIsBareBundle,
+  singleEnvelopeContractError as tsSingleEnvelopeContractError,
   packEnvelopeContractError as tsPackEnvelopeContractError,
+  CHAIN_PREFIX as tsCHAIN_PREFIX,
+  CHAIN_GENESIS as tsCHAIN_GENESIS,
 } from "../../../verified-legal-ai/src/lib/bundleVerify.ts";
 
 // The SHARED single-run download emitter the browser "Download bundle" button
@@ -131,6 +136,134 @@ describe("offline verifier drift — single bundle parity", () => {
     const idx = tampered.leaves.findIndex((l) => l.disclosable);
     tampered.leaves[idx].value = tampered.leaves[idx].value + "X";
     expect(nodeVerify({ bundle: tampered }).ok).toBe(false);
+  });
+});
+
+// A *bare* bundle is the VerifiableBundle object on its own — `{ root, leaves,
+// leafPrefix, nodePrefix, prevRoot, chainedHead, … }` — dropped in WITHOUT the
+// `{ scheme, bundle }` export wrapper. All three verify() functions accept it:
+// the CLI/HTML via verify()'s `payload.bundle ?? payload` fallback, and the app
+// via verifyBundle() applying the PUBLISHED chain-scheme defaults
+// (CHAIN_PREFIX/CHAIN_GENESIS) — the bundle's own leaf/node prefixes travel
+// inside it, so only the cross-run chain constants are defaulted. The existing
+// single-bundle drift suite above only ever feeds WRAPPED export envelopes, so a
+// bare bundle is never compared across tools. Here we feed the SAME bare bundle
+// (clean and tampered) to all three and assert an identical accept/reject verdict
+// — and we pin down the one place they DON'T agree by design: the shared
+// single-envelope contract gate (which requires `payload.bundle`) refuses a bare
+// bundle on every tool, which is precisely why the in-app intake needs its own
+// isBareBundle pre-branch ahead of that gate. If anyone relaxes the gate to admit
+// bare bundles, or drops the in-app isBareBundle branch, this suite fails.
+describe("offline verifier drift — bare bundle parity (no { scheme, bundle } wrapper)", () => {
+  const html = readFileSync(resolve(ARTIFACT, "public/verify-bundle.html"), "utf8");
+
+  // Pull the dependency-free SHA-256 block AND the bundle-verification block
+  // (verify + singleEnvelopeContractError) out of the HTML and evaluate them in
+  // isolation — the EXACT bare-bundle fallback + contract gate a regulator's
+  // browser runs, minus the DOM wiring. If any marker moves, this throws and the
+  // test fails loudly rather than silently skipping.
+  function extractEmbeddedVerifier(): {
+    verify: (payload: unknown) => { ok: boolean; checks: Array<{ ok: boolean }> };
+    singleEnvelopeContractError: (payload: unknown) => string | null;
+  } {
+    const shaStart = html.indexOf("const K = new Uint32Array([");
+    const shaEndMarker =
+      "const sha256hex = (str) => toHex(sha256bytes(new TextEncoder().encode(str)));";
+    const shaEnd = html.indexOf(shaEndMarker);
+
+    const bundleStartMarker = "// ── Bundle verification (mirrors src/lib/bundleVerify.ts) ──";
+    const bundleStart = html.indexOf(bundleStartMarker);
+    const bundleEndMarker = "// ── UI ──";
+    const bundleEnd = html.indexOf(bundleEndMarker);
+
+    if (shaStart === -1 || shaEnd === -1) {
+      throw new Error("Could not locate the embedded SHA-256 block in verify-bundle.html");
+    }
+    if (bundleStart === -1 || bundleEnd === -1 || bundleStart < shaEnd) {
+      throw new Error(
+        "Could not locate the embedded bundle-verification block in verify-bundle.html",
+      );
+    }
+
+    const shaSnippet = html.slice(shaStart, shaEnd + shaEndMarker.length);
+    const bundleSnippet = html.slice(bundleStart, bundleEnd);
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval
+    return new Function(
+      `${shaSnippet}\n${bundleSnippet}\nreturn { verify, singleEnvelopeContractError };`,
+    )() as {
+      verify: (p: unknown) => { ok: boolean; checks: Array<{ ok: boolean }> };
+      singleEnvelopeContractError: (p: unknown) => string | null;
+    };
+  }
+
+  const htmlVerifier = extractEmbeddedVerifier();
+
+  // A bare GENESIS bundle: exactly the VerifiableBundle the server emits, with NO
+  // export wrapper around it (prevRoot null → genesis chained head).
+  const bare = () => structuredClone(buildBundle(source(), null));
+
+  it("all three verify() functions ACCEPT a clean bare bundle", () => {
+    const b = bare();
+
+    // CLI verify(): payload.bundle is undefined → falls back to the bare bundle.
+    const cli = nodeVerify(b);
+    expect(cli.ok).toBe(true);
+    expect(cli.checks.every((c: { ok: boolean }) => c.ok)).toBe(true);
+
+    // Embedded HTML verify(): same `payload.bundle ?? payload` fallback.
+    const htmlReport = htmlVerifier.verify(b);
+    expect(htmlReport.ok).toBe(true);
+    expect(htmlReport.checks.every((c) => c.ok)).toBe(true);
+
+    // In-app verifyBundle(): bare bundle + PUBLISHED chain-scheme defaults. The
+    // genesis chained head only re-derives because those defaults match how the
+    // bundle was built — proving the in-app branch is honest, not a rubber stamp.
+    const app = tsVerifyBundle(b as never, {
+      chainPrefix: tsCHAIN_PREFIX,
+      genesis: tsCHAIN_GENESIS,
+    });
+    expect(app.ok).toBe(true);
+    expect(app.checks.every((c) => c.ok)).toBe(true);
+  });
+
+  it("all three verify() functions REJECT a tampered bare bundle", () => {
+    const tampered = bare();
+    // flip a disclosed leaf value but keep its (now stale) leafHash → fold breaks
+    const idx = tampered.leaves.findIndex((l) => l.disclosable);
+    tampered.leaves[idx].value += "X";
+
+    expect(nodeVerify(tampered).ok).toBe(false);
+    expect(htmlVerifier.verify(tampered).ok).toBe(false);
+    expect(
+      tsVerifyBundle(tampered as never, {
+        chainPrefix: tsCHAIN_PREFIX,
+        genesis: tsCHAIN_GENESIS,
+      }).ok,
+    ).toBe(false);
+  });
+
+  it("the single-envelope contract gate refuses a bare bundle on every tool — which is why the in-app intake needs its own isBareBundle pre-branch", () => {
+    const b = bare();
+
+    // The in-app intake recognizes a bare bundle (so it can verify it BEFORE the
+    // contract gate ever runs)…
+    expect(tsIsBareBundle(b)).toBe(true);
+
+    // …because the shared single-envelope contract gate REFUSES a bare bundle on
+    // all three tools: it requires a wrapping `bundle` object, which a bare bundle
+    // (root/leaves at top level) does not have. This is the divergence the test
+    // pins: verify() accepts the bare bundle, but the file-intake contract gate
+    // does not — so the in-app panel must short-circuit to isBareBundle first.
+    expect(nodeSingleEnvelopeContractError(b)).not.toBeNull();
+    expect(htmlVerifier.singleEnvelopeContractError(b)).not.toBeNull();
+    expect(tsSingleEnvelopeContractError(b)).not.toBeNull();
+
+    // And all three gates refuse it for the SAME reason (no cross-tool string
+    // drift in how a bare bundle is described at the gate).
+    expect(tsSingleEnvelopeContractError(b)).toBe(nodeSingleEnvelopeContractError(b));
+    expect(htmlVerifier.singleEnvelopeContractError(b)).toBe(
+      nodeSingleEnvelopeContractError(b),
+    );
   });
 });
 
