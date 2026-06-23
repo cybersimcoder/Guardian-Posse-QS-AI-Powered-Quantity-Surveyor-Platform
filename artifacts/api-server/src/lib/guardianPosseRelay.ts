@@ -545,6 +545,17 @@ export async function startRelay(): Promise<void> {
   console.log("[Relay] Starting Guardian Posse relay client…");
   await register();
 
+  // Dormant until a live Guardian Posse session exists. The bridge only holds a
+  // session when CROSS_PLATFORM_SSO_SECRET is set AND GP's Fleet API accepts the
+  // registration (it currently declines with HTTP 403 "Fleet API not configured").
+  // Without a session, checkin() has nothing to pick up and would early-return on
+  // every tick — so starting a heartbeat would falsely advertise an active bridge
+  // when the honest state is local-only. Stay genuinely dormant instead.
+  if (!relayState.registered) {
+    console.log("[Relay] Dormant — local-only mode. No live Guardian Posse session, heartbeat not started.");
+    return;
+  }
+
   heartbeatTimer = setInterval(() => {
     checkin().catch(err => console.error("[Relay] Heartbeat error:", err));
   }, CHECKIN_MS);
