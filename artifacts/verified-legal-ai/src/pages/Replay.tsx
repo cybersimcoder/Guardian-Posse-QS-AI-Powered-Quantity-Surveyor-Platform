@@ -16,6 +16,7 @@ import {
 import { Link } from "wouter";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import AuditPackVerifyPanel from "@/components/AuditPackVerifyPanel";
 import {
   listRuns,
   getRunDetail,
@@ -467,6 +468,8 @@ export default function Replay() {
             <span>{packNotice}</span>
           </div>
         )}
+
+        <AuditPackVerifyPanel />
 
         {batchResult && (
           <div
