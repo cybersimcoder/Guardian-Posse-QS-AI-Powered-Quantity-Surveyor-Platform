@@ -266,7 +266,7 @@ function main() {
 
 // Exported for the cross-artifact drift test (keeps this verifier in lock-step
 // with the server's bundle builder). Only run the CLI when invoked directly.
-export { verify, verifyAuditPack, isAuditPack, sha256hex, leafHashOf, nodeHashOf, chainHeadOf, merkleRootOf };
+export { verify, verifyAuditPack, isAuditPack, singleEnvelopeContractError, sha256hex, leafHashOf, nodeHashOf, chainHeadOf, merkleRootOf };
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   main();

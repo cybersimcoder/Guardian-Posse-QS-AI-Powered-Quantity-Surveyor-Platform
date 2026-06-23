@@ -43,10 +43,16 @@ import {
   verify as nodeVerify,
   verifyAuditPack as nodeVerifyAuditPack,
   isAuditPack as nodeIsAuditPack,
+  singleEnvelopeContractError as nodeSingleEnvelopeContractError,
 } from "../../../verified-legal-ai/scripts/verify-bundle.mjs";
 
 // The app's own client verifier (mirrors the static ones).
 import { verifyAuditPack as tsVerifyAuditPack } from "../../../verified-legal-ai/src/lib/bundleVerify.ts";
+
+// The SHARED single-run download emitter the browser "Download bundle" button
+// uses — so the malformed envelopes below corrupt the EXACT shape an auditor
+// actually downloads, not a hand-rolled approximation.
+import { buildBundleExport } from "../../../verified-legal-ai/src/lib/bundleExport.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ARTIFACT = resolve(here, "../../../verified-legal-ai");
@@ -306,6 +312,7 @@ describe("offline verifier drift — embedded HTML verify() runs against real bu
       linkChecks: Array<{ ok: boolean }>;
     };
     isAuditPack: (payload: unknown) => boolean;
+    singleEnvelopeContractError: (payload: unknown) => string | null;
   } {
     const shaStart = html.indexOf("const K = new Uint32Array([");
     const shaEndMarker =
@@ -330,7 +337,7 @@ describe("offline verifier drift — embedded HTML verify() runs against real bu
     const bundleSnippet = html.slice(bundleStart, bundleEnd);
     // eslint-disable-next-line @typescript-eslint/no-implied-eval
     return new Function(
-      `${shaSnippet}\n${bundleSnippet}\nreturn { verify, verifyAuditPack, isAuditPack };`,
+      `${shaSnippet}\n${bundleSnippet}\nreturn { verify, verifyAuditPack, isAuditPack, singleEnvelopeContractError };`,
     )() as ReturnType<typeof extractEmbeddedVerifier>;
   }
 
@@ -389,6 +396,138 @@ describe("offline verifier drift — embedded HTML verify() runs against real bu
   it("a single-run pack (genesis only) verifies", () => {
     const pack = auditPack(buildChain(1));
     expect(htmlVerifier.verifyAuditPack(pack).ok).toBe(true);
+  });
+});
+
+// Auditors are told two equivalent ways to re-verify a single-run download:
+// open verify-bundle.html OR run scripts/verify-bundle.mjs <file>. They MUST
+// agree on what a damaged download is — otherwise the browser could quietly
+// "pass" a scheme-less or empty-leaves file the CLI refuses. The CLI rejects a
+// damaged single-bundle envelope at TWO layers: the envelope contract gate
+// (singleEnvelopeContractError — non-object payload, missing bundle, missing or
+// incomplete scheme) which fires before verify(), and verify() itself (throws on
+// empty leaves / missing root). The browser must apply the SAME two layers. Here
+// we model each tool's full single-bundle DECISION — contract-gate refusal,
+// verify() throw, or verify() ok=false — and run BOTH against the same malformed
+// envelopes (corruptions of the EXACT download emitter shape), asserting they
+// reach an identical accept/reject verdict on every one.
+describe("offline verifier drift — browser + CLI reject malformed single-bundle downloads identically", () => {
+  const html = readFileSync(resolve(ARTIFACT, "public/verify-bundle.html"), "utf8");
+
+  // Same self-contained extraction as the suite above: pull the dependency-free
+  // SHA-256 block AND the bundle-verification block (which now also defines
+  // singleEnvelopeContractError) and evaluate them in isolation — the EXACT
+  // contract gate + verify() a regulator's browser runs, minus the DOM wiring.
+  function extractEmbeddedVerifier(): {
+    verify: (payload: unknown) => { ok: boolean };
+    singleEnvelopeContractError: (payload: unknown) => string | null;
+  } {
+    const shaStart = html.indexOf("const K = new Uint32Array([");
+    const shaEndMarker =
+      "const sha256hex = (str) => toHex(sha256bytes(new TextEncoder().encode(str)));";
+    const shaEnd = html.indexOf(shaEndMarker);
+
+    const bundleStartMarker = "// ── Bundle verification (mirrors src/lib/bundleVerify.ts) ──";
+    const bundleStart = html.indexOf(bundleStartMarker);
+    const bundleEndMarker = "// ── UI ──";
+    const bundleEnd = html.indexOf(bundleEndMarker);
+
+    if (shaStart === -1 || shaEnd === -1) {
+      throw new Error("Could not locate the embedded SHA-256 block in verify-bundle.html");
+    }
+    if (bundleStart === -1 || bundleEnd === -1 || bundleStart < shaEnd) {
+      throw new Error(
+        "Could not locate the embedded bundle-verification block in verify-bundle.html",
+      );
+    }
+
+    const shaSnippet = html.slice(shaStart, shaEnd + shaEndMarker.length);
+    const bundleSnippet = html.slice(bundleStart, bundleEnd);
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval
+    return new Function(
+      `${shaSnippet}\n${bundleSnippet}\nreturn { verify, singleEnvelopeContractError };`,
+    )() as { verify: (p: unknown) => { ok: boolean }; singleEnvelopeContractError: (p: unknown) => string | null };
+  }
+
+  const htmlVerifier = extractEmbeddedVerifier();
+
+  // The full single-bundle dispatch of EITHER tool: rejected if the envelope
+  // contract gate returns a reason, OR verify() throws, OR verify() returns
+  // ok=false. A clean export is the only thing that yields accepted=true.
+  function decide(
+    contractFn: (payload: unknown) => string | null,
+    verifyFn: (payload: unknown) => { ok: boolean },
+    payload: unknown,
+  ): { accepted: boolean; reason: string | null } {
+    const reason = contractFn(payload);
+    if (reason) return { accepted: false, reason };
+    try {
+      return { accepted: verifyFn(payload).ok, reason: null };
+    } catch (e) {
+      return { accepted: false, reason: e instanceof Error ? e.message : String(e) };
+    }
+  }
+  const cliDecide = (p: unknown) => decide(nodeSingleEnvelopeContractError, nodeVerify, p);
+  const htmlDecide = (p: unknown) =>
+    decide(htmlVerifier.singleEnvelopeContractError, htmlVerifier.verify, p);
+
+  // The EXACT shape an auditor downloads for one run (genesis run → null prevRoot).
+  const cleanExport = () =>
+    buildBundleExport(buildBundle(source(), null) as never, "1".repeat(32)) as Record<string, any>;
+
+  it("both ACCEPT a clean single-run download export", () => {
+    const env = cleanExport();
+    expect(cliDecide(env).accepted).toBe(true);
+    expect(htmlDecide(env).accepted).toBe(true);
+  });
+
+  // Each case mirrors a malformed input the CLI smoke suite
+  // (legalVerifyOfflineVerifierSingleBundleCli.smoke.test.ts) feeds the process.
+  const malformed: Array<[string, () => unknown]> = [
+    ["a non-object payload (bare JSON number)", () => 42],
+    [
+      "a missing `bundle` object",
+      () => {
+        const e = cleanExport();
+        delete e.bundle;
+        return e;
+      },
+    ],
+    [
+      "a scheme-ABSENT download (must not lean on hardcoded defaults)",
+      () => {
+        const e = cleanExport();
+        delete e.scheme;
+        return e;
+      },
+    ],
+    [
+      "an incomplete `scheme` (no chainPrefix/genesis)",
+      () => {
+        const e = cleanExport();
+        e.scheme = { leafPrefix: e.scheme.leafPrefix, nodePrefix: e.scheme.nodePrefix };
+        return e;
+      },
+    ],
+    [
+      "an EMPTY leaves array",
+      () => {
+        const e = cleanExport();
+        e.bundle.leaves = [];
+        return e;
+      },
+    ],
+  ];
+
+  it.each(malformed)("both REJECT %s", (_label, make) => {
+    const env = make();
+    const cli = cliDecide(env);
+    const html = htmlDecide(env);
+    // Neither tool may vacuously pass a damaged download…
+    expect(cli.accepted).toBe(false);
+    expect(html.accepted).toBe(false);
+    // …and crucially they must reach the SAME verdict (no browser/CLI drift).
+    expect(html.accepted).toBe(cli.accepted);
   });
 });
 
@@ -701,8 +840,10 @@ describe("offline verifier drift — embedded HTML handleFile() handles a bad fi
     expect(result().querySelector(".verdict.ok")).not.toBeNull();
   });
 
-  it("a bare bundle payload routes to render() output", () => {
-    handleFile({ text: JSON.stringify(buildBundle(source(), null)) });
+  it("a single-bundle export envelope routes to render() output", () => {
+    handleFile({
+      text: JSON.stringify(buildBundleExport(buildBundle(source(), null) as never, "1".repeat(32))),
+    });
 
     expect(result().textContent).toContain("Bundle verified offline");
     // Multi-run renderPack() wording must NOT appear.
@@ -869,7 +1010,9 @@ describe("offline verifier drift — embedded HTML DOM wiring routes real gestur
   }
 
   it("a real `change` event on #file routes the picked file to handleFile() → rendered verdict", () => {
-    setInputFiles([{ text: JSON.stringify(buildBundle(source(), null)) }]);
+    setInputFiles([
+      { text: JSON.stringify(buildBundleExport(buildBundle(source(), null) as never, "1".repeat(32))) },
+    ]);
     fileInput().dispatchEvent(new dom.window.Event("change", { bubbles: true }));
 
     // The picked file flowed through handleFile() → render() into #result.
@@ -897,7 +1040,9 @@ describe("offline verifier drift — embedded HTML DOM wiring routes real gestur
   it("a `drop` with no dataTransfer file is a no-op (no crash, no false verdict)", () => {
     // Render a known-good state first, then drop nothing: handleFile must NOT run,
     // so the prior verdict is untouched and nothing throws.
-    setInputFiles([{ text: JSON.stringify(buildBundle(source(), null)) }]);
+    setInputFiles([
+      { text: JSON.stringify(buildBundleExport(buildBundle(source(), null) as never, "1".repeat(32))) },
+    ]);
     fileInput().dispatchEvent(new dom.window.Event("change", { bubbles: true }));
     const before = result().innerHTML;
 
@@ -920,7 +1065,11 @@ describe("offline verifier drift — embedded HTML DOM wiring routes real gestur
     expect(dropEl().classList.contains("over")).toBe(true);
 
     // A real drop also clears the highlight (it's in the dragleave/drop group).
-    dropEl().dispatchEvent(dropEvent([{ text: JSON.stringify(buildBundle(source(), null)) }]));
+    dropEl().dispatchEvent(
+      dropEvent([
+        { text: JSON.stringify(buildBundleExport(buildBundle(source(), null) as never, "1".repeat(32))) },
+      ]),
+    );
     expect(dropEl().classList.contains("over")).toBe(false);
   });
 });

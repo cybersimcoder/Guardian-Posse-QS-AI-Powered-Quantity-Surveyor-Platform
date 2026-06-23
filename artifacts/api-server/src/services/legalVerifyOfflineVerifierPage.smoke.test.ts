@@ -169,11 +169,21 @@ async function drivePayload(payload: unknown): Promise<{
   return { verdict: result.querySelector(".verdict")!, result, scriptErrors };
 }
 
+// Wrap a (possibly tampered) bundle in the EXACT single-run download envelope the
+// "Download bundle" button emits via the shared emitter (buildBundleExport): the
+// `{ format, scheme, bundle, … }` body — NOT a bare `{ bundle }`. The browser now
+// applies the same single-bundle contract gate as the CLI, which rejects a
+// scheme-absent download outright, so every clean/tampered verdict test must drive
+// the complete envelope to reach verify() at all.
+function exportOf(bundle: ReturnType<typeof buildBundle>): BundleExport {
+  return buildBundleExport(bundle as unknown as VerifiableBundle, "1".repeat(32));
+}
+
 describe("offline verifier page — drives a real file selection end to end", () => {
   it("renders a 'verified offline' verdict for a clean downloaded bundle", async () => {
     // A real, server-built export envelope — the exact shape "Download bundle" emits.
     const bundle = buildBundle(source(), null);
-    const { verdict, scriptErrors } = await drivePayload({ bundle });
+    const { verdict, scriptErrors } = await drivePayload(exportOf(bundle));
 
     expect(scriptErrors).toEqual([]);
     expect(verdict.classList.contains("ok")).toBe(true);
@@ -203,7 +213,7 @@ describe("offline verifier page — visibly REJECTS a tampered bundle", () => {
     const outputLeaf = bundle.leaves.find((l) => l.label === "output")!;
     outputLeaf.value = "f".repeat(64);
 
-    const { verdict, result, scriptErrors } = await drivePayload({ bundle });
+    const { verdict, result, scriptErrors } = await drivePayload(exportOf(bundle));
 
     expect(scriptErrors).toEqual([]);
     expectRejected(verdict);
@@ -223,7 +233,7 @@ describe("offline verifier page — visibly REJECTS a tampered bundle", () => {
     const groundingLeaf = bundle.leaves.find((l) => l.label === "grounding")!;
     groundingLeaf.leafHash = "0".repeat(64);
 
-    const { verdict, scriptErrors } = await drivePayload({ bundle });
+    const { verdict, scriptErrors } = await drivePayload(exportOf(bundle));
 
     expect(scriptErrors).toEqual([]);
     expectRejected(verdict);
@@ -235,7 +245,7 @@ describe("offline verifier page — visibly REJECTS a tampered bundle", () => {
     // prevRoot + root and compares to chainedHead; a corrupted head must reject.
     bundle.chainedHead = "9".repeat(64);
 
-    const { verdict, result, scriptErrors } = await drivePayload({ bundle });
+    const { verdict, result, scriptErrors } = await drivePayload(exportOf(bundle));
 
     expect(scriptErrors).toEqual([]);
     expectRejected(verdict);
@@ -252,7 +262,7 @@ describe("offline verifier page — visibly REJECTS a tampered bundle", () => {
     // no longer equals the published one → "Merkle root rebuilds" must fail.
     bundle.root = "1".repeat(64);
 
-    const { verdict, result, scriptErrors } = await drivePayload({ bundle });
+    const { verdict, result, scriptErrors } = await drivePayload(exportOf(bundle));
 
     expect(scriptErrors).toEqual([]);
     expectRejected(verdict);
@@ -275,14 +285,13 @@ function serverEmittedBundleExport(): BundleExport {
 }
 
 describe("offline verifier page — round-trips a REAL single-bundle download export", () => {
-  // The bare-bundle tests above drive `{ bundle }`. But the more common thing a
-  // user downloads is the SINGLE-RUN export envelope (buildBundleExport: the
-  // `{ format, scheme, bundle, … }` body the "Download bundle" button writes).
-  // The browser verifier reads `payload.bundle ?? payload` and
-  // `payload.scheme ?? {}`, so it must ACCEPT this wrapped shape. The emitter
-  // and the page share the format tag, leaf/node/chain prefixes and genesis
-  // sentinel only by convention; if either side drifts this test goes red while
-  // the bare-bundle tests stay green.
+  // Every verdict test above now drives the SINGLE-RUN export envelope
+  // (buildBundleExport: the `{ format, scheme, bundle, … }` body the "Download
+  // bundle" button writes), because the browser applies the same single-bundle
+  // contract gate as the CLI and rejects a scheme-absent `{ bundle }` outright.
+  // This test additionally asserts the envelope's scheme contract end-to-end: the
+  // emitter and the page share the format tag, leaf/node/chain prefixes and genesis
+  // sentinel only by convention; if either side drifts this test goes red.
   it("renders 'Bundle verified offline' for the exact single-run download envelope", async () => {
     const env = serverEmittedBundleExport();
 

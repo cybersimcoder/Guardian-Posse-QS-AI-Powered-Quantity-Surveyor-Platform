@@ -177,8 +177,8 @@
         // Accept either the export envelope or a bare bundle.
         const bundle = payload.bundle ?? payload;
         const scheme = payload.scheme ?? {};
-        if (!bundle || !bundle.root || !Array.isArray(bundle.leaves)) {
-          throw new Error("Not a recognizable compliance bundle (missing root/leaves).");
+        if (!bundle || !bundle.root || !Array.isArray(bundle.leaves) || bundle.leaves.length === 0) {
+          throw new Error("Not a recognizable compliance bundle (missing root, or no leaves).");
         }
         const chainPrefix = scheme.chainPrefix ?? "VCB-CHAIN-v1\u0000";
         const genesis = scheme.genesis ?? "GENESIS";
@@ -263,6 +263,38 @@
         return { ok: allBundlesOk && contiguous, runReports, linkChecks, contiguous };
       }
 
+      // Contract gate for a SINGLE-bundle download (`{ scheme, bundle, … }`),
+      // applied BEFORE verify() runs so a structurally broken file is refused
+      // rather than leaning on verify()'s hardcoded chainPrefix/genesis fallback
+      // and quietly passing for the wrong reason. Mirrors the CLI's gate
+      // (scripts/verify-bundle.mjs) so the browser and CLI reject the same files.
+      // Returns a clear reason string when the envelope is unfit to verify, or
+      // null when it is well-formed. Not applied to audit packs (the runs array),
+      // which carry their own scheme/contiguity handling.
+      function singleEnvelopeContractError(payload) {
+        if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+          return "Not a recognizable single-bundle download: expected a JSON object envelope ({ scheme, bundle, … }).";
+        }
+        if (!payload.bundle || typeof payload.bundle !== "object" || Array.isArray(payload.bundle)) {
+          return "Not a recognizable single-bundle download: missing the `bundle` object.";
+        }
+        const scheme = payload.scheme;
+        if (!scheme || typeof scheme !== "object" || Array.isArray(scheme)) {
+          return (
+            "Refusing to verify: this download is missing its commitment `scheme` block. " +
+            "Without it the chain prefix and genesis sentinel can only be guessed from hardcoded " +
+            "defaults, which would mask scheme drift. Re-download the bundle."
+          );
+        }
+        if (typeof scheme.chainPrefix !== "string" || typeof scheme.genesis !== "string") {
+          return (
+            "Refusing to verify: this download's `scheme` block is incomplete (missing chainPrefix " +
+            "and/or genesis). Re-download the bundle."
+          );
+        }
+        return null;
+      }
+
       // ── UI ──
       const resultEl = document.getElementById("result");
       const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
@@ -342,8 +374,13 @@
         reader.onload = () => {
           try {
             const payload = JSON.parse(reader.result);
-            if (isAuditPack(payload)) renderPack(verifyAuditPack(payload));
-            else render(verify(payload));
+            if (isAuditPack(payload)) {
+              renderPack(verifyAuditPack(payload));
+            } else {
+              const contractError = singleEnvelopeContractError(payload);
+              if (contractError) { showError(contractError); return; }
+              render(verify(payload));
+            }
           } catch (e) {
             showError(e instanceof Error ? e.message : "Could not read this file.");
           }
