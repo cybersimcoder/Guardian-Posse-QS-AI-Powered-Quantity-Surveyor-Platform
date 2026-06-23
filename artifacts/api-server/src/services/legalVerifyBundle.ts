@@ -22,10 +22,12 @@
 //     (#08/#09) + citation round-trip attestation (#07) + regulatory-control
 //     mapping into one selectively-disclosable, cross-run-chained governance
 //     object. We never claim the primitives themselves are novel.
-//   • The chain is SINGLE-WRITER (the engine process) and tamper-EVIDENT, not
-//     tamper-proof — it is only as strong as the underlying store's WORM
-//     properties. It detects alteration; it does not prevent a store owner with
-//     write access from rewriting history.
+//   • Concurrent runs are SERIALIZED at the chain head: recordRun binds each
+//     run's prevRoot under a Postgres advisory lock, so the persisted chain is
+//     globally append-only (linear) and cannot fork even under simultaneous
+//     writers. It remains tamper-EVIDENT, not tamper-proof — it is only as strong
+//     as the underlying store's WORM properties. It detects alteration; it does
+//     not prevent a store owner with write access from rewriting history.
 //   • Binding rests on SHA-256 collision-resistance (the explicit hypothesis of
 //     the Isabelle/HOL proof in formal/LegalVerify/Compliance_Bundle_Properties.thy).
 //

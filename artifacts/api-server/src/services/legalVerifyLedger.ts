@@ -9,8 +9,14 @@
 import { createHash } from "node:crypto";
 import { db } from "@workspace/db";
 import { legalVerifyRunsTable } from "@workspace/db/schema";
-import { eq, desc, inArray, and, isNull, isNotNull } from "drizzle-orm";
+import { eq, desc, inArray, and, isNull, isNotNull, sql } from "drizzle-orm";
 import type { RunManifest } from "./legalVerifyEngine.js";
+import { chainHeadOf } from "./legalVerifyBundle.js";
+
+// Postgres advisory-lock key that serializes the cross-run transparency chain
+// head. Any fixed 64-bit int works; this one is an arbitrary stable constant
+// derived from "legal-verify chain" so it cannot collide with unrelated locks.
+const CHAIN_HEAD_LOCK_KEY = 0x1ed6e7a1n;
 
 // ── Hashing helpers ───────────────────────────────────────────────────────────
 export function sha256(input: string): string {
@@ -46,41 +52,81 @@ export interface RecordRunInput {
 /**
  * Persist a run. Returns the run id on success, null on failure. Never throws —
  * a ledger outage must not degrade the product.
+ *
+ * CONCURRENCY: the cross-run transparency chain head is bound HERE, inside a
+ * transaction guarded by a Postgres advisory lock, so the "read the prior root →
+ * insert the new run" sequence is atomic. Two runs racing can no longer both
+ * observe the same prevRoot and fork the chain — the second waiter sees the
+ * first's committed row and chains onto it, yielding a single linear (globally
+ * append-only) chain. The bundle's Merkle `root` does NOT depend on prevRoot, so
+ * only `prevRoot` / `chainedHead` are (re)computed here; the manifest's bundle is
+ * updated in place so the audit returned to the caller matches what is stored.
  */
 export async function recordRun(input: RecordRunInput): Promise<string | null> {
   const m = input.manifest;
   try {
-    await db.insert(legalVerifyRunsTable).values({
-      runId: m.runId,
-      source: m.source,
-      replayOf: input.replayOf ?? null,
-      question: m.question,
-      jurisdiction: m.jurisdiction || null,
-      inputHash: m.inputHash,
-      engineVersion: m.engineVersion,
-      modelId: m.modelId,
-      draftPromptVersion: m.draftPromptVersion,
-      verifyPromptVersion: m.verifyPromptVersion,
-      draftTemperature: m.draftTemperature,
-      verifyTemperature: m.verifyTemperature,
-      retrievedPassages: m.retrievedPassages,
-      groundingHash: m.groundingHash,
-      passageCount: m.passageCount,
-      rawDraft: m.rawDraft ?? null,
-      rawVerify: m.rawVerify ?? null,
-      verdict: m.verdict,
-      rawConfidence: m.rawConfidence,
-      confidence: m.confidence,
-      calibrationApplied: m.calibrationApplied,
-      citationCount: m.citationCount,
-      groundedCitationCount: m.groundedCitationCount,
-      groundedCitations: m.groundedCitations,
-      outputHash: m.outputHash,
-      bundleRoot: m.bundle?.root ?? null,
-      bundlePrevRoot: m.bundle?.prevRoot ?? null,
-      bundleChainedHead: m.bundle?.chainedHead ?? null,
-      latencyMs: m.latencyMs,
-      createdBy: input.createdBy ?? null,
+    await db.transaction(async (tx) => {
+      // Serialize concurrent chain extensions. pg_advisory_xact_lock is released
+      // automatically when this transaction commits or rolls back, so a crash
+      // mid-insert cannot wedge the lock.
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(${CHAIN_HEAD_LOCK_KEY}::bigint)`);
+
+      let bundleRoot = m.bundle?.root ?? null;
+      let bundlePrevRoot = m.bundle?.prevRoot ?? null;
+      let bundleChainedHead = m.bundle?.chainedHead ?? null;
+
+      // Re-bind the bundle to the CURRENT committed chain head, observed inside
+      // the lock. Order by the monotonic serial id so the latest committed run
+      // is unambiguous even if two rows share a createdAt timestamp.
+      if (m.bundle) {
+        const [head] = await tx
+          .select({ bundleRoot: legalVerifyRunsTable.bundleRoot })
+          .from(legalVerifyRunsTable)
+          .where(isNotNull(legalVerifyRunsTable.bundleRoot))
+          .orderBy(desc(legalVerifyRunsTable.id))
+          .limit(1);
+        const prevRoot = head?.bundleRoot ?? null;
+        bundleRoot = m.bundle.root;
+        bundlePrevRoot = prevRoot;
+        bundleChainedHead = chainHeadOf(prevRoot, m.bundle.root);
+        // Keep the in-memory manifest consistent with what we persist so the
+        // audit surfaced to the user reflects the authoritative chain link.
+        m.bundle.prevRoot = prevRoot;
+        m.bundle.chainedHead = bundleChainedHead;
+      }
+
+      await tx.insert(legalVerifyRunsTable).values({
+        runId: m.runId,
+        source: m.source,
+        replayOf: input.replayOf ?? null,
+        question: m.question,
+        jurisdiction: m.jurisdiction || null,
+        inputHash: m.inputHash,
+        engineVersion: m.engineVersion,
+        modelId: m.modelId,
+        draftPromptVersion: m.draftPromptVersion,
+        verifyPromptVersion: m.verifyPromptVersion,
+        draftTemperature: m.draftTemperature,
+        verifyTemperature: m.verifyTemperature,
+        retrievedPassages: m.retrievedPassages,
+        groundingHash: m.groundingHash,
+        passageCount: m.passageCount,
+        rawDraft: m.rawDraft ?? null,
+        rawVerify: m.rawVerify ?? null,
+        verdict: m.verdict,
+        rawConfidence: m.rawConfidence,
+        confidence: m.confidence,
+        calibrationApplied: m.calibrationApplied,
+        citationCount: m.citationCount,
+        groundedCitationCount: m.groundedCitationCount,
+        groundedCitations: m.groundedCitations,
+        outputHash: m.outputHash,
+        bundleRoot,
+        bundlePrevRoot,
+        bundleChainedHead,
+        latencyMs: m.latencyMs,
+        createdBy: input.createdBy ?? null,
+      });
     });
     return m.runId;
   } catch (err: any) {
@@ -105,10 +151,13 @@ export async function getRun(runId: string) {
  * (genesis run, or a fresh DB). Best-effort: a read failure returns null so the
  * chain degrades to genesis rather than breaking the user response.
  *
- * HONESTY/CONCURRENCY: this read is NOT serialized with the subsequent insert.
- * Two runs racing can both observe the same prevRoot and produce a forked head.
- * The transparency chain is therefore tamper-EVIDENT under a single writer, not a
- * globally-serialized append-only log. We do not claim the latter anywhere.
+ * CONCURRENCY: this standalone read is only a TENTATIVE seed for building the
+ * bundle object (the Merkle `root` does not depend on prevRoot). The AUTHORITATIVE
+ * chain link is (re)bound atomically inside recordRun under a Postgres advisory
+ * lock, so the persisted chain is globally serialized append-only and cannot fork
+ * even when two runs race. The chain remains tamper-EVIDENT, not tamper-proof —
+ * it detects history rewrites by a store owner with write access, it does not
+ * prevent them.
  */
 export async function getLatestBundleRoot(): Promise<string | null> {
   try {
