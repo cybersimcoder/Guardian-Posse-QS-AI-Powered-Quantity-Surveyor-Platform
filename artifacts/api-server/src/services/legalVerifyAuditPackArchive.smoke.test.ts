@@ -145,4 +145,40 @@ describe("audit-pack .zip archive — the SHIPPED verifier round-trips the SHIPP
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it("REJECTS (non-zero) when the shipped pack is structurally broken with an EMPTY runs list", () => {
+    const archive = buildAuditPackArchive(serverEmittedPack());
+    const { dir, jsonPath, mjsPath } = extractToDir(archive);
+    try {
+      // Empty the runs list: this must hit the pack contract gate, not pass
+      // vacuously ("every run verified" over zero runs proves nothing).
+      const onDisk = JSON.parse(readFileSync(jsonPath, "utf8"));
+      onDisk.runs = [];
+      writeFileSync(jsonPath, JSON.stringify(onDisk));
+      const proc = spawnSync(process.execPath, [mjsPath, jsonPath], { encoding: "utf8" });
+      expect(proc.status).not.toBe(0);
+      expect(proc.stderr).toContain("this audit pack contains no runs");
+      expect(proc.stdout).not.toContain("Audit pack verified offline");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("REJECTS (non-zero) when the shipped pack is structurally broken with a MISSING scheme block", () => {
+    const archive = buildAuditPackArchive(serverEmittedPack());
+    const { dir, jsonPath, mjsPath } = extractToDir(archive);
+    try {
+      // Strip the commitment scheme: without it the verifier could only guess the
+      // chain prefix/genesis from hardcoded fallbacks, so the gate must refuse.
+      const onDisk = JSON.parse(readFileSync(jsonPath, "utf8"));
+      delete onDisk.scheme;
+      writeFileSync(jsonPath, JSON.stringify(onDisk));
+      const proc = spawnSync(process.execPath, [mjsPath, jsonPath], { encoding: "utf8" });
+      expect(proc.status).not.toBe(0);
+      expect(proc.stderr).toContain("missing its commitment `scheme` block");
+      expect(proc.stdout).not.toContain("Audit pack verified offline");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
