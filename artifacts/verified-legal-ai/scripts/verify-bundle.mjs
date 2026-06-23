@@ -232,13 +232,14 @@ function singleEnvelopeContractError(payload) {
 // Contract gate for a multi-run AUDIT PACK download (`{ scheme, runs: [...] }`).
 // A damaged pack — a non-object payload, a missing/non-array `runs` list, an
 // EMPTY `runs` list (which would otherwise verify VACUOUSLY: "every run verified"
-// over zero runs proves nothing), or a missing/incomplete commitment `scheme` —
-// is rejected here BEFORE verifyAuditPack() runs, so a structurally broken pack
-// can never lean on the hardcoded scheme fallback or an empty-set pass and
-// quietly succeed for the wrong reason. Returns a clear reason string when the
-// pack is unfit to verify, or null when it is well-formed. Mirrors
-// singleEnvelopeContractError for the single-bundle shape, and is the same string
-// the static browser verifier pins to.
+// over zero runs proves nothing), a missing/incomplete commitment `scheme`, or a
+// non-object `runs[i]` entry — is rejected here BEFORE verifyAuditPack() runs, so
+// a structurally broken pack can never lean on the hardcoded scheme fallback, an
+// empty-set pass, or verifyAuditPack's per-run try/catch (which would surface a
+// confusing "Not a recognizable compliance bundle") and succeed or fail for the
+// wrong reason. Returns a clear reason string when the pack is unfit to verify, or
+// null when it is well-formed. Mirrors singleEnvelopeContractError for the
+// single-bundle shape, and is the same string the static browser verifier pins to.
 function packEnvelopeContractError(payload) {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     return "Not a recognizable audit-pack download: expected a JSON object envelope ({ scheme, runs: […] }).";
@@ -267,6 +268,16 @@ function packEnvelopeContractError(payload) {
       "and/or genesis). Re-download the pack."
     );
   }
+  // Each run must be a real object. Otherwise a bare value (e.g. `42`) would slip
+  // past this gate and hit verifyAuditPack's `r.bundle ?? r` → verify() throws →
+  // caught per-run as a confusing "Not a recognizable compliance bundle". Name the
+  // real defect here instead, with a clean exit, matching the single-bundle gate.
+  for (let i = 0; i < payload.runs.length; i++) {
+    const r = payload.runs[i];
+    if (!r || typeof r !== "object" || Array.isArray(r)) {
+      return `Not a recognizable audit pack: run entry at index ${i} is not an object.`;
+    }
+  }
   return null;
 }
 
@@ -287,9 +298,10 @@ function main() {
   // A multi-run audit pack carries its own scheme/contiguity handling. For a
   // single-bundle download, enforce the envelope contract first so a damaged
   // file is rejected (exit 2) rather than silently relying on fallbacks. The
-  // audit-pack path gets its OWN contract gate so a non-array/empty `runs` or a
-  // missing/incomplete `scheme` is refused before verifyAuditPack() can pass
-  // vacuously — identically to how the single-bundle gate works.
+  // audit-pack path gets its OWN contract gate so a non-array/empty `runs`, a
+  // non-object run entry, or a missing/incomplete `scheme` is refused before
+  // verifyAuditPack() can pass vacuously — identically to how the single-bundle
+  // gate works.
   if (isAuditPack(payload)) {
     const packError = packEnvelopeContractError(payload);
     if (packError) {
