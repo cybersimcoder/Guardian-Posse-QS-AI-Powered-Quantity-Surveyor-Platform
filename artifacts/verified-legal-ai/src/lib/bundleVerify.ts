@@ -179,6 +179,51 @@ export interface AuditPack {
 }
 
 /**
+ * A payload is a multi-run AUDIT PACK when it is an object carrying an array of
+ * `runs`. Mirrors isAuditPack in public/verify-bundle.html so the in-app panel
+ * routes a dropped file the SAME way the standalone verifier does: a pack goes
+ * to the pack contract gate; anything else is a single bundle (or simply not a
+ * recognizable export).
+ */
+export function isAuditPack(payload: unknown): boolean {
+  return (
+    !!payload &&
+    typeof payload === "object" &&
+    !Array.isArray(payload) &&
+    Array.isArray((payload as { runs?: unknown }).runs)
+  );
+}
+
+/**
+ * A payload looks like a SINGLE-bundle download (`{ format?, scheme?, bundle }`)
+ * rather than a multi-run audit pack: an object that carries a `bundle` object
+ * and no `runs` array. It is a VALID export, just the wrong shape for the
+ * audit-pack panel — recognizing it lets the panel give a precise "this is a
+ * single bundle, not an audit pack" message instead of the misleading generic
+ * "missing the `runs` array" refusal.
+ */
+export function isSingleBundleEnvelope(payload: unknown): boolean {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
+  const p = payload as { runs?: unknown; bundle?: unknown };
+  if (Array.isArray(p.runs)) return false;
+  return !!p.bundle && typeof p.bundle === "object" && !Array.isArray(p.bundle);
+}
+
+/**
+ * The precise reason shown when a SINGLE-bundle export is dropped into the
+ * multi-run audit-pack panel. The file is not damaged — it is the wrong shape
+ * for this panel — so the wording mirrors the static verifier's routing and
+ * points the user at the tool that handles single bundles, rather than implying
+ * the file is broken.
+ */
+export const SINGLE_BUNDLE_IN_PACK_PANEL_REASON =
+  "This file is a single compliance bundle, not a multi-run audit pack. " +
+  "This panel re-verifies audit packs (`{ scheme, runs: […] }`); a single " +
+  "bundle is a perfectly valid export, just the wrong shape here. To re-check " +
+  "a single bundle, use the standalone offline verifier (verify-bundle.html), " +
+  "which routes single bundles and audit packs automatically.";
+
+/**
  * Contract gate for a multi-run AUDIT PACK download (`{ scheme, runs: [...] }`).
  * A damaged pack — a non-object payload, a missing/non-array `runs` list, an
  * EMPTY `runs` list (which would otherwise verify VACUOUSLY: "every run verified"

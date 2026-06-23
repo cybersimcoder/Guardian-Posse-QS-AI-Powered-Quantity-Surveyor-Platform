@@ -23,6 +23,7 @@ import {
   merkleRootOf,
   chainHeadOf,
   packEnvelopeContractError,
+  SINGLE_BUNDLE_IN_PACK_PANEL_REASON,
   CHAIN_PREFIX,
   CHAIN_GENESIS,
   type AuditPack,
@@ -139,6 +140,55 @@ describe("AuditPackVerifyPanel — damaged packs are refused with the contract w
     expect(reason.textContent).toMatch(/Could not read this file as JSON/i);
     expect(screen.queryByTestId("audit-pack-verify-report")).toBeNull();
     expect(screen.queryByTestId("audit-pack-verdict")).toBeNull();
+  });
+});
+
+describe("AuditPackVerifyPanel — a single-bundle file gets a precise, non-damaged message", () => {
+  // A single-bundle export ({ format, scheme, bundle }) is a VALID file, just
+  // the wrong shape for the multi-run pack panel. It must get the precise
+  // "single bundle, not an audit pack" message — NOT the misleading generic
+  // "missing the `runs` array" refusal, and NOT the red "this pack is damaged"
+  // framing reserved for structurally broken packs.
+  it("shows the wrong-shape message and not the damaged-pack refusal", async () => {
+    const singleBundle = {
+      format: "verifiable-compliance-bundle",
+      scheme: SCHEME,
+      bundle: buildBundle(null, "solo"),
+    };
+
+    render(<AuditPackVerifyPanel />);
+    uploadJson(singleBundle);
+
+    // The precise single-bundle message renders, byte-for-byte.
+    const reason = await screen.findByTestId("audit-pack-wrong-shape-reason");
+    expect(reason.textContent).toBe(SINGLE_BUNDLE_IN_PACK_PANEL_REASON);
+    expect(screen.getByTestId("audit-pack-wrong-shape")).toBeInTheDocument();
+
+    // It must NOT be treated as a damaged pack, and it must NOT show the generic
+    // missing-`runs` refusal that the contract gate would otherwise produce.
+    expect(screen.queryByTestId("audit-pack-verify-refused")).toBeNull();
+    expect(screen.queryByTestId("audit-pack-refusal-reason")).toBeNull();
+    expect(reason.textContent).not.toMatch(/missing the `runs` array/i);
+
+    // And it is NOT a (vacuous) verdict.
+    expect(screen.queryByTestId("audit-pack-verify-report")).toBeNull();
+    expect(screen.queryByTestId("audit-pack-verdict")).toBeNull();
+  });
+
+  it("falls through to the generic refusal for a file that is neither a pack nor a single bundle", async () => {
+    // No `runs` array and no `bundle` object → genuinely unrecognizable. This
+    // should still hit the pack contract gate (the generic missing-`runs`
+    // refusal), not be mistaken for a single bundle.
+    const payload = { scheme: SCHEME, somethingElse: true };
+    const expected = packEnvelopeContractError(payload);
+    expect(expected).not.toBeNull();
+
+    render(<AuditPackVerifyPanel />);
+    uploadJson(payload);
+
+    const reason = await screen.findByTestId("audit-pack-refusal-reason");
+    expect(reason.textContent).toBe(expected);
+    expect(screen.queryByTestId("audit-pack-wrong-shape")).toBeNull();
   });
 });
 
