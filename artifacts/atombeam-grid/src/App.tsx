@@ -11,6 +11,7 @@ import CmmcReadiness from "@/pages/CmmcReadiness";
 import ReadinessDashboard from "@/pages/ReadinessDashboard";
 import RtosGate from "@/pages/RtosGate";
 import RtosSdkCheck from "@/pages/RtosSdkCheck";
+import Drones from "@/pages/Drones";
 import TeamMatrix from "@/pages/TeamMatrix";
 import LivePipeline from "@/pages/LivePipeline";
 
@@ -27,6 +28,7 @@ function Router() {
       <Route path="/readiness" component={ReadinessDashboard} />
       <Route path="/rtos" component={RtosGate} />
       <Route path="/rtos-sdk" component={RtosSdkCheck} />
+      <Route path="/drones" component={Drones} />
       <Route path="/team" component={TeamMatrix} />
       <Route component={NotFound} />
     </Switch>

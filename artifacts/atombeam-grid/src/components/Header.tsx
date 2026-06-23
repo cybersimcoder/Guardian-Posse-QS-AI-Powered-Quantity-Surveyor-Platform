@@ -59,6 +59,7 @@ export function Header() {
           <a href={sectionHref('patents')} className="hover:text-primary transition-colors">Patents</a>
           <a href={sectionHref('legal')} className="hover:text-primary transition-colors">Legal</a>
           <a href={sectionHref('calculator')} className="hover:text-primary transition-colors">ROI Calculator</a>
+          <Link href="/drones" className="hover:text-primary transition-colors">Drones</Link>
           <Link href="/bridge" className="hover:text-primary transition-colors">Bridge</Link>
           <Link href="/team" className="hover:text-primary transition-colors">Team</Link>
           <a href="https://energration.com/contact" target="_blank" rel="noreferrer" className="text-foreground hover:text-primary transition-colors border border-border px-4 py-2 rounded">
@@ -105,6 +106,7 @@ export function Header() {
               <a href={sectionHref('patents')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Patents</a>
               <a href={sectionHref('legal')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Legal</a>
               <a href={sectionHref('calculator')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">ROI Calculator</a>
+              <Link href="/drones" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Drones</Link>
               <Link href="/bridge" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Bridge</Link>
               <Link href="/team" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Team</Link>
               <a href="https://energration.com/contact" target="_blank" rel="noreferrer" onClick={() => setMobileMenuOpen(false)} className="text-primary hover:text-primary/80 transition-colors border border-primary px-8 py-4 rounded mt-4">
