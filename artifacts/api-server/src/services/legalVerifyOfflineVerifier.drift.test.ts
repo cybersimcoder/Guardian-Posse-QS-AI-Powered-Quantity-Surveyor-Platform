@@ -18,8 +18,14 @@
 
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
+
+// The server's own hash (the same primitive the bundle builder uses) and the
+// shared pure implementation the app/edge tier uses. The embedded HTML hash must
+// agree with BOTH, bit-for-bit, on every input.
+import { sha256hex as contractSha256hex } from "@workspace/verigate-contract";
 
 import {
   buildBundle,
@@ -207,5 +213,68 @@ describe("offline verifier drift — static verifiers carry the server's scheme"
     expect(mjs).toContain("isAuditPack");
     expect(html).toContain("verifyAuditPack");
     expect(html).toContain("isAuditPack");
+  });
+});
+
+// The HTML verifier ships its OWN hand-rolled SHA-256 (no dependencies, so it can
+// be saved and run fully offline). String-matching its prefixes is not enough —
+// a single arithmetic bug in that implementation would silently produce wrong
+// hashes and reject real bundles. Here we EXECUTE the embedded implementation and
+// prove it agrees, bit-for-bit, with (a) published SHA-256 test vectors and
+// (b) the server's hash, on every input — so the two hash implementations can
+// never diverge undetected.
+describe("offline verifier drift — embedded HTML SHA-256 matches known vectors", () => {
+  const html = readFileSync(resolve(ARTIFACT, "public/verify-bundle.html"), "utf8");
+
+  // Extract ONLY the dependency-free SHA-256 block (K table → sha256hex) from the
+  // HTML and evaluate it in isolation, so we run the EXACT code a regulator's
+  // browser runs — without the surrounding DOM wiring. If the markers ever move,
+  // this throws and the test fails loudly rather than silently skipping.
+  function extractEmbeddedSha256hex(): (s: string) => string {
+    const start = html.indexOf("const K = new Uint32Array([");
+    const endMarker =
+      "const sha256hex = (str) => toHex(sha256bytes(new TextEncoder().encode(str)));";
+    const end = html.indexOf(endMarker);
+    if (start === -1 || end === -1) {
+      throw new Error("Could not locate the embedded SHA-256 block in verify-bundle.html");
+    }
+    const snippet = html.slice(start, end + endMarker.length);
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval
+    return new Function(`${snippet}\nreturn sha256hex;`)() as (s: string) => string;
+  }
+
+  const htmlSha256hex = extractEmbeddedSha256hex();
+  const nodeSha256hex = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
+
+  // Published NIST/FIPS-180 SHA-256 test vectors.
+  const KNOWN: Array<[string, string]> = [
+    ["", "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"],
+    ["abc", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"],
+    [
+      "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq",
+      "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1",
+    ],
+  ];
+
+  it.each(KNOWN)("hashes %j to the published SHA-256 vector", (input, expected) => {
+    expect(htmlSha256hex(input)).toBe(expected);
+  });
+
+  it("agrees with the server hash AND the shared contract hash on bundle-shaped inputs", () => {
+    // Inputs that exercise the real preimage shapes: domain-separation prefixes,
+    // the embedded NUL separator, multibyte UTF-8, and a long block-spanning
+    // string (forces multiple 64-byte compression rounds + length padding).
+    const inputs = [
+      `${LEAF_PREFIX}input\u0000${"a".repeat(64)}`,
+      `${NODE_PREFIX}${"b".repeat(64)}${"c".repeat(64)}`,
+      `${CHAIN_PREFIX}GENESIS\u0000${"d".repeat(64)}`,
+      "café — naïve — 日本語 — 🔐",
+      "x".repeat(1000),
+    ];
+    for (const input of inputs) {
+      const fromHtml = htmlSha256hex(input);
+      expect(fromHtml).toBe(nodeSha256hex(input));
+      expect(fromHtml).toBe(contractSha256hex(input));
+    }
   });
 });
