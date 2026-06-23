@@ -248,6 +248,125 @@ describe("offline verifier page — visibly REJECTS a tampered bundle", () => {
   });
 });
 
+// Build a contiguous multi-run audit pack exactly as the "Download audit pack"
+// path emits it: an array of runs, each carrying a server-built bundle, where
+// run[i].prevRoot === run[i-1].root and the first run is a genesis (prevRoot null).
+function auditPack(): {
+  runs: { runId: string; source: string; bundle: ReturnType<typeof buildBundle> }[];
+} {
+  const b0 = buildBundle(source(), null);
+  const b1 = buildBundle(source({ inputHash: "1".repeat(64) }), b0.root);
+  const b2 = buildBundle(source({ inputHash: "2".repeat(64) }), b1.root);
+  return {
+    runs: [
+      { runId: "1".repeat(32), source: "run-0", bundle: b0 },
+      { runId: "2".repeat(32), source: "run-1", bundle: b1 },
+      { runId: "3".repeat(32), source: "run-2", bundle: b2 },
+    ],
+  };
+}
+
+describe("offline verifier page — verifies a clean multi-run audit pack", () => {
+  it("renders 'Audit pack verified offline' for a contiguous, untampered pack", async () => {
+    const pack = auditPack();
+    const { verdict, result, scriptErrors } = await drivePayload(pack);
+
+    expect(scriptErrors).toEqual([]);
+    expect(verdict.classList.contains("ok")).toBe(true);
+    expect(verdict.classList.contains("bad")).toBe(false);
+    expect(verdict.textContent).toContain("Audit pack verified offline");
+    // Every per-run and chain-walk mark is green — no red marks anywhere.
+    expect(result.querySelector(".mark.bad")).toBeNull();
+    expect(result.textContent).toContain("chain walk contiguous");
+  });
+});
+
+describe("offline verifier page — visibly REJECTS a broken multi-run audit pack", () => {
+  // A broken audit pack must NEVER render the green "verified" verdict. These
+  // tests fail loudly if a regression ever accepts a non-contiguous sequence or
+  // a tampered bundle nested inside one run.
+  function expectPackRejected(verdict: Element): void {
+    expect(verdict.classList.contains("bad")).toBe(true);
+    expect(verdict.classList.contains("ok")).toBe(false);
+    expect(verdict.textContent).toContain("Audit pack verification failed");
+    // And it must NEVER claim the pack verified.
+    expect(verdict.textContent).not.toContain("Audit pack verified offline");
+  }
+
+  it("rejects a pack whose chain link is broken (run[i].prevRoot ≠ run[i-1].root)", async () => {
+    const pack = auditPack();
+    // Re-chain run 2 onto a bogus previous root. The bundle ITSELF stays valid
+    // (its chainedHead re-derives from this prevRoot), so only the cross-run
+    // chain-walk contiguity check can catch the gap.
+    const b0 = pack.runs[0].bundle;
+    const bogusPrev = "0".repeat(64);
+    pack.runs[2].bundle = buildBundle(source({ inputHash: "2".repeat(64) }), bogusPrev);
+    // sanity: run 1 still chains cleanly off run 0, isolating the break to run 2.
+    expect(pack.runs[1].bundle.prevRoot).toBe(b0.root);
+
+    const { verdict, result, scriptErrors } = await drivePayload(pack);
+
+    expect(scriptErrors).toEqual([]);
+    expectPackRejected(verdict);
+    // The header reports the chain walk is NOT contiguous.
+    expect(result.textContent).toContain("chain walk NOT contiguous");
+    // The failing chain-walk row (Run 2) is surfaced with a red mark.
+    const linkRow = Array.from(result.querySelectorAll(".check")).find(
+      (c) =>
+        c.textContent?.includes("Run 2") &&
+        c.textContent?.includes("not contiguous"),
+    )!;
+    expect(linkRow, "the non-contiguous chain-walk row must be shown").toBeTruthy();
+    expect(linkRow.querySelector(".mark.bad")).not.toBeNull();
+  });
+
+  it("rejects a pack with a tampered bundle nested inside one run", async () => {
+    const pack = auditPack();
+    // Corrupt the OUTPUT leaf value of the middle run's bundle after the fact.
+    // Its stored leafHash no longer recomputes → that run's bundle fails to
+    // verify, which must sink the whole pack verdict.
+    const tampered = pack.runs[1].bundle;
+    const outputLeaf = tampered.leaves.find((l) => l.label === "output")!;
+    outputLeaf.value = "f".repeat(64);
+
+    const { verdict, result, scriptErrors } = await drivePayload(pack);
+
+    expect(scriptErrors).toEqual([]);
+    expectPackRejected(verdict);
+    // The middle run's per-run row carries the red mark and names the failing check.
+    const runRow = Array.from(result.querySelectorAll(".check")).find(
+      (c) =>
+        c.textContent?.includes("run-1") &&
+        c.textContent?.includes("Leaf hashes recompute"),
+    )!;
+    expect(runRow, "the tampered run's failing row must be shown").toBeTruthy();
+    expect(runRow.querySelector(".mark.bad")).not.toBeNull();
+  });
+
+  it("rejects a pack whose first run is not a genesis run (prevRoot is set)", async () => {
+    const pack = auditPack();
+    // Replace the genesis run with one chained to a non-null prevRoot. Every
+    // bundle still verifies internally, but the sequence no longer starts at a
+    // genesis — the chain-walk must flag run 0.
+    pack.runs[0].bundle = buildBundle(source(), "7".repeat(64));
+    // Re-chain the rest so ONLY the genesis violation remains.
+    pack.runs[1].bundle = buildBundle(source({ inputHash: "1".repeat(64) }), pack.runs[0].bundle.root);
+    pack.runs[2].bundle = buildBundle(source({ inputHash: "2".repeat(64) }), pack.runs[1].bundle.root);
+
+    const { verdict, result, scriptErrors } = await drivePayload(pack);
+
+    expect(scriptErrors).toEqual([]);
+    expectPackRejected(verdict);
+    const genesisRow = Array.from(result.querySelectorAll(".check")).find(
+      (c) =>
+        c.textContent?.includes("Run 0") &&
+        c.textContent?.includes("not a genesis run"),
+    )!;
+    expect(genesisRow, "the genesis-violation row must be shown").toBeTruthy();
+    expect(genesisRow.querySelector(".mark.bad")).not.toBeNull();
+  });
+});
+
 async function waitFor(predicate: () => boolean, timeoutMs = 3000): Promise<void> {
   const start = Date.now();
   while (!predicate()) {
