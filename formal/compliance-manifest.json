@@ -4,15 +4,16 @@
   "isabelle": {
     "session": "NeurPac_Formal",
     "honestySession": "LegalVerify_Compliance",
-    "honestySessionComment": "Sorry-free, honesty-critical Verified Legal AI proofs (LCRA, Calibration, Compliance_Bundle, Calibration_Certification) live in their own session so they build independently of the LeapA/LeapB research-frontier sorry items. Gated on every change by `pnpm --filter @workspace/scripts run proofs:check` (scripts/src/check-formal-proofs.ts).",
+    "honestySessions": ["LegalVerify_Compliance", "VeriGate_Trust"],
+    "honestySessionComment": "Sorry-free, honesty-critical proofs live in their own sessions so they build independently of the LeapA/LeapB research-frontier sorry items. LegalVerify_Compliance holds the Verified Legal AI proofs (LCRA, Calibration, Compliance_Bundle, Calibration_Certification); VeriGate_Trust holds the VeriGate Trust Score proofs (VTS_Properties). Both are gated on every change by `pnpm --filter @workspace/scripts run proofs:check` (scripts/src/check-formal-proofs.ts) — the VTS theory was previously excluded because of an abandoned `oops`-discharged alternate statement, which has since been removed.",
     "tool": "Isabelle 2024",
     "libraries": ["HOL-Analysis", "HOL-Probability"],
     "honestyTool": "Isabelle 2025",
     "honestyLibraries": ["Complex_Main"],
-    "honestyLibrariesComment": "The honesty session imports only Complex_Main (exp/ln); it does NOT depend on the HOL-Analysis/HOL-Probability heaps, so it builds against the prebuilt HOL image in seconds and the gate stays fast.",
+    "honestyLibrariesComment": "Both honesty sessions import only Complex_Main (exp/ln); they do NOT depend on the HOL-Analysis/HOL-Probability heaps, so they build against the prebuilt HOL image in seconds and the gate stays fast. VTS_Properties was migrated from a HOL-Analysis import to Complex_Main (and from literal-Unicode to ASCII `\\<...>` notation) so it lexes and builds cleanly under the batch gate.",
     "path": "formal/",
     "build": "isabelle build -D formal/",
-    "honestyBuild": "isabelle build -d formal -o quick_and_dirty=false LegalVerify_Compliance"
+    "honestyBuild": "isabelle build -d formal -o quick_and_dirty=false LegalVerify_Compliance VeriGate_Trust"
   },
   "theorems": {
     "VTS_Properties.vts_bounded": {

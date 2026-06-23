@@ -14,7 +14,13 @@ session NeurPac_Formal = HOL +
     frontier (see each theory header). They are NOT honesty-critical and are
     NOT gated by the proofs validation step. The sorry-free, honesty-critical
     Verified Legal AI proofs live in the separate LegalVerify_Compliance
-    session below so they can be built and checked in isolation.
+    session below, and the sorry-free VeriGate Trust Score proofs live in the
+    VeriGate_Trust session, so each can be built and checked in isolation.
+
+    NOTE: the VeriGate Trust Score proofs (VeriGate/VTS_Properties) are NOT
+    listed here — they are honesty-critical and gated, so they live in the
+    dedicated, sorry-free VeriGate_Trust session below. Keeping a theory in a
+    single session avoids the duplicate-theory error from `isabelle build`.
 
     Tool versions pinned: Isabelle 2025 + HOL-Analysis + HOL-Probability.
     Run:  isabelle build -D .
@@ -24,12 +30,34 @@ session NeurPac_Formal = HOL +
     "HOL-Analysis"
     "HOL-Probability"
   theories
-    "VeriGate/VTS_Properties"
     "LeapA/NeurPac_LossModel"
     "LeapA/NeurPac_Convergence"
     "LeapB/NeurPac_Codebook"
     "LeapB/NeurPac_IndistGame"
     "LeapB/NeurPac_SecurityReduction"
+
+session VeriGate_Trust in "VeriGate" = HOL +
+  description "
+    Honesty-critical VeriGate Trust Score (VTS) proofs. The public product
+    claims the VTS combiner is 'machine-checked'; this session is written to be
+    sorry-free so the `proofs` validation step
+    (scripts/src/check-formal-proofs.ts) can build it — and audit its source for
+    any `sorry`/`oops` — alongside LegalVerify_Compliance, keeping that claim
+    honest.
+
+    The single theory (VTS_Properties) proves boundedness (P1), monotonicity
+    (P2), severity-gating / outvoting-prevention (P3, asserted at runtime in
+    lib/verigate-edge/src/opm.ts), plus the adversarial-verifier duality
+    (Invention #06). It needs only transcendental functions (exp/ln), so it
+    imports Complex_Main (part of the prebuilt HOL image) rather than the heavy
+    HOL-Analysis heap — the same choice LegalVerify_Compliance makes to stay
+    fast enough for a per-change gate.
+
+    Run (this session only):  isabelle build -d . VeriGate_Trust
+  "
+  options [document = false]
+  theories
+    "VTS_Properties"               (* Invention #06 *)
 
 session LegalVerify_Compliance in "LegalVerify" = HOL +
   description "

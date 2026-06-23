@@ -30,8 +30,15 @@ import { fileURLToPath } from "node:url";
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const FORMAL_DIR = join(REPO_ROOT, "formal");
 
-/** Isabelle session that contains ONLY the sorry-free, honesty-critical proofs. */
-const SESSION = "LegalVerify_Compliance";
+/**
+ * Isabelle sessions that contain ONLY the sorry-free, honesty-critical proofs.
+ *   - LegalVerify_Compliance: the Verified Legal AI compliance constructions.
+ *   - VeriGate_Trust:         the VeriGate Trust Score (VTS) combiner properties
+ *                             (boundedness, monotonicity, severity-gating).
+ * Both are gated together because the product publicly claims BOTH sets are
+ * "machine-checked, sorry-free".
+ */
+const SESSIONS = ["LegalVerify_Compliance", "VeriGate_Trust"] as const;
 
 /** Theory files (relative to formal/) the product claims are machine-checked. */
 const HONESTY_THEORIES = [
@@ -40,6 +47,7 @@ const HONESTY_THEORIES = [
   "LegalVerify/Compliance_Bundle_Properties.thy",
   "LegalVerify/Assurance_Case_Properties.thy",
   "LegalVerify/Calibration_Certification.thy",
+  "VeriGate/VTS_Properties.thy",
 ] as const;
 
 type Finding = { file: string; message: string };
@@ -205,7 +213,7 @@ function runIsabelleBuild(): { ok: boolean; output: string } {
   try {
     const output = execFileSync(
       "isabelle",
-      ["build", "-d", ".", "-o", "quick_and_dirty=false", SESSION],
+      ["build", "-d", ".", "-o", "quick_and_dirty=false", ...SESSIONS],
       {
         cwd: FORMAL_DIR,
         encoding: "utf8",
@@ -225,7 +233,7 @@ function runIsabelleBuild(): { ok: boolean; output: string } {
 function main(): void {
   console.log(`${BOLD}Formal-proof honesty gate${RESET}`);
   console.log(
-    `${DIM}Session ${SESSION} — ${HONESTY_THEORIES.length} honesty-critical theories${RESET}\n`,
+    `${DIM}Sessions ${SESSIONS.join(", ")} — ${HONESTY_THEORIES.length} honesty-critical theories${RESET}\n`,
   );
 
   const findings = auditSource();
@@ -254,10 +262,14 @@ function main(): void {
   } else {
     const { ok, output } = runIsabelleBuild();
     if (ok) {
-      console.log(`   ${GREEN}✓${RESET} ${SESSION} built clean (no errors, no sorry oracle)`);
+      console.log(
+        `   ${GREEN}✓${RESET} ${SESSIONS.join(" + ")} built clean (no errors, no sorry oracle)`,
+      );
     } else {
       buildFailed = true;
-      console.log(`   ${RED}✗${RESET} ${SESSION} build failed or left an unfinished proof:`);
+      console.log(
+        `   ${RED}✗${RESET} ${SESSIONS.join(" / ")} build failed or left an unfinished proof:`,
+      );
       console.log(
         output
           .split("\n")
