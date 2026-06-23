@@ -120,12 +120,12 @@ isValidation = true
 name = "offline-verifier"
 author = "agent"
 
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "pnpm --filter @workspace/api-server exec vitest run src/services/legalVerifyOfflineVerifierPage.smoke.test.ts src/services/legalVerifyOfflineVerifier.drift.test.ts"
-
 [workflows.workflow.metadata]
 isValidation = true
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm --filter @workspace/api-server exec vitest run src/services/legalVerifyOfflineVerifierPage.smoke.test.ts src/services/legalVerifyOfflineVerifier.drift.test.ts src/services/legalVerifyOfflineVerifierCli.smoke.test.ts"
 
 [agent]
 stack = "PNPM_WORKSPACE"
