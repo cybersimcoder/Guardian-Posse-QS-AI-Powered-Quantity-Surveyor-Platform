@@ -227,26 +227,6 @@
         return { ok: checks.every((c) => c.ok), checks, bundle };
       }
 
-      // A payload is a multi-run audit pack when it carries an array of runs.
-      const isAuditPack = (payload) => !!payload && Array.isArray(payload.runs);
-
-      // A payload is a BARE bundle (`{ root, leaves, leafPrefix, nodePrefix, … }`)
-      // dropped in WITHOUT the `{ scheme, bundle }` export wrapper — exactly the
-      // shape verify() accepts through its `payload.bundle ?? payload` fallback. It
-      // is an object that is neither a multi-run pack (no `runs`) nor a wrapped
-      // single-bundle envelope (no `bundle`), yet carries its own root and a
-      // non-empty `leaves` array. Recognizing it lets this page verify the SAME
-      // bare files the in-app panel does, instead of routing them into the
-      // single-envelope contract gate (which requires a top-level `bundle`) and
-      // refusing a file that verify() would happily accept. Mirrors the in-app
-      // isBareBundle (src/lib/bundleVerify.ts) and the CLI's (verify-bundle.mjs).
-      function isBareBundle(payload) {
-        if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
-        if (Array.isArray(payload.runs)) return false;
-        if (payload.bundle && typeof payload.bundle === "object" && !Array.isArray(payload.bundle)) return false;
-        return !!payload.root && Array.isArray(payload.leaves) && payload.leaves.length > 0;
-      }
-
       // Verify a multi-run audit pack: each run's bundle verifies, AND the run
       // sequence chain-walks contiguously (run[i].prevRoot === run[i-1].root,
       // genesis run has a null prevRoot). Contiguity gaps are surfaced per-step.
@@ -280,14 +260,39 @@
         return { ok: allBundlesOk && contiguous, runReports, linkChecks, contiguous };
       }
 
-      // Contract gate for a SINGLE-bundle download (`{ scheme, bundle, … }`),
-      // applied BEFORE verify() runs so a structurally broken file is refused
-      // rather than leaning on verify()'s hardcoded chainPrefix/genesis fallback
-      // and quietly passing for the wrong reason. Mirrors the CLI's gate
-      // (scripts/verify-bundle.mjs) so the browser and CLI reject the same files.
-      // Returns a clear reason string when the envelope is unfit to verify, or
-      // null when it is well-formed. Not applied to audit packs (the runs array),
-      // which carry their own scheme/contiguity handling.
+      // ── BEGIN GENERATED FILE-INTAKE DETECTOR — canonical: src/lib/bundleIntake.shared.js (run gen:verifier-assets) ──
+      // A payload is a multi-run AUDIT PACK when it is an object carrying an array of
+      // `runs`. A pack routes to the pack contract gate; anything else is treated as a
+      // single bundle (bare or wrapped) or simply not a recognizable export.
+      function isAuditPack(payload) {
+        return (
+          !!payload &&
+          typeof payload === "object" &&
+          !Array.isArray(payload) &&
+          Array.isArray(payload.runs)
+        );
+      }
+
+      // A payload is a BARE bundle (`{ root, leaves, leafPrefix, nodePrefix, … }`)
+      // dropped in WITHOUT the `{ scheme, bundle }` export wrapper — exactly the shape
+      // verify() accepts through its `payload.bundle ?? payload` fallback. It is an
+      // object that is neither a multi-run pack (no `runs`) nor a wrapped single-bundle
+      // envelope (no `bundle`), yet carries its own root and a non-empty `leaves`
+      // array. Recognizing it lets every verifier accept the SAME bare files instead of
+      // misrouting them into a contract gate that requires a top-level `bundle` and
+      // refusing a file that verify() would happily accept.
+      function isBareBundle(payload) {
+        if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
+        if (Array.isArray(payload.runs)) return false;
+        if (payload.bundle && typeof payload.bundle === "object" && !Array.isArray(payload.bundle)) return false;
+        return !!payload.root && Array.isArray(payload.leaves) && payload.leaves.length > 0;
+      }
+
+      // Contract gate for a SINGLE-bundle download (`{ scheme, bundle, … }`), applied
+      // BEFORE verify() runs so a structurally broken file is refused rather than
+      // leaning on a hardcoded chainPrefix/genesis fallback and quietly passing for the
+      // wrong reason. Returns a clear reason string when the envelope is unfit to
+      // verify, or null when it is well-formed.
       function singleEnvelopeContractError(payload) {
         if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
           return "Not a recognizable single-bundle download: expected a JSON object envelope ({ scheme, bundle, … }).";
@@ -313,12 +318,15 @@
       }
 
       // Contract gate for a multi-run AUDIT PACK download (`{ scheme, runs: [...] }`),
-      // applied BEFORE verifyAuditPack() runs so a structurally broken pack is
-      // refused rather than passing VACUOUSLY ("every run verified" over an empty
-      // runs list) or leaning on the hardcoded scheme fallback. Mirrors the CLI's
-      // gate (scripts/verify-bundle.mjs) so the browser and CLI reject the same
-      // packs. Returns a clear reason string when the pack is unfit to verify, or
-      // null when it is well-formed.
+      // applied BEFORE verifyAuditPack() runs. A damaged pack — a non-object payload, a
+      // missing/non-array `runs` list, an EMPTY `runs` list (which would otherwise
+      // verify VACUOUSLY: "every run verified" over zero runs proves nothing), a
+      // missing/incomplete commitment `scheme`, or a non-object `runs[i]` entry — is
+      // rejected here so a structurally broken pack can never lean on a hardcoded scheme
+      // fallback, an empty-set pass, or verifyAuditPack's per-run try/catch (which would
+      // surface a confusing "Not a recognizable compliance bundle") and succeed or fail
+      // for the wrong reason. Returns a clear reason string when the pack is unfit to
+      // verify, or null when it is well-formed.
       function packEnvelopeContractError(payload) {
         if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
           return "Not a recognizable audit-pack download: expected a JSON object envelope ({ scheme, runs: […] }).";
@@ -347,8 +355,19 @@
             "and/or genesis). Re-download the pack."
           );
         }
+        // Each run must be a real object. Otherwise a bare value (e.g. `42`) would slip
+        // past this gate and hit verifyAuditPack's `r.bundle ?? r` → verify() throws →
+        // caught per-run as a confusing "Not a recognizable compliance bundle". Name the
+        // real defect here instead, with a clean exit, matching the single-bundle gate.
+        for (let i = 0; i < payload.runs.length; i++) {
+          const r = payload.runs[i];
+          if (!r || typeof r !== "object" || Array.isArray(r)) {
+            return `Not a recognizable audit pack: run entry at index ${i} is not an object.`;
+          }
+        }
         return null;
       }
+      // ── END GENERATED FILE-INTAKE DETECTOR ──
 
       // ── UI ──
       const resultEl = document.getElementById("result");

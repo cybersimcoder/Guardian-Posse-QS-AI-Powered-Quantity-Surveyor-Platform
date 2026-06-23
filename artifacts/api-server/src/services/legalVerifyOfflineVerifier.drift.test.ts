@@ -64,6 +64,18 @@ import {
 // actually downloads, not a hand-rolled approximation.
 import { buildBundleExport } from "../../../verified-legal-ai/src/lib/bundleExport.ts";
 
+// The codegen step that INLINES the canonical file-intake detector into the two
+// standalone verifiers. We re-run its exact render transform here and assert the
+// committed HTML/CLI match it, so the generation (not three hand-written copies)
+// is what guards against drift.
+import {
+  readCanonicalBlock,
+  renderHtmlBlock,
+  renderMjsBlock,
+  extractGeneratedRegion,
+  HTML_INDENT,
+} from "../../scripts/gen-verifier-intake.ts";
+
 const here = dirname(fileURLToPath(import.meta.url));
 const ARTIFACT = resolve(here, "../../../verified-legal-ai");
 
@@ -1453,5 +1465,47 @@ describe("offline verifier drift — embedded HTML DOM wiring routes real gestur
       ]),
     );
     expect(dropEl().classList.contains("over")).toBe(false);
+  });
+});
+
+// ─── Generation guard: the inlined detector matches its single canonical source ──
+//
+// The file-intake detectors (isAuditPack / isBareBundle / singleEnvelopeContractError
+// / packEnvelopeContractError) are authored ONCE in
+// verified-legal-ai/src/lib/bundleIntake.shared.js. The in-app lib imports that
+// module; the two standalone verifiers can't import at runtime (they must stay
+// self-contained offline files), so the codegen step INLINES the canonical block
+// into them. This guard re-runs the EXACT render transform the generator uses and
+// asserts the committed HTML + CLI carry a byte-identical copy — so a hand-edit of
+// either inlined copy, or a forgotten `gen:verifier-assets` after editing the
+// canonical, fails loudly instead of letting the three drift apart.
+describe("offline verifier drift — inlined file-intake detector matches its canonical source", () => {
+  const canonical = readCanonicalBlock();
+
+  it("the canonical block defines all four file-intake detectors and carries no module syntax", () => {
+    for (const name of [
+      "function isAuditPack",
+      "function isBareBundle",
+      "function singleEnvelopeContractError",
+      "function packEnvelopeContractError",
+    ]) {
+      expect(canonical).toContain(name);
+    }
+    // The block is inlined verbatim into zero-dependency files, so no line may be
+    // an import/export module statement (the words may still appear in comments).
+    const moduleStmt = canonical
+      .split("\n")
+      .find((line) => /^\s*(export|import)\b/.test(line));
+    expect(moduleStmt).toBeUndefined();
+  });
+
+  it("verify-bundle.html carries a byte-identical inlined copy of the canonical block", () => {
+    const html = readFileSync(resolve(ARTIFACT, "public/verify-bundle.html"), "utf8");
+    expect(extractGeneratedRegion(html, HTML_INDENT)).toBe(renderHtmlBlock(canonical));
+  });
+
+  it("verify-bundle.mjs carries a byte-identical inlined copy of the canonical block", () => {
+    const mjs = readFileSync(resolve(ARTIFACT, "scripts/verify-bundle.mjs"), "utf8");
+    expect(extractGeneratedRegion(mjs, "")).toBe(renderMjsBlock(canonical));
   });
 });

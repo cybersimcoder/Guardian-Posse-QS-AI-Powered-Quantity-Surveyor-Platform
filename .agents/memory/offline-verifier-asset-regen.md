@@ -23,3 +23,21 @@ steps and commit the regenerated `*.generated.ts`. The verified-legal-ai side
 reads the signature live from the api endpoint and only bundles the committed
 public key (`public/verifier-signing-key.pub.pem`, unchanged), so no extra
 regen there. gen:verifier-signature needs the private key (env, present in dev).
+
+**File-intake detectors are now single-canonical, not hand-copied.** The four
+intake functions (isAuditPack / isBareBundle / singleEnvelopeContractError /
+packEnvelopeContractError) live ONCE in
+`artifacts/verified-legal-ai/src/lib/bundleIntake.shared.js` (between
+`// ── BEGIN/END CANONICAL FILE-INTAKE DETECTOR ──`, plain JS, `export {...}`
+after END; types in the sibling `.d.ts`). `bundleVerify.ts` imports + re-exports
+them. The two zero-dependency offline files can't import at runtime, so
+`gen-verifier-intake.ts` (`inlineIntakeDetector`, also called first inside
+`generateVerifierAssets`) INLINES the canonical block into the
+`// ── BEGIN/END GENERATED FILE-INTAKE DETECTOR — canonical: … ──` region of
+verify-bundle.html (6-space indent) and verify-bundle.mjs (col 0). So: edit the
+intake logic ONLY in the canonical `.js`, then run gen:verifier-assets (auto
+re-inlines + embeds) + gen:verifier-signature. The drift test
+`legalVerifyOfflineVerifier.drift.test.ts` re-runs the render transform and
+asserts both inlined regions are byte-identical to the canonical — hand-editing
+either offline copy now fails loudly. Canonical packEnvelopeContractError keeps
+the per-run-object check the CLI smoke test requires.

@@ -104,29 +104,6 @@ function verify(payload) {
   return { ok: checks.every((c) => c.ok), checks, bundle };
 }
 
-// A payload is a multi-run audit pack when it carries an array of runs (each with
-// its own bundle), as opposed to a single bundle.
-function isAuditPack(payload) {
-  return !!payload && Array.isArray(payload.runs);
-}
-
-// A payload is a BARE bundle (`{ root, leaves, leafPrefix, nodePrefix, … }`)
-// dropped in WITHOUT the `{ scheme, bundle }` export wrapper — exactly the shape
-// verify() accepts through its `payload.bundle ?? payload` fallback. It is an
-// object that is neither a multi-run pack (no `runs`) nor a wrapped single-bundle
-// envelope (no `bundle`), yet carries its own root and a non-empty `leaves`
-// array. Recognizing it lets this CLI accept the SAME bare files the in-app panel
-// does, instead of routing them into singleEnvelopeContractError (which requires
-// a top-level `bundle`) and refusing a file that verify() would happily accept.
-// Mirrors the in-app isBareBundle (src/lib/bundleVerify.ts) and the browser's
-// (public/verify-bundle.html).
-function isBareBundle(payload) {
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
-  if (Array.isArray(payload.runs)) return false;
-  if (payload.bundle && typeof payload.bundle === "object" && !Array.isArray(payload.bundle)) return false;
-  return !!payload.root && Array.isArray(payload.leaves) && payload.leaves.length > 0;
-}
-
 /**
  * Verify a multi-run audit pack: every run's bundle re-verifies on its own, AND
  * the run sequence chain-walks contiguously (run[i].prevRoot === run[i-1].root,
@@ -214,14 +191,39 @@ function printPack(report) {
   return ok;
 }
 
-// Contract gate for a SINGLE-bundle download (`{ scheme, bundle, … }`). A damaged
-// download — a non-object payload, a missing `bundle`, or (critically) a missing
-// or incomplete commitment `scheme` — is rejected here BEFORE verify() runs, so a
-// structurally broken file can never lean on verify()'s hardcoded chainPrefix/
-// genesis fallback and quietly pass for the wrong reason. Returns a clear reason
-// string when the envelope is unfit to verify, or null when it is well-formed.
-// (verify()'s fallback is intentionally retained: it keeps direct callers and the
-// audit-pack path working, and is the same string the static verifiers pin to.)
+// ── BEGIN GENERATED FILE-INTAKE DETECTOR — canonical: src/lib/bundleIntake.shared.js (run gen:verifier-assets) ──
+// A payload is a multi-run AUDIT PACK when it is an object carrying an array of
+// `runs`. A pack routes to the pack contract gate; anything else is treated as a
+// single bundle (bare or wrapped) or simply not a recognizable export.
+function isAuditPack(payload) {
+  return (
+    !!payload &&
+    typeof payload === "object" &&
+    !Array.isArray(payload) &&
+    Array.isArray(payload.runs)
+  );
+}
+
+// A payload is a BARE bundle (`{ root, leaves, leafPrefix, nodePrefix, … }`)
+// dropped in WITHOUT the `{ scheme, bundle }` export wrapper — exactly the shape
+// verify() accepts through its `payload.bundle ?? payload` fallback. It is an
+// object that is neither a multi-run pack (no `runs`) nor a wrapped single-bundle
+// envelope (no `bundle`), yet carries its own root and a non-empty `leaves`
+// array. Recognizing it lets every verifier accept the SAME bare files instead of
+// misrouting them into a contract gate that requires a top-level `bundle` and
+// refusing a file that verify() would happily accept.
+function isBareBundle(payload) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
+  if (Array.isArray(payload.runs)) return false;
+  if (payload.bundle && typeof payload.bundle === "object" && !Array.isArray(payload.bundle)) return false;
+  return !!payload.root && Array.isArray(payload.leaves) && payload.leaves.length > 0;
+}
+
+// Contract gate for a SINGLE-bundle download (`{ scheme, bundle, … }`), applied
+// BEFORE verify() runs so a structurally broken file is refused rather than
+// leaning on a hardcoded chainPrefix/genesis fallback and quietly passing for the
+// wrong reason. Returns a clear reason string when the envelope is unfit to
+// verify, or null when it is well-formed.
 function singleEnvelopeContractError(payload) {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     return "Not a recognizable single-bundle download: expected a JSON object envelope ({ scheme, bundle, … }).";
@@ -246,17 +248,16 @@ function singleEnvelopeContractError(payload) {
   return null;
 }
 
-// Contract gate for a multi-run AUDIT PACK download (`{ scheme, runs: [...] }`).
-// A damaged pack — a non-object payload, a missing/non-array `runs` list, an
-// EMPTY `runs` list (which would otherwise verify VACUOUSLY: "every run verified"
-// over zero runs proves nothing), a missing/incomplete commitment `scheme`, or a
-// non-object `runs[i]` entry — is rejected here BEFORE verifyAuditPack() runs, so
-// a structurally broken pack can never lean on the hardcoded scheme fallback, an
-// empty-set pass, or verifyAuditPack's per-run try/catch (which would surface a
-// confusing "Not a recognizable compliance bundle") and succeed or fail for the
-// wrong reason. Returns a clear reason string when the pack is unfit to verify, or
-// null when it is well-formed. Mirrors singleEnvelopeContractError for the
-// single-bundle shape, and is the same string the static browser verifier pins to.
+// Contract gate for a multi-run AUDIT PACK download (`{ scheme, runs: [...] }`),
+// applied BEFORE verifyAuditPack() runs. A damaged pack — a non-object payload, a
+// missing/non-array `runs` list, an EMPTY `runs` list (which would otherwise
+// verify VACUOUSLY: "every run verified" over zero runs proves nothing), a
+// missing/incomplete commitment `scheme`, or a non-object `runs[i]` entry — is
+// rejected here so a structurally broken pack can never lean on a hardcoded scheme
+// fallback, an empty-set pass, or verifyAuditPack's per-run try/catch (which would
+// surface a confusing "Not a recognizable compliance bundle") and succeed or fail
+// for the wrong reason. Returns a clear reason string when the pack is unfit to
+// verify, or null when it is well-formed.
 function packEnvelopeContractError(payload) {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     return "Not a recognizable audit-pack download: expected a JSON object envelope ({ scheme, runs: […] }).";
@@ -297,6 +298,7 @@ function packEnvelopeContractError(payload) {
   }
   return null;
 }
+// ── END GENERATED FILE-INTAKE DETECTOR ──
 
 function main() {
   const path = process.argv[2];

@@ -24,6 +24,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { inlineIntakeDetector } from "./gen-verifier-intake.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ARTIFACT = resolve(HERE, "../../verified-legal-ai");
@@ -42,6 +43,11 @@ export function generateVerifierAssets(): {
   mjs: { bytes: number; sha256: string };
   outPath: string;
 } {
+  // Refresh the inlined file-intake detector in both verifiers from its single
+  // canonical source FIRST, so the bytes we embed below already match the canonical
+  // (the in-app lib imports the same source — none of the three can drift).
+  inlineIntakeDetector();
+
   const html = readFileSync(HTML_SRC, "utf8");
   const mjs = readFileSync(MJS_SRC, "utf8");
   const htmlHash = sha256(html);

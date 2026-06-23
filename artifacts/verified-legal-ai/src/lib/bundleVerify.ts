@@ -13,6 +13,20 @@
 
 import { sha256hex } from "@workspace/verigate-contract";
 import type { DisclosureProof, VerifiableBundle } from "./api";
+// The file-intake detectors (what KIND of file an auditor dropped, plus the
+// single-bundle / audit-pack contract gates) are authored ONCE in the canonical,
+// dependency-free module below. The standalone offline verifiers inline that same
+// block via codegen; this bundled in-app lib imports it directly and re-exports it
+// so every existing import site keeps working. Edit bundleIntake.shared.js, then
+// re-run `pnpm --filter @workspace/api-server run gen:verifier-assets`.
+import {
+  isAuditPack,
+  isBareBundle,
+  singleEnvelopeContractError,
+  packEnvelopeContractError,
+} from "./bundleIntake.shared.js";
+
+export { isAuditPack, isBareBundle, singleEnvelopeContractError, packEnvelopeContractError };
 
 // Cross-run transparency-chain scheme. These mirror the server's CHAIN_PREFIX /
 // GENESIS sentinel (see api-server/src/services/legalVerifyBundle.ts). They are
@@ -178,21 +192,7 @@ export interface AuditPack {
   runs: AuditPackRun[];
 }
 
-/**
- * A payload is a multi-run AUDIT PACK when it is an object carrying an array of
- * `runs`. Mirrors isAuditPack in public/verify-bundle.html so the in-app panel
- * routes a dropped file the SAME way the standalone verifier does: a pack goes
- * to the pack contract gate; anything else is a single bundle (or simply not a
- * recognizable export).
- */
-export function isAuditPack(payload: unknown): boolean {
-  return (
-    !!payload &&
-    typeof payload === "object" &&
-    !Array.isArray(payload) &&
-    Array.isArray((payload as { runs?: unknown }).runs)
-  );
-}
+// isAuditPack is imported from ./bundleIntake.shared.js and re-exported above.
 
 /**
  * A payload looks like a SINGLE-bundle download (`{ format?, scheme?, bundle }`)
@@ -209,108 +209,9 @@ export function isSingleBundleEnvelope(payload: unknown): boolean {
   return !!p.bundle && typeof p.bundle === "object" && !Array.isArray(p.bundle);
 }
 
-/**
- * A payload is a BARE bundle (`{ root, leaves, leafPrefix, nodePrefix, … }`)
- * dropped in WITHOUT the `{ scheme, bundle }` export wrapper — exactly the shape
- * the standalone verifier accepts through verify()'s `payload.bundle ?? payload`
- * fallback (public/verify-bundle.html). It is an object that is neither a
- * multi-run pack (no `runs`) nor a wrapped single-bundle envelope (no `bundle`),
- * yet carries its own root and a non-empty `leaves` array — the minimum verify()
- * requires (it throws on a missing root or empty leaves). Recognizing it lets the
- * in-app panel verify the SAME bare files the standalone tool does instead of
- * misrouting them to the audit-pack gate and refusing with "missing the `runs`
- * array".
- */
-export function isBareBundle(payload: unknown): boolean {
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
-  const p = payload as { runs?: unknown; bundle?: unknown; root?: unknown; leaves?: unknown };
-  if (Array.isArray(p.runs)) return false;
-  if (p.bundle && typeof p.bundle === "object" && !Array.isArray(p.bundle)) return false;
-  return !!p.root && Array.isArray(p.leaves) && p.leaves.length > 0;
-}
-
-/**
- * Contract gate for a SINGLE-bundle download (`{ scheme, bundle, … }`), applied
- * BEFORE verifyBundle() runs so a structurally broken single-bundle file is
- * refused rather than leaning on verifyBundle()'s implicit defaults (or a
- * missing chain scheme) and quietly passing for the wrong reason. Mirrors the
- * static verifiers' singleEnvelopeContractError (public/verify-bundle.html and
- * scripts/verify-bundle.mjs) — same checks, same strings — so the in-app
- * verifier reaches the SAME accept/reject verdict on a damaged single bundle.
- * Returns a clear reason string when the envelope is unfit to verify, or null
- * when it is well-formed.
- */
-export function singleEnvelopeContractError(payload: unknown): string | null {
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-    return "Not a recognizable single-bundle download: expected a JSON object envelope ({ scheme, bundle, … }).";
-  }
-  const p = payload as { bundle?: unknown; scheme?: unknown };
-  if (!p.bundle || typeof p.bundle !== "object" || Array.isArray(p.bundle)) {
-    return "Not a recognizable single-bundle download: missing the `bundle` object.";
-  }
-  const scheme = p.scheme;
-  if (!scheme || typeof scheme !== "object" || Array.isArray(scheme)) {
-    return (
-      "Refusing to verify: this download is missing its commitment `scheme` block. " +
-      "Without it the chain prefix and genesis sentinel can only be guessed from hardcoded " +
-      "defaults, which would mask scheme drift. Re-download the bundle."
-    );
-  }
-  const s = scheme as { chainPrefix?: unknown; genesis?: unknown };
-  if (typeof s.chainPrefix !== "string" || typeof s.genesis !== "string") {
-    return (
-      "Refusing to verify: this download's `scheme` block is incomplete (missing chainPrefix " +
-      "and/or genesis). Re-download the bundle."
-    );
-  }
-  return null;
-}
-
-/**
- * Contract gate for a multi-run AUDIT PACK download (`{ scheme, runs: [...] }`).
- * A damaged pack — a non-object payload, a missing/non-array `runs` list, an
- * EMPTY `runs` list (which would otherwise verify VACUOUSLY: "every run verified"
- * over zero runs proves nothing), or a missing/incomplete commitment `scheme` —
- * is rejected here BEFORE verifyAuditPack() runs, so a structurally broken pack
- * can never lean on the hardcoded scheme fallback or an empty-set pass and
- * quietly succeed for the wrong reason. Returns a clear reason string when the
- * pack is unfit to verify, or null when it is well-formed. Mirrors the static
- * verifiers' packEnvelopeContractError (scripts/verify-bundle.mjs and
- * public/verify-bundle.html) — same checks, same strings — so the in-app
- * verifier reaches the SAME accept/reject verdict on a damaged pack.
- */
-export function packEnvelopeContractError(payload: unknown): string | null {
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-    return "Not a recognizable audit-pack download: expected a JSON object envelope ({ scheme, runs: […] }).";
-  }
-  const p = payload as { runs?: unknown; scheme?: unknown };
-  if (!Array.isArray(p.runs)) {
-    return "Not a recognizable audit-pack download: missing the `runs` array.";
-  }
-  if (p.runs.length === 0) {
-    return (
-      "Refusing to verify: this audit pack contains no runs. An empty pack would " +
-      'vacuously "pass" (every run verified, over zero runs), which proves nothing. ' +
-      "Re-download the pack."
-    );
-  }
-  const scheme = p.scheme;
-  if (!scheme || typeof scheme !== "object" || Array.isArray(scheme)) {
-    return (
-      "Refusing to verify: this audit pack is missing its commitment `scheme` block. " +
-      "Without it the chain prefix and genesis sentinel can only be guessed from hardcoded " +
-      "defaults, which would mask scheme drift. Re-download the pack."
-    );
-  }
-  const s = scheme as { chainPrefix?: unknown; genesis?: unknown };
-  if (typeof s.chainPrefix !== "string" || typeof s.genesis !== "string") {
-    return (
-      "Refusing to verify: this audit pack's `scheme` block is incomplete (missing chainPrefix " +
-      "and/or genesis). Re-download the pack."
-    );
-  }
-  return null;
-}
+// isBareBundle, singleEnvelopeContractError, and packEnvelopeContractError are
+// imported from the canonical ./bundleIntake.shared.js and re-exported above — the
+// SAME source the standalone verifiers inline, so the three can no longer drift.
 
 export interface AuditPackRunReport {
   runId: string | null;
