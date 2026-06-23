@@ -21,6 +21,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
+import { JSDOM } from "jsdom";
 
 // The server's own hash (the same primitive the bundle builder uses) and the
 // shared pure implementation the app/edge tier uses. The embedded HTML hash must
@@ -388,5 +389,185 @@ describe("offline verifier drift — embedded HTML verify() runs against real bu
   it("a single-run pack (genesis only) verifies", () => {
     const pack = auditPack(buildChain(1));
     expect(htmlVerifier.verifyAuditPack(pack).ok).toBe(true);
+  });
+});
+
+// Re-deriving the right hashes under the hood is only half the promise. The page
+// a regulator actually SAVES and looks at renders its verdict through a separate
+// DOM layer — render() / renderPack() and the esc() HTML-escaper. A bug there
+// (a flipped ok/bad class painting "verified" green when a run failed, or an
+// escaping slip that lets a bundle's text inject markup) would mislead the
+// regulator while every logic-level test above stays green. So we EXTRACT and
+// EXECUTE that exact render block (under jsdom), feed it the outputs of the
+// already-tested verify()/verifyAuditPack(), and assert the rendered DOM shows
+// the correct overall verdict + per-run/per-link status — and that esc()
+// neutralizes angle-bracket content. Markers are guarded: if the render block
+// moves, this throws and fails loudly rather than silently skipping.
+describe("offline verifier drift — embedded HTML render() shows the right verdict on screen", () => {
+  const html = readFileSync(resolve(ARTIFACT, "public/verify-bundle.html"), "utf8");
+
+  // Pull out the bundle verifier (to PRODUCE reports) and the UI render block
+  // (to RENDER them) from the same HTML, then evaluate the render block against a
+  // jsdom document so render()/renderPack()/esc() run exactly as a browser runs
+  // them. Returns the live document so we can assert on real DOM nodes/classes.
+  function extractRenderLayer() {
+    const shaStart = html.indexOf("const K = new Uint32Array([");
+    const shaEndMarker =
+      "const sha256hex = (str) => toHex(sha256bytes(new TextEncoder().encode(str)));";
+    const shaEnd = html.indexOf(shaEndMarker);
+
+    const bundleStartMarker = "// ── Bundle verification (mirrors src/lib/bundleVerify.ts) ──";
+    const bundleStart = html.indexOf(bundleStartMarker);
+
+    // The UI block runs from the "── UI ──" banner up to (but not including) the
+    // file-input wiring, which needs #drop/#file elements we don't model here.
+    const uiStartMarker = "// ── UI ──";
+    const uiStart = html.indexOf(uiStartMarker);
+    const uiEndMarker = "function handleFile(file) {";
+    const uiEnd = html.indexOf(uiEndMarker);
+
+    if (shaStart === -1 || shaEnd === -1) {
+      throw new Error("Could not locate the embedded SHA-256 block in verify-bundle.html");
+    }
+    if (bundleStart === -1 || bundleStart < shaEnd) {
+      throw new Error(
+        "Could not locate the embedded bundle-verification block in verify-bundle.html",
+      );
+    }
+    if (uiStart === -1 || uiEnd === -1 || uiStart < bundleStart || uiEnd < uiStart) {
+      throw new Error("Could not locate the embedded UI render block in verify-bundle.html");
+    }
+
+    const shaSnippet = html.slice(shaStart, shaEnd + shaEndMarker.length);
+    const bundleSnippet = html.slice(bundleStart, uiStart);
+    const uiSnippet = html.slice(uiStart, uiEnd);
+
+    const dom = new JSDOM(`<!doctype html><body><div id="result"></div></body>`);
+    const { document } = dom.window;
+
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval
+    const factory = new Function(
+      "document",
+      `${shaSnippet}\n${bundleSnippet}\n${uiSnippet}\nreturn { esc, render, renderPack, verify, verifyAuditPack };`,
+    );
+    const api = factory(document) as {
+      esc: (s: unknown) => string;
+      render: (report: unknown) => void;
+      renderPack: (report: unknown) => void;
+      verify: (payload: unknown) => { ok: boolean; checks: Array<{ ok: boolean }>; bundle: unknown };
+      verifyAuditPack: (payload: unknown) => {
+        ok: boolean;
+        contiguous: boolean;
+        runReports: Array<{ ok: boolean }>;
+        linkChecks: Array<{ ok: boolean }>;
+      };
+    };
+    return { ...api, document };
+  }
+
+  const { esc, render, renderPack, verify, verifyAuditPack, document } = extractRenderLayer();
+  const result = () => document.getElementById("result")!;
+  const verdictEl = () => result().querySelector(".verdict")!;
+  const marks = () => Array.from(result().querySelectorAll(".mark"));
+
+  it("render() paints a passing single bundle GREEN with every check ✓", () => {
+    const report = verify({ bundle: buildBundle(source(), null) });
+    expect(report.ok).toBe(true);
+    render(report);
+
+    expect(verdictEl().classList.contains("ok")).toBe(true);
+    expect(verdictEl().classList.contains("bad")).toBe(false);
+    expect(verdictEl().textContent).toContain("Bundle verified offline");
+    // Every per-check mark reflects a pass — none painted as a failure.
+    expect(marks().length).toBeGreaterThan(0);
+    expect(marks().every((m) => m.classList.contains("ok"))).toBe(true);
+    expect(marks().some((m) => m.classList.contains("bad"))).toBe(false);
+  });
+
+  it("render() paints a tampered bundle RED and marks the broken check ✗", () => {
+    const b = buildBundle(source(), null);
+    const tampered = structuredClone(b);
+    const idx = tampered.leaves.findIndex((l) => l.disclosable);
+    tampered.leaves[idx].value += "X";
+    const report = verify({ bundle: tampered });
+    expect(report.ok).toBe(false);
+    render(report);
+
+    expect(verdictEl().classList.contains("bad")).toBe(true);
+    expect(verdictEl().classList.contains("ok")).toBe(false);
+    expect(verdictEl().textContent).toContain("Verification failed");
+    // At least one check is shown as failed (not silently swallowed).
+    expect(marks().some((m) => m.classList.contains("bad"))).toBe(true);
+  });
+
+  it("renderPack() paints a clean multi-run pack GREEN with all runs + links ✓", () => {
+    const report = verifyAuditPack(auditPack(buildChain(4)));
+    expect(report.ok).toBe(true);
+    renderPack(report);
+
+    expect(verdictEl().classList.contains("ok")).toBe(true);
+    expect(verdictEl().textContent).toContain("Audit pack verified offline");
+    expect(result().textContent).toContain("contiguous");
+    expect(result().textContent).not.toContain("NOT contiguous");
+    // Both the per-run rows AND the chain-walk rows are all green.
+    expect(marks().length).toBeGreaterThan(0);
+    expect(marks().every((m) => m.classList.contains("ok"))).toBe(true);
+  });
+
+  it("renderPack() paints a tampered run RED while leaving the chain walk contiguous", () => {
+    const pack = auditPack(buildChain(3));
+    const idx = pack.runs[1].bundle.leaves.findIndex((l) => l.disclosable);
+    pack.runs[1].bundle.leaves[idx].value += "X";
+    const report = verifyAuditPack(pack);
+    expect(report.ok).toBe(false);
+    renderPack(report);
+
+    expect(verdictEl().classList.contains("bad")).toBe(true);
+    expect(verdictEl().textContent).toContain("Audit pack verification failed");
+    // The chain is still contiguous — only a bundle was corrupted.
+    expect(result().textContent).toContain("contiguous");
+    expect(result().textContent).not.toContain("NOT contiguous");
+    // Exactly the per-run rows show a failure; the tampered run is one of them.
+    const runRows = Array.from(result().querySelectorAll(".panel"))
+      .find((p) => p.textContent?.includes("Per-run bundles"))!;
+    expect(runRows.querySelectorAll(".mark.bad").length).toBe(1);
+  });
+
+  it("renderPack() flags broken contiguity RED with a failing chain-walk link", () => {
+    const chain = buildChain(4);
+    const broken = [chain[0], chain[2], chain[3]];
+    const report = verifyAuditPack(auditPack(broken));
+    expect(report.ok).toBe(false);
+    expect(report.contiguous).toBe(false);
+    renderPack(report);
+
+    expect(verdictEl().classList.contains("bad")).toBe(true);
+    expect(result().textContent).toContain("NOT contiguous");
+    // The chain-walk panel surfaces at least one failing link.
+    const chainPanel = Array.from(result().querySelectorAll(".panel"))
+      .find((p) => p.textContent?.includes("Chain walk"))!;
+    expect(chainPanel.querySelectorAll(".mark.bad").length).toBeGreaterThan(0);
+  });
+
+  it("esc() neutralizes angle-bracket content and render() never injects raw markup", () => {
+    // esc() itself: angle brackets and ampersands become entities.
+    expect(esc("<script>alert(1)</script>")).toBe(
+      "&lt;script&gt;alert(1)&lt;/script&gt;",
+    );
+    expect(esc("a & b < c > d")).toBe("a &amp; b &lt; c &gt; d");
+
+    // And end-to-end: a report carrying angle-bracket text must render as inert
+    // text, not as live DOM. If esc() were bypassed, an <img onerror> would
+    // become a real element and this <img> query would find it.
+    render({
+      ok: false,
+      checks: [
+        { label: "Leaf <x>", ok: false, detail: "<img src=x onerror=boom>" },
+      ],
+      bundle: { root: "<b>r</b>", prevRoot: null, chainedHead: "h", leaves: [] },
+    });
+    expect(result().querySelector("img")).toBeNull();
+    expect(result().innerHTML).toContain("&lt;img src=x onerror=boom&gt;");
+    expect(result().textContent).toContain("<img src=x onerror=boom>");
   });
 });

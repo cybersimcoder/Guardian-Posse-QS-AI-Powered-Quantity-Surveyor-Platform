@@ -63,6 +63,7 @@
     "@types/node": "catalog:",
     "@types/ws": "^8.18.1",
     "esbuild": "^0.28.1",
+    "jsdom": "^25.0.1",
     "tsx": "catalog:",
     "vitest": "^3.2.6"
   }
