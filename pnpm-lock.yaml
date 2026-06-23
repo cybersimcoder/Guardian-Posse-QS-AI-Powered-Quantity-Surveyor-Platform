@@ -216,6 +216,9 @@ importers:
       '@workspace/db':
         specifier: workspace:*
         version: link:../../lib/db
+      '@workspace/verifier-signing':
+        specifier: workspace:*
+        version: link:../../lib/verifier-signing
       '@workspace/verigate-contract':
         specifier: workspace:*
         version: link:../../lib/verigate-contract
@@ -1447,6 +1450,9 @@ importers:
       '@clerk/themes':
         specifier: ^2.4.57
         version: 2.4.57(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      '@workspace/verifier-signing':
+        specifier: workspace:*
+        version: link:../../lib/verifier-signing
       '@workspace/verigate-contract':
         specifier: workspace:*
         version: link:../../lib/verigate-contract
@@ -1786,6 +1792,8 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.2.14
+
+  lib/verifier-signing: {}
 
   lib/verigate-contract:
     dependencies:

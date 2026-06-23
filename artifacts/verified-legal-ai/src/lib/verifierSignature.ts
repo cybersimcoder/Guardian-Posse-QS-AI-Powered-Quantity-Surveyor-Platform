@@ -14,32 +14,14 @@
 // themselves (you still recompute their sha256 to detect a doctored verifier).
 
 import committedPublicKeyPemRaw from "../../public/verifier-signing-key.pub.pem?raw";
+// The canonical signed-message construction is the SINGLE source of truth in the
+// shared workspace lib, imported by the server signer/verifier too — so the
+// in-browser verifier can never drift from the bytes the server actually signs.
+import { buildVerifierHashesSigningMessage } from "@workspace/verifier-signing";
 import type { VerifierHash, VerifierHashesSignature } from "./api";
 
 /** The version-controlled ed25519 public key, bundled at build (not served). */
 export const COMMITTED_VERIFIER_PUBLIC_KEY_PEM = committedPublicKeyPemRaw.trim();
-
-/**
- * Mirror of the server's `buildVerifierHashesSigningMessage`
- * (artifacts/api-server/src/services/legalVerifyVerifierSigning.ts). Must stay
- * byte-identical: a domain tag, formatVersion, algorithm, then one
- * `<file>=<sha256>` line per verifier sorted by file name — every line
- * newline-terminated, hex lowercased.
- */
-export function buildVerifierHashesSigningMessage(
-  entries: { file: string; sha256: string }[],
-): string {
-  const lines = [
-    "verified-legal-ai/offline-verifier-hashes",
-    "formatVersion=1",
-    "algorithm=sha256",
-    ...entries
-      .map((e) => ({ file: e.file, sha256: e.sha256.toLowerCase() }))
-      .sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0))
-      .map((e) => `${e.file}=${e.sha256}`),
-  ];
-  return lines.map((l) => `${l}\n`).join("");
-}
 
 /** Normalize a PEM for comparison (strip whitespace, keep base64 body + armor). */
 function normalizePem(pem: string): string {

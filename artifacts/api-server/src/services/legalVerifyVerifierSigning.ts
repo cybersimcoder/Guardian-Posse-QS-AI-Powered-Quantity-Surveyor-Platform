@@ -16,49 +16,29 @@
 // runtime — so a compromised production server cannot re-sign. The committed
 // public key + signature are the version-controlled anchor an auditor trusts.
 //
-// This module is PURE (no key material, no I/O): it defines the one canonical
-// message construction and a verify helper, shared by the signing script, the
-// drift test, and the live endpoint so none of them can drift apart.
+// The canonical MESSAGE construction (the exact signed bytes), its spec text, the
+// algorithm name, and the entry type live in the shared workspace lib
+// `@workspace/verifier-signing` so this server service, the codegen script, the
+// drift test, AND the in-browser verifier all build byte-identical messages —
+// the format can no longer drift between server and client. This module adds the
+// Node-only verify primitive (node:crypto) on top of that shared format and
+// re-exports the shared symbols so existing importers keep working unchanged.
 
 import { createPublicKey, verify as cryptoVerify } from "node:crypto";
 
-export const VERIFIER_SIGNATURE_ALGORITHM = "ed25519" as const;
+import {
+  VERIFIER_SIGNATURE_ALGORITHM,
+  VERIFIER_SIGNING_MESSAGE_SPEC,
+  buildVerifierHashesSigningMessage,
+  type VerifierHashEntry,
+} from "@workspace/verifier-signing";
 
-/** The wire-level shape of one verifier hash entry (file + sha256). */
-export interface VerifierHashEntry {
-  file: string;
-  sha256: string;
-}
-
-/**
- * Build the EXACT bytes that get signed, deterministically, from the verifier
- * hash list. Auditors reconstruct this same string from the published
- * `verifiers` array to verify the signature offline, so the format is fixed and
- * documented: a domain tag, the format version, the algorithm, then one
- * `<file>=<sha256>` line per verifier sorted by file name, each line newline-
- * terminated. Sorting + lowercase hex make the message canonical regardless of
- * the order the entries happen to arrive in.
- */
-export function buildVerifierHashesSigningMessage(entries: VerifierHashEntry[]): string {
-  const lines = [
-    "verified-legal-ai/offline-verifier-hashes",
-    "formatVersion=1",
-    `algorithm=sha256`,
-    ...entries
-      .map((e) => ({ file: e.file, sha256: e.sha256.toLowerCase() }))
-      .sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0))
-      .map((e) => `${e.file}=${e.sha256}`),
-  ];
-  return lines.map((l) => `${l}\n`).join("");
-}
-
-/** Human-readable description of the signed message format (served + documented). */
-export const VERIFIER_SIGNING_MESSAGE_SPEC =
-  "ed25519 detached signature over a canonical UTF-8 message: the line " +
-  "'verified-legal-ai/offline-verifier-hashes', then 'formatVersion=1', then " +
-  "'algorithm=sha256', then one '<file>=<sha256>' line per verifier sorted by " +
-  "file name — every line newline-terminated. Verify the base64 signature " +
-  "against the published ed25519 public key.";
+export {
+  VERIFIER_SIGNATURE_ALGORITHM,
+  VERIFIER_SIGNING_MESSAGE_SPEC,
+  buildVerifierHashesSigningMessage,
+};
+export type { VerifierHashEntry };
 
 /**
  * Verify a base64 ed25519 signature over the canonical message for `entries`,
