@@ -116,38 +116,135 @@ describe("offline verifier page — key structural elements are present and wire
   });
 });
 
+// Drive an arbitrary downloaded-file payload through the FULLY LOADED page exactly
+// as a real user picking a file would: write JSON to a File, put it on #file, fire
+// 'change', and wait for the page to render a verdict. Returns the rendered verdict
+// element, the #result container and any boot/runtime script errors so each test
+// can assert on what the page actually showed.
+async function drivePayload(payload: unknown): Promise<{
+  verdict: Element;
+  result: HTMLElement;
+  scriptErrors: string[];
+}> {
+  const { document, window, scriptErrors } = bootPage();
+  // The embedded SHA-256 reaches for window.TextEncoder, which jsdom does not
+  // expose by default. Provide the platform encoder so the page hashes exactly
+  // as a real browser would when the user picks a file.
+  (window as unknown as { TextEncoder: typeof TextEncoder }).TextEncoder = TextEncoder;
+
+  const fileInput = document.getElementById("file") as HTMLInputElement;
+  const result = document.getElementById("result")!;
+  expect(result.innerHTML.trim()).toBe("");
+
+  const fileObj = new window.File([JSON.stringify(payload)], "bundle.json", {
+    type: "application/json",
+  });
+
+  // Put the file on the input and fire the same 'change' event a real pick does.
+  Object.defineProperty(fileInput, "files", {
+    configurable: true,
+    value: [fileObj],
+  });
+  fileInput.dispatchEvent(new window.Event("change"));
+
+  // FileReader.readAsText resolves on a microtask/macrotask; poll until rendered.
+  await waitFor(() => result.querySelector(".verdict") !== null);
+
+  return { verdict: result.querySelector(".verdict")!, result, scriptErrors };
+}
+
 describe("offline verifier page — drives a real file selection end to end", () => {
   it("renders a 'verified offline' verdict for a clean downloaded bundle", async () => {
-    const { document, window, scriptErrors } = bootPage();
-    // The embedded SHA-256 reaches for window.TextEncoder, which jsdom does not
-    // expose by default. Provide the platform encoder so the page hashes exactly
-    // as a real browser would when the user picks a file.
-    (window as unknown as { TextEncoder: typeof TextEncoder }).TextEncoder = TextEncoder;
-
-    const fileInput = document.getElementById("file") as HTMLInputElement;
-    const result = document.getElementById("result")!;
-    expect(result.innerHTML.trim()).toBe("");
-
     // A real, server-built export envelope — the exact shape "Download bundle" emits.
     const bundle = buildBundle(source(), null);
-    const payload = JSON.stringify({ bundle });
-    const fileObj = new window.File([payload], "bundle.json", { type: "application/json" });
-
-    // Put the file on the input and fire the same 'change' event a real pick does.
-    Object.defineProperty(fileInput, "files", {
-      configurable: true,
-      value: [fileObj],
-    });
-    fileInput.dispatchEvent(new window.Event("change"));
-
-    // FileReader.readAsText resolves on a microtask/macrotask; poll until rendered.
-    await waitFor(() => result.querySelector(".verdict") !== null);
+    const { verdict, scriptErrors } = await drivePayload({ bundle });
 
     expect(scriptErrors).toEqual([]);
-    const verdict = result.querySelector(".verdict")!;
     expect(verdict.classList.contains("ok")).toBe(true);
     expect(verdict.classList.contains("bad")).toBe(false);
     expect(verdict.textContent).toContain("Bundle verified offline");
+  });
+});
+
+describe("offline verifier page — visibly REJECTS a tampered bundle", () => {
+  // A tampered bundle must never render the green "verified" verdict. These tests
+  // fail loudly if the page ever accepts altered evidence or silently swallows the
+  // mismatch into an error/empty state instead of a visible failure verdict.
+  function expectRejected(verdict: Element): void {
+    // The verdict must be the RED failure state, never the green OK state.
+    expect(verdict.classList.contains("bad")).toBe(true);
+    expect(verdict.classList.contains("ok")).toBe(false);
+    expect(verdict.textContent).toContain("Verification failed");
+    // And it must NEVER claim the bundle verified.
+    expect(verdict.textContent).not.toContain("Bundle verified offline");
+  }
+
+  it("rejects a bundle whose output leaf hash no longer matches its value", async () => {
+    const bundle = buildBundle(source(), null);
+    // Corrupt the OUTPUT leaf's value after the fact. Its stored leafHash now no
+    // longer recomputes from (label, value) → the "Leaf hashes recompute" check
+    // must fail and the whole verdict must flip to rejected.
+    const outputLeaf = bundle.leaves.find((l) => l.label === "output")!;
+    outputLeaf.value = "f".repeat(64);
+
+    const { verdict, result, scriptErrors } = await drivePayload({ bundle });
+
+    expect(scriptErrors).toEqual([]);
+    expectRejected(verdict);
+    // The specific failing check is surfaced with a red mark, not hidden.
+    const leafCheck = Array.from(result.querySelectorAll(".check")).find((c) =>
+      c.textContent?.includes("Leaf hashes recompute"),
+    )!;
+    expect(leafCheck).toBeTruthy();
+    expect(leafCheck.querySelector(".mark.bad")).not.toBeNull();
+  });
+
+  it("rejects a bundle whose grounding leaf hash was swapped", async () => {
+    const bundle = buildBundle(source(), null);
+    // Tamper the leafHash itself (not the value): the recomputed leaf no longer
+    // equals the stored hash, AND the Merkle root no longer rebuilds from the
+    // altered leaf hash. Both checks must go red.
+    const groundingLeaf = bundle.leaves.find((l) => l.label === "grounding")!;
+    groundingLeaf.leafHash = "0".repeat(64);
+
+    const { verdict, scriptErrors } = await drivePayload({ bundle });
+
+    expect(scriptErrors).toEqual([]);
+    expectRejected(verdict);
+  });
+
+  it("rejects a bundle whose chained head no longer re-derives", async () => {
+    const bundle = buildBundle(source(), null);
+    // Break the cross-run chain tag. The "Chained head re-derives" check folds
+    // prevRoot + root and compares to chainedHead; a corrupted head must reject.
+    bundle.chainedHead = "9".repeat(64);
+
+    const { verdict, result, scriptErrors } = await drivePayload({ bundle });
+
+    expect(scriptErrors).toEqual([]);
+    expectRejected(verdict);
+    const chainCheck = Array.from(result.querySelectorAll(".check")).find((c) =>
+      c.textContent?.includes("Chained head re-derives"),
+    )!;
+    expect(chainCheck).toBeTruthy();
+    expect(chainCheck.querySelector(".mark.bad")).not.toBeNull();
+  });
+
+  it("rejects a bundle whose published Merkle root was altered", async () => {
+    const bundle = buildBundle(source(), null);
+    // Swap the published root. Leaf hashes still recompute, but the rebuilt root
+    // no longer equals the published one → "Merkle root rebuilds" must fail.
+    bundle.root = "1".repeat(64);
+
+    const { verdict, result, scriptErrors } = await drivePayload({ bundle });
+
+    expect(scriptErrors).toEqual([]);
+    expectRejected(verdict);
+    const rootCheck = Array.from(result.querySelectorAll(".check")).find((c) =>
+      c.textContent?.includes("Merkle root rebuilds"),
+    )!;
+    expect(rootCheck).toBeTruthy();
+    expect(rootCheck.querySelector(".mark.bad")).not.toBeNull();
   });
 });
 
