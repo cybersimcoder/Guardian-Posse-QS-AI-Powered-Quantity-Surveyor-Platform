@@ -7,7 +7,10 @@
     "noImplicitReturns": false
   },
   "include": ["src"],
-  "exclude": ["src/services/legalVerifyOfflineVerifier.drift.test.ts"],
+  "exclude": [
+    "src/services/legalVerifyOfflineVerifier.drift.test.ts",
+    "src/services/legalVerifyOfflineVerifierPage.smoke.test.ts"
+  ],
   "references": [
     {
       "path": "../../lib/db"
