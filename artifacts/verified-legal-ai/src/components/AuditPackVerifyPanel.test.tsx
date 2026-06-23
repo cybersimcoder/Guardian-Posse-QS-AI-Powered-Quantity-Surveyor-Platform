@@ -23,7 +23,7 @@ import {
   merkleRootOf,
   chainHeadOf,
   packEnvelopeContractError,
-  SINGLE_BUNDLE_IN_PACK_PANEL_REASON,
+  singleEnvelopeContractError,
   CHAIN_PREFIX,
   CHAIN_GENESIS,
   type AuditPack,
@@ -143,13 +143,13 @@ describe("AuditPackVerifyPanel — damaged packs are refused with the contract w
   });
 });
 
-describe("AuditPackVerifyPanel — a single-bundle file gets a precise, non-damaged message", () => {
+describe("AuditPackVerifyPanel — a single-bundle file is verified in place", () => {
   // A single-bundle export ({ format, scheme, bundle }) is a VALID file, just
-  // the wrong shape for the multi-run pack panel. It must get the precise
-  // "single bundle, not an audit pack" message — NOT the misleading generic
-  // "missing the `runs` array" refusal, and NOT the red "this pack is damaged"
-  // framing reserved for structurally broken packs.
-  it("shows the wrong-shape message and not the damaged-pack refusal", async () => {
+  // the wrong shape for the multi-run pack path. Instead of bouncing the user
+  // out to the standalone verifier, the panel re-verifies it in place via the
+  // shared verifyBundle() — leaves recompute, Merkle root rebuilds, disclosure
+  // proofs fold, chained head re-derives — and renders a single-bundle verdict.
+  it("renders a verified single-bundle verdict (not a pack report)", async () => {
     const singleBundle = {
       format: "verifiable-compliance-bundle",
       scheme: SCHEME,
@@ -159,20 +159,61 @@ describe("AuditPackVerifyPanel — a single-bundle file gets a precise, non-dama
     render(<AuditPackVerifyPanel />);
     uploadJson(singleBundle);
 
-    // The precise single-bundle message renders, byte-for-byte.
-    const reason = await screen.findByTestId("audit-pack-wrong-shape-reason");
-    expect(reason.textContent).toBe(SINGLE_BUNDLE_IN_PACK_PANEL_REASON);
-    expect(screen.getByTestId("audit-pack-wrong-shape")).toBeInTheDocument();
+    // The single-bundle verdict renders and passes.
+    const verdict = await screen.findByTestId("single-bundle-verdict");
+    expect(verdict).toHaveTextContent(/Bundle verified offline/i);
 
-    // It must NOT be treated as a damaged pack, and it must NOT show the generic
-    // missing-`runs` refusal that the contract gate would otherwise produce.
-    expect(screen.queryByTestId("audit-pack-verify-refused")).toBeNull();
-    expect(screen.queryByTestId("audit-pack-refusal-reason")).toBeNull();
-    expect(reason.textContent).not.toMatch(/missing the `runs` array/i);
+    // The same verifyBundle() checks render, including the genesis chained head.
+    expect(screen.getByTestId("single-bundle-check-leaves")).toHaveTextContent(
+      /Leaf hashes recompute/i,
+    );
+    expect(screen.getByTestId("single-bundle-check-root")).toHaveTextContent(
+      /Merkle root rebuilds/i,
+    );
+    expect(screen.getByTestId("single-bundle-check-chain")).toHaveTextContent(
+      /Chained head re-derives/i,
+    );
 
-    // And it is NOT a (vacuous) verdict.
+    // It must NOT be treated as a pack — no pack report, no pack refusal.
     expect(screen.queryByTestId("audit-pack-verify-report")).toBeNull();
-    expect(screen.queryByTestId("audit-pack-verdict")).toBeNull();
+    expect(screen.queryByTestId("audit-pack-verify-refused")).toBeNull();
+    expect(screen.queryByTestId("single-bundle-verify-refused")).toBeNull();
+  });
+
+  it("refuses a structurally broken single bundle with the exact contract reason and no verdict", async () => {
+    // A recognizable single-bundle envelope (carries `bundle`, no `runs`) but
+    // with a missing/incomplete commitment scheme. The single-bundle contract
+    // gate must refuse it FIRST — byte-matching singleEnvelopeContractError —
+    // and no verification verdict may render.
+    const broken = { bundle: buildBundle(null, "solo") }; // no `scheme`
+    const expected = singleEnvelopeContractError(broken);
+    expect(expected).not.toBeNull();
+
+    render(<AuditPackVerifyPanel />);
+    uploadJson(broken);
+
+    const reason = await screen.findByTestId("single-bundle-refusal-reason");
+    expect(reason.textContent).toBe(expected);
+
+    // No verdict — never a vacuous "verified" on a damaged file.
+    expect(screen.queryByTestId("single-bundle-verify-report")).toBeNull();
+    expect(screen.queryByTestId("single-bundle-verdict")).toBeNull();
+    // And not mistaken for a pack refusal.
+    expect(screen.queryByTestId("audit-pack-verify-refused")).toBeNull();
+  });
+
+  it("renders a FAILED single-bundle verdict when a leaf value is tampered", async () => {
+    // Recompute breaks: a disclosed leaf value is altered after its leafHash was
+    // committed, so the leaf no longer recomputes and the verdict must fail.
+    const bundle = buildBundle(null, "solo");
+    bundle.leaves[0].value = "TAMPERED";
+
+    render(<AuditPackVerifyPanel />);
+    uploadJson({ scheme: SCHEME, bundle });
+
+    const verdict = await screen.findByTestId("single-bundle-verdict");
+    expect(verdict).toHaveTextContent(/Bundle verification failed/i);
+    expect(screen.getByTestId("single-bundle-check-leaves")).toHaveTextContent(/Mismatch on/i);
   });
 
   it("falls through to the generic refusal for a file that is neither a pack nor a single bundle", async () => {

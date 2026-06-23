@@ -210,18 +210,41 @@ export function isSingleBundleEnvelope(payload: unknown): boolean {
 }
 
 /**
- * The precise reason shown when a SINGLE-bundle export is dropped into the
- * multi-run audit-pack panel. The file is not damaged — it is the wrong shape
- * for this panel — so the wording mirrors the static verifier's routing and
- * points the user at the tool that handles single bundles, rather than implying
- * the file is broken.
+ * Contract gate for a SINGLE-bundle download (`{ scheme, bundle, … }`), applied
+ * BEFORE verifyBundle() runs so a structurally broken single-bundle file is
+ * refused rather than leaning on verifyBundle()'s implicit defaults (or a
+ * missing chain scheme) and quietly passing for the wrong reason. Mirrors the
+ * static verifiers' singleEnvelopeContractError (public/verify-bundle.html and
+ * scripts/verify-bundle.mjs) — same checks, same strings — so the in-app
+ * verifier reaches the SAME accept/reject verdict on a damaged single bundle.
+ * Returns a clear reason string when the envelope is unfit to verify, or null
+ * when it is well-formed.
  */
-export const SINGLE_BUNDLE_IN_PACK_PANEL_REASON =
-  "This file is a single compliance bundle, not a multi-run audit pack. " +
-  "This panel re-verifies audit packs (`{ scheme, runs: […] }`); a single " +
-  "bundle is a perfectly valid export, just the wrong shape here. To re-check " +
-  "a single bundle, use the standalone offline verifier (verify-bundle.html), " +
-  "which routes single bundles and audit packs automatically.";
+export function singleEnvelopeContractError(payload: unknown): string | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return "Not a recognizable single-bundle download: expected a JSON object envelope ({ scheme, bundle, … }).";
+  }
+  const p = payload as { bundle?: unknown; scheme?: unknown };
+  if (!p.bundle || typeof p.bundle !== "object" || Array.isArray(p.bundle)) {
+    return "Not a recognizable single-bundle download: missing the `bundle` object.";
+  }
+  const scheme = p.scheme;
+  if (!scheme || typeof scheme !== "object" || Array.isArray(scheme)) {
+    return (
+      "Refusing to verify: this download is missing its commitment `scheme` block. " +
+      "Without it the chain prefix and genesis sentinel can only be guessed from hardcoded " +
+      "defaults, which would mask scheme drift. Re-download the bundle."
+    );
+  }
+  const s = scheme as { chainPrefix?: unknown; genesis?: unknown };
+  if (typeof s.chainPrefix !== "string" || typeof s.genesis !== "string") {
+    return (
+      "Refusing to verify: this download's `scheme` block is incomplete (missing chainPrefix " +
+      "and/or genesis). Re-download the bundle."
+    );
+  }
+  return null;
+}
 
 /**
  * Contract gate for a multi-run AUDIT PACK download (`{ scheme, runs: [...] }`).
