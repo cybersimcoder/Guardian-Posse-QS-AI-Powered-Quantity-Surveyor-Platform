@@ -43,6 +43,14 @@ export const PATENT_09: PatentStatus = { stage: "submitted", filingDate: "2026-0
  */
 export const PATENT_11: PatentStatus = { stage: "preparing" };
 
+/**
+ * Invention #12 — ARCOS-methodology-aligned Assurance Case (per-run GSN/SACM-aligned
+ * claim→argument→evidence graph, each node theorem- or crypto-grounded, folded into one
+ * digest bound to the #11 bundle root).
+ * Pre-filing: the application is still being prepared, NOT yet submitted.
+ */
+export const PATENT_12: PatentStatus = { stage: "preparing" };
+
 /** Default: covers all legal-platform inventions. */
 export const PATENT_STATUS: PatentStatus = PATENT_04;
 

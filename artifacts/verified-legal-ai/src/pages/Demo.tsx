@@ -20,6 +20,8 @@ import {
   History,
   Hash,
   Shield,
+  Network,
+  Download,
 } from "lucide-react";
 import { Link } from "wouter";
 import Header from "@/components/Header";
@@ -34,9 +36,17 @@ import {
   type EvidenceStatus,
   type VerifiableBundle,
   type DisclosureProof,
+  type AssuranceCase,
+  type AssuranceNode,
 } from "@/lib/api";
 import { verifyDisclosure } from "@/lib/bundleVerify";
-import { PATENT_07, PATENT_08, PATENT_11, patentLabel } from "@/lib/patent";
+import {
+  verifyAssuranceCase,
+  exportGSN,
+  exportSACM,
+  downloadJson,
+} from "@/lib/assuranceCase";
+import { PATENT_07, PATENT_08, PATENT_11, PATENT_12, patentLabel } from "@/lib/patent";
 
 const AGENT_ICONS: Record<string, React.ReactNode> = {
   citation: <FileSearch className="w-4 h-4" />,
@@ -600,6 +610,8 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
 
       {result.audit?.bundle && <BundlePanel bundle={result.audit.bundle} />}
 
+      {result.audit?.assuranceCase && <AssuranceCasePanel ac={result.audit.assuranceCase} />}
+
       <p className="text-[11px] text-muted-foreground border-t border-border pt-3">
         Demonstration only — not legal advice and not a substitute for a licensed attorney.
       </p>
@@ -818,6 +830,163 @@ function BundlePanel({ bundle }: { bundle: VerifiableBundle }) {
             </p>
           </div>
         )}
+      </div>
+    </details>
+  );
+}
+
+const GSN_LABELS: Record<string, string> = {
+  goal: "Goal",
+  strategy: "Strategy",
+  solution: "Solution",
+  context: "Context",
+  assumption: "Assumption",
+  justification: "Justification",
+};
+
+const NODE_STATUS_STYLE: Record<string, string> = {
+  proved: "bg-primary/10 text-primary",
+  attested: "bg-sky-500/10 text-sky-700",
+  "self-asserted": "bg-muted text-muted-foreground",
+};
+
+function AssuranceNodeRow({ node }: { node: AssuranceNode }) {
+  const indent = /^Sn/.test(node.id) ? "ml-4" : node.id.startsWith("G") && node.id !== "G0" ? "ml-2" : "";
+  return (
+    <div className={`rounded-md border border-border bg-muted/30 px-2.5 py-1.5 ${indent}`}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium text-foreground">
+            <span className="font-mono text-muted-foreground/70">{node.id}</span>{" "}
+            <span className="text-[9px] uppercase tracking-wide text-muted-foreground/60">
+              {GSN_LABELS[node.gsnType] ?? node.gsnType} · {node.sacmType}
+            </span>
+          </p>
+          <p className="text-[11px] text-foreground/90 leading-snug mt-0.5">{node.statement}</p>
+          <p className="text-[10px] text-muted-foreground/70 leading-snug mt-0.5">{node.basis}</p>
+        </div>
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          <span
+            className={`rounded-full px-1.5 py-0.5 text-[9px] font-medium ${
+              NODE_STATUS_STYLE[node.status] ?? "bg-muted text-muted-foreground"
+            }`}
+          >
+            {node.status}
+          </span>
+          {node.confidence !== null && (
+            <span className="rounded-full bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-medium text-amber-700">
+              {node.confidence}% calibrated
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AssuranceCasePanel({ ac }: { ac: AssuranceCase }) {
+  const [tampered, setTampered] = useState(false);
+  // Recompute the verdict entirely in the browser. When "tampered" is on, edit a
+  // node's statement so its digest no longer matches and the fold misses the root.
+  const shown: AssuranceCase = tampered
+    ? {
+        ...ac,
+        nodes: ac.nodes.map((n) =>
+          n.id === "G0" ? { ...n, statement: n.statement + " (altered)" } : n,
+        ),
+      }
+    : ac;
+  const verify = verifyAssuranceCase(shown);
+  const counts = ac.nodes.reduce<Record<string, number>>((acc, n) => {
+    acc[n.status] = (acc[n.status] ?? 0) + 1;
+    return acc;
+  }, {});
+
+  return (
+    <details className="group">
+      <summary className="cursor-pointer text-xs font-mono uppercase tracking-wide text-muted-foreground hover:text-foreground flex items-center gap-1.5">
+        <Network className="w-3.5 h-3.5" /> Assurance case
+        <PatentMarker label={patentLabel(PATENT_12)} title="Invention #12 — ARCOS-methodology-aligned Assurance Case" />
+      </summary>
+      <div className="mt-2 space-y-3 rounded-md border border-border bg-background p-3">
+        <p className="text-[11px] text-muted-foreground leading-relaxed">
+          A machine-readable claim → argument → evidence graph over this run. Each node is grounded
+          in a sorry-free Isabelle/HOL theorem (<code>proved</code>), a cryptographic artifact this
+          run produced (<code>attested</code>), or an authored process claim (<code>self-asserted</code>).
+          The whole argument is folded into one digest that is bound to the run's compliance-bundle
+          root, so editing any node — or pointing the case at different evidence — breaks the fold.
+          <strong> ARCOS-methodology-aligned and GSN/SACM-aligned (notation only)</strong> — not an
+          ARCOS certification, a DO-178C credit, or a SACM/GSN conformance certification. SHA-256 and
+          hash folds are classical; the novelty is the combination.
+        </p>
+
+        <dl className="grid grid-cols-1 gap-y-1.5 text-[11px]">
+          <AuditRow label="Case root" value={ac.root.slice(0, 32) + "…"} mono />
+          <AuditRow label="Bound bundle root" value={ac.boundBundleRoot.slice(0, 32) + "…"} mono />
+          <AuditRow
+            label="Nodes"
+            value={`${ac.nodes.length} · ${counts.proved ?? 0} proved · ${counts.attested ?? 0} attested · ${counts["self-asserted"] ?? 0} self-asserted`}
+          />
+        </dl>
+
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] uppercase tracking-wide text-muted-foreground/70">
+              Browser re-verification
+            </p>
+            <button
+              type="button"
+              onClick={() => setTampered((t) => !t)}
+              className={`rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                tampered
+                  ? "border-red-300 bg-red-50 text-red-700"
+                  : "border-border bg-muted/40 text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {tampered ? "Tampering: ON" : "Simulate tamper"}
+            </button>
+          </div>
+          <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/30 px-2.5 py-1.5">
+            <p className="text-[11px] text-foreground">
+              {tampered
+                ? "Edited node G0; re-folding in your browser…"
+                : "Re-derived every node digest + the fold in your browser."}
+            </p>
+            {verify.ok ? (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                <CheckCircle2 className="w-3 h-3" /> Folds to root
+              </span>
+            ) : (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-500/10 px-1.5 py-0.5 text-[10px] font-medium text-red-700">
+                <XCircle className="w-3 h-3" /> {verify.badNodeId ? `${verify.badNodeId} digest mismatch` : "Root mismatch"}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <p className="text-[10px] uppercase tracking-wide text-muted-foreground/70">Argument graph</p>
+          {ac.nodes.map((n) => (
+            <AssuranceNodeRow key={n.id} node={n} />
+          ))}
+        </div>
+
+        <div className="flex flex-wrap gap-2 border-t border-border pt-2">
+          <button
+            type="button"
+            onClick={() => downloadJson(`assurance-case-gsn.json`, exportGSN(ac))}
+            className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-2 py-1 text-[10px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <Download className="w-3 h-3" /> Export GSN JSON
+          </button>
+          <button
+            type="button"
+            onClick={() => downloadJson(`assurance-case-sacm.json`, exportSACM(ac))}
+            className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-2 py-1 text-[10px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <Download className="w-3 h-3" /> Export SACM JSON
+          </button>
+        </div>
       </div>
     </details>
   );

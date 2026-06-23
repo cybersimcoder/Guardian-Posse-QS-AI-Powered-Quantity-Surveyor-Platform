@@ -13,6 +13,7 @@ import {
   AlertCircle,
   Clock,
   Link2,
+  Network,
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -159,6 +160,13 @@ const FORMAL_PROOFS: ProofEntry[] = [
     claim: "Compliance-bundle binding, selective-disclosure soundness, and chain reorder detection — under an explicit collision-resistance hypothesis.",
     sorryFree: true,
   },
+  {
+    inventionRef: "#12",
+    theorem: "case_binding / seed_binding (acc_inj)",
+    file: "formal/LegalVerify/Assurance_Case_Properties.thy",
+    claim: "Assurance-case fold is injective in both the argument-node sequence and the bound bundle root — editing any node, or rebinding to a different bundle, changes the case root — under the same collision-resistance hypothesis.",
+    sorryFree: true,
+  },
 ];
 
 // ── Bundle items ──────────────────────────────────────────────────────────
@@ -215,10 +223,17 @@ const BUNDLE_ITEMS: BundleItem[] = [
     badgeColor: "bg-amber-500/10 text-amber-700",
   },
   {
+    icon: <Network className="w-5 h-5" />,
+    title: "ARCOS-methodology-aligned assurance case",
+    description: "A per-run claim → argument → evidence graph (GSN/SACM-aligned notation) over the artifacts above. Each node is grounded in a sorry-free Isabelle/HOL theorem (proved), a cryptographic artifact this run produced (attested), or an authored process claim (self-asserted); the whole argument folds into one digest bound to the compliance-bundle root. Exportable as GSN or SACM JSON and re-verifiable in the browser. ARCOS-methodology-aligned and GSN/SACM-aligned (notation only) — NOT an ARCOS certification or a SACM/GSN conformance certification. Patent application in preparation (Invention #12).",
+    badge: "Per run · #12",
+    badgeColor: "bg-amber-500/10 text-amber-700",
+  },
+  {
     icon: <Layers className="w-5 h-5" />,
     title: "Isabelle/HOL theorem build logs",
-    description: "Four sorry-free .thy files covering LCRA integrity, calibration monotonicity, domain-agnostic certification, and compliance-bundle binding + selective-disclosure soundness. Checkable by any standard Isabelle/HOL installation.",
-    badge: "Static · 4 theorems",
+    description: "Five sorry-free .thy files covering LCRA integrity, calibration monotonicity, domain-agnostic certification, compliance-bundle binding + selective-disclosure soundness, and assurance-case fold binding. Checkable by any standard Isabelle/HOL installation.",
+    badge: "Static · 5 theorems",
     badgeColor: "bg-purple-500/10 text-purple-700",
   },
 ];

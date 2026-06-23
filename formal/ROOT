@@ -28,4 +28,5 @@ session NeurPac_Formal = HOL +
     "LegalVerify/LCRA_Properties"            (* Invention #07 *)
     "LegalVerify/Calibration_Properties"     (* Invention #08 *)
     "LegalVerify/Compliance_Bundle_Properties" (* Invention #11 *)
+    "LegalVerify/Assurance_Case_Properties"  (* Invention #12 *)
     "Calibration_Certification"              (* Invention #09 *)

@@ -126,6 +126,11 @@ function buildAudit(manifest: RunManifest, persisted: boolean) {
      *  Merkle commitment over the six compliance leaves + selective-disclosure
      *  proofs + cross-run transparency-chain link. Combination claim only. */
     bundle: manifest.bundle ?? null,
+    /** Assurance Case (Invention #12 — Patent application in preparation):
+     *  per-run GSN/SACM-aligned claim→argument→evidence graph, each node
+     *  grounded in a theorem or crypto artifact, folded into one digest bound
+     *  to the #11 bundle root. ARCOS-methodology-aligned; combination claim. */
+    assuranceCase: manifest.assuranceCase ?? null,
   };
 }
 

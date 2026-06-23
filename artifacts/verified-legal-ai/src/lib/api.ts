@@ -131,6 +131,65 @@ export interface VerifiableBundle {
   disclosure: DisclosureProof[];
 }
 
+// ── Assurance Case (Invention #12) ───────────────────────────────────────────
+
+/** GSN node kind. */
+export type GsnType =
+  | "goal"
+  | "strategy"
+  | "solution"
+  | "context"
+  | "assumption"
+  | "justification";
+
+/** SACM-aligned role of a node. */
+export type SacmType =
+  | "Claim"
+  | "ArgumentReasoning"
+  | "ArtifactReference"
+  | "AssertedContext"
+  | "AssertedAssumption"
+  | "AssertedJustification";
+
+/** Honest grounding ladder of a node. */
+export type NodeStatus = "proved" | "attested" | "self-asserted";
+
+/** One node in the per-run claim→argument→evidence graph. */
+export interface AssuranceNode {
+  id: string;
+  gsnType: GsnType;
+  sacmType: SacmType;
+  statement: string;
+  status: NodeStatus;
+  basis: string;
+  evidenceHash: string | null;
+  confidence: number | null;
+  supportedBy: string[];
+  inContextOf: string[];
+  digest: string;
+}
+
+/**
+ * Assurance Case (Invention #12 — Patent application in preparation).
+ * Per-run GSN/SACM-aligned claim→argument→evidence graph; each node grounded in
+ * a machine-checked theorem (#07/#08/#09/#11) or a cryptographic artifact, with
+ * the whole argument folded into one digest BOUND to the #11 bundle root.
+ * ARCOS-methodology-aligned (NOT an ARCOS certification); novelty = COMBINATION;
+ * classical primitives; single-writer, tamper-EVIDENT.
+ */
+export interface AssuranceCase {
+  version: string;
+  nodePrefix: string;
+  foldPrefix: string;
+  seedPrefix: string;
+  standard: string;
+  methodology: string;
+  boundBundleRoot: string;
+  root: string;
+  calibratedConfidence: number;
+  nodes: AssuranceNode[];
+}
+
 export interface RunAudit {
   runId: string;
   persisted: boolean;
@@ -156,6 +215,8 @@ export interface RunAudit {
   regulatoryEvidence?: RegulatoryEvidenceItem[];
   /** Verifiable Compliance Bundle — Merkle commitment + selective disclosure + chain (#11) */
   bundle?: VerifiableBundle | null;
+  /** Assurance Case — GSN/SACM-aligned argument graph bound to the #11 bundle (#12) */
+  assuranceCase?: AssuranceCase | null;
 }
 
 export interface VerificationResult {

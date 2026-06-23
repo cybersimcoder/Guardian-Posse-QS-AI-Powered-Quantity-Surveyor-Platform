@@ -18,6 +18,7 @@ import { retrieveCorpus, type RetrievedPassage } from "./legalCorpus.js";
 import { calibrateConfidence } from "./legalVerifyCalibration.js";
 import { sha256, canonicalJson, getLatestBundleRoot } from "./legalVerifyLedger.js";
 import { buildBundle, type VerifiableBundle } from "./legalVerifyBundle.js";
+import { buildAssuranceCase, type AssuranceCase } from "./assuranceCase.js";
 import { lcraTag, DEMO_LCRA_KEY, type LcraAttestation } from "@workspace/verigate-contract";
 import {
   buildRegulatoryEvidence,
@@ -85,6 +86,13 @@ export interface RunManifest {
    *  Formal proofs: formal/LegalVerify/Compliance_Bundle_Properties.thy (#11)
    *  Public marker: Patent application in preparation. */
   bundle: VerifiableBundle;
+  /** Assurance Case — per-run GSN/SACM-aligned claim→argument→evidence graph,
+   *  each node grounded in a theorem (#07/#08/#09/#11) or a crypto artifact, the
+   *  whole argument folded into one digest BOUND to the #11 bundle root.
+   *  ARCOS-methodology-aligned; combination claim only; tamper-EVIDENT.
+   *  Formal proofs: formal/LegalVerify/Assurance_Case_Properties.thy (#12)
+   *  Public marker: Patent application in preparation. */
+  assuranceCase: AssuranceCase;
 }
 
 export interface EngineRun {
@@ -569,6 +577,24 @@ export async function runGemini(question: string, jurisdiction: string, override
     prevRoot,
   );
 
+  // Assurance Case (#12): argue over the bundle's evidence and bind the whole
+  // argument graph to the bundle root.
+  const assuranceCase = buildAssuranceCase({
+    runId,
+    jurisdiction,
+    engineVersion: ENGINE_VERSION,
+    modelId: cfg.modelId,
+    source: "ai",
+    verdict: result.verdict,
+    rawConfidence: result.rawConfidence,
+    confidence: result.confidence,
+    calibrationApplied,
+    citationCount: result.citations.length,
+    groundedCitationCount: groundedCount,
+    regulatoryItemCount: regulatoryEvidence.length,
+    bundle,
+  });
+
   const manifest: RunManifest = {
     runId,
     source: "ai",
@@ -598,6 +624,7 @@ export async function runGemini(question: string, jurisdiction: string, override
     latencyMs: Date.now() - startedAt,
     regulatoryEvidence,
     bundle,
+    assuranceCase,
   };
 
   return { result, manifest };
@@ -672,6 +699,22 @@ export function buildCuratedManifest(
     prevRoot,
   );
 
+  const assuranceCase = buildAssuranceCase({
+    runId,
+    jurisdiction,
+    engineVersion: ENGINE_VERSION,
+    modelId: CURATED_MODEL_ID,
+    source: "curated",
+    verdict: result.verdict,
+    rawConfidence: result.rawConfidence,
+    confidence: result.confidence,
+    calibrationApplied,
+    citationCount: result.citations.length,
+    groundedCitationCount: 0,
+    regulatoryItemCount: regulatoryEvidence.length,
+    bundle,
+  });
+
   return {
     runId,
     source: "curated",
@@ -701,5 +744,6 @@ export function buildCuratedManifest(
     latencyMs: 0,
     regulatoryEvidence,
     bundle,
+    assuranceCase,
   };
 }
