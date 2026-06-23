@@ -721,9 +721,10 @@ export default function LivePipeline() {
             </div>
             <p className="text-xs text-foreground leading-relaxed">
               Deterministic telemetry verification for RTOS-embedded systems.
-              Every receipt is SHA-256 attested and relayed to the Guardian
-              Posse evidence ledger. Formal proofs in Isabelle/HOL — no sorry
-              items in the production theorem set.
+              Every receipt is SHA-256 attested and persisted to the durable
+              evidence ledger, then wired to the Guardian Posse™ relay (dormant
+              until a live session is configured). Formal proofs in Isabelle/HOL
+              — no sorry items in the production theorem set.
             </p>
           </div>
           <div>
@@ -733,8 +734,8 @@ export default function LivePipeline() {
             <p className="text-xs text-foreground leading-relaxed">
               NeurPac codecs run on VxWorks RTOS embedded nodes. Guardian
               Posse VeriGate verifies the codeword↔codebook binding at the
-              decode boundary — an attestation layer no existing telemetry
-              infrastructure provides. Designed for ARTOS / VxWorks
+              decode boundary — an attestation layer standard telemetry
+              pipelines don&rsquo;t provide. Designed for ARTOS / VxWorks
               deployment at the network perimeter.
             </p>
           </div>
