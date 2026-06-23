@@ -571,3 +571,163 @@ describe("offline verifier drift — embedded HTML render() shows the right verd
     expect(result().textContent).toContain("<img src=x onerror=boom>");
   });
 });
+
+// The render/verify layers above all assume a parsed payload already exists. But
+// the very first thing a regulator does is DROP A FILE — and that file might be
+// truncated, corrupt, wrong-shape JSON, or unreadable. That intake path lives in
+// handleFile() (FileReader → JSON.parse → route to renderPack vs render) and
+// showError() (the panel shown on parse/read failure). A bug here is the worst
+// kind: a corrupt file that paints a silent green verdict, a blank page, or an
+// error string that injects markup. None of that is exercised by the logic/render
+// tests above. So we EXTRACT and EXECUTE the real handleFile()/showError() block
+// under jsdom — feeding it known text through a stubbed FileReader — and assert
+// that malformed JSON shows a visible, escaped error panel (never a pass), that
+// an audit pack routes to renderPack while a bare bundle routes to render, and
+// that an unreadable file surfaces a read error. Markers are guarded: if the
+// intake block moves, this throws and fails loudly rather than silently skipping.
+describe("offline verifier drift — embedded HTML handleFile() handles a bad file gracefully", () => {
+  const html = readFileSync(resolve(ARTIFACT, "public/verify-bundle.html"), "utf8");
+
+  // A minimal stand-in for the browser's FileReader. handleFile() assigns
+  // onload/onerror BEFORE calling readAsText(), so we can drive them
+  // synchronously. A file shaped { text } feeds reader.result (success); a file
+  // shaped { fail: true } triggers onerror (an unreadable file).
+  class StubFileReader {
+    onload: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    result: string | null = null;
+    readAsText(file: { text?: string; fail?: boolean }) {
+      if (file && file.fail) {
+        this.onerror?.();
+        return;
+      }
+      this.result = file && file.text !== undefined ? file.text : String(file);
+      this.onload?.();
+    }
+  }
+
+  // Pull the SHA-256 block, the bundle-verification block, and the WHOLE UI block
+  // (which defines esc/render/renderPack/showError AND handleFile) up to — but not
+  // including — the DOM event wiring (which needs #drop/#file we don't model).
+  // Evaluate it against a jsdom document + the stub FileReader so handleFile()
+  // and showError() run exactly as a regulator's browser runs them.
+  function extractIntakeLayer() {
+    const shaStart = html.indexOf("const K = new Uint32Array([");
+    const shaEndMarker =
+      "const sha256hex = (str) => toHex(sha256bytes(new TextEncoder().encode(str)));";
+    const shaEnd = html.indexOf(shaEndMarker);
+
+    const bundleStartMarker = "// ── Bundle verification (mirrors src/lib/bundleVerify.ts) ──";
+    const bundleStart = html.indexOf(bundleStartMarker);
+
+    const uiStartMarker = "// ── UI ──";
+    const uiStart = html.indexOf(uiStartMarker);
+
+    // The intake functions we must exercise — guard each independently so a moved
+    // block fails loudly here instead of silently dropping coverage.
+    const showErrorMarker = "function showError(msg) {";
+    const handleFileMarker = "function handleFile(file) {";
+    const showErrorAt = html.indexOf(showErrorMarker);
+    const handleFileAt = html.indexOf(handleFileMarker);
+
+    // The UI block runs up to the DOM event wiring, which references #drop/#file.
+    const wiringMarker = 'const drop = document.getElementById("drop");';
+    const wiringStart = html.indexOf(wiringMarker);
+
+    if (shaStart === -1 || shaEnd === -1) {
+      throw new Error("Could not locate the embedded SHA-256 block in verify-bundle.html");
+    }
+    if (bundleStart === -1 || bundleStart < shaEnd) {
+      throw new Error(
+        "Could not locate the embedded bundle-verification block in verify-bundle.html",
+      );
+    }
+    if (uiStart === -1 || uiStart < bundleStart) {
+      throw new Error("Could not locate the embedded UI block in verify-bundle.html");
+    }
+    if (showErrorAt === -1 || handleFileAt === -1) {
+      throw new Error(
+        "Could not locate handleFile()/showError() in verify-bundle.html — the intake block moved.",
+      );
+    }
+    if (wiringStart === -1 || wiringStart < handleFileAt || handleFileAt < uiStart) {
+      throw new Error("Could not locate the file-intake wiring boundary in verify-bundle.html");
+    }
+
+    const shaSnippet = html.slice(shaStart, shaEnd + shaEndMarker.length);
+    const bundleSnippet = html.slice(bundleStart, uiStart);
+    // From "── UI ──" up to (not including) the DOM wiring: esc/render/renderPack/
+    // showError + handleFile, but not the #drop/#file addEventListener calls.
+    const uiSnippet = html.slice(uiStart, wiringStart);
+
+    const dom = new JSDOM(`<!doctype html><body><div id="result"></div></body>`);
+    const { document } = dom.window;
+
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval
+    const factory = new Function(
+      "document",
+      "FileReader",
+      `${shaSnippet}\n${bundleSnippet}\n${uiSnippet}\nreturn { esc, showError, handleFile };`,
+    );
+    const api = factory(document, StubFileReader) as {
+      esc: (s: unknown) => string;
+      showError: (msg: unknown) => void;
+      handleFile: (file: { text?: string; fail?: boolean }) => void;
+    };
+    return { ...api, document };
+  }
+
+  const { esc, showError, handleFile, document } = extractIntakeLayer();
+  const result = () => document.getElementById("result")!;
+
+  it("malformed JSON shows a visible error panel — never a silent pass", () => {
+    handleFile({ text: "{ not valid json" });
+
+    const errPanel = result().querySelector(".panel.err");
+    expect(errPanel).not.toBeNull();
+    expect(errPanel!.textContent).toContain("⚠");
+    // It must NOT look like a verified bundle/pack.
+    expect(result().querySelector(".verdict.ok")).toBeNull();
+    expect(result().textContent).not.toContain("verified offline");
+  });
+
+  it("an audit-pack payload routes to renderPack() output", () => {
+    handleFile({ text: JSON.stringify(auditPack(buildChain(3))) });
+
+    expect(result().textContent).toContain("Audit pack verified offline");
+    expect(result().textContent).toContain("Chain walk");
+    // Single-bundle render() wording must NOT appear.
+    expect(result().textContent).not.toContain("Bundle verified offline");
+    expect(result().querySelector(".verdict.ok")).not.toBeNull();
+  });
+
+  it("a bare bundle payload routes to render() output", () => {
+    handleFile({ text: JSON.stringify(buildBundle(source(), null)) });
+
+    expect(result().textContent).toContain("Bundle verified offline");
+    // Multi-run renderPack() wording must NOT appear.
+    expect(result().textContent).not.toContain("Audit pack verified offline");
+    expect(result().textContent).not.toContain("Chain walk");
+    expect(result().querySelector(".verdict.ok")).not.toBeNull();
+  });
+
+  it("an unreadable file (FileReader error) surfaces a read error, not a pass", () => {
+    handleFile({ fail: true });
+
+    const errPanel = result().querySelector(".panel.err");
+    expect(errPanel).not.toBeNull();
+    expect(errPanel!.textContent).toContain("Could not read this file.");
+    expect(result().querySelector(".verdict.ok")).toBeNull();
+  });
+
+  it("showError() escapes angle-bracket content — no markup injection", () => {
+    showError("<img src=x onerror=boom> bad file");
+
+    // The error text is rendered inert: no live <img> element is created.
+    expect(result().querySelector("img")).toBeNull();
+    expect(result().innerHTML).toContain("&lt;img src=x onerror=boom&gt;");
+    expect(result().textContent).toContain("<img src=x onerror=boom>");
+    // esc() itself collapses angle brackets + ampersands to entities.
+    expect(esc("<a> & <b>")).toBe("&lt;a&gt; &amp; &lt;b&gt;");
+  });
+});
