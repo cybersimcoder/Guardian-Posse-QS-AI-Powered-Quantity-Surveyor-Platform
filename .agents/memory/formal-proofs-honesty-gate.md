@@ -1,14 +1,17 @@
 ---
 name: Formal proofs honesty gate
-description: How the "machine-checked, sorry-free" claim is auto-enforced, and why only the LegalVerify session is gated.
+description: How the "machine-checked, sorry-free" claim is auto-enforced across both sorry-free sessions, plus the Isabelle2025 traps that surface when a never-kernel-checked theory is first built.
 ---
 
-## Two Isabelle sessions, only one is honesty-gated
-`formal/ROOT` defines TWO sessions:
-- `NeurPac_Formal` (VeriGate + LeapA + LeapB) — the DARPA research set. LeapA/LeapB **intentionally** carry `sorry` markers (the funded research frontier). Do NOT gate these on sorry.
-- `LegalVerify_Compliance` (LCRA_Properties, Calibration_Properties, Compliance_Bundle_Properties, Calibration_Certification) — the honesty-critical Verified Legal AI proofs the product publicly calls "machine-checked". These are sorry-free and ARE gated.
+## Sorry-free sessions are gated; LeapA/LeapB are not
+`formal/ROOT` separates the honesty-critical sorry-free sessions from the research frontier:
+- `LegalVerify_Compliance` (LCRA_Properties, Calibration_Properties, Compliance_Bundle_Properties, Assurance_Case_Properties, Calibration_Certification) — Verified Legal AI proofs the product publicly calls "machine-checked". Sorry-free, gated.
+- `VeriGate_Trust` (VeriGate/VTS_Properties) — the VTS combiner "machine-checked" claim, split into its OWN sorry-free session so it can be gated WITHOUT pulling in LeapA/LeapB. Also sorry-free, gated.
+- LeapA/LeapB — **intentionally** carry `sorry` markers (the funded research frontier). Do NOT gate these on sorry.
 
-**Why split:** the public claim is only about the LegalVerify trio + Calibration_Certification. Running a sorry-fail gate over the whole ROOT would false-fail on the deliberate LeapA/LeapB sorrys.
+The `proofs` gate kernel-builds BOTH sorry-free sessions (its banner reads "Sessions LegalVerify_Compliance, VeriGate_Trust — 6 honesty-critical theories"). HONESTY_THEORIES in the script lists all 6.
+
+**Why split:** the public "machine-checked" claim is only about those two sorry-free sets. A sorry-fail gate over the whole ROOT would false-fail on the deliberate LeapA/LeapB sorrys.
 
 ## The gate: `proofs` validation → `scripts/src/check-formal-proofs.ts`
 Registered validation command `proofs` = `pnpm --filter @workspace/scripts run proofs:check`.
@@ -22,6 +25,13 @@ The biggest trap: literal Unicode math symbols in **code** (types/terms — ⇒ 
 ## These proofs were never kernel-checked before this gate
 Making the build mandatory surfaced latent proof bugs (the source-audit-only era never ran the kernel). Lessons when fixing: in `Complex_Main` use `exp_gt_zero` not `exp_pos`; pin numeric literals like `(0::real)`/`(1::real)` so sort inference picks `real` not bare `ord`; `divide_pos_pos`/`zero_less_divide_1_iff`/`divide_less_eq_1_pos` are already `[simp]` (use `by simp`); a theorem with free vars touched only by `\<le>` is sort `ord` (not `preorder`) so `order_trans`/`meson order_trans` fails — add `fixes x :: real` then `by linarith`; for `sum_list (map f xs) \<ge> 0` use `rule sum_list_nonneg` (Groups_List.thy), never `induct` on a compound term.
 
-**Run the gate ONLY via `startValidationRun({commandIds:["proofs"]})`** (~30s). Do NOT run `isabelle build` directly in bash — the process pool holds an fd and bash reports "no output"/hangs.
+## Isabelle2025 traps when a never-kernel-checked theory is first built
+A theory authored against an older Isabelle (or never kernel-checked) hides three classes of failure until you actually build it; Isabelle ABORTS after a few errors so fix ALL instances of each class, not just the first reported line:
+- **Fact-name drift.** Many lemmas were renamed: `exp_le_exp→exp_le_cancel_iff`, `exp_less_exp→exp_less_cancel_iff`, `ln_lt_zero→ln_less_zero`, `ln_le_zero→ln_le_zero_iff`, `ln_le_iff_le_exp→ln_mono`, `exp_lt_one_iff→exp_less_one_iff`; and `le_divide_iff` does NOT exist — use `pos_le_divide_eq` (`0<c ⟹ (a ≤ b/c) = (a*c ≤ b)`). A missing name shows as "Undefined fact"; grep the file for old names before rebuilding.
+- **Polymorphic `ln`/`exp`.** A standalone lemma whose vars are touched ONLY by `ln`/`exp` stays sort-polymorphic `'a`, so real-only library lemmas fail with "Cannot generate coercion from 'a to real" (or simp/rule "Failed to apply"). Fix by pinning ONE literal/assumption to real, e.g. `r \<le> (1::real)`, `0 < (eps::real)`, `eps < (1::real)` — that propagates real across the whole statement. Lemmas that use the data type (here `wr_pair = real × real` via list pairs `(w,eps)#rest`) are already pinned; only the abstract helpers need it.
+- **`vts_def` if-then-else glue.** When the conclusion is `vts wr = exp(...)`, give the `w_total wr = …` equation to simp as a RULE (`by (simp add: wt_total)`), do NOT `unfolding wt_total`. `unfolding` rewrites the goal but leaves chained positivity facts (`wt_pos : 0 < w_total wr`) in the un-rewritten form, so simp can't refute the `else` branch. As a simp rule both goal and chained facts normalise together. Reuse existing positivity lemmas (e.g. prove `wr_valid wr 1` then `by (rule w_total_pos)`) instead of re-deriving tail-sum nonneg.
+
+## Running the gate under a loaded box
+Run via the `proofs` workflow (`restart_workflow("proofs")`), then WAIT for it to reach FINISHED/FAILED before reading — the tsx/node stdout is block-buffered, so a mid-build `refresh_all_logs` shows only the prefix ("2. Isabelle kernel build (mandatory)") with no errors. Do NOT launch a manual `isabelle build` in bash alongside the workflow: two concurrent `poly` builds contend on the same heap and BOTH stall (and a `pkill -f VeriGate_Trust` will match and kill your own build command). With 7 web dev-server workflows also running, a clean VeriGate_Trust build takes ~25-30s but the wrapper-visible wall time is ~3 min.
 
 **How to apply:** adding a new honesty-critical theory means adding it to BOTH the `LegalVerify_Compliance` session in `formal/ROOT` AND the `HONESTY_THEORIES` list in the script. Keep `formal/compliance-manifest.json` `isabelle.honestySession`/`honestyBuild` in sync. Any new symbol typed into code must be ASCII `\<...>` notation.

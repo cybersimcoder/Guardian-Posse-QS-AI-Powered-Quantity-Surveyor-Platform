@@ -37,7 +37,8 @@ begin
   (`VeriGate_Trust`, see formal/ROOT) so it can be built and audited in isolation
   by the `proofs` validation step (scripts/src/check-formal-proofs.ts) — the same
   gate that guards the LegalVerify_Compliance proofs.  In-code math symbols use
-  pure-ASCII `\<...>` notation (not literal Unicode) so the batch kernel build
+  pure-ASCII backslash-bracket symbol names (e.g. the standard names for le,
+  times, Rightarrow) rather than literal Unicode, so the batch kernel build
   lexes cleanly; only comments carry Unicode.
 *)
 
@@ -77,84 +78,115 @@ lemma w_total_pos:
   assumes "wr_valid wr eps"
   shows "w_total wr > 0"
 proof -
-  from assms have "wr \<noteq> []" and wpos: "\<forall>(w,r) \<in> set wr. w > 0"
-    unfolding wr_valid_def by auto
-  then obtain p ps where "wr = p # ps" using list.exhaust by blast
-  obtain w r where "p = (w, r)" by (cases p)
-  with wpos have "w > 0" using \<open>wr = p # ps\<close> by simp
-  have "w_total wr = sum_list (map fst wr)"
-    unfolding w_total_def by simp
-  also have "\<dots> \<ge> w"
-    using \<open>wr = p # ps\<close> \<open>p = (w,r)\<close>
-    by (simp add: sum_list_simps)
-  finally show ?thesis using \<open>w > 0\<close> by linarith
+  have "wr \<noteq> [] \<and> (\<forall>(w, r) \<in> set wr. w > 0)"
+    using assms unfolding wr_valid_def by auto
+  then show ?thesis
+    unfolding w_total_def
+  proof (induction wr)
+    case Nil
+    then show ?case by simp
+  next
+    case (Cons a as)
+    obtain w r where a: "a = (w, r)" by (cases a)
+    have w0: "w > 0" using Cons.prems a by (auto simp: case_prod_beta)
+    show ?case
+    proof (cases "as = []")
+      case True
+      then show ?thesis using a w0 by simp
+    next
+      case False
+      have tl: "as \<noteq> [] \<and> (\<forall>(w, r) \<in> set as. w > 0)"
+        using Cons.prems False by (auto simp: case_prod_beta)
+      have "sum_list (map fst (a # as)) = w + sum_list (map fst as)"
+        by (simp add: a)
+      then show ?thesis using w0 Cons.IH[OF tl] by linarith
+    qed
+  qed
 qed
 
 (** Each term wᵢ · ln rᵢ ≤ 0 when rᵢ ≤ 1, wᵢ > 0. *)
 lemma wln_term_nonpos:
-  assumes "w > 0" "r \<le> 1" "0 < r"
+  assumes "w > 0" "r \<le> (1::real)" "0 < r"
   shows "w * ln r \<le> 0"
-  using assms ln_le_zero by (simp add: mult_nonneg_nonpos)
+proof -
+  have "ln r \<le> 0" using assms ln_le_zero_iff[of r] by simp
+  thus ?thesis using assms mult_nonneg_nonpos[of w "ln r"] by simp
+qed
 
 (** Each term wᵢ · ln rᵢ ≥ wᵢ · ln eps when rᵢ ≥ eps > 0. *)
 lemma wln_term_lower:
-  assumes "w > 0" "eps \<le> r" "0 < eps"
+  assumes "w > 0" "eps \<le> r" "0 < (eps::real)"
   shows "w * ln eps \<le> w * ln r"
-  using assms ln_le_iff_le_exp[of eps r] by (simp add: mult_left_mono ln_mono)
+proof -
+  have "ln eps \<le> ln r" using assms ln_mono[of eps r] by simp
+  thus ?thesis using assms mult_left_mono[of "ln eps" "ln r" w] by simp
+qed
 
 (** Σ wᵢ · ln rᵢ ≤ 0 for a valid list. *)
 lemma wln_sum_nonpos:
   assumes "wr_valid wr eps"
   shows "wln_sum wr \<le> 0"
-  unfolding wln_sum_def
-proof (induction wr)
-  case Nil
-  then show ?case by simp
-next
-  case (Cons p ps)
-  obtain w r where p: "p = (w, r)" by (cases p)
-  from Cons.prems have "wr_valid (p # ps) eps"
-    unfolding wr_valid_def by simp
-  then have wpos: "w > 0" and rle1: "r \<le> 1" and rpos: "eps \<le> r" and "0 < eps"
-    using p unfolding wr_valid_def by auto
-  have rpos': "0 < r" using \<open>0 < eps\<close> rpos by linarith
-  have "sum_list (map (\<lambda>(w, r). w * ln r) (p # ps))
-      = w * ln r + sum_list (map (\<lambda>(w, r). w * ln r) ps)"
-    by (simp add: p)
-  also have "\<dots> \<le> 0 + 0"
-  proof (intro add_mono)
-    show "w * ln r \<le> 0"
-      using wln_term_nonpos[OF wpos rle1 rpos'] by simp
-    show "sum_list (map (\<lambda>(w, r). w * ln r) ps) \<le> 0"
-      using Cons.IH by (metis Cons.prems wr_valid_def list.set_intros(2) p subsetI)
+proof -
+  have "\<forall>(w, r) \<in> set wr. w > 0 \<and> 0 < r \<and> r \<le> 1"
+    using assms unfolding wr_valid_def by auto
+  then show ?thesis
+    unfolding wln_sum_def
+  proof (induction wr)
+    case Nil
+    then show ?case by simp
+  next
+    case (Cons a as)
+    obtain w r where a: "a = (w, r)" by (cases a)
+    have hd: "w > 0" "r \<le> 1" "0 < r" using Cons.prems a by (auto simp: case_prod_beta)
+    have tl: "\<forall>(w, r) \<in> set as. w > 0 \<and> 0 < r \<and> r \<le> 1"
+      using Cons.prems by (auto simp: case_prod_beta)
+    have "sum_list (map (\<lambda>(w, r). w * ln r) (a # as))
+        = w * ln r + sum_list (map (\<lambda>(w, r). w * ln r) as)"
+      by (simp add: a)
+    also have "\<dots> \<le> 0"
+    proof -
+      have "w * ln r \<le> 0" using wln_term_nonpos[OF hd(1) hd(2) hd(3)] .
+      moreover have "sum_list (map (\<lambda>(w, r). w * ln r) as) \<le> 0"
+        using Cons.IH[OF tl] .
+      ultimately show ?thesis by linarith
+    qed
+    finally show ?case .
   qed
-  finally show ?case by simp
 qed
 
 (** Σ wᵢ · ln rᵢ ≥ (ln eps) · Σ wᵢ for a valid list. *)
 lemma wln_sum_lower:
   assumes "wr_valid wr eps"
   shows "ln eps * w_total wr \<le> wln_sum wr"
-  unfolding wln_sum_def w_total_def
-proof (induction wr)
-  case Nil
-  then show ?case by (simp add: wr_valid_def)
-next
-  case (Cons p ps)
-  obtain w r where p: "p = (w, r)" by (cases p)
-  from Cons.prems have "0 < eps" and "eps \<le> r" and "w > 0"
-    unfolding wr_valid_def using p by auto
-  have "ln eps * sum_list (map fst (p # ps))
-      = ln eps * w + ln eps * sum_list (map fst ps)"
-    by (simp add: p distrib_left)
-  also have "\<dots> \<le> w * ln r + sum_list (map (\<lambda>(w,r). w * ln r) ps)"
-  proof (intro add_mono)
-    show "ln eps * w \<le> w * ln r"
-      using wln_term_lower[OF \<open>w > 0\<close> \<open>eps \<le> r\<close> \<open>0 < eps\<close>] by (simp add: ac_simps)
-    show "ln eps * sum_list (map fst ps) \<le> sum_list (map (\<lambda>(w,r). w * ln r) ps)"
-      using Cons.IH by (metis Cons.prems wr_valid_def list.set_intros(2) p subsetI)
+proof -
+  have eps: "0 < eps" using assms unfolding wr_valid_def by simp
+  have "\<forall>(w, r) \<in> set wr. w > 0 \<and> eps \<le> r \<and> 0 < r"
+    using assms unfolding wr_valid_def by auto
+  then show ?thesis
+    unfolding wln_sum_def w_total_def
+  proof (induction wr)
+    case Nil
+    then show ?case by simp
+  next
+    case (Cons a as)
+    obtain w r where a: "a = (w, r)" by (cases a)
+    have hd: "w > 0" "eps \<le> r" "0 < r" using Cons.prems a by (auto simp: case_prod_beta)
+    have tl: "\<forall>(w, r) \<in> set as. w > 0 \<and> eps \<le> r \<and> 0 < r"
+      using Cons.prems by (auto simp: case_prod_beta)
+    have "ln eps * sum_list (map fst (a # as))
+        = ln eps * w + ln eps * sum_list (map fst as)"
+      by (simp add: a distrib_left)
+    also have "\<dots> \<le> w * ln r + sum_list (map (\<lambda>(w, r). w * ln r) as)"
+    proof -
+      have "ln eps * w \<le> w * ln r"
+        using wln_term_lower[OF hd(1) hd(2) eps] by (simp add: mult.commute)
+      moreover have "ln eps * sum_list (map fst as)
+          \<le> sum_list (map (\<lambda>(w, r). w * ln r) as)"
+        using Cons.IH[OF tl] .
+      ultimately show ?thesis by linarith
+    qed
+    finally show ?case by (simp add: a)
   qed
-  finally show ?case by (simp add: p)
 qed
 
 
@@ -170,7 +202,7 @@ proof -
   have "wln_sum wr / w_total wr \<le> 0"
     using wln_sum_nonpos[OF assms] wt by (simp add: divide_le_0_iff)
   then have "exp (wln_sum wr / w_total wr) \<le> exp 0"
-    by (simp add: exp_le_exp)
+    by (simp add: exp_le_cancel_iff)
   then show ?thesis
     unfolding vts_def using wt by simp
 qed
@@ -183,9 +215,9 @@ proof -
   have wt: "w_total wr > 0" using w_total_pos[OF assms] .
   have "ln eps \<le> wln_sum wr / w_total wr"
     using wln_sum_lower[OF assms] wt
-    by (simp add: le_divide_iff mult.commute)
+    by (simp add: pos_le_divide_eq mult.commute)
   then have "exp (ln eps) \<le> exp (wln_sum wr / w_total wr)"
-    by (simp add: exp_le_exp)
+    by (simp add: exp_le_cancel_iff)
   then show ?thesis
     unfolding vts_def using wt exp_ln[OF eps_pos] by simp
 qed
@@ -217,7 +249,7 @@ proof -
     using \<open>r \<le> r'\<close> \<open>0 < r\<close> \<open>r' \<le> 1\<close>
     by (simp add: ln_mono)
   then have "exp (w * ln r / w) \<le> exp (w * ln r' / w)"
-    using \<open>0 < w\<close> by (simp add: exp_le_exp divide_right_mono)
+    using \<open>0 < w\<close> by (simp add: exp_le_cancel_iff divide_right_mono)
   then show ?thesis
     unfolding vts_def wln_r wln_r' wt wt' using \<open>0 < w\<close> by simp
 qed
@@ -249,6 +281,7 @@ proof -
   have wln_cons:  "wln_sum ((w\<^sub>1, r) # rest)  = w\<^sub>1 * ln r  + ?s" by (simp add: wln_sum_def)
   have wln_cons': "wln_sum ((w\<^sub>1, r') # rest) = w\<^sub>1 * ln r' + ?s" by (simp add: wln_sum_def)
   have wt_cons:   "w_total ((w\<^sub>1, r) # rest)  = w\<^sub>1 + ?W"   by (simp add: w_total_def)
+  have wt_cons':  "w_total ((w\<^sub>1, r') # rest) = w\<^sub>1 + ?W"   by (simp add: w_total_def)
 
   have r_pos: "0 < r" using \<open>0 < eps\<close> \<open>eps \<le> r\<close> by linarith
   have "ln r \<le> ln r'"
@@ -258,9 +291,9 @@ proof -
   then have "(w\<^sub>1 * ln r + ?s) / (w\<^sub>1 + ?W) \<le> (w\<^sub>1 * ln r' + ?s) / (w\<^sub>1 + ?W)"
     using \<open>0 < w\<^sub>1\<close> W_pos by (simp add: divide_right_mono)
   then have "exp ((w\<^sub>1 * ln r + ?s) / (w\<^sub>1 + ?W)) \<le> exp ((w\<^sub>1 * ln r' + ?s) / (w\<^sub>1 + ?W))"
-    by (simp add: exp_le_exp)
+    by (simp add: exp_le_cancel_iff)
   then show ?thesis
-    unfolding vts_def wln_cons wln_cons' wt_cons using \<open>0 < w\<^sub>1\<close> W_pos by simp
+    unfolding vts_def wln_cons wln_cons' wt_cons wt_cons' using \<open>0 < w\<^sub>1\<close> W_pos by simp
 qed
 
 
@@ -293,7 +326,11 @@ proof -
   qed
 
   have wln_total: "wln_sum ((w_h, eps) # rest) = w_h * ln eps"
-    by (simp add: wln_sum_def wln_rest_zero)
+  proof -
+    have "wln_sum ((w_h, eps) # rest) = w_h * ln eps + wln_sum rest"
+      by (simp add: wln_sum_def)
+    thus ?thesis using wln_rest_zero by simp
+  qed
 
   have wt_total: "w_total ((w_h, eps) # rest) = w_h + W_rest"
     using assms(5) by (simp add: w_total_def)
@@ -302,7 +339,8 @@ proof -
     using \<open>0 < w_h\<close> \<open>W_rest \<ge> 0\<close> wt_total by linarith
 
   show ?thesis
-    unfolding vts_def wln_total wt_total using wt_pos by simp
+    unfolding vts_def wln_total
+    using wt_pos by (simp add: wt_total)
 qed
 
 (*
@@ -311,18 +349,15 @@ qed
 *)
 
 corollary severity_gate_beats_all_pass:
-  assumes "0 < eps" "eps < 1"
+  assumes "0 < eps" "eps < (1::real)"
   assumes "0 < w_h" "0 < W_rest"
   shows "exp (w_h * ln eps / (w_h + W_rest)) < 1"
 proof -
-  have "w_h * ln eps / (w_h + W_rest) < 0"
-  proof -
-    have "ln eps < 0" using \<open>eps < 1\<close> \<open>0 < eps\<close> by (simp add: ln_lt_zero)
-    then show ?thesis
-      using \<open>0 < w_h\<close> \<open>0 < W_rest\<close>
-      by (simp add: divide_neg_pos mult_neg_pos)
-  qed
-  then show ?thesis using exp_lt_one_iff by simp
+  have lneg: "ln eps < 0" using \<open>eps < 1\<close> \<open>0 < eps\<close> by (simp add: ln_less_zero)
+  have num: "w_h * ln eps < 0" using mult_pos_neg[OF \<open>0 < w_h\<close> lneg] by simp
+  have den: "0 < w_h + W_rest" using \<open>0 < w_h\<close> \<open>0 < W_rest\<close> by linarith
+  have "w_h * ln eps / (w_h + W_rest) < 0" using divide_neg_pos[OF num den] by simp
+  then show ?thesis by (simp add: exp_less_one_iff)
 qed
 
 
@@ -368,12 +403,9 @@ proof -
   qed
   moreover have "w_total wr > 0"
   proof -
-    from assms(1) obtain p ps where "wr = p # ps" using list.exhaust by blast
-    obtain w r where "p = (w, r)" by (cases p)
-    from assms(2) have "w > 0" using \<open>wr = p # ps\<close> \<open>p = (w, r)\<close> by auto
-    have "w_total wr \<ge> w"
-      unfolding w_total_def using \<open>wr = p # ps\<close> \<open>p = (w, r)\<close> by simp
-    then show ?thesis using \<open>w > 0\<close> by linarith
+    have "wr_valid wr 1"
+      unfolding wr_valid_def using assms(1) assms(2) by (auto simp: case_prod_beta)
+    thus ?thesis by (rule w_total_pos)
   qed
   ultimately show ?thesis
     unfolding vts_def by simp
@@ -426,7 +458,7 @@ proof -
     have wt1: "w_total [(w\<^sub>1, 1)] = w\<^sub>1" by (simp add: w_total_def)
     from vts_severity_gate[OF \<open>0 < eps\<close> _ \<open>0 < w\<^sub>2\<close> rest1 wt1 _]
       show ?thesis
-        using \<open>eps < 1\<close>
+        using \<open>eps < 1\<close> \<open>0 < w\<^sub>1\<close>
         by (simp add: w_total_def)
   qed
   have vts_fail1: "vts [(w\<^sub>1, eps), (w\<^sub>2, 1)] = exp (w\<^sub>1 * ln eps / (w\<^sub>1 + w\<^sub>2))"
@@ -436,20 +468,19 @@ proof -
     have wt2: "w_total [(w\<^sub>2, 1)] = w\<^sub>2" by (simp add: w_total_def)
     from vts_severity_gate[OF \<open>0 < eps\<close> _ \<open>0 < w\<^sub>1\<close> rest2 wt2 _]
       show ?thesis
-        using \<open>eps < 1\<close>
+        using \<open>eps < 1\<close> \<open>0 < w\<^sub>2\<close>
         by (simp add: w_total_def)
   qed
-  have ln_eps_neg: "ln eps < 0" using \<open>0 < eps\<close> \<open>eps < 1\<close> by (simp add: ln_lt_zero)
+  have ln_eps_neg: "ln eps < 0" using \<open>0 < eps\<close> \<open>eps < 1\<close> by (simp add: ln_less_zero)
   have sum_pos: "w\<^sub>1 + w\<^sub>2 > 0" using \<open>0 < w\<^sub>1\<close> \<open>0 < w\<^sub>2\<close> by linarith
   (* w₂ > w₁ and ln eps < 0 ⟹ w₂ · ln eps < w₁ · ln eps *)
   have "w\<^sub>2 * ln eps < w\<^sub>1 * ln eps"
-    using \<open>w\<^sub>1 < w\<^sub>2\<close> ln_eps_neg
-    by (simp add: mult_less_mult_right_neg)
+    using mult_strict_right_mono_neg[OF \<open>w\<^sub>1 < w\<^sub>2\<close> ln_eps_neg] by simp
   then have "w\<^sub>2 * ln eps / (w\<^sub>2 + w\<^sub>1) < w\<^sub>1 * ln eps / (w\<^sub>1 + w\<^sub>2)"
-    using sum_pos by (simp add: divide_strict_right_mono add.commute)
+    using divide_strict_right_mono[OF _ sum_pos] by (simp add: add.commute)
   then show ?thesis
     unfolding vts_fail2 vts_fail1 add.commute[of w\<^sub>2 w\<^sub>1]
-    by (simp add: exp_less_exp)
+    by (simp add: exp_less_cancel_iff)
 qed
 
 (*
@@ -458,7 +489,7 @@ qed
        valuable check to fix.
 *)
 corollary vts_dual_symmetry:
-  assumes eps: "0 < eps" "eps < 1"
+  assumes eps: "0 < eps" "eps < (1::real)"
   assumes ws: "0 < w\<^sub>1" "0 < w\<^sub>2" "w\<^sub>1 < w\<^sub>2"
   (*
     Adversary's view: fail w₂ gives lower score (vts_adversarial_optimal).
@@ -469,16 +500,15 @@ corollary vts_dual_symmetry:
   *)
   shows "exp (- (w\<^sub>1 * ln eps / (w\<^sub>1 + w\<^sub>2))) < exp (- (w\<^sub>2 * ln eps / (w\<^sub>1 + w\<^sub>2)))"
 proof -
-  have ln_eps_neg: "ln eps < 0" using \<open>0 < eps\<close> \<open>eps < 1\<close> by (simp add: ln_lt_zero)
+  have ln_eps_neg: "ln eps < 0" using \<open>0 < eps\<close> \<open>eps < 1\<close> by (simp add: ln_less_zero)
   have sum_pos: "w\<^sub>1 + w\<^sub>2 > 0" using \<open>0 < w\<^sub>1\<close> \<open>0 < w\<^sub>2\<close> by linarith
   (* ln eps < 0, w₁ < w₂ ⟹ w₁ * ln eps > w₂ * ln eps *)
   have "w\<^sub>2 * ln eps < w\<^sub>1 * ln eps"
-    using \<open>w\<^sub>1 < w\<^sub>2\<close> ln_eps_neg
-    by (simp add: mult_less_mult_right_neg)
+    using mult_strict_right_mono_neg[OF \<open>w\<^sub>1 < w\<^sub>2\<close> ln_eps_neg] by simp
   then have "- (w\<^sub>2 * ln eps) > - (w\<^sub>1 * ln eps)" by linarith
   then have "- (w\<^sub>1 * ln eps) / (w\<^sub>1 + w\<^sub>2) < - (w\<^sub>2 * ln eps) / (w\<^sub>1 + w\<^sub>2)"
-    using sum_pos by (simp add: divide_strict_right_mono)
-  then show ?thesis by (simp add: exp_less_exp)
+    using divide_strict_right_mono[OF _ sum_pos] by simp
+  then show ?thesis by (simp add: exp_less_cancel_iff)
 qed
 
 (*

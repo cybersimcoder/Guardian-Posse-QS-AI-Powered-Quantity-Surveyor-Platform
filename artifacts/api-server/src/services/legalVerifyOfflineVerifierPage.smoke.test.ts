@@ -24,6 +24,10 @@ import { JSDOM, VirtualConsole } from "jsdom";
 import {
   buildBundle,
   buildAuditPack,
+  LEAF_PREFIX,
+  NODE_PREFIX,
+  CHAIN_PREFIX,
+  AUDIT_PACK_GENESIS,
   type BundleSource,
   type AuditPackRow,
   type VerifiableBundle,
@@ -361,12 +365,24 @@ describe("offline verifier page — round-trips a REAL single-bundle download ex
 // path emits it: an array of runs, each carrying a server-built bundle, where
 // run[i].prevRoot === run[i-1].root and the first run is a genesis (prevRoot null).
 function auditPack(): {
+  scheme: { leafPrefix: string; nodePrefix: string; chainPrefix: string; genesis: string };
   runs: { runId: string; source: string; bundle: ReturnType<typeof buildBundle> }[];
 } {
   const b0 = buildBundle(source(), null);
   const b1 = buildBundle(source({ inputHash: "1".repeat(64) }), b0.root);
   const b2 = buildBundle(source({ inputHash: "2".repeat(64) }), b1.root);
   return {
+    // The page's pack contract gate refuses any pack missing its commitment
+    // `scheme` block (so it can never lean on hardcoded prefix/genesis defaults
+    // and mask scheme drift). The real "Download audit pack" envelope always
+    // carries it, so the hand-rolled pack must too — sourced from the SAME
+    // emitter constants so a prefix/genesis rename fails this test loudly.
+    scheme: {
+      leafPrefix: LEAF_PREFIX,
+      nodePrefix: NODE_PREFIX,
+      chainPrefix: CHAIN_PREFIX,
+      genesis: AUDIT_PACK_GENESIS,
+    },
     runs: [
       { runId: "1".repeat(32), source: "run-0", bundle: b0 },
       { runId: "2".repeat(32), source: "run-1", bundle: b1 },
@@ -566,7 +582,13 @@ describe("offline verifier page — visibly REJECTS a broken multi-run audit pac
   });
 });
 
-async function waitFor(predicate: () => boolean, timeoutMs = 3000): Promise<void> {
+// The page renders its verdict only after FileReader.readAsText resolves and the
+// inline script hashes the bundle (SHA-256 in pure JS). Under the full CI suite the
+// box is heavily contended (the parallel transform/collect phase alone can run for
+// minutes), so a slow render is NOT a verdict — it's a loaded box. A 3s ceiling
+// flaked exactly one heavy jsdom render under that load. Wait generously: a truly
+// broken page never renders a verdict and still fails here, just later.
+async function waitFor(predicate: () => boolean, timeoutMs = 20000): Promise<void> {
   const start = Date.now();
   while (!predicate()) {
     if (Date.now() - start > timeoutMs) {
