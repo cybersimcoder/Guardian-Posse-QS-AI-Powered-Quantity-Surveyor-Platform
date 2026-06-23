@@ -10,11 +10,14 @@ import {
 } from "lucide-react";
 import {
   isAuditPack,
+  isBareBundle,
   isSingleBundleEnvelope,
   packEnvelopeContractError,
   singleEnvelopeContractError,
   verifyAuditPack,
   verifyBundle,
+  CHAIN_PREFIX,
+  CHAIN_GENESIS,
   type AuditPack,
   type AuditPackVerifyReport,
   type BundleVerifyReport,
@@ -98,6 +101,27 @@ export default function AuditPackVerifyPanel() {
           bundle: envelope.bundle,
           report,
         });
+        return;
+      }
+
+      // A BARE bundle ({ root, leaves, leafPrefix, … } with no { scheme, bundle }
+      // wrapper) is what the standalone verifier accepts through verify()'s
+      // `payload.bundle ?? payload` fallback. It carries no `scheme` block, so —
+      // exactly like the standalone — we apply the PUBLISHED chain-scheme
+      // defaults (CHAIN_PREFIX / CHAIN_GENESIS). This is honest, not a guess: the
+      // bundle's OWN leafPrefix/nodePrefix travel inside it (so leaf and Merkle
+      // re-derivation can never drift), and the only defaulted values are the
+      // cross-run chain prefix + genesis sentinel, which are the published
+      // commitment constants. Without this branch a bare bundle would fall
+      // through to the pack gate below and be refused with the misleading
+      // "missing the `runs` array".
+      if (!isAuditPack(payload) && isBareBundle(payload)) {
+        const bundle = payload as VerifiableBundle;
+        const report = verifyBundle(bundle, {
+          chainPrefix: CHAIN_PREFIX,
+          genesis: CHAIN_GENESIS,
+        });
+        setState({ kind: "single-verified", fileName: file.name, bundle, report });
         return;
       }
 

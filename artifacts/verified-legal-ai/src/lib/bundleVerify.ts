@@ -210,6 +210,26 @@ export function isSingleBundleEnvelope(payload: unknown): boolean {
 }
 
 /**
+ * A payload is a BARE bundle (`{ root, leaves, leafPrefix, nodePrefix, … }`)
+ * dropped in WITHOUT the `{ scheme, bundle }` export wrapper — exactly the shape
+ * the standalone verifier accepts through verify()'s `payload.bundle ?? payload`
+ * fallback (public/verify-bundle.html). It is an object that is neither a
+ * multi-run pack (no `runs`) nor a wrapped single-bundle envelope (no `bundle`),
+ * yet carries its own root and a non-empty `leaves` array — the minimum verify()
+ * requires (it throws on a missing root or empty leaves). Recognizing it lets the
+ * in-app panel verify the SAME bare files the standalone tool does instead of
+ * misrouting them to the audit-pack gate and refusing with "missing the `runs`
+ * array".
+ */
+export function isBareBundle(payload: unknown): boolean {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
+  const p = payload as { runs?: unknown; bundle?: unknown; root?: unknown; leaves?: unknown };
+  if (Array.isArray(p.runs)) return false;
+  if (p.bundle && typeof p.bundle === "object" && !Array.isArray(p.bundle)) return false;
+  return !!p.root && Array.isArray(p.leaves) && p.leaves.length > 0;
+}
+
+/**
  * Contract gate for a SINGLE-bundle download (`{ scheme, bundle, … }`), applied
  * BEFORE verifyBundle() runs so a structurally broken single-bundle file is
  * refused rather than leaning on verifyBundle()'s implicit defaults (or a

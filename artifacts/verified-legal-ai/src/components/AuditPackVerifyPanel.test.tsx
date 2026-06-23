@@ -180,6 +180,40 @@ describe("AuditPackVerifyPanel — a single-bundle file is verified in place", (
     expect(screen.queryByTestId("single-bundle-verify-refused")).toBeNull();
   });
 
+  it("verifies a BARE bundle (no { scheme, bundle } wrapper) in place using the chain-scheme defaults", async () => {
+    // A bundle dropped in WITHOUT the export wrapper — exactly what the
+    // standalone verifier accepts via verify()'s `payload.bundle ?? payload`.
+    // It carries no `scheme` block, so the panel must apply the published
+    // CHAIN_PREFIX/CHAIN_GENESIS defaults (the bundle was built with those, so
+    // its genesis chained head re-derives) and render a verified single-bundle
+    // verdict instead of misrouting to the pack gate.
+    const bare = buildBundle(null, "bare");
+
+    render(<AuditPackVerifyPanel />);
+    uploadJson(bare);
+
+    const verdict = await screen.findByTestId("single-bundle-verdict");
+    expect(verdict).toHaveTextContent(/Bundle verified offline/i);
+
+    // The same verifyBundle() checks render, including the genesis chained head
+    // (which only re-derives because the default chain scheme was applied).
+    expect(screen.getByTestId("single-bundle-check-leaves")).toHaveTextContent(
+      /Leaf hashes recompute/i,
+    );
+    expect(screen.getByTestId("single-bundle-check-root")).toHaveTextContent(
+      /Merkle root rebuilds/i,
+    );
+    expect(screen.getByTestId("single-bundle-check-chain")).toHaveTextContent(
+      /Chained head re-derives/i,
+    );
+
+    // It must NOT be treated as a pack, nor refused with the misleading
+    // "missing the `runs` array" pack-gate message.
+    expect(screen.queryByTestId("audit-pack-verify-report")).toBeNull();
+    expect(screen.queryByTestId("audit-pack-verify-refused")).toBeNull();
+    expect(screen.queryByTestId("single-bundle-verify-refused")).toBeNull();
+  });
+
   it("refuses a structurally broken single bundle with the exact contract reason and no verdict", async () => {
     // A recognizable single-bundle envelope (carries `bundle`, no `runs`) but
     // with a missing/incomplete commitment scheme. The single-bundle contract
