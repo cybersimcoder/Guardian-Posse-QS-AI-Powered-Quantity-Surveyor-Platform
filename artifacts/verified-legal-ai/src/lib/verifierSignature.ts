@@ -20,6 +20,12 @@ import committedPublicKeyPemRaw from "../../public/verifier-signing-key.pub.pem?
 import { buildVerifierHashesSigningMessage } from "@workspace/verifier-signing";
 import type { VerifierHash, VerifierHashesSignature } from "./api";
 
+// Re-export the canonical builder so the browser mirror is the single import
+// surface for this module's consumers (and the drift test can compare it to the
+// server builder byte-for-byte). It stays sourced from the shared workspace lib,
+// so re-exporting here cannot introduce a second, drifting copy of the format.
+export { buildVerifierHashesSigningMessage };
+
 /** The version-controlled ed25519 public key, bundled at build (not served). */
 export const COMMITTED_VERIFIER_PUBLIC_KEY_PEM = committedPublicKeyPemRaw.trim();
 
