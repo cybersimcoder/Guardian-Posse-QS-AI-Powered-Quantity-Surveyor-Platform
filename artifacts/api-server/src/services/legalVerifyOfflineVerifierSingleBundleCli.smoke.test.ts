@@ -85,10 +85,16 @@ function serverEmittedBundleExport(): BundleExport {
 // so each test can assert on the documented contract (exit 0 = verified,
 // 1 = verification failed, 2 = usage/parse error).
 function runCli(payload: unknown): { status: number; stdout: string; stderr: string } {
+  return runCliRaw(JSON.stringify(payload));
+}
+
+// Same as runCli but writes RAW bytes to disk (not JSON.stringify'd) so a test can
+// hand the CLI a non-JSON / truncated file and assert the parse-error exit code.
+function runCliRaw(contents: string): { status: number; stdout: string; stderr: string } {
   const dir = mkdtempSync(join(tmpdir(), "verify-single-bundle-cli-"));
   const file = join(dir, "bundle.json");
   try {
-    writeFileSync(file, JSON.stringify(payload), "utf8");
+    writeFileSync(file, contents, "utf8");
     const proc = spawnSync(process.execPath, [SCRIPT_PATH, file], {
       encoding: "utf8",
     });
@@ -162,5 +168,106 @@ describe("offline verifier CLI — REJECTS a tampered single-bundle export", () 
     expect(stdout).not.toContain("Bundle verified offline");
     // The rebuilt-root mismatch is the surfaced cause.
     expect(stdout).toContain("Merkle root rebuilds");
+  });
+});
+
+describe("offline verifier CLI — REJECTS a structurally MALFORMED single-bundle download", () => {
+  // The two suites above prove the CLI passes a clean export and rejects content
+  // tampering (exit 1). But a real download can also arrive structurally broken —
+  // truncated to non-JSON, stripped of its scheme/chain fields, or carrying an
+  // empty leaf set. The contract for those cases:
+  //   exit 2 = parse/usage error (the file is unfit to even verify)
+  //   exit 1 = verification failed (the file is well-formed but does not re-derive)
+  // Each case must surface a CLEAR reason on stderr, never silently pass.
+
+  it("exit 2 (parse error) when the file is not JSON at all", () => {
+    const { status, stdout, stderr } = runCliRaw("this is not json {");
+
+    expect(status).toBe(2);
+    expect(stdout).not.toContain("Bundle verified offline");
+    expect(stderr).toContain("Could not read/parse");
+  });
+
+  it("exit 2 (usage error) when the payload is a non-object (a bare JSON number)", () => {
+    // JSON.parse succeeds, but `42` is not an envelope. It must be rejected with a
+    // clear reason, not crash with a TypeError or limp through verify().
+    const { status, stdout, stderr } = runCliRaw("42");
+
+    expect(status).toBe(2);
+    expect(stdout).not.toContain("Bundle verified offline");
+    expect(stderr).toContain("Not a recognizable single-bundle download");
+  });
+
+  it("exit 2 (usage error) when the `bundle` object is missing", () => {
+    // A scheme block but no bundle to verify against → nothing to verify.
+    const env = serverEmittedBundleExport() as Partial<BundleExport>;
+    delete env.bundle;
+
+    const { status, stdout, stderr } = runCli(env);
+
+    expect(status).toBe(2);
+    expect(stdout).not.toContain("Bundle verified offline");
+    expect(stderr).toContain("missing the `bundle` object");
+  });
+
+  it("exit 2 — a scheme-ABSENT download does NOT silently pass on hardcoded defaults", () => {
+    // The crux of this task: take the EXACT clean export (which would pass), then
+    // delete its commitment `scheme` block. For a genesis run the verifier's
+    // hardcoded chainPrefix/genesis fallback HAPPEN to match today, so verify()
+    // alone would still return ok=true — masking any future scheme drift. The CLI
+    // must refuse to verify a scheme-less download rather than lean on defaults.
+    const env = serverEmittedBundleExport() as Partial<BundleExport>;
+    delete env.scheme;
+
+    const { status, stdout, stderr } = runCli(env);
+
+    expect(status).toBe(2);
+    // It must NOT report a (vacuous) pass.
+    expect(stdout).not.toContain("Bundle verified offline");
+    // The surfaced reason names the missing scheme and the masking risk.
+    expect(stderr).toContain("missing its commitment `scheme` block");
+  });
+
+  it("exit 2 when the `scheme` block is present but incomplete (no chainPrefix/genesis)", () => {
+    const env = serverEmittedBundleExport();
+    // Keep the leaf/node prefixes but drop the chain fields the chain check needs.
+    (env.scheme as Record<string, unknown>) = {
+      leafPrefix: env.scheme.leafPrefix,
+      nodePrefix: env.scheme.nodePrefix,
+    };
+
+    const { status, stdout, stderr } = runCli(env);
+
+    expect(status).toBe(2);
+    expect(stdout).not.toContain("Bundle verified offline");
+    expect(stderr).toContain("incomplete");
+  });
+
+  it("exit 2 when the bundle carries an EMPTY leaves array", () => {
+    // A real bundle always has leaves. An empty set would make the Merkle root the
+    // sentinel EMPTY hash — a shape that must never be treated as a valid bundle.
+    const env = serverEmittedBundleExport();
+    env.bundle.leaves = [];
+
+    const { status, stdout, stderr } = runCli(env);
+
+    expect(status).toBe(2);
+    expect(stdout).not.toContain("Bundle verified offline");
+    expect(stderr).toContain("no leaves");
+  });
+
+  it("exit 1 (verification failed) when chainedHead is missing — the chain check is surfaced", () => {
+    // A well-formed envelope (valid scheme + bundle) whose chain head was stripped.
+    // This is NOT a structural defect — it reaches verify() and fails the chain
+    // re-derivation, so it is a verification failure (exit 1), surfaced clearly.
+    const env = serverEmittedBundleExport() as { bundle: Record<string, unknown> } & BundleExport;
+    delete env.bundle.chainedHead;
+
+    const { status, stdout } = runCli(env);
+
+    expect(status).toBe(1);
+    expect(stdout).toContain("Verification FAILED");
+    expect(stdout).not.toContain("Bundle verified offline");
+    expect(stdout).toContain("Chained head re-derives");
   });
 });

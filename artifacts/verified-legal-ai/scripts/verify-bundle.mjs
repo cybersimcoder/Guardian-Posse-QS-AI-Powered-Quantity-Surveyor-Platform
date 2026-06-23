@@ -56,8 +56,8 @@ function verifyDisclosure(bundle, d) {
 function verify(payload) {
   const bundle = payload.bundle ?? payload;
   const scheme = payload.scheme ?? {};
-  if (!bundle || !bundle.root || !Array.isArray(bundle.leaves)) {
-    throw new Error("Not a recognizable compliance bundle (missing root/leaves).");
+  if (!bundle || !bundle.root || !Array.isArray(bundle.leaves) || bundle.leaves.length === 0) {
+    throw new Error("Not a recognizable compliance bundle (missing root, or no leaves).");
   }
   const chainPrefix = scheme.chainPrefix ?? "VCB-CHAIN-v1\u0000";
   const genesis = scheme.genesis ?? "GENESIS";
@@ -197,6 +197,38 @@ function printPack(report) {
   return ok;
 }
 
+// Contract gate for a SINGLE-bundle download (`{ scheme, bundle, … }`). A damaged
+// download — a non-object payload, a missing `bundle`, or (critically) a missing
+// or incomplete commitment `scheme` — is rejected here BEFORE verify() runs, so a
+// structurally broken file can never lean on verify()'s hardcoded chainPrefix/
+// genesis fallback and quietly pass for the wrong reason. Returns a clear reason
+// string when the envelope is unfit to verify, or null when it is well-formed.
+// (verify()'s fallback is intentionally retained: it keeps direct callers and the
+// audit-pack path working, and is the same string the static verifiers pin to.)
+function singleEnvelopeContractError(payload) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return "Not a recognizable single-bundle download: expected a JSON object envelope ({ scheme, bundle, … }).";
+  }
+  if (!payload.bundle || typeof payload.bundle !== "object" || Array.isArray(payload.bundle)) {
+    return "Not a recognizable single-bundle download: missing the `bundle` object.";
+  }
+  const scheme = payload.scheme;
+  if (!scheme || typeof scheme !== "object" || Array.isArray(scheme)) {
+    return (
+      "Refusing to verify: this download is missing its commitment `scheme` block. " +
+      "Without it the chain prefix and genesis sentinel can only be guessed from hardcoded " +
+      "defaults, which would mask scheme drift. Re-download the bundle."
+    );
+  }
+  if (typeof scheme.chainPrefix !== "string" || typeof scheme.genesis !== "string") {
+    return (
+      "Refusing to verify: this download's `scheme` block is incomplete (missing chainPrefix " +
+      "and/or genesis). Re-download the bundle."
+    );
+  }
+  return null;
+}
+
 function main() {
   const path = process.argv[2];
   if (!path) {
@@ -210,6 +242,18 @@ function main() {
     console.error(`Could not read/parse ${path}: ${e instanceof Error ? e.message : e}`);
     process.exit(2);
   }
+
+  // A multi-run audit pack carries its own scheme/contiguity handling. For a
+  // single-bundle download, enforce the envelope contract first so a damaged
+  // file is rejected (exit 2) rather than silently relying on fallbacks.
+  if (!isAuditPack(payload)) {
+    const contractError = singleEnvelopeContractError(payload);
+    if (contractError) {
+      console.error(contractError);
+      process.exit(2);
+    }
+  }
+
   let ok;
   try {
     ok = isAuditPack(payload) ? printPack(verifyAuditPack(payload)) : printSingle(verify(payload));
