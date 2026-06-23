@@ -12,9 +12,26 @@ This runbook keeps a rotation from silently breaking offline verification.
 
 ## Where the key lives and where the public half is published
 
-- **Private key** — env var `VERIFIER_HASHES_SIGNING_KEY` (a PKCS8 PEM). Set in
-  the **development/build environment ONLY**. It must never be present in
-  production runtime.
+- **Private key** — env var `VERIFIER_HASHES_SIGNING_KEY` (a PKCS8 PEM), supplied
+  to the signing script at **codegen/build time ONLY**. It must never be in
+  version control and never be present in production runtime. On Replit, mind
+  both traps:
+  - Do **NOT** store it as a Replit *development env var* — those live in the
+    git-tracked `.replit` (`[userenv.development]`), i.e. version control.
+  - Do **NOT** store it as a Replit *global secret* — global secrets are exposed
+    in production runtime too, breaking the "never in production" boundary.
+  - Instead supply it transiently when you run the signing script, e.g. from a
+    gitignored dev-only file: `VERIFIER_HASHES_SIGNING_KEY="$(cat
+    .local/verifier-signing-key.pem)" pnpm --filter @workspace/api-server run
+    gen:verifier-signature`. `.local/` is gitignored and not part of the deployed
+    build, so it satisfies both constraints. The deployed runtime never needs the
+    key — signing happens before/at build, and the committed public half is what
+    auditors verify against.
+
+  > Incident note: this key was once committed in `.replit` under
+  > `[userenv.development]`. It has since been rotated (old `keyId` revoked) and a
+  > `test:ci` guard (`src/security/noCommittedPrivateKeys.test.ts`) now fails if
+  > any PRIVATE KEY PEM block reappears in a tracked file.
 - **Public key, two committed copies (kept in lockstep by the signing script):**
   1. The generated TS constant `VERIFIER_HASHES_PUBLIC_KEY_PEM` in
      `src/services/legalVerifyVerifierSignature.generated.ts` (also holds
