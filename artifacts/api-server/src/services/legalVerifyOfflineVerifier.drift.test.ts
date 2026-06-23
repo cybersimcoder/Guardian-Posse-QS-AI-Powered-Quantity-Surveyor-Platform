@@ -48,7 +48,10 @@ import {
 } from "../../../verified-legal-ai/scripts/verify-bundle.mjs";
 
 // The app's own client verifier (mirrors the static ones).
-import { verifyAuditPack as tsVerifyAuditPack } from "../../../verified-legal-ai/src/lib/bundleVerify.ts";
+import {
+  verifyAuditPack as tsVerifyAuditPack,
+  packEnvelopeContractError as tsPackEnvelopeContractError,
+} from "../../../verified-legal-ai/src/lib/bundleVerify.ts";
 
 // The SHARED single-run download emitter the browser "Download bundle" button
 // uses — so the malformed envelopes below corrupt the EXACT shape an auditor
@@ -662,6 +665,92 @@ describe("offline verifier drift — browser + CLI reject malformed audit-pack d
     expect(html.accepted).toBe(false);
     // …and crucially they must reach the SAME verdict (no browser/CLI drift).
     expect(html.accepted).toBe(cli.accepted);
+  });
+});
+
+// The static verifiers (.mjs + .html) are not the only places a pack gets
+// verified: the app's OWN client verifier (src/lib/bundleVerify.ts) exposes
+// verifyAuditPack() too, and any in-app surface that re-verifies a downloaded
+// pack must refuse the SAME damaged envelopes the static tools refuse — otherwise
+// an empty or scheme-less pack the CLI rejects could pass VACUOUSLY in the app.
+// bundleVerify.ts now carries an equivalent packEnvelopeContractError gate. Here
+// we model the app's full pack DECISION — contract-gate refusal, verifyAuditPack()
+// throw, or verifyAuditPack() ok=false — and run it against the SAME malformed
+// pack envelopes as the CLI above, asserting it reaches an identical accept/reject
+// verdict on every one (no app/CLI drift).
+describe("offline verifier drift — in-app verifier rejects malformed audit packs identically to the static verifiers", () => {
+  function decide(
+    contractFn: (payload: unknown) => string | null,
+    verifyFn: (payload: unknown) => { ok: boolean },
+    payload: unknown,
+  ): { accepted: boolean; reason: string | null } {
+    const reason = contractFn(payload);
+    if (reason) return { accepted: false, reason };
+    try {
+      return { accepted: verifyFn(payload).ok, reason: null };
+    } catch (e) {
+      return { accepted: false, reason: e instanceof Error ? e.message : String(e) };
+    }
+  }
+  const cliDecide = (p: unknown) => decide(nodePackEnvelopeContractError, nodeVerifyAuditPack, p);
+  const appDecide = (p: unknown) =>
+    decide(tsPackEnvelopeContractError, (x) => tsVerifyAuditPack(x as never), p);
+
+  const cleanPack = () => auditPack(buildChain(3)) as Record<string, any>;
+
+  it("both the app and the CLI ACCEPT a clean multi-run audit-pack export", () => {
+    const pack = cleanPack();
+    expect(cliDecide(pack).accepted).toBe(true);
+    expect(appDecide(pack).accepted).toBe(true);
+  });
+
+  const malformed: Array<[string, () => unknown]> = [
+    ["a non-object payload (bare JSON number)", () => 42],
+    [
+      "a non-array `runs` field",
+      () => {
+        const p = cleanPack();
+        p.runs = "not-an-array";
+        return p;
+      },
+    ],
+    [
+      "an EMPTY `runs` array (must not pass vacuously)",
+      () => {
+        const p = cleanPack();
+        p.runs = [];
+        return p;
+      },
+    ],
+    [
+      "a scheme-ABSENT pack (must not lean on hardcoded defaults)",
+      () => {
+        const p = cleanPack();
+        delete p.scheme;
+        return p;
+      },
+    ],
+    [
+      "an incomplete `scheme` (no chainPrefix/genesis)",
+      () => {
+        const p = cleanPack();
+        p.scheme = { leafPrefix: p.scheme.leafPrefix, nodePrefix: p.scheme.nodePrefix };
+        return p;
+      },
+    ],
+  ];
+
+  it.each(malformed)("both the app and the CLI REJECT %s", (_label, make) => {
+    const pack = make();
+    const cli = cliDecide(pack);
+    const app = appDecide(pack);
+    // The in-app verifier may not vacuously pass a damaged pack…
+    expect(app.accepted).toBe(false);
+    expect(cli.accepted).toBe(false);
+    // …and it must reach the SAME verdict as the static verifiers (no drift).
+    expect(app.accepted).toBe(cli.accepted);
+    // The contract gate fires identically (same reason string as the CLI gate).
+    expect(tsPackEnvelopeContractError(pack)).toBe(nodePackEnvelopeContractError(pack));
   });
 });
 

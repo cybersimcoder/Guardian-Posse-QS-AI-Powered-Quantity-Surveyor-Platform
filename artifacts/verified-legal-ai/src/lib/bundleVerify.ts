@@ -178,6 +178,52 @@ export interface AuditPack {
   runs: AuditPackRun[];
 }
 
+/**
+ * Contract gate for a multi-run AUDIT PACK download (`{ scheme, runs: [...] }`).
+ * A damaged pack — a non-object payload, a missing/non-array `runs` list, an
+ * EMPTY `runs` list (which would otherwise verify VACUOUSLY: "every run verified"
+ * over zero runs proves nothing), or a missing/incomplete commitment `scheme` —
+ * is rejected here BEFORE verifyAuditPack() runs, so a structurally broken pack
+ * can never lean on the hardcoded scheme fallback or an empty-set pass and
+ * quietly succeed for the wrong reason. Returns a clear reason string when the
+ * pack is unfit to verify, or null when it is well-formed. Mirrors the static
+ * verifiers' packEnvelopeContractError (scripts/verify-bundle.mjs and
+ * public/verify-bundle.html) — same checks, same strings — so the in-app
+ * verifier reaches the SAME accept/reject verdict on a damaged pack.
+ */
+export function packEnvelopeContractError(payload: unknown): string | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return "Not a recognizable audit-pack download: expected a JSON object envelope ({ scheme, runs: […] }).";
+  }
+  const p = payload as { runs?: unknown; scheme?: unknown };
+  if (!Array.isArray(p.runs)) {
+    return "Not a recognizable audit-pack download: missing the `runs` array.";
+  }
+  if (p.runs.length === 0) {
+    return (
+      "Refusing to verify: this audit pack contains no runs. An empty pack would " +
+      'vacuously "pass" (every run verified, over zero runs), which proves nothing. ' +
+      "Re-download the pack."
+    );
+  }
+  const scheme = p.scheme;
+  if (!scheme || typeof scheme !== "object" || Array.isArray(scheme)) {
+    return (
+      "Refusing to verify: this audit pack is missing its commitment `scheme` block. " +
+      "Without it the chain prefix and genesis sentinel can only be guessed from hardcoded " +
+      "defaults, which would mask scheme drift. Re-download the pack."
+    );
+  }
+  const s = scheme as { chainPrefix?: unknown; genesis?: unknown };
+  if (typeof s.chainPrefix !== "string" || typeof s.genesis !== "string") {
+    return (
+      "Refusing to verify: this audit pack's `scheme` block is incomplete (missing chainPrefix " +
+      "and/or genesis). Re-download the pack."
+    );
+  }
+  return null;
+}
+
 export interface AuditPackRunReport {
   runId: string | null;
   source: string | null;
