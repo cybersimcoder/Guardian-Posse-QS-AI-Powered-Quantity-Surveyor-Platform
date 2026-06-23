@@ -15,6 +15,7 @@ import Corpus from "@/pages/Corpus";
 import Replay from "@/pages/Replay";
 import Process from "@/pages/Process";
 import Certification from "@/pages/Certification";
+import Verify from "@/pages/Verify";
 
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
@@ -140,6 +141,7 @@ function Router() {
       <Route path="/legal" component={Legal} />
       <Route path="/process" component={Process} />
       <Route path="/certification" component={Certification} />
+      <Route path="/verify" component={Verify} />
       <Route path="/demo" component={DemoGate} />
       <Route path="/corpus" component={CorpusGate} />
       <Route path="/replay" component={ReplayGate} />

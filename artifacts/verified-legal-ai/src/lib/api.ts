@@ -614,3 +614,31 @@ export async function fetchGateContract(): Promise<GateMathSummary> {
   const data = await res.json();
   return data.summary as GateMathSummary;
 }
+
+export interface VerifierHash {
+  file: string;
+  sha256: string;
+  bytes: number;
+}
+
+export interface VerifierHashes {
+  format: string;
+  formatVersion: string;
+  algorithm: string;
+  note: string;
+  verifiers: VerifierHash[];
+}
+
+// The absolute, shareable URL of the canonical verifier-hashes surface — the
+// link an auditor can fetch directly (and the one cited in the audit-pack
+// README). Resolved against the page origin so it works in dev and prod.
+export const VERIFIER_HASHES_URL = new URL(
+  `${API_BASE}legal-verify/verifier-hashes`,
+  window.location.origin,
+).toString();
+
+export async function fetchVerifierHashes(): Promise<VerifierHashes> {
+  const res = await fetch(`${API_BASE}legal-verify/verifier-hashes`, { credentials: "include" });
+  if (!res.ok) throw new Error(await parseError(res, "Failed to load verifier hashes."));
+  return (await res.json()) as VerifierHashes;
+}

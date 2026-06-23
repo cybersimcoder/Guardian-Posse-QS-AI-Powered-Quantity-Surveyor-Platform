@@ -36,7 +36,12 @@
 
 import { sha256, canonicalJson } from "./legalVerifyLedger.js";
 import { createZip } from "./zipArchive.js";
-import { VERIFY_BUNDLE_HTML, VERIFY_BUNDLE_MJS } from "./legalVerifyVerifierAssets.generated.js";
+import {
+  VERIFY_BUNDLE_HTML,
+  VERIFY_BUNDLE_MJS,
+  VERIFY_BUNDLE_HTML_SHA256,
+  VERIFY_BUNDLE_MJS_SHA256,
+} from "./legalVerifyVerifierAssets.generated.js";
 
 export const BUNDLE_VERSION = "vcb-1";
 
@@ -284,32 +289,60 @@ export const AUDIT_PACK_HOW_TO_VERIFY =
   "leaf/node/chain hashes locally, verify every run's bundle, and chain-walk the run " +
   "sequence for contiguity — with no server calls.";
 
+// The stable, public path (under the api-server) where the CANONICAL sha256
+// hashes of the two offline verifiers are published, independent of any
+// downloaded archive. The download route overrides this with the absolute URL
+// derived from the request so an auditor can fetch it directly over HTTPS.
+export const VERIFIER_HASHES_PATH = "/api/legal-verify/verifier-hashes";
+
 // A short plain-text guide placed at the root of the archive so an auditor who
-// unzips it knows exactly what each file is and how to verify offline.
-export const AUDIT_PACK_README =
-  "Verified Legal AI — Compliance Audit Pack\n" +
-  "=========================================\n\n" +
-  "This archive lets an outside auditor re-verify every recorded verification\n" +
-  "run ENTIRELY OFFLINE — no repo access and no network calls.\n\n" +
-  "Contents:\n" +
-  `  • ${AUDIT_PACK_JSON_FILENAME}  — every persisted run's full Verifiable\n` +
-  "      Compliance Bundle, in chain order (genesis -> head), plus the complete\n" +
-  "      commitment scheme (leaf/node/chain prefixes + genesis sentinel).\n" +
-  "  • verify-bundle.html             — open in any browser (offline) and load the\n" +
-  "      JSON file above. Zero dependencies, no network.\n" +
-  "  • verify-bundle.mjs              — a zero-dependency Node CLI verifier.\n\n" +
-  "Verify in a browser:\n" +
-  "  1. Open verify-bundle.html (double-click; it runs locally, no server).\n" +
-  `  2. Load ${AUDIT_PACK_JSON_FILENAME} when prompted.\n\n` +
-  "Verify on the command line (Node 18+):\n" +
-  `  node verify-bundle.mjs ${AUDIT_PACK_JSON_FILENAME}\n` +
-  "  Exit code 0 = verified, 1 = verification failed, 2 = usage/parse error.\n\n" +
-  "Both verifiers recompute every leaf, node and chain hash locally, verify each\n" +
-  "run's Merkle root and selective-disclosure proofs, and chain-walk the run\n" +
-  "sequence for contiguity (so an inserted, deleted, or reordered run is caught).\n\n" +
-  "HONESTY: the chain is single-writer and tamper-EVIDENT, not tamper-proof. The\n" +
-  "pack proves the internal consistency of the runs it contains; it does not prove\n" +
-  "completeness against a store owner who can rewrite history.\n";
+// unzips it knows exactly what each file is, how to verify offline, AND how to
+// confirm the bundled verifiers themselves were not doctored — by cross-checking
+// their sha256 against the canonical hashes published at an independent URL.
+export function auditPackReadme(opts: { verifierHashesUrl?: string } = {}): string {
+  const url = opts.verifierHashesUrl ?? VERIFIER_HASHES_PATH;
+  return (
+    "Verified Legal AI — Compliance Audit Pack\n" +
+    "=========================================\n\n" +
+    "This archive lets an outside auditor re-verify every recorded verification\n" +
+    "run ENTIRELY OFFLINE — no repo access and no network calls.\n\n" +
+    "Contents:\n" +
+    `  • ${AUDIT_PACK_JSON_FILENAME}  — every persisted run's full Verifiable\n` +
+    "      Compliance Bundle, in chain order (genesis -> head), plus the complete\n" +
+    "      commitment scheme (leaf/node/chain prefixes + genesis sentinel).\n" +
+    "  • verify-bundle.html             — open in any browser (offline) and load the\n" +
+    "      JSON file above. Zero dependencies, no network.\n" +
+    "  • verify-bundle.mjs              — a zero-dependency Node CLI verifier.\n\n" +
+    "DON'T TRUST THE BUNDLED VERIFIER — CHECK IT FIRST:\n" +
+    "  A careful auditor should confirm the two verifiers in this archive are the\n" +
+    "  canonical, unmodified ones — not a copy doctored to always report PASS.\n" +
+    "  The canonical sha256 hashes are published independently (served live,\n" +
+    "  separate from this download) at:\n" +
+    `    ${url}\n` +
+    "  Fetch that URL over HTTPS and confirm it lists EXACTLY these hashes:\n" +
+    `    verify-bundle.html  sha256 ${VERIFY_BUNDLE_HTML_SHA256}\n` +
+    `    verify-bundle.mjs   sha256 ${VERIFY_BUNDLE_MJS_SHA256}\n` +
+    "  Then recompute the hashes of the files in THIS archive and compare:\n" +
+    "    shasum -a 256 verify-bundle.html verify-bundle.mjs    (macOS / Linux)\n" +
+    "    sha256sum verify-bundle.html verify-bundle.mjs        (Linux)\n" +
+    "    certutil -hashfile verify-bundle.html SHA256          (Windows)\n" +
+    "    certutil -hashfile verify-bundle.mjs SHA256           (Windows)\n" +
+    "  All three must agree: published URL == this README == your own recompute.\n" +
+    "  If any differ, do NOT trust a PASS from the bundled verifier.\n\n" +
+    "Verify in a browser:\n" +
+    "  1. Open verify-bundle.html (double-click; it runs locally, no server).\n" +
+    `  2. Load ${AUDIT_PACK_JSON_FILENAME} when prompted.\n\n` +
+    "Verify on the command line (Node 18+):\n" +
+    `  node verify-bundle.mjs ${AUDIT_PACK_JSON_FILENAME}\n` +
+    "  Exit code 0 = verified, 1 = verification failed, 2 = usage/parse error.\n\n" +
+    "Both verifiers recompute every leaf, node and chain hash locally, verify each\n" +
+    "run's Merkle root and selective-disclosure proofs, and chain-walk the run\n" +
+    "sequence for contiguity (so an inserted, deleted, or reordered run is caught).\n\n" +
+    "HONESTY: the chain is single-writer and tamper-EVIDENT, not tamper-proof. The\n" +
+    "pack proves the internal consistency of the runs it contains; it does not prove\n" +
+    "completeness against a store owner who can rewrite history.\n"
+  );
+}
 
 /** A persisted run carrying its full bundle — the row shape listRunsWithBundles returns. */
 export interface AuditPackRow {
@@ -396,14 +429,17 @@ export function buildAuditPack(
  * archive is correct regardless of bundling or deployment file layout. A drift
  * test keeps the embedded copies byte-identical to their source of truth.
  */
-export function buildAuditPackArchive(pack: AuditPack, opts: { date?: Date } = {}): Buffer {
+export function buildAuditPackArchive(
+  pack: AuditPack,
+  opts: { date?: Date; verifierHashesUrl?: string } = {},
+): Buffer {
   return createZip(
     [
       { name: AUDIT_PACK_JSON_FILENAME, data: JSON.stringify(pack, null, 2) },
       { name: "verify-bundle.html", data: VERIFY_BUNDLE_HTML },
       { name: "verify-bundle.mjs", data: VERIFY_BUNDLE_MJS },
-      { name: "README.txt", data: AUDIT_PACK_README },
+      { name: "README.txt", data: auditPackReadme({ verifierHashesUrl: opts.verifierHashesUrl }) },
     ],
-    opts,
+    { date: opts.date },
   );
 }

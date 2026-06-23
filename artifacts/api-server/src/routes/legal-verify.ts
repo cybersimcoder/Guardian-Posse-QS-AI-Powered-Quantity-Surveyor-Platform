@@ -41,6 +41,12 @@ import {
 } from "../services/legalVerifyLedger.js";
 import { buildAuditPack, buildAuditPackArchive } from "../services/legalVerifyBundle.js";
 import {
+  VERIFY_BUNDLE_HTML,
+  VERIFY_BUNDLE_MJS,
+  VERIFY_BUNDLE_HTML_SHA256,
+  VERIFY_BUNDLE_MJS_SHA256,
+} from "../services/legalVerifyVerifierAssets.generated.js";
+import {
   finalize,
   thresholdContractText,
   gateMathSummary,
@@ -455,6 +461,37 @@ router.get("/legal-verify/contract", (_req, res) => {
   });
 });
 
+// Public, authoritative sha256 hashes of the two offline verifiers shipped
+// inside the audit-pack .zip (no auth). An auditor cross-checks the verifier
+// they received against THIS live surface before trusting its PASS — so a
+// doctored copy (rigged to always pass) is detectable without repo access. The
+// hashes are read from the same embedded constants the .zip ships, so this
+// endpoint can never drift from the bytes actually bundled.
+router.get("/legal-verify/verifier-hashes", (_req, res) => {
+  res.json({
+    format: "verified-legal-ai/offline-verifier-hashes",
+    formatVersion: "1",
+    algorithm: "sha256",
+    note:
+      "Canonical sha256 hashes of the two offline verifiers shipped inside the " +
+      "compliance audit-pack .zip. Cross-check the bundled files against these to " +
+      "confirm the verifier you received was not doctored to always report PASS. " +
+      "This endpoint is served live, independent of any downloaded archive.",
+    verifiers: [
+      {
+        file: "verify-bundle.html",
+        sha256: VERIFY_BUNDLE_HTML_SHA256,
+        bytes: Buffer.byteLength(VERIFY_BUNDLE_HTML, "utf8"),
+      },
+      {
+        file: "verify-bundle.mjs",
+        sha256: VERIFY_BUNDLE_MJS_SHA256,
+        bytes: Buffer.byteLength(VERIFY_BUNDLE_MJS, "utf8"),
+      },
+    ],
+  });
+});
+
 router.post("/legal-verify", requireClerkAuth, async (req, res) => {
   const question = typeof req.body?.question === "string" ? req.body.question.trim() : "";
   const jurisdiction = typeof req.body?.jurisdiction === "string" ? req.body.jurisdiction.trim() : "";
@@ -552,7 +589,12 @@ router.get("/legal-verify/audit-pack", requireClerkAdmin, async (req, res) => {
   try {
     const rows = await listRunsWithBundles(limit);
     const pack = buildAuditPack(rows, { engineVersion: ENGINE_VERSION });
-    const archive = buildAuditPackArchive(pack);
+    // Absolute URL to the live, independent verifier-hashes surface, derived from
+    // the request so the README points at the same deployment the auditor used.
+    const proto = (req.headers["x-forwarded-proto"] as string | undefined)?.split(",")[0]?.trim() || req.protocol;
+    const host = req.get("host");
+    const verifierHashesUrl = host ? `${proto}://${host}/api/legal-verify/verifier-hashes` : undefined;
+    const archive = buildAuditPackArchive(pack, { verifierHashesUrl });
     const stamp = pack.exportedAt.replace(/[:.]/g, "-");
     res.setHeader("Content-Type", "application/zip");
     res.setHeader(
