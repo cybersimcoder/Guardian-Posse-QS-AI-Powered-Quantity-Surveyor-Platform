@@ -8,8 +8,12 @@
  * This is a focused markdown renderer (the subset the white paper actually uses:
  * h1/h2/h3, paragraphs, bold + inline code, bullet/numbered/checkbox lists,
  * pipe tables, fenced code blocks, blockquotes, and `---` rules). It renders a
- * light, ink-friendly copy directly — no browser required. Re-run after editing
- * the markdown to keep the PDF in sync.
+ * light, ink-friendly copy directly — no browser required.
+ *
+ * SELF-MAINTAINING: this runs automatically as a build prestep (the artifact
+ * `build` script calls `gen:exports` before `vite build`) and in the post-merge
+ * setup script, so the committed PDF is refreshed without a manual step after any
+ * edit to the markdown. Re-run manually with the command above if needed.
  */
 import { readFileSync, createWriteStream } from "node:fs";
 import { createRequire } from "node:module";

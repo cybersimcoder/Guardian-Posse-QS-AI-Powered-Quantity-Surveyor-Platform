@@ -18,11 +18,17 @@ say so at the point of claim.
 
 **Drift trap (this bit us once):** the export is a manual generation step, so it
 is NOT auto-derived at render time. After ANY change to `readiness.ts`
-(evidencedBy, notes, rungs, artifacts) you MUST re-run
-`pnpm --filter @workspace/atombeam-grid run gen:oscal` and commit BOTH generated
-files, or the committed JSON silently drifts from the on-screen posture.
+(evidencedBy, notes, rungs, artifacts) the committed JSON would silently drift
+from the on-screen posture.
 **Why:** review caught the JSON still showing the old CA evidence set after
 readiness.ts was edited but gen:oscal not re-run.
+
+**Self-maintaining now:** `gen:oscal` runs automatically as a build prestep (the
+atombeam-grid `build` script runs `gen:exports` = `gen:oscal && gen:whitepaper-pdf`
+before `vite build`) AND in `scripts/post-merge.sh`, so the committed export
+refreshes without a manual step. No byte-equality drift test exists because the
+output is NOT byte-identical run to run (timestamps) — the auto-refresh is the
+guard. Still re-run + commit manually if you want the fresh export before a build.
 
 **Do not overclaim determinism:** UUIDs/structure are stable across runs, but
 `published`/`last-modified`/`generatedAt` timestamps update every run, so output

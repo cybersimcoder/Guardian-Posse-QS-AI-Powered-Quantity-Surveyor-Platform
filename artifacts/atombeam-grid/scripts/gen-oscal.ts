@@ -15,7 +15,14 @@
  *     consumers should validate it with oscal-cli before relying on it.
  *   - Not a C3PAO assessment and not a compliance claim. L4 (Validated) is never set.
  *
- * Run: pnpm --filter @workspace/atombeam-grid run gen:oscal
+ * SELF-MAINTAINING:
+ *   Runs automatically as a build prestep (the artifact `build` script calls
+ *   `gen:exports` before `vite build`) and in the post-merge setup script, so the
+ *   committed export is refreshed without a manual step after any edit to
+ *   readiness.ts. Note the output is NOT byte-identical run to run (timestamps),
+ *   so there is no byte-equality drift test — the auto-refresh is the guard.
+ *
+ * Run manually: pnpm --filter @workspace/atombeam-grid run gen:oscal
  */
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";

@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite --config vite.config.ts --host 0.0.0.0",
-    "build": "vite build --config vite.config.ts",
+    "build": "pnpm run gen:exports && vite build --config vite.config.ts",
     "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "gen:oscal": "tsx scripts/gen-oscal.ts",
-    "gen:whitepaper-pdf": "node scripts/gen-bridge-whitepaper-pdf.mjs"
+    "gen:whitepaper-pdf": "node scripts/gen-bridge-whitepaper-pdf.mjs",
+    "gen:exports": "pnpm run gen:oscal && pnpm run gen:whitepaper-pdf"
   },
   "devDependencies": {
     "@hookform/resolvers": "^3.10.0",

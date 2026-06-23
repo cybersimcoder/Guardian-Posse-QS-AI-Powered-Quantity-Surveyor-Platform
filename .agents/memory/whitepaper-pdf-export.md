@@ -16,8 +16,11 @@ checkbox lists, pipe tables, fenced code blocks, blockquotes, `---` rules, and t
 `**Key:** value` metadata block under the title.
 
 **Why / caveats:**
-- It is a MANUAL step (same as `gen:oscal`): re-run + commit after ANY edit to the
-  markdown or the committed PDF goes stale and misrepresents the (honest) source text.
+- Self-maintaining: runs automatically as a build prestep (atombeam-grid `build`
+  runs `gen:exports` = `gen:oscal && gen:whitepaper-pdf` before `vite build`) AND in
+  `scripts/post-merge.sh`, so the committed PDF refreshes without a manual step. The
+  PDF is NOT byte-identical run to run, so there is no byte-equality drift test — the
+  auto-refresh is the guard. Re-run manually if you want the fresh PDF before a build.
 - Because it's a custom subset parser, markdown features outside the subset can silently
   diverge — keep the markdown within the supported constructs, or extend the renderer.
 - `pdfkit` continued-inline text: render runs with `doc.text(run, x, y, {width, continued:!last})`
