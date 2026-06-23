@@ -26,7 +26,18 @@ import {
   buildAuditPack,
   type BundleSource,
   type AuditPackRow,
+  type VerifiableBundle,
 } from "./legalVerifyBundle.js";
+
+// The auditor-facing single-run download envelope is assembled by the SAME
+// emitter the browser "Download bundle" button uses. Importing it means this
+// test exercises the EXACT shape the app ships — format tag, scheme block, and
+// the bundle wrapper all come from product code, so any prefix rename, scheme
+// field change, or chain-rule drift on EITHER side flips this test red.
+import {
+  buildBundleExport,
+  type BundleExport,
+} from "../../../verified-legal-ai/src/lib/bundleExport.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ARTIFACT = resolve(here, "../../../verified-legal-ai");
@@ -245,6 +256,90 @@ describe("offline verifier page — visibly REJECTS a tampered bundle", () => {
 
     expect(scriptErrors).toEqual([]);
     expectRejected(verdict);
+    const rootCheck = Array.from(result.querySelectorAll(".check")).find((c) =>
+      c.textContent?.includes("Merkle root rebuilds"),
+    )!;
+    expect(rootCheck).toBeTruthy();
+    expect(rootCheck.querySelector(".mark.bad")).not.toBeNull();
+  });
+});
+
+// Build the EXACT single-run download envelope a user gets from "Download
+// bundle": a server-built genesis bundle wrapped by the SHARED emitter
+// (buildBundleExport). This is the `{ format, scheme, bundle, … }` shape the app
+// writes to disk — NOT a bare bundle — so a green result genuinely exercises the
+// emitter↔verifier scheme contract the auditor relies on offline.
+function serverEmittedBundleExport(): BundleExport {
+  const bundle = buildBundle(source(), null);
+  return buildBundleExport(bundle as unknown as VerifiableBundle, "1".repeat(32));
+}
+
+describe("offline verifier page — round-trips a REAL single-bundle download export", () => {
+  // The bare-bundle tests above drive `{ bundle }`. But the more common thing a
+  // user downloads is the SINGLE-RUN export envelope (buildBundleExport: the
+  // `{ format, scheme, bundle, … }` body the "Download bundle" button writes).
+  // The browser verifier reads `payload.bundle ?? payload` and
+  // `payload.scheme ?? {}`, so it must ACCEPT this wrapped shape. The emitter
+  // and the page share the format tag, leaf/node/chain prefixes and genesis
+  // sentinel only by convention; if either side drifts this test goes red while
+  // the bare-bundle tests stay green.
+  it("renders 'Bundle verified offline' for the exact single-run download envelope", async () => {
+    const env = serverEmittedBundleExport();
+
+    // Sanity: this is the real single-bundle export envelope, not a bare bundle
+    // and not an audit pack — so a green result below genuinely exercises the
+    // wrapped single-bundle path + scheme contract, not the pack path.
+    expect(env.format).toBe("verified-legal-ai/compliance-bundle");
+    expect(env.scheme.leafPrefix).toBe("VCB-LEAF-v1\u0000");
+    expect(env.scheme.nodePrefix).toBe("VCB-NODE-v1\u0000");
+    expect(env.scheme.chainPrefix).toBe("VCB-CHAIN-v1\u0000");
+    expect(env.scheme.genesis).toBe("GENESIS");
+    expect((env as { runs?: unknown }).runs).toBeUndefined();
+
+    const { verdict, scriptErrors } = await drivePayload(env);
+
+    expect(scriptErrors).toEqual([]);
+    expect(verdict.classList.contains("ok")).toBe(true);
+    expect(verdict.classList.contains("bad")).toBe(false);
+    expect(verdict.textContent).toContain("Bundle verified offline");
+  });
+
+  it("rejects the single-bundle envelope the moment a leaf value is tampered", async () => {
+    // Guards the PASS above against being vacuously green: take the SAME export
+    // envelope and corrupt one leaf value. Its stored leafHash no longer
+    // recomputes → the "Leaf hashes recompute" check fails and the verdict flips.
+    const env = serverEmittedBundleExport();
+    const outputLeaf = env.bundle.leaves.find((l) => l.label === "output")!;
+    outputLeaf.value = "f".repeat(64);
+
+    const { verdict, result, scriptErrors } = await drivePayload(env);
+
+    expect(scriptErrors).toEqual([]);
+    expect(verdict.classList.contains("bad")).toBe(true);
+    expect(verdict.classList.contains("ok")).toBe(false);
+    expect(verdict.textContent).toContain("Verification failed");
+    expect(verdict.textContent).not.toContain("Bundle verified offline");
+    const leafCheck = Array.from(result.querySelectorAll(".check")).find((c) =>
+      c.textContent?.includes("Leaf hashes recompute"),
+    )!;
+    expect(leafCheck).toBeTruthy();
+    expect(leafCheck.querySelector(".mark.bad")).not.toBeNull();
+  });
+
+  it("rejects the single-bundle envelope when the published Merkle root is altered", async () => {
+    // A different angle on vacuous-green: leaf values are untouched (their hashes
+    // still recompute), but the published root is swapped. The Merkle rebuild no
+    // longer equals the published root → "Merkle root rebuilds" must fail.
+    const env = serverEmittedBundleExport();
+    env.bundle.root = "1".repeat(64);
+
+    const { verdict, result, scriptErrors } = await drivePayload(env);
+
+    expect(scriptErrors).toEqual([]);
+    expect(verdict.classList.contains("bad")).toBe(true);
+    expect(verdict.classList.contains("ok")).toBe(false);
+    expect(verdict.textContent).toContain("Verification failed");
+    expect(verdict.textContent).not.toContain("Bundle verified offline");
     const rootCheck = Array.from(result.querySelectorAll(".check")).find((c) =>
       c.textContent?.includes("Merkle root rebuilds"),
     )!;
