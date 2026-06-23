@@ -74,6 +74,20 @@ function ToolsetSection() {
         what the tool establishes and, just as importantly, what it does not.
       </p>
 
+      <div className="mt-4 border border-primary/30 bg-primary/5 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="text-sm text-muted-foreground max-w-2xl">
+          <span className="font-bold text-foreground">VxWorks drones vertical.</span> The RTOS
+          page now carries the full SDK-to-VxWorks pipeline and an honest, earned posture toward
+          each drone certification (DO-178C, DO-326A/356A, DO-254, IEC 61508, CMMC / 800-171).
+        </div>
+        <a
+          href={`${BASE}rtos`}
+          className="shrink-0 inline-flex items-center gap-2 rounded bg-primary px-4 py-2 text-xs font-bold uppercase tracking-wide text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          Open the pipeline →
+        </a>
+      </div>
+
       <div className="mt-4 grid gap-2">
         {TOOLSET.map((t) => (
           <div

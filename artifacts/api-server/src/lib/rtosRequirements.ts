@@ -365,6 +365,15 @@ export const REGULATIONS: Regulation[] = [
     note: "The ground-system counterpart to DO-178C.",
   },
   {
+    id: "do-254",
+    short: "DO-254",
+    full: "RTCA DO-254 — design assurance for airborne electronic hardware (FPGA/ASIC/boards).",
+    family: "functional-safety",
+    appliesTo: "Airborne electronic HARDWARE, not software. Applies only if the codec is realized in custom hardware.",
+    coversCategories: [],
+    note: "Governs the hardware, not this source. A software scan says nothing about hardware design assurance; this is the hardware partner's regime.",
+  },
+  {
     id: "en-50128",
     short: "EN 50128 / 50657",
     full: "EN 50128 and EN 50657 — railway control and protection software.",
@@ -391,6 +400,15 @@ export const REGULATIONS: Regulation[] = [
     appliesTo: "High-security products that need independent evaluation.",
     coversCategories: [],
     note: "Used by high-assurance separation kernels.",
+  },
+  {
+    id: "do-326a",
+    short: "DO-326A / DO-356A",
+    full: "RTCA DO-326A (airworthiness security process) and DO-356A (security methods) — aircraft cybersecurity.",
+    family: "security",
+    appliesTo: "Airborne systems that must show cybersecurity airworthiness — including UAV/drone avionics.",
+    coversCategories: ["networking"],
+    note: "Requires a security risk assessment and security verification. The scan only hints at network-facing code; it is not a security case.",
   },
   // Portability & interface standards
   {

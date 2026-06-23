@@ -1,5 +1,6 @@
 import { Header } from "@/components/Header";
 import { EnergrationWordmark } from "@/components/EnergrationWordmark";
+import { DronesCertPipeline } from "@/components/DronesCertPipeline";
 import {
   GATE_REPORT,
   gateTotals,
@@ -401,10 +402,27 @@ export default function RtosGate() {
           </ol>
         </article>
 
-        {/* Article 5 — Override rule */}
+        {/* Article 5 — VxWorks drones pipeline + certification */}
+        <article>
+          <h2 className="font-serif text-2xl font-bold mb-2">
+            <span className="text-primary font-mono text-base mr-3">§5</span>
+            VxWorks drones vertical — pipeline &amp; certification posture
+          </h2>
+          <p className="text-muted-foreground leading-relaxed max-w-3xl mb-6">
+            The drones vertical targets <strong className="text-foreground">VxWorks</strong> (Wind
+            River), the primary commercial avionics RTOS. This section traces the path from SDK to a
+            VxWorks deployment and AtomBeam&rsquo;s honest, earned posture toward each certification a
+            drone program carries &mdash; DO-178C (+DO-330/331), DO-326A/356A, DO-254, IEC 61508, and
+            CMMC / NIST 800-171. A precondition is real engineering a regime credits; it is never
+            compliance, a Design Assurance Level, or a safety level.
+          </p>
+          <DronesCertPipeline />
+        </article>
+
+        {/* Article 6 — Override rule */}
         <article>
           <h2 className="font-serif text-2xl font-bold mb-4">
-            <span className="text-primary font-mono text-base mr-3">§5</span>
+            <span className="text-primary font-mono text-base mr-3">§6</span>
             Override rule
           </h2>
           <div className="border-l-2 border-primary/50 bg-primary/5 pl-4 py-3 max-w-3xl">
@@ -412,10 +430,10 @@ export default function RtosGate() {
           </div>
         </article>
 
-        {/* Article 5 — Attestation */}
+        {/* Article 7 — Attestation */}
         <article>
           <h2 className="font-serif text-2xl font-bold mb-4">
-            <span className="text-primary font-mono text-base mr-3">§6</span>
+            <span className="text-primary font-mono text-base mr-3">§7</span>
             Attestation
           </h2>
           <div className="border border-border bg-background/40 p-5 max-w-3xl text-sm text-muted-foreground leading-relaxed space-y-3">

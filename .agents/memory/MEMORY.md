@@ -35,3 +35,4 @@
 - [Verifier hashes public surface](verifier-hashes-surface.md) — anti-doctored-verifier: canonical sha256 published at public /legal-verify/verifier-hashes; endpoint+README+/verify page all read generated constants (never re-hash) to avoid drift.
 - [Verifier signing-message shared lib](verifier-signing-shared-lib.md) — canonical signed bytes live ONLY in @workspace/verifier-signing (pure, no crypto); server re-exports for back-compat, browser imports builder; each side layers its own verify primitive.
 - [Offline verifier asset regen](offline-verifier-asset-regen.md) — editing verify-bundle.html/.mjs needs BOTH gen:verifier-assets AND gen:verifier-signature; the drift test only reminds you about the first.
+- [Heavy tsc -b harness instability](heavy-tsc-harness-instability.md) — `tsc -b` on a web artifact starves the box and breaks bash/screenshot/code_execution; verify types via Vite + enclave-typecheck (api-server) + static review instead.

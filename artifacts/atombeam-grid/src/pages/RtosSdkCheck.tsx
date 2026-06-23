@@ -288,12 +288,20 @@ export default function RtosSdkCheck() {
               this tool does not perform. The step-by-step plan is AI-generated
               guidance derived from the findings — advisory only.
             </p>
-            <a
-              href={`${BASE}rtos`}
-              className="mt-2 inline-block font-mono text-xs text-primary/90 hover:text-primary underline decoration-primary/30 underline-offset-4"
-            >
-              See the on-target validation roadmap →
-            </a>
+            <div className="mt-2 flex flex-col gap-1">
+              <a
+                href={`${BASE}rtos`}
+                className="inline-block font-mono text-xs text-primary/90 hover:text-primary underline decoration-primary/30 underline-offset-4"
+              >
+                See the on-target validation roadmap →
+              </a>
+              <a
+                href={`${BASE}rtos`}
+                className="inline-block font-mono text-xs text-primary/90 hover:text-primary underline decoration-primary/30 underline-offset-4"
+              >
+                VxWorks drones pipeline &amp; certification matrix →
+              </a>
+            </div>
           </div>
         </div>
       </section>
