@@ -278,3 +278,115 @@ describe("offline verifier drift — embedded HTML SHA-256 matches known vectors
     }
   });
 });
+
+// String-matching the HTML's verifyAuditPack/merkleRootOf is not enough either:
+// the page ships its OWN hand-rolled Merkle fold, contiguity walk and disclosure
+// check, and a subtle bug there (a promote-odd slip, a left/right sibling swap,
+// an off-by-one contiguity step) would silently REJECT real downloaded bundles
+// while this suite stayed green. This is the page a regulator saves and runs
+// fully offline, so its folding logic earns the same executable proof the .mjs
+// and .ts verifiers get above. We EXECUTE the embedded verify()/verifyAuditPack()
+// against the same real server-built bundles and packs and assert it accepts a
+// clean pack, rejects a tampered leaf, and flags broken contiguity.
+describe("offline verifier drift — embedded HTML verify() runs against real bundles", () => {
+  const html = readFileSync(resolve(ARTIFACT, "public/verify-bundle.html"), "utf8");
+
+  // Extract the dependency-free SHA-256 block AND the bundle-verification block
+  // (leafHashOf → verifyAuditPack) from the HTML and evaluate them together in
+  // isolation — the EXACT folding/contiguity code a regulator's browser runs,
+  // minus the DOM wiring. If ANY marker moves, this throws and the test fails
+  // loudly rather than silently skipping.
+  function extractEmbeddedVerifier(): {
+    verify: (payload: unknown) => { ok: boolean; checks: Array<{ ok: boolean }> };
+    verifyAuditPack: (payload: unknown) => {
+      ok: boolean;
+      contiguous: boolean;
+      runReports: Array<{ ok: boolean }>;
+      linkChecks: Array<{ ok: boolean }>;
+    };
+    isAuditPack: (payload: unknown) => boolean;
+  } {
+    const shaStart = html.indexOf("const K = new Uint32Array([");
+    const shaEndMarker =
+      "const sha256hex = (str) => toHex(sha256bytes(new TextEncoder().encode(str)));";
+    const shaEnd = html.indexOf(shaEndMarker);
+
+    const bundleStartMarker = "// ── Bundle verification (mirrors src/lib/bundleVerify.ts) ──";
+    const bundleStart = html.indexOf(bundleStartMarker);
+    const bundleEndMarker = "// ── UI ──";
+    const bundleEnd = html.indexOf(bundleEndMarker);
+
+    if (shaStart === -1 || shaEnd === -1) {
+      throw new Error("Could not locate the embedded SHA-256 block in verify-bundle.html");
+    }
+    if (bundleStart === -1 || bundleEnd === -1 || bundleStart < shaEnd) {
+      throw new Error(
+        "Could not locate the embedded bundle-verification block in verify-bundle.html",
+      );
+    }
+
+    const shaSnippet = html.slice(shaStart, shaEnd + shaEndMarker.length);
+    const bundleSnippet = html.slice(bundleStart, bundleEnd);
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval
+    return new Function(
+      `${shaSnippet}\n${bundleSnippet}\nreturn { verify, verifyAuditPack, isAuditPack };`,
+    )() as ReturnType<typeof extractEmbeddedVerifier>;
+  }
+
+  const htmlVerifier = extractEmbeddedVerifier();
+
+  it("detects an audit pack and accepts a clean multi-run chain", () => {
+    const pack = auditPack(buildChain(4));
+    expect(htmlVerifier.isAuditPack(pack)).toBe(true);
+
+    const report = htmlVerifier.verifyAuditPack(pack);
+    expect(report.ok).toBe(true);
+    expect(report.contiguous).toBe(true);
+    expect(report.runReports).toHaveLength(4);
+    expect(report.runReports.every((r) => r.ok)).toBe(true);
+  });
+
+  it("accepts a clean single bundle (every fold/disclosure/chain check passes)", () => {
+    const b = buildBundle(source(), null);
+    const report = htmlVerifier.verify({ bundle: b });
+    expect(report.ok).toBe(true);
+    expect(report.checks.every((c) => c.ok)).toBe(true);
+  });
+
+  it("rejects a tampered leaf value (stale leafHash breaks the Merkle fold)", () => {
+    const b = buildBundle(source(), null);
+    const tampered = structuredClone(b);
+    const idx = tampered.leaves.findIndex((l) => l.disclosable);
+    tampered.leaves[idx].value = tampered.leaves[idx].value + "X";
+    expect(htmlVerifier.verify({ bundle: tampered }).ok).toBe(false);
+  });
+
+  it("rejects a tampered run inside an audit pack", () => {
+    const pack = auditPack(buildChain(3));
+    const idx = pack.runs[1].bundle.leaves.findIndex((l) => l.disclosable);
+    pack.runs[1].bundle.leaves[idx].value += "X";
+    expect(htmlVerifier.verifyAuditPack(pack).ok).toBe(false);
+  });
+
+  it("flags broken contiguity when a run is removed", () => {
+    const chain = buildChain(4);
+    const broken = [chain[0], chain[2], chain[3]];
+    const pack = auditPack(broken);
+
+    const report = htmlVerifier.verifyAuditPack(pack);
+    expect(report.ok).toBe(false);
+    expect(report.contiguous).toBe(false);
+    expect(report.linkChecks[1].ok).toBe(false);
+  });
+
+  it("rejects a pack whose first run is not genesis", () => {
+    const chain = buildChain(3);
+    const pack = auditPack([chain[1], chain[2]]);
+    expect(htmlVerifier.verifyAuditPack(pack).ok).toBe(false);
+  });
+
+  it("a single-run pack (genesis only) verifies", () => {
+    const pack = auditPack(buildChain(1));
+    expect(htmlVerifier.verifyAuditPack(pack).ok).toBe(true);
+  });
+});
