@@ -9,7 +9,8 @@
   "include": ["src"],
   "exclude": [
     "src/services/legalVerifyOfflineVerifier.drift.test.ts",
-    "src/services/legalVerifyOfflineVerifierPage.smoke.test.ts"
+    "src/services/legalVerifyOfflineVerifierPage.smoke.test.ts",
+    "src/services/legalVerifyOfflineVerifierSingleBundleCli.smoke.test.ts"
   ],
   "references": [
     {
