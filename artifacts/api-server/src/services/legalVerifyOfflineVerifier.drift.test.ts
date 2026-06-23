@@ -44,6 +44,7 @@ import {
   verifyAuditPack as nodeVerifyAuditPack,
   isAuditPack as nodeIsAuditPack,
   singleEnvelopeContractError as nodeSingleEnvelopeContractError,
+  packEnvelopeContractError as nodePackEnvelopeContractError,
 } from "../../../verified-legal-ai/scripts/verify-bundle.mjs";
 
 // The app's own client verifier (mirrors the static ones).
@@ -524,6 +525,139 @@ describe("offline verifier drift — browser + CLI reject malformed single-bundl
     const cli = cliDecide(env);
     const html = htmlDecide(env);
     // Neither tool may vacuously pass a damaged download…
+    expect(cli.accepted).toBe(false);
+    expect(html.accepted).toBe(false);
+    // …and crucially they must reach the SAME verdict (no browser/CLI drift).
+    expect(html.accepted).toBe(cli.accepted);
+  });
+});
+
+// The single-bundle download is not the only shape an auditor receives: the
+// multi-run AUDIT PACK is a second download (`{ scheme, runs: [...] }`). It has
+// its OWN ways to be damaged — a non-object payload, a missing/non-array `runs`
+// list, an EMPTY `runs` list (which would verify VACUOUSLY: "every run verified"
+// over zero runs proves nothing), or a missing/incomplete commitment `scheme`
+// (which would lean on hardcoded fallback prefixes and mask scheme drift). Both
+// the CLI and the browser now gate the pack path with packEnvelopeContractError
+// BEFORE verifyAuditPack() runs. Here we model each tool's full pack DECISION —
+// contract-gate refusal, verifyAuditPack() throw, or verifyAuditPack() ok=false —
+// and run BOTH against the same malformed pack envelopes (corruptions of the
+// EXACT pack emitter shape), asserting they reach an identical accept/reject
+// verdict on every one, just as the single-bundle suite above does.
+describe("offline verifier drift — browser + CLI reject malformed audit-pack downloads identically", () => {
+  const html = readFileSync(resolve(ARTIFACT, "public/verify-bundle.html"), "utf8");
+
+  // Same self-contained extraction as the single-bundle suite: pull the
+  // dependency-free SHA-256 block AND the bundle-verification block (which also
+  // defines packEnvelopeContractError + verifyAuditPack) and evaluate them in
+  // isolation — the EXACT contract gate + verifier a regulator's browser runs,
+  // minus the DOM wiring.
+  function extractEmbeddedVerifier(): {
+    verifyAuditPack: (payload: unknown) => { ok: boolean };
+    packEnvelopeContractError: (payload: unknown) => string | null;
+  } {
+    const shaStart = html.indexOf("const K = new Uint32Array([");
+    const shaEndMarker =
+      "const sha256hex = (str) => toHex(sha256bytes(new TextEncoder().encode(str)));";
+    const shaEnd = html.indexOf(shaEndMarker);
+
+    const bundleStartMarker = "// ── Bundle verification (mirrors src/lib/bundleVerify.ts) ──";
+    const bundleStart = html.indexOf(bundleStartMarker);
+    const bundleEndMarker = "// ── UI ──";
+    const bundleEnd = html.indexOf(bundleEndMarker);
+
+    if (shaStart === -1 || shaEnd === -1) {
+      throw new Error("Could not locate the embedded SHA-256 block in verify-bundle.html");
+    }
+    if (bundleStart === -1 || bundleEnd === -1 || bundleStart < shaEnd) {
+      throw new Error(
+        "Could not locate the embedded bundle-verification block in verify-bundle.html",
+      );
+    }
+
+    const shaSnippet = html.slice(shaStart, shaEnd + shaEndMarker.length);
+    const bundleSnippet = html.slice(bundleStart, bundleEnd);
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval
+    return new Function(
+      `${shaSnippet}\n${bundleSnippet}\nreturn { verifyAuditPack, packEnvelopeContractError };`,
+    )() as {
+      verifyAuditPack: (p: unknown) => { ok: boolean };
+      packEnvelopeContractError: (p: unknown) => string | null;
+    };
+  }
+
+  const htmlVerifier = extractEmbeddedVerifier();
+
+  // The full audit-pack dispatch of EITHER tool: rejected if the pack contract
+  // gate returns a reason, OR verifyAuditPack() throws, OR verifyAuditPack()
+  // returns ok=false. A clean export is the only thing that yields accepted=true.
+  function decide(
+    contractFn: (payload: unknown) => string | null,
+    verifyFn: (payload: unknown) => { ok: boolean },
+    payload: unknown,
+  ): { accepted: boolean; reason: string | null } {
+    const reason = contractFn(payload);
+    if (reason) return { accepted: false, reason };
+    try {
+      return { accepted: verifyFn(payload).ok, reason: null };
+    } catch (e) {
+      return { accepted: false, reason: e instanceof Error ? e.message : String(e) };
+    }
+  }
+  const cliDecide = (p: unknown) => decide(nodePackEnvelopeContractError, nodeVerifyAuditPack, p);
+  const htmlDecide = (p: unknown) =>
+    decide(htmlVerifier.packEnvelopeContractError, htmlVerifier.verifyAuditPack, p);
+
+  // The EXACT shape an auditor downloads for a multi-run pack (contiguous chain).
+  const cleanPack = () => auditPack(buildChain(3)) as Record<string, any>;
+
+  it("both ACCEPT a clean multi-run audit-pack export", () => {
+    const pack = cleanPack();
+    expect(cliDecide(pack).accepted).toBe(true);
+    expect(htmlDecide(pack).accepted).toBe(true);
+  });
+
+  const malformed: Array<[string, () => unknown]> = [
+    ["a non-object payload (bare JSON number)", () => 42],
+    [
+      "a non-array `runs` field",
+      () => {
+        const p = cleanPack();
+        p.runs = "not-an-array";
+        return p;
+      },
+    ],
+    [
+      "an EMPTY `runs` array (must not pass vacuously)",
+      () => {
+        const p = cleanPack();
+        p.runs = [];
+        return p;
+      },
+    ],
+    [
+      "a scheme-ABSENT pack (must not lean on hardcoded defaults)",
+      () => {
+        const p = cleanPack();
+        delete p.scheme;
+        return p;
+      },
+    ],
+    [
+      "an incomplete `scheme` (no chainPrefix/genesis)",
+      () => {
+        const p = cleanPack();
+        p.scheme = { leafPrefix: p.scheme.leafPrefix, nodePrefix: p.scheme.nodePrefix };
+        return p;
+      },
+    ],
+  ];
+
+  it.each(malformed)("both REJECT %s", (_label, make) => {
+    const pack = make();
+    const cli = cliDecide(pack);
+    const html = htmlDecide(pack);
+    // Neither tool may vacuously pass a damaged pack…
     expect(cli.accepted).toBe(false);
     expect(html.accepted).toBe(false);
     // …and crucially they must reach the SAME verdict (no browser/CLI drift).

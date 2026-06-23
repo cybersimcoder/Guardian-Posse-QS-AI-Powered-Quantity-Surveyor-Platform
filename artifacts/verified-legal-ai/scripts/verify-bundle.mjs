@@ -229,6 +229,47 @@ function singleEnvelopeContractError(payload) {
   return null;
 }
 
+// Contract gate for a multi-run AUDIT PACK download (`{ scheme, runs: [...] }`).
+// A damaged pack — a non-object payload, a missing/non-array `runs` list, an
+// EMPTY `runs` list (which would otherwise verify VACUOUSLY: "every run verified"
+// over zero runs proves nothing), or a missing/incomplete commitment `scheme` —
+// is rejected here BEFORE verifyAuditPack() runs, so a structurally broken pack
+// can never lean on the hardcoded scheme fallback or an empty-set pass and
+// quietly succeed for the wrong reason. Returns a clear reason string when the
+// pack is unfit to verify, or null when it is well-formed. Mirrors
+// singleEnvelopeContractError for the single-bundle shape, and is the same string
+// the static browser verifier pins to.
+function packEnvelopeContractError(payload) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return "Not a recognizable audit-pack download: expected a JSON object envelope ({ scheme, runs: […] }).";
+  }
+  if (!Array.isArray(payload.runs)) {
+    return "Not a recognizable audit-pack download: missing the `runs` array.";
+  }
+  if (payload.runs.length === 0) {
+    return (
+      "Refusing to verify: this audit pack contains no runs. An empty pack would " +
+      'vacuously "pass" (every run verified, over zero runs), which proves nothing. ' +
+      "Re-download the pack."
+    );
+  }
+  const scheme = payload.scheme;
+  if (!scheme || typeof scheme !== "object" || Array.isArray(scheme)) {
+    return (
+      "Refusing to verify: this audit pack is missing its commitment `scheme` block. " +
+      "Without it the chain prefix and genesis sentinel can only be guessed from hardcoded " +
+      "defaults, which would mask scheme drift. Re-download the pack."
+    );
+  }
+  if (typeof scheme.chainPrefix !== "string" || typeof scheme.genesis !== "string") {
+    return (
+      "Refusing to verify: this audit pack's `scheme` block is incomplete (missing chainPrefix " +
+      "and/or genesis). Re-download the pack."
+    );
+  }
+  return null;
+}
+
 function main() {
   const path = process.argv[2];
   if (!path) {
@@ -245,8 +286,17 @@ function main() {
 
   // A multi-run audit pack carries its own scheme/contiguity handling. For a
   // single-bundle download, enforce the envelope contract first so a damaged
-  // file is rejected (exit 2) rather than silently relying on fallbacks.
-  if (!isAuditPack(payload)) {
+  // file is rejected (exit 2) rather than silently relying on fallbacks. The
+  // audit-pack path gets its OWN contract gate so a non-array/empty `runs` or a
+  // missing/incomplete `scheme` is refused before verifyAuditPack() can pass
+  // vacuously — identically to how the single-bundle gate works.
+  if (isAuditPack(payload)) {
+    const packError = packEnvelopeContractError(payload);
+    if (packError) {
+      console.error(packError);
+      process.exit(2);
+    }
+  } else {
     const contractError = singleEnvelopeContractError(payload);
     if (contractError) {
       console.error(contractError);
@@ -266,7 +316,7 @@ function main() {
 
 // Exported for the cross-artifact drift test (keeps this verifier in lock-step
 // with the server's bundle builder). Only run the CLI when invoked directly.
-export { verify, verifyAuditPack, isAuditPack, singleEnvelopeContractError, sha256hex, leafHashOf, nodeHashOf, chainHeadOf, merkleRootOf };
+export { verify, verifyAuditPack, isAuditPack, singleEnvelopeContractError, packEnvelopeContractError, sha256hex, leafHashOf, nodeHashOf, chainHeadOf, merkleRootOf };
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   main();

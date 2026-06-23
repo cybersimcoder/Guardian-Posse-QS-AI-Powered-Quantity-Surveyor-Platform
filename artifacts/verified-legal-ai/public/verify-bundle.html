@@ -295,6 +295,44 @@
         return null;
       }
 
+      // Contract gate for a multi-run AUDIT PACK download (`{ scheme, runs: [...] }`),
+      // applied BEFORE verifyAuditPack() runs so a structurally broken pack is
+      // refused rather than passing VACUOUSLY ("every run verified" over an empty
+      // runs list) or leaning on the hardcoded scheme fallback. Mirrors the CLI's
+      // gate (scripts/verify-bundle.mjs) so the browser and CLI reject the same
+      // packs. Returns a clear reason string when the pack is unfit to verify, or
+      // null when it is well-formed.
+      function packEnvelopeContractError(payload) {
+        if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+          return "Not a recognizable audit-pack download: expected a JSON object envelope ({ scheme, runs: […] }).";
+        }
+        if (!Array.isArray(payload.runs)) {
+          return "Not a recognizable audit-pack download: missing the `runs` array.";
+        }
+        if (payload.runs.length === 0) {
+          return (
+            "Refusing to verify: this audit pack contains no runs. An empty pack would " +
+            'vacuously "pass" (every run verified, over zero runs), which proves nothing. ' +
+            "Re-download the pack."
+          );
+        }
+        const scheme = payload.scheme;
+        if (!scheme || typeof scheme !== "object" || Array.isArray(scheme)) {
+          return (
+            "Refusing to verify: this audit pack is missing its commitment `scheme` block. " +
+            "Without it the chain prefix and genesis sentinel can only be guessed from hardcoded " +
+            "defaults, which would mask scheme drift. Re-download the pack."
+          );
+        }
+        if (typeof scheme.chainPrefix !== "string" || typeof scheme.genesis !== "string") {
+          return (
+            "Refusing to verify: this audit pack's `scheme` block is incomplete (missing chainPrefix " +
+            "and/or genesis). Re-download the pack."
+          );
+        }
+        return null;
+      }
+
       // ── UI ──
       const resultEl = document.getElementById("result");
       const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
@@ -375,6 +413,8 @@
           try {
             const payload = JSON.parse(reader.result);
             if (isAuditPack(payload)) {
+              const packError = packEnvelopeContractError(payload);
+              if (packError) { showError(packError); return; }
               renderPack(verifyAuditPack(payload));
             } else {
               const contractError = singleEnvelopeContractError(payload);
