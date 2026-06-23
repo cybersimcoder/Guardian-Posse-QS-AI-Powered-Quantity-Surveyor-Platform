@@ -21,7 +21,12 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { JSDOM, VirtualConsole } from "jsdom";
 
-import { buildBundle, type BundleSource } from "./legalVerifyBundle.js";
+import {
+  buildBundle,
+  buildAuditPack,
+  type BundleSource,
+  type AuditPackRow,
+} from "./legalVerifyBundle.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ARTIFACT = resolve(here, "../../../verified-legal-ai");
@@ -278,6 +283,96 @@ describe("offline verifier page — verifies a clean multi-run audit pack", () =
     // Every per-run and chain-walk mark is green — no red marks anywhere.
     expect(result.querySelector(".mark.bad")).toBeNull();
     expect(result.textContent).toContain("chain walk contiguous");
+  });
+});
+
+// Build a multi-run audit pack through the EXACT server emitter the download
+// route uses — buildAuditPack over rows shaped like listRunsWithBundles returns
+// — instead of hand-rolling a { runs: [...] } object. This is the real download
+// envelope: format tag, scheme block (leaf/node/chain prefixes + genesis), and
+// per-run wrapper all come from server code, so a prefix rename, a changed run
+// wrapper key, or a different chain-walk shape on EITHER side fails this test.
+function serverEmittedPack(): ReturnType<typeof buildAuditPack> {
+  const b0 = buildBundle(source(), null);
+  const b1 = buildBundle(source({ inputHash: "1".repeat(64) }), b0.root);
+  const b2 = buildBundle(source({ inputHash: "2".repeat(64) }), b1.root);
+  const rows: AuditPackRow[] = [
+    {
+      runId: "1".repeat(32),
+      source: "ai",
+      question: "Is a nationwide employee non-compete enforceable?",
+      jurisdiction: "United States (federal + state)",
+      verdict: "verified",
+      createdAt: new Date("2026-06-23T00:00:00.000Z"),
+      bundle: b0,
+    },
+    {
+      runId: "2".repeat(32),
+      source: "curated",
+      question: "Is training an AI model on copyrighted works fair use?",
+      jurisdiction: "United States (federal)",
+      verdict: "verified",
+      createdAt: new Date("2026-06-23T00:01:00.000Z"),
+      bundle: b1,
+    },
+    {
+      runId: "3".repeat(32),
+      source: "ai",
+      question: "Can an at-will employee challenge their termination?",
+      jurisdiction: "United States (federal + state)",
+      verdict: "verified",
+      createdAt: new Date("2026-06-23T00:02:00.000Z"),
+      bundle: b2,
+    },
+  ];
+  return buildAuditPack(rows, { engineVersion: "test-engine" });
+}
+
+describe("offline verifier page — round-trips a REAL server-emitted audit pack", () => {
+  // This is the round trip the unit/fragment tests never cover: the audit pack
+  // the SERVER actually emits (buildAuditPack, format verified-legal-ai/
+  // compliance-audit-pack — the exact body the /legal-verify/audit-pack download
+  // route returns) must be cryptographically ACCEPTED by the in-browser
+  // verifier. The emitter and the verifier share leaf/node/chain prefixes, the
+  // genesis sentinel, the per-run wrapper key, and the chain-walk shape only by
+  // convention; if either side drifts this test goes red while the hand-built
+  // pack tests stay green.
+  it("renders 'Audit pack verified offline' for the exact downloaded envelope", async () => {
+    const pack = serverEmittedPack();
+
+    // Sanity: this is the real server envelope, not a bare { runs: [...] }.
+    expect(pack.format).toBe("verified-legal-ai/compliance-audit-pack");
+    expect(pack.scheme.leafPrefix).toBe("VCB-LEAF-v1\u0000");
+    expect(pack.scheme.nodePrefix).toBe("VCB-NODE-v1\u0000");
+    expect(pack.scheme.chainPrefix).toBe("VCB-CHAIN-v1\u0000");
+    expect(pack.scheme.genesis).toBe("GENESIS");
+    expect(pack.runCount).toBe(3);
+
+    const { verdict, result, scriptErrors } = await drivePayload(pack);
+
+    expect(scriptErrors).toEqual([]);
+    expect(verdict.classList.contains("ok")).toBe(true);
+    expect(verdict.classList.contains("bad")).toBe(false);
+    expect(verdict.textContent).toContain("Audit pack verified offline");
+    // Every per-run and chain-walk mark is green — no red marks anywhere.
+    expect(result.querySelector(".mark.bad")).toBeNull();
+    expect(result.textContent).toContain("chain walk contiguous");
+  });
+
+  it("rejects the server-emitted pack the moment a nested bundle is tampered", async () => {
+    // Guards the assertion above against being vacuously green: take the SAME
+    // server-emitted envelope and corrupt one nested leaf value. The page must
+    // flip to the red failure verdict — proving the round-trip really verifies.
+    const pack = serverEmittedPack();
+    const outputLeaf = pack.runs[1].bundle.leaves.find((l) => l.label === "output")!;
+    outputLeaf.value = "f".repeat(64);
+
+    const { verdict, scriptErrors } = await drivePayload(pack);
+
+    expect(scriptErrors).toEqual([]);
+    expect(verdict.classList.contains("bad")).toBe(true);
+    expect(verdict.classList.contains("ok")).toBe(false);
+    expect(verdict.textContent).toContain("Audit pack verification failed");
   });
 });
 

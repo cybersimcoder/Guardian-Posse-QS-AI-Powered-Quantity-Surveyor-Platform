@@ -256,3 +256,93 @@ export function buildBundle(src: BundleSource, prevRoot: string | null): Verifia
     disclosure,
   };
 }
+
+// ── Multi-run audit pack (the "Download audit pack" envelope) ─────────────────
+//
+// The single self-describing JSON document the admin audit-pack download route
+// emits: every persisted run's full bundle, in chain order (genesis→head), plus
+// the COMPLETE commitment scheme so the offline verifier never hardcodes any
+// prefix. Building it here (not inline in the route) keeps the emitted envelope
+// — its format tag, run-wrapper shape, and scheme block — in ONE place the
+// offline-verifier round-trip test can drive the exact server output through.
+
+export const AUDIT_PACK_FORMAT = "verified-legal-ai/compliance-audit-pack";
+export const AUDIT_PACK_FORMAT_VERSION = "1";
+// The genesis sentinel folded into chainHeadOf when prevRoot is null. Published
+// in the pack's scheme so the verifier re-derives the genesis head identically.
+export const AUDIT_PACK_GENESIS = "GENESIS";
+export const AUDIT_PACK_HOW_TO_VERIFY =
+  "Open verify-bundle.html in any browser (offline) and load this file, " +
+  "or run: node scripts/verify-bundle.mjs <this-file>. Both recompute all " +
+  "leaf/node/chain hashes locally, verify every run's bundle, and chain-walk " +
+  "the run sequence for contiguity — with no server calls.";
+
+/** A persisted run carrying its full bundle — the row shape listRunsWithBundles returns. */
+export interface AuditPackRow {
+  runId: string;
+  source: string;
+  question: string | null;
+  jurisdiction: string | null;
+  verdict: string | null;
+  createdAt: Date | string | null;
+  bundle: VerifiableBundle;
+}
+
+/** One run as it appears in the emitted audit pack (createdAt normalized to ISO). */
+export interface AuditPackRun {
+  runId: string;
+  source: string;
+  question: string | null;
+  jurisdiction: string | null;
+  verdict: string | null;
+  createdAt: string | null;
+  bundle: VerifiableBundle;
+}
+
+export interface AuditPack {
+  format: string;
+  formatVersion: string;
+  exportedAt: string;
+  engineVersion: string;
+  runCount: number;
+  scheme: { leafPrefix: string; nodePrefix: string; chainPrefix: string; genesis: string };
+  howToVerify: string;
+  runs: AuditPackRun[];
+}
+
+/**
+ * Assemble the multi-run audit-pack export envelope from rows that already carry
+ * a parsed bundle (oldest-first, in chain order). This is the SINGLE emitter the
+ * download route uses; the offline-verifier round-trip test drives this exact
+ * output through verify-bundle.html so emitter/verifier scheme drift fails loudly.
+ */
+export function buildAuditPack(
+  rows: AuditPackRow[],
+  opts: { engineVersion: string; exportedAt?: string },
+): AuditPack {
+  const runs: AuditPackRun[] = rows.map((r) => ({
+    runId: r.runId,
+    source: r.source,
+    question: r.question,
+    jurisdiction: r.jurisdiction,
+    verdict: r.verdict,
+    createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : null,
+    bundle: r.bundle,
+  }));
+  return {
+    format: AUDIT_PACK_FORMAT,
+    formatVersion: AUDIT_PACK_FORMAT_VERSION,
+    exportedAt: opts.exportedAt ?? new Date().toISOString(),
+    engineVersion: opts.engineVersion,
+    runCount: runs.length,
+    // Full commitment scheme so the offline verifier never hardcodes anything.
+    scheme: {
+      leafPrefix: LEAF_PREFIX,
+      nodePrefix: NODE_PREFIX,
+      chainPrefix: CHAIN_PREFIX,
+      genesis: AUDIT_PACK_GENESIS,
+    },
+    howToVerify: AUDIT_PACK_HOW_TO_VERIFY,
+    runs,
+  };
+}
