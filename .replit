@@ -50,6 +50,10 @@ args = "proofs"
 task = "workflow.run"
 args = "offline-verifier"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "verifier-integrity"
+
 [[workflows.workflow]]
 name = "test"
 author = "agent"
@@ -126,6 +130,17 @@ isValidation = true
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "pnpm --filter @workspace/api-server exec vitest run src/services/legalVerifyOfflineVerifierPage.smoke.test.ts src/services/legalVerifyOfflineVerifier.drift.test.ts src/services/legalVerifyOfflineVerifierCli.smoke.test.ts src/services/legalVerifyOfflineVerifierSingleBundleCli.smoke.test.ts src/services/legalVerifyVerifierAssets.drift.test.ts src/services/legalVerifyAuditPackArchive.smoke.test.ts"
+
+[[workflows.workflow]]
+name = "verifier-integrity"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm --filter @workspace/verified-legal-ai run test"
+
+[workflows.workflow.metadata]
+isValidation = true
 
 [agent]
 stack = "PNPM_WORKSPACE"
