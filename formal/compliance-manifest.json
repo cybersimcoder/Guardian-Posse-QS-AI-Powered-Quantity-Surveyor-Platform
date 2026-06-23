@@ -3,10 +3,16 @@
   "version": "1.0.0",
   "isabelle": {
     "session": "NeurPac_Formal",
+    "honestySession": "LegalVerify_Compliance",
+    "honestySessionComment": "Sorry-free, honesty-critical Verified Legal AI proofs (LCRA, Calibration, Compliance_Bundle, Calibration_Certification) live in their own session so they build independently of the LeapA/LeapB research-frontier sorry items. Gated on every change by `pnpm --filter @workspace/scripts run proofs:check` (scripts/src/check-formal-proofs.ts).",
     "tool": "Isabelle 2024",
     "libraries": ["HOL-Analysis", "HOL-Probability"],
+    "honestyTool": "Isabelle 2025",
+    "honestyLibraries": ["Complex_Main"],
+    "honestyLibrariesComment": "The honesty session imports only Complex_Main (exp/ln); it does NOT depend on the HOL-Analysis/HOL-Probability heaps, so it builds against the prebuilt HOL image in seconds and the gate stays fast.",
     "path": "formal/",
-    "build": "isabelle build -D formal/"
+    "build": "isabelle build -D formal/",
+    "honestyBuild": "isabelle build -d formal -o quick_and_dirty=false LegalVerify_Compliance"
   },
   "theorems": {
     "VTS_Properties.vts_bounded": {
@@ -255,7 +261,7 @@
     },
     "DomainAgnosticConfidenceCertification": {
       "name": "Domain-Agnostic Formally Verified AI Confidence Certification (parent lemma)",
-      "file": "formal/Calibration_Certification.thy",
+      "file": "formal/LegalVerify/Calibration_Certification.thy",
       "description": "Domain-free Isabelle/HOL parent theorem library proving three properties (CERT1 probability-valid, CERT2 monotone, CERT3 conservative) for any AI pipeline whose confidence passes through Platt scaling + conservative cap. Defines cert_pipeline typed interface and certification protocol: a domain system imports this theory, states a domain_cert_instance theorem, and submits the Isabelle build log as a machine-checked certificate. First certified instantiation: Calibration_Properties.thy (Invention #08, legal AI confidence). Planned instantiations: AtomBeam signal confidence, Kojie-tools nuclear-criticality flags, Guardian Posse verdict scores. Same Isabelle/HOL infrastructure as seL4 (Klein 2009) and DARPA ARCOS program target.",
       "patentCandidate": true,
       "patentFile": "patent-filing/inventions/09-formal-ai-confidence-certification.md",

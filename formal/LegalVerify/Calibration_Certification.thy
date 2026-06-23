@@ -1,5 +1,5 @@
 theory Calibration_Certification
-  imports "HOL-Analysis.Analysis"
+  imports Complex_Main
 begin
 
 (*
@@ -59,7 +59,7 @@ begin
    This is the Platt scaling transfer function.  No domain assumptions.
 *)
 
-definition sigmoid_gen :: "real ⇒ real" where
+definition sigmoid_gen :: "real \<Rightarrow> real" where
   "sigmoid_gen z = 1 / (1 + exp (-z))"
 
 (* ─────────────────────────────────────────────────────────────────────────────
@@ -72,7 +72,7 @@ definition sigmoid_gen :: "real ⇒ real" where
            OUTSIDE scope — only the mathematical structure is certified here.
 *)
 
-definition platt_gen :: "real ⇒ real ⇒ real ⇒ real" where
+definition platt_gen :: "real \<Rightarrow> real \<Rightarrow> real \<Rightarrow> real" where
   "platt_gen A B x = sigmoid_gen (A * x + B)"
 
 (* ─────────────────────────────────────────────────────────────────────────────
@@ -83,7 +83,7 @@ definition platt_gen :: "real ⇒ real ⇒ real ⇒ real" where
    Composition of caps is associative and always conservative.
 *)
 
-definition cap_gen :: "real ⇒ real ⇒ real" where
+definition cap_gen :: "real \<Rightarrow> real \<Rightarrow> real" where
   "cap_gen raw threshold = min raw threshold"
 
 (* ─────────────────────────────────────────────────────────────────────────────
@@ -92,24 +92,24 @@ definition cap_gen :: "real ⇒ real ⇒ real" where
 *)
 
 lemma sigmoid_denom_pos_gen: "(0 :: real) < 1 + exp (-z)"
-  using exp_pos[of "-z"] by linarith
+  using exp_gt_zero[of "-z"] by linarith
 
 theorem sigmoid_pos_gen:
   "0 < sigmoid_gen z"
   unfolding sigmoid_gen_def
   using sigmoid_denom_pos_gen[of z]
-  by (rule divide_pos_pos) simp
+  by simp
 
 theorem sigmoid_lt_one_gen:
   "sigmoid_gen z < 1"
 proof -
   have h: "(1 :: real) < 1 + exp (-z)"
-    using exp_pos[of "-z"] by linarith
+    using exp_gt_zero[of "-z"] by linarith
   have d: "(0 :: real) < 1 + exp (-z)"
     using sigmoid_denom_pos_gen by simp
   show ?thesis
     unfolding sigmoid_gen_def
-    using h d by (simp add: divide_less_iff)
+    using h d by simp
 qed
 
 (*
@@ -117,7 +117,7 @@ qed
   Domain-free: holds for legal AI, signal processing, safety scoring, etc.
 *)
 theorem platt_bounded_gen:
-  "0 < platt_gen A B x ∧ platt_gen A B x < 1"
+  "0 < platt_gen A B x \<and> platt_gen A B x < 1"
   unfolding platt_gen_def
   using sigmoid_pos_gen sigmoid_lt_one_gen by blast
 
@@ -170,7 +170,7 @@ qed
   Regardless of threshold value, the cap cannot increase confidence.
 *)
 theorem cap_conservative_gen:
-  "cap_gen raw threshold ≤ raw"
+  "cap_gen raw threshold \<le> raw"
   unfolding cap_gen_def by simp
 
 (*
@@ -179,9 +179,9 @@ theorem cap_conservative_gen:
   Formalizes n-layer deterministic reconciliation stacks.
 *)
 theorem caps_compose_gen:
-  assumes "cap_gen raw t1 ≤ raw"
-      and "cap_gen (cap_gen raw t1) t2 ≤ cap_gen raw t1"
-  shows "cap_gen (cap_gen raw t1) t2 ≤ raw"
+  assumes "cap_gen raw t1 \<le> raw"
+      and "cap_gen (cap_gen raw t1) t2 \<le> cap_gen raw t1"
+  shows "cap_gen (cap_gen raw t1) t2 \<le> raw"
   using assms by linarith
 
 (* ─────────────────────────────────────────────────────────────────────────────
@@ -205,7 +205,7 @@ theorem caps_compose_gen:
 *)
 
 theorem pipeline_bounded_gen:
-  "∃ c. 0 < c ∧ c < 1 ∧ c = platt_gen A B (cap_gen raw threshold)"
+  "\<exists> c. 0 < c \<and> c < 1 \<and> c = platt_gen A B (cap_gen raw threshold)"
   using platt_bounded_gen[of A B "cap_gen raw threshold"]
   by blast
 
@@ -214,11 +214,11 @@ theorem pipeline_bounded_gen:
   Any domain-specific calibration function that matches this signature
   and satisfies these postconditions is CERT1/CERT2/CERT3 compliant.
 *)
-definition cert_pipeline :: "real ⇒ real ⇒ real ⇒ real ⇒ real" where
+definition cert_pipeline :: "real \<Rightarrow> real \<Rightarrow> real \<Rightarrow> real \<Rightarrow> real" where
   "cert_pipeline A B threshold raw = platt_gen A B (cap_gen raw threshold)"
 
 theorem cert_pipeline_valid:
-  "0 < cert_pipeline A B threshold raw ∧ cert_pipeline A B threshold raw < 1"
+  "0 < cert_pipeline A B threshold raw \<and> cert_pipeline A B threshold raw < 1"
   unfolding cert_pipeline_def
   using platt_bounded_gen by blast
 

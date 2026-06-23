@@ -40,7 +40,7 @@ This invention closes that gap with a three-part construction:
 
 ### §A — The three certified properties (parent lemmas)
 
-The parent theory (`formal/Calibration_Certification.thy`) proves, in a completely domain-free setting:
+The parent theory (`formal/LegalVerify/Calibration_Certification.thy`) proves, in a completely domain-free setting:
 
 | Property | Formal statement | Significance |
 |---|---|---|
@@ -104,7 +104,7 @@ Planned instantiations that would each receive the same certificate:
 
 ## Formal properties
 
-Proved in Isabelle/HOL with no `sorry` items (`formal/Calibration_Certification.thy`):
+Proved in Isabelle/HOL with no `sorry` items (`formal/LegalVerify/Calibration_Certification.thy`):
 
 | Theorem | Statement |
 |---|---|
@@ -155,7 +155,7 @@ This is an auditable, specific, and true claim — not a marketing analogy.
 
 ## Implementation
 
-- **Parent theorem library:** `formal/Calibration_Certification.thy` — 9 theorems, no sorry
+- **Parent theorem library:** `formal/LegalVerify/Calibration_Certification.thy` — 9 theorems, no sorry
 - **First certified instantiation:** `formal/LegalVerify/Calibration_Properties.thy` (Invention #08)
 - **Certification protocol:** §B of this disclosure + `cert_pipeline` definition in the theory
 - **Runtime implementation (legal instantiation):**
@@ -186,7 +186,7 @@ This is an auditable, specific, and true claim — not a marketing analogy.
 
 | Date | Event | What was disclosed | Disclosed by |
 |---|---|---|---|
-| 2026-06-20 | Method described in this disclosure document, committed to the Guardian Posse / Energration monorepo and deployed to the public Replit environment. The parent theorem library `formal/Calibration_Certification.thy` and this disclosure document are publicly accessible in the repository. | Domain-agnostic CERT1/CERT2/CERT3 parent lemma library; `cert_pipeline` typed interface; certification protocol (§B); child-instantiation protocol; DARPA ARCOS/ANSR positioning | James Michael Collins |
+| 2026-06-20 | Method described in this disclosure document, committed to the Guardian Posse / Energration monorepo and deployed to the public Replit environment. The parent theorem library `formal/LegalVerify/Calibration_Certification.thy` and this disclosure document are publicly accessible in the repository. | Domain-agnostic CERT1/CERT2/CERT3 parent lemma library; `cert_pipeline` typed interface; certification protocol (§B); child-instantiation protocol; DARPA ARCOS/ANSR positioning | James Michael Collins |
 
 **Bar date notice:** The one-year grace period under 35 U.S.C. § 102(b)(1)(B) begins **2026-06-20**. A U.S. non-provisional application must be filed by **2027-06-20** to preserve domestic rights. Consult counsel immediately for PCT/international coverage — international filing has **no grace period**; PCT must be filed within 12 months of the earliest priority date.
 - [ ] Evaluate whether domain instantiation theories (#08 child, future AtomBeam/Kojie children) should be filed as continuation applications or separately.

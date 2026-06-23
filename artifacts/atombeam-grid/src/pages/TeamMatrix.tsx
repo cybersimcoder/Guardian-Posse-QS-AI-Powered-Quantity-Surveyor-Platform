@@ -463,13 +463,11 @@ export default function TeamMatrix() {
 
       <footer className="py-10 border-t border-border bg-background text-center text-xs font-mono text-muted-foreground flex flex-col items-center gap-4">
         <div className="flex items-center gap-3 text-sm uppercase tracking-wider">
-          <span className="font-bold text-foreground">
-            Kojie<span className="text-primary">.Works</span>
-          </span>
+          <span className="font-bold text-foreground">Guardian Posse&trade;</span>
           <span className="text-muted-foreground">×</span>
-          <EnergrationWordmark className="text-sm" showTM={false} />
+          <span className="font-bold text-foreground">Ark-Tos</span>
           <span className="text-primary">×</span>
-          <span className="font-bold text-primary">AtomBeam</span>
+          <EnergrationWordmark className="text-sm" showTM={false} />
         </div>
         <div className="opacity-90">
           A product in the Verified AI Systems family. &copy; {issued} Guardian

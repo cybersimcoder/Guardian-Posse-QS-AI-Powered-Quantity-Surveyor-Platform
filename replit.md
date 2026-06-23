@@ -26,7 +26,7 @@
 
 | Isabelle theory file | Theorems | Invention(s) | Role |
 |---|---|---|---|
-| `formal/Calibration_Certification.thy` | 9 sorry-free theorems | **#09** | **Parent lemma — domain-agnostic CERT1/CERT2/CERT3** |
+| `formal/LegalVerify/Calibration_Certification.thy` | 9 sorry-free theorems | **#09** | **Parent lemma — domain-agnostic CERT1/CERT2/CERT3** |
 | `formal/LegalVerify/Calibration_Properties.thy` | 7 sorry-free theorems | #08 | First certified child instantiation of #09 |
 | `formal/LegalVerify/LCRA_Properties.thy` | 7 sorry-free theorems | #07 | Legal citation attestation chain |
 | `formal/VeriGate/VTS_Properties.thy` | 6 sorry-free theorems | #01 #02 #05 #06 | Edge attestation + adversarial duality |

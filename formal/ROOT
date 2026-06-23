@@ -10,7 +10,13 @@ session NeurPac_Formal = HOL +
       LeapB     — indistinguishability game and security-reduction skeleton for the
                   asymmetric dual-codebook construction (BAA metric M3).
 
-    Tool versions pinned: Isabelle 2024 + HOL-Analysis + HOL-Probability.
+    NOTE: LeapA/LeapB intentionally carry `sorry` markers for the research
+    frontier (see each theory header). They are NOT honesty-critical and are
+    NOT gated by the proofs validation step. The sorry-free, honesty-critical
+    Verified Legal AI proofs live in the separate LegalVerify_Compliance
+    session below so they can be built and checked in isolation.
+
+    Tool versions pinned: Isabelle 2025 + HOL-Analysis + HOL-Probability.
     Run:  isabelle build -D .
   "
   options [document = false]
@@ -24,9 +30,33 @@ session NeurPac_Formal = HOL +
     "LeapB/NeurPac_Codebook"
     "LeapB/NeurPac_IndistGame"
     "LeapB/NeurPac_SecurityReduction"
-    (* LegalVerify — Verified Legal AI inventions *)
-    "LegalVerify/LCRA_Properties"            (* Invention #07 *)
-    "LegalVerify/Calibration_Properties"     (* Invention #08 *)
-    "LegalVerify/Compliance_Bundle_Properties" (* Invention #11 *)
-    "LegalVerify/Assurance_Case_Properties"  (* Invention #12 *)
-    "Calibration_Certification"              (* Invention #09 *)
+
+session LegalVerify_Compliance in "LegalVerify" = HOL +
+  description "
+    Honesty-critical Verified Legal AI proofs. Every theory in this session is
+    written to be sorry-free; the public product claims these constructions are
+    'machine-checked'. The `proofs` validation step
+    (scripts/src/check-formal-proofs.ts) builds this session — and audits its
+    source for any `sorry`/`oops` — so that claim cannot silently rot.
+
+    Theories:
+      LCRA_Properties             — Invention #07 (legal-citation attestation)
+      Calibration_Properties      — Invention #08 (Platt-calibration bounds)
+      Compliance_Bundle_Properties— Invention #11 (verifiable compliance bundle)
+      Assurance_Case_Properties   — Invention #12 (per-run assurance case)
+      Calibration_Certification   — Invention #09 (formal AI-confidence cert.)
+
+    These theories only need transcendental functions (exp/ln), so they import
+    Complex_Main (part of the prebuilt HOL image) rather than HOL-Analysis. That
+    keeps the honesty build fast enough to run as a per-change validation gate —
+    no heavy HOL-Analysis heap build required.
+
+    Run (this session only):  isabelle build -d . LegalVerify_Compliance
+  "
+  options [document = false]
+  theories
+    "LCRA_Properties"             (* Invention #07 *)
+    "Calibration_Properties"      (* Invention #08 *)
+    "Compliance_Bundle_Properties" (* Invention #11 *)
+    "Assurance_Case_Properties"   (* Invention #12 *)
+    "Calibration_Certification"   (* Invention #09 *)

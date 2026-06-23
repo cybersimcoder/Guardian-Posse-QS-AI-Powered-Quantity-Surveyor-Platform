@@ -149,7 +149,7 @@ const FORMAL_PROOFS: ProofEntry[] = [
   {
     inventionRef: "#09",
     theorem: "domain_agnostic_certification (9 parent lemmas)",
-    file: "formal/Calibration_Certification.thy",
+    file: "formal/LegalVerify/Calibration_Certification.thy",
     claim: "Domain-agnostic: calibration correctness holds for any classification task with bounded output.",
     sorryFree: true,
   },

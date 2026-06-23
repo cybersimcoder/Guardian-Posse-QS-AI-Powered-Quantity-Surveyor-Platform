@@ -1,5 +1,5 @@
 theory Calibration_Properties
-  imports "HOL-Analysis.Analysis"
+  imports Complex_Main
 begin
 
 (*
@@ -57,13 +57,13 @@ begin
   Standard logistic (sigmoid) function.
   σ(z) = 1 / (1 + exp(−z))
 *)
-definition sigmoid :: "real ⇒ real" where
+definition sigmoid :: "real \<Rightarrow> real" where
   "sigmoid z = 1 / (1 + exp (-z))"
 
 (*
   Platt-scaled confidence: apply sigmoid to the linear transformation A·x + B.
 *)
-definition platt_calibrate :: "real ⇒ real ⇒ real ⇒ real" where
+definition platt_calibrate :: "real \<Rightarrow> real \<Rightarrow> real \<Rightarrow> real" where
   "platt_calibrate A B x = sigmoid (A * x + B)"
 
 (* ─────────────────────────────────────────────────────────────────────────────
@@ -73,8 +73,8 @@ definition platt_calibrate :: "real ⇒ real ⇒ real ⇒ real" where
 (*
   The denominator 1 + exp(−z) is always strictly greater than 1, hence σ > 0.
 *)
-lemma sigmoid_denom_pos: "0 < 1 + exp (-z)"
-  using exp_pos[of "-z"] by linarith
+lemma sigmoid_denom_pos: "(0::real) < 1 + exp (-z)"
+  using exp_gt_zero[of "-z"] by linarith
 
 (*
   Numerator 1 > 0 and denominator > 0, so sigmoid is positive.
@@ -83,7 +83,7 @@ theorem sigmoid_pos:
   "0 < sigmoid z"
   unfolding sigmoid_def
   using sigmoid_denom_pos[of z]
-  by (rule divide_pos_pos) simp
+  by simp
 
 (*
   1 + exp(−z) > 1 because exp(−z) > 0, so 1/(1+exp(−z)) < 1.
@@ -91,20 +91,20 @@ theorem sigmoid_pos:
 theorem sigmoid_lt_one:
   "sigmoid z < 1"
 proof -
-  have h: "1 < 1 + exp (-z)"
-    using exp_pos[of "-z"] by linarith
-  have d: "0 < 1 + exp (-z)"
+  have h: "(1::real) < 1 + exp (-z)"
+    using exp_gt_zero[of "-z"] by linarith
+  have d: "(0::real) < 1 + exp (-z)"
     using sigmoid_denom_pos by simp
   show ?thesis
     unfolding sigmoid_def
-    using h d by (simp add: divide_less_iff)
+    using h d by simp
 qed
 
 (*
   Combined bounded range for Platt calibration.
 *)
 theorem platt_bounded:
-  "0 < platt_calibrate A B x ∧ platt_calibrate A B x < 1"
+  "0 < platt_calibrate A B x \<and> platt_calibrate A B x < 1"
   unfolding platt_calibrate_def
   using sigmoid_pos sigmoid_lt_one by blast
 
@@ -171,22 +171,23 @@ qed
 (*
   A cap function applies min(raw, capValue): it can only lower, never raise.
 *)
-definition apply_cap :: "real ⇒ real ⇒ real" where
+definition apply_cap :: "real \<Rightarrow> real \<Rightarrow> real" where
   "apply_cap raw cap_val = min raw cap_val"
 
 (*
   A cap is conservative: the result is at most the raw score.
 *)
 theorem cap_conservative:
-  "apply_cap raw cap_val ≤ raw"
+  "apply_cap raw cap_val \<le> raw"
   unfolding apply_cap_def by simp
 
 (*
   Composing caps is also conservative.
 *)
 theorem caps_monotone:
-  assumes "cap1 ≤ raw" and "cap2 ≤ cap1"
-  shows "cap2 ≤ raw"
+  fixes cap1 cap2 raw :: real
+  assumes "cap1 \<le> raw" and "cap2 \<le> cap1"
+  shows "cap2 \<le> raw"
   using assms by linarith
 
 (*
@@ -202,7 +203,7 @@ theorem calibrated_strict_upper:
   output in (0, 1).
 *)
 theorem pipeline_bounded:
-  "∃ c. 0 < c ∧ c < 1 ∧ c = platt_calibrate A B (apply_cap raw cap_val)"
+  "\<exists> c. 0 < c \<and> c < 1 \<and> c = platt_calibrate A B (apply_cap raw cap_val)"
   using platt_bounded[of A B "apply_cap raw cap_val"]
   by blast
 

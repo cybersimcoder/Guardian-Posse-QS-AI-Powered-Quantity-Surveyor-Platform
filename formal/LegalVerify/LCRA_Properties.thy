@@ -1,5 +1,5 @@
 theory LCRA_Properties
-  imports Main "HOL-Analysis.Analysis"
+  imports Complex_Main
 begin
 
 (*
@@ -81,25 +81,25 @@ record LcraLink =
   that hold under the PRF assumption.
 *)
 axiomatization
-  lcraTag :: "string ⇒ QueryHash ⇒ AuthorityId ⇒ ContentHash ⇒ nat ⇒ string option ⇒ string"
+  lcraTag :: "string \<Rightarrow> QueryHash \<Rightarrow> AuthorityId \<Rightarrow> ContentHash \<Rightarrow> nat \<Rightarrow> string option \<Rightarrow> string"
   where
   lcra_injective_content:
-    "lcraTag k q d c p v = lcraTag k q d c' p v ⟹ c = c'"
+    "lcraTag k q d c p v = lcraTag k q d c' p v \<Longrightarrow> c = c'"
   and
   lcra_injective_query:
-    "lcraTag k q d c p v = lcraTag k q' d c p v ⟹ q = q'"
+    "lcraTag k q d c p v = lcraTag k q' d c p v \<Longrightarrow> q = q'"
 
 (* ─────────────────────────────────────────────────────────────────────────────
    3.  Chain validity predicate
    ───────────────────────────────────────────────────────────────────────────── *)
 
-fun chain_valid :: "string ⇒ QueryHash ⇒ LcraLink list ⇒ bool" where
+fun chain_valid :: "string \<Rightarrow> QueryHash \<Rightarrow> LcraLink list \<Rightarrow> bool" where
   "chain_valid _ _ [] = True"
 | "chain_valid k q [x] =
       (tag x = lcraTag k q (authority x) (contentHash x) (position x) (prevTag x))"
 | "chain_valid k q (x # y # rest) =
-      (tag x = lcraTag k q (authority x) (contentHash x) (position x) (prevTag x) ∧
-       prevTag y = Some (tag x) ∧
+      (tag x = lcraTag k q (authority x) (contentHash x) (position x) (prevTag x) \<and>
+       prevTag y = Some (tag x) \<and>
        chain_valid k q (y # rest))"
 
 (* ─────────────────────────────────────────────────────────────────────────────
@@ -112,8 +112,8 @@ fun chain_valid :: "string ⇒ QueryHash ⇒ LcraLink list ⇒ bool" where
   (axiom lcra_injective_content), distinct content-hashes yield distinct tags.
 *)
 theorem lcra_drift_detectable:
-  assumes "c ≠ c'"
-  shows "lcraTag k q d c p v ≠ lcraTag k q d c' p v"
+  assumes "c \<noteq> c'"
+  shows "lcraTag k q d c p v \<noteq> lcraTag k q d c' p v"
   using assms lcra_injective_content by blast
 
 (*
@@ -121,8 +121,8 @@ theorem lcra_drift_detectable:
   cannot be re-tagged to appear as a receipt from run R₂ ≠ R₁.
 *)
 theorem lcra_query_drift_detectable:
-  assumes "q ≠ q'"
-  shows "lcraTag k q d c p v ≠ lcraTag k q' d c p v"
+  assumes "q \<noteq> q'"
+  shows "lcraTag k q d c p v \<noteq> lcraTag k q' d c p v"
   using assms lcra_injective_query by blast
 
 (* ─────────────────────────────────────────────────────────────────────────────
@@ -153,7 +153,7 @@ theorem lcra_chain_prev_link:
   is correctly computed with no prevTag.
 *)
 theorem lcra_singleton_correct:
-  "chain_valid k q [x] ↔
+  "chain_valid k q [x] \<longleftrightarrow>
    tag x = lcraTag k q (authority x) (contentHash x) (position x) (prevTag x)"
   by simp
 
@@ -165,7 +165,7 @@ theorem lcra_singleton_correct:
   The weighted groundedness fraction: Σ{grounded} wᵢ / Σᵢ wᵢ.
   When the total weight is zero (no citations), the score is defined as 0.
 *)
-definition groundedScore :: "LcraLink list ⇒ real" where
+definition groundedScore :: "LcraLink list \<Rightarrow> real" where
   "groundedScore links =
     (let total  = sum_list (map weight links);
          gTotal = sum_list (map weight (filter grounded links))
@@ -174,8 +174,8 @@ definition groundedScore :: "LcraLink list ⇒ real" where
 (*
   All weights must be non-negative for the score to be well-formed.
 *)
-definition weights_nonneg :: "LcraLink list ⇒ bool" where
-  "weights_nonneg links = (∀l ∈ set links. weight l ≥ 0)"
+definition weights_nonneg :: "LcraLink list \<Rightarrow> bool" where
+  "weights_nonneg links = (\<forall>l \<in> set links. weight l \<ge> 0)"
 
 (*
   When all weights are non-negative and the sum of grounded weights does not
@@ -184,18 +184,17 @@ definition weights_nonneg :: "LcraLink list ⇒ bool" where
 theorem lcra_groundedness_bounded:
   assumes wnn: "weights_nonneg links"
   assumes total_pos: "sum_list (map weight links) > 0"
-  assumes gnd_le: "sum_list (map weight (filter grounded links)) ≤
+  assumes gnd_le: "sum_list (map weight (filter grounded links)) \<le>
                    sum_list (map weight links)"
-  shows "0 ≤ groundedScore links ∧ groundedScore links ≤ 1"
+  shows "0 \<le> groundedScore links \<and> groundedScore links \<le> 1"
 proof -
   let ?total  = "sum_list (map weight links)"
   let ?gTotal = "sum_list (map weight (filter grounded links))"
-  have gnn: "?gTotal ≥ 0"
-  proof -
-    have "∀l ∈ set (filter grounded links). weight l ≥ 0"
-      using wnn unfolding weights_nonneg_def by auto
-    thus ?thesis
-      by (induct (filter grounded links)) auto
+  have gnn: "?gTotal \<ge> 0"
+  proof (rule sum_list_nonneg)
+    fix x assume "x \<in> set (map weight (filter grounded links))"
+    then obtain l where "l \<in> set (filter grounded links)" and "x = weight l" by auto
+    then show "0 \<le> x" using wnn by (auto simp: weights_nonneg_def)
   qed
   have sc: "groundedScore links = ?gTotal / ?total"
     using total_pos unfolding groundedScore_def by auto
@@ -226,9 +225,9 @@ theorem lcra_empty_score_zero:
 theorem lcra_adversarial_dual:
   fixes wj wk total :: real
   assumes "total > 0"
-  assumes "wj ≥ wk"
-  assumes "wk ≥ 0"
-  shows "wj / total ≥ wk / total"
+  assumes "wj \<ge> wk"
+  assumes "wk \<ge> 0"
+  shows "wj / total \<ge> wk / total"
   using assms by (simp add: divide_le_cancel)
 
 (*
@@ -238,8 +237,8 @@ theorem lcra_adversarial_dual:
 *)
 theorem lcra_dual_symmetry:
   fixes wj total :: real
-  assumes "total > 0" and "wj ≥ 0"
-  shows "wj / total ≥ 0"
+  assumes "total > 0" and "wj \<ge> 0"
+  shows "wj / total \<ge> 0"
   using assms by (simp add: divide_nonneg_nonneg)
 
 end
