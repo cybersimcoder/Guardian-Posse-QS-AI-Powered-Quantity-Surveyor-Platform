@@ -637,8 +637,52 @@ export const VERIFIER_HASHES_URL = new URL(
   window.location.origin,
 ).toString();
 
+function isValidVerifierHashes(d: unknown): d is VerifierHashes {
+  if (!d || typeof d !== "object") return false;
+  const o = d as Record<string, unknown>;
+  if (typeof o.format !== "string" || o.format.length === 0) return false;
+  if (typeof o.algorithm !== "string" || o.algorithm.length === 0) return false;
+  if (!Array.isArray(o.verifiers) || o.verifiers.length === 0) return false;
+  return o.verifiers.every((v) => {
+    if (!v || typeof v !== "object") return false;
+    const f = v as Record<string, unknown>;
+    return (
+      typeof f.file === "string" &&
+      f.file.length > 0 &&
+      typeof f.sha256 === "string" &&
+      /^[0-9a-f]{64}$/i.test(f.sha256) &&
+      typeof f.bytes === "number"
+    );
+  });
+}
+
 export async function fetchVerifierHashes(): Promise<VerifierHashes> {
-  const res = await fetch(`${API_BASE}legal-verify/verifier-hashes`, { credentials: "include" });
-  if (!res.ok) throw new Error(await parseError(res, "Failed to load verifier hashes."));
-  return (await res.json()) as VerifierHashes;
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}legal-verify/verifier-hashes`, { credentials: "include" });
+  } catch {
+    throw new Error(
+      "Could not reach the canonical verifier-hashes surface (network/connection failure).",
+    );
+  }
+  if (!res.ok) {
+    throw new Error(
+      await parseError(
+        res,
+        `The verifier-hashes surface returned an error (HTTP ${res.status}).`,
+      ),
+    );
+  }
+  let parsed: unknown;
+  try {
+    parsed = await res.json();
+  } catch {
+    throw new Error("The verifier-hashes surface returned a response that is not valid JSON.");
+  }
+  if (!isValidVerifierHashes(parsed)) {
+    throw new Error(
+      "The verifier-hashes surface returned an unexpected shape (missing format, algorithm, or verifier hashes).",
+    );
+  }
+  return parsed;
 }

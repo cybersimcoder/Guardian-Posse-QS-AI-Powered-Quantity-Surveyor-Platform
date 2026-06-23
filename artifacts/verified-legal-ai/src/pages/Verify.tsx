@@ -75,9 +75,43 @@ export default function Verify() {
             </div>
 
             {error && (
-              <div className="flex items-start gap-2.5 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm" data-testid="text-error">
-                <AlertTriangle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
-                <span className="text-foreground">{error}</span>
+              <div className="space-y-3" data-testid="text-error">
+                <div className="flex items-start gap-2.5 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm">
+                  <AlertTriangle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
+                  <div className="space-y-1.5">
+                    <p className="text-foreground font-medium">
+                      Could not confirm the canonical hashes — treat the bundled verifier as
+                      unverified.
+                    </p>
+                    <p className="text-muted-foreground">
+                      Do <strong className="text-foreground">not</strong> trust a PASS from the
+                      offline verifier until you confirm its hashes independently. The absence of
+                      these published hashes does not mean the verifier is fine — it means this site
+                      could not vouch for it right now.
+                    </p>
+                    <p className="text-muted-foreground text-xs">Reason: {error}</p>
+                  </div>
+                </div>
+                <div className="rounded-lg border border-border bg-background p-3 text-xs text-muted-foreground space-y-2">
+                  <p>
+                    Fetch the canonical hashes directly (this may load even when the page&apos;s live
+                    fetch failed — e.g. CORS or a transient error):
+                  </p>
+                  <a
+                    href={VERIFIER_HASHES_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-foreground underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-foreground break-all block"
+                    data-testid="link-hashes-json-fallback"
+                  >
+                    {VERIFIER_HASHES_URL}
+                  </a>
+                  <p>
+                    Then recompute your downloaded files&apos; hashes (commands below) and compare by
+                    hand. If you cannot reach the URL above either, do not rely on the bundled
+                    verifier.
+                  </p>
+                </div>
               </div>
             )}
 
