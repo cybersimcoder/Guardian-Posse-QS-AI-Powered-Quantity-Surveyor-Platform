@@ -81,6 +81,42 @@ function rateLimited(ip: string): boolean {
   return b.count > RATE_MAX_PER_IP;
 }
 
+// ── Freshness / replay window ────────────────────────────────────────────────
+// The digest check (below) proves a receipt is internally consistent, but a
+// digest is replayable forever — an attacker, or a buggy client, can resubmit an
+// old receipt indefinitely. A freshness window bounds that: receipts whose
+// issuedAt is older than MAX_RECEIPT_AGE_MS, or implausibly far in the future
+// (clock skew beyond MAX_CLOCK_SKEW_MS), are rejected before we persist or relay.
+//
+// Honesty boundary: this is staleness bounding + clock sanity, NOT cryptographic
+// anti-replay. WITHIN the window a receipt can still be re-sent; the ledger's
+// receiptId primary key (onConflictDoNothing) makes that idempotent rather than
+// duplicative. A dedicated nonce ledger is future work. issuedAt is the issuer's
+// own clock, so this assumes issuer and server clocks roughly agree.
+const MAX_RECEIPT_AGE_MS = 10 * 60_000; // 10 min into the past
+const MAX_CLOCK_SKEW_MS = 2 * 60_000; // 2 min into the future
+
+function receiptFreshness(
+  issuedAt: string,
+): { ok: true } | { ok: false; code: number; error: string } {
+  const t = Date.parse(issuedAt);
+  if (Number.isNaN(t)) {
+    return { ok: false, code: 400, error: "invalid issuedAt timestamp" };
+  }
+  const skew = t - Date.now();
+  if (skew > MAX_CLOCK_SKEW_MS) {
+    return { ok: false, code: 422, error: "receipt issuedAt is in the future" };
+  }
+  if (-skew > MAX_RECEIPT_AGE_MS) {
+    return {
+      ok: false,
+      code: 422,
+      error: "stale receipt (issuedAt outside freshness window)",
+    };
+  }
+  return { ok: true };
+}
+
 router.post("/verigate/deep-check", (req, res) => {
   const parsed = UplinkMessageSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -127,6 +163,12 @@ router.post("/verigate/receipts", async (req, res) => {
   const { digest, ...body } = r;
   if (digestReceipt(body) !== digest) {
     return res.status(400).json({ error: "receipt digest mismatch" });
+  }
+
+  // Reject stale / clock-implausible receipts before they reach the relay/ledger.
+  const fresh = receiptFreshness(r.issuedAt);
+  if (!fresh.ok) {
+    return res.status(fresh.code).json({ error: fresh.error });
   }
 
   try {

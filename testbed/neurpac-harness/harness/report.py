@@ -123,7 +123,10 @@ def generate(results: dict, path: Path) -> Path:
         {"property": "records emitted", "value": tel["records"]},
         {"property": "hash-chain re-verified", "value": str(tel["chain_ok"])},
         {"property": "chain head (attests whole log)", "value": tel["head_hash"][:32] + "…"},
-        {"property": "integrity type", "value": "tamper-evidence (unkeyed); HMAC authenticity is out of scope"},
+        {"property": "integrity type", "value": tel.get("integrity", "tamper-evident (unkeyed)")},
+        {"property": "keyed authenticity",
+         "value": "ON — HMAC-SHA256 (non-FIPS)" if tel.get("keyed")
+         else "dormant — set NEURPAC_TELEMETRY_HMAC_KEY to enable"},
     ]
     story.append(pb.data_table(tel_rows, st, col_widths=[3.0 * inch, 3.7 * inch]))
 

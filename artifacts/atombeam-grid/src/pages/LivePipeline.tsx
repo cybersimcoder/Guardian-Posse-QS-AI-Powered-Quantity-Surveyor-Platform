@@ -29,7 +29,7 @@ import {
   type Verdict,
   type PayloadEnvelope,
 } from "@workspace/verigate-contract";
-import { API_BASE } from "@/lib/api";
+import { relayReceipt as relayToLedger, type RelayOutcome } from "@/lib/relay";
 
 // A wrong HMAC key for CRTA-forge simulation — same length, different bits.
 const WRONG_KEY = "aabb" + DEMO_CODEWORD_KEY.slice(4);
@@ -135,6 +135,18 @@ export default function LivePipeline() {
   const [attackMode, setAttackMode] = useState<AttackMode>("clean");
   const [chainEnabled, setChainEnabled] = useState(true);
   const [speedHz, setSpeedHz] = useState<number>(1);
+  const [relayStat, setRelayStat] = useState<{
+    ok: number;
+    failed: number;
+    last?: RelayOutcome;
+  }>({ ok: 0, failed: 0 });
+  const recordRelay = useCallback((o: RelayOutcome) => {
+    setRelayStat((s) => ({
+      ok: s.ok + (o.ok ? 1 : 0),
+      failed: s.failed + (o.ok ? 0 : 1),
+      last: o,
+    }));
+  }, []);
 
   // Refs so the interval closure always reads the latest value without re-creating
   const lastTagRef = useRef<string | undefined>(undefined);
@@ -241,12 +253,9 @@ export default function LivePipeline() {
         c.checkId === "codeword.roundtrip",
     );
 
-    // Relay receipt — fire-and-forget, never blocks the pipeline
-    fetch(`${API_BASE}verigate/receipts`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ receipt }),
-    }).catch(() => {});
+    // Relay receipt — bounded timeout + retry/backoff (lib/relay), never blocks
+    // the pipeline; the outcome feeds a small ledger-relay status indicator.
+    relayToLedger(receipt).then(recordRelay);
 
     return {
       seq,
@@ -263,7 +272,7 @@ export default function LivePipeline() {
       digestValid: verifyReceiptDigest(receipt),
       codewordPassed: codewordCheck?.passed ?? true,
     };
-  }, []);
+  }, [recordRelay]);
 
   // ── Interval runner ────────────────────────────────────────────────────────
   useEffect(() => {
@@ -374,6 +383,24 @@ export default function LivePipeline() {
               <Stat value={chainDepth} label="chain depth" color="text-primary" />
             </div>
           </div>
+          {(relayStat.ok > 0 || relayStat.failed > 0) && (
+            <div
+              className="mt-3 pt-3 border-t border-border text-[10px] uppercase tracking-widest text-muted-foreground"
+              data-testid="text-relay-status"
+            >
+              ledger relay —{" "}
+              <span className="text-primary">{relayStat.ok} ok</span>
+              {relayStat.failed > 0 && (
+                <span className="text-red-400">, {relayStat.failed} failed</span>
+              )}
+              {relayStat.last && !relayStat.last.ok && relayStat.last.error && (
+                <>
+                  {" "}· last: {relayStat.last.error} (×{relayStat.last.attempts})
+                </>
+              )}{" "}
+              · best-effort, never blocks the pipeline
+            </div>
+          )}
         </div>
 
         {/* ── Controls ── */}

@@ -12,6 +12,7 @@
     "gen:verifier-intake": "tsx ./scripts/gen-verifier-intake.ts",
     "gen:verifier-assets": "tsx ./scripts/gen-verifier-assets.ts",
     "gen:verifier-signature": "tsx ./scripts/gen-verifier-signature.ts",
+    "gen:telemetry-fixture": "tsx ./scripts/gen-telemetry-fixture.ts",
     "build": "tsx ./build.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",

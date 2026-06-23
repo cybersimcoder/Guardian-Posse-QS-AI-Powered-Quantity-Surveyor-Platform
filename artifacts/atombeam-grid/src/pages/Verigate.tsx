@@ -19,6 +19,7 @@ import {
   type Verdict,
 } from "@workspace/verigate-contract";
 import { API_BASE } from "@/lib/api";
+import { relayReceipt as relayToLedger, type RelayOutcome } from "@/lib/relay";
 import { PatentBadge } from "@/components/PatentBadge";
 
 const SCENARIO_LABELS: Record<ScenarioKind, { title: string; blurb: string }> = {
@@ -98,6 +99,12 @@ function reasonFor(verdict: Verdict): UplinkReason {
 
 export default function Verigate() {
   const [rows, setRows] = useState<Row[]>([]);
+  const [relay, setRelay] = useState<{
+    pending: number;
+    ok: number;
+    failed: number;
+    last?: RelayOutcome;
+  }>({ pending: 0, ok: 0, failed: 0 });
   const issued = new Date().getFullYear();
   const reduce = useReducedMotion();
 
@@ -113,15 +120,20 @@ export default function Verigate() {
     };
   }
 
-  // Fire-and-forget: every produced receipt is relayed to the durable ledger on
-  // the core (kojie.works api-server), which in turn pushes it to Guardian Posse.
-  // Best-effort — a failed relay never blocks or breaks the edge demo.
+  // Relay every produced receipt to the durable ledger on the core (kojie.works
+  // api-server), which in turn pushes it to Guardian Posse. Best-effort with a
+  // bounded timeout + retry/backoff (see lib/relay): a failed relay surfaces a
+  // status line but never blocks or breaks the edge demo.
   function relayReceipt(receipt: AttestationReceipt) {
-    fetch(`${API_BASE}verigate/receipts`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ receipt }),
-    }).catch(() => {});
+    setRelay((s) => ({ ...s, pending: s.pending + 1 }));
+    relayToLedger(receipt).then((outcome) => {
+      setRelay((s) => ({
+        pending: Math.max(0, s.pending - 1),
+        ok: s.ok + (outcome.ok ? 1 : 0),
+        failed: s.failed + (outcome.ok ? 0 : 1),
+        last: outcome,
+      }));
+    });
   }
 
   function runAll() {
@@ -734,6 +746,26 @@ export default function Verigate() {
               </button>
             ))}
           </div>
+
+          {(relay.ok > 0 || relay.failed > 0 || relay.pending > 0) && (
+            <p
+              className="text-xs font-mono text-muted-foreground"
+              data-testid="text-relay-status"
+            >
+              ledger relay — {relay.ok} ok
+              {relay.failed > 0 && (
+                <span className="text-destructive">, {relay.failed} failed</span>
+              )}
+              {relay.pending > 0 && <>, {relay.pending} in flight</>}
+              {relay.last && !relay.last.ok && relay.last.error && (
+                <>
+                  {" "}· last error: {relay.last.error} (after{" "}
+                  {relay.last.attempts} attempts)
+                </>
+              )}{" "}
+              · best-effort, never blocks the demo
+            </p>
+          )}
 
           {rows.length === 0 && (
             <div className="border border-dashed border-border p-10 text-center text-muted-foreground">

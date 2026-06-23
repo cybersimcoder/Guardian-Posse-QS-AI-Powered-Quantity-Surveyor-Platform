@@ -10,7 +10,7 @@ from . import adversarial, compliance, corpus, drift, entropy, measure, report
 from .codec import SurrogateCodec, train_codebook
 from .config import RunConfig
 from .entropy import shannon_bits_per_byte
-from .telemetry import TelemetryLog, verify_chain
+from .telemetry import TelemetryLog, key_from_env, verify_chain
 
 
 def _convergence(cfg: RunConfig, train_frames: list[bytes], val_frames: list[bytes], log: TelemetryLog) -> list[dict]:
@@ -39,7 +39,8 @@ def _convergence(cfg: RunConfig, train_frames: list[bytes], val_frames: list[byt
 
 def run_pipeline(cfg: RunConfig) -> dict:
     cfg.out_dir.mkdir(parents=True, exist_ok=True)
-    log = TelemetryLog(cfg.out_dir / f"telemetry-{cfg.run_id}.jsonl", cfg.run_id)
+    hmac_key = key_from_env()
+    log = TelemetryLog(cfg.out_dir / f"telemetry-{cfg.run_id}.jsonl", cfg.run_id, hmac_key=hmac_key)
     log.event("pipeline", "config", cfg.to_dict())
 
     # Stage 1 — corpus
@@ -111,13 +112,18 @@ def run_pipeline(cfg: RunConfig) -> dict:
     # Telemetry close + integrity re-verification
     log.event("pipeline", "complete", {})
     head = log.head_hash
+    keyed = log.keyed
     log.close()
-    chain_ok, n_records, verified_head = verify_chain(log.path)
+    # Re-verify with the SAME key the log was written under (None when unkeyed),
+    # so keyed runs prove authenticity, not just tamper-evidence.
+    chain_ok, n_records, verified_head = verify_chain(log.path, hmac_key=hmac_key)
 
     telemetry_summary = {
         "path": str(log.path), "filename": log.path.name,
         "records": n_records, "chain_ok": chain_ok,
         "head_hash": verified_head or head,
+        "keyed": keyed,
+        "integrity": "keyed-authentic (HMAC-SHA256, non-FIPS)" if keyed else "tamper-evident (unkeyed)",
     }
 
     results = {
