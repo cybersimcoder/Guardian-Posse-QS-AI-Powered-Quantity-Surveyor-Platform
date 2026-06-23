@@ -12,6 +12,17 @@ const card = "#0f1316";
 const border = "rgba(255,255,255,0.08)";
 const muted = "rgba(255,255,255,0.55)";
 const text = "rgba(255,255,255,0.92)";
+const blue = "#60a5fa";
+const violet = "#a78bfa";
+
+const standardsLadder: { regime: string; posture: string; color: string; clauses: string; note: string }[] = [
+  { regime: "Nuclear D&D", posture: "Built", color: teal, clauses: "MARSSIM · NUREG-1575 · 10 CFR 20.1402 / 50.59 · ASME NQA-1", note: "Each regulated number is computed from the cited clause and unit-tested against the standard's own worked examples; the full Merkle-rooted evidence bundle is partially shipped." },
+  { regime: "Industrial automation", posture: "Built", color: teal, clauses: "IEEE 519 · IEC 61511 · LOPA · NEMA", note: "Deterministic calculators coded directly from each standard; the agent layer never generates the regulated number." },
+  { regime: "Verified legal AI", posture: "Built", color: teal, clauses: "ABA Model Rules · NIST AI RMF · EU AI Act", note: "Every run emits a per-run regulatory evidence bundle mapping the answer to each framework; citations are corpus-bound." },
+  { regime: "Embedded / RTOS edge", posture: "Precondition met on host", color: blue, clauses: "DO-178C +330 / 331 · DO-326A / 356A · IEC 61508 / 62304", note: "A portable freestanding core and a re-derivable codec correctness/determinism gate are proven on the build host. On-target build, WCET/footprint, MC/DC coverage, and independent DER assessment are explicit gaps. DO-254 (hardware) is partner-owned." },
+  { regime: "Supply-chain cyber maturity", posture: "Scoped · map published", color: gold, clauses: "CMMC 2.0 Level 2 · NIST SP 800-171", note: "The full 110-control mapping is published; internal policy drafts are not yet org-adopted and no independent C3PAO assessment has been performed." },
+  { regime: "Formal methods", posture: "Proven · properties only", color: violet, clauses: "Isabelle/HOL — VeriGate trust · LegalVerify compliance", note: "Machine-checked, sorry-free proofs of the stated properties (monotonicity, severity-gating, no-outvote). A proven property is not a fielded-performance guarantee." },
+];
 
 export default function Trust() {
   useEffect(() => {
@@ -317,6 +328,58 @@ export default function Trust() {
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* ── Standards we are reaching for ────────────────────────────── */}
+      <section style={{ padding: "8px 28px 48px", maxWidth: 1100, margin: "0 auto" }}>
+        <div style={{ marginBottom: 16, textAlign: "center" }}>
+          <div style={{ fontSize: 11, letterSpacing: "0.2em", color: teal, marginBottom: 8 }}>
+            STANDARDS WE ARE REACHING FOR
+          </div>
+          <h2 style={{
+            fontFamily: "'Cormorant Garamond', serif", fontSize: 30, fontWeight: 500,
+            margin: "0 0 8px", lineHeight: 1.2,
+          }}>
+            Guardian Posse QS is the nuclear instance. <em style={{ color: gold }}>The same evidence discipline reaches further.</em>
+          </h2>
+          <p style={{ color: muted, maxWidth: 760, margin: "0 auto", fontSize: 14, lineHeight: 1.55 }}>
+            The verification primitives — constraint shapes, provenance edges, a Merkle-rooted evidence bundle, a
+            hash-chained audit trail, and machine-checked proofs — are standard-agnostic. What changes per regime is how
+            far we have honestly earned the claim. Here is where each stands.
+          </p>
+        </div>
+        <div style={{ display: "grid", gap: 10, maxWidth: 920, margin: "0 auto" }}>
+          {standardsLadder.map((r) => (
+            <div key={r.regime} style={{
+              padding: "14px 18px", borderRadius: 12,
+              background: card, border: `1px solid ${border}`, borderLeft: `2px solid ${r.color}`,
+            }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 6 }}>
+                <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, fontWeight: 600, color: text }}>{r.regime}</span>
+                <span style={{
+                  display: "inline-flex", alignItems: "center", gap: 6,
+                  padding: "3px 10px", borderRadius: 999,
+                  background: `${r.color}1f`, border: `1px solid ${r.color}`,
+                  fontSize: 9.5, fontFamily: "ui-monospace, monospace", fontWeight: 700,
+                  letterSpacing: "1px", color: r.color, textTransform: "uppercase",
+                }}>{r.posture}</span>
+              </div>
+              <div style={{ fontSize: 10.5, color: muted, fontFamily: "ui-monospace, monospace", letterSpacing: "0.06em", marginBottom: 6 }}>{r.clauses}</div>
+              <p style={{ fontSize: 13, color: muted, lineHeight: 1.55, margin: 0 }}>{r.note}</p>
+            </div>
+          ))}
+        </div>
+        <div style={{
+          marginTop: 16, padding: "12px 16px", borderRadius: 10,
+          background: `${gold}08`, border: `1px solid ${gold}26`,
+          maxWidth: 920, marginLeft: "auto", marginRight: "auto",
+          fontSize: 12.5, color: muted, lineHeight: 1.55, textAlign: "center",
+        }}>
+          These postures may or may not require updates as operational data and independent assessment arrive.
+          "Built" runs now; "precondition met on host" means the host-side proof is in hand but on-target execution
+          and third-party certification are not; "proven" applies only to the stated mathematical properties — never to
+          fielded performance.
         </div>
       </section>
 
