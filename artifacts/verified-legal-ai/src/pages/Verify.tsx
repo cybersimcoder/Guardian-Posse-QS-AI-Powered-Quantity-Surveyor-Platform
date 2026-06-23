@@ -1,8 +1,13 @@
 import { useEffect, useState } from "react";
-import { ShieldCheck, Hash, Terminal, AlertTriangle, CheckCircle2, Copy, Loader2, KeyRound } from "lucide-react";
+import { ShieldCheck, Hash, Terminal, AlertTriangle, CheckCircle2, Copy, Loader2, KeyRound, XCircle, ShieldAlert } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { fetchVerifierHashes, VERIFIER_HASHES_URL, type VerifierHashes } from "@/lib/api";
+import {
+  verifySignatureWithCommittedKey,
+  COMMITTED_VERIFIER_PUBLIC_KEY_PEM,
+  type SignatureCheckResult,
+} from "@/lib/verifierSignature";
 
 function CopyButton({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false);
@@ -31,6 +36,20 @@ function CopyButton({ value, label }: { value: string; label: string }) {
 export default function Verify() {
   const [data, setData] = useState<VerifierHashes | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [sigCheck, setSigCheck] = useState<SignatureCheckResult | null>(null);
+  const [sigChecking, setSigChecking] = useState(false);
+
+  async function runSignatureCheck() {
+    if (!data?.signature) return;
+    setSigChecking(true);
+    setSigCheck(null);
+    try {
+      const result = await verifySignatureWithCommittedKey(data.verifiers, data.signature);
+      setSigCheck(result);
+    } finally {
+      setSigChecking(false);
+    }
+  }
 
   useEffect(() => {
     document.title = "Verifier integrity — Verified Legal AI";
@@ -195,6 +214,120 @@ export default function Verify() {
                     {data.signature.publicKeyUrl}
                   </a>
                 </p>
+              </div>
+
+              {/* One-click in-browser verification */}
+              <div className="mt-5 rounded-lg border border-border bg-background p-4">
+                <p className="text-sm text-foreground font-medium mb-1">Verify the signature here, no terminal</p>
+                <p className="text-xs text-muted-foreground leading-relaxed mb-3">
+                  This rebuilds the canonical signed message from the hashes above and checks the
+                  signature in your browser using the{" "}
+                  <strong className="text-foreground">committed public key bundled into this page</strong>{" "}
+                  — not the <code className="text-foreground">publicKeyPem</code> echoed by the live
+                  endpoint. A PASS confirms the served hash list is genuinely signed; it does{" "}
+                  <strong className="text-foreground">not</strong> replace recomputing the bundled
+                  verifier files&apos; sha256 (do that too, below).
+                </p>
+
+                <button
+                  type="button"
+                  onClick={runSignatureCheck}
+                  disabled={sigChecking}
+                  className="inline-flex items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                  data-testid="button-verify-signature"
+                >
+                  {sigChecking ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" /> Verifying…
+                    </>
+                  ) : (
+                    <>
+                      <ShieldCheck className="w-4 h-4" /> Verify signature now
+                    </>
+                  )}
+                </button>
+
+                {sigCheck && (
+                  <div className="mt-3 space-y-2" data-testid="result-signature-check">
+                    {sigCheck.status === "pass" && (
+                      <div className="flex items-start gap-2.5 rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm" data-testid="status-signature-pass">
+                        <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                        <div className="space-y-1">
+                          <p className="text-foreground font-medium">PASS — signature valid</p>
+                          <p className="text-muted-foreground text-xs leading-relaxed">
+                            The served hash list verifies against the committed ed25519 public key. This
+                            proves the list above is signed; now recompute the bundled verifier files&apos;
+                            sha256 (steps below) to confirm the verifier itself wasn&apos;t doctored.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                    {sigCheck.status === "fail" && (
+                      <div className="flex items-start gap-2.5 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm" data-testid="status-signature-fail">
+                        <XCircle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
+                        <div className="space-y-1">
+                          <p className="text-foreground font-medium">FAIL — signature does not verify</p>
+                          <p className="text-muted-foreground text-xs leading-relaxed">
+                            The signature over the served hash list did not verify against the committed
+                            public key. Do <strong className="text-foreground">not</strong> trust these
+                            hashes or any PASS from the bundled verifier. Re-fetch over a connection you
+                            trust; if it still fails, treat the served data as compromised.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                    {(sigCheck.status === "unsupported" || sigCheck.status === "error") && (
+                      <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm" data-testid="status-signature-unsupported">
+                        <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                        <div className="space-y-1">
+                          <p className="text-foreground font-medium">
+                            {sigCheck.status === "unsupported"
+                              ? "Couldn't verify in this browser"
+                              : "Couldn't complete the check"}
+                          </p>
+                          <p className="text-muted-foreground text-xs leading-relaxed">
+                            {sigCheck.status === "unsupported"
+                              ? "This browser doesn't support Ed25519 in Web Crypto. This is not a FAIL — use the offline Node command below to verify the signature instead."
+                              : "An unexpected error stopped the check. This is not a FAIL — use the offline Node command below to verify the signature instead."}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                    {!sigCheck.servedKeyMatches && (
+                      <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs" data-testid="status-key-mismatch">
+                        <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                        <p className="text-muted-foreground leading-relaxed">
+                          Heads up: the public key echoed by the live endpoint does{" "}
+                          <strong className="text-foreground">not</strong> match the committed key this
+                          page verified against. The check above used the committed key (the trustworthy
+                          one), so its result still stands — but a mismatch is itself a red flag worth
+                          investigating.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <details className="mt-3">
+                  <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground">
+                    Show the committed public key this check uses
+                  </summary>
+                  <pre className="mt-2 rounded-lg border border-border bg-background p-3 overflow-x-auto text-[11px] text-muted-foreground" data-testid="text-committed-key">
+{COMMITTED_VERIFIER_PUBLIC_KEY_PEM}
+                  </pre>
+                  <p className="text-[11px] text-muted-foreground mt-1">
+                    Bundled at build from version control — compare it against{" "}
+                    <a
+                      href={data.signature.publicKeyUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-foreground underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-foreground break-all"
+                    >
+                      {data.signature.publicKeyUrl}
+                    </a>{" "}
+                    in your own checkout.
+                  </p>
+                </details>
               </div>
 
               <div className="mt-4">
