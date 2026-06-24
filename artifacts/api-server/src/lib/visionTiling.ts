@@ -33,7 +33,7 @@ import type SharpNS from "sharp";
 let _sharp: typeof SharpNS | undefined;
 async function getSharp(): Promise<typeof SharpNS> {
   if (!_sharp) _sharp = (await import("sharp")).default;
-  return _sharp;
+  return _sharp!;
 }
 
 const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";

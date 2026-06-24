@@ -18,7 +18,7 @@ function getPdfParse(): (buf: Buffer) => Promise<{ text: string; numpages: numbe
   if (!_pdfParse) {
     _pdfParse = _require("pdf-parse");
   }
-  return _pdfParse;
+  return _pdfParse!;
 }
 import {
   Document, Paragraph, TextRun, HeadingLevel, AlignmentType, Packer,
