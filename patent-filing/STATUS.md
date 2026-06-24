@@ -1,14 +1,29 @@
 # Filing status tracker (single source of truth)
 
-All 10 applications were submitted to the USPTO on **June 22, 2026**. Status is
-**submitted — awaiting USPTO filing receipts and application number assignment**
-(typically 2–6 weeks after submission). Public sites display
-**"Patent application filed 2026-06-22"** until filing receipts are in hand.
+## Current plan: redo ALL 12 as non-provisional utility applications (DIY, pro se)
 
-Once the filing receipt arrives for each invention, set Stage to `pending`,
+Per the inventor: 10 applications (#01–#10) were **submitted/filed as provisional**
+applications on **June 22, 2026** (application numbers not yet confirmed below). The inventor
+is now **re-filing all 12 inventions as non-provisional utility applications** under
+35 U.S.C. § 111(a), filed *pro se* via USPTO Patent Center, at micro/small entity rates.
+
+**Filing packets for the non-provisionals live in `applications/NN-*.md`; the DIY guidance
+lives in `filing-kit/`.** Each non-provisional for #01–#10 may claim § 119(e) benefit of its
+provisional **only if** that provisional was actually filed and its number/date are confirmed,
+and **only if filed within 12 months** of the provisional (by ~2027-06-22). #11 and #12 have
+no provisional and stand on their own filing dates.
+
+> **Entity-status cost note (see `filing-kit/micro-entity-and-fees.md`):** provisionals do not
+> count toward the micro-entity four-application limit, but non-provisionals do — so
+> micro-entity rates hold only through roughly the **fifth** non-provisional; #6 onward drop to
+> small entity. Confirm against your actual count of prior non-provisionals before filing.
+
+Status below remains **submitted (provisional) — awaiting USPTO filing receipts**. Public
+sites display **"Patent application filed 2026-06-22"** until filing receipts are in hand.
+When a (provisional or non-provisional) filing receipt arrives, set Stage to `pending`,
 record the application number, and update `appNumber` in the relevant
-`artifacts/*/src/lib/patent.ts` — at that point the live sites will lawfully
-display **"Patent Pending"**.
+`artifacts/*/src/lib/patent.ts` — at that point the live sites will lawfully display
+**"Patent Pending"**.
 
 | # | Invention | Stage | Type | App. No. | Filing date | Attorney |
 |---|-----------|-------|------|----------|-------------|----------|
