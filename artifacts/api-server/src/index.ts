@@ -90,8 +90,15 @@ server.on("error", (err) => {
   process.exit(1);
 });
 
-server.listen(port, () => {
-  console.log(`Server listening on port ${port} (bootstrap; loading app…)`);
+// Bind explicitly to 0.0.0.0 (IPv4 unspecified). With no host, Node binds to the
+// IPv6 unspecified address (::) when IPv6 is available; that socket only appears in
+// /proc/net/tcp6. The autoscale promote gate detects the open port via the IPv4
+// /proc/net/tcp (seccomp + /proc/net/tcp), so an IPv6-only bind is invisible to it
+// and the deploy fails with "required port was never opened" (detected=0) even though
+// the process is genuinely listening. Binding 0.0.0.0 puts the listener in
+// /proc/net/tcp where the detector looks — the canonical Cloud Run / autoscale bind.
+server.listen(port, "0.0.0.0", () => {
+  console.log(`Server listening on 0.0.0.0:${port} (bootstrap; loading app…)`);
   void loadApp();
 });
 
