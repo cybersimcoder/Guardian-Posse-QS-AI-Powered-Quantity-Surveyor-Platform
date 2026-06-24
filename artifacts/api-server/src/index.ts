@@ -132,6 +132,12 @@ let loadDeadline: ReturnType<typeof setTimeout> | undefined;
 
 server.listen(port, "0.0.0.0", () => {
   console.log(`Server listening on 0.0.0.0:${port} (bootstrap; loading app…)`);
+  // Build marker — lets deploy runtime logs confirm WHICH image is live. If this
+  // line is absent from a promote window's logs, the deploy is running stale code
+  // (a pre-fix snapshot) rather than the latest build. healthPaths should be 10.
+  console.log(
+    `[boot] build=service-path-liveness-v2 healthPaths=${HEALTH_PATHS.size}`,
+  );
   loadDeadline = setTimeout(() => {
     if (bootState === "starting") {
       bootState = "failed";
