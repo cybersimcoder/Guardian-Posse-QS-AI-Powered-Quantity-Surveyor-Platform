@@ -86,12 +86,32 @@ async function buildAll() {
       !(pkg.dependencies?.[dep]?.startsWith("workspace:")),
   );
 
+  // CRITICAL — code splitting preserves the index.ts bootstrap guarantee.
+  //
+  // index.ts binds the HTTP port FIRST (eager-importing only `node:http`), then
+  // dynamically imports the heavy application graph. In a single-file ESM bundle
+  // (`outfile` + no splitting) that guarantee is silently DESTROYED: ESM `import`
+  // statements for external packages cannot be deferred, so esbuild hoists every
+  // transitive external of the dynamically-imported app (sharp, mssql, mysql2,
+  // imapflow, twilio, @google-cloud/storage, @clerk/express, …) to the TOP of
+  // index.mjs. Node then eagerly evaluates all of them — including slow native
+  // module init — BEFORE `server.listen()` runs. On a cold autoscale instance that
+  // pushes the port open past the startup probe's timeout → "required port was
+  // never opened" (detected=0), even though nothing actually crashed.
+  //
+  // With `splitting: true` + `outdir`, esbuild emits a minimal entry chunk
+  // (dist/index.mjs) whose only eager imports are what index.ts itself references
+  // at top level (node:http), and pushes the app graph + its external imports into
+  // lazy chunks that load only when the dynamic `import()` runs — i.e. AFTER the
+  // port is already open. The run command (`node dist/index.mjs`) is unchanged.
   await esbuild({
     entryPoints: [path.resolve(__dirname, "src/index.ts")],
     platform: "node",
     bundle: true,
     format: "esm",
-    outfile: path.resolve(distDir, "index.mjs"),
+    splitting: true,
+    outdir: distDir,
+    outExtension: { ".js": ".mjs" },
     banner: {
       js: [
         `import { createRequire } from 'module';`,
