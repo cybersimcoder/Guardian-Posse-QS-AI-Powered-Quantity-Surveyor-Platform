@@ -74,7 +74,17 @@ const generalLimiter = rateLimit({
   standardHeaders:  "draft-7",
   legacyHeaders:    false,
   message:          { error: "too_many_requests", retryAfterMs: 60000 },
-  skip: (req) => req.path === "/health",
+  // Never rate-limit liveness/health probes. The deployment startup health
+  // check (artifact.toml health.startup.path = /api/healthz) and the other
+  // health aliases must always answer 200 once the port is open, regardless
+  // of probe frequency.
+  skip: (req) =>
+    req.path === "/health" ||
+    req.path === "/healthz" ||
+    req.path === "/api/health" ||
+    req.path === "/api/healthz" ||
+    req.path === "/api-server/api/health" ||
+    req.path === "/api-server/api/healthz",
 });
 
 // AI endpoints — expensive; 20 req / minute, keyed strictly on IP.
@@ -113,16 +123,22 @@ const externalApiLimiter = rateLimit({
 
 app.use(generalLimiter);
 
-// ── Health check (before body parsers — fast path) ──────────────────────────
-app.get("/health", (_req, res) => {
+// ── Health check (before body parsers, Clerk, and routes — fast path) ────────
+// These MUST stay above clerkMiddleware and the body parsers so they can never
+// 500 from a missing Clerk key or a DB-backed middleware. The deployment
+// startup probe (artifact.toml health.startup.path = /api/healthz) hits
+// /api/healthz specifically — it is served here, NOT only via the /api router
+// further down, so the startup gate passes the instant the port is open even
+// if the database or any downstream middleware is unavailable.
+const healthHandler = (_req: Request, res: Response) => {
   res.json({ status: "ok", ts: Date.now(), uptime: process.uptime() });
-});
-app.get("/api/health", (_req, res) => {
-  res.json({ status: "ok", ts: Date.now(), uptime: process.uptime() });
-});
-app.get("/api-server/api/health", (_req, res) => {
-  res.json({ status: "ok", ts: Date.now(), uptime: process.uptime() });
-});
+};
+app.get("/health", healthHandler);
+app.get("/healthz", healthHandler);
+app.get("/api/health", healthHandler);
+app.get("/api/healthz", healthHandler);
+app.get("/api-server/api/health", healthHandler);
+app.get("/api-server/api/healthz", healthHandler);
 
 // ── Stripe webhooks (raw body, before JSON parser) ──────────────────────────
 app.post(

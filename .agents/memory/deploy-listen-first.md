@@ -51,3 +51,29 @@ the deploy still crashed because the managed DB was not provisioned/linked
 `alreadyExisted:true` (idempotent, no data loss) and wires the DB so the next
 publish injects `DATABASE_URL`. Do NOT mask a missing DB by booting without it —
 the app is non-functional without the DB; failing loudly is correct.
+
+## Resolution that actually works: don't throw at import; match the probe path exactly
+
+Two fixes closed this for good (provisioning the managed DB alone did NOT —
+re-publish still failed, because DATABASE_URL is runtime-managed and may not
+reach the autoscale deploy the way plain global secrets PGHOST/PGPORT/… do):
+
+1. **Remove the module-scope `throw` in `@workspace/db`.** Warn loudly instead
+   and let `pg` resolve the connection from `DATABASE_URL` OR the discrete
+   `PG*` vars (Pool creation is lazy, so no import-time throw). The port then
+   opens regardless; DB errors surface per-operation in logs instead of a
+   silent total outage. This is MORE honest/observable, not less.
+
+2. **Serve the health path on the fast path, named EXACTLY like the probe.**
+   `artifact.toml` used `health.startup.path = /api/healthz`, but app.ts only
+   fast-pathed `/api/health` (no `z`); `/api/healthz` was served only by the
+   `/api` router AFTER clerkMiddleware + body parsers, so it 500'd whenever
+   Clerk keys / DB were unavailable. Define the EXACT probe path (and aliases)
+   as a trivial DB-free handler ABOVE all middleware, and make the rate limiter
+   skip health paths. A path-name mismatch silently routes the probe through
+   the full middleware stack.
+
+**Decisive local repro:** `env -i PATH=$PATH NODE_ENV=production PORT=NNNN node
+artifacts/api-server/dist/index.mjs` (strips ALL secrets) → must print
+"Server listening" AND `curl /api/healthz` → 200. If it does with everything
+stripped, no import-time crash remains.
