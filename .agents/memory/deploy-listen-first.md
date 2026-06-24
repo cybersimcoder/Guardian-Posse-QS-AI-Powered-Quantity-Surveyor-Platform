@@ -24,3 +24,30 @@ migration/seed in try/catch (log + continue) and only then starts schedulers.
 Keep the health/liveness route DB-free (e.g. returns `{status:"ok"}`). If some
 init is genuinely required before serving real traffic, add a SEPARATE readiness
 signal — never gate it by leaving the port unopened.
+
+## Listen-first does NOT save an IMPORT-time throw
+
+If a module throws during ES-module *evaluation* (above `main()`), the port
+never opens and listen-first cannot help. The classic case here:
+`lib/db/src/index.ts` (`@workspace/db`) does `if (!process.env.DATABASE_URL)
+throw` at module scope, and api-server imports `db` at the top of `index.ts`.
+
+**Production symptom:** identical to the slow-init case — deploy logs show
+`required port was never opened` (detected=0) and the service paths 500 — but
+with ZERO application stdout, because the crash happens before any
+`console.log`. The Replit *deployment* log stream only shows orchestrator
+lines, not the app's stderr, so the throw is invisible there.
+
+**How to diagnose fast:** run the built prod bundle locally with a stripped env
+to mimic a deployment missing config:
+`env -i PATH="$PATH" NODE_ENV=production PORT=8097 node dist/index.mjs`. The real
+stack (`Error: DATABASE_URL must be set … at ModuleJob.run … onImport`) prints
+immediately and names the missing var.
+
+**Root fix for the DATABASE_URL case:** this project uses a Replit-managed
+(Helium) Postgres. `DATABASE_URL`/`PG*` are GLOBAL secrets (present in prod) but
+the deploy still crashed because the managed DB was not provisioned/linked
+(`checkDatabase()` → `provisioned:false`). `createDatabase()` returns
+`alreadyExisted:true` (idempotent, no data loss) and wires the DB so the next
+publish injects `DATABASE_URL`. Do NOT mask a missing DB by booting without it —
+the app is non-functional without the DB; failing loudly is correct.
