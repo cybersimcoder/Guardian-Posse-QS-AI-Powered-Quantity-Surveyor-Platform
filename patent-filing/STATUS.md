@@ -39,6 +39,7 @@ record the application number, and update `appNumber` in the relevant
 | 10 | Truth Sequence Cohort Fitness Scoring System — Ω = (1/N)·Σ(Φ_W·R·Ψ_B·δ_A), BEM-gated + recency-weighted reply velocity per unit behavior cost | submitted | provisional | pending assignment | 2026-06-22 | — |
 | 11 | Verifiable Compliance Bundle — Merkle commitment over six per-run compliance leaves + selective-disclosure proofs + cross-run transparency chain | preparing | provisional | — | — | — |
 | 12 | ARCOS-methodology-aligned Assurance Case — per-run GSN/SACM-aligned claim→argument→evidence graph, theorem/crypto-grounded nodes, fold bound to the #11 bundle root | preparing | provisional | — | — | — |
+| 13 | Multi-Agent Answer-Verification Consensus Gate — MAD outlier rejection (before consensus) + weighted CV/2σ band + Fleiss' κ ≥ 0.75 citation agreement + survivor-conditioned ⌈3n/4⌉ quorum coupling numeric-band AND accepted-citation membership | preparing | non-provisional | — | — | — |
 
 Stage values: `idea` → `disclosure-ready` → `attorney-review` → `submitted` →
 `pending` (USPTO receipt confirmed) → `granted` / `abandoned`.

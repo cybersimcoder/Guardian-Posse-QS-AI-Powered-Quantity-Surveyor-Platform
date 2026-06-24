@@ -473,3 +473,9 @@ id = "ErBqnVulQJ0p-8iukSPxx"
 uri = "file://docs/guardian-posse-valuation-2026.zip"
 type = "unspecified"
 title = "Guardian Posse × AtomBeam — Valuation Summary 2026"
+
+[[outputs]]
+id = "RXojcVNy72CYQ3oa5rqMv"
+uri = "file://patent-filing/applications/13-consensus-gate-drawings.pdf"
+type = "pdf"
+title = "Patent #13 — Consensus Gate Drawing Package (5 sheets)"

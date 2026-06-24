@@ -1,31 +1,25 @@
 ---
-name: Deploy runs stale code despite committed fix
-description: Autoscale promote kept failing on OLD bootstrap even though the fix was committed to git and predated the build
+name: Deploy runs stale code
+description: Promote fails forever (503 / port detected=0) while the committed fix is correct — the deploy built an older checkpoint, not HEAD.
 ---
 
-Symptom: api-server autoscale promote keeps failing; runtime promote-window logs show the
-declared service paths (`/api`, `/api/voice/stream`) returning **503 during the bootstrap
-"starting" phase**, and there is NO `App fully loaded` and NO `[boot] FATAL` line.
+# Deploy builds a stale checkpoint, not HEAD
 
-Why that is decisive: the bootstrap health handler returns **200** for any path in
-`HEALTH_PATHS` while `bootState==="starting"`, and only returns 503 for a starting path
-if that path is NOT in the set. So "503 on `/api` while starting" can ONLY be produced by
-code whose `HEALTH_PATHS` lacks `/api` — i.e. the **pre-fix** bootstrap. The current source
-(verified by local `pnpm --filter @workspace/api-server run build` + grep of `dist/index.mjs`)
-DOES contain the full 10-entry set, so the deployed image is NOT built from current source.
+**Symptom:** Publish fails repeatedly (e.g. 21 builds). Deploy logs show health/service paths (`/api`, `/api/voice/stream`, `/api/healthz`) returning 503 forever, and the api-server boot marker line (`[boot] build=<marker>`) and `Server listening` are ABSENT from the deploy runtime logs.
 
-Root-cause hypothesis (best fit): the fix commit existed in git and predated the build, the
-working tree was clean, yet two consecutive publishes (4 min and 18 min after the commit)
-both ran the old image. That points to the deploy sourcing a **checkpoint that predates the
-commit** — most likely because the prior task's `mark_task_complete` FAILED ("cannot report
-done from state MERGED"), so the fix was git-committed but never finalized as a deployment
-checkpoint. Autoscale then kept building the last good checkpoint.
+**Root cause chain (the non-obvious part):**
+1. The main environment's git index gets corrupted (`fatal: unknown index entry format 0x…`).
+2. A corrupt index blocks the platform from writing new checkpoints.
+3. Publish builds the last *successful* checkpoint — which predates the startup fix.
+4. The stale (old) code fails the autoscale health gate → endless failed builds.
+5. Rolling back does NOT help: every available checkpoint is also old; the *fixed* code never made it into a checkpoint.
 
-**How to apply:**
-- Don't keep re-publishing the same code hoping promote passes — first prove WHICH code is live.
-- Add a unique boot marker log (e.g. `[boot] build=service-path-liveness-v2 healthPaths=N`)
-  so the next promote window's runtime logs say unambiguously whether new code is running.
-  Marker ABSENT in logs ⇒ stale-checkpoint deploy (platform/checkpoint issue, not a code bug).
-- Ensure the task COMPLETES cleanly so a fresh checkpoint is finalized; a git commit alone is
-  not necessarily what autoscale builds.
-- Verify a source fix reaches the bundle locally before blaming the code: build dist and grep it.
+**How to confirm it's stale code, not a code bug:** Build the prod bundle and run it the way the deploy does, including a fully stripped env:
+`env -i PATH="$PATH" PORT=8098 NODE_ENV=production node artifacts/api-server/dist/index.mjs`
+If the port binds, the boot marker logs, the app loads, and `/api` + `/api/voice/stream` + `/api/healthz` all return 200 (DB/secret errors are non-fatal, just logged), then the CURRENT code is correct and the deploy must be running an older image. The missing boot marker in deploy logs is the tell.
+
+**Why the agent can't just fix it:** The main agent is sandboxed from touching `.git/` (even `rm .git/index` / `git read-tree` are blocked as destructive). So it cannot rebuild the corrupt index directly.
+
+**Fix:** Get a fresh, clean checkpoint of current HEAD. The reliable lever is a background Project Task: a task agent runs from a clean clone, makes a minimal real change (bump the boot marker, e.g. v2→v3, so the next deploy's logs are verifiable), and the platform's merge reconciles main's git state → fresh valid checkpoint → next publish builds the working code. Verify post-publish by grepping deploy logs for the new marker.
+
+**Bootstrap design that makes this diagnosable:** `artifacts/api-server/src/index.ts` binds the port first (only `node:http` eager), logs `[boot] build=<marker> healthPaths=N`, then dynamically imports `./app.js`. HEALTH_PATHS includes the declared autoscale service paths so they answer 200 during load; a load FAILURE flips bootState to "failed" → 503 (loud, not false-green). Keep the marker bump as the canary on every deploy investigation.

@@ -51,6 +51,15 @@ export const PATENT_11: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_12: PatentStatus = { stage: "preparing" };
 
+/**
+ * Invention #13 — Multi-Agent Answer-Verification Consensus Gate (MAD outlier
+ * rejection applied before consensus + weighted CV/2σ band + Fleiss' κ citation
+ * agreement + survivor-conditioned ⌈3n/4⌉ quorum coupling numeric-band AND
+ * accepted-citation membership).
+ * Pre-filing: the application is still being prepared, NOT yet submitted.
+ */
+export const PATENT_13: PatentStatus = { stage: "preparing" };
+
 /** Default: covers all legal-platform inventions. */
 export const PATENT_STATUS: PatentStatus = PATENT_04;
 

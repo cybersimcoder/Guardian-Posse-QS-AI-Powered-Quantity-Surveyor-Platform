@@ -136,7 +136,7 @@ server.listen(port, "0.0.0.0", () => {
   // line is absent from a promote window's logs, the deploy is running stale code
   // (a pre-fix snapshot) rather than the latest build. healthPaths should be 10.
   console.log(
-    `[boot] build=service-path-liveness-v2 healthPaths=${HEALTH_PATHS.size}`,
+    `[boot] build=service-path-liveness-v3 healthPaths=${HEALTH_PATHS.size}`,
   );
   loadDeadline = setTimeout(() => {
     if (bootState === "starting") {
