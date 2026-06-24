@@ -1,0 +1,234 @@
+Skip to content
+
+Library
+Commands
+.agents
+.config
+.git
+.github
+artifacts
+attached_assets
+darpa
+demos
+deploy
+desktop
+docs
+exports
+formal
+learning
+lib
+native
+patent-filing
+applications
+_TEMPLATE.md
+01-crta-drawings.pdf
+01-crta.md
+02-verigate-edge-drawings.pdf
+02-verigate-edge.md
+03-talent-scout-bem-drawings.pdf
+03-talent-scout-bem.md
+04-verified-legal-replay-drawings.pdf
+04-verified-legal-replay.md
+05-opm-drawings.pdf
+05-opm.md
+06-adversarial-duality-drawings.pdf
+06-adversarial-duality.md
+07-lcra-drawings.pdf
+07-lcra.md
+08-platt-calibration-drawings.pdf
+08-platt-calibration.md
+09-verified-ai-certification-drawings.pdf
+09-verified-ai-certification.md
+10-truth-sequence-drawings.pdf
+10-truth-sequence.md
+11-compliance-bundle-drawings.pdf
+11-compliance-bundle.md
+12-arcos-assurance-case-drawings.pdf
+12-arcos-assurance-case.md
+drawings
+filing-kit
+inventions
+templates
+README.md
+STATUS.md
+screenshots
+scripts
+security
+testbed
+.dockerignore
+.gitignore
+.npmrc
+customers.md
+main.py
+prior-art.md
+replit.md
+tsconfig.base.json
+tsconfig.json
+Packager files
+.pythonlibs
+.upm
+.venv
+node_modules
+package.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
+pyproject.toml
+uv.lock
+Config files
+.replit
+.replitignore
+replit.nix
+Time
+Deployment
+Source
+Log
+2026-06-24 04:52:19.96
+bd7a532f
+System
+healthcheck failed error=healthcheck /api/voice/stream returned status 503
+2026-06-24 05:26:45.61
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:26:46.50
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:26:47.88
+7633dda1
+System
+healthcheck failed error=healthcheck /api/voice/stream returned status 503
+2026-06-24 05:26:49.70
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:26:51.68
+7633dda1
+System
+healthcheck failed error=healthcheck /api/voice/stream returned status 503
+2026-06-24 05:26:52.56
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:26:54.26
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:26:54.87
+7633dda1
+System
+healthcheck failed error=healthcheck /api/voice/stream returned status 503
+2026-06-24 05:26:55.66
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:26:57.04
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:26:58.78
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:27:00.67
+7633dda1
+System
+healthcheck failed error=healthcheck /api/voice/stream returned status 503
+2026-06-24 05:27:02.22
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:27:03.17
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:27:04.79
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:27:06.25
+7633dda1
+System
+healthcheck failed error=healthcheck /api/voice/stream returned status 503
+2026-06-24 05:27:08.06
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:27:08.45
+7633dda1
+System
+healthcheck failed error=healthcheck /api/voice/stream returned status 503
+2026-06-24 05:27:09.38
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:27:09.40
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:27:09.71
+7633dda1
+System
+healthcheck failed error=healthcheck /api/voice/stream returned status 503
+2026-06-24 05:27:10.38
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:27:10.45
+7633dda1
+System
+healthcheck failed error=healthcheck /api/voice/stream returned status 503
+2026-06-24 05:27:11.86
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:27:12.35
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:27:13.97
+7633dda1
+System
+healthcheck failed error=healthcheck /api/voice/stream returned status 503
+2026-06-24 05:27:15.40
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:27:16.87
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:27:17.19
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:27:17.92
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:27:19.29
+7633dda1
+System
+healthcheck failed error=healthcheck /api/voice/stream returned status 503
+2026-06-24 05:27:19.54
+7633dda1
+System
+healthcheck failed error=healthcheck /api/voice/stream returned status 503
+2026-06-24 05:27:20.97
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:27:22.47
+7633dda1
+System
+healthcheck failed error=healthcheck /api/voice/stream returned status 503
+2026-06-24 05:27:23.75
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+2026-06-24 05:27:25.73
+7633dda1
+System
+healthcheck failed error=healthcheck /api returned status 503
+Wrap
+Colors
