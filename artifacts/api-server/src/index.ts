@@ -59,36 +59,59 @@ async function initStripe() {
   }
 }
 
+// DB-dependent migrations/seeds + background schedulers. These run AFTER the
+// HTTP port is already open (see main) so a slow or failing step can never stop
+// the server from binding the port — which is exactly what the deploy health
+// check probes. Each step is individually non-fatal: a failure is logged and the
+// server stays up rather than the whole process exiting before it ever listens
+// (the prior structure ran these before listen, so one seed error or a slow
+// cold-start DB init left the port unopened and failed the health check).
+async function runStartupTasks() {
+  const step = async (name: string, fn: () => Promise<unknown> | unknown) => {
+    try {
+      await fn();
+    } catch (err) {
+      console.error(`[startup] ${name} failed (non-fatal):`, err);
+    }
+  };
+
+  await step("initStripe", initStripe);
+  await step("createIndexes", createIndexes);
+  await step("seedCalcWorkflows", seedCalcWorkflows);
+  await step("seedCalcPhaseTags", seedCalcPhaseTags);
+  await step("seedRecruiterData", seedRecruiterData);
+  await step("seedSmithEastRateCard", seedSmithEastRateCard);
+
+  // Start the Guardian Posse relay after server is up
+  startRelay().catch(err => console.error("[Relay] Start failed (non-fatal):", err));
+  startRecruitingScheduler();
+  heartbeat("recruiting-scheduler", { startedAt: new Date().toISOString() });
+  // Recruiter Gmail inbox poller — turns replies into pipeline 'replied'
+  // transitions. No-op when GMAIL_EMAIL / GMAIL_APP_PASSWORD aren't set.
+  startRecruiterMailScheduler();
+  startFollowupSequencer();
+  // Auto-refresh stability badges: periodically re-replay stale live runs so
+  // drift surfaces without an admin clicking "Replay stale runs."
+  startLegalVerifyStabilityScheduler();
+}
+
 async function main() {
   const rawPort = process.env["PORT"];
   if (!rawPort) throw new Error("PORT environment variable is required but was not provided.");
   const port = Number(rawPort);
   if (Number.isNaN(port) || port <= 0) throw new Error(`Invalid PORT value: "${rawPort}"`);
 
-  await initStripe();
-  await createIndexes();
-  await seedCalcWorkflows();
-  await seedCalcPhaseTags();
-  await seedRecruiterData();
-  await seedSmithEastRateCard();
-
-  // Register the default agent roster so /api/agents/health is populated
-  // before any background worker emits its first heartbeat.
-  registerDefaultAgents();
-
   const server = app.listen(port, () => {
     console.log(`Server listening on port ${port}`);
-    // Start the Guardian Posse relay after server is up
-    startRelay().catch(err => console.error("[Relay] Start failed (non-fatal):", err));
-    startRecruitingScheduler();
-    heartbeat("recruiting-scheduler", { startedAt: new Date().toISOString() });
-    // Recruiter Gmail inbox poller — turns replies into pipeline 'replied'
-    // transitions. No-op when GMAIL_EMAIL / GMAIL_APP_PASSWORD aren't set.
-    startRecruiterMailScheduler();
-    startFollowupSequencer();
-    // Auto-refresh stability badges: periodically re-replay stale live runs so
-    // drift surfaces without an admin clicking "Replay stale runs."
-    startLegalVerifyStabilityScheduler();
+
+    // Register the default agent roster so /api/agents/health is populated
+    // before any background worker emits its first heartbeat. Synchronous and
+    // DB-free, so it is safe to run immediately on listen.
+    registerDefaultAgents();
+
+    // Heavy, DB-dependent initialization is deferred to after the port is open
+    // and runs non-fatally in the background (see runStartupTasks).
+    void runStartupTasks();
   });
 
   // Twilio Media Streams WebSocket — attaches to the same http.Server
