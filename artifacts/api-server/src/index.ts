@@ -1,20 +1,141 @@
-import { runMigrations } from 'stripe-replit-sync';
-import { getStripeSync } from './stripeClient';
-import { db } from "@workspace/db";
-import { sql } from "drizzle-orm";
-import app from "./app";
-import { startRelay } from "./lib/guardianPosseRelay.js";
-import { createIndexes } from "./lib/createIndexes.js";
-import { seedCalcWorkflows } from "./lib/seedCalcWorkflows.js";
-import { seedCalcPhaseTags } from "./lib/seedCalcPhaseTags.js";
-import { seedRecruiterData } from "./lib/seedRecruiterData.js";
-import { seedSmithEastRateCard } from "./lib/seedSmithEastRateCard.js";
-import { startRecruitingScheduler } from "./lib/recruitingScheduler.js";
-import { startRecruiterMailScheduler } from "./services/recruiterMailScheduler.js";
-import { startFollowupSequencer } from "./services/followupSequencer.js";
-import { startLegalVerifyStabilityScheduler } from "./services/legalVerifyStabilityScheduler.js";
-import { registerDefaultAgents, heartbeat } from "./lib/agentRegistry.js";
-import { attachMediaStreamServer } from "./voice/mediaStream.js";
+import http from "node:http";
+
+// ──────────────────────────────────────────────────────────────────────────────
+// BIND THE PORT FIRST, BEFORE EVALUATING THE HEAVY MODULE GRAPH.
+//
+// In ESM, every static `import` at the top of a file is fully evaluated before
+// any statement in that file runs. Previously this file statically imported
+// `./app` (which pulls in the entire route graph: object storage, AI clients,
+// email, voice/Twilio, document SDKs, the DB layer, schedulers, …). That whole
+// graph evaluated *before* `app.listen()` was ever reached. If any single module
+// in that graph crashed or hung during evaluation in production — a prod-only
+// resolution failure, a slow SDK/native init, an unexpected throw — the process
+// died (or stalled) before opening the port, with no logs. The deploy then failed
+// the startup probe with the silent, maddening "required port was never opened"
+// (seccomp + /proc/net/tcp both detecting 0 listeners).
+//
+// The fix: the ONLY eager import here is `node:http`. We bind a minimal bootstrap
+// HTTP server on PORT immediately (answering the health probe with 200), THEN
+// dynamically import the real application graph and hand request handling over to
+// Express. Because nothing heavy is imported eagerly, nothing in the boot path can
+// stop the port from opening — and any real boot error is logged loudly instead of
+// killing the process before it can speak. The deploy health check probes
+// /api/healthz (see artifact.toml health.startup.path); the bootstrap answers it.
+// ──────────────────────────────────────────────────────────────────────────────
+
+const rawPort = process.env["PORT"];
+if (!rawPort) {
+  console.error("PORT environment variable is required but was not provided.");
+  process.exit(1);
+}
+const port = Number(rawPort);
+if (Number.isNaN(port) || port <= 0) {
+  console.error(`Invalid PORT value: "${rawPort}"`);
+  process.exit(1);
+}
+
+// Health/probe paths answered by the bootstrap server during the brief window
+// between binding the port and the Express app finishing loading. These mirror
+// the fast-path health routes served by app.ts so the deploy startup probe
+// (artifact.toml health.startup.path = /api/healthz) always gets a 200.
+const HEALTH_PATHS = new Set([
+  "/healthz",
+  "/health",
+  "/api/healthz",
+  "/api/health",
+  "/api-server/api/healthz",
+  "/api-server/api/health",
+]);
+
+type ReqHandler = (req: http.IncomingMessage, res: http.ServerResponse) => void;
+
+// Boot lifecycle. While "starting", the bootstrap server answers health probes
+// with 200 (so the deploy can detect the open port during the brief load window).
+// If the application graph fails to load, we flip to "failed" so health reports
+// 503 instead of a permanent false-green — an unloadable app must fail the deploy
+// loudly (with the logged FATAL error) rather than masquerade as healthy. Once
+// the app is fully ready, request handling is handed to Express, which serves its
+// own /api/healthz fast-path, so the bootstrap handler only ever sees
+// starting/failed.
+let bootState: "starting" | "ready" | "failed" = "starting";
+
+// Mutable handler: starts as a minimal health responder, swapped to the real
+// Express app once it finishes loading. Until then non-health requests get a
+// 503 + Retry-After so callers know the service is still warming up.
+let handler: ReqHandler = (req, res) => {
+  const path = (req.url || "").split("?")[0];
+  if (HEALTH_PATHS.has(path)) {
+    if (bootState === "failed") {
+      res.statusCode = 503;
+      res.setHeader("content-type", "application/json");
+      res.setHeader("retry-after", "5");
+      res.end('{"status":"error","phase":"failed"}');
+      return;
+    }
+    res.statusCode = 200;
+    res.setHeader("content-type", "application/json");
+    res.end(`{"status":"ok","phase":"${bootState}"}`);
+    return;
+  }
+  res.statusCode = 503;
+  res.setHeader("content-type", "application/json");
+  res.setHeader("retry-after", "2");
+  res.end('{"status":"starting"}');
+};
+
+const server = http.createServer((req, res) => handler(req, res));
+
+server.on("error", (err) => {
+  console.error("[boot] HTTP server error:", err);
+  process.exit(1);
+});
+
+server.listen(port, () => {
+  console.log(`Server listening on port ${port} (bootstrap; loading app…)`);
+  void loadApp();
+});
+
+// Dynamically import the real application graph AFTER the port is open. The port
+// stays bound regardless of outcome, so any failure here is observable over HTTP
+// and logged — never a silent port-never-opened. On success, health flips to
+// "ready"; on failure, to "failed" (health 503) so a broken app fails the deploy
+// loudly instead of false-greening.
+async function loadApp() {
+  try {
+    const { default: app } = await import("./app.js");
+
+    // Twilio Media Streams WebSocket — attaches to the same http.Server via the
+    // `upgrade` event so it bypasses the Express middleware chain entirely
+    // (helmet/CORS/rate-limit never see WS upgrades). Independent of the request
+    // handler, so order relative to the swap below does not matter.
+    const { attachMediaStreamServer } = await import("./voice/mediaStream.js");
+    attachMediaStreamServer(server);
+
+    // Register the default agent roster so /api/agents/health is populated before
+    // any background worker emits its first heartbeat. Synchronous and DB-free.
+    const { registerDefaultAgents } = await import("./lib/agentRegistry.js");
+    registerDefaultAgents();
+
+    // Hand off all request handling to the real Express app — LAST, only once
+    // everything that must exist before serving is ready. If any step above threw,
+    // we never swap and bootState flips to "failed" below.
+    handler = app as unknown as ReqHandler;
+    bootState = "ready";
+    console.log("App fully loaded; serving real routes.");
+
+    // Heavy, DB-dependent initialization runs non-fatally in the background.
+    void runStartupTasks();
+  } catch (err) {
+    // Keep the port open (so the failure is observable over HTTP) but report the
+    // service as unhealthy so the deploy fails loudly with this logged error
+    // instead of false-greening a broken app.
+    bootState = "failed";
+    console.error(
+      "[boot] FATAL: failed to load application graph (port stays open, health now reports 503):",
+      err,
+    );
+  }
+}
 
 async function initStripe() {
   const databaseUrl = process.env.DATABASE_URL;
@@ -23,6 +144,11 @@ async function initStripe() {
     return;
   }
   try {
+    const { runMigrations } = await import('stripe-replit-sync');
+    const { getStripeSync } = await import('./stripeClient.js');
+    const { db } = await import('@workspace/db');
+    const { sql } = await import('drizzle-orm');
+
     console.log('Initializing Stripe schema...');
     await runMigrations({ databaseUrl });
     console.log('Stripe schema ready');
@@ -59,13 +185,11 @@ async function initStripe() {
   }
 }
 
-// DB-dependent migrations/seeds + background schedulers. These run AFTER the
-// HTTP port is already open (see main) so a slow or failing step can never stop
-// the server from binding the port — which is exactly what the deploy health
-// check probes. Each step is individually non-fatal: a failure is logged and the
-// server stays up rather than the whole process exiting before it ever listens
-// (the prior structure ran these before listen, so one seed error or a slow
-// cold-start DB init left the port unopened and failed the health check).
+// DB-dependent migrations/seeds + background schedulers. These run AFTER the HTTP
+// port is already open (see loadApp) so a slow or failing step can never stop the
+// server from binding the port — which is exactly what the deploy health check
+// probes. Each step is individually non-fatal: a failure (including a failed
+// dynamic import of the step's own module) is logged and the server stays up.
 async function runStartupTasks() {
   const step = async (name: string, fn: () => Promise<unknown> | unknown) => {
     try {
@@ -76,53 +200,53 @@ async function runStartupTasks() {
   };
 
   await step("initStripe", initStripe);
-  await step("createIndexes", createIndexes);
-  await step("seedCalcWorkflows", seedCalcWorkflows);
-  await step("seedCalcPhaseTags", seedCalcPhaseTags);
-  await step("seedRecruiterData", seedRecruiterData);
-  await step("seedSmithEastRateCard", seedSmithEastRateCard);
-
-  // Start the Guardian Posse relay after server is up
-  startRelay().catch(err => console.error("[Relay] Start failed (non-fatal):", err));
-  startRecruitingScheduler();
-  heartbeat("recruiting-scheduler", { startedAt: new Date().toISOString() });
-  // Recruiter Gmail inbox poller — turns replies into pipeline 'replied'
-  // transitions. No-op when GMAIL_EMAIL / GMAIL_APP_PASSWORD aren't set.
-  startRecruiterMailScheduler();
-  startFollowupSequencer();
-  // Auto-refresh stability badges: periodically re-replay stale live runs so
-  // drift surfaces without an admin clicking "Replay stale runs."
-  startLegalVerifyStabilityScheduler();
-}
-
-async function main() {
-  const rawPort = process.env["PORT"];
-  if (!rawPort) throw new Error("PORT environment variable is required but was not provided.");
-  const port = Number(rawPort);
-  if (Number.isNaN(port) || port <= 0) throw new Error(`Invalid PORT value: "${rawPort}"`);
-
-  const server = app.listen(port, () => {
-    console.log(`Server listening on port ${port}`);
-
-    // Register the default agent roster so /api/agents/health is populated
-    // before any background worker emits its first heartbeat. Synchronous and
-    // DB-free, so it is safe to run immediately on listen.
-    registerDefaultAgents();
-
-    // Heavy, DB-dependent initialization is deferred to after the port is open
-    // and runs non-fatally in the background (see runStartupTasks).
-    void runStartupTasks();
+  await step("createIndexes", async () => {
+    const { createIndexes } = await import("./lib/createIndexes.js");
+    await createIndexes();
+  });
+  await step("seedCalcWorkflows", async () => {
+    const { seedCalcWorkflows } = await import("./lib/seedCalcWorkflows.js");
+    await seedCalcWorkflows();
+  });
+  await step("seedCalcPhaseTags", async () => {
+    const { seedCalcPhaseTags } = await import("./lib/seedCalcPhaseTags.js");
+    await seedCalcPhaseTags();
+  });
+  await step("seedRecruiterData", async () => {
+    const { seedRecruiterData } = await import("./lib/seedRecruiterData.js");
+    await seedRecruiterData();
+  });
+  await step("seedSmithEastRateCard", async () => {
+    const { seedSmithEastRateCard } = await import("./lib/seedSmithEastRateCard.js");
+    await seedSmithEastRateCard();
   });
 
-  // Twilio Media Streams WebSocket — attaches to the same http.Server
-  // via the `upgrade` event so it bypasses the Express middleware chain
-  // entirely (helmet/CORS/rate-limit never see WS upgrades). The actual
-  // STT/LLM/TTS pipeline arrives in Phase B2; B1 is handshake + frame
-  // dispatch + liveness.
-  attachMediaStreamServer(server);
+  // Background schedulers — started after seeds. Each is import-guarded so a
+  // single missing/throwing module never takes down the others or the server.
+  await step("startRelay", async () => {
+    const { startRelay } = await import("./lib/guardianPosseRelay.js");
+    startRelay().catch((err) => console.error("[Relay] Start failed (non-fatal):", err));
+  });
+  await step("recruitingScheduler", async () => {
+    const { startRecruitingScheduler } = await import("./lib/recruitingScheduler.js");
+    const { heartbeat } = await import("./lib/agentRegistry.js");
+    startRecruitingScheduler();
+    heartbeat("recruiting-scheduler", { startedAt: new Date().toISOString() });
+  });
+  // Recruiter Gmail inbox poller — turns replies into pipeline 'replied'
+  // transitions. No-op when GMAIL_EMAIL / GMAIL_APP_PASSWORD aren't set.
+  await step("recruiterMailScheduler", async () => {
+    const { startRecruiterMailScheduler } = await import("./services/recruiterMailScheduler.js");
+    startRecruiterMailScheduler();
+  });
+  await step("followupSequencer", async () => {
+    const { startFollowupSequencer } = await import("./services/followupSequencer.js");
+    startFollowupSequencer();
+  });
+  // Auto-refresh stability badges: periodically re-replay stale live runs so
+  // drift surfaces without an admin clicking "Replay stale runs."
+  await step("legalVerifyStabilityScheduler", async () => {
+    const { startLegalVerifyStabilityScheduler } = await import("./services/legalVerifyStabilityScheduler.js");
+    startLegalVerifyStabilityScheduler();
+  });
 }
-
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
