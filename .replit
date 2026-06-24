@@ -11,7 +11,7 @@ router = "application"
 deploymentTarget = "autoscale"
 
 [deployment.postBuild]
-args = ["pnpm", "store", "prune"]
+args = ["bash", "-lc", "pnpm prune --prod || true; rm -rf attached_assets; pnpm store prune"]
 env = { "CI" = "true" }
 
 [workflows]
