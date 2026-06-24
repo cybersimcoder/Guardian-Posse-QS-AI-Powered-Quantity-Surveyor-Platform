@@ -4,7 +4,22 @@ import { createRequire } from "module";
 import mammoth from "mammoth";
 import ExcelJS from "exceljs";
 const _require = createRequire(import.meta.url);
-const pdfParse: (buf: Buffer) => Promise<{ text: string; numpages: number }> = _require("pdf-parse");
+// pdf-parse must be loaded LAZILY, not at module top level. pdf-parse v2 imports
+// `@napi-rs/canvas` (a native addon) and assigns global DOMMatrix/Path2D/ImageData
+// at its own import time. Because this router is part of the app graph that
+// index.ts dynamically imports right after binding the port, an eager top-level
+// `_require("pdf-parse")` runs that heavy/native load inside the deploy's
+// bootstrap-critical path — and if it throws or stalls under the bundled prod
+// runtime the whole app graph fails to load and the deploy 503s forever. Loading
+// it on first use moves that cost out of boot and confines any failure to the
+// PDF-parse endpoint (already wrapped in try/catch below).
+let _pdfParse: ((buf: Buffer) => Promise<{ text: string; numpages: number }>) | undefined;
+function getPdfParse(): (buf: Buffer) => Promise<{ text: string; numpages: number }> {
+  if (!_pdfParse) {
+    _pdfParse = _require("pdf-parse");
+  }
+  return _pdfParse;
+}
 import {
   Document, Paragraph, TextRun, HeadingLevel, AlignmentType, Packer,
 } from "docx";
@@ -269,7 +284,7 @@ router.post("/documents/parse-universal", async (req, res) => {
       fileType = "image";
     } else if (["pdf"].includes(ext) || lowerMime.includes("pdf")) {
       try {
-        const pdfData = await pdfParse(buffer);
+        const pdfData = await getPdfParse()(buffer);
         const text = pdfData.text?.trim() ?? "";
         parsed = {
           text: text.length > 50

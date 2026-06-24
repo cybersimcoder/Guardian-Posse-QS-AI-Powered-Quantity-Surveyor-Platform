@@ -23,7 +23,18 @@
  *   - Radiation warning sign:   typically 254mm × 254mm (10"×10")
  */
 
-import sharp from "sharp";
+// sharp is a native addon. It must NOT be imported at module top level: this
+// module is reachable from the app route graph (routes/photos.ts), which
+// index.ts dynamically imports right after binding the deploy port. A top-level
+// native import here would run sharp's addon load inside the bootstrap-critical
+// path, and any failure there makes the whole app graph fail to load → the
+// deploy 503s forever. Load it lazily on first use instead.
+import type SharpNS from "sharp";
+let _sharp: typeof SharpNS | undefined;
+async function getSharp(): Promise<typeof SharpNS> {
+  if (!_sharp) _sharp = (await import("sharp")).default;
+  return _sharp;
+}
 
 const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
 const OPENAI_KEY  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? "";
@@ -257,6 +268,7 @@ export async function analyzeTiled(
   }
 
   // ── Get image dimensions ─────────────────────────────────────────────────────
+  const sharp = await getSharp();
   let imgMeta: { width: number; height: number };
   try {
     const meta = await sharp(imgBuffer).metadata();
