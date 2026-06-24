@@ -11,7 +11,11 @@ router = "application"
 deploymentTarget = "autoscale"
 
 [deployment.postBuild]
-args = ["bash", "-lc", "pnpm prune --prod || true; rm -rf attached_assets; pnpm store prune"]
+args = [
+  "bash",
+  "-lc",
+  "pnpm install --prod --frozen-lockfile || true; rm -rf attached_assets; pnpm store prune || true",
+]
 env = { "CI" = "true" }
 
 [workflows]
@@ -153,7 +157,21 @@ timeoutMs = 120000
 
 [nix]
 channel = "stable-25_05"
-packages = ["cairo", "ffmpeg-full", "freetype", "ghostscript", "glibcLocales", "gobject-introspection", "gtk3", "libxcrypt", "pkg-config", "qhull", "tcl", "tk", "xsimd"]
+packages = [
+  "cairo",
+  "ffmpeg-full",
+  "freetype",
+  "ghostscript",
+  "glibcLocales",
+  "gobject-introspection",
+  "gtk3",
+  "libxcrypt",
+  "pkg-config",
+  "qhull",
+  "tcl",
+  "tk",
+  "xsimd",
+]
 
 [userenv]
 
