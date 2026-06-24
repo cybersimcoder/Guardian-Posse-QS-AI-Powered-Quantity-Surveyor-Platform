@@ -473,7 +473,7 @@ Total drawing sheets: 5. Suggested figure for publication: **FIG. 1**.
 
 ## PART C — APPLICATION DATA SHEET (PTO/AIA/14) DATA
 - **Title:** TWO-TIER EDGE ATTESTATION SYSTEM WITH WEIGHTED-RELIABILITY TRUST SCORE AND CONTENT-ADDRESSABLE FORMAL-PROPERTY RECEIPT
-- **Inventor:** James Michael Collins — residence/mailing: _TODO_
+- **Inventor:** James Michael Collins — residence: Russellville, Arkansas, USA; mailing: 3509 E 4th St, Russellville, AR 72802, USA
 - **Applicant:** inventor (or Guardian Posse, LLC if assignment executed)
 - **Attorney docket no.:** GP-NP-02
 - **Domestic benefit:** Provisional 63/XXX,XXX filed 2026-06-22 (confirm or set "none"); related
@@ -501,6 +501,87 @@ independent claim foregrounds the concrete checks, the cryptographic codeword ro
 verification, the content digest, and the receipt structure rather than the formula. Honesty
 note for the record: the formula itself is not patentable; the system that computes, gates,
 attests, and re-derives is the claimed invention.
+
+**Controlling legal authorities (quoted).** *(Quoted verbatim from `filing-kit/legal-authorities.md`;
+re-verify each quote and pin-cite against the official source before filing. These belong in PART D
+and office-action responses, not in the filed specification.)*
+
+*35 U.S.C. § 101 — Inventions patentable:* "Whoever invents or discovers any new and useful process,
+machine, manufacture, or composition of matter, or any new and useful improvement thereof, may
+obtain a patent therefor, subject to the conditions and requirements of this title." The judicial
+exception (Alice, 573 U.S. at 216): "Laws of nature, natural phenomena, and abstract ideas are not
+patentable."
+
+*35 U.S.C. § 103 — Conditions for patentability; non-obvious subject matter:* "A patent for a claimed
+invention may not be obtained, notwithstanding that the claimed invention is not identically disclosed
+as set forth in section 102, if the differences between the claimed invention and the prior art are
+such that the claimed invention as a whole would have been obvious before the effective filing date of
+the claimed invention to a person having ordinary skill in the art to which the claimed invention
+pertains. Patentability shall not be negated by the manner in which the invention was made."
+
+*35 U.S.C. § 112(a) — Written description / enablement / best mode* (relevant because the Detailed
+Description discloses the best mode and an enabling, source-grounded implementation): "The
+specification shall contain a written description of the invention, and of the manner and process of
+making and using it, in such full, clear, concise, and exact terms as to enable any person skilled in
+the art to which it pertains, or with which it is most nearly connected, to make and use the same, and
+shall set forth the best mode contemplated by the inventor or joint inventor of carrying out the
+invention." The specification meets § 112(a) by reciting the constants (ε_hard, ε_soft, ρ_floor, the
+per-family weights), the reliability/severity/margin mapping, the log-domain combiner, the receipt
+structure, and the runtime severity-gating assertion in concrete, reproducible terms, and by
+designating the best mode.
+
+*Alice step one (Enfish, 822 F.3d at 1335-36):* "the first step in the Alice inquiry … asks whether
+the focus of the claims is on the specific asserted improvement in computer capabilities … or,
+instead, on a process that qualifies as an 'abstract idea' for which computers are invoked merely as a
+tool." Here the claims are directed to a *specific asserted improvement in computer capabilities* —
+graduated, severity-dominated trust scoring in which a single critical failure bounds the score *by
+construction* (from the multiplicative log-domain form, not a post-hoc clamp), folding a keyed
+codeword round-trip check into the same fused score, emitting a content-addressable receipt that
+carries a runtime assertion the live computation stayed within a machine-proved severity-gating
+bound, and backstopping the forgeable receipt with an independent second-tier re-derivation. The
+combiner math is invoked as one element of a concrete verification machine, not as the focus.
+
+*Alice step two (Alice, 573 U.S. at 217-18, quoting Mayo):* "First, we determine whether the claims at
+issue are directed to one of those patent-ineligible concepts. … If so, we then ask, '[w]hat else is
+there in the claims before us?' … We have described step two of this analysis as a search for an
+'inventive concept'—i.e., an element or combination of elements that is 'sufficient to ensure that the
+patent in practice amounts to significantly more than a patent upon the [ineligible concept]
+itself.'" And Mayo, 566 U.S. at 72: "to transform an unpatentable law of nature into a patent-eligible
+application of such a law, one must do more than simply state the law of nature while adding the words
+'apply it.'" The *specific applied combination* here — the bespoke per-domain check suite, the
+hard/soft-floor + continuous-margin + fail-closed-collapse reliability mapping, intrinsic severity
+gating, the fused keyed codeword round-trip check, the content-addressable formal-property receipt,
+and the re-deriving core tier — is the inventive concept that amounts to "significantly more" than the
+weighted-geometric-mean formula, which is acknowledged as classical and is expressly NOT claimed.
+
+*DDR Holdings, 773 F.3d at 1257:* the claimed solution is "necessarily rooted in computer technology
+in order to overcome a problem specifically arising in the realm of computer networks." The problem
+solved — a structurally-valid-but-wrong edge decode, and a self-reporting attestation record that
+cannot be trusted on its face — arises specifically in real-time edge verification of decoded
+network payloads; the solution (intrinsic gating, keyed-check fusion, an attested runtime
+formal-compliance field, content-addressable receipts, and independent re-derivation) is rooted in
+that computer-network technology, not a generic business practice.
+
+*Graham v. John Deere Co., 383 U.S. 1, at 17-18 — the factual inquiries:* "Under § 103, the scope and
+content of the prior art are to be determined; differences between the prior art and the claims at
+issue are to be ascertained; and the level of ordinary skill in the pertinent art resolved. Against
+this background, the obviousness or nonobviousness of the subject matter is determined. Such secondary
+considerations as commercial success, long felt but unsolved needs, failure of others, etc., might be
+utilized to give light to the circumstances surrounding the origin of the subject matter sought to be
+patented." These four inquiries are worked through in the **§103 Graham analysis** below (scope and
+content of the prior art; the differences; the level of ordinary skill; and secondary considerations,
+which are "none established to date").
+
+*KSR Int'l Co. v. Teleflex Inc., 550 U.S. 398, at 416:* "The combination of familiar elements
+according to known methods is likely to be obvious when it does no more than yield predictable
+results." Applied here, the claimed combination does *not* merely yield predictable results: known
+evidence fusion leaves a specific failure mode open — a single critical check can be numerically
+masked, and nothing records whether the running computation honored its own bound. Obtaining
+critical-failure dominance intrinsically from the multiplicative log-domain form (so no override can
+diverge from the spec), folding a keyed binding-authentication check into the same fused score, and
+attesting, inside a content-addressable receipt, a runtime assertion that the live confidence
+respected the machine-proved severity-gating bound, is a non-predictable binding of elements the art
+kept separate; the **Why non-obvious (KSR-proof)** paragraph below develops this.
 
 **§103 Graham analysis.**
 1. *Scope/content of prior art:* weighted geometric mean / log-opinion-pool evidence fusion;
@@ -546,11 +627,15 @@ generic evidence fusion or generic signed-measurement attestation.
 ---
 
 ## PART E — IDS REFERENCES (file as PTO/SB/08; expand with your own ppubs.uspto.gov search)
-- RFC 2104 — HMAC: Keyed-Hashing for Message Authentication (NPL — attach copy) — relevant to
-  the keyed codeword round-trip check.
-- NIST FIPS 180-4 — Secure Hash Standard (SHA-256) (NPL — attach copy) — relevant to the input
-  hash and content digest.
-- NIST FIPS 198-1 — The Keyed-Hash Message Authentication Code (HMAC) (NPL — attach copy).
+- Krawczyk, H., Bellare, M., and Canetti, R., "HMAC: Keyed-Hashing for Message Authentication,"
+  IETF RFC 2104, February 1997 (NPL — attach copy) — relevant to the keyed codeword round-trip
+  check.
+- National Institute of Standards and Technology, "Secure Hash Standard (SHS)," FIPS PUB 180-4,
+  August 2015 (defining SHA-256) (NPL — attach copy) — relevant to the input hash and content
+  digest.
+- National Institute of Standards and Technology, "The Keyed-Hash Message Authentication Code
+  (HMAC)," FIPS PUB 198-1, July 2008 (NPL — attach copy) — relevant to the keyed codeword
+  round-trip check.
 - Literature on weighted geometric mean / log-opinion-pool and noisy-AND evidence fusion
   (search & add) — the classical combiner, expressly not claimed.
 - Literature on Dempster–Shafer and Bayesian sensor/evidence fusion (search & add).
@@ -560,8 +645,10 @@ generic evidence fusion or generic signed-measurement attestation.
 - Applicant's related application — keyed round-trip attestation of a codebook-decoded payload
   (Attorney Docket GP-NP-01) — cite as related.
 - **Applicant's own public disclosure (NPL — attach capture + date):** the AtomBeam VeriGate
-  public page and the Guardian Posse / Energration monorepo describing the VeriGate Trust Score
-  weighted geometric-mean combiner and its three provable properties, the AttestationReceipt
-  structure, and the Isabelle/HOL theorems (`vts_bounded`, `vts_cons_mono_second`,
-  `vts_severity_gate`), first publicly disclosed 2026-06-20 (see the invention's public
-  disclosure log; bar date 2027-06-20 under 35 U.S.C. § 102(b)(1)(B)).
+  public page at https://kojie.works/atombeam-grid/verigate and the Guardian Posse / Energration
+  monorepo describing the VeriGate Trust Score weighted geometric-mean combiner and its three
+  provable properties, the AttestationReceipt structure, and the Isabelle/HOL theorems
+  (`vts_bounded`, `vts_cons_mono_second`, `vts_severity_gate`), first publicly disclosed
+  2026-06-20 (see the invention's public disclosure log; bar date 2027-06-20 under 35 U.S.C.
+  § 102(b)(1)(B)). Capture a dated PDF/screenshot on filing day; the 35 U.S.C. § 102(b)(1)(A)
+  grace period applies but the disclosure must still be listed in the IDS.

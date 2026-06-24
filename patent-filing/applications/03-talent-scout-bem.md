@@ -424,7 +424,7 @@ Total drawing sheets: 5. Suggested figure for publication: **FIG. 1**.
 
 ## PART C — APPLICATION DATA SHEET (PTO/AIA/14) DATA
 - **Title:** DISCIPLINE-CALIBRATED SIX-CELL RUBRIC MATCHING OF STRUCTURED CANDIDATE RECORDS WITH DUAL-GRANULARITY FEEDBACK LEARNING, A NON-INFERABLE EXCLUDED CELL, AND AN INTEGRATED ADVERSE-IMPACT GATE
-- **Inventor:** James Michael Collins — residence/mailing: _TODO_
+- **Inventor:** James Michael Collins — residence: Russellville, Arkansas, USA; mailing: 3509 E 4th St, Russellville, AR 72802, USA
 - **Applicant:** inventor (or Guardian Posse, LLC if assignment executed)
 - **Attorney docket no.:** GP-NP-03
 - **Domestic benefit:** Provisional 63/XXX,XXX filed 2026-06-22 (confirm or set "none")
@@ -473,6 +473,88 @@ invariant, and the capped-EMA bound as the inventive concept. Do not overclaim; 
 internal assessment is that this is the application most likely to require narrowing or to be
 abandoned if prosecution proves expensive.
 
+**Controlling legal authorities (quoted).** Quoted verbatim from `filing-kit/legal-authorities.md`
+(re-verify each quote and pin-cite against the official source before filing).
+
+*35 U.S.C. § 101 — Inventions patentable:* "Whoever invents or discovers any new and useful
+process, machine, manufacture, or composition of matter, or any new and useful improvement
+thereof, may obtain a patent therefor, subject to the conditions and requirements of this title."
+The judicial exception (Alice, 573 U.S. at 216): "Laws of nature, natural phenomena, and abstract
+ideas are not patentable."
+
+*35 U.S.C. § 103 — Conditions for patentability; non-obvious subject matter:* "A patent for a
+claimed invention may not be obtained, notwithstanding that the claimed invention is not
+identically disclosed as set forth in section 102, if the differences between the claimed
+invention and the prior art are such that the claimed invention as a whole would have been obvious
+before the effective filing date of the claimed invention to a person having ordinary skill in the
+art to which the claimed invention pertains. Patentability shall not be negated by the manner in
+which the invention was made."
+
+*35 U.S.C. § 112(a) — written description / enablement / best mode* (relevant here because the
+Detailed Description must enable the deterministic pipeline and disclose the best mode, and because
+claiming any machine-learned inference the system does not perform would invite an
+enablement/written-description attack): "The specification shall contain a written description of
+the invention, and of the manner and process of making and using it, in such full, clear, concise,
+and exact terms as to enable any person skilled in the art to which it pertains, or with which it
+is most nearly connected, to make and use the same, and shall set forth the best mode contemplated
+by the inventor or joint inventor of carrying out the invention."
+
+*Honest §101 concession for this packet (highest-risk #03).* The **rubric and the scoring formula
+alone are not patentable** under § 101: a six-cell taxonomy is an organizing scheme, and a weighted
+sum, a logistic transform, and the four-fifths rule are mathematical concepts. The claimed
+invention is not the formula or metric — it is the **system that computes, asserts, and acts on**
+it: the deterministic tokenizer, the rule-based classifier with a structurally non-inferable cell,
+the capped-before-EMA dual-granularity update, and the in-pipeline adverse-impact gate.
+
+*Alice step one (Enfish, 822 F.3d at 1335-36).* The first step "asks whether the focus of the
+claims is on the specific asserted improvement in computer capabilities … or, instead, on a process
+that qualifies as an 'abstract idea' for which computers are invoked merely as a tool." Here the
+focus is a specific asserted improvement in recruiting decision-support tools: replacing an opaque
+scalar match percentage with a deterministic per-cell breakdown, enforcing non-inferability as a
+type-level data-structure invariant (a designated cell with no pattern set that the classifier can
+never emit), and bounding feedback learning with a provable per-event cap (`0.05 · 1.0 = 0.05`) so
+two granularities learn without one washing out the other — not the idea of evaluating candidates
+for which a computer is a mere tool.
+
+*Alice step two (Alice/Mayo).* The two-step framework (Alice, 573 U.S. at 217-18, quoting Mayo):
+"First, we determine whether the claims at issue are directed to one of those patent-ineligible
+concepts. … If so, we then ask, '[w]hat else is there in the claims before us?' … We have described
+step two of this analysis as a search for an 'inventive concept'—i.e., an element or combination of
+elements that is 'sufficient to ensure that the patent in practice amounts to significantly more
+than a patent upon the [ineligible concept] itself.'" Per Mayo, 566 U.S. at 72, "to transform an
+unpatentable law of nature into a patent-eligible application of such a law, one must do more than
+simply state the law of nature while adding the words 'apply it.'" The applied combination supplies
+the inventive concept and is "significantly more" than the bare rubric/formula: the specific
+combination of the structural excluded-cell invariant, the capped-before-EMA coupling of the same
+per-tag deltas to per-cell weights, the trustworthiness-gated calibration, and the integrated
+fairness gate does more than "apply" a scoring formula.
+
+*DDR Holdings, 773 F.3d at 1257.* The claimed solution is "necessarily rooted in computer
+technology in order to overcome a problem specifically arising in the realm of computer networks" —
+here, the problem that automated sourcing/matching tools emit a confident-but-opaque scalar and
+silently manufacture confidence on a dimension the profile data cannot honestly support; the
+structural non-inferable cell and the deterministic, auditable, bounded-learning pipeline are
+computer-implemented remedies to that computer-tool failure mode, not a longhand mental process.
+
+*Graham factual inquiries (Graham, 383 U.S. at 17-18)* — integrating with the four-factor Graham
+analysis below (not duplicated here): "Under § 103, the scope and content of the prior art are to be
+determined; differences between the prior art and the claims at issue are to be ascertained; and
+the level of ordinary skill in the pertinent art resolved. Against this background, the obviousness
+or nonobviousness of the subject matter is determined. Such secondary considerations as commercial
+success, long felt but unsolved needs, failure of others, etc., might be utilized to give light to
+the circumstances surrounding the origin of the subject matter sought to be patented." The four
+Graham factors are worked through in the "§103 Graham analysis" subsection immediately following,
+and on factor 4 (secondary considerations) this packet honestly states **none established to date**.
+
+*KSR (KSR, 550 U.S. at 416).* "The combination of familiar elements according to known methods is
+likely to be obvious when it does no more than yield predictable results." This is the dispositive
+risk for the engineering-weakest packet in the portfolio, and it is conceded squarely below: the
+non-obviousness case therefore rests only on the **specific, non-predictable** technical reasons in
+"Why non-obvious (KSR-proof) — stated honestly" — the deliberate *refusal to score* a designated
+cell as a type-level invariant (contrary to the ordinary impulse to extract maximal signal) and the
+cap-before-EMA control structure that yields a provable per-event bound — not on the obvious
+assembly of a known rubric, known feedback learning, known calibration, and a known fairness test.
+
 **§103 Graham analysis.**
 1. *Scope/content of prior art:* the published Behavior Engineering Model (Gilbert, 1978) —
    explicitly prior art; TF-IDF / keyword-overlap matching; learning-to-rank with relevance
@@ -517,23 +599,29 @@ rubric/scoring is not the invention.
 ---
 
 ## PART E — IDS REFERENCES (file as PTO/SB/08; expand with your own ppubs.uspto.gov search)
-- Gilbert, T. F., *Human Competence: Engineering Worthy Performance* (1978/2007), describing the
-  Behavior Engineering Model (the six-cell taxonomy) — explicitly prior art (NPL — attach copy).
-- Platt, J., "Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized
-  Likelihood Methods" (1999), describing logistic probability calibration with smoothed targets
-  (NPL — attach copy).
-- U.S. EEOC Uniform Guidelines on Employee Selection Procedures, 29 CFR 1607.4(D), four-fifths
-  (80%) rule (NPL — attach copy).
-- NYC Local Law 144 of 2021 and implementing rules (RCNY §5-300 et seq.) on bias audits of
+- Gilbert, Thomas F., *Human Competence: Engineering Worthy Performance* (McGraw-Hill 1978;
+  Tribute Edition, Pfeiffer/ISPI 2007, ISBN 978-0-7879-9615-4), describing the Behavior Engineering
+  Model (the six-cell taxonomy) — explicitly prior art (NPL — attach copy).
+- Platt, John C., "Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized
+  Likelihood Methods," in *Advances in Large Margin Classifiers* (A. Smola, P. Bartlett, B.
+  Schölkopf, D. Schuurmans, eds.), MIT Press, 1999, pp. 61–74, describing logistic probability
+  calibration with smoothed targets (NPL — attach copy).
+- U.S. Equal Employment Opportunity Commission, Uniform Guidelines on Employee Selection
+  Procedures, 29 C.F.R. § 1607.4(D) (1978), the four-fifths (80%) rule (NPL — attach copy).
+- New York City Local Law 144 of 2021 (Automated Employment Decision Tools) and implementing rules,
+  Rules of the City of New York, Title 6, §§ 5-300 to 5-304 (eff. July 5, 2023), on bias audits of
   automated employment decision tools (NPL — attach copy).
-- Agresti, A., *Categorical Data Analysis*, 3rd ed., §3.5.1 (Fisher's exact test) (NPL — attach
-  copy or cite edition).
+- Agresti, Alan, *Categorical Data Analysis*, 3rd ed., Wiley, 2013, § 3.5.1 (Fisher's exact test),
+  ISBN 978-0-470-46363-5 (NPL — attach copy).
 - Literature/patents on applicant-tracking and résumé–job keyword/TF-IDF matching and on
   learning-to-rank with relevance feedback (search ppubs.uspto.gov & add).
 - Literature/patents on automated bias-audit / adverse-impact tooling for hiring (search & add).
-- **Applicant's own public disclosure (NPL — attach capture + date):** the Kojie Talent Scout
-  site and the Guardian Posse / Energration monorepo describing the BEM-calibrated matching
-  algorithm, the six-axis score decomposition, the discipline ontology, and the dual-granularity
-  feedback approach, first publicly disclosed/deployed **2026-06-20** (see the invention's public
-  disclosure log; the §102(b)(1)(B) one-year grace period runs from 2026-06-20, so a U.S. non-
-  provisional must be filed by 2027-06-20 to preserve domestic rights).
+- **Applicant's own public disclosure (NPL — attach capture + date):** the live public Kojie Talent
+  Scout matching page at https://kojie.works/talent-scout/match (and the Kojie Talent Scout site at
+  https://kojie.works/talent-scout/) and the Guardian Posse / Energration monorepo describing the
+  BEM-calibrated matching algorithm, the six-axis score decomposition, the discipline ontology, and
+  the dual-granularity feedback approach, first publicly disclosed/deployed **2026-06-20** (see the
+  invention's public disclosure log; the §102(b)(1)(B) one-year grace period runs from 2026-06-20,
+  so a U.S. non-provisional must be filed by 2027-06-20 to preserve domestic rights). Capture a
+  dated PDF/screenshot on filing day; the 35 U.S.C. § 102(b)(1)(A) grace period applies but the
+  disclosure must still be listed in the IDS.

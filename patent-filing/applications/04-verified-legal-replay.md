@@ -428,7 +428,7 @@ Total drawing sheets: 4. Suggested figure for publication: **FIG. 1**.
 
 ## PART C — APPLICATION DATA SHEET (PTO/AIA/14) DATA
 - **Title:** REPLAY-IDENTITY VERIFICATION OF AI ANALYSIS RUNS VIA CONFIGURATION-PINNED CONTENT-ADDRESSABLE RECEIPTS AND A GROUNDING-GATED VERDICT DERIVED FROM CALIBRATED, CAPPED CONFIDENCE
-- **Inventor:** James Michael Collins — residence/mailing: _TODO_
+- **Inventor:** James Michael Collins — residence: Russellville, Arkansas, USA; mailing: 3509 E 4th St, Russellville, AR 72802, USA
 - **Applicant:** inventor (or Guardian Posse, LLC if assignment executed)
 - **Attorney docket no.:** GP-NP-04
 - **Domestic benefit:** Provisional 63/XXX,XXX filed 2026-06-22 (confirm or set "none")
@@ -453,6 +453,87 @@ foreground the concrete system and effect under Step 2A prong 2 (practical appli
 grounding-gated verdict, not the calibration formula. PART D states honestly that the logistic
 (Platt) transform *alone* is not patentable — the claimed matter is the specific applied
 combination.
+
+**Controlling legal authorities (quoted).** Quoted verbatim from `filing-kit/legal-authorities.md`
+(re-verify each quote and pin-cite against the official source before filing).
+
+*35 U.S.C. § 101 — Inventions patentable:* "Whoever invents or discovers any new and useful
+process, machine, manufacture, or composition of matter, or any new and useful improvement
+thereof, may obtain a patent therefor, subject to the conditions and requirements of this title."
+The judicial exception (Alice, 573 U.S. at 216): "Laws of nature, natural phenomena, and abstract
+ideas are not patentable."
+
+*35 U.S.C. § 103 — Conditions for patentability; non-obvious subject matter:* "A patent for a
+claimed invention may not be obtained, notwithstanding that the claimed invention is not
+identically disclosed as set forth in section 102, if the differences between the claimed
+invention and the prior art are such that the claimed invention as a whole would have been obvious
+before the effective filing date of the claimed invention to a person having ordinary skill in the
+art to which the claimed invention pertains. Patentability shall not be negated by the manner in
+which the invention was made."
+
+*35 U.S.C. § 112(a) — Written description / enablement / best mode* (relevant because the
+Detailed Description recites the best mode contemplated — the canonically-serialized eight-field
+`inputHash`, the deterministic caps, the gated Platt fit with its sample thresholds, and the
+verdict tree): "The specification shall contain a written description of the invention, and of the
+manner and process of making and using it, in such full, clear, concise, and exact terms as to
+enable any person skilled in the art to which it pertains, or with which it is most nearly
+connected, to make and use the same, and shall set forth the best mode contemplated by the
+inventor or joint inventor of carrying out the invention."
+
+*Alice step one (Enfish).* Under Enfish, LLC v. Microsoft Corp., 822 F.3d 1327, 1335-36 (Fed. Cir.
+2016), "the first step in the Alice inquiry … asks whether the focus of the claims is on the
+specific asserted improvement in computer capabilities … or, instead, on a process that qualifies
+as an 'abstract idea' for which computers are invoked merely as a tool." The claims here are
+directed to a *specific technical improvement* — pinning a generated-answer run's identity to the
+**stored effective configuration actually used** (prompt versions and sampling temperatures, to
+the deliberate exclusion of module defaults) by content hash so the identity is invariant under
+later default drift and supports deterministic replay recognition, and deriving a verdict gated by
+objective verification-stage status, good-law treatment, and citation grounding — not to the
+abstract idea of "scoring an answer" or to the calibration math.
+
+*Alice step two (Alice/Mayo).* Under Alice Corp. v. CLS Bank Int'l, 573 U.S. 208, 217-18 (2014),
+step two is "a search for an 'inventive concept'—i.e., an element or combination of elements that
+is 'sufficient to ensure that the patent in practice amounts to significantly more than a patent
+upon the [ineligible concept] itself.'" Per Mayo Collaborative Servs. v. Prometheus Labs., Inc.,
+566 U.S. 66, 72 (2012), "to transform an unpatentable law of nature into a patent-eligible
+application of such a law, one must do more than simply state the law of nature while adding the
+words 'apply it.'" The inventive concept here is not the logistic transform stated abstractly but
+the specific applied combination: an effective-configuration-bound content-addressable identity
+joined to a confidence that is deterministically capped on objective defects, calibrated only
+when a committed fit meets minimum-sample thresholds (and otherwise honestly labeled
+uncalibrated), and a verdict gated by grounding and good-law signals — significantly more than the
+calibration formula itself.
+
+*DDR "rooted in computer technology."* Under DDR Holdings, LLC v. Hotels.com, L.P., 773 F.3d 1245,
+1257 (Fed. Cir. 2014), the claimed solution is "necessarily rooted in computer technology in order
+to overcome a problem specifically arising in the realm of computer networks." The problems
+solved — a run identity that silently changes when a module's global default prompt version or
+sampling temperature later drifts, and a non-deterministic LLM whose self-reported confidence does
+not reflect ungrounded or no-longer-good-law citations — arise specifically from
+configuration-driven, stochastic LLM software systems, and the configuration-pinned
+content-addressable receipt and grounding-gated verdict are computing-rooted solutions to them.
+
+*Graham factual inquiries.* Under Graham v. John Deere Co., 383 U.S. 1, 17-18 (1966): "Under §
+103, the scope and content of the prior art are to be determined; differences between the prior
+art and the claims at issue are to be ascertained; and the level of ordinary skill in the
+pertinent art resolved. Against this background, the obviousness or nonobviousness of the subject
+matter is determined. Such secondary considerations as commercial success, long felt but unsolved
+needs, failure of others, etc., might be utilized to give light to the circumstances surrounding
+the origin of the subject matter sought to be patented." The four factual inquiries are worked
+through in the **§103 Graham analysis** below (scope/content, differences, level of ordinary
+skill, and secondary considerations — for which **none is established to date**); this subsection
+supplies the controlling text rather than repeating that analysis.
+
+*KSR "predictable results."* Under KSR Int'l Co. v. Teleflex Inc., 550 U.S. 398, 416 (2007), "the
+combination of familiar elements according to known methods is likely to be obvious when it does
+no more than yield predictable results." The combination here yields a *non-predictable* result:
+hashing the **stored effective** configuration (rather than the live/default configuration) yields
+an identifier that is invariant under subsequent default changes — the precise property that makes
+deterministic replay recognition possible — whereas the seemingly natural choice of hashing the
+current configuration silently changes the identity and defeats replay; binding that
+drift-invariant identity to a verdict gated by stage status, good-law treatment, and grounding
+closes two failure modes the separate known elements leave open, as developed in **Why
+non-obvious (KSR-proof)** below.
 
 **Disclaimer of classical primitives (consistent with the specification).** The applicant does
 not claim, and disclaims any construction of the claims that would reach, the classical
@@ -503,9 +584,11 @@ exclusion of module defaults, the resulting drift-invariance, and the replay-rec
 ---
 
 ## PART E — IDS REFERENCES (file as PTO/SB/08; expand with your own ppubs.uspto.gov search)
-- J. Platt, "Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized
-  Likelihood Methods," Advances in Large Margin Classifiers (1999) (NPL — attach copy).
-- NIST FIPS 180-4 — Secure Hash Standard (SHS), defining SHA-256 (NPL — attach copy).
+- John C. Platt, "Probabilistic Outputs for Support Vector Machines and Comparisons to
+  Regularized Likelihood Methods," in Advances in Large Margin Classifiers (A. J. Smola, P.
+  Bartlett, B. Schölkopf & D. Schuurmans, eds.), MIT Press, 1999, pp. 61–74 (NPL — attach copy).
+- National Institute of Standards and Technology, FIPS PUB 180-4, "Secure Hash Standard (SHS),"
+  U.S. Department of Commerce, August 2015 (defining SHA-256) (NPL — attach copy).
 - Literature/patents on content-addressable storage and memoization by content hash (search & add).
 - Literature/patents on retrieval-augmented generation (RAG) and citation grounding/attribution
   for language models (search & add).
@@ -514,7 +597,9 @@ exclusion of module defaults, the resulting drift-invariance, and the replay-rec
 - Literature on probability calibration of classifier scores (Platt scaling, isotonic
   regression) (search & add).
 - **Applicant's own public disclosure (NPL — attach capture + date):** the Verified Legal AI
-  site (`/verified-legal-ai`) and this Guardian Posse / Energration monorepo describing the
-  replay-identity `inputHash` construction over effective configuration, the multi-agent
-  dual-pass verification, the confidence caps and gated calibration, and the grounded-verdict
-  contract, first publicly disclosed 2026-06-20 (see the invention's public disclosure log).
+  public page at `https://kojie.works/verified-legal-ai/` and this Guardian Posse / Energration
+  monorepo describing the replay-identity `inputHash` construction over effective configuration,
+  the multi-agent dual-pass verification, the confidence caps and gated calibration, and the
+  grounded-verdict contract, first publicly disclosed 2026-06-20 (see the invention's public
+  disclosure log). Capture a dated PDF/screenshot on filing day; the 35 U.S.C. § 102(b)(1)(A)
+  grace period applies but the disclosure must still be listed in the IDS.

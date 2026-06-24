@@ -244,7 +244,7 @@ Total drawing sheets: 4. Suggested figure for publication: **FIG. 1**.
 
 ## PART C — APPLICATION DATA SHEET (PTO/AIA/14) DATA
 - **Title:** KEYED ROUND-TRIP ATTESTATION OF A CODEBOOK-DECODED PAYLOAD BINDING DECODER CODEBOOK IDENTITY TO CONSUMED CODEWORD BITS
-- **Inventor:** James Michael Collins — residence/mailing: _TODO_
+- **Inventor:** James Michael Collins — residence: Russellville, Arkansas, USA; mailing: 3509 E 4th St, Russellville, AR 72802, USA
 - **Applicant:** inventor (or Guardian Posse, LLC if assignment executed)
 - **Attorney docket no.:** GP-NP-01
 - **Domestic benefit:** Provisional 63/XXX,XXX filed 2026-06-22 (confirm or set "none")
@@ -261,6 +261,81 @@ but wrong codebook decode and preventing reliance on it). This is a practical ap
 improving data-integrity technology, not an abstract idea; the inventive concept is the
 specific binding evaluated at the decode boundary. Argue Step 2A prong 2 (practical
 application) and 2B (inventive concept) on the concrete operations and effect.
+
+**Controlling legal authorities (quoted).** The following statutory text and case holdings are
+reproduced verbatim from `filing-kit/legal-authorities.md` (re-verify each quote and pin-cite
+against the official source before filing).
+
+*35 U.S.C. § 101 — Inventions patentable:* "Whoever invents or discovers any new and useful
+process, machine, manufacture, or composition of matter, or any new and useful improvement
+thereof, may obtain a patent therefor, subject to the conditions and requirements of this
+title." The judicial exception (Alice, 573 U.S. at 216): "Laws of nature, natural phenomena,
+and abstract ideas are not patentable."
+
+*35 U.S.C. § 103 — Conditions for patentability; non-obvious subject matter:* "A patent for a
+claimed invention may not be obtained, notwithstanding that the claimed invention is not
+identically disclosed as set forth in section 102, if the differences between the claimed
+invention and the prior art are such that the claimed invention as a whole would have been
+obvious before the effective filing date of the claimed invention to a person having ordinary
+skill in the art to which the claimed invention pertains. Patentability shall not be negated by
+the manner in which the invention was made."
+
+*35 U.S.C. § 112(a) — Written description / enablement / best mode* (relevant here because the
+Detailed Description sets out an enabling implementation and the best mode — HMAC-SHA256 over a
+canonical JSON serialization of the four-field tuple, per-link keys provisioned out of band, a
+per-stream monotonic sequence number): "The specification shall contain a written description
+of the invention, and of the manner and process of making and using it, in such full, clear,
+concise, and exact terms as to enable any person skilled in the art to which it pertains, or
+with which it is most nearly connected, to make and use the same, and shall set forth the best
+mode contemplated by the inventor or joint inventor of carrying out the invention."
+
+*Alice step one (Enfish, 822 F.3d at 1335-36).* The first step "asks whether the focus of the
+claims is on the specific asserted improvement in computer capabilities … or, instead, on a
+process that qualifies as an 'abstract idea' for which computers are invoked merely as a tool."
+The claims here are directed to the *specific asserted improvement* of detecting, at the decode
+window, a structurally-valid-but-wrong codebook decode — recomputing a keyed message
+authentication code from the codebook identity the verifier actually used and the codeword bits
+it actually consumed, then accepting the decoded payload only on a tag match — not to the bare
+idea of authentication. Under Enfish that focus is non-abstract at step one.
+
+*Alice/Mayo step two (Alice, 573 U.S. at 217-18, quoting Mayo).* Even if treated as directed to
+an abstract idea, step two is "a search for an 'inventive concept'—i.e., an element or
+combination of elements that is 'sufficient to ensure that the patent in practice amounts to
+significantly more than a patent upon the [ineligible concept] itself.'" Mayo, 566 U.S. at 72:
+"to transform an unpatentable law of nature into a patent-eligible application of such a law,
+one must do more than simply state the law of nature while adding the words 'apply it.'" Here
+the inventive concept is the *specific applied combination* — binding the codebook identifier
+and version together with the specific consumed codeword bits and a block sequence number into
+one keyed tag evaluated at the decode boundary — which is "significantly more" than the bare
+keyed-MAC primitive (which is expressly disclaimed as individually known). The claimed matter
+is the applied combination, never HMAC or SHA-256 standing alone.
+
+*DDR Holdings, 773 F.3d at 1257.* The claimed solution is "necessarily rooted in computer
+technology in order to overcome a problem specifically arising in the realm of computer
+networks": the confident-but-wrong reconstruction caused by codebook substitution/drift over a
+codeword-compacted link is a fault that exists only in the decode pipeline of a networked
+codebook-compaction system, and the round-trip recomputation at the verifier is the rooted-in-
+technology remedy for it.
+
+*Graham factual inquiries (Graham, 383 U.S. at 17-18).* "Under § 103, the scope and content of
+the prior art are to be determined; differences between the prior art and the claims at issue
+are to be ascertained; and the level of ordinary skill in the pertinent art resolved. Against
+this background, the obviousness or nonobviousness of the subject matter is determined. Such
+secondary considerations as commercial success, long felt but unsolved needs, failure of
+others, etc., might be utilized to give light to the circumstances surrounding the origin of
+the subject matter sought to be patented." The four Graham factors are applied to this
+invention in the **§103 Graham analysis** immediately below (and are not repeated here).
+
+*KSR (KSR, 550 U.S. at 416).* "The combination of familiar elements according to known methods
+is likely to be obvious when it does no more than yield predictable results." The combination
+here does *more* than yield predictable results: re-deriving the keyed tag *from the verifier's
+own decode* (rather than over the data as transmitted) surfaces a substituted/drifted-codebook
+fault that payload-level signatures, AEAD-of-the-payload, and non-keyed checksums leave
+undetected — a non-predictable technical effect, not the expected output of bolting a MAC onto
+a payload. Per KSR, 550 U.S. at 421, "[a] person of ordinary skill is also a person of ordinary
+creativity, not an automaton," but ordinary creativity does not supply a reason to bind codebook
+identity to consumed codeword bits at the decode window absent recognition of this specific
+failure mode.
 
 **§103 Graham analysis.**
 1. *Scope/content of prior art:* HMAC (RFC 2104); authenticated encryption / AEAD
@@ -289,12 +364,19 @@ structurally-valid-wrong-codebook fault.
 ---
 
 ## PART E — IDS REFERENCES (file as PTO/SB/08; expand with your own ppubs.uspto.gov search)
-- RFC 2104 — HMAC: Keyed-Hashing for Message Authentication (NPL — attach copy).
-- NIST FIPS 198-1 — The Keyed-Hash Message Authentication Code (HMAC) (NPL — attach copy).
+- Krawczyk, H., Bellare, M., & Canetti, R., "HMAC: Keyed-Hashing for Message Authentication,"
+  RFC 2104, IETF, February 1997 (NPL — attach copy).
+- National Institute of Standards and Technology, "The Keyed-Hash Message Authentication Code
+  (HMAC)," FIPS PUB 198-1, July 2008 (NPL — attach copy).
+- National Institute of Standards and Technology, "Secure Hash Standard (SHS)," FIPS PUB 180-4,
+  August 2015 (NPL — attach copy).
 - Literature/patents on authenticated encryption with associated data (AEAD) (search & add).
 - Literature on dictionary/codebook compression and replay protection via sequence numbers
   (search & add).
 - **Applicant's own public disclosure (NPL — attach capture + date):** the AtomBeam VeriGate
-  public page and this monorepo describing the CRTA keyed-HMAC tag, chain binding, and
-  round-trip attestation protocol, first publicly deployed 2026-06-20 (see the invention's
-  public disclosure log).
+  public page at https://kojie.works/atombeam-grid/verigate (canonical site
+  https://kojie.works/atombeam-grid/) and this monorepo describing the CRTA keyed-HMAC tag,
+  chain binding, and round-trip attestation protocol, first publicly deployed 2026-06-20 (see
+  the invention's public disclosure log). Capture a dated PDF/screenshot on filing day; the
+  35 U.S.C. § 102(b)(1)(A) grace period applies but the disclosure must still be listed in the
+  IDS.

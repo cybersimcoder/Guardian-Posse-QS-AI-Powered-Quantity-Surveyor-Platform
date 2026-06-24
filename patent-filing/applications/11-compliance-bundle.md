@@ -496,7 +496,7 @@ Total drawing sheets: 5. Suggested figure for publication: **FIG. 1**.
 
 ## PART C — APPLICATION DATA SHEET (PTO/AIA/14) DATA
 - **Title:** VERIFIABLE COMPLIANCE BUNDLE BINDING A FIXED SIX-ARTIFACT LEAF SCHEMA OF AN AI VERIFICATION RUN UNDER A DOMAIN-SEPARATED COMMITMENT WITH SELECTIVE DISCLOSURE OF NON-PRIVILEGED LEAVES AND A PER-RUN TRANSPARENCY CHAIN
-- **Inventor:** James Michael Collins — residence/mailing: _TODO_
+- **Inventor:** James Michael Collins — residence: Russellville, Arkansas, USA; mailing: 3509 E 4th St, Russellville, AR 72802, USA
 - **Applicant:** inventor (or Guardian Posse, LLC if assignment executed)
 - **Attorney docket no.:** GP-NP-11
 - **Domestic benefit:** none (no provisional filed; Cross-Reference is "Not applicable.")
@@ -520,6 +520,81 @@ note for prosecution: the classical primitives (hash trees, hash chains, SHA-256
 proofs) are not claimed as such and are expressly disclaimed in the specification; the claimed
 matter is the specific combination, which is where the practical application / inventive concept
 resides.
+
+**Controlling legal authorities (quoted).** *(Verbatim from `filing-kit/legal-authorities.md`;
+re-verify each quote and pin-cite against the official source before filing.)*
+
+*Statutes.* 35 U.S.C. § 101: "Whoever invents or discovers any new and useful process, machine,
+manufacture, or composition of matter, or any new and useful improvement thereof, may obtain a
+patent therefor, subject to the conditions and requirements of this title." 35 U.S.C. § 103: "A
+patent for a claimed invention may not be obtained, notwithstanding that the claimed invention is
+not identically disclosed as set forth in section 102, if the differences between the claimed
+invention and the prior art are such that the claimed invention as a whole would have been
+obvious before the effective filing date of the claimed invention to a person having ordinary
+skill in the art to which the claimed invention pertains. Patentability shall not be negated by
+the manner in which the invention was made." Because enablement and best mode are foregrounded in
+this packet (an enabling Detailed Description with pseudocode for `buildLevels`,
+`inclusionProof`, `verifyInclusion`, and `chainedHead`, plus a stated best mode and
+machine-checked structural properties), 35 U.S.C. § 112(a) is also pertinent: "The specification
+shall contain a written description of the invention, and of the manner and process of making and
+using it, in such full, clear, concise, and exact terms as to enable any person skilled in the
+art to which it pertains, or with which it is most nearly connected, to make and use the same, and
+shall set forth the best mode contemplated by the inventor or joint inventor of carrying out the
+invention."
+
+*§ 101 — Alice/Mayo applied to this invention.* At Alice step one, under *Enfish, LLC v.
+Microsoft Corp.*, 822 F.3d 1327, 1335-36 (Fed. Cir. 2016), the inquiry "asks whether the focus of
+the claims is on the specific asserted improvement in computer capabilities … or, instead, on a
+process that qualifies as an 'abstract idea' for which computers are invoked merely as a tool."
+The claims here focus on a specific technical improvement — committing a fixed six-artifact
+compliance leaf schema of one verification run under a domain-separated, promote-odd hash-tree
+root, emitting inclusion proofs for exactly the two designated non-privileged leaves, and binding
+each run's root to the prior run's via a domain-separated `prevRoot`→`chainedHead` chain — so that
+a third party can verify a disclosable subset against a published root without trusting the
+producing system, privileged leaves stay opaque, and edit/delete/insert/reorder of runs becomes
+detectable. That is the specific improvement, not the abstract idea of "auditing" or "selective
+disclosure." At step two, under *Alice Corp. v. CLS Bank Int'l*, 573 U.S. 208, 217-18 (2014), the
+search is for "an element or combination of elements that is 'sufficient to ensure that the patent
+in practice amounts to significantly more than a patent upon the [ineligible concept] itself'";
+and under *Mayo Collaborative Servs. v. Prometheus Labs., Inc.*, 566 U.S. 66, 72 (2012), one "must
+do more than simply state the law of nature while adding the words 'apply it.'" The inventive
+concept is the specific applied combination — the fixed six-leaf schema, the domain-separated
+leaf/node/chain prefixes with promote-odd folding, selective disclosure of exactly
+`{confidence-cert, regulatory-map}`, and the per-run transparency chain — not the classical hash
+tree or hash chain (which the specification expressly disclaims as unclaimed primitives). Under
+*DDR Holdings, LLC v. Hotels.com, L.P.*, 773 F.3d 1245, 1257 (Fed. Cir. 2014), the claimed
+solution is "necessarily rooted in computer technology in order to overcome a problem specifically
+arising in the realm of computer networks": the failure modes addressed — cross-run recombination
+of receipt artifacts, all-or-nothing disclosure of privileged work product, and silent
+single-writer run deletion/reordering — arise only because the artifacts are machine-produced
+digests verified by independent (including in-browser, trust-no-server) recomputation. The
+existing **LOW** § 101 risk rating is retained.
+
+*§ 103 — Graham/KSR applied to this invention.* Under *Graham v. John Deere Co.*, 383 U.S. 1,
+17-18 (1966): "Under § 103, the scope and content of the prior art are to be determined;
+differences between the prior art and the claims at issue are to be ascertained; and the level of
+ordinary skill in the pertinent art resolved. Against this background, the obviousness or
+nonobviousness of the subject matter is determined. Such secondary considerations as commercial
+success, long felt but unsolved needs, failure of others, etc., might be utilized to give light to
+the circumstances surrounding the origin of the subject matter sought to be patented." The Graham
+factual record for this invention — scope/content of the art, the point-by-point differences, the
+level of ordinary skill, and the secondary-considerations posture ("none established to date,"
+with long-felt need raised solely as the unaddressed technical gap) — is set out in the
+"**§103 Graham analysis**" subsection immediately below and is not repeated here. Under *KSR Int'l
+Co. v. Teleflex Inc.*, 550 U.S. 398, 416 (2007), "[t]he combination of familiar elements according
+to known methods is likely to be obvious when it does no more than yield predictable results."
+This combination does more than yield predictable results: binding exactly these six run artifacts
+in a fixed canonical order under domain-separated, promote-odd hashing, disclosing exactly the two
+non-privileged leaves against a published root while the privileged leaves appear only as opaque
+siblings, and chaining each run's root to the prior run's, simultaneously closes the
+recombination, all-or-nothing-disclosure, and silent-run-tampering failure modes that the separate
+primitives (Merkle inclusion proofs, transparency logs, blockchain anchoring, BBS+ credential
+disclosure) leave open — a non-predictable result the references do not supply. The honesty
+constraints stated below are maintained: the construction is tamper-EVIDENT not tamper-PROOF and
+single-writer; the machine-checked properties hold only under the explicit collision-resistance
+hypothesis and prove structural binding, not the hardness of SHA-256; methodology and notation are
+aligned with, not certified under, any external framework; and the standalone offline verifier and
+its signed checksums are standard distribution-integrity practice and are NOT claimed.
 
 **§103 Graham analysis.**
 1. *Scope/content of prior art:* Merkle hash trees (Merkle, 1979) and Merkle inclusion proofs;
@@ -570,22 +645,30 @@ standard distribution-integrity practice and are NOT claimed.
 ---
 
 ## PART E — IDS REFERENCES (file as PTO/SB/08; expand with your own ppubs.uspto.gov search)
-- R. C. Merkle, "Protocols for Public Key Cryptosystems" / Merkle tree construction (1979/1980)
-  (NPL — attach copy).
-- RFC 6962 — Certificate Transparency (NPL — attach copy).
-- NIST FIPS 180-4 — Secure Hash Standard (SHA-256) (NPL — attach copy).
-- Literature/specifications on verifiable credentials and BBS+ selective disclosure (search &
-  add; attach copies of those relied upon).
-- Literature/patents on blockchain anchoring of document hashes for timestamping/integrity
-  (search & add).
-- Literature on the CVE-2012-2459 Merkle duplicate-node ambiguity motivating promote-odd
-  folding (NPL — attach copy if relied upon).
+- R. C. Merkle, "Protocols for Public Key Cryptosystems," Proceedings of the 1980 IEEE Symposium
+  on Security and Privacy, IEEE, 1980, pp. 122-134 (introducing the Merkle hash-tree
+  construction) (NPL — attach copy).
+- B. Laurie, A. Langley, and E. Kasper, RFC 6962, "Certificate Transparency," Internet
+  Engineering Task Force (IETF), June 2013 (NPL — attach copy).
+- National Institute of Standards and Technology, FIPS PUB 180-4, "Secure Hash Standard (SHS),"
+  U.S. Department of Commerce, August 2015 (defining SHA-256) (NPL — attach copy).
+- Literature/specifications on verifiable credentials and BBS+ selective disclosure — e.g., W3C,
+  "Verifiable Credentials Data Model v1.1," W3C Recommendation, March 2022 (search & add; attach
+  copies of those relied upon).
+- Literature/patents on blockchain anchoring of document hashes for timestamping/integrity —
+  e.g., S. Haber and W. S. Stornetta, "How to Time-Stamp a Digital Document," Journal of
+  Cryptology, vol. 3, no. 2, 1991, pp. 99-111 (search & add).
+- "CVE-2012-2459" (Bitcoin Merkle-tree duplicate-node block-malleability ambiguity), National
+  Vulnerability Database, 2012, motivating the promote-odd folding (NPL — attach copy if relied
+  upon).
 - **Applicant's own public disclosure (NPL — attach capture + date):** the Verified Legal AI
-  compliance-bundle demonstration (`/verified-legal-ai/demo`) and this monorepo describing the
-  six-leaf domain-separated Merkle compliance commitment, selective-disclosure inclusion proofs
-  over the two non-privileged leaves, and the per-run prevRoot→chainedHead transparency chain,
-  first publicly disclosed 2026-06-23 (see the invention's public disclosure log; bar date
-  2027-06-23 under 35 U.S.C. § 102(b)(1)(B)).
+  compliance-bundle demonstration at https://kojie.works/verified-legal-ai/demo and this monorepo
+  describing the six-leaf domain-separated Merkle compliance commitment, selective-disclosure
+  inclusion proofs over the two non-privileged leaves, and the per-run prevRoot→chainedHead
+  transparency chain, first publicly disclosed 2026-06-23 (see the invention's public disclosure
+  log; bar date 2027-06-23 under 35 U.S.C. § 102(b)(1)(B)). Capture a dated PDF/screenshot on
+  filing day; the 35 U.S.C. § 102(b)(1)(A) grace period applies but the disclosure must still be
+  listed in the IDS.
 - **Applicant's own public disclosure (NPL — attach capture + date):** the standalone offline
   verifier and its ed25519-signed published verifier hashes, disclosed 2026-06-23 — disclosed for
   completeness as a client/distribution-integrity embodiment that is expressly NOT claimed.

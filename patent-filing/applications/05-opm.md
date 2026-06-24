@@ -446,7 +446,7 @@ Total drawing sheets: 4. Suggested figure for publication: **FIG. 1**.
 
 ## PART C — APPLICATION DATA SHEET (PTO/AIA/14) DATA
 - **Title:** RUNTIME ASSERTION OF A MACHINE-PROVED SEVERITY-GATING THEOREM EMBEDDED IN A CRYPTOGRAPHICALLY ATTESTED PER-COMPUTATION RECEIPT
-- **Inventor:** James Michael Collins — residence/mailing: _TODO_
+- **Inventor:** James Michael Collins — residence: Russellville, Arkansas, USA; mailing: 3509 E 4th St, Russellville, AR 72802, USA
 - **Applicant:** inventor (or Guardian Posse, LLC if assignment executed)
 - **Attorney docket no.:** GP-NP-05
 - **Domestic benefit:** Provisional 63/XXX,XXX filed 2026-06-22 (confirm or set "none")
@@ -473,6 +473,85 @@ alone, patentable; the eligible invention is the system that asserts the machine
 each runtime computation and attests the outcome. Disclaim the classical primitives (weighted
 geometric mean / log-evidence combiner, SHA-256, interactive theorem provers, generic
 design-by-contract runtime assertions) in prosecution exactly as in the specification.
+
+**Controlling legal authorities (quoted).** The statutory text governing eligibility,
+non-obviousness, and the written-description/enablement/best-mode requirement is reproduced
+verbatim below (re-verify each quote and pin-cite against the official source before filing):
+
+- *35 U.S.C. § 101 — Inventions patentable:* "Whoever invents or discovers any new and useful
+  process, machine, manufacture, or composition of matter, or any new and useful improvement
+  thereof, may obtain a patent therefor, subject to the conditions and requirements of this
+  title." The judicial exception (Alice, 573 U.S. at 216): "Laws of nature, natural phenomena,
+  and abstract ideas are not patentable."
+- *35 U.S.C. § 103 — Conditions for patentability; non-obvious subject matter:* "A patent for a
+  claimed invention may not be obtained, notwithstanding that the claimed invention is not
+  identically disclosed as set forth in section 102, if the differences between the claimed
+  invention and the prior art are such that the claimed invention as a whole would have been
+  obvious before the effective filing date of the claimed invention to a person having ordinary
+  skill in the art to which the claimed invention pertains. Patentability shall not be negated by
+  the manner in which the invention was made."
+- *35 U.S.C. § 112(a) — Written description / enablement / best mode* (relevant because PART A
+  expressly enables the construction and discloses the best mode — the Isabelle/HOL session and
+  theorem, the `runOpm` module, the policy constants, and the worked numerical example): "The
+  specification shall contain a written description of the invention, and of the manner and
+  process of making and using it, in such full, clear, concise, and exact terms as to enable any
+  person skilled in the art to which it pertains, or with which it is most nearly connected, to
+  make and use the same, and shall set forth the best mode contemplated by the inventor or joint
+  inventor of carrying out the invention."
+
+*Alice step one (Enfish).* Under Enfish, LLC v. Microsoft Corp., 822 F.3d 1327, 1335-36 (Fed.
+Cir. 2016), "the first step in the Alice inquiry … asks whether the focus of the claims is on the
+specific asserted improvement in computer capabilities … or, instead, on a process that qualifies
+as an 'abstract idea' for which computers are invoked merely as a tool." The focus of these
+claims is a specific improvement in computing-system integrity: asserting a sorry-free
+machine-checked theorem-proved bound at each individual runtime computation of a deterministic
+evidence combiner, classifying a violation as a security event distinct from a business-logic
+verification failure, and binding the per-assertion outcome into a content-addressable receipt.
+That is a concrete technical improvement — detecting, at the computation site, a runtime
+divergence from a machine-checked specification whose diverged value is itself a structurally
+valid confidence and therefore invisible to schema/range/checksum checks — not the abstract math
+the combiner uses as an input.
+
+*Alice step two (Alice/Mayo).* Under Alice Corp. v. CLS Bank Int'l, 573 U.S. 208, 217-18 (2014),
+step two is "a search for an 'inventive concept'—i.e., an element or combination of elements that
+is 'sufficient to ensure that the patent in practice amounts to significantly more than a patent
+upon the [ineligible concept] itself.'" Per Mayo Collaborative Servs. v. Prometheus Labs., Inc.,
+566 U.S. 66, 72 (2012), "to transform an unpatentable law of nature into a patent-eligible
+application of such a law, one must do more than simply state the law of nature while adding the
+words 'apply it.'" The claims do far more than recite the severity-gating inequality: the
+inventive concept is the *specific applied combination* — per-computation runtime assertion of
+the machine-proved bound with a principled symmetric double-rounding tolerance, embedding of the
+assertion outcome in a SHA-256-digested per-computation attestation receipt alongside
+manifest-resolvable proved-property identifiers, and distinct security-event classification of a
+violation — which is "significantly more" than the underlying weighted-geometric-mean bound.
+Consistent with DDR Holdings, LLC v. Hotels.com, L.P., 773 F.3d 1245, 1257 (Fed. Cir. 2014), the
+claimed solution is "necessarily rooted in computer technology in order to overcome a problem
+specifically arising in the realm of computer networks" — the problem of a deployed real-time
+verifier silently diverging from its machine-checked specification on a live telemetry hot path,
+a problem that has no analog outside the runtime computing environment. (Honesty note, consistent
+with the LOW §101 rating above: the weighted geometric mean and the severity-gating inequality
+are mathematical facts and are NOT, standing alone, patentable; the eligible invention is the
+system that asserts the machine-proved bound at each runtime computation and attests the
+outcome.)
+
+*Graham / KSR (integrated with the Graham analysis below).* Under Graham v. John Deere Co., 383
+U.S. 1, 17-18 (1966): "Under § 103, the scope and content of the prior art are to be determined;
+differences between the prior art and the claims at issue are to be ascertained; and the level of
+ordinary skill in the pertinent art resolved. Against this background, the obviousness or
+nonobviousness of the subject matter is determined. Such secondary considerations as commercial
+success, long felt but unsolved needs, failure of others, etc., might be utilized to give light
+to the circumstances surrounding the origin of the subject matter sought to be patented." The
+four Graham factual inquiries are applied in the **§103 Graham analysis** that follows (scope and
+content of the art; differences; level of ordinary skill; secondary considerations — none
+established to date, with long-felt need raised solely as the unaddressed technical gap). Under
+KSR Int'l Co. v. Teleflex Inc., 550 U.S. 398, 416 (2007), "[t]he combination of familiar elements
+according to known methods is likely to be obvious when it does no more than yield predictable
+results." Here the combination yields a *non-predictable* result: converting a static, once-proved
+mathematical bound into a live per-computation divergence detector whose outcome is content-bound
+into the same cryptographically digested record as the verdict catches a class of fault (a
+structurally valid but proof-violating output caused by numerical instability, a poisoned margin,
+or a tampered pipeline) that none of the separate elements — hand-written contracts,
+analysis-time annotation monitors, proof-carrying executables, generic content hashing — detect.
 
 **§103 Graham analysis.**
 1. *Scope/content of prior art:* design-by-contract runtime assertion of programmer-written
@@ -519,23 +598,33 @@ classification, none of which the cited runtime-assertion or proof-carrying-code
 ---
 
 ## PART E — IDS REFERENCES (file as PTO/SB/08; expand with your own ppubs.uspto.gov search)
-- B. Meyer, "Design by Contract" / Eiffel runtime assertion of pre/postconditions (NPL — locate
-  and attach copy).
-- Frama-C E-ACSL plug-in documentation — runtime monitor generation from ACSL annotations on C
+- B. Meyer, "Applying 'Design by Contract'," IEEE Computer, vol. 25, no. 10, pp. 40-51 (Oct.
+  1992) — runtime assertion of pre/postconditions and class invariants in Eiffel (NPL — attach
+  copy).
+- J. Signoles, N. Kosmatov & K. Vorobyov, "E-ACSL: Executable ANSI/ISO C Specification Language"
+  / Frama-C E-ACSL plug-in user manual — runtime monitor generation from ACSL annotations on C
   source (NPL — attach copy).
 - SPARK / Ada formal-annotation runtime checking literature (NPL — search & add).
-- G. Necula, "Proof-Carrying Code," POPL 1997, and related certificate-carrying-code literature
-  (NPL — attach copy).
-- TLA+ specification and model-checking-derived runtime-monitor literature (NPL — search & add).
-- NIST FIPS 180-4 — Secure Hash Standard (SHA-256) (NPL — attach copy; cited only for the
-  content-digest primitive, which is not claimed).
-- T. Nipkow, L. Paulson, M. Wenzel, Isabelle/HOL documentation (NPL — attach copy; cited for the
-  theorem-prover tool, which is not claimed).
+- G. C. Necula, "Proof-Carrying Code," Proc. 24th ACM SIGPLAN-SIGACT Symp. on Principles of
+  Programming Languages (POPL '97), pp. 106-119 (1997), and related certificate-carrying-code
+  literature (NPL — attach copy).
+- L. Lamport, "Specifying Systems: The TLA+ Language and Tools for Hardware and Software
+  Engineers," Addison-Wesley (2002), and model-checking-derived runtime-monitor literature (NPL —
+  search & add).
+- NIST FIPS PUB 180-4, "Secure Hash Standard (SHS)," National Institute of Standards and
+  Technology (Aug. 2015) — defines SHA-256 (NPL — attach copy; cited only for the content-digest
+  primitive, which is not claimed).
+- T. Nipkow, L. C. Paulson & M. Wenzel, "Isabelle/HOL: A Proof Assistant for Higher-Order Logic,"
+  Lecture Notes in Computer Science vol. 2283, Springer (2002), and the current Isabelle/HOL
+  documentation (NPL — attach copy; cited for the theorem-prover tool, which is not claimed).
 - Literature on weighted geometric mean / log-evidence (weighted noisy-AND) combiners (NPL —
   search & add; cited only for the combiner, which is not claimed).
-- **Applicant's own public disclosure (NPL — attach capture + date):** the Guardian Posse /
-  Energration monorepo and public Replit deployment describing the Outvoting-Prevention Monitor
+- **Applicant's own public disclosure (NPL — attach capture + date):** the live public VeriGate
+  verification page at https://kojie.works/verigate, together with the Guardian Posse /
+  Energration monorepo and public Replit deployment, describing the Outvoting-Prevention Monitor
   — the runtime assertion of the sorry-free Isabelle/HOL theorem `vts_severity_gate`, the
   `formalAssertions`/`provedProperties` receipt fields, the SHA-256 receipt digest, and the
   `formal/compliance-manifest.json` propagation manifest — first disclosed/deployed 2026-06-20
   (see the invention's public disclosure log; one-year U.S. bar date runs from 2026-06-20).
+  Capture a dated PDF/screenshot on filing day; the 35 U.S.C. § 102(b)(1)(A) grace period applies
+  but the disclosure must still be listed in the IDS.

@@ -360,7 +360,7 @@ Total drawing sheets: 5. Suggested figure for publication: **FIG. 1**.
 
 ## PART C — APPLICATION DATA SHEET (PTO/AIA/14) DATA
 - **Title:** CORPUS-BOUND KEYED CITATION ROUND-TRIP ATTESTATION CHAIN BINDING EACH GROUNDED CITATION TO A RETRIEVAL-TIME CORPUS PASSAGE HASH AND TO A RUN QUERY HASH WITHIN AN ORDERED KEYED TAG CHAIN
-- **Inventor:** James Michael Collins — residence/mailing: _TODO_
+- **Inventor:** James Michael Collins — residence: Russellville, Arkansas, USA; mailing: 3509 E 4th St, Russellville, AR 72802, USA
 - **Applicant:** inventor (or Guardian Posse, LLC if assignment executed)
 - **Attorney docket no.:** GP-NP-07
 - **Domestic benefit:** Provisional 63/XXX,XXX filed 2026-06-22 (confirm or set "none")
@@ -386,6 +386,93 @@ hash and run query hash within an ordered keyed chain evaluated round-trip at au
 classical primitives (HMAC, SHA-256, keyed MACs, hash-chain/Merkle constructions) are
 expressly **not** claimed in the abstract; the claimed matter is the specific applied
 combination, which is where the practical application and inventive concept reside.
+
+**Controlling legal authorities (quoted).** The statutory text, quoted verbatim from the
+controlling sources (re-verify each quote and pin-cite against the official source before
+filing):
+
+- **35 U.S.C. § 101 — Inventions patentable:** "Whoever invents or discovers any new and
+  useful process, machine, manufacture, or composition of matter, or any new and useful
+  improvement thereof, may obtain a patent therefor, subject to the conditions and
+  requirements of this title."
+- **35 U.S.C. § 103 — Conditions for patentability; non-obvious subject matter:** "A patent
+  for a claimed invention may not be obtained, notwithstanding that the claimed invention is
+  not identically disclosed as set forth in section 102, if the differences between the
+  claimed invention and the prior art are such that the claimed invention as a whole would
+  have been obvious before the effective filing date of the claimed invention to a person
+  having ordinary skill in the art to which the claimed invention pertains. Patentability
+  shall not be negated by the manner in which the invention was made."
+- **35 U.S.C. § 112(a) — Written description / enablement / best mode** (relevant because the
+  Detailed Description discloses an enabling embodiment and the best mode contemplated — the
+  use of HMAC-SHA256 as the keyed function and SHA-256 as the content and query digest, a
+  canonical JSON serialization with recursively sorted keys, a per-deployment key provisioned
+  out of band, the chain variant, and a per-matter `queryHash`): "The specification shall
+  contain a written description of the invention, and of the manner and process of making and
+  using it, in such full, clear, concise, and exact terms as to enable any person skilled in
+  the art to which it pertains, or with which it is most nearly connected, to make and use the
+  same, and shall set forth the best mode contemplated by the inventor or joint inventor of
+  carrying out the invention."
+
+*Alice/Mayo step one (Enfish).* Under *Enfish, LLC v. Microsoft Corp.*, 822 F.3d 1327, 1335-36
+(Fed. Cir. 2016), the first step "asks whether the focus of the claims is on the specific
+asserted improvement in computer capabilities … or, instead, on a process that qualifies as
+an 'abstract idea' for which computers are invoked merely as a tool." Here the focus of the
+claims is a specific technical improvement to the integrity technology of machine-generated
+documents: binding each *individual* grounded citation to the content hash of the specific
+corpus passage as it existed at retrieval time, to a run query hash, and to its position in
+an ordered keyed chain, and re-deriving that binding round-trip against the live corpus at
+audit so that corpus drift, citation reordering, and citation forgery are independently
+detectable. The computer is not invoked merely as a tool to record a label; the claimed
+operations are the improvement.
+
+*Alice/Mayo step two (Alice/Mayo).* Even if a court treats the underlying notion of "checking
+whether a citation matches a source" as abstract, under *Alice Corp. v. CLS Bank Int'l*, 573
+U.S. 208, 217-18 (2014), step two is "a search for an 'inventive concept'—i.e., an element or
+combination of elements that is 'sufficient to ensure that the patent in practice amounts to
+significantly more than a patent upon the [ineligible concept] itself.'" Under *Mayo
+Collaborative Servs. v. Prometheus Labs., Inc.*, 566 U.S. 66, 72 (2012), "to transform an
+unpatentable law of nature into a patent-eligible application of such a law, one must do more
+than simply state the law of nature while adding the words 'apply it.'" The claims here do far
+more than say "apply it": the specific applied combination — the per-citation keyed tag over
+`{queryHash, docId, contentHash, citationText, position[, prevTag]}`, stored as an attestation
+record and recomputed round-trip from the live corpus at audit — *is* the inventive concept
+that amounts to significantly more than any abstract idea of source-checking.
+
+*DDR "rooted in computer technology."* Under *DDR Holdings, LLC v. Hotels.com, L.P.*, 773 F.3d
+1245, 1257 (Fed. Cir. 2014), the claimed solution is "necessarily rooted in computer
+technology in order to overcome a problem specifically arising in the realm of computer
+networks." The problem solved — a stored grounding receipt that still looks valid after the
+underlying retrieval corpus has drifted, after the citations have been reordered by a
+downstream display or intermediary, or after a receipt has been fabricated — arises only in
+networked, machine-generated, retrieval-augmented document systems, and the keyed round-trip
+re-derivation against the live corpus is a computer-rooted solution to it.
+
+*Graham / KSR (integrating with the §103 Graham analysis below).* Under *Graham v. John Deere
+Co.*, 383 U.S. 1, 17-18 (1966): "Under § 103, the scope and content of the prior art are to be
+determined; differences between the prior art and the claims at issue are to be ascertained;
+and the level of ordinary skill in the pertinent art resolved. Against this background, the
+obviousness or nonobviousness of the subject matter is determined. Such secondary
+considerations as commercial success, long felt but unsolved needs, failure of others, etc.,
+might be utilized to give light to the circumstances surrounding the origin of the subject
+matter sought to be patented." The four Graham factual inquiries are worked through in the
+"**§103 Graham analysis**" subsection immediately below (scope/content of the art;
+differences; level of ordinary skill; secondary considerations — none established to date, the
+long-felt-need point asserted only as the unaddressed technical gap, not as market success).
+Under *KSR Int'l Co. v. Teleflex Inc.*, 550 U.S. 398, 416 (2007), "[t]he combination of
+familiar elements according to known methods is likely to be obvious when it does no more than
+yield predictable results." The specific, non-predictable technical reason this combination is
+more than the sum of its parts is set out in "**Why non-obvious (KSR-proof)**" below: binding,
+*per citation*, the retrieval-time passage content hash together with a run query hash and an
+ordered chain position into one keyed tag re-derived from the live corpus at audit does not
+"merely yield predictable results" — it binds elements the art kept separate (RAG grounding
+labels, document-level notarization, hash chaining) to close failure modes (per-citation
+corpus drift, reordering, and forgery, separated from one another) that the separate elements
+leave conflated or undetected. Consistent with the honesty rules, the classical primitives
+(HMAC, SHA-256, keyed MACs generally, and Merkle/hash-chain constructions generally) are not
+themselves claimed; the binding is tamper-evident, not tamper-proof, and holds only under the
+explicit cryptographic hypothesis; the construction is single-writer; the binding is structural
+(byte-level), not semantic; and any alignment to external methodologies or notations is
+descriptive only and not a certification.
 
 **§103 Graham analysis.**
 1. *Scope/content of prior art:* retrieval-augmented generation grounding that labels
@@ -430,17 +517,21 @@ only and not a certification.
 ---
 
 ## PART E — IDS REFERENCES (file as PTO/SB/08; expand with your own ppubs.uspto.gov search)
-- RFC 2104 — HMAC: Keyed-Hashing for Message Authentication (NPL — attach copy).
-- NIST FIPS 198-1 — The Keyed-Hash Message Authentication Code (HMAC) (NPL — attach copy).
-- NIST FIPS 180-4 — Secure Hash Standard (SHA-256) (NPL — attach copy).
+- Krawczyk, H., Bellare, M., and Canetti, R., "HMAC: Keyed-Hashing for Message
+  Authentication," IETF RFC 2104, February 1997 (NPL — attach copy).
+- National Institute of Standards and Technology, "The Keyed-Hash Message Authentication Code
+  (HMAC)," FIPS PUB 198-1, July 2008 (NPL — attach copy).
+- National Institute of Standards and Technology, "Secure Hash Standard (SHS)," FIPS PUB
+  180-4, August 2015 (defining SHA-256) (NPL — attach copy).
 - Literature on retrieval-augmented generation (RAG) and citation grounding for
   language-model outputs (search & add).
 - Literature/patents on document hashing, notarization, and blockchain-based document
   attestation (search & add).
 - Literature on hash chaining / append-only logs and position/sequence binding (search & add).
 - **Applicant's own public disclosure (NPL — attach capture + date):** the Verified Legal AI
-  demo page (`/verified-legal-ai/demo`) and this monorepo describing the LCRA keyed-HMAC tag
-  construction `{queryHash, docId, contentHash, citationText, position[, prevTag]}`, the
-  chain-bound badge, and the corpus-drift / reordering / forgery detection protocol, first
-  publicly disclosed 2026-06-20 (bar date 2027-06-20; see the invention's public disclosure
-  log).
+  demo page at `https://kojie.works/verified-legal-ai/demo` and this monorepo describing the
+  LCRA keyed-HMAC tag construction `{queryHash, docId, contentHash, citationText, position[,
+  prevTag]}`, the chain-bound badge, and the corpus-drift / reordering / forgery detection
+  protocol, first publicly disclosed 2026-06-20 (bar date 2027-06-20; see the invention's
+  public disclosure log). Capture a dated PDF/screenshot on filing day; the 35 U.S.C.
+  § 102(b)(1)(A) grace period applies but the disclosure must still be listed in the IDS.

@@ -381,7 +381,7 @@ Total drawing sheets: 4. Suggested figure for publication: **FIG. 1**.
 
 ## PART C — APPLICATION DATA SHEET (PTO/AIA/14) DATA
 - **Title:** DOMAIN-AGNOSTIC PROTOCOL AND MACHINE-CHECKED PARENT-THEOREM LIBRARY FOR ISSUING A FORMALLY VERIFIED CONFIDENCE CERTIFICATE BINDING AN AI CONFIDENCE PIPELINE TO PROVED BOUNDEDNESS, MONOTONICITY, AND CONSERVATISM PROPERTIES
-- **Inventor:** James Michael Collins — residence/mailing: _TODO_
+- **Inventor:** James Michael Collins — residence: Russellville, Arkansas, USA; mailing: 3509 E 4th St, Russellville, AR 72802, USA
 - **Applicant:** inventor (or Guardian Posse, LLC if assignment executed)
 - **Attorney docket no.:** GP-NP-09
 - **Domestic benefit:** Provisional 63/XXX,XXX filed 2026-06-22 (confirm or set "none")
@@ -409,6 +409,88 @@ parent-lemma/typed-interface construction plus the certificate-issuance protocol
 more than the formula. PART D states honestly: the logistic/Platt formula *alone* is not
 patentable; the parent-library + typed-interface + import-and-discharge protocol + build-log
 certificate is the invention.
+
+**Controlling legal authorities (quoted).** Quoted verbatim from `filing-kit/legal-authorities.md`
+(re-verify each quote and pin-cite against the official source before filing).
+
+*35 U.S.C. § 101 — Inventions patentable.* "Whoever invents or discovers any new and useful
+process, machine, manufacture, or composition of matter, or any new and useful improvement
+thereof, may obtain a patent therefor, subject to the conditions and requirements of this title."
+The judicial exception (Alice, 573 U.S. at 216): "Laws of nature, natural phenomena, and abstract
+ideas are not patentable."
+
+*35 U.S.C. § 103 — Conditions for patentability; non-obvious subject matter.* "A patent for a
+claimed invention may not be obtained, notwithstanding that the claimed invention is not
+identically disclosed as set forth in section 102, if the differences between the claimed
+invention and the prior art are such that the claimed invention as a whole would have been obvious
+before the effective filing date of the claimed invention to a person having ordinary skill in the
+art to which the claimed invention pertains. Patentability shall not be negated by the manner in
+which the invention was made."
+
+*35 U.S.C. § 112(a) — Written description / enablement / best mode* (relevant here because the
+Detailed Description discloses the best mode contemplated — the Isabelle/HOL parent theory
+`Calibration_Certification.thy` with the recited definitions and theorems and no unproved
+(`sorry`) obligations, the typed interface a domain function matches, and the import-and-discharge
+protocol — in enabling detail): "The specification shall contain a written description of the
+invention, and of the manner and process of making and using it, in such full, clear, concise,
+and exact terms as to enable any person skilled in the art to which it pertains, or with which it
+is most nearly connected, to make and use the same, and shall set forth the best mode contemplated
+by the inventor or joint inventor of carrying out the invention."
+
+*Alice step one (Enfish, 822 F.3d at 1335-36).* The first step "asks whether the focus of the
+claims is on the specific asserted improvement in computer capabilities … or, instead, on a
+process that qualifies as an 'abstract idea' for which computers are invoked merely as a tool."
+Here the focus is a specific technical improvement, not the logistic/Platt mathematics: binding a
+confidence pipeline to a machine-checked parent-theorem library and typed interface, and issuing a
+proof-assistant build log that a checker — not a human reviewer — validates only when every claimed
+theorem follows from the axioms by valid inference, so that a domain AI system *inherits* a
+checker-validated certificate (probability-valid, non-inverting, never silently raised) by import
+and discharge rather than by re-proof. The math is not invoked "merely as a tool"; the claimed
+focus is the certificate-issuance and cross-domain-inheritance architecture.
+
+*Alice/Mayo step two (Alice, 573 U.S. at 217-18, quoting Mayo).* "First, we determine whether the
+claims at issue are directed to one of those patent-ineligible concepts. … If so, we then ask,
+'[w]hat else is there in the claims before us?' … We have described step two of this analysis as a
+search for an 'inventive concept'—i.e., an element or combination of elements that is 'sufficient
+to ensure that the patent in practice amounts to significantly more than a patent upon the
+[ineligible concept] itself.'" And Mayo, 566 U.S. at 72: "to transform an unpatentable law of
+nature into a patent-eligible application of such a law, one must do more than simply state the law
+of nature while adding the words 'apply it.'" The specific applied combination — (i) the fixed
+cap-then-calibrate composition, (ii) the domain-agnostic parent-theorem library machine-checking
+the three properties, (iii) the typed interface a domain function matches, and (iv) the protocol
+issuing the proof-assistant build log as a checked, cross-domain-inheritable certificate — is the
+inventive concept that is "significantly more" than the formula; it does far more than state the
+calibration math and add "apply it."
+
+*DDR Holdings, 773 F.3d at 1257.* The claimed solution is "necessarily rooted in computer
+technology in order to overcome a problem specifically arising in the realm of computer networks"
+— here, the problem that an AI confidence pipeline's output is *asserted* rather than *proved*, and
+that a proof written for one system cannot transfer: the solution exists only because a proof
+assistant can mechanically check a theory file and emit a build log accepted only when every
+theorem is validated, an artifact with no off-computer analogue. Consistent with the existing risk
+rating, the formula *alone* is not patentable under § 101 — the system that computes, asserts,
+attests, and acts on the certified confidence (the parent library, typed interface, import-and-
+discharge protocol, and build-log-as-certificate) is the claimed invention.
+
+*Graham v. John Deere Co., 383 U.S. 1 (1966) (at 17-18) — the factual inquiries.* "Under § 103,
+the scope and content of the prior art are to be determined; differences between the prior art and
+the claims at issue are to be ascertained; and the level of ordinary skill in the pertinent art
+resolved. Against this background, the obviousness or nonobviousness of the subject matter is
+determined. Such secondary considerations as commercial success, long felt but unsolved needs,
+failure of others, etc., might be utilized to give light to the circumstances surrounding the
+origin of the subject matter sought to be patented." These four inquiries are worked through in the
+**§103 Graham analysis** immediately below (scope/content; differences; level of ordinary skill;
+secondary considerations — "none established to date") and are not repeated here.
+
+*KSR Int'l Co. v. Teleflex Inc., 550 U.S. 398 (2007) (at 416).* "The combination of familiar
+elements according to known methods is likely to be obvious when it does no more than yield
+predictable results." Applied here, the statistical-calibration art and the formal-verification
+art were developed for separate purposes and their combination does *not* yield the predictable
+result of a cross-domain certificate-issuance protocol: the non-predictable step is binding a
+domain calibration function to a *typed interface* whose single typed-interface theorem discharges
+each domain's instantiation theorem by unfolding rather than re-proof, so the proof assistant's
+build log becomes a transferable, checked assurance artifact — closing the specific failure mode
+(an asserted, non-transferable confidence guarantee) the separate elements leave open.
 
 **§103 Graham analysis.**
 1. *Scope/content of prior art:* statistical confidence calibration (Platt scaling for SVMs,
@@ -464,23 +546,33 @@ is aligned with, not certified by, any external program or agency.
 ---
 
 ## PART E — IDS REFERENCES (file as PTO/SB/08; expand with your own ppubs.uspto.gov search)
-- J. Platt, "Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized
-  Likelihood Methods" (1999) (NPL — attach copy).
-- C. Guo, G. Pleiss, Y. Sun, K. Q. Weinberger, "On Calibration of Modern Neural Networks"
-  (ICML 2017) (NPL — attach copy).
-- G. Klein et al., "seL4: Formal Verification of an OS Kernel" (SOSP 2009) (NPL — attach copy).
-- DARPA ARCOS (Automated Rapid Certification of Software) program description (NPL — attach
-  capture + date).
-- DARPA ANSR (Assured Neuro-Symbolic Learning and Reasoning) program description (NPL — attach
-  capture + date).
-- Isabelle/HOL proof-assistant documentation/reference (NPL — search & add).
+- J. C. Platt, "Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized
+  Likelihood Methods," in Advances in Large Margin Classifiers (A. J. Smola, P. Bartlett, B.
+  Schölkopf, D. Schuurmans, eds.), MIT Press, 1999, pp. 61–74 (NPL — attach copy).
+- C. Guo, G. Pleiss, Y. Sun, K. Q. Weinberger, "On Calibration of Modern Neural Networks,"
+  Proceedings of the 34th International Conference on Machine Learning (ICML 2017), PMLR vol. 70,
+  pp. 1321–1330, 2017 (NPL — attach copy).
+- G. Klein, K. Elphinstone, G. Heiser, J. Andronick, D. Cock, P. Derrin, D. Elkaduwe, K.
+  Engelhardt, R. Kolanski, M. Norrish, T. Sewell, H. Tuch, S. Winwood, "seL4: Formal Verification
+  of an OS Kernel," Proceedings of the 22nd ACM SIGOPS Symposium on Operating Systems Principles
+  (SOSP '09), pp. 207–220, 2009 (NPL — attach copy).
+- DARPA Information Innovation Office, "Automated Rapid Certification Of Software (ARCOS)" program
+  description, program solicitation HR001119S0089, 2019 (NPL — attach capture + date).
+- DARPA Information Innovation Office, "Assured Neuro Symbolic Learning and Reasoning (ANSR)"
+  program description, program solicitation HR001122S0031, 2022 (NPL — attach capture + date).
+- T. Nipkow, L. C. Paulson, M. Wenzel, "Isabelle/HOL: A Proof Assistant for Higher-Order Logic,"
+  Lecture Notes in Computer Science vol. 2283, Springer, 2002 (and the current Isabelle/HOL
+  reference manual) (NPL — attach copy).
 - Literature/patents on confidence calibration, conformal prediction, and machine-checked
   assurance cases (search & add).
 - **Applicant's own prior invention #08 disclosure (NPL — attach copy):** Platt Calibration
   Formal Bounds for Legal AI Confidence (`inventions/08-*`), the domain-specific predecessor.
-- **Applicant's own public disclosure (NPL — attach capture + date):** the Guardian Posse /
-  Energration monorepo containing the parent theorem library
-  `formal/LegalVerify/Calibration_Certification.thy`, the child theory
+- **Applicant's own public disclosure (NPL — attach capture + date):** the Verified Legal AI
+  public application at https://kojie.works/certification (the "Verified AI Confidence
+  Certification" page), backed by the Guardian Posse / Energration monorepo containing the parent
+  theorem library `formal/LegalVerify/Calibration_Certification.thy`, the child theory
   `formal/LegalVerify/Calibration_Properties.thy`, and the invention #09 disclosure document,
   publicly committed and deployed to the public Replit environment on 2026-06-20 (see the
-  invention's public disclosure log; bar date 2027-06-20).
+  invention's public disclosure log; bar date 2027-06-20). Capture a dated PDF/screenshot on
+  filing day; the 35 U.S.C. § 102(b)(1)(A) grace period applies but the disclosure must still be
+  listed in the IDS.

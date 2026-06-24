@@ -431,7 +431,7 @@ Total drawing sheets: 4. Suggested figure for publication: **FIG. 3**.
 - **Title:** SYSTEM AND METHOD FOR COMPUTING A MACHINE-PROVED PER-CHECK SENSITIVITY TABLE
   IMPLEMENTING ADVERSARIAL-VERIFIER DUALITY FOR A WEIGHTED-GEOMETRIC-MEAN EVIDENCE COMBINER AND
   EMBEDDING THE TABLE IN A CRYPTOGRAPHICALLY ATTESTED VERIFICATION RECEIPT
-- **Inventor:** James Michael Collins — residence/mailing: _TODO_
+- **Inventor:** James Michael Collins — residence: Russellville, Arkansas, USA; mailing: 3509 E 4th St, Russellville, AR 72802, USA
 - **Applicant:** inventor (or Guardian Posse, LLC if assignment executed)
 - **Attorney docket no.:** GP-NP-06
 - **Domestic benefit:** Provisional 63/XXX,XXX filed 2026-06-22 (confirm or set "none")
@@ -454,6 +454,85 @@ is this specific applied combination, not the weighted geometric mean, not gradi
 and not sensitivity analysis in the abstract; PART A states this disclaimer expressly. Argue
 prong 2 on the receipt-embedding and the formal-proof binding, and Step 2B on the specific
 construction and effect.
+
+**Controlling legal authorities (quoted).** The statutory text is reproduced verbatim from
+`filing-kit/legal-authorities.md`; re-verify each quote against the official source before filing.
+
+*35 U.S.C. § 101 — Inventions patentable:* "Whoever invents or discovers any new and useful
+process, machine, manufacture, or composition of matter, or any new and useful improvement
+thereof, may obtain a patent therefor, subject to the conditions and requirements of this title."
+
+*35 U.S.C. § 103 — Conditions for patentability; non-obvious subject matter:* "A patent for a
+claimed invention may not be obtained, notwithstanding that the claimed invention is not
+identically disclosed as set forth in section 102, if the differences between the claimed
+invention and the prior art are such that the claimed invention as a whole would have been obvious
+before the effective filing date of the claimed invention to a person having ordinary skill in the
+art to which the claimed invention pertains. Patentability shall not be negated by the manner in
+which the invention was made."
+
+*35 U.S.C. § 112(a) — Written description / enablement / best mode* (relevant here because the
+Detailed Description discloses an enabling, best-mode implementation — the closed-form lift and
+gradient computations, the `ε_hard`/`ε_soft`/`ρ_floor` weight policy, the three named sorry-free
+theorems, and the digest-covered receipt embedding): "The specification shall contain a written
+description of the invention, and of the manner and process of making and using it, in such full,
+clear, concise, and exact terms as to enable any person skilled in the art to which it pertains, or
+with which it is most nearly connected, to make and use the same, and shall set forth the best mode
+contemplated by the inventor or joint inventor of carrying out the invention."
+
+*Alice step one (Enfish).* Under *Enfish, LLC v. Microsoft Corp.*, 822 F.3d 1327, 1335-36 (Fed.
+Cir. 2016), "the first step in the Alice inquiry … asks whether the focus of the claims is on the
+specific asserted improvement in computer capabilities … or, instead, on a process that qualifies
+as an 'abstract idea' for which computers are invoked merely as a tool." The claims here focus on a
+specific asserted improvement: deterministically computing, for a weighted evidence combiner, a
+per-check sensitivity/lift table (`liftFactor = ε^(−wⱼ/Σw)`, gradient
+`100·T·(wᵢ/Σw)·(1−ρ_floor)/r`), ranking failing checks failing-first, tying that ranking to
+specific machine-checked sorry-free theorems, and embedding the table as a digest-covered field of
+a content-addressable attestation receipt — producing an auditable, tamper-evident priority ranking
+bound to the verdict. That is an improvement to verification-and-attestation functionality, not the
+sensitivity-analysis idea for which a computer is merely a tool.
+
+*Alice/Mayo step two (inventive concept).* Under *Alice Corp. v. CLS Bank Int'l*, 573 U.S. 208,
+217-18 (2014): "First, we determine whether the claims at issue are directed to one of those
+patent-ineligible concepts. … If so, we then ask, '[w]hat else is there in the claims before us?'
+… We have described step two of this analysis as a search for an 'inventive concept'—i.e., an
+element or combination of elements that is 'sufficient to ensure that the patent in practice amounts
+to significantly more than a patent upon the [ineligible concept] itself.'" And under *Mayo
+Collaborative Servs. v. Prometheus Labs., Inc.*, 566 U.S. 66, 72 (2012), one must "do more than
+simply state the law of nature while adding the words 'apply it.'" The "significantly more" here is
+the specific applied combination — the closed-form lift/gradient table for the combiner, its
+binding to the sorry-free theorems `vts_lift_factor`, `vts_adversarial_optimal`, and
+`vts_dual_symmetry`, and its embedding in a digest-covered attestation receipt — not the bare
+weighted geometric mean, gradient computation, or sensitivity analysis, which PART A expressly
+disclaims and which are not claimed in isolation.
+
+*DDR "rooted in computer technology."* Under *DDR Holdings, LLC v. Hotels.com, L.P.*, 773 F.3d
+1245, 1257 (Fed. Cir. 2014), eligibility lies where the claimed solution is "necessarily rooted in
+computer technology in order to overcome a problem specifically arising in the realm of computer
+networks." The claimed solution is rooted in the technology of a deterministic verification
+pipeline and its attestation receipts: it overcomes the problem that an operator could not
+demonstrate, from the verification record alone, that the defense ranking and the repair ranking
+are the same ranking and follow necessarily from the weight configuration — a problem arising only
+because the trust score is produced and consumed as machine-attested records.
+
+*Graham (factual inquiries) and KSR (predictable results).* These authorities frame, and do not
+duplicate, the **§103 Graham analysis** set out immediately below. Under *Graham v. John Deere
+Co.*, 383 U.S. 1, 17-18 (1966): "Under § 103, the scope and content of the prior art are to be
+determined; differences between the prior art and the claims at issue are to be ascertained; and
+the level of ordinary skill in the pertinent art resolved. Against this background, the obviousness
+or nonobviousness of the subject matter is determined. Such secondary considerations as commercial
+success, long felt but unsolved needs, failure of others, etc., might be utilized to give light to
+the circumstances surrounding the origin of the subject matter sought to be patented." The four
+Graham inquiries — prior-art scope/content, differences, level of ordinary skill, and secondary
+considerations — are applied to this invention in the numbered analysis below; consistent with the
+honesty rule, no secondary consideration is asserted ("none established to date"), and long-felt
+need is raised only as the unaddressed technical gap. Under *KSR Int'l Co. v. Teleflex Inc.*, 550
+U.S. 398, 416 (2007), "[t]he combination of familiar elements according to known methods is likely
+to be obvious when it does no more than yield predictable results." The claimed combination does
+*more* than yield a predictable aggregation: it converts one weight configuration into a single
+object that is simultaneously a machine-proved threat model and a machine-proved repair-priority
+plan — a coincidence that is proved as a sorry-free theorem rather than assumed — which is the
+specific, non-predictable technical reason the combination exceeds the sum of its parts (see "Why
+non-obvious (KSR-proof)" below).
 
 **§103 Graham analysis.**
 1. *Scope/content of prior art:* weighted evidence-combination theories (e.g., Dempster-Shafer,
@@ -504,22 +583,35 @@ not certified by, the relevant bodies/programs.
 ---
 
 ## PART E — IDS REFERENCES (file as PTO/SB/08; expand with your own ppubs.uspto.gov search)
-- Literature on weighted evidence combination — Dempster-Shafer theory; MYCIN certainty factors
-  (NPL — search & attach copies).
-- Literature on sensitivity analysis and gradient methods in optimization (NPL — search & add).
-- Threat-modeling / risk-scoring frameworks: STRIDE, DREAD, and CVSS specification (NPL — attach
-  CVSS specification copy; search & add others).
-- Literature on Shapley values / feature attribution in machine-learning interpretability
-  (NPL — search & add).
-- Documentation for the Isabelle/HOL theorem prover (NPL — search & add, for the formal-proof
-  tooling environment).
-- Literature/standards on content-addressable storage and cryptographic hash digests for
-  tamper-evident records (NPL — search & add).
-- **Applicant's own public disclosure (NPL — attach capture + date):** the Guardian Posse /
-  Energration monorepo and public Replit deployment describing the VTS sensitivity analysis
-  (`computeVtsSensitivity` in `lib/verigate-edge/src/opm.ts`), the `CheckSensitivity` /
-  `checkSensitivity` receipt field (`lib/verigate-contract/src/schemas.ts`), and the sorry-free
-  Isabelle theorems `vts_lift_factor`, `vts_adversarial_optimal`, and `vts_dual_symmetry`
-  (`formal/VeriGate/VTS_Properties.thy`), first publicly disclosed 2026-06-20 (see the invention's
-  public disclosure log). The one-year bar date under 35 U.S.C. § 102(b)(1)(B) runs from
-  2026-06-20.
+- Dempster, A.P., "Upper and Lower Probabilities Induced by a Multivalued Mapping," Annals of
+  Mathematical Statistics 38(2):325-339 (1967); Shafer, G., *A Mathematical Theory of Evidence*,
+  Princeton University Press (1976) (NPL — attach copies).
+- Shortliffe, E.H. & Buchanan, B.G., "A Model of Inexact Reasoning in Medicine," Mathematical
+  Biosciences 23(3-4):351-379 (1975) (MYCIN certainty factors) (NPL — attach copy).
+- Saltelli, A., Ratto, M., Andres, T., et al., *Global Sensitivity Analysis: The Primer*, John
+  Wiley & Sons (2008) (sensitivity analysis and gradient methods) (NPL — attach copy; search & add
+  others).
+- FIRST.org, "Common Vulnerability Scoring System (CVSS) v3.1: Specification Document" (2019)
+  (NPL — attach copy). Microsoft, "The STRIDE Threat Model" and "DREAD" risk-rating documentation
+  (search & add copies).
+- Shapley, L.S., "A Value for n-Person Games," in *Contributions to the Theory of Games* II,
+  Annals of Mathematics Studies 28:307-317, Princeton University Press (1953); Lundberg, S.M. &
+  Lee, S.-I., "A Unified Approach to Interpreting Model Predictions" (SHAP), NeurIPS 2017
+  (feature attribution) (NPL — attach copies).
+- Nipkow, T., Paulson, L.C. & Wenzel, M., *Isabelle/HOL: A Proof Assistant for Higher-Order
+  Logic*, Lecture Notes in Computer Science Vol. 2283, Springer (2002) (theorem-prover tooling
+  environment) (NPL — attach copy).
+- Merkle, R.C., "Protocols for Public Key Cryptosystems," Proc. 1980 IEEE Symposium on Security
+  and Privacy, pp. 122-134 (1980) (content-addressable / hash-digested records); NIST FIPS 180-4,
+  "Secure Hash Standard (SHS)" (2015) (NPL — attach copies; search & add others).
+- **Applicant's own public disclosure (NPL — attach capture + date):** the live public page
+  https://kojie.works/trust (the VeriGate trust / formal-methods posture page surfacing the
+  Isabelle/HOL machine-checked, sorry-free properties of the trust-score combiner), together with
+  the Guardian Posse / Energration monorepo and public Replit deployment describing the VTS
+  sensitivity analysis (`computeVtsSensitivity` in `lib/verigate-edge/src/opm.ts`), the
+  `CheckSensitivity` / `checkSensitivity` receipt field (`lib/verigate-contract/src/schemas.ts`),
+  and the sorry-free Isabelle theorems `vts_lift_factor`, `vts_adversarial_optimal`, and
+  `vts_dual_symmetry` (`formal/VeriGate/VTS_Properties.thy`), first publicly disclosed 2026-06-20
+  (see the invention's public disclosure log). The one-year bar date under 35 U.S.C. §
+  102(b)(1)(B) runs from 2026-06-20. Capture a dated PDF/screenshot on filing day; the 35 U.S.C. §
+  102(b)(1)(A) grace period applies but the disclosure must still be listed in the IDS.

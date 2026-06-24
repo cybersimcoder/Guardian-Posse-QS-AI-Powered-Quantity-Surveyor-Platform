@@ -14,8 +14,8 @@ the per-application values; the constant values are below.
 
 **Inventor Information**
 - Legal name: **James Michael Collins** (confirm exact legal spelling as it should appear on the patent)
-- Residence (city, state, country): _TODO — your city, state, USA_
-- Mailing address: _TODO — your mailing address_
+- Residence (city, state, country): Russellville, Arkansas, USA
+- Mailing address: 3509 E 4th St, Russellville, AR 72802, USA
 
 **Applicant Information** (37 CFR 1.43/1.46)
 - If filing in your own name: the applicant **is** the inventor (leave applicant section to default to inventor).

@@ -440,7 +440,7 @@ Total drawing sheets: 5. Suggested figure for publication: **FIG. 2**.
 
 ## PART C — APPLICATION DATA SHEET (PTO/AIA/14) DATA
 - **Title:** PER-RUN ASSURANCE-CASE GRAPH WITH A PER-NODE PROVED/ATTESTED/SELF-ASSERTED GROUNDING LADDER FOLDED UNDER DOMAIN-SEPARATED DIGESTS INTO A CASE ROOT CRYPTOGRAPHICALLY BOUND TO A COMPLIANCE-BUNDLE ROOT
-- **Inventor:** James Michael Collins — residence/mailing: _TODO_
+- **Inventor:** James Michael Collins — residence: Russellville, Arkansas, USA; mailing: 3509 E 4th St, Russellville, AR 72802, USA
 - **Applicant:** inventor (or Guardian Posse, LLC if assignment executed)
 - **Attorney docket no.:** GP-NP-12
 - **Domestic benefit:** none (no provisional filed — Cross-Reference is "Not applicable.")
@@ -466,6 +466,82 @@ environment. The §101 posture is the same low-risk cryptographic-attestation po
 related inventions #01, #04, #07, and #11. Honesty note: SHA-256, hash folds, and GSN/SACM
 notation alone are not patentable; the system that grounds each node, folds the digests, and
 binds the fold to the evidence bundle is the invention.
+
+**Controlling legal authorities (quoted).**
+
+*35 U.S.C. § 101* — "Whoever invents or discovers any new and useful process, machine,
+manufacture, or composition of matter, or any new and useful improvement thereof, may obtain a
+patent therefor, subject to the conditions and requirements of this title." The judicial
+exception (Alice, 573 U.S. at 216): "Laws of nature, natural phenomena, and abstract ideas are
+not patentable."
+
+*35 U.S.C. § 103* — "A patent for a claimed invention may not be obtained, notwithstanding that
+the claimed invention is not identically disclosed as set forth in section 102, if the
+differences between the claimed invention and the prior art are such that the claimed invention
+as a whole would have been obvious before the effective filing date of the claimed invention to
+a person having ordinary skill in the art to which the claimed invention pertains. Patentability
+shall not be negated by the manner in which the invention was made."
+
+*35 U.S.C. § 112(a)* — "The specification shall contain a written description of the invention,
+and of the manner and process of making and using it, in such full, clear, concise, and exact
+terms as to enable any person skilled in the art to which it pertains, or with which it is most
+nearly connected, to make and use the same, and shall set forth the best mode contemplated by
+the inventor or joint inventor of carrying out the invention." Enablement and best mode are met
+here: PART A discloses the fixed domain-separation prefixes (`NODE_PREFIX`, `FOLD_PREFIX`,
+`SEED_PREFIX`), the exact NUL-joined node preimage and field order, the seed/fold recurrence
+producing the case root, the canonical ten-node order of the best-mode embodiment, and a worked
+example, in terms sufficient for a person of ordinary skill to make and use the invention.
+
+*Alice step one (Enfish).* Under *Enfish, LLC v. Microsoft Corp.*, 822 F.3d 1327, 1335-36 (Fed.
+Cir. 2016), step one "asks whether the focus of the claims is on the specific asserted
+improvement in computer capabilities … or, instead, on a process that qualifies as an 'abstract
+idea' for which computers are invoked merely as a tool." The claims here focus on a specific
+asserted improvement: a per-node proved/attested/self-asserted grounding ladder reduced to
+domain-separated node digests and a left fold seeded from the run's compliance-bundle root, so
+that any edit to an argument node or any transplant of the argument onto a different evidence
+bundle is detectable by a case-root mismatch a browser client can confirm without trusting a
+server. The claims are not directed to the abstract idea of arguing or of assurance-case
+notation; they are directed to that concrete technical improvement in the integrity and
+reviewability of machine-readable assurance arguments.
+
+*Alice step two (Alice/Mayo).* Under *Alice Corp. v. CLS Bank Int'l*, 573 U.S. 208, 217-18
+(2014), step two is "a search for an 'inventive concept'—i.e., an element or combination of
+elements that is 'sufficient to ensure that the patent in practice amounts to significantly more
+than a patent upon the [ineligible concept] itself.'" *Mayo Collaborative Servs. v. Prometheus
+Labs., Inc.*, 566 U.S. 66, 72 (2012), requires "more than simply state the law of nature while
+adding the words 'apply it.'" The inventive concept here is the specific applied combination —
+the per-node grounding ladder honestly typing each node as machine-proved, cryptographically
+attested, or self-asserted, calibrated confidence attached only where meaningful, the
+domain-separated node digest over a fixed-order NUL-joined preimage, and the left fold whose
+accumulator is *seeded from the bound bundle root* — which is significantly more than the bare
+notation or the bare hash. *DDR Holdings, LLC v. Hotels.com, L.P.*, 773 F.3d 1245, 1257 (Fed.
+Cir. 2014): the claimed solution is "necessarily rooted in computer technology in order to
+overcome a problem specifically arising in the realm of computer networks" — namely that an
+assurance argument authored separately from its evidence can be silently edited or re-pointed at
+a more favorable run's evidence, a problem that arises only because the argument and evidence are
+machine-stored artifacts and that is solved by cryptographically binding the fold to the
+evidence bundle and re-deriving it in the browser.
+
+*Graham / KSR.* *Graham v. John Deere Co.*, 383 U.S. 1, 17-18 (1966): "Under § 103, the scope
+and content of the prior art are to be determined; differences between the prior art and the
+claims at issue are to be ascertained; and the level of ordinary skill in the pertinent art
+resolved. Against this background, the obviousness or nonobviousness of the subject matter is
+determined. Such secondary considerations as commercial success, long felt but unsolved needs,
+failure of others, etc., might be utilized to give light to the circumstances surrounding the
+origin of the subject matter sought to be patented." The Graham factual inquiries are worked in
+the **§103 Graham analysis** immediately below (scope/content, differences, level of ordinary
+skill, and secondary considerations — none established to date) and are not repeated here.
+*KSR Int'l Co. v. Teleflex Inc.*, 550 U.S. 398, 416 (2007): "The combination of familiar
+elements according to known methods is likely to be obvious when it does no more than yield
+predictable results." That bar is not met here: seeding a domain-separated fold of *typed
+argument-node digests* from the *evidence-bundle root* does not yield a merely predictable
+result, because nothing in argument-authoring practice binds the argument to a specific evidence
+body and nothing in evidence-commitment practice carries a per-node proved/attested/self-asserted
+grounding ladder; the combination closes the specific failure mode (silent argument edit or
+evidence transplant) the separate elements leave open. Honest scope reminder: the claimed matter
+is the specific applied combination, not SHA-256, hash folds, or GSN/SACM notation, which are
+classical primitives; the construction is tamper-evident, not tamper-proof, is single-writer, and
+its formal properties hold only under the stated collision-resistance hypothesis.
 
 **§103 Graham analysis.**
 1. *Scope/content of prior art:* the GSN Community Standard and OMG SACM (notations/metamodels
@@ -505,23 +581,32 @@ the transplant-detection property proved under the explicit collision-resistance
 ---
 
 ## PART E — IDS REFERENCES (file as PTO/SB/08; expand with your own ppubs.uspto.gov search)
-- GSN Community Standard (Goal Structuring Notation) — Assurance Case Working Group (NPL —
+- Goal Structuring Notation Community Standard, Version 3 (GSN), The Assurance Case Working Group
+  (ACWG) / Safety-Critical Systems Club, 2021 (NPL — attach copy).
+- OMG Structured Assurance Case Metamodel (SACM), Version 2.2, Object Management Group, document
+  formal/2024 (confirm exact version/date on the OMG specification page before filing) (NPL —
   attach copy).
-- OMG Structured Assurance Case Metamodel (SACM) specification (NPL — attach copy).
-- DARPA ARCOS (Automated Rapid Certification Of Software) program documentation and RACK
-  (Rapid Assurance Curation Kit) materials (NPL — attach copy; methodology alignment only, not a
-  certification).
-- Assurance-case tooling literature/manuals: ASCE, AdvoCATE, Astah GSN (NPL — search & add).
-- Claims-Arguments-Evidence (CAE) and evidential-tool-bus literature (NPL — search & add).
-- NIST FIPS 180-4 — Secure Hash Standard (SHA-256) (NPL — attach copy; classical primitive,
-  not claimed).
-- Literature/patents on Merkle-tree and hash-chain commitments for tamper-evident logs (search
-  & add).
+- DARPA Automated Rapid Certification Of Software (ARCOS) program — Broad Agency Announcement
+  HR001119S0089 and associated RACK (Rapid Assurance Curation Kit) open-source documentation,
+  Defense Advanced Research Projects Agency, 2019 (NPL — attach copy; methodology alignment only,
+  not a certification).
+- Assurance-case tooling literature/manuals: ASCE (Adelard), AdvoCATE (NASA Ames), Astah GSN
+  (Change Vision) (NPL — search & add).
+- T. Kelly and R. Weaver, "The Goal Structuring Notation — A Safety Argument Notation,"
+  Proceedings of the DSN 2004 Workshop on Assurance Cases, 2004, and the Claims-Arguments-
+  Evidence (CAE) / evidential-tool-bus literature (NPL — search & add).
+- NIST FIPS PUB 180-4 — Secure Hash Standard (SHS), National Institute of Standards and
+  Technology, August 2015 (NPL — attach copy; classical primitive, not claimed).
+- R. C. Merkle, "A Certified Digital Signature," Advances in Cryptology — CRYPTO '89, LNCS 435,
+  Springer, 1990 (Merkle trees), and literature/patents on hash-chain commitments for
+  tamper-evident logs (NPL — search & add).
 - Applicant's related disclosures: the Verifiable Compliance Bundle (#11) and the citation-
   integrity, calibration, and certification constructions (#07/#08/#09) that ground the
   proved/attested nodes (cross-reference as related applications if filed).
 - **Applicant's own public disclosure (NPL — attach capture + date):** the Verified Legal AI
-  demo page (`/verified-legal-ai/demo`) and this monorepo describing the per-run GSN/SACM-aligned
-  assurance-case graph, the proved/attested/self-asserted grounding ladder, browser
-  re-verification with a tamper toggle, and GSN/SACM JSON export, first publicly disclosed
+  demo page (https://kojie.works/verified-legal-ai/demo) and this monorepo describing the per-run
+  GSN/SACM-aligned assurance-case graph, the proved/attested/self-asserted grounding ladder,
+  browser re-verification with a tamper toggle, and GSN/SACM JSON export, first publicly disclosed
   2026-06-23 (see the invention's public disclosure log; one-year U.S. bar date 2027-06-23).
+  Capture a dated PDF/screenshot on filing day; the 35 U.S.C. § 102(b)(1)(A) grace period applies
+  but the disclosure must still be listed in the IDS.

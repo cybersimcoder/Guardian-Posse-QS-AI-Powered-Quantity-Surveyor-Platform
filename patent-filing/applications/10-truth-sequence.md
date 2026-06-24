@@ -440,7 +440,7 @@ Total drawing sheets: 5. Suggested figure for publication: **FIG. 1**.
 
 ## PART C — APPLICATION DATA SHEET (PTO/AIA/14) DATA
 - **Title:** COHORT FITNESS SCORING SYSTEM COMPUTING A SEQUENCE-LEVEL SIZE-NORMALIZED METRIC FROM A WORTHY-EVIDENCE CELL FRACTION, A RECENCY-DECAY FACTOR, A BEHAVIOR-COST RECIPROCAL, AND A REPLY INDICATOR OVER A RECRUITER OUTREACH LEDGER
-- **Inventor:** James Michael Collins — residence/mailing: _TODO_
+- **Inventor:** James Michael Collins — residence: Russellville, Arkansas, USA; mailing: 3509 E 4th St, Russellville, AR 72802, USA
 - **Applicant:** inventor (or Kojie.works LLC / Guardian Posse, LLC if assignment executed — confirm assignee)
 - **Attorney docket no.:** GP-NP-10
 - **Domestic benefit:** Provisional 63/XXX,XXX filed 2026-06-22 (confirm or set "none")
@@ -477,6 +477,85 @@ per-entry contribution audit vector.
   foregrounding the system/implementation, as drafted. Expect and plan to traverse a §101
   rejection; the strongest assets are the concrete data architecture and the auditable
   per-entry output.
+
+**Controlling legal authorities (quoted).** *(Verbatim from `filing-kit/legal-authorities.md`;
+re-verify each quote and pin-cite against the official source before filing.)*
+
+*35 U.S.C. § 101 — Inventions patentable:* "Whoever invents or discovers any new and useful
+process, machine, manufacture, or composition of matter, or any new and useful improvement
+thereof, may obtain a patent therefor, subject to the conditions and requirements of this
+title." The judicial exception (Alice, 573 U.S. at 216): "Laws of nature, natural phenomena,
+and abstract ideas are not patentable."
+
+*35 U.S.C. § 103 — Conditions for patentability; non-obvious subject matter:* "A patent for a
+claimed invention may not be obtained, notwithstanding that the claimed invention is not
+identically disclosed as set forth in section 102, if the differences between the claimed
+invention and the prior art are such that the claimed invention as a whole would have been
+obvious before the effective filing date of the claimed invention to a person having ordinary
+skill in the art to which the claimed invention pertains. Patentability shall not be negated by
+the manner in which the invention was made."
+
+*35 U.S.C. § 112(a) — Written description / enablement / best mode* (relevant because PART A
+discloses the best mode — default weights w_C = 1.5, t½ = 12 months, the credit-cost default of
+1, and the worked example): "The specification shall contain a written description of the
+invention, and of the manner and process of making and using it, in such full, clear, concise,
+and exact terms as to enable any person skilled in the art to which it pertains, or with which it
+is most nearly connected, to make and use the same, and shall set forth the best mode
+contemplated by the inventor or joint inventor of carrying out the invention."
+
+*Honest §101 concession (this is packet #10 — highest-risk class).* The metric Ω alone — the
+formula Ω = (1/N)·Σ(Φ_W·R·Ψ_B·δ_A) — is **not patentable** under § 101; standing alone it is a
+mathematical concept of the kind the judicial exception excludes. What is claimed is the
+**system** that *computes, asserts, and acts on* Ω: the ledger-extraction join of the
+recruiter's actual outreach-message records with a stored six-cell behavioral-evidence
+configuration, the deterministic worthy-evidence extractor, the per-entry recency and
+billing-ledger cost derivation, and the comparison interface returning a per-entry contribution
+audit vector.
+
+*Alice step one (Enfish, 822 F.3d at 1335-36).* The "first step in the Alice inquiry … asks
+whether the focus of the claims is on the specific asserted improvement in computer capabilities
+… or, instead, on a process that qualifies as an 'abstract idea' for which computers are invoked
+merely as a tool." Here the focus is a **specific technical improvement** to outreach-campaign
+evaluation technology — producing a size-normalized, cross-sequence-comparable score together
+with a per-entry, inspectable contribution vector, computed deterministically from data already
+stored and bound to a fixed six-cell taxonomy and to the actual contact-reveal credit ledger —
+not the bare arithmetic.
+
+*Alice step two (Alice/Mayo).* Under Alice (573 U.S. at 217-18), step two is "a search for an
+'inventive concept'—i.e., an element or combination of elements that is 'sufficient to ensure
+that the patent in practice amounts to significantly more than a patent upon the [ineligible
+concept] itself.'" Per Mayo (566 U.S. at 72), "to transform an unpatentable law of nature into a
+patent-eligible application of such a law, one must do more than simply state the law of nature
+while adding the words 'apply it.'" The ordered combination here — extract-join → Capacity-cell
+fraction gate → half-life recency → billing-ledger cost reciprocal → reply-and-cost gate →
+size-normalized mean → per-entry audit trail — is the inventive concept; it is far more than
+reciting Ω and adding "apply it."
+
+*DDR Holdings (773 F.3d at 1257).* The claimed solution is "necessarily rooted in computer
+technology in order to overcome a problem specifically arising in the realm of computer
+networks": the score is derived from, and bound to, the recruiter's own electronic
+messaging-and-billing ledger and a stored configuration, and the per-entry contribution vector
+is an artifact of the deterministic computation over that data architecture — it is not a
+pen-and-paper exercise but an operation on the platform's stored records.
+
+*Graham factual inquiries (383 U.S. at 17-18)* — integrating with the Graham analysis below
+(not duplicating it): "Under § 103, the scope and content of the prior art are to be determined;
+differences between the prior art and the claims at issue are to be ascertained; and the level
+of ordinary skill in the pertinent art resolved. Against this background, the obviousness or
+nonobviousness of the subject matter is determined. Such secondary considerations as commercial
+success, long felt but unsolved needs, failure of others, etc., might be utilized to give light
+to the circumstances surrounding the origin of the subject matter sought to be patented." The
+four Graham factors are worked through immediately below; consistent with the honesty rule, no
+secondary considerations are asserted ("none established to date").
+
+*KSR (550 U.S. at 416).* "The combination of familiar elements according to known methods is
+likely to be obvious when it does no more than yield predictable results." The combination here
+does **more** than yield predictable results: binding the Capacity-cell fraction of a stored
+six-cell weight vector to half-life recency and to the reciprocal of the *actual* billing-ledger
+credit cost, gated by a reply-and-positive-cost indicator and aggregated as a size-normalized
+mean with a per-entry audit trail, produces a cross-sequence-comparable, evidence-and-cost-aware
+metric that the separate known elements (decay, mean, rubric, credit model) do not provide and
+that is not the predictable sum of those parts.
 
 **§103 Graham analysis.**
 1. *Scope/content of prior art:* applicant- and outreach-tracking systems reporting raw reply
@@ -528,8 +607,10 @@ The system is rule-based and deterministic, employing no machine-learning model.
 ---
 
 ## PART E — IDS REFERENCES (file as PTO/SB/08; expand with your own ppubs.uspto.gov search)
-- Gilbert, T. F., *Human Competence: Engineering Worthy Performance* (Pfeiffer/ISPI,
-  1978/2007) — the Behavior Engineering Model six-cell framework (NPL — attach copy).
+- Gilbert, Thomas F., *Human Competence: Engineering Worthy Performance* (Tribute Edition),
+  Pfeiffer / International Society for Performance Improvement (ISPI), 2007 (originally
+  published McGraw-Hill, 1978), ISBN 978-0-7879-9615-4 — the Behavior Engineering Model and its
+  two-axis-by-three-dimension six-cell framework (NPL — attach copy).
 - Documentation/patents for applicant- and outreach-tracking systems reporting reply counts
   and rates (e.g., Greenhouse, Lever, iCIMS, LinkedIn Recruiter InMail reporting) (search &
   add; attach copies as located).
@@ -540,7 +621,9 @@ The system is rule-based and deterministic, employing no machine-learning model.
   (search & add).
 - **Applicant's own public disclosure (NPL — attach capture + date):** the Truth Sequence
   cohort-fitness formula displayed on the kojie.works / Talent Scout live application Home
-  page, and this monorepo's implementation (`cohortFitness.ts`, `bem.ts`) describing the Ω
-  score, the BEM Cell-C worthy-evidence weight Φ_W, the half-life recency factor, and the
-  per-entry contribution vector, first publicly displayed 2026-06-20 (see the invention's
-  public disclosure log).
+  page at https://kojie.works (and this monorepo's implementation `cohortFitness.ts` and
+  `bem.ts`) describing the Ω score, the BEM Cell-C worthy-evidence weight Φ_W, the half-life
+  recency factor, and the per-entry contribution vector, first publicly displayed 2026-06-20
+  (see the invention's public disclosure log). Capture a dated PDF/screenshot on filing day;
+  the 35 U.S.C. § 102(b)(1)(A) grace period applies but the disclosure must still be listed in
+  the IDS.

@@ -399,7 +399,7 @@ Total drawing sheets: 5. Suggested figure for publication: **FIG. 1**.
 
 ## PART C — APPLICATION DATA SHEET (PTO/AIA/14) DATA
 - **Title:** RUNTIME CONFIDENCE-CALIBRATION PIPELINE FOR A MULTI-PASS ARTIFICIAL-INTELLIGENCE VERIFICATION ENGINE ASSERTING MACHINE-CHECKED MONOTONICITY, BOUNDEDNESS, AND CONSERVATISM PROPERTIES
-- **Inventor:** James Michael Collins — residence/mailing: _TODO_
+- **Inventor:** James Michael Collins — residence: Russellville, Arkansas, USA; mailing: 3509 E 4th St, Russellville, AR 72802, USA
 - **Applicant:** inventor (or Guardian Posse, LLC if assignment executed)
 - **Attorney docket no.:** GP-NP-08
 - **Domestic benefit:** Provisional 63/XXX,XXX filed 2026-06-22 (confirm or set "none")
@@ -429,6 +429,85 @@ ordering and the trustworthiness gate — significantly more than applying a log
 PART D states honestly that the formula alone is ineligible; the eligible matter is the system
 that computes, gates, and asserts it. Claims should foreground the concrete pipeline,
 ordering, gate, and runtime assertion, never the bare transformation.
+
+**Controlling legal authorities (quoted).**
+
+*35 U.S.C. § 101 — Inventions patentable.* "Whoever invents or discovers any new and useful
+process, machine, manufacture, or composition of matter, or any new and useful improvement
+thereof, may obtain a patent therefor, subject to the conditions and requirements of this
+title." The judicial exception (Alice, 573 U.S. at 216): "Laws of nature, natural phenomena,
+and abstract ideas are not patentable."
+
+*35 U.S.C. § 103 — Conditions for patentability; non-obvious subject matter.* "A patent for a
+claimed invention may not be obtained, notwithstanding that the claimed invention is not
+identically disclosed as set forth in section 102, if the differences between the claimed
+invention and the prior art are such that the claimed invention as a whole would have been
+obvious before the effective filing date of the claimed invention to a person having ordinary
+skill in the art to which the claimed invention pertains. Patentability shall not be negated by
+the manner in which the invention was made."
+
+*35 U.S.C. § 112(a) — written description / enablement / best mode* (relevant because this
+packet's Detailed Description recites the cap-then-calibrate ordering, the numerically stable
+sigmoid evaluation, the offline regularized-maximum-likelihood fit, and the best mode at the
+worked example): "The specification shall contain a written description of the invention, and
+of the manner and process of making and using it, in such full, clear, concise, and exact
+terms as to enable any person skilled in the art to which it pertains, or with which it is most
+nearly connected, to make and use the same, and shall set forth the best mode contemplated by
+the inventor or joint inventor of carrying out the invention."
+
+*Alice step one (Enfish, 822 F.3d at 1335-36).* The Alice inquiry "asks whether the focus of
+the claims is on the specific asserted improvement in computer capabilities … or, instead, on a
+process that qualifies as an 'abstract idea' for which computers are invoked merely as a tool."
+Here the focus is a *specific technical improvement* to AI confidence-reporting technology — a
+runtime pipeline whose output cannot silently fall outside the open unit interval `(0,1)`,
+cannot silently invert order under the asserted `A > 0` condition, and cannot be silently raised
+by an audit adjustment — not the logistic formula in the abstract. The concrete operations
+(cap-then-calibrate reconciliation in a fixed order, the trustworthiness pass-through gate, and
+the runtime assertion of machine-checked boundedness/monotonicity/conservatism) are the asserted
+improvement, so the claims are not directed to an abstract idea at step one.
+
+*Alice step two (Alice/Mayo).* Were the claims treated as directed to a mathematical concept,
+step two is "a search for an 'inventive concept'—i.e., an element or combination of elements
+that is 'sufficient to ensure that the patent in practice amounts to significantly more than a
+patent upon the [ineligible concept] itself.'" (Alice, 573 U.S. at 217-18.) Per Mayo, 566 U.S.
+at 72, "to transform an unpatentable law of nature into a patent-eligible application of such a
+law, one must do more than simply state the law of nature while adding the words 'apply it.'"
+The *specific applied combination* here — the deterministic cap-then-calibrate ordering, the
+trustworthiness gate that suppresses unsupported precision, and the runtime assertion that the
+pipeline's machine-checked structural properties hold for the computation actually performed —
+is the inventive concept and is "significantly more" than stating a sigmoid and adding "apply
+it." Honesty controls: as stated above, the calibration formula `σ(A·x + B)` and the
+boundedness/monotonicity/conservatism results, **standing alone, are not patentable under § 101**;
+the patentable matter is the SYSTEM that computes, gates, asserts, and acts on those properties.
+
+*DDR Holdings, 773 F.3d at 1257.* The claimed solution is "necessarily rooted in computer
+technology in order to overcome a problem specifically arising in the realm of computer
+networks" — the failure mode addressed (a deployed AI verification engine emitting a
+self-reported confidence that may be silently out of range, order-inverted, or upward-adjusted
+by an audit) arises only in the operation of such computer systems, and the runtime
+assert-machine-checked-properties pipeline is a computer-rooted remedy, not a pen-and-paper
+calculation.
+
+*Graham v. John Deere, 383 U.S. at 17-18* (the factual inquiries, integrated with the Graham
+analysis set out below — not repeated): "Under § 103, the scope and content of the prior art are
+to be determined; differences between the prior art and the claims at issue are to be
+ascertained; and the level of ordinary skill in the pertinent art resolved. Against this
+background, the obviousness or nonobviousness of the subject matter is determined. Such
+secondary considerations as commercial success, long felt but unsolved needs, failure of
+others, etc., might be utilized to give light to the circumstances surrounding the origin of the
+subject matter sought to be patented." The four-factor record is developed immediately below;
+consistent with the honesty rule, the secondary-considerations factor is "none established to
+date," and long-felt need is raised only as the unaddressed technical gap, not as market success.
+
+*KSR Int'l v. Teleflex, 550 U.S. at 416.* "The combination of familiar elements according to
+known methods is likely to be obvious when it does no more than yield predictable results."
+This invention does **more** than yield predictable results: binding a machine-checked proof of
+the cap and calibration properties to a deterministic cap-then-calibrate runtime pipeline and
+then *asserting those proved properties at the moment of computation* (including checking the
+`A > 0` precondition before relying on monotonicity, and passing raw confidence through when the
+fit is untrustworthy) is the non-predictable step that closes a specific failure mode the
+separate elements — a calibration formula, a proof assistant, and a confidence pipeline — leave
+open when kept apart.
 
 **§103 Graham analysis.**
 1. *Scope/content of prior art:* sigmoidal/Platt-form calibration of classifier scores
@@ -476,21 +555,31 @@ combination is.
 ---
 
 ## PART E — IDS REFERENCES (file as PTO/SB/08; expand with your own ppubs.uspto.gov search)
-- J. C. Platt, "Probabilistic Outputs for Support Vector Machines and Comparisons to
-  Regularized Likelihood Methods," Advances in Large Margin Classifiers, 1999 (NPL — attach
+- John C. Platt, "Probabilistic Outputs for Support Vector Machines and Comparisons to
+  Regularized Likelihood Methods," in *Advances in Large Margin Classifiers* (A. Smola,
+  P. Bartlett, B. Schölkopf, D. Schuurmans, eds.), MIT Press, 1999, pp. 61–74 (NPL — attach
   copy). *Classical calibration technique; not claimed.*
-- C. Guo, G. Pleiss, Y. Sun, K. Q. Weinberger, "On Calibration of Modern Neural Networks,"
-  ICML 2017 (NPL — attach copy).
-- LegalBench and/or HELM legal evaluation literature on legal-AI benchmarking (NPL — search &
-  add; attach copies).
-- Documentation for the Isabelle/HOL proof assistant (NPL — search & add; identify edition
-  used for the `Calibration_Properties.thy` development).
+- Chuan Guo, Geoff Pleiss, Yu Sun, Kilian Q. Weinberger, "On Calibration of Modern Neural
+  Networks," Proceedings of the 34th International Conference on Machine Learning (ICML 2017),
+  PMLR vol. 70, pp. 1321–1330, 2017 (NPL — attach copy).
+- Neel Guha et al., "LegalBench: A Collaboratively Built Benchmark for Measuring Legal
+  Reasoning in Large Language Models," Advances in Neural Information Processing Systems 36
+  (NeurIPS 2023), 2023 (NPL — attach copy); and Percy Liang et al., "Holistic Evaluation of
+  Language Models (HELM)," Transactions on Machine Learning Research, 2023 (NPL — attach copy).
+  *Confirm exact venue/year and add any further legal-AI benchmarking literature (search & add).*
+- Tobias Nipkow, Lawrence C. Paulson, Markus Wenzel, "Isabelle/HOL — A Proof Assistant for
+  Higher-Order Logic," Lecture Notes in Computer Science vol. 2283, Springer, 2002 (NPL —
+  attach copy); identify the specific Isabelle edition used for the
+  `formal/LegalVerify/Calibration_Properties.thy` development (search & add).
 - Literature/patents on confidence calibration and reliability diagrams for machine-learning
   classifiers (search & add).
-- **Applicant's own public disclosure (NPL — attach capture + date):** the Verified Legal AI
-  demo page (`/verified-legal-ai/demo`) showing the calibrated confidence score with a patent
-  marker, and the Guardian Posse / Energration monorepo describing the Platt-form calibration
-  applied to multi-pass LLM legal verification, the Isabelle/HOL CAL1/CAL2/CAL3 theorems
-  (`formal/LegalVerify/Calibration_Properties.thy`), and the conservative reconciliation layer,
-  first publicly disclosed/deployed 2026-06-20 (see the invention's public disclosure log; bar
-  date 2027-06-20 under 35 U.S.C. § 102(b)(1)(B)).
+- **Applicant's own public disclosure (NPL — attach capture + date):** the live Verified Legal
+  AI demo page at `https://kojie.works/verified-legal-ai/demo` (canonical app
+  `https://kojie.works/verified-legal-ai/`) showing the calibrated confidence score with a
+  patent marker, and the Guardian Posse / Energration monorepo describing the Platt-form
+  calibration applied to multi-pass LLM legal verification, the Isabelle/HOL CAL1/CAL2/CAL3
+  theorems (`formal/LegalVerify/Calibration_Properties.thy`), and the conservative
+  reconciliation layer, first publicly disclosed/deployed 2026-06-20 (see the invention's public
+  disclosure log; bar date 2027-06-20 under 35 U.S.C. § 102(b)(1)(B)). Capture a dated
+  PDF/screenshot on filing day; the 35 U.S.C. § 102(b)(1)(A) grace period applies but the
+  disclosure must still be listed in the IDS.
