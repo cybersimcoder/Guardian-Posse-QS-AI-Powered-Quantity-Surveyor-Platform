@@ -84,7 +84,14 @@ const generalLimiter = rateLimit({
     req.path === "/api/health" ||
     req.path === "/api/healthz" ||
     req.path === "/api-server/api/health" ||
-    req.path === "/api-server/api/healthz",
+    req.path === "/api-server/api/healthz" ||
+    // Declared autoscale service paths (artifact.toml [[services]] paths). The
+    // promote healthcheck probes these frequently (several req/s); never let a
+    // burst of probes trip the 200/min cap and 429 the deploy gate.
+    req.path === "/api" ||
+    req.path === "/api/voice/stream" ||
+    req.path === "/api-server/api" ||
+    req.path === "/api-server/api/voice/stream",
 });
 
 // AI endpoints — expensive; 20 req / minute, keyed strictly on IP.
@@ -139,6 +146,22 @@ app.get("/api/health", healthHandler);
 app.get("/api/healthz", healthHandler);
 app.get("/api-server/api/health", healthHandler);
 app.get("/api-server/api/healthz", healthHandler);
+
+// ── Declared autoscale service-path liveness (deploy promote gate) ───────────
+// artifact.toml declares [[services]] paths = ["/api", "/api/voice/stream"].
+// The autoscale promote healthchecks EVERY declared service path and requires a
+// 2xx, not just health.startup.path (/api/healthz). Neither bare path is 2xx by
+// default: `/api` falls through clerkMiddleware (which 500s when no Clerk key is
+// present) into the router, which 404s the bare mount; `/api/voice/stream` is a
+// WebSocket-upgrade endpoint (real route /api/voice/stream/:callId, attached on
+// the http `upgrade` event), so a plain GET is never 2xx. We answer the EXACT
+// service paths here — registered before clerkMiddleware and the routers — so
+// the promote gate sees 200. These are exact-path matches: real API routes
+// (/api/<resource>, /api/voice/stream/:callId WS upgrade) are unaffected.
+app.get("/api", healthHandler);
+app.get("/api/voice/stream", healthHandler);
+app.get("/api-server/api", healthHandler);
+app.get("/api-server/api/voice/stream", healthHandler);
 
 // ── Stripe webhooks (raw body, before JSON parser) ──────────────────────────
 app.post(

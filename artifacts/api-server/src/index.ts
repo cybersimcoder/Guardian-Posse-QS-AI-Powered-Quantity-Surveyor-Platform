@@ -38,6 +38,21 @@ if (Number.isNaN(port) || port <= 0) {
 // between binding the port and the Express app finishing loading. These mirror
 // the fast-path health routes served by app.ts so the deploy startup probe
 // (artifact.toml health.startup.path = /api/healthz) always gets a 200.
+//
+// CRITICAL: the autoscale promote gate does NOT only probe health.startup.path —
+// it healthchecks every declared service path in artifact.toml
+// ([[services]] paths = ["/api", "/api/voice/stream"]) and requires each to
+// answer 2xx before the deploy is promoted. Those two paths are otherwise
+// un-probeable over HTTP: `/api` is the router mount root (clerkMiddleware can
+// 500 it, or the router 404s the bare path) and `/api/voice/stream` is a
+// WebSocket-upgrade endpoint (the real route is /api/voice/stream/:callId via
+// the `upgrade` event), so a plain GET can never be 2xx. Left alone the promote
+// can never succeed. We therefore answer the exact service paths (and their
+// /api-server-prefixed proxy variants) with 200 here during the load window,
+// and app.ts serves the same exact paths after handoff — so both declared
+// service paths are always healthy whether the app is mid-load or fully up.
+// Honesty is preserved: a load FAILURE still flips bootState to "failed" below,
+// which makes these paths 503 and fails the deploy loudly.
 const HEALTH_PATHS = new Set([
   "/healthz",
   "/health",
@@ -45,6 +60,12 @@ const HEALTH_PATHS = new Set([
   "/api/health",
   "/api-server/api/healthz",
   "/api-server/api/health",
+  // Declared autoscale service paths (artifact.toml [[services]] paths) — must
+  // answer 2xx for the promote healthcheck to pass.
+  "/api",
+  "/api/voice/stream",
+  "/api-server/api",
+  "/api-server/api/voice/stream",
 ]);
 
 type ReqHandler = (req: http.IncomingMessage, res: http.ServerResponse) => void;
@@ -97,8 +118,31 @@ server.on("error", (err) => {
 // and the deploy fails with "required port was never opened" (detected=0) even though
 // the process is genuinely listening. Binding 0.0.0.0 puts the listener in
 // /proc/net/tcp where the detector looks — the canonical Cloud Run / autoscale bind.
+// Maximum time the app graph is allowed to load before we declare the boot a
+// failure. A thrown error in loadApp() already flips bootState to "failed", but
+// a *hang* (an import that never resolves or rejects — e.g. a wedged top-level
+// network dependency) would otherwise leave bootState pinned at "starting" with
+// the health/service paths reporting 200 forever, false-greening the deploy.
+// The deadline closes that gap: if the app is not "ready" by then, we flip to
+// "failed" so the declared service paths return 503 and the promote fails
+// loudly. Sized well above an observed cold-start load (~6s) with generous
+// headroom for a cold container, yet under typical autoscale promote windows.
+const APP_LOAD_DEADLINE_MS = 120_000;
+let loadDeadline: ReturnType<typeof setTimeout> | undefined;
+
 server.listen(port, "0.0.0.0", () => {
   console.log(`Server listening on 0.0.0.0:${port} (bootstrap; loading app…)`);
+  loadDeadline = setTimeout(() => {
+    if (bootState === "starting") {
+      bootState = "failed";
+      console.error(
+        `[boot] FATAL: application graph did not finish loading within ${APP_LOAD_DEADLINE_MS}ms ` +
+          `(port stays open, health now reports 503). The deploy will fail loudly instead of ` +
+          `false-greening a wedged boot.`,
+      );
+    }
+  }, APP_LOAD_DEADLINE_MS);
+  loadDeadline.unref?.();
   void loadApp();
 });
 
@@ -128,6 +172,7 @@ async function loadApp() {
     // we never swap and bootState flips to "failed" below.
     handler = app as unknown as ReqHandler;
     bootState = "ready";
+    if (loadDeadline) clearTimeout(loadDeadline);
     console.log("App fully loaded; serving real routes.");
 
     // Heavy, DB-dependent initialization runs non-fatally in the background.
@@ -137,6 +182,7 @@ async function loadApp() {
     // service as unhealthy so the deploy fails loudly with this logged error
     // instead of false-greening a broken app.
     bootState = "failed";
+    if (loadDeadline) clearTimeout(loadDeadline);
     console.error(
       "[boot] FATAL: failed to load application graph (port stays open, health now reports 503):",
       err,
