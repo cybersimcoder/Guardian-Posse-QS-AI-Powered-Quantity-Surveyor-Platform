@@ -370,8 +370,9 @@ export default function Certification() {
               Formally proved properties
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Three Isabelle/HOL theorem files — all sorry-free. Machine-checkable by any standard
-              Isabelle/HOL installation. Patent applications filed 2026-06-22 (Inventions #07, #08, #09).
+              Five Isabelle/HOL theorem files — all sorry-free. Machine-checkable by any standard
+              Isabelle/HOL installation. Patent applications filed 2026-06-22 (Inventions #07, #08, #09);
+              Inventions #11 and #12 are patent applications in preparation.
             </p>
           </div>
           <div className="space-y-3">

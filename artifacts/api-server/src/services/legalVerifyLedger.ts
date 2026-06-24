@@ -171,7 +171,11 @@ export async function getLatestBundleRoot(): Promise<string | null> {
       .select({ bundleRoot: legalVerifyRunsTable.bundleRoot })
       .from(legalVerifyRunsTable)
       .where(isNotNull(legalVerifyRunsTable.bundleRoot))
-      .orderBy(desc(legalVerifyRunsTable.createdAt))
+      // Order by the serial id, NOT createdAt: recordRun binds the authoritative
+      // chain link under the advisory lock using id DESC, so this tentative read
+      // must use the same key to avoid timestamp-tie ambiguity (equal createdAt
+      // values across a race could otherwise seed off a different "head").
+      .orderBy(desc(legalVerifyRunsTable.id))
       .limit(1);
     return row?.bundleRoot ?? null;
   } catch (err: any) {
@@ -205,7 +209,10 @@ export async function listRunsWithBundles(limit = 100) {
     })
     .from(legalVerifyRunsTable)
     .where(isNotNull(legalVerifyRunsTable.bundle))
-    .orderBy(desc(legalVerifyRunsTable.createdAt))
+    // Serial id, NOT createdAt — id ascending IS the chain write order, so the
+    // reversed pack reads genesis→head deterministically even when two runs share
+    // a timestamp (aligns with recordRun's id-keyed authoritative chain bind).
+    .orderBy(desc(legalVerifyRunsTable.id))
     .limit(lim);
   // bundle is stored as JSON text (see recordRun) — parse back to the object the
   // audit pack re-emits. A row whose stored bundle is unparseable is dropped
