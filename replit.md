@@ -211,4 +211,4 @@ patent-filing/
 - **date-fns**: Date utilities.
 - **TensorFlow.js**: In-browser ML.
 - **Live External APIs (proxied)**: IAEA NuDat 3 / ENSDF, USGS Seismic Hazard, NIST Chemistry WebBook, USDA NRCS SSURGO, BLS Public API v2, US Treasury Yield Curve, NY Fed, NCRP Report No. 160, EPA RadNet, EPA ECHO, NOAA PFDS Atlas 14, EIA API, Census Bureau Geocoder.
-- **Isabelle 2024**: Formal proof checker (offline, not a runtime dependency — used to machine-check formal properties).
+- **Isabelle 2024**: Formal proof checker (offline; not a runtime dependency and **not pinned in the Nix environment** — removed to keep the deployment image under the 8 GiB limit). The committed `.thy` proofs stay sorry-free and machine-checkable by any standard Isabelle/HOL install; the `proofs:check` gate enforces this continuously via its source audit, and runs the full kernel build whenever Isabelle is installed (`PROOFS_ALLOW_MISSING_ISABELLE=1` lets it pass source-audit-only when Isabelle is absent, loudly reporting the skip).

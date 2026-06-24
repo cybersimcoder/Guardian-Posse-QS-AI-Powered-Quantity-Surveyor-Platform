@@ -159,3 +159,15 @@ Build:    isabelle build -D formal/
 
 No custom Isabelle patch or external oracle is required for the currently
 complete proofs. The sorry'd theorems require only standard AFP sessions.
+
+> **Note on the Replit environment.** Isabelle (~1.5–2 GB) is **not pinned in
+> this project's Nix environment** — it was removed to keep the deployment image
+> under the 8 GiB Autoscale limit. The `.thy` sources above are committed in
+> full and remain machine-checkable by any standard Isabelle/HOL 2024 install
+> (`isabelle build -d formal LegalVerify_Compliance VeriGate_Trust`). The
+> `proofs:check` honesty gate runs its source audit continuously (so no `sorry`
+> can creep into the honesty-critical theories unnoticed) and runs the full
+> kernel build whenever Isabelle is present; with Isabelle absent it passes on
+> the source audit only and loudly reports that the kernel check was skipped —
+> it never claims the proofs were machine-checked when they were not. Reinstall
+> Isabelle on demand (package-management) to machine-check in this environment.
