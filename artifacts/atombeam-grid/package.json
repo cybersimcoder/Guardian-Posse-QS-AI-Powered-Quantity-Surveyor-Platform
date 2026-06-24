@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "gen:oscal": "tsx scripts/gen-oscal.ts",
     "gen:whitepaper-pdf": "node scripts/gen-bridge-whitepaper-pdf.mjs",
+    "gen:patent-drawings": "node scripts/gen-patent-drawings.mjs",
     "gen:exports": "pnpm run gen:oscal && pnpm run gen:whitepaper-pdf"
   },
   "devDependencies": {
