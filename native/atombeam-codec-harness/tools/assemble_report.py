@@ -32,6 +32,16 @@ def main() -> int:
     ap.add_argument("--noheap-detail", required=True)
     ap.add_argument("--noos-ok", required=True)
     ap.add_argument("--noos-detail", required=True)
+    ap.add_argument("--fwdstd-ok", required=True)
+    ap.add_argument("--fwdstd-detail", required=True)
+    ap.add_argument("--repro-ok", required=True)
+    ap.add_argument("--repro-detail", required=True)
+    ap.add_argument("--zerogs-ok", required=True)
+    ap.add_argument("--zerogs-detail", required=True)
+    ap.add_argument("--noinit-ok", required=True)
+    ap.add_argument("--noinit-detail", required=True)
+    ap.add_argument("--sanitizer-ok", required=True)
+    ap.add_argument("--sanitizer-detail", required=True)
     ap.add_argument("--harness-rc", required=True, type=int)
     ap.add_argument("--harness-json", required=True)
     ap.add_argument("--overall", required=True)
@@ -68,11 +78,42 @@ def main() -> int:
             "ok": boolify(args.noos_ok),
             "detail": args.noos_detail,
         },
+        {
+            "name": "forward_std_conformance",
+            "ok": boolify(args.fwdstd_ok),
+            "detail": args.fwdstd_detail,
+        },
+        {
+            "name": "reproducible_build",
+            "ok": boolify(args.repro_ok),
+            "detail": args.repro_detail,
+        },
+        {
+            "name": "zero_mutable_global_state",
+            "ok": boolify(args.zerogs_ok),
+            "detail": args.zerogs_detail,
+        },
+        {
+            "name": "no_static_init",
+            "ok": boolify(args.noinit_ok),
+            "detail": args.noinit_detail,
+        },
     ]
     static_failed = sum(0 if c["ok"] else 1 for c in static_checks)
 
     correctness = harness.get("gates", {}).get("correctness", {})
     runtime = harness.get("gates", {}).get("portability_runtime", {})
+
+    # The sanitizer-clean check is a runtime portability property produced by a
+    # separate ASan+UBSan instrumented harness build; append it to the runtime gate.
+    sanitizer_check = {
+        "name": "sanitizer_clean",
+        "ok": boolify(args.sanitizer_ok),
+        "detail": args.sanitizer_detail,
+    }
+    runtime_checks = list(runtime.get("checks", [])) + [sanitizer_check]
+    runtime_total = runtime.get("total", 0) + 1
+    runtime_failed = runtime.get("failed", 0) + (0 if sanitizer_check["ok"] else 1)
 
     overall = boolify(args.overall) and args.harness_rc == 0
 
@@ -116,9 +157,9 @@ def main() -> int:
             "portability_runtime": {
                 "title": "RTOS portability — runtime properties",
                 "kind": "runtime",
-                "total": runtime.get("total", 0),
-                "failed": runtime.get("failed", 0),
-                "checks": runtime.get("checks", []),
+                "total": runtime_total,
+                "failed": runtime_failed,
+                "checks": runtime_checks,
             },
         },
         "overall": "pass" if overall else "fail",

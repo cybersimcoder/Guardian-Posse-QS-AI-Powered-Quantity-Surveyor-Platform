@@ -238,8 +238,10 @@ export default function RtosGate() {
               The harness builds an <strong className="text-foreground">OS-independent C++ reference codec</strong> and
               subjects it to two gates: <strong className="text-foreground">Correctness</strong> (round-trip identity,
               tamper detection, deterministic fuzz, known-answer tests for SHA-256 / HMAC-SHA256 / CRC-32) and
-              <strong className="text-foreground"> RTOS Portability</strong> (freestanding strict compile of the core,
-              a symbol scan proving no heap / OS / libc dependency, no OS headers, runtime determinism, and bounded output).
+              <strong className="text-foreground"> RTOS Portability</strong> (freestanding strict compile of the core under
+              two C++ standard revisions, a symbol scan proving no heap / OS / libc dependency, no OS headers, a same-host
+              byte-identical reproducible build, zero mutable global state with no pre-main static initializers, runtime determinism, bounded
+              output, and a clean run under AddressSanitizer&nbsp;+ UndefinedBehaviorSanitizer).
             </p>
             <div className="border-l-2 border-amber-500/50 bg-amber-500/5 pl-4 py-3 text-sm">
               <p className="text-amber-200/90 font-semibold mb-1">What this proves — and what it does not.</p>
@@ -257,8 +259,11 @@ export default function RtosGate() {
           <p className="text-muted-foreground leading-relaxed max-w-3xl mb-6">
             Emitted by <code className="font-mono text-xs text-foreground">make gate</code> in{" "}
             <code className="font-mono text-xs text-foreground">native/atombeam-codec-harness</code>. Static portability
-            checks run under the compiler and <code className="font-mono text-xs text-foreground">nm</code>; correctness and
-            runtime checks run the compiled harness. This page renders that same report verbatim.
+            checks run under the compiler, <code className="font-mono text-xs text-foreground">nm</code>,{" "}
+            <code className="font-mono text-xs text-foreground">size</code> and{" "}
+            <code className="font-mono text-xs text-foreground">readelf</code>; correctness and runtime checks run the
+            compiled harness, including a pass instrumented with AddressSanitizer&nbsp;+ UndefinedBehaviorSanitizer. This
+            page renders that same report verbatim.
           </p>
 
           <div className="grid lg:grid-cols-3 gap-4">
@@ -282,6 +287,9 @@ export default function RtosGate() {
             <code className="font-mono text-xs text-foreground">make gate</code> in{" "}
             <code className="font-mono text-xs text-foreground">native/atombeam-codec-harness</code>.
             It fails hard if the compiler, <code className="font-mono text-xs text-foreground">nm</code>,{" "}
+            <code className="font-mono text-xs text-foreground">size</code>,{" "}
+            <code className="font-mono text-xs text-foreground">readelf</code>,{" "}
+            <code className="font-mono text-xs text-foreground">cmp</code>,{" "}
             <code className="font-mono text-xs text-foreground">grep</code>, or{" "}
             <code className="font-mono text-xs text-foreground">python3</code> is missing — a
             skipped check never reads as a pass — and it republishes this exact report.

@@ -17,8 +17,12 @@ mkdir -p build
 CXX="${CXX:-g++}"
 STD="${STD:-c++17}"
 INC="-Iinclude"
+# -fno-stack-protector: the freestanding boundary must NOT depend on the stack-smashing
+# runtime (__stack_chk_fail/__stack_chk_guard). Some hardened host toolchains (e.g. the
+# Nix gcc wrapper) inject -fstack-protector-strong by default; disabling it here keeps
+# the "no OS/libc runtime dependency" claim honest rather than allowlisting that symbol.
 FS_FLAGS="-std=$STD $INC -O2 -ffreestanding -fno-exceptions -fno-rtti \
-  -fno-threadsafe-statics -Wall -Wextra -Werror -pedantic-errors"
+  -fno-threadsafe-statics -fno-stack-protector -Wall -Wextra -Werror -pedantic-errors"
 
 # Symbols the C standard requires even of a FREESTANDING implementation; an RTOS
 # toolchain provides these. The compiler may emit calls to them. Everything else
@@ -30,7 +34,7 @@ INCLUDE_ALLOWLIST="cstdint cstddef"
 pass='true'
 
 # 0) Fail HARD if a required tool is missing — a skipped check must never read as pass.
-for tool in "$CXX" nm grep python3; do
+for tool in "$CXX" nm grep python3 size readelf cmp; do
   if ! command -v "$tool" >/dev/null 2>&1; then
     echo "FATAL: required tool '$tool' not found; cannot run gate." >&2
     exit 2
@@ -48,7 +52,7 @@ if ! $CXX $FS_FLAGS -c src/abgate.cpp -o build/abgate.fs.o 2>> build/fs_compile.
   FREESTANDING_OK=false
 fi
 if [ "$FREESTANDING_OK" = true ]; then
-  FREESTANDING_DETAIL="abcodec + abgate compile with -ffreestanding -fno-exceptions -fno-rtti -Wall -Wextra -Werror -pedantic-errors"
+  FREESTANDING_DETAIL="abcodec + abgate compile with -ffreestanding -fno-exceptions -fno-rtti -fno-stack-protector -Wall -Wextra -Werror -pedantic-errors"
 else
   pass='false'
   FREESTANDING_DETAIL="freestanding compile FAILED (see build/fs_compile.log)"
@@ -108,6 +112,88 @@ else
   NOOS_DETAIL="forbidden header(s) outside allowlist: $BAD_INC"
 fi
 
+# 3b) Forward standard-conformance. BOTH cores must ALSO compile under a NEWER C++
+#     standard with the same freestanding strict flags — proving the portability
+#     boundary is not pinned to a single toolchain standard revision.
+FWD_STD="c++20"
+FWD_FLAGS="-std=$FWD_STD $INC -O2 -ffreestanding -fno-exceptions -fno-rtti \
+  -fno-threadsafe-statics -fno-stack-protector -Wall -Wextra -Werror -pedantic-errors"
+FWDSTD_OK=true
+if ! $CXX $FWD_FLAGS -c src/abcodec.cpp -o build/abcodec.fwd.o 2> build/fwd_compile.log; then
+  FWDSTD_OK=false
+fi
+if ! $CXX $FWD_FLAGS -c src/abgate.cpp -o build/abgate.fwd.o 2>> build/fwd_compile.log; then
+  FWDSTD_OK=false
+fi
+if [ "$FWDSTD_OK" = true ]; then
+  FWDSTD_DETAIL="abcodec + abgate also compile freestanding-strict under -std=$FWD_STD (boundary holds across -std=$STD and -std=$FWD_STD)"
+else
+  pass='false'
+  FWDSTD_DETAIL="forward -std=$FWD_STD freestanding compile FAILED (see build/fwd_compile.log)"
+fi
+
+# 3c) Reproducible build. A second independent freestanding compile of each core must
+#     be byte-identical to the first — deterministic object output, no embedded
+#     timestamps/paths. Depends on the freestanding objects from step 1.
+REPRO_OK=false
+if [ "$FREESTANDING_OK" = true ]; then
+  REPRO_BUILD_OK=true
+  $CXX $FS_FLAGS -c src/abcodec.cpp -o build/abcodec.fs2.o 2>/dev/null || REPRO_BUILD_OK=false
+  $CXX $FS_FLAGS -c src/abgate.cpp -o build/abgate.fs2.o 2>/dev/null || REPRO_BUILD_OK=false
+  if [ "$REPRO_BUILD_OK" = true ] \
+     && cmp -s build/abcodec.fs.o build/abcodec.fs2.o \
+     && cmp -s build/abgate.fs.o build/abgate.fs2.o; then
+    REPRO_OK=true
+    REPRO_DETAIL="two independent same-host freestanding compiles of each core are byte-identical (deterministic recompilation on this build host; not a cross-rebuilder reproducibility claim)"
+  else
+    pass='false'
+    REPRO_DETAIL="freestanding object output is NOT byte-identical across recompiles"
+  fi
+else
+  pass='false'
+  REPRO_DETAIL="skipped: freestanding object not built"
+fi
+
+# 3d) Zero mutable global state. The freestanding objects must carry NO .data and NO
+#     .bss — no mutable globals, no dependency on a runtime zero-init (.bss) segment.
+#     Report the ACTUAL section sizes measured by `size` (host x86-64 .text).
+ZEROGS_OK=false
+if [ "$FREESTANDING_OK" = true ]; then
+  SIZE_OUT="$(size build/abcodec.fs.o build/abgate.fs.o 2>/dev/null)"
+  SUM_DATA="$(echo "$SIZE_OUT" | awk 'NR>1{d+=$2} END{print d+0}')"
+  SUM_BSS="$(echo "$SIZE_OUT" | awk 'NR>1{b+=$3} END{print b+0}')"
+  TEXT_ABC="$(size build/abcodec.fs.o 2>/dev/null | awk 'NR>1{print $1}')"
+  TEXT_ABG="$(size build/abgate.fs.o 2>/dev/null | awk 'NR>1{print $1}')"
+  if [ "$SUM_DATA" = "0" ] && [ "$SUM_BSS" = "0" ]; then
+    ZEROGS_OK=true
+    ZEROGS_DETAIL="no mutable global state: .data=0 .bss=0 across both cores (.text host x86-64: abcodec=${TEXT_ABC}B, abgate=${TEXT_ABG}B)"
+  else
+    pass='false'
+    ZEROGS_DETAIL="unexpected mutable global state: .data=$SUM_DATA .bss=$SUM_BSS bytes"
+  fi
+else
+  pass='false'
+  ZEROGS_DETAIL="skipped: freestanding object not built"
+fi
+
+# 3e) No static initializers. Neither core may emit a .init_array / global constructor
+#     — i.e. no C++ runtime-startup work has to run before main() on the target.
+NOINIT_OK=false
+if [ "$FREESTANDING_OK" = true ]; then
+  INIT_SECT="$(readelf -SW build/abcodec.fs.o build/abgate.fs.o 2>/dev/null | grep -Eo '\.(init_array|ctors)' | sort -u | xargs 2>/dev/null || true)"
+  INIT_SYMS="$(nm build/abcodec.fs.o build/abgate.fs.o 2>/dev/null | grep -Eo '_GLOBAL__sub_I[^ ]*|__static_initialization[^ ]*' | sort -u | xargs 2>/dev/null || true)"
+  if [ -z "$INIT_SECT" ] && [ -z "$INIT_SYMS" ]; then
+    NOINIT_OK=true
+    NOINIT_DETAIL="no .init_array/.ctors section and no global-constructor symbols in either core (no pre-main runtime startup)"
+  else
+    pass='false'
+    NOINIT_DETAIL="static initializers present: sections[$INIT_SECT] symbols[$INIT_SYMS]"
+  fi
+else
+  pass='false'
+  NOINIT_DETAIL="skipped: freestanding object not built"
+fi
+
 # 4) Build + run the hosted harness (correctness + runtime portability).
 HOSTED_FLAGS="-std=$STD $INC -O2 -Wall -Wextra -Werror -pedantic-errors"
 HARNESS_BUILD_OK=true
@@ -130,11 +216,41 @@ else
   echo '{"harness":"abcodec-harness","gates":{"correctness":{"total":0,"failed":0,"checks":[]},"portability_runtime":{"total":0,"failed":0,"checks":[]}},"harnessOverall":"fail"}' > build/harness.json
 fi
 
+# 4b) Sanitizer-clean run. Build the harness under ASan+UBSan (no-recover) and run it.
+#     This proves the codec + edge-gate code paths are free of memory errors and
+#     undefined behavior on the host — UB that "happens to work" on x86 is a classic
+#     source of breakage when porting to another architecture/RTOS. Leak detection is
+#     disabled (the sandbox cannot ptrace); scope is memory errors + UB, not leaks.
+SAN_FLAGS="-std=$STD $INC -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all"
+SAN_OK=false
+if $CXX $SAN_FLAGS harness/harness_main.cpp src/abcodec.cpp src/abgate.cpp -o build/abharness.san 2> build/san_compile.log; then
+  if ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 ./build/abharness.san > build/harness.san.json 2> build/san_run.log; then
+    if [ -s build/san_run.log ]; then
+      pass='false'
+      SAN_DETAIL="sanitizer run produced diagnostics (see build/san_run.log)"
+    else
+      SAN_OK=true
+      SAN_DETAIL="harness runs clean under ASan+UBSan (-fsanitize=address,undefined, -fno-sanitize-recover): no memory error or undefined behavior on host (leak detection N/A in sandbox)"
+    fi
+  else
+    pass='false'
+    SAN_DETAIL="harness FAILED under ASan+UBSan (see build/san_run.log)"
+  fi
+else
+  pass='false'
+  SAN_DETAIL="ASan+UBSan instrumented build FAILED (see build/san_compile.log)"
+fi
+
 # 5) Assemble the final report.
 python3 tools/assemble_report.py \
   --freestanding-ok "$FREESTANDING_OK" --freestanding-detail "$FREESTANDING_DETAIL" \
   --noheap-ok "$NOHEAP_OK" --noheap-detail "$NOHEAP_DETAIL" \
   --noos-ok "$NOOS_OK" --noos-detail "$NOOS_DETAIL" \
+  --fwdstd-ok "$FWDSTD_OK" --fwdstd-detail "$FWDSTD_DETAIL" \
+  --repro-ok "$REPRO_OK" --repro-detail "$REPRO_DETAIL" \
+  --zerogs-ok "$ZEROGS_OK" --zerogs-detail "$ZEROGS_DETAIL" \
+  --noinit-ok "$NOINIT_OK" --noinit-detail "$NOINIT_DETAIL" \
+  --sanitizer-ok "$SAN_OK" --sanitizer-detail "$SAN_DETAIL" \
   --harness-rc "$HARNESS_RC" \
   --harness-json build/harness.json \
   --overall "$pass" \

@@ -15,7 +15,7 @@ HOSTED_FLAGS := -std=$(STD) $(INC) -O2 -Wall -Wextra -Werror -pedantic-errors
 # Freestanding strict gate: proves the core has no hidden OS/stdlib runtime
 # dependency at the portability boundary.
 FREESTANDING_FLAGS := -std=$(STD) $(INC) -O2 -ffreestanding -fno-exceptions \
-  -fno-rtti -fno-threadsafe-statics -Wall -Wextra -Werror -pedantic-errors
+  -fno-rtti -fno-threadsafe-statics -fno-stack-protector -Wall -Wextra -Werror -pedantic-errors
 
 .PHONY: all binaries harness core-freestanding gate clean
 

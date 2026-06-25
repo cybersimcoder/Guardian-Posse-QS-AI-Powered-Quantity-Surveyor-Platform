@@ -3,11 +3,11 @@
   "schema": 1,
   "scope": "Reference codec + verification harness. Demonstrates the verification methodology for AtomBeam's edge gate against an OS-independent C++ core.",
   "disclaimer": "Proves the portability BOUNDARY (freestanding, no heap, no OS dependency) and codec correctness ON THIS HOST only. It is NOT execution on, or certification for, any RTOS (Zephyr/FreeRTOS/VxWorks/QNX/INTEGRITY/LynxOS/NuttX/RTEMS). The reference codec is not AtomBeam's proprietary codec; the CRTA tag uses a demonstration key and a non-FIPS software HMAC-SHA256. Targeting a named customer RTOS may or may not require updates as the real deployment platform and operational data arrive.",
-  "generatedAt": "2026-06-16T05:35:32Z",
+  "generatedAt": "2026-06-25T10:20:19Z",
   "host": {
     "system": "Linux",
     "machine": "x86_64",
-    "compiler": "g++ (GCC) 14.3.0"
+    "compiler": "g++ (GCC) 14.2.1 20250322"
   },
   "gates": {
     "correctness": {
@@ -156,13 +156,13 @@
     "portability_static": {
       "title": "RTOS portability \u2014 static boundary",
       "kind": "static",
-      "total": 3,
+      "total": 7,
       "failed": 0,
       "checks": [
         {
           "name": "freestanding_strict_compile",
           "ok": true,
-          "detail": "abcodec + abgate compile with -ffreestanding -fno-exceptions -fno-rtti -Wall -Wextra -Werror -pedantic-errors"
+          "detail": "abcodec + abgate compile with -ffreestanding -fno-exceptions -fno-rtti -fno-stack-protector -Wall -Wextra -Werror -pedantic-errors"
         },
         {
           "name": "no_heap_no_os_symbols",
@@ -173,13 +173,33 @@
           "name": "no_os_headers_in_core",
           "ok": true,
           "detail": "only freestanding headers (allowlist: cstdint cstddef); cores include: <cstddef> <cstdint>"
+        },
+        {
+          "name": "forward_std_conformance",
+          "ok": true,
+          "detail": "abcodec + abgate also compile freestanding-strict under -std=c++20 (boundary holds across -std=c++17 and -std=c++20)"
+        },
+        {
+          "name": "reproducible_build",
+          "ok": true,
+          "detail": "two independent same-host freestanding compiles of each core are byte-identical (deterministic recompilation on this build host; not a cross-rebuilder reproducibility claim)"
+        },
+        {
+          "name": "zero_mutable_global_state",
+          "ok": true,
+          "detail": "no mutable global state: .data=0 .bss=0 across both cores (.text host x86-64: abcodec=6302B, abgate=13970B)"
+        },
+        {
+          "name": "no_static_init",
+          "ok": true,
+          "detail": "no .init_array/.ctors section and no global-constructor symbols in either core (no pre-main runtime startup)"
         }
       ]
     },
     "portability_runtime": {
       "title": "RTOS portability \u2014 runtime properties",
       "kind": "runtime",
-      "total": 3,
+      "total": 4,
       "failed": 0,
       "checks": [
         {
@@ -196,6 +216,11 @@
           "name": "output_bound_conformance",
           "ok": true,
           "detail": "frame length <= frameBound(inLen) for all cases; violations=0"
+        },
+        {
+          "name": "sanitizer_clean",
+          "ok": true,
+          "detail": "harness runs clean under ASan+UBSan (-fsanitize=address,undefined, -fno-sanitize-recover): no memory error or undefined behavior on host (leak detection N/A in sandbox)"
         }
       ]
     }

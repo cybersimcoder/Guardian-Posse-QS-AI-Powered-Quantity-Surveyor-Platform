@@ -53,9 +53,38 @@ gate-report.generated.json`; `rtosGateReport.ts` imports that JSON (tsconfig has
 `resolveJsonModule`) and casts to `GateReport`. Never hand-copy the checks table back
 into the .ts — the import is the anti-drift guarantee.
 
+## Expanded static + runtime checks (build-host-measurable only)
+Static gate (now 7): freestanding_strict_compile, no_heap_no_os_symbols,
+no_os_headers_in_core, plus forward_std_conformance (both cores ALSO compile
+freestanding-strict under -std=c++20 → boundary not pinned to one std revision),
+reproducible_build (`cmp` two independent freestanding compiles → byte-identical;
+SAME-HOST deterministic recompilation ONLY, never a cross-rebuilder reproducibility
+claim), zero_mutable_global_state (`size` shows .data=0/.bss=0), no_static_init
+(`readelf`/`nm`: no .init_array/.ctors + no global ctors → no pre-main startup).
+Runtime gate (now 4): determinism_encode/decode, output_bound_conformance, plus
+sanitizer_clean (harness rebuilt with ASan+UBSan, clean run). Preflight now also
+hard-fails if `size`/`readelf`/`cmp` missing. Page check rows AUTO-render from JSON;
+only §1/§2 prose needs hand-editing when checks change.
+- **Sanitizer scope:** must run with `ASAN_OPTIONS=detect_leaks=0` — the sandbox can't
+  ptrace so LSan is fatal. Honest scope = memory errors + UB on host, NOT leak detection.
+
+## Stack-protector vs freestanding symbol scan (durable, non-obvious)
+The Nix gcc-wrapper injects `-fstack-protector-strong` by DEFAULT, so freestanding
+objects reference `__stack_chk_fail` (a real hosted runtime symbol) → breaks
+no_heap_no_os_symbols. **Fix = add `-fno-stack-protector` to the freestanding flags
+(FS_FLAGS, FWD_FLAGS, FREESTANDING_DETAIL, Makefile FREESTANDING_FLAGS), NOT allowlist
+the symbol.** Allowlisting would mask a genuine runtime dependency; disabling the
+protector is the correct freestanding-profile posture (no such runtime exists on a
+bare target). Note in user-facing copy it's a freestanding portability profile, not a
+hardened release build. Side effect: removing the protector slightly changes .text
+sizes — expected.
+
 ## Build gotchas (durable)
-- Toolchain available is g++ + make + nm + python3 + jq — NO cmake, NO clang. Drive
-  the harness with a plain Makefile, not CMake.
-- Makefile recipes MUST be tab-indented (the write tool emits spaces → "missing
-  separator"); and don't name a `.PHONY` target `build` when the dir is `build/`
+- Toolchain available is g++ + make + nm + python3 + jq + size + readelf + cmp — NO
+  cmake, NO clang. Drive the harness with a plain Makefile, not CMake.
+- Makefile recipes MUST be tab-indented (the write/edit tool silently converts a file's
+  recipe TABs → 8 spaces on save → "missing separator"; this happens even when you only
+  edit a nearby variable line). After ANY edit tool touches the Makefile, restore tabs:
+  `sed -i 's/^        /\t/' Makefile` (the 2-space variable continuation must stay
+  spaces). Don't name a `.PHONY` target `build` when the dir is `build/`
   (circular-dependency warning) — phony is `binaries`.
