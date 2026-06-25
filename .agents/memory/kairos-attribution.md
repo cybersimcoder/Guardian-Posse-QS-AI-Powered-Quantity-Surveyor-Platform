@@ -19,3 +19,10 @@ founder with his real company (Chris=Ark-Tos, Kojie=Guardian Posse) and only fix
 `.../partners/arktos.tsx`. Never put KAIROS in the "Guardian Posse verifies" column of the Ark-Tos matrix
 (KAIROS is Chris's, not the verification layer). Honesty boundary unchanged: only the math gates re-derive;
 KAIROS agents draft/check/cross-examine but do NOT independently re-derive.
+
+**Naming disambiguation (founder-requested):** "Guardian Posse" is overloaded — it is the COMPANY name.
+Do NOT also use it to label KAIROS's agent team. The old "KAIROS & the twelve-agent Guardian Posse" /
+"KAIROS' twelve-agent posse" framing conflated the two. Canonical wording: KAIROS = "Ark-Tos's twelve-agent
+architecture" (the twelve specialized agents are KAIROS's / Ark-Tos's), and reserve "Guardian Posse" for the
+company and "Guardian Posse's verified-AI math gates." Avoid the bare word "posse" for the agent ensemble.
+Mirror this wording in any future KAIROS mention.

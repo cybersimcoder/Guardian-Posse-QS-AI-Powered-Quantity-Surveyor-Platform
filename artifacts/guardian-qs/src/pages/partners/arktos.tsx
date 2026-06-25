@@ -145,7 +145,7 @@ const FORWARD_SERVICES: ForwardService[] = [
     title: "Agentic threat monitoring",
     icon: Activity,
     status: "Proposed",
-    desc: "KAIROS' twelve-agent posse watching telemetry side by side — each alert cross-examined by peer agents and gate-checked before it escalates to a human.",
+    desc: "KAIROS' twelve specialized agents watching telemetry side by side — each alert cross-examined by peer agents and gate-checked before it escalates to a human.",
   },
   {
     title: "Continuous compliance posture",
@@ -470,7 +470,7 @@ export default function ArktosPartner() {
                 <span>Hermes agentic AI architecture</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-semibold text-foreground">
-                KAIROS &amp; the twelve-agent Guardian Posse
+                KAIROS — Ark-Tos&rsquo;s twelve-agent architecture
               </h2>
               <p className="mt-3 text-muted-foreground leading-relaxed max-w-3xl">
                 Built by Ark-Tos founder <span className="text-foreground font-medium">Chris Grauel</span>, KAIROS
@@ -478,10 +478,10 @@ export default function ArktosPartner() {
                 side — drafting, checking, and cross-examining one another. It is the
                 operating layer that will carry the partnership&rsquo;s cybersecurity work
                 forward: triage, correlation, reporting, and response, moving at machine
-                speed. But nothing an agent produces is trusted on its own.
+                speed. But nothing a KAIROS agent produces is trusted on its own.
                 <span className="text-foreground font-medium"> Every result passes through James &ldquo;Kojie&rdquo; Collins&rsquo;
-                verified-AI math gates, where an independent layer re-derives it before
-                it ships.</span> The agents move fast; the gates make them accountable.
+                verified-AI math gates at Guardian Posse, where an independent layer
+                re-derives it before it ships.</span> KAIROS&rsquo;s agents move fast; Guardian Posse&rsquo;s gates make them accountable.
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
                 {["Drafts", "Peer cross-examination", "Gate-checked", "Tamper-evident receipt"].map((t) => (
