@@ -4,6 +4,7 @@ import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale,
   ShieldCheck, ArrowUpRight, Network, Lock, Bot, Building2,
+  PenLine, Users, TrendingUp,
 } from "lucide-react";
 
 const CALENDLY_URL = "https://calendly.com/guardianposse/30min";
@@ -114,6 +115,39 @@ const PRODUCTS: Product[] = [
     accent: "text-indigo-400 border-indigo-400/30 hover:border-indigo-400",
     badge: "New",
     bullets: ["Citation verification", "Good-law check", "Provenance & confidence"],
+  },
+  {
+    title: "GPWriter",
+    tagline: "AI writing assistant",
+    description:
+      "An AI writing assistant for drafting, editing, and refining copy — from long-form documents to short marketing and outreach text. A sibling product in the Guardian Posse™ network.",
+    href: "https://gpwriter.com",
+    icon: PenLine,
+    accent: "text-violet-400 border-violet-400/30 hover:border-violet-400",
+    badge: "Sibling",
+    bullets: ["Drafting & editing", "Tone control", "Long-form support"],
+  },
+  {
+    title: "Discover New Leads",
+    tagline: "CRM & lead generation",
+    description:
+      "A CRM and lead-generation tool for finding, organizing, and tracking prospects through the sales pipeline. A sibling product in the Guardian Posse™ network.",
+    href: "https://discovernewleads.com",
+    icon: Users,
+    accent: "text-teal-400 border-teal-400/30 hover:border-teal-400",
+    badge: "Sibling",
+    bullets: ["Lead sourcing", "Pipeline tracking", "Contact management"],
+  },
+  {
+    title: "Velocity Capital Growth",
+    tagline: "Stock & crypto trading",
+    description:
+      "A trading tool for stocks and crypto — market tracking and trade workflows for active investors. A sibling product in the Guardian Posse™ network.",
+    href: "https://velocitycapitalgrowth.com",
+    icon: TrendingUp,
+    accent: "text-amber-400 border-amber-400/30 hover:border-amber-400",
+    badge: "Sibling",
+    bullets: ["Stocks & crypto", "Market tracking", "Trade workflows"],
   },
 ];
 
