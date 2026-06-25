@@ -4,7 +4,7 @@ import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale,
   ShieldCheck, ArrowUpRight, Network, Lock, Bot, Building2,
-  PenLine, Users, TrendingUp,
+  PenLine, Users, TrendingUp, ClipboardList,
 } from "lucide-react";
 
 const CALENDLY_URL = "https://calendly.com/guardianposse/30min";
@@ -148,6 +148,17 @@ const PRODUCTS: Product[] = [
     accent: "text-amber-400 border-amber-400/30 hover:border-amber-400",
     badge: "Sibling",
     bullets: ["Stocks & crypto", "Market tracking", "Trade workflows"],
+  },
+  {
+    title: "Prism PM",
+    tagline: "Project management software",
+    description:
+      "Project management software for planning, tracking, and delivering work — organizing tasks, schedules, and teams from kickoff to close-out. A sibling product in the Guardian Posse™ network.",
+    href: "https://prismpm.app",
+    icon: ClipboardList,
+    accent: "text-fuchsia-400 border-fuchsia-400/30 hover:border-fuchsia-400",
+    badge: "Sibling",
+    bullets: ["Task & schedule tracking", "Team collaboration", "Project dashboards"],
   },
 ];
 
