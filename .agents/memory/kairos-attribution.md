@@ -4,8 +4,12 @@ description: Who built KAIROS vs the verified-AI math gates across the Kojie.Wor
 ---
 # KAIROS ↔ Chris Grauel; verified-AI math gates ↔ James "Kojie" Collins
 
-**Rule:** KAIROS (the Hermes twelve-agent agentic architecture) was BUILT BY **Chris Grauel (Ark-Tos)**.
-The **verified-AI math gates / multi-agent verification engine** (behind Guardian QS, Kojie Tools, AutoSpec)
+**Rule:** KAIROS is the Hermes **agentic AI software** BUILT BY **Chris Grauel (Ark-Tos)** for the
+**manufacturing / industrial-automation** discipline. **KAIROS IS NOT A TEAM OF TWELVE AGENTS** — the
+**twelve-agent system is the "Guardian Posse" software** (the **cybersecurity** discipline at
+**gpcybersecurity.com**). KAIROS *partners with* the twelve-agent Guardian Posse software; the two are
+separate disciplines and KAIROS does NOT mirror the Guardian Posse's cybersecurity work. The
+**verified-AI math gates / multi-agent verification engine** (behind Guardian QS, Kojie Tools, AutoSpec)
 were built by **James "Kojie" Collins (Guardian Posse / Verified AI Systems)**. Kojie also owns
 **gpcybersecurity.com**, active threat intelligence, and cyber defense. Chris's résumé-backed record
 (founder-led pen-testing, court-qualified expert testimony, TRL 7 tactical mesh, VOSB/SBIR-STTR) stays HIS.
@@ -20,9 +24,11 @@ founder with his real company (Chris=Ark-Tos, Kojie=Guardian Posse) and only fix
 (KAIROS is Chris's, not the verification layer). Honesty boundary unchanged: only the math gates re-derive;
 KAIROS agents draft/check/cross-examine but do NOT independently re-derive.
 
-**Naming disambiguation (founder-requested):** "Guardian Posse" is overloaded — it is the COMPANY name.
-Do NOT also use it to label KAIROS's agent team. The old "KAIROS & the twelve-agent Guardian Posse" /
-"KAIROS' twelve-agent posse" framing conflated the two. Canonical wording: KAIROS = "Ark-Tos's twelve-agent
-architecture" (the twelve specialized agents are KAIROS's / Ark-Tos's), and reserve "Guardian Posse" for the
-company and "Guardian Posse's verified-AI math gates." Avoid the bare word "posse" for the agent ensemble.
-Mirror this wording in any future KAIROS mention.
+**CRITICAL — KAIROS is NOT twelve agents (founder corrected twice):** Do not write "KAIROS is a team of
+twelve agents," "KAIROS's twelve agents," or "KAIROS — Ark-Tos's twelve-agent architecture." That is WRONG.
+KAIROS = Ark-Tos's agentic AI **software** (manufacturing). The **twelve specialized agents = the Guardian
+Posse software** (cybersecurity, gpcybersecurity.com). KAIROS *partners with* it. Canonical framing: "KAIROS
+is the agentic AI software… it is not a team of twelve agents — that is the Guardian Posse." Attribute any
+agentic threat-monitoring / cyber multi-agent copy to the **Guardian Posse**, never KAIROS. "Guardian Posse"
+legitimately names BOTH the company AND its twelve-agent cybersecurity software; the math gates are also
+Guardian Posse's verification layer. KAIROS keeps "agentic AI software/architecture" (no agent count).

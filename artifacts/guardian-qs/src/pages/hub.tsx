@@ -370,16 +370,17 @@ export default function Hub() {
               </div>
               <div>
                 <h3 className="text-lg font-semibold text-foreground">
-                  KAIROS — Ark-Tos&rsquo;s twelve-agent architecture
+                  KAIROS &amp; the Guardian Posse — partnered, separate disciplines
                 </h3>
                 <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-                  KAIROS is the Hermes agentic AI architecture built by our partner
-                  Chris Grauel of Ark-Tos: a coordinated team of twelve specialized
-                  agents that work side by side — drafting, checking, and cross-examining
-                  one another&rsquo;s work. Those twelve agents are KAIROS&rsquo;s, and
-                  nothing they produce is trusted on its own. Every result then passes
-                  through Guardian Posse&rsquo;s own verified-AI math gates, which sit
-                  behind each product and independently re-derive it before it ships.
+                  KAIROS is the Hermes agentic AI software built by our partner
+                  Chris Grauel of Ark-Tos for the manufacturing and industrial-automation
+                  discipline. It is a software system, not a team of twelve agents — that
+                  is the Guardian Posse, the separate twelve-agent software that runs the
+                  cybersecurity discipline at gpcybersecurity.com. The two partner without
+                  mirroring each other. Across the platform, nothing an AI produces is
+                  trusted on its own: Guardian Posse&rsquo;s verified-AI math gates
+                  independently re-derive each result before it ships.
                 </p>
               </div>
             </div>

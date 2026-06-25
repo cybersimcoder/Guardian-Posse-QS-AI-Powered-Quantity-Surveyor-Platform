@@ -129,9 +129,10 @@ const MATRIX: MatrixRow[] = [
 
 /**
  * Forward-looking services. These describe proposed and in-development
- * offerings via gpcybersecurity.com and the KAIROS agentic architecture —
- * intended capability, not delivered, fielded performance. Items marked
- * "Available via Ark-Tos" reflect Chris Grauel's verifiable career record.
+ * offerings via the Guardian Posse's cybersecurity discipline at
+ * gpcybersecurity.com — intended capability, not delivered, fielded
+ * performance. Items marked "Available via Ark-Tos" reflect Chris Grauel's
+ * verifiable career record.
  */
 type ForwardService = {
   title: string;
@@ -145,7 +146,7 @@ const FORWARD_SERVICES: ForwardService[] = [
     title: "Agentic threat monitoring",
     icon: Activity,
     status: "Proposed",
-    desc: "KAIROS' twelve specialized agents watching telemetry side by side — each alert cross-examined by peer agents and gate-checked before it escalates to a human.",
+    desc: "The Guardian Posse's twelve specialized agents watching telemetry side by side — each alert cross-examined by peer agents and gate-checked before it escalates to a human.",
   },
   {
     title: "Continuous compliance posture",
@@ -280,7 +281,7 @@ export default function ArktosPartner() {
             </span>
           </motion.h1>
           <motion.p variants={fadeUp} className="mt-5 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Two builders, one discipline. <span className="text-foreground font-medium">James &ldquo;Kojie&rdquo; Collins</span> brings
+            Two builders, two disciplines, one standard. <span className="text-foreground font-medium">James &ldquo;Kojie&rdquo; Collins</span> brings
             threat intelligence, defense technology, gpcybersecurity.com, and the verified-AI math gates; <span className="text-foreground font-medium">Chris Grauel</span> brings
             AI workflow automation and the <span className="text-primary font-medium">KAIROS</span> agentic
             architecture. This page shows how they weave together — and where they&rsquo;re headed next.
@@ -470,18 +471,19 @@ export default function ArktosPartner() {
                 <span>Hermes agentic AI architecture</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-semibold text-foreground">
-                KAIROS — Ark-Tos&rsquo;s twelve-agent architecture
+                KAIROS — Ark-Tos&rsquo;s agentic AI software
               </h2>
               <p className="mt-3 text-muted-foreground leading-relaxed max-w-3xl">
                 Built by Ark-Tos founder <span className="text-foreground font-medium">Chris Grauel</span>, KAIROS
-                is a coordinated team of twelve specialized agents that work side by
-                side — drafting, checking, and cross-examining one another. It is the
-                operating layer that will carry the partnership&rsquo;s cybersecurity work
-                forward: triage, correlation, reporting, and response, moving at machine
-                speed. But nothing a KAIROS agent produces is trusted on its own.
+                is an agentic AI software system for the manufacturing and
+                industrial-automation discipline — not a team of twelve agents. That
+                twelve-agent system is the Guardian Posse, the partnered cybersecurity
+                software at gpcybersecurity.com; the two stay separate, and KAIROS does
+                not mirror its cybersecurity work. Whatever the software produces is not
+                trusted on its own.
                 <span className="text-foreground font-medium"> Every result passes through James &ldquo;Kojie&rdquo; Collins&rsquo;
                 verified-AI math gates at Guardian Posse, where an independent layer
-                re-derives it before it ships.</span> KAIROS&rsquo;s agents move fast; Guardian Posse&rsquo;s gates make them accountable.
+                re-derives it before it ships.</span> The software moves fast; the gates make it accountable.
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
                 {["Drafts", "Peer cross-examination", "Gate-checked", "Tamper-evident receipt"].map((t) => (
@@ -506,9 +508,8 @@ export default function ArktosPartner() {
             Forward cybersecurity services
           </h2>
           <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
-            Services we are building toward through{" "}
-            <a href={GP_CYBER_URL} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">gpcybersecurity.com</a>{" "}
-            and the KAIROS agentic architecture. Each card states its honest stage.
+            Services we are building toward through the Guardian Posse&rsquo;s cybersecurity discipline at{" "}
+            <a href={GP_CYBER_URL} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">gpcybersecurity.com</a>. Each card states its honest stage.
           </p>
         </motion.div>
 
@@ -539,7 +540,7 @@ export default function ArktosPartner() {
 
         <p className="mt-8 text-center text-xs text-muted-foreground max-w-3xl mx-auto leading-relaxed">
           Forward-looking services describe proposed and in-development offerings via
-          gpcybersecurity.com and the KAIROS agentic architecture. They state intended
+          the Guardian Posse&rsquo;s cybersecurity discipline at gpcybersecurity.com. They state intended
           capability, not delivered, fielded performance. Items marked
           &ldquo;Available via Ark-Tos&rdquo; reflect Chris Grauel&rsquo;s verifiable
           career record.
