@@ -1015,13 +1015,13 @@ export default function Home() {
                   <div className="flex-1 min-w-0">
                     <div className="text-[10px] font-mono uppercase tracking-widest text-cyan-400/80 mb-0.5">Sibling product</div>
                     <h3 className="text-base font-bold text-cyan-200 group-hover:text-cyan-100 transition-colors">
-                      AtomBeam × Energration — Compact the Grid
+                      Energration — Compact the Grid
                     </h3>
                   </div>
                   <span className="text-cyan-300 text-sm shrink-0">→</span>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-                  Transmit 4× more grid telemetry on the same backhaul. AtomBeam silicon-grade ML data compaction, delivered into utility networks by Energration.
+                  Transmit 4× more grid telemetry on the same backhaul. Silicon-grade ML data compaction, delivered into utility networks by Energration.
                 </p>
                 <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/70">
                   GRID TELEMETRY · BACKHAUL · ML COMPACTION · UTILITY OT

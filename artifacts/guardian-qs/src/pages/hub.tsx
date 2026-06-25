@@ -208,13 +208,6 @@ export default function Hub() {
             >
               Energration
             </a>
-            <span className="text-primary">×</span>
-            <a
-              href="/atombeam-grid/"
-              className="font-bold text-primary hover:text-primary/80 transition-colors"
-            >
-              AtomBeam
-            </a>
           </div>
           <p className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             We catch AI hallucinations using multi-agent verification.
@@ -327,7 +320,7 @@ export default function Hub() {
               </div>
               <h3 className="mt-5 text-lg font-semibold text-foreground">We own it</h3>
               <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-                Guardian QS, Kojie Tools, AutoSpec, Talent Scout, and the AtomBeam ×
+                Guardian QS, Kojie Tools, AutoSpec, Talent Scout, and the
                 Energration grid work are all owned and operated by Guardian Posse, LLC —
                 one company, one accountable team, one verification discipline behind
                 every product.
