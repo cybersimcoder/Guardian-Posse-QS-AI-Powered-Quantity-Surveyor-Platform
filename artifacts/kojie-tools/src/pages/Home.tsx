@@ -372,7 +372,7 @@ export const CATEGORY_META = [
     badge: "bg-primary/10 text-primary border-primary/20",
     icon: <Radiation className="w-6 h-6" />,
     headline: "DCGL · MARSSIM · ALARA · FSS · Air Sampling · NuDat Live",
-    desc: "28 free tools covering the full nuclear decommissioning lifecycle — DCGL clearance, WRS/Sign Test, ALARA dose, MDA/MDC, DAC/DAC-Hours, Sum of Fractions, waste classification, shielding, smear analysis, scan planning, dose rate & stay time, point & line source geometry, groundwater dose modeling, decay storage, decom cost estimate (with Guardian QS bridge), 50.59 screener, NFPA 72 detector spacing, confined space classification, live NuDat nuclide data, and HP air sample reporting.",
+    desc: "48 free tools covering the full nuclear decommissioning lifecycle — DCGL clearance, WRS/Sign Test, ALARA dose, MDA/MDC, DAC/DAC-Hours, Sum of Fractions, waste classification, shielding, smear analysis, scan planning, dose rate & stay time, point & line source geometry, groundwater dose modeling, decay storage, decom cost estimate (with Guardian QS bridge), 50.59 screener, NFPA 72 detector spacing, confined space classification, live NuDat nuclide data, and HP air sample reporting.",
     tools: NUCLEAR_TOOLS,
   },
   {
@@ -385,7 +385,7 @@ export const CATEGORY_META = [
     badge: "bg-secondary/10 text-secondary border-secondary/20",
     icon: <Server className="w-6 h-6" />,
     headline: "Grid · BESS · DLC · On-Site Gen · Wellhead Gas · PUE · Cooling · UPS · TCO · Load Bank · ITIC/CBEMA · N+1/2N · MTBF",
-    desc: "24 tools covering the full data center design and commissioning lifecycle — grid feasibility, BESS sizing, direct liquid cooling, on-site generation, wellhead gas-to-power, containerized DC power balance, gas generator fleet topology, water consumption & TX rights, WBGT heat stress, chilled water, cooling tower, economizer analysis, PUE, cooling load, UPS runtime, generator sizing, rack capacity, 5-year TCO, Tier classifier, NFPA 110 load bank, ITIC/CBEMA UPS transfer, commissioning load step planning, N/N+1/2N redundancy sizing, and MTBF/MTTR system availability.",
+    desc: "32 tools covering the full data center design and commissioning lifecycle — grid feasibility, BESS sizing, direct liquid cooling, on-site generation, wellhead gas-to-power, containerized DC power balance, gas generator fleet topology, water consumption & TX rights, WBGT heat stress, chilled water, cooling tower, economizer analysis, PUE, cooling load, UPS runtime, generator sizing, rack capacity, 5-year TCO, Tier classifier, NFPA 110 load bank, ITIC/CBEMA UPS transfer, commissioning load step planning, N/N+1/2N redundancy sizing, and MTBF/MTTR system availability.",
     tools: DATACENTER_TOOLS,
   },
   {
@@ -437,7 +437,7 @@ export const CATEGORY_META = [
     badge: "bg-orange-500/10 text-orange-400 border-orange-500/20",
     icon: <Settings className="w-6 h-6" />,
     headline: "Gears · Bearings · Hydraulics · OEE · Takt Time · PID Tuning · SCADA · VFD · Feeds & Speeds · G-Code",
-    desc: "50 tools spanning the full mechanical and industrial engineering spectrum. Mechanical (10): gear & belt drives, L10 bearing life, shaft torsion & key sizing, hydraulic cylinder, spring design, thermal expansion, LMTD heat exchanger, bolt torque, ASME VIII pressure vessel, psychrometrics. Machine shop (13): tap/drill, feeds & speeds, taper reference, G-code translator, knurling, ALARA machining risk, G-code security scanner, spindle power & VFD sizing, moto engine builder, wood lathe RPM, CNC router wood/composites, lathe NPT pipe threading, thread repair/Helicoil insert. Industrial engineering (8): OEE, takt time, Cp/Cpk, NIOSH lifting, MTBF/MTTR, EOQ, queuing theory, line balancing. Maintenance & controls (13): ISA 5.1 loop docs, SCADA tag register, loop performance log, motor & drive assets, OEE dashboard, PID tuning, Modbus RTU, RS-485 bus design, fiber link budget, PoE switch budget, control loop step response, SCADA tag bandwidth, industrial Ethernet. Automation (6): PLC I/O sizing & BOM, DP flow, 4-20 mA loop budget, RTD, thermocouple, loop scaling. See the AutoSpec card below for 26 dedicated drive, servo, SIL/LOPA, and process safety calculators.",
+    desc: "51 tools spanning the full mechanical and industrial engineering spectrum. Mechanical (11): gear & belt drives, L10 bearing life, shaft torsion & key sizing, limits & fits (ASME B4.1), hydraulic cylinder, spring design, thermal expansion, LMTD heat exchanger, bolt torque, ASME VIII pressure vessel, psychrometrics. Machine shop (13): tap/drill, feeds & speeds, taper reference, G-code translator, knurling, ALARA machining risk, G-code security scanner, spindle power & VFD sizing, moto engine builder, wood lathe RPM, CNC router wood/composites, lathe NPT pipe threading, thread repair/Helicoil insert. Industrial engineering (8): OEE, takt time, Cp/Cpk, NIOSH lifting, MTBF/MTTR, EOQ, queuing theory, line balancing. Maintenance & controls (13): ISA 5.1 loop docs, SCADA tag register, loop performance log, motor & drive assets, OEE dashboard, PID tuning, Modbus RTU, RS-485 bus design, fiber link budget, PoE switch budget, control loop step response, SCADA tag bandwidth, industrial Ethernet. Automation (6): PLC I/O sizing & BOM, DP flow, 4-20 mA loop budget, RTD, thermocouple, loop scaling. See the AutoSpec card below for 26 dedicated drive, servo, SIL/LOPA, and process safety calculators.",
     tools: [...MECH_TOOLS, ...MACHINE_SHOP_TOOLS, ...INDUSTRIAL_ENGINEERING_TOOLS, ...INDUSTRIAL_MAINTENANCE_TOOLS, ...SCADA_TOOLS, ...INDUSTRIAL_AUTOMATION_TOOLS],
   },
   {
@@ -860,14 +860,14 @@ export default function Home() {
   return (
     <>
       <SiteMeta
-        title={`Kojie — ${TOOL_COUNT} Free Engineering Calculators | Nuclear, Electrical, Mechanical, Computer, Civil, Data Center, O&G, Project Controls`}
+        title={`Guardian Posse — ${TOOL_COUNT} Free Engineering Calculators, Verified by Multi-Agent AI | Nuclear, Electrical, Mechanical, Computer, Civil, Data Center, O&G, Project Controls`}
         description={`${TOOL_COUNT} free engineering calculators — nuclear decommissioning (DCGL, WRS, ALARA, MDA), electrical (arc flash, NEC wire sizing), construction management (C-suite feasibility estimator, budget range, construction schedule), data center commissioning (NFPA 110 load bank, UPS transfer, N+1/2N redundancy, MTBF), civil & structural (concrete mix, beam deflection, retaining wall), project controls (EVM, TCPI, Monte Carlo), O&G process engineering. No login required.`}
         keywords="construction management tools executives, construction project feasibility calculator, building cost estimator C suite, commercial construction budget estimator, DCGL calculator, arc flash calculator NFPA 70E, fault current calculator NEC 110.9, wire sizing calculator NEC 310, PUE calculator data center, NFPA 110 load bank sizing, UPS transfer time calculator, data center commissioning tools, MARSSIM WRS calculator, ALARA dose calculator 10 CFR 20, UPS runtime calculator, EVM calculator SPI CPI, nuclear decommissioning tools, construction feasibility estimator, initial design construction budget, construction schedule estimator executive"
         canonical="https://kojie.works/kojie-tools/"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          "name": "Kojie — Free Engineering Calculators",
+          "name": "Guardian Posse — Free Engineering Calculators",
           "description": `${TOOL_COUNT} free calculators for nuclear decommissioning, electrical engineering, mechanical engineering, computer & electronics engineering, civil & structural engineering, data center infrastructure, project controls (EVM/TCPI), and oil & gas process engineering.`,
           "url": "https://kojie.works/kojie-tools/",
           "publisher": {
