@@ -496,6 +496,48 @@ export default function Hub() {
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </div>
           </a>
+
+          {/* Partner careers — Brown Federal Services */}
+          <a
+            href="https://www.paycomonline.net/v4/ats/web.php/portal/1FCC9359B4C558ADF97421330EB67CF5/career-page"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group relative mt-6 block rounded-xl border border-border bg-card/50 backdrop-blur p-7 transition-all hover:bg-card hover:border-primary hover:shadow-lg hover:-translate-y-0.5"
+            data-testid="hub-partner-bfs"
+          >
+            <span className="absolute top-4 right-4 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-400/10 border border-emerald-400/30 text-emerald-300">
+              Featured Partner
+            </span>
+            <div className="inline-flex items-center justify-center h-12 w-12 rounded-lg bg-foreground/5 text-primary">
+              <Building2 className="h-6 w-6" />
+            </div>
+            <h3 className="mt-5 text-xl font-semibold text-foreground">
+              Brown Federal Services
+            </h3>
+            <p className="mt-1 text-sm font-medium text-primary">
+              Federal mission delivery · Nuclear · Defense · Environmental
+            </p>
+            <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
+              A featured partner employer. Brown Federal Services partners with
+              DOE, DoD, and federal civilian agencies on nuclear operations,
+              environmental remediation, and mission-critical professional
+              services. Apply directly on the BFS careers portal.
+            </p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {["DOE · DoD", "Nuclear operations", "Environmental remediation", "Federal civilian"].map((b) => (
+                <li
+                  key={b}
+                  className="text-xs px-2 py-1 rounded-md bg-foreground/5 text-muted-foreground border border-border/50"
+                >
+                  {b}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
+              View open roles
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </div>
+          </a>
         </div>
       </section>
 
