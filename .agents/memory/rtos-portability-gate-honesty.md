@@ -79,6 +79,25 @@ bare target). Note in user-facing copy it's a freestanding portability profile, 
 hardened release build. Side effect: removing the protector slightly changes .text
 sizes — expected.
 
+## Verticals on the /rtos page (scoping + per-vertical honesty)
+**Why:** /rtos is RTOS/edge-portability ONLY. Data centers (hosted Linux servers, not
+real-time) and Legal (the separate verified-legal-ai product, with its OWN verifier/
+audit-pack/regulatory stack) are deliberately OFF — adding them would be a category
+error in a STRICT-HONESTY context. Drones + Maritime are the two edge verticals.
+**How to apply:** each vertical is a §-article rendering a data-driven pipeline +
+standards matrix that REUSES the shared posture/owner/pipeline-status vocab from
+`dronesCert.ts` (so verticals score on one scale). Drones (§5) is MORE mature: it has
+REAL committed VxWorks SDK templates → a `scaffolded` pipeline stage. Maritime (§6,
+`maritimeCert.ts` + `MaritimeCertPosture.tsx`) is genuinely EARLIER: shared host
+freestanding boundary = `proven`, everything maritime-specific = `not-started`,
+`scaffolded`=0 (shown truthfully in the 3-cell counter) — never fabricate a maritime
+SDK kit. Maritime standards are the TARGET's, owners honest: IEC 60945 + IMO
+MSC.428(98) = partner/operator-owned (equipment / SMS, not the codec); IACS UR E22
+(SW quality) + E27 (on-board equipment cyber) + IEC 61508 + DoD RMF/ATO = precondition
+only. Split E27 (equipment, AtomBeam scope) from E26 (ship-level, operator scope — NOT
+represented). Maritime §6 cross-links (not duplicates) the Home maritime C4ISR section
+(`${BASE}#maritime`) for the transport/Link 16/CANES/PMW 160 posture.
+
 ## Build gotchas (durable)
 - Toolchain available is g++ + make + nm + python3 + jq + size + readelf + cmp — NO
   cmake, NO clang. Drive the harness with a plain Makefile, not CMake.

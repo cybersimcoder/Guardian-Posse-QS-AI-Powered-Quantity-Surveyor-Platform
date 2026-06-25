@@ -1,6 +1,7 @@
 import { Header } from "@/components/Header";
 import { EnergrationWordmark } from "@/components/EnergrationWordmark";
 import { DronesCertPipeline } from "@/components/DronesCertPipeline";
+import { MaritimeCertPosture } from "@/components/MaritimeCertPosture";
 import {
   GATE_REPORT,
   gateTotals,
@@ -427,10 +428,36 @@ export default function RtosGate() {
           <DronesCertPipeline />
         </article>
 
-        {/* Article 6 — Override rule */}
+        {/* Article 6 — Maritime edge vertical */}
+        <article>
+          <h2 className="font-serif text-2xl font-bold mb-2">
+            <span className="text-primary font-mono text-base mr-3">§6</span>
+            Maritime edge vertical — pipeline &amp; standards posture
+          </h2>
+          <p className="text-muted-foreground leading-relaxed max-w-3xl mb-6">
+            The maritime vertical targets <strong className="text-foreground">shipboard,
+            unmanned-maritime, and tactical-terminal embedded nodes</strong>, where a naval-grade
+            RTOS (e.g., VxWorks or INTEGRITY) or embedded Linux applies. The same freestanding
+            boundary the gate proves is the shared starting point; everything maritime-specific is
+            honestly <em>earlier</em> than the drones path &mdash; there are no committed maritime
+            toolchain templates yet, and AtomBeam has performed no maritime build, run, or
+            measurement. The maritime transport / C4ISR posture (Link 16, SATCOM, CANES / NIEF,
+            PMW 160) is detailed separately in the{" "}
+            <a
+              href={`${BASE}#maritime`}
+              className="font-mono text-sm text-primary/90 hover:text-primary underline decoration-primary/30 underline-offset-4"
+            >
+              maritime C4ISR section
+            </a>
+            .
+          </p>
+          <MaritimeCertPosture />
+        </article>
+
+        {/* Article 7 — Override rule */}
         <article>
           <h2 className="font-serif text-2xl font-bold mb-4">
-            <span className="text-primary font-mono text-base mr-3">§6</span>
+            <span className="text-primary font-mono text-base mr-3">§7</span>
             Override rule
           </h2>
           <div className="border-l-2 border-primary/50 bg-primary/5 pl-4 py-3 max-w-3xl">
@@ -438,10 +465,10 @@ export default function RtosGate() {
           </div>
         </article>
 
-        {/* Article 7 — Attestation */}
+        {/* Article 8 — Attestation */}
         <article>
           <h2 className="font-serif text-2xl font-bold mb-4">
-            <span className="text-primary font-mono text-base mr-3">§7</span>
+            <span className="text-primary font-mono text-base mr-3">§8</span>
             Attestation
           </h2>
           <div className="border border-border bg-background/40 p-5 max-w-3xl text-sm text-muted-foreground leading-relaxed space-y-3">
