@@ -419,6 +419,181 @@ const STARTER_NUCLEAR_SCOUTS: Array<{
   },
 ];
 
+// ── Starter nuclear C-suite scouts ───────────────────────────────────────────
+// Executive-search briefs for the senior leadership team that reports to the
+// CEO of a nuclear operator, advanced-reactor developer, or DOE-EM prime
+// contractor. These are deliberately C-suite (not individual-contributor)
+// roles — the brief language carries real board-level / fleet-level vocabulary
+// (NRC licence accountability, INPO/WANO indices, EVMS, 10 CFR 73.54 cyber
+// plan, decommissioning trust funds) so the tag-extraction layer scores
+// executive résumés — not staff engineers — against them.
+//
+// Grouped under the "nuclear" vertical so they sit alongside the nuclear
+// starter set in the Scouts and Inbox vertical grouping. Per-row idempotent
+// via name match, same as every other starter set.
+const STARTER_NUCLEAR_CSUITE_SCOUTS: Array<{
+  name: string;
+  roleTitle: string;
+  brief: string;
+  requirements: string;
+  vertical?: string;
+}> = [
+  {
+    name: "Chief Nuclear Officer (CNO)",
+    roleTitle: "Chief Nuclear Officer",
+    brief:
+      "Sourcing a Chief Nuclear Officer to serve as the senior-most " +
+      "nuclear executive reporting directly to the CEO. Holds ultimate " +
+      "accountability for nuclear safety, operational excellence, and " +
+      "regulatory standing across the fleet — the company's 10 CFR Part 50 " +
+      "/ Part 52 operating licences, the nuclear safety culture, and the " +
+      "corrective action program. Owns the relationship with the NRC, " +
+      "INPO, and WANO; drives capacity factor, forced-loss-rate, and " +
+      "INPO Performance Indicator improvement; and chairs the senior " +
+      "nuclear oversight / safety review body. Translates board-level risk " +
+      "appetite into operating discipline at every site.",
+    requirements:
+      "20+ yrs nuclear operations · former Site VP / Plant Manager · " +
+      "NRC SRO licence (held or eligible) · INPO / WANO leadership · " +
+      "10 CFR 50 / 52 licence accountability · nuclear safety culture · " +
+      "corrective action program (CAP) · executive / board-facing " +
+      "experience.",
+  },
+  {
+    name: "Chief Technology Officer (Nuclear / Reactor)",
+    roleTitle: "Chief Technology Officer",
+    brief:
+      "Sourcing a Chief Technology Officer to own the reactor technology " +
+      "roadmap for an advanced-reactor developer or operating fleet, " +
+      "reporting to the CEO. Sets the design-basis strategy across SMR / " +
+      "Gen-IV concepts (neutronics, thermal-hydraulics, fuel, materials) " +
+      "under 10 CFR 50 Appendix A, leads the R&D portfolio and IP " +
+      "strategy, and owns NRC pre-application and design-certification " +
+      "engagement. Builds and steers DOE, national-lab, and EPC " +
+      "partnerships; chairs the engineering review board; and is " +
+      "accountable for the technical credibility of the company's first-" +
+      "of-a-kind deployment plan.",
+    requirements:
+      "MS / PhD Nuclear or Mechanical Engineering · reactor design " +
+      "leadership · SMR / Gen-IV / advanced reactor programs · 10 CFR 50 " +
+      "design basis · NRC pre-application / design certification · DOE / " +
+      "national-lab partnerships · R&D portfolio + IP strategy · executive " +
+      "leadership.",
+  },
+  {
+    name: "Chief Information Security Officer (Nuclear)",
+    roleTitle: "Chief Information Security Officer",
+    brief:
+      "Sourcing a Chief Information Security Officer to own enterprise IT " +
+      "and OT/ICS cybersecurity for a nuclear operator, reporting to the " +
+      "CEO. Accountable for the 10 CFR 73.54 cyber security plan and the " +
+      "NEI 08-09 control baseline protecting Critical Digital Assets " +
+      "(CDAs), plus NERC CIP compliance on the balance-of-plant side. " +
+      "Owns the security architecture spanning the Purdue model from " +
+      "enterprise IT down to safety-related digital I&C, leads the SOC and " +
+      "incident-response program, and is the executive interface to the " +
+      "NRC, NEI, and E-ISAC on cyber posture.",
+    requirements:
+      "CISSP / CISM · OT / ICS security leadership · 10 CFR 73.54 cyber " +
+      "security plan · NEI 08-09 · NERC CIP · Critical Digital Asset (CDA) " +
+      "program · Purdue-model architecture · SOC / incident response · " +
+      "NRC-facing executive experience.",
+  },
+  {
+    name: "Chief Operating Officer (Nuclear Fleet)",
+    roleTitle: "Chief Operating Officer",
+    brief:
+      "Sourcing a Chief Operating Officer to own day-to-day operational " +
+      "performance of a multi-unit nuclear fleet, reporting to the CEO. " +
+      "Accountable for capacity factor, online and refueling-outage " +
+      "execution, work management, equipment reliability, and the " +
+      "operating budget across sites. Drives INPO Performance Indicator " +
+      "and Maintenance Rule (10 CFR 50.65) outcomes, integrates " +
+      "engineering, operations, and maintenance, and holds Site VPs " +
+      "accountable to fleet standards while preserving each plant's " +
+      "licence basis.",
+    requirements:
+      "Nuclear plant operations leadership · former Site VP / Plant " +
+      "Manager · NRC SRO background · outage + work management · " +
+      "equipment reliability / Maintenance Rule · INPO indicators · " +
+      "multi-site / fleet P&L · executive leadership.",
+  },
+  {
+    name: "Chief Financial Officer (Nuclear / Energy)",
+    roleTitle: "Chief Financial Officer",
+    brief:
+      "Sourcing a Chief Financial Officer for a nuclear operator, " +
+      "advanced-reactor developer, or DOE-EM prime contractor, reporting " +
+      "to the CEO. Owns capital-project finance for large nuclear builds, " +
+      "the decommissioning trust-fund strategy, and the rate-base / " +
+      "regulated-utility or government-contract revenue model. Leads " +
+      "Earned Value Management System (EVMS) discipline on capital " +
+      "line-item projects, investor and rating-agency relations, and " +
+      "financing structures (DOE loan guarantees, PPAs, project finance) " +
+      "for first-of-a-kind deployments.",
+    requirements:
+      "CPA and/or MBA · regulated-utility or DOE-contractor finance · " +
+      "large capital-project finance · EVMS · decommissioning trust funds · " +
+      "DOE loan guarantee / project finance · investor + rating-agency " +
+      "relations · executive leadership.",
+  },
+  {
+    name: "Chief Regulatory & Compliance Officer (Nuclear)",
+    roleTitle: "Chief Regulatory Officer",
+    brief:
+      "Sourcing a Chief Regulatory & Compliance Officer to own the " +
+      "company's regulatory strategy and standing before the NRC and DOE, " +
+      "reporting to the CEO. Leads licensing strategy — License Amendment " +
+      "Requests (LARs), 10 CFR 50.59 / 50.90 processes, and design-" +
+      "certification or COL filings — and owns the enterprise compliance " +
+      "program across 10 CFR. Directs the regulatory-affairs organization, " +
+      "manages NRC inspection and enforcement (ROP, the Action Matrix, " +
+      "and escalated enforcement), and advises the board on regulatory " +
+      "risk.",
+    requirements:
+      "Senior NRC / DOE regulatory-affairs leadership · licensing strategy " +
+      "(LAR, 10 CFR 50.59 / 50.90, COL) · Reactor Oversight Process (ROP) " +
+      "+ enforcement · enterprise compliance program · technical degree " +
+      "or JD · executive / board-facing experience.",
+  },
+  {
+    name: "Chief Nuclear Safety Officer",
+    roleTitle: "Chief Nuclear Safety Officer",
+    brief:
+      "Sourcing a Chief Nuclear Safety Officer to provide independent, " +
+      "executive-level nuclear safety oversight, reporting to the CEO " +
+      "(with a dotted line to the board). Owns the Integrated Safety " +
+      "Management System (ISMS), independent safety review, and the safety-" +
+      "conscious work environment (SCWE) program. Monitors safety-culture " +
+      "health, trends the corrective action program for adverse signals, " +
+      "and holds line management accountable without owning the work being " +
+      "judged — preserving the independence the role exists to provide.",
+    requirements:
+      "Senior nuclear safety leadership · ISMS (DOE P 450.4A) or NRC " +
+      "equivalent · independent safety review · safety-conscious work " +
+      "environment (SCWE) · corrective action program trending · nuclear " +
+      "safety culture · executive independence / board-facing experience.",
+  },
+  {
+    name: "General Counsel (Nuclear / Energy)",
+    roleTitle: "General Counsel",
+    brief:
+      "Sourcing a General Counsel / Chief Legal Officer for a nuclear " +
+      "operator or advanced-reactor developer, reporting to the CEO. Owns " +
+      "nuclear regulatory law and the Price-Anderson Act indemnity " +
+      "framework, NRC enforcement and hearing matters, and the legal side " +
+      "of DOE contracts and large EPC agreements. Leads M&A, financing, " +
+      "and project-development legal work, manages outside counsel and " +
+      "litigation, and advises the board on governance, disclosure, and " +
+      "enterprise legal risk for first-of-a-kind nuclear deployments.",
+    requirements:
+      "JD + active bar admission · nuclear / energy regulatory law · " +
+      "Price-Anderson Act · NRC enforcement + hearings · DOE / EPC " +
+      "contracts · M&A + project finance · board governance · senior " +
+      "in-house leadership.",
+  },
+];
+
 // ── Starter medical scouts ───────────────────────────────────────────────────
 // Curated set of physician + advanced-practice provider roles a medical
 // recruiter (hospital system, locum agency, group practice, or contract
@@ -632,6 +807,10 @@ async function seedStarterNuclearScouts() {
   return seedStarterScouts(STARTER_NUCLEAR_SCOUTS, "nuclear", "nuclear");
 }
 
+async function seedStarterNuclearCsuiteScouts() {
+  return seedStarterScouts(STARTER_NUCLEAR_CSUITE_SCOUTS, "nuclear", "nuclear-csuite");
+}
+
 async function seedStarterMedicalScouts() {
   return seedStarterScouts(STARTER_MEDICAL_SCOUTS, "medical", "medical");
 }
@@ -716,6 +895,12 @@ export async function seedRecruiterData(): Promise<void> {
       console.log(`[seed-recruiter] starter-nuclear-scouts: created=${ex.created} skipped(existing)=${ex.skipped}`);
     } catch (err) {
       console.error("[seed-recruiter] starter-nuclear-scouts seed failed (non-fatal):", err);
+    }
+    try {
+      const cs = await seedStarterNuclearCsuiteScouts();
+      console.log(`[seed-recruiter] starter-nuclear-csuite-scouts: created=${cs.created} skipped(existing)=${cs.skipped}`);
+    } catch (err) {
+      console.error("[seed-recruiter] starter-nuclear-csuite-scouts seed failed (non-fatal):", err);
     }
     try {
       const md = await seedStarterMedicalScouts();
