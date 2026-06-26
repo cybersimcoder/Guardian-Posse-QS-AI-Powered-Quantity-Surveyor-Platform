@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { motion } from "framer-motion";
-import { Users, Inbox, Link as LinkIcon, Brain, LogOut, Search, GitBranch, Briefcase, Gauge, Phone, Sparkles, Archive, ShieldCheck } from "lucide-react";
+import { Users, Inbox, Link as LinkIcon, Brain, LogOut, Search, GitBranch, Briefcase, Gauge, Phone, Sparkles, Archive, ShieldCheck, BookOpen } from "lucide-react";
 import { KojieLogo } from "@/components/Logo";
 import { RecruitingNav } from "@/components/RecruitingNav";
 import { useSession, clearSession } from "@/lib/auth";
@@ -85,6 +85,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           )}
+          <Link
+            href="/how-it-works"
+            className="group w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          >
+            <BookOpen className="w-4 h-4 transition-transform group-hover:scale-110" />
+            How it works
+          </Link>
           <button
             onClick={handleSignOut}
             className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
