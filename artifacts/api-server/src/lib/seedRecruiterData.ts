@@ -594,6 +594,160 @@ const STARTER_NUCLEAR_CSUITE_SCOUTS: Array<{
   },
 ];
 
+// ── Starter nuclear engineering-management scouts ─────────────────────────────
+// Middle-management roles that sit between the C-suite and the individual
+// engineers / technicians in the nuclear starter set: engineering field
+// managers, discipline leads, and project/section managers at an operating
+// plant, DOE-EM site, or advanced-reactor program. The brief language carries
+// people-leadership + delivery vocabulary (direct reports, schedule/cost
+// accountability, ECP/ECN ownership, 10 CFR 50.59 screening authority,
+// outage scope) so the tag-extraction layer scores managers — not staff ICs
+// and not C-suite executives — against them.
+//
+// Grouped under the "nuclear" vertical so they sit alongside the nuclear
+// starter set in the Scouts and Inbox vertical grouping. Per-row idempotent
+// via name match, same as every other starter set.
+const STARTER_NUCLEAR_MANAGEMENT_SCOUTS: Array<{
+  name: string;
+  roleTitle: string;
+  brief: string;
+  requirements: string;
+  vertical?: string;
+}> = [
+  {
+    name: "Engineering Field Manager (Nuclear)",
+    roleTitle: "Engineering Field Manager",
+    brief:
+      "Sourcing an Engineering Field Manager to lead the at-the-jobsite " +
+      "engineering presence for nuclear construction, modification, or D&D " +
+      "execution. Owns field engineering coverage of installation work " +
+      "packages, resolves field-routed Engineering Change Notices (ECNs) " +
+      "and Requests for Information (RFIs) against the design basis, and " +
+      "supervises a team of field engineers across shifts. Drives " +
+      "constructability, walks down work fronts with Operations and " +
+      "Construction, and is accountable for the field engineering schedule " +
+      "and rework rate during outages and major modification windows.",
+    requirements:
+      "BS Engineering · 10+ yrs nuclear field engineering · people-" +
+      "management (5+ direct reports) · ECN / RFI / NCR disposition · " +
+      "10 CFR 50.59 screening familiarity · outage / modification field " +
+      "execution · DOE Q or NRC-site unescorted access eligible · PE a " +
+      "plus.",
+  },
+  {
+    name: "Engineering Manager (Design / Modifications)",
+    roleTitle: "Engineering Manager",
+    brief:
+      "Sourcing an Engineering Manager to own a design / modifications " +
+      "engineering group at an operating nuclear plant or DOE facility. " +
+      "Accountable for the modification package backlog, 10 CFR 50.59 " +
+      "evaluations and screening authority, design-basis configuration " +
+      "control, and the engineering-program health indicators. Manages " +
+      "engineering supervisors and discipline leads, owns the group budget " +
+      "and resource plan, and is the engineering interface to the Plant " +
+      "Health Committee and the corrective action program for design-" +
+      "related conditions.",
+    requirements:
+      "BS Engineering (PE strongly preferred) · 10+ yrs nuclear " +
+      "engineering · prior engineering supervisor / manager role · " +
+      "10 CFR 50.59 · modification process · configuration / design-basis " +
+      "management · budget + resource accountability · INPO engineering " +
+      "indicators.",
+  },
+  {
+    name: "Engineering Supervisor (Systems Engineering)",
+    roleTitle: "Engineering Supervisor",
+    brief:
+      "Sourcing an Engineering Supervisor to lead a systems-engineering " +
+      "team at an operating reactor. Supervises System Engineers across " +
+      "assigned plant systems, owns system health reports, the Maintenance " +
+      "Rule (10 CFR 50.65) (a)(1)/(a)(2) status, and long-term asset / " +
+      "obsolescence planning. Reviews operability and functionality " +
+      "assessments, mentors junior engineers, and holds the team " +
+      "accountable for system-health trending and corrective action " +
+      "timeliness.",
+    requirements:
+      "BS Engineering · 8+ yrs nuclear systems engineering · prior lead / " +
+      "supervisor experience · Maintenance Rule (10 CFR 50.65) · system " +
+      "health reporting · operability / functionality assessments · SRO " +
+      "certification a plus · NRC-site access eligible.",
+  },
+  {
+    name: "Project Engineering Manager (Nuclear Projects)",
+    roleTitle: "Project Engineering Manager",
+    brief:
+      "Sourcing a Project Engineering Manager to own engineering delivery " +
+      "for a portfolio of nuclear capital and modification projects. " +
+      "Accountable for engineering scope, schedule, and cost across the " +
+      "project lifecycle under DOE Order 413.3B or a utility project-" +
+      "controls framework, with Earned Value Management (EVMS) reporting. " +
+      "Leads project engineers and discipline leads, manages EPC and " +
+      "AE-firm interfaces, and integrates engineering deliverables with " +
+      "procurement, construction, and the readiness / turnover process.",
+    requirements:
+      "BS Engineering · 10+ yrs nuclear projects · project / engineering " +
+      "management · EVMS · DOE O 413.3B or utility project controls · " +
+      "Primavera P6 familiarity · EPC / AE interface management · PMP or " +
+      "PE preferred · DOE Q clearance eligible.",
+  },
+  {
+    name: "Maintenance Engineering Manager (Nuclear)",
+    roleTitle: "Maintenance Engineering Manager",
+    brief:
+      "Sourcing a Maintenance Engineering Manager to lead the maintenance-" +
+      "engineering and reliability function at an operating nuclear plant. " +
+      "Owns predictive / preventive maintenance program ownership, " +
+      "equipment reliability (the AP-913 / INPO equipment reliability " +
+      "process), root-cause and apparent-cause evaluations on equipment " +
+      "failures, and the long-range maintenance plan. Manages maintenance " +
+      "engineers and planners, drives critical-component classification, " +
+      "and partners with Operations and Work Management on outage and " +
+      "online maintenance scope.",
+    requirements:
+      "BS Engineering · 10+ yrs nuclear maintenance / reliability · " +
+      "people management · INPO AP-913 equipment reliability · PM / PdM " +
+      "program ownership · root-cause analysis · work management / outage " +
+      "scope · CMRP a plus · NRC-site access eligible.",
+  },
+  {
+    name: "Radiation Protection Manager (Nuclear)",
+    roleTitle: "Radiation Protection Manager",
+    brief:
+      "Sourcing a Radiation Protection Manager to lead the RP / health-" +
+      "physics organization at an operating plant or DOE-EM site. " +
+      "Accountable for the radiation protection program under 10 CFR 20 " +
+      "(or 10 CFR 835 at DOE sites), collective-dose (ALARA) goals, the " +
+      "RP technician staffing and qualification pipeline, and outage RP " +
+      "coverage. Manages RP supervisors and the lead RCTs, owns the " +
+      "as-low-as-reasonably-achievable committee, and is the RP interface " +
+      "to Operations, the NRC / DOE, and the corrective action program.",
+    requirements:
+      "BS Health Physics / Engineering (MS a plus) · 10+ yrs RP / health " +
+      "physics · prior RP supervisor / manager role · 10 CFR 20 or 10 CFR " +
+      "835 · ALARA program ownership · outage RP coverage · NRRPT / ABHP " +
+      "a plus · DOE Q or NRC-site access eligible.",
+  },
+  {
+    name: "Plant Engineering Director (Nuclear Site)",
+    roleTitle: "Plant Engineering Director",
+    brief:
+      "Sourcing a Plant Engineering Director (site Engineering Director) to " +
+      "lead the entire site engineering organization at an operating " +
+      "nuclear station, reporting to the Site Vice President. Accountable " +
+      "for design, systems, programs, and field engineering functions; the " +
+      "engineering programs health (50.65, 50.59, ISI/IST, flow-accelerated " +
+      "corrosion, etc.); the engineering budget and staffing plan; and the " +
+      "site's INPO / NRC engineering performance. Leads engineering " +
+      "managers and supervisors and chairs the Plant Health Committee.",
+    requirements:
+      "BS Engineering (PE / MS preferred) · 15+ yrs nuclear engineering · " +
+      "senior engineering leadership (managers as direct reports) · " +
+      "engineering programs (50.59 / 50.65 / ISI / IST / FAC) · budget + " +
+      "org accountability · INPO engineering indicators · SRO certification " +
+      "a plus · NRC-site access eligible.",
+  },
+];
+
 // ── Starter medical scouts ───────────────────────────────────────────────────
 // Curated set of physician + advanced-practice provider roles a medical
 // recruiter (hospital system, locum agency, group practice, or contract
@@ -811,6 +965,10 @@ async function seedStarterNuclearCsuiteScouts() {
   return seedStarterScouts(STARTER_NUCLEAR_CSUITE_SCOUTS, "nuclear", "nuclear-csuite");
 }
 
+async function seedStarterNuclearManagementScouts() {
+  return seedStarterScouts(STARTER_NUCLEAR_MANAGEMENT_SCOUTS, "nuclear", "nuclear-management");
+}
+
 async function seedStarterMedicalScouts() {
   return seedStarterScouts(STARTER_MEDICAL_SCOUTS, "medical", "medical");
 }
@@ -901,6 +1059,12 @@ export async function seedRecruiterData(): Promise<void> {
       console.log(`[seed-recruiter] starter-nuclear-csuite-scouts: created=${cs.created} skipped(existing)=${cs.skipped}`);
     } catch (err) {
       console.error("[seed-recruiter] starter-nuclear-csuite-scouts seed failed (non-fatal):", err);
+    }
+    try {
+      const mg = await seedStarterNuclearManagementScouts();
+      console.log(`[seed-recruiter] starter-nuclear-management-scouts: created=${mg.created} skipped(existing)=${mg.skipped}`);
+    } catch (err) {
+      console.error("[seed-recruiter] starter-nuclear-management-scouts seed failed (non-fatal):", err);
     }
     try {
       const md = await seedStarterMedicalScouts();
