@@ -55,18 +55,28 @@ function otpMatches(storedHash: string, code: string): boolean {
   return timingSafeEqual(a, b);
 }
 
-// Insert-or-replace the active code for an email: stores the hash, resets the
-// attempt counter and stamps TTL + last-sent.
-async function upsertOtp(email: string, code: string): Promise<void> {
+// Atomically claim the right to send a fresh code, enforcing the resend
+// cooldown in a single statement so two concurrent send requests (possibly on
+// different autoscale instances) can't both pass the cooldown and mint/send two
+// codes. Returns true if this caller won the claim (a code was written and
+// should be emailed); false if a recent code is still within the cooldown.
+//
+// On a brand-new email the INSERT always wins. On an existing row the DO UPDATE
+// only fires when last_sent_at is older than the cooldown window, so RETURNING
+// yields zero rows when we're still inside it.
+async function tryClaimOtpSend(email: string, code: string): Promise<boolean> {
   const codeHash = hashOtp(code);
   const expiresAt = new Date(Date.now() + OTP_TTL_MS);
   const lastSentAt = new Date();
-  await db.insert(otpCodesTable)
+  const claimed = await db.insert(otpCodesTable)
     .values({ email, codeHash, expiresAt, attempts: 0, lastSentAt })
     .onConflictDoUpdate({
       target: otpCodesTable.email,
       set: { codeHash, expiresAt, attempts: 0, lastSentAt },
-    });
+      setWhere: sql`${otpCodesTable.lastSentAt} <= NOW() - make_interval(secs => ${OTP_RATE_LIMIT_MS / 1000})`,
+    })
+    .returning({ email: otpCodesTable.email });
+  return claimed.length > 0;
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────
@@ -171,13 +181,13 @@ router.post('/auth/signup', async (req, res) => {
   // Send an OTP and let the client transition to the verify step. Rate
   // limit + delivery failures are non-fatal here — the client falls back
   // to the sign-in screen where the user can request another code.
-  const now = Date.now();
-  const [existingOtp] = await db.select({ lastSentAt: otpCodesTable.lastSentAt })
-    .from(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail)).limit(1);
+  const code = generateOtp();
   let otpRequested = false;
-  if (!existingOtp || now - existingOtp.lastSentAt.getTime() >= OTP_RATE_LIMIT_MS) {
-    const code = generateOtp();
-    await upsertOtp(normalizedEmail, code);
+  // Atomically claim the send (enforces the resend cooldown). If we can't claim
+  // it, a code was sent very recently — treat as already requested so the UI
+  // skips straight to the verify step.
+  const claimed = await tryClaimOtpSend(normalizedEmail, code);
+  if (claimed) {
     try {
       await sendOtpEmail(normalizedEmail, code);
       otpRequested = true;
@@ -186,8 +196,6 @@ router.post('/auth/signup', async (req, res) => {
       await db.delete(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail));
     }
   } else {
-    // A code was sent recently — treat as already requested so the UI
-    // skips straight to the verify step.
     otpRequested = true;
   }
 
@@ -256,18 +264,21 @@ router.post('/auth/send-otp', async (req, res) => {
   if (!email || !email.includes('@')) return res.status(400).json({ error: 'A valid email is required' });
 
   const normalizedEmail = email.trim().toLowerCase();
-  const now = Date.now();
-  const [existing] = await db.select({ lastSentAt: otpCodesTable.lastSentAt })
-    .from(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail)).limit(1);
+  const code = generateOtp();
 
-  if (existing && now - existing.lastSentAt.getTime() < OTP_RATE_LIMIT_MS) {
-    const wait = Math.ceil((OTP_RATE_LIMIT_MS - (now - existing.lastSentAt.getTime())) / 1000);
+  // Atomically claim the send so concurrent requests can't both pass the
+  // cooldown. If we don't win the claim, a code is still within the cooldown
+  // window — read last_sent_at only to report an accurate wait time.
+  const claimed = await tryClaimOtpSend(normalizedEmail, code);
+  if (!claimed) {
+    const [existing] = await db.select({ lastSentAt: otpCodesTable.lastSentAt })
+      .from(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail)).limit(1);
+    const wait = existing
+      ? Math.max(1, Math.ceil((OTP_RATE_LIMIT_MS - (Date.now() - existing.lastSentAt.getTime())) / 1000))
+      : 1;
     logSession({ email: normalizedEmail, eventType: 'otp_rate_limited', success: false, isAdmin: false, hasSubscription: false, req });
     return res.status(429).json({ error: `Please wait ${wait}s before requesting another code.` });
   }
-
-  const code = generateOtp();
-  await upsertOtp(normalizedEmail, code);
 
   try {
     await sendOtpEmail(normalizedEmail, code);
@@ -290,38 +301,64 @@ router.post('/auth/verify-otp', async (req, res) => {
 
   const normalizedEmail = email.trim().toLowerCase();
 
-  const [entry] = await db.select().from(otpCodesTable)
-    .where(eq(otpCodesTable.email, normalizedEmail)).limit(1);
-  if (!entry) {
+  // Consume the code inside a transaction that row-locks the OTP row
+  // (SELECT … FOR UPDATE). This serializes concurrent verifies — even across
+  // autoscale instances — so the first request with the correct code deletes
+  // the row and the second sees no row (single-use). Expiry and the attempt
+  // lock are enforced under the same lock; a wrong code increments attempts.
+  type VerifyOutcome =
+    | { kind: 'no_entry' }
+    | { kind: 'expired' }
+    | { kind: 'locked' }
+    | { kind: 'wrong'; remaining: number }
+    | { kind: 'ok' };
+
+  const outcome: VerifyOutcome = await db.transaction(async (tx) => {
+    const [entry] = await tx.select().from(otpCodesTable)
+      .where(eq(otpCodesTable.email, normalizedEmail))
+      .for('update')
+      .limit(1);
+    if (!entry) return { kind: 'no_entry' };
+
+    if (Date.now() > entry.expiresAt.getTime()) {
+      await tx.delete(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail));
+      return { kind: 'expired' };
+    }
+
+    const attempts = entry.attempts + 1;
+    if (attempts > MAX_ATTEMPTS) {
+      await tx.delete(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail));
+      return { kind: 'locked' };
+    }
+
+    if (!otpMatches(entry.codeHash, code)) {
+      await tx.update(otpCodesTable)
+        .set({ attempts })
+        .where(eq(otpCodesTable.email, normalizedEmail));
+      return { kind: 'wrong', remaining: MAX_ATTEMPTS - attempts + 1 };
+    }
+
+    // Correct code — consume it under the lock so it can never be replayed.
+    await tx.delete(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail));
+    return { kind: 'ok' };
+  });
+
+  if (outcome.kind === 'no_entry') {
     logSession({ email: normalizedEmail, eventType: 'otp_no_entry', success: false, isAdmin: false, hasSubscription: false, req });
     return res.status(400).json({ error: 'No sign-in code found for this email. Please request a new one.' });
   }
-
-  if (Date.now() > entry.expiresAt.getTime()) {
-    await db.delete(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail));
+  if (outcome.kind === 'expired') {
     logSession({ email: normalizedEmail, eventType: 'otp_expired', success: false, isAdmin: false, hasSubscription: false, req });
     return res.status(400).json({ error: 'Your code has expired. Please request a new one.' });
   }
-
-  // Atomic attempt increment so concurrent verifies on different autoscale
-  // instances can't slip past the attempt lock.
-  const [bumped] = await db.update(otpCodesTable)
-    .set({ attempts: sql`${otpCodesTable.attempts} + 1` })
-    .where(eq(otpCodesTable.email, normalizedEmail))
-    .returning({ attempts: otpCodesTable.attempts });
-  const attempts = bumped?.attempts ?? entry.attempts + 1;
-  if (attempts > MAX_ATTEMPTS) {
-    await db.delete(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail));
+  if (outcome.kind === 'locked') {
     logSession({ email: normalizedEmail, eventType: 'otp_locked', success: false, isAdmin: false, hasSubscription: false, req });
     return res.status(429).json({ error: 'Too many attempts. Please request a new code.' });
   }
-
-  if (!otpMatches(entry.codeHash, code)) {
+  if (outcome.kind === 'wrong') {
     logSession({ email: normalizedEmail, eventType: 'otp_wrong_code', success: false, isAdmin: false, hasSubscription: false, req });
-    return res.status(400).json({ error: `Incorrect code. ${MAX_ATTEMPTS - attempts + 1} attempt(s) remaining.` });
+    return res.status(400).json({ error: `Incorrect code. ${outcome.remaining} attempt(s) remaining.` });
   }
-
-  await db.delete(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail));
 
   // Admin emails get full access after OTP is verified — no subscription check needed.
   if (isAdminEmail(normalizedEmail)) {
