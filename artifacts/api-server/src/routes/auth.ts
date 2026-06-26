@@ -1,11 +1,12 @@
 import { Router } from 'express';
-import { db, leadsTable, userSessionsTable } from '@workspace/db';
+import { db, leadsTable, userSessionsTable, otpCodesTable } from '@workspace/db';
 import { eq, desc, sql } from 'drizzle-orm';
 import { stripeStorage } from '../stripeStorage';
 import { sendWelcomeEmail, sendOtpEmail } from '../emailService';
 import { generateToken } from '../middleware/security.js';
 
 import { isAdminEmail } from '@workspace/admin-emails';
+import { createHash, timingSafeEqual } from 'node:crypto';
 
 const router = Router();
 const TRIAL_DAYS = 14;
@@ -21,23 +22,51 @@ function computeTrialStatus(trialStartedAt: Date | null): { trialActive: boolean
   return { trialActive: daysElapsed < TRIAL_DAYS, trialDaysLeft };
 }
 
-// ── In-memory OTP store ────────────────────────────────────────────────────
-interface OtpEntry { code: string; expiresAt: number; attempts: number; lastSent: number; }
-const otpStore = new Map<string, OtpEntry>();
+// ── OTP store (DB-backed) ──────────────────────────────────────────────────
+// Codes live in the `auth_otp` table (not in-memory) so a code minted on one
+// autoscale instance is verifiable on any other. Codes are stored hashed
+// (sha256) — the plaintext never persists. TTL, resend cooldown and the
+// attempt lock are all enforced against the row.
 const OTP_TTL_MS = 15 * 60 * 1000;
 const OTP_RATE_LIMIT_MS = 60 * 1000;
 const MAX_ATTEMPTS = 5;
 
-// Purge expired OTP entries every 5 minutes to prevent unbounded memory growth
+// Purge expired codes every 5 minutes so the table can't grow unbounded.
+// Lazy expiry on read already prevents stale codes from being accepted; this
+// is just housekeeping.
 setInterval(() => {
-  const now = Date.now();
-  for (const [email, entry] of otpStore.entries()) {
-    if (now > entry.expiresAt) otpStore.delete(email);
-  }
+  db.delete(otpCodesTable).where(sql`${otpCodesTable.expiresAt} < NOW()`)
+    .catch(err => console.error('OTP purge failed (non-fatal):', err));
 }, 5 * 60 * 1000).unref();
 
 function generateOtp(): string {
   return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+function hashOtp(code: string): string {
+  return createHash('sha256').update(code.trim()).digest('hex');
+}
+
+// Constant-time compare of a stored sha256 hex against a candidate code.
+function otpMatches(storedHash: string, code: string): boolean {
+  const a = Buffer.from(storedHash, 'hex');
+  const b = Buffer.from(hashOtp(code), 'hex');
+  if (a.length === 0 || a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
+}
+
+// Insert-or-replace the active code for an email: stores the hash, resets the
+// attempt counter and stamps TTL + last-sent.
+async function upsertOtp(email: string, code: string): Promise<void> {
+  const codeHash = hashOtp(code);
+  const expiresAt = new Date(Date.now() + OTP_TTL_MS);
+  const lastSentAt = new Date();
+  await db.insert(otpCodesTable)
+    .values({ email, codeHash, expiresAt, attempts: 0, lastSentAt })
+    .onConflictDoUpdate({
+      target: otpCodesTable.email,
+      set: { codeHash, expiresAt, attempts: 0, lastSentAt },
+    });
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────
@@ -143,17 +172,18 @@ router.post('/auth/signup', async (req, res) => {
   // limit + delivery failures are non-fatal here — the client falls back
   // to the sign-in screen where the user can request another code.
   const now = Date.now();
-  const existingOtp = otpStore.get(normalizedEmail);
+  const [existingOtp] = await db.select({ lastSentAt: otpCodesTable.lastSentAt })
+    .from(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail)).limit(1);
   let otpRequested = false;
-  if (!existingOtp || now - existingOtp.lastSent >= OTP_RATE_LIMIT_MS) {
+  if (!existingOtp || now - existingOtp.lastSentAt.getTime() >= OTP_RATE_LIMIT_MS) {
     const code = generateOtp();
-    otpStore.set(normalizedEmail, { code, expiresAt: now + OTP_TTL_MS, attempts: 0, lastSent: now });
+    await upsertOtp(normalizedEmail, code);
     try {
       await sendOtpEmail(normalizedEmail, code);
       otpRequested = true;
     } catch (err) {
       console.error('OTP email failed on signup (non-fatal):', err);
-      otpStore.delete(normalizedEmail);
+      await db.delete(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail));
     }
   } else {
     // A code was sent recently — treat as already requested so the UI
@@ -227,16 +257,17 @@ router.post('/auth/send-otp', async (req, res) => {
 
   const normalizedEmail = email.trim().toLowerCase();
   const now = Date.now();
-  const existing = otpStore.get(normalizedEmail);
+  const [existing] = await db.select({ lastSentAt: otpCodesTable.lastSentAt })
+    .from(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail)).limit(1);
 
-  if (existing && now - existing.lastSent < OTP_RATE_LIMIT_MS) {
-    const wait = Math.ceil((OTP_RATE_LIMIT_MS - (now - existing.lastSent)) / 1000);
+  if (existing && now - existing.lastSentAt.getTime() < OTP_RATE_LIMIT_MS) {
+    const wait = Math.ceil((OTP_RATE_LIMIT_MS - (now - existing.lastSentAt.getTime())) / 1000);
     logSession({ email: normalizedEmail, eventType: 'otp_rate_limited', success: false, isAdmin: false, hasSubscription: false, req });
     return res.status(429).json({ error: `Please wait ${wait}s before requesting another code.` });
   }
 
   const code = generateOtp();
-  otpStore.set(normalizedEmail, { code, expiresAt: now + OTP_TTL_MS, attempts: 0, lastSent: now });
+  await upsertOtp(normalizedEmail, code);
 
   try {
     await sendOtpEmail(normalizedEmail, code);
@@ -244,7 +275,7 @@ router.post('/auth/send-otp', async (req, res) => {
     return res.json({ sent: true });
   } catch (err) {
     console.error('OTP email failed:', err);
-    otpStore.delete(normalizedEmail);
+    await db.delete(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail));
     logSession({ email: normalizedEmail, eventType: 'otp_send_failed', success: false, isAdmin: false, hasSubscription: false, req });
     return res.status(500).json({ error: 'Failed to send verification code. Please try again.' });
   }
@@ -259,31 +290,38 @@ router.post('/auth/verify-otp', async (req, res) => {
 
   const normalizedEmail = email.trim().toLowerCase();
 
-  const entry = otpStore.get(normalizedEmail);
+  const [entry] = await db.select().from(otpCodesTable)
+    .where(eq(otpCodesTable.email, normalizedEmail)).limit(1);
   if (!entry) {
     logSession({ email: normalizedEmail, eventType: 'otp_no_entry', success: false, isAdmin: false, hasSubscription: false, req });
     return res.status(400).json({ error: 'No sign-in code found for this email. Please request a new one.' });
   }
 
-  if (Date.now() > entry.expiresAt) {
-    otpStore.delete(normalizedEmail);
+  if (Date.now() > entry.expiresAt.getTime()) {
+    await db.delete(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail));
     logSession({ email: normalizedEmail, eventType: 'otp_expired', success: false, isAdmin: false, hasSubscription: false, req });
     return res.status(400).json({ error: 'Your code has expired. Please request a new one.' });
   }
 
-  entry.attempts++;
-  if (entry.attempts > MAX_ATTEMPTS) {
-    otpStore.delete(normalizedEmail);
+  // Atomic attempt increment so concurrent verifies on different autoscale
+  // instances can't slip past the attempt lock.
+  const [bumped] = await db.update(otpCodesTable)
+    .set({ attempts: sql`${otpCodesTable.attempts} + 1` })
+    .where(eq(otpCodesTable.email, normalizedEmail))
+    .returning({ attempts: otpCodesTable.attempts });
+  const attempts = bumped?.attempts ?? entry.attempts + 1;
+  if (attempts > MAX_ATTEMPTS) {
+    await db.delete(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail));
     logSession({ email: normalizedEmail, eventType: 'otp_locked', success: false, isAdmin: false, hasSubscription: false, req });
     return res.status(429).json({ error: 'Too many attempts. Please request a new code.' });
   }
 
-  if (entry.code !== code.trim()) {
+  if (!otpMatches(entry.codeHash, code)) {
     logSession({ email: normalizedEmail, eventType: 'otp_wrong_code', success: false, isAdmin: false, hasSubscription: false, req });
-    return res.status(400).json({ error: `Incorrect code. ${MAX_ATTEMPTS - entry.attempts + 1} attempt(s) remaining.` });
+    return res.status(400).json({ error: `Incorrect code. ${MAX_ATTEMPTS - attempts + 1} attempt(s) remaining.` });
   }
 
-  otpStore.delete(normalizedEmail);
+  await db.delete(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail));
 
   // Admin emails get full access after OTP is verified — no subscription check needed.
   if (isAdminEmail(normalizedEmail)) {

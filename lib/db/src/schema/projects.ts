@@ -347,6 +347,24 @@ export const userSessionsTable = pgTable("user_sessions", {
 
 export type UserSession = typeof userSessionsTable.$inferSelect;
 
+// ── OTP sign-in codes (DB-backed) ─────────────────────────────────────────
+// One active code per email (PK), so a code minted on one autoscale instance
+// is verifiable on any other. The plaintext code is never stored — only its
+// sha256 hash. TTL, resend cooldown and the attempt lock are enforced in
+// artifacts/api-server/src/routes/auth.ts; a boot-time CREATE TABLE IF NOT
+// EXISTS mirror lives in artifacts/api-server/src/lib/createIndexes.ts so a
+// freshly provisioned env has the table without a drizzle push.
+export const otpCodesTable = pgTable("auth_otp", {
+  email:      text("email").primaryKey(),
+  codeHash:   text("code_hash").notNull(),
+  expiresAt:  timestamp("expires_at").notNull(),
+  attempts:   integer("attempts").notNull().default(0),
+  lastSentAt: timestamp("last_sent_at").notNull().defaultNow(),
+  createdAt:  timestamp("created_at").notNull().defaultNow(),
+});
+
+export type OtpCode = typeof otpCodesTable.$inferSelect;
+
 export const siteBriefTable = pgTable("qs_site_brief", {
   id: serial("id").primaryKey(),
   projectId: integer("project_id").references(() => projectsTable.id, { onDelete: "cascade" }),

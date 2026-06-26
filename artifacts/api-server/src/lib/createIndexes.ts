@@ -14,6 +14,21 @@ import { pool } from "@workspace/db";
 // CREATE TABLE IF NOT EXISTS is safe on every boot — additive only.
 const TABLES: { name: string; ddl: string }[] = [
   {
+    // Auth OTP codes — DB-backed so a code minted on one autoscale instance is
+    // verifiable on any other. Codes are stored hashed (sha256); TTL + resend
+    // cooldown + attempt lock are enforced in routes/auth.ts. Schema
+    // source-of-truth: lib/db/src/schema/projects.ts (otpCodesTable).
+    name: "auth_otp",
+    ddl: `CREATE TABLE IF NOT EXISTS auth_otp (
+      email        TEXT PRIMARY KEY,
+      code_hash    TEXT NOT NULL,
+      expires_at   TIMESTAMP NOT NULL,
+      attempts     INTEGER NOT NULL DEFAULT 0,
+      last_sent_at TIMESTAMP NOT NULL DEFAULT NOW(),
+      created_at   TIMESTAMP NOT NULL DEFAULT NOW()
+    )`,
+  },
+  {
     // Per-owner bookmark on an aggregated job. Schema source-of-truth in
     // lib/db/src/schema/recruiting.ts (recruitingSavedJobsTable). Unique
     // (owner_key, agg_job_id) backs ON CONFLICT DO NOTHING for idempotent
