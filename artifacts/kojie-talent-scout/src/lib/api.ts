@@ -617,6 +617,14 @@ export async function approveAndSend(messageId: number, edits?: { subject?: stri
   return jsonFetch(`recruiter/messages/${messageId}/approve-and-send`, { method: "POST", body: JSON.stringify(edits ?? {}) });
 }
 
+// Send a reply to an inbound conversation, threaded into the same Gmail thread.
+// `bodyMd` defaults server-side to the LLM `suggestedReplyMd` when omitted, but
+// the UI always sends the recruiter's edited draft. Same compliance gates as
+// approveAndSend (valid email + suppression). Returns the new outbound row.
+export async function sendReply(messageId: number, edits?: { subject?: string; bodyMd?: string }): Promise<{ message: ScoutMessage }> {
+  return jsonFetch(`recruiter/messages/${messageId}/send-reply`, { method: "POST", body: JSON.stringify(edits ?? {}) });
+}
+
 // Prospect detail brief — contact info + "why chosen" matched-tag breakdown.
 // Powers the Inbox detail drawer that opens when a recruiter clicks a card.
 export interface ProspectBrief {

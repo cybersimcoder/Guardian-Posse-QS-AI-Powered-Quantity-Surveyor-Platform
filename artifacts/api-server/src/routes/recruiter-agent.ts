@@ -20,7 +20,7 @@ import {
   type RecruiterSequence,
   type RecruiterMessage,
 } from "@workspace/db";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import {
   ensureCanCharge as ensureRevealCanCharge,
@@ -2517,6 +2517,188 @@ router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Reque
 
   console.info(JSON.stringify({ ts: new Date().toISOString(), type: "AUDIT", action: "message.send", actor: actor(req), messageId: id, contactId: msg.contactId, provider, providerMessageId }));
   res.json({ message: updated });
+}));
+
+// ── Send a reply to an inbound conversation (closes the loop in-app) ─────────
+//
+// The run loop drafts the FIRST outreach (status='draft' → approve-and-send).
+// When a candidate replies, recruiterMailScheduler.ts ingests an inbound row
+// and llmReplyTriage.ts drafts a `suggestedReplyMd`. This endpoint lets the
+// recruiter review/edit that suggestion and send it from inside the app,
+// threaded into the same Gmail conversation — instead of copy-pasting into
+// Gmail by hand.
+//
+// Human-in-the-loop is preserved: nothing auto-sends. Same compliance gates as
+// approve-and-send (valid email + suppression + CAN-SPAM footer). The reply is
+// a NEW outbound row (status='sent') whose Gmail Message-ID is stored in
+// resend_message_id so the poller can match the candidate's NEXT reply and keep
+// the thread flowing. We stamp approved_at/approved_by on the inbound row as an
+// "answered" marker so the inbox can show a reply was already sent — no schema
+// change required.
+router.post("/recruiter/messages/:id/send-reply", handle(async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) { res.status(400).json({ error: "Bad id" }); return; }
+
+  // Replies must thread into the recruiter's Gmail conversation, so Gmail is
+  // required here — Resend can't thread against the original Message-ID.
+  if (!isGmailSendConfigured()) {
+    res.status(503).json({
+      error: "Gmail not configured",
+      detail: "Replies thread into your Gmail conversation — set GMAIL_EMAIL + GMAIL_APP_PASSWORD to enable in-app replies.",
+    });
+    return;
+  }
+
+  const parsed = parseApproveSend(req.body ?? {});
+  if (!parsed.ok) { res.status(400).json({ error: "Invalid edits", detail: parsed.error }); return; }
+
+  const [inbound] = await db.select().from(recruiterMessagesTable).where(eq(recruiterMessagesTable.id, id)).limit(1);
+  if (!inbound) { res.status(404).json({ error: "Message not found" }); return; }
+  if (inbound.status !== "inbound") { res.status(409).json({ error: `Can only reply to inbound messages (this one is ${inbound.status}).` }); return; }
+  if (inbound.approvedAt) { res.status(409).json({ error: "A reply was already sent to this message." }); return; }
+  // Threading precondition: every inbound row the poller creates carries the
+  // original outbound Message-ID (recruiterMailScheduler.ts skips messages with
+  // no In-Reply-To), so this is structurally guaranteed. Guard defensively so we
+  // never send a reply that would start a NEW thread and silently break the
+  // "threaded into the same conversation" promise.
+  if (!inbound.inReplyToId) { res.status(409).json({ error: "This message has no thread reference — cannot send a threaded reply.", reason: "no_thread_ref" }); return; }
+
+  const [contact] = await db.select().from(recruitingContactsTable).where(eq(recruitingContactsTable.id, inbound.contactId)).limit(1);
+  if (!contact?.email) { res.status(409).json({ error: "Contact has no email on file." }); return; }
+  // ── Compliance gate #1: email_status MUST be 'valid' (Phase 1) ────────
+  if (contact.emailStatus !== "valid") {
+    res.status(409).json({
+      error: `Contact's email status is '${contact.emailStatus ?? "null"}' — only 'valid' addresses can receive a reply.`,
+      reason: "email_not_validated",
+    });
+    return;
+  }
+  // ── Compliance gate #2: suppression list (CAN-SPAM + courtesy) ───────
+  const { isSuppressed: isSuppressedReply } = await import("../services/suppressions.js");
+  if (await isSuppressedReply({ email: contact.email, channel: "email" })) {
+    res.status(409).json({
+      error: "Recipient is on the email suppression list (previously unsubscribed/bounced).",
+      reason: "suppressed",
+    });
+    return;
+  }
+
+  // Reply body: an explicit edit wins, else the LLM suggestion. Never send empty.
+  const rawBodyMd = parsed.data.bodyMd ?? inbound.suggestedReplyMd ?? "";
+  if (!rawBodyMd.trim()) { res.status(400).json({ error: "Reply body is empty — nothing to send.", reason: "empty_body" }); return; }
+  // Subject: keep the candidate's subject (already "Re: …" from their client),
+  // else prefix Re: once.
+  const baseSubject = parsed.data.subject ?? inbound.subject;
+  const subject = /^re:/i.test(baseSubject.trim()) ? baseSubject.trim() : `Re: ${baseSubject.trim()}`;
+
+  // CAN-SPAM footer (postal address + one-click unsubscribe) appended at send.
+  const { appendComplianceFooter } = await import("../services/emailFooter.js");
+  const footer = appendComplianceFooter({ bodyMd: rawBodyMd, contactId: inbound.contactId, messageId: inbound.id });
+  const bodyMd = footer.bodyMd;
+  const html = rawBodyMd
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/\n/g, "<br>");
+  const wrappedHtml =
+    `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;line-height:1.6;color:#0f1316">${html}</div>` +
+    footer.bodyHtml;
+  // Threading: point In-Reply-To/References at the original outbound Message-ID
+  // (stored on the inbound row's in_reply_to_id) so Gmail keeps the reply in the
+  // same conversation. RFC 8058 one-click unsubscribe headers stay on every send.
+  const headers: Record<string, string> = {
+    "List-Unsubscribe": `<${footer.unsubscribeUrl}>`,
+    "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    "In-Reply-To": `<${inbound.inReplyToId}>`,
+    "References": `<${inbound.inReplyToId}>`,
+  };
+
+  // ── Atomic claim: stamp approved_at on the inbound row BEFORE sending, but
+  // only while it's still unanswered. This conditional UPDATE is the REAL
+  // idempotency guard (the approvedAt read above is just a fast/friendly
+  // pre-check). Two concurrent requests race here and exactly one wins the
+  // `approved_at IS NULL` update; the loser gets 0 rows and bails — so a
+  // candidate can never receive two replies. On send failure we release the
+  // claim so the recruiter can retry (the email never went out).
+  const replyActor = actor(req);
+  const claimedAt = new Date();
+  const claim = await db.update(recruiterMessagesTable)
+    .set({ approvedBy: replyActor, approvedAt: claimedAt })
+    .where(and(
+      eq(recruiterMessagesTable.id, id),
+      eq(recruiterMessagesTable.status, "inbound"),
+      isNull(recruiterMessagesTable.approvedAt),
+    ))
+    .returning({ id: recruiterMessagesTable.id });
+  if (claim.length === 0) { res.status(409).json({ error: "A reply was already sent to this message." }); return; }
+
+  let providerMessageId: string | null = null;
+  try {
+    const r = await sendGmail({
+      to: contact.email,
+      subject,
+      html: wrappedHtml,
+      text: bodyMd,
+      replyTo: replyActor,
+      fromName: "Kojie Talent Scout",
+      headers,
+    });
+    providerMessageId = r.messageId;
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    // Release the claim — the email never went out, so the recruiter may retry.
+    try {
+      await db.update(recruiterMessagesTable)
+        .set({ approvedBy: null, approvedAt: null })
+        .where(eq(recruiterMessagesTable.id, id));
+    } catch { /* best-effort claim release */ }
+    audit({ action: "message.reply.fail", actor: replyActor, status: "fail", messageId: id, contactId: inbound.contactId, error: reason, provider: "gmail" });
+    res.status(502).json({ error: "Send failed", detail: reason });
+    return;
+  }
+
+  // New outbound row for the reply. resend_message_id holds our reply's Gmail
+  // Message-ID so the poller can match the candidate's NEXT inbound reply.
+  const [sent] = await db.insert(recruiterMessagesTable).values({
+    sequenceId: inbound.sequenceId,
+    contactId: inbound.contactId,
+    runId: inbound.runId,
+    channel: "email",
+    subject,
+    bodyMd,
+    bodyHtml: wrappedHtml,
+    status: "sent",
+    approvedBy: replyActor,
+    approvedAt: new Date(),
+    sentAt: new Date(),
+    resendMessageId: providerMessageId,
+  }).returning();
+
+  // Inbound row was already stamped answered by the atomic claim above.
+
+  // Pipeline: a two-way conversation is at least 'replied'. Monotonic upsert
+  // (never downgrades a later stage). Failure must not block the send.
+  try {
+    await db.execute(sql`
+      INSERT INTO recruiting_pipeline (contact_id, stage, owner_email, last_activity_at)
+      VALUES (${inbound.contactId}, 'replied', ${actor(req)}, NOW())
+      ON CONFLICT (contact_id) DO UPDATE
+        SET stage = CASE
+          WHEN (CASE recruiting_pipeline.stage
+                  WHEN 'new' THEN 0 WHEN 'contacted' THEN 1 WHEN 'replied' THEN 2
+                  WHEN 'qualified' THEN 3 WHEN 'interview' THEN 4 WHEN 'offer' THEN 5
+                  WHEN 'hired' THEN 6 WHEN 'rejected' THEN 7 ELSE -1
+                END) < 2
+            THEN 'replied'
+            ELSE recruiting_pipeline.stage
+          END,
+          last_activity_at = NOW(),
+          owner_email = COALESCE(recruiting_pipeline.owner_email, EXCLUDED.owner_email)
+    `);
+  } catch (pipeErr) {
+    console.warn("[recruiter] pipeline upsert failed (reply sent):", pipeErr instanceof Error ? pipeErr.message : pipeErr);
+  }
+
+  console.info(JSON.stringify({ ts: new Date().toISOString(), type: "AUDIT", action: "message.reply", actor: actor(req), inboundId: id, replyId: sent.id, contactId: inbound.contactId, provider: "gmail", providerMessageId }));
+  res.json({ message: sent });
 }));
 
 // ── Feedback ───────────────────────────────────────────────────────────────

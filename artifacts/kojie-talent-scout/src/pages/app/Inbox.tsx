@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Pencil, Save, X, Trash2 } from "lucide-react";
-import { listMessages, listScouts, approveAndSend, revealSequenceEmails, getMessageBrief, triageMessage, updateContact, deleteContact, type ScoutMessage, type ProspectBrief, type IntentLabel, type ContactPatch } from "@/lib/api";
+import { listMessages, listScouts, approveAndSend, sendReply, revealSequenceEmails, getMessageBrief, triageMessage, updateContact, deleteContact, type ScoutMessage, type ProspectBrief, type IntentLabel, type ContactPatch } from "@/lib/api";
 import { InterviewPackDialog } from "@/components/InterviewPackDialog";
 import { verticalLabel, compareVerticalGroups, UNCATEGORIZED_VERTICAL } from "@/lib/verticals";
 
@@ -164,7 +164,7 @@ function IntentPill({ label, confidence, rationale }: { label: IntentLabel; conf
 }
 
 function MessageCard({
-  msg, onApprove, isApproving, highlighted, onSelect, onTriage, isTriaging,
+  msg, onApprove, isApproving, highlighted, onSelect, onTriage, isTriaging, onReply, isReplying,
 }: {
   msg: ScoutMessage;
   onApprove?: () => void;
@@ -173,6 +173,8 @@ function MessageCard({
   onSelect?: (id: number) => void;
   onTriage?: (id: number) => void;
   isTriaging?: boolean;
+  onReply?: (id: number, edits: { subject?: string; bodyMd?: string }) => void;
+  isReplying?: boolean;
 }) {
   const candidate = msg.contactFullName ?? "Unknown candidate";
   const company = msg.contactCompanyName ?? "—";
@@ -205,6 +207,12 @@ function MessageCard({
         : "text-rose-300 border-rose-500/30 bg-rose-500/10";
   const isInbound = msg.status === "inbound";
   const [replyOpen, setReplyOpen] = useState(false);
+  // Reply composer draft — seeded from the LLM suggestion. The effect re-seeds
+  // only when suggestedReplyMd actually changes (e.g. a re-triage), so it never
+  // clobbers the recruiter's edits on the 30s inbox refetch (identical string =
+  // effect doesn't re-run).
+  const [replyDraft, setReplyDraft] = useState(msg.suggestedReplyMd ?? "");
+  useEffect(() => { setReplyDraft(msg.suggestedReplyMd ?? ""); }, [msg.suggestedReplyMd]);
   // When clickable, expose button semantics + Enter/Space keyboard activation
   // so screen-reader and keyboard users can open the prospect drawer the
   // same way mouse users can.
@@ -283,29 +291,77 @@ function MessageCard({
         {bodyPreview}
       </div>
 
-      {/* Suggested-reply preview — inbound only, collapsed by default so the
-          inbox stays scannable. Toggle reveals the LLM draft with a clear
-          "you must review before sending" affordance. */}
-      {isInbound && msg.suggestedReplyMd !== null && msg.suggestedReplyMd !== undefined && msg.suggestedReplyMd.length > 0 && (
-        <div className="mt-2 mb-2 rounded-md border border-primary/20 bg-primary/[0.04]">
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); setReplyOpen(!replyOpen); }}
-            className="w-full flex items-center justify-between gap-2 px-3 py-2 text-[11px] font-mono uppercase tracking-wider text-primary hover:bg-primary/10"
-          >
-            <span className="inline-flex items-center gap-1.5"><Sparkles className="w-3 h-3" /> Suggested reply</span>
-            <span className="text-muted-foreground">{replyOpen ? "hide" : "show"}</span>
-          </button>
-          {replyOpen && (
-            <div className="px-3 pb-3 pt-1 text-sm text-foreground/90 whitespace-pre-wrap leading-relaxed border-t border-primary/10">
-              {msg.suggestedReplyMd}
-              <div className="mt-2 text-[11px] text-muted-foreground italic">
-                Review before sending. Copy into your reply, edit, then send through Gmail.
-              </div>
+      {/* Reply composer — inbound only, collapsed by default so the inbox stays
+          scannable. Seeded from the LLM `suggestedReplyMd` (when triage has
+          run) but fully editable; "Send reply" dispatches in-app through Gmail,
+          threaded into the same conversation. Once a reply has been sent
+          (approvedAt stamped) we show a "Replied" confirmation instead. */}
+      {isInbound && onReply && (() => {
+        if (msg.approvedAt) {
+          return (
+            <div className="mt-2 mb-2 flex items-center gap-2 rounded-md border border-emerald-500/25 bg-emerald-500/[0.06] px-3 py-2 text-[11px] font-mono uppercase tracking-wider text-emerald-300">
+              <CheckCircle2 className="w-3.5 h-3.5" /> Replied · {formatRelative(msg.approvedAt)}
             </div>
-          )}
-        </div>
-      )}
+          );
+        }
+        // Same channel-compliance gate as Approve & Send: only a 'valid',
+        // non-suppressed email is sendable. Disabling here just avoids a
+        // guaranteed server-side 409.
+        const status = msg.contactEmailStatus ?? "unknown";
+        const canSend = !!msg.contactEmail && status === "valid" && !msg.contactSuppressed;
+        const tooltip = !msg.contactEmail
+          ? "No email on file"
+          : msg.contactSuppressed
+            ? "Recipient unsubscribed or bounced — cannot send"
+            : status !== "valid"
+              ? `Email status: ${status} — re-validate before sending`
+              : "";
+        return (
+          <div className="mt-2 mb-2 rounded-md border border-primary/20 bg-primary/[0.04]">
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); setReplyOpen(!replyOpen); }}
+              className="w-full flex items-center justify-between gap-2 px-3 py-2 text-[11px] font-mono uppercase tracking-wider text-primary hover:bg-primary/10"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="w-3 h-3" /> {msg.suggestedReplyMd ? "AI-drafted reply" : "Write a reply"}
+              </span>
+              <span className="text-muted-foreground">{replyOpen ? "hide" : "open"}</span>
+            </button>
+            {replyOpen && (
+              <div className="px-3 pb-3 pt-2 border-t border-primary/10 space-y-2" onClick={(e) => e.stopPropagation()}>
+                <Textarea
+                  value={replyDraft}
+                  onChange={(e) => setReplyDraft(e.target.value)}
+                  rows={6}
+                  placeholder="Write your reply…"
+                  className="text-sm leading-relaxed"
+                />
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="text-[11px] text-muted-foreground italic max-w-sm">
+                    Sends from your Gmail, threaded into this conversation. A CAN-SPAM footer is added automatically.
+                  </span>
+                  <Button
+                    size="sm"
+                    onClick={(e) => { e.stopPropagation(); onReply(msg.id, { bodyMd: replyDraft }); }}
+                    disabled={isReplying || !canSend || !replyDraft.trim()}
+                    className="gap-1.5"
+                    title={tooltip || undefined}
+                  >
+                    {isReplying
+                      ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      : <Send className="w-3.5 h-3.5" />}
+                    Send reply
+                  </Button>
+                </div>
+                {!canSend && tooltip && (
+                  <div className="text-[11px] text-amber-300/90 font-mono">{tooltip}</div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* Inbound row footer: manual triage / retriage button. The scheduler
           fires triage automatically on inbound but operators may want to
@@ -995,6 +1051,7 @@ export default function Inbox() {
   const { toast } = useToast();
   const [approvingId, setApprovingId] = useState<number | null>(null);
   const [triagingId, setTriagingId] = useState<number | null>(null);
+  const [replyingId, setReplyingId] = useState<number | null>(null);
   const [selectedMessageId, setSelectedMessageId] = useState<number | null>(null);
 
   // Deep-link support: /app/inbox?scoutId=N&messageId=M — Scouts page links
@@ -1103,6 +1160,25 @@ export default function Inbox() {
     },
     onError: (err: Error) => {
       toast({ title: "Triage failed", description: err.message, variant: "destructive" });
+    },
+  });
+
+  // Send a reply to an inbound conversation, threaded into the same Gmail
+  // thread. Closes the loop in-app so the recruiter no longer copy-pastes the
+  // suggested reply into Gmail by hand. Invalidates ["inbox"] so the card flips
+  // to its "Replied" state and the new outbound row appears under Sent.
+  const sendReplyMut = useMutation({
+    mutationFn: ({ id, edits }: { id: number; edits: { subject?: string; bodyMd?: string } }) =>
+      sendReply(id, edits),
+    onMutate: ({ id }) => setReplyingId(id),
+    onSettled: () => setReplyingId(null),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["inbox"] });
+      qc.invalidateQueries({ queryKey: ["message-brief"] });
+      toast({ title: "Reply sent", description: "Threaded into the Gmail conversation. Pipeline stays at replied." });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Could not send reply", description: err.message, variant: "destructive" });
     },
   });
 
@@ -1325,6 +1401,8 @@ export default function Inbox() {
                     onSelect={setSelectedMessageId}
                     onTriage={(id) => triage.mutate(id)}
                     isTriaging={triagingId === m.id}
+                    onReply={(id, edits) => sendReplyMut.mutate({ id, edits })}
+                    isReplying={replyingId === m.id}
                   />
                 )}
               />
