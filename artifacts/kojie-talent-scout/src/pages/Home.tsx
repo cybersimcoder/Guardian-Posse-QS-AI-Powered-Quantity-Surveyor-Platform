@@ -377,6 +377,9 @@ export default function Home() {
               <Shield className="w-3 h-3" />
               Bundle · CMMC + Hiring
             </Link>
+            <Link href="/how-it-works" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              How it works
+            </Link>
             <Link href="/auth" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               Sign in
             </Link>
