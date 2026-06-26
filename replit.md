@@ -113,6 +113,16 @@ the system actually does.  Never describe a verifier that "re-derives" unless
 it truly re-runs the computation from inputs.  Never set a patent marker to
 `pending` until the application is actually filed with a real number.
 
+**Always look for enhancement opportunities** (standing instruction to the
+coding agent): while working on any task, proactively scan for ways to improve
+the work beyond the literal request — correctness, robustness, performance,
+UX/consistency, and STRICT-HONESTY-posture wins.  Surface these opportunities
+for sign-off rather than silently making major changes (see "Ask before making
+major changes" above).  Capture each opportunity and its rationale in thorough,
+well-organized documentation — detailed written instructions kept in alignment
+with the enhancement itself — so the *reasoning*, not just the change, is
+preserved for future work.
+
 ---
 
 ## System Architecture
