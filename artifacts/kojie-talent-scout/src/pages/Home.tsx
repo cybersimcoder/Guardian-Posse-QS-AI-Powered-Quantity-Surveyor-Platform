@@ -7,7 +7,7 @@ import SiteMeta from "@/components/SiteMeta";
 import { SdvosbBadge } from "@/components/SdvosbBadge";
 import {
   CheckCircle2, Shield, ArrowRight, BrainCircuit, Activity, Lock, Layers,
-  ThumbsUp, Gauge, Sigma, Radio,
+  ThumbsUp, Gauge, Sigma, Radio, Briefcase,
 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -377,6 +377,14 @@ export default function Home() {
               <Shield className="w-3 h-3" />
               Bundle · CMMC + Hiring
             </Link>
+            {/* Job Board — public, no sign-in required. Surfaced in the nav so
+                candidates can find and browse open roles straight from the
+                landing page (browsing is open; "Find people" still gates on
+                sign-in to protect enrichment credits). */}
+            <Link href="/jobs" className="hidden md:inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              <Briefcase className="w-3.5 h-3.5" />
+              Job Board
+            </Link>
             <Link href="/how-it-works" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               How it works
             </Link>
@@ -462,16 +470,16 @@ export default function Home() {
                     <ArrowRight className="ml-2 w-5 h-5 transition-transform group-hover:translate-x-1" />
                   </Button>
                 </Link>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="text-base px-8 h-14 bg-card w-full sm:w-auto"
-                  onClick={() => {
-                    document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                  }}
-                >
-                  Read the spec
-                </Button>
+                <Link href="/jobs" className="w-full sm:w-auto">
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="text-base px-8 h-14 bg-card w-full sm:w-auto group"
+                  >
+                    <Briefcase className="mr-2 w-5 h-5" />
+                    Browse open roles
+                  </Button>
+                </Link>
               </div>
             </motion.div>
 
@@ -723,6 +731,7 @@ export default function Home() {
             <span>An auditable AI systems product · <span className="text-foreground">Kojie family</span> · <span className="text-primary">× Energration</span></span>
           </div>
           <div className="flex flex-wrap justify-center gap-6 text-sm font-mono">
+            <Link href="/jobs" className="text-muted-foreground hover:text-primary transition-colors">Job Board</Link>
             <Link href="/legal" className="text-muted-foreground hover:text-primary transition-colors">Legal</Link>
             <a href="/kojie-tools/" className="text-muted-foreground hover:text-primary transition-colors">Kojie Tools</a>
             <a href="/" className="text-muted-foreground hover:text-primary transition-colors">Guardian QS</a>
