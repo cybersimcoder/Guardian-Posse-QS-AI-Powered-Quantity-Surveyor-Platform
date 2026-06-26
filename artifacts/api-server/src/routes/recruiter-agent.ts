@@ -2643,4 +2643,36 @@ router.post("/recruiter/feedback", handle(async (req: Request, res: Response) =>
   res.status(201).json({ feedback: feedbackRow, weights: nextWeights, cellWeights: nextCellWeights });
 }));
 
+// ── Learning ledger — recent per-event feedback log (read-only) ─────────────
+// Surfaces the accept/reject/skip/reply events that POST /recruiter/feedback
+// persists, joined to the contact and scout they applied to, so the Learning
+// page can render an auditable trail instead of a "captured server-side but
+// not shown here" placeholder. Scoped to the caller's own decisions
+// (created_by = actor) — the /recruiter mount already requires auth + admin.
+router.get("/recruiter/feedback/recent", handle(async (req: Request, res: Response) => {
+  const who = actor(req);
+  const limit = Math.min(Math.max(Number(req.query.limit) || 30, 1), 100);
+  const events = await db
+    .select({
+      id: recruiterFeedbackTable.id,
+      signal: recruiterFeedbackTable.signal,
+      reason: recruiterFeedbackTable.reason,
+      weightDeltaJson: recruiterFeedbackTable.weightDeltaJson,
+      createdAt: recruiterFeedbackTable.createdAt,
+      sequenceId: recruiterFeedbackTable.sequenceId,
+      scoutName: recruiterSequencesTable.name,
+      scoutVertical: recruiterSequencesTable.vertical,
+      contactName: recruitingContactsTable.fullName,
+      contactTitle: recruitingContactsTable.title,
+      contactCompany: recruitingContactsTable.companyName,
+    })
+    .from(recruiterFeedbackTable)
+    .leftJoin(recruiterSequencesTable, eq(recruiterFeedbackTable.sequenceId, recruiterSequencesTable.id))
+    .leftJoin(recruitingContactsTable, eq(recruiterFeedbackTable.contactId, recruitingContactsTable.id))
+    .where(eq(recruiterFeedbackTable.createdBy, who))
+    .orderBy(desc(recruiterFeedbackTable.createdAt))
+    .limit(limit);
+  res.json({ events });
+}));
+
 export default router;

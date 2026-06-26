@@ -1,4 +1,5 @@
 import { Link, useLocation } from "wouter";
+import { motion } from "framer-motion";
 import { Users, Inbox, Link as LinkIcon, Brain, LogOut, Search, GitBranch, Briefcase, Gauge, Phone, Sparkles, Archive, ShieldCheck } from "lucide-react";
 import { KojieLogo } from "@/components/Logo";
 import { RecruitingNav } from "@/components/RecruitingNav";
@@ -54,14 +55,21 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors text-sm font-medium ${
+                className={`group relative flex items-center gap-3 px-3 py-2 rounded-md transition-colors text-sm font-medium ${
                   isActive
-                    ? "bg-primary/10 text-teal-400"
+                    ? "text-teal-400"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
-                <Icon className="w-4 h-4" />
-                {item.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-pill"
+                    className="absolute inset-0 rounded-md bg-primary/10 border border-primary/20"
+                    transition={{ type: "spring", stiffness: 500, damping: 40 }}
+                  />
+                )}
+                <Icon className="relative z-10 w-4 h-4 transition-transform group-hover:scale-110" />
+                <span className="relative z-10">{item.label}</span>
               </Link>
             );
           })}
@@ -103,7 +111,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
         <div className="p-8 max-w-5xl mx-auto relative z-10">
           <RecruitingNav current={currentChip} />
-          {children}
+          <motion.div
+            key={location}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {children}
+          </motion.div>
           <footer className="mt-12 pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5">
               <ShieldCheck className="w-4 h-4 text-primary shrink-0" />

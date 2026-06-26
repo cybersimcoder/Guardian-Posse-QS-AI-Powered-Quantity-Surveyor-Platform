@@ -822,6 +822,28 @@ export async function submitFeedback(input: { sequenceId: number; contactId: num
   return jsonFetch("recruiter/feedback", { method: "POST", body: JSON.stringify(input) });
 }
 
+// One row in the Learning ledger — a single accept/reject/skip/reply event,
+// joined to the contact and scout it shaped. Mirrors the read-only
+// GET /recruiter/feedback/recent endpoint.
+export interface FeedbackEvent {
+  id: number;
+  signal: "accept" | "reject" | "skip" | "reply";
+  reason: string | null;
+  weightDeltaJson: Record<string, number>;
+  createdAt: string;
+  sequenceId: number;
+  scoutName: string | null;
+  scoutVertical: string | null;
+  contactName: string | null;
+  contactTitle: string | null;
+  contactCompany: string | null;
+}
+
+export async function fetchRecentFeedback(limit = 30): Promise<FeedbackEvent[]> {
+  const r: { events: FeedbackEvent[] } = await jsonFetch(`recruiter/feedback/recent?limit=${limit}`);
+  return r.events;
+}
+
 export interface ActivePrompt {
   status: "active" | "scaffold";
   statusMessage: string;
