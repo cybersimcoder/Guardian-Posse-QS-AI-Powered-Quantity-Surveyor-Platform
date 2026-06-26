@@ -4,7 +4,7 @@ import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale,
   ShieldCheck, ArrowUpRight, Network, Lock, Bot, Building2,
-  PenLine, Users, TrendingUp, ClipboardList,
+  PenLine, Users, TrendingUp, ClipboardList, Sigma,
 } from "lucide-react";
 
 const CALENDLY_URL = "https://calendly.com/guardianposse/30min";
@@ -159,6 +159,17 @@ const PRODUCTS: Product[] = [
     accent: "text-fuchsia-400 border-fuchsia-400/30 hover:border-fuchsia-400",
     badge: "Sibling",
     bullets: ["Task & schedule tracking", "Team collaboration", "Project dashboards"],
+  },
+  {
+    title: "sovereign144",
+    tagline: "The verification math engine",
+    description:
+      "The math layer behind every Guardian Posse™ verified-AI product. Multiple models are reduced to a weighted consensus, outliers rejected (Iglewicz–Hoaglin Z), agreement gated (Fleiss κ), variance bounded (CV), and the result sealed into a sha256-chained receipt — the Truth Algorithm that produces each run's verification hash.",
+    href: "https://sovereign144.com",
+    icon: Sigma,
+    accent: "text-blue-400 border-blue-400/30 hover:border-blue-400",
+    badge: "Engine",
+    bullets: ["CV · Z-score · Fleiss κ", "sha256-chained receipts", "Multi-agent consensus"],
   },
 ];
 
