@@ -29,6 +29,7 @@ import {
   QuotaExceededError,
 } from "../lib/hunterQuota.js";
 import { extractTags } from "../services/scoutScoring.js";
+import { deriveSkillsFromText } from "../services/skillExtraction.js";
 import { computeDepthBoost } from "../services/depthBoost.js";
 import { haystackContains } from "../services/synonyms.js";
 import { assessResumeSafety } from "../services/promptInjectionGuard.js";
@@ -3542,18 +3543,31 @@ async function buildOutboundDraft(
 // Re-deriving title tags at query time heals those rows automatically
 // without a migration. Dedup preserves insertion order so the stored
 // (operator-curated) tags rank first in the breakdown UI.
-// Heal-on-read helper for stored resume rows that were parsed BEFORE the
-// extractAndParseResume empty-parse fallback shipped. Without this, every
-// resume uploaded during the regression window keeps scoring 0% forever
-// (the parsed jsonb on disk has skills=[] experience=[]). This rebuilds
-// skills from extractedText on the fly — no DB writes, no migration.
-function enrichParsedIfEmpty(parsed: ParsedResume, extractedText: string | null | undefined): ParsedResume {
-  if (parsed.skills.length > 0 || parsed.experience.length > 0) return parsed;
+// Match-time enrichment for stored resume rows. computeFit builds its
+// matching haystack from parsed fields only (skills/summary/experience/...),
+// never the raw extracted text — so any skill the LLM phrased differently,
+// missed, or stored as a random-word token is invisible to the scorer.
+// This folds the CURATED, vocabulary-bound skills found in the raw resume
+// text into parsed.skills (union, dedup) so:
+//   1. Rows parsed BEFORE the curated fallback shipped (skills=[] OR skills
+//      full of random words) still score against scouts without a re-upload.
+//   2. Every resume's matching haystack contains the real domain terms
+//      actually present in its body — only ADDS true matches, never removes.
+// No DB writes, no migration; this is a per-request, read-side enrichment.
+function enrichParsedForMatching(parsed: ParsedResume, extractedText: string | null | undefined): ParsedResume {
   const text = (extractedText ?? "").trim();
   if (text.length < 40) return parsed;
-  const derived = extractTags(text).slice(0, 30);
+  const derived = deriveSkillsFromText(text, 30);
   if (derived.length === 0) return parsed;
-  return { ...parsed, skills: derived };
+  const seen = new Set(parsed.skills.map((s) => s.toLowerCase()));
+  const merged = [...parsed.skills];
+  for (const d of derived) {
+    const k = d.toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    merged.push(d);
+  }
+  return { ...parsed, skills: merged };
 }
 
 function effectiveScoutTags(scout: any): string[] {
@@ -4276,15 +4290,18 @@ async function extractAndParseResume(
   // Empty-parse fallback — the LLM occasionally returns near-empty JSON
   // (no skills, no experience), which made computeFit produce 0% against
   // every scout (the "Travis-Taylor 0%" bug). When both signal lists are
-  // empty, derive a skill set from the raw extracted text using the same
-  // deterministic extractTags() the scout-side uses — guarantees the
-  // haystack has SOMETHING to match against and keeps the two sides of
-  // the bidirectional scorer on a shared vocabulary.
+  // empty, derive a skill set from the raw extracted text using the
+  // CURATED, vocabulary-bound extractor (deriveSkillsFromText) — NOT the
+  // generic extractTags tokenizer, which dumped names/employers/city names
+  // and arbitrary nouns as "skills". This guarantees the haystack has real
+  // skill terms to match against and never surfaces random words to the
+  // candidate. If the resume contains no recognized skills, we leave skills
+  // empty (the honest answer for an out-of-domain resume).
   if (parsed.skills.length === 0 && parsed.experience.length === 0) {
-    const derived = extractTags(capped).slice(0, 30);
+    const derived = deriveSkillsFromText(capped, 30);
     if (derived.length > 0) {
       parsed.skills = derived;
-      console.warn(`[recruiting] resume LLM parse returned no skills/experience; derived ${derived.length} skills from text fallback.`);
+      console.warn(`[recruiting] resume LLM parse returned no skills/experience; derived ${derived.length} curated skills from text fallback.`);
     }
   }
   return { extracted: capped, parsed };
@@ -4413,7 +4430,7 @@ router.post("/recruiting/me/resume/apply/:scoutId", async (req, res) => {
       .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1);
     if (!stored) return res.status(404).json({ error: "no_primary_resume", detail: "Upload your resume first." });
 
-    const parsed = enrichParsedIfEmpty(normParsed(stored.parsed), stored.extractedText);
+    const parsed = enrichParsedForMatching(normParsed(stored.parsed), stored.extractedText);
     const tags = effectiveScoutTags(scout);
     const fit = computeFit(parsed, tags, stored.extractedText);
 
@@ -4587,7 +4604,7 @@ router.post("/recruiting/me/resume/match-scouts", async (req, res) => {
       .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1);
     if (!stored) return res.status(404).json({ error: "no_primary_resume", detail: "Upload your resume first via POST /recruiting/me/resume." });
 
-    const parsed = enrichParsedIfEmpty(normParsed(stored.parsed), stored.extractedText);
+    const parsed = enrichParsedForMatching(normParsed(stored.parsed), stored.extractedText);
 
     // Visible scouts: shared catalog + (if authenticated) any org scouts the
     // owner is a member of. Guests get shared only.
