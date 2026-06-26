@@ -1293,6 +1293,39 @@ type BfsJob = {
   applyUrl: string; description: string | null;
 };
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  Welcome banner — greets a newly onboarded client on the Scouts landing
+//  (the /app post-login page). Static + self-contained (no API). To welcome a
+//  different client, update WELCOME_CLIENT / WELCOME_CONTACT below.
+// ─────────────────────────────────────────────────────────────────────────────
+const WELCOME_CLIENT = "vimanasearch.com";
+const WELCOME_CONTACT = "Evan";
+
+function WelcomeBanner() {
+  return (
+    <div className="mb-8 rounded-xl border-2 border-primary/50 bg-gradient-to-br from-primary/10 via-card to-card p-5">
+      <div className="flex items-start gap-3">
+        <div className="shrink-0 mt-0.5 rounded-lg bg-primary/15 border border-primary/30 p-2">
+          <Sparkles className="w-5 h-5 text-primary" />
+        </div>
+        <div className="min-w-0">
+          <div className="text-[11px] font-mono uppercase tracking-wider text-primary mb-1">
+            New client · welcome aboard
+          </div>
+          <div className="font-display text-2xl font-bold leading-tight">
+            Welcome, {WELCOME_CLIENT}
+          </div>
+          <p className="text-sm text-foreground/80 mt-1 max-w-2xl leading-relaxed">
+            Great to have you, <span className="font-semibold text-foreground">{WELCOME_CONTACT}</span>.
+            Your scouts are ready — brief a role and the agent drafts the outreach for your review.
+            Nothing is ever sent without your approval.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function FeaturedClientBFS() {
   const { toast } = useToast();
   const q = useQuery({
@@ -1566,6 +1599,7 @@ export default function Scouts() {
 
   return (
     <AppLayout>
+      <WelcomeBanner />
       <div className="mb-8 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-display font-bold">Scouts</h1>
