@@ -199,7 +199,7 @@ function IntelligentLayerPanel() {
         <BpmPulse />
         <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
           <Radio className="w-3 h-3" />
-          <span>intelligent layer · live</span>
+          <span>scoring layer · live</span>
         </div>
       </div>
 

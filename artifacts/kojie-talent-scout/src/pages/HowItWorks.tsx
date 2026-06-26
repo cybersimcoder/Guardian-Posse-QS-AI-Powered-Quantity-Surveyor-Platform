@@ -184,7 +184,7 @@ const RECRUITER_STEPS: Step[] = [
     n: "03",
     title: "Pick a Scout by vertical",
     body:
-      "Scouts are organized by profession — nuclear D&D, reactor engineering, ICS cybersecurity, and medical — over one shared typed model. Choose the Scout for the role you're filling and it knows that vertical's language out of the box.",
+      "Scouts are organized by profession — nuclear D&D, reactor engineering, ICS cybersecurity, and medical — over one shared typed model. Choose the Scout for the role you're filling and it comes tuned to that vertical's terminology out of the box.",
     href: "/app/scouts",
     cta: "Browse Scouts",
     tone: "primary",

@@ -15,9 +15,16 @@
 //   3. Process oldest-first up to a per-poll cap so a burst > cap doesn't
 //      cause permanent message loss (architect fix #2 — slice(-N) silently
 //      skipped older messages forever).
-//   4. For each message, parse headers + body; look up the In-Reply-To
-//      header against recruiter_messages.resend_message_id (we store Gmail
-//      Message-IDs in that column for Gmail-sent rows — see gmailSend.ts).
+//   4. For each message, parse headers + body and resolve the outbound it
+//      replies to, in two stages:
+//        (a) In-Reply-To header → recruiter_messages.resend_message_id (we
+//            store Gmail Message-IDs in that column for Gmail-sent rows —
+//            see gmailSend.ts). Covers clients that thread correctly.
+//        (b) Sender fallback — if (a) misses, map the From: address to a
+//            known recruiting_contacts row and attribute the inbound to
+//            that contact's most-recent sent/replied outreach. Catches
+//            candidates who reply by composing a NEW message (no/garbled
+//            In-Reply-To), which (a) alone silently dropped.
 //   5. On match: insert inbound row + flip outbound to 'replied' + bump
 //      pipeline to 'replied' — all inside a single DB transaction so we
 //      never end up with an inbound row but no pipeline transition
@@ -25,9 +32,14 @@
 //   6. On no match: skip silently (it's just inbox noise).
 //
 //  Honesty: this does not parse threads, doesn't dedupe quoted-reply text,
-//  and doesn't handle bounces (DSN parsing is a separate problem). It
-//  detects first-party replies whose mail client honors In-Reply-To, which
-//  covers Gmail, Outlook, Apple Mail, and most others.
+//  and doesn't handle bounces (DSN parsing is a separate problem). The
+//  primary path detects first-party replies whose mail client honors
+//  In-Reply-To (Gmail, Outlook, Apple Mail, most others). The sender
+//  fallback is best-effort and intentionally conservative: it fires ONLY
+//  for a From: address that already exists as a contact we have actually
+//  emailed (a sent/replied outbound exists), so an unrelated note from a
+//  known contact could in theory be attributed to their latest outreach —
+//  an acceptable tradeoff versus silently losing warm replies.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import {
@@ -35,7 +47,7 @@ import {
   recruiterMessagesTable,
   recruitingContactsTable,
 } from "@workspace/db";
-import { eq, sql } from "drizzle-orm";
+import { eq, sql, and, inArray, desc } from "drizzle-orm";
 
 const POLL_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
 const IMAP_HOST = "imap.gmail.com";
@@ -95,15 +107,53 @@ async function processMessage(
   uid: number,
   headers: Map<string, string>,
   bodyText: string,
+  fromAddr: string | null,
 ): Promise<"matched" | "skipped" | "duplicate"> {
   const inReplyTo = stripBrackets(headers.get("in-reply-to") ?? null);
-  if (!inReplyTo) return "skipped";
 
-  const [outbound] = await db
-    .select()
-    .from(recruiterMessagesTable)
-    .where(eq(recruiterMessagesTable.resendMessageId, inReplyTo))
-    .limit(1);
+  // ── Stage (a): In-Reply-To → the Gmail Message-ID stored on the outbound.
+  let outbound = inReplyTo
+    ? (await db
+        .select()
+        .from(recruiterMessagesTable)
+        .where(eq(recruiterMessagesTable.resendMessageId, inReplyTo))
+        .limit(1))[0]
+    : undefined;
+
+  // ── Stage (b): sender fallback. Fires only when (a) found nothing AND the
+  // From: address maps to a known contact we have actually emailed. This is
+  // what catches candidates who reply by composing a new message instead of
+  // hitting "reply" (no/garbled In-Reply-To) — previously a silent lead loss.
+  let matchedBySender = false;
+  if (!outbound && fromAddr) {
+    const fromLower = fromAddr.trim().toLowerCase();
+    // Never treat our own outbound (e.g. a self-CC that lands in INBOX) as a reply.
+    if (fromLower && fromLower !== (process.env.GMAIL_EMAIL ?? "").trim().toLowerCase()) {
+      const [contact] = await db
+        .select({ id: recruitingContactsTable.id })
+        .from(recruitingContactsTable)
+        .where(sql`lower(${recruitingContactsTable.email}) = ${fromLower}`)
+        .limit(1);
+      if (contact) {
+        const [ob] = await db
+          .select()
+          .from(recruiterMessagesTable)
+          .where(and(
+            eq(recruiterMessagesTable.contactId, contact.id),
+            inArray(recruiterMessagesTable.status, ["sent", "replied"]),
+            // Require a real send timestamp: Postgres `DESC` defaults to
+            // NULLS FIRST, so without this a row with a null sentAt would
+            // sort to the top and mis-attribute the reply. id DESC is a
+            // deterministic tie-breaker for same-second sends.
+            sql`${recruiterMessagesTable.sentAt} is not null`,
+          ))
+          .orderBy(desc(recruiterMessagesTable.sentAt), desc(recruiterMessagesTable.id))
+          .limit(1);
+        if (ob) { outbound = ob; matchedBySender = true; }
+      }
+    }
+  }
+
   if (!outbound) return "skipped";
 
   // Architect fix #3: insert inbound + flip outbound + bump pipeline must
@@ -158,7 +208,8 @@ async function processMessage(
     .where(eq(recruitingContactsTable.id, outbound.contactId))
     .limit(1);
   console.info(JSON.stringify({
-    ts: new Date().toISOString(), type: "AUDIT", action: "mail.reply.matched",
+    ts: new Date().toISOString(), type: "AUDIT",
+    action: matchedBySender ? "mail.reply.matched_by_sender" : "mail.reply.matched",
     contactId: outbound.contactId, sequenceId: outbound.sequenceId,
     outboundMessageId: outbound.id, inReplyTo, gmailUid: uid,
     contactEmail: contact?.email ?? null,
@@ -356,9 +407,12 @@ async function pollOnce(): Promise<PollResult> {
           // "no match" skip. On a real failure we must NOT advance the
           // watermark — that would silently lose the message forever.
           // Instead, stop this poll cycle and let the next tick retry.
+          const fromAddr = (parsed.from as any)?.value?.[0]?.address
+            ? String((parsed.from as any).value[0].address)
+            : null;
           let result: "matched" | "skipped" | "duplicate" | "errored" = "skipped";
           try {
-            result = await processMessage(uid, headers, extractBodyText(parsed));
+            result = await processMessage(uid, headers, extractBodyText(parsed), fromAddr);
           } catch (err) {
             console.warn(`[mail-poll] processMessage uid=${uid} failed (will retry next poll):`, err instanceof Error ? err.message : err);
             result = "errored";

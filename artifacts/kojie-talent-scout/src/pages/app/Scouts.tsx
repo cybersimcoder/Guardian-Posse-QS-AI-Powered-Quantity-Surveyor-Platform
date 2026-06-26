@@ -108,6 +108,17 @@ const ACORN_CHECKS = [
 
 type AcornKey = (typeof ACORN_CHECKS)[number]["key"];
 
+// Exhortation vocabulary Gilbert's house tone forbids (mirrors the
+// outreach-drafting rule in the api-server scoutDraftPrompt). Used purely
+// for an ADVISORY brief lint below — it never blocks Create and never
+// auto-ticks an ACORN box; the operator's attestation always governs.
+const EXHORTATION_WORDS = [
+  "rockstar", "rock star", "ninja", "guru", "superstar", "wizard", "unicorn",
+  "passionate", "motivated", "energetic", "dynamic", "hungry", "driven",
+  "go-getter", "self-starter", "results-driven", "world-class", "best-in-class",
+  "fast-paced", "synergy", "synergize", "wear many hats",
+];
+
 // ─────────────────────────────────────────────────────────────────────────────
 //  JD Writer dialog — AI-assisted Job Description drafter.
 //
@@ -393,6 +404,20 @@ function CreateScoutDialog({ onCreated }: { onCreated: (s: Scout) => void }) {
 
   const acornPassed = ACORN_CHECKS.every((c) => acorn[c.key]);
 
+  // ── Advisory brief lint (real, non-blocking) ────────────────────────────
+  // ACORN is an operator attestation; these two checks make the form
+  // genuinely READ the brief so the operator gets concrete signal, without
+  // pretending to audit it. Both are advisory only — they never gate Create.
+  const briefText = brief.trim();
+  const briefHasNumber = /\d/.test(briefText);
+  const briefExhortations = briefText
+    ? Array.from(new Set(
+        EXHORTATION_WORDS.filter((w) =>
+          new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(briefText),
+        ),
+      ))
+    : [];
+
   function resetForm() {
     setName(""); setRoleTitle(""); setBrief(""); setRequirements(""); setVertical("");
     setAcorn({ accomplishment: false, control: false, overall: false, reconciled: false, numbers: false });
@@ -527,6 +552,28 @@ function CreateScoutDialog({ onCreated }: { onCreated: (s: Scout) => void }) {
                 </li>
               ))}
             </ul>
+            {briefText.length >= 10 && (
+              <div className="rounded border border-border/60 bg-muted/30 p-2 mt-1 space-y-1">
+                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70">
+                  Brief lint · advisory (not part of your attestation)
+                </div>
+                {!briefHasNumber && (
+                  <p className="text-[11px] text-amber-300/90 leading-snug">
+                    <span className="font-mono mr-1">N</span>No number found in the brief yet — a count (e.g. &ldquo;3 verified shortlists&rdquo;) makes &ldquo;produced its accomplishment&rdquo; checkable.
+                  </p>
+                )}
+                {briefExhortations.length > 0 && (
+                  <p className="text-[11px] text-amber-300/90 leading-snug">
+                    <span className="font-mono mr-1">Tone</span>Gilbert avoids exhortation — consider removing: {briefExhortations.join(", ")}.
+                  </p>
+                )}
+                {briefHasNumber && briefExhortations.length === 0 && (
+                  <p className="text-[11px] text-emerald-300/80 leading-snug">
+                    No measurability or tone flags detected. Your ACORN attestation still governs.
+                  </p>
+                )}
+              </div>
+            )}
           </fieldset>
         </div>
         <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0 items-stretch sm:items-center">
