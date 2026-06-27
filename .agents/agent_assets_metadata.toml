@@ -485,3 +485,9 @@ id = "4PtPErVBhaEeQQhpFoopU"
 uri = "file://ARCHITECTURE.md"
 type = "text"
 title = "Architecture & Ecosystem — Guardian Posse / Kojie.Works (GP-ARCH-001)"
+
+[[outputs]]
+id = "jHmdFJ6tjDQzu_Bdz8nT1"
+uri = "file://ARCHITECTURE.docx"
+type = "word_document"
+title = "Architecture & Ecosystem — Guardian Posse / Kojie.Works (GP-ARCH-001).docx"
