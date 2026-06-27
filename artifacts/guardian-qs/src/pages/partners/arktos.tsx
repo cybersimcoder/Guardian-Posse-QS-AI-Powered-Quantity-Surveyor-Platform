@@ -5,6 +5,7 @@ import {
   ShieldCheck, ArrowUpRight, ArrowRight, Cpu, Crosshair, Radio,
   FileBadge, Building2, ExternalLink, Shield, Bot, Network, Lock,
   Activity, Eye, ScrollText, CheckCircle2, Gauge, Workflow,
+  Swords, ShieldHalf, Sparkles, Radar,
 } from "lucide-react";
 
 const ARKTOS_URL = "https://ark-tos.com/";
@@ -197,6 +198,106 @@ const TRUST_PILLARS = [
   },
 ];
 
+/**
+ * Red / Blue / Purple team capability. The three "colors" map directly to the
+ * résumé-backed records already shown elsewhere on this page and on the
+ * AtomBeam team page (team.ts, basis: "resume"): RED = offensive security &
+ * forensics, BLUE = incident response / forensics / compliance, PURPLE =
+ * those two fused and run through agentic AI plus the Guardian Posse™ verified
+ * math gates. Full class strings are literal so Tailwind's JIT picks them up.
+ */
+type TeamTrack = {
+  key: string;
+  badge: string;
+  title: string;
+  icon: typeof Cpu;
+  iconWrap: string;
+  border: string;
+  text: string;
+  glow: string;
+  beam: string;
+  panel: string;
+  summary: string;
+  points: string[];
+  tools: string[];
+};
+
+const TEAM_TRACKS: TeamTrack[] = [
+  {
+    key: "red",
+    badge: "Red Team",
+    title: "Offense — break it before they do",
+    icon: Swords,
+    iconWrap: "bg-red-500/10 border border-red-400/30 text-red-400",
+    border: "border-red-400/30 hover:border-red-400",
+    text: "text-red-400",
+    glow: "shadow-[0_0_44px_-10px] shadow-red-500/60",
+    beam: "bg-gradient-to-r from-transparent via-red-400/70 to-transparent",
+    panel: "bg-red-400/[0.04]",
+    summary:
+      "Founder-led adversary emulation that finds the path an attacker would actually take — then proves it.",
+    points: [
+      "Penetration testing for healthcare- and financial-sector clients.",
+      "Red-team operations that emulate real-world adversaries end to end.",
+      "Court-qualified cybersecurity expert — findings that survive cross-examination.",
+    ],
+    tools: ["Pen-test tradecraft", "Adversary emulation", "Expert testimony"],
+  },
+  {
+    key: "blue",
+    badge: "Blue Team",
+    title: "Defense — see it, contain it, prove it",
+    icon: ShieldHalf,
+    iconWrap: "bg-sky-500/10 border border-sky-400/30 text-sky-400",
+    border: "border-sky-400/30 hover:border-sky-400",
+    text: "text-sky-400",
+    glow: "shadow-[0_0_44px_-10px] shadow-sky-500/60",
+    beam: "bg-gradient-to-r from-transparent via-sky-400/70 to-transparent",
+    panel: "bg-sky-400/[0.04]",
+    summary:
+      "Detection, response, and the forensic record to reconstruct exactly what happened.",
+    points: [
+      "Incident response & CSIRT design — co-authored a healthcare IR plan.",
+      "Network & telemetry forensics to reconstruct events and recover evidence.",
+      "HIPAA / privacy compliance and security-framework risk programs.",
+    ],
+    tools: ["CSIRT playbooks", "Telemetry forensics", "Compliance & risk"],
+  },
+  {
+    key: "purple",
+    badge: "Purple Team",
+    title: "Fusion — offense + defense, run by AI",
+    icon: Sparkles,
+    iconWrap: "bg-purple-500/10 border border-purple-400/30 text-purple-400",
+    border: "border-purple-400/30 hover:border-purple-400",
+    text: "text-purple-400",
+    glow: "shadow-[0_0_44px_-10px] shadow-purple-500/60",
+    beam: "bg-gradient-to-r from-transparent via-purple-400/70 to-transparent",
+    panel: "bg-purple-400/[0.04]",
+    summary:
+      "The two sides loop together and run on agentic AI — every result re-derived before anyone trusts it.",
+    points: [
+      "Claude-based, multi-model LLM workflow automation on a model-agnostic agent framework.",
+      "Guardian Posse™ verified-AI math gates re-derive each finding and seal a tamper-evident receipt.",
+      "Offense and defense feed one loop, so a fix is proven — not asserted.",
+    ],
+    tools: ["Agentic AI automation", "Verified-AI math gates", "Tamper-evident receipts"],
+  },
+];
+
+/**
+ * "From the ground floor — with AI." Four honest stages describing how the
+ * red/blue/purple capability stands a business up. Each maps to evidenced work
+ * (assess = red/forensics; architect = CSIRT design; automate = agentic AI;
+ * verify = Guardian Posse math gates).
+ */
+const GROUND_FLOOR = [
+  { icon: Radar, title: "Assess", body: "Red-team and forensics map the real attack surface — not a checklist." },
+  { icon: Building2, title: "Architect", body: "Design the security structure and CSIRT from the ground floor up." },
+  { icon: Workflow, title: "Automate", body: "Claude-based agentic AI automates repeatable security workflows and evidence handling." },
+  { icon: ShieldCheck, title: "Verify", body: "Math gates re-derive every result and leave a receipt you can audit." },
+];
+
 /* ------------------------------------------------------------ animation --- */
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -289,12 +390,19 @@ export default function ArktosPartner() {
 
           <motion.div variants={fadeUp} className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <a
-              href="#matrix"
+              href="#team"
               className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              data-testid="link-team-anchor"
+            >
+              Meet the red/blue/purple team
+              <ArrowRight className="h-4 w-4" />
+            </a>
+            <a
+              href="#matrix"
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card/50 px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
               data-testid="link-matrix-anchor"
             >
               See the capability matrix
-              <ArrowRight className="h-4 w-4" />
             </a>
             <a
               href="#forward"
@@ -396,6 +504,159 @@ export default function ArktosPartner() {
                 </motion.div>
               );
             })}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ================================== RED / BLUE / PURPLE TEAM */}
+      <section id="team" className="relative border-b border-border/50 overflow-hidden">
+        {!reduce && (
+          <>
+            <motion.div
+              aria-hidden
+              className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-red-500/10 blur-3xl"
+              animate={{ x: [0, 40, 0], opacity: [0.25, 0.55, 0.25] }}
+              transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+            />
+            <motion.div
+              aria-hidden
+              className="pointer-events-none absolute -right-32 top-24 h-80 w-80 rounded-full bg-sky-500/10 blur-3xl"
+              animate={{ x: [0, -40, 0], opacity: [0.25, 0.55, 0.25] }}
+              transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+            />
+            <motion.div
+              aria-hidden
+              className="pointer-events-none absolute left-1/2 bottom-[-4rem] -translate-x-1/2 h-72 w-72 rounded-full bg-purple-500/10 blur-3xl"
+              animate={{ scale: [1, 1.2, 1], opacity: [0.2, 0.5, 0.2] }}
+              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+            />
+          </>
+        )}
+
+        <div className="relative mx-auto max-w-6xl px-6 py-20">
+          <motion.div variants={fadeUp} {...reveal} className="text-center mb-12">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-purple-400/30 bg-purple-400/5 text-purple-300 text-xs font-mono mb-4">
+              <Radar className="h-3.5 w-3.5" />
+              <span>Red · Blue · Purple</span>
+            </div>
+            <h2 className="text-2xl sm:text-4xl font-semibold text-foreground">
+              One team, three colors of cybersecurity
+            </h2>
+            <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
+              Offense, defense, and the AI fusion of both — a full-spectrum capability
+              that stands a business up securely from the ground floor.
+            </p>
+          </motion.div>
+
+          <motion.div variants={stagger} {...reveal} className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {TEAM_TRACKS.map((t, i) => {
+              const Icon = t.icon;
+              return (
+                <motion.div
+                  key={t.key}
+                  variants={fadeUp}
+                  whileHover={reduce ? undefined : { y: -6 }}
+                  className={`group relative overflow-hidden rounded-2xl border ${t.border} ${t.panel} backdrop-blur p-7 transition-colors`}
+                  data-testid={`team-track-${t.key}`}
+                >
+                  {/* hover glow */}
+                  <div
+                    aria-hidden
+                    className={`pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100 ${t.glow}`}
+                  />
+                  {/* scanning beam */}
+                  {!reduce && (
+                    <motion.span
+                      aria-hidden
+                      className={`absolute inset-x-0 h-px ${t.beam}`}
+                      style={{ top: 0 }}
+                      animate={{ top: ["-2%", "102%"] }}
+                      transition={{ duration: 3.2, repeat: Infinity, ease: "linear", delay: i * 0.5 }}
+                    />
+                  )}
+
+                  <motion.div
+                    className={`relative inline-flex h-12 w-12 items-center justify-center rounded-xl ${t.iconWrap}`}
+                    animate={reduce ? undefined : { scale: [1, 1.08, 1] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: i * 0.4 }}
+                  >
+                    <Icon className="h-6 w-6" />
+                  </motion.div>
+                  <p className={`relative mt-5 text-xs font-mono uppercase tracking-widest ${t.text}`}>{t.badge}</p>
+                  <h3 className="relative mt-1 text-lg font-semibold text-foreground">{t.title}</h3>
+                  <p className="relative mt-2 text-sm text-muted-foreground leading-relaxed">{t.summary}</p>
+                  <ul className="relative mt-4 space-y-2.5">
+                    {t.points.map((p) => (
+                      <li key={p} className="flex gap-2.5 text-sm text-muted-foreground leading-relaxed">
+                        <span className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${t.text} bg-current`} />
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="relative mt-5 flex flex-wrap gap-2">
+                    {t.tools.map((tool) => (
+                      <span key={tool} className="text-xs px-2.5 py-1 rounded-md bg-foreground/5 text-muted-foreground border border-border/60">
+                        {tool}
+                      </span>
+                    ))}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </motion.div>
+
+          {/* From the ground floor — with AI */}
+          <motion.div variants={fadeUp} {...reveal} className="mt-14 rounded-2xl border border-border bg-card/40 backdrop-blur p-7 sm:p-10">
+            <div className="text-center mb-10">
+              <h3 className="text-xl sm:text-2xl font-semibold text-foreground">From the ground floor — with AI</h3>
+              <p className="mt-2 text-sm text-muted-foreground max-w-2xl mx-auto">
+                How the red/blue/purple capability stands a business up: assess, architect,
+                automate, verify.
+              </p>
+            </div>
+            <div className="relative">
+              {/* animated rail */}
+              <div className="absolute left-0 right-0 top-6 hidden md:block h-px overflow-hidden bg-gradient-to-r from-red-400/40 via-sky-400/40 to-purple-400/60">
+                {!reduce && (
+                  <motion.span
+                    className="absolute top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-purple-300 shadow-[0_0_10px_2px] shadow-purple-400/60"
+                    animate={{ left: ["-3%", "103%"] }}
+                    transition={{ duration: 3.5, repeat: Infinity, ease: "linear" }}
+                  />
+                )}
+              </div>
+              <motion.div variants={stagger} {...reveal} className="grid grid-cols-2 md:grid-cols-4 gap-y-8 gap-x-6">
+                {GROUND_FLOOR.map((s, i) => {
+                  const Icon = s.icon;
+                  return (
+                    <motion.div variants={fadeUp} key={s.title} className="relative text-center">
+                      <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-background border border-border text-primary relative z-10">
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <p className="mt-3 text-sm font-semibold text-foreground">{i + 1}. {s.title}</p>
+                      <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{s.body}</p>
+                    </motion.div>
+                  );
+                })}
+              </motion.div>
+            </div>
+          </motion.div>
+
+          {/* Profiles CTA */}
+          <motion.div variants={fadeUp} {...reveal} className="mt-12 text-center">
+            <a
+              href="/atombeam-grid/team"
+              className="inline-flex items-center gap-2 rounded-lg bg-purple-500/90 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-purple-500"
+              data-testid="link-team-profiles"
+            >
+              Meet the team — see our profiles
+              <ArrowRight className="h-4 w-4" />
+            </a>
+            <p className="mt-3 text-xs text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+              Full capability matrices and résumé-backed profiles live on the AtomBeam &times;
+              Energration team page. Proficiency is a self-assessment, not a third-party
+              certification; client names and engagement specifics are withheld by request.
+            </p>
           </motion.div>
         </div>
       </section>
