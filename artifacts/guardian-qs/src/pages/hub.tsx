@@ -95,6 +95,17 @@ const PRODUCTS: Product[] = [
     bullets: ["10 CFR 73.54", "NEI 08-09", "NRC RG 5.71"],
   },
   {
+    title: "Ark-Tos Cybersecurity",
+    tagline: "KAIROS agentic AI · offensive cyber & forensics",
+    description:
+      "Our partner and brothers at Ark-Tos. Founder Chris Grauel brings the KAIROS agentic AI architecture, AI workflow automation, and court-qualified offensive cybersecurity and forensics to the Guardian Posse™ network.",
+    href: "https://ark-tos.com/",
+    icon: ShieldCheck,
+    accent: "text-lime-400 border-lime-400/30 hover:border-lime-400",
+    badge: "Partner",
+    bullets: ["KAIROS agentic AI", "Court-qualified cyber", "AI workflow automation"],
+  },
+  {
     title: "AtomBeam × Energration",
     tagline: "Compact the grid — 4× more telemetry",
     description:
