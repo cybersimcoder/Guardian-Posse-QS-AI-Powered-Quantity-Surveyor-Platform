@@ -56,3 +56,4 @@
 - [Orphaned mockup iframe crash](orphaned-mockup-iframe-crash.md) — dead /__mockup/preview/... canvas iframes (mockup-sandbox gone) crash the WebKit preview tab; auto-reload lands on root artifact (guardian-qs login), masquerading as "app reloads & kicks me out"; fix = delete the shapes.
 - [OTP durable store atomicity](otp-durable-store-atomicity.md) — DB-backed one-time-code store under autoscale: consume under SELECT…FOR UPDATE txn (single-use), cooldown via ON CONFLICT setWhere; read-then-write checks are racy.
 - [lib/db decl staleness vs tsx](libdb-dist-decl-staleness.md) — new @workspace/db schema export runs fine under tsx but api-server tsc TS2305s until `pnpm --filter @workspace/db run build` rebuilds dist .d.ts.
+- [Architecture & ecosystem doc](architecture-ecosystem-doc.md) — root ARCHITECTURE.md (GP-ARCH-001) is a DERIVED view; keep patent stages, §119(e) scope, AtomBeam boundary, proofs/consensus honesty in lockstep with STATUS.md/patent.ts.

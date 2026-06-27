@@ -479,3 +479,9 @@ id = "RXojcVNy72CYQ3oa5rqMv"
 uri = "file://patent-filing/applications/13-consensus-gate-drawings.pdf"
 type = "pdf"
 title = "Patent #13 — Consensus Gate Drawing Package (5 sheets)"
+
+[[outputs]]
+id = "4PtPErVBhaEeQQhpFoopU"
+uri = "file://ARCHITECTURE.md"
+type = "text"
+title = "Architecture & Ecosystem — Guardian Posse / Kojie.Works (GP-ARCH-001)"
