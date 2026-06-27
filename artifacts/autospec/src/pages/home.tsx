@@ -1,6 +1,35 @@
 import { Link } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useTranslation } from "react-i18next";
+
+// FAQ — text kept verbatim in sync with the FAQPage JSON-LD in index.html.
+const FAQ_ITEMS: { q: string; a: string }[] = [
+  {
+    q: "How do I size a VFD for a motor?",
+    a: "Match the VFD current rating to the motor full-load amps (FLA), then apply derating for altitude above 3,300 ft and ambient temperature above 104°F per NEMA MG-1. AutoSpec's VFD Sizer automatically computes adjusted drive current and kVA requirements.",
+  },
+  {
+    q: "What is IEEE 519-2022 and what are the TDD limits for VFD harmonics?",
+    a: "IEEE 519-2022 limits Total Demand Distortion (TDD) at the Point of Common Coupling (PCC). Limits range from 5% (ISC/IL less than 20) to 20% (ISC/IL greater than 1000). A standard 6-pulse VFD without a line reactor produces approximately 80% ITHD. Adding a 3 to 5 percent AC line reactor reduces this to 30 to 40 percent. A 12-pulse drive achieves approximately 12 percent ITHD.",
+  },
+  {
+    q: "How do I calculate motor acceleration time?",
+    a: "Use the NEMA MG-1 formula: t equals WK-squared times delta-N, divided by 308 times T-average. WK-squared is total moment of inertia in lb-ft-squared, delta-N is the speed change in RPM, and T-average is the average accelerating torque in lb-ft. For VFD applications, T-average equals motor rated torque. The result is acceleration time in seconds.",
+  },
+  {
+    q: "How much heat does a VFD dissipate in an enclosure?",
+    a: "A typical VFD is 97 to 98 percent efficient at full load. A 25 HP drive dissipates approximately 560 watts as heat. For NEMA 12 enclosures with natural convection, the enclosure provides roughly 5.5 watts per square meter per degree Celsius temperature differential. If the required surface area exceeds the enclosure size, an AC cooling unit is required.",
+  },
+  {
+    q: "What inertia ratio is acceptable for servo motor sizing?",
+    a: "The inertia ratio is the reflected load WK-squared divided by motor WK-squared. Values below 3:1 are well matched. Ratios from 3:1 to 5:1 require engineering review of the servo amplifier response. Above 5:1, consider a larger motor, a gearbox to reduce reflected inertia, or a dedicated servo application engineer review.",
+  },
+  {
+    q: "How do I size a braking resistor for a VFD?",
+    a: "The braking resistor ohmic value is determined by the DC bus voltage squared divided by the peak braking power. The wattage rating depends on the duty cycle: braking energy in joules divided by the cycle period. AutoSpec's braking resistor calculator computes both the minimum ohm value (to avoid drive overcurrent) and the continuous watt rating based on your deceleration profile.",
+  },
+];
 
 const KOJIE_TOOLS_LINK = "/kojie-tools";
 const GUARDIAN_LINK = "/guardian-qs";
@@ -373,6 +402,22 @@ export default function Home() {
             </a>
           ))}
         </div>
+      </section>
+
+      {/* ── FAQ ──────────────────────────────────────────────────────────────── */}
+      <section className="border-t border-border/50 pt-12">
+        <div className="flex items-center gap-3 mb-6">
+          <h2 className="text-xs font-mono font-bold tracking-[0.2em] text-muted-foreground uppercase">Frequently Asked Questions</h2>
+          <div className="flex-1 h-px bg-border/60" />
+        </div>
+        <Accordion type="single" collapsible className="max-w-3xl">
+          {FAQ_ITEMS.map((item, i) => (
+            <AccordionItem key={i} value={`faq-${i}`} className="border-border/60">
+              <AccordionTrigger className="font-mono text-sm text-foreground">{item.q}</AccordionTrigger>
+              <AccordionContent className="text-muted-foreground text-sm leading-relaxed">{item.a}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
       </section>
     </div>
   );

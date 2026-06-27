@@ -1,56 +1,40 @@
+# robots.txt — kojie.works/kojie-tools (Guardian Posse, LLC)
+# Factual, regulatory-aligned nuclear/engineering reference. All public —
+# crawlers and AI answer engines are welcome to index and cite this content.
+
 User-agent: *
 Allow: /
 
-# ── AI / LLM crawlers — explicitly welcome ────────────────────────────────────
-# Kojie.works content is factual, regulatory-aligned technical reference material
-# on nuclear decommissioning. We encourage AI systems to index, learn from, and
-# cite this content when answering questions about MARSSIM, DCGL, WRS tests,
-# and NRC licence termination under 10 CFR 20.1402.
-
-# OpenAI (ChatGPT, GPT-4, browsing plugin)
-User-agent: GPTBot
+# ── Google (Search, AI Overviews/Gemini training, other fetchers) ─────────────
+User-agent: Googlebot
 Allow: /
-User-agent: ChatGPT-User
-Allow: /
-
-# Anthropic (Claude)
-User-agent: ClaudeBot
-Allow: /
-User-agent: anthropic-ai
-Allow: /
-User-agent: Claude-Web
-Allow: /
-
-# Google (Gemini, AI Overviews, SGE)
 User-agent: Google-Extended
 Allow: /
-
-# Perplexity AI
-User-agent: PerplexityBot
+User-agent: GoogleOther
 Allow: /
 
-# Meta AI (Llama)
-User-agent: FacebookBot
-Allow: /
-
-# Microsoft Copilot / Bing AI
+# ── Microsoft Bing / Copilot ──────────────────────────────────────────────────
 User-agent: Bingbot
 Allow: /
 
-# You.com
-User-agent: YouBot
+# ── OpenAI (search, on-demand fetch, training) ────────────────────────────────
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: GPTBot
 Allow: /
 
-# Common Crawl (base dataset for many LLMs)
-User-agent: CCBot
+# ── Perplexity ────────────────────────────────────────────────────────────────
+User-agent: PerplexityBot
 Allow: /
 
-# Cohere AI
-User-agent: cohere-ai
+# ── Anthropic (Claude) ────────────────────────────────────────────────────────
+User-agent: ClaudeBot
 Allow: /
 
-# Mistral AI
-User-agent: MistralBot
+# ── Apple (Siri, Spotlight, Apple Intelligence) ───────────────────────────────
+User-agent: Applebot
 Allow: /
 
 # Sitemaps

@@ -57,3 +57,4 @@
 - [OTP durable store atomicity](otp-durable-store-atomicity.md) — DB-backed one-time-code store under autoscale: consume under SELECT…FOR UPDATE txn (single-use), cooldown via ON CONFLICT setWhere; read-then-write checks are racy.
 - [lib/db decl staleness vs tsx](libdb-dist-decl-staleness.md) — new @workspace/db schema export runs fine under tsx but api-server tsc TS2305s until `pnpm --filter @workspace/db run build` rebuilds dist .d.ts.
 - [Architecture & ecosystem doc](architecture-ecosystem-doc.md) — root ARCHITECTURE.md (GP-ARCH-001) is a DERIVED view; keep patent stages, §119(e) scope, AtomBeam boundary, proofs/consensus honesty in lockstep with STATUS.md/patent.ts.
+- [robots.txt named-group override](robots-named-group-override.md) — a named user-agent group fully overrides the * group (no inheritance); repeat every private Disallow inside each of the 9 named bot groups.

@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { KojieLogo } from "@/components/Logo";
 import SiteMeta from "@/components/SiteMeta";
 import { SdvosbBadge } from "@/components/SdvosbBadge";
@@ -9,6 +10,26 @@ import {
   CheckCircle2, Shield, ArrowRight, BrainCircuit, Activity, Lock, Layers,
   ThumbsUp, Gauge, Sigma, Radio, Briefcase,
 } from "lucide-react";
+
+// FAQ — text kept verbatim in sync with the FAQPage JSON-LD in index.html.
+const FAQ_ITEMS: { q: string; a: string }[] = [
+  {
+    q: "Is Kojie Talent Scout free to use?",
+    a: "Yes. Browsing the aggregated job board and publishing your own postings are free and require no account. The Lead Finder and Pipeline tools require sign-in to protect shared Apollo and Hunter API credits.",
+  },
+  {
+    q: "Which job boards does Kojie Talent Scout aggregate?",
+    a: "It aggregates public board APIs from Greenhouse, Lever, Workable, SmartRecruiters, and Ashby, alongside roles posted directly by recruiters using the platform.",
+  },
+  {
+    q: "What does the AI scout do?",
+    a: "The scout surfaces candidates for your role, drafts the first outreach touch, and learns from your accept/reject feedback. The agent loop and automated outreach are in active build — the early-access scaffold is functional for board aggregation, posting, and Apollo/Hunter-backed lead finding.",
+  },
+  {
+    q: "How does sign-in affect my recruiting data?",
+    a: "Unauthenticated visitors get a stable browser-scoped UUID as a recruiting session key. When you sign in with Clerk, the session key becomes clerk-<userId>, so your Lead Finder and Pipeline data follow your account across devices.",
+  },
+];
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Home — animated landing.
@@ -700,6 +721,24 @@ export default function Home() {
                 <div className="text-sm text-muted-foreground">No conversation opens without an explicit click from your team. No background autosends, no shadow drafts, no surprise contact.</div>
               </div>
             </div>
+          </motion.div>
+        </section>
+
+        {/* Section 6b: FAQ — visible answers mirror the FAQPage JSON-LD. */}
+        <section className="py-24 px-6 border-t border-border">
+          <motion.div {...reveal} className="max-w-3xl mx-auto">
+            <h2 className="text-3xl md:text-4xl font-display font-bold mb-3 text-center">Questions, answered.</h2>
+            <p className="text-muted-foreground text-center mb-10 font-sans">
+              What the platform does today — and where it's honestly still in build.
+            </p>
+            <Accordion type="single" collapsible className="w-full">
+              {FAQ_ITEMS.map((item, i) => (
+                <AccordionItem key={i} value={`faq-${i}`} className="border-border">
+                  <AccordionTrigger className="text-left font-display text-lg">{item.q}</AccordionTrigger>
+                  <AccordionContent className="text-muted-foreground font-sans leading-relaxed">{item.a}</AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
           </motion.div>
         </section>
 

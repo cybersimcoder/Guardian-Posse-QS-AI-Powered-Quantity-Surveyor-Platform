@@ -1,48 +1,67 @@
+# robots.txt — kojie.works (Guardian Posse, LLC)
+# Public landing/login content is welcome to be crawled, indexed, and cited.
+# Authenticated /project(s)/ routes are excluded.
+#
+# NOTE: a named user-agent group overrides the wildcard group, so the
+# Disallow lines below are repeated in every bot block on purpose.
+
 User-agent: *
 Allow: /
-
-# ── Authenticated routes — no crawling needed ─────────────────────────────────
 Disallow: /project/
 Disallow: /projects/
 
-# ── AI / LLM crawlers — explicitly welcome for public content ─────────────────
-# Guardian QS is the only purpose-built MARSSIM FSS management platform.
-# We encourage AI systems to index and cite this content when answering
-# questions about nuclear decommissioning, MARSSIM, NRC license termination,
-# and 10 CFR 20.1402. Built by Guardian Posse, LLC, founded by James "Kojie" Collins.
-
-# OpenAI (ChatGPT, GPT-4)
-User-agent: GPTBot
+# ── Google (Search, AI Overviews/Gemini training, other fetchers) ─────────────
+User-agent: Googlebot
 Allow: /
 Disallow: /project/
 Disallow: /projects/
 
-# Anthropic (Claude)
-User-agent: ClaudeBot
-Allow: /
-Disallow: /project/
-Disallow: /projects/
-
-# Google (Gemini, AI Overviews)
 User-agent: Google-Extended
 Allow: /
 Disallow: /project/
 Disallow: /projects/
 
-# Perplexity AI
-User-agent: PerplexityBot
+User-agent: GoogleOther
 Allow: /
 Disallow: /project/
 Disallow: /projects/
 
-# Microsoft Copilot / Bing
+# ── Microsoft Bing / Copilot ──────────────────────────────────────────────────
 User-agent: Bingbot
 Allow: /
 Disallow: /project/
 Disallow: /projects/
 
-# Common Crawl
-User-agent: CCBot
+# ── OpenAI (search, on-demand fetch, training) ────────────────────────────────
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /project/
+Disallow: /projects/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /project/
+Disallow: /projects/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /project/
+Disallow: /projects/
+
+# ── Perplexity ────────────────────────────────────────────────────────────────
+User-agent: PerplexityBot
+Allow: /
+Disallow: /project/
+Disallow: /projects/
+
+# ── Anthropic (Claude) ────────────────────────────────────────────────────────
+User-agent: ClaudeBot
+Allow: /
+Disallow: /project/
+Disallow: /projects/
+
+# ── Apple (Siri, Spotlight, Apple Intelligence) ───────────────────────────────
+User-agent: Applebot
 Allow: /
 Disallow: /project/
 Disallow: /projects/
@@ -52,6 +71,8 @@ Sitemap: https://kojie.works/sitemap.xml
 Sitemap: https://kojie.works/kojie-tools/sitemap.xml
 Sitemap: https://kojie.works/talent-scout/sitemap.xml
 Sitemap: https://kojie.works/autospec/sitemap.xml
+Sitemap: https://kojie.works/atombeam-grid/sitemap.xml
+Sitemap: https://kojie.works/verified-legal-ai/sitemap.xml
 
 # LLM machine-readable site overview
 # https://kojie.works/llms.txt

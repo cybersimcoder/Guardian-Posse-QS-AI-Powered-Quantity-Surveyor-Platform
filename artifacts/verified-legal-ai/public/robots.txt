@@ -1,2 +1,99 @@
+# robots.txt — kojie.works/verified-legal-ai (Guardian Posse, LLC)
+# Public marketing/spec routes are indexable; authenticated demo, corpus,
+# replay, and sign-in routes are excluded.
+#
+# NOTE: a named user-agent group overrides the wildcard group, so the
+# Disallow lines below are repeated in every bot block on purpose.
+
 User-agent: *
 Allow: /
+Disallow: /demo
+Disallow: /corpus
+Disallow: /replay
+Disallow: /sign-in
+Disallow: /sign-up
+
+# ── Google (Search, AI Overviews/Gemini training, other fetchers) ─────────────
+User-agent: Googlebot
+Allow: /
+Disallow: /demo
+Disallow: /corpus
+Disallow: /replay
+Disallow: /sign-in
+Disallow: /sign-up
+User-agent: Google-Extended
+Allow: /
+Disallow: /demo
+Disallow: /corpus
+Disallow: /replay
+Disallow: /sign-in
+Disallow: /sign-up
+User-agent: GoogleOther
+Allow: /
+Disallow: /demo
+Disallow: /corpus
+Disallow: /replay
+Disallow: /sign-in
+Disallow: /sign-up
+
+# ── Microsoft Bing / Copilot ──────────────────────────────────────────────────
+User-agent: Bingbot
+Allow: /
+Disallow: /demo
+Disallow: /corpus
+Disallow: /replay
+Disallow: /sign-in
+Disallow: /sign-up
+
+# ── OpenAI (search, on-demand fetch, training) ────────────────────────────────
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /demo
+Disallow: /corpus
+Disallow: /replay
+Disallow: /sign-in
+Disallow: /sign-up
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /demo
+Disallow: /corpus
+Disallow: /replay
+Disallow: /sign-in
+Disallow: /sign-up
+User-agent: GPTBot
+Allow: /
+Disallow: /demo
+Disallow: /corpus
+Disallow: /replay
+Disallow: /sign-in
+Disallow: /sign-up
+
+# ── Perplexity ────────────────────────────────────────────────────────────────
+User-agent: PerplexityBot
+Allow: /
+Disallow: /demo
+Disallow: /corpus
+Disallow: /replay
+Disallow: /sign-in
+Disallow: /sign-up
+
+# ── Anthropic (Claude) ────────────────────────────────────────────────────────
+User-agent: ClaudeBot
+Allow: /
+Disallow: /demo
+Disallow: /corpus
+Disallow: /replay
+Disallow: /sign-in
+Disallow: /sign-up
+
+# ── Apple (Siri, Spotlight, Apple Intelligence) ───────────────────────────────
+User-agent: Applebot
+Allow: /
+Disallow: /demo
+Disallow: /corpus
+Disallow: /replay
+Disallow: /sign-in
+Disallow: /sign-up
+
+# Sitemaps
+Sitemap: https://kojie.works/verified-legal-ai/sitemap.xml

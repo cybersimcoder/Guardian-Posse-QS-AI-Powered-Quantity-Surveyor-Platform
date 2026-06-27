@@ -1,29 +1,44 @@
+# robots.txt — kojie.works/autospec (Guardian Posse, LLC)
+# Factual automation-engineering reference. All public — crawlers and AI
+# answer engines are welcome to index and cite this content.
+
 User-agent: *
 Allow: /
 
-# AI / LLM crawlers explicitly allowed — content is factual engineering reference
-User-agent: GPTBot
-Allow: /
-
-User-agent: ChatGPT-User
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: anthropic-ai
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
+# ── Google (Search, AI Overviews/Gemini training, other fetchers) ─────────────
 User-agent: Googlebot
 Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: GoogleOther
+Allow: /
 
+# ── Microsoft Bing / Copilot ──────────────────────────────────────────────────
 User-agent: Bingbot
 Allow: /
 
+# ── OpenAI (search, on-demand fetch, training) ────────────────────────────────
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: GPTBot
+Allow: /
+
+# ── Perplexity ────────────────────────────────────────────────────────────────
+User-agent: PerplexityBot
+Allow: /
+
+# ── Anthropic (Claude) ────────────────────────────────────────────────────────
+User-agent: ClaudeBot
+Allow: /
+
+# ── Apple (Siri, Spotlight, Apple Intelligence) ───────────────────────────────
+User-agent: Applebot
+Allow: /
+
+# Sitemaps
 Sitemap: https://kojie.works/autospec/sitemap.xml
+
+# LLM machine-readable site overview
+# https://kojie.works/autospec/llms.txt

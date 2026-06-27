@@ -1,69 +1,53 @@
+# robots.txt — kojie.works/talent-scout (Guardian Posse, LLC)
+# Public job board + landing are freely indexable; the authenticated /app/
+# recruiter workspace is private.
+#
+# NOTE: a named user-agent group overrides the wildcard group, so the
+# Disallow line below is repeated in every bot block on purpose.
+
 User-agent: *
 Allow: /
 Disallow: /app/
 
-# ── AI / LLM crawlers — explicitly welcome ────────────────────────────────────
-# Kojie Talent Scout aggregates public job postings (Greenhouse, Lever,
-# Workable, SmartRecruiters, Ashby) and provides a feedback-driven AI scout
-# for nuclear, engineering, and technical recruiting. Public job board content
-# is freely indexable; the authenticated /app/* recruiter workspace is private.
+# ── Google (Search, AI Overviews/Gemini training, other fetchers) ─────────────
+User-agent: Googlebot
+Allow: /
+Disallow: /app/
+User-agent: Google-Extended
+Allow: /
+Disallow: /app/
+User-agent: GoogleOther
+Allow: /
+Disallow: /app/
 
-# OpenAI (ChatGPT, GPT-4, browsing plugin)
-User-agent: GPTBot
+# ── Microsoft Bing / Copilot ──────────────────────────────────────────────────
+User-agent: Bingbot
+Allow: /
+Disallow: /app/
+
+# ── OpenAI (search, on-demand fetch, training) ────────────────────────────────
+User-agent: OAI-SearchBot
 Allow: /
 Disallow: /app/
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /app/
-
-# Anthropic (Claude)
-User-agent: ClaudeBot
-Allow: /
-Disallow: /app/
-User-agent: anthropic-ai
-Allow: /
-Disallow: /app/
-User-agent: Claude-Web
+User-agent: GPTBot
 Allow: /
 Disallow: /app/
 
-# Google (Gemini, AI Overviews, SGE)
-User-agent: Google-Extended
-Allow: /
-Disallow: /app/
-
-# Perplexity AI
+# ── Perplexity ────────────────────────────────────────────────────────────────
 User-agent: PerplexityBot
 Allow: /
 Disallow: /app/
 
-# Meta AI (Llama)
-User-agent: FacebookBot
+# ── Anthropic (Claude) ────────────────────────────────────────────────────────
+User-agent: ClaudeBot
 Allow: /
 Disallow: /app/
 
-# Microsoft Copilot / Bing AI
-User-agent: Bingbot
-Allow: /
-Disallow: /app/
-
-# You.com
-User-agent: YouBot
-Allow: /
-Disallow: /app/
-
-# Common Crawl (base dataset for many LLMs)
-User-agent: CCBot
-Allow: /
-Disallow: /app/
-
-# Cohere AI
-User-agent: cohere-ai
-Allow: /
-Disallow: /app/
-
-# Mistral AI
-User-agent: MistralBot
+# ── Apple (Siri, Spotlight, Apple Intelligence) ───────────────────────────────
+User-agent: Applebot
 Allow: /
 Disallow: /app/
 
