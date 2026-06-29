@@ -35,5 +35,21 @@ these is the failure mode. They MUST be PENDING, not estimated.
 - Security posture (PUBLISHED, honest): deterministic no-network enclave, default-deny
   egress, hash-chained audit; FIPS-140 NOT in place; CMMC self-assessed L2 (L3 SI), no
   C3PAO; SBOM is source-level — full OSS license inventory is PENDING.
-- John Weathersby (2nd Ark-Tos principal per questionnaire) has NO published profile →
-  FLAG + PENDING.
+- John Weathersby: principals CONFIRMED him as the 2nd Ark-Tos principal this engagement
+  → STATED (use explicit "per the principals" prose, not bare "confirmed"), NOT FLAG. He
+  is principal-stated to serve with the federal government (FEMA); still no public profile,
+  so bio + formal title/legal relationship stay PENDING. Do NOT invent a profile.
+- GP principals (all have published team.ts dossiers → roster PUBLISHED): James (Kojie)
+  Collins (CEO & Founder), Travis A. Taylor (CIO & CISO), Christopher Stephens (Co-Owner/
+  CTO, CPWE AI / Guardian Posse), Greg Hyatt (COO, CPWE AI), Jeremy Millen (client-facing
+  partner). Ark-Tos: Chris Grauel (Founder & CEO, published) + Weathersby (STATED).
+- Christopher Stephens is a CURRENT U.S. Dept of Veterans Affairs employee (published
+  dossier, basis resume) → a second current federal employee alongside Weathersby@FEMA.
+  Both are Q7/Q10 OCI conflict factors; federal-employee restriction/ethics analysis is
+  PENDING. Stephens@VA = PUBLISHED; Weathersby@FEMA = STATED.
+- Holding structure: brands kept separate, both roll up under a common holding company
+  "CPWE AI" (an LLC) as parent of the group → STATED (CPWE AI itself is grounded in
+  team.ts as Hyatt's COO role + Stephens' title, but "holding company/parent" framing is
+  principal-stated); holding-co formation/legal status is PENDING.
+- Time in operation: GP existed since 2025 but launched commercial ops June 2026; Ark-Tos
+  ~7 years → STATED; exact formation dates/jurisdiction/continuous-ops history PENDING.

@@ -73,8 +73,16 @@ const SECTIONS = [
             text: "Guardian Posse is a Service-Disabled Veteran-Owned Small Business (SDVOSB).",
           },
           {
+            tag: "STATED",
+            text: "Time in operation: Guardian Posse has existed since 2025 but did not launch commercial operations until June 2026; Ark-Tos has operated for approximately seven years.",
+          },
+          {
+            tag: "STATED",
+            text: "Both groups keep their brands separate and roll up under a common holding company, CPWE AI (an LLC), as the group whole (see Q4\u2013Q5).",
+          },
+          {
             tag: "PENDING",
-            text: "Formation date / length of operation for each entity — to be supplied by the principals.",
+            text: "Exact formation dates, state of organization, and continuous-operation history for each entity \u2014 to be confirmed from the formation records by the principals/counsel.",
           },
         ],
       },
@@ -84,15 +92,15 @@ const SECTIONS = [
         blocks: [
           {
             tag: "PUBLISHED",
-            text: "Guardian Posse — James (Kojie) Collins, CEO & Founder. Confirmed. Other published Guardian Posse-affiliated personnel include Travis A. Taylor (CIO & CISO), and members associated through CPWE AI / Guardian Posse in software and client-facing roles.",
+            text: "Guardian Posse \u2014 led by James (Kojie) Collins, CEO & Founder. Its principals, each with a published profile on the team page, are: James (Kojie) Collins (CEO & Founder), Travis A. Taylor (CIO & CISO), Christopher Stephens (Co-Owner / CTO \u2014 also a Senior IT Analyst with the U.S. Department of Veterans Affairs), Greg Hyatt (COO of CPWE AI), and Jeremy Millen (client-facing partner).",
           },
           {
             tag: "PUBLISHED",
-            text: "Ark-Tos — Chris Grauel, Founder & CEO. Confirmed.",
+            text: "Ark-Tos \u2014 Chris Grauel, Founder & CEO (published profile).",
           },
           {
-            tag: "FLAG",
-            text: "John Weathersby is named in the questionnaire as the second Ark-Tos principal, but there is no published profile for him in our material. His role and background are to be supplied directly.",
+            tag: "STATED",
+            text: "Per the principals, the two Ark-Tos principals are Chris Grauel and John Weathersby, as the questionnaire understood. Weathersby is principal-stated to currently serve with the federal government (FEMA); he has no public company profile, and his detailed background is to be supplied directly.",
           },
           {
             tag: "PENDING",
@@ -106,7 +114,11 @@ const SECTIONS = [
         blocks: [
           {
             tag: "PUBLISHED",
-            text: "Published roles (titles, not legal ownership determinations): Collins — CEO & Founder, Guardian Posse; Taylor — CIO & CISO, Guardian Posse; Grauel — Founder & CEO, Ark-Tos.",
+            text: "Published roles (titles, not legal ownership determinations): Collins \u2014 CEO & Founder, Guardian Posse; Taylor \u2014 CIO & CISO, Guardian Posse; Stephens \u2014 Co-Owner / CTO (CPWE AI / Guardian Posse); Hyatt \u2014 COO, CPWE AI; Millen \u2014 client-facing partner, Guardian Posse; Grauel \u2014 Founder & CEO, Ark-Tos.",
+          },
+          {
+            tag: "STATED",
+            text: "Per the principals, John Weathersby is a partner of Ark-Tos; his formal title/legal relationship to the entity is to be supplied directly and confirmed by counsel.",
           },
           {
             tag: "PENDING",
@@ -125,11 +137,11 @@ const SECTIONS = [
         blocks: [
           {
             tag: "STATED",
-            text: "The intent is to join through the entities — Guardian Posse and Ark-Tos — rather than personally.",
+            text: "The intent is to join through the entities \u2014 Guardian Posse and Ark-Tos \u2014 rather than personally. Both keep their brands separate and roll up under a single holding company, CPWE AI, as the group whole, structured for a win-win outcome.",
           },
           {
             tag: "PENDING",
-            text: "Final structure (entity vs. personal participation, and any individual participation agreements) to be confirmed by counsel.",
+            text: "Final structure (entity vs. personal participation, the CPWE AI holding-company arrangement, and any individual participation agreements) to be confirmed by counsel.",
           },
         ],
       },
@@ -139,7 +151,7 @@ const SECTIONS = [
         blocks: [
           {
             tag: "STATED",
-            text: "Guardian Posse and Ark-Tos are each organized as a limited liability company (LLC) with an S-Corporation tax election.",
+            text: "Guardian Posse and Ark-Tos are each organized as a limited liability company (LLC) with an S-Corporation tax election. The intended group structure places both, with their brands kept separate, under a common holding company \u2014 CPWE AI \u2014 as the parent of the group.",
           },
           {
             tag: "FLAG",
@@ -147,7 +159,7 @@ const SECTIONS = [
           },
           {
             tag: "PENDING",
-            text: "State of formation / jurisdiction for each entity, and the full ownership (membership-interest) breakdown — to be supplied by the principals/counsel.",
+            text: "State of formation / jurisdiction for each entity, the legal/formation status of the CPWE AI holding company, and the full ownership (membership-interest) breakdown \u2014 to be supplied by the principals/counsel.",
           },
         ],
       },
@@ -187,8 +199,16 @@ const SECTIONS = [
             text: "Per Collins' self-reported dossier, his tenure at Lockheed Martin RMS ran 2008\u20132021 (concluded) and his current role is Sim Tech at Nova Technologies (2024\u2013present) \u2014 i.e., he is not shown as a current Lockheed employee. To be confirmed individually.",
           },
           {
+            tag: "PUBLISHED",
+            text: "Christopher Stephens is, per his published dossier, a current Senior IT Analyst with the U.S. Department of Veterans Affairs \u2014 i.e., a current federal employee \u2014 alongside his role with Guardian Posse / CPWE AI.",
+          },
+          {
+            tag: "STATED",
+            text: "John Weathersby (Ark-Tos) currently serves with the federal government (FEMA). His participation must account for the rules that apply to current federal employees.",
+          },
+          {
             tag: "PENDING",
-            text: "The current employer / subcontract status of each individual, and any resulting restrictions, is a personal/legal fact that must be confirmed individually by the principals/counsel \u2014 it is not asserted here.",
+            text: "The current employer / subcontract status of each individual \u2014 and, for the current federal employees (Stephens, Weathersby), any conflict-of-interest, outside-activity, or invention-assignment rules that apply \u2014 must be confirmed individually by the principals/counsel. Not asserted here.",
           },
         ],
       },
@@ -225,8 +245,12 @@ const SECTIONS = [
             text: "The group includes members holding TS/SCI and Secret clearances.",
           },
           {
+            tag: "STATED",
+            text: "Two principals are current federal employees \u2014 Christopher Stephens (U.S. Department of Veterans Affairs, per his published dossier) and John Weathersby (FEMA) \u2014 which is itself a conflict factor to be screened (see Q7).",
+          },
+          {
             tag: "PENDING",
-            text: "A formal OCI analysis and clearance-by-individual confirmation (sponsor, level, status, investigation dates) is to be completed by the principals/counsel and the relevant facility security officers.",
+            text: "A formal OCI analysis and clearance-by-individual confirmation (sponsor, level, status, investigation dates), including the federal-employee conflict screen for Stephens and Weathersby, is to be completed by the principals/counsel and the relevant facility security officers / ethics officials.",
           },
         ],
       },
