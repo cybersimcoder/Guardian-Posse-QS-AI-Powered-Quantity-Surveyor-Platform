@@ -143,7 +143,7 @@ export default function Uf4MetallothermicReduction() {
         "@type": "FAQPage",
         "mainEntity": [
           { "@type": "Question", "name": "How is uranium metal made from uranium tetrafluoride?", "acceptedAnswer": { "@type": "Answer", "text": "Uranium metal is produced by metallothermic (thermite-type) reduction of uranium tetrafluoride — UF₄, the 'green salt' — with magnesium: UF₄ + 2 Mg → U + 2 MgF₂. The reaction is exothermic (≈ −334 kJ per mol UF₄), self-sustaining once initiated in a sealed 'bomb', and yields a molten uranium 'derby' beneath a MgF₂ slag. Calcium can be used instead and releases more heat (≈ −542 kJ/mol)." } },
-          { "@type": "Question", "name": "Is depleted uranium a criticality hazard during reduction?", "acceptedAnswer": { "@type": "Answer", "text": "No. Depleted uranium (below the natural 0.711 wt% U-235) has no minimum critical mass — it is subcritical by composition, so ANSI/ANS-8.1 mass limits are not triggered. Criticality controls become relevant only at enriched assays; for those, run a single-parameter subcritical screen." } },
+          { "@type": "Question", "name": "Is depleted uranium a criticality hazard during reduction?", "acceptedAnswer": { "@type": "Answer", "text": "No. Depleted uranium (below the natural 0.711 wt% U-235) is subcritical by composition, so for criticality-safety screening the ANSI/ANS-8.1 mass limits are not triggered. Criticality controls become relevant only at enriched assays; for those, run a single-parameter subcritical screen." } },
           { "@type": "Question", "name": "What is uranium tetrafluoride called?", "acceptedAnswer": { "@type": "Answer", "text": "Uranium tetrafluoride, UF₄, is widely known as 'green salt'. (There is no compound called 'tetrafluoroxide' — the fluoride essential to uranium-metal production is UF₄.)" } },
         ],
       },
@@ -294,7 +294,7 @@ export default function Uf4MetallothermicReduction() {
               {enrichClass(result.enrichVal) === "depleted" && (
                 <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-300 flex gap-2">
                   <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                  <span><strong>Depleted uranium ({result.enrichVal} wt% &lt; 0.711% natural).</strong> DU metal has no minimum critical mass — it is subcritical by composition, so the mass / geometry limits of ANSI/ANS-8.1 are not triggered by this batch. Normal radiological, pyrophoricity, and HF-byproduct controls still apply.</span>
+                  <span><strong>Depleted uranium ({result.enrichVal} wt% &lt; 0.711% natural).</strong> DU metal is subcritical by composition, so for criticality-safety screening the mass / geometry limits of ANSI/ANS-8.1 are not triggered by this batch. Normal radiological, pyrophoricity, and HF-byproduct controls still apply.</span>
                 </div>
               )}
               {enrichClass(result.enrichVal) === "leu" && (

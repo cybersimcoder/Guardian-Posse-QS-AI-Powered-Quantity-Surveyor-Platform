@@ -255,7 +255,7 @@ export default function DuMetalProperties() {
             {result.enrichVal < NATURAL_ENRICH ? (
               <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-300 flex gap-2">
                 <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                <span><strong>Depleted ({result.enrichVal} wt% &lt; 0.711% natural):</strong> no criticality concern — DU has no minimum critical mass. Controls are radiological, chemical-toxicity, and pyrophoricity, not criticality.</span>
+                <span><strong>Depleted ({result.enrichVal} wt% &lt; 0.711% natural):</strong> no criticality-safety concern for screening — DU is subcritical by composition. Controls are radiological, chemical-toxicity, and pyrophoricity, not criticality.</span>
               </div>
             ) : (
               <Link href="/fissile-mass-criticality-screen" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">

@@ -497,3 +497,9 @@ id = "T6RfBOWw93fWRvuHZjolb"
 uri = "file://ARCHITECTURE.pdf"
 type = "pdf"
 title = "Architecture & Ecosystem — Guardian Posse / Kojie.Works (GP-ARCH-001).pdf"
+
+[[outputs]]
+id = "Wmg0wG9zLyDzwWhwLOmFU"
+uri = "file://attached_assets/Energration_Partnership_Diligence_Response_GP-ARK-DD-001.pdf"
+type = "pdf"
+title = "Energration Partnership Due-Diligence Response (GP-ARK-DD-001)"
