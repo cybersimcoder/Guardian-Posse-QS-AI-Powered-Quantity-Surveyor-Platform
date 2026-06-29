@@ -5,71 +5,19 @@ import {
   recruitingAggregatedJobsTable,
 } from "@workspace/db";
 import { and, desc, eq, or } from "drizzle-orm";
+import {
+  RECRUITING_LOCATIONS,
+  jobMatchesWhitelist,
+  verticalFor,
+} from "./recruitingLocations.js";
+
+export { RECRUITING_LOCATIONS };
 
 // Public, no-auth careers endpoints. Jobs are filtered to the locations Kojie
 // chooses to recruit for. This list is intentionally curated — anything outside
-// it is hidden from the public page.
+// it is hidden from the public page. Location whitelist + matching logic live
+// in ./recruitingLocations.ts (kept dependency-free so they're unit-tested).
 const router = Router();
-
-// Whitelisted recruiting locations. Each entry has display info + match tokens
-// (lowercase substrings checked against a job's `location` string).
-export const RECRUITING_LOCATIONS = [
-  {
-    id: "hanford",
-    city: "Hanford",
-    state: "WA",
-    site: "Hanford Site",
-    blurb: "DOE's largest cleanup project — plutonium production legacy, tank-waste vitrification, and decommissioning across 580 sq mi.",
-    tokens: ["hanford", "richland, wa", "richland wa"],
-  },
-  {
-    id: "oak-ridge",
-    city: "Oak Ridge",
-    state: "TN",
-    site: "Oak Ridge Reservation",
-    blurb: "Y-12, ORNL, and EM cleanup. Isotope production, uranium processing, and high-flux research reactors.",
-    tokens: ["oak ridge", "oak-ridge"],
-  },
-  {
-    id: "idaho-falls",
-    city: "Idaho Falls",
-    state: "ID",
-    site: "Idaho National Laboratory",
-    blurb: "Advanced reactor R&D, spent-fuel handling, and the National Reactor Innovation Center. SMR demonstration hub.",
-    tokens: ["idaho falls", "idaho national", "inl,", "scoville"],
-  },
-  {
-    id: "aiken",
-    city: "Aiken",
-    state: "SC",
-    site: "Savannah River Site",
-    blurb: "Tritium operations, MOX legacy, liquid-waste tank closures, and SRNL applied research.",
-    tokens: ["aiken", "savannah river", "srs,", "barnwell"],
-  },
-  {
-    id: "virginia",
-    city: "Virginia",
-    state: "VA",
-    site: "Virginia (statewide)",
-    blurb: "North Anna, Surry, NRC HQ in Rockville/DC corridor, naval nuclear at Newport News, and DOE/EPA contracting along the I-95 corridor.",
-    tokens: [
-      "virginia", ", va", " va ", " va,",
-      "richmond", "norfolk", "newport news", "north anna", "surry",
-      "lynchburg", "arlington", "alexandria", "fairfax", "reston",
-      "mclean", "tysons", "herndon", "chantilly", "leesburg",
-      "hampton", "charlottesville", "roanoke", "blacksburg",
-    ],
-  },
-];
-
-function jobMatchesWhitelist(location: string | null | undefined): string | null {
-  if (!location) return null;
-  const loc = location.toLowerCase();
-  for (const entry of RECRUITING_LOCATIONS) {
-    if (entry.tokens.some((t) => loc.includes(t))) return entry.id;
-  }
-  return null;
-}
 
 // Integration status — boolean flags only, no secret material. Public so the
 // recruiting UI can render configuration pills without an auth round-trip.
@@ -91,6 +39,7 @@ router.get("/recruiting/careers/locations", (_req, res) => {
   res.json({
     locations: RECRUITING_LOCATIONS.map((l) => ({
       id: l.id, city: l.city, state: l.state, site: l.site, blurb: l.blurb,
+      vertical: l.vertical,
     })),
   });
 });
@@ -134,6 +83,7 @@ router.get("/recruiting/careers/public", async (req, res) => {
         company: x.job.companyName,
         location: x.job.location,
         locationId: x.locationId!,
+        vertical: verticalFor(x.locationId),
         department: x.job.department,
         workType: x.job.workType,
         applyUrl: x.job.applyUrl,
@@ -148,9 +98,10 @@ router.get("/recruiting/careers/public", async (req, res) => {
         kind: "kojie" as const,
         id: `our-${x.job.id}`,
         title: x.job.title,
-        company: "Kojie.works",
+        company: x.job.companyName || "Kojie.works",
         location: x.job.location,
         locationId: x.locationId!,
+        vertical: verticalFor(x.locationId),
         department: x.job.department,
         workType: x.job.workType,
         applyUrl: x.job.applyUrl,

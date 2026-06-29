@@ -1,7 +1,13 @@
 ---
 name: Talent Scout public careers board constraints
-description: Why non-nuclear / partner jobs can't be cleanly dropped onto the public /recruiting/careers/public board
+description: How non-nuclear / partner jobs are surfaced on the public careers board (the product change has SHIPPED).
 ---
+
+> UPDATE: the deliberate product change described below has been implemented.
+> The board now supports partner-hosted, non-nuclear (logistics) roles via the
+> `recruiting_jobs.company_name` column + an Arkansas/logistics region + per-job
+> `company`/`vertical` emission. See `recruiting-location-whitelist.md` for the
+> current matcher/honesty rules. The historical reasoning is kept below.
 
 The public careers board (`/recruiting/careers/public` in api-server
 `routes/recruiting-public.ts`, consumed by kojie-talent-scout `Jobs.tsx`) is

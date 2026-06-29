@@ -11,8 +11,8 @@
  * every boot in dev and prod.
  */
 
-import { db, recruiterSequencesTable, pool } from "@workspace/db";
-import { eq, sql } from "drizzle-orm";
+import { db, recruiterSequencesTable, recruitingJobsTable, pool } from "@workspace/db";
+import { and, eq, sql } from "drizzle-orm";
 import { ingestJdKnowledge } from "../scripts/ingest-jd-knowledge.js";
 import { importSamplePCE4 } from "./importSamplePCE4.js";
 import { extractTags } from "../services/scoutScoring.js";
@@ -1029,6 +1029,115 @@ async function seedStarterDriverScouts() {
   return seedStarterScouts(STARTER_DRIVER_SCOUTS, "logistics", "driver");
 }
 
+// ── Starter driver / logistics JOB POSTINGS (VirtuoCFO partnership) ──────────
+// These are the public-board counterpart to the driver scouts above: real,
+// browsable openings the platform hosts on VirtuoCFO's behalf. They surface on
+// the Guardian Posse careers board (guardian-qs /careers) under the LOGISTICS
+// vertical — never under a nuclear-mission heading. Honesty constraints:
+//   • companyName is "VirtuoCFO" (the real partner), NOT the platform brand.
+//   • requirements are carried VERBATIM from the partner's client brief; the
+//     "F endorsement" is kept exactly as stated (a client-specified
+//     endorsement) and no pay, benefits, or certifications are invented.
+//   • Apply routes to the platform talent intake (mailto) — we don't fabricate
+//     an external ATS link the partner hasn't given us.
+// Seeded approved+open so they're publicly visible; idempotent by (title,
+// companyName) so re-deploys don't duplicate rows.
+const VIRTUOCFO_COMPANY = "VirtuoCFO";
+const STARTER_DRIVER_JOBS: Array<{
+  title: string;
+  department: string;
+  location: string;
+  workType: string;
+  employmentType: string;
+  description: string;
+  requirements: string;
+}> = [
+  {
+    title: "CDL Driver — Large Vehicle Operator (Day Shift)",
+    department: "Logistics & Transportation",
+    location: "Dardanelle, AR",
+    workType: "On-site",
+    employmentType: "Full-time",
+    description:
+      "Operate large vehicles — tractor-trailer or heavy straight truck — on " +
+      "a day-shift schedule. The role rewards safe, on-time operation, " +
+      "disciplined DOT pre- and post-trip inspections, hours-of-service " +
+      "compliance, and a courteous, customer-first manner at every pickup and " +
+      "delivery. Predictable day-shift hours with home-time. A clean driving " +
+      "record is required.",
+    requirements:
+      "Experience driving large vehicles · F endorsement (as specified by the " +
+      "client) · strong customer-service skills · day-shift availability · " +
+      "clean motor-vehicle record (MVR) · DOT medical card / HOS compliance.",
+  },
+  {
+    title: "Local Delivery Driver — Customer-Facing (Day Shift)",
+    department: "Logistics & Transportation",
+    location: "Russellville, AR",
+    workType: "On-site",
+    employmentType: "Full-time",
+    description:
+      "Run a day-shift local delivery route in a box or straight truck. Beyond " +
+      "safe vehicle operation, this driver is the face of the business at every " +
+      "stop — professional, friendly, and reliable. Owns route sequencing, " +
+      "accurate drop confirmation, and clean DOT inspections. Home daily on a " +
+      "steady day-shift schedule. A clean driving record is required.",
+    requirements:
+      "Experience driving large vehicles · F endorsement (as specified by the " +
+      "client) · excellent customer-service skills · day-shift availability · " +
+      "clean motor-vehicle record (MVR).",
+  },
+  {
+    title: "Dedicated Route Driver — Clean MVR (Day Shift)",
+    department: "Logistics & Transportation",
+    location: "Little Rock, AR",
+    workType: "On-site",
+    employmentType: "Full-time",
+    description:
+      "Drive dedicated day-shift lanes operating large vehicles. The role " +
+      "values consistency, safety, and accountability — DOT-compliant logs, " +
+      "careful vehicle handling, and respectful interactions with customers " +
+      "and dock teams. Predictable day-shift hours with home-time. Requires " +
+      "proven large-vehicle experience and a clean driving record.",
+    requirements:
+      "Proven large-vehicle driving experience · F endorsement (as specified " +
+      "by the client) · customer-service skills · day-shift capable · clean " +
+      "record (MVR) · safety-first mindset.",
+  },
+];
+
+async function seedStarterDriverJobs(): Promise<{ created: number; skipped: number }> {
+  let created = 0;
+  let skipped = 0;
+  for (const j of STARTER_DRIVER_JOBS) {
+    const existing = await db
+      .select({ id: recruitingJobsTable.id })
+      .from(recruitingJobsTable)
+      .where(and(
+        eq(recruitingJobsTable.title, j.title),
+        eq(recruitingJobsTable.companyName, VIRTUOCFO_COMPANY),
+      ))
+      .limit(1);
+    if (existing.length > 0) { skipped++; continue; }
+    await db.insert(recruitingJobsTable).values({
+      title: j.title,
+      department: j.department,
+      location: j.location,
+      workType: j.workType,
+      employmentType: j.employmentType,
+      description: j.description,
+      requirements: j.requirements,
+      status: "open",
+      moderationStatus: "approved",
+      companyName: VIRTUOCFO_COMPANY,
+      postedBy: "boot-seed-virtuocfo",
+      applyUrl: `mailto:talent@kojie.works?subject=${encodeURIComponent(`Application — ${j.title} (VirtuoCFO)`)}`,
+    });
+    created++;
+  }
+  return { created, skipped };
+}
+
 async function seedStarterNuclearScouts() {
   return seedStarterScouts(STARTER_NUCLEAR_SCOUTS, "nuclear", "nuclear");
 }
@@ -1149,6 +1258,12 @@ export async function seedRecruiterData(): Promise<void> {
       console.log(`[seed-recruiter] starter-driver-scouts: created=${dr.created} skipped(existing)=${dr.skipped}`);
     } catch (err) {
       console.error("[seed-recruiter] starter-driver-scouts seed failed (non-fatal):", err);
+    }
+    try {
+      const dj = await seedStarterDriverJobs();
+      console.log(`[seed-recruiter] starter-driver-jobs: created=${dj.created} skipped(existing)=${dj.skipped}`);
+    } catch (err) {
+      console.error("[seed-recruiter] starter-driver-jobs seed failed (non-fatal):", err);
     }
   } finally {
     // Always release the advisory lock + connection. Unlock on the SAME

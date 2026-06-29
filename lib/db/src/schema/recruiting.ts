@@ -133,6 +133,11 @@ export const recruitingJobsTable = pgTable("recruiting_jobs", {
   status: text("status").notNull().default("draft"),
   applyUrl: text("apply_url"),
   postedBy: text("posted_by"),
+  // Optional employer label for first-party postings. NULL → render as the
+  // platform brand ("Kojie.works"); set (e.g. "VirtuoCFO") for partner roles
+  // the platform hosts on a partner's behalf so the public board shows the
+  // real hiring company, not the platform.
+  companyName: text("company_name"),
   // Moderation — postings from anonymous kojie-tools visitors land as
   // `pending` and only show on the public board after an admin approves
   // them. `rejected` keeps a record so the same posting can't be re-pushed.

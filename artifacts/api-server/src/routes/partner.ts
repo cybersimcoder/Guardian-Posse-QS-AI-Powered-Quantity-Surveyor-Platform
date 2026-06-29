@@ -42,6 +42,7 @@ import {
   recruitingAggregatedJobsTable,
 } from "@workspace/db";
 import { RECRUITING_LOCATIONS } from "./recruiting-public.js";
+import { jobMatchesWhitelist } from "./recruitingLocations.js";
 
 // ── Audit helpers (mirror routes/agents.ts) ────────────────────────────────
 // Generic auditMiddleware records the request envelope, but partner mutations
@@ -178,10 +179,7 @@ router.get("/careers", async (req: Request, res: Response) => {
       .limit(500);
 
     const filtered = locationEntry
-      ? rows.filter((j) => {
-          const loc = (j.location ?? "").toLowerCase();
-          return locationEntry.tokens.some((t) => loc.includes(t));
-        })
+      ? rows.filter((j) => jobMatchesWhitelist(j.location) === locationEntry.id)
       : rows;
 
     const jobs = filtered.map((j) => ({

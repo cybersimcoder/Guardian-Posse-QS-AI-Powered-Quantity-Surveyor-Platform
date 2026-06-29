@@ -24,6 +24,7 @@ type Location = {
   state: string;
   site: string;
   blurb: string;
+  vertical?: string;
 };
 
 type CareerJob = {
@@ -33,6 +34,7 @@ type CareerJob = {
   company: string | null;
   location: string | null;
   locationId: string;
+  vertical?: string;
   department: string | null;
   workType: string | null;
   applyUrl: string;
@@ -94,6 +96,13 @@ export default function Careers() {
     }
     return true;
   });
+
+  const nuclearLocs = state.locations.filter((l) => (l.vertical ?? "nuclear") !== "logistics");
+  const logisticsLocs = state.locations.filter((l) => l.vertical === "logistics");
+  const viewLocation = (id: string) => {
+    setFilterLocation(id);
+    document.getElementById("openings")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
     <div style={{ background: PALETTE.bg, color: PALETTE.text, minHeight: "100vh" }}>
@@ -179,23 +188,40 @@ export default function Careers() {
       <section id="locations" style={{ padding: "80px 24px", borderBottom: `1px solid ${PALETTE.borderSoft}` }}>
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           <SectionHeader
-            eyebrow="Where we hire"
-            title="Five regions. Real nuclear missions."
+            eyebrow="Where we hire — Nuclear"
+            title="Real U.S. nuclear missions."
             subtitle="We deliberately recruit only where the work is meaningful, the missions are real, and the talent density is highest. Outside these regions we'll point you to a partner."
           />
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20, marginTop: 40 }}>
-            {state.locations.map((loc) => (
+            {nuclearLocs.map((loc) => (
               <LocationCard
                 key={loc.id}
                 loc={loc}
                 openCount={state.counts[loc.id] ?? 0}
-                onView={() => {
-                  setFilterLocation(loc.id);
-                  document.getElementById("openings")?.scrollIntoView({ behavior: "smooth" });
-                }}
+                onView={() => viewLocation(loc.id)}
               />
             ))}
           </div>
+
+          {logisticsLocs.length > 0 && (
+            <div style={{ marginTop: 72 }}>
+              <SectionHeader
+                eyebrow="Where we hire — Logistics"
+                title="Driver & transportation roles."
+                subtitle="In partnership with VirtuoCFO — the Trucking Accounting Experts — we source commercial drivers for their clients. Day-shift, home-time, clean-record roles, kept clearly separate from our nuclear missions."
+              />
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20, marginTop: 40 }}>
+                {logisticsLocs.map((loc) => (
+                  <LocationCard
+                    key={loc.id}
+                    loc={loc}
+                    openCount={state.counts[loc.id] ?? 0}
+                    onView={() => viewLocation(loc.id)}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -446,12 +472,15 @@ function JobRow({ job, locations }: { job: CareerJob; locations: Location[] }) {
       <div>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <h3 style={{ fontSize: 16, margin: 0, fontWeight: 600 }}>{job.title}</h3>
-          {job.kind === "kojie" && (
-            <span style={{
-              padding: "2px 8px", borderRadius: 4, fontSize: 10, fontWeight: 700, letterSpacing: 1,
-              background: `${PALETTE.gold}22`, color: PALETTE.gold, border: `1px solid ${PALETTE.gold}44`,
-            }}>GUARDIAN POSSE™</span>
-          )}
+          {job.kind === "kojie" && (() => {
+            const firstParty = !job.company || /kojie|guardian/i.test(job.company);
+            return (
+              <span style={{
+                padding: "2px 8px", borderRadius: 4, fontSize: 10, fontWeight: 700, letterSpacing: 1,
+                background: `${PALETTE.gold}22`, color: PALETTE.gold, border: `1px solid ${PALETTE.gold}44`,
+              }}>{firstParty ? "GUARDIAN POSSE™" : "PARTNER"}</span>
+            );
+          })()}
         </div>
         <div style={{ display: "flex", gap: 16, marginTop: 6, color: PALETTE.textMuted, fontSize: 13, flexWrap: "wrap" }}>
           {job.company && <span style={{ display: "flex", alignItems: "center", gap: 4 }}><Building2 size={12} /> {job.company}</span>}

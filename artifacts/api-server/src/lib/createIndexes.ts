@@ -801,6 +801,10 @@ const INDEXES: { name: string; ddl: string }[] = [
   // and our /approve upsert can deterministically resolve duplicates.
   { name: "qs_change_log_project_change_ref_uniq",
     ddl: "CREATE UNIQUE INDEX IF NOT EXISTS qs_change_log_project_change_ref_uniq ON qs_change_log (project_id, change_ref)" },
+  // Optional employer label on first-party job postings (partner hosting, e.g.
+  // VirtuoCFO). NULL falls back to the platform brand at render time.
+  { name: "recruiting_jobs_company_name_col",
+    ddl: "ALTER TABLE recruiting_jobs ADD COLUMN IF NOT EXISTS company_name TEXT" },
 ];
 
 export interface CreateIndexesOptions {
