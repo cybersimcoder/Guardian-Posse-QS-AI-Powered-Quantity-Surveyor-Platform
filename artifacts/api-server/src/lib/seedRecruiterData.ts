@@ -957,6 +957,78 @@ async function seedStarterScouts(
   return { created, skipped };
 }
 
+// ── Starter driver / logistics scouts (VirtuoCFO partnership) ────────────────
+// VirtuoCFO are the "Trucking Accounting Experts" (Dardanelle, AR) and their
+// clients hire commercial drivers. These starter scouts source for that need.
+// The requirements are carried VERBATIM from the partner's stated client
+// brief: large-vehicle driving experience, an "F endorsement" (kept as given
+// — a state-specific endorsement the client requires), customer-service
+// skills, day-shift availability, and a clean driving record. No fabricated
+// pay, employer, or certification claims — these are sourcing definitions,
+// not job offers. Grouped under the free-form "logistics" vertical, which the
+// Scouts/Inbox grouping renders as "Logistics" via verticalLabel().
+const STARTER_DRIVER_SCOUTS: Array<{
+  name: string;
+  roleTitle: string;
+  brief: string;
+  requirements: string;
+  vertical?: string;
+}> = [
+  {
+    name: "CDL Driver — Large Vehicle Operator (Day Shift)",
+    roleTitle: "CDL Driver",
+    brief:
+      "Sourcing a professional driver with hands-on experience operating " +
+      "large vehicles — tractor-trailer or heavy straight truck — on a " +
+      "day-shift schedule. The role rewards safe, on-time operation, " +
+      "disciplined DOT pre- and post-trip inspections, hours-of-service " +
+      "compliance, and a courteous, customer-first manner at every pickup " +
+      "and delivery. Predictable day-shift hours with home-time. A clean " +
+      "driving record is required.",
+    requirements:
+      "Experience driving large vehicles · F endorsement (as specified by " +
+      "the client) · strong customer-service skills · day-shift availability " +
+      "· clean motor-vehicle record (MVR) · DOT medical card / HOS compliance.",
+    vertical: "logistics",
+  },
+  {
+    name: "Local Delivery Driver — Customer-Facing (Day Shift)",
+    roleTitle: "Local Delivery Driver",
+    brief:
+      "Sourcing a customer-facing local delivery driver to run a day-shift " +
+      "route in a box or straight truck. Beyond safe vehicle operation, this " +
+      "driver is the face of the business at every stop — professional, " +
+      "friendly, and reliable. Owns route sequencing, accurate drop " +
+      "confirmation, and clean DOT inspections. Home daily on a steady " +
+      "day-shift schedule. A clean driving record is required.",
+    requirements:
+      "Experience driving large vehicles · F endorsement (as specified by " +
+      "the client) · excellent customer-service skills · day-shift " +
+      "availability · clean motor-vehicle record (MVR).",
+    vertical: "logistics",
+  },
+  {
+    name: "Dedicated Route Driver — Clean MVR (Day Shift)",
+    roleTitle: "Dedicated Route Driver",
+    brief:
+      "Sourcing a dependable driver for dedicated day-shift lanes operating " +
+      "large vehicles. The role values consistency, safety, and " +
+      "accountability — DOT-compliant logs, careful vehicle handling, and " +
+      "respectful interactions with customers and dock teams. Predictable " +
+      "day-shift hours with home-time. Requires proven large-vehicle " +
+      "experience and a clean driving record.",
+    requirements:
+      "Proven large-vehicle driving experience · F endorsement (as specified " +
+      "by the client) · customer-service skills · day-shift capable · clean " +
+      "record (MVR) · safety-first mindset.",
+    vertical: "logistics",
+  },
+];
+
+async function seedStarterDriverScouts() {
+  return seedStarterScouts(STARTER_DRIVER_SCOUTS, "logistics", "driver");
+}
+
 async function seedStarterNuclearScouts() {
   return seedStarterScouts(STARTER_NUCLEAR_SCOUTS, "nuclear", "nuclear");
 }
@@ -1071,6 +1143,12 @@ export async function seedRecruiterData(): Promise<void> {
       console.log(`[seed-recruiter] starter-medical-scouts: created=${md.created} skipped(existing)=${md.skipped}`);
     } catch (err) {
       console.error("[seed-recruiter] starter-medical-scouts seed failed (non-fatal):", err);
+    }
+    try {
+      const dr = await seedStarterDriverScouts();
+      console.log(`[seed-recruiter] starter-driver-scouts: created=${dr.created} skipped(existing)=${dr.skipped}`);
+    } catch (err) {
+      console.error("[seed-recruiter] starter-driver-scouts seed failed (non-fatal):", err);
     }
   } finally {
     // Always release the advisory lock + connection. Unlock on the SAME
