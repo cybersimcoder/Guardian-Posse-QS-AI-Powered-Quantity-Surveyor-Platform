@@ -92,15 +92,11 @@ const SECTIONS = [
         blocks: [
           {
             tag: "PUBLISHED",
-            text: "Guardian Posse \u2014 led by James (Kojie) Collins, CEO & Founder. Its principals, each with a published profile on the team page, are: James (Kojie) Collins (CEO & Founder), Travis A. Taylor (CIO & CISO), Christopher Stephens (Co-Owner / CTO \u2014 also a Senior IT Analyst with the U.S. Department of Veterans Affairs), Greg Hyatt (COO of CPWE AI), and Jeremy Millen (client-facing partner).",
-          },
-          {
-            tag: "PUBLISHED",
-            text: "Ark-Tos \u2014 Chris Grauel, Founder & CEO (published profile).",
+            text: "Published profiles and roles (titles, not legal ownership determinations): James (Kojie) Collins \u2014 CEO & Founder, Guardian Posse; Travis A. Taylor \u2014 CIO & CISO, Guardian Posse; Christopher Stephens \u2014 Co-Owner / CTO, CPWE AI / Guardian Posse (also a Senior IT Analyst with the U.S. Department of Veterans Affairs); Greg Hyatt \u2014 COO, CPWE AI; Jeremy Millen \u2014 client-facing partner, Guardian Posse; Chris Grauel \u2014 Founder & CEO, Ark-Tos. Each has a published profile on the team page.",
           },
           {
             tag: "STATED",
-            text: "Per the principals, the two Ark-Tos principals are Chris Grauel and John Weathersby, as the questionnaire understood. Weathersby is principal-stated to currently serve with the federal government (FEMA); he has no public company profile, and his detailed background is to be supplied directly.",
+            text: "Per the principals: Guardian Posse is led by James (Kojie) Collins (CEO & Founder), and its principals are Collins, Travis A. Taylor, Christopher Stephens, Greg Hyatt, and Jeremy Millen. The two Ark-Tos principals are Chris Grauel and John Weathersby, as the questionnaire understood. Weathersby is principal-stated to currently serve with the federal government (FEMA); he has no public company profile, and his detailed background is to be supplied directly.",
           },
           {
             tag: "PENDING",
@@ -218,7 +214,7 @@ const SECTIONS = [
         blocks: [
           {
             tag: "PENDING",
-            text: "Existence and scope of any non-compete / non-solicit / exclusivity obligations are confidential personal/contractual facts — to be reviewed and confirmed by each individual and counsel. Not asserted by the platform.",
+            text: "Existence and scope of any non-compete / non-solicit / exclusivity obligations are confidential personal/contractual facts \u2014 to be reviewed and confirmed by each individual and counsel. For the current federal employees (Weathersby at FEMA, Stephens at the U.S. Department of Veterans Affairs), any outside-activity, dual-employment, or ethics-rule limits on what they may do for the venture must be screened with counsel and the relevant agency ethics officials. Not asserted by the platform.",
           },
         ],
       },
@@ -228,7 +224,7 @@ const SECTIONS = [
         blocks: [
           {
             tag: "PENDING",
-            text: "Any invention-assignment or IP obligations to a current or former employer must be confirmed against each individual's employment agreements by counsel. Not asserted here.",
+            text: "Any invention-assignment or IP obligations to a current or former employer must be confirmed against each individual's employment agreements by counsel \u2014 including, for the current federal employees (Weathersby at FEMA, Stephens at the U.S. Department of Veterans Affairs), any rights the government or agency may assert in inventions developed within the scope of their federal duties. Not asserted here.",
           },
         ],
       },
