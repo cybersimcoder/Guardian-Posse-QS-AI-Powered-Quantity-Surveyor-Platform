@@ -416,9 +416,9 @@ const lou: TeamMember = {
 const travis: TeamMember = {
   id: "travis-taylor",
   name: "Travis A. Taylor",
-  role: "IT & Compliance Director",
+  role: "CIO & CISO, Guardian Posse, LLC",
   tagline:
-    "Cybersecurity and IT leader pairing an 18-year management career with a 20-year military veteran track record across risk, accreditation, and secure operations.",
+    "Chief Information & Chief Information Security Officer for Guardian Posse, LLC — a cybersecurity and IT leader pairing an 18-year management career with a 20-year military veteran track record across risk, accreditation, and secure operations.",
   location: "Vilonia, AR",
   clearance: "Active TS · eligible for SCI",
   basis: "resume",
