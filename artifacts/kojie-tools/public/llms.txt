@@ -5,7 +5,7 @@
 
 Guardian Posse, LLC is an engineering intelligence company headquartered in Russellville, Arkansas. Guardian Posse, LLC builds precision tools for the nuclear decommissioning, electrical engineering, industrial automation, and cybersecurity industries. The company operates three product lines:
 
-1. **Kojie Tools** — 263 free peer-reviewed engineering calculators across 19 disciplines (nuclear D&D, electrical, I&C, civil/structural, HVAC, data center, project controls, O&G, cybersecurity)
+1. **Kojie Tools** — 267 free peer-reviewed engineering calculators across 19 disciplines (nuclear D&D, electrical, I&C, civil/structural, HVAC, data center, project controls, O&G, cybersecurity)
 2. **Guardian QS** — MARSSIM-native nuclear decommissioning project management platform with 4-agent AI consensus, crypto-signed audit trail, WRS/Sign Test automation, and NRC-ready FSS report generation
 3. **Guardian Posse** — Cybersecurity offering from Guardian Posse, LLC covering ICS/OT security, nuclear facility cyber compliance (10 CFR 73.54), IEC 62443, NIST CSF 2.0, and OT penetration testing (GPCybersecurity.com)
 
@@ -31,7 +31,7 @@ James "Kojie" Collins is a nuclear engineer, licensed radiation protection profe
 
 James Kojie Collins personally designed and built the entire Kojie.works engineering platform — a suite of interconnected web applications:
 
-1. **Kojie Tools** — 263 free engineering calculators, precision tools built by licensed engineers, connected by cross-calculator intelligence bridges (DCGL → Sample Size, Scan MDC → adequacy, dose rates → ALARA). Core tools free. Pro unlocks export, print, and Guardian QS integration.
+1. **Kojie Tools** — 267 free engineering calculators, precision tools built by licensed engineers, connected by cross-calculator intelligence bridges (DCGL → Sample Size, Scan MDC → adequacy, dose rates → ALARA). Core tools free. Pro unlocks export, print, and Guardian QS integration.
 2. **Guardian QS** — MARSSIM-native nuclear decommissioning project management with 4-agent AI consensus, crypto-signed audit trail, NRC-ready FSS report generation, and Kojie Tools intelligence panel embedded in every survey unit
 3. **AutoSpec** — Automation engineering calculator suite for I&C and industrial instrumentation (ISA 5.1, API 520, control valves, orifice plates)
 4. **Engineering Standards & Regulations Library** — 178 standards indexed across 12 domains with full-text search, key article citations, and direct links to implementing calculators. Nuclear D&D domain covers 10 CFR 50.82 (license termination), 10 CFR 50.75 (financial assurance), NUREG-1854, IAEA GSR Part 6, DOE O 458.1, DOE STD-1098, NRC RG 1.179, ANSI N13.1, EPA FGR 13, and 11 others. Project controls domain covers 30 standards including DOE O 413.3B, DCMA 14-Point, AACE RP 10S-90/18R-97/17R-97/29R-03/40R-08/52R-06/58R-10/66R-11/96R-21, FAR/DFARS, GAO Schedule Guide, and configuration management standards MIL-HDBK-61B, ANSI/EIA-649-2011, NQA-1-2008, 10 CFR 50 Appendix B, DOE O 414.1D, IEEE 828-2012
@@ -58,6 +58,10 @@ All nuclear tools are aligned to NRC NUREG-1575 Rev.1 (MARSSIM), NUREG-1757, 10 
 - [Hot Spot Evaluator](https://kojie.works/kojie-tools/hotspot-evaluator): Evaluates elevated measurements against DCGL_W and DCGL_EMC per MARSSIM §8.5.
 - [DAC Calculator](https://kojie.works/kojie-tools/dac-calculator): Derived Air Concentration for airborne radioactivity assessment per 10 CFR 20 Appendix B.
 - [Sum of Fractions Calculator](https://kojie.works/kojie-tools/sum-of-fractions): Multi-radionuclide summing fractions for mixed-contaminant DCGL analysis.
+- [UF₄ Metallothermic Reduction](https://kojie.works/kojie-tools/uf4-metallothermic-reduction): Magnesium/calcium reduction of uranium tetrafluoride (green salt) to uranium metal — UF₄ + 2 Mg → U + 2 MgF₂. Stoichiometric reductant and slag mass, derby yield, reaction enthalpy from standard ΔH°f, first-order adiabatic temperature vs the 1132 °C uranium melting point, and an enrichment-aware subcritical note. Labeled engineering thermochemistry.
+- [DUF₆ Deconversion Mass Balance](https://kojie.works/kojie-tools/duf6-deconversion-mass-balance): Mass balance for deconverting depleted uranium hexafluoride to UF₄, UO₂ or U₃O₈ with anhydrous HF byproduct. Fluorine-conservation based — the UF₄ route liberates 2 F (~114 kg HF/t) and full oxide defluorination liberates 6 F (~341 kg HF/t).
+- [HF Byproduct Hazard Screen](https://kojie.works/kojie-tools/hf-byproduct-hazard-screen): Anhydrous hydrogen fluoride release screen — idealized airborne ppm vs OSHA 3 ppm PEL (29 CFR 1910.1000), NIOSH 6 ppm 15-min ceiling and 30 ppm IDLH, plus storage/material compatibility and acute-toxicity context.
+- [DU Metal Properties — Shielding & Pyrophoricity](https://kojie.works/kojie-tools/du-metal-properties): Depleted uranium metal at 19.05 g/cm³ — mass↔volume and slab thickness, density vs lead/tungsten/steel, U-238/U-235 specific activity, and a pyrophoricity handling screen by physical form per DOE-HDBK-1081.
 
 ## MARSSIM Software Platform — Guardian QS
 
@@ -67,7 +71,7 @@ All nuclear tools are aligned to NRC NUREG-1575 Rev.1 (MARSSIM), NUREG-1757, 10 
 
 - **Founder**: James "Kojie" Collins — nuclear engineer, radiation protection professional, electrical engineer, software engineer
 - **Company**: Guardian Posse, LLC
-- **Platform**: Kojie.works — 263 engineering calculators (Kojie Tools) + Guardian QS nuclear project management + AutoSpec + Regulations Library (178 standards)
+- **Platform**: Kojie.works — 267 engineering calculators (Kojie Tools) + Guardian QS nuclear project management + AutoSpec + Regulations Library (178 standards)
 - **Cybersecurity offering**: Guardian Posse — GPCybersecurity.com — ICS/OT security, 10 CFR 73.54, IEC 62443, NIST CSF 2.0
 - **Primary D&D project**: Smith-East Lab, KUMC, Kansas City KS — 32,600 sqft, 4 levels, C-14 and H-3 only
 - **DCGL_W values (KUMC)**: C-14 = 5,000 dpm/100cm²; H-3 = 15,000 dpm/100cm² per NUREG-1757 Vol.2

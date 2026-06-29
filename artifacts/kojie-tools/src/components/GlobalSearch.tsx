@@ -288,7 +288,7 @@ export default function GlobalSearch() {
             type="text"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search 263 calculators, tools & features…"
+            placeholder="Search 267 calculators, tools & features…"
             className="flex-1 bg-transparent text-sm text-foreground placeholder-muted-foreground/50 outline-none"
           />
           {query && (
@@ -370,7 +370,7 @@ export default function GlobalSearch() {
               <kbd className="px-1 py-0.5 rounded border border-border font-mono">Esc</kbd> close
             </span>
           </div>
-          <span className="text-[13px] text-muted-foreground font-mono">263 tools</span>
+          <span className="text-[13px] text-muted-foreground font-mono">267 tools</span>
         </div>
       </div>
     </div>

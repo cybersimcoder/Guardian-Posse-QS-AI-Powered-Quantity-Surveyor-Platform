@@ -202,6 +202,10 @@ import MultiNuclidePhotonShielding from "@/pages/MultiNuclidePhotonShielding";
 import CaskDecayHeatThermal from "@/pages/CaskDecayHeatThermal";
 import TruDrumH2Radiolysis from "@/pages/TruDrumH2Radiolysis";
 import FissileMassCriticalityScreen from "@/pages/FissileMassCriticalityScreen";
+import Uf4MetallothermicReduction from "@/pages/Uf4MetallothermicReduction";
+import Duf6Deconversion from "@/pages/Duf6Deconversion";
+import HfByproductHazardScreen from "@/pages/HfByproductHazardScreen";
+import DuMetalProperties from "@/pages/DuMetalProperties";
 import DrumAtmosphereOxygenCO2 from "@/pages/DrumAtmosphereOxygenCO2";
 import NFPA72DetectorSpacing from "@/pages/NFPA72DetectorSpacing";
 import ConfinedSpaceClassifier from "@/pages/ConfinedSpaceClassifier";
@@ -388,6 +392,10 @@ function Router() {
           <Route path="/cask-decay-heat-thermal" component={CaskDecayHeatThermal} />
           <Route path="/tru-drum-h2-radiolysis" component={TruDrumH2Radiolysis} />
           <Route path="/fissile-mass-criticality-screen" component={FissileMassCriticalityScreen} />
+          <Route path="/uf4-metallothermic-reduction" component={Uf4MetallothermicReduction} />
+          <Route path="/duf6-deconversion-mass-balance" component={Duf6Deconversion} />
+          <Route path="/hf-byproduct-hazard-screen" component={HfByproductHazardScreen} />
+          <Route path="/du-metal-properties" component={DuMetalProperties} />
           <Route path="/drum-atmosphere-o2-co2" component={DrumAtmosphereOxygenCO2} />
           <Route path="/respiratory-protection-advisor" component={RespiratoryProtectionAdvisor} />
           <Route path="/blog" component={BlogList} />
@@ -719,9 +727,9 @@ function App() {
         <PixelTracker />
         <RouteTracker />
         {/*
-         * No identity gate on Kojie Tools — all 274 calculators are
+         * No identity gate on Kojie Tools — all 267 calculators are
          * friction-free per the public promise on the Guardian QS
-         * landing ("263 Free Engineering Calculators — no account,
+         * landing ("267 Free Engineering Calculators — no account,
          * no gate, ever"). Anonymous usage is still fully tracked:
          *   · Plausible Analytics (page views, visitors)
          *   · /api/calc-events → audit_logs (IP-hashed, UA, tool, payload)

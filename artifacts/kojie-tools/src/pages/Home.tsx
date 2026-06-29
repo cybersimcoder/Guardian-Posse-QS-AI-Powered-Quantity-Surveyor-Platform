@@ -361,6 +361,13 @@ const INNOVATION_FORGE_TOOLS: ToolDef[] = [
   { slug: "tech-stack-advisor",  label: "Tech Stack Advisor",    desc: "8 questions → ranked stack recommendation with trade-off analysis — Next.js, FastAPI, Go, Flutter, React Native, Django — deploy targets and reasoning included", icon: <Code2 className="w-5 h-5" />, hot: true },
 ];
 
+const URANIUM_CONVERSION_TOOLS: ToolDef[] = [
+  { slug: "uf4-metallothermic-reduction", label: "UF₄ Metallothermic Reduction", desc: "Green salt → uranium metal · UF₄ + 2 Mg → U + 2 MgF₂ (Ca alt) · stoichiometric reductant & slag mass · derby yield · reaction enthalpy from ΔH°f · first-order adiabatic temp vs 1132 °C U melting point · enrichment-aware subcritical note", icon: <Flame className="w-5 h-5" />, hot: true, onlyFree: true },
+  { slug: "duf6-deconversion-mass-balance", label: "DUF₆ Deconversion Mass Balance", desc: "Depleted UF₆ → UF₄ / UO₂ / U₃O₈ + anhydrous HF byproduct · fluorine-conservation mass balance (UF₄ route 2 F → ~114 kg HF/t · oxide routes 6 F → ~341 kg HF/t) · uranium content · reagent demand", icon: <FlaskConical className="w-5 h-5" />, onlyFree: true },
+  { slug: "hf-byproduct-hazard-screen", label: "HF Byproduct Hazard Screen", desc: "Anhydrous HF release → idealized airborne ppm vs OSHA 3 ppm PEL · NIOSH 6 ppm ceiling · 30 ppm IDLH · storage/material compatibility · acute-toxicity context", icon: <Droplets className="w-5 h-5" />, onlyFree: true },
+  { slug: "du-metal-properties", label: "DU Metal Properties — Shielding & Pyrophoricity", desc: "Depleted uranium 19.05 g/cm³ mass↔volume & slab thickness · density vs lead/tungsten/steel · U-238/U-235 specific activity · pyrophoricity handling screen per DOE-HDBK-1081", icon: <Shield className="w-5 h-5" />, onlyFree: true },
+];
+
 export const CATEGORY_META = [
   {
     key: "nuclear",
@@ -374,6 +381,19 @@ export const CATEGORY_META = [
     headline: "DCGL · MARSSIM · ALARA · FSS · Air Sampling · NuDat Live",
     desc: "48 free tools covering the full nuclear decommissioning lifecycle — DCGL clearance, WRS/Sign Test, ALARA dose, MDA/MDC, DAC/DAC-Hours, Sum of Fractions, waste classification, shielding, smear analysis, scan planning, dose rate & stay time, point & line source geometry, groundwater dose modeling, decay storage, decom cost estimate (with Guardian QS bridge), 50.59 screener, NFPA 72 detector spacing, confined space classification, live NuDat nuclide data, and HP air sample reporting.",
     tools: NUCLEAR_TOOLS,
+  },
+  {
+    key: "uranium-conversion",
+    label: "Uranium Conversion & Fuel Cycle",
+    color: "text-primary",
+    bg: "bg-primary/10",
+    border: "border-primary/20 hover:border-primary/50",
+    glow: "from-primary/10 to-transparent",
+    badge: "bg-primary/10 text-primary border-primary/20",
+    icon: <Flame className="w-6 h-6" />,
+    headline: "UF₄ Reduction · DUF₆ Deconversion · HF Hazard · DU Metal",
+    desc: "Front-and-back-end fuel-cycle thermochemistry: magnesium/calcium reduction of uranium tetrafluoride (green salt) to metal, depleted-UF₆ deconversion mass balance with anhydrous HF byproduct, HF exposure & storage screening against OSHA/NIOSH limits, and depleted-uranium metal properties — density, shielding, specific activity, and pyrophoricity handling. Real stoichiometry and standard formation enthalpies; results labeled engineering thermochemistry where no single standard governs.",
+    tools: URANIUM_CONVERSION_TOOLS,
   },
   {
     key: "datacenter",

@@ -65,6 +65,18 @@ export const CATEGORIES = [
     ],
   },
   {
+    key: "uranium-conversion",
+    label: "URANIUM CONVERSION",
+    fullLabel: "Uranium Conversion & Fuel Cycle",
+    twoCol: true,
+    tools: [
+      { label: "UF₄ Metallothermic Reduction", path: "/uf4-metallothermic-reduction", desc: "Green salt → uranium metal · UF₄ + 2 Mg → U + 2 MgF₂ (Ca alt) · stoichiometric reductant & slag mass · derby yield · reaction enthalpy from ΔH°f · first-order adiabatic temp vs 1132 °C U melting point · enrichment-aware subcritical note" },
+      { label: "DUF₆ Deconversion Mass Balance", path: "/duf6-deconversion-mass-balance", desc: "Depleted UF₆ → UF₄ / UO₂ / U₃O₈ + anhydrous HF byproduct · fluorine-conservation mass balance (UF₄ route 2 F → ~114 kg HF/t · oxide routes 6 F → ~341 kg HF/t) · uranium content · reagent demand" },
+      { label: "HF Byproduct Hazard Screen", path: "/hf-byproduct-hazard-screen", desc: "Anhydrous HF release → idealized airborne ppm vs OSHA 3 ppm PEL (29 CFR 1910.1000) · NIOSH 6 ppm ceiling · 30 ppm IDLH · storage/material compatibility · acute-toxicity context" },
+      { label: "DU Metal Properties — Shielding & Pyrophoricity", path: "/du-metal-properties", desc: "Depleted uranium 19.05 g/cm³ mass↔volume & slab thickness · density vs lead/tungsten/steel · U-238/U-235 specific activity · pyrophoricity handling screen per DOE-HDBK-1081" },
+    ],
+  },
+  {
     key: "datacenter",
     label: "DATA CENTER",
     fullLabel: "Data Center Infrastructure",

@@ -26,7 +26,21 @@ so a count bump also needs the missing tool name added.
 recompute each category's unique-slug count by resolving the `tools:` spread
 refs back to the `*_TOOLS` arrays (a `slug:"…"` union over balanced `[...]`
 blocks), compare against the leading number AND any "(N)" sub-group counts, and
-reconcile both — don't eyeball it. Total unique slugs across all categories must
-stay equal to the hardcoded "263" used in index.html meta and the i18n hero
-subtext (those are static and must be updated in lockstep if the real count
-ever changes).
+reconcile both — don't eyeball it. Total unique slugs across all referenced
+categories must stay equal to the hardcoded count used in marketing copy across
+~10 files (kojie-tools App.tsx comment, About.tsx, ConstructionManagement.tsx,
+lib/i18n.ts en+es, components/GlobalSearch.tsx, DownloadGate.tsx, public/
+llms.txt, public/llms-full.txt; api-server emailService.ts, routes/reg-assist.ts)
+— update all in lockstep. As of 2026-06-29 the live `TOOL_COUNT` is **267**
+(was 263 before the Uranium Conversion & Fuel Cycle section added 4 tools).
+
+**Gotcha — grep overcounts:** a naive `rg 'slug:"…"' Home.tsx | sort -u` counts
+MORE than the live `TOOL_COUNT` because the live count = `new Set(CATEGORY_META
+.flatMap(c=>c.tools.map(t=>t.slug))).size`, and some slugs are defined in
+`*_TOOLS` arrays (or have routes) but are NOT referenced by any CATEGORY_META
+entry. As of 2026-06-29 there are 3 such orphans (`nrc-fss-report-rai-prevention`,
+`minimum-detectable-concentration-nuclear`, `marssim-survey-unit-classification`)
+→ raw grep says 270, real union is 267. Resolve only the arrays actually spread
+into CATEGORY_META `tools:` to get the true number. Also beware the `1263`
+MgF₂ melting point literal in Uf4MetallothermicReduction.tsx — a `sed s/263/267/`
+false-positive; exclude that file.

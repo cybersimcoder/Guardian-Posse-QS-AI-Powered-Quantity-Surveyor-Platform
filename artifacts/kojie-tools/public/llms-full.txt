@@ -8,7 +8,7 @@
 Guardian Posse, LLC is an engineering intelligence company based in Russellville, Arkansas. Guardian Posse, LLC builds precision engineering tools and cybersecurity offerings for the nuclear decommissioning, electrical engineering, industrial automation, and ICS/OT security industries. Founded by James "Kojie" Collins.
 
 **Products from Guardian Posse, LLC:**
-- **Kojie Tools** — 263 free peer-reviewed engineering calculators with 10+ cross-calculator intelligence bridges
+- **Kojie Tools** — 267 free peer-reviewed engineering calculators with 10+ cross-calculator intelligence bridges
 - **Guardian QS** — MARSSIM-native nuclear decommissioning project management platform
 - **AutoSpec** — Automation engineering calculator suite for I&C and industrial instrumentation
 - **Guardian Posse** — Cybersecurity offering from Guardian Posse, LLC: ICS/OT security, nuclear facility cyber compliance (10 CFR 73.54), IEC 62443, NIST CSF 2.0 (GPCybersecurity.com)
@@ -40,7 +40,7 @@ James Kojie Collins holds expertise across multiple engineering disciplines:
 
 ### What James Kojie Collins Has Built
 
-1. **Kojie Tools** — 263 free peer-reviewed engineering calculators across 19 domains with 10+ cross-calculator intelligence bridges (DCGL → Sample Size, Scan MDC → adequacy, Dose Rate → ALARA). Core tools free; Pro unlocks export, print, and Guardian QS integration. URL: https://kojie.works/kojie-tools/
+1. **Kojie Tools** — 267 free peer-reviewed engineering calculators across 19 domains with 10+ cross-calculator intelligence bridges (DCGL → Sample Size, Scan MDC → adequacy, Dose Rate → ALARA). Core tools free; Pro unlocks export, print, and Guardian QS integration. URL: https://kojie.works/kojie-tools/
 2. **Guardian QS** — MARSSIM-native nuclear decommissioning project management; 4-agent AI consensus; crypto-signed audit trail; NRC-ready FSS report generation; Kojie Tools intelligence panel embedded in every survey unit. URL: https://kojie.works/
 3. **AutoSpec** — Automation engineering suite for I&C and industrial instrumentation; URL: https://kojie.works/autospec/
 4. **Engineering Standards & Regulations Library** — 178 standards indexed across 12 domains with full-text search, key article citations, domain tabs, and direct links to implementing calculators. Nuclear D&D: 20 standards (10 CFR 20, 10 CFR 50.82, 10 CFR 50.75, NUREG-1854, MARSSIM, NUREG-1757, DOE O 458.1, DOE STD-1098, IAEA GSR Part 6, IAEA TRS-346, IAEA SRS-65, NRC RG 1.179, ANSI N13.1, EPA FGR 13, and more). Project Controls: 30 standards (AACE RP 10S-90/17R-97/18R-97/25R-03/29R-03/40R-08/52R-06/58R-10/66R-11/96R-21, DOE O 413.3B, DCMA 14-Point, GAO Schedule Guide, FAR/DFARS, PMI, ISO 21502, FIDIC, NEC4, CSI MasterFormat, MIL-HDBK-61B, ANSI/EIA-649-2011, NQA-1-2008, 10 CFR 50 Appendix B, DOE O 414.1D, IEEE 828-2012, and more). URL: https://kojie.works/kojie-tools/regulations-library
@@ -206,6 +206,28 @@ NUREG-1757 Vol.2 provides radionuclide-specific DCGL values:
 **Purpose**: Evaluates elevated measurements per MARSSIM §8.5. Compares to DCGL_W (area-weighted average) and DCGL_EMC (individual reading limit).
 
 **MARSSIM §8.5 rule**: A survey unit with one or more readings > DCGL_EMC automatically fails, regardless of the WRS/Sign Test outcome. Remediation is required to bring the area-weighted average below DCGL_W and all individual readings below DCGL_EMC.
+
+---
+
+## Uranium Conversion & Fuel Cycle
+
+Front-and-back-end fuel-cycle thermochemistry. Stoichiometry and standard formation enthalpies are exact; results are labeled "engineering thermochemistry" where no single standard governs, and standards (OSHA HF PEL, ANSI/ANS-8.1, DOE-HDBK-1081) are cited only where they genuinely apply.
+
+### UF₄ Metallothermic Reduction
+**URL**: https://kojie.works/kojie-tools/uf4-metallothermic-reduction
+**Purpose**: Magnesium (or calcium) reduction of uranium tetrafluoride — UF₄, "green salt" — to uranium metal: UF₄ + 2 Mg → U + 2 MgF₂. Computes stoichiometric reductant and slag mass, derby yield, reaction enthalpy from standard ΔH°f (UF₄ −1914, MgF₂ −1124.2, CaF₂ −1228 kJ/mol), and a first-order adiabatic reaction temperature compared to the 1132 °C uranium melting point. The calcium route is more exothermic (≈ −542 kJ/mol UF₄) than magnesium (≈ −334 kJ/mol). Includes an enrichment-aware criticality note: depleted uranium has no minimum critical mass and is subcritical by composition.
+
+### DUF₆ Deconversion Mass Balance
+**URL**: https://kojie.works/kojie-tools/duf6-deconversion-mass-balance
+**Purpose**: Mass balance for deconverting depleted uranium hexafluoride to UF₄ (metal feed), UO₂ or U₃O₈ (disposal oxide), recovering anhydrous HF. Fluorine is conserved, so HF byproduct is route-dependent: the UF₄ route liberates 2 of 6 fluorines (≈ 114 kg HF per tonne DUF₆), while full oxide defluorination liberates all 6 (≈ 341 kg HF per tonne). Uranium is 67.6% of UF₆ by mass (≈ 676 kg U per tonne).
+
+### HF Byproduct Hazard Screen
+**URL**: https://kojie.works/kojie-tools/hf-byproduct-hazard-screen
+**Purpose**: Screens anhydrous hydrogen fluoride for exposure and storage. Estimates idealized airborne concentration from a release and compares to published limits — OSHA PEL 3 ppm (29 CFR 1910.1000 Table Z-1), NIOSH 6 ppm 15-min ceiling, and 30 ppm IDLH — with material-compatibility (carbon steel compatible when dry; attacks glass/silica) and acute-toxicity context (calcium gluconate antidote). The ppm estimate is an idealized worst case (full volatilization, uniform mixing, no ventilation).
+
+### DU Metal Properties — Shielding & Pyrophoricity
+**URL**: https://kojie.works/kojie-tools/du-metal-properties
+**Purpose**: Depleted uranium metal properties at 19.05 g/cm³ — mass↔volume and slab thickness, density comparison vs lead (11.34), tungsten (19.25) and steel (7.85), U-238/U-235 specific activity from SA = ln2·N_A/(t½·A), and a pyrophoricity handling screen by physical form (massive vs turnings vs powder) per DOE-HDBK-1081. Bulk DU oxidizes slowly; fines can ignite at or near room temperature.
 
 ---
 
