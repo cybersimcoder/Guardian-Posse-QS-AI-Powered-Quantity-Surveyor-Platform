@@ -350,15 +350,15 @@ We display only what the record supports. The stage ladder is
   filed, **awaiting the USPTO filing receipt.**
 - **pending** ⇒ label **"Patent Pending"** — shown **only after** a filing receipt is
   in hand and the application number is recorded.
-- We are currently at **submitted** for #01–#10 and **preparing** for #11–#22.
+- We are currently at **submitted** for #01–#10 and **preparing** for #11–#26.
   We do **not** display "Patent Pending" yet, and we do **not** claim any grant.
 
 Plan of record: prosecute the portfolio as **non-provisional utility applications**
 (35 U.S.C. §111(a), *pro se* via USPTO Patent Center). For **#01–#10**, the
 non-provisional may claim §119(e) benefit of its provisional **only if** filed within
-12 months of that provisional (by ~2027-06-22). **#11–#22 have no provisional** and
+12 months of that provisional (by ~2027-06-22). **#11–#26 have no provisional** and
 stand on their own filing dates; **#13** is tracked as a non-provisional in preparation,
-the rest (#11–#12, #14–#22) as provisionals in preparation. This is the *intended path* —
+the rest (#11–#12, #14–#26) as provisionals in preparation. This is the *intended path* —
 it may or may not require revision as filing proceeds.
 
 ### 8.2 The inventions
@@ -387,6 +387,10 @@ it may or may not require revision as filing proceeds.
 | 20 | Full-spectrum skip-distance ELS resonance analysis (Code Witness Academy) | preparing | provisional | — |
 | 21 | Multi-term ELS convergence-zone detector (Code Witness Academy) | preparing | provisional | — |
 | 22 | Multi-provider cascading AI Biblical-Hebrew transliteration (Code Witness Academy) | preparing | provisional | — |
+| 23 | Regulation-aware multimodal outdoor-area image analysis (Arkansas Ducks & Trails) | preparing | provisional | — |
+| 24 | Provenance-gated multi-agent outdoor-intelligence system (Arkansas Ducks & Trails) | preparing | provisional | — |
+| 25 | Offline-first outdoor regulation-intelligence, PWA (Arkansas Ducks & Trails) | preparing | provisional | — |
+| 26 | Environmental context-weighted AI outdoor trip planning (Arkansas Ducks & Trails) | preparing | provisional | — |
 
 ### 8.3 Detail per invention
 
@@ -549,6 +553,52 @@ validation gate between stages**, low-temperature reproducibility, and a determi
 **guaranteed-valid** fallback. *Honest scope:* the novelty is the gated cascade, not the
 individual AI calls or the phoneme map.
 
+**#23 — Regulation-Aware Multimodal Outdoor-Area Image Analysis (Arkansas Ducks & Trails).**
+*Field:* AI analysis of outdoor-environment photographs. *Problem:* condition-only analyzers
+know nothing about whether a user may lawfully be present (season, vehicle type, restricted
+zone). *Claimed:* assemble a regulatory context **keyed to named management areas** (motorized
+restrictions tied to active-season dates, OHV designation, closures, permits), inject it as a
+**mandatory** directive that makes the model **detect and cross-reference visual regulatory
+signals** (boundary markers, OHV blazes, closure signage, permit kiosks), and emit regulatory
+warnings as **schema-required** fields alongside condition scores, hazards, and a confidence.
+*Honest scope:* an **assistive assessment, not a legal determination**; multimodal inference and
+schema-constrained decoding are prior art — only the applied combination is claimed.
+
+**#24 — Provenance-Gated Multi-Agent Outdoor-Intelligence System (Arkansas Ducks & Trails).**
+*Field:* governing AI location/regulatory outputs. *Problem:* confident fabrication of
+coordinates is unsafe and voting agents can agree on a wrong answer. *Claimed:* enforce a fixed
+set of **source-verifiability tiers** on every coordinate (refuse to deliver an unsourced one),
+a **delivery acceptance gate** that **explicitly discloses failure instead of silently
+degrading**, and a **capability-declaration handshake** that routes a query only to agents
+declaring the required verification modules. *Honest scope:* the multi-agent **relay is an
+accountable dispatch/record layer — it does not re-derive or algebraically prove coordinates**;
+a VERIFIED coordinate is only as strong as its bound authoritative source. The Ω integrity score
+**shares its algebraic form with #10** and is *not* separately claimed (abstract alone under
+§101 — only the concrete delivery-gate use is). No fabricated accuracy statistics; no Sovereign-
+Constant values.
+
+**#25 — Offline-First Outdoor Regulation-Intelligence, PWA (Arkansas Ducks & Trails).** *Field:*
+mobile software for connectivity-degraded outdoor use. *Problem:* recreationists need accurate
+regulation guidance exactly where there is no signal; existing apps cache at most map tiles.
+*Claimed:* a service-worker tiered cache that treats **per-area regulation packages as
+high-priority, proactively pre-fetched** content bundled with per-trail multi-zoom, multi-provider
+tile packages; a dual localStorage/IndexedDB store that also caches **prior-session AI
+predictions**; and an **offline regulation-reasoning path** that answers natural-language
+compliance questions from the cached regulatory context with no network call. *Honest scope:*
+offline answers are only as current as the last pre-fetch and run no new server-grade inference;
+service-worker caching is prior art — only the applied combination is claimed.
+
+**#26 — Environmental Context-Weighted AI Outdoor Trip Planning (Arkansas Ducks & Trails).**
+*Field:* AI trip planning for outdoor recreation. *Problem:* generic planners ignore the
+**compound** effect of environment on equipment, safety, and regulatory windows. *Claimed:* fuse
+**five context streams** (temporal, spatial, social, equipment, environmental) under a **defined
+weighting schema** that adjusts the recommendation set before delivery; compute
+**equipment-specific environmental derating** (conditions → computed performance degradation →
+adjusted distance/difficulty); and **map an activity tag to a regulation domain** whose document
+set is injected as a **mandatory** prompt section. *Honest scope:* weighting percentages and
+derating are design parameters of one implementation; recommendations are advisory; weighted
+scoring and RAG are prior art — only the applied combination is claimed.
+
 > **Honest §101 note (applies broadly):** several inventions include a formula or
 > metric. A *formula alone* generally does not clear the Alice/Mayo abstract-idea bar —
 > the patent posture rests on the **system / apparatus** that computes, gates, attests,
@@ -569,7 +619,7 @@ This document is a statement of **current capability**, not of fielded performan
   **non-FIPS** and **dormant until keyed**; freshness windows bound **staleness**, not
   replay; **skip ≠ pass.**
 - Patents #01–#10 are **filed provisionals awaiting USPTO receipts** — *not* "Patent
-  Pending" until a receipt is in hand; #11–#22 are **in preparation**. AtomBeam's
+  Pending" until a receipt is in hand; #11–#26 are **in preparation**. AtomBeam's
   separate patent estate is **not** part of this portfolio.
 - Anything tunable or pre-fielded **may or may not require updates / revision as
   operational data arrives.**

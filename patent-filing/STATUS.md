@@ -2,17 +2,17 @@
 
 ## Current plan: file the full portfolio as non-provisional utility applications (DIY, pro se)
 
-The portfolio now tracks **22 inventions (#01–#22)**. Per the inventor: 10 applications
+The portfolio now tracks **26 inventions (#01–#26)**. Per the inventor: 10 applications
 (#01–#10) were **submitted/filed as provisional** applications on **June 22, 2026**
 (application numbers not yet confirmed below). The inventor is now **re-filing #01–#10 as
 non-provisional utility applications** under 35 U.S.C. § 111(a), filed *pro se* via USPTO
-Patent Center, at micro/small entity rates. **#11–#22 have not been filed at all yet** — they
+Patent Center, at micro/small entity rates. **#11–#26 have not been filed at all yet** — they
 are in preparation (see the per-row Stage column).
 
 **Filing packets for the non-provisionals live in `applications/NN-*.md`; the DIY guidance
 lives in `filing-kit/`.** Each non-provisional for #01–#10 may claim § 119(e) benefit of its
 provisional **only if** that provisional was actually filed and its number/date are confirmed,
-and **only if filed within 12 months** of the provisional (by ~2027-06-22). #11–#22 have
+and **only if filed within 12 months** of the provisional (by ~2027-06-22). #11–#26 have
 no provisional and would stand on their own filing dates.
 
 > **Entity-status cost note (see `filing-kit/micro-entity-and-fees.md`):** provisionals do not
@@ -51,6 +51,10 @@ record the application number, and update `appNumber` in the relevant
 | 20 | Full-spectrum skip-distance ELS resonance analysis — vectorized integer-array (outer-sum index matrix) exhaustive bidirectional count across all skips, ranked local-maximum peaks + overlaid predefined significant-skip markers, constants withheld as trade secret (Code Witness Academy) | preparing | provisional | — | — | — |
 | 21 | Multi-term ELS convergence-zone detector — per-term bidirectional hit enumeration → every-hit-as-anchor sliding-window co-occurrence → centre-distance (W/4) deduplication → diversity-then-density ranking (Code Witness Academy) | preparing | provisional | — | — | — |
 | 22 | Multi-provider cascading AI Biblical-Hebrew transliteration — dictionary→multi-AI→rule-based cascade with a Hebrew consonant-class validation gate between stages, low-temperature reproducibility, guaranteed-valid deterministic fallback (Code Witness Academy) | preparing | provisional | — | — | — |
+| 23 | Regulation-aware multimodal outdoor-area image analysis — assembles a regulatory context keyed to named management areas, injects it as a mandatory directive to detect + cross-reference visual regulatory signals, enforces schema-required regulatory-warning fields (Arkansas Ducks & Trails) | preparing | provisional | — | — | — |
+| 24 | Provenance-gated multi-agent outdoor-intelligence system — enforced source-verifiability tiers on coordinates, delivery acceptance gate with explicit-failure disclosure (no silent degrade), capability-declaration routing handshake; Ω form shared with #10 (not separately claimed) (Arkansas Ducks & Trails) | preparing | provisional | — | — | — |
+| 25 | Offline-first outdoor regulation-intelligence (PWA) — proactively pre-caches per-area regulation packages as high-priority content bundled with per-trail multi-provider tiles, caches prior-session AI predictions, answers natural-language compliance queries from cached context with no connectivity (Arkansas Ducks & Trails) | preparing | provisional | — | — | — |
+| 26 | Environmental context-weighted AI outdoor trip planning — fuses five context streams under a defined weighting schema, computes equipment-specific environmental derating, selects a regulation-document set by activity type for mandatory prompt injection (Arkansas Ducks & Trails) | preparing | provisional | — | — | — |
 
 Stage values: `idea` → `disclosure-ready` → `attorney-review` → `submitted` →
 `pending` (USPTO receipt confirmed) → `granted` / `abandoned`.
@@ -89,6 +93,27 @@ Stage values: `idea` → `disclosure-ready` → `attorney-review` → `submitted
 > proves intent, authorship, or any theological claim. The **"Sovereign Constants"**
 > significant skip-distance values (most relevant to #20) are trade secret and are
 > deliberately excluded — describe their role symbolically and never transcribe the values.
+
+> **#23, #24, #25, #26 (Arkansas Ducks & Trails candidates).** Added from a pre-filing
+> disclosure covering the outdoor-recreation intelligence platform publicly implemented at
+> **arkansastrails.org** ("Powered by Guardian Posse AI"). #23 = regulation-aware multimodal
+> outdoor-area image analysis; #24 = provenance-gated multi-agent outdoor-intelligence system;
+> #25 = offline-first outdoor regulation-intelligence (PWA); #26 = environmental context-weighted
+> AI outdoor trip planning. All four are at stage `preparing` — none is filed, so public surfaces
+> show **"Patent application in preparation"** until a provisional is filed and a receipt is in
+> hand. **Assignee = Guardian Posse, LLC**; the platform's product/holding branding (e.g.
+> "CPWE.AI") is deliberately kept out of the filing-facing text — arkansastrails.org is named only
+> as the factual, public implementation. Disclosure source of truth: `inventions/23-*.md`…
+> `inventions/26-*.md`; filing packets: `applications/23-*.md`…`applications/26-*.md`. Honesty
+> guardrails baked into the packets: the #24 multi-agent **relay is an accountable dispatch/record
+> layer — it does not re-derive or algebraically prove coordinates**; the Ω integrity score
+> **shares its algebraic form with #10** and is *not* separately claimed (the expression alone is
+> abstract under 35 U.S.C. § 101 — only its concrete delivery-gate use is claimed); no fabricated
+> accuracy statistics (e.g. "eliminate 96.3%") and no "Sovereign Constant" skip-distance values
+> appear anywhere. Outputs are described as **assistive, not legal determinations**, and the
+> classical primitives (multimodal inference, schema-constrained decoding, service-worker caching,
+> RAG retrieval, weighted scoring) are disclaimed — only the specific applied combinations are
+> claimed.
 
 ---
 
