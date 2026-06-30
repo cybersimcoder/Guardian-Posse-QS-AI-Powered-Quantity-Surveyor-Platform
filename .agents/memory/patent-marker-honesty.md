@@ -18,17 +18,25 @@ real application number. Never set `pending` pre-filing.
 **Why:** repo posture is STRICT-HONESTY; slapping "Patent Pending" on unfiled
 work is false marking and contradicts the whole project's stance.
 
-**Portfolio scope:** 15 inventions (#01–#15). #01–#10 filed as provisionals
-2026-06-22 (receipts not yet in hand); #11–#15 are NOT filed — stage `preparing`.
+**Portfolio scope:** 18 inventions (#01–#18). #01–#10 filed as provisionals
+2026-06-22 (receipts not yet in hand); #11–#18 are NOT filed — stage `preparing`.
 #14 (OT/ICS Safety-Floor Action Gate) and #15 (Record-Replay-Evaluate assurance
-harness for nondeterministic AI agents) are Guardian Posse Cybersecurity
-(gpcybersecurity.com) candidates, inventor James Michael Collins. "Sovereign 144"
-constants/equations are TRADE SECRET — deliberately excluded from all disclosures
-and packets; never transcribe or file them. The Energration diligence PDF
-(`artifacts/atombeam-grid/scripts/gen-diligence-pdf.mjs`) mirrors this portfolio:
-the PORTFOLIO array + Q6/Q11/Q12/Q26 count text (now "15-invention") must stay in
-lockstep with STATUS.md, and STATUS.md's intro narrative count drifts silently from
-its table rows — reconcile both when adding inventions.
+harness) are Guardian Posse Cybersecurity (gpcybersecurity.com) candidates.
+#16/#17/#18 are **Velocity Capital Growth** trade-governance candidates (#16
+self-calibrating veto + counterfactual shadow book; #17 closed-loop guard-quality
+self-audit feeding #16; #18 capability-aware quorum + hysteresis vs phantom closes).
+All inventor James Michael Collins, assignee Guardian Posse, LLC. Velocity Capital
+Growth, like GP Cybersecurity, is NOT a built artifact here — only `/patent-filing/`
++ the diligence PDF need changes (no `patent.ts`). TRADE-SECRET exclusion pattern:
+"Sovereign 144" (#14/#15) AND the #16–#18 bounded-calibration constants (step sizes,
+precision band, sample gates, horizon, count K, dwell window) — symbolic roles only,
+never transcribe concrete values. **Lockstep set when adding inventions:** (1)
+STATUS.md table rows + intro narrative count (drifts silently from rows) + a per-set
+note; (2) Energration diligence PDF `gen-diligence-pdf.mjs` PORTFOLIO array +
+Q6/Q11/Q12/Q26 count text (now "18-invention") then regen+pdftotext-verify; (3) root
+ARCHITECTURE.md §8 (derived view — table 8.2, §8.3 detail, stage line, §119(e) scope,
+closing note). ARCHITECTURE.md silently drifted (stale at #11–#13) through the #14/#15
+task — always reconcile it too.
 
 **How to apply:**
 - Patent paperwork lives in top-level `/patent-filing/` (NOT under any artifact's

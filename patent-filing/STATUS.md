@@ -2,17 +2,17 @@
 
 ## Current plan: file the full portfolio as non-provisional utility applications (DIY, pro se)
 
-The portfolio now tracks **15 inventions (#01–#15)**. Per the inventor: 10 applications
+The portfolio now tracks **18 inventions (#01–#18)**. Per the inventor: 10 applications
 (#01–#10) were **submitted/filed as provisional** applications on **June 22, 2026**
 (application numbers not yet confirmed below). The inventor is now **re-filing #01–#10 as
 non-provisional utility applications** under 35 U.S.C. § 111(a), filed *pro se* via USPTO
-Patent Center, at micro/small entity rates. **#11–#15 have not been filed at all yet** — they
+Patent Center, at micro/small entity rates. **#11–#18 have not been filed at all yet** — they
 are in preparation (see the per-row Stage column).
 
 **Filing packets for the non-provisionals live in `applications/NN-*.md`; the DIY guidance
 lives in `filing-kit/`.** Each non-provisional for #01–#10 may claim § 119(e) benefit of its
 provisional **only if** that provisional was actually filed and its number/date are confirmed,
-and **only if filed within 12 months** of the provisional (by ~2027-06-22). #11–#15 have
+and **only if filed within 12 months** of the provisional (by ~2027-06-22). #11–#18 have
 no provisional and would stand on their own filing dates.
 
 > **Entity-status cost note (see `filing-kit/micro-entity-and-fees.md`):** provisionals do not
@@ -44,6 +44,9 @@ record the application number, and update `appNumber` in the relevant
 | 13 | Multi-Agent Answer-Verification Consensus Gate — MAD outlier rejection (before consensus) + weighted CV/2σ band + Fleiss' κ ≥ 0.75 citation agreement + survivor-conditioned ⌈3n/4⌉ quorum coupling numeric-band AND accepted-citation membership | preparing | non-provisional | — | — | — |
 | 14 | Safety-Floor Action Gate for active security testing of OT/ICS networks — per-action minimum-safe-level enforced in-band, non-overridable fail-closed sentinel for unclassified assets, passive zone inference, and separation of the decision engine from a signed time-bound override (Guardian Posse Cybersecurity) | preparing | provisional | — | — | — |
 | 15 | Record-Replay-Evaluate assurance harness for nondeterministic AI agents — replay-measured determinism score + tri-state replay-evidence gate (n/a vs fail) + claimed-but-unreplayed → forced-0 honesty rule + self-validating reference executor (Guardian Posse Cybersecurity) | preparing | provisional | — | — | — |
+| 16 | Self-calibrating trade-entry veto with a counterfactual "shadow book" — white-box analog veto + horizon-resolved shadows of suppressed trades recover the unobservable counterfactual P&L + deterministic hard-bounded, partially-pinned self-calibration (Velocity Capital Growth) | preparing | provisional | — | — | — |
+| 17 | Closed-loop self-audit of guard quality — composite 0..1 health from three heterogeneous pillars (veto precision · quorum-coverage×(1−archived) · min(integrity,replay)) with insufficient-data exclusion, feeding the veto-precision pillar back as the veto's own control input (Velocity Capital Growth) | preparing | provisional | — | — | — |
+| 18 | Capability-aware multi-source quorum + hysteresis state machine vs. phantom position closes — present-dominant, absence-requires-consensus quorum coupled to a dual count-and-time gate before irreversible force-close (Velocity Capital Growth) | preparing | provisional | — | — | — |
 
 Stage values: `idea` → `disclosure-ready` → `attorney-review` → `submitted` →
 `pending` (USPTO receipt confirmed) → `granted` / `abandoned`.
@@ -55,6 +58,19 @@ Stage values: `idea` → `disclosure-ready` → `attorney-review` → `submitted
 > source of truth: `inventions/14-*.md`, `inventions/15-*.md`; filing packets:
 > `applications/14-*.md`, `applications/15-*.md`. The "Sovereign 144" constants/equations are
 > trade secret and are deliberately excluded from both — do not transcribe or file them.
+
+> **#16, #17, #18 (Velocity Capital Growth candidates).** Added from a pre-filing
+> "Self-Governing Trade-Decision Control Loops" invention disclosure. #16 = self-calibrating
+> trade-entry veto + counterfactual shadow book; #17 = closed-loop guard-quality self-audit
+> (feeds #16); #18 = capability-aware quorum + hysteresis vs. phantom position closes. All
+> three are at stage `preparing` — none is filed, so public surfaces show **"Patent
+> application in preparation"** until a provisional is filed and a receipt is in hand.
+> Disclosure source of truth: `inventions/16-*.md`…`inventions/18-*.md`; filing packets:
+> `applications/16-*.md`…`applications/18-*.md`. Per the disclosure's §5 these may be filed as
+> one specification (A+B with C as an embodiment); the packets are drafted to stand alone.
+> The **bounded-calibration numeric constants** (step sizes, precision band, sample gates,
+> horizon, the count/dwell gates) are trade secret and are deliberately excluded — do not
+> transcribe concrete values.
 
 ---
 

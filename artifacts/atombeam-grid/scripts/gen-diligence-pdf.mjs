@@ -104,7 +104,7 @@ const SECTIONS = [
         n: 6,
         q: "In return for the equity under discussion, what specifically is each group bringing to Energration (assets, contracts, capabilities, IP, services)?",
         blocks: [
-          "Guardian Posse brings its checking-and-compliance technology: VeriGate edge checking plus Trust Score, Verified Legal AI, Talent Scout matching, and the AtomBeam \u00d7 Energration grid-compaction work. It also brings a 15-invention patent portfolio (see Q11), strong software and Department of Defense delivery experience (Collins spent 13 years at Lockheed Martin RMS), and enterprise cybersecurity leadership (Taylor: RMF / ATO / eMASS / COMSEC).",
+          "Guardian Posse brings its checking-and-compliance technology: VeriGate edge checking plus Trust Score, Verified Legal AI, Talent Scout matching, and the AtomBeam \u00d7 Energration grid-compaction work. It also brings an 18-invention patent portfolio (see Q11), strong software and Department of Defense delivery experience (Collins spent 13 years at Lockheed Martin RMS), and enterprise cybersecurity leadership (Taylor: RMF / ATO / eMASS / COMSEC).",
           "More from the Guardian Posse team: Christopher Stephens \u2014 server and systems design with offline / local AI model training, plus IT service and configuration management (ITIL); and Greg Hyatt \u2014 web and app development, hosting, and SEO / AEO work.",
           "Cybersecurity services. We will offer cybersecurity as a service line, run together by Guardian Posse Cybersecurity (gpcybersecurity.com) and Ark-Tos. This covers penetration testing and red-team work, digital forensics and incident response, security compliance (RMF / ATO, NIST 800-171, CMMC), threat intelligence, and secure communications (COMSEC). Chris Grauel is a court-qualified cybersecurity expert; Travis Taylor leads enterprise security and accreditation.",
           "Guardian Posse also brings SDVOSB status and cleared veterans \u2014 team members hold TS/SCI and Secret clearances \u2014 to meet the security level the work needs.",
@@ -160,7 +160,7 @@ const SECTIONS = [
         n: 11,
         q: "List existing patents/applications, copyrights, trademarks, proprietary software, databases, and other material IP each group has or expects to contribute/assign/license — including subject matter, status, jurisdiction, and numbers if available.",
         blocks: [
-          "Guardian Posse patents \u2014 inventor James Michael Collins, owner Guardian Posse, LLC. Ten inventions (#01\u2013#10) were filed as U.S. provisional applications on June 22, 2026 (the USPTO receipts and application numbers are not in hand yet). Five more (#11\u2013#15) are being prepared, including two Guardian Posse Cybersecurity inventions \u2014 #14, a safety-floor action gate that blocks unsafe active security testing of operational-technology / industrial-control networks, and #15, an assurance harness that measures the reproducibility of nondeterministic AI agents. None of #11\u2013#15 has been filed yet, so we describe them as in preparation, not \u201cfiled.\u201d The principals are re-filing the set as full (non-provisional) applications themselves, claiming the earlier filing date only where a provisional was actually filed and within 12 months.",
+          "Guardian Posse patents \u2014 inventor James Michael Collins, owner Guardian Posse, LLC. Ten inventions (#01\u2013#10) were filed as U.S. provisional applications on June 22, 2026 (the USPTO receipts and application numbers are not in hand yet). Eight more (#11\u2013#18) are being prepared. These include two Guardian Posse Cybersecurity inventions \u2014 #14, a safety-floor action gate that blocks unsafe active security testing of operational-technology / industrial-control networks, and #15, an assurance harness that measures the reproducibility of nondeterministic AI agents \u2014 and three Velocity Capital Growth trade-governance inventions \u2014 #16, a self-calibrating trade-entry veto that learns from the trades it prevented; #17, a closed-loop self-audit that scores the quality of the system's own guards; and #18, a capability-aware quorum plus hysteresis that prevents transient broker-data gaps from force-closing live positions. None of #11\u2013#18 has been filed yet, so we describe them as in preparation, not \u201cfiled.\u201d The principals are re-filing the set as full (non-provisional) applications themselves, claiming the earlier filing date only where a provisional was actually filed and within 12 months.",
           "PORTFOLIO_LIST",
           "Ark-Tos \u2014 one filed U.S. provisional patent for an advanced plasma energy device; sole inventor Chris Grauel.",
           "Software we own \u2014 the platforms shown on the Guardian Posse hub at guardianposse.com. By name, the Guardian Posse network includes: Kojie Tools (free engineering calculators), Guardian QS (MARSSIM final-status-survey platform), Kojie Talent Scout (AI recruiting and sourcing), AutoSpec (automation-engineering calculators), GP Nuclear Cybersecurity (gpcybersecurity.com), Verified Legal AI (citation-verified legal reasoning), GPWriter (AI writing assistant), Discover New Leads (CRM and lead generation), Velocity Capital Growth (stock and crypto trading), Prism PM (project management), and sovereign144 (the verification math engine behind the verified-AI products) \u2014 plus the shared VeriGate edge-verification, API, enclave, and audit parts that power them.",
@@ -173,7 +173,7 @@ const SECTIONS = [
         n: 12,
         q: "Current owner of record of each IP item; any joint ownership, licenses, liens, assignments, or encumbrances.",
         blocks: [
-          "The owner of record for the 15-invention portfolio is Guardian Posse, LLC (inventor: James Michael Collins). Chris Grauel is the sole inventor of the Ark-Tos plasma provisional.",
+          "The owner of record for the 18-invention portfolio is Guardian Posse, LLC (inventor: James Michael Collins). Chris Grauel is the sole inventor of the Ark-Tos plasma provisional.",
           "That plasma provisional is held within the Ark-Tos camp and would come into the new company as part of Ark-Tos's contribution.",
           "The IP is owned free and clear \u2014 no co-owners, no loans or liens against it, and no prior assignments to anyone else. Guardian Posse and Ark-Tos each hold full software rights and ownership of their IP and are free to reassign, license, sell, or transfer it as needed. A standard title review will confirm this clean status for the data room.",
         ],
@@ -297,7 +297,7 @@ const SECTIONS = [
         n: 26,
         q: "Each group's view on the value of the business (assets, rights, and IP — in particular the patents) it would bring.",
         blocks: [
-          "What gives our contribution value: the 15-invention patent portfolio and the Ark-Tos plasma provisional; the working checking / compliance platform; the cybersecurity services run with Ark-Tos and Guardian Posse Cybersecurity (gpcybersecurity.com); Veteran-Owned Small Business (NAICS 541512) government-contracting positioning; and the AI / ontology, compaction, and drone capabilities above.",
+          "What gives our contribution value: the 18-invention patent portfolio and the Ark-Tos plasma provisional; the working checking / compliance platform; the cybersecurity services run with Ark-Tos and Guardian Posse Cybersecurity (gpcybersecurity.com); Veteran-Owned Small Business (NAICS 541512) government-contracting positioning; and the AI / ontology, compaction, and drone capabilities above.",
           "Also adding value (stated by the principals): SDVOSB status and cleared veterans (TS/SCI and Secret).",
           "Our software assets span a portfolio of platforms and web properties \u2014 from production products in active use through to earlier-stage properties and registered domains. The list below is representative and not exhaustive; the current build status, ownership, and supporting records for each are available in the data room.",
           "SOFTWARE_ASSETS_LIST",
@@ -339,6 +339,9 @@ const PORTFOLIO = [
   ["#13", "Multi-Agent Answer-Verification Consensus Gate", "in preparation (non-provisional)"],
   ["#14", "Safety-Floor Action Gate for active security testing of OT/ICS networks (Guardian Posse Cybersecurity)", "in preparation"],
   ["#15", "Record-Replay-Evaluate assurance harness for nondeterministic AI agents (Guardian Posse Cybersecurity)", "in preparation"],
+  ["#16", "Self-calibrating trade-entry veto with a counterfactual shadow book (Velocity Capital Growth)", "in preparation"],
+  ["#17", "Closed-loop self-audit of trade-guard quality, feeding self-calibration (Velocity Capital Growth)", "in preparation"],
+  ["#18", "Capability-aware quorum + hysteresis against phantom position closes (Velocity Capital Growth)", "in preparation"],
 ];
 
 const SOFTWARE_ASSETS = [

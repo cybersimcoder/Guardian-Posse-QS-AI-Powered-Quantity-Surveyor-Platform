@@ -1,0 +1,542 @@
+Code Witness Academy — Technical Patent Disclosure
+Four Novel Inventions in Computational Biblical Text Analysis
+
+Inventor: Kojie — kojie@kojie.works
+Platform: Code Witness Academy (Code Witness Research Platform)
+Date of Disclosure: June 2026
+Status: Patent Pending (provisional filing recommended)
+
+    Legal Notice: This document constitutes a technical disclosure for the purpose of establishing prior art and supporting provisional patent applications with the United States Patent and Trademark Office (USPTO). The author recommends engaging a registered patent attorney to conduct a prior art search and draft formal claims before public disclosure.
+
+Table of Contents
+
+    Patent Disclosure 1 — 3D ELS Cylinder Visualization Instrument
+    Patent Disclosure 2 — Skip Distance Resonance Spectrum
+    Patent Disclosure 3 — Multi-Term ELS Convergence Zone Analyzer
+    Patent Disclosure 4 — Multi-AI Cascading Transliteration Pipeline for Biblical Hebrew
+    Background: Equidistant Letter Sequences (ELS)
+    Cross-Claim Relationships
+
+[]
+Background: Equidistant Letter Sequences (ELS)
+
+An Equidistant Letter Sequence (ELS) is a sequence of letters selected from a text at a fixed interval — a "skip distance." Formally, given a text string T of length N and a skip distance d, an ELS of length k starting at position p is the sequence T[p], T[p+d], T[p+2d], ..., T[p+(k-1)d].
+
+ELS research in biblical texts was pioneered by Dr. Eliyahu Rips (Hebrew University), Dr. Doron Witztum, and Yoav Rosenberg, whose 1994 paper in Statistical Science ("Equidistant Letter Sequences in the Book of Genesis") reported p-values below 1 in 62,500 for specific name-date clusters. Subsequent work by Professor Robert Haralick (CUNY) at the International Torah Codes Society (ITCS) annual proceedings (Jerusalem, 2001–2003) further formalized the statistical methodology.
+
+All four inventions described in this disclosure operate on Hebrew biblical texts — collections of Unicode Hebrew consonants normalised to remove final-form variants and diacritic marks (nikud). The canonical corpus used in this platform spans 1,206,047 Hebrew consonants across 9 biblical codices.
+
+Prior Art Baseline:
+
+    Rips, Witztum & Rosenberg (1994) — ELS algorithm and WRR statistical model
+    Torah Soft Bible Search Pro (2003) — SeeMatrix 2D grid viewer, basic skip-distance search
+    No prior art exists for any of the four inventions described below in either academic literature or commercial software.
+
+[]
+Patent Disclosure 1
+Three-Dimensional Cylindrical Display System for Equidistant Letter Sequence Visualization
+Field of the Invention
+
+A method and system for displaying equidistant letter sequences (ELS) from Hebrew biblical texts on the surface of an interactive three-dimensional cylinder, wherein the cylinder's circumference equals the ELS skip distance, causing encoded letters to form a visually aligned vertical column on the cylinder surface.
+Background and Problem Statement
+
+Prior art ELS display systems (notably Torah Soft Bible Search Pro, 2003) present Hebrew text in a two-dimensional rectangular grid. The researcher manually selects a grid width and inspects columns for visual letter alignment. This approach has three critical limitations:
+
+    No depth perception — the 2D grid cannot convey the cylindrical wrapping property that is mathematically inherent to ELS structure.
+    No interactive exploration — the researcher cannot rotate, zoom, or change perspective without reprinting.
+    No multi-result overlay — a single grid can display only one ELS pattern at a time.
+
+The present invention solves all three limitations by mapping the Hebrew text onto a true three-dimensional cylinder and rendering it as an interactive Plotly 3D scene.
+Detailed Description of the Invention
+1.1 Core Mathematical Mapping
+
+The invention maps each character at linear position idx in a Hebrew text string to a three-dimensional Cartesian coordinate as follows:
+
+Given:
+  W  = cylinder_width   (user-selectable integer, default = best ELS skip distance)
+  r  = W / (2π)         (cylinder radius derived from circumference = W)
+  row = idx // W        (integer row number)
+  col = idx  % W        (column position within row)
+  θ   = (col / W) × 2π (angular position in radians)
+Coordinate:
+  x = r × cos(θ)
+  y = r × sin(θ)
+  z = row             (vertical axis = reading progression)
+
+Key mathematical property: When the cylinder width W equals the ELS skip distance d, consecutive ELS letters are separated by exactly W characters, placing each successive ELS letter in the same angular position (θ) in the next row. The result is that all ELS letters appear at identical (x, y) coordinates, forming a perfect vertical column on the cylinder surface. This is the visual "proof" of the encoding.
+1.2 Rendering Architecture
+
+The invention produces two overlaid Plotly 3D traces:
+
+Layer 1 — Semi-transparent cylinder shell:
+
+theta  = np.linspace(0, 2π, 200)     # 200-point HD surface resolution
+z_surf = np.linspace(0, max_rows, 60)
+XS = r × cos(θ), YS = r × sin(θ)
+opacity = 0.08  # near-transparent — shows shell without obscuring text
+colorscale = [[0, '#1B2A4A'], [1, '#2D5F8A']]
+
+Layer 2 — Text scatter layer:
+Each Hebrew character is plotted as a go.Scatter3d marker at its computed (x, y, z) coordinate:
+
+    Non-ELS characters: grey (#888888), marker size 8
+    ELS hit characters: brand gold (#C4933F), marker size 20, with hover tooltip showing position, row, column, and skip distance
+
+Layer 3 — Perspective camera:
+
+camera = dict(eye=dict(x=1.55, y=1.35, z=0.9))
+
+This perspective angle reveals the cylinder depth while keeping the vertical column alignment visible from the default view.
+1.3 Width-Skip Alignment Signal
+
+The system displays a real-time confirmation message:
+
+    When cylinder_width == best_skip_distance: "✅ Width matches skip — ELS letters form vertical column!"
+    When cylinder_width ≠ best_skip_distance: "Set width = skip to align pattern letters into a column"
+
+The best_skip_distance is automatically set to the skip distance of the highest-ranked ELS result.
+1.4 Export Capabilities
+
+The invention provides three export formats:
+
+    Interactive HTML — full 3D scene with rotation, zoom, and pan; deployable in any browser
+    4K PNG — static high-resolution image for academic publication
+    JSON — raw Plotly figure data for programmatic post-processing
+
+1.5 Multi-Result Overlay
+
+Up to five ELS results can be simultaneously displayed, each in a distinct colour from the set {#C4933F, #2D5F8A, #2D8659, #C53030, #7B2D8B}, enabling researchers to visually compare convergence of multiple encoded terms on the same cylinder.
+Claims
+
+Claim 1 (Method): A computer-implemented method for visualising equidistant letter sequences in Hebrew text, comprising:
+
+    (a) receiving a Hebrew text string and at least one ELS result record comprising a start position, a skip distance, and a Hebrew term;
+    (b) computing a cylinder radius as r = W/(2π), where W is a user-selected or automatically-assigned cylinder width;
+    (c) computing, for each character at linear index idx, the three-dimensional coordinates x = r·cos((idx mod W / W)·2π), y = r·sin((idx mod W / W)·2π), z = floor(idx / W);
+    (d) rendering the characters as a three-dimensional scatter plot on the computed coordinates;
+    (e) highlighting characters belonging to the ELS pattern in a first colour distinct from non-ELS characters; and
+    (f) displaying the rendered visualisation in an interactive three-dimensional viewport permitting rotation about all axes.
+
+Claim 2 (Apparatus): The system of Claim 1, wherein the cylinder width W is automatically set equal to the skip distance d of the highest-ranked ELS result, causing ELS characters to appear in a vertical column on the cylinder surface.
+
+Claim 3 (Signal): The system of Claim 2, further comprising a real-time alignment indicator that confirms when the cylinder width equals the skip distance and instructs the user to adjust the width when it does not.
+
+Claim 4 (Export): The system of Claim 1, further comprising export functionality producing at least one of: an interactive HTML file containing the full three-dimensional scene, a rasterised high-resolution image, and a structured data file.
+
+Claim 5 (Multi-result): The system of Claim 1, wherein a plurality of ELS results are simultaneously rendered, each result's characters distinguished by a unique colour, enabling visual identification of letter position convergence across multiple encoded terms.
+Drawings / Figures
+
+Figure 1: Mathematical mapping — showing a 6-character Hebrew term with skip=50 mapped to identical (x,y) coordinates at rows 0, 1, 2, 3, 4, 5 of a cylinder with W=50.
+
+Figure 2: Rendered 3D cylinder — semi-transparent navy shell with text scatter layer. Gold vertical column visible at θ=45° from the default camera perspective.
+
+Figure 3: Alignment state diagram — showing width < skip (dispersed letters), width = skip (vertical column), width > skip (letters wrap backward).
+
+[]
+Patent Disclosure 2
+Full-Spectrum Skip Distance Resonance Analysis System for Hebrew Biblical Texts
+Field of the Invention
+
+A method and system for computing and visualising the complete ELS frequency signature of a Hebrew search term across all integer skip distances within a defined range, identifying resonance peaks and their relationship to mathematically significant constants, using vectorised array operations for computational efficiency.
+Background and Problem Statement
+
+Prior art ELS research tools evaluate a Hebrew term at a small, user-specified set of skip distances (e.g., Torah Soft allows manual entry of specific skip values). No prior system has performed an exhaustive scan of all integer skip distances and displayed the result as a continuous frequency spectrum. This means:
+
+    Researchers miss resonance peaks at skip distances they did not manually try.
+    No tool has ever characterised the complete "ELS signature" of a term — the distribution of match counts across the entire skip-distance space.
+    The relationship between resonance peaks and mathematically significant constants (Sovereign Constants) has never been systematically identified by software.
+
+Detailed Description of the Invention
+2.1 Hebrew Text Vectorisation
+
+The invention converts Hebrew Unicode text to a NumPy uint16 array using UTF-16-LE encoding, enabling O(1) character comparison via integer equality rather than string comparison:
+
+def _text_to_array(text: str) -> np.ndarray:
+    return np.frombuffer(text.encode('utf-16-le'), dtype=np.uint16)
+
+This encoding maps each Hebrew consonant to a unique 16-bit integer, enabling NumPy's vectorised operations to replace Python-level character-by-character iteration.
+2.2 Vectorised ELS Count at a Single Skip Distance
+
+For a text array of length N and a term array of length k, the match count at skip distance d is computed without any Python loop over positions:
+
+max_start = N - d × (k - 1)
+starts    = np.arange(max_start)         # shape: (max_start,)
+offsets   = np.arange(k) × d            # shape: (k,)
+indices   = starts[:, None] + offsets[None, :]  # shape: (max_start, k)
+candidates = text_arr[indices]           # shape: (max_start, k)
+hits       = np.all(candidates == term_arr[None, :], axis=1)
+count      = int(np.sum(hits))
+
+The two-dimensional broadcasting (starts[:, None] + offsets[None, :]) creates the full index matrix in a single NumPy operation, avoiding the O(N) Python loop that would otherwise be required. Both forward and reverse directions are checked.
+2.3 Full-Spectrum Scan
+
+The complete resonance spectrum is computed by iterating this operation across all skip distances in [min_skip, max_skip]:
+
+spectrum: Dict[int, int] = {}
+for skip in range(min_skip, max_skip + 1):
+    fwd = _count_els_at_skip(text_arr, term_arr, skip, direction=+1)
+    bwd = _count_els_at_skip(text_arr, rev_arr,  skip, direction=+1)
+    total = fwd + bwd
+    if total > 0:
+        spectrum[skip] = total
+
+For a Torah corpus of 304,805 characters with a typical 3-letter search term and max_skip=500, this executes approximately 499 vectorised matrix operations, completing in under 30 seconds on commodity hardware.
+2.4 Sovereign Constants
+
+The invention marks the following mathematically significant skip distances on the spectrum chart:
+Constant	Value	Classification	Significance
+Nexus-Bridge	114	Sovereign Constant	114 = 2 × 57 = 6 × 19
+Reentrance	144	Sovereign Constant	144 = 12² (Gross; Revelation 7:4)
+Cubic Anchor	216	Sovereign Constant	216 = 6³ (cube of 6)
+57	57	Sovereign Multiple	114 ÷ 2
+72	72	Sovereign Multiple	216 ÷ 3
+48	48	Sovereign Multiple	144 ÷ 3
+288	288	Sovereign Multiple	144 × 2
+432	432	Sovereign Multiple	216 × 2
+
+These constants are visually annotated as vertical marker lines on the spectrum chart, enabling the researcher to immediately identify whether resonance peaks align with mathematically significant skip distances.
+2.5 Peak Detection Algorithm
+
+Local maxima in the spectrum are identified using the following comparison:
+
+for i in range(1, len(counts) - 1):
+    if counts[i] >= min_count and counts[i] > counts[i-1] and counts[i] > counts[i+1]:
+        peaks.append((skips[i], counts[i]))
+
+Peaks are returned sorted by descending count, enabling the researcher to identify the most statistically enriched skip distances.
+2.6 Visualisation
+
+The full spectrum is rendered as an interactive Plotly line chart with:
+
+    X-axis: skip distance (2 to max_skip)
+    Y-axis: ELS match count (forward + reverse)
+    Vertical gold annotation lines at each Sovereign Constant
+    Red triangle markers at detected peaks
+    Hover tooltips showing exact skip and count at each data point
+
+Claims
+
+Claim 1 (Method): A computer-implemented method for characterising the complete equidistant letter sequence frequency profile of a Hebrew search term, comprising:
+
+    (a) encoding both the Hebrew corpus text and the Hebrew search term as integer arrays using UTF-16-LE encoding;
+    (b) for each integer skip distance d in a defined range [d_min, d_max], computing the number of forward and reverse ELS matches of the search term in the corpus text at skip distance d using vectorised array broadcasting operations;
+    (c) constructing a spectrum data structure mapping each skip distance to its total match count; and
+    (d) displaying the spectrum as a frequency chart with skip distance on the abscissa and match count on the ordinate.
+
+Claim 2 (Constants): The system of Claim 1, further comprising annotating the spectrum chart with vertical markers at predefined mathematically significant skip distances, including at minimum the values 114, 144, and 216.
+
+Claim 3 (Peaks): The system of Claim 1, further comprising detecting and marking local maxima in the spectrum using a neighbourhood comparison, and ranking detected peaks by match count.
+
+Claim 4 (Vectorisation): The method of Claim 1, wherein computing ELS matches at a single skip distance comprises constructing a two-dimensional index matrix via NumPy-style outer-sum broadcasting between a position vector and an offset vector, and performing element-wise equality comparison against the term array without iterating over text positions in an interpreted language loop.
+
+Claim 5 (Bidirectional): The method of Claim 1, wherein both forward and reverse orientations of the search term are evaluated at each skip distance, and their counts are summed to produce the final spectrum value.
+
+[]
+Patent Disclosure 3
+Automated Multi-Term Equidistant Letter Sequence Convergence Zone Detector
+Field of the Invention
+
+A method and system for automatically identifying text regions in Hebrew biblical corpora where two or more distinct ELS search terms simultaneously appear within a configurable letter-proximity window, scoring those regions by term diversity and match density, and presenting ranked convergence zones to the researcher.
+Background and Problem Statement
+
+In professional Bible code research, the strongest evidence of intentional encoding is considered to occur when multiple semantically related Hebrew terms each appear as ELS patterns in close proximity — a "convergence." Prior art tools (Torah Soft, academic matrix software) required researchers to:
+
+    Manually run separate searches for each term.
+    Visually compare result tables to identify overlapping positions.
+    Manually compute whether two positions are within a meaningful proximity window.
+
+No prior software system has automated this process. The present invention performs all three steps algorithmically and returns a ranked list of convergence zones without any manual comparison by the researcher.
+Detailed Description of the Invention
+3.1 Per-Term ELS Position Enumeration
+
+For each search term t₁, t₂, ..., tₙ, the invention enumerates all ELS hit positions using the vectorised method described in Patent Disclosure 2 (§2.2), producing a position record for each hit:
+
+hit = {
+    'position':     int(pos),           # start position of ELS in text
+    'end_position': int(pos + skip × (k-1)),  # end position
+    'skip':         skip,
+    'direction':    'forward' | 'reverse',
+}
+
+Both forward and reverse directions are included in the position enumeration.
+3.2 Sliding Window Convergence Detection
+
+The invention sorts all hits from all terms by position and then applies an anchor-based sliding window algorithm:
+
+all_hits.sort(key=lambda x: x['pos'])
+for anchor in all_hits:
+    window_start = anchor['pos']
+    window_end   = anchor['pos'] + window_size   # default W = 1000 letters
+    window_hits   = [h for h in all_hits
+                     if window_start <= h['pos'] <= window_end]
+    terms_present = set(h['term'] for h in window_hits)
+    if len(terms_present) >= min_terms:    # default min_terms = 2
+        density = len(window_hits) / window_size
+        zone = {
+            'center':        (window_start + window_end) // 2,
+            'window_start':  window_start,
+            'window_end':    window_end,
+            'terms_present': sorted(terms_present),
+            'term_count':    len(terms_present),
+            'hit_count':     len(window_hits),
+            'density':       round(density × 1000, 4),
+        }
+
+Every hit position serves as an anchor point, ensuring no convergence zone is missed regardless of which term's hit begins the region.
+3.3 Deduplication Algorithm
+
+Because consecutive anchors may produce overlapping windows, the invention applies a centre-distance deduplication filter:
+
+zones.sort(key=lambda z: (-z['term_count'], -z['hit_count']))
+covered_centers = set()
+for zone in zones:
+    too_close = any(
+        abs(zone['center'] - c) < window_size // 4
+        for c in covered_centers
+    )
+    if not too_close:
+        deduped.append(zone)
+        covered_centers.add(zone['center'])
+    if len(deduped) >= 30:
+        break
+
+This ensures that:
+
+    No two returned zones have centres within window_size/4 letters of each other.
+    Zones are ranked first by number of distinct terms present, then by raw hit count.
+    At most 30 zones are returned, covering the most significant convergence regions in the text.
+
+3.4 Density Scoring
+
+Each convergence zone is assigned a density score:
+
+density = (number of ELS hits in window) / window_size × 1000
+
+This normalised density allows comparison across different window sizes and text regions, and is displayed to the researcher as a relative enrichment indicator.
+3.5 Visualisation
+
+Detected convergence zones are displayed as an interactive Plotly timeline chart showing:
+
+    Horizontal bars representing each zone's position range in the text
+    Colour coding by number of terms present (gold = maximum)
+    Hover tooltips listing which terms converge, their hit counts, and the density score
+    Mapping of text positions to biblical book and chapter references
+
+Claims
+
+Claim 1 (Method): A computer-implemented method for detecting multi-term equidistant letter sequence convergence zones in a Hebrew text corpus, comprising:
+
+    (a) for each of a plurality of Hebrew search terms, computing a set of ELS hit position records specifying the start position and skip distance of each match in the corpus;
+    (b) merging all hit position records across all terms into a single sorted list;
+    (c) for each hit position record serving as an anchor, identifying all other hit records whose start positions fall within a window [anchor_position, anchor_position + window_size];
+    (d) computing the set of distinct terms represented within the window;
+    (e) recording the window as a convergence zone when the number of distinct terms equals or exceeds a minimum threshold; and
+    (f) returning a ranked list of non-overlapping convergence zones ordered by term diversity and hit density.
+
+Claim 2 (Deduplication): The method of Claim 1, wherein overlapping convergence zones are deduplicated by retaining only zones whose centres are separated by at least window_size/4 positions.
+
+Claim 3 (Density): The method of Claim 1, further comprising computing a density score for each convergence zone as the ratio of total ELS hits to window size, scaled to a common base.
+
+Claim 4 (Bidirectional): The method of Claim 1, wherein ELS hit positions include matches in both forward and reverse reading directions.
+
+Claim 5 (Visualisation): The system of Claim 1, further comprising mapping convergence zone start and end positions to biblical book and verse references, and displaying the zones as an interactive chart with hover-accessible term detail.
+
+[]
+Patent Disclosure 4
+Multi-Provider Cascading AI Transliteration Pipeline for Biblical Hebrew ELS Research
+Field of the Invention
+
+A method and system for converting arbitrary English-language words and phrases into phonologically authentic Biblical Hebrew consonant strings suitable for equidistant letter sequence search, using a cascading pipeline of multiple AI language model providers with automatic failover, Hebrew validity checking, and a rule-based fallback layer.
+Background and Problem Statement
+
+ELS searches require Hebrew input. A researcher who wishes to search for an English concept (e.g., "Jesus," "covenant," "plague of Egypt") must first obtain the correct Biblical Hebrew consonant spelling. Prior approaches had two failure modes:
+
+    Static dictionaries — limited to pre-indexed terms, fail on novel input.
+    Single-AI systems — vulnerable to API outages, model limitations for ancient languages, and hallucinated non-Hebrew output.
+
+No prior system has implemented a multi-provider AI cascade specifically engineered for Biblical Hebrew transliteration, with Hebrew output validation at each stage and a rule-based fallback guaranteed to produce valid Hebrew consonants.
+Detailed Description of the Invention
+4.1 Pipeline Architecture
+
+The invention implements a four-layer transliteration pipeline with two pre-pipeline stages:
+
+Input: English word or phrase
+         │
+         ▼
+┌─────────────────────────────┐
+│ Layer 0: Exact Dictionary   │  O(1) lookup in pre-compiled Biblical name map
+│ (cpwe_lexicon, 300+ entries)│  Returns immediately on hit
+└─────────────────────────────┘
+         │ miss
+         ▼
+┌─────────────────────────────┐
+│ Layer 1A: Gemini 2.5 Flash  │  Temperature 0.1, max_tokens 50
+│ (Google AI Studio)          │  → Hebrew validity check → return if valid
+└─────────────────────────────┘
+         │ fail/invalid
+         ▼
+┌─────────────────────────────┐
+│ Layer 1B: OpenAI GPT-4o     │  Temperature 0.1, frequency_penalty 0.2
+│                             │  → Hebrew validity check → return if valid
+└─────────────────────────────┘
+         │ fail/invalid
+         ▼
+┌─────────────────────────────┐
+│ Layer 1C: Perplexity        │  Research-augmented retrieval
+│                             │  → Hebrew validity check → return if valid
+└─────────────────────────────┘
+         │ fail/invalid
+         ▼
+┌─────────────────────────────┐
+│ Layer 1D: Anthropic         │  claude-sonnet-4-5, temperature 0.1
+│ Claude Sonnet               │  → Hebrew validity check → return if valid
+└─────────────────────────────┘
+         │ all AI layers fail
+         ▼
+┌─────────────────────────────┐
+│ Layer 2: Rule-Based Engine  │  Deterministic phoneme → consonant mapping
+│ (_basic_transliterate)      │  Guaranteed to produce valid Hebrew output
+└─────────────────────────────┘
+         │
+         ▼
+Output: Biblical Hebrew consonant string (Unicode block U+05D0–U+05EA)
+
+4.2 Biblical Hebrew System Prompt
+
+Each AI provider receives an identical system prompt establishing the expert persona required for accurate ancient-language transliteration:
+
+    "You are an expert Hebrew biblical scholar and transliteration specialist with deep knowledge of: Biblical Hebrew phonology and orthography; Traditional Jewish transliteration practices; Ancient Hebrew manuscripts and textual variants; Etymological connections in Semitic languages. Convert English words to Hebrew consonants using scholarly precision."
+
+And a structured user prompt enforcing five constraints:
+
+    Use only Hebrew consonants (no vowels/nikud)
+    Follow standard biblical Hebrew transliteration
+    Return ONLY the Hebrew letters, no explanation
+    For common biblical names/words, use traditional spelling
+    Consider etymology and biblical context
+
+This prompt design achieves two critical properties:
+
+    Consonant-only output — ELS searches operate on the consonantal text (ketiv), matching ancient manuscript practice
+    Etymological accuracy — the system produces יהשוע for "Jesus" (from Yeshua) rather than a phonetic approximation
+
+4.3 Hebrew Validity Checking
+
+At each AI layer, the output is validated before being accepted:
+
+def _is_valid_hebrew(self, result: str) -> bool:
+    # Accepts only strings containing Unicode Hebrew consonants (U+05D0–U+05EA)
+    # Rejects empty strings, Latin characters, punctuation, and explanatory text
+
+This validation gate prevents AI hallucinations (e.g., a response in English or transliterated Latin script) from propagating into the ELS search.
+4.4 Temperature Engineering
+
+All AI providers are called at temperature=0.1 — near-deterministic. This is a deliberate design decision specific to this application: higher temperatures introduce phonological variation that produces different Hebrew consonant strings on successive calls for the same input, breaking search reproducibility. The low temperature ensures that the same English input always produces the same Hebrew output.
+4.5 Exact Dictionary Layer
+
+A pre-compiled dictionary of 300+ Biblical names, theological concepts, and common research terms is checked before any AI call:
+
+exact_mappings = {
+    'jesus':    'יהשוע',
+    'moses':    'משה',
+    'david':    'דוד',
+    'peace':    'שלום',
+    'torah':    'תורה',
+    'messiah':  'משיח',
+    # ... 300+ entries
+}
+
+This layer is O(1) and provides the most academically authoritative results for well-known terms.
+4.6 Rule-Based Fallback
+
+The final layer maps English phonemes to Hebrew consonants deterministically, guaranteeing that even if all AI providers are unavailable, the system produces a valid Hebrew string for ELS search:
+
+English phoneme → Hebrew consonant mapping (selection):
+  'a', 'e', 'i', 'o', 'u'  → א (aleph, consonantal vowel carrier)
+  'b', 'v'                  → ב (bet/vet)
+  'g', 'j'                  → ג (gimel)
+  'd'                       → ד (dalet)
+  'h'                       → ה (he)
+  'w', 'v' (medial)         → ו (vav)
+  'z'                       → ז (zayin)
+  'ch', 'kh'                → ח (chet)
+  't'                       → ת (tav) or ט (tet) by position
+  'y'                       → י (yod)
+  'k', 'c' (hard)           → כ (kaf)
+  'l'                       → ל (lamed)
+  'm'                       → מ (mem)
+  'n'                       → נ (nun)
+  's'                       → ס (samekh) or ש (shin) by context
+  'p', 'f'                  → פ (pe/fe)
+  'ts', 'tz'                → צ (tsade)
+  'q'                       → ק (qof)
+  'r'                       → ר (resh)
+  'sh'                      → ש (shin)
+  'th'                      → ת (tav)
+
+4.7 Enterprise Analysis Mode
+
+A secondary mode (get_enterprise_transliteration_analysis) queries multiple providers simultaneously and returns a structured analysis including:
+
+    The primary Hebrew result
+    Confidence scores per provider
+    List of AI providers successfully queried
+    Phonetic breakdown of the transliteration
+
+Claims
+
+Claim 1 (Method): A computer-implemented method for converting an English-language word or phrase into a Biblical Hebrew consonant string for use as a search term in equidistant letter sequence analysis, comprising:
+
+    (a) performing an exact-match lookup of the input against a pre-compiled dictionary of Biblical Hebrew term mappings;
+    (b) if no exact match is found, submitting the input to a first AI language model provider with a system prompt specifying Biblical Hebrew phonology and orthography expertise, requesting consonant-only Hebrew output;
+    (c) validating the output of the first provider to confirm it contains only Unicode Hebrew consonants;
+    (d) if the first provider's output fails validation, submitting the input to at least one additional AI language model provider in sequence;
+    (e) if all AI providers fail or return invalid output, applying a deterministic phoneme-to-Hebrew-consonant mapping to produce a valid Hebrew string; and
+    (f) returning the first valid Hebrew consonant string produced by any layer.
+
+Claim 2 (Temperature): The method of Claim 1, wherein each AI language model provider is queried at a sampling temperature of 0.1 or below, ensuring reproducible output for identical inputs.
+
+Claim 3 (Prompt): The method of Claim 1, wherein the system prompt provided to each AI language model provider specifies: Biblical Hebrew phonology; traditional Jewish transliteration practice; consonant-only output without vowel diacritics; and etymological accuracy for known Biblical names.
+
+Claim 4 (Validation): The method of Claim 1, wherein validating AI output comprises confirming that the returned string consists exclusively of Unicode characters in the range U+05D0 through U+05EA.
+
+Claim 5 (Multi-provider): The method of Claim 1, wherein the plurality of AI language model providers includes at least two of: a Google generative AI model, an OpenAI GPT-series model, an Anthropic Claude-series model, and a Perplexity AI retrieval-augmented model.
+
+Claim 6 (Analysis): The system of Claim 1, further comprising querying multiple AI providers and returning a structured analysis record comprising: the recommended Hebrew transliteration; a confidence score per provider; and the set of providers successfully queried.
+
+[]
+Cross-Claim Relationships
+
+These four inventions are designed to operate as an integrated research pipeline:
+
+English Input Phrase
+        │
+        ▼
+[Patent 4 — Multi-AI Transliteration Pipeline]
+        │ produces Biblical Hebrew consonant string
+        ▼
+[Patent 2 — Resonance Spectrum]         [Patent 3 — Convergence Analyzer]
+   Identifies optimal skip distances    Identifies convergence zones
+        │                                       │
+        └──────────────────┬────────────────────┘
+                           ▼
+               [Patent 1 — 3D ELS Cylinder]
+               Renders visual proof at optimal skip distance
+
+A combined patent claim could cover the integrated pipeline as a unified system for Bible code research, in addition to the individual method claims above.
+Recommended Next Steps
+
+    File four provisional patent applications with the USPTO (Form PTO/SB/16) — $320 per application for micro-entity filers; establishes "patent pending" status for 12 months.
+
+    Conduct prior art search — engage a patent attorney to search USPTO database, Google Patents, and IEEE Xplore specifically for: (a) 3D cylindrical text display systems; (b) Hebrew text spectral analysis; (c) multi-term proximity detection in encoded texts; (d) multi-AI cascading transliteration.
+
+    Document the conception date — this technical disclosure, the git commit history of the Code Witness Academy repository, and any earlier written notes establish the invention date for USPTO purposes.
+
+    Consider trade secret protection for the Sovereign 144 Mathematics framework (constants 114, 144, 216 and their multiples) pending further independent mathematical validation.
+
+    International filing (PCT) — if market interest exists in Israel, EU, or other jurisdictions, a PCT application within 12 months of the provisional preserves international rights.
+
+This document was prepared by the inventor and platform architect of Code Witness Academy. All technical claims are grounded in the working implementation described herein. Code Witness Academy, Code Witness Research Platform, Gabriel AI Guide, SeeMatrix, Skip Distance Resonance Spectrum, and Sovereign 144 are claimed trademarks of the inventor.
+
+Contact: kojie@kojie.works — Russellville, AR 72801
+Date: June 2026

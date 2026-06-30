@@ -350,16 +350,16 @@ We display only what the record supports. The stage ladder is
   filed, **awaiting the USPTO filing receipt.**
 - **pending** ⇒ label **"Patent Pending"** — shown **only after** a filing receipt is
   in hand and the application number is recorded.
-- We are currently at **submitted** for #01–#10 and **preparing** for #11–#13.
+- We are currently at **submitted** for #01–#10 and **preparing** for #11–#18.
   We do **not** display "Patent Pending" yet, and we do **not** claim any grant.
 
 Plan of record: prosecute the portfolio as **non-provisional utility applications**
 (35 U.S.C. §111(a), *pro se* via USPTO Patent Center). For **#01–#10**, the
 non-provisional may claim §119(e) benefit of its provisional **only if** filed within
-12 months of that provisional (by ~2027-06-22). **#11 and #12 have no provisional** and
-stand on their own filing dates; **#13** is already tracked as a non-provisional in
-preparation. This is the *intended path* — it may or may not require revision as filing
-proceeds.
+12 months of that provisional (by ~2027-06-22). **#11–#18 have no provisional** and
+stand on their own filing dates; **#13** is tracked as a non-provisional in preparation,
+the rest (#11–#12, #14–#18) as provisionals in preparation. This is the *intended path* —
+it may or may not require revision as filing proceeds.
 
 ### 8.2 The inventions
 
@@ -378,6 +378,11 @@ proceeds.
 | 11 | Verifiable Compliance Bundle (Merkle + selective disclosure) | preparing | provisional | — |
 | 12 | ARCOS-aligned Assurance Case (GSN/SACM, bound to #11 root) | preparing | provisional | — |
 | 13 | Multi-Agent Answer-Verification Consensus Gate | preparing | non-provisional | — |
+| 14 | Safety-Floor Action Gate for active OT/ICS security testing (Guardian Posse Cybersecurity) | preparing | provisional | — |
+| 15 | Record-Replay-Evaluate assurance harness for nondeterministic AI agents (Guardian Posse Cybersecurity) | preparing | provisional | — |
+| 16 | Self-calibrating trade-entry veto + counterfactual shadow book (Velocity Capital Growth) | preparing | provisional | — |
+| 17 | Closed-loop self-audit of trade-guard quality (Velocity Capital Growth) | preparing | provisional | — |
+| 18 | Capability-aware quorum + hysteresis vs. phantom position closes (Velocity Capital Growth) | preparing | provisional | — |
 
 ### 8.3 Detail per invention
 
@@ -471,6 +476,43 @@ requires categorical citation agreement (Fleiss' κ), and (4) requires a survivo
 conditioned supermajority quorum satisfying **both** the numeric band and accepted-
 citation membership.
 
+**#14 — Safety-Floor Action Gate (Guardian Posse Cybersecurity).** *Field:* active
+security testing of operational-technology / industrial-control (OT/ICS) networks.
+*Problem:* an automated test action can damage live plant if it runs against a fragile or
+unclassified asset. *Claimed:* a per-action minimum-safe-level enforced **in-band**, a
+**non-overridable fail-closed sentinel** for unclassified assets, passive zone inference,
+and separation of the decision engine from a **signed, time-bound** override.
+
+**#15 — Record-Replay-Evaluate Harness (Guardian Posse Cybersecurity).** *Field:*
+assurance for nondeterministic AI agents. *Problem:* you cannot trust a determinism claim
+you cannot reproduce. *Claimed:* a **replay-measured** determinism score, a **tri-state**
+replay-evidence gate (distinguishing *n/a* from *fail*), a **claimed-but-unreplayed →
+forced-0** honesty rule, and a self-validating reference executor.
+
+**#16 — Self-Calibrating Trade-Entry Veto (Velocity Capital Growth).** *Field:* governance
+of automated trade entries. *Problem:* a veto that blocks setups that would have won
+silently destroys return, and that error is normally unobservable. *Claimed:* a white-box
+analog veto that, on each suppression, records a **counterfactual shadow** re-priced after
+a horizon to recover the would-be P&L, and a **deterministic, hard-bounded,
+partially-pinned** self-calibration of the veto's own thresholds from the resulting
+precision. *Honest scope:* fail-open; precision is evidence not proof; bounded-calibration
+constants are **trade secret** (excluded from the filing).
+
+**#17 — Closed-Loop Guard-Quality Self-Audit (Velocity Capital Growth).** *Field:*
+observability of trade-decision guards. *Problem:* systems report trade P&L but not the
+quality of their own guards, and such metrics rarely feed back. *Claimed:* a composite
+0..1 health score over three heterogeneous pillars (veto precision; quorum-coverage ×
+(1 − archived ratio); min(chain-integrity, replay-reproduction)) with an
+**insufficient-data exclusion** rule, **feeding the veto-precision pillar back** as #16's
+calibration input — guard quality as both observable and actuator.
+
+**#18 — Capability-Aware Quorum + Hysteresis (Velocity Capital Growth).** *Field:*
+reconciliation of trading positions against broker state. *Problem:* a single absent
+snapshot (transient API gap) can force-close a live position and realize a phantom P&L.
+*Claimed:* a **present-dominant, capability-aware** multi-source quorum (absence requires
+consensus; membership varies with broker capability) coupled to a **dual count-and-time**
+hysteresis gate before the irreversible force-close.
+
 > **Honest §101 note (applies broadly):** several inventions include a formula or
 > metric. A *formula alone* generally does not clear the Alice/Mayo abstract-idea bar —
 > the patent posture rests on the **system / apparatus** that computes, gates, attests,
@@ -491,7 +533,7 @@ This document is a statement of **current capability**, not of fielded performan
   **non-FIPS** and **dormant until keyed**; freshness windows bound **staleness**, not
   replay; **skip ≠ pass.**
 - Patents #01–#10 are **filed provisionals awaiting USPTO receipts** — *not* "Patent
-  Pending" until a receipt is in hand; #11–#13 are **in preparation**. AtomBeam's
+  Pending" until a receipt is in hand; #11–#18 are **in preparation**. AtomBeam's
   separate patent estate is **not** part of this portfolio.
 - Anything tunable or pre-fielded **may or may not require updates / revision as
   operational data arrives.**
