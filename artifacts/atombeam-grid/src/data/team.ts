@@ -1535,7 +1535,153 @@ const chrisGrauel: TeamMember = {
   ],
 };
 
-export const TEAM: TeamMember[] = [arnold, lou, james, travis, greg, chris, chrisGrauel, jeremy];
+const randy: TeamMember = {
+  id: "randy-moore",
+  name: "Randy Moore",
+  initials: "RM",
+  role: "Chief Financial Officer · Bookkeeping",
+  tagline:
+    "Chief Financial Officer and bookkeeping lead — founder & CEO of VirtuoCFO with 25+ years in trucking and logistics finance, bringing fractional-CFO, controller, payroll, and IFTA-compliance depth to the team.",
+  location: "Dardanelle, AR",
+  basis: "self-reported",
+  yearsExperience: 25,
+  summary:
+    "Chief Financial Officer and local bookkeeping lead for the team, and founder & CEO of VirtuoCFO (virtuocfo.com), an outsourced back-office firm he started in 2021 that specializes in trucking and logistics finance. Brings 25+ years of trucking-finance experience spanning the full back office — billing and collections, accounts payable, payroll, monthly close, cash-flow forecasting, and controller / fractional-CFO services — with industry-specific depth in IFTA filings, regulatory compliance, and driver payroll structures. Earned a B.B.A. in Accounting from the University of Central Arkansas and built his trucking-finance foundation in industry, including time at a transportation carrier before founding VirtuoCFO. Ratings below reflect his stated areas of specialization, grounded in VirtuoCFO's published service lines; a detailed record is pending a résumé.",
+  highlights: [
+    { metric: "25+", detail: "years in trucking & logistics finance" },
+    { metric: "CFO", detail: "founder & CEO of VirtuoCFO (est. 2021)" },
+    { metric: "Back Office", detail: "bookkeeping, payroll, controller & fractional-CFO services" },
+    { metric: "B.B.A.", detail: "Accounting — University of Central Arkansas" },
+  ],
+  domains: [
+    {
+      id: "finance-accounting-leadership",
+      name: "Finance & Accounting Leadership",
+      capabilities: [
+        {
+          name: "Fractional CFO & Controller Services",
+          level: 4,
+          evidence:
+            "Founder & CEO of VirtuoCFO — provides controller and CFO-level financial control, monthly close, and strategic financial planning for client businesses.",
+        },
+        {
+          name: "Financial Accounting & Monthly Close",
+          level: 4,
+          evidence:
+            "Stated specialization — closes books monthly and produces timely financial statements as a core VirtuoCFO service.",
+        },
+        {
+          name: "Cash-Flow Forecasting & Planning",
+          level: 3,
+          evidence:
+            "Forecasts cash flow and advises on equipment financing, hiring, and growth decisions for client operations.",
+        },
+        {
+          name: "Cost Accounting",
+          level: 3,
+          evidence:
+            "Stated specialization in cost accounting and corporate finance applied to tight-margin operations.",
+        },
+      ],
+    },
+    {
+      id: "bookkeeping-back-office",
+      name: "Bookkeeping & Back-Office Operations",
+      capabilities: [
+        {
+          name: "Bookkeeping",
+          level: 4,
+          evidence:
+            "Local bookkeeping lead — full-charge bookkeeping is a core VirtuoCFO back-office service.",
+        },
+        {
+          name: "Accounts Payable / Receivable & Billing",
+          level: 4,
+          evidence:
+            "Stated specialization — manages customer billing, collections, and vendor payments as part of complete transaction management.",
+        },
+        {
+          name: "Payroll Administration",
+          level: 3,
+          evidence:
+            "Runs payroll for client businesses, including industry-specific driver payroll structures.",
+        },
+        {
+          name: "Accounting Systems (QuickBooks / Xero / Gusto)",
+          level: 3,
+          evidence:
+            "Sets up and operates client books on standard small-business platforms (QuickBooks, Xero, Gusto).",
+        },
+      ],
+    },
+    {
+      id: "trucking-logistics-finance",
+      name: "Trucking & Logistics Finance",
+      capabilities: [
+        {
+          name: "Trucking & Logistics Finance",
+          level: 4,
+          evidence:
+            "Stated specialization — 25+ years of trucking finance, the founding focus of VirtuoCFO.",
+        },
+        {
+          name: "IFTA & Regulatory Compliance Filings",
+          level: 3,
+          evidence:
+            "Handles IFTA filings and trucking-specific tax and regulatory compliance as a published service line.",
+        },
+        {
+          name: "Year-End Tax Packages",
+          level: 3,
+          evidence:
+            "Prepares year-end packages and coordinates trucking-specific tax compliance for clients.",
+        },
+      ],
+    },
+    {
+      id: "business-operations-process",
+      name: "Business Operations & Process",
+      capabilities: [
+        {
+          name: "Process Optimization & Systems Integration",
+          level: 3,
+          evidence:
+            "Rebuilds back-office processes and integrates financial systems to replace paper-driven workflows.",
+        },
+        {
+          name: "Organizational Leadership",
+          level: 3,
+          evidence:
+            "Founder & CEO leading a multi-person outsourced finance team; stated strength in leadership development.",
+        },
+      ],
+    },
+  ],
+  certifications: [],
+  coreSkills: [
+    "CFO Services",
+    "Bookkeeping",
+    "Payroll",
+    "Financial Accounting",
+    "Cost Accounting",
+    "Cash-Flow Forecasting",
+    "IFTA Compliance",
+    "Trucking & Logistics Finance",
+    "QuickBooks",
+    "Corporate Finance",
+    "Organizational Leadership",
+  ],
+  education: [
+    {
+      degree: "B.B.A.",
+      field: "Accounting",
+      institution: "University of Central Arkansas",
+    },
+  ],
+  recognition: [],
+};
+
+export const TEAM: TeamMember[] = [arnold, lou, james, travis, greg, chris, chrisGrauel, jeremy, randy];
 
 /** A teammate who is joining but whose dossier is not yet filled in. */
 export interface IncomingMember {
