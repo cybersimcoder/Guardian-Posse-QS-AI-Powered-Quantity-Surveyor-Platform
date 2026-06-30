@@ -24,10 +24,16 @@ only of "our lawyers will gather/provide/confirm." For legal/financial/ownership
 items, state the principals' direct position now + point to "the data room" for
 supporting docs. **Why:** the user explicitly rejected bare deferrals (flagged Q14,
 Q15) and wanted every question answered.
+**Valuation posture (UPDATED — supersedes the old "no number" rule):** the principals
+directed INITIAL valuations into Q28 — Guardian Posse "over $20 million", Ark-Tos
+"about $27 million" — framed as the principals' own initial figures with the final
+number "backed by a written valuation set with financial advisors." Q26 points to
+Q28 for the figures. These are principal-asserted, not agent-invented — that is the
+line: state numbers the user/principals give, never fabricate your own. The
+software-assets inventory in Q26 still carries NO dollar figure.
+
 **Honesty hard limits that still bind (never cross even when answering):** do NOT
-invent a dollar valuation (Q26/Q28 = value drivers + "set with financial advisors /
-written valuation", no number), ownership %, company registration state, or USPTO
-application numbers. Phrases like "with our lawyers/advisors" INSIDE a substantive
+invent ownership %, company registration state, or USPTO application numbers. Phrases like "with our lawyers/advisors" INSIDE a substantive
 answer are fine; a deferral as the WHOLE answer is not. Natural verification language
 ("a standard title review will confirm", "to the principals' knowledge") is allowed.
 
@@ -46,9 +52,13 @@ answer are fine; a deferral as the WHOLE answer is not. Natural verification lan
 - Security posture (honest): no-network enclave, default-deny egress, hash-chained
   audit; FIPS-140 NOT in place; CMMC self-assessed L2 (L3 SI family), no C3PAO; SBOM
   is source-level; full OSS license inventory deferred.
+- Clearance wording standard: anyone with active TS is described as "TS/SCI capable"
+  (not "SCI-eligible"). Travis A. Taylor AND Christopher Stephens both carry a
+  `clearance: "Active TS · TS/SCI capable"` field in team.ts and are named as such in
+  the diligence Q on clearance/OCI.
 - Roster (published team.ts dossiers): Collins (CEO & Founder), Travis A. Taylor
-  (CIO & CISO, active TS / SCI-eligible), Christopher Stephens (Co-Owner/CTO, also
-  VA analyst), Greg Hyatt (COO), Jeremy Millen (client-facing partner); Ark-Tos:
+  (CIO & CISO, active TS · TS/SCI capable), Christopher Stephens (Co-Owner/CTO, also
+  VA analyst, active TS · TS/SCI capable), Greg Hyatt (COO), Jeremy Millen (client-facing partner); Ark-Tos:
   Grauel (Founder & CEO) + Weathersby. All "Guardian Posse" affiliations — CPWE AI
   was removed from team.ts.
 - Time in operation: GP since 2025, commercial launch June 2026; Ark-Tos ~7 years;

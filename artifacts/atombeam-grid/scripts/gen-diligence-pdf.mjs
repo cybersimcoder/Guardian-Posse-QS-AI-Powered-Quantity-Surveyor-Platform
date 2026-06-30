@@ -11,10 +11,12 @@
  * GuardianPosse.com and this platform's source of truth: team.ts, patent.ts,
  * patent-filing/STATUS.md, readiness.ts). For legal, financial, and ownership
  * items we give the principals' direct position now and point to supporting
- * documents "in the data room"; exact figures (final ownership shares, the written
- * valuation) are described as being finalized with advisors. Nothing is invented:
- * no dollar valuation, no ownership %, no registration state, and no USPTO
- * application numbers are asserted that the principals do not actually hold.
+ * documents "in the data room". Q28 carries the principals' INITIAL valuations
+ * (figures they provided), with the final number to be backed by a written
+ * valuation set with advisors. Nothing is invented by this script: no ownership %,
+ * no registration state, and no USPTO application numbers are asserted that the
+ * principals do not actually hold; dollar figures appear only where the principals
+ * stated them.
  */
 import { createWriteStream } from "node:fs";
 import { createRequire } from "node:module";
@@ -146,7 +148,7 @@ const SECTIONS = [
         n: 10,
         q: "Security-clearance or organizational-conflict-of-interest (OCI) considerations bearing on participation?",
         blocks: [
-          "The team is cleared to the level the work needs: Travis Taylor holds an active Top Secret clearance and is SCI-eligible, and the group (all military veterans) includes members with TS/SCI and Secret clearances. The only conflict items to manage are the two current federal employees (Stephens at the VA, Weathersby at FEMA), handled as described in Q7. A formal per-person clearance check (sponsor, level, status, dates) is straightforward to complete with the proper security officers.",
+          "The team is cleared to the level the work needs: Travis Taylor and Christopher Stephens each hold an active Top Secret clearance and are TS/SCI capable, and the group (all military veterans) includes members with TS/SCI and Secret clearances. The only conflict items to manage are the two current federal employees (Stephens at the VA, Weathersby at FEMA), handled as described in Q7. A formal per-person clearance check (sponsor, level, status, dates) is straightforward to complete with the proper security officers.",
         ],
       },
     ],
@@ -299,7 +301,7 @@ const SECTIONS = [
           "Also adding value (stated by the principals): SDVOSB status and cleared veterans (TS/SCI and Secret).",
           "Our software assets span a portfolio of platforms and web properties \u2014 from production products in active use through to earlier-stage properties and registered domains. The list below is representative and not exhaustive; the current build status, ownership, and supporting records for each are available in the data room.",
           "SOFTWARE_ASSETS_LIST",
-          "The principals see this as a significant, multi-product technology contribution \u2014 led by the patent portfolio and the working platform \u2014 not a single asset. The specific dollar figure is being set with their financial advisors and will be backed by a written valuation.",
+          "The principals see this as a significant, multi-product technology contribution \u2014 led by the patent portfolio and the working platform \u2014 not a single asset. Their initial valuations are given under Q28, with the final figure to be backed by a written valuation set with their financial advisors.",
         ],
       },
       {
@@ -313,7 +315,7 @@ const SECTIONS = [
         n: 28,
         q: "How was respective valuation determined to arrive at an aggregate 15% equity stake on a pro forma basis?",
         blocks: [
-          "The 15% pro-forma stake reflects the agreed split between what our group contributes (the patent portfolio, products, services, and positioning in Q26) and Energration's own assets and capital, measured against the combined company's expected value. The principals support the 15% figure; the supporting valuation math is being finalized with their financial advisors and will be shown in writing.",
+          "As an initial view, the principals place Guardian Posse at over $20 million and Ark-Tos at about $27 million. Measured against those figures and Energration's own assets and capital, the 15% pro-forma stake reflects the agreed split of the combined company's expected value. The principals support the 15% figure; these are their initial valuations, and the supporting math will be confirmed in writing with their financial advisors as part of the deal.",
         ],
       },
     ],
