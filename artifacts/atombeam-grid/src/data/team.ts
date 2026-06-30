@@ -675,17 +675,17 @@ const travis: TeamMember = {
 const greg: TeamMember = {
   id: "greg-hyatt",
   name: "Greg Hyatt",
-  role: "COO, CPWE AI · Web & Application Development Leader",
+  role: "COO, Guardian Posse · Web & Application Development Leader",
   tagline:
-    "Web design and application development leader with 20+ years building practical digital solutions — and COO of CPWE AI, connecting strategy, design, technology, and product execution into clean, useful outcomes.",
+    "Web design and application development leader with 20+ years building practical digital solutions — and COO of Guardian Posse, connecting strategy, design, technology, and product execution into clean, useful outcomes.",
   basis: "resume",
   location: "Pottsville, AR",
   yearsExperience: 20,
   summary:
-    "Web design and application development professional with over 20 years building practical digital solutions — web hosting architecture, proper semantic design, corporate branding, data analysis and reporting, and mid-level application-stack development and deployment. Currently Chief Operating Officer of CPWE AI, working closely with James Collins to move products from idea to implementation and keep client-facing solutions launch-ready. Known for connecting strategy, design, technology, and product execution into clean, useful outcomes.",
+    "Web design and application development professional with over 20 years building practical digital solutions — web hosting architecture, proper semantic design, corporate branding, data analysis and reporting, and mid-level application-stack development and deployment. Currently Chief Operating Officer of Guardian Posse, working closely with James Collins to move products from idea to implementation and keep client-facing solutions launch-ready. Known for connecting strategy, design, technology, and product execution into clean, useful outcomes.",
   highlights: [
     { metric: "20+", detail: "years in web design and application development" },
-    { metric: "COO", detail: "Chief Operating Officer of CPWE AI" },
+    { metric: "COO", detail: "Chief Operating Officer of Guardian Posse" },
     { metric: "Hosting", detail: "web hosting architecture and deployment planning" },
     { metric: "SEO/AEO", detail: "semantic structure and search/answer-engine readiness" },
   ],
@@ -764,7 +764,7 @@ const greg: TeamMember = {
           name: "Product Roadmapping & Delivery",
           level: 3,
           evidence:
-            "Supports product planning, delivery priorities, and execution across client-facing solutions as COO of CPWE AI.",
+            "Supports product planning, delivery priorities, and execution across client-facing solutions as COO of Guardian Posse.",
         },
         {
           name: "Data Analysis & Reporting",
@@ -804,13 +804,13 @@ const chris: TeamMember = {
   name: "Christopher Stephens",
   role: "Server Architect · Offline LLM Training & Integration Specialist",
   tagline:
-    "Senior IT Analyst with the U.S. Department of Veterans Affairs and a former VistA System Administrator, with 17+ years securing healthcare systems and patient data. Co-Owner/CTO of CPWE AI / Guardian Posse, leading software development — with a stated focus on local, offline LLM integration. U.S. Air Force veteran.",
+    "Senior IT Analyst with the U.S. Department of Veterans Affairs and a former VistA System Administrator, with 17+ years securing healthcare systems and patient data. Co-Owner/CTO of Guardian Posse, leading software development — with a stated focus on local, offline LLM integration. U.S. Air Force veteran.",
   basis: "resume",
   location: "Beebe, AR",
   yearsExperience: 17,
   yearsMilitary: 9,
   summary:
-    "Senior IT Analyst with the U.S. Department of Veterans Affairs (Office of Information & Technology), where he has worked in healthcare IT since 2008 — currently a Senior IT Analyst on the Health Infrastructure and Systems Management team (GS-2210-13), supporting roughly 30 sites across VISN 12, 15, 16, 17, and 23. As a VistA System Administrator he was responsible for the availability and protection of medical-center VistA databases across roughly ten VAMC sites in VISN 16/17, safeguarding patient data from unauthorized access, alteration, or loss. Co-Owner/CTO of CPWE AI / Guardian Posse, where he leads software development and business operations; his stated current focus is local/offline LLM integration. His résumé lists ITIL v3 (Foundations + Intermediate) and a Master of Management, and he is a U.S. Air Force veteran (C-130 Crew Chief).",
+    "Senior IT Analyst with the U.S. Department of Veterans Affairs (Office of Information & Technology), where he has worked in healthcare IT since 2008 — currently a Senior IT Analyst on the Health Infrastructure and Systems Management team (GS-2210-13), supporting roughly 30 sites across VISN 12, 15, 16, 17, and 23. As a VistA System Administrator he was responsible for the availability and protection of medical-center VistA databases across roughly ten VAMC sites in VISN 16/17, safeguarding patient data from unauthorized access, alteration, or loss. Co-Owner/CTO of Guardian Posse, where he leads software development and business operations; his stated current focus is local/offline LLM integration. His résumé lists ITIL v3 (Foundations + Intermediate) and a Master of Management, and he is a U.S. Air Force veteran (C-130 Crew Chief).",
   highlights: [
     { metric: "17+", detail: "years in VA healthcare IT (Office of Information & Technology)" },
     { metric: "30 sites", detail: "Senior IT Analyst supporting VISN 12, 15, 16, 17, and 23" },
@@ -923,13 +923,13 @@ const chris: TeamMember = {
           name: "Software Development & Business Operations",
           level: 3,
           evidence:
-            "Co-Owner/CTO of CPWE AI / Guardian Posse, leading software development and business operations.",
+            "Co-Owner/CTO of Guardian Posse, leading software development and business operations.",
         },
         {
           name: "AI Technology Leadership",
           level: 3,
           evidence:
-            "Serves as Chief Technology Officer of an AI venture (CPWE AI / Guardian Posse).",
+            "Serves as Chief Technology Officer of an AI venture (Guardian Posse).",
         },
         {
           name: "Local / Offline LLM Integration",
