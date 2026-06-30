@@ -297,6 +297,8 @@ const SECTIONS = [
         blocks: [
           "What gives our contribution value: the 13-invention patent portfolio and the Ark-Tos plasma provisional; the working checking / compliance platform; the cybersecurity services run with Ark-Tos and Guardian Posse Cybersecurity (gpcybersecurity.com); Veteran-Owned Small Business (NAICS 541512) government-contracting positioning; and the AI / ontology, compaction, and drone capabilities above.",
           "Also adding value (stated by the principals): SDVOSB status and cleared veterans (TS/SCI and Secret).",
+          "Our software assets span a portfolio of platforms and web properties \u2014 from production products in active use through to earlier-stage properties and registered domains. The list below is representative and not exhaustive; the current build status, ownership, and supporting records for each are available in the data room.",
+          "SOFTWARE_ASSETS_LIST",
           "The principals see this as a significant, multi-product technology contribution \u2014 led by the patent portfolio and the working platform \u2014 not a single asset. The specific dollar figure is being set with their financial advisors and will be backed by a written valuation.",
         ],
       },
@@ -332,6 +334,28 @@ const PORTFOLIO = [
   ["#11", "Verifiable Compliance Bundle (Merkle commitment + selective disclosure)", "in preparation"],
   ["#12", "ARCOS-aligned Assurance Case (per-run GSN/SACM graph)", "in preparation"],
   ["#13", "Multi-Agent Answer-Verification Consensus Gate", "in preparation (non-provisional)"],
+];
+
+const SOFTWARE_ASSETS = [
+  "GuardianPosse.com",
+  "Guardian Posse QS",
+  "Kojie-Tools",
+  "Talent-Scout",
+  "Legal AI",
+  "Atom-Beam Verification Gate",
+  "PrismApp.pm",
+  "OTComply.com",
+  "AuthentiaAD.com",
+  "DuckHuntingAR.com",
+  "CodeWitness.com",
+  "GPCybersecurity.com",
+  "Kojie.ai",
+  "WorldSocialNet.com",
+  "EngageWellnessHub.com",
+  "AIAIAuditor.com",
+  "GPWriter.com",
+  "VelocityCapitalGrowth.com",
+  "BarTRBarn.com",
 ];
 
 // ───────────────────────────── render ─────────────────────────────
@@ -425,6 +449,29 @@ function renderPortfolio() {
   doc.moveDown(0.25);
 }
 
+function renderSoftwareAssets() {
+  const colCount = 2;
+  const colGap = 18;
+  const colW = (W - colGap * (colCount - 1)) / colCount;
+  const rowH = 14;
+  const rows = Math.ceil(SOFTWARE_ASSETS.length / colCount);
+  ensure(26 + rows * rowH + 4);
+  doc.font("Helvetica-Bold").fontSize(7.5).fillColor(FAINT)
+    .text("SOFTWARE ASSETS \u2014 PLATFORMS & WEB PROPERTIES (representative, non-exhaustive; status in data room)", L, doc.y, { width: W });
+  doc.moveDown(0.3);
+  const startY = doc.y;
+  SOFTWARE_ASSETS.forEach((name, idx) => {
+    const col = Math.floor(idx / rows);
+    const row = idx % rows;
+    const x = L + col * (colW + colGap);
+    const y = startY + row * rowH;
+    doc.font("Helvetica-Bold").fontSize(8.5).fillColor(GREEN).text("\u2022", x, y, { width: 10 });
+    doc.font("Helvetica").fontSize(8.5).fillColor(SUB).text(name, x + 12, y, { width: colW - 12 });
+  });
+  doc.y = startY + rows * rowH;
+  doc.moveDown(0.25);
+}
+
 SECTIONS.forEach((sec) => {
   ensure(40);
   doc.moveDown(0.2);
@@ -445,6 +492,7 @@ SECTIONS.forEach((sec) => {
 
     item.blocks.forEach((text) => {
       if (text === "PORTFOLIO_LIST") { renderPortfolio(); return; }
+      if (text === "SOFTWARE_ASSETS_LIST") { renderSoftwareAssets(); return; }
       doc.font("Helvetica").fontSize(9);
       const blockH = doc.heightOfString(text, { width: W, lineGap: 1.6 }) + 6;
       ensure(blockH);
