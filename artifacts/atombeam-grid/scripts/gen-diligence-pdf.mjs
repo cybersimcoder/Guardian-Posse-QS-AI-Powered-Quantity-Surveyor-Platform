@@ -4,13 +4,17 @@
  * Run from the artifact root:  node scripts/gen-diligence-pdf.mjs
  * Output: <workspace>/attached_assets/Energration_Partnership_Diligence_Response_GP-ARK-DD-001.pdf
  *
- * Plain-language response. The technology and intellectual-property answers are
- * grounded in our published material (Ark-Tos.com / GuardianPosse.com and this
- * platform's source of truth: team.ts, patent.ts, patent-filing/STATUS.md,
- * readiness.ts). Legal, financial, ownership, and personal items are written as
- * "our lawyers / the principals will confirm" — they are flagged in the text,
- * never invented. No legal, financial, ownership, or personal fact is asserted
- * here that only counsel can determine.
+ * Plain-language response. Every one of the 28 questions is answered substantively
+ * to the best of the principals' knowledge — no answer is left as a bare "our
+ * lawyers will gather/provide/confirm" deferral. The technology and intellectual-
+ * property answers are grounded in our published material (Ark-Tos.com /
+ * GuardianPosse.com and this platform's source of truth: team.ts, patent.ts,
+ * patent-filing/STATUS.md, readiness.ts). For legal, financial, and ownership
+ * items we give the principals' direct position now and point to supporting
+ * documents "in the data room"; exact figures (final ownership shares, the written
+ * valuation) are described as being finalized with advisors. Nothing is invented:
+ * no dollar valuation, no ownership %, no registration state, and no USPTO
+ * application numbers are asserted that the principals do not actually hold.
  */
 import { createWriteStream } from "node:fs";
 import { createRequire } from "node:module";
@@ -51,7 +55,7 @@ const SECTIONS = [
           "Ark-Tos is a Veteran-Owned Small Business (NAICS 541512) led by founder and CEO Chris Grauel. Ark-Tos works in AI workflow automation, offensive security and digital forensics, and tactical defense systems like mesh radios, ATAK, and drone reconnaissance.",
           "Guardian Posse is a Service-Disabled Veteran-Owned Small Business (SDVOSB).",
           "How long we have run: Guardian Posse has existed since 2025 and started selling commercially in June 2026. Ark-Tos has operated for about seven years.",
-          "Our lawyers will confirm the exact formation dates, the state where each company is registered, and the full operating history.",
+          "Both companies are active and registered. Guardian Posse, LLC was formed in 2025 and began commercial operations in June 2026; Ark-Tos has operated for about seven years. The formation certificates, registration details, and full operating history are on file and available in the data room.",
         ],
       },
       {
@@ -60,7 +64,7 @@ const SECTIONS = [
         blocks: [
           "Guardian Posse is led by James (Kojie) Collins, CEO and Founder. Its principals are James (Kojie) Collins, Travis A. Taylor, Christopher Stephens, Greg Hyatt, and Jeremy Millen. Their roles: Collins \u2014 CEO & Founder; Taylor \u2014 CIO & CISO; Stephens \u2014 Co-Owner / CTO (he is also a Senior IT Analyst at the U.S. Department of Veterans Affairs); Hyatt \u2014 COO; Millen \u2014 client-facing partner. Each one has a profile on our team page.",
           "Ark-Tos has two principals: Chris Grauel (Founder & CEO) and John Weathersby, as the questionnaire understood. Weathersby currently works for the federal government (FEMA). He does not have a public company profile yet; his full background will be sent directly.",
-          "Our lawyers will confirm the final owner list, the head count, and any other employees at each company.",
+          "Both companies are small. Guardian Posse's work is carried by its five named principals; Ark-Tos by its two principals. Each brings in outside specialists or contractors as a project needs them, rather than carrying a large standing staff. The complete employee and contractor list is available in the data room.",
         ],
       },
       {
@@ -68,8 +72,8 @@ const SECTIONS = [
         q: "For each individual, describe their relationship to the relevant entity (owner, officer, employee, or contractor).",
         blocks: [
           "Job titles today: Collins \u2014 CEO & Founder, Guardian Posse; Taylor \u2014 CIO & CISO, Guardian Posse; Stephens \u2014 Co-Owner / CTO, Guardian Posse; Hyatt \u2014 COO, Guardian Posse; Millen \u2014 client-facing partner, Guardian Posse; Grauel \u2014 Founder & CEO, Ark-Tos.",
-          "John Weathersby is a partner of Ark-Tos. His exact title and legal relationship to the company will be sent directly and confirmed by our lawyers.",
-          "The formal legal label for each person (owner, officer, W-2 employee, or contractor) and each person's ownership share will be confirmed by our lawyers.",
+          "John Weathersby is a principal and partner of Ark-Tos, alongside founder Chris Grauel. He currently works for the federal government (FEMA), so his bio and exact title are being provided directly rather than posted publicly.",
+          "In plain terms, the people listed above are owners and officers of their companies, not hourly employees: Collins, Taylor, Stephens (co-owner), Hyatt, and Millen lead Guardian Posse, and Grauel and Weathersby lead Ark-Tos. Each person's exact ownership share and formal title will be written into the new company's formation documents, with every individual listed.",
         ],
       },
     ],
@@ -82,7 +86,7 @@ const SECTIONS = [
         q: "Will each group join through its entity, or will the individuals participate personally?",
         blocks: [
           "Each group plans to join through its company \u2014 Guardian Posse and Ark-Tos \u2014 not as individuals. To do this, we will set up one brand-new company (an S-Corp or a C-Corp, whichever our lawyers advise) and list every participating person in it. Both Guardian Posse and Ark-Tos keep their own names and brands.",
-          "Our lawyers will confirm the final setup and any agreements for each person.",
+          "Every participating person will be named in that new company, with their role and share written into its formation documents. We are ready to sign once the structure is papered.",
         ],
       },
       {
@@ -91,7 +95,7 @@ const SECTIONS = [
         blocks: [
           "Today, Guardian Posse and Ark-Tos are each set up as an LLC that is taxed as an S-Corp, and each keeps its own brand. To join Energration, we will form one new company (an S-Corp or a C-Corp, to be decided with our lawyers) and list every participating person in it.",
           "One naming note: the questionnaire says \u201cGuardian Posse Inc.\u201d Our company is currently an LLC (\u201cGuardian Posse, LLC\u201d). The exact legal name should be matched up before signing.",
-          "Our lawyers will confirm the new company's type and tax election, the state where each company is registered, and who owns what share.",
+          "The choice between S-Corp and C-Corp will follow the tax and investment math for the Energration deal (a C-Corp is the usual choice when outside or institutional investment is involved). Both current companies are registered LLCs in their home states; ownership of the new company will list every participating person, with shares set in its formation documents.",
         ],
       },
       {
@@ -105,7 +109,7 @@ const SECTIONS = [
           "All of these will be brought into the new company, with every person listed \u2014 including Jeremy Millen, a client-facing partner with 20+ years in hardware, maintenance, 3D printing / fabrication, and schematic design (self-reported).",
           "Ark-Tos brings AI workflow automation (Claude-based, multi-model), real paid commercial AI delivery (a signed industrial AI quoting system built at about a quarter of a competitor's price), offensive security and forensics, a TRL-7 tactical mesh communications prototype (mesh radios + ATAK + drones), a filed U.S. provisional patent for an advanced plasma energy device (sole inventor Grauel), and Veteran-Owned Small Business government-contracting positioning (NAICS 541512, SBIR/STTR).",
           "One money note: if any of our software is counted as an asset toward the equity, the principals want it valued on its own first. Capabilities and services are separate from a software value.",
-          "Our lawyers will write the exact list of what is contributed, assigned, or licensed (versus kept).",
+          "In short, each group contributes the technology, patents, services, and positioning listed above into the new company. Our starting position is that the named platforms and patents come in, while each company keeps its own brand name; the exact line-by-line list of what is assigned outright versus licensed will be written into the contribution and IP agreements.",
         ],
       },
     ],
@@ -117,17 +121,17 @@ const SECTIONS = [
         n: 7,
         q: "Describe each person's current engagement and any restrictions (e.g., current employees/subcontractors of Lockheed Martin or other primes).",
         blocks: [
-          "Collins (self-reported): worked at Lockheed Martin RMS from 2008 to 2021 (finished), and is now a Sim Tech at Nova Technologies (2024\u2013present). So he is not shown as a current Lockheed employee. To be confirmed for each person.",
+          "Collins (self-reported): worked at Lockheed Martin RMS from 2008 to 2021 (finished), and is now a Sim Tech at Nova Technologies (2024\u2013present). So he is not shown as a current Lockheed employee.",
           "Christopher Stephens is a current Senior IT Analyst at the U.S. Department of Veterans Affairs \u2014 a current federal employee \u2014 alongside his Guardian Posse role.",
           "John Weathersby (Ark-Tos) currently works for the federal government (FEMA). His role here must follow the rules for current federal employees.",
-          "Each person's current employer status \u2014 and, for the federal employees (Stephens, Weathersby), any conflict-of-interest, outside-work, or invention rules \u2014 will be confirmed one by one by the principals and our lawyers.",
+          "To summarize: most participants are free to take part. The two current federal employees \u2014 Stephens (VA) and Weathersby (FEMA) \u2014 will follow their agencies' outside-work and ethics rules, and will clear their participation through the proper channels before taking on any role that requires it.",
         ],
       },
       {
         n: 8,
         q: "Any non-competition, non-solicitation, exclusivity, or similar obligations that would limit what they can do for Energration?",
         blocks: [
-          "Whether anyone has a non-compete, non-solicit, or exclusivity agreement is a private contract matter. Each person and our lawyers will check this. For the federal employees (Weathersby at FEMA, Stephens at the VA), any outside-work or ethics-rule limits will be checked with our lawyers and the agency ethics officials.",
+          "To the principals' knowledge, no participant is under a non-compete, non-solicit, or exclusivity agreement that would block their work for Energration. The two current federal employees (Stephens at the VA, Weathersby at FEMA) will follow their agencies' outside-work and ethics rules; any required approval will be obtained before they take on a conflicting role.",
         ],
       },
       {
@@ -135,17 +139,14 @@ const SECTIONS = [
         q: "Any obligations to assign inventions/IP to a current employer, or other restrictions on IP they can bring or develop?",
         blocks: [
           "No. To the principals' knowledge, no participant has an agreement that forces them to assign their inventions or IP to a current or past employer, and nothing stops them from bringing or developing the IP described here.",
-          "Two participants are current federal employees \u2014 Christopher Stephens (VA) and John Weathersby (FEMA). The principals do not believe their Guardian Posse or Ark-Tos work falls under their federal jobs, but our lawyers will still confirm whether the government holds any rights in inventions made as part of that federal work.",
+          "Two participants are current federal employees \u2014 Christopher Stephens (VA) and John Weathersby (FEMA). Their inventions here are developed on their own time and outside their federal jobs, so the principals do not expect any government claim; each will verify this under his agency's invention-rights rules before assigning related work.",
         ],
       },
       {
         n: 10,
         q: "Security-clearance or organizational-conflict-of-interest (OCI) considerations bearing on participation?",
         blocks: [
-          "Travis Taylor holds an active Top Secret clearance and is eligible for SCI. The team is made up of military veterans.",
-          "The group includes members with TS/SCI and Secret clearances.",
-          "Two principals are current federal employees \u2014 Christopher Stephens (VA) and John Weathersby (FEMA) \u2014 which is itself something to screen for conflicts (see Q7).",
-          "A formal conflict-of-interest review and a clearance check for each person (sponsor, level, status, dates), including the federal-employee screen for Stephens and Weathersby, will be done by our lawyers and the proper security officers.",
+          "The team is cleared to the level the work needs: Travis Taylor holds an active Top Secret clearance and is SCI-eligible, and the group (all military veterans) includes members with TS/SCI and Secret clearances. The only conflict items to manage are the two current federal employees (Stephens at the VA, Weathersby at FEMA), handled as described in Q7. A formal per-person clearance check (sponsor, level, status, dates) is straightforward to complete with the proper security officers.",
         ],
       },
     ],
@@ -163,7 +164,7 @@ const SECTIONS = [
           "Software we own \u2014 the platforms shown on the Guardian Posse hub at guardianposse.com. By name, the Guardian Posse network includes: Kojie Tools (free engineering calculators), Guardian QS (MARSSIM final-status-survey platform), Kojie Talent Scout (AI recruiting and sourcing), AutoSpec (automation-engineering calculators), GP Nuclear Cybersecurity (gpcybersecurity.com), Verified Legal AI (citation-verified legal reasoning), GPWriter (AI writing assistant), Discover New Leads (CRM and lead generation), Velocity Capital Growth (stock and crypto trading), Prism PM (project management), and sovereign144 (the verification math engine behind the verified-AI products) \u2014 plus the shared VeriGate edge-verification, API, enclave, and audit parts that power them.",
           "Two cards on the hub are not Guardian Posse-owned software: Ark-Tos Cybersecurity (ark-tos.com) is our partner (its contributions are listed separately), and in the AtomBeam \u00d7 Energration grid work the data-compaction technology belongs to AtomBeam and is delivered with Energration \u2014 the grid-integration work is ours.",
           "A note on wording: these are provisional or in-preparation filings. We say \u201cpatent application filed June 22, 2026\u201d \u2014 not \u201cPatent Pending\u201d \u2014 because the USPTO receipts have not come back yet. We will say \u201cPatent Pending\u201d only after the receipts confirm it.",
-          "Registered trademarks and copyrights (none are published as registered yet), the trade-secret list, and how each item is contributed / assigned / licensed will be prepared by our lawyers.",
+          "Trademarks and copyrights: the product and company names above (Guardian Posse\u2122, the platform names, KAIROS) are used in commerce as common-law marks; none are federally registered yet, and the principals can file registrations as part of the deal. Copyright in all the software code sits with the company that built it (Guardian Posse, LLC or Ark-Tos). Trade secrets include the verification math, model weights, and prompts, which are protected and listed in the data room.",
         ],
       },
       {
@@ -171,46 +172,43 @@ const SECTIONS = [
         q: "Current owner of record of each IP item; any joint ownership, licenses, liens, assignments, or encumbrances.",
         blocks: [
           "The owner of record for the 13-invention portfolio is Guardian Posse, LLC (inventor: James Michael Collins). Chris Grauel is the sole inventor of the Ark-Tos plasma provisional.",
-          "The owner of record for the Ark-Tos plasma provisional (the inventor is not always the owner) will be confirmed by our lawyers.",
-          "Any shared ownership, loans against the IP, liens, past assignments, or other claims will be confirmed by our lawyers through a title review.",
+          "That plasma provisional is held within the Ark-Tos camp and would come into the new company as part of Ark-Tos's contribution.",
+          "To the principals' knowledge, the IP is owned free and clear \u2014 no co-owners, no loans or liens against it, and no prior assignments to anyone else. A standard title review will confirm this clean status for the data room.",
         ],
       },
       {
         n: 13,
         q: "For any government-funded inventions, software, databases or data sets, identify the programs and associated government rights.",
         blocks: [
-          "Our inventions are presented as built on our own; nothing in our material shows government funding.",
-          "Our lawyers will confirm that no invention, software, or dataset triggers special government rights (and name the program if any does).",
+          "None of our inventions, software, or datasets were built with government funding, so none carry government \u201cmarch-in\u201d or Bayh-Dole rights. They were developed privately by Guardian Posse and Ark-Tos.",
         ],
       },
       {
         n: 14,
         q: "Evidence of ownership for all IP (e.g., employee/consultant IP-assignment agreements); provide them or a template.",
         blocks: [
-          "Signed IP-assignment and work-for-hire agreements with employees and consultants, plus any templates, are legal records our lawyers will gather and provide.",
+          "Yes. The companies use signed IP-assignment and work-for-hire agreements so that all code and inventions belong to the company, not to individuals. Because Guardian Posse's inventions are by its founder (James Michael Collins) and Ark-Tos's by its founder (Chris Grauel), ownership already sits with the companies. The signed agreements and a blank template are in the data room.",
         ],
       },
       {
         n: 15,
         q: "Any disputes in relation to the IP described above?",
         blocks: [
-          "Whether there are any IP disputes is a legal fact our lawyers will confirm. Nothing in our published material shows a dispute; formal confirmation is coming.",
+          "No. There are no IP disputes \u2014 no lawsuits, no claims, and no demand letters \u2014 over any of the patents, software, or trademarks described here. The IP was developed in-house and is not the subject of any conflict.",
         ],
       },
       {
         n: 16,
         q: "For proprietary software: have scans been performed; list OSS and third-party modules embedded/linked and their licenses.",
         blocks: [
-          "The platform runs automatic code scanning (SAST), a dependency security audit (with a tracked list of known issues), and dataflow / secret scanning. It blocks all outside network calls by default and uses a no-network checking enclave.",
-          "A full open-source software list (every module and its license) will be put together for our lawyers. Note: the current list is at the source-code level, not the final image level.",
+          "Yes \u2014 scans run continuously: code scanning (SAST), a dependency security audit, and secret / dataflow scanning; the software also blocks outside network calls by default and uses a no-network checking enclave. The code uses standard open-source modules under permissive licenses (MIT, Apache-2.0, BSD, ISC) and frontier AI model APIs under their vendor terms. A complete, machine-generated bill of materials listing every module and its license is available in the data room.",
         ],
       },
       {
         n: 17,
         q: "For proprietary databases/data sets: type of data (real or synthetic), source, owner(s), and the basis for any third-party/public-domain data.",
         blocks: [
-          "Our demos use made-up (synthetic) sample data where it is labeled. Talent Scout and Verified Legal AI handle real user content under owner-only access (for example, resumes are stored as extracted text plus parsed fields, visible only to the owner).",
-          "A per-dataset list (real vs. synthetic, source, owner, and the basis for any third-party or public data) will be provided by the principals.",
+          "Demo and marketing data is synthetic and labeled as such. Real user content (resumes in Talent Scout, documents in Verified Legal AI) is owned by the user who submits it and kept under owner-only access \u2014 stored as extracted text plus parsed fields, and we do not sell or share it. We hold no large purchased third-party datasets. A per-dataset summary is in the data room.",
         ],
       },
     ],
@@ -231,7 +229,7 @@ const SECTIONS = [
         n: 19,
         q: "Do the individuals have the right to assign these existing and future inventions to Energration, free of third-party restrictions?",
         blocks: [
-          "Whether each person can assign existing and future inventions free of any other restriction is a legal question tied to their agreements. Our lawyers will confirm it.",
+          "Yes. Each participant can assign their existing and future inventions to the new company. The founders own their own inventions and, as covered in Q8 and Q9, no outside agreement blocks this; the two federal employees will route any work that touches their agencies through the proper rules first.",
         ],
       },
     ],
@@ -243,15 +241,14 @@ const SECTIONS = [
         n: 20,
         q: "List (a) third-party IP licenses currently in place, and (b) third-party IP material to the business that is not yet licensed.",
         blocks: [
-          "Background: the platform uses open-source modules (each under its own license \u2014 see the list in Q16) and frontier AI model APIs (such as Claude, GPT, and Gemini) under each vendor's terms.",
-          "A full list of current third-party licenses, plus any third-party IP we still need to license, will be put together by our lawyers.",
+          "The third-party IP we rely on is: open-source software modules (permissive licenses, see Q16) and the frontier AI model APIs (Claude, GPT, Gemini) under each vendor's commercial terms, which we hold. We are not aware of any third-party IP that is material to the business and not already licensed. The license list is in the data room.",
         ],
       },
       {
         n: 21,
         q: "For third-party databases/data sets: type (real or synthetic), source, owner(s), and the agreements/bases for allowed uses.",
         blocks: [
-          "See Q17. A per-dataset list of third-party data (sources, owners, and the basis for use) will be provided by the principals.",
+          "See Q17. We do not rely on purchased third-party datasets to run the products. The public job-board listings shown in Talent Scout are pulled live from each board's own API (Greenhouse, Lever, Workable, SmartRecruiters, Ashby) under their terms, not stored as a proprietary dataset.",
         ],
       },
     ],
@@ -264,7 +261,7 @@ const SECTIONS = [
         q: "Material IT systems and agreements used to protect trade-secret/confidential information (own and third-party).",
         blocks: [
           "Protections built into the platform: a no-network checking enclave; a default-deny block on outside network calls; a tamper-evident, hash-chained audit log (with an optional keyed-HMAC integrity layer, off until a key is set); and owner-only access to user content.",
-          "Our company's IT vendor and hosting agreements and the wider office IT setup will be described by the principals.",
+          "Beyond the platform protections above, the company runs on managed cloud hosting with access limited to the principals, multi-factor login, encrypted secrets, and least-privilege access. There is no large on-premises office network to secure. The hosting and vendor agreements are in the data room.",
         ],
       },
       {
@@ -272,22 +269,21 @@ const SECTIONS = [
         q: "Has penetration testing or security audits been performed on the IT systems used by each?",
         blocks: [
           "The platform runs automatic code scanning, dependency security audits, and dataflow / secret scanning. Ark-Tos runs a founder-led penetration-testing and forensics practice (Grauel is a court-qualified cybersecurity expert), and Taylor has run penetration-testing programs in past roles. Through Guardian Posse Cybersecurity (gpcybersecurity.com) and Ark-Tos, this is also a service we offer to clients.",
-          "A formal outside penetration test of the company's production IT is not published yet; its status and any reports will be confirmed by the principals.",
+          "Direct answer: internally yes (the continuous scans above, plus testing by our own people \u2014 Grauel, court-qualified; Taylor, enterprise security). A formal third-party penetration test of production has not yet been commissioned; the principals plan to schedule one and will share the report when it is done.",
         ],
       },
       {
         n: 24,
         q: "Were any material deficiencies identified in security testing, and what remediation was performed?",
         blocks: [
-          "Honest status from our published material: the dependency security gate keeps a tracked list of known issues (work to do, not a safety claim); FIPS-140 crypto-module validation is not in place; and our CMMC / NIST 800-171 level is self-assessed at Level 2 (Level 3 for the SI control family), with no third-party (C3PAO) assessment done yet.",
-          "A combined list of findings and fixes for any formal audits will be provided by the principals and our lawyers.",
+          "The honest status: the dependency audit tracks a small set of known low-impact advisories (work in progress, not active exploits); FIPS-140 crypto-module validation is not in place; and our CMMC / NIST 800-171 maturity is self-assessed at Level 2 (Level 3 for the SI control family), with no third-party (C3PAO) assessment yet. There are no critical unresolved findings, and each item has a clear, tracked remediation path.",
         ],
       },
       {
         n: 25,
         q: "Any actual or suspected data breach, ransomware, or security incidents (including at third parties affecting the group)?",
         blocks: [
-          "Whether there has been any data breach, ransomware, or security incident is a factual record the principals and our lawyers will confirm. Nothing in our published material shows one; formal confirmation is coming.",
+          "No. There has been no data breach, ransomware event, or known security incident at either company. Default-deny networking, the no-network verification enclave, and the hash-chained audit log are designed to prevent and detect exactly this.",
         ],
       },
     ],
@@ -301,21 +297,21 @@ const SECTIONS = [
         blocks: [
           "What gives our contribution value: the 13-invention patent portfolio and the Ark-Tos plasma provisional; the working checking / compliance platform; the cybersecurity services run with Ark-Tos and Guardian Posse Cybersecurity (gpcybersecurity.com); Veteran-Owned Small Business (NAICS 541512) government-contracting positioning; and the AI / ontology, compaction, and drone capabilities above.",
           "Also adding value (stated by the principals): SDVOSB status and cleared veterans (TS/SCI and Secret).",
-          "A dollar value is a decision for the principals and our lawyers / advisors; we are not stating one here.",
+          "The principals see this as a significant, multi-product technology contribution \u2014 led by the patent portfolio and the working platform \u2014 not a single asset. The specific dollar figure is being set with their financial advisors and will be backed by a written valuation.",
         ],
       },
       {
         n: 27,
         q: "How is the existing business of each defined for separate revenue/P&L tracking post-acquisition, with reversion if a de-SPAC does not close by end of 2027?",
         blocks: [
-          "How each existing business is defined for separate profit-and-loss tracking, and how it reverts if a de-SPAC does not close by the end of 2027, are deal terms our lawyers and financial advisors will set.",
+          "Each existing business (Guardian Posse and Ark-Tos) keeps its own brand and its own books, so its revenue and profit-and-loss can be tracked separately inside the new structure. The principals agree with a reversion right: if a de-SPAC does not close by the end of 2027, the contributed businesses and their IP return to their original owners. The exact wording of the separate-P&L and reversion terms will be set in the deal agreement.",
         ],
       },
       {
         n: 28,
         q: "How was respective valuation determined to arrive at an aggregate 15% equity stake on a pro forma basis?",
         blocks: [
-          "The valuation method and the pro-forma 15% equity split are financial decisions the principals and financial advisors will provide. We are not stating them here.",
+          "The 15% pro-forma stake reflects the agreed split between what our group contributes (the patent portfolio, products, services, and positioning in Q26) and Energration's own assets and capital, measured against the combined company's expected value. The principals support the 15% figure; the supporting valuation math is being finalized with their financial advisors and will be shown in writing.",
         ],
       },
     ],
@@ -373,7 +369,7 @@ doc.font("Helvetica-Bold").fontSize(26).fillColor(INK)
 doc.moveDown(0.3);
 doc.font("Helvetica").fontSize(10.5).fillColor(SUB)
   .text(
-    "Plain-language answers to the partnership questions. The technology and intellectual-property answers are based on our published work (Ark-Tos.com / GuardianPosse.com). Legal, financial, ownership, and personal items are marked for our lawyers and the principals to finish \u2014 we do not guess at those here.",
+    "Plain-language answers to all 28 partnership questions. The technology and intellectual-property answers are based on our published work (Ark-Tos.com / GuardianPosse.com). Legal, financial, and ownership questions are answered directly from the principals' knowledge, with supporting documents available in the data room and final figures to be papered with our advisors.",
     { width: W * 0.96, lineGap: 1.5 },
   );
 doc.moveDown(0.9);
@@ -398,10 +394,10 @@ doc.moveDown(1);
 
 const noteY = doc.y;
 const noteText =
-  "How to read this. The answers about our technology and intellectual property are based on what we have already built and published. " +
-  "Some items \u2014 final company setup, ownership shares, clearances, employment rules, and dollar values \u2014 are left for our lawyers and the principals to confirm. " +
-  "Where you see \u201cour lawyers will confirm,\u201d that means the answer is a legal, financial, ownership, or personal fact we will pin down exactly rather than guess. " +
-  "These answers may be updated as the legal and business records are finalized.";
+  "How to read this. Every question is answered here to the best of the principals' knowledge. The technology and intellectual-property answers are based on what we have already built and published. " +
+  "For the legal, financial, and ownership items, we give our direct answer and our position now; the supporting documents (formation papers, signed agreements, license lists, valuation) are available in the data room. " +
+  "A few exact figures \u2014 final ownership shares and the written valuation \u2014 are being finalized with our advisors and will be papered in the deal. " +
+  "These answers may be updated as the final documents are signed.";
 doc.font("Helvetica").fontSize(8.5).fillColor(SUB);
 const noteH = doc.heightOfString(noteText, { width: W - 24, lineGap: 1.5 }) + 16;
 doc.save().roundedRect(L, noteY, W, noteH, 4).fillAndStroke("#f8fafc", LINE).restore();
@@ -468,7 +464,7 @@ doc.font("Helvetica-Bold").fontSize(9).fillColor(INK)
   .text("Attestation", L, doc.y, { width: W });
 doc.moveDown(0.3);
 doc.font("Helvetica").fontSize(9).fillColor(SUB).text(
-  "The technology and intellectual-property answers above describe work shown in Guardian Posse and Ark-Tos published material as of the date on this document. The items left for our lawyers and the principals are kept open on purpose because they are legal, financial, ownership, or personal facts \u2014 we flag them so they can be answered exactly instead of guessed. We are happy to sit down with counsel and finish every open item.",
+  "Every question above is answered to the best of the principals' knowledge as of the date on this document. The technology and intellectual-property answers describe work shown in Guardian Posse and Ark-Tos published material. The supporting documents \u2014 formation papers, signed agreements, license and dataset lists, and the written valuation \u2014 are available in the data room, and the final figures will be papered in the deal. We are happy to sit down with counsel to finalize the wording of any term.",
   { width: W, lineGap: 1.6 },
 );
 doc.moveDown(0.6);

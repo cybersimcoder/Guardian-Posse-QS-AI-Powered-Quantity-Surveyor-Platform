@@ -9,23 +9,27 @@ Plain-language instrument answering the Energration 28-question partnership
 questionnaire. Generator: `artifacts/atombeam-grid/scripts/gen-diligence-pdf.mjs`
 (standalone pdfkit); output PDF lands in `attached_assets/`.
 
-**Current direction (Draft B) — supersedes the earlier draft:**
-- NO holding company. The group is NOT rolling up under a "CPWE AI" parent. Plan
-  is ONE fresh new entity (an S-Corp OR C-Corp, chosen with counsel) with every
-  participating person listed; Guardian Posse and Ark-Tos keep their own brands.
-  "CPWE AI" must not appear anywhere in product-facing files (doc or team.ts).
-- NO provenance tag pills. The PUBLISHED / STATED / PENDING / FLAG tag system and
-  its legend were removed; answers are plain prose. Honesty is now carried by the
-  prose itself, not by tags.
-- Cybersecurity is a service line, run by Ark-Tos + Guardian Posse Cybersecurity
-  (gpcybersecurity.com is a real domain). Surfaced in Q6/Q18/Q23/Q26.
-- Plain ~6th-grade language throughout.
+**Document posture (durable):**
+- NO holding company. The structure is ONE fresh new entity (S-Corp OR C-Corp,
+  chosen with counsel) listing every participating person; Guardian Posse and
+  Ark-Tos keep their own brands. "CPWE AI" must NOT appear anywhere product-facing.
+- NO provenance tag pills (no PUBLISHED/STATED/PENDING/FLAG system). Honesty is
+  carried by the prose itself, in plain ~6th-grade language.
+- Cybersecurity is a service line (Ark-Tos + Guardian Posse Cybersecurity,
+  gpcybersecurity.com — a real domain).
 
-**Core honesty rule (unchanged):** the questionnaire asks for facts only the
-principals/counsel hold (entity form/jurisdiction, S/C-corp election, ownership %,
-non-compete/IP-assignment restrictions, clearances, breach history, valuation, the
-15% split). Never invent these — defer them in prose: "our lawyers will confirm."
-Removing the tags must NOT silently convert a deferred item into an asserted fact.
+**Answer-every-question policy (current, supersedes any "defer in prose" guidance):**
+Every one of the 28 questions must have a SUBSTANTIVE answer. No answer may consist
+only of "our lawyers will gather/provide/confirm." For legal/financial/ownership
+items, state the principals' direct position now + point to "the data room" for
+supporting docs. **Why:** the user explicitly rejected bare deferrals (flagged Q14,
+Q15) and wanted every question answered.
+**Honesty hard limits that still bind (never cross even when answering):** do NOT
+invent a dollar valuation (Q26/Q28 = value drivers + "set with financial advisors /
+written valuation", no number), ownership %, company registration state, or USPTO
+application numbers. Phrases like "with our lawyers/advisors" INSIDE a substantive
+answer are fine; a deferral as the WHOLE answer is not. Natural verification language
+("a standard title review will confirm", "to the principals' knowledge") is allowed.
 
 **Grounded facts that hold (from team.ts / patent.ts / readiness.ts / published sites):**
 - Patents: #01–#10 provisional, filed 2026-06-22 (no USPTO receipts/app numbers yet
