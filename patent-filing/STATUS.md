@@ -2,17 +2,17 @@
 
 ## Current plan: file the full portfolio as non-provisional utility applications (DIY, pro se)
 
-The portfolio now tracks **26 inventions (#01–#26)**. Per the inventor: 10 applications
+The portfolio now tracks **27 inventions (#01–#27)**. Per the inventor: 10 applications
 (#01–#10) were **submitted/filed as provisional** applications on **June 22, 2026**
 (application numbers not yet confirmed below). The inventor is now **re-filing #01–#10 as
 non-provisional utility applications** under 35 U.S.C. § 111(a), filed *pro se* via USPTO
-Patent Center, at micro/small entity rates. **#11–#26 have not been filed at all yet** — they
+Patent Center, at micro/small entity rates. **#11–#27 have not been filed at all yet** — they
 are in preparation (see the per-row Stage column).
 
 **Filing packets for the non-provisionals live in `applications/NN-*.md`; the DIY guidance
 lives in `filing-kit/`.** Each non-provisional for #01–#10 may claim § 119(e) benefit of its
 provisional **only if** that provisional was actually filed and its number/date are confirmed,
-and **only if filed within 12 months** of the provisional (by ~2027-06-22). #11–#26 have
+and **only if filed within 12 months** of the provisional (by ~2027-06-22). #11–#27 have
 no provisional and would stand on their own filing dates.
 
 > **Entity-status cost note (see `filing-kit/micro-entity-and-fees.md`):** provisionals do not
@@ -55,6 +55,7 @@ record the application number, and update `appNumber` in the relevant
 | 24 | Provenance-gated multi-agent outdoor-intelligence system — enforced source-verifiability tiers on coordinates, delivery acceptance gate with explicit-failure disclosure (no silent degrade), capability-declaration routing handshake; Ω form shared with #10 (not separately claimed) (Arkansas Ducks & Trails) | preparing | provisional | — | — | — |
 | 25 | Offline-first outdoor regulation-intelligence (PWA) — proactively pre-caches per-area regulation packages as high-priority content bundled with per-trail multi-provider tiles, caches prior-session AI predictions, answers natural-language compliance queries from cached context with no connectivity (Arkansas Ducks & Trails) | preparing | provisional | — | — | — |
 | 26 | Environmental context-weighted AI outdoor trip planning — fuses five context streams under a defined weighting schema, computes equipment-specific environmental derating, selects a regulation-document set by activity type for mandatory prompt injection (Arkansas Ducks & Trails) | preparing | provisional | — | — | — |
+| 27 | Input-bound, protocol-versioned cryptographic receipts for AI-assisted records — binds output + producing model/source + an independent recomputable input digest + a protocol-version token in one portable, uniform receipt envelope; deterministic fallback emits an identically-structured envelope (provenance distinguishable, availability ≠ auditability); inbound recompute-to-trust; entry-time compliance classification that is itself receipted, audited, and consumed as the highest-weighted prioritization factor. Unkeyed SHA-256 → tamper-evident, not tamper-proof (Guardian Posse Talent Scout) | preparing | provisional | — | — | — |
 
 Stage values: `idea` → `disclosure-ready` → `attorney-review` → `submitted` →
 `pending` (USPTO receipt confirmed) → `granted` / `abandoned`.
@@ -114,6 +115,29 @@ Stage values: `idea` → `disclosure-ready` → `attorney-review` → `submitted
 > classical primitives (multimodal inference, schema-constrained decoding, service-worker caching,
 > RAG retrieval, weighted scoring) are disclaimed — only the specific applied combinations are
 > claimed.
+
+> **#27 (Guardian Posse business-development & talent platform / "Talent Scout" candidate).**
+> Added from a pre-filing disclosure covering the publicly-deployed Talent Scout platform.
+> #27 = input-bound, protocol-versioned cryptographic receipts for AI-assisted records, with a
+> proof-preserving deterministic fallback and entry-time compliance-driven record routing. It is
+> at stage `preparing` — no application has been filed, so public surfaces show **"Patent
+> application in preparation"** until a provisional is filed and a receipt is in hand. **Assignee
+> = Guardian Posse, LLC**; the product/holding branding is deliberately kept out
+> of the filing-facing text. Disclosure source of truth: `inventions/27-*.md`; filing packet:
+> `applications/27-*.md`. **Load-bearing honesty guardrails baked into the packet:** the receipt
+> proves **integrity and binding** (output ↔ model/source ↔ inputs ↔ protocol version), **not
+> semantic correctness** of the AI output; the receipts are **unkeyed SHA-256** and therefore
+> assume a **trusted receipt store** — they are **tamper-evident, not tamper-proof** (a
+> keyed/HMAC or signed variant would strengthen them; HMAC-SHA-256 is used in the platform only
+> for opt-out tokens, not for receipts); the **deterministic fallback** emits an
+> identically-structured envelope but is a **local computation that does not reproduce or prove
+> the remote model's output**. "S144 / Sovereign 144" is the **protocol-version token** and **no
+> trade-secret "Sovereign Constant" numeric values** appear. **Overlap caution:** relates to #01
+> (CRTA round-trip attestation) and #11 (verifiable compliance bundle) — claims are kept to the
+> record-management receipt-layer combination; confirm scope with counsel. The commodity
+> primitives (SHA-256, canonical JSON, weighted scoring, rule classification, dedupe, state
+> machines, import parsing, graceful degradation) are disclaimed — only the applied combination
+> is claimed; § 102(b) public-disclosure date to be confirmed before filing.
 
 ---
 

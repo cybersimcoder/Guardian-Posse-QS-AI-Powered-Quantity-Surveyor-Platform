@@ -1,0 +1,124 @@
+Invention Disclosure — Verifiable, Input-Bound Receipts for AI-Assisted Records
+
+Prepared for: Patent counsel pre-filing review Platform: Guardian Posse™ by CPWE AI — Business Development & Talent Platform Date: June 30, 2026 Status: CONFIDENTIAL — attorney work-product preparation
+
+    Note on scope. This document is a technical disclosure written by the engineering team to give patent counsel an accurate, implementation-grounded description of the mechanisms we believe may be novel. It is not a legal opinion on patentability. Determinations of novelty, non-obviousness, and freedom from prior art require a professional prior-art search and legal analysis. A public, deployed version of this software already exists (see "Prior Public Disclosure" below), which has timing consequences counsel should evaluate immediately.
+
+1. Title of Invention
+
+System and method for generating cryptographically verifiable, input-bound receipts that prove the provenance of AI-assisted decisions in a record-management system, with deterministic fallback computation and compliance-driven record routing.
+2. The Problem Being Solved
+
+Modern business systems increasingly let AI models make or influence consequential decisions — scoring a sales lead, classifying a company's regulatory exposure, screening a job candidate, ranking a match. Three problems arise that existing systems do not solve together:
+
+    Non-reproducibility / non-provability. When an AI produces an output that drives a business decision, there is normally no durable, tamper-evident proof of which model produced what output from which inputs. If a decision is later challenged (audit, dispute, regulatory inquiry), the organization cannot prove the output was genuine and was derived from the stated inputs rather than altered, fabricated, or injected after the fact.
+
+    Availability coupling. Systems that depend on a remote AI service hard-fail when that service is unavailable, or — worse — silently substitute a different result with no indication that a fallback occurred and no equivalent proof attached to the fallback output.
+
+    Ungoverned record entry. Records typically enter a CRM/ATS through many ad-hoc code paths, each bypassing deduplication, classification, and audit logging. Regulatory exposure (HIPAA, SOC 2, CMMC, etc.) is treated as a downstream reporting concern rather than as a first-class signal computed at the moment of record creation and fed back into prioritization.
+
+The invention addresses all three with one coherent architecture.
+3. Summary of the Invention
+
+The system wraps every AI-assisted, discovery, or scoring output in a portable receipt envelope. The receipt is a cryptographic hash computed over a canonicalized representation of (a) the output payload, (b) an identifier of the producing agent/source, (c) an identifier of the model, and — critically — (d) an independent input digest: a separate hash fingerprint of the exact inputs that were supplied to produce the output.
+
+Because the output receipt and the input digest are bound together in a single envelope, any party holding the inputs can later recompute and verify that a given output was in fact produced from those inputs under the stated protocol version. This yields a "proof of computation" trail across the entire system.
+
+Three further elements distinguish the invention as a system:
+
+    Protocol-versioned canonical hashing ("Sovereign 144 / S144"). A deterministic canonicalization step plus a protocol-version-bound prefix/suffix means receipts are stable, comparable, and tied to a specific version of the decision logic.
+    Deterministic fallback that preserves the proof. When the remote AI fleet is unreachable, the system computes a deterministic local equivalent and wraps the fallback output in the identical receipt envelope, so availability never breaks the audit chain and consumers can still distinguish source via the envelope's source/model fields.
+    Compliance-as-a-first-class-signal at point of entry. A single governed entry path computes a regulatory-framework profile and a numeric compliance-fit score at record creation, persists it with its own receipt and an audit row, and feeds that score back as the highest-weighted factor in downstream prioritization.
+
+4. Detailed Description of the Mechanism (as implemented)
+4.1 The receipt primitive (sovereignReceipt.ts)
+
+The base primitive computes a receipt over an arbitrary payload object:
+
+    Canonicalization. Object keys are sorted lexicographically; undefined values are normalized to null; the result is serialized to a stable JSON string. This guarantees that two semantically identical payloads produce byte-identical canonical forms regardless of key insertion order.
+
+    Protocol-bound hashing. The canonical string is embedded in a protocol-versioned envelope string of the form:
+
+    S144:{canonical_json}:RRI=1
+
+    and hashed with SHA-256. The S144 prefix names the protocol; RRI=1 binds the hash to a specific protocol/reliability index version. Changing the protocol version changes every resulting hash, which prevents cross-version receipt confusion.
+
+    Receipt object. The function returns { hash, algorithm: 'sha256', protocol: 'S144', rri: 1.0, receiptedAt, canonical }. A 12-character uppercase short form is derived for human display.
+
+    Verification. verifyReceipt(payload, expectedHash) re-runs the identical canonicalization + protocol-bound hashing and compares to the stored hash. Equality proves the payload is unaltered and was receipted under the same protocol version.
+
+A separate keyed mechanism (HMAC-SHA-256 over a server-held secret) is used for unforgeable opt-out/unsubscribe tokens; in production the secret is mandatory (the system refuses to start with a weak/absent secret), preventing forged tokens.
+4.2 Binding output to inputs (intelligenceReceipts.ts)
+
+The higher-level wrapper, wrapWithReceipt(data, { source, model, inputs }), is where the distinguishing input-binding occurs:
+
+    It computes the output receipt over { source, model, data } — so the hash is bound to both the output and the agent/model that produced it, not the output alone.
+    If inputs are supplied, it computes a separate receipt over the inputs and stores that hash as inputDigest on the envelope.
+    The returned envelope is { data, receipt: { hash, source, model, inputDigest, shortHash, protocol, rri, ... } }.
+
+The Express helper receipted(data, meta) wraps an HTTP response body in this envelope while preserving upstream success/failure semantics — if the wrapped payload itself signals failure (e.g. an AI relay returned { success: false }), the outer envelope reflects that, so a consumer never mistakes an error for a verified AI result. This envelope is applied uniformly across discovery, scoring, AI-agent, talent, and machine-to-machine endpoints.
+
+Why this is the core claim. The novel combination is the simultaneous binding, in one portable envelope, of: output + producing model/source + an independent recomputable fingerprint of the inputs + a protocol version — applied as a uniform cross-cutting layer over a heterogeneous record-management system. This supports a later, third-party-verifiable assertion: "this output was produced from these inputs, by this model, under this protocol version, and has not been altered."
+4.3 Deterministic fallback that preserves the proof (guardianPosseRelayClient.ts)
+
+A fleet of specialized AI agents is normally invoked over a remote relay. When the relay is unconfigured or unreachable, the system does not hard-fail: it computes a deterministic local equivalent for the requested operation (e.g. a screening verdict or a sourcing playbook) and returns it through the same receipted(...) envelope. Consequences:
+
+    Availability is decoupled from auditability — the proof chain is unbroken whether the output came from the remote fleet or the local fallback.
+    The envelope's source/model fields record which path produced the output, so a verifier can distinguish remote vs. fallback provenance while both remain cryptographically receipted.
+
+4.4 Inbound machine-to-machine verification (relay feed)
+
+External relay nodes post intelligence events to the system carrying a self-declared sovereign_144_hash over their data. On ingest, the server independently recomputes the S144 hash over the canonicalized data and sets a stored verified boolean by comparing the recomputed hash to the declared one. Verified status is persisted on the event record and surfaced in the UI. This extends the same proof primitive from internally-produced outputs to externally-asserted machine-to-machine events, gating trust on recomputation rather than on the sender's say-so.
+4.5 Compliance-driven governed record entry (governedCompanyService.ts + complianceFrameworkMapper.ts + leadScoringEngine.ts)
+
+A single governed creation path enforces, in order:
+
+    Deduplication against a normalized-name + normalized-phone heuristic; a matching record is merged rather than duplicated.
+    Compliance profiling at point of entry — before insertion, the system classifies the record's regulatory exposure (industry class, risk tier, applicable frameworks such as HIPAA/SOC 2/CMMC/etc.) and computes a numeric compliance-fit score.
+    Receipted classification — the classification decision itself is receipted (S144), and the receipt hash, frameworks, risk tier, score, and protocol version are persisted on the record's metadata.
+    Canonical entry stage + audit row — the record always lands in a canonical entry stage and writes an initial pipeline-history audit row capturing the compliance tags and receipt hash.
+    State-machine escalation — any promotion to a later stage runs through a pipeline state machine that records a further audit row; blocked transitions leave the record at the safe entry stage.
+
+Downstream, the multi-factor lead-scoring engine consumes the persisted compliance-fit score as its highest-weighted single factor, so regulatory exposure computed at entry directly drives prioritization. The combination — compute regulatory exposure at the moment of record creation, receipt that decision, persist it as an audit row, and route/prioritize the record by it — is the distinguishing workflow here.
+5. What We Believe Is Novel vs. Standard
+Element	Assessment	Why
+Input-bound, protocol-versioned receipt envelope applied uniformly over AI/record outputs	Strongest candidate	The combination of output + model/source + independent recomputable input digest + protocol version, as a portable cross-cutting proof layer, supports third-party "proof of computation" for AI-assisted decisions.
+Deterministic fallback that preserves the receipt chain	Supporting/dependent	Graceful degradation is old; receipting the fallback identically so availability never breaks auditability, with provenance distinguishable in-envelope, is the distinctive twist.
+Inbound M2M event trust gated on independent hash recomputation	Supporting/dependent	Extends the same primitive to externally-asserted events; recompute-to-trust rather than trust-the-sender.
+Compliance-fit computed at entry, receipted, and used as top prioritization factor	Supporting/dependent (workflow)	Each piece (rules engine, scoring, state machine) is individually standard; the entry-time + receipted + highest-weight routing combination is the novel workflow.
+SHA-256 hashing itself	Standard	Commodity primitive.
+Multi-factor weighted lead scoring	Standard	Textbook; weights are business configuration.
+Regex/keyword regulatory classification	Standard	Rules engines are widespread prior art.
+Deterministic additive candidate fit-scoring & bidirectional matching	Standard	Domain-specific inputs (e.g. NRC RO/SRO licenses) but standard mechanism.
+Dedupe heuristic, pipeline state machine, paste/CSV import parsing	Standard	Commodity CRM/ATS features.
+6. Suggested Claim Strategy (for counsel's consideration)
+
+We suggest one combined application centered on the system, not the isolated parts:
+
+    Independent claim (method). A computer-implemented method of producing a verifiable record of an AI-assisted decision, comprising: receiving inputs; obtaining an output from a model; computing a first cryptographic receipt over a canonicalized representation of the output bound to an identifier of the model and a protocol-version token; computing a second cryptographic digest over a canonicalized representation of the inputs; storing the output, the first receipt, and the second digest together as a portable envelope; and later verifying the decision by recomputing the receipt and digest from the stored payload and inputs.
+    Independent claim (system). Corresponding system/CRM-medium claims.
+    Dependent claims. Protocol-versioned canonicalization; deterministic local fallback that emits an identically-structured envelope with provenance distinguishable via source/model fields; inbound third-party event verification by independent recomputation; entry-time compliance classification that is itself receipted, persisted as an audit row, and consumed as the highest-weighted prioritization factor; merge-on-duplicate governed entry; state-machine-gated stage transitions each emitting audit rows.
+
+7. Where Each Element Lives (for counsel's technical verification)
+
+    Receipt primitive, canonicalization, protocol-bound hashing, verification: server/services/sovereignReceipt.ts
+    Input-binding envelope and uniform HTTP wrapper: server/services/intelligenceReceipts.ts
+    Deterministic AI-fleet fallback under one envelope: server/services/guardianPosseRelayClient.ts
+    Inbound M2M verification by recomputation: relay-feed ingest handler in server/routes.ts
+    Governed entry, entry-time compliance profiling, receipted classification, audit rows, state-machine escalation: server/services/governedCompanyService.ts
+    Regulatory framework classification + compliance-fit score: server/services/complianceFrameworkMapper.ts
+    Compliance-fit as top-weighted prioritization factor: server/services/leadScoringEngine.ts
+
+8. Prior Public Disclosure — Time-Sensitive
+
+A version of this platform implementing these mechanisms has already been publicly deployed/published. Public disclosure has legal consequences for patent rights:
+
+    In the United States, a public disclosure typically begins a one-year grace period within which a filing must be made.
+    Many jurisdictions outside the U.S. apply absolute novelty with no grace period, meaning foreign rights may already be affected.
+
+We recommend counsel determine the exact first-public-disclosure date and advise on filing urgency before any further public release or marketing of these specific mechanisms.
+9. Known Limitations / Honest Caveats (for an accurate record)
+
+    The receipt proves integrity and binding (output↔model↔inputs↔protocol), not semantic correctness of the AI output. It is a provenance/tamper-evidence mechanism, not a guarantee the model was "right."
+    Receipts are unkeyed SHA-256 hashes (the keyed HMAC is used for opt-out tokens, not for receipts). The proof model assumes a trusted store of the receipts; an attacker able to rewrite both stored payload and stored receipt could produce a self-consistent forgery. Counsel and the team should consider whether a keyed/HMAC or signed variant strengthens claims. (This is disclosed deliberately for an accurate filing.)
+    "Verifiable AI provenance" is an active field (e.g. content-provenance standards, model attestation, model cards). A professional prior-art search is essential; the strength of any claim depends on the specific combination, not the individual primitives.

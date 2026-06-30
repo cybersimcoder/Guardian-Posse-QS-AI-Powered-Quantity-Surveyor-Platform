@@ -350,15 +350,15 @@ We display only what the record supports. The stage ladder is
   filed, **awaiting the USPTO filing receipt.**
 - **pending** ⇒ label **"Patent Pending"** — shown **only after** a filing receipt is
   in hand and the application number is recorded.
-- We are currently at **submitted** for #01–#10 and **preparing** for #11–#26.
+- We are currently at **submitted** for #01–#10 and **preparing** for #11–#27.
   We do **not** display "Patent Pending" yet, and we do **not** claim any grant.
 
 Plan of record: prosecute the portfolio as **non-provisional utility applications**
 (35 U.S.C. §111(a), *pro se* via USPTO Patent Center). For **#01–#10**, the
 non-provisional may claim §119(e) benefit of its provisional **only if** filed within
-12 months of that provisional (by ~2027-06-22). **#11–#26 have no provisional** and
+12 months of that provisional (by ~2027-06-22). **#11–#27 have no provisional** and
 stand on their own filing dates; **#13** is tracked as a non-provisional in preparation,
-the rest (#11–#12, #14–#26) as provisionals in preparation. This is the *intended path* —
+the rest (#11–#12, #14–#27) as provisionals in preparation. This is the *intended path* —
 it may or may not require revision as filing proceeds.
 
 ### 8.2 The inventions
@@ -391,6 +391,7 @@ it may or may not require revision as filing proceeds.
 | 24 | Provenance-gated multi-agent outdoor-intelligence system (Arkansas Ducks & Trails) | preparing | provisional | — |
 | 25 | Offline-first outdoor regulation-intelligence, PWA (Arkansas Ducks & Trails) | preparing | provisional | — |
 | 26 | Environmental context-weighted AI outdoor trip planning (Arkansas Ducks & Trails) | preparing | provisional | — |
+| 27 | Input-bound, protocol-versioned cryptographic receipts for AI-assisted records (Guardian Posse Talent Scout) | preparing | provisional | — |
 
 ### 8.3 Detail per invention
 
@@ -599,6 +600,30 @@ set is injected as a **mandatory** prompt section. *Honest scope:* weighting per
 derating are design parameters of one implementation; recommendations are advisory; weighted
 scoring and RAG are prior art — only the applied combination is claimed.
 
+**#27 — Input-Bound, Protocol-Versioned Cryptographic Receipts for AI-Assisted Records (Guardian
+Posse Talent Scout).** *Field:* provenance + tamper-evidence for AI-assisted decisions in a
+record-management (CRM/ATS) system. *Problem:* an AI output that drives a business decision
+normally carries no durable proof of **which model** produced **what output** from **which
+inputs**, hard-fails or silently substitutes when the AI service is down, and enters the system
+through ungoverned paths that bypass dedupe/classification/audit. *Claimed:* a **portable receipt
+envelope** binding output + producing model/source + an **independent recomputable input digest**
++ a **protocol-version token** in one object, applied as a **uniform cross-cutting layer** so a
+party holding the inputs can recompute and verify the output was produced from them, by that
+model, under that protocol version, unaltered; a **deterministic fallback** that emits an
+**identically-structured** envelope (source/model field distinguishing provenance) so availability
+never breaks auditability; **inbound recompute-to-trust** of externally-asserted events; and a
+single **governed entry path** that dedupes/merges, computes a compliance-fit score **at entry**,
+**receipts that classification**, writes audit rows, gates stage transitions, and consumes the
+compliance-fit score as the **highest-weighted** prioritization factor. *Honest scope:* the
+receipt proves **integrity and binding, not semantic correctness**; the receipts are **unkeyed
+SHA-256** and assume a **trusted store** — **tamper-evident, not tamper-proof** (a keyed/HMAC or
+signed variant strengthens it; HMAC is used only for opt-out tokens); the fallback is a **local
+computation** that does **not** reproduce or prove the remote model's output; "S144" is a
+protocol-version token with no trade-secret constants; relates to #01 (round-trip attestation) and
+#11 (compliance bundle) — only the record-management receipt-layer combination is claimed, and the
+commodity primitives (SHA-256, canonical JSON, weighted scoring, rule classification, dedupe,
+state machines) are prior art.
+
 > **Honest §101 note (applies broadly):** several inventions include a formula or
 > metric. A *formula alone* generally does not clear the Alice/Mayo abstract-idea bar —
 > the patent posture rests on the **system / apparatus** that computes, gates, attests,
@@ -619,7 +644,7 @@ This document is a statement of **current capability**, not of fielded performan
   **non-FIPS** and **dormant until keyed**; freshness windows bound **staleness**, not
   replay; **skip ≠ pass.**
 - Patents #01–#10 are **filed provisionals awaiting USPTO receipts** — *not* "Patent
-  Pending" until a receipt is in hand; #11–#26 are **in preparation**. AtomBeam's
+  Pending" until a receipt is in hand; #11–#27 are **in preparation**. AtomBeam's
   separate patent estate is **not** part of this portfolio.
 - Anything tunable or pre-fielded **may or may not require updates / revision as
   operational data arrives.**
