@@ -177,6 +177,7 @@ const SECTIONS = [
           "The owner of record for the 27-invention portfolio is Guardian Posse, LLC (inventor: James Michael Collins). Chris Grauel is the sole inventor of the Ark-Tos plasma provisional.",
           "That plasma provisional is held within the Ark-Tos camp and would come into the new company as part of Ark-Tos's contribution.",
           "The IP is owned free and clear \u2014 no co-owners, no loans or liens against it, and no prior assignments to anyone else. Guardian Posse and Ark-Tos each hold full software rights and ownership of their IP and are free to reassign, license, sell, or transfer it as needed. A standard title review will confirm this clean status for the data room.",
+          "This listing does not include every patent across all of the software \u2014 it covers the key patents from James \u201cKojie\u201d Collins and Chris Grauel.",
         ],
       },
       {
