@@ -1215,18 +1215,18 @@ const james: TeamMember = {
 const jeremy: TeamMember = {
   id: "jeremy-millen",
   name: "Jeremy Millen",
-  role: "Hardware & Fabrication Lead · Client Partnerships",
+  role: "Infrastructure & Design Lead · Public Relations, Project Discover",
   tagline:
-    "Hardware, maintenance, and fabrication specialist with 20+ years across 3D printing and schematic design — and a key client-facing partner at Guardian Posse who finds creative ways to extend the team.",
+    "Hardware, mechanics, and fabrication specialist with 20+ years across 3D printing and schematic design, plus a military background in signal intelligence and telemetry — infrastructure and design lead and public-relations lead for Project Discover.",
   basis: "self-reported",
   yearsExperience: 20,
   summary:
-    "Brings 20+ years of hands-on hardware, maintenance, 3D printing, and schematic-design experience. A key client-facing member of Guardian Posse, LLC, where he interfaces directly with customers and finds creative ways to add capability to the team. Holds a B.S. in Management from the University of Maryland, plus associate-level credentials in Management Studies and Avionics from the Community College of the Air Force. Ratings below reflect his stated areas of specialization; a detailed record is pending a résumé.",
+    "Brings 20+ years of hands-on hardware, maintenance, mechanics, 3D printing, and schematic-design experience, paired with a military background in signal intelligence and telemetry. Contributes to infrastructure and design work at Guardian Posse, LLC, and serves as public-relations lead for Project Discover, bringing an innovative, problem-solving mindset. A prospective CCP candidate slated to attend CCA this year. Holds a B.S. in Management from the University of Maryland, plus associate-level credentials in Management Studies and Avionics from the Community College of the Air Force. Ratings below reflect his stated areas of specialization; a detailed record is pending a résumé.",
   highlights: [
-    { metric: "20+", detail: "years in hardware, maintenance, 3D printing, and schematics" },
+    { metric: "20+", detail: "years in hardware, mechanics, 3D printing, and schematics" },
+    { metric: "SIGINT", detail: "military signal intelligence and telemetry background" },
     { metric: "3D Printing", detail: "additive manufacturing and rapid prototyping" },
-    { metric: "Client-Facing", detail: "key partnership role at Guardian Posse, LLC" },
-    { metric: "B.S.", detail: "Management — University of Maryland" },
+    { metric: "Project Discover", detail: "public-relations lead" },
   ],
   domains: [
     {
@@ -1244,6 +1244,12 @@ const jeremy: TeamMember = {
           level: 4,
           evidence:
             "Two decades keeping equipment serviceable through preventive and corrective maintenance.",
+        },
+        {
+          name: "Mechanical Systems & Mechanics",
+          level: 4,
+          evidence:
+            "Stated specialization — extensive hands-on mechanics across mechanical assemblies and equipment.",
         },
         {
           name: "Systems Troubleshooting & Diagnostics",
@@ -1296,40 +1302,60 @@ const jeremy: TeamMember = {
       ],
     },
     {
-      id: "client-partnerships",
-      name: "Client Partnerships & Business",
+      id: "military-signals-telemetry",
+      name: "Military Signals & Telemetry",
       capabilities: [
         {
-          name: "Client-Facing Partnership",
-          level: 3,
+          name: "Signal Intelligence (SIGINT)",
+          level: 4,
           evidence:
-            "Key client-facing member of Guardian Posse — interfaces directly with customers.",
+            "Stated military background in signal intelligence — collection, analysis, and interpretation of signals.",
         },
         {
-          name: "Creative Solutioning & Team Building",
+          name: "Telemetry Systems",
+          level: 4,
+          evidence:
+            "Stated specialization — telemetry: instrumenting, capturing, and interpreting system telemetry data.",
+        },
+      ],
+    },
+    {
+      id: "pr-design",
+      name: "Public Relations & Design",
+      capabilities: [
+        {
+          name: "Public Relations — Project Discover",
           level: 3,
           evidence:
-            "Finds creative ways to add capability and extend the team for customer needs.",
+            "Stated role — public-relations lead for Project Discover.",
         },
         {
-          name: "Business Management",
+          name: "Infrastructure & Design",
           level: 3,
           evidence:
-            "Holds a B.S. in Management (University of Maryland); supports business operations.",
+            "Contributes to infrastructure and design work, translating hardware and mechanics experience into build-ready designs.",
+        },
+        {
+          name: "Creative Solutioning & Innovation",
+          level: 3,
+          evidence:
+            "Applies an innovative, problem-solving mindset to infrastructure and design challenges.",
         },
       ],
     },
   ],
   certifications: [],
   coreSkills: [
+    "Infrastructure & Design",
     "Hardware Engineering",
+    "Mechanics",
     "Maintenance",
     "3D Printing",
     "Fabrication",
     "Schematics",
-    "Prototyping",
-    "Client Partnerships",
-    "Business Management",
+    "Signal Intelligence",
+    "Telemetry",
+    "Public Relations",
   ],
   education: [
     {
