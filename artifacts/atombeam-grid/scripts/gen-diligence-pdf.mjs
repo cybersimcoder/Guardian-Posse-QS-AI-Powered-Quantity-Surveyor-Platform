@@ -133,7 +133,7 @@ const SECTIONS = [
         blocks: [
           {
             tag: "STATED",
-            text: "The intent is to join through the entities \u2014 Guardian Posse and Ark-Tos \u2014 rather than personally. Both keep their brands separate and roll up under a single holding company, CPWE AI, as the group whole, structured for a win-win outcome.",
+            text: "The intent is to join through the entities \u2014 Guardian Posse and Ark-Tos \u2014 rather than personally. The plan is to form a new S-Corporation fresh as the joining vehicle, with all participating individuals listed, while both groups keep their brands separate and roll up under a single holding company, CPWE AI, as the group whole \u2014 structured for a win-win outcome.",
           },
           {
             tag: "PENDING",
@@ -147,7 +147,7 @@ const SECTIONS = [
         blocks: [
           {
             tag: "STATED",
-            text: "Guardian Posse and Ark-Tos are each organized as a limited liability company (LLC) with an S-Corporation tax election. The intended group structure places both, with their brands kept separate, under a common holding company \u2014 CPWE AI \u2014 as the parent of the group.",
+            text: "The intended structure is to form a new S-Corporation fresh as the vehicle that joins Energration, with all participating individuals listed. The existing brands are kept separate \u2014 Guardian Posse (organized as an LLC) and Ark-Tos \u2014 and both roll up under a common holding company, CPWE AI, as the parent of the group.",
           },
           {
             tag: "FLAG",
@@ -155,7 +155,7 @@ const SECTIONS = [
           },
           {
             tag: "PENDING",
-            text: "State of formation / jurisdiction for each entity, the legal/formation status of the CPWE AI holding company, and the full ownership (membership-interest) breakdown \u2014 to be supplied by the principals/counsel.",
+            text: "Formation and S-Corporation election for the new joining entity, the state of formation / jurisdiction for each existing entity and for the CPWE AI holding company, the tax election of each existing entity, and the full ownership (membership-interest / share) breakdown \u2014 to be supplied by the principals/counsel.",
           },
         ],
       },
@@ -168,12 +168,24 @@ const SECTIONS = [
             text: "Guardian Posse brings the verification & compliance technology stack — VeriGate edge attestation + Trust Score, Verified Legal AI (replay-identity answer verification), Talent Scout calibrated matching, and the AtomBeam \u00d7 Energration grid-compaction work — plus a 13-invention IP portfolio (see Q11), software configuration-management and DoD-delivery discipline (Collins: 13 years at Lockheed Martin RMS), and enterprise cybersecurity leadership (Taylor: RMF / ATO / eMASS / COMSEC).",
           },
           {
+            tag: "PUBLISHED",
+            text: "The broader Guardian Posse team extends this with additional resume-backed capabilities: Christopher Stephens — server and systems architecture with offline / local LLM training and integration, plus IT service & configuration management (ITIL); and Greg Hyatt (COO, CPWE AI) — web and application development, hosting, and SEO / AEO delivery. Each has a published profile on the team page.",
+          },
+          {
             tag: "STATED",
             text: "Guardian Posse also brings SDVOSB status and cleared veteran personnel — members holding TS/SCI and Secret clearances — to meet the level of security the work requires.",
           },
           {
+            tag: "STATED",
+            text: "The plan is to bring all of these capabilities under the newly formed S-Corporation, with all individuals listed — including Jeremy Millen, a client-facing partner who brings 20+ years of hardware, maintenance, 3D printing / fabrication, and schematic-design specialization (self-reported).",
+          },
+          {
             tag: "PUBLISHED",
             text: "Ark-Tos brings AI workflow automation (Claude-based, multi-model), prime-contractor commercial AI delivery (a signed, paid industrial AI configuration-and-quoting system delivered at roughly a quarter of a competitor's cost), offensive security & forensics (penetration testing, red-team, incident response; Grauel is a court-qualified cybersecurity expert), a TRL-7 tactical mesh communications prototype integrating mesh radios, ATAK, and drone reconnaissance, a filed USPTO provisional patent for an advanced plasma energy device (sole inventor Grauel), and VOSB GovCon positioning (NAICS 541512, SBIR/STTR pathways).",
+          },
+          {
+            tag: "FLAG",
+            text: "Valuation caveat: to the extent any proprietary software is treated as a contributed asset in the equity discussion, the principals require that such software be independently valued before it is counted toward the equity split. Capabilities and services are distinct from a software-asset valuation.",
           },
           {
             tag: "PENDING",
