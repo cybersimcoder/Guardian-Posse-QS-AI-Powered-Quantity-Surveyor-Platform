@@ -123,10 +123,11 @@ const SECTIONS = [
         n: 7,
         q: "Describe each person's current engagement and any restrictions (e.g., current employees/subcontractors of Lockheed Martin or other primes).",
         blocks: [
-          "Collins (self-reported): worked at Lockheed Martin RMS from 2008 to 2021 (finished), and is now a Sim Tech at Nova Technologies (2024\u2013present). So he is not shown as a current Lockheed employee.",
-          "Christopher Stephens is a current Senior IT Analyst at the U.S. Department of Veterans Affairs \u2014 a current federal employee \u2014 alongside his Guardian Posse role.",
-          "John Weathersby (Ark-Tos) currently works for the federal government (FEMA). His role here must follow the rules for current federal employees.",
-          "To summarize: most participants are free to take part. The two current federal employees \u2014 Stephens (VA) and Weathersby (FEMA) \u2014 will follow their agencies' outside-work and ethics rules, and will clear their participation through the proper channels before taking on any role that requires it.",
+          "James (Kojie) Collins (self-reported) was employed at Lockheed Martin RMS from 2008 to 2021. That engagement has ended, and he is now a Simulation Technician at Nova Technologies (2024\u2013present). He is not a current employee or subcontractor of Lockheed Martin or any other prime.",
+          "Chris Grauel (Ark-Tos), Travis Taylor, and Jeremy Millen are not current employees or subcontractors of Lockheed Martin or any other prime contractor, and are free to participate without restriction.",
+          "Christopher Stephens is a current Senior IT Analyst at the U.S. Department of Veterans Affairs \u2014 a current federal employee \u2014 in addition to his Guardian Posse role.",
+          "John Weathersby (Ark-Tos) is a current federal employee at FEMA; his participation is governed by the rules applicable to current federal employees.",
+          "The participants are otherwise free to take part. The two current federal employees \u2014 Stephens (VA) and Weathersby (FEMA) \u2014 will comply with their agencies' outside-employment and ethics rules and will obtain any required approval through the proper channels before assuming a role that calls for it.",
         ],
       },
       {
