@@ -32,6 +32,16 @@ member was added.
 Proficiency scale is a fixed 4-level model (`LEVELS`/`LEVEL_ORDER`, L1 Working →
 L4 Expert), styling mirrors the readiness-dashboard RungLadder/RungBadge pattern.
 
+## Don't conflate credential categories in `clearance`
+`clearance` is for actual security-clearance status only (Q/Secret/TS/SCI). A
+DoD Personnel Reliability Program (PRP) status is a reliability qualification,
+NOT a clearance level — it has its own optional field `personnelReliability` and
+its own render chip. **Why:** an architect review flagged that stuffing PRP into
+`clearance` (and worse, making it a member's ONLY "clearance") misrepresents the
+category. **How to apply:** when a new credential type appears, ask whether it's
+genuinely a clearance before adding it to `clearance`; if not, give it a distinct
+field + chip rather than overloading an existing one.
+
 ## "Coming soon" teammates
 Incoming members who have no dossier yet are a SEPARATE lightweight model
 (`IncomingMember` / `INCOMING` in `team.ts`), NOT empty `TeamMember` entries —

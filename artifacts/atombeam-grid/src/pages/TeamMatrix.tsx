@@ -23,7 +23,7 @@ function initials(name: string): string {
     .toUpperCase();
 }
 
-const PRINT_TITLE = "Energration Team Capability Matrix — ENR-TCM-001";
+const PRINT_TITLE = "Guardian Posse × Energration Team Capability Matrix — ENR-TCM-001";
 
 function downloadDossier() {
   const original = document.title;
@@ -48,7 +48,7 @@ function IncomingCard({ member }: { member: IncomingMember }) {
       data-testid={`incoming-${member.id}`}
     >
       <div className="flex items-center justify-between gap-3 border-b border-dashed border-border px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
-        <span>Energration Team · Capability Dossier</span>
+        <span>Guardian Posse × Energration Team · Capability Dossier</span>
         <span className="text-amber-300/90">Joining soon</span>
       </div>
       <div className="flex items-center gap-5 px-5 md:px-10 py-7">
@@ -102,7 +102,7 @@ function MemberDossier({ member }: { member: TeamMember }) {
     <section className="border-2 border-border bg-card" data-testid={`member-${member.id}`}>
       {/* Identity bar */}
       <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
-        <span>Energration Team · Capability Dossier</span>
+        <span>Guardian Posse × Energration Team · Capability Dossier</span>
         <span className={member.basis === "resume" ? "text-emerald-300/90" : "text-amber-300/90"}>
           {member.basis === "resume"
             ? "Résumé-backed record"
@@ -133,6 +133,9 @@ function MemberDossier({ member }: { member: TeamMember }) {
                 {member.location && <span>{member.location}</span>}
                 {member.clearance && (
                   <span className="text-emerald-300/90">{member.clearance}</span>
+                )}
+                {member.personnelReliability && (
+                  <span className="text-sky-300/90">{member.personnelReliability}</span>
                 )}
                 {member.yearsExperience !== undefined && (
                   <span>{member.yearsExperience}+ yrs experience</span>
@@ -362,7 +365,7 @@ export default function TeamMatrix() {
               People · Capabilities · Evidence
             </div>
             <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
-              Energration Team Capability Matrix
+              Guardian Posse × Energration Team Capability Matrix
             </h1>
             <p className="text-base md:text-lg text-foreground/90 mt-3 max-w-2xl mx-auto">
               Who does the work, what they can do, and the verifiable record behind

@@ -104,6 +104,12 @@ export interface TeamMember {
   tagline: string;
   location?: string;
   clearance?: string;
+  /**
+   * DoD personnel reliability program status (PRP). This is a reliability
+   * qualification / program enrollment, not a security-clearance level — kept
+   * separate from `clearance` so the two are not conflated.
+   */
+  personnelReliability?: string;
   yearsExperience?: number;
   yearsManagement?: number;
   yearsMilitary?: number;
@@ -421,6 +427,7 @@ const travis: TeamMember = {
     "Chief Information & Chief Information Security Officer for Guardian Posse, LLC — a cybersecurity and IT leader pairing an 18-year management career with a 20-year military veteran track record across risk, accreditation, and secure operations.",
   location: "Vilonia, AR",
   clearance: "Active TS · eligible for SCI",
+  personnelReliability: "DoD Nuclear Personnel Reliability Program (PRP)",
   basis: "resume",
   yearsManagement: 18,
   yearsMilitary: 20,
@@ -981,6 +988,7 @@ const james: TeamMember = {
   id: "james-collins",
   name: "James (Kojie) Collins",
   role: "Telemetry Whisperer & Cybersecurity Engineer",
+  personnelReliability: "DoD Nuclear Personnel Reliability Program (PRP)",
   tagline:
     'CEO and Founder of Guardian Posse, LLC — architect and builder of this platform. 13 years at Lockheed Martin RMS — starting as a graphics programmer in ActionScript and progressing into software configuration management — with end-to-end command of software engineering, configuration management, compliance, and server operations. Known to friends as "Kojie."',
   basis: "self-reported",
