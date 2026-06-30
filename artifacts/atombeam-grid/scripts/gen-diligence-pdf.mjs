@@ -147,7 +147,7 @@ const SECTIONS = [
         blocks: [
           {
             tag: "STATED",
-            text: "The intended structure is to form a new S-Corporation fresh as the vehicle that joins Energration, with all participating individuals listed. The existing brands are kept separate \u2014 Guardian Posse (organized as an LLC) and Ark-Tos \u2014 and both roll up under a common holding company, CPWE AI, as the parent of the group.",
+            text: "Guardian Posse and Ark-Tos are each organized as a limited liability company (LLC) with an S-Corporation tax election, and both keep their brands separate. The intended structure is to form a new S-Corporation fresh as the vehicle that joins Energration, with all participating individuals listed, while both brands roll up under a common holding company \u2014 CPWE AI \u2014 as the parent of the group.",
           },
           {
             tag: "FLAG",
@@ -155,7 +155,7 @@ const SECTIONS = [
           },
           {
             tag: "PENDING",
-            text: "Formation and S-Corporation election for the new joining entity, the state of formation / jurisdiction for each existing entity and for the CPWE AI holding company, the tax election of each existing entity, and the full ownership (membership-interest / share) breakdown \u2014 to be supplied by the principals/counsel.",
+            text: "Formation and S-Corporation election for the new joining entity, the state of formation / jurisdiction for each existing entity, the legal/formation status of the CPWE AI holding company, and the full ownership (membership-interest / share) breakdown \u2014 to be supplied by the principals/counsel.",
           },
         ],
       },
