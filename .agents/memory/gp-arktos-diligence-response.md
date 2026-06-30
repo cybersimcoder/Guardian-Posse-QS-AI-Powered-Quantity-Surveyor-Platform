@@ -47,8 +47,14 @@ answer are fine; a deferral as the WHOLE answer is not. Natural verification lan
 - Entities are currently LLCs taxed as S-corp; questionnaire says "Guardian Posse
   Inc." — flag the LLC-vs-Inc. name mismatch, do not adopt "Inc."
 - Two CURRENT federal employees are OCI/conflict factors: Christopher Stephens (VA)
-  and John Weathersby (FEMA, the 2nd Ark-Tos principal, no public profile — don't
-  invent one). Federal-employee ethics/invention-rights analysis deferred to counsel.
+  and John Weathersby (FEMA, the 2nd Ark-Tos principal). Weathersby NOW has a
+  résumé-backed team.ts dossier + substantive Q2/Q3 answers (FEMA Federal Disaster
+  Recovery Officer; founder of Open Source Software Institute & Open Technology
+  Center of Excellence; >$20M federal grants/contracts) — the old "no public profile,
+  don't invent one" rule is superseded. His raw résumé PDF lives in attached_assets
+  (NOT web-served) and carries personal phone/email/street — keep that PII OUT of
+  team.ts and the questionnaire (city-level location only). Federal-employee
+  ethics/invention-rights analysis still deferred to counsel.
 - Security posture (honest): no-network enclave, default-deny egress, hash-chained
   audit; FIPS-140 NOT in place; CMMC self-assessed L2 (L3 SI family), no C3PAO; SBOM
   is source-level; full OSS license inventory deferred.

@@ -1544,6 +1544,125 @@ const chrisGrauel: TeamMember = {
   ],
 };
 
+const weathersby: TeamMember = {
+  id: "john-weathersby",
+  name: "John M. Weathersby",
+  role: "Principal & Partner, Ark-Tos · Federal Strategy & Capture Management",
+  tagline:
+    "Federal strategy, capture-management, and technology-transfer executive with 25+ years across national defense, disaster recovery, advanced technology, and public-sector innovation — founder of two federally focused nonprofits and a current FEMA Federal Disaster Recovery Officer.",
+  location: "Hattiesburg, MS",
+  basis: "resume",
+  yearsExperience: 25,
+  yearsManagement: 25,
+  summary:
+    "Results-oriented executive with more than 25 years of leadership experience spanning federal, commercial, nonprofit, and trade-association management, as well as research, development, and technology-transfer initiatives. He currently serves as a Federal Disaster Recovery Officer (FDRO) with the Federal Emergency Management Agency, a senior federal official role for long-term recovery operations in federally declared disaster areas, and runs Weathersby Strategic Consulting, LLC, providing strategic and operational business development to federal, commercial, and nonprofit clients. Earlier he founded and led the Open Technology Center of Excellence, a federally sponsored 501(c)(3) nonprofit research entity based at Camp Shelby Joint Forces Training Center advancing national-security objectives through tech transfer and workforce development, and the Open Source Software Institute, an international 501(c)(6) trade association promoting the adoption of open-source software within the U.S. federal IT enterprise. He co-founded and scaled one of the industry's first vendor-neutral professional certification programs during Linux's transition to an enterprise-grade operating system. Across these roles he has secured more than $20 million in targeted federal research grants and commercial contracts in software, cybersecurity, healthcare, aerospace, and emergency-management sectors. Ratings reflect capabilities evidenced in his résumé.",
+  highlights: [
+    { metric: "25+", detail: "years of leadership across federal, commercial, nonprofit & trade-association management" },
+    { metric: "$20M+", detail: "in targeted federal research grants & commercial contracts secured" },
+    { metric: "FEMA FDRO", detail: "senior federal official for long-term disaster-recovery operations" },
+    { metric: "Top 50", detail: "Federal Government Influencer — Government Computer News" },
+    { metric: "Medal", detail: "recipient of the Mississippi Distinguished Civilian Service Medal" },
+  ],
+  domains: [
+    {
+      id: "federal-strategy-capture",
+      name: "Federal Strategy & Capture Management",
+      capabilities: [
+        {
+          name: "Federal Business & Capture Management",
+          level: 4,
+          evidence:
+            "Secured more than $20M in targeted federal research grants and commercial contracts across software, cybersecurity, healthcare, aerospace, and emergency-management sectors.",
+        },
+        {
+          name: "Strategic Planning & Implementation",
+          level: 4,
+          evidence:
+            "Leads strategic planning and operational business-development initiatives for federal, commercial, and nonprofit clients through Weathersby Strategic Consulting, LLC.",
+        },
+        {
+          name: "Public Affairs & Stakeholder Liaison",
+          level: 3,
+          evidence:
+            "Public affairs, congressional-delegation (CODEL) engagement, and stakeholder liaison across mission-critical federal programs.",
+        },
+      ],
+    },
+    {
+      id: "emerging-tech-transfer",
+      name: "Emerging Technology & Technology Transfer",
+      capabilities: [
+        {
+          name: "Technology Transfer & R&D Programs",
+          level: 4,
+          evidence:
+            "Founded and led the Open Technology Center of Excellence, a federally sponsored 501(c)(3) research entity at Camp Shelby Joint Forces Training Center advancing national security through tech transfer.",
+        },
+        {
+          name: "Emerging Technology Program Development",
+          level: 3,
+          evidence:
+            "Develops emerging-technology programs across national defense, advanced technology, and public-sector innovation domains.",
+        },
+        {
+          name: "Workforce Development & Knowledge Transfer",
+          level: 3,
+          evidence:
+            "Built workforce-development and knowledge-transfer programs as part of federally sponsored research initiatives.",
+        },
+      ],
+    },
+    {
+      id: "association-consortium-leadership",
+      name: "Association & Consortium Leadership",
+      capabilities: [
+        {
+          name: "Trade Association Leadership",
+          level: 4,
+          evidence:
+            "Founder and Executive Director of the Open Source Software Institute, an international 501(c)(6) trade association promoting open-source adoption within the U.S. federal IT enterprise.",
+        },
+        {
+          name: "Professional Certification Programs",
+          level: 3,
+          evidence:
+            "Co-founded and scaled one of the industry's first vendor-neutral professional certification programs during Linux's transition to an enterprise-grade operating system.",
+        },
+      ],
+    },
+    {
+      id: "disaster-recovery-emergency-mgmt",
+      name: "Disaster Recovery & Emergency Management",
+      capabilities: [
+        {
+          name: "Federal Disaster Recovery",
+          level: 4,
+          evidence:
+            "Serves as a Federal Disaster Recovery Officer (FDRO) with FEMA — a senior federal official for long-term recovery operations in federally declared disaster areas.",
+        },
+      ],
+    },
+  ],
+  certifications: [],
+  coreSkills: [
+    "Strategic Planning",
+    "Federal Capture Management",
+    "Business Development",
+    "Technology Transfer",
+    "Emerging Technology Programs",
+    "Association Leadership",
+    "Public Affairs / Stakeholder Liaison",
+    "Workforce Development",
+    "Disaster Recovery",
+    "Cross-Functional Leadership",
+  ],
+  education: [],
+  recognition: [
+    "Recipient of the Mississippi Distinguished Civilian Service Medal.",
+    "Recognized as a Top 50 Federal Government Influencer by Government Computer News.",
+  ],
+};
+
 const randy: TeamMember = {
   id: "randy-moore",
   name: "Randy Moore",
@@ -1690,7 +1809,7 @@ const randy: TeamMember = {
   recognition: [],
 };
 
-export const TEAM: TeamMember[] = [arnold, lou, james, travis, greg, chris, chrisGrauel, jeremy, randy];
+export const TEAM: TeamMember[] = [arnold, lou, james, travis, greg, chris, chrisGrauel, weathersby, jeremy, randy];
 
 /** A teammate who is joining but whose dossier is not yet filled in. */
 export interface IncomingMember {
