@@ -279,7 +279,8 @@ const SECTIONS = [
         n: 24,
         q: "Were any material deficiencies identified in security testing, and what remediation was performed?",
         blocks: [
-          "The honest status: the dependency audit tracks a small set of known low-impact advisories (work in progress, not active exploits); FIPS-140 crypto-module validation is not in place; and our CMMC / NIST 800-171 maturity is self-assessed at Level 2 (Level 3 for the SI control family), with no third-party (C3PAO) assessment yet. There are no critical unresolved findings, and each item has a clear, tracked remediation path.",
+          "The dependency audit tracks a small set of known low-impact advisories (work in progress, not active exploits), and our CMMC / NIST 800-171 maturity is self-assessed at Level 2 (Level 3 for the SI control family), with no third-party (C3PAO) assessment yet. There are no critical unresolved findings, and each item has a clear, tracked remediation path.",
+          "FIPS 140 compliance: our cryptography relies on standard, well-established algorithms (for example SHA-256 and AES), but it does not yet run on a FIPS 140-2 / 140-3 validated cryptographic module, and we make no FIPS-validated claim today. If a contract or accreditation requires it, the remediation path is to migrate the relevant cryptographic operations onto a validated module (for example a FIPS-validated OpenSSL provider or equivalent) and to operate it in its approved FIPS mode; this is a configuration-and-validation effort rather than an algorithm change.",
         ],
       },
       {
