@@ -423,6 +423,7 @@ const noteY = doc.y;
 const noteText =
   "How to read this. Every question is answered here to the best of the principals' knowledge. The technology and intellectual-property answers are based on what we have already built and published. " +
   "For the legal, financial, and ownership items, we give our direct answer and our position now; the supporting documents (formation papers, signed agreements, license lists, valuation) are available in the data room. " +
+  "The \u201cdata room\u201d is a secure, access-controlled folder where we share these confidential supporting documents privately with Energration and its advisors on request. " +
   "A few exact figures \u2014 final ownership shares and the written valuation \u2014 are being finalized with our advisors and will be papered in the deal. " +
   "These answers may be updated as the final documents are signed.";
 doc.font("Helvetica").fontSize(8.5).fillColor(SUB);
