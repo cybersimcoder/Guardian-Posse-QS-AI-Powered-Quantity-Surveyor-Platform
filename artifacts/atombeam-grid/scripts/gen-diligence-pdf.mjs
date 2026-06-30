@@ -134,7 +134,8 @@ const SECTIONS = [
         n: 9,
         q: "Any obligations to assign inventions/IP to a current employer, or other restrictions on IP they can bring or develop?",
         blocks: [
-          "Whether anyone must assign inventions to a current or past employer will be checked against each person's employment agreements by our lawyers. For the federal employees (Weathersby at FEMA, Stephens at the VA), we will also check any rights the government may have in inventions made as part of their federal job.",
+          "No. To the principals' knowledge, no participant has an agreement that forces them to assign their inventions or IP to a current or past employer, and nothing stops them from bringing or developing the IP described here.",
+          "Two participants are current federal employees \u2014 Christopher Stephens (VA) and John Weathersby (FEMA). The principals do not believe their Guardian Posse or Ark-Tos work falls under their federal jobs, but our lawyers will still confirm whether the government holds any rights in inventions made as part of that federal work.",
         ],
       },
       {
@@ -159,7 +160,8 @@ const SECTIONS = [
           "Guardian Posse patents \u2014 inventor James Michael Collins, owner Guardian Posse, LLC. Ten inventions (#01\u2013#10) were filed as U.S. provisional applications on June 22, 2026 (the USPTO receipts and application numbers are not in hand yet). Three more (#11\u2013#13) are being prepared. The principals are re-filing the set as full (non-provisional) applications themselves, claiming the earlier filing date only where a provisional was actually filed and within 12 months.",
           "PORTFOLIO_LIST",
           "Ark-Tos \u2014 one filed U.S. provisional patent for an advanced plasma energy device; sole inventor Chris Grauel.",
-          "Software we own: the platform products themselves (VeriGate / AtomBeam grid, Verified Legal AI, Talent Scout, and the supporting API, enclave, and audit tools).",
+          "Software we own \u2014 the platforms shown on the Guardian Posse hub at guardianposse.com. By name, the Guardian Posse network includes: Kojie Tools (free engineering calculators), Guardian QS (MARSSIM final-status-survey platform), Kojie Talent Scout (AI recruiting and sourcing), AutoSpec (automation-engineering calculators), GP Nuclear Cybersecurity (gpcybersecurity.com), Verified Legal AI (citation-verified legal reasoning), GPWriter (AI writing assistant), Discover New Leads (CRM and lead generation), Velocity Capital Growth (stock and crypto trading), Prism PM (project management), and sovereign144 (the verification math engine behind the verified-AI products) \u2014 plus the shared VeriGate edge-verification, API, enclave, and audit parts that power them.",
+          "Two cards on the hub are not Guardian Posse-owned software: Ark-Tos Cybersecurity (ark-tos.com) is our partner (its contributions are listed separately), and in the AtomBeam \u00d7 Energration grid work the data-compaction technology belongs to AtomBeam and is delivered with Energration \u2014 the grid-integration work is ours.",
           "A note on wording: these are provisional or in-preparation filings. We say \u201cpatent application filed June 22, 2026\u201d \u2014 not \u201cPatent Pending\u201d \u2014 because the USPTO receipts have not come back yet. We will say \u201cPatent Pending\u201d only after the receipts confirm it.",
           "Registered trademarks and copyrights (none are published as registered yet), the trade-secret list, and how each item is contributed / assigned / licensed will be prepared by our lawyers.",
         ],
