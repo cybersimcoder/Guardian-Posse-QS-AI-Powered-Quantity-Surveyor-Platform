@@ -32,6 +32,18 @@ Q28 for the figures. These are principal-asserted, not agent-invented — that i
 line: state numbers the user/principals give, never fabricate your own. The
 software-assets inventory in Q26 still carries NO dollar figure.
 
+**Q26 flagship ecosystem platforms (durable):** six SOFTWARE PRODUCTS — Authentia
+(identity/auth, AuthentiaAD.com), Audit AI Systems (assurance, AIAIAuditor.com),
+OT COMPLY (OT/ICS compliance, OTComply.com), Redline (contract review), Charted
+(analytics/BI), Northbook FP&A (financial planning) — are detailed at the PRODUCT
+level in Q26 via the `ECOSYSTEM_PLATFORMS` array + `ECOSYSTEM_PLATFORMS_LIST`
+sentinel. **They are software platforms, NOT patents** — never list them in the
+patent PORTFOLIO. Their source overview ("Software_Portfolio_Overview" docx) attaches
+illustrative valuations that ASSUME full production readiness — directional only, not
+appraisals; deferred to Q28/advisors, no per-product dollar figure in Q26. Do NOT
+assert any patent/"provisional filed" status for these (the docx claims one for
+Authentia; it is not in STATUS.md/patent.ts, so it is not stated as fact).
+
 **Honesty hard limits that still bind (never cross even when answering):** do NOT
 invent ownership %, company registration state, or USPTO application numbers. Phrases like "with our lawyers/advisors" INSIDE a substantive
 answer are fine; a deferral as the WHOLE answer is not. Natural verification language

@@ -299,7 +299,9 @@ const SECTIONS = [
         blocks: [
           "What gives our contribution value: the 26-invention patent portfolio and the Ark-Tos plasma provisional; the working checking / compliance platform; the cybersecurity services run with Ark-Tos and Guardian Posse Cybersecurity (gpcybersecurity.com); Veteran-Owned Small Business (NAICS 541512) government-contracting positioning; and the AI / ontology, compaction, and drone capabilities above.",
           "Also adding value (stated by the principals): SDVOSB status and cleared veterans (TS/SCI and Secret).",
-          "Our software assets span a portfolio of platforms and web properties \u2014 from production products in active use through to earlier-stage properties and registered domains. The list below is representative and not exhaustive; the current build status, ownership, and supporting records for each are available in the data room.",
+          "Beyond the patent portfolio, the ecosystem includes a set of flagship software platforms. To be clear: these are software products, not patents \u2014 they are summarized here at the product level, and their build status, ownership, and supporting records live in the data room. The principals have separately provided illustrative valuation ranges for several of these assuming full production readiness; those figures are directional estimates rather than formal appraisals and are deferred to Q28 and a written valuation set with our financial advisors.",
+          "ECOSYSTEM_PLATFORMS_LIST",
+          "Our software assets also span additional platforms and web properties \u2014 from production products in active use through to earlier-stage properties and registered domains. The list below is representative and not exhaustive; the current build status, ownership, and supporting records for each are available in the data room.",
           "SOFTWARE_ASSETS_LIST",
           "The principals see this as a significant, multi-product technology contribution \u2014 led by the patent portfolio and the working platform \u2014 not a single asset. Their initial valuations are given under Q28, with the final figure to be backed by a written valuation set with their financial advisors.",
         ],
@@ -372,6 +374,27 @@ const SOFTWARE_ASSETS = [
   "GPWriter.com",
   "VelocityCapitalGrowth.com",
   "BarTRBarn.com",
+];
+
+// Six flagship ecosystem software platforms detailed for Q26. These are SOFTWARE
+// PRODUCTS in the Guardian Posse ecosystem — not patents in the portfolio above.
+// Descriptions are at the product level; build status and ownership records live in
+// the data room. No patent/"Patent Pending" status is asserted for any of these, and
+// the principals' illustrative valuations (which assume full production readiness) are
+// directional only and are deferred to Q28 / a written valuation with advisors.
+const ECOSYSTEM_PLATFORMS = [
+  ["Authentia", "Identity & authentication (AuthentiaAD.com)",
+    "Enterprise identity and access platform: passwordless and multi-factor authentication, single sign-on across web and native apps, adaptive risk-based access, fine-grained roles/permissions, and audit logging over OAuth 2.0, OIDC, and SAML."],
+  ["Audit AI Systems", "AI assurance & audit automation (AIAIAuditor.com)",
+    "AI-assisted assurance workspace: ingests financial records and controls evidence, tests full populations rather than samples, flags anomalies and control failures with explainable reasoning, and drafts framework-mapped, regulator-ready reports."],
+  ["OT COMPLY", "OT/ICS compliance & security (OTComply.com)",
+    "Compliance and security management for operational-technology and industrial-control environments: asset discovery and inventory, mapping to NIST 800-82 / IEC 62443 / NERC CIP, and automated evidence collection, gap analysis, and reporting."],
+  ["Redline", "Contract review & negotiation automation",
+    "Contract review platform: marks up incoming contracts against an organization's playbook, suggests fallback language, surfaces risky or non-standard clauses, and tracks changes with version history alongside document-editor and e-signature integration."],
+  ["Charted", "Self-service data visualization & analytics",
+    "No-code analytics platform: connects to databases, warehouses, spreadsheets, and APIs, with a drag-and-drop canvas for interactive dashboards and reports, governed data models, collaboration, scheduled delivery, and white-label embedding."],
+  ["Northbook FP&A", "Financial planning & analysis",
+    "FP&A platform: consolidates actuals from accounting/ERP systems and supports driver-based budgeting, rolling forecasts, scenario modeling, and board-ready variance reporting with controlled workflows, version control, and audit trails."],
 ];
 
 // ───────────────────────────── render ─────────────────────────────
@@ -466,6 +489,25 @@ function renderPortfolio() {
   doc.moveDown(0.25);
 }
 
+function renderEcosystemPlatforms() {
+  ensure(40);
+  doc.font("Helvetica-Bold").fontSize(7.5).fillColor(FAINT)
+    .text("FLAGSHIP ECOSYSTEM SOFTWARE PLATFORMS (software products, not patents; build status in data room)", L, doc.y, { width: W });
+  doc.moveDown(0.3);
+  ECOSYSTEM_PLATFORMS.forEach(([name, category, desc]) => {
+    ensure(30);
+    doc.font("Helvetica-Bold").fontSize(9).fillColor(INK)
+      .text(name, L, doc.y, { width: W, continued: true });
+    doc.font("Helvetica-Oblique").fontSize(8.5).fillColor(FAINT)
+      .text("  \u2014  " + category, { width: W });
+    doc.moveDown(0.1);
+    doc.font("Helvetica").fontSize(8.5).fillColor(SUB)
+      .text(desc, L, doc.y, { width: W, lineGap: 1.4 });
+    doc.moveDown(0.4);
+  });
+  doc.moveDown(0.1);
+}
+
 function renderSoftwareAssets() {
   const colCount = 2;
   const colGap = 18;
@@ -509,6 +551,7 @@ SECTIONS.forEach((sec) => {
 
     item.blocks.forEach((text) => {
       if (text === "PORTFOLIO_LIST") { renderPortfolio(); return; }
+      if (text === "ECOSYSTEM_PLATFORMS_LIST") { renderEcosystemPlatforms(); return; }
       if (text === "SOFTWARE_ASSETS_LIST") { renderSoftwareAssets(); return; }
       doc.font("Helvetica").fontSize(9);
       const blockH = doc.heightOfString(text, { width: W, lineGap: 1.6 }) + 6;
