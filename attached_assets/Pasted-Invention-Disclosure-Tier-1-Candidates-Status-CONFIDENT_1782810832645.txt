@@ -1,0 +1,149 @@
+Invention Disclosure — Tier 1 Candidates
+
+Status: CONFIDENTIAL — Attorney Work Product / Pre-Filing Draft Prepared for: patent counsel intake (provisional application drafting) Subject company: Guardian Posse Cybersecurity Date prepared: 2026-06-27
+0. How to use this document
+
+This is a technical disclosure intended to give a patent attorney enough to draft provisional applications and conduct a prior-art search. It describes two inventions embodied in the platform's source code. It states the mechanism, what we believe is novel, candidate claim concepts, and alternative embodiments.
+
+Two important notes for counsel:
+
+    We are NOT a law firm. Nothing here is a legal opinion on patentability. Claim scope, §101 (eligible subject matter) and §103 (obviousness) analysis, and freedom-to-operate are for counsel.
+    Deliberate exclusion. A separate internal subsystem ("Sovereign 144") relies on a set of proprietary numeric constants. Those constants and the specific equations are trade secrets and are intentionally omitted from this document and from any patent filing. Do not request, transcribe, or file them. They are not part of either invention below.
+
+INVENTION 1 — Safety-Floor Action Gate for Active Security Testing of Operational-Technology (OT/ICS) Networks
+1.1 Field
+
+Cybersecurity for operational-technology / industrial-control-system (OT/ICS) networks; specifically, programmatic enforcement of physical-safety constraints on active security-testing actions (scanning, probing, credential testing, exploitation) directed at networked industrial assets.
+1.2 Problem / background
+
+Conventional IT security tools (TCP/SYN port scanners, vulnerability scanners, credential brute-forcers, exploit frameworks) routinely send active traffic to their targets. In an OT environment this is dangerous: process-level devices — PLCs, RTUs, IEDs — can fault, corrupt ladder logic, or enter unsafe physical states when actively probed. In safety-critical verticals (e.g., nuclear, energy, water) such a fault is not a data-availability event; it can be a physical-safety event.
+
+Existing mitigations are out-of-band and advisory, not enforced at the moment of action:
+
+    Manually maintained "do-not-scan" lists (drift; not consulted by the tool).
+    Network segmentation / separate VLANs (prevents reachability, not unsafe actions by an authorized operator already inside a zone).
+    Operator judgment / runbooks (human-in-the-loop, error-prone, unauditable).
+
+None of these force every tool and automated agent to obtain an affirmative, safety-aware, machine-checked decision immediately before each action, and none define a principled, fail-closed behavior for assets the system cannot classify.
+1.3 Summary of the invention
+
+A computer-implemented policy gate that every security tool or autonomous agent must consult before performing any action against a network asset. For a requested (asset, action) pair, the gate:
+
+    Obtains the asset's inferred safety level on an industrial layering model (Purdue / IEC 62443 zones).
+    Looks up a per-action minimum safe level ("safety floor") from a policy map.
+    Returns an explicit allow/deny decision with a machine- and human-readable reason, governed by these rules, evaluated in order:
+        Unknown action → default-deny.
+        Passive actions (those that do not transmit to the target) → always allowed, independent of level.
+        Unclassified asset (a reserved sentinel level) → deny every active action, and this denial cannot be overridden. The operator must first classify the asset.
+        Asset level ≥ action floor → allow.
+        Asset level < action floor → deny, unless a separately verified, cryptographically signed, time-bound operator override is present, in which case allow and flag as a high-risk audited override.
+
+A defining structural feature is the separation of duties between deciding and authorizing: the engine computes the safety decision but never accepts a raw override token itself. Override authority is verified by a distinct authorization layer (admin-only route) using an HMAC-signed, time-bound token; the engine is only told the boolean result. This means a compromised or misconfigured tool cannot mint its own permission to probe a process-level device.
+1.4 Detailed description (as embodied)
+
+Asset classification (passive). The asset's level is inferred without sending packets to the asset — from passively observed evidence:
+
+    (transport, port) protocol fingerprints (e.g., Modbus, S7, DNP3, IEC-104, EtherNet/IP, PROFINET, OPC-UA, BACnet, HART-IP, FINS, GE-SRTP), each contributing its candidate level(s) with a base weight.
+    Vendor identity from MAC OUI (ICS vendors such as Siemens, Rockwell, etc.), contributing candidate level(s) at a lower weight (vendor alone is weaker evidence than an observed protocol).
+    The highest-aggregate-weight level wins; confidence is that level's share of total weight. With no matching evidence the asset is treated conservatively (IT-side default) and, where evidence is truly absent, the reserved "unknown/unclassified" sentinel level is used, which the gate treats as fail-closed for all active actions.
+
+Policy map. A declarative action → minimum-safe-level table. Representative entries (illustrative, tunable): passive observation / inventory = always safe; read-only management polling permitted only above site-operations level; TCP connect scan permitted only in the industrial DMZ and above; SYN scan, vulnerability scan, and credential testing permitted only on the business/IT side; exploitation permitted only in an enterprise sandbox/lab tier.
+
+Decision function. evaluate_action(asset_level, action, authorized_override) → PolicyDecision{allowed, reason, target_level, action_floor, action}, implementing the ordered rules in §1.3. Passive actions and the unclassified fail-closed rule take precedence over any override.
+
+Override path (separation of duties). A valid override is an HMAC-SHA256 digest over (asset_level | action | timestamp) with a max-age window (e.g., 300 s), minted by admin tooling and verified at the route/authorization layer — not by the decision engine. The engine receives only the verified boolean. Override is recorded as a high-risk event for audit. Override can never unlock an unclassified-asset active action.
+1.5 What we believe is novel / inventive (claim seeds)
+
+    A safety floor expressed per action and enforced programmatically at the instant of the action, which every tool and autonomous agent is required to query and obey before touching an asset — i.e., in-band, mandatory, machine- checked enforcement, as opposed to out-of-band advisory lists or segmentation.
+    A fail-closed sentinel level for unclassifiable assets whose active-action denial is non-overridable — a principled default for the hardest case (an unknown host on an OT network).
+    Separation of decision from authorization: the safety-decision engine structurally cannot accept a raw override; a distinct layer verifies a signed, time-bound override and passes only a boolean — hardening against a compromised tool escalating its own privileges.
+    Coupling the per-action floor to a passively inferred industrial level (weighted protocol + vendor evidence) so that the protective gate operates without itself actively probing the safety-critical assets it guards.
+    The composite system: passive classification → per-action floor → ordered fail-closed decision → audited signed override, returning a structured, explainable decision object.
+
+1.6 Advantages
+
+    Prevents an entire class of physical-safety incidents caused by active testing.
+    Works for both human-driven tools and autonomous agents through one choke point.
+    Explainable, auditable decisions (every allow/deny carries a reason + the floor and level used).
+    Degrades safely: unknown protocol, unknown action, and unknown asset all default to deny.
+
+1.7 Alternative embodiments (for claim breadth)
+
+    Alternative layering taxonomies beyond Purdue/IEC 62443 (e.g., custom zone models, NERC CIP impact tiers).
+    ML-based or hybrid asset classification instead of weighted heuristics.
+    Distributed enforcement (gate as a sidecar/microservice consulted over RPC), including signed, centrally distributed policy maps.
+    Floors that are functions of additional context (time-of-day, plant operating mode, maintenance window) rather than a single scalar.
+    Override schemes using asymmetric signatures, hardware tokens, or quorum (two-person) authorization.
+
+1.8 Prior art for counsel to search
+
+ICS "safe scanning" / passive discovery products (Dragos, Claroty, Nozomi, Tenable.ot, Forescout); Purdue/IEC 62443 zoning tooling; policy-decision-point (PDP/PEP, XACML) architectures applied to OT; signed-command / two-person-rule patents in industrial control.
+INVENTION 2 — Record-Replay-Evaluate Assurance Harness for Nondeterministic AI Agents, with an "Honest Reproducibility" Gate
+2.1 Field
+
+Governance, auditability, and assurance of nondeterministic AI / LLM-based agent systems; specifically, quantifying reproducibility of agent runs and gating them against explicit, named pass/fail criteria for high-assurance / regulated use.
+2.2 Problem / background
+
+AI agents are nondeterministic: the same input can yield different outputs across runs. High-assurance and regulated programs require that automated decisions be measurable, bounded, replayable, auditable, and tied to explicit criteria. Today, "this agent is deterministic" is typically an asserted flag, not a measured fact, and there is no standard way to (a) prove reproducibility by re-running, (b) distinguish "we cannot replay this" from "we could have replayed but didn't," or (c) refuse to silently pass a run whose reproducibility was never demonstrated.
+2.3 Summary of the invention
+
+A computer-implemented method that converts a nondeterministic agent run into an auditable artifact through a record → replay → evaluate loop:
+
+    Record. Capture an immutable run manifest binding: a canonical, order-independent hash of the inputs; the model, provider, sampling temperature, and seed; the code-commit SHA; and a content hash of the produced output. This creates a tamper-evident link between inputs, code version, and output.
+    Replay. Re-execute the run through a registered executor for that agent using the recorded inputs, and compute a continuous determinism score in [0, 1] as the normalized similarity between the original and replayed outputs (1.0 = byte-identical). This measures reproducibility rather than asserting it.
+    Evaluate. Score the run against a suite of explicit, named criteria, each returning pass / fail / not-applicable, and apply a hard gate: if any required criterion fails, the run fails the gate.
+
+The distinctive elements are two criteria with deliberately asymmetric ("honest") semantics:
+
+    Replay-evidence gate. Returns not-applicable when no executor is registered (replay genuinely impossible — do not penalize an un-adapted agent), but fails when an executor exists yet no replay was performed (reproducibility was possible and was not demonstrated — a real gap that must not pass silently).
+    Claimed-but-unproven determinism. If a run claims determinism but was never replayed, the determinism score is forced to 0 so the determinism criterion evaluates and fails, rather than getting a free pass on an unverified claim.
+
+2.4 Detailed description (as embodied)
+
+Canonicalization & hashing. Inputs/outputs are serialized to a stable, order-independent string (sorted-key JSON with fixed separators, string-coerced fallback) and SHA-256 hashed, yielding a stable input_hash and content_hash.
+
+Code binding. A best-effort commit SHA (from environment or git rev-parse) binds each run to versioned code, so replay is against a known code state.
+
+Run manifest. A record carrying agent name, inputs, task type, provider, model, temperature, seed, params, self-reported confidence, latency budget, and a deterministic-claim flag; it computes its own input_hash.
+
+Executor registry. register_executor(agent_name, fn) maps an agent to a callable (inputs, manifest) → output. Replay uses it to re-run with recorded inputs. A deterministic, seeded reference executor is included so the harness can prove its own measurement integrity offline (a self-test that yields determinism 1.0 and a green gate with no external AI calls).
+
+Determinism score. similarity(a, b) = normalized difflib.SequenceMatcher ratio in [0, 1], tolerating functionally-equivalent but non-identical outputs while still producing a continuous, comparable metric.
+
+Criteria & gate. Each Criterion has an id, description, a predicate returning Optional[bool] (None = not-applicable), a required flag, and a severity. A representative suite checks: non-empty captured output; binding to content+input hash (auditable); binding to a commit SHA; model explicitly pinned (not "auto"/"default"); sampling temperature ≤ a bound; latency within budget; replay-evidence-present; determinism ≥ a minimum; and confidence ≥ a minimum. The gate passes only if no required criterion fails; not-applicable criteria never fail the gate. Thresholds are centralized and environment- overridable so the "bar" is auditable and tunable per program.
+
+Fleet metrics. Summary metrics aggregate across all recorded runs (e.g., average determinism score, evaluation pass rate) to expose the "determinism gap" across an agent fleet.
+2.5 What we believe is novel / inventive (claim seeds)
+
+    A measured, continuous determinism score obtained by replaying a recorded run through a registered executor, replacing an asserted determinism flag with evidence.
+    The tri-state replay-evidence gate with asymmetric semantics: not-applicable when replay is impossible, fail when replay is possible but absent — encoding "replayable where possible" as an enforceable rule.
+    Forcing a claimed-but-unreplayed run to score 0 on determinism, so unverified determinism claims cannot pass the gate.
+    A tamper-evident chain of custody for agent decisions: each run bound to content hash + input hash + commit SHA, enabling replay against versioned code.
+    A self-validating harness: a deterministic reference executor that proves the measurement apparatus itself yields 1.0 on a truly deterministic agent.
+    The composite record→replay→evaluate method with an explicit, named, thresholded criteria suite and a hard required-criterion gate.
+
+2.6 Advantages
+
+    Turns "trust me, it's deterministic" into a measured, auditable number.
+    Distinguishes cannot replay from did not replay — preventing silent passes.
+    Domain-agnostic: applies to any nondeterministic agent, not just security.
+    Auditable and tunable: criteria and thresholds are explicit and per-program.
+
+2.7 Alternative embodiments (for claim breadth)
+
+    Semantic / embedding-based similarity instead of textual diff for the score.
+    Multiple replays producing a statistical distribution (variance, percentiles) rather than a single score.
+    Criteria bundled into named policy suites selected per regulatory program.
+    Application to multi-step agent traces / tool-call sequences, scoring each step.
+    Cross-model replay (replay on a pinned model to detect model-version drift).
+    Signing the manifest/verdict for third-party attestation.
+
+2.8 Prior art for counsel to search
+
+ML experiment-tracking / model-card / lineage systems (MLflow, Weights & Biases, model provenance); LLM evaluation harnesses and "LLM-as-judge" frameworks; reproducible-build and software-attestation (SLSA, in-toto) patents; AI governance / model-risk-management tooling.
+3. Recommended next steps
+
+    Counsel performs prior-art searches on §1.8 and §2.8.
+    File two provisional applications (Invention 1, Invention 2) to secure priority dates; convert to non-provisionals within 12 months.
+    Keep "Sovereign 144" constants/equations as trade secret — not disclosed here, not to be filed.
+    Maintain confidentiality (this is pre-filing); avoid public disclosure of the mechanisms above until at least the provisionals are on file.

@@ -1,0 +1,135 @@
+Invention Disclosure — Self-Governing Trade-Decision Control Loops
+
+Status: Draft for patent-counsel review (not legal advice) Prepared by: Velocity Capital Growth engineering Date: _____________ Inventor(s): _____________ Witnessed / read & understood by: _____________ Date: __________
+
+    How to use this document. This is an engineer-written technical disclosure intended as the raw input a patent attorney turns into a filing. It documents what the system actually does (with the real function names, constants, and formulas) so counsel can run a prior-art search and assess novelty/non-obviousness. Patentability is a legal determination — nothing here is a representation that a patent will issue. Conception and reduction-to-practice dates should be corroborated from the project's version history and the system's own tamper-evident decision ledger.
+
+0. Common field & shared substrate
+
+Field of the invention. Automated and semi-automated securities trading systems; specifically, governance of automated trade decisions — the guard layer that decides whether a strategy-generated order is allowed to execute, how the quality of that guard is measured, and how the guard adapts itself over time.
+
+Shared technical substrate (relied on by all inventions below). The guard layer is implemented as pure, deterministic functions separated from all I/O: the decision mathematics take plain inputs and return a verdict with no random-number generation, no wall-clock reads, and no network/database calls; a thin service layer supplies persistence and live pricing. This separation is itself load-bearing for the inventions because it makes every guard verdict replayable and auditable — identical inputs always produce an identical verdict, which is what lets the system later re-derive, re-price, and grade its own past decisions. Each guard is also fail-open: on thin data or an I/O fault the guard declines to act rather than blocking trading.
+
+Three inventions are described:
+
+    Invention A — A self-calibrating trade-entry veto that learns from the trades it prevented (the unobservable-counterfactual problem).
+    Invention B — A closed-loop self-audit that scores the quality of the system's own guards and feeds one of those scores back into Invention A's calibration.
+    Invention C (supporting / independently noteworthy) — A capability-aware multi-source quorum plus hysteresis state machine that prevents transient broker-data gaps from force-closing live positions.
+
+1. Invention A — Self-calibrating analog-veto with a counterfactual "shadow book"
+1.1 Problem
+
+A trade-entry veto blocks orders it predicts will lose. But a veto's value is its precision: if it keeps blocking setups that would have won, it is silently destroying return, and — critically — you normally never find out, because the trade you didn't take produces no profit-and-loss to learn from. Conventional systems either (a) never measure veto quality, or (b) require the veto to be turned off (live A/B) to observe the counterfactual, which is costly and slow. There is no closed feedback loop that improves the veto from the decisions it suppressed.
+1.2 Foundational layer — instance-level white-box analog veto
+
+The veto being calibrated is itself non-standard and is described here because the calibrated parameters are its parameters.
+
+Before a candidate entry, the system retrieves the k most similar past closed trades ("analogs") by the structural shape of the setup — strategy, sector, market regime at entry, direction, and (optionally) a composite score — using a weighted similarity in [0,1]. Each dimension contributes only when it is defined on both the candidate and the analog, and the weights are renormalized over the dimensions actually present, so a missing dimension is not counted rather than penalized:
+
+similarity(a,b) = ( Σ over present dims d:  w_d · match_d(a,b) ) / ( Σ over present dims d: w_d )
+
+Categorical dimensions (strategy/sector/regime/direction) score 1 on an exact normalized match, 0 otherwise. The numeric composite dimension uses a Gaussian proximity kernel exp( −(Δ²) / (2σ²) ) so near scores count as partial matches.
+
+The veto is conjunctive and conservative: it fires only when the retrieved analog cohort is both net-negative and at-or-below a win-rate ceiling, and only when the cohort is large enough (≥ MIN_SAMPLE); otherwise it fails open. Because it is conjunctive, a single outlier loss inside an otherwise-winning cohort cannot block a sound setup. The verdict is fully white-box: it names the exact analog trades and their realized P&L ("the N closest past setups netted −$X at Y% win-rate [tickers…]"), so the reasoning is human-auditable rather than a black-box probability.
+
+    Reference implementation: server/regretMemory.ts (regretSimilarity, retrieveAnalogs, evaluateRegretVeto).
+
+1.3 Core novel mechanism — the counterfactual shadow book + bounded self-calibration
+
+The invention solves the unobservable-counterfactual problem with a four-step closed loop:
+
+    Record a shadow. Every time the veto fires, the system persists a shadow of the would-be trade: the candidate's identity and direction, the cohort justification (size, net P&L, win-rate, average similarity), a reference (entry) price captured at veto time, and a future resolution timestamp resolveAfter = vetoTime + HORIZON (e.g. 72h).
+
+    Resolve the shadow after a horizon. Once the horizon elapses, the resolver re-prices the symbol and computes the would-be return the blocked trade would have realized, signed by direction:
+
+    wouldBeReturnPct = ((resolvedPrice − refPrice) / refPrice) · 100      (long)
+                     = −that                                              (short)
+
+    Degenerate inputs (non-finite, non-positive reference price) return null and leave the shadow pending for a later pass (fail-safe).
+
+    Label the veto. The veto is graded CORRECT when the would-be trade did not win (wouldBeReturnPct ≤ winThreshold, default 0 — i.e. the veto avoided a loss/flat) and MISS when it would have won. Veto precision over all resolved shadows is:
+
+    precision = correct / (correct + miss)
+
+    Calibrate, deterministically and within hard bounds. Precision feeds a bounded nudge of the same veto's thresholds:
+        too few resolved samples (< CALIBRATION_MIN_SAMPLE) → HOLD (never calibrate on noise);
+        precision < PRECISION_LOW (vetoing winners) → LOOSEN: decrement the win-rate ceiling (veto triggers less often) and increment the similarity floor (demand closer analogs before vetoing);
+        precision > PRECISION_HIGH (vetoes paying off) → TIGHTEN: increment the win-rate ceiling;
+        otherwise → HOLD.
+
+    Every adjusted parameter is clamped to a hard min/max with a fixed step size ("safety rails" the feedback loop may never cross), and one parameter — the net-P&L ceiling that defines "the cohort lost money" — is pinned (never moved by the loop) so the loop cannot erode the veto's bright-line semantic. Calibration is per-portfolio and the calibrated thresholds are served back into the live veto on the next decision.
+
+    Reference implementation: pure math in server/regretShadow.ts (computeWouldBeReturn, isVetoCorrect, computeVetoPrecision, calibrateThresholds, shadowResolveAfter); I/O orchestration in server/regretShadowService.ts (recordRegretShadow, resolvePendingShadows, calibratePortfolio, getCalibratedThresholds).
+
+1.4 Why it is non-obvious
+
+    It manufactures a training signal from non-events (suppressed trades), re-pricing each over a fixed horizon to recover the missing counterfactual P&L — without ever having to disable the veto to observe it.
+    The control loop is deterministic and hard-bounded, not a free optimizer: bounded step sizes, a held-out neutral band, a pinned bright-line parameter, and a minimum-sample gate make the adaptation auditable and stable, which is the opposite of typical opaque online-learning auto-tuning.
+    The veto it tunes is instance-level and white-box (case-based analog retrieval with renormalized partial-credit similarity), so both the decision and its self-correction are explainable end-to-end.
+
+1.5 Illustrative claim language (for counsel to refine)
+
+    Independent (method). A computer-implemented method for governing automated trade entries, comprising: evaluating a candidate entry against a cohort of the k most structurally-similar prior closed trades and suppressing the entry when the cohort is both net-negative and at or below a win-rate threshold; responsive to each suppression, persisting a shadow record comprising a reference price and a future resolution time; after the resolution time, re-pricing the shadowed instrument, computing a direction-signed would-be return, and labeling the suppression correct or incorrect by comparison to a win threshold; computing a precision over resolved shadow records; and adjusting, within fixed bounds and by a fixed step, one or more suppression thresholds as a deterministic function of said precision, while holding at least one bright-line threshold fixed.
+
+    Dependent examples. …wherein the similarity weights are renormalized over only the feature dimensions present on both the candidate and the prior trade. …wherein the adjustment holds when fewer than a minimum number of shadows have resolved. …wherein a numeric feature dimension contributes via a Gaussian proximity kernel. …wherein calibration state is maintained independently per portfolio. …wherein suppression and adjustment are pure deterministic functions enabling byte-for-byte replay.
+
+2. Invention B — Closed-loop self-audit of guard quality, feeding self-calibration
+2.1 Problem
+
+Trading systems report trade performance (returns, Sharpe, drawdown) but not the quality of their own safety guards. Operators cannot tell whether a veto is earning its keep, whether position reconciliation is voting on real multi-source evidence, or whether the decision record is deterministic and tamper-free. And even when such metrics are computed, they are typically dashboards a human reads — they do not feed back into the system's behavior.
+2.2 Core novel mechanism — three guard-quality pillars + loop closure
+
+A pure aggregator scores guard quality as a first-class 0..1 health report across three pillars:
+
+    Pillar 1 — Veto precision (from Invention A): correct / (correct + miss) over resolved shadows; reported insufficient-data (and excluded from the overall score) below a minimum resolved-sample count rather than scored as 0.
+    Pillar 2 — Reconciliation quality: score = quorumCoverage · (1 − archivedRatio), where quorumCoverage is the fraction of tracked positions whose latest verdict drew on a multi-source quorum (≥2 independent broker signals) and archivedRatio is the fraction force-closed. High score = positions are voted on with real corroboration and hysteresis is keeping transient blips out of the archive (see Invention C).
+    Pillar 3 — Determinism: min(integrityRate, reproductionRate), where integrityRate is the fraction of tamper-evident decision chains that still verify and reproductionRate is the fraction of decisions that replay byte-for-byte from their seed. The worse of the two is taken — a perfect replay rate cannot excuse a tampered chain, and vice versa.
+
+The overall score is the mean of only the available (non-null) pillars, so a pillar that lacks data lowers neither the numerator nor the denominator (it is never silently scored as 0).
+
+The loop closure is the inventive point. Pillar 1 is not an independent vanity metric — it is the same precision measurement that Invention A's self-calibration consumes to loosen/tighten the veto. The self-audit therefore closes the loop: the system measures the quality of a guard and feeds that measurement back into the guard's own thresholds. Guard quality becomes both an observable (for operators) and an actuator (for the system).
+
+    Reference implementation: server/selfAudit.ts (scoreRegretPillar, scoreReconPillar, scoreDeterminismPillar, buildSelfAuditReport), surfaced at GET /api/admin/self-audit. Determinism inputs derive from a per-portfolio hash-chained decision ledger (server/decisionChain.ts, verifyChain) and a deterministic replay harness.
+
+2.3 Why it is non-obvious
+
+    It treats guard quality (not trade P&L) as the scored quantity, across three structurally different guard types, with a principled insufficient-data exclusion rule.
+    It closes the measurement→actuation loop: the audit's Pillar-1 output is literally the calibration input of Invention A, rather than terminating at a human dashboard.
+    The composite rules are conservative by construction (worst-of for determinism; coverage discounted by archive rate for reconciliation), resisting a single flattering sub-metric masking a real failure.
+
+2.4 Illustrative claim language (for counsel to refine)
+
+    Independent (system). A trade-governance system that computes a composite health score from a plurality of guard-quality pillars including (i) a veto precision over resolved counterfactual records, (ii) a reconciliation quality equal to a multi-source quorum coverage discounted by a force-close ratio, and (iii) a determinism score equal to the minimum of a chain-integrity rate and a replay-reproduction rate; wherein pillars lacking sufficient data are excluded from the composite rather than scored as zero; and wherein the veto precision pillar is fed back as the control input that adjusts the veto's own suppression thresholds.
+
+3. Invention C — Capability-aware quorum + hysteresis against phantom position closes
+3.1 Problem
+
+Reconciliation force-closes "orphan" positions that are open in the system's book but absent at the broker. Acting on a single absent snapshot is dangerous: a transient API error, a truncated bulk response, or one lagging endpoint can make a live position momentarily look gone, and force-closing on that noise realizes a phantom P&L and corrupts the book.
+3.2 Core novel mechanism
+
+Two cooperating pure defenses:
+
+    Capability-aware conservative quorum. Several independent broker signals (open positions, open orders, and — where the adapter supports it — recent account activities) each vote present / absent / unknown. The verdict is deliberately asymmetric: any available source saying present protects the position; the verdict is absent only when at least one source answered and none said present; if no source is available the verdict is unknown. Crucially it is capability-aware — no specific endpoint is mandatory, so the quorum adapts to whatever a given broker adapter can expose.
+
+    Hysteresis state machine LIVE → SUSPECT → QUARANTINE → ARCHIVED. A position is archived (force-close eligible) only after K consecutive absent verdicts and a minimum wall-clock window has elapsed since it first became suspect — a dual count-and-time gate. A single present verdict at any non-terminal state recovers it straight to LIVE; unknown verdicts neither advance nor reset (they hold); ARCHIVED is terminal.
+
+    Reference implementation: server/reconState.ts (quorumVote, nextReconState, RECON_CONFIG).
+
+3.3 Why it is non-obvious
+
+    The quorum is capability-aware and asymmetric (present-dominant, absence-requires-consensus), which is the correct safety polarity for avoiding phantom closes and degrades gracefully across heterogeneous broker adapters.
+    Archiving requires both a consecutive-absence count and a wall-clock dwell time, so neither a burst of rapid polls nor a single long gap alone can trigger an irreversible force-close.
+
+3.4 Illustrative claim language (for counsel to refine)
+
+    Independent (method). A method for safely reconciling brokerage positions comprising: collecting present/absent/unknown votes from a plurality of independent broker data sources whose membership varies with broker capability; deriving a verdict that is present if any source votes present, absent only if at least one source answered and none votes present, and unknown otherwise; and advancing a position through a hysteresis state machine that marks the position force-close-eligible only after both a threshold count of consecutive absent verdicts and a minimum elapsed wall-clock interval, while any present verdict returns the position to a live state.
+
+4. Prior-art search pointers for counsel
+
+Recommend searching around, and distinguishing over: counterfactual / off-policy evaluation; online-learning auto-tuning of trading parameters; case-based-reasoning and k-NN trade filters; reinforcement-learning execution agents; broker/position reconciliation and exception handling; debounce / hysteresis state machines in monitoring and control systems; and tamper-evident / hash-chained audit logs. The differentiators to foreground are: (a) deriving a learning signal from suppressed (non-executed) trades via a horizon-resolved shadow book; (b) bounded, deterministic, partially-pinned self-calibration rather than free optimization; (c) closing the loop from a guard-quality audit back into the guard's own thresholds; and (d) the present-dominant, capability-aware quorum coupled to a count-and-time hysteresis gate.
+5. Recommended next steps
+
+    Counsel runs a prior-art / freedom-to-operate search against §4.
+    Decide filing vehicle (e.g. a provisional covering A + B as one continuation-friendly specification, with C as an additional embodiment).
+    Corroborate conception/reduction-to-practice dates from version history and the system's own decision ledger.
+    Decide trade-secret vs. patent for any mechanism not filed (the bounded calibration constants, for instance, may be better kept as trade secrets).

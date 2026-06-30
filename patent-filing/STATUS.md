@@ -1,17 +1,19 @@
 # Filing status tracker (single source of truth)
 
-## Current plan: redo ALL 12 as non-provisional utility applications (DIY, pro se)
+## Current plan: file the full portfolio as non-provisional utility applications (DIY, pro se)
 
-Per the inventor: 10 applications (#01–#10) were **submitted/filed as provisional**
-applications on **June 22, 2026** (application numbers not yet confirmed below). The inventor
-is now **re-filing all 12 inventions as non-provisional utility applications** under
-35 U.S.C. § 111(a), filed *pro se* via USPTO Patent Center, at micro/small entity rates.
+The portfolio now tracks **15 inventions (#01–#15)**. Per the inventor: 10 applications
+(#01–#10) were **submitted/filed as provisional** applications on **June 22, 2026**
+(application numbers not yet confirmed below). The inventor is now **re-filing #01–#10 as
+non-provisional utility applications** under 35 U.S.C. § 111(a), filed *pro se* via USPTO
+Patent Center, at micro/small entity rates. **#11–#15 have not been filed at all yet** — they
+are in preparation (see the per-row Stage column).
 
 **Filing packets for the non-provisionals live in `applications/NN-*.md`; the DIY guidance
 lives in `filing-kit/`.** Each non-provisional for #01–#10 may claim § 119(e) benefit of its
 provisional **only if** that provisional was actually filed and its number/date are confirmed,
-and **only if filed within 12 months** of the provisional (by ~2027-06-22). #11 and #12 have
-no provisional and stand on their own filing dates.
+and **only if filed within 12 months** of the provisional (by ~2027-06-22). #11–#15 have
+no provisional and would stand on their own filing dates.
 
 > **Entity-status cost note (see `filing-kit/micro-entity-and-fees.md`):** provisionals do not
 > count toward the micro-entity four-application limit, but non-provisionals do — so
@@ -40,9 +42,19 @@ record the application number, and update `appNumber` in the relevant
 | 11 | Verifiable Compliance Bundle — Merkle commitment over six per-run compliance leaves + selective-disclosure proofs + cross-run transparency chain | preparing | provisional | — | — | — |
 | 12 | ARCOS-methodology-aligned Assurance Case — per-run GSN/SACM-aligned claim→argument→evidence graph, theorem/crypto-grounded nodes, fold bound to the #11 bundle root | preparing | provisional | — | — | — |
 | 13 | Multi-Agent Answer-Verification Consensus Gate — MAD outlier rejection (before consensus) + weighted CV/2σ band + Fleiss' κ ≥ 0.75 citation agreement + survivor-conditioned ⌈3n/4⌉ quorum coupling numeric-band AND accepted-citation membership | preparing | non-provisional | — | — | — |
+| 14 | Safety-Floor Action Gate for active security testing of OT/ICS networks — per-action minimum-safe-level enforced in-band, non-overridable fail-closed sentinel for unclassified assets, passive zone inference, and separation of the decision engine from a signed time-bound override (Guardian Posse Cybersecurity) | preparing | provisional | — | — | — |
+| 15 | Record-Replay-Evaluate assurance harness for nondeterministic AI agents — replay-measured determinism score + tri-state replay-evidence gate (n/a vs fail) + claimed-but-unreplayed → forced-0 honesty rule + self-validating reference executor (Guardian Posse Cybersecurity) | preparing | provisional | — | — | — |
 
 Stage values: `idea` → `disclosure-ready` → `attorney-review` → `submitted` →
 `pending` (USPTO receipt confirmed) → `granted` / `abandoned`.
+
+> **#14 and #15 (Guardian Posse Cybersecurity candidates).** Added from a pre-filing
+> Tier-1 invention disclosure (gpcybersecurity.com). Both are at stage `preparing` — no
+> application has been filed, so public sites display **"Patent application in preparation"**
+> for these two until a provisional is actually filed and a receipt is in hand. Disclosure
+> source of truth: `inventions/14-*.md`, `inventions/15-*.md`; filing packets:
+> `applications/14-*.md`, `applications/15-*.md`. The "Sovereign 144" constants/equations are
+> trade secret and are deliberately excluded from both — do not transcribe or file them.
 
 ---
 
