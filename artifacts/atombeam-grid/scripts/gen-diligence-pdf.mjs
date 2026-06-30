@@ -316,6 +316,7 @@ const SECTIONS = [
         q: "How was respective valuation determined to arrive at an aggregate 15% equity stake on a pro forma basis?",
         blocks: [
           "As an initial view, the principals place Guardian Posse at over $20 million and Ark-Tos at about $27 million. Measured against those figures and Energration's own assets and capital, the 15% pro-forma stake reflects the agreed split of the combined company's expected value. The principals support the 15% figure; these are their initial valuations, and the supporting math will be confirmed in writing with their financial advisors as part of the deal.",
+          "The principals' position is that the contributed assets are worth more than 15% of the company on a fully diluted basis: Guardian Posse and Ark-Tos bring tangible, present-day assets and intellectual property, while the larger valuation is still contingent on contracts being won. To reflect this, the principals propose that their stake be structured as founders' shares with protection from dilution (for example, anti-dilution provisions and a liquidation preference), so the value they contribute today is not diluted by future rounds. The specific mechanics will be papered with counsel and financial advisors as part of the deal.",
         ],
       },
     ],
