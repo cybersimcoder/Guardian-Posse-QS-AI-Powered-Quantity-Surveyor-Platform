@@ -375,6 +375,8 @@ const SOFTWARE_ASSETS = [
   "GPWriter.com",
   "VelocityCapitalGrowth.com",
   "BarTRBarn.com",
+  "Omni Logistics (OmniLogistics.app)",
+  "Resolve Desk Ticketing System (resolvedesk.base44.app)",
 ];
 
 // Six flagship ecosystem software platforms detailed for Q26. These are SOFTWARE
