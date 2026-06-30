@@ -73,9 +73,9 @@ const SECTIONS = [
         n: 3,
         q: "For each individual, describe their relationship to the relevant entity (owner, officer, employee, or contractor).",
         blocks: [
-          "Job titles today: Collins \u2014 CEO & Founder, Guardian Posse; Taylor \u2014 CIO & CISO, Guardian Posse; Stephens \u2014 Co-Owner / CTO, Guardian Posse; Hyatt \u2014 COO, Guardian Posse; Millen \u2014 client-facing partner, Guardian Posse; Grauel \u2014 Founder & CEO, Ark-Tos.",
+          "Every Guardian Posse principal is a partner and co-owner of the company. Their job titles today: Collins \u2014 CEO & Founder; Taylor \u2014 CIO & CISO; Stephens \u2014 CTO; Hyatt \u2014 COO; Millen \u2014 client-facing partner \u2014 all five as partners / co-owners of Guardian Posse. Grauel \u2014 Founder & CEO, Ark-Tos.",
           "John Weathersby is a principal and partner of Ark-Tos, alongside founder Chris Grauel. He currently works for the federal government (FEMA), so his bio and exact title are being provided directly rather than posted publicly.",
-          "In plain terms, the people listed above are owners and officers of their companies, not hourly employees: Collins, Taylor, Stephens (co-owner), Hyatt, and Millen lead Guardian Posse, and Grauel and Weathersby lead Ark-Tos. Each person's exact ownership share and formal title will be written into the new company's formation documents, with every individual listed.",
+          "In plain terms, the people listed above are owners and officers of their companies, not hourly employees: Collins, Taylor, Stephens, Hyatt, and Millen are all partners and co-owners of Guardian Posse, and Grauel and Weathersby lead Ark-Tos. Each person's exact ownership share and formal title will be written into the new company's formation documents, with every individual listed.",
         ],
       },
     ],
