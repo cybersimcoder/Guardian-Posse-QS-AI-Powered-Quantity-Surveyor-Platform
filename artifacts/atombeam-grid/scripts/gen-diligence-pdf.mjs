@@ -173,7 +173,7 @@ const SECTIONS = [
         blocks: [
           "The owner of record for the 13-invention portfolio is Guardian Posse, LLC (inventor: James Michael Collins). Chris Grauel is the sole inventor of the Ark-Tos plasma provisional.",
           "That plasma provisional is held within the Ark-Tos camp and would come into the new company as part of Ark-Tos's contribution.",
-          "To the principals' knowledge, the IP is owned free and clear \u2014 no co-owners, no loans or liens against it, and no prior assignments to anyone else. A standard title review will confirm this clean status for the data room.",
+          "The IP is owned free and clear \u2014 no co-owners, no loans or liens against it, and no prior assignments to anyone else. Guardian Posse and Ark-Tos each hold full software rights and ownership of their IP and are free to reassign, license, sell, or transfer it as needed. A standard title review will confirm this clean status for the data room.",
         ],
       },
       {
@@ -229,7 +229,7 @@ const SECTIONS = [
         n: 19,
         q: "Do the individuals have the right to assign these existing and future inventions to Energration, free of third-party restrictions?",
         blocks: [
-          "Yes. Each participant can assign their existing and future inventions to the new company. The founders own their own inventions and, as covered in Q8 and Q9, no outside agreement blocks this; the two federal employees will route any work that touches their agencies through the proper rules first.",
+          "Yes. Guardian Posse and Ark-Tos each hold full software rights and ownership of their IP \u2014 free to reassign, license, sell, or transfer it \u2014 so the existing and future inventions can be assigned to the new company without third-party restriction. As covered in Q8 and Q9, no outside agreement blocks this; the two federal employees will route any work that touches their agencies through the proper rules first.",
         ],
       },
     ],
