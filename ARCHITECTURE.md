@@ -350,15 +350,15 @@ We display only what the record supports. The stage ladder is
   filed, **awaiting the USPTO filing receipt.**
 - **pending** ⇒ label **"Patent Pending"** — shown **only after** a filing receipt is
   in hand and the application number is recorded.
-- We are currently at **submitted** for #01–#10 and **preparing** for #11–#18.
+- We are currently at **submitted** for #01–#10 and **preparing** for #11–#22.
   We do **not** display "Patent Pending" yet, and we do **not** claim any grant.
 
 Plan of record: prosecute the portfolio as **non-provisional utility applications**
 (35 U.S.C. §111(a), *pro se* via USPTO Patent Center). For **#01–#10**, the
 non-provisional may claim §119(e) benefit of its provisional **only if** filed within
-12 months of that provisional (by ~2027-06-22). **#11–#18 have no provisional** and
+12 months of that provisional (by ~2027-06-22). **#11–#22 have no provisional** and
 stand on their own filing dates; **#13** is tracked as a non-provisional in preparation,
-the rest (#11–#12, #14–#18) as provisionals in preparation. This is the *intended path* —
+the rest (#11–#12, #14–#22) as provisionals in preparation. This is the *intended path* —
 it may or may not require revision as filing proceeds.
 
 ### 8.2 The inventions
@@ -383,6 +383,10 @@ it may or may not require revision as filing proceeds.
 | 16 | Self-calibrating trade-entry veto + counterfactual shadow book (Velocity Capital Growth) | preparing | provisional | — |
 | 17 | Closed-loop self-audit of trade-guard quality (Velocity Capital Growth) | preparing | provisional | — |
 | 18 | Capability-aware quorum + hysteresis vs. phantom position closes (Velocity Capital Growth) | preparing | provisional | — |
+| 19 | Three-dimensional cylindrical ELS visualization (Code Witness Academy) | preparing | provisional | — |
+| 20 | Full-spectrum skip-distance ELS resonance analysis (Code Witness Academy) | preparing | provisional | — |
+| 21 | Multi-term ELS convergence-zone detector (Code Witness Academy) | preparing | provisional | — |
+| 22 | Multi-provider cascading AI Biblical-Hebrew transliteration (Code Witness Academy) | preparing | provisional | — |
 
 ### 8.3 Detail per invention
 
@@ -513,6 +517,38 @@ snapshot (transient API gap) can force-close a live position and realize a phant
 consensus; membership varies with broker capability) coupled to a **dual count-and-time**
 hysteresis gate before the irreversible force-close.
 
+**#19 — 3-D Cylindrical ELS Visualization (Code Witness Academy).** *Field:* visualization
+of equidistant letter sequences (ELS) in a character corpus. *Problem:* 2-D grids obscure
+the periodic structure of an ELS at a given skip. *Claimed:* map a character string onto an
+interactive **cylinder whose circumference equals a selected skip distance**, so that when
+width = skip the encoded characters align into a **vertical column**; with auto-set width,
+a real-time alignment indicator, and multi-result overlay. *Honest scope:* a visualization
+instrument — it asserts nothing about intent, authorship, or any theological claim.
+
+**#20 — Full-Spectrum Skip-Distance Resonance Analysis (Code Witness Academy).** *Field:*
+quantitative ELS frequency analysis. *Problem:* per-skip ELS counting across a wide range is
+slow under interpreted position loops. *Claimed:* a **vectorized integer-array** method
+(outer-sum index matrix) that exhaustively counts a term and its reverse across **all integer
+skips** in a range, then detects **ranked local-maximum peaks** and overlays **predefined
+significant skip-distance markers**. *Honest scope:* the predefined significant skip values
+(the "Sovereign Constants") are **trade secret** and are excluded from the filing — their role
+is shown symbolically only; the method claims no theological significance.
+
+**#21 — Multi-Term ELS Convergence-Zone Detector (Code Witness Academy).** *Field:* detection
+of regions where multiple ELS terms co-occur. *Problem:* finding where several terms cluster,
+without missing a zone or double-counting overlaps. *Claimed:* per-term bidirectional hit
+enumeration → an **every-hit-as-anchor sliding window** that records zones meeting a distinct-
+term threshold → **centre-distance (W/4) deduplication** → **diversity-then-density** ranking
+with a density metric. *Honest scope:* a co-occurrence detector; statistical, not theological.
+
+**#22 — Cascading Multi-Provider AI Hebrew Transliteration (Code Witness Academy).** *Field:*
+converting English terms into Biblical-Hebrew consonant strings for ELS search. *Problem:*
+single-source transliteration is brittle and can emit non-Hebrew output. *Claimed:* a
+**dictionary → multi-AI-provider → rule-based** cascade with a **Hebrew consonant-class
+validation gate between stages**, low-temperature reproducibility, and a deterministic
+**guaranteed-valid** fallback. *Honest scope:* the novelty is the gated cascade, not the
+individual AI calls or the phoneme map.
+
 > **Honest §101 note (applies broadly):** several inventions include a formula or
 > metric. A *formula alone* generally does not clear the Alice/Mayo abstract-idea bar —
 > the patent posture rests on the **system / apparatus** that computes, gates, attests,
@@ -533,7 +569,7 @@ This document is a statement of **current capability**, not of fielded performan
   **non-FIPS** and **dormant until keyed**; freshness windows bound **staleness**, not
   replay; **skip ≠ pass.**
 - Patents #01–#10 are **filed provisionals awaiting USPTO receipts** — *not* "Patent
-  Pending" until a receipt is in hand; #11–#18 are **in preparation**. AtomBeam's
+  Pending" until a receipt is in hand; #11–#22 are **in preparation**. AtomBeam's
   separate patent estate is **not** part of this portfolio.
 - Anything tunable or pre-fielded **may or may not require updates / revision as
   operational data arrives.**

@@ -2,17 +2,17 @@
 
 ## Current plan: file the full portfolio as non-provisional utility applications (DIY, pro se)
 
-The portfolio now tracks **18 inventions (#01–#18)**. Per the inventor: 10 applications
+The portfolio now tracks **22 inventions (#01–#22)**. Per the inventor: 10 applications
 (#01–#10) were **submitted/filed as provisional** applications on **June 22, 2026**
 (application numbers not yet confirmed below). The inventor is now **re-filing #01–#10 as
 non-provisional utility applications** under 35 U.S.C. § 111(a), filed *pro se* via USPTO
-Patent Center, at micro/small entity rates. **#11–#18 have not been filed at all yet** — they
+Patent Center, at micro/small entity rates. **#11–#22 have not been filed at all yet** — they
 are in preparation (see the per-row Stage column).
 
 **Filing packets for the non-provisionals live in `applications/NN-*.md`; the DIY guidance
 lives in `filing-kit/`.** Each non-provisional for #01–#10 may claim § 119(e) benefit of its
 provisional **only if** that provisional was actually filed and its number/date are confirmed,
-and **only if filed within 12 months** of the provisional (by ~2027-06-22). #11–#18 have
+and **only if filed within 12 months** of the provisional (by ~2027-06-22). #11–#22 have
 no provisional and would stand on their own filing dates.
 
 > **Entity-status cost note (see `filing-kit/micro-entity-and-fees.md`):** provisionals do not
@@ -47,6 +47,10 @@ record the application number, and update `appNumber` in the relevant
 | 16 | Self-calibrating trade-entry veto with a counterfactual "shadow book" — white-box analog veto + horizon-resolved shadows of suppressed trades recover the unobservable counterfactual P&L + deterministic hard-bounded, partially-pinned self-calibration (Velocity Capital Growth) | preparing | provisional | — | — | — |
 | 17 | Closed-loop self-audit of guard quality — composite 0..1 health from three heterogeneous pillars (veto precision · quorum-coverage×(1−archived) · min(integrity,replay)) with insufficient-data exclusion, feeding the veto-precision pillar back as the veto's own control input (Velocity Capital Growth) | preparing | provisional | — | — | — |
 | 18 | Capability-aware multi-source quorum + hysteresis state machine vs. phantom position closes — present-dominant, absence-requires-consensus quorum coupled to a dual count-and-time gate before irreversible force-close (Velocity Capital Growth) | preparing | provisional | — | — | — |
+| 19 | Three-dimensional cylindrical ELS visualization — maps a character string onto an interactive cylinder whose circumference equals a selected skip distance so encoded characters align into a vertical column; auto width=skip alignment + multi-result overlay (Code Witness Academy) | preparing | provisional | — | — | — |
+| 20 | Full-spectrum skip-distance ELS resonance analysis — vectorized integer-array (outer-sum index matrix) exhaustive bidirectional count across all skips, ranked local-maximum peaks + overlaid predefined significant-skip markers, constants withheld as trade secret (Code Witness Academy) | preparing | provisional | — | — | — |
+| 21 | Multi-term ELS convergence-zone detector — per-term bidirectional hit enumeration → every-hit-as-anchor sliding-window co-occurrence → centre-distance (W/4) deduplication → diversity-then-density ranking (Code Witness Academy) | preparing | provisional | — | — | — |
+| 22 | Multi-provider cascading AI Biblical-Hebrew transliteration — dictionary→multi-AI→rule-based cascade with a Hebrew consonant-class validation gate between stages, low-temperature reproducibility, guaranteed-valid deterministic fallback (Code Witness Academy) | preparing | provisional | — | — | — |
 
 Stage values: `idea` → `disclosure-ready` → `attorney-review` → `submitted` →
 `pending` (USPTO receipt confirmed) → `granted` / `abandoned`.
@@ -56,7 +60,7 @@ Stage values: `idea` → `disclosure-ready` → `attorney-review` → `submitted
 > application has been filed, so public sites display **"Patent application in preparation"**
 > for these two until a provisional is actually filed and a receipt is in hand. Disclosure
 > source of truth: `inventions/14-*.md`, `inventions/15-*.md`; filing packets:
-> `applications/14-*.md`, `applications/15-*.md`. The "Sovereign 144" constants/equations are
+> `applications/14-*.md`, `applications/15-*.md`. The "Sovereign Constants" constants/equations are
 > trade secret and are deliberately excluded from both — do not transcribe or file them.
 
 > **#16, #17, #18 (Velocity Capital Growth candidates).** Added from a pre-filing
@@ -71,6 +75,20 @@ Stage values: `idea` → `disclosure-ready` → `attorney-review` → `submitted
 > The **bounded-calibration numeric constants** (step sizes, precision band, sample gates,
 > horizon, the count/dwell gates) are trade secret and are deliberately excluded — do not
 > transcribe concrete values.
+
+> **#19, #20, #21, #22 (Code Witness Academy candidates).** Added from a pre-filing
+> "Code Witness Academy — Four Novel ELS Inventions" disclosure (Biblical-Hebrew equidistant
+> letter sequence research platform). #19 = 3-D cylindrical ELS visualization; #20 = full-spectrum
+> skip-distance resonance analysis; #21 = multi-term convergence-zone detector; #22 = cascading
+> multi-provider AI Hebrew transliteration. All four are at stage `preparing` — none is filed, so
+> public surfaces show **"Patent application in preparation"** until a provisional is filed and a
+> receipt is in hand. The originating disclosure described them as "Patent Pending"; they are
+> **not** — we mark them `preparing`. Disclosure source of truth: `inventions/19-*.md`…
+> `inventions/22-*.md`; filing packets: `applications/19-*.md`…`applications/22-*.md`. These are
+> visualization / detection / generation *instruments*; nothing here asserts that any ELS pattern
+> proves intent, authorship, or any theological claim. The **"Sovereign Constants"**
+> significant skip-distance values (most relevant to #20) are trade secret and are
+> deliberately excluded — describe their role symbolically and never transcribe the values.
 
 ---
 
