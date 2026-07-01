@@ -50,7 +50,7 @@ begin
   WHAT *IS* MACHINE-CHECKED IN-ENVIRONMENT.  The FIRST-ORDER ARITHMETIC CORE of
   the four properties below is independently machine-checked here by the Z3 SMT
   solver (unsat-of-negation) — see scripts/src/check-smt-proofs.ts, run
-  `pnpm --filter @workspace/scripts proofs:smt`:
+  `pnpm --filter @workspace/scripts run proofs:smt`:
     • A1  oplus_assoc / oplus_commute / oplus_id_*  (the ⊕ commutative-monoid
           laws over the (S,W) accumulator) and accumulator-level order/grouping
           independence;
