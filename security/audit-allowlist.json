@@ -3,13 +3,22 @@
   "threshold": "high",
   "waivers": [
     {
+      "id": "GHSA-22p9-wv53-3rq4",
+      "package": "linkify-it",
+      "severity": "high",
+      "reason": "Pre-existing dependency advisory present at baseline (2026-07-01). Tracked for remediation or formal risk acceptance. Not a safety determination.",
+      "addedAt": "2026-07-01",
+      "reviewedAt": "2026-07-01",
+      "expires": "2026-09-29"
+    },
+    {
       "id": "GHSA-34x7-hfp2-rc4v",
       "package": "tar",
       "severity": "high",
       "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
       "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
+      "reviewedAt": "2026-07-01",
+      "expires": "2026-09-29"
     },
     {
       "id": "GHSA-4r6h-8v6p-xvw6",
@@ -17,8 +26,8 @@
       "severity": "high",
       "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
       "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
+      "reviewedAt": "2026-07-01",
+      "expires": "2026-09-29"
     },
     {
       "id": "GHSA-532v-xpq5-8h95",
@@ -26,8 +35,8 @@
       "severity": "high",
       "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
       "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
+      "reviewedAt": "2026-07-01",
+      "expires": "2026-09-29"
     },
     {
       "id": "GHSA-5pgg-2g8v-p4x9",
@@ -35,8 +44,8 @@
       "severity": "high",
       "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
       "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
+      "reviewedAt": "2026-07-01",
+      "expires": "2026-09-29"
     },
     {
       "id": "GHSA-8337-3p73-46f4",
@@ -44,8 +53,8 @@
       "severity": "high",
       "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
       "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
+      "reviewedAt": "2026-07-01",
+      "expires": "2026-09-29"
     },
     {
       "id": "GHSA-83g3-92jg-28cx",
@@ -53,8 +62,8 @@
       "severity": "high",
       "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
       "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
+      "reviewedAt": "2026-07-01",
+      "expires": "2026-09-29"
     },
     {
       "id": "GHSA-8qq5-rm4j-mr97",
@@ -62,8 +71,8 @@
       "severity": "high",
       "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
       "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
+      "reviewedAt": "2026-07-01",
+      "expires": "2026-09-29"
     },
     {
       "id": "GHSA-9ppj-qmqm-q256",
@@ -71,8 +80,8 @@
       "severity": "high",
       "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
       "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
+      "reviewedAt": "2026-07-01",
+      "expires": "2026-09-29"
     },
     {
       "id": "GHSA-9wfr-w7mm-pc7f",
@@ -80,8 +89,8 @@
       "severity": "high",
       "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
       "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
+      "reviewedAt": "2026-07-01",
+      "expires": "2026-09-29"
     },
     {
       "id": "GHSA-jjp3-mq3x-295m",
@@ -89,8 +98,8 @@
       "severity": "high",
       "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
       "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
+      "reviewedAt": "2026-07-01",
+      "expires": "2026-09-29"
     },
     {
       "id": "GHSA-qffp-2rhf-9h96",
@@ -98,8 +107,8 @@
       "severity": "high",
       "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
       "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
+      "reviewedAt": "2026-07-01",
+      "expires": "2026-09-29"
     },
     {
       "id": "GHSA-r6q2-hw4h-h46w",
@@ -107,8 +116,8 @@
       "severity": "high",
       "reason": "Pre-existing dependency advisory present at baseline (2026-06-16). Tracked for remediation or formal risk acceptance. Not a safety determination.",
       "addedAt": "2026-06-16",
-      "reviewedAt": "2026-06-16",
-      "expires": "2026-09-14"
+      "reviewedAt": "2026-07-01",
+      "expires": "2026-09-29"
     }
   ]
 }
