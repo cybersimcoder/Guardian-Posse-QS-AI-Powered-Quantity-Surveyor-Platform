@@ -503,3 +503,9 @@ id = "Wmg0wG9zLyDzwWhwLOmFU"
 uri = "file://attached_assets/Energration_Partnership_Diligence_Response_GP-ARK-DD-001.pdf"
 type = "pdf"
 title = "Energration Diligence Response — Q28 valuation + TS/SCI capable wording"
+
+[[outputs]]
+id = "XOR3jRyKzz2GtRhhnZKIm"
+uri = "file://docs/offline-edition/WHAT_WE_BUILT.md"
+type = "text"
+title = "Offline Edition — What We Just Built"
