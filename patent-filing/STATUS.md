@@ -2,17 +2,17 @@
 
 ## Current plan: file the full portfolio as non-provisional utility applications (DIY, pro se)
 
-The portfolio now tracks **27 inventions (#01–#27)**. Per the inventor: 10 applications
+The portfolio now tracks **28 inventions (#01–#28)**. Per the inventor: 10 applications
 (#01–#10) were **submitted/filed as provisional** applications on **June 22, 2026**
 (application numbers not yet confirmed below). The inventor is now **re-filing #01–#10 as
 non-provisional utility applications** under 35 U.S.C. § 111(a), filed *pro se* via USPTO
-Patent Center, at micro/small entity rates. **#11–#27 have not been filed at all yet** — they
+Patent Center, at micro/small entity rates. **#11–#28 have not been filed at all yet** — they
 are in preparation (see the per-row Stage column).
 
 **Filing packets for the non-provisionals live in `applications/NN-*.md`; the DIY guidance
 lives in `filing-kit/`.** Each non-provisional for #01–#10 may claim § 119(e) benefit of its
 provisional **only if** that provisional was actually filed and its number/date are confirmed,
-and **only if filed within 12 months** of the provisional (by ~2027-06-22). #11–#27 have
+and **only if filed within 12 months** of the provisional (by ~2027-06-22). #11–#28 have
 no provisional and would stand on their own filing dates.
 
 > **Entity-status cost note (see `filing-kit/micro-entity-and-fees.md`):** provisionals do not
@@ -56,6 +56,7 @@ record the application number, and update `appNumber` in the relevant
 | 25 | Offline-first outdoor regulation-intelligence (PWA) — proactively pre-caches per-area regulation packages as high-priority content bundled with per-trail multi-provider tiles, caches prior-session AI predictions, answers natural-language compliance queries from cached context with no connectivity (Arkansas Ducks & Trails) | preparing | provisional | — | — | — |
 | 26 | Environmental context-weighted AI outdoor trip planning — fuses five context streams under a defined weighting schema, computes equipment-specific environmental derating, selects a regulation-document set by activity type for mandatory prompt injection (Arkansas Ducks & Trails) | preparing | provisional | — | — | — |
 | 27 | Input-bound, protocol-versioned cryptographic receipts for AI-assisted records — binds output + producing model/source + an independent recomputable input digest + a protocol-version token in one portable, uniform receipt envelope; deterministic fallback emits an identically-structured envelope (provenance distinguishable, availability ≠ auditability); inbound recompute-to-trust; entry-time compliance classification that is itself receipted, audited, and consumed as the highest-weighted prioritization factor. Unkeyed SHA-256 → tamper-evident, not tamper-proof (Guardian Posse Talent Scout) | preparing | provisional | — | — | — |
+| 28 | Attestation Composition Algebra ("Trust Monoid") — SYNTHESIS of #01–#27: represents heterogeneous checks as content-addressed receipt objects carrying a log-domain accumulator (S,W)=(Σw·ln r, Σw), an ε_hard floor, a weight, and a proof-obligation id; composes them with an associative-commutative-unital operator ⊕ that is a monoid homomorphism, so the composite is order- and fold-shape-independent and offline re-derivable up a Merkle carrier; a single floored receipt provably caps the composite for any number of passing checks (no-laundering, lifts #05/#02), enforced by a runtime monitor; adversarial-verifier duality (#06) preserved under context. Deterministic math alone is §101-ineligible → claim the SYSTEM. Isabelle theory sorry-free but FORMALIZED, pending independent kernel confirmation (not machine-checked here, not yet gated). Integrity/provenance of aggregation, not correctness; unkeyed → tamper-evident, not tamper-proof (Guardian Posse / Kojie.Works VeriGate + Verified Legal AI) | preparing | provisional | — | — | — |
 
 Stage values: `idea` → `disclosure-ready` → `attorney-review` → `submitted` →
 `pending` (USPTO receipt confirmed) → `granted` / `abandoned`.
@@ -138,6 +139,31 @@ Stage values: `idea` → `disclosure-ready` → `attorney-review` → `submitted
 > primitives (SHA-256, canonical JSON, weighted scoring, rule classification, dedupe, state
 > machines, import parsing, graceful degradation) are disclaimed — only the applied combination
 > is claimed; § 102(b) public-disclosure date to be confirmed before filing.
+
+> **#28 (Attestation Composition Algebra / "Trust Monoid" — portfolio-synthesis candidate).**
+> Added from a pre-filing disclosure that composes and generalizes #01–#27; it does **not** replace
+> them. #28 = a deterministic, order-independent composition operator ⊕ over content-addressed
+> attestation receipts, folded up a Merkle carrier into a single offline-re-derivable composite trust
+> score with a **no-laundering severity floor** (a hard failure cannot be outvoted by passing checks)
+> and preserved adversarial-verifier duality. It is at stage `preparing` — no application filed;
+> public surfaces show **"Patent application in preparation."** **Assignee = Guardian Posse, LLC.**
+> Disclosure source of truth: `inventions/28-*.md`; filing packet: `applications/28-*.md`; Isabelle
+> theory: `formal/VeriGate/AttestationAlgebra_Properties.thy` (session `VeriGate_Composition`).
+> **Load-bearing honesty guardrails:** (1) the operator and its algebraic properties are
+> **deterministic mathematics** and, standing alone, are **§101-ineligible** under Alice/Mayo — the
+> claims rest on the **SYSTEM** (receipt objects, Merkle carrier, runtime floor monitor, offline
+> verifier), not the formula; (2) the Isabelle theory is **sorry-free by construction but NOT
+> machine-checked** in the authoring environment (Isabelle absent) and **NOT yet in the honesty gate**
+> — its status is **"formalized, pending independent kernel confirmation,"** never "machine-checked,"
+> until a standard Isabelle/HOL install builds `VeriGate_Composition` and it is promoted into
+> `scripts/src/check-formal-proofs.ts`; (3) the composite proves **integrity/provenance of the
+> aggregation, not correctness** of any constituent output, and where leaves are **unkeyed** it is
+> **tamper-evident, not tamper-proof** (keyed/signed variant strengthens it). **Overlap caution:**
+> reuses #02/#06 (VTS combiner + duality) as the kernel, lifts #05 (OPM severity gate) to the
+> operator, depends on #04/#27 (replay-identity / input-bound receipts) for offline re-derivation —
+> keep claims scoped to the composition layer; confirm with counsel. Commodity primitives (SHA-256 /
+> Merkle hashing, canonical JSON, log-domain weighted geometric mean, monoid/semiring algebra,
+> associative fold) are disclaimed; § 102(b) public-disclosure date to be confirmed before filing.
 
 ---
 

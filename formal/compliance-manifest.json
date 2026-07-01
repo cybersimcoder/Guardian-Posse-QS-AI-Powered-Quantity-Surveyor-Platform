@@ -212,6 +212,54 @@
       "assertedAtRuntime": false,
       "runtimeEnforcement": "applyConfidenceCaps() in legalVerifyContract.ts — min() reduction on agent failures",
       "patentNote": "CAL3 — Invention #08 conservative reconciliation guarantee"
+    },
+    "AttestationAlgebra_Properties.agg_append": {
+      "file": "formal/VeriGate/AttestationAlgebra_Properties.thy",
+      "theorem": "agg_append",
+      "claim": "agg(xs @ ys) = agg(xs) ⊕ agg(ys) — the receipt-composition operator ⊕ is a monoid homomorphism, so the aggregate is re-derivable offline from the leaves independent of Merkle fold-tree shape",
+      "darpaMetric": "M4",
+      "sorryFree": true,
+      "assertedAtRuntime": false,
+      "verificationStatus": "pending-machine-check",
+      "gated": false,
+      "verificationNote": "Source is sorry-free (audited) but NOT yet kernel-built or added to the honesty-gate allowlist; Isabelle is absent from the authoring environment. Not to be described as 'machine-checked' until built and promoted.",
+      "patentNote": "A2 — Invention #28 offline re-derivability / fold-shape independence"
+    },
+    "AttestationAlgebra_Properties.vts_order_independent": {
+      "file": "formal/VeriGate/AttestationAlgebra_Properties.thy",
+      "theorem": "vts_order_independent",
+      "claim": "Composition is order- and grouping-independent: ⊕ is associative (oplus_assoc), commutative (oplus_commute) with identity (acc_id), so the aggregate score depends only on the multiset of receipts, not their order",
+      "darpaMetric": "M4",
+      "sorryFree": true,
+      "assertedAtRuntime": false,
+      "verificationStatus": "pending-machine-check",
+      "gated": false,
+      "verificationNote": "Source is sorry-free (audited) but NOT yet kernel-built or added to the honesty-gate allowlist; Isabelle is absent from the authoring environment. Not to be described as 'machine-checked' until built and promoted.",
+      "patentNote": "A1 — Invention #28 deterministic order-independent aggregation"
+    },
+    "AttestationAlgebra_Properties.no_laundering": {
+      "file": "formal/VeriGate/AttestationAlgebra_Properties.thy",
+      "theorem": "no_laundering",
+      "claim": "A single floored receipt (w_h, ε_hard) caps the composite by exp(w_h·ln ε_hard / ΣW) for ANY valid bundle of further receipts — no number of passing receipts can launder away a hard failure under composition (lifts vts_severity_gate to the ⊕ operator)",
+      "darpaMetric": "M4",
+      "sorryFree": true,
+      "assertedAtRuntime": false,
+      "verificationStatus": "pending-machine-check",
+      "gated": false,
+      "verificationNote": "Source is sorry-free (audited) but NOT yet kernel-built or added to the honesty-gate allowlist; Isabelle is absent from the authoring environment. Not to be described as 'machine-checked' until built and promoted.",
+      "patentNote": "A3 — Invention #28 no-laundering floor gate under composition (generalizes Invention #05 OPM)"
+    },
+    "AttestationAlgebra_Properties.dual_stable_under_context": {
+      "file": "formal/VeriGate/AttestationAlgebra_Properties.thy",
+      "theorem": "dual_stable_under_context",
+      "claim": "The adversarial-verifier duality (Invention #06) is preserved under composition: embedding two candidate failures in any all-passing context preserves the strict ordering — failing the higher-weight receipt still yields the strictly lower composite score",
+      "darpaMetric": "M4",
+      "sorryFree": true,
+      "assertedAtRuntime": false,
+      "verificationStatus": "pending-machine-check",
+      "gated": false,
+      "verificationNote": "Source is sorry-free (audited) but NOT yet kernel-built or added to the honesty-gate allowlist; Isabelle is absent from the authoring environment. Not to be described as 'machine-checked' until built and promoted.",
+      "patentNote": "A4 — Invention #28 duality preservation under composition (generalizes Invention #06)"
     }
   },
   "receiptProvedProperties": [
@@ -279,6 +327,34 @@
       ],
       "childInstantiations": [
         "Calibration_Properties.thy (Invention #08 — legal AI confidence, deployed)"
+      ]
+    },
+    "AttestationCompositionAlgebra": {
+      "name": "Attestation Composition Algebra (Trust Monoid / Attestation Semiring)",
+      "file": "formal/VeriGate/AttestationAlgebra_Properties.thy",
+      "description": "Portfolio-unifying construction (Invention #28). Defines a deterministic composition operator ⊕ over attestation-receipt accumulators (S,W) = (Σ w·ln r, Σ w) — the same log-domain accumulator as the machine-checked VTS combiner — and formalizes it as a bound-carrying commutative monoid whose aggregate score is (A1) order/grouping independent, (A2) offline re-derivable independent of Merkle fold-tree shape (homomorphism), (A3) no-laundering: a single floored receipt caps the composite regardless of how many passing receipts are added (lifts the VTS severity-gate of Inventions #05/#02 to the operator), and (A4) preserves the adversarial-verifier duality of Invention #06 under any passing context. STRICT-HONESTY: the composition operator and its algebraic properties are deterministic mathematics and, standing alone, are not patent-eligible under 35 U.S.C. §101 (Alice/Mayo); the patent claims the SYSTEM — the receipt objects, the content-addressed Merkle carrier, the runtime enforcement, and the offline verifier — not the formula. The bare hash primitive (SHA-256) is classical and is not claimed.",
+      "patentCandidate": true,
+      "patentFile": "patent-filing/inventions/28-attestation-composition-algebra.md",
+      "verificationStatus": "pending-machine-check",
+      "gated": false,
+      "verificationNote": "AttestationAlgebra_Properties.thy is source-audited sorry-free and mirrors the machine-checked VTS proof idioms, but is NOT yet kernel-built nor added to the honesty-gate allowlist (Isabelle absent in this environment). Build with a standard Isabelle/HOL install (isabelle build -d formal VeriGate_Composition) and promote into scripts/src/check-formal-proofs.ts SESSIONS/HONESTY_THEORIES before describing these theorems as 'machine-checked'.",
+      "theorems": [
+        "oplus_assoc",
+        "oplus_commute",
+        "oplus_id_left",
+        "oplus_id_right",
+        "agg_append",
+        "merkle_fold_shape_independent",
+        "agg_swap",
+        "vts_order_independent",
+        "no_laundering",
+        "no_laundering_strict",
+        "dual_stable_under_context"
+      ],
+      "synthesizes": [
+        "Invention #02/#06 (VTS_Properties — reused as the composition kernel)",
+        "Invention #05 (OPM outvoting-prevention — lifted to composition as A3)",
+        "Invention #04/#27 (replay-identity / input-bound receipts — offline re-derivation A2)"
       ]
     }
   }

@@ -350,15 +350,15 @@ We display only what the record supports. The stage ladder is
   filed, **awaiting the USPTO filing receipt.**
 - **pending** ⇒ label **"Patent Pending"** — shown **only after** a filing receipt is
   in hand and the application number is recorded.
-- We are currently at **submitted** for #01–#10 and **preparing** for #11–#27.
+- We are currently at **submitted** for #01–#10 and **preparing** for #11–#28.
   We do **not** display "Patent Pending" yet, and we do **not** claim any grant.
 
 Plan of record: prosecute the portfolio as **non-provisional utility applications**
 (35 U.S.C. §111(a), *pro se* via USPTO Patent Center). For **#01–#10**, the
 non-provisional may claim §119(e) benefit of its provisional **only if** filed within
-12 months of that provisional (by ~2027-06-22). **#11–#27 have no provisional** and
+12 months of that provisional (by ~2027-06-22). **#11–#28 have no provisional** and
 stand on their own filing dates; **#13** is tracked as a non-provisional in preparation,
-the rest (#11–#12, #14–#27) as provisionals in preparation. This is the *intended path* —
+the rest (#11–#12, #14–#28) as provisionals in preparation. This is the *intended path* —
 it may or may not require revision as filing proceeds.
 
 ### 8.2 The inventions
@@ -392,6 +392,7 @@ it may or may not require revision as filing proceeds.
 | 25 | Offline-first outdoor regulation-intelligence, PWA (Arkansas Ducks & Trails) | preparing | provisional | — |
 | 26 | Environmental context-weighted AI outdoor trip planning (Arkansas Ducks & Trails) | preparing | provisional | — |
 | 27 | Input-bound, protocol-versioned cryptographic receipts for AI-assisted records (Guardian Posse Talent Scout) | preparing | provisional | — |
+| 28 | Attestation Composition Algebra / "Trust Monoid" — order-independent composition of content-addressed attestation receipts into a re-derivable composite trust score with a no-laundering severity floor (synthesis of #01–#27; Guardian Posse / Kojie.Works) | preparing | provisional | — |
 
 ### 8.3 Detail per invention
 
@@ -624,6 +625,34 @@ protocol-version token with no trade-secret constants; relates to #01 (round-tri
 commodity primitives (SHA-256, canonical JSON, weighted scoring, rule classification, dedupe,
 state machines) are prior art.
 
+**#28 — Attestation Composition Algebra / "Trust Monoid" (Guardian Posse / Kojie.Works — synthesis
+of #01–#27).** *Field:* composing many independent attestation receipts, produced across
+heterogeneous subsystems and machines, into one portable, independently-recomputable composite trust
+score. *Problem:* ad-hoc combiners (averaging, min/max, rule tables) make the result depend on the
+**order** checks arrive in or the **shape** of the aggregation tree, cannot be **recomputed offline**
+from the leaves, let a hard failure be **outvoted** ("laundered") by piling on passing checks, and do
+not preserve the adversarial-verifier structure once a score is embedded in a larger composite.
+*Claimed (the SYSTEM):* each check is a **content-addressed receipt object** carrying a reliability
+value, a formal `ε_hard` floor, a weight, a Merkle-leaf hash, and a proof-obligation id, reduced to a
+log-domain **accumulator** `(S,W)=(Σ w·ln r, Σ w)` and composed by an **associative, commutative,
+unital operator ⊕** that is a **monoid homomorphism**, so the composite is **order- and
+fold-shape-independent** and **offline re-derivable** up a **content-addressed Merkle carrier**; a
+single floored receipt provably **caps** the composite for any number of passing checks
+(**no-laundering**, lifting #05/#02), enforced by a **runtime monitor**; and the **adversarial-verifier
+duality** (#06) is **preserved under any passing context**. *Honest scope:* the operator and its
+algebraic properties are **deterministic mathematics** and, standing alone, are **§101-ineligible**
+under Alice/Mayo — the claims rest on the **system** (receipt objects, Merkle carrier, runtime floor
+monitor, offline verifier), not the formula; the accompanying Isabelle theory
+(`formal/VeriGate/AttestationAlgebra_Properties.thy`, session `VeriGate_Composition`) is
+**sorry-free by construction but NOT machine-checked** in this environment and **NOT yet in the
+honesty gate** — it is **"formalized, pending independent kernel confirmation,"** never
+"machine-checked"; the composite proves **integrity/provenance of the aggregation, not correctness**
+of any constituent output, and where leaves are **unkeyed** it is **tamper-evident, not
+tamper-proof**; this is a **synthesis** that reuses #02/#06 as its kernel, lifts #05, and depends on
+#04/#27 — claims are scoped to the composition layer, and the commodity primitives (SHA-256 / Merkle
+hashing, canonical JSON, log-domain weighted geometric mean, monoid/semiring algebra, associative
+fold) are prior art.
+
 > **Honest §101 note (applies broadly):** several inventions include a formula or
 > metric. A *formula alone* generally does not clear the Alice/Mayo abstract-idea bar —
 > the patent posture rests on the **system / apparatus** that computes, gates, attests,
@@ -644,7 +673,7 @@ This document is a statement of **current capability**, not of fielded performan
   **non-FIPS** and **dormant until keyed**; freshness windows bound **staleness**, not
   replay; **skip ≠ pass.**
 - Patents #01–#10 are **filed provisionals awaiting USPTO receipts** — *not* "Patent
-  Pending" until a receipt is in hand; #11–#27 are **in preparation**. AtomBeam's
+  Pending" until a receipt is in hand; #11–#28 are **in preparation**. AtomBeam's
   separate patent estate is **not** part of this portfolio.
 - Anything tunable or pre-fielded **may or may not require updates / revision as
   operational data arrives.**

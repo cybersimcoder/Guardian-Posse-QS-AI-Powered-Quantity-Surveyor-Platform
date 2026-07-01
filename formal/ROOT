@@ -88,3 +88,29 @@ session LegalVerify_Compliance in "LegalVerify" = HOL +
     "Compliance_Bundle_Properties" (* Invention #11 *)
     "Assurance_Case_Properties"   (* Invention #12 *)
     "Calibration_Certification"   (* Invention #09 *)
+
+session VeriGate_Composition in "VeriGate" = VeriGate_Trust +
+  description "
+    Attestation Composition Algebra proofs (Invention #28). Extends the
+    sorry-free VeriGate_Trust image (VTS_Properties) with the composition
+    operator ⊕ over attestation-receipt accumulators and proves it is a
+    bound-carrying commutative monoid: order/grouping independence, Merkle
+    fold-shape independence, no-laundering of a hard failure under composition
+    (lifting the VTS severity-gate), and preservation of the adversarial-verifier
+    duality (Invention #06) under a passing context.
+
+    VERIFICATION STATUS: the single theory (AttestationAlgebra_Properties) is
+    written to be sorry-free and mirrors the machine-checked VTS proof idioms,
+    but it is DELIBERATELY NOT YET added to the honesty gate's allowlist
+    (SESSIONS / HONESTY_THEORIES in scripts/src/check-formal-proofs.ts) because
+    Isabelle is not installed in the authoring environment (removed to keep the
+    deployment image under the 8 GiB Autoscale limit), so these proofs have not
+    been kernel-verified here. Build them with a standard Isabelle/HOL install
+    and promote into the gated allowlist before describing them as
+    'machine-checked'.
+
+    Run (this session only):  isabelle build -d . VeriGate_Composition
+  "
+  options [document = false]
+  theories
+    "AttestationAlgebra_Properties" (* Invention #28 *)
