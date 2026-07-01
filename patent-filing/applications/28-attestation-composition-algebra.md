@@ -23,17 +23,29 @@
 
 ---
 
-## Filing checklist (this application)
-- [ ] PART A saved as DOCX for upload
-- [ ] PART B drawings drafted (descriptions provided; generated line art in `28-attestation-composition-algebra-drawings.pdf`)
-- [ ] PART C ADS entered (PTO/AIA/14)
-- [ ] PTO/AIA/01 declaration signed (title matches PART A)
-- [ ] Entity status decided (micro vs small — see filing-kit/micro-entity-and-fees.md)
-- [ ] PART E references searched + filed as IDS
-- [ ] Fees paid; receipt saved; STATUS.md updated
-- [ ] **Overlap note:** confirm scope vs. #02/#06 (VTS combiner + duality), #05 (OPM severity gate), #04/#27 (replay-identity / input-bound receipts), #11 (compliance bundle) with counsel before filing.
-- [ ] **Verification note:** do NOT claim the formal properties are "machine-checked" until `VeriGate_Composition` is built by a standard Isabelle/HOL install and promoted into the honesty gate.
-- [ ] **§102(b) note:** confirm first public-disclosure date of the composition layer and file within 12 months.
+> **FILING VEHICLE — PROVISIONAL (35 U.S.C. §111(b), 37 CFR 1.53(c)).** This application is
+> prepared to be filed **today as a provisional**, consistent with the plan of record for #11–#28.
+> A provisional requires only (i) a **Provisional Application Cover Sheet, form PTO/SB/16** (see
+> PART C), (ii) this **written specification** (PART A) enabling the invention under §112, (iii) the
+> **drawings** (PART B), and (iv) the **filing fee**. A provisional needs **no claims, no inventor
+> oath/declaration, no ADS, and no IDS** — those attach to the later non-provisional. The **claims
+> in PART A are included deliberately** so the provisional's disclosure demonstrably supports the
+> broadest matter a follow-on non-provisional may claim (a provisional locks in a priority date only
+> for subject matter it **enables**; new matter cannot be added later). A non-provisional claiming
+> §119(e) benefit of this provisional must be filed **within 12 months** (by roughly the same date
+> next year).
+
+## Filing checklist (provisional, to be filed today)
+- [ ] **PART A specification finalized** (this document; enables every embodiment below)
+- [ ] **PART B drawings** attached as PDF — generated line art in `28-attestation-composition-algebra-drawings.pdf` (5 sheets)
+- [ ] **PART C Provisional Cover Sheet (PTO/SB/16)** data entered
+- [ ] **Entity status** decided (micro vs small — see filing-kit/micro-entity-and-fees.md); provisional fee paid
+- [ ] Electronic acknowledgement **receipt saved** (carries application number 63/XXXXXX and filing date); record it and set stage `submitted` in `STATUS.md`
+- [ ] **Applicant honesty:** file as **inventor-applicant (James Michael Collins)**; do **not** name Guardian Posse, LLC as assignee on the cover sheet unless an assignment is actually executed (assignment may be recorded later via EPAS)
+- [ ] **Overlap note:** keep claims scoped to the composition layer vs. #02/#06 (VTS combiner + duality), #05 (OPM severity gate), #04/#27 (replay-identity / input-bound receipts), #11 (compliance bundle); confirm with counsel
+- [ ] **Verification note:** do NOT claim the formal properties are "machine-checked" until `VeriGate_Composition` is built by a standard Isabelle/HOL install and promoted into the honesty gate
+- [ ] **Marker note:** after the receipt, public surfaces move to "Patent application filed {date}" — **not** "Patent Pending" (that label waits for a non-provisional filing receipt)
+- [ ] **§102(b) note:** confirm first public-disclosure date of the composition layer; the 12-month clock to the non-provisional starts at this provisional's filing date
 
 ---
 
