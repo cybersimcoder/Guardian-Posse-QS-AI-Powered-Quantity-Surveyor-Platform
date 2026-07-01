@@ -108,7 +108,8 @@ later as future work.
 | A real signature on each receipt | **Not built** — the core redo stands in for it |
 | The `/bridge` web page | **Not built** — it is a plan only |
 | The outside Guardian Posse link | **Off** — the far side returns "no" (HTTP 403) |
-| Anything running on a real device (RTOS) | **Not built** — it only runs on a normal computer today |
+| The encode→queue→decode demo under a **real RTOS scheduler** | **Real — on a normal computer.** It runs under the FreeRTOS scheduler in its "simulator" mode (`make -C native/atombeam-codec-harness gate`). Not a real small device, not a timing or safety certificate. |
+| Anything running on a **real small device** (on-target RTOS) | **Not built** — the demo above runs the real scheduler on a normal computer, not on device hardware. |
 
 "Going live" means each team swaps one *pretend* thing for one *real* thing. The rest
 of this guide is the exact list.
@@ -163,6 +164,24 @@ digest    a checksum over the receipt body  ← proof of NO ACCIDENTAL DAMAGE, n
 ## 2. The step-by-step checklist
 
 Only check a box when the item makes **real** data, not a stand-in.
+
+### The one doorway (read this before the boxes)
+
+Here is the whole idea in plain words. **Going live does not mean rebuilding the
+system.** All the encoding and decoding goes through **one small doorway** — a single
+adapter (in the on-device demo it is a file named `neurpac_codec.h`). Today a
+**stand-in** codec sits behind that doorway. To go live you swap **only what stands
+behind the doorway**, and it is really just **three things**:
+
+1. **The decoder** sends its **real** decoded fields instead of made-up tracks.
+2. **The encoder** sends its **real** keyed stamp (the CRTA) instead of made-up bits.
+3. **The codebook** is the one the codec **actually used**, not a value typed in by hand.
+
+Everything **in front of** the doorway — the queue, the gate, the checks, the
+receipts, the web view — **stays exactly the same.** That is why the demo already
+proves the plumbing: when AtomBeam sends the real codec and codebook, you drop in one
+new file behind the doorway and relink. Nothing else has to change. The boxes below
+are just that same swap, written out one team at a time.
 
 ### 2.1 Decoder team — send a real `PayloadEnvelope`
 - [ ] Swap the made-up `makeTrack()` source for the real decoder output.
@@ -253,6 +272,33 @@ The self-contained gate is real and checked on the build computer:
 `native/atombeam-codec-harness/src/abgate.cpp` (the code). This is **not** running on an
 RTOS. It locks in the on-device shape and logic, checked on the build computer. Steps
 3.2 through 3.5 below are still needed for a real device.
+
+### 3.1a The whole pipeline under a real RTOS scheduler (on the build computer)
+- [x] Run the real work — encode → queue → decode — under an **actual RTOS
+      scheduler**, not just as plain function calls. **Done in this repo:** a small
+      program starts the **FreeRTOS** scheduler in its "simulator" mode on the build
+      computer. One RTOS task encodes telemetry and puts each message on a **real RTOS
+      queue**; a second RTOS task takes it off, runs the gate, decodes, and checks the
+      message came back **bit-for-bit exact**. It also feeds in damaged and faked
+      messages on purpose and confirms they are caught. This runs as part of
+      `make -C native/atombeam-codec-harness gate`, writes a machine-readable record,
+      and the `/rtos` web page shows the result.
+- [x] Keep the swap doorway in place so a real codec drops in later. **Done in this
+      repo:** all encode/decode goes through the one adapter file (`neurpac_codec.h`).
+      Today a **stand-in** codec sits behind it; when AtomBeam sends the real codec you
+      add one file and relink — the RTOS tasks, the queue, and the checks do not change.
+
+> **Still honest about the limit — and where FreeRTOS fits.** This uses the **real
+> FreeRTOS scheduler**, but in its **simulator mode on a normal build computer** — it
+> is **not** running on a real small device, **not** a timing or memory-size proof, and
+> **not** a safety certificate. Used this way, FreeRTOS is **free**, which fits grid and
+> industrial-edge telemetry (for example the Energration "Compact the Grid" work) well.
+> A **safety-certified** job — planes, or drones under DO-178C — needs a **paid,
+> certified** RTOS such as SafeRTOS or VxWorks Cert Edition; free FreeRTOS cannot carry
+> that certificate. Because **SafeRTOS is largely API-compatible with FreeRTOS**, this
+> free demo is the on-ramp: prove it here for free, and graduate to the paid certified
+> version when a funded program exists. (A cloud-only product such as the legal vertical
+> runs on ordinary servers and needs no RTOS at all.)
 
 ### 3.2 Crypto on the device
 - [ ] Provide HMAC-SHA256 (for the CRTA) and, for future signing, Ed25519, through a

@@ -59,9 +59,9 @@ export default function BridgeDemo() {
       {/* Persistent proposed-design banner */}
       <div className="sticky top-20 z-40 border-y border-sky-500/40 bg-sky-500/10 backdrop-blur-sm">
         <div className="max-w-4xl mx-auto px-6 py-2 flex items-center gap-3 text-[11px] md:text-xs font-mono uppercase tracking-widest text-sky-200">
-          <Seal tone="proposed">Proposed design</Seal>
+          <Seal tone="proposed">Proposed visual</Seal>
           <span className="text-sky-100/80">
-            Not implemented · concept only · every value below is illustrative, not live
+            The pipeline visualization (§1–§3) is a concept with illustrative values · the RTOS demonstrator (§4) is real &amp; runnable
           </span>
         </div>
       </div>
@@ -87,7 +87,8 @@ export default function BridgeDemo() {
             <div className="text-right text-xs font-mono uppercase tracking-widest text-muted-foreground shrink-0">
               <div>VG-BRIDGE-DESIGN</div>
               <div>rev. A · {issued}</div>
-              <div className="mt-1 text-sky-300">Status: Proposed</div>
+              <div className="mt-1 text-sky-300">Visual: Proposed</div>
+              <div className="text-primary">RTOS demo (§4): Real</div>
             </div>
           </div>
 
@@ -98,7 +99,11 @@ export default function BridgeDemo() {
             <code className="mx-1 px-1.5 py-0.5 bg-background/60 text-foreground text-xs">pnpm demo:verigate</code>.
             This page proposes how that same flow <em>could</em> be presented
             visually. The visual integration shown here has{" "}
-            <strong className="text-foreground">not been built</strong>.
+            <strong className="text-foreground">not been built</strong>.{" "}
+            A separate part <em>is</em> real and runnable: the encode→queue→decode
+            pipeline now runs under the actual FreeRTOS scheduler (simulator mode, build
+            host) — see{" "}
+            <Link href="/rtos" className="text-primary hover:underline">the working RTOS demo</Link>.
           </div>
         </section>
 
@@ -248,9 +253,88 @@ export default function BridgeDemo() {
           </div>
         </Article>
 
-        {/* Downloads: integration white paper + freestanding edge gate */}
+        {/* Working RTOS demo + live-data swap (REAL, not proposed) */}
         <Article
           n="4"
+          title="The working RTOS demo — and how live data swaps in"
+          kicker="Real & runnable"
+          seal={<Seal tone="built">Real demo</Seal>}
+        >
+          <p>
+            Everything above is a <strong>proposed picture</strong>. This part is
+            different — it is <strong>real and runs today</strong>. The{" "}
+            encode → queue → decode pipeline now runs under the{" "}
+            <strong>actual FreeRTOS scheduler</strong> (in its &ldquo;simulator&rdquo;
+            mode on a normal build computer). One task encodes telemetry and puts each
+            message on a real RTOS queue; a second task takes it off, runs the gate,
+            decodes, and checks the message came back bit-for-bit exact — and damaged
+            or faked messages are caught on purpose.
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <Link
+              href="/rtos"
+              data-testid="link-rtos-demo"
+              className="inline-flex items-center border border-primary/50 bg-primary/10 hover:bg-primary/20 transition-colors px-3 py-2 font-mono text-xs uppercase tracking-widest text-primary"
+            >
+              → See the working RTOS demo
+            </Link>
+            <code className="px-1.5 py-0.5 bg-background/60 text-foreground text-xs">
+              make -C native/atombeam-codec-harness gate
+            </code>
+          </div>
+
+          <div className="mt-5 border-l-2 border-primary/40 pl-4">
+            <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-1">
+              The one doorway — how we plug in live data
+            </div>
+            <p>
+              Going live does not mean rebuilding the system. All the encoding and
+              decoding goes through <strong>one small doorway</strong> (a single adapter
+              file, <code>neurpac_codec.h</code>). Today a{" "}
+              <strong>stand-in codec</strong> sits behind that doorway. To go live you
+              swap <em>only</em> what stands behind it — three things:
+            </p>
+            <ul className="mt-2 space-y-1.5 list-none">
+              <li className="flex gap-2">
+                <span className="text-primary font-mono">1.</span>
+                <span>The <strong>decoder</strong> sends its <strong>real</strong> decoded fields instead of made-up tracks.</span>
+              </li>
+              <li className="flex gap-2">
+                <span className="text-primary font-mono">2.</span>
+                <span>The <strong>encoder</strong> sends its <strong>real</strong> keyed stamp (the CRTA) instead of made-up bits.</span>
+              </li>
+              <li className="flex gap-2">
+                <span className="text-primary font-mono">3.</span>
+                <span>The <strong>codebook</strong> is the one the codec <strong>actually used</strong>, not a value typed in by hand.</span>
+              </li>
+            </ul>
+            <p className="mt-2">
+              Everything in front of the doorway — the queue, the gate, the checks, the
+              receipts — stays exactly the same. That is why this demo already proves the
+              plumbing: when AtomBeam sends the real codec and codebook, you add one file
+              behind the doorway and relink, and nothing else changes.
+            </p>
+          </div>
+
+          <div className="mt-5 border-l-2 border-amber-500/50 bg-amber-500/5 pl-4 py-3 text-xs">
+            <p className="text-amber-200/90 font-semibold mb-1">Honest limit — and where this fits.</p>
+            <p className="text-muted-foreground">
+              This uses the <strong className="text-foreground">real FreeRTOS scheduler</strong>, but in{" "}
+              <strong className="text-foreground">simulator mode on a normal computer</strong> — not a real
+              small device, not a timing or memory proof, and not a safety certificate.
+              Used this way, FreeRTOS is <strong className="text-foreground">free</strong>, which fits grid and
+              industrial-edge telemetry well. A safety-certified job (for example drones
+              under DO-178C) needs a <strong className="text-foreground">paid, certified</strong> RTOS such as
+              SafeRTOS or VxWorks Cert Edition. Because SafeRTOS is largely
+              API-compatible with FreeRTOS, this free demo is the on-ramp: prove it here for free, and
+              graduate to the paid certified version when a funded program exists.
+            </p>
+          </div>
+        </Article>
+
+        {/* Downloads: integration white paper + freestanding edge gate */}
+        <Article
+          n="5"
           title="Integration white paper & freestanding edge gate"
           kicker="Engineering reference"
           seal={<Seal tone="built">Real files</Seal>}
@@ -306,17 +390,19 @@ export default function BridgeDemo() {
                 portability gate: the harness exercises it with clean / stale /
                 corrupted / forged / incoherent inputs and the gate verifies the
                 verdicts and confidence ordering on every run. It pins the on-target
-                API shape and logic; it still does not execute on any RTOS here.
+                API shape and logic, and it now also runs inside the FreeRTOS
+                demonstrator under the real scheduler (simulator mode, build host) — it
+                still does not execute on real device hardware.
               </div>
             </div>
           </div>
         </Article>
 
         {/* Honesty footer */}
-        <Article n="5" title="Honesty & status" kicker="Disclosure" seal={<Seal tone="disclosure">Disclosure</Seal>}>
+        <Article n="6" title="Honesty & status" kicker="Disclosure" seal={<Seal tone="disclosure">Disclosure</Seal>}>
           <Provision tone="proposed">
-            This page is a <strong>proposed design</strong>. The in-browser bridge
-            visualization is <strong>not implemented</strong>.
+            The in-browser bridge <strong>visualization (§1–§3)</strong> is a{" "}
+            <strong>proposed design</strong> and is <strong>not implemented</strong>.
           </Provision>
           <Provision tone="synthetic">
             All telemetry and figures shown are <strong>synthetic / illustrative</strong>,
@@ -325,6 +411,12 @@ export default function BridgeDemo() {
           <Provision tone="built">
             The underlying chain is real and runnable today as a CLI:{" "}
             <code>pnpm demo:verigate</code>.
+          </Provision>
+          <Provision tone="built">
+            The <strong>RTOS demonstrator (§4)</strong> is real and runnable — the
+            encode→queue→decode pipeline runs under the FreeRTOS scheduler (simulator
+            mode, build host) via{" "}
+            <code>make -C native/atombeam-codec-harness gate</code>.
           </Provision>
           <Provision tone="disclosure">
             The receipt digest is corruption-evidence, <strong>not authentication</strong>.
@@ -343,7 +435,7 @@ export default function BridgeDemo() {
         </Article>
 
         <div className="mt-10 pt-6 border-t border-border text-xs font-mono uppercase tracking-widest text-muted-foreground text-right">
-          VG-BRIDGE-DESIGN · rev. A · {issued} · Proposed — not implemented
+          VG-BRIDGE-DESIGN · rev. A · {issued} · Visual proposed — RTOS demo (§4) real
         </div>
       </main>
     </div>
