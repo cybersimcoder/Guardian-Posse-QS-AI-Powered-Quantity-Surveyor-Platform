@@ -1,0 +1,131 @@
+# Offline Local-Model Export Edition
+
+## Why this exists
+
+The hosted product sits behind an access whitelist. Nuclear-industry
+professionals who are not on that list cannot use it at all — even though
+the platform (Guardian QS + siblings) would be useful to them. This is a
+self-hosted edition: clone the repo, run it entirely on your own machine
+(tested target: Apple Silicon Mac, e.g. MacBook Pro M-series with 48GB
+unified memory), and point the AI features at a **local** model instead of
+the hosted OpenAI/Gemini/Anthropic/OpenRouter integrations.
+
+This is a parallel deployment target, not a bypass of the hosted whitelist
+policy — it's a separate copy of the software you run yourself, with your
+own database and your own model.
+
+## What "offline" means here — and what it doesn't
+
+- **Does not phone home.** No calls to Replit-hosted services, no
+  `AI_INTEGRATIONS_*` proxy, no hosted Postgres. Everything — app, database,
+  and model — runs on your machine.
+- **Does not include a bundled model.** You install and run Ollama, LM
+  Studio, or `mlx_lm.server` yourself; this repo just knows how to talk to
+  whichever one you choose (they all speak the same OpenAI-compatible
+  `/v1/chat/completions` API).
+- **Does not match hosted-model quality.** A 7–14B local model is not
+  GPT-5. See [`MODEL_GUIDANCE.md`](./MODEL_GUIDANCE.md) for a realistic
+  comparison — this edition trades some draft quality/citation precision
+  for full data sovereignty and zero external dependency.
+- **Not yet a signed, double-clickable macOS app.** This is a repo-based
+  local dev setup (`pnpm dev`). Packaging as a notarized Electron app is a
+  reasonable follow-up but is out of scope here.
+
+## 1. Prerequisites
+
+- Node.js 20+, pnpm (see root `package.json` `"packageManager"` field for
+  the pinned version)
+- PostgreSQL 15+ running locally (Postgres.app, Homebrew `postgres`, or
+  Docker — any local instance works; the app only needs a `DATABASE_URL`)
+- One local model runtime:
+  - **Ollama** (simplest) — `brew install ollama`, then `ollama serve`
+  - **LM Studio** — enable "Local Server" in its Developer tab
+  - **MLX-LM** (Apple Silicon native, fastest on M-series) —
+    `pip install mlx-lm`, then `mlx_lm.server --model <repo-id>`
+
+## 2. Database
+
+```bash
+createdb guardian_posse_local
+export DATABASE_URL="postgresql://localhost:5432/guardian_posse_local"
+pnpm --filter @workspace/db run migrate   # or the project's current migrate script — see lib/db/package.json
+```
+
+## 3. Environment variables
+
+Copy the variables your hosted `.env` normally gets from Replit's
+integrations system into a local `.env` (see the `environment-secrets`
+conventions in this repo — locally you manage this file yourself, it is
+never committed). The one that matters for this edition:
+
+```bash
+# Switches EVERY AI call in api-server (aiClient.ts + the shared
+# resolveOpenAICompatEndpoint() helper) to a local OpenAI-compatible
+# endpoint, with no other code changes.
+AI_PROVIDER_DEFAULT=local
+
+# Defaults shown — override only if you're not running plain Ollama on
+# its default port.
+AI_LOCAL_BASE_URL=http://localhost:11434/v1
+AI_LOCAL_API_KEY=ollama
+AI_LOCAL_MODEL=llama3.1
+```
+
+For LM Studio, `AI_LOCAL_BASE_URL` is typically
+`http://localhost:1234/v1`. For `mlx_lm.server`, it's whatever host/port you
+passed to `--port` (default `http://localhost:8080/v1`).
+
+## 4. Run it
+
+```bash
+pnpm install
+pnpm --filter @workspace/api-server run dev     # API + AI proxy
+pnpm --filter @workspace/guardian-qs run dev     # Guardian QS frontend
+# repeat for any other artifact you need locally (autospec, kojie-tools, etc.)
+```
+
+## 5. Verify the local model is actually being used
+
+Open Guardian QS locally, go to any document builder (e.g. PSDAR), and
+click "AI Draft" on a section (`AIAssistButton` →
+`POST /api/document-assist`). Watch the api-server terminal — with
+`AI_PROVIDER_DEFAULT=local` set, requests go to `AI_LOCAL_BASE_URL`, not
+`api.openai.com`. If your local model server logs requests (Ollama does,
+via `ollama serve` output), you should see the request land there.
+
+## How the local-model switch is wired (for anyone extending this)
+
+- `artifacts/api-server/src/lib/aiClient.ts` — the shared multi-provider
+  client (`chat()`/`chatWithFallback()`) now has a `"local"` provider
+  alongside `openai`/`grok`/`grok-fast`. `AI_PROVIDER_DEFAULT=local`
+  overrides every call site that goes through this client.
+- `artifacts/api-server/src/lib/localAiConfig.ts` — a second, smaller
+  resolver (`resolveOpenAICompatEndpoint()`) for the handful of AI routes
+  that historically built their own `fetch()` call directly against
+  `AI_INTEGRATIONS_OPENAI_BASE_URL` instead of going through `aiClient.ts`
+  (there are ~25 of these; `document-assist.ts` — Guardian QS's AI Draft
+  feature — has been migrated to it as the reference example for this
+  edition). Migrating the remaining routes is mechanical: swap the
+  hardcoded `OPENAI_BASE`/`OPENAI_KEY` constants for
+  `resolveOpenAICompatEndpoint()` and run the request body through
+  `adaptChatBodyForEndpoint()`.
+- Gemini-specific routes (`geminiClient.ts`, used directly via the
+  `@google/genai` SDK rather than a plain HTTP call) are **not** covered by
+  this switch — the Gemini SDK doesn't speak the OpenAI-compat surface a
+  local server exposes. If a route hard-depends on Gemini's SDK shape (not
+  just chat completions), it will need its own local fallback or will
+  simply be unavailable offline until migrated to `aiClient.ts`.
+
+## Limits, honestly
+
+- Voice (`voiceClient.ts`/ElevenLabs), Twilio, and Gmail-integration
+  features have no local equivalent shipped here — they need real cloud
+  credentials regardless of AI provider. They will simply not work offline
+  unless you also configure those third-party services yourself.
+- Live regulatory data lookups (IAEA NuDat, USGS, NIST WebBook, etc. — see
+  `replit.md` → External Dependencies) still call the public internet. This
+  edition removes the *AI-provider* dependency on Replit's hosted proxy; it
+  does not turn off unrelated external API calls the tools already made.
+- Fine-tuning is covered separately in
+  [`FINE_TUNING.md`](./FINE_TUNING.md) — it requires running training on
+  your own machine; nothing here executes a training run for you.

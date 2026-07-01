@@ -13,6 +13,7 @@
     "gen:verifier-assets": "tsx ./scripts/gen-verifier-assets.ts",
     "gen:verifier-signature": "tsx ./scripts/gen-verifier-signature.ts",
     "gen:telemetry-fixture": "tsx ./scripts/gen-telemetry-fixture.ts",
+    "export:offline-training-data": "tsx ./scripts/export-offline-training-data.ts",
     "build": "tsx ./build.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",

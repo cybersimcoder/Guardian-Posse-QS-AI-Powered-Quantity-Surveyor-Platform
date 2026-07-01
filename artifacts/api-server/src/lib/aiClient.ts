@@ -23,7 +23,7 @@
 import { fetchWithTimeout } from "./aiUtils.js";
 import { normalizeOpenAIChatBody } from "./openaiCompat.js";
 
-export type AiProvider = "openai" | "grok" | "grok-fast";
+export type AiProvider = "openai" | "grok" | "grok-fast" | "local";
 
 /**
  * xAI deprecated the entire pre-4.3 model lineup in May 2026. If ops has
@@ -52,6 +52,18 @@ interface ProviderConfig {
 
 function cfg(provider: AiProvider): ProviderConfig {
   switch (provider) {
+    case "local":
+      // Offline Local-Model Export Edition — any OpenAI-compatible local
+      // server (Ollama, LM Studio, mlx_lm.server). See localAiConfig.ts
+      // for the shared resolution logic used by routes that don't go
+      // through this client. Ollama ignores the API key but most
+      // OpenAI-compatible clients require the header to be present.
+      return {
+        baseUrl: process.env.AI_LOCAL_BASE_URL ?? "http://localhost:11434/v1",
+        apiKey:  process.env.AI_LOCAL_API_KEY  ?? "ollama",
+        model:   process.env.AI_LOCAL_MODEL    ?? "llama3.1",
+        label:   "local",
+      };
     case "grok":
       return {
         baseUrl: process.env.AI_INTEGRATIONS_OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1",
@@ -86,7 +98,7 @@ function cfg(provider: AiProvider): ProviderConfig {
 
 function resolveProvider(requested: AiProvider): AiProvider {
   const override = (process.env.AI_PROVIDER_DEFAULT ?? "").trim().toLowerCase() as AiProvider;
-  if (override === "openai" || override === "grok" || override === "grok-fast") return override;
+  if (override === "openai" || override === "grok" || override === "grok-fast" || override === "local") return override;
   return requested;
 }
 

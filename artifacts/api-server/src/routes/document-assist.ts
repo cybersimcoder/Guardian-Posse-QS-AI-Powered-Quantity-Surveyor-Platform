@@ -22,11 +22,9 @@ import { siteBriefTable, knowledgeBankTable, auditLogsTable } from "@workspace/d
 import { desc, or, eq, isNull } from "drizzle-orm";
 import { sanitizeAiInput, PromptInjectionError } from "../lib/promptSanitizer.js";
 import { getUserEmail } from "../middleware/security.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
-
-const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-const OPENAI_KEY  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? process.env.OPENAI_API_KEY ?? "";
 
 // ─── Per-section regulatory guidance ──────────────────────────────────────────
 // Maps document type + section → the specific NRC requirements the AI must address.
@@ -263,7 +261,8 @@ ${safeCurrentContent ? `EXISTING DRAFT (improve and expand this):\n${safeCurrent
 Draft the "${safeFieldLabel}" section for this ${safeDocType} submittal. Use the site data above wherever possible. Write in the formal NRC submittal style. Be specific to this site — this is not a template, it is a real submittal.
 `.trim();
 
-  if (!OPENAI_KEY) {
+  const endpoint = resolveOpenAICompatEndpoint();
+  if (!endpoint.apiKey && !endpoint.isLocal) {
     return res.json({
       draft: "AI drafting is not available — no API key configured. Contact your system administrator.",
       confidence: "low",
@@ -273,23 +272,25 @@ Draft the "${safeFieldLabel}" section for this ${safeDocType} submittal. Use the
   }
 
   try {
-    const aiRes = await fetchWithTimeout(`${OPENAI_BASE}/chat/completions`, {
+    const body = adaptChatBodyForEndpoint({
+      model: endpoint.model,
+      max_completion_tokens: 1200,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: SYSTEM },
+        { role: "user",   content: userMsg },
+      ],
+    }, endpoint);
+
+    const aiRes = await fetchWithTimeout(`${endpoint.baseUrl}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
-      body: JSON.stringify({
-        model: "gpt-5",
-        max_completion_tokens: 1200,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: SYSTEM },
-          { role: "user",   content: userMsg },
-        ],
-      }),
-    }, 35_000);
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` },
+      body: JSON.stringify(body),
+    }, endpoint.isLocal ? 120_000 : 35_000);
 
     if (!aiRes.ok) {
       const err = await aiRes.text();
-      console.error("[DocumentAssist] OpenAI error:", err);
+      console.error(`[DocumentAssist] AI endpoint error (local=${endpoint.isLocal}):`, err);
       return res.status(502).json({ error: "AI service error" });
     }
 

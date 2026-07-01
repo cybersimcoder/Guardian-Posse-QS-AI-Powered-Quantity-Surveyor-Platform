@@ -8,6 +8,9 @@ out-tsc
 .expo
 .expo-shared
 
+# offline local-model export edition — generated training data, never committed
+artifacts/api-server/export/
+
 # dependencies
 node_modules
 
