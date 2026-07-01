@@ -26,12 +26,20 @@
 >   Confirm scope with counsel.
 > - **Verification status — do not overstate.** The accompanying Isabelle/HOL theory
 >   (`formal/VeriGate/AttestationAlgebra_Properties.thy`) is written to be **sorry-free** and mirrors
->   the machine-checked VTS proof idioms, but it has **NOT been machine-checked** in the authoring
+>   the machine-checked VTS proof idioms, but it has **NOT been kernel-checked** in the authoring
 >   environment (Isabelle is not installed there — it was removed from the deployment image to stay
 >   under the 8 GiB Autoscale limit). It ships in its own Isabelle session (`VeriGate_Composition`)
->   and is **deliberately NOT yet added to the honesty-gate allowlist**. Describe these theorems as
->   **"formalized, pending independent kernel confirmation"** — never as "machine-checked" — until a
->   standard Isabelle/HOL install builds the session and it is promoted into the gate.
+>   and is **deliberately NOT yet added to the honesty-gate allowlist**. What **is** machine-checked
+>   in-environment: the **first-order arithmetic core** of A1–A4 (the ⊕ commutative-monoid laws,
+>   accumulator-level order/grouping independence, the no-laundering bound/sign inequalities, and the
+>   duality strict-ordering step) is discharged by the **Z3 SMT solver** via unsat-of-negation
+>   (`scripts/src/check-smt-proofs.ts`, `pnpm --filter @workspace/scripts proofs:smt`). The
+>   transcendental exp/ln monotonicity/sign facts are **assumed background** (not re-proved), and the
+>   inductive list-fold homomorphism, `wln_sum_nonpos`, and Merkle fold-tree-shape independence are
+>   **left to the Isabelle kernel**. Describe these theorems as **"arithmetic core machine-checked by
+>   SMT (Z3); full inductive theory formalized, pending independent Isabelle kernel confirmation"** —
+>   never as unqualified "machine-checked" — until a standard Isabelle/HOL install builds the session
+>   and it is promoted into the gate.
 > - **Integrity, not correctness; tamper-evident, not tamper-proof.** As with the underlying receipts
 >   (#27), the composite proves the **provenance and integrity** of the aggregation (which leaves,
 >   under which protocol, folded to which root) — it does **not** prove the semantic correctness of
@@ -174,10 +182,13 @@ semantically correct.
 ## Honesty / scope note
 This is a synthesis of #01–#27 scoped to the composition layer; keep claims distinct from each
 constituent invention (especially #02/#05/#06/#27) and confirm with counsel. The formal properties
-are **formalized but pending independent kernel confirmation** — the Isabelle theory is sorry-free by
-construction and mirrors the machine-checked VTS proofs, but was not machine-checked in the authoring
-environment and is not yet in the honesty gate; do not call it "machine-checked" until built and
-promoted. The composite proves integrity/provenance of the aggregation, not correctness of any
+have their **first-order arithmetic core machine-checked by the Z3 SMT solver** in-environment
+(`proofs:smt`, unsat-of-negation), while the full inductive theory is **formalized, pending
+independent Isabelle kernel confirmation** — the Isabelle theory is sorry-free by construction and
+mirrors the machine-checked VTS proofs, but was not kernel-checked in the authoring environment and is
+not yet in the honesty gate (transcendental exp/ln facts assumed as background); do not call the whole
+theory "machine-checked" until built and promoted. The composite proves integrity/provenance of the
+aggregation, not correctness of any
 constituent output; where leaves are unkeyed it is tamper-evident, not tamper-proof, and a
 keyed/signed leaf-and-root variant strengthens it. Deterministic math alone is §101-ineligible; the
 claims rest on the concrete system. A professional prior-art search across content-provenance /

@@ -223,6 +223,9 @@
       "verificationStatus": "pending-machine-check",
       "gated": false,
       "verificationNote": "Source is sorry-free (audited) but NOT yet kernel-built or added to the honesty-gate allowlist; Isabelle is absent from the authoring environment. Not to be described as 'machine-checked' until built and promoted.",
+      "smtChecked": true,
+      "smtSolver": "Z3 (z3-solver WASM, in-environment) — scripts/src/check-smt-proofs.ts, unsat-of-negation",
+      "smtScope": "SMT machine-checks only the accumulator-level instance: componentwise-addition monoid laws give order/grouping independence of the (S,W) accumulator. The list-fold homomorphism agg(xs @ ys) = agg xs ⊕ agg ys for ALL lists and Merkle fold-tree-shape independence over arbitrary trees are inductive and remain for the Isabelle kernel.",
       "patentNote": "A2 — Invention #28 offline re-derivability / fold-shape independence"
     },
     "AttestationAlgebra_Properties.vts_order_independent": {
@@ -235,6 +238,9 @@
       "verificationStatus": "pending-machine-check",
       "gated": false,
       "verificationNote": "Source is sorry-free (audited) but NOT yet kernel-built or added to the honesty-gate allowlist; Isabelle is absent from the authoring environment. Not to be described as 'machine-checked' until built and promoted.",
+      "smtChecked": true,
+      "smtSolver": "Z3 (z3-solver WASM, in-environment) — scripts/src/check-smt-proofs.ts, unsat-of-negation",
+      "smtScope": "SMT machine-checks the ⊕ commutative-monoid laws (associativity, commutativity, two-sided identity) and accumulator-level order/grouping independence over the (S,W) reals. The list-level lift to vts_order_independent (adjacent-swap over arbitrary lists) and the exp read-off are left to the Isabelle kernel / background exp facts.",
       "patentNote": "A1 — Invention #28 deterministic order-independent aggregation"
     },
     "AttestationAlgebra_Properties.no_laundering": {
@@ -247,6 +253,9 @@
       "verificationStatus": "pending-machine-check",
       "gated": false,
       "verificationNote": "Source is sorry-free (audited) but NOT yet kernel-built or added to the honesty-gate allowlist; Isabelle is absent from the authoring environment. Not to be described as 'machine-checked' until built and promoted.",
+      "smtChecked": true,
+      "smtSolver": "Z3 (z3-solver WASM, in-environment) — scripts/src/check-smt-proofs.ts, unsat-of-negation",
+      "smtScope": "SMT machine-checks the inequality core: a non-positive rest contribution keeps the accumulator ≤ the floored bound and dividing by a positive total weight preserves the bound and its (strictly negative) sign. The transcendental facts (ln eps ≤ 0 / < 0, exp monotone, exp(neg) < 1) are assumed background; wln_sum_nonpos over an arbitrary bundle is inductive and left to the Isabelle kernel.",
       "patentNote": "A3 — Invention #28 no-laundering floor gate under composition (generalizes Invention #05 OPM)"
     },
     "AttestationAlgebra_Properties.dual_stable_under_context": {
@@ -259,6 +268,9 @@
       "verificationStatus": "pending-machine-check",
       "gated": false,
       "verificationNote": "Source is sorry-free (audited) but NOT yet kernel-built or added to the honesty-gate allowlist; Isabelle is absent from the authoring environment. Not to be described as 'machine-checked' until built and promoted.",
+      "smtChecked": true,
+      "smtSolver": "Z3 (z3-solver WASM, in-environment) — scripts/src/check-smt-proofs.ts, unsat-of-negation",
+      "smtScope": "SMT machine-checks the strict-ordering core: with the higher weight on the failing receipt, dividing a strictly-ordered pair of negative numerators by a common positive denominator preserves the strict ordering of the composite exponents. The ln sign (eps < 1 ⇒ ln eps < 0) and exp monotonicity that lift this to the composite scores are assumed background.",
       "patentNote": "A4 — Invention #28 duality preservation under composition (generalizes Invention #06)"
     }
   },
@@ -338,6 +350,9 @@
       "verificationStatus": "pending-machine-check",
       "gated": false,
       "verificationNote": "AttestationAlgebra_Properties.thy is source-audited sorry-free and mirrors the machine-checked VTS proof idioms, but is NOT yet kernel-built nor added to the honesty-gate allowlist (Isabelle absent in this environment). Build with a standard Isabelle/HOL install (isabelle build -d formal VeriGate_Composition) and promote into scripts/src/check-formal-proofs.ts SESSIONS/HONESTY_THEORIES before describing these theorems as 'machine-checked'.",
+      "smtChecked": true,
+      "smtSolver": "Z3 (z3-solver WASM, in-environment) — scripts/src/check-smt-proofs.ts (proofs:smt), unsat-of-negation",
+      "smtScope": "The first-order ARITHMETIC CORE of A1–A4 over the (S,W) accumulator is machine-checked here by Z3: the ⊕ commutative-monoid laws, accumulator-level order/grouping independence, the no-laundering bound/sign inequalities, and the duality strict-ordering step. NOT covered by SMT and reported as such by the gate: (1) transcendental exp/ln monotonicity and sign facts, which are assumed background; (2) the list-fold homomorphism, wln_sum_nonpos, and Merkle fold-tree-shape independence, which are inductive and remain for the Isabelle kernel. Honest status therefore stays 'arithmetic core machine-checked by SMT (Z3); full inductive theory formalized, pending independent Isabelle kernel confirmation' — NEVER unqualified 'machine-checked'.",
       "theorems": [
         "oplus_assoc",
         "oplus_commute",

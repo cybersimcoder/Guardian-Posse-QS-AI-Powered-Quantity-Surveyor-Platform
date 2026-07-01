@@ -13,9 +13,15 @@
 > and, standing alone, are **not patent-eligible under 35 U.S.C. §101** (Alice/Mayo); eligibility
 > rests on the concrete **system** — content-addressed receipt objects, the Merkle carrier, the
 > runtime floor monitor, and the offline verifier. The accompanying Isabelle/HOL theory is
-> **sorry-free by construction but NOT machine-checked** in the authoring environment (Isabelle
-> absent) and NOT yet in the honesty gate; it is **"formalized, pending independent kernel
-> confirmation"** — do not describe it as "machine-checked." The composite proves
+> **sorry-free by construction but NOT kernel-checked** in the authoring environment (Isabelle
+> absent) and NOT yet in the honesty gate. The **first-order arithmetic core** of properties
+> A1–A4 (the ⊕ monoid laws, accumulator-level order/grouping independence, the no-laundering
+> bound/sign inequalities, and the duality strict-ordering step) **is machine-checked here by the
+> Z3 SMT solver** (`scripts/src/check-smt-proofs.ts`, run `proofs:smt`, unsat-of-negation); the
+> transcendental exp/ln facts are assumed background and the inductive list/tree-level theorems
+> remain for the Isabelle kernel. The full theory is therefore **"arithmetic core machine-checked
+> by SMT (Z3); formalized, pending independent Isabelle kernel confirmation"** — do **not** describe
+> it as unqualified "machine-checked." The composite proves
 > **integrity/provenance of the aggregation, not correctness** of any constituent AI output; where
 > leaves are **unkeyed** it is **tamper-evident, not tamper-proof** (a keyed/signed variant
 > strengthens it). Not claimed: SHA-256/Merkle hashing, canonical JSON, log-domain weighted geometric
@@ -43,7 +49,7 @@
 - [ ] Electronic acknowledgement **receipt saved** (carries application number 63/XXXXXX and filing date); record it and set stage `submitted` in `STATUS.md`
 - [ ] **Applicant honesty:** file as **inventor-applicant (James Michael Collins)**; do **not** name Guardian Posse, LLC as assignee on the cover sheet unless an assignment is actually executed (assignment may be recorded later via EPAS)
 - [ ] **Overlap note:** keep claims scoped to the composition layer vs. #02/#06 (VTS combiner + duality), #05 (OPM severity gate), #04/#27 (replay-identity / input-bound receipts), #11 (compliance bundle); confirm with counsel
-- [ ] **Verification note:** do NOT claim the formal properties are "machine-checked" until `VeriGate_Composition` is built by a standard Isabelle/HOL install and promoted into the honesty gate
+- [ ] **Verification note:** the first-order **arithmetic core** of A1–A4 is machine-checked in-environment by the **Z3 SMT solver** (`scripts/src/check-smt-proofs.ts`, `proofs:smt`), so describe the status as **"arithmetic core machine-checked by SMT (Z3); full inductive theory formalized, pending independent Isabelle kernel confirmation"** — do **not** claim the full theory is unqualified "machine-checked" until `VeriGate_Composition` is built by a standard Isabelle/HOL install and promoted into the honesty gate
 - [ ] **Marker note:** after the receipt, public surfaces move to "Patent application filed {date}" — **not** "Patent Pending" (that label waits for a non-provisional filing receipt)
 - [ ] **§102(b) note:** confirm first public-disclosure date of the composition layer; the 12-month clock to the non-provisional starts at this provisional's filing date
 
@@ -182,8 +188,14 @@ property of the underlying log and does not by itself prove correctness.
 *Formal basis (verification status).* Properties A1–A4 are formalized in Isabelle/HOL
 (`AttestationAlgebra_Properties.thy`, session `VeriGate_Composition`) extending the machine-checked
 VTS proofs. The theory is sorry-free by construction and mirrors the machine-checked idioms, but was
-not machine-checked in the authoring environment and is not yet in the honesty gate; its status is
-"formalized, pending independent kernel confirmation."
+not kernel-checked in the authoring environment and is not yet in the honesty gate. The first-order
+arithmetic core of A1–A4 (the ⊕ commutative-monoid laws, accumulator-level order/grouping
+independence, the no-laundering bound/sign inequalities, and the duality strict-ordering step) is
+independently machine-checked here by the Z3 SMT solver via unsat-of-negation
+(`scripts/src/check-smt-proofs.ts`, `proofs:smt`); the transcendental exp/ln facts are assumed
+background and the inductive list/tree-level theorems are left to the Isabelle kernel. Its overall
+status is therefore "arithmetic core machine-checked by SMT (Z3); full inductive theory formalized,
+pending independent Isabelle kernel confirmation."
 
 *Honesty/scope.* The composite proves the integrity and provenance of the aggregation, not the
 semantic correctness of any constituent output; where leaves are unkeyed it assumes a trusted store
@@ -337,8 +349,10 @@ via `gen:patent-drawings`.)*
 - **Why non-obvious (KSR-proof):** prior aggregators either lose order/topology independence, cannot be
   recomputed offline, or let severity be outvoted; none combines a commutative-monoid homomorphism onto
   a Merkle carrier with a runtime-enforced no-laundering floor and preserved adversarial duality as one
-  system. **Honest caveats:** the formal properties are formalized but **pending independent kernel
-  confirmation** (not machine-checked in the authoring environment, not yet gated); the composite is
+  system. **Honest caveats:** the formal properties have their **first-order arithmetic core
+  machine-checked by the Z3 SMT solver** in-environment, but the full inductive theory is **formalized,
+  pending independent Isabelle kernel confirmation** (not kernel-checked in the authoring environment,
+  not yet gated; transcendental exp/ln facts assumed as background); the composite is
   **tamper-evident, not tamper-proof** where leaves are unkeyed; the composite proves aggregation
   integrity, **not** correctness of any constituent output. **Overlap caution:** keep claims distinct
   from #02/#06, #05, and #04/#27.

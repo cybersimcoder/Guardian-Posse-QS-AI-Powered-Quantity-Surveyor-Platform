@@ -39,14 +39,36 @@ begin
   ── VERIFICATION STATUS (read this) ──────────────────────────────────────────
   This theory is written to be sorry-free and mirrors, almost mechanically, the
   proof idioms of the machine-checked VTS_Properties (same session lineage).
-  It was NOT machine-checked in the environment that authored it (Isabelle ~1.5–2
+  It was NOT kernel-checked in the environment that authored it (Isabelle ~1.5–2
   GB was removed from this project's Nix image to keep the deployment under the
   8 GiB Autoscale limit — see scripts/src/check-formal-proofs.ts).  It therefore
   ships in its own Isabelle session (`VeriGate_Composition`, see formal/ROOT)
   that INHERITS the sorry-free `VeriGate_Trust` image, and is DELIBERATELY NOT
   YET added to the gated honesty allowlist (SESSIONS / HONESTY_THEORIES in
-  scripts/src/check-formal-proofs.ts).  Do not describe these theorems as
-  "machine-checked" until this file is built by a standard Isabelle/HOL install
+  scripts/src/check-formal-proofs.ts).
+
+  WHAT *IS* MACHINE-CHECKED IN-ENVIRONMENT.  The FIRST-ORDER ARITHMETIC CORE of
+  the four properties below is independently machine-checked here by the Z3 SMT
+  solver (unsat-of-negation) — see scripts/src/check-smt-proofs.ts, run
+  `pnpm --filter @workspace/scripts proofs:smt`:
+    • A1  oplus_assoc / oplus_commute / oplus_id_*  (the ⊕ commutative-monoid
+          laws over the (S,W) accumulator) and accumulator-level order/grouping
+          independence;
+    • A3  the no-laundering bound/sign inequalities (a non-positive contribution
+          keeps the accumulator ≤ the floored bound; division by a positive
+          total weight preserves the bound and its strictly-negative sign);
+    • A4  the duality strict-ordering step (dividing a strictly-ordered pair of
+          negative numerators by a common positive denominator preserves order).
+  NOT covered by SMT (reported as such by the gate): (1) the transcendental
+  exp/ln monotonicity and sign facts — assumed as explicit background, not
+  re-proved; (2) the INDUCTIVE list-level results (agg_append for all lists,
+  wln_sum_nonpos, merkle_fold_shape_independent) — these remain for the Isabelle
+  kernel.
+
+  Therefore describe these theorems as "arithmetic core machine-checked by SMT
+  (Z3); full inductive theory formalized, pending independent Isabelle kernel
+  confirmation" — NEVER as unqualified "machine-checked" — until this file is
+  built by a standard Isabelle/HOL install
   (`isabelle build -d formal VeriGate_Composition`) and then promoted into the
   gated allowlist.  The patent disclosure (patent-filing/inventions/28-*.md)
   states this same status.

@@ -644,9 +644,14 @@ algebraic properties are **deterministic mathematics** and, standing alone, are 
 under Alice/Mayo — the claims rest on the **system** (receipt objects, Merkle carrier, runtime floor
 monitor, offline verifier), not the formula; the accompanying Isabelle theory
 (`formal/VeriGate/AttestationAlgebra_Properties.thy`, session `VeriGate_Composition`) is
-**sorry-free by construction but NOT machine-checked** in this environment and **NOT yet in the
-honesty gate** — it is **"formalized, pending independent kernel confirmation,"** never
-"machine-checked"; the composite proves **integrity/provenance of the aggregation, not correctness**
+**sorry-free by construction but NOT kernel-checked** in this environment and **NOT yet in the
+honesty gate** — its **first-order arithmetic core** (⊕ monoid laws, accumulator-level
+order/grouping independence, no-laundering bound/sign inequalities, duality strict-ordering step) is
+**machine-checked in-environment by the Z3 SMT solver** (`scripts/src/check-smt-proofs.ts`,
+`proofs:smt`, unsat-of-negation; transcendental exp/ln facts assumed background, inductive
+list/tree theorems left to the kernel), so its status is **"arithmetic core machine-checked by SMT
+(Z3); full inductive theory formalized, pending independent Isabelle kernel confirmation,"** never
+unqualified "machine-checked"; the composite proves **integrity/provenance of the aggregation, not correctness**
 of any constituent output, and where leaves are **unkeyed** it is **tamper-evident, not
 tamper-proof**; this is a **synthesis** that reuses #02/#06 as its kernel, lifts #05, and depends on
 #04/#27 — claims are scoped to the composition layer, and the commodity primitives (SHA-256 / Merkle

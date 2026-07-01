@@ -8,10 +8,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "security:audit": "tsx ./src/security-gate.ts",
     "security:audit:baseline": "tsx ./src/security-gate.ts --update-baseline",
-    "proofs:check": "PROOFS_ALLOW_MISSING_ISABELLE=1 tsx ./src/check-formal-proofs.ts"
+    "proofs:check": "PROOFS_ALLOW_MISSING_ISABELLE=1 tsx ./src/check-formal-proofs.ts",
+    "proofs:smt": "tsx ./src/check-smt-proofs.ts"
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "tsx": "catalog:"
+    "tsx": "catalog:",
+    "z3-solver": "catalog:"
   }
 }

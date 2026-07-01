@@ -6,8 +6,10 @@
  * Coordinates normalized 0..100. See drawings/README.md.
  * Honesty: this is a SYNTHESIS of #01-#27; the operator/algebra is deterministic math and, alone,
  * is §101-ineligible (claim the SYSTEM). The composite proves aggregation integrity, NOT correctness;
- * unkeyed leaves => tamper-evident, not tamper-proof. Formal properties are FORMALIZED but pending
- * independent kernel confirmation (NOT machine-checked here). SHA-256/Merkle are classical primitives.
+ * unkeyed leaves => tamper-evident, not tamper-proof. Formal properties: the first-order arithmetic
+ * core of A1-A4 is machine-checked in-environment by the Z3 SMT solver (proofs:smt); the full
+ * inductive theory is FORMALIZED but pending independent Isabelle kernel confirmation (NOT unqualified
+ * machine-checked here; exp/ln facts assumed background). SHA-256/Merkle are classical primitives.
  */
 export default {
   slug: "28-attestation-composition-algebra",
