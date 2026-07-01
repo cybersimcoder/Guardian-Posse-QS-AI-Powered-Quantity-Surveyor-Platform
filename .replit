@@ -58,6 +58,10 @@ args = "offline-verifier"
 task = "workflow.run"
 args = "verifier-integrity"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "proofs-smt"
+
 [[workflows.workflow]]
 name = "test"
 author = "agent"
@@ -142,6 +146,17 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "pnpm --filter @workspace/verified-legal-ai run test"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "proofs-smt"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm --filter @workspace/scripts run proofs:smt"
 
 [workflows.workflow.metadata]
 isValidation = true
