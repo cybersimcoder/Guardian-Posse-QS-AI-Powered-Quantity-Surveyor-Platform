@@ -1215,18 +1215,18 @@ const james: TeamMember = {
 const jeremy: TeamMember = {
   id: "jeremy-millen",
   name: "Jeremy Millen",
-  role: "Infrastructure & Design Lead · Electronic Warfare · Public Relations, Project Discover",
+  role: "Infrastructure & Design Lead · Electronic Warfare · Business Development & Customer Relations",
   tagline:
-    "Electronic countermeasures and warfare technician with 20+ years across hardware, mechanics, 3D printing, and schematic design, plus a military background in signal intelligence, jammers, and telemetry — infrastructure and design lead and public-relations lead for Project Discover.",
+    "Electronic countermeasures and warfare technician with 20+ years across hardware, mechanics, 3D printing, and schematic design, plus a military background in signal intelligence, jammers, and telemetry — infrastructure and design lead who also drives business development and customer relations.",
   basis: "self-reported",
   yearsExperience: 20,
   summary:
-    "Brings 20+ years of hands-on hardware, maintenance, mechanics, 3D printing, and schematic-design experience, paired with a military background as an electronic countermeasures (ECM) and electronic warfare (EW) technician spanning signal intelligence, jammers, and telemetry. Contributes to infrastructure and design work at Guardian Posse, LLC, and serves as public-relations lead for Project Discover, bringing an innovative, problem-solving mindset. A prospective CCP candidate slated to attend CCA this year. Holds a B.S. in Management from the University of Maryland, plus associate-level credentials in Management Studies and Avionics from the Community College of the Air Force. Ratings below reflect his stated areas of specialization; a detailed record is pending a résumé.",
+    "Brings 20+ years of hands-on hardware, maintenance, mechanics, 3D printing, and schematic-design experience, paired with a military background as an electronic countermeasures (ECM) and electronic warfare (EW) technician spanning signal intelligence, jammers, and telemetry. Contributes to infrastructure and design work at Guardian Posse, LLC, and drives business development and customer relations, bringing an innovative, problem-solving mindset. A prospective CCP candidate slated to attend CCA this year. Holds a B.S. in Management from the University of Maryland, plus associate-level credentials in Management Studies and Avionics from the Community College of the Air Force. Ratings below reflect his stated areas of specialization; a detailed record is pending a résumé.",
   highlights: [
     { metric: "EW / ECM", detail: "electronic countermeasures and warfare technician" },
     { metric: "SIGINT", detail: "signal intelligence, jammers, and telemetry background" },
     { metric: "20+", detail: "years in hardware, mechanics, 3D printing, and schematics" },
-    { metric: "Project Discover", detail: "public-relations lead" },
+    { metric: "Biz Dev", detail: "business development and customer relations" },
   ],
   domains: [
     {
@@ -1338,14 +1338,14 @@ const jeremy: TeamMember = {
       ],
     },
     {
-      id: "pr-design",
-      name: "Public Relations & Design",
+      id: "bizdev-design",
+      name: "Business Development & Design",
       capabilities: [
         {
-          name: "Public Relations — Project Discover",
+          name: "Business Development & Customer Relations",
           level: 3,
           evidence:
-            "Stated role — public-relations lead for Project Discover.",
+            "Stated role — drives business development and customer relations.",
         },
         {
           name: "Infrastructure & Design",
@@ -1376,7 +1376,8 @@ const jeremy: TeamMember = {
     "3D Printing",
     "Fabrication",
     "Schematics",
-    "Public Relations",
+    "Business Development",
+    "Customer Relations",
   ],
   education: [
     {
