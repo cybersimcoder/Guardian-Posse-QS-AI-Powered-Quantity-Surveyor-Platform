@@ -1857,7 +1857,7 @@ const randy: TeamMember = {
   recognition: [],
 };
 
-export const TEAM: TeamMember[] = [arnold, lou, james, travis, greg, chris, chrisGrauel, weathersby, jeremy, randy];
+export const TEAM: TeamMember[] = [arnold, lou, james, randy, travis, greg, chris, weathersby, chrisGrauel, jeremy];
 
 /** A teammate who is joining but whose dossier is not yet filled in. */
 export interface IncomingMember {
