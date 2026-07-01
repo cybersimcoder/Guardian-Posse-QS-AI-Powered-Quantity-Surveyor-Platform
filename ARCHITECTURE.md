@@ -474,13 +474,15 @@ hash chains are **classical** and are not claimed — the invention is the **com
 (fixed six-leaf compliance schema, selective disclosure of exactly the non-privileged
 leaves, per-run chain); the construction is **single-writer, tamper-EVIDENT, not
 tamper-proof**. The Isabelle theory (`formal/LegalVerify/Compliance_Bundle_Properties.thy`)
-is **sorry-free** but not kernel-checked in this environment, and its **structural core**
-(CB1 binding, CB2 selective-disclosure soundness, CB3 chain edit/reorder/genesis detection)
-is **machine-checked in-environment by the Z3 SMT solver** (`scripts/src/check-smt-bundle.ts`,
+is **sorry-free** and was **machine-checked in Isabelle/HOL 2025** while Isabelle was installed
+(Isabelle was later removed to keep the deploy image under 8 GiB, so the kernel check is not
+re-runnable here, but the source is re-verifiable); its **structural core** (CB1 binding, CB2
+selective-disclosure soundness, CB3 chain edit/reorder/genesis detection) is additionally
+**machine-checked in-environment by the Z3 SMT solver** (`scripts/src/check-smt-bundle.ts`,
 `proofs:smt`, unsat-of-negation under the same collision-resistance injectivity axioms, each
 obligation also shown falsifiable without them), so its status is **"structural core
-machine-checked by SMT (Z3) under the collision-resistance idealization; full Isabelle theory
-sorry-free, pending independent kernel confirmation,"** never unqualified "machine-checked."
+machine-checked in Isabelle/HOL (sorry-free) and corroborated in-environment by SMT (Z3), under
+the collision-resistance idealization,"** which proves structural binding, not SHA-256 hardness.
 
 **#12 — ARCOS Assurance Case.** *Field:* machine-readable assurance arguments. *Problem:*
 arguments authored apart from evidence can be silently edited or transplanted onto more

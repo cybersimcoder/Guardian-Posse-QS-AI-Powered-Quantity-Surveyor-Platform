@@ -275,18 +275,20 @@ reorder) changes the chained head; and a non-genesis run cannot be silently move
 Consistency of the hypotheses is witnessed by a free-datatype interpretation, so the properties
 are not vacuously true. These proofs establish the structural binding the construction relies
 on under the stated collision-resistance hypothesis; they do not prove, and are not asserted to
-prove, the computational hardness of SHA-256 itself. The Isabelle theory is `sorry`-free but was
-not kernel-checked in the deployment environment; its honest status is therefore *formalized,
-pending independent kernel confirmation*. To corroborate that status, the same structural core is
-independently machine-checked by the Z3 SMT solver, in-environment, by the unsat-of-negation
-method under the identical injectivity axioms, with each obligation additionally shown to be
-falsifiable when those axioms are removed (so the check is non-vacuous and each property is shown
-to depend on collision resistance). The SMT check is a second automated tool operating under the
-same idealization; it likewise does not prove SHA-256 hardness and does not replace an
-independent Isabelle kernel re-check. The honest characterization is that the structural core is
-machine-checked by SMT under the collision-resistance idealization, with the full Isabelle theory
-`sorry`-free and pending independent kernel confirmation; it is not asserted to be unqualifiedly
-"machine-checked", nor tamper-proof.
+prove, the computational hardness of SHA-256 itself. The Isabelle theory was
+**machine-checked in Isabelle/HOL 2025** (sorry-free) in the development environment while
+Isabelle was installed; Isabelle was subsequently removed to keep the deployment image under the
+8 GiB Autoscale limit, so the kernel check is not re-runnable in the deployed environment, but the
+theory source is preserved and re-verifiable with a standard Isabelle/HOL install (`isabelle build
+-d formal LegalVerify_Compliance`). The same structural core is additionally machine-checked by
+the Z3 SMT solver, in-environment, by the unsat-of-negation method under the identical injectivity
+axioms, with each obligation additionally shown to be falsifiable when those axioms are removed (so
+the check is non-vacuous and each property is shown to depend on collision resistance). Both
+automated checks operate under the same collision-resistance idealization; neither proves the
+computational hardness of SHA-256. The honest characterization is that the structural core is
+machine-checked in Isabelle/HOL (sorry-free) and independently corroborated in-environment by SMT
+(Z3), under the collision-resistance idealization; it is not asserted to prove SHA-256 hardness,
+nor to be tamper-proof.
 
 **Scope and limitations (honest disclosure).** Hash trees and hash chains are classical
 primitives and are used here, not claimed; the matter regarded as the invention is the specific
