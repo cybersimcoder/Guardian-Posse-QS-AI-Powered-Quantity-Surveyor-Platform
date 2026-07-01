@@ -1,46 +1,45 @@
-import { type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { Header } from "@/components/Header";
-import type { Verdict } from "@workspace/verigate-contract";
+import {
+  verifyPayload,
+  makeTrack,
+  SCENARIOS,
+  type ScenarioKind,
+} from "@workspace/verigate-edge";
+import type {
+  DeepCheckResult,
+  UplinkReason,
+  Verdict,
+} from "@workspace/verigate-contract";
+import { API_BASE } from "@/lib/api";
 
 /**
- * VeriGate Bridge — PROPOSED visual demonstration.
+ * VeriGate Bridge — LIVE in-browser demonstration.
  *
- * HONESTY: this page is a *design proposal*, not a working feature. Nothing here
- * calls any live service. Every number is illustrative. The actual end-to-end
- * chain it depicts is already runnable today as a CLI (`pnpm demo:verigate`);
- * this page only proposes how that chain would be visualized in-browser. The
- * "proposed" / "illustrative" framing is repeated deliberately throughout.
+ * HONESTY: §1–§3 are no longer a mockup. They run the REAL attestation chain,
+ * locally, end to end, WITHOUT any remote relay:
+ *   • EDGE   — verifyPayload() runs the deterministic edge gate IN THE BROWSER.
+ *   • UPLINK — the receipt is POSTed to the local core ledger (/verigate/receipts).
+ *   • CORE   — the core INDEPENDENTLY re-derives the verdict (/verigate/deep-check),
+ *              in a separate process, not trusting the edge digest.
+ *   • BRIDGE — /verigate/relay-status is read and reported honestly. The external
+ *              Guardian Posse relay is dormant (local-only); the chain finishes
+ *              locally and needs NO remote relay to be complete.
+ * Every number on §1–§3 is computed live. Nothing is hand-authored. The telemetry
+ * is synthetic (makeTrack) and the digest is corruption-evidence, not authentication.
+ * §4 (RTOS demonstrator) and §5 (downloads) are real files/binaries, unchanged.
  */
 
-// ── Illustrative (NON-LIVE) data ──────────────────────────────────────────────
-// These mirror the shape of real outputs but are hand-authored sample values for
-// the mockup. They are NOT produced by the edge library or the core API here.
-interface SampleScenario {
-  kind: string;
-  label: string;
-  verdict: Verdict;
-  confidence: number;
-  latencyMicros: number;
-  note: string;
-}
-
-const SAMPLE_SCENARIOS: SampleScenario[] = [
-  { kind: "clean", label: "Clean track", verdict: "verified", confidence: 92, latencyMicros: 211, note: "Valid track, current codebook." },
-  { kind: "drifted", label: "Codebook drift", verdict: "caveated", confidence: 86, latencyMicros: 404, note: "Unknown codebook version (soft flag)." },
-  { kind: "corrupted", label: "Silent corruption", verdict: "rejected", confidence: 20, latencyMicros: 170, note: "Field mutated after checksum (hard)." },
-  { kind: "injected", label: "Codeword injection", verdict: "rejected", confidence: 21, latencyMicros: 146, note: "Physically impossible value (hard)." },
-  { kind: "incoherent", label: "Cross-field incoherence", verdict: "caveated", confidence: 90, latencyMicros: 153, note: "Supersonic at low altitude (soft)." },
-  { kind: "forged", label: "Forged codeword", verdict: "rejected", confidence: 21, latencyMicros: 383, note: "CRTA tag mismatch — caught only by round-trip." },
-];
-
-const SAMPLE_AGENTS: { role: string; passed: boolean; confidence: number }[] = [
-  { role: "Receipt digest, payload availability & re-derivation agreement", passed: true, confidence: 96 },
-  { role: "Codebook drift / version & cross-field consistency", passed: true, confidence: 90 },
-  { role: "Adversarial mismatch / codeword injection", passed: true, confidence: 88 },
-  { role: "Codeword round-trip attestation (CRTA)", passed: true, confidence: 94 },
-  { role: "Audit-trail assembly & confidence proposal", passed: true, confidence: 92 },
-];
+// ── Scenario descriptions (factual nature of each synthetic case) ─────────────
+const SCENARIO_META: Record<ScenarioKind, { label: string; note: string }> = {
+  clean: { label: "Clean track", note: "Valid track, current codebook." },
+  drifted: { label: "Codebook drift", note: "Unknown codebook version (soft flag)." },
+  corrupted: { label: "Silent corruption", note: "Field mutated after checksum (hard)." },
+  injected: { label: "Codeword injection", note: "Physically impossible value (hard)." },
+  incoherent: { label: "Cross-field incoherence", note: "Supersonic at low altitude (soft)." },
+  forged: { label: "Forged codeword", note: "CRTA tag mismatch — caught only by round-trip." },
+};
 
 const VERDICT_STYLE: Record<Verdict, string> = {
   verified: "border-primary/40 bg-primary/10 text-primary",
@@ -48,20 +47,183 @@ const VERDICT_STYLE: Record<Verdict, string> = {
   rejected: "border-red-500/40 bg-red-500/10 text-red-300",
 };
 
+// ── Live-result shapes ────────────────────────────────────────────────────────
+interface EdgeResult {
+  verdict: Verdict;
+  confidence: number;
+  latencyMicros: number;
+  withinBudget: boolean;
+  digest: string;
+  inputHash: string;
+  checksPassed: number;
+  checksTotal: number;
+  checksFailed: { checkId: string; severity: string; detail?: string }[];
+}
+
+interface UplinkResult {
+  ok: boolean;
+  receiptId: string;
+  relayed: boolean;
+  status: string;
+}
+
+interface ScenarioRun {
+  kind: ScenarioKind;
+  label: string;
+  note: string;
+  edge: EdgeResult;
+  uplink?: UplinkResult;
+  core?: DeepCheckResult;
+  error?: string; // core-side failure (edge always succeeds in-browser)
+}
+
+interface RelayStatus {
+  platform: string;
+  registered: boolean;
+  online: boolean;
+  mode: string;
+  evidencePushed: number;
+  evidenceFailed: number;
+  lastEvidenceAt: string | null;
+}
+
+interface ReceiptIngestResponse {
+  ok: boolean;
+  receiptId: string;
+  relay: { relayed: boolean; status: string };
+}
+
+type RunStatus = "idle" | "running" | "done";
+
+// ── Core API helpers (same contract as `pnpm demo:verigate`) ──────────────────
+function errMsg(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
+
+async function postJson<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`POST ${path} → HTTP ${res.status}`);
+  return JSON.parse(text) as T;
+}
+
+async function getJson<T>(path: string): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`);
+  const text = await res.text();
+  if (!res.ok) throw new Error(`GET ${path} → HTTP ${res.status}`);
+  return JSON.parse(text) as T;
+}
+
+function uplinkReason(verdict: Verdict): UplinkReason {
+  if (verdict === "rejected") return "rejected";
+  if (verdict === "caveated") return "flagged";
+  return "sampled";
+}
+
 export default function BridgeDemo() {
   const issued = new Date().getFullYear();
-  const featured = SAMPLE_SCENARIOS[0]; // "clean" → VERIFIED, used in the walkthrough
+
+  const [status, setStatus] = useState<RunStatus>("idle");
+  const [runs, setRuns] = useState<ScenarioRun[]>([]);
+  const [relay, setRelay] = useState<RelayStatus | null>(null);
+  const [relayError, setRelayError] = useState<string | null>(null);
+
+  const runChain = useCallback(async () => {
+    setStatus("running");
+    setRuns([]);
+    setRelay(null);
+    setRelayError(null);
+
+    // BRIDGE (initial read) — honest posture before any pushes.
+    try {
+      setRelay(await getJson<RelayStatus>("verigate/relay-status"));
+    } catch (e) {
+      setRelayError(errMsg(e));
+    }
+
+    const collected: ScenarioRun[] = [];
+    for (const kind of SCENARIOS) {
+      const meta = SCENARIO_META[kind];
+      // EDGE — runs entirely in the browser (pure, deterministic).
+      const env = makeTrack(kind);
+      const { receipt, timing } = verifyPayload(env);
+      const edge: EdgeResult = {
+        verdict: receipt.verdict,
+        confidence: receipt.confidence,
+        latencyMicros: timing.totalMicros,
+        withinBudget: timing.withinBudget,
+        digest: receipt.digest,
+        inputHash: receipt.inputHash,
+        checksPassed: receipt.checksRun.filter((c) => c.passed).length,
+        checksTotal: receipt.checksRun.length,
+        checksFailed: receipt.checksRun
+          .filter((c) => !c.passed)
+          .map((c) => ({ checkId: c.checkId, severity: c.severity, detail: c.detail })),
+      };
+      const run: ScenarioRun = { kind, label: meta.label, note: meta.note, edge };
+
+      try {
+        // UPLINK — persist to the local core ledger.
+        const ingest = await postJson<ReceiptIngestResponse>("verigate/receipts", {
+          receipt,
+        });
+        run.uplink = {
+          ok: ingest.ok,
+          receiptId: ingest.receiptId,
+          relayed: ingest.relay.relayed,
+          status: ingest.relay.status,
+        };
+        // CORE — independent re-derivation from the payload.
+        run.core = await postJson<DeepCheckResult>("verigate/deep-check", {
+          receipt,
+          reason: uplinkReason(receipt.verdict),
+          payload: env,
+        });
+      } catch (e) {
+        run.error = errMsg(e);
+      }
+
+      collected.push(run);
+      setRuns([...collected]); // progressive render
+    }
+
+    // BRIDGE (re-read after pushes) — refreshed counters, still honest.
+    try {
+      setRelay(await getJson<RelayStatus>("verigate/relay-status"));
+    } catch {
+      /* keep the initial reading / error */
+    }
+    setStatus("done");
+  }, []);
+
+  useEffect(() => {
+    void runChain();
+  }, [runChain]);
+
+  const featured = runs.find((r) => r.kind === "clean") ?? runs[0];
+  const tally = runs.reduce(
+    (acc, r) => {
+      acc[r.edge.verdict] += 1;
+      return acc;
+    },
+    { verified: 0, caveated: 0, rejected: 0 } as Record<Verdict, number>,
+  );
+  const coreReachable = runs.some((r) => r.core) || (relay !== null && !relayError);
 
   return (
     <div className="min-h-screen bg-background text-foreground bg-grid">
       <Header />
 
-      {/* Persistent proposed-design banner */}
-      <div className="sticky top-20 z-40 border-y border-sky-500/40 bg-sky-500/10 backdrop-blur-sm">
-        <div className="max-w-4xl mx-auto px-6 py-2 flex items-center gap-3 text-[11px] md:text-xs font-mono uppercase tracking-widest text-sky-200">
-          <Seal tone="proposed">Proposed visual</Seal>
-          <span className="text-sky-100/80">
-            The pipeline visualization (§1–§3) is a concept with illustrative values · the RTOS demonstrator (§4) is real &amp; runnable
+      {/* Persistent live-status banner */}
+      <div className="sticky top-20 z-40 border-y border-primary/40 bg-primary/10 backdrop-blur-sm">
+        <div className="max-w-4xl mx-auto px-6 py-2 flex items-center gap-3 text-[11px] md:text-xs font-mono uppercase tracking-widest text-primary">
+          <Seal tone="live">Live</Seal>
+          <span className="text-foreground/80">
+            §1–§3 run the real chain locally (edge · uplink · core re-derivation) · the Guardian Posse relay stays dormant — no remote relay needed
           </span>
         </div>
       </div>
@@ -72,56 +234,89 @@ export default function BridgeDemo() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
-                Design proposal · concept mockup
+                Live demonstration · runs in your browser
               </div>
               <h1 className="font-serif text-2xl md:text-4xl font-bold tracking-tight leading-tight">
-                VeriGate Bridge — Proposed Visual Demonstration
+                VeriGate Bridge — Live In-Browser Demonstration
               </h1>
               <p className="mt-3 text-sm text-muted-foreground max-w-2xl leading-relaxed">
-                A proposed in-browser view of the full attestation chain:{" "}
+                The full attestation chain, running live:{" "}
                 <strong className="text-foreground">edge gate → ledger uplink → independent core re-derivation → Guardian Posse bridge</strong>.
-                This page is a <strong className="text-foreground">design only</strong> — it is{" "}
-                <strong className="text-foreground">not wired to any live service</strong>.
+                The edge gate runs <strong className="text-foreground">in this browser</strong>; the uplink and
+                re-derivation run against the <strong className="text-foreground">local core API</strong>. The chain{" "}
+                <strong className="text-foreground">finishes locally</strong> — it does <strong className="text-foreground">not</strong> require the remote relay.
               </p>
             </div>
             <div className="text-right text-xs font-mono uppercase tracking-widest text-muted-foreground shrink-0">
-              <div>VG-BRIDGE-DESIGN</div>
-              <div>rev. A · {issued}</div>
-              <div className="mt-1 text-sky-300">Visual: Proposed</div>
+              <div>VG-BRIDGE-LIVE</div>
+              <div>rev. B · {issued}</div>
+              <div className="mt-1 text-primary">Chain (§1–§3): Live</div>
               <div className="text-primary">RTOS demo (§4): Real</div>
             </div>
           </div>
 
-          <div className="mt-6 border-l-2 border-sky-500/40 pl-4 text-sm text-muted-foreground leading-relaxed">
-            <strong className="text-foreground">What is real today.</strong> The chain depicted
-            below is already runnable as a command-line demo against the real edge
-            library and the real core API:
-            <code className="mx-1 px-1.5 py-0.5 bg-background/60 text-foreground text-xs">pnpm demo:verigate</code>.
-            This page proposes how that same flow <em>could</em> be presented
-            visually. The visual integration shown here has{" "}
-            <strong className="text-foreground">not been built</strong>.{" "}
-            A separate part <em>is</em> real and runnable: the encode→queue→decode
-            pipeline now runs under the actual FreeRTOS scheduler (simulator mode, build
+          <div className="mt-6 border-l-2 border-primary/40 pl-4 text-sm text-muted-foreground leading-relaxed">
+            <strong className="text-foreground">What runs here.</strong> This page executes the
+            same chain as the command-line demo{" "}
+            <code className="mx-1 px-1.5 py-0.5 bg-background/60 text-foreground text-xs">pnpm demo:verigate</code>,
+            but in the browser and against the local core. The only piece that
+            stays inactive is the external{" "}
+            <strong className="text-foreground">Guardian Posse relay</strong>, which is reported honestly as
+            dormant (local-only). A separate part is also real: the encode → queue → decode
+            pipeline runs under the actual FreeRTOS scheduler (simulator mode, build
             host) — see{" "}
             <Link href="/rtos" className="text-primary hover:underline">the working RTOS demo</Link>.
           </div>
+
+          {/* Run controls */}
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => void runChain()}
+              disabled={status === "running"}
+              data-testid="button-run-chain"
+              className="inline-flex items-center border border-primary/50 bg-primary/10 hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors px-3 py-2 font-mono text-xs uppercase tracking-widest text-primary"
+            >
+              {status === "running" ? "Running the chain…" : "↻ Re-run the chain"}
+            </button>
+            <span
+              className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground"
+              data-testid="text-run-status"
+            >
+              {status === "running"
+                ? `running · ${runs.length}/${SCENARIOS.length} scenarios`
+                : status === "done"
+                  ? `done · ${runs.length} scenarios computed live`
+                  : "idle"}
+            </span>
+          </div>
+
+          {status === "done" && !coreReachable && (
+            <div className="mt-4 border-l-2 border-amber-500/50 bg-amber-500/5 pl-4 py-3 text-xs text-muted-foreground">
+              <strong className="text-amber-200/90">Core API not reachable right now.</strong>{" "}
+              The edge gate below still ran live in your browser, but the ledger
+              uplink and core re-derivation could not be reached, so those stages
+              show an explicit error instead of a value. Start the API server and
+              re-run.
+            </div>
+          )}
         </section>
 
         {/* Pipeline overview */}
-        <Article n="1" title="The proposed pipeline" kicker="Concept" seal={<Seal tone="proposed">Proposed</Seal>}>
+        <Article n="1" title="The live pipeline" kicker="Architecture" seal={<Seal tone="live">Live chain</Seal>}>
           <p>
-            Four stages, left to right. Each stage would render the real artifact
-            it produces. The layout below is a wireframe; the arrows show data
-            flow, not a live connection.
+            Four stages, left to right. Each stage below shows the{" "}
+            <strong>real artifact it produced on this run</strong> — not a wireframe.
+            The arrows show data flow; the last hop (BRIDGE) is honestly dormant.
           </p>
           <div className="mt-4 grid grid-cols-1 md:grid-cols-4 gap-3">
             {[
-              { n: "1", name: "EDGE", desc: "Synthetic telemetry → deterministic gate → digest-stamped receipt" },
-              { n: "2", name: "UPLINK", desc: "POST receipt to the core ledger (/verigate/receipts)" },
-              { n: "3", name: "CORE", desc: "Independent re-derivation from payload (multi-agent consensus)" },
-              { n: "4", name: "BRIDGE", desc: "Guardian Posse relay status (live or dormant)" },
+              { n: "1", name: "EDGE", desc: "Synthetic telemetry → deterministic gate → digest-stamped receipt (runs in-browser)" },
+              { n: "2", name: "UPLINK", desc: "POST receipt to the local core ledger (/verigate/receipts)" },
+              { n: "3", name: "CORE", desc: "Independent re-derivation from payload (/verigate/deep-check)" },
+              { n: "4", name: "BRIDGE", desc: "Guardian Posse relay status — dormant / local-only" },
             ].map((s, i) => (
-              <div key={s.n} className="relative border border-dashed border-border bg-background/40 p-3">
+              <div key={s.n} className="relative border border-border bg-background/40 p-3">
                 <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                   Stage {s.n}
                 </div>
@@ -138,119 +333,177 @@ export default function BridgeDemo() {
         {/* Walkthrough of the featured scenario */}
         <Article
           n="2"
-          title="Stage-by-stage walkthrough (illustrative)"
-          kicker={`Sample scenario: ${featured.label}`}
-          seal={<Seal tone="proposed">Proposed</Seal>}
+          title="Stage-by-stage walkthrough (live)"
+          kicker={`Scenario: ${featured?.label ?? "clean track"}`}
+          seal={<Seal tone="live">Live</Seal>}
         >
           <p>
-            A worked example using illustrative figures for the{" "}
-            <strong className="text-foreground">clean track</strong> scenario.
-            None of these values are computed live on this page.
+            A worked example for the <strong className="text-foreground">clean track</strong> scenario.
+            Every value below was <strong className="text-foreground">computed on this run</strong> — the edge
+            gate in your browser, the re-derivation on the local core.
           </p>
 
-          {/* Stage 1 — EDGE */}
-          <StageCard step="1" name="EDGE" subtitle="Deterministic gate on the build host">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className={`inline-flex items-center px-2 py-0.5 text-xs font-bold uppercase tracking-widest border ${VERDICT_STYLE[featured.verdict]}`}>
-                {featured.verdict}
-              </span>
-              <Metric label="confidence" value={String(featured.confidence)} />
-              <Metric label="latency" value={`${featured.latencyMicros} µs`} />
-              <Metric label="digest" value="sha256: 7e1a…(illustrative)" />
+          {!featured ? (
+            <div className="mt-4 border border-dashed border-border bg-background/40 p-6 text-center text-xs text-muted-foreground">
+              Running the chain…
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">
-              The receipt <code>digest</code> is a non-keyed SHA-256 — it detects
-              corruption, not forgery.
-            </p>
-          </StageCard>
-
-          {/* Stage 2 — UPLINK */}
-          <StageCard step="2" name="UPLINK" subtitle="Receipt persisted to the core ledger">
-            <div className="flex flex-wrap items-center gap-3 text-xs">
-              <Metric label="ledger" value="ok = true" />
-              <Metric label="receipt id" value="rcpt-…-0 (illustrative)" />
-              <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-amber-500/80 text-background">
-                stored locally
-              </span>
-            </div>
-          </StageCard>
-
-          {/* Stage 3 — CORE */}
-          <StageCard step="3" name="CORE" subtitle="Re-derived from payload — receipt is not trusted">
-            <div className="flex flex-wrap items-center gap-3 mb-3 text-xs">
-              <span className="inline-flex items-center px-2 py-0.5 text-xs font-bold uppercase tracking-widest border border-primary/40 bg-primary/10 text-primary">
-                verified
-              </span>
-              <Metric label="calibrated" value="92" />
-              <Metric label="replay" value="stable" />
-              <span className="text-primary text-xs">agrees with edge</span>
-            </div>
-            <div className="space-y-1.5">
-              {SAMPLE_AGENTS.map((a) => (
-                <div key={a.role} className="text-xs flex items-start gap-2">
-                  <span className={`font-mono ${a.passed ? "text-primary" : "text-red-400"}`}>
-                    {a.passed ? "✓" : "✗"}
+          ) : (
+            <>
+              {/* Stage 1 — EDGE */}
+              <StageCard step="1" name="EDGE" subtitle="Deterministic gate — run live in this browser">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className={`inline-flex items-center px-2 py-0.5 text-xs font-bold uppercase tracking-widest border ${VERDICT_STYLE[featured.edge.verdict]}`} data-testid="text-edge-verdict">
+                    {featured.edge.verdict}
                   </span>
-                  <span className="text-muted-foreground">
-                    {a.role} <span className="text-foreground">({a.confidence})</span>
-                  </span>
+                  <Metric label="confidence" value={String(featured.edge.confidence)} />
+                  <Metric
+                    label="latency"
+                    value={`${featured.edge.latencyMicros} µs${featured.edge.withinBudget ? "" : " (over)"}`}
+                  />
+                  <Metric label="checks" value={`${featured.edge.checksPassed}/${featured.edge.checksTotal}`} />
+                  <Metric label="digest" value={`sha256: ${featured.edge.digest.slice(0, 10)}…`} />
                 </div>
-              ))}
-            </div>
-            <p className="mt-3 text-[11px] italic text-muted-foreground">
-              Agents are deterministic heuristics, not LLM-grounded; calibration
-              is an honest pass-through (no fitted golden set).
-            </p>
-          </StageCard>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  The receipt <code>digest</code> is a non-keyed SHA-256 — it detects
+                  corruption, not forgery.
+                </p>
+              </StageCard>
 
-          {/* Stage 4 — BRIDGE */}
-          <StageCard step="4" name="BRIDGE" subtitle="External Guardian Posse relay">
-            <div className="flex flex-wrap items-center gap-3 text-xs">
-              <Metric label="platform" value="gpcybersecurity.com" />
-              <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-amber-500/80 text-background">
-                Dormant · local-only
-              </span>
-            </div>
-            <p className="mt-2 text-xs text-muted-foreground">
-              The bridge stays dormant until <code>CROSS_PLATFORM_SSO_SECRET</code>{" "}
-              is set on the core <em>and</em> the remote Fleet API accepts the
-              session. Until the remote endpoint is configured to accept the relay
-              (it currently declines with HTTP 403, "Fleet API not configured"),
-              the honest state is local-only.
-            </p>
-          </StageCard>
+              {/* Stage 2 — UPLINK */}
+              <StageCard step="2" name="UPLINK" subtitle="Receipt persisted to the local core ledger">
+                {featured.error || !featured.uplink ? (
+                  <div className="text-xs text-red-300 font-mono">
+                    core unreachable — {featured.error ?? "no response"}
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-3 text-xs">
+                    <Metric label="ledger" value={`ok = ${featured.uplink.ok}`} />
+                    <Metric label="receipt id" value={featured.uplink.receiptId} />
+                    <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-amber-500/80 text-background">
+                      {featured.uplink.relayed ? "relayed" : "stored locally"}
+                    </span>
+                  </div>
+                )}
+              </StageCard>
+
+              {/* Stage 3 — CORE */}
+              <StageCard step="3" name="CORE" subtitle="Re-derived from payload — the receipt is not trusted">
+                {featured.error || !featured.core ? (
+                  <div className="text-xs text-red-300 font-mono">
+                    core unreachable — {featured.error ?? "no response"}
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex flex-wrap items-center gap-3 mb-3 text-xs">
+                      <span className={`inline-flex items-center px-2 py-0.5 text-xs font-bold uppercase tracking-widest border ${VERDICT_STYLE[featured.core.reconciledVerdict]}`} data-testid="text-core-verdict">
+                        {featured.core.reconciledVerdict}
+                      </span>
+                      <Metric label="calibrated" value={String(featured.core.calibratedConfidence)} />
+                      <Metric label="replay" value={featured.core.stable ? "stable" : "unstable"} />
+                      <span className={`text-xs ${featured.core.reconciledVerdict === featured.edge.verdict ? "text-primary" : "text-amber-300"}`}>
+                        {featured.core.reconciledVerdict === featured.edge.verdict ? "agrees with edge" : "differs from edge"}
+                      </span>
+                    </div>
+                    <div className="space-y-1.5">
+                      {featured.core.agents.map((a) => (
+                        <div key={a.role} className="text-xs flex items-start gap-2">
+                          <span className={`font-mono ${a.passed ? "text-primary" : "text-red-400"}`}>
+                            {a.passed ? "✓" : "✗"}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {a.role} <span className="text-foreground">({a.confidence})</span>
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    {featured.core.notes && (
+                      <p className="mt-3 text-[11px] italic text-muted-foreground">{featured.core.notes}</p>
+                    )}
+                  </>
+                )}
+              </StageCard>
+
+              {/* Stage 4 — BRIDGE */}
+              <StageCard step="4" name="BRIDGE" subtitle="External Guardian Posse relay — dormant by design">
+                <div className="flex flex-wrap items-center gap-3 text-xs">
+                  <Metric label="platform" value={relay?.platform ?? "gpcybersecurity.com"} />
+                  {relayError ? (
+                    <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-red-500/80 text-background">
+                      status unreachable
+                    </span>
+                  ) : (
+                    <span
+                      className="inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-amber-500/80 text-background"
+                      data-testid="text-bridge-status"
+                    >
+                      {relay?.registered ? "live" : "dormant · local-only"}
+                    </span>
+                  )}
+                  {relay && !relayError && (
+                    <Metric label="pushed / failed" value={`${relay.evidencePushed} / ${relay.evidenceFailed}`} />
+                  )}
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  The chain is <strong className="text-foreground">complete without this hop</strong>. The relay stays
+                  dormant until <code>CROSS_PLATFORM_SSO_SECRET</code> is set on the core{" "}
+                  <em>and</em> the remote Fleet API accepts the session (it currently
+                  declines with HTTP 403, &ldquo;Fleet API not configured&rdquo;). Until then the
+                  honest state is local-only — receipts persist in the local ledger, and
+                  nothing is relayed off-box.
+                </p>
+              </StageCard>
+            </>
+          )}
         </Article>
 
         {/* Scenario spread */}
         <Article
           n="3"
-          title="Proposed scenario board (illustrative)"
+          title="Scenario board (live)"
           kicker="Verdict spread"
-          seal={<Seal tone="proposed">Proposed</Seal>}
+          seal={<Seal tone="live">Live</Seal>}
         >
           <p>
-            The visual would run a battery of scenarios and show the verdict
-            spread. Sample outcomes below are illustrative, not live.
+            The chain runs the full battery of synthetic scenarios. The verdicts,
+            confidences and latencies below are <strong className="text-foreground">this run&rsquo;s live
+            edge-gate output</strong> — the descriptions state what each case is designed to test.
           </p>
           <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
-            {SAMPLE_SCENARIOS.map((s) => (
-              <div key={s.kind} className="border border-dashed border-border bg-background/40 p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-sm text-foreground">{s.label}</span>
-                  <span className={`inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest border ${VERDICT_STYLE[s.verdict]}`}>
-                    {s.verdict}
-                  </span>
-                </div>
-                <div className="mt-1 text-[11px] font-mono text-muted-foreground">
-                  conf {s.confidence} · {s.latencyMicros} µs
-                </div>
-                <div className="mt-1 text-xs text-muted-foreground">{s.note}</div>
+            {runs.length === 0 ? (
+              <div className="md:col-span-2 border border-dashed border-border bg-background/40 p-6 text-center text-xs text-muted-foreground">
+                Running the chain…
               </div>
-            ))}
+            ) : (
+              runs.map((r) => (
+                <div key={r.kind} className="border border-border bg-background/40 p-3" data-testid={`card-scenario-${r.kind}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-sm text-foreground">{r.label}</span>
+                    <span className={`inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest border ${VERDICT_STYLE[r.edge.verdict]}`}>
+                      {r.edge.verdict}
+                    </span>
+                  </div>
+                  <div className="mt-1 text-[11px] font-mono text-muted-foreground">
+                    conf {r.edge.confidence} · {r.edge.latencyMicros} µs · {r.edge.checksPassed}/{r.edge.checksTotal} checks
+                    {r.core && (
+                      <>
+                        {" · core "}
+                        <span className={r.core.reconciledVerdict === r.edge.verdict ? "text-primary" : "text-amber-300"}>
+                          {r.core.reconciledVerdict}
+                        </span>
+                      </>
+                    )}
+                    {r.error && <span className="text-red-300"> · core unreachable</span>}
+                  </div>
+                  <div className="mt-1 text-xs text-muted-foreground">{r.note}</div>
+                </div>
+              ))
+            )}
           </div>
-          <div className="mt-4 text-xs font-mono text-muted-foreground">
-            illustrative tally: verified=1 · caveated=2 · rejected=3
-          </div>
+          {runs.length > 0 && (
+            <div className="mt-4 text-xs font-mono text-muted-foreground" data-testid="text-tally">
+              live tally: verified={tally.verified} · caveated={tally.caveated} · rejected={tally.rejected}
+            </div>
+          )}
         </Article>
 
         {/* Working RTOS demo + live-data swap (REAL, not proposed) */}
@@ -261,10 +514,10 @@ export default function BridgeDemo() {
           seal={<Seal tone="built">Real demo</Seal>}
         >
           <p>
-            Everything above is a <strong>proposed picture</strong>. This part is
-            different — it is <strong>real and runs today</strong>. The{" "}
-            encode → queue → decode pipeline now runs under the{" "}
-            <strong>actual FreeRTOS scheduler</strong> (in its &ldquo;simulator&rdquo;
+            The chain above runs the <strong>software</strong> edge gate live. This part is
+            about the <strong>embedded</strong> side, and it is also{" "}
+            <strong>real and runs today</strong>. The encode → queue → decode pipeline now
+            runs under the <strong>actual FreeRTOS scheduler</strong> (in its &ldquo;simulator&rdquo;
             mode on a normal build computer). One task encodes telemetry and puts each
             message on a real RTOS queue; a second task takes it off, runs the gate,
             decodes, and checks the message came back bit-for-bit exact — and damaged
@@ -340,7 +593,7 @@ export default function BridgeDemo() {
           seal={<Seal tone="built">Real files</Seal>}
         >
           <p>
-            The engineering work behind this proposed visual is written up as a
+            The engineering work behind this demonstration is written up as a
             downloadable white paper with a concrete, per-team integration
             checklist (decoder, encoder, SDK/keys, core/ops) and the RTOS port
             requirements. These are <strong className="text-foreground">real files in the repository</strong>, not mockups.
@@ -400,17 +653,17 @@ export default function BridgeDemo() {
 
         {/* Honesty footer */}
         <Article n="6" title="Honesty & status" kicker="Disclosure" seal={<Seal tone="disclosure">Disclosure</Seal>}>
-          <Provision tone="proposed">
-            The in-browser bridge <strong>visualization (§1–§3)</strong> is a{" "}
-            <strong>proposed design</strong> and is <strong>not implemented</strong>.
+          <Provision tone="live">
+            The in-browser chain <strong>(§1–§3)</strong> is <strong>live</strong>: the edge gate runs
+            in your browser and the ledger uplink + independent core re-derivation run
+            against the local core API. No value on §1–§3 is hand-authored.
           </Provision>
           <Provision tone="synthetic">
-            All telemetry and figures shown are <strong>synthetic / illustrative</strong>,
-            authored for the mockup — not produced by the edge library or core API here.
+            The telemetry is <strong>synthetic</strong> — generated locally by <code>makeTrack</code>. It stands
+            in for real NeurPac-decoded payloads; it is not live sensor data.
           </Provision>
           <Provision tone="built">
-            The underlying chain is real and runnable today as a CLI:{" "}
-            <code>pnpm demo:verigate</code>.
+            The same chain is also runnable as a CLI: <code>pnpm demo:verigate</code>.
           </Provision>
           <Provision tone="built">
             The <strong>RTOS demonstrator (§4)</strong> is real and runnable — the
@@ -419,9 +672,16 @@ export default function BridgeDemo() {
             <code>make -C native/atombeam-codec-harness gate</code>.
           </Provision>
           <Provision tone="disclosure">
-            The receipt digest is corruption-evidence, <strong>not authentication</strong>.
-            The Guardian Posse bridge is dormant until keyed and accepted by the
-            remote platform.
+            The receipt digest is corruption-evidence, <strong>not authentication</strong>; the
+            consensus agents are deterministic heuristics, not LLM-grounded, and their
+            calibration is an honest pass-through. Trust comes from the core
+            re-deriving the verdict from the payload, not from the digest.
+          </Provision>
+          <Provision tone="disclosure">
+            The chain <strong>finishes locally without a remote relay</strong>. The Guardian Posse
+            bridge stays dormant (local-only) until keyed <em>and</em> accepted by the
+            remote platform; until then receipts persist in the local ledger and
+            nothing is relayed off-box.
           </Provision>
 
           <div className="mt-6 flex flex-wrap gap-4 text-sm">
@@ -435,7 +695,7 @@ export default function BridgeDemo() {
         </Article>
 
         <div className="mt-10 pt-6 border-t border-border text-xs font-mono uppercase tracking-widest text-muted-foreground text-right">
-          VG-BRIDGE-DESIGN · rev. A · {issued} · Visual proposed — RTOS demo (§4) real
+          VG-BRIDGE-LIVE · rev. B · {issued} · Chain §1–§3 live — RTOS demo (§4) real
         </div>
       </main>
     </div>
@@ -443,11 +703,12 @@ export default function BridgeDemo() {
 }
 
 // ── Local presentational components (match the VeriGate document aesthetic) ────
-type SealTone = "built" | "measured" | "proposed" | "synthetic" | "disclosure" | "posture";
+type SealTone = "built" | "measured" | "live" | "proposed" | "synthetic" | "disclosure" | "posture";
 
 const SEAL_STYLE: Record<SealTone, string> = {
   built: "bg-emerald-500/80 text-background",
   measured: "bg-primary text-primary-foreground",
+  live: "bg-primary text-primary-foreground",
   proposed: "bg-sky-500/80 text-background",
   synthetic: "bg-amber-500/80 text-background",
   disclosure: "bg-amber-500/80 text-background",
@@ -532,7 +793,7 @@ function StageCard({
   children: ReactNode;
 }) {
   return (
-    <div className="mt-4 border border-dashed border-border bg-background/40 p-4">
+    <div className="mt-4 border border-border bg-background/40 p-4">
       <div className="flex items-baseline gap-2 mb-3">
         <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Stage {step}</span>
         <span className="font-mono font-bold text-primary">{name}</span>

@@ -9,8 +9,12 @@
 > *made-up* data — to a real, live system. It also explains what it would take to run
 > it on a small device. We keep two lists separate the whole way: **what works today**
 > and **what still has to be built**. Nothing here claims more than what is in the
-> code. The `/bridge` web page is a *picture of a plan*. It is **not built**. This
-> guide is the plan behind that picture.
+> code. The `/bridge` web page now runs the checking chain **live in the browser**
+> against the local core (edge gate → uplink → independent core re-derivation); the
+> only inactive hop is the outside Guardian Posse link, which the page reports
+> honestly as dormant (local-only). This guide is the plan behind that page — and
+> the map for the parts that are still ahead (a real signature, a real codec, a real
+> device port).
 
 ---
 
@@ -106,7 +110,7 @@ later as future work.
 | The *messages* being checked | **Pretend** — hand-made test data (`makeTrack`) |
 | The keys used to check codewords | **A demo key**, kept next to the code, not FIPS-approved |
 | A real signature on each receipt | **Not built** — the core redo stands in for it |
-| The `/bridge` web page | **Not built** — it is a plan only |
+| The `/bridge` web page | **Real (live)** — runs the chain in-browser against the local core; the outside link is reported as dormant (local-only) |
 | The outside Guardian Posse link | **Off** — the far side returns "no" (HTTP 403) |
 | The encode→queue→decode demo under a **real RTOS scheduler** | **Real — on a normal computer.** It runs under the FreeRTOS scheduler in its "simulator" mode (`make -C native/atombeam-codec-harness gate`). Not a real small device, not a timing or safety certificate. |
 | Anything running on a **real small device** (on-target RTOS) | **Not built** — the demo above runs the real scheduler on a normal computer, not on device hardware. |
@@ -219,11 +223,18 @@ are just that same swap, written out one team at a time.
 - [ ] To turn on the BRIDGE: set `CROSS_PLATFORM_SSO_SECRET` on the core **and** get the
       partner's Fleet API to accept the link (today it returns "no", HTTP 403).
 
-### 2.5 Flip the web page to live (smallest step, do it last)
-- [ ] Swap the fixed numbers on `/bridge` for a real `fetch` of receipts and
-      `/verigate/relay-status`.
-- [ ] Change the "illustrative" and "proposed" labels to "live" labels.
-- [ ] Keep every honesty note. Change **only the labels** when the wiring is truly real.
+### 2.5 Flip the web page to live — **DONE**
+- [x] Swapped the fixed numbers on `/bridge` for a real run: the edge gate runs
+      in-browser (`verifyPayload`), the receipt is POSTed to `/verigate/receipts`,
+      and the core independently re-derives the verdict via `/verigate/deep-check`.
+      The bridge hop reads `/verigate/relay-status`.
+- [x] Changed the "illustrative" and "proposed" labels to "live" labels for §1–§3.
+- [x] Kept every honesty note: the telemetry is still synthetic (`makeTrack`), the
+      digest is corruption-evidence not authentication, and the Guardian Posse
+      relay stays dormant (local-only). The chain finishes locally with no relay.
+- [ ] Remaining, unchanged: the telemetry becomes real only when the live codec
+      swaps in behind the one doorway (§2.1–§2.3), and the outside link goes live
+      only when the partner's Fleet API accepts it (§2.4).
 
 ---
 
