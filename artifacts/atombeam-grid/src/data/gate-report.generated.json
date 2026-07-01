@@ -3,7 +3,7 @@
   "schema": 1,
   "scope": "Reference codec + verification harness. Demonstrates the verification methodology for AtomBeam's edge gate against an OS-independent C++ core.",
   "disclaimer": "Proves the portability BOUNDARY (freestanding, no heap, no OS dependency) and codec correctness ON THIS HOST only. It is NOT execution on, or certification for, any RTOS (Zephyr/FreeRTOS/VxWorks/QNX/INTEGRITY/LynxOS/NuttX/RTEMS). The reference codec is not AtomBeam's proprietary codec; the CRTA tag uses a demonstration key and a non-FIPS software HMAC-SHA256. Targeting a named customer RTOS may or may not require updates as the real deployment platform and operational data arrive.",
-  "generatedAt": "2026-07-01T09:36:59Z",
+  "generatedAt": "2026-07-01T09:50:36Z",
   "host": {
     "system": "Linux",
     "machine": "x86_64",
