@@ -5,6 +5,7 @@ import { eq, desc } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { extractPanoOcr, analyzeImageWithTriad } from "../lib/visionAnalysis.js";
 import { analyzeTiled, analyzePanoramaTiled, compareQuantities } from "../lib/visionTiling.js";
+import { normalizeOpenAIChatBody } from "../lib/openaiCompat.js";
 
 const router = Router();
 
@@ -620,7 +621,7 @@ router.post("/photos/compare", async (req, res) => {
         const res = await fetch(`${base}/chat/completions`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
-          body: JSON.stringify({
+          body: JSON.stringify(normalizeOpenAIChatBody({
             model, max_tokens: 500,
             messages: [
               { role: "system", content: `${NUCLEAR_CTX} ${systemRole}` },
@@ -633,7 +634,7 @@ router.post("/photos/compare", async (req, res) => {
                 ],
               },
             ],
-          }),
+          })),
           signal: AbortSignal.timeout(28000),
         });
         if (!res.ok) return null;
@@ -649,18 +650,18 @@ router.post("/photos/compare", async (req, res) => {
 
     const [sentinelRaw, oracleRaw, wizardRaw, chiefRaw] = await Promise.all([
       callCompareVision("SecuritySentinel",
-        useXai ? "grok-2-vision-1212" : "gpt-4o",
+        useXai ? "grok-2-vision-1212" : "gpt-5",
         useXai ? "https://api.x.ai/v1" : openaiBase,
         useXai ? xaiKey : openaiKey,
         "You are SecuritySentinel — chain-of-custody and tamper detection. Check photo integrity, location consistency, metadata, PPE, and radiation area controls."
       ),
-      hasOpenAI ? callCompareVision("AiOracle", "gpt-4o", openaiBase, openaiKey,
+      hasOpenAI ? callCompareVision("AiOracle", "gpt-5", openaiBase, openaiKey,
         "You are AiOracle — quantity and element counter. Identify new installed elements, removed items, and estimate progress delta between the two photos."
       ) : null,
-      hasOpenAI ? callCompareVision("DataWizard", "gpt-4o", openaiBase, openaiKey,
+      hasOpenAI ? callCompareVision("DataWizard", "gpt-5", openaiBase, openaiKey,
         "You are DataWizard — statistical analyst. Estimate percentage progress delta, BOQ correlation, and lighting/exposure variance between photos."
       ) : null,
-      hasOpenAI ? callCompareVision("ComplianceChief", "gpt-4o", openaiBase, openaiKey,
+      hasOpenAI ? callCompareVision("ComplianceChief", "gpt-5", openaiBase, openaiKey,
         "You are ComplianceChief — MARSSIM/NRC compliance. Flag any regulatory non-conformances, verify photo interval meets claim evidence standards, assess NUREG-1575 compliance."
       ) : null,
     ]);
@@ -690,7 +691,7 @@ router.post("/photos/compare", async (req, res) => {
     const agents = [
       {
         agentName: "SecuritySentinel",
-        model: useXai ? "Grok-2 Vision" : "GPT-4o Vision",
+        model: useXai ? "Grok-2 Vision" : "GPT-5 Vision",
         color: "orange",
         confidence: sentinelRaw?.confidence ?? null,
         aiAvailable: sentinelRaw != null,
@@ -705,7 +706,7 @@ router.post("/photos/compare", async (req, res) => {
       },
       {
         agentName: "AiOracle",
-        model: "GPT-4o Vision",
+        model: "GPT-5 Vision",
         color: "blue",
         confidence: oracleRaw?.confidence ?? null,
         aiAvailable: oracleRaw != null,
@@ -718,7 +719,7 @@ router.post("/photos/compare", async (req, res) => {
       },
       {
         agentName: "DataWizard",
-        model: "GPT-4o (Statistical)",
+        model: "GPT-5 (Statistical)",
         color: "teal",
         confidence: wizardRaw?.confidence ?? null,
         aiAvailable: wizardRaw != null,
@@ -733,7 +734,7 @@ router.post("/photos/compare", async (req, res) => {
       },
       {
         agentName: "ComplianceChief",
-        model: "GPT-4o (Compliance)",
+        model: "GPT-5 (Compliance)",
         color: "violet",
         confidence: chiefRaw?.confidence ?? null,
         aiAvailable: chiefRaw != null,

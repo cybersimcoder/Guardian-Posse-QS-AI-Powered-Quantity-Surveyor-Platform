@@ -207,13 +207,12 @@ router.post("/command-log/:id/ask-agent", async (req, res) => {
         "Authorization": `Bearer ${OPENAI_KEY}`,
       },
       body: JSON.stringify({
-        model: "gpt-4o",
+        model: "gpt-5",
         messages: [
           { role: "system", content: KOJIE_SYSTEM_PROMPT },
           { role: "user",   content: entry.content },
         ],
-        temperature: 0.3,
-        max_tokens:  1200,
+        max_completion_tokens:  1200,
       }),
     });
 

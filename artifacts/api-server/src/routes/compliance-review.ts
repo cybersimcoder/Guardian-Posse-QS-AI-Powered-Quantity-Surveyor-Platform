@@ -390,9 +390,8 @@ Review this document against every NUREG-1757 SRP criterion listed above. Score 
         "Authorization": `Bearer ${OPENAI_KEY}`,
       },
       body: JSON.stringify({
-        model: "gpt-4o",
-        temperature: 0.05,
-        max_tokens: 4000,
+        model: "gpt-5",
+        max_completion_tokens: 4000,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: SYSTEM_PROMPT },

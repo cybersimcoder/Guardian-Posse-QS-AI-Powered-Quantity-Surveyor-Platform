@@ -128,9 +128,8 @@ Review these results as a senior engineer and return your findings JSON.
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
       body: JSON.stringify({
-        model: "gpt-4o",
-        temperature: 0.15,
-        max_tokens: 800,
+        model: "gpt-5",
+        max_completion_tokens: 800,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: SYSTEM_PROMPT },

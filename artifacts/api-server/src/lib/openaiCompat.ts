@@ -1,0 +1,38 @@
+/**
+ * OpenAI chat-completions parameter compatibility shim.
+ *
+ * The gpt-5 family (and the o-series reasoning models) changed two
+ * chat-completions request parameters relative to gpt-4o:
+ *   • `max_tokens`  is rejected — you must send `max_completion_tokens`.
+ *   • `temperature` only accepts the default value (1); any other value
+ *     is rejected with an "unsupported value" 400.
+ *
+ * `normalizeOpenAIChatBody` rewrites a request body in place so a single
+ * model swap works across every call site. It is model-aware and a strict
+ * no-op for older/other models (gpt-4o, gpt-4o-mini) and for non-OpenAI
+ * providers routed through the same helper (e.g. grok-2-vision), which keep
+ * their original `max_tokens`/`temperature` semantics.
+ */
+
+/** True for models that require the gpt-5-era chat-completions parameters. */
+export function requiresCompletionTokens(model: string): boolean {
+  return /^(gpt-5|o1|o3|o4)(?:$|[-.])/.test(model);
+}
+
+export function normalizeOpenAIChatBody<T extends Record<string, unknown>>(body: T): T {
+  const model = typeof body.model === "string" ? body.model : "";
+  if (!requiresCompletionTokens(model)) return body;
+
+  const b = body as Record<string, unknown>;
+  if ("max_tokens" in b) {
+    if (!("max_completion_tokens" in b)) {
+      b.max_completion_tokens = b.max_tokens;
+    }
+    delete b.max_tokens;
+  }
+  // Only the default temperature (1) is accepted; drop anything else.
+  if ("temperature" in b && b.temperature !== 1) {
+    delete b.temperature;
+  }
+  return body;
+}

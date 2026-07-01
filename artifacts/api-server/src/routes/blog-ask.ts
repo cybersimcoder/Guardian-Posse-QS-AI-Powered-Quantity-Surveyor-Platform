@@ -78,9 +78,8 @@ Please answer the question clearly and precisely.
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
       body: JSON.stringify({
-        model: "gpt-4o",
-        temperature: 0.25,
-        max_tokens: 600,
+        model: "gpt-5",
+        max_completion_tokens: 600,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user",   content: userMsg },

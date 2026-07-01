@@ -176,13 +176,12 @@ router.post("/chat", async (req, res) => {
         "Authorization": `Bearer ${OPENAI_KEY}`,
       },
       body: JSON.stringify({
-        model: "gpt-4o",
+        model: "gpt-5",
         messages: [
           { role: "system", content: systemPrompt },
           ...cleaned,
         ],
-        max_tokens: 400,
-        temperature: 0.4,
+        max_completion_tokens: 400,
       }),
       signal: AbortSignal.timeout(25_000),
     });

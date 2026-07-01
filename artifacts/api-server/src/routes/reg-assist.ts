@@ -307,9 +307,8 @@ router.post("/reg-assist", async (req, res) => {
           Authorization: `Bearer ${OPENAI_KEY}`,
         },
         body: JSON.stringify({
-          model: "gpt-4o",
-          temperature: 0.2,
-          max_tokens: 1200,
+          model: "gpt-5",
+          max_completion_tokens: 1200,
           messages: [
             { role: "system", content: SYSTEM_PROMPT },
             { role: "user",   content: userMsg },
@@ -338,7 +337,7 @@ router.post("/reg-assist", async (req, res) => {
 
     return res.json({
       ...parsed,
-      _model: "gpt-4o",
+      _model: "gpt-5",
       _question: question.trim(),
     });
   } catch (err: any) {

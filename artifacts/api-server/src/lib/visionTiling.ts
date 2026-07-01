@@ -123,8 +123,8 @@ Category: ${category}. Be precise — do not guess, do not round up.`;
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
       body: JSON.stringify({
-        model: "gpt-4o",
-        max_tokens: 350,
+        model: "gpt-5",
+        max_completion_tokens: 350,
         messages: [
           { role: "system", content: system },
           {
@@ -190,8 +190,8 @@ Pixel dimensions = estimated bounding box in the image. No markdown. Pure JSON o
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
       body: JSON.stringify({
-        model: "gpt-4o",
-        max_tokens: 200,
+        model: "gpt-5",
+        max_completion_tokens: 200,
         messages: [
           { role: "system", content: system },
           {

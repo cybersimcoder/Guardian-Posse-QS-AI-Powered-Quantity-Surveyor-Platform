@@ -321,9 +321,8 @@ Notes from requester: ${req.body?.notes ?? ""}`;
         "Authorization": `Bearer ${OPENAI_KEY}`,
       },
       body: JSON.stringify({
-        model: "gpt-4o",
-        temperature: 0.3,
-        max_tokens: 1200,
+        model: "gpt-5",
+        max_completion_tokens: 1200,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: systemPrompt },

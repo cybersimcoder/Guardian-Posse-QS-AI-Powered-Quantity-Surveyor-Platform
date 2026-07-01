@@ -167,9 +167,8 @@ Interpret these results in NRC regulatory language and provide actionable findin
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
       body: JSON.stringify({
-        model: "gpt-4o",
-        temperature: 0.10,
-        max_tokens: 900,
+        model: "gpt-5",
+        max_completion_tokens: 900,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: SYSTEM_PROMPT },

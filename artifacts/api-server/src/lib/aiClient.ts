@@ -2,7 +2,7 @@
  * Unified AI client with provider switching.
  *
  * Routes can call `chatJson()` or `chatText()` and pick a provider per call:
- *   "openai"     → GPT-4o via Replit AI Integrations (default)
+ *   "openai"     → GPT-5 via Replit AI Integrations (default)
  *   "grok"       → x-ai/grok-4.3 via OpenRouter (reasoning, long context)
  *   "grok-fast"  → x-ai/grok-4.3 via OpenRouter (separate "fast" SKU was
  *                  deprecated by xAI in May 2026 and consolidated into 4.3)
@@ -21,6 +21,7 @@
  * use server-side under GitHub's Copilot terms.
  */
 import { fetchWithTimeout } from "./aiUtils.js";
+import { normalizeOpenAIChatBody } from "./openaiCompat.js";
 
 export type AiProvider = "openai" | "grok" | "grok-fast";
 
@@ -77,8 +78,8 @@ function cfg(provider: AiProvider): ProviderConfig {
       return {
         baseUrl: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1",
         apiKey:  process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? process.env.OPENAI_API_KEY ?? "",
-        model:   process.env.OPENAI_MODEL ?? "gpt-4o",
-        label:   "gpt-4o",
+        model:   process.env.OPENAI_MODEL ?? "gpt-5",
+        label:   "gpt-5",
       };
   }
 }
@@ -123,12 +124,12 @@ export async function chat<T = unknown>(messages: ChatMessage[], opts: ChatOptio
   const c = cfg(provider);
   if (!c.apiKey) throw new Error(`AI provider "${provider}" has no API key configured`);
 
-  const body: Record<string, unknown> = {
+  const body: Record<string, unknown> = normalizeOpenAIChatBody({
     model:       opts.model ?? c.model,
     temperature: opts.temperature ?? 0.1,
     max_tokens:  opts.maxTokens ?? 900,
     messages,
-  };
+  });
   if (opts.jsonMode) body.response_format = { type: "json_object" };
 
   const res = await fetchWithTimeout(`${c.baseUrl}/chat/completions`, {

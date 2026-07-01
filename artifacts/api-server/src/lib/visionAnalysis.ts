@@ -2,8 +2,8 @@
  * Vision Analysis Engine — Guardian Posse Four-Agent Consensus
  *
  * Each agent uses a genuinely different model family:
- *   SecuritySentinel  → xAI Grok Vision (grok-2-vision-1212)  [fallback: GPT-4o]
- *   AiOracle          → OpenAI GPT-4o Vision
+ *   SecuritySentinel  → xAI Grok Vision (grok-2-vision-1212)  [fallback: GPT-5]
+ *   AiOracle          → OpenAI GPT-5 Vision
  *   DataWizard        → Google Gemini 2.5 Flash Vision
  *   ComplianceChief   → Anthropic Claude Sonnet Vision
  *
@@ -17,6 +17,8 @@
  *   confidence      = mean of online agent individual confidences
  *   sovereign144    = SHA-256 of {median, targetItem, agent values}
  */
+
+import { normalizeOpenAIChatBody } from "./openaiCompat.js";
 
 // ── Provider env vars ─────────────────────────────────────────────────────────
 const OPENAI_BASE    = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL    ?? "https://api.openai.com/v1";
@@ -92,7 +94,7 @@ async function callOpenAIAgent(
     return null;
   }
 
-  // Convert internal/non-public URLs to base64 so GPT-4o / Grok can access them
+  // Convert internal/non-public URLs to base64 so GPT-5 / Grok can access them
   let imageContent: { type: "image_url"; image_url: { url: string; detail: "high" } };
   if (imageUrl.startsWith("data:") || (imageUrl.startsWith("http") && !imageUrl.startsWith("http://localhost"))) {
     imageContent = { type: "image_url", image_url: { url: imageUrl, detail: "high" } };
@@ -110,7 +112,7 @@ async function callOpenAIAgent(
     const res = await fetch(`${base}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
+      body: JSON.stringify(normalizeOpenAIChatBody({
         model,
         max_tokens: 1024,
         messages: [
@@ -123,7 +125,7 @@ async function callOpenAIAgent(
             ],
           },
         ],
-      }),
+      })),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
 
@@ -365,34 +367,34 @@ export async function analyzeImageWithTriad(
 
   // ── Fire all four agents in parallel across four different providers ────────
   const [rawSS, rawAO, rawDW, rawCC] = await Promise.all([
-    // SecuritySentinel: Grok Vision or GPT-4o fallback
+    // SecuritySentinel: Grok Vision or GPT-5 fallback
     callOpenAIAgent(
       "SecuritySentinel",
       prompts.SecuritySentinel,
-      useXai ? "grok-2-vision-1212" : "gpt-4o",
+      useXai ? "grok-2-vision-1212" : "gpt-5",
       useXai ? XAI_BASE : OPENAI_BASE,
       useXai ? XAI_KEY  : OPENAI_KEY,
       imageUrl,
     ),
-    // AiOracle: GPT-4o Vision
+    // AiOracle: GPT-5 Vision
     callOpenAIAgent(
       "AiOracle",
       prompts.AiOracle,
-      "gpt-4o",
+      "gpt-5",
       OPENAI_BASE,
       OPENAI_KEY,
       imageUrl,
     ),
-    // DataWizard: Gemini 2.5 Flash Vision (REAL Gemini — not a GPT-4o persona)
+    // DataWizard: Gemini 2.5 Flash Vision (REAL Gemini — not a GPT-5 persona)
     callGeminiAgent("DataWizard", prompts.DataWizard, imageUrl),
-    // ComplianceChief: Claude Sonnet Vision (REAL Claude — not a GPT-4o persona)
+    // ComplianceChief: Claude Sonnet Vision (REAL Claude — not a GPT-5 persona)
     callClaudeAgent("ComplianceChief", prompts.ComplianceChief, imageUrl),
   ]);
 
   // ── Build result objects ──────────────────────────────────────────────────
   const agentDefs = [
-    { name: "SecuritySentinel", label: useXai ? "Grok-2 Vision"        : "GPT-4o (SecuritySentinel)", raw: rawSS },
-    { name: "AiOracle",         label: "GPT-4o Vision",                                                raw: rawAO },
+    { name: "SecuritySentinel", label: useXai ? "Grok-2 Vision"        : "GPT-5 (SecuritySentinel)", raw: rawSS },
+    { name: "AiOracle",         label: "GPT-5 Vision",                                                raw: rawAO },
     { name: "DataWizard",       label: "Gemini 2.5 Flash Vision",                                      raw: rawDW },
     { name: "ComplianceChief",  label: "Claude Sonnet Vision",                                         raw: rawCC },
   ];
@@ -516,14 +518,14 @@ export async function extractPanoOcr(imageUrl: string, facilityCtx?: string): Pr
   const useXai = Boolean(XAI_KEY);
   const base   = useXai ? XAI_BASE : OPENAI_BASE;
   const key    = useXai ? XAI_KEY  : OPENAI_KEY;
-  const model  = useXai ? "grok-2-vision-1212" : "gpt-4o";
-  const label  = useXai ? "Grok-2 Vision" : "GPT-4o Vision";
+  const model  = useXai ? "grok-2-vision-1212" : "gpt-5";
+  const label  = useXai ? "Grok-2 Vision" : "GPT-5 Vision";
 
   try {
     const res = await fetch(`${base}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
+      body: JSON.stringify(normalizeOpenAIChatBody({
         model,
         max_tokens: 800,
         messages: [
@@ -536,7 +538,7 @@ export async function extractPanoOcr(imageUrl: string, facilityCtx?: string): Pr
             ],
           },
         ],
-      }),
+      })),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
 

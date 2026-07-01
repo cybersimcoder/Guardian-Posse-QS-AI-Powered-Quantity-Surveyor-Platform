@@ -309,10 +309,9 @@ router.post("/:projectId/triad", async (req, res) => {
         "Content-Type":  "application/json",
       },
       body: JSON.stringify({
-        model:           "gpt-4o",
+        model:           "gpt-5",
         response_format: { type: "json_object" },
-        max_tokens:      2000,
-        temperature:     0.4,
+        max_completion_tokens:      2000,
         messages: [
           { role: "system",  content: prompt },
           { role: "user",    content: "Run the triad synthesis now. Return JSON only." },
