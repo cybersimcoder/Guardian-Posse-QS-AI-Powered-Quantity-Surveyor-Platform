@@ -131,6 +131,32 @@ runtime monitor re-checks the A3 floor after each composition so a divergence fr
 specification is a live security event, not a silent logic error (generalizing the OPM of #05); and
 (iv) an **offline verifier** re-folds the leaves to independently reproduce the root and score.
 
+### Alternative and strengthening embodiments (loophole-closing)
+Beyond the core, the disclosure enables and the packet claims several variants so a follow-on filing
+can capture design-arounds:
+- **Keyed / signed variant.** Leaf hashes computed as HMAC-SHA-256 under a secret key and/or a signed
+  root make alteration of a stored receipt, weight, or root detectable **without trusting the store** —
+  upgrading tamper-**evident** to tamper-**proof under key secrecy** (honesty: security reduces to key
+  secrecy; unkeyed still only tamper-evident).
+- **Semiring generalization.** A second operator `⊗` for sequential/conjunctive stages makes the
+  accumulator space a **commutative semiring**, so pipelines that fan out *and* chain compose under one
+  algebra rather than an ad-hoc mix.
+- **Threshold action gate.** Comparing the composite to a policy threshold `τ` and gating a downstream
+  action binds the no-laundering floor to a concrete control (block / quarantine / require remediation).
+- **Distributed multi-party composition.** Associativity + commutativity let independent parties fold
+  disjoint subsets and combine partial accumulators, in any order and without coordination, to the
+  identical composite — federated attestation with no central aggregator.
+- **Streaming + retraction.** The accumulator **state space** is closed under componentwise addition
+  and subtraction, so a revoked receipt is retracted by subtracting its previously recorded contribution
+  online, without recomputing the bundle (the receipt-valid states themselves form a monoid; retraction
+  operates in the enclosing state space).
+- **Committed weights.** Carrying each weight inside the content-addressed receipt and root makes
+  weight-dilution of a floored receipt change the root and thus detectable.
+- **Proof-obligation binding & transparency anchoring.** Mapping each proof-obligation id to a formal
+  property in a compliance manifest, and optionally anchoring the root in an append-only log, tie the
+  composite to specific obligations and make deletion/substitution detectable (honesty: the anchor is
+  only as strong as the log's append-only property; neither proves correctness).
+
 ## What is claimed (vs. prior art)
 The specific applied combination and the system embodying it: (1) representing heterogeneous
 attestation checks as **cryptographically content-addressed receipt objects** each carrying a

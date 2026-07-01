@@ -2,7 +2,7 @@
  * Drawing spec — Patent 28: Deterministic, order-independent composition of cryptographically-bound
  * attestation receipts into a single re-derivable trust score with a no-laundering severity floor
  * (the "Attestation Composition Algebra" / "Trust Monoid").
- * Figures match applications/28-attestation-composition-algebra.md (4 sheets).
+ * Figures match applications/28-attestation-composition-algebra.md (5 sheets).
  * Coordinates normalized 0..100. See drawings/README.md.
  * Honesty: this is a SYNTHESIS of #01-#27; the operator/algebra is deterministic math and, alone,
  * is §101-ineligible (claim the SYSTEM). The composite proves aggregation integrity, NOT correctness;
@@ -131,6 +131,40 @@ export default {
           text: "fail w1 (lighter)\n\u2192 higher score" },
         { op: "text", x: 6, y: 90, w: 88, align: "center", size: 7, ital: true,
           text: "Composite proves aggregation integrity, not correctness; unkeyed leaves \u2192 tamper-evident, not tamper-proof." },
+      ],
+    },
+    // FIG. 5 — strengthening embodiments: (a) keyed/signed; (b) distributed multi-party; (c) streaming + retraction
+    {
+      n: 5,
+      draw: [
+        { op: "text", x: 5, y: 4, w: 90, align: "center", size: 9, bold: true,
+          text: "Strengthening embodiments \u2014 keyed/signed, distributed, and streaming composition" },
+        // (a) keyed / signed variant
+        { op: "text", x: 5, y: 11, w: 90, size: 8, bold: true,
+          text: "(a) KEYED / SIGNED VARIANT \u2014 tamper-proof under key secrecy" },
+        { op: "rect", x: 10, y: 17, w: 40, h: 9, size: 7, text: "LEAF = HMAC-SHA256_k(receipt)" },
+        { op: "rect", x: 54, y: 17, w: 38, h: 9, size: 7, text: "ROOT digitally signed" },
+        { op: "text", x: 6, y: 27, w: 88, align: "center", size: 7, ital: true,
+          text: "Detects alteration of a stored receipt, weight, or root without trusting the store." },
+        // (b) distributed multi-party
+        { op: "line", x1: 6, y1: 32, x2: 94, y2: 32, dash: true },
+        { op: "text", x: 5, y: 34, w: 90, size: 8, bold: true,
+          text: "(b) DISTRIBUTED MULTI-PARTY \u2014 \u2295 associative + commutative" },
+        { op: "rect", x: 10, y: 40, w: 34, h: 9, size: 7, text: "PARTY A subset \u2192 (S,W)_A" },
+        { op: "rect", x: 56, y: 40, w: 34, h: 9, size: 7, text: "PARTY B subset \u2192 (S,W)_B" },
+        { op: "arrow", x1: 27, y1: 49, x2: 44, y2: 54 },
+        { op: "arrow", x1: 73, y1: 49, x2: 56, y2: 54 },
+        { op: "rect", x: 25, y: 54, w: 50, h: 9, round: true, bold: true, size: 7,
+          text: "(S,W)_A \u2295 (S,W)_B  (any order) = single-party ROOT" },
+        // (c) streaming + retraction
+        { op: "line", x1: 6, y1: 60, x2: 94, y2: 60, dash: true },
+        { op: "text", x: 5, y: 62, w: 90, size: 8, bold: true,
+          text: "(c) STREAMING + RETRACTION \u2014 subtract recorded contribution (state closed under +/\u2212)" },
+        { op: "rect", x: 8, y: 68, w: 40, h: 10, size: 7, text: "arrive \u2192 (S,W) += (w\u00b7ln r, w)" },
+        { op: "arrow", x1: 48, y1: 73, x2: 56, y2: 73 },
+        { op: "rect", x: 56, y: 68, w: 38, h: 10, size: 7, text: "revoke \u2192 (S,W) \u2212= recorded" },
+        { op: "text", x: 6, y: 82, w: 88, align: "center", size: 7, ital: true,
+          text: "Retraction subtracts the recorded contribution; no full recomputation. Composite proves integrity, not correctness." },
       ],
     },
   ],

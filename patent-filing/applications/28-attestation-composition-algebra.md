@@ -1,4 +1,4 @@
-# Non-Provisional Utility Application Packet — #28 Deterministic, Order-Independent Composition of Cryptographically-Bound Attestation Receipts with a No-Laundering Severity Floor
+# Provisional Application Packet (35 U.S.C. §111(b)) — #28 Deterministic, Order-Independent Composition of Cryptographically-Bound Attestation Receipts with a No-Laundering Severity Floor
 
 > Source disclosure: `inventions/28-attestation-composition-algebra.md`. Honesty rules per
 > `_TEMPLATE.md`. This packet is filing-preparation assistance, not legal advice.
@@ -110,6 +110,10 @@ composite attestation whose safety floor cannot be outvoted by composition.
 - FIG. 4 — No-laundering floor + duality preservation: a single floored receipt caps the composite
   `≤ exp(w_h·ln ε_hard / ΣW)` for any number of passing receipts; a runtime monitor asserts the floor;
   failing the higher-weight receipt yields the strictly lower composite under any passing context.
+- FIG. 5 — Strengthening embodiments: (a) keyed-HMAC leaves and a signed root for tamper-proofing under
+  key secrecy; (b) distributed multi-party composition of partial accumulators combined by `⊕` in any
+  order to equal a single-party fold; and (c) streaming composition with group-retraction of a revoked
+  receipt.
 
 ### Detailed Description of the Invention
 
@@ -145,6 +149,35 @@ formal specification and is raised as a security event rather than silently tole
 context preserves the strict ordering `score(fail w2) < score(fail w1)`: the highest-weight failing
 receipt remains the adversary's optimal target and the verifier's highest-value fix even after
 composition.
+
+*Alternative and strengthening embodiments.* The construction admits several embodiments that broaden
+coverage and close design-arounds. (a) **Keyed/signed variant.** Each leaf hash is computed as a keyed
+HMAC (e.g., HMAC-SHA-256) under a secret verification key, and/or the root is digitally signed, so that
+alteration of a stored receipt, weight, or root is detectable without trusting the store that holds the
+receipts — upgrading the composite from tamper-evident to tamper-proof under the secrecy of the key.
+(b) **Semiring generalization.** In addition to the parallel-aggregation operator `⊕`, a second operator
+`⊗` models sequential or conjunctive composition of attestation stages; together `(⊕, ⊗)` make the
+accumulator space a commutative semiring, so pipelines that both fan out and chain are composed under one
+algebra rather than an ad-hoc mixture. (c) **Threshold action gate.** The composite score is compared to
+a policy threshold `τ` and a downstream action is gated — blocked, quarantined, or required to remediate
+— when the composite fails `τ`, binding the no-laundering floor to a concrete control action. (d)
+**Distributed multi-party composition.** Because `⊕` is associative and commutative, independent parties
+compute partial accumulators over disjoint subsets and combine them, in any order and without
+coordination, to obtain the identical composite a single-party fold would produce, enabling federated
+attestation without a central aggregator. (e) **Streaming/incremental composition with retraction.** The
+accumulator is maintained online in an accumulator state space as receipts arrive; because that state
+space is closed under componentwise addition and subtraction, a previously composed receipt is retracted
+by subtracting its previously recorded contribution (e.g., on revocation) without recomputing the whole
+bundle. (The receipt-valid states themselves form a monoid; retraction operates in the enclosing state
+space.) (f) **Committed weights.** Each
+receipt's weight is itself carried inside the content-addressed receipt and committed by the Merkle root,
+so lowering a floored receipt's relative weight to dilute it changes the root and is detectable. (g)
+**Proof-obligation binding.** Each proof-obligation identifier is mapped to a formal property in a
+compliance manifest, and the composite attestation carries a bundle indicating which property each
+composed receipt discharges, tying the composite to the specific formal obligations it evidences. (h)
+**Transparency anchoring.** The root is optionally anchored in an append-only transparency log so that
+deletion or substitution of a composite is detectable; this anchor is only as strong as the append-only
+property of the underlying log and does not by itself prove correctness.
 
 *Formal basis (verification status).* Properties A1–A4 are formalized in Isabelle/HOL
 (`AttestationAlgebra_Properties.thy`, session `VeriGate_Composition`) extending the machine-checked
@@ -202,10 +235,36 @@ and is tamper-evident, not tamper-proof, and a keyed/signed leaf-and-root varian
 10. The method of claim 1, wherein the canonicalized representation is produced by sorting object keys,
     normalizing undefined values to null, and serializing to a stable string, such that semantically
     identical payloads produce byte-identical content-addresses.
-11. A system comprising one or more processors and memory storing instructions that, when executed,
+11. The method of claim 4, wherein the cryptographic hash of each leaf is computed as a keyed hash
+    under a secret verification key, or the root hash is digitally signed, such that alteration of a
+    stored receipt object, a weight, or the root hash is detectable without trusting a store holding the
+    receipt objects.
+12. The method of claim 1, further comprising executing a plurality of attestation stages on one or
+    more machines in a sequence; within each stage, composing the accumulators of the receipt objects of
+    that stage by the operator to produce a per-stage accumulator; composing the per-stage accumulators
+    across the stages by a second, sequential-composition operator distinct from the operator; and
+    emitting the portable composite attestation as a commitment over both the per-stage accumulators and
+    a cross-stage accumulator, wherein the operator and the second operator together define a commutative
+    semiring over the accumulators such that fanned-out and chained attestation stages are committed under
+    a common structure.
+13. The method of claim 6, further comprising comparing the composite score to a policy threshold and
+    gating a downstream action responsive to the composite score failing the policy threshold.
+14. The method of claim 3, further comprising computing, by a plurality of independent parties, partial
+    accumulators over disjoint subsets of the receipt objects, and composing the partial accumulators by
+    the operator, in any order and without coordinating the order, to yield a composite score identical
+    to a single-party fold over all of the receipt objects.
+15. The method of claim 1, further comprising maintaining the composed accumulator in an accumulator
+    state space as receipt objects arrive over time, and retracting a previously composed receipt object
+    by subtracting, in the accumulator state space, a previously recorded accumulator contribution of that
+    receipt object componentwise, the accumulator state space being closed under componentwise addition
+    and subtraction.
+16. The method of claim 6, wherein the weight of each receipt object is carried within the
+    content-addressed receipt object and committed by the root hash, such that reducing the weight of the
+    floored receipt object relative to other receipt objects changes the root hash and is detectable.
+17. A system comprising one or more processors and memory storing instructions that, when executed,
     cause the system to perform the method of claim 1, and further configured to perform the offline
-    re-derivation of claim 5 and the runtime floor assertion of claim 8.
-12. A non-transitory computer-readable medium storing instructions that, when executed by one or more
+    re-derivation of claim 5, the runtime floor assertion of claim 8, and the tamper detection of claim 11.
+18. A non-transitory computer-readable medium storing instructions that, when executed by one or more
     processors, cause performance of the method of claim 1.
 
 ### Abstract of the Disclosure
@@ -226,18 +285,27 @@ duality of the composite is preserved under any passing context.
 FIG. 1 system overview (receipt objects → composition service → Merkle carrier → portable composite →
 offline verifier); FIG. 2 receipt object + accumulator + operator ⊕ + score; FIG. 3 order/grouping and
 fold-shape independence enabling offline recompute-to-trust; FIG. 4 no-laundering floor + runtime
-monitor + duality preservation. Total sheets: 4. Suggested publication figure: FIG. 3. *(Black-and-white
-line art generated to `28-attestation-composition-algebra-drawings.pdf` via `gen:patent-drawings`.)*
+monitor + duality preservation; FIG. 5 strengthening embodiments (keyed/signed tamper-proofing,
+distributed multi-party composition, streaming with retraction). Total sheets: 5. Suggested publication
+figure: FIG. 3. *(Black-and-white line art generated to `28-attestation-composition-algebra-drawings.pdf`
+via `gen:patent-drawings`.)*
 
 ---
 
-## PART C — APPLICATION DATA SHEET (PTO/AIA/14) DATA
-- Title: *(= PART A title)*
-- Inventor: James Michael Collins ("Kojie"), residence/mailing TODO
-- Applicant: inventor (or Guardian Posse, LLC if assignment executed — see filing-kit)
+## PART C — PROVISIONAL COVER SHEET (PTO/SB/16) DATA  *(for the provisional filed today)*
+- Application type: **Provisional application under 35 U.S.C. §111(b)**
+- Title of invention: *(= PART A title)*
+- Sole inventor: James Michael Collins, residence/mailing TODO *(required on SB/16)*
+- Applicant: **inventor** — do **not** name Guardian Posse, LLC as applicant/assignee unless an
+  assignment is actually executed; an assignment may be prepared and recorded later via EPAS
 - Attorney docket no.: `GP-NP-28`
-- Domestic benefit: none unless a provisional is filed first (then 63/XXX,XXX, date)
-- Drawing sheets: 4 · Suggested figure for publication: FIG. 3
+- Entity status: micro vs. small — decide before paying (see `filing-kit/micro-entity-and-fees.md`)
+- Correspondence address: TODO
+- Drawing sheets: 5 · Suggested figure for publication: FIG. 3
+- *(A provisional requires no claims, no ADS/PTO-AIA-14, no oath/declaration, and no IDS. The claims and
+  PART D above are retained to evidence §112 enablement for the follow-on non-provisional, which must be
+  filed within 12 months of this provisional to claim §119(e) benefit. When the non-provisional is
+  prepared, this PART C is replaced by an ADS (PTO/AIA/14) with the 63/XXXXXX benefit claim.)*
 
 ---
 
@@ -249,7 +317,14 @@ line art generated to `28-attestation-composition-algebra-drawings.pdf` via `gen
   commits to both membership and composite, **re-deriving the composite offline** from the leaves, and
   a **runtime monitor** that turns the no-laundering floor into a live specification check. The
   improvement is to the **portability, offline verifiability, and tamper-evidence of a machine's
-  composite attestation** — a concrete technical effect, not the idea of combining scores.
+  composite attestation** — a concrete technical effect, not the idea of combining scores. Dependent
+  claims add further practical-application anchors that are concrete and technical rather than
+  mathematical: **keyed-HMAC / signed tamper detection without trusting a store** (claim 11), **gating a
+  downstream control action on the composite** (claim 13), **federated multi-party composition** (claim
+  14), and **committing each receipt's weight to the root to defeat weight-dilution** (claim 16). Stated
+  honestly for prosecution: the algebra *alone* (the operator, the log-domain geometric mean, the
+  monoid/semiring) is **not** patentable; the eligible invention is the **system** that emits, commits,
+  re-derives offline, monitors at runtime, and acts on the composite.
 - **§103 Graham analysis:** (1) scope/content — trust/reputation aggregation and score-combination
   systems; Merkle trees and content-provenance standards (e.g. C2PA); verifiable-credential and
   attestation aggregation; formally-verified-systems literature (VTS combiner, seL4-style Isabelle/HOL
