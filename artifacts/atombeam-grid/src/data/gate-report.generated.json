@@ -3,7 +3,7 @@
   "schema": 1,
   "scope": "Reference codec + verification harness. Demonstrates the verification methodology for AtomBeam's edge gate against an OS-independent C++ core.",
   "disclaimer": "Proves the portability BOUNDARY (freestanding, no heap, no OS dependency) and codec correctness ON THIS HOST only. It is NOT execution on, or certification for, any RTOS (Zephyr/FreeRTOS/VxWorks/QNX/INTEGRITY/LynxOS/NuttX/RTEMS). The reference codec is not AtomBeam's proprietary codec; the CRTA tag uses a demonstration key and a non-FIPS software HMAC-SHA256. Targeting a named customer RTOS may or may not require updates as the real deployment platform and operational data arrive.",
-  "generatedAt": "2026-07-01T09:50:36Z",
+  "generatedAt": "2026-07-01T10:36:25Z",
   "host": {
     "system": "Linux",
     "machine": "x86_64",
@@ -269,6 +269,54 @@
           "name": "freertos_demo_build_run",
           "ok": true,
           "detail": "make -C freertos run compiled and ran the demonstrator under the FreeRTOS GCC/POSIX simulator scheduler on this build host (exit 0)"
+        }
+      ]
+    },
+    "safertos_conformance": {
+      "title": "SafeRTOS-subset conformance (static)",
+      "kind": "static",
+      "total": 8,
+      "failed": 0,
+      "checks": [
+        {
+          "name": "safertos_subset_compile_dynamic_alloc_disabled",
+          "ok": true,
+          "detail": "SafeRTOS-safe reference integration compiles -c against configSUPPORT_DYNAMIC_ALLOCATION 0 / configSUPPORT_STATIC_ALLOCATION 1 / INCLUDE_vTaskDelete 0 \u2014 the kernel headers compile out every dynamic-allocation, dynamic-create, and task-deletion API, so the compiler itself enforces the subset"
+        },
+        {
+          "name": "config_static_allocation_on",
+          "ok": true,
+          "detail": "configSUPPORT_STATIC_ALLOCATION == 1 (subset requires 1)"
+        },
+        {
+          "name": "config_dynamic_allocation_off",
+          "ok": true,
+          "detail": "configSUPPORT_DYNAMIC_ALLOCATION == 0 (subset requires 0; with 0 the kernel headers compile out xTaskCreate/xQueueCreate/pvPortMalloc)"
+        },
+        {
+          "name": "config_task_deletion_off",
+          "ok": true,
+          "detail": "INCLUDE_vTaskDelete == 0 (subset forbids task deletion; requires 0)"
+        },
+        {
+          "name": "no_forbidden_rtos_or_heap_api",
+          "ok": true,
+          "detail": "no dynamic-allocation, task-deletion, timer-service, or C/C++ heap API referenced in source"
+        },
+        {
+          "name": "no_cpp_dynamic_lifetime",
+          "ok": true,
+          "detail": "no C++ new/delete in source (all objects have static or automatic storage)"
+        },
+        {
+          "name": "rtos_api_within_safe_subset",
+          "ok": true,
+          "detail": "every FreeRTOS API invoked (known-universe + structural prefix/family detection) is inside the SafeRTOS-safe subset (used: vApplicationGetIdleTaskMemory, vApplicationStackOverflowHook, vTaskStartScheduler, vTaskSuspend, xQueueCreateStatic, xQueueReceive, xQueueSend, xTaskCreateStatic)"
+        },
+        {
+          "name": "bounded_static_resources",
+          "ok": true,
+          "detail": "tasks + queue created statically over caller-owned StaticTask_t / StaticQueue_t / StackType_t storage (fixed-size, no dynamic growth)"
         }
       ]
     }

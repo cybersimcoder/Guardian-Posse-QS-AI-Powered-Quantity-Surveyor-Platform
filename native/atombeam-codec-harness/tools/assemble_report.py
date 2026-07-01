@@ -46,6 +46,9 @@ def main() -> int:
     ap.add_argument("--harness-json", required=True)
     ap.add_argument("--freertos-rc", required=True, type=int)
     ap.add_argument("--freertos-json", required=True)
+    ap.add_argument("--safertos-compile-ok", required=True)
+    ap.add_argument("--safertos-compile-detail", required=True)
+    ap.add_argument("--safertos-json", required=True)
     ap.add_argument("--overall", required=True)
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
@@ -143,10 +146,33 @@ def main() -> int:
     runtime_total = runtime.get("total", 0) + 1
     runtime_failed = runtime.get("failed", 0) + (0 if sanitizer_check["ok"] else 1)
 
+    # SafeRTOS-SUBSET conformance (STATIC). A DISTINCT gate group folding two
+    # independent enforcements: the compile-check (built with dynamic allocation
+    # disabled, so the kernel headers compile out every dynamic/deletion API) and
+    # the textual subset scan. This proves the codec+gate RTOS usage stays inside
+    # the SafeRTOS-safe API subset — it is NOT SafeRTOS, NOT on-target execution,
+    # NOT WCET, NOT certification (SafeRTOS is a licensed, pre-certified kernel that
+    # cannot be built against or certified here).
+    try:
+        with open(args.safertos_json, "r", encoding="utf-8") as fh:
+            safertos = json.load(fh)
+    except Exception as exc:  # pragma: no cover - defensive
+        safertos = {"checks": [], "overall": "fail",
+                    "error": f"could not read safertos json: {exc}"}
+    safertos_checks = [
+        {
+            "name": "safertos_subset_compile_dynamic_alloc_disabled",
+            "ok": boolify(args.safertos_compile_ok),
+            "detail": args.safertos_compile_detail,
+        }
+    ] + list(safertos.get("checks", []))
+    safertos_failed = sum(0 if c.get("ok") else 1 for c in safertos_checks)
+
     overall = (
         boolify(args.overall)
         and args.harness_rc == 0
         and args.freertos_rc == 0
+        and safertos_failed == 0
     )
 
     report = {
@@ -199,6 +225,13 @@ def main() -> int:
                 "total": len(freertos_checks),
                 "failed": freertos_failed,
                 "checks": freertos_checks,
+            },
+            "safertos_conformance": {
+                "title": "SafeRTOS-subset conformance (static)",
+                "kind": "static",
+                "total": len(safertos_checks),
+                "failed": safertos_failed,
+                "checks": safertos_checks,
             },
         },
         "overall": "pass" if overall else "fail",

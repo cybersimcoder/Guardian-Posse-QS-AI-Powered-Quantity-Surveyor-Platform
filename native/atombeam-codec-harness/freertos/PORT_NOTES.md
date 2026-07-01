@@ -46,3 +46,20 @@ proves the items marked ▶. Nothing here is verified on target MCU hardware.
   hardware. The simulator's host wall-clock latency is **not** a timing proof.
 - Per-framework certification evidence (IEC 61508 / IEC 62304 / ISO 26262 via the
   separate **SafeRTOS** product; base FreeRTOS is not safety-certified).
+
+## SafeRTOS-safe API subset (static precondition, `safertos/`, ✓)
+
+- ✓ A second copy of the integration (`safertos/telemetry_safertos.cpp`) stays
+  inside the **SafeRTOS-safe API subset**: static creation only
+  (`xTaskCreateStatic`/`xQueueCreateStatic` over caller-owned storage), **no**
+  `vTaskDelete` (a finished task `vTaskSuspend`s), **no** dynamic task/queue/timer
+  creation, and bounded stacks/queue.
+- ✓ Enforced **by the compiler**: built against `safertos/FreeRTOSConfig.h`
+  (`configSUPPORT_DYNAMIC_ALLOCATION 0`, `configSUPPORT_STATIC_ALLOCATION 1`,
+  `INCLUDE_vTaskDelete 0`), so the kernel headers do not declare the dynamic /
+  deletion APIs and any violation fails to compile; a scanner
+  (`tools/safertos_conformance.py`) independently confirms the subset.
+- **Still ahead (NOT held):** this is **NOT SafeRTOS** (a licensed, pre-certified
+  kernel that cannot be built against or certified here), **NOT** on-target
+  execution, **NOT** a WCET/footprint proof, and **NOT** DO-178C certification. It
+  is a *portability precondition* for a flight-critical SafeRTOS port only.

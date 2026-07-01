@@ -265,6 +265,45 @@ else
 fi
 [ "$FREERTOS_RC" -eq 0 ] || pass='false'
 
+# 4d) SafeRTOS-SUBSET conformance gate. Two INDEPENDENT enforcements that the
+#     codec+gate RTOS integration stays inside the SafeRTOS-safe API subset:
+#       (i)  COMPILE-CHECK — build the SafeRTOS-safe reference source -c against a
+#            config with configSUPPORT_DYNAMIC_ALLOCATION 0 / STATIC 1 /
+#            INCLUDE_vTaskDelete 0. The kernel headers then DO NOT DECLARE
+#            xTaskCreate / xQueueCreate / vTaskDelete / pvPortMalloc, so any dynamic
+#            or deletion API fails to compile — the compiler IS the enforcement.
+#       (ii) STATIC SCAN — tools/safertos_conformance.py proves the source uses only
+#            the allowlisted subset and asserts those config values.
+#     HONEST SCOPE: this is NOT SafeRTOS (WITTENSTEIN's kernel is licensed and
+#     pre-certified; it cannot be built against or certified here). It proves the
+#     RTOS-USAGE boundary only — NOT on-target execution, NOT WCET, NOT
+#     certification. The functional pipeline that actually RUNS is the FreeRTOS
+#     POSIX-simulator demo above (which pvPortMallocs internally, hence is NOT the
+#     subset); this gate proves the subset boundary statically instead.
+SAFERTOS_DIR="freertos/safertos"
+SAFERTOS_SRC="$SAFERTOS_DIR/telemetry_safertos.cpp"
+SAFERTOS_CFG="$SAFERTOS_DIR/FreeRTOSConfig.h"
+SAFERTOS_JSON="build/safertos-conformance.json"
+KPORT="freertos/kernel/portable/ThirdParty/GCC/Posix"
+SAFERTOS_INC="-I$SAFERTOS_DIR -Ifreertos/kernel/include -I$KPORT -I$KPORT/utils -Ifreertos/include -Iinclude"
+
+SAFERTOS_COMPILE_OK=true
+if ! $CXX -std=gnu++17 $SAFERTOS_INC -O2 -Wall -Wextra -c "$SAFERTOS_SRC" -o build/telemetry_safertos.o 2> build/safertos_compile.log; then
+  SAFERTOS_COMPILE_OK=false
+  pass='false'
+fi
+if [ "$SAFERTOS_COMPILE_OK" = true ]; then
+  SAFERTOS_COMPILE_DETAIL="SafeRTOS-safe reference integration compiles -c against configSUPPORT_DYNAMIC_ALLOCATION 0 / configSUPPORT_STATIC_ALLOCATION 1 / INCLUDE_vTaskDelete 0 — the kernel headers compile out every dynamic-allocation, dynamic-create, and task-deletion API, so the compiler itself enforces the subset"
+else
+  SAFERTOS_COMPILE_DETAIL="SafeRTOS-subset compile-check FAILED (see build/safertos_compile.log)"
+fi
+
+rm -f "$SAFERTOS_JSON"
+python3 tools/safertos_conformance.py \
+  --source "$SAFERTOS_SRC" --config "$SAFERTOS_CFG" --out "$SAFERTOS_JSON"
+SAFERTOS_SCAN_RC=$?
+[ "$SAFERTOS_SCAN_RC" -eq 0 ] || pass='false'
+
 # 5) Assemble the final report.
 python3 tools/assemble_report.py \
   --freestanding-ok "$FREESTANDING_OK" --freestanding-detail "$FREESTANDING_DETAIL" \
@@ -279,6 +318,9 @@ python3 tools/assemble_report.py \
   --harness-json build/harness.json \
   --freertos-rc "$FREERTOS_RC" \
   --freertos-json "$FREERTOS_JSON" \
+  --safertos-compile-ok "$SAFERTOS_COMPILE_OK" \
+  --safertos-compile-detail "$SAFERTOS_COMPILE_DETAIL" \
+  --safertos-json "$SAFERTOS_JSON" \
   --overall "$pass" \
   --out build/gate-report.json
 

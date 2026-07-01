@@ -287,10 +287,11 @@ export const VERTICALS: Vertical[] = [
     ],
     exclusivity: 'milestone-gated',
     benchmark: 'pending-validation',
-    positioning: 'Operational telemetry, logistics, infrastructure messaging, and commercial/autonomous deployments — not direct military drone operational systems without rider.',
+    positioning: 'Operational telemetry, logistics, infrastructure messaging, and commercial/autonomous deployments — not direct military drone operational systems without rider. A flight-critical DO-178C + SafeRTOS tier is a stated TARGET, not a current offering: today the edge integration meets a portability PRECONDITION for it — the codec + gate RTOS usage is proven (statically) to stay inside the SafeRTOS-safe API subset — while on-target execution, WCET, and certification remain ahead.',
     cautions: [
       'No claims of flight-critical, deterministic, or onboard avionics use without separate rider, benchmark plan, and AtomBeam written validation.',
       'Onboard drone systems and certification-sensitive environments require a dedicated SOW.',
+      'The flight-critical DO-178C + SafeRTOS tier is a target with a met portability precondition only — NOT SafeRTOS (a licensed, pre-certified kernel we cannot build against here), NOT on-target execution, NOT a WCET or timing proof, and NOT certification.',
     ],
     industries: ['Commercial UAS Operators', 'Logistics-Drone Fleets', 'Public-Safety UAS', 'Autonomous Platforms'],
     edgeDevices: ['UAS Companion Compute', 'Ground Station', 'Fleet Hub'],

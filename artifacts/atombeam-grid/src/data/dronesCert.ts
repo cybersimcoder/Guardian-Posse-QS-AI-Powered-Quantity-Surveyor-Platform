@@ -313,6 +313,46 @@ export const PIPELINE: PipelineStage[] = [
   },
 ];
 
+// FLIGHT_CRITICAL_TIER — a stated TARGET tier above today's command-adjacent drones
+// scope, with the ONE precondition that is actually met today. This is an honest
+// upgrade path, not a current offering: the drones vertical ships operational /
+// command-adjacent telemetry now; a flight-critical DO-178C + SafeRTOS deployment is
+// where it aims. The only thing earned so far is the SafeRTOS-subset portability
+// precondition proven (statically) by the codec harness gate.
+export interface FlightCriticalTier {
+  label: string;
+  status: string;
+  targetRegimes: string;
+  todayScope: string;
+  metPrecondition: string;
+  gaps: string[];
+  boundary: string;
+  /** In-repo evidence for the met precondition (root-relative href). */
+  evidenceHref: string;
+  evidenceLabel: string;
+}
+
+export const FLIGHT_CRITICAL_TIER: FlightCriticalTier = {
+  label: "Flight-critical tier (DO-178C + SafeRTOS)",
+  status: "Target — one precondition met",
+  targetRegimes:
+    "A flight-critical deployment on a pre-certified SafeRTOS kernel under DO-178C airborne-software objectives.",
+  todayScope:
+    "The drones vertical ships operational, fleet-health, and command-ADJACENT telemetry today — never inside the flight-control loop.",
+  metPrecondition:
+    "The codec + edge-gate RTOS integration is proven — statically, and enforced by the compiler — to stay inside the SafeRTOS-safe API subset: static-only allocation, no task deletion, no dynamic task/queue/timer creation, and bounded resources. That is a genuine portability precondition a SafeRTOS / DO-178C port must satisfy.",
+  gaps: [
+    "This is NOT SafeRTOS. SafeRTOS (WITTENSTEIN) is a licensed, pre-certified kernel; it cannot be built against or certified in this repo.",
+    "NOT on-target execution — the functional pipeline runs only on the FreeRTOS POSIX simulator, which uses the kernel heap and is outside the subset by design.",
+    "NOT a WCET, timing, or footprint proof, and NOT any DAL assignment.",
+    "NOT certification — DO-178C life-cycle data, structural coverage, and DER/ODA involvement all remain ahead.",
+  ],
+  boundary:
+    "A met portability precondition is the floor, not the building. Nothing here is airworthy, SafeRTOS-built, timing-guaranteed, or DO-178C-certified; the flight-critical tier proceeds only under separate written validation.",
+  evidenceHref: "rtos",
+  evidenceLabel: "See the SafeRTOS-subset conformance gate",
+};
+
 export const DRONES_BOUNDARY =
   "AtomBeam has performed no VxWorks build, run, or measurement (feasibility gate open). " +
   "Nothing here is airworthy, RTOS-certified, or safety-certified for any vertical. The VxWorks " +

@@ -229,8 +229,8 @@ export default function RtosGate() {
               <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Overall</div>
             </div>
             <div className="bg-background px-4 py-4">
-              <div className="text-2xl font-bold text-foreground">3</div>
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Gate families: correctness · portability · FreeRTOS demo</div>
+              <div className="text-2xl font-bold text-foreground">4</div>
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Gate families: correctness · portability · FreeRTOS demo · SafeRTOS subset</div>
             </div>
             <div className="bg-background px-4 py-4">
               <div className="text-2xl font-bold text-foreground">{RTOS_TARGETS.length}</div>
@@ -259,6 +259,11 @@ export default function RtosGate() {
               <strong className="text-foreground"> FreeRTOS telemetry demonstrator</strong>, then builds and runs an
               encode→queue→decode telemetry pipeline under the real FreeRTOS scheduler via its GCC/POSIX simulator port on
               the build host — a portability + functional proof, still host-side and never on-target, WCET, or certified.
+              A fifth gate, <strong className="text-foreground">SafeRTOS-subset conformance</strong>, proves the codec + edge-gate
+              RTOS integration stays inside the SafeRTOS-safe API subset (static-only allocation, no task deletion, no
+              dynamic task/queue/timer creation, bounded resources), enforced both by a compile against a dynamic-allocation-disabled
+              config and by an allowlist scanner. It is a portability precondition for a flight-critical DO-178C + SafeRTOS
+              port — not SafeRTOS itself, not on-target, not WCET, not certification.
             </p>
             <div className="border-l-2 border-amber-500/50 bg-amber-500/5 pl-4 py-3 text-sm">
               <p className="text-amber-200/90 font-semibold mb-1">What this proves — and what it does not.</p>
@@ -283,11 +288,12 @@ export default function RtosGate() {
             page renders that same report verbatim.
           </p>
 
-          <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
             <GateColumn group={GATE_REPORT.gates.correctness} />
             <GateColumn group={GATE_REPORT.gates.portability_static} />
             <GateColumn group={GATE_REPORT.gates.portability_runtime} />
             <GateColumn group={GATE_REPORT.gates.freertos_sim} />
+            <GateColumn group={GATE_REPORT.gates.safertos_conformance} />
           </div>
 
           <div className="mt-4 border-l-2 border-sky-500/50 bg-sky-500/5 pl-4 py-3 max-w-3xl text-sm">
@@ -304,6 +310,36 @@ export default function RtosGate() {
               WCET/footprint measurement, and <strong className="text-foreground">not</strong>{" "}
               certification. Latency figures it reports are host wall-clock under the
               simulator — an ordering/functional signal, never a timing guarantee.
+            </p>
+          </div>
+
+          <div className="mt-4 border-l-2 border-amber-500/50 bg-amber-500/5 pl-4 py-3 max-w-3xl text-sm">
+            <p className="text-amber-200/90 font-semibold mb-1">
+              The SafeRTOS column proves an API boundary — it is not SafeRTOS.
+            </p>
+            <p className="text-muted-foreground">
+              The fifth gate proves the codec + edge-gate RTOS integration stays inside
+              the <strong className="text-foreground">SafeRTOS-safe API subset</strong>:
+              static-only allocation (<code className="font-mono text-xs text-foreground">xTaskCreateStatic</code>
+              {" / "}<code className="font-mono text-xs text-foreground">xQueueCreateStatic</code> over
+              caller-owned storage), no task deletion, no dynamic task/queue/timer
+              creation, and bounded resources. It enforces this two ways: the reference
+              integration is <strong className="text-foreground">compiled</strong> against a config with
+              dynamic allocation disabled — so the kernel headers compile out{" "}
+              <code className="font-mono text-xs text-foreground">xTaskCreate</code>,{" "}
+              <code className="font-mono text-xs text-foreground">xQueueCreate</code>,{" "}
+              <code className="font-mono text-xs text-foreground">vTaskDelete</code> and{" "}
+              <code className="font-mono text-xs text-foreground">pvPortMalloc</code>, and any violation
+              fails to compile — and an allowlist scanner independently confirms the subset.{" "}
+              <strong className="text-foreground">This is not SafeRTOS.</strong> SafeRTOS
+              (WITTENSTEIN high integrity systems) is a licensed, pre-certified kernel; it
+              cannot be built against or certified here. This gate proves a portability{" "}
+              <em>precondition</em> for a flight-critical DO-178C&nbsp;+ SafeRTOS port — it is{" "}
+              <strong className="text-foreground">not</strong> on-target execution,{" "}
+              <strong className="text-foreground">not</strong> a WCET proof, and{" "}
+              <strong className="text-foreground">not</strong> certification. The functional
+              pipeline that actually runs is the FreeRTOS simulator column above, which uses
+              the kernel heap and is therefore outside the subset by design.
             </p>
           </div>
 

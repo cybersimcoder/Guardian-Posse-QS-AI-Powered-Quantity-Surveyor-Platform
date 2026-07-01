@@ -1,0 +1,356 @@
+// telemetry_safertos.cpp — SafeRTOS-SUBSET reference integration (compile-checked,
+// statically analyzed; NOT run).
+//
+// WHAT THIS IS
+// -----------
+//   A second copy of the telemetry encode -> FreeRTOS queue -> decode + edge-gate
+//   integration, written to stay INSIDE the SafeRTOS-safe API subset:
+//     * STATIC allocation only — xTaskCreateStatic / xQueueCreateStatic over
+//       caller-owned buffers; no pvPortMalloc, no C/C++ heap, no dynamic
+//       task/queue creation.
+//     * NO task deletion — a finished task ends with vTaskSuspend(nullptr), never
+//       vTaskDelete (which the SafeRTOS subset forbids and this config compiles out).
+//     * BOUNDED resources — every task stack, the queue, and its storage are
+//       fixed-size, compile-time-constant, statically owned objects.
+//
+// HOW IT IS ENFORCED (two independent gates — see ../tools/run_gate.sh):
+//   1. COMPILER: built -c against safertos/FreeRTOSConfig.h with
+//      configSUPPORT_DYNAMIC_ALLOCATION 0 / configSUPPORT_STATIC_ALLOCATION 1 /
+//      INCLUDE_vTaskDelete 0. The kernel headers then do not even DECLARE
+//      xTaskCreate / xQueueCreate / vTaskDelete / pvPortMalloc, so referencing one
+//      fails to compile. The compiler is the enforcement, not a promise.
+//   2. SCANNER: tools/safertos_conformance.py textually proves the source uses only
+//      the allowlisted subset and asserts the config values above.
+//
+// HONESTY (do not weaken — see ../README.md, README.md, PORT_NOTES.md):
+//   * This is NOT SafeRTOS and is NOT run. SafeRTOS (WITTENSTEIN) is a licensed,
+//     pre-certified kernel; it cannot be built against or certified here. The
+//     functional pipeline that actually EXECUTES is demo/telemetry_demo.cpp on the
+//     FreeRTOS GCC/POSIX simulator (which itself pvPortMallocs internally, so it is
+//     not the subset). This file proves the subset boundary STATICALLY.
+//   * NOT on-target execution, NOT a WCET/footprint proof, NOT certification.
+//   * The codec behind the seam is the in-repo REFERENCE codec, not AtomBeam's
+//     proprietary Neurpac codec; edge keys are non-FIPS DEMO material.
+
+#include "FreeRTOS.h"
+#include "task.h"
+#include "queue.h"
+
+#include "neurpac_codec.h"
+#include "abcodec/abcodec.hpp"
+#include "abgate/abgate.hpp"
+
+#include <cstdint>
+#include <cstddef>
+#include <cstring>
+#include <cmath>
+
+namespace {
+
+// ---- Telemetry record (compact little-endian binary, no struct padding) ---------
+constexpr std::size_t kTeleLen = 24u;
+constexpr std::size_t kFrameCap = 160u;  // >= neurpac_frame_bound(kTeleLen)
+
+enum SampleKind : std::uint32_t {
+  KIND_CLEAN = 0,
+  KIND_CONSISTENCY = 1,
+  KIND_RANGE = 2,
+  KIND_DONE = 0xFFFFFFFFu
+};
+
+struct TeleMsg {
+  std::uint32_t kind;
+  std::uint64_t seq;
+  std::uint32_t frameLen;
+  std::uint8_t frame[kFrameCap];
+};
+
+// ---- Bounded, statically-owned RTOS objects ------------------------------------
+// Every resource below is fixed-size and compile-time constant. Nothing is created
+// dynamically; the scheduler is handed caller-owned storage.
+constexpr std::size_t kQueueLength = 8u;                 // bounded queue depth
+constexpr std::uint32_t kTaskStackWords = configMINIMAL_STACK_SIZE;
+
+StaticQueue_t gQueueCb;
+std::uint8_t gQueueStorage[kQueueLength * sizeof(TeleMsg)];
+QueueHandle_t gQueue = nullptr;
+
+StaticTask_t gEncoderTcb;
+StackType_t gEncoderStack[kTaskStackWords];
+StaticTask_t gDecoderTcb;
+StackType_t gDecoderStack[kTaskStackWords];
+
+// ---- LE serialization helpers ---------------------------------------------------
+void putU64(std::uint8_t* p, std::uint64_t v) {
+  for (int i = 0; i < 8; ++i) p[i] = static_cast<std::uint8_t>((v >> (i * 8)) & 0xFF);
+}
+void putI32(std::uint8_t* p, std::int32_t v) {
+  std::uint32_t u = static_cast<std::uint32_t>(v);
+  for (int i = 0; i < 4; ++i) p[i] = static_cast<std::uint8_t>((u >> (i * 8)) & 0xFF);
+}
+std::int32_t getI32(const std::uint8_t* p) {
+  std::uint32_t u = 0;
+  for (int i = 0; i < 4; ++i) u |= static_cast<std::uint32_t>(p[i]) << (i * 8);
+  return static_cast<std::int32_t>(u);
+}
+
+void fields(std::uint32_t kind, std::uint64_t seq, std::int32_t& altMilli,
+            std::int32_t& spdMilli, std::int32_t& battMilli, std::int32_t& hdgMilli) {
+  const std::int32_t altBase = 500 + static_cast<std::int32_t>((seq * 37u) % 9000u);
+  const std::int32_t spdBase = 50 + static_cast<std::int32_t>((seq * 13u) % 400u);
+  const std::int32_t batt = 100 - static_cast<std::int32_t>(seq % 100u);
+  const std::int32_t hdg = static_cast<std::int32_t>((seq * 7u) % 360u);
+  altMilli = altBase * 1000;
+  spdMilli = spdBase * 1000;
+  battMilli = batt * 1000;
+  hdgMilli = hdg * 1000;
+  if (kind == KIND_CONSISTENCY) {
+    spdMilli = 700 * 1000;
+    altMilli = 200 * 1000;
+  } else if (kind == KIND_RANGE) {
+    spdMilli = 1500 * 1000;
+  }
+}
+
+void buildSample(std::uint32_t kind, std::uint64_t seq, std::uint8_t* out,
+                 std::size_t* outLen) {
+  std::int32_t altMilli, spdMilli, battMilli, hdgMilli;
+  fields(kind, seq, altMilli, spdMilli, battMilli, hdgMilli);
+  putU64(out + 0, seq);
+  putI32(out + 8, altMilli);
+  putI32(out + 12, spdMilli);
+  putI32(out + 16, battMilli);
+  putI32(out + 20, hdgMilli);
+  *outLen = kTeleLen;
+}
+
+// ---- Edge-gate crypto/math injection (integration layer; host primitives) -------
+void hostSha256(const std::uint8_t* d, std::size_t n, std::uint8_t out[32]) noexcept {
+  abcodec::sha256(d, n, out);
+}
+bool hostHmac(const std::uint8_t* k, std::size_t kl, const std::uint8_t* m,
+              std::size_t ml, std::uint8_t out[32]) noexcept {
+  abcodec::hmacSha256(k, kl, m, ml, out);
+  return true;
+}
+double hostLn(double x) noexcept { return std::log(x); }
+double hostExp(double x) noexcept { return std::exp(x); }
+
+const std::uint8_t kEdgeKey[] = {
+    0x45, 0x44, 0x47, 0x45, 0x2D, 0x44, 0x45, 0x4D,
+    0x4F, 0x2D, 0x4B, 0x45, 0x59, 0x2D, 0x31, 0x00};
+
+bool hostResolve(void* ctx, const char* keyId, const std::uint8_t** keyOut,
+                 std::size_t* keyLenOut) noexcept {
+  (void)ctx;
+  if (!keyId || std::strcmp(keyId, "link-key-1") != 0) return false;
+  *keyOut = kEdgeKey;
+  *keyLenOut = sizeof kEdgeKey;
+  return true;
+}
+
+void crtaPreimage(std::uint8_t* m, std::size_t* mLen, const char* cbId,
+                  const char* cbVer, const std::uint8_t* bits, std::size_t bitsLen,
+                  std::uint64_t seq) {
+  std::size_t n = 0;
+  for (const char* p = cbId; *p; ++p) m[n++] = static_cast<std::uint8_t>(*p);
+  m[n++] = 0x1F;
+  for (const char* p = cbVer; *p; ++p) m[n++] = static_cast<std::uint8_t>(*p);
+  m[n++] = 0x1F;
+  for (std::size_t i = 0; i < bitsLen; ++i) m[n++] = bits[i];
+  m[n++] = 0x1F;
+  for (int i = 0; i < 8; ++i) m[n++] = static_cast<std::uint8_t>((seq >> (i * 8)) & 0xFF);
+  *mLen = n;
+}
+
+abgate::Config buildGateConfig() {
+  using abgate::FieldType;
+  using abgate::PredOp;
+  using abgate::Severity;
+
+  static const abgate::FieldSpec kFields[] = {
+      {"altM", FieldType::F64, true, 0.0, true, 20000.0, Severity::Hard},
+      {"speedMps", FieldType::F64, true, 0.0, true, 1200.0, Severity::Hard},
+      {"batteryPct", FieldType::F64, true, 0.0, true, 100.0, Severity::Soft},
+  };
+  static const char* const kRequired[] = {"altM", "speedMps"};
+  static const abgate::ConsistencyRule kRules[] = {
+      {"consistency.supersonic-lowalt", Severity::Soft,
+       {"speedMps", PredOp::Gt, 600.0}, {"altM", PredOp::Gte, 1000.0}},
+  };
+  static const abgate::SchemaSpec kSchemas[] = {
+      {"telemetry", kFields, 3, kRequired, 2, true, 16, 64, kRules, 1},
+  };
+  static const char* const kVersions[] = {"1.0.0"};
+  static const abgate::CodebookSpec kCb[] = {{"cb-link16", kVersions, 1}};
+
+  abgate::Config cfg{};
+  cfg.vts.epsHard = 1e-4f;
+  cfg.vts.epsSoft = 0.5f;
+  cfg.vts.rhoFloor = 0.85f;
+  cfg.vts.defaultWeight = 1.0f;
+  const struct { const char* fam; float w; } kFW[] = {
+      {"codebook", 2.5f}, {"schema", 2.5f}, {"range", 2.5f}, {"corruption", 2.5f},
+      {"codeword", 2.5f}, {"drift", 0.8f}, {"consistency", 1.5f}};
+  cfg.vts.weightCount = sizeof kFW / sizeof kFW[0];
+  for (std::size_t i = 0; i < cfg.vts.weightCount; ++i) {
+    std::size_t j = 0;
+    for (; kFW[i].fam[j] && j + 1 < abgate::kMaxFamilyLen; ++j)
+      cfg.vts.weights[i].family[j] = kFW[i].fam[j];
+    cfg.vts.weights[i].family[j] = '\0';
+    cfg.vts.weights[i].weight = kFW[i].w;
+  }
+  cfg.fastPathBudgetMicros = 1000;
+  cfg.crypto.hmacSha256 = hostHmac;
+  cfg.crypto.sha256 = hostSha256;
+  cfg.crypto.ed25519Sign = nullptr;
+  cfg.math.ln = hostLn;
+  cfg.math.exp = hostExp;
+  cfg.keys.resolve = hostResolve;
+  cfg.keys.ctx = nullptr;
+  cfg.codebooks = kCb;
+  cfg.codebookCount = 1;
+  cfg.schemas = kSchemas;
+  cfg.schemaCount = 1;
+  return cfg;
+}
+
+// ---- Bounded run accumulator (no dynamic state) ---------------------------------
+struct RunState {
+  int sent = 0;
+  int received = 0;
+  int decodedOk = 0;
+  int roundtripOk = 0;
+  int verified = 0;
+  int caveated = 0;
+  int rejected = 0;
+};
+RunState gRun;
+
+// ---- Encoder task: static, ends by SUSPEND (never vTaskDelete) -------------------
+void encoderTask(void* arg) {
+  (void)arg;
+  const std::uint32_t script[] = {KIND_CLEAN, KIND_CLEAN, KIND_CONSISTENCY, KIND_RANGE};
+  std::uint64_t seq = 1;
+  for (std::size_t s = 0; s < sizeof script / sizeof script[0]; ++s, ++seq) {
+    TeleMsg msg{};
+    msg.kind = script[s];
+    msg.seq = seq;
+    std::uint8_t tele[kTeleLen];
+    std::size_t teleLen = 0;
+    buildSample(msg.kind, seq, tele, &teleLen);
+    std::size_t frameLen = 0;
+    const neurpac_status_t st =
+        neurpac_encode(tele, teleLen, msg.frame, kFrameCap, &frameLen);
+    configASSERT(st == NEURPAC_OK);
+    msg.frameLen = static_cast<std::uint32_t>(frameLen);
+    xQueueSend(gQueue, &msg, portMAX_DELAY);
+    gRun.sent++;
+  }
+  TeleMsg done{};
+  done.kind = KIND_DONE;
+  xQueueSend(gQueue, &done, portMAX_DELAY);
+  // SafeRTOS subset: a completed task is SUSPENDED, not deleted.
+  vTaskSuspend(nullptr);
+}
+
+// ---- Decoder task ---------------------------------------------------------------
+void decoderTask(void* arg) {
+  (void)arg;
+  const abgate::Config cfg = buildGateConfig();
+  for (;;) {
+    TeleMsg msg{};
+    if (xQueueReceive(gQueue, &msg, portMAX_DELAY) != pdTRUE) continue;
+    if (msg.kind == KIND_DONE) {
+      vTaskSuspend(nullptr);
+      continue;
+    }
+    gRun.received++;
+
+    std::uint8_t decoded[kTeleLen + 8];
+    std::size_t decodedLen = 0;
+    const neurpac_status_t dst =
+        neurpac_decode(msg.frame, msg.frameLen, decoded, sizeof decoded, &decodedLen);
+    if (dst != NEURPAC_OK) continue;
+    gRun.decodedOk++;
+
+    std::uint8_t expect[kTeleLen];
+    std::size_t expectLen = 0;
+    buildSample(msg.kind, msg.seq, expect, &expectLen);
+    if (decodedLen == expectLen && std::memcmp(decoded, expect, expectLen) == 0)
+      gRun.roundtripOk++;
+
+    const double altM = getI32(decoded + 8) / 1000.0;
+    const double speedMps = getI32(decoded + 12) / 1000.0;
+    const double battPct = getI32(decoded + 16) / 1000.0;
+    abgate::FieldView fv[3];
+    fv[0] = {"altM", abgate::FieldType::F64, 0, altM, nullptr, 0};
+    fv[1] = {"speedMps", abgate::FieldType::F64, 0, speedMps, nullptr, 0};
+    fv[2] = {"batteryPct", abgate::FieldType::F64, 0, battPct, nullptr, 0};
+
+    std::uint8_t bits[4];
+    putI32(reinterpret_cast<std::uint8_t*>(bits), static_cast<std::int32_t>(msg.seq));
+    std::uint8_t pre[64];
+    std::size_t preLen = 0;
+    crtaPreimage(pre, &preLen, "cb-link16", "1.0.0", bits, sizeof bits, msg.seq);
+    abgate::CodewordView cw{};
+    cw.keyId = "link-key-1";
+    cw.bits = bits;
+    cw.bitsLen = sizeof bits;
+    cw.sequence = msg.seq;
+    hostHmac(kEdgeKey, sizeof kEdgeKey, pre, preLen, cw.tag);
+
+    abgate::PayloadView pv{};
+    pv.payloadId = "telemetry";
+    pv.codebookId = "cb-link16";
+    pv.codebookVersion = "1.0.0";
+    pv.sourceNode = "safertos-subset-node";
+    pv.schemaId = "telemetry";
+    pv.decodedAtUnixMicros = 1700000000000000ULL + msg.seq;
+    pv.fields = fv;
+    pv.fieldCount = 3;
+    pv.decodedBytes = decodedLen;
+    pv.codeword = &cw;
+
+    abgate::Receipt rc{};
+    abgate::Timing tm{};
+    if (abgate::verify(pv, cfg, rc, tm) != abgate::Status::Ok) continue;
+    switch (rc.verdict) {
+      case abgate::Verdict::Verified: gRun.verified++; break;
+      case abgate::Verdict::Caveated: gRun.caveated++; break;
+      case abgate::Verdict::Rejected: gRun.rejected++; break;
+    }
+  }
+}
+
+}  // namespace
+
+// ---- FreeRTOS static-memory + safety hooks (C linkage) --------------------------
+// configSUPPORT_STATIC_ALLOCATION requires the application to supply the idle
+// task's memory. There is no heap: the kernel gets caller-owned storage.
+extern "C" void vApplicationGetIdleTaskMemory(StaticTask_t** ppxIdleTaskTCBBuffer,
+                                              StackType_t** ppxIdleTaskStackBuffer,
+                                              configSTACK_DEPTH_TYPE* puxIdleTaskStackSize) {
+  static StaticTask_t idleTcb;
+  static StackType_t idleStack[configMINIMAL_STACK_SIZE];
+  *ppxIdleTaskTCBBuffer = &idleTcb;
+  *ppxIdleTaskStackBuffer = idleStack;
+  *puxIdleTaskStackSize = configMINIMAL_STACK_SIZE;
+}
+
+extern "C" void vApplicationStackOverflowHook(TaskHandle_t task, char* name) {
+  (void)task;
+  (void)name;
+  for (;;) {}  // trap loudly; never silently continue
+}
+
+int main(void) {
+  gQueue = xQueueCreateStatic(kQueueLength, sizeof(TeleMsg), gQueueStorage, &gQueueCb);
+  configASSERT(gQueue != nullptr);
+  xTaskCreateStatic(decoderTask, "decoder", kTaskStackWords, nullptr, 3,
+                    gDecoderStack, &gDecoderTcb);
+  xTaskCreateStatic(encoderTask, "encoder", kTaskStackWords, nullptr, 2,
+                    gEncoderStack, &gEncoderTcb);
+  vTaskStartScheduler();
+  for (;;) {}  // only reached if the scheduler could not start
+}

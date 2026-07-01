@@ -7,6 +7,7 @@ import {
   PIPELINE_INTRO,
   PIPELINE_STATUS_META,
   DRONES_BOUNDARY,
+  FLIGHT_CRITICAL_TIER,
   pipelineCounts,
   frameworksByFamily,
   type CertFramework,
@@ -122,8 +123,66 @@ export function DronesCertPipeline() {
   const counts = pipelineCounts();
   const groups = frameworksByFamily();
 
+  const tier = FLIGHT_CRITICAL_TIER;
+
   return (
     <div className="flex flex-col gap-12">
+      {/* Flight-critical TARGET tier — distinct from the proven/scaffolded pipeline */}
+      <div className="border border-amber-500/40 bg-amber-500/[0.04] rounded-none">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/30 px-5 py-3">
+          <span className="font-bold text-foreground">{tier.label}</span>
+          <span className="shrink-0 inline-flex items-center gap-1.5 rounded px-2 py-1 text-[10px] font-mono uppercase tracking-widest border-amber-500/40 bg-amber-500/10 text-amber-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+            {tier.status}
+          </span>
+        </div>
+        <div className="px-5 py-4 flex flex-col gap-4 text-sm">
+          <p className="text-muted-foreground leading-relaxed">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-foreground/70 mr-2">
+              Target
+            </span>
+            {tier.targetRegimes}
+          </p>
+          <p className="text-muted-foreground leading-relaxed">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-foreground/70 mr-2">
+              Today
+            </span>
+            {tier.todayScope}
+          </p>
+          <div>
+            <div className="text-[10px] font-mono uppercase tracking-widest text-primary/80 mb-1.5">
+              Precondition met (re-derivable)
+            </div>
+            <p className="text-muted-foreground leading-relaxed flex gap-2">
+              <span className="text-primary/60">✓</span>
+              <span>{tier.metPrecondition}</span>
+            </p>
+          </div>
+          <div>
+            <div className="text-[10px] font-mono uppercase tracking-widest text-amber-300/80 mb-1.5">
+              What it is not
+            </div>
+            <ul className="space-y-1">
+              {tier.gaps.map((g) => (
+                <li key={g} className="text-xs text-muted-foreground flex gap-2">
+                  <span className="text-amber-400/60">·</span>
+                  <span>{g}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="text-xs text-muted-foreground leading-relaxed border-t border-amber-500/20 pt-3">
+            {tier.boundary}
+          </p>
+          <a
+            href={`${BASE}${tier.evidenceHref}`}
+            className="font-mono text-xs text-primary/90 hover:text-primary underline decoration-primary/30 underline-offset-4"
+          >
+            {tier.evidenceLabel} →
+          </a>
+        </div>
+      </div>
+
       {/* Pipeline */}
       <div>
         <p className="text-muted-foreground leading-relaxed max-w-3xl mb-4">{PIPELINE_INTRO}</p>
