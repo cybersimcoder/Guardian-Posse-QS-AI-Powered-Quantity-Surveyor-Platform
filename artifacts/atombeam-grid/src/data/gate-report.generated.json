@@ -3,7 +3,7 @@
   "schema": 1,
   "scope": "Reference codec + verification harness. Demonstrates the verification methodology for AtomBeam's edge gate against an OS-independent C++ core.",
   "disclaimer": "Proves the portability BOUNDARY (freestanding, no heap, no OS dependency) and codec correctness ON THIS HOST only. It is NOT execution on, or certification for, any RTOS (Zephyr/FreeRTOS/VxWorks/QNX/INTEGRITY/LynxOS/NuttX/RTEMS). The reference codec is not AtomBeam's proprietary codec; the CRTA tag uses a demonstration key and a non-FIPS software HMAC-SHA256. Targeting a named customer RTOS may or may not require updates as the real deployment platform and operational data arrive.",
-  "generatedAt": "2026-07-01T10:36:25Z",
+  "generatedAt": "2026-07-01T10:51:11Z",
   "host": {
     "system": "Linux",
     "machine": "x86_64",
@@ -317,6 +317,54 @@
           "name": "bounded_static_resources",
           "ok": true,
           "detail": "tasks + queue created statically over caller-owned StaticTask_t / StaticQueue_t / StackType_t storage (fixed-size, no dynamic growth)"
+        }
+      ]
+    },
+    "safertos_run": {
+      "title": "SafeRTOS-subset static-allocation run (POSIX simulator)",
+      "kind": "runtime-sim",
+      "total": 8,
+      "failed": 0,
+      "checks": [
+        {
+          "name": "safertos_static_scheduler_pipeline",
+          "ok": true,
+          "detail": "static-allocation encoder+decoder tasks + static queue delivered all 7 frames under the FreeRTOS scheduler (no kernel heap)"
+        },
+        {
+          "name": "safertos_telemetry_roundtrip_identical",
+          "ok": true,
+          "detail": "all 6 gated frames decoded bit-identical to source telemetry"
+        },
+        {
+          "name": "safertos_edgegate_clean_verified",
+          "ok": true,
+          "detail": "clean telemetry -> verdict=verified with valid CRTA"
+        },
+        {
+          "name": "safertos_edgegate_consistency_caveated",
+          "ok": true,
+          "detail": "supersonic-at-low-altitude -> verdict=caveated (soft)"
+        },
+        {
+          "name": "safertos_edgegate_range_rejected",
+          "ok": true,
+          "detail": "speed out of range -> verdict=rejected (hard)"
+        },
+        {
+          "name": "safertos_corruption_rejected",
+          "ok": true,
+          "detail": "negative control: tampered frame fails decode integrity check"
+        },
+        {
+          "name": "safertos_no_expectation_mismatch",
+          "ok": true,
+          "detail": "every frame matched its expected decode+verdict outcome"
+        },
+        {
+          "name": "safertos_static_alloc_build_run",
+          "ok": true,
+          "detail": "make -C freertos safertos-run compiled the SafeRTOS-safe source with static allocation (no kernel heap, no timers) and ran it under the FreeRTOS GCC/POSIX simulator scheduler on this build host (exit 0)"
         }
       ]
     }

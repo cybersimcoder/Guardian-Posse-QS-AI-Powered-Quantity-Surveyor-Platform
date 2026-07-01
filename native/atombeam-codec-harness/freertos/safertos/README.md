@@ -1,24 +1,26 @@
-# SafeRTOS-subset conformance (static)
+# SafeRTOS-subset conformance (static) + static-allocation run
 
 A second copy of the telemetry `encode → queue → decode` integration
 (`telemetry_safertos.cpp`) written to stay inside the **SafeRTOS-safe API subset**,
 plus the config (`FreeRTOSConfig.h`) that makes that subset **compiler-enforced**.
 This directory is the **source of truth for the allowlist**; the scanner
 (`../../tools/safertos_conformance.py`) and the gate wiring
-(`../../tools/run_gate.sh`, step 4d) read against it.
+(`../../tools/run_gate.sh`, step 4d) read against it. The **same source is also
+built and run** under static allocation (see *Static-allocation run* below).
 
-> **Honesty boundary — do not weaken.** This is **NOT SafeRTOS** and is **NOT run**.
-> SafeRTOS (WITTENSTEIN high integrity systems) is a **licensed, pre-certified**
-> kernel; it **cannot be built against or certified** in this repo. This gate proves
-> only that the codec + edge-gate **RTOS usage** stays inside a static-only,
-> no-deletion, bounded API subset that a SafeRTOS / DO-178C port must live within —
-> a **portability precondition**. It is **NOT** on-target execution, **NOT** a WCET
-> or footprint proof, and **NOT** certification. The functional pipeline that
-> actually *runs* is the FreeRTOS GCC/POSIX-simulator demonstrator one level up
-> (`../`), which uses the kernel heap and is therefore **outside** this subset by
-> design.
+> **Honesty boundary — do not weaken.** This is **NOT SafeRTOS**. SafeRTOS
+> (WITTENSTEIN high integrity systems) is a **licensed, pre-certified** kernel; it
+> **cannot be built against or certified** in this repo. These gates prove that the
+> codec + edge-gate **RTOS usage** stays inside a static-only, no-deletion, bounded
+> API subset that a SafeRTOS / DO-178C port must live within, **and** that the subset
+> version actually **runs and round-trips telemetry** under a real scheduler — a
+> **portability precondition** and a **functional signal**. It is **NOT** on-target
+> execution, **NOT** a WCET/timing or footprint proof, and **NOT** certification. The
+> run is host-side under the FreeRTOS GCC/POSIX simulator: the integration allocates
+> nothing dynamically, but the POSIX port's own thread plumbing still uses host libc,
+> which a real target port would not.
 
-## Two independent enforcements
+## Three independent enforcements
 
 1. **Compile-check (the strong one).** `telemetry_safertos.cpp` is compiled `-c`
    against `FreeRTOSConfig.h`, which sets:
@@ -36,6 +38,28 @@ This directory is the **source of truth for the allowlist**; the scanner
 2. **Allowlist scanner (the legible one).** `safertos_conformance.py` strips
    comments, then proves the source uses **only** the allowlisted subset and asserts
    the three config values above. It emits `build/safertos-conformance.json`.
+
+3. **Static-allocation run (the functional one).** The *same* source is compiled
+   with static allocation (static tasks + a static queue, **no `heap_*.c` linked**,
+   no software timers, no task deletion) and run under the real FreeRTOS scheduler
+   via the GCC/POSIX simulator (`make safertos-run`). It round-trips telemetry and
+   exercises the edge gate — including a tampered-frame negative control — then emits
+   `build/safertos-run.json`. This proves the subset version actually *runs*, not
+   merely that it compiles. It is a functional / portability signal only — still
+   **NOT** SafeRTOS, on-target, WCET, or certified.
+
+## Static-allocation run
+
+`../Makefile`'s `safertos-run` target builds the subset source into a separate
+`build/safertos/` object tree with a static-allocation kernel — `tasks.c`, `queue.c`,
+`list.c`, `port.c`, `wait_for_event.c`, and **no** `heap_*.c` or `timers.c` — so the
+kernel heap simply does not exist. The program creates its tasks and queue over
+caller-owned `StaticTask_t` / `StaticQueue_t` / `StackType_t` storage, runs the
+`encode → static queue → decode` pipeline plus the edge gate under the scheduler,
+prints a JSON report (layer `safertos-subset-static-posix-sim`) and a stderr summary,
+then exits. `make gate` (step 4d) runs it, folds its checks[] plus an explicit
+build/run check into `build/gate-report.json` as a distinct `safertos_run` group, and
+fails the gate on any error.
 
 ## The SafeRTOS-safe subset (allowlist)
 
@@ -80,8 +104,16 @@ are matched on word boundaries across the whole (comment-stripped) source.
 From `native/atombeam-codec-harness`:
 
 ```bash
-make gate    # step 4d compiles this source under the subset config AND runs the
-             # scanner, folding both into build/gate-report.json (published to web)
+make gate    # step 4d compiles this source under the subset config, runs the
+             # scanner, AND builds+runs it under static allocation, folding all three
+             # into build/gate-report.json (published to web)
+```
+
+Or the static-allocation run alone, from `native/atombeam-codec-harness/freertos`:
+
+```bash
+make safertos-run   # static tasks/queue, no kernel heap, no timers; emits
+                    # build/safertos-run.json
 ```
 
 Or the scanner alone:

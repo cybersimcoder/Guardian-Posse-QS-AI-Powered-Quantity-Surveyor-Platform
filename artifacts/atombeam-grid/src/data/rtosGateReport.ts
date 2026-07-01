@@ -41,6 +41,7 @@ export interface GateReport {
     portability_runtime: GateGroup;
     freertos_sim: GateGroup;
     safertos_conformance: GateGroup;
+    safertos_run: GateGroup;
   };
   overall: "pass" | "fail";
 }

@@ -47,7 +47,7 @@ proves the items marked ▶. Nothing here is verified on target MCU hardware.
 - Per-framework certification evidence (IEC 61508 / IEC 62304 / ISO 26262 via the
   separate **SafeRTOS** product; base FreeRTOS is not safety-certified).
 
-## SafeRTOS-safe API subset (static precondition, `safertos/`, ✓)
+## SafeRTOS-safe API subset (static precondition + run, `safertos/`, ✓)
 
 - ✓ A second copy of the integration (`safertos/telemetry_safertos.cpp`) stays
   inside the **SafeRTOS-safe API subset**: static creation only
@@ -59,7 +59,15 @@ proves the items marked ▶. Nothing here is verified on target MCU hardware.
   `INCLUDE_vTaskDelete 0`), so the kernel headers do not declare the dynamic /
   deletion APIs and any violation fails to compile; a scanner
   (`tools/safertos_conformance.py`) independently confirms the subset.
+- ✓ **Runs, not just compiles:** `make safertos-run` links the same source with a
+  static-allocation kernel (`tasks.c`/`queue.c`/`list.c`/`port.c`/`wait_for_event.c`,
+  **no** `heap_*.c`, **no** `timers.c`) and runs it under the real FreeRTOS scheduler
+  via the GCC/POSIX simulator. It round-trips telemetry through a static queue and
+  exercises the edge gate (incl. a tampered-frame negative control), emitting
+  `build/safertos-run.json`; `make gate` folds it in as a distinct `safertos_run`
+  group. The integration allocates nothing dynamically — only the POSIX port's own
+  thread plumbing uses host libc.
 - **Still ahead (NOT held):** this is **NOT SafeRTOS** (a licensed, pre-certified
   kernel that cannot be built against or certified here), **NOT** on-target
-  execution, **NOT** a WCET/footprint proof, and **NOT** DO-178C certification. It
-  is a *portability precondition* for a flight-critical SafeRTOS port only.
+  execution, **NOT** a WCET/timing/footprint proof, and **NOT** DO-178C
+  certification. The run is a host-side functional / portability signal only.

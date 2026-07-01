@@ -49,6 +49,8 @@ def main() -> int:
     ap.add_argument("--safertos-compile-ok", required=True)
     ap.add_argument("--safertos-compile-detail", required=True)
     ap.add_argument("--safertos-json", required=True)
+    ap.add_argument("--safertos-run-rc", required=True, type=int)
+    ap.add_argument("--safertos-run-json", required=True)
     ap.add_argument("--overall", required=True)
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
@@ -168,11 +170,41 @@ def main() -> int:
     ] + list(safertos.get("checks", []))
     safertos_failed = sum(0 if c.get("ok") else 1 for c in safertos_checks)
 
+    # SafeRTOS-SUBSET STATIC-ALLOCATION RUN. A DISTINCT gate group proving the SAME
+    # SafeRTOS-safe source actually RUNS (not merely compiles): built with static
+    # tasks/queue and NO kernel heap / NO timers, then executed under the real
+    # FreeRTOS scheduler via the GCC/POSIX simulator. Its runner emits checks[]; the
+    # process exit is folded in as an explicit check so a build/run failure is always
+    # visible. Host-side only — NOT SafeRTOS, NOT on-target, NOT WCET, NOT certification.
+    try:
+        with open(args.safertos_run_json, "r", encoding="utf-8") as fh:
+            safertos_run = json.load(fh)
+    except Exception as exc:  # pragma: no cover - defensive
+        safertos_run = {"checks": [], "error": f"could not read safertos-run json: {exc}"}
+    safertos_run_checks = list(safertos_run.get("checks", []))
+    safertos_run_checks.append(
+        {
+            "name": "safertos_static_alloc_build_run",
+            "ok": args.safertos_run_rc == 0,
+            "detail": (
+                "make -C freertos safertos-run compiled the SafeRTOS-safe source with "
+                "static allocation (no kernel heap, no timers) and ran it under the "
+                "FreeRTOS GCC/POSIX simulator scheduler on this build host (exit 0)"
+                if args.safertos_run_rc == 0
+                else f"SafeRTOS-subset static-allocation build/run FAILED "
+                f"(exit {args.safertos_run_rc}; see build/safertos_run_make.log)"
+            ),
+        }
+    )
+    safertos_run_failed = sum(0 if c.get("ok") else 1 for c in safertos_run_checks)
+
     overall = (
         boolify(args.overall)
         and args.harness_rc == 0
         and args.freertos_rc == 0
         and safertos_failed == 0
+        and args.safertos_run_rc == 0
+        and safertos_run_failed == 0
     )
 
     report = {
@@ -232,6 +264,13 @@ def main() -> int:
                 "total": len(safertos_checks),
                 "failed": safertos_failed,
                 "checks": safertos_checks,
+            },
+            "safertos_run": {
+                "title": "SafeRTOS-subset static-allocation run (POSIX simulator)",
+                "kind": "runtime-sim",
+                "total": len(safertos_run_checks),
+                "failed": safertos_run_failed,
+                "checks": safertos_run_checks,
             },
         },
         "overall": "pass" if overall else "fail",

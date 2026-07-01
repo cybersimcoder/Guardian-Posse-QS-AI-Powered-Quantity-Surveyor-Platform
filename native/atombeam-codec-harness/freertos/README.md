@@ -72,18 +72,22 @@ reports which backend is compiled in, so the run record can never misrepresent w
 actually ran. See `PORT_NOTES.md` for the boundary the codec core already holds and
 what a real target port must still add.
 
-## SafeRTOS-subset conformance (static; sibling gate)
+## SafeRTOS-subset conformance + static-allocation run (sibling gates)
 
 `safertos/` holds a **second** copy of this integration written to stay inside the
 **SafeRTOS-safe API subset** (static-only allocation, no `vTaskDelete`, no dynamic
 task/queue/timer creation, bounded resources), plus a `FreeRTOSConfig.h` that
 compiles the dynamic APIs **out** so any violation fails to compile. `make gate`
-(step 4d) compiles it under that config and runs `tools/safertos_conformance.py`,
-folding both into the report.
+(step 4d) compiles it under that config, runs `tools/safertos_conformance.py`, **and
+builds+runs it** (`make safertos-run`) under static allocation — static tasks + a
+static queue, **no `heap_*.c` linked**, no timers — under the real FreeRTOS scheduler
+via the GCC/POSIX simulator, folding all three into the report (the run as a distinct
+`safertos_run` group).
 
-This is a **static portability precondition** for a flight-critical DO-178C +
-SafeRTOS port — **NOT SafeRTOS** (licensed/pre-certified; cannot build against or
-certify here), **NOT** on-target execution, **NOT** WCET, **NOT** certification.
-The demonstrator in *this* directory is the one that actually runs, and it uses the
-kernel heap — so it is deliberately **outside** the subset. See
+This is a **portability precondition + functional signal** for a flight-critical
+DO-178C + SafeRTOS port — **NOT SafeRTOS** (licensed/pre-certified; cannot build
+against or certify here), **NOT** on-target execution, **NOT** WCET/timing, **NOT**
+certification. Unlike the demonstrator in *this* directory (which uses the kernel
+heap and is deliberately **outside** the subset), the subset run allocates nothing
+dynamically; only the POSIX port's own thread plumbing still uses host libc. See
 `safertos/README.md` for the allowlist source-of-truth.

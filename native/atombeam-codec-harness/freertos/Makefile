@@ -14,7 +14,7 @@ PORT      := $(KERNEL)/portable/ThirdParty/GCC/Posix
 CORE_INC  := ../include
 
 INCLUDES  := -I. -I$(KERNEL)/include -I$(PORT) -I$(PORT)/utils \
-             -Iinclude -I$(CORE_INC)
+	     -Iinclude -I$(CORE_INC)
 
 # The GCC/POSIX port needs pthreads. Warnings are on but NOT -Werror for the vendored
 # kernel (upstream code we do not modify); our own layer is compiled -Wall -Wextra.
@@ -43,7 +43,41 @@ DEMO_SRC   := demo/telemetry_demo.cpp
 
 BIN := $(BUILD)/telemetry_demo
 
-.PHONY: all run clean
+# --- SafeRTOS-SUBSET static-allocation RUN (POSIX simulator) ---------------------
+# Builds and runs the SafeRTOS-safe integration source ITSELF (freertos/safertos/
+# telemetry_safertos.cpp) under the SAME real FreeRTOS scheduler (GCC/POSIX port),
+# but configured for STATIC allocation only via safertos/FreeRTOSConfig.h
+# (configSUPPORT_DYNAMIC_ALLOCATION 0): xTaskCreateStatic / xQueueCreateStatic over
+# caller-owned buffers, NO kernel heap (heap_*.c is deliberately NOT linked), NO
+# software timers (timers.c NOT linked), NO vTaskDelete. This proves the subset
+# version actually round-trips telemetry and exercises the edge gate under a real
+# scheduler — a portability precondition. Still NOT SafeRTOS, NOT on-target, NOT
+# WCET, NOT certification; the POSIX port's own thread plumbing uses host libc.
+#
+# The safertos config path is placed FIRST so safertos/FreeRTOSConfig.h wins over
+# the dynamic-allocation config in this directory, and kernel objects are compiled
+# into a SEPARATE tree ($(BUILD)/safertos) so they never mix with the demo objects.
+SR_DIR      := safertos
+SR_BUILD    := $(BUILD)/safertos
+SR_INC      := -I$(SR_DIR) -I$(KERNEL)/include -I$(PORT) -I$(PORT)/utils \
+	       -Iinclude -I$(CORE_INC)
+SR_CFLAGS   := -std=gnu11 -O2 -g -Wall $(SR_INC) -pthread
+SR_CXXFLAGS := -std=gnu++17 -O2 -g -Wall -Wextra $(SR_INC) -pthread
+
+# Static build: core kernel + POSIX port ONLY. No heap_*.c, no timers.c,
+# no event_groups.c, no stream_buffer.c.
+SR_KERNEL_SRC := \
+  $(KERNEL)/tasks.c \
+  $(KERNEL)/queue.c \
+  $(KERNEL)/list.c \
+  $(PORT)/port.c \
+  $(PORT)/utils/wait_for_event.c
+SR_KERNEL_OBJ := $(patsubst %.c,$(SR_BUILD)/%.o,$(SR_KERNEL_SRC))
+
+SR_SRC := $(SR_DIR)/telemetry_safertos.cpp
+SR_BIN := $(SR_BUILD)/telemetry_safertos
+
+.PHONY: all run safertos-run clean
 all: $(BIN)
 
 $(BUILD)/%.o: %.c
@@ -58,6 +92,21 @@ $(BIN): $(KERNEL_OBJ) $(CORE_SRC) $(BACKEND_SRC) $(DEMO_SRC)
 # and prints a human summary to stderr. Exit code is the demonstrator's pass/fail.
 run: $(BIN)
 	./$(BIN) > $(BUILD)/freertos-run.json
+
+# Static-allocation kernel objects (compiled against safertos/FreeRTOSConfig.h). GNU
+# make prefers this longer-prefix pattern (shorter stem) over the $(BUILD)/%.o rule.
+$(SR_BUILD)/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(CC) $(SR_CFLAGS) -c $< -o $@
+
+$(SR_BIN): $(SR_KERNEL_OBJ) $(CORE_SRC) $(BACKEND_SRC) $(SR_SRC)
+	@mkdir -p $(SR_BUILD)
+	$(CXX) $(SR_CXXFLAGS) $(SR_SRC) $(BACKEND_SRC) $(CORE_SRC) $(SR_KERNEL_OBJ) -o $@ $(LDFLAGS)
+
+# Build + run the SafeRTOS-subset static-allocation demonstrator. Writes the JSON
+# run record to build/safertos-run.json; exit code is the demonstrator's pass/fail.
+safertos-run: $(SR_BIN)
+	./$(SR_BIN) > $(BUILD)/safertos-run.json
 
 clean:
 	rm -rf $(BUILD)

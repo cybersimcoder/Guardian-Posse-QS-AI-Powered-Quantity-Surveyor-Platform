@@ -274,12 +274,17 @@ fi
 #            or deletion API fails to compile — the compiler IS the enforcement.
 #       (ii) STATIC SCAN — tools/safertos_conformance.py proves the source uses only
 #            the allowlisted subset and asserts those config values.
+#       (iii) STATIC-ALLOCATION RUN — build the SAME SafeRTOS-safe source into an
+#            executable (static tasks/queue, NO kernel heap, NO timers) and RUN it
+#            under the real FreeRTOS scheduler via the GCC/POSIX simulator. This
+#            proves the subset version actually round-trips telemetry and exercises
+#            the edge gate under a scheduler — not merely that it compiles.
 #     HONEST SCOPE: this is NOT SafeRTOS (WITTENSTEIN's kernel is licensed and
 #     pre-certified; it cannot be built against or certified here). It proves the
-#     RTOS-USAGE boundary only — NOT on-target execution, NOT WCET, NOT
-#     certification. The functional pipeline that actually RUNS is the FreeRTOS
-#     POSIX-simulator demo above (which pvPortMallocs internally, hence is NOT the
-#     subset); this gate proves the subset boundary statically instead.
+#     RTOS-USAGE boundary + a static-allocation FUNCTIONAL run only — NOT on-target
+#     execution, NOT WCET, NOT certification. The static-allocation run is host-side
+#     under the POSIX simulator, whose own thread plumbing uses host libc; the
+#     integration itself allocates nothing dynamically.
 SAFERTOS_DIR="freertos/safertos"
 SAFERTOS_SRC="$SAFERTOS_DIR/telemetry_safertos.cpp"
 SAFERTOS_CFG="$SAFERTOS_DIR/FreeRTOSConfig.h"
@@ -304,6 +309,26 @@ python3 tools/safertos_conformance.py \
 SAFERTOS_SCAN_RC=$?
 [ "$SAFERTOS_SCAN_RC" -eq 0 ] || pass='false'
 
+# 4d-iii) STATIC-ALLOCATION RUN of the SafeRTOS-safe source under the FreeRTOS
+#         scheduler (GCC/POSIX simulator; static tasks/queue, no kernel heap, no
+#         timers). A build or run failure fails the gate — a skipped run never reads
+#         as pass. Kept DISTINCT from the dynamic FreeRTOS demonstrator (4c).
+SAFERTOS_RUN_JSON="freertos/build/safertos-run.json"
+SAFERTOS_RUN_RC=1
+if ! command -v make >/dev/null 2>&1; then
+  pass='false'
+  echo "FATAL: 'make' not found; cannot build the SafeRTOS-subset static-allocation run." >&2
+else
+  rm -f "$SAFERTOS_RUN_JSON"
+  if make -C freertos safertos-run > build/safertos_run_make.log 2>&1; then
+    SAFERTOS_RUN_RC=0
+  else
+    SAFERTOS_RUN_RC=$?
+    pass='false'
+  fi
+fi
+[ "$SAFERTOS_RUN_RC" -eq 0 ] || pass='false'
+
 # 5) Assemble the final report.
 python3 tools/assemble_report.py \
   --freestanding-ok "$FREESTANDING_OK" --freestanding-detail "$FREESTANDING_DETAIL" \
@@ -321,6 +346,8 @@ python3 tools/assemble_report.py \
   --safertos-compile-ok "$SAFERTOS_COMPILE_OK" \
   --safertos-compile-detail "$SAFERTOS_COMPILE_DETAIL" \
   --safertos-json "$SAFERTOS_JSON" \
+  --safertos-run-rc "$SAFERTOS_RUN_RC" \
+  --safertos-run-json "$SAFERTOS_RUN_JSON" \
   --overall "$pass" \
   --out build/gate-report.json
 

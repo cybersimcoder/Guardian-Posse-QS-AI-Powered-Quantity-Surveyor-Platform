@@ -262,8 +262,11 @@ export default function RtosGate() {
               A fifth gate, <strong className="text-foreground">SafeRTOS-subset conformance</strong>, proves the codec + edge-gate
               RTOS integration stays inside the SafeRTOS-safe API subset (static-only allocation, no task deletion, no
               dynamic task/queue/timer creation, bounded resources), enforced both by a compile against a dynamic-allocation-disabled
-              config and by an allowlist scanner. It is a portability precondition for a flight-critical DO-178C + SafeRTOS
-              port — not SafeRTOS itself, not on-target, not WCET, not certification.
+              config and by an allowlist scanner. A sixth gate then <strong className="text-foreground">builds and runs that
+              same subset source under static allocation</strong> — static tasks and a static queue, no kernel heap, no timers —
+              under the real FreeRTOS scheduler via its GCC/POSIX simulator, proving the subset version actually round-trips
+              telemetry and exercises the edge gate, not merely that it compiles. Together they are a portability precondition for
+              a flight-critical DO-178C + SafeRTOS port — not SafeRTOS itself, not on-target, not WCET, not certification.
             </p>
             <div className="border-l-2 border-amber-500/50 bg-amber-500/5 pl-4 py-3 text-sm">
               <p className="text-amber-200/90 font-semibold mb-1">What this proves — and what it does not.</p>
@@ -288,12 +291,13 @@ export default function RtosGate() {
             page renders that same report verbatim.
           </p>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             <GateColumn group={GATE_REPORT.gates.correctness} />
             <GateColumn group={GATE_REPORT.gates.portability_static} />
             <GateColumn group={GATE_REPORT.gates.portability_runtime} />
             <GateColumn group={GATE_REPORT.gates.freertos_sim} />
             <GateColumn group={GATE_REPORT.gates.safertos_conformance} />
+            <GateColumn group={GATE_REPORT.gates.safertos_run} />
           </div>
 
           <div className="mt-4 border-l-2 border-sky-500/50 bg-sky-500/5 pl-4 py-3 max-w-3xl text-sm">
@@ -337,9 +341,34 @@ export default function RtosGate() {
               <em>precondition</em> for a flight-critical DO-178C&nbsp;+ SafeRTOS port — it is{" "}
               <strong className="text-foreground">not</strong> on-target execution,{" "}
               <strong className="text-foreground">not</strong> a WCET proof, and{" "}
-              <strong className="text-foreground">not</strong> certification. The functional
-              pipeline that actually runs is the FreeRTOS simulator column above, which uses
-              the kernel heap and is therefore outside the subset by design.
+              <strong className="text-foreground">not</strong> certification.
+            </p>
+          </div>
+
+          <div className="mt-4 border-l-2 border-primary/50 bg-primary/5 pl-4 py-3 max-w-3xl text-sm">
+            <p className="text-primary/90 font-semibold mb-1">
+              The sixth column proves the subset version actually runs — under static allocation.
+            </p>
+            <p className="text-muted-foreground">
+              The static conformance gate proves the subset boundary; the sixth gate
+              proves the <strong className="text-foreground">same SafeRTOS-safe source
+              actually runs</strong>, not merely that it compiles. It is built with{" "}
+              <strong className="text-foreground">static allocation only</strong> —{" "}
+              <code className="font-mono text-xs text-foreground">xTaskCreateStatic</code>
+              {" / "}<code className="font-mono text-xs text-foreground">xQueueCreateStatic</code>{" "}
+              over caller-owned buffers, with{" "}
+              <strong className="text-foreground">no kernel heap</strong> (no{" "}
+              <code className="font-mono text-xs text-foreground">heap_*.c</code> linked),
+              no software timers, and no task deletion — then run under the real FreeRTOS
+              scheduler via the GCC/POSIX simulator. It round-trips telemetry
+              (encode&rarr;static queue&rarr;decode) and exercises the edge gate,
+              including a tampered-frame negative control. This is a functional /
+              portability signal only: still <strong className="text-foreground">not</strong>{" "}
+              SafeRTOS, <strong className="text-foreground">not</strong> on-target,{" "}
+              <strong className="text-foreground">not</strong> a WCET/timing proof, and{" "}
+              <strong className="text-foreground">not</strong> certification. The
+              integration allocates nothing dynamically; the POSIX port&rsquo;s own thread
+              plumbing still uses host libc, which a real target port would not.
             </p>
           </div>
 
@@ -364,10 +393,12 @@ export default function RtosGate() {
             <code className="font-mono text-xs text-foreground">grep</code>, or{" "}
             <code className="font-mono text-xs text-foreground">python3</code> is missing — a
             skipped check never reads as a pass — and it republishes this exact report. The same
-            command also builds and runs the FreeRTOS telemetry demonstrator (
-            <code className="font-mono text-xs text-foreground">make run</code> in{" "}
-            <code className="font-mono text-xs text-foreground">native/atombeam-codec-harness/freertos</code>),
-            failing hard if <code className="font-mono text-xs text-foreground">make</code> or the demonstrator does.
+            command also builds and runs both the FreeRTOS telemetry demonstrator (
+            <code className="font-mono text-xs text-foreground">make run</code>) and the
+            SafeRTOS-subset static-allocation run (
+            <code className="font-mono text-xs text-foreground">make safertos-run</code>) in{" "}
+            <code className="font-mono text-xs text-foreground">native/atombeam-codec-harness/freertos</code>,
+            failing hard if <code className="font-mono text-xs text-foreground">make</code> or either run does.
           </div>
         </article>
 
