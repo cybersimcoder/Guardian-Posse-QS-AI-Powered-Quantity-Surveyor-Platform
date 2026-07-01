@@ -241,6 +241,30 @@ else
   SAN_DETAIL="ASan+UBSan instrumented build FAILED (see build/san_compile.log)"
 fi
 
+# 4c) FreeRTOS telemetry demonstrator (POSIX/Linux simulator port). Compile and RUN
+#     the encode->queue->decode telemetry demo under the REAL FreeRTOS scheduler via
+#     the GCC/POSIX ("Linux simulator") kernel port (pthreads) on THIS build host.
+#     This is a portability + FUNCTIONAL proof only, kept DISTINCT from the
+#     freestanding host gate above: it is NOT execution on target hardware, NOT a
+#     WCET/footprint proof, NOT certification. The reference codec is not AtomBeam's
+#     Neurpac codec and the CRTA tag uses a non-FIPS demo key. A build or run failure
+#     fails the gate (a skipped demonstrator must never read as pass).
+FREERTOS_JSON="freertos/build/freertos-run.json"
+FREERTOS_RC=1
+if ! command -v make >/dev/null 2>&1; then
+  pass='false'
+  echo "FATAL: 'make' not found; cannot build the FreeRTOS demonstrator." >&2
+else
+  rm -f "$FREERTOS_JSON"
+  if make -C freertos run > build/freertos_make.log 2>&1; then
+    FREERTOS_RC=0
+  else
+    FREERTOS_RC=$?
+    pass='false'
+  fi
+fi
+[ "$FREERTOS_RC" -eq 0 ] || pass='false'
+
 # 5) Assemble the final report.
 python3 tools/assemble_report.py \
   --freestanding-ok "$FREESTANDING_OK" --freestanding-detail "$FREESTANDING_DETAIL" \
@@ -253,6 +277,8 @@ python3 tools/assemble_report.py \
   --sanitizer-ok "$SAN_OK" --sanitizer-detail "$SAN_DETAIL" \
   --harness-rc "$HARNESS_RC" \
   --harness-json build/harness.json \
+  --freertos-rc "$FREERTOS_RC" \
+  --freertos-json "$FREERTOS_JSON" \
   --overall "$pass" \
   --out build/gate-report.json
 

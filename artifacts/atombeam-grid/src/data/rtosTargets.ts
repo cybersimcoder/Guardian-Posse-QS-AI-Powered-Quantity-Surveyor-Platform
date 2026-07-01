@@ -158,7 +158,7 @@ export const RTOS_TARGETS: RtosTarget[] = [
       "Broad MCU portability",
     ],
     atomBeamStatus: "precondition",
-    note: "Open target for MCU-class portability. Base FreeRTOS is not safety-certified; the separate SafeRTOS product is. Our gate has not yet been built against either.",
+    note: "Open target for MCU-class portability, and the one target with a runnable layer today: a telemetry encode→queue→decode demonstrator builds and runs under the real FreeRTOS scheduler via its GCC/POSIX (Linux) simulator port on the build host — real tasks, a real queue, the edge gate + codec in the loop. That is a portability + functional proof only: NOT execution on MCU hardware, NOT a WCET/footprint proof, NOT certification. Base FreeRTOS is not safety-certified; the separate SafeRTOS product is.",
   },
   {
     id: "vxworks",

@@ -12,7 +12,7 @@
 
 import reportJson from "./gate-report.generated.json";
 
-export type GateKind = "static" | "runtime";
+export type GateKind = "static" | "runtime" | "runtime-sim";
 
 export interface GateCheck {
   name: string;
@@ -39,6 +39,7 @@ export interface GateReport {
     correctness: GateGroup;
     portability_static: GateGroup;
     portability_runtime: GateGroup;
+    freertos_sim: GateGroup;
   };
   overall: "pass" | "fail";
 }

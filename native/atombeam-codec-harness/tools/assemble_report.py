@@ -44,6 +44,8 @@ def main() -> int:
     ap.add_argument("--sanitizer-detail", required=True)
     ap.add_argument("--harness-rc", required=True, type=int)
     ap.add_argument("--harness-json", required=True)
+    ap.add_argument("--freertos-rc", required=True, type=int)
+    ap.add_argument("--freertos-json", required=True)
     ap.add_argument("--overall", required=True)
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
@@ -101,6 +103,32 @@ def main() -> int:
     ]
     static_failed = sum(0 if c["ok"] else 1 for c in static_checks)
 
+    # FreeRTOS telemetry demonstrator (POSIX/Linux simulator port). Its own runner
+    # emits checks[]; we fold them into a DISTINCT gate group so the simulator-port
+    # run is never conflated with the freestanding host boundary. The demo's process
+    # exit is folded in as an explicit check so a build/run failure is always visible.
+    try:
+        with open(args.freertos_json, "r", encoding="utf-8") as fh:
+            freertos = json.load(fh)
+    except Exception as exc:  # pragma: no cover - defensive
+        freertos = {"checks": [], "error": f"could not read freertos json: {exc}"}
+
+    freertos_checks = list(freertos.get("checks", []))
+    freertos_checks.append(
+        {
+            "name": "freertos_demo_build_run",
+            "ok": args.freertos_rc == 0,
+            "detail": (
+                "make -C freertos run compiled and ran the demonstrator under the "
+                "FreeRTOS GCC/POSIX simulator scheduler on this build host (exit 0)"
+                if args.freertos_rc == 0
+                else f"FreeRTOS demonstrator build/run FAILED "
+                f"(exit {args.freertos_rc}; see build/freertos_make.log)"
+            ),
+        }
+    )
+    freertos_failed = sum(0 if c.get("ok") else 1 for c in freertos_checks)
+
     correctness = harness.get("gates", {}).get("correctness", {})
     runtime = harness.get("gates", {}).get("portability_runtime", {})
 
@@ -115,7 +143,11 @@ def main() -> int:
     runtime_total = runtime.get("total", 0) + 1
     runtime_failed = runtime.get("failed", 0) + (0 if sanitizer_check["ok"] else 1)
 
-    overall = boolify(args.overall) and args.harness_rc == 0
+    overall = (
+        boolify(args.overall)
+        and args.harness_rc == 0
+        and args.freertos_rc == 0
+    )
 
     report = {
         "tool": "abcodec-harness",
@@ -160,6 +192,13 @@ def main() -> int:
                 "total": runtime_total,
                 "failed": runtime_failed,
                 "checks": runtime_checks,
+            },
+            "freertos_sim": {
+                "title": "FreeRTOS telemetry demonstrator (POSIX simulator)",
+                "kind": "runtime-sim",
+                "total": len(freertos_checks),
+                "failed": freertos_failed,
+                "checks": freertos_checks,
             },
         },
         "overall": "pass" if overall else "fail",

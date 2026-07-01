@@ -1,0 +1,73 @@
+# FreeRTOS Neurpac telemetry demonstrator (D5)
+
+A **real, runnable** telemetry `encode → queue → decode` demonstrator that runs
+under the **actual FreeRTOS scheduler** via the FreeRTOS-Kernel **GCC/POSIX
+("Linux simulator") port** on the build host, using plain `make` + `gcc`/`g++` +
+pthreads.
+
+> **Honesty boundary (do not weaken).** The GCC/POSIX port runs a *real* FreeRTOS
+> scheduler, but **on the host via pthreads** — it is **NOT** execution on target
+> MCU hardware, **NOT** a WCET/footprint proof, and **NOT** certification. It is a
+> **portability + functional** proof only. The codec behind the seam is an in-repo
+> **reference** codec — it is **NOT** AtomBeam's proprietary Neurpac codec — and the
+> CRTA tag uses a **non-FIPS demonstration key**. Latency figures are host
+> wall-clock under the simulator: an ordering/functional signal, never a timing
+> guarantee.
+
+## Run it
+
+```bash
+# from native/atombeam-codec-harness/freertos
+make run          # builds + runs; writes build/freertos-run.json, prints a summary
+make clean        # remove build/
+```
+
+Or as part of the full verification gate (recommended):
+
+```bash
+# from native/atombeam-codec-harness
+make gate         # runs the host boundary gate AND this demonstrator, folds the
+                  # result into build/gate-report.json (published to the web app)
+```
+
+`make gate` fails hard if `make`, `gcc`/`g++`, or the demonstrator itself fails —
+a skipped demonstrator never reads as a pass.
+
+## What runs
+
+| Piece | Role |
+|-------|------|
+| `demo/telemetry_demo.cpp` | The single use case. An **encoder FreeRTOS task** generates binary telemetry records, encodes each through the seam, and pushes frames onto a **FreeRTOS queue**. A **decoder FreeRTOS task** dequeues, runs the **edge gate** (CRTA + schema + consistency rules) and **decodes**, then checks round-trip identity and records a verdict + host latency. |
+| `include/neurpac_codec.h` | The **Neurpac SDK adapter seam** — one stable C ABI the demonstrator drives. |
+| `src/neurpac_codec_ref.cpp` | The **reference backend** behind the seam (wraps `abcodec`; holds the demo codebook + non-FIPS demo CRTA key). |
+| `kernel/` | Vendored **FreeRTOS-Kernel V11.1.0** subset + its GCC/POSIX port (unmodified upstream; `CMakeLists.txt` removed — we build with plain `make`). |
+| `FreeRTOSConfig.h` | Minimal kernel configuration for the simulator port. |
+| `Makefile` | Plain `make` build. Vendored kernel is `-Wall` (upstream code we do not modify); our own layer is `-Wall -Wextra`. |
+
+## Run record
+
+`make run` writes `build/freertos-run.json` — a machine-readable record with a
+`checks[]` array and `overall`. `make gate` folds these checks into the
+`freertos_sim` gate group of `build/gate-report.json`, which is published verbatim
+to the web surface (`/rtos`). The web page therefore cannot drift from what the
+demonstrator actually emitted.
+
+Representative run (host, illustrative — re-derive with `make run`):
+
+```
+frames gated   : 60/60 roundtrip-identical
+verdicts       : verified=56 caveated=2 rejected=2
+neg. controls  : tamper rejected 2/2
+host latency   : sim wall-clock only (NOT WCET)
+RESULT         : PASS
+```
+
+## Swapping in the real Neurpac SDK
+
+The demonstrator, the FreeRTOS tasks, and the queue plumbing drive encode/decode
+**only** through `include/neurpac_codec.h`. When AtomBeam supplies the real SDK,
+add a second implementation of those same functions (e.g. `src/neurpac_codec_sdk.c`)
+and relink — **no rewrite** of the demonstrator or OS layer. `neurpac_backend_name()`
+reports which backend is compiled in, so the run record can never misrepresent what
+actually ran. See `PORT_NOTES.md` for the boundary the codec core already holds and
+what a real target port must still add.

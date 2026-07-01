@@ -35,7 +35,16 @@ const ROADMAP: {
   {
     step: "Host portability boundary + correctness",
     status: "done",
-    body: "Freestanding strict compile, allowlist symbol/header scan, correctness + determinism — all on the build host. This is what the gate above proves today.",
+    body: "Freestanding strict compile, allowlist symbol/header scan, correctness + determinism — all on the build host. This is what the static + correctness gates above prove today.",
+  },
+  {
+    step: "Run under a real RTOS scheduler (FreeRTOS POSIX simulator)",
+    status: "done",
+    body: "A telemetry encode→queue→decode demonstrator runs under the actual FreeRTOS kernel scheduler via its GCC/POSIX (Linux) simulator port — real tasks, a real queue, the edge gate + reference codec in the loop — on the build host. This proves the integration and scheduling model works end to end. It is still host-side: not execution on MCU hardware, not a WCET/footprint proof, and not certification.",
+    ref: {
+      label: "FreeRTOS/FreeRTOS-Kernel (GCC/POSIX port)",
+      href: "https://github.com/FreeRTOS/FreeRTOS-Kernel",
+    },
   },
   {
     step: "Compile under each target RTOS toolchain",
@@ -117,7 +126,11 @@ function GateColumn({ group }: { group: GateGroup }) {
         <div>
           <div className="text-sm font-bold">{group.title}</div>
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-            {group.kind === "static" ? "Static analysis" : "Runtime execution"}
+            {group.kind === "static"
+              ? "Static analysis"
+              : group.kind === "runtime-sim"
+                ? "FreeRTOS POSIX simulator"
+                : "Runtime execution"}
           </div>
         </div>
         <span
@@ -216,8 +229,8 @@ export default function RtosGate() {
               <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Overall</div>
             </div>
             <div className="bg-background px-4 py-4">
-              <div className="text-2xl font-bold text-foreground">2</div>
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Gates: correctness + portability</div>
+              <div className="text-2xl font-bold text-foreground">3</div>
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Gate families: correctness · portability · FreeRTOS demo</div>
             </div>
             <div className="bg-background px-4 py-4">
               <div className="text-2xl font-bold text-foreground">{RTOS_TARGETS.length}</div>
@@ -242,7 +255,10 @@ export default function RtosGate() {
               <strong className="text-foreground"> RTOS Portability</strong> (freestanding strict compile of the core under
               two C++ standard revisions, a symbol scan proving no heap / OS / libc dependency, no OS headers, a same-host
               byte-identical reproducible build, zero mutable global state with no pre-main static initializers, runtime determinism, bounded
-              output, and a clean run under AddressSanitizer&nbsp;+ UndefinedBehaviorSanitizer).
+              output, and a clean run under AddressSanitizer&nbsp;+ UndefinedBehaviorSanitizer). A third gate, the
+              <strong className="text-foreground"> FreeRTOS telemetry demonstrator</strong>, then builds and runs an
+              encode→queue→decode telemetry pipeline under the real FreeRTOS scheduler via its GCC/POSIX simulator port on
+              the build host — a portability + functional proof, still host-side and never on-target, WCET, or certified.
             </p>
             <div className="border-l-2 border-amber-500/50 bg-amber-500/5 pl-4 py-3 text-sm">
               <p className="text-amber-200/90 font-semibold mb-1">What this proves — and what it does not.</p>
@@ -267,10 +283,28 @@ export default function RtosGate() {
             page renders that same report verbatim.
           </p>
 
-          <div className="grid lg:grid-cols-3 gap-4">
+          <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
             <GateColumn group={GATE_REPORT.gates.correctness} />
             <GateColumn group={GATE_REPORT.gates.portability_static} />
             <GateColumn group={GATE_REPORT.gates.portability_runtime} />
+            <GateColumn group={GATE_REPORT.gates.freertos_sim} />
+          </div>
+
+          <div className="mt-4 border-l-2 border-sky-500/50 bg-sky-500/5 pl-4 py-3 max-w-3xl text-sm">
+            <p className="text-sky-200/90 font-semibold mb-1">
+              The FreeRTOS column runs a real scheduler — on the build host.
+            </p>
+            <p className="text-muted-foreground">
+              The fourth gate builds and runs a telemetry encode→queue→decode
+              demonstrator under the actual FreeRTOS kernel scheduler via its GCC/POSIX
+              (&ldquo;Linux simulator&rdquo;) port using pthreads. It exercises real FreeRTOS
+              tasks, a real queue, and the edge gate + reference codec in the loop. This is a
+              portability + functional proof only: it is <strong className="text-foreground">not</strong>{" "}
+              execution on MCU hardware, <strong className="text-foreground">not</strong> a
+              WCET/footprint measurement, and <strong className="text-foreground">not</strong>{" "}
+              certification. Latency figures it reports are host wall-clock under the
+              simulator — an ordering/functional signal, never a timing guarantee.
+            </p>
           </div>
 
           <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[11px] font-mono text-muted-foreground">
@@ -293,7 +327,11 @@ export default function RtosGate() {
             <code className="font-mono text-xs text-foreground">cmp</code>,{" "}
             <code className="font-mono text-xs text-foreground">grep</code>, or{" "}
             <code className="font-mono text-xs text-foreground">python3</code> is missing — a
-            skipped check never reads as a pass — and it republishes this exact report.
+            skipped check never reads as a pass — and it republishes this exact report. The same
+            command also builds and runs the FreeRTOS telemetry demonstrator (
+            <code className="font-mono text-xs text-foreground">make run</code> in{" "}
+            <code className="font-mono text-xs text-foreground">native/atombeam-codec-harness/freertos</code>),
+            failing hard if <code className="font-mono text-xs text-foreground">make</code> or the demonstrator does.
           </div>
         </article>
 

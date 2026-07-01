@@ -1,0 +1,48 @@
+# FreeRTOS port — honest constraint list
+
+What the FreeRTOS integration of the codec core rests on, what the runnable
+**GCC/POSIX simulator** demonstrator already exercises, and what a **real MCU
+target** port must still add. The host gate (`make gate` in `../..`) proves the
+build-host preconditions marked ✓; the simulator demonstrator (`make run` here)
+proves the items marked ▶. Nothing here is verified on target MCU hardware.
+
+## Boundary the core already holds (build-host, ✓)
+
+- ✓ Freestanding: `src/abcodec.cpp` + `src/abgate.cpp` compile
+  `-ffreestanding -fno-exceptions -fno-rtti` with no OS headers (only `<cstdint>`,
+  `<cstddef>`).
+- ✓ No dynamic memory: the core calls no `malloc`/`new`; the symbol allowlist scan
+  confirms only `mem*` helpers are referenced.
+- ✓ Deterministic: same input + codebook → bit-identical frame; output bounded by
+  `abcodec::frameBound()` (surfaced as `neurpac_frame_bound()` on the seam).
+
+## What the simulator demonstrator exercises (build-host, ▶)
+
+- ▶ Real FreeRTOS **tasks + queue**: an encoder task and a decoder task exchange
+  frames over an `xQueue` under the actual FreeRTOS scheduler (GCC/POSIX port).
+- ▶ End-to-end **integration + scheduling model**: encode → queue → edge gate →
+  decode → round-trip check, driven entirely through the `neurpac_codec.h` seam.
+- ▶ **Negative controls**: tampered frames fail the decode integrity check; out-of-
+  range/inconsistent telemetry produces the correct edge-gate verdict.
+- ▶ OS interaction lives **outside** the verified core: tasks, the queue, static
+  buffers, the demo codebook, and the CRTA key are all in the `freertos/` layer, not
+  in `abcodec`/`abgate`. The codec core is unmodified.
+
+## What a real MCU-target port must add (not done here)
+
+- Static buffers sized from `neurpac_frame_bound()` — no allocation after init (an
+  IEC 61508 / DO-178C expectation). The simulator uses the port's `heap_4` for
+  kernel objects; a target build pins task/queue memory statically.
+- A real CRTA key delivered out-of-band; the in-repo key is a **non-FIPS demo key**.
+- Build under the target's SDK/toolchain and port headers (e.g. an ARM Cortex-M
+  FreeRTOS port), and confirm the freestanding boundary holds against that libc/ABI.
+- Real Neurpac backend behind the seam (`src/neurpac_codec_sdk.c`) instead of the
+  reference codec.
+
+## What stays honestly ahead (on-target, not started)
+
+- On-target compile and **execution from the RTOS scheduler on MCU hardware**.
+- Conformance test from the scheduler; **WCET + footprint** on representative
+  hardware. The simulator's host wall-clock latency is **not** a timing proof.
+- Per-framework certification evidence (IEC 61508 / IEC 62304 / ISO 26262 via the
+  separate **SafeRTOS** product; base FreeRTOS is not safety-certified).
