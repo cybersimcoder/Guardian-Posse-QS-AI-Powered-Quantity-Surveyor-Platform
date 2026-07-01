@@ -809,7 +809,7 @@ const greg: TeamMember = {
 const chris: TeamMember = {
   id: "christopher-stephens",
   name: "Christopher Stephens",
-  role: "Server Architect · Offline LLM Training & Integration Specialist",
+  role: "CTO & President, Guardian Posse, LLC · Offline LLM Training & Integration Specialist",
   tagline:
     "Senior IT Analyst with the U.S. Department of Veterans Affairs and a former VistA System Administrator, with 17+ years securing healthcare systems and patient data. Co-Owner/CTO of Guardian Posse, leading software development — with a stated focus on local, offline LLM integration. U.S. Air Force veteran.",
   basis: "resume",
@@ -988,7 +988,7 @@ const chris: TeamMember = {
 const james: TeamMember = {
   id: "james-collins",
   name: "James (Kojie) Collins",
-  role: "Telemetry Whisperer & Cybersecurity Engineer",
+  role: "Project Management & Cybersecurity Engineer",
   personnelReliability: "DoD Nuclear Personnel Reliability Program (PRP)",
   tagline:
     'CEO and Founder of Guardian Posse, LLC — architect and builder of this platform. 13 years at Lockheed Martin RMS — starting as a graphics programmer in ActionScript and progressing into software configuration management — with end-to-end command of software engineering, configuration management, compliance, and server operations. Known to friends as "Kojie."',
@@ -1857,7 +1857,7 @@ const randy: TeamMember = {
   recognition: [],
 };
 
-export const TEAM: TeamMember[] = [arnold, lou, james, randy, travis, greg, chris, weathersby, chrisGrauel, jeremy];
+export const TEAM: TeamMember[] = [arnold, lou, james, randy, chris, travis, weathersby, chrisGrauel, jeremy, greg];
 
 /** A teammate who is joining but whose dossier is not yet filled in. */
 export interface IncomingMember {
