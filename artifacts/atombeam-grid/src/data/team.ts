@@ -988,7 +988,7 @@ const chris: TeamMember = {
 const james: TeamMember = {
   id: "james-collins",
   name: "James (Kojie) Collins",
-  role: "Project Management & AI Cyber Lead",
+  role: "AI Director of Operations & AI Cyber Lead",
   personnelReliability: "DoD Nuclear Personnel Reliability Program (PRP)",
   tagline:
     'CEO and Founder of Guardian Posse, LLC — architect and builder of this platform. 13 years at Lockheed Martin RMS — starting as a graphics programmer in ActionScript and progressing into software configuration management — with end-to-end command of software engineering, configuration management, compliance, and server operations. Known to friends as "Kojie."',
