@@ -1215,17 +1215,17 @@ const james: TeamMember = {
 const jeremy: TeamMember = {
   id: "jeremy-millen",
   name: "Jeremy Millen",
-  role: "Infrastructure & Design Lead · Public Relations, Project Discover",
+  role: "Infrastructure & Design Lead · Electronic Warfare · Public Relations, Project Discover",
   tagline:
-    "Hardware, mechanics, and fabrication specialist with 20+ years across 3D printing and schematic design, plus a military background in signal intelligence and telemetry — infrastructure and design lead and public-relations lead for Project Discover.",
+    "Electronic countermeasures and warfare technician with 20+ years across hardware, mechanics, 3D printing, and schematic design, plus a military background in signal intelligence, jammers, and telemetry — infrastructure and design lead and public-relations lead for Project Discover.",
   basis: "self-reported",
   yearsExperience: 20,
   summary:
-    "Brings 20+ years of hands-on hardware, maintenance, mechanics, 3D printing, and schematic-design experience, paired with a military background in signal intelligence and telemetry. Contributes to infrastructure and design work at Guardian Posse, LLC, and serves as public-relations lead for Project Discover, bringing an innovative, problem-solving mindset. A prospective CCP candidate slated to attend CCA this year. Holds a B.S. in Management from the University of Maryland, plus associate-level credentials in Management Studies and Avionics from the Community College of the Air Force. Ratings below reflect his stated areas of specialization; a detailed record is pending a résumé.",
+    "Brings 20+ years of hands-on hardware, maintenance, mechanics, 3D printing, and schematic-design experience, paired with a military background as an electronic countermeasures (ECM) and electronic warfare (EW) technician spanning signal intelligence, jammers, and telemetry. Contributes to infrastructure and design work at Guardian Posse, LLC, and serves as public-relations lead for Project Discover, bringing an innovative, problem-solving mindset. A prospective CCP candidate slated to attend CCA this year. Holds a B.S. in Management from the University of Maryland, plus associate-level credentials in Management Studies and Avionics from the Community College of the Air Force. Ratings below reflect his stated areas of specialization; a detailed record is pending a résumé.",
   highlights: [
+    { metric: "EW / ECM", detail: "electronic countermeasures and warfare technician" },
+    { metric: "SIGINT", detail: "signal intelligence, jammers, and telemetry background" },
     { metric: "20+", detail: "years in hardware, mechanics, 3D printing, and schematics" },
-    { metric: "SIGINT", detail: "military signal intelligence and telemetry background" },
-    { metric: "3D Printing", detail: "additive manufacturing and rapid prototyping" },
     { metric: "Project Discover", detail: "public-relations lead" },
   ],
   domains: [
@@ -1302,9 +1302,27 @@ const jeremy: TeamMember = {
       ],
     },
     {
-      id: "military-signals-telemetry",
-      name: "Military Signals & Telemetry",
+      id: "electronic-warfare",
+      name: "Electronic Warfare & Countermeasures",
       capabilities: [
+        {
+          name: "Electronic Countermeasures (ECM)",
+          level: 4,
+          evidence:
+            "Stated military background — electronic countermeasures technician detecting, disrupting, and defeating hostile emitters.",
+        },
+        {
+          name: "Electronic Warfare (EW) Systems",
+          level: 4,
+          evidence:
+            "Stated specialization — operates and maintains electronic warfare systems across the electromagnetic spectrum.",
+        },
+        {
+          name: "Jammers & RF Denial",
+          level: 4,
+          evidence:
+            "Stated specialization — configures and troubleshoots jammers and RF-denial equipment.",
+        },
         {
           name: "Signal Intelligence (SIGINT)",
           level: 4,
@@ -1346,6 +1364,11 @@ const jeremy: TeamMember = {
   ],
   certifications: [],
   coreSkills: [
+    "Electronic Warfare (EW)",
+    "Electronic Countermeasures (ECM)",
+    "Jammers / RF Denial",
+    "Signal Intelligence",
+    "Telemetry",
     "Infrastructure & Design",
     "Hardware Engineering",
     "Mechanics",
@@ -1353,8 +1376,6 @@ const jeremy: TeamMember = {
     "3D Printing",
     "Fabrication",
     "Schematics",
-    "Signal Intelligence",
-    "Telemetry",
     "Public Relations",
   ],
   education: [
