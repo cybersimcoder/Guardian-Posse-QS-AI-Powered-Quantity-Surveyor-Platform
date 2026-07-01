@@ -158,8 +158,14 @@ if (resolve(process.argv[1] ?? "") === resolve(fileURLToPath(import.meta.url))) 
       console.log(`Wrote ${res.outPath}`);
       console.log(`  key id ${res.keyId}`);
     } else {
+      // Benign, expected skip: the private key lives ONLY in the dev/build env,
+      // so in merge/CI/production it is absent and the committed signature is
+      // kept as-is (mirrors build.ts, which never throws on a missing key). This
+      // must NOT fail the run — otherwise `set -e` in post-merge.sh breaks every
+      // merge. Genuine crypto/PEM errors throw earlier and still exit non-zero.
+      // The drift test is the loud backstop if the committed signature ever
+      // stops covering the current verifier hashes.
       console.warn(`Did NOT re-sign: ${res.reason}`);
-      process.exitCode = 1;
     }
   }
 }
