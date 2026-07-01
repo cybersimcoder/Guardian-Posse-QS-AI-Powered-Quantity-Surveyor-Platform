@@ -371,6 +371,28 @@
         "Invention #05 (OPM outvoting-prevention — lifted to composition as A3)",
         "Invention #04/#27 (replay-identity / input-bound receipts — offline re-derivation A2)"
       ]
+    },
+    "VerifiableComplianceBundle": {
+      "name": "Verifiable Compliance Bundle",
+      "file": "artifacts/api-server/src/services/legalVerifyBundle.ts",
+      "description": "Invention #11. Commits the six fixed per-run compliance artifacts (input, output, grounding, lcra-head, confidence-cert, regulatory-map) under one domain-separated Merkle root, with selective-disclosure inclusion proofs revealing exactly the two non-privileged leaves (confidence-cert, regulatory-map) while hiding the privileged four, plus a per-run prevRoot→chainedHead transparency chain. STRICT-HONESTY: Merkle trees and hash chains are CLASSICAL primitives and are not claimed; the matter regarded as the invention is the applied COMBINATION — the fixed six-artifact compliance leaf schema, selective disclosure of exactly the non-privileged leaves, and the per-run transparency chain. The construction is SINGLE-WRITER and tamper-EVIDENT, NOT tamper-PROOF: a writer who controls the store can rewrite the whole chain; what it prevents is forging a selective-disclosure proof that folds to a previously published root and silently editing the chain without a downstream head changing.",
+      "patentCandidate": true,
+      "patentFile": "patent-filing/inventions/11-verifiable-compliance-bundle.md",
+      "verificationStatus": "pending-machine-check",
+      "gated": true,
+      "verificationNote": "Compliance_Bundle_Properties.thy is sorry-free and gated on every change by `pnpm --filter @workspace/scripts run proofs:check` (source-audit only in this environment — Isabelle is absent). Its honest status is 'formalized, pending independent kernel confirmation'. Build with a standard Isabelle/HOL install (isabelle build -d formal LegalVerify_Compliance) for an independent kernel re-check before describing these theorems as unqualifiedly 'machine-checked'.",
+      "smtChecked": true,
+      "smtSolver": "Z3 (z3-solver WASM, in-environment) — scripts/src/check-smt-bundle.ts (proofs:smt), unsat-of-negation",
+      "smtScope": "The STRUCTURAL CORE of CB1–CB3 is machine-checked here by Z3 under the SAME injectivity axioms as the compliance_bundle locale (idealizing SHA-256 collision resistance + fixed-length domain-separated encoding as injective leaf/node/chain operators): CB1 root injectivity/binding in all six leaf values; CB2 selective-disclosure soundness for the confidence-cert and regulatory-map leaves (any proof with arbitrary siblings folding to the published root pins the committed value); CB3 chain edit/reorder/genesis detection. Each obligation is checked twice — UNSAT with the axioms (property holds) and SAT without them (a collision counter-model exists) — so the check is non-vacuous and each property is shown to depend on collision resistance. NOT covered by SMT and reported as such by the gate: (1) the computational hardness of SHA-256, an assumed cryptographic background; (2) an independent Isabelle kernel re-check of the human-auditable .thy proof; (3) any construction beyond the fixed six-leaf schema. Honest status therefore stays 'structural core machine-checked by SMT (Z3) under the collision-resistance idealization; full Isabelle theory sorry-free, pending independent kernel confirmation' — NEVER unqualified 'machine-checked', and NEVER tamper-proof.",
+      "theorems": [
+        "bundle_root_inj",
+        "bundle_binding",
+        "cert_disclosure_sound",
+        "regmap_disclosure_sound",
+        "chain_edit_detectable",
+        "chain_reorder_detectable",
+        "chain_genesis_distinct"
+      ]
     }
   }
 }

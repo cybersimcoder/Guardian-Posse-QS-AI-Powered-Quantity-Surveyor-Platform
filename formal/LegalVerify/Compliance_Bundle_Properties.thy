@@ -3,7 +3,8 @@ theory Compliance_Bundle_Properties
 begin
 
 (*
-  Verifiable Compliance Bundle — Isabelle/HOL machine-checked properties.
+  Verifiable Compliance Bundle — Isabelle/HOL structural properties
+  (sorry-free; see HONEST STATUS OF THIS THEORY below for the machine-check scope).
   Invention #11 (Patent application in preparation).
 
   WHAT THIS IS
@@ -56,6 +57,23 @@ begin
                         changes a prevRoot) or editing a run (which changes its
                         root) changes the chained head.
                         (chain_edit_detectable, chain_reorder_detectable)
+
+  HONEST STATUS OF THIS THEORY
+  ────────────────────────────
+    This file is sorry-free but is NOT kernel-checked in the deployment
+    environment (Isabelle, ~1.5-2 GB, was removed to keep the image under the
+    8 GiB Autoscale limit). Its honest status is therefore "formalized, pending
+    independent kernel confirmation". To corroborate that status WITHOUT
+    reinstalling Isabelle, the STRUCTURAL CORE of CB1-CB3 is independently
+    machine-checked in-environment by the Z3 SMT solver, under the SAME
+    injectivity axioms as the compliance_bundle locale, via the standard
+    unsat-of-negation method — see scripts/src/check-smt-bundle.ts (run by
+    `pnpm --filter @workspace/scripts run proofs:smt`). Each obligation is also
+    shown to be FALSIFIABLE once the axioms are removed, so the SMT result is
+    non-vacuous and each property is shown to depend on collision resistance.
+    Z3 is a second automated tool under the identical idealization; it does not
+    prove SHA-256 hardness and does not replace an independent Isabelle kernel
+    re-check.
 *)
 
 (* ─────────────────────────────────────────────────────────────────────────────

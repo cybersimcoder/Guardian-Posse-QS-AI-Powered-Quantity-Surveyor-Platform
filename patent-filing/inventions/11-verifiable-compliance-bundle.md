@@ -80,6 +80,8 @@ Proved in Isabelle/HOL with no `sorry` items (`formal/LegalVerify/Compliance_Bun
 
 Consistency of the hypotheses is witnessed by a free-datatype interpretation (`cb_tag`), so the properties are not vacuously true.
 
+**Independent SMT machine-check (structural core).** The Isabelle theory above is `sorry`-free but was not kernel-checked in the deployment environment (Isabelle was removed to keep the image under the 8 GiB Autoscale limit), so its honest status is *formalized, pending independent kernel confirmation*. To close part of that gap without reinstalling Isabelle, the structural core of CB1–CB3 is **also machine-checked by the Z3 SMT solver** (shipped as the `z3-solver` WebAssembly package, no system toolchain), by the standard unsat-of-negation method, under the **same injectivity axioms** as the `compliance_bundle` locale (`scripts/src/check-smt-bundle.ts`, run by `pnpm --filter @workspace/scripts run proofs:smt`). Each of the six obligations is checked twice: it must be **UNSAT with the collision-resistance axioms** (the property holds) and **SAT without them** (a collision counter-model exists), which proves the check is non-vacuous *and* that each property genuinely depends on collision resistance. Z3 is a second automated tool operating under the identical idealization; it does **not** prove the computational hardness of SHA-256 and does **not** replace an independent Isabelle kernel re-check. Accordingly the honest description is: *structural core machine-checked by SMT (Z3) under the collision-resistance idealization; full Isabelle theory `sorry`-free, pending independent kernel confirmation* — never unqualified "machine-checked", and never tamper-proof.
+
 ---
 
 ## Novelty over prior art

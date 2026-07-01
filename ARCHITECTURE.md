@@ -469,7 +469,18 @@ exponential recency decay, behavior-cost reciprocal, and a binary reply indicato
 verification runs. *Problem:* sharing proof of a run can leak privileged data or be
 reordered/tampered. *Claimed:* commit six fixed run artifacts under a **domain-separated**
 hash-tree root with **selective disclosure** of non-privileged leaves via Merkle
-inclusion proofs, plus a per-run transparency chain.
+inclusion proofs, plus a per-run transparency chain. *Honest scope:* Merkle trees and
+hash chains are **classical** and are not claimed — the invention is the **combination**
+(fixed six-leaf compliance schema, selective disclosure of exactly the non-privileged
+leaves, per-run chain); the construction is **single-writer, tamper-EVIDENT, not
+tamper-proof**. The Isabelle theory (`formal/LegalVerify/Compliance_Bundle_Properties.thy`)
+is **sorry-free** but not kernel-checked in this environment, and its **structural core**
+(CB1 binding, CB2 selective-disclosure soundness, CB3 chain edit/reorder/genesis detection)
+is **machine-checked in-environment by the Z3 SMT solver** (`scripts/src/check-smt-bundle.ts`,
+`proofs:smt`, unsat-of-negation under the same collision-resistance injectivity axioms, each
+obligation also shown falsifiable without them), so its status is **"structural core
+machine-checked by SMT (Z3) under the collision-resistance idealization; full Isabelle theory
+sorry-free, pending independent kernel confirmation,"** never unqualified "machine-checked."
 
 **#12 — ARCOS Assurance Case.** *Field:* machine-readable assurance arguments. *Problem:*
 arguments authored apart from evidence can be silently edited or transplanted onto more
