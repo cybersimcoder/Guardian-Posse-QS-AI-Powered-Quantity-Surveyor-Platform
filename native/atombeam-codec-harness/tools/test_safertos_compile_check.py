@@ -39,11 +39,16 @@ This harness:
     control — mirrors what run_gate.sh step 4d already does, kept independent so
     this test also catches a config/header regression that runs BEFORE the gate
     is wired up, e.g. in isolation or CI),
-  * takes the real source, splices in a single dynamic-CREATION API call
-    (xTaskCreate/xQueueCreate), and asserts the compile FAILS (nonzero exit)
-    specifically because the API is UNDECLARED under this config (not some
-    unrelated syntax error) — proving the headers still gate the creation
-    family behind configSUPPORT_DYNAMIC_ALLOCATION,
+  * takes the real source, splices in one dynamic-CREATION API call at a time
+    (xTaskCreate/xQueueCreate/xSemaphoreCreateMutex/xSemaphoreCreateBinary/
+    xSemaphoreCreateCounting/xTimerCreate), and asserts the compile FAILS
+    (nonzero exit) specifically because the API is UNDECLARED under this
+    config (not some unrelated syntax error) — proving the headers still gate
+    the whole creation family behind configSUPPORT_DYNAMIC_ALLOCATION (the
+    xTimerCreate declaration in timers.h is gated the same way), not just the
+    two APIs originally covered. semphr.h/timers.h are not transitively
+    included by the real source, so those two cases splice in their own
+    #include so the failure proves config-gating, not a missing header,
   * takes the real source, splices in vTaskDelete/pvPortMalloc, and asserts the
     compile SUCCEEDS — pinning down the documented gap so a future change that
     silently starts declaration-gating (or un-gating) these doesn't go
@@ -132,6 +137,26 @@ CREATION_API_CASES = [
     ("xTaskCreate (dynamic task create)",
      "void _inj_tc(){ (void)xTaskCreate(nullptr, \"n\", 128, nullptr, 1, nullptr); }",
      [r"xTaskCreate"]),
+    # semphr.h / timers.h are NOT transitively included by the real source
+    # (it only includes FreeRTOS.h/task.h/queue.h), so each snippet below
+    # includes its own header — otherwise the "undeclared" failure would be a
+    # false positive from a missing #include, not proof of config-gating.
+    ("xSemaphoreCreateMutex (dynamic mutex create)",
+     "#include \"semphr.h\"\n"
+     "void _inj_smx(){ (void)xSemaphoreCreateMutex(); }",
+     [r"xSemaphoreCreateMutex"]),
+    ("xSemaphoreCreateBinary (dynamic binary semaphore create)",
+     "#include \"semphr.h\"\n"
+     "void _inj_sbn(){ (void)xSemaphoreCreateBinary(); }",
+     [r"xSemaphoreCreateBinary"]),
+    ("xSemaphoreCreateCounting (dynamic counting semaphore create)",
+     "#include \"semphr.h\"\n"
+     "void _inj_scnt(){ (void)xSemaphoreCreateCounting(1, 0); }",
+     [r"xSemaphoreCreateCounting"]),
+    ("xTimerCreate (dynamic timer create)",
+     "#include \"timers.h\"\n"
+     "void _inj_tmc(){ (void)xTimerCreate(\"t\", 1, 0, nullptr, nullptr); }",
+     [r"xTimerCreate"]),
 ]
 
 # vTaskDelete / heap family: declared UNCONDITIONALLY by this kernel version
