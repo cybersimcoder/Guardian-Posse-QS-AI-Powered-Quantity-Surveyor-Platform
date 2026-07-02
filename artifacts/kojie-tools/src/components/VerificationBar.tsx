@@ -16,8 +16,8 @@ import { ToolsMenu } from "./ToolsMenu";
 
 export function VerificationBar() {
   const [, navigate] = useLocation();
-  const teal = "#00c8a0";
-  const gold = "#d4a843";
+  const teal = "#00E5FF";
+  const gold = "#F2A900";
 
   return (
     <div
@@ -25,7 +25,7 @@ export function VerificationBar() {
       style={{
         top: "var(--nav-h, 64px)",
         background: "rgba(8, 12, 18, 0.78)",
-        borderBottom: "1px solid rgba(0,200,160,0.20)",
+        borderBottom: "1px solid rgba(0,229,255,0.20)",
         fontFamily: "'JetBrains Mono', ui-monospace, monospace",
         fontSize: 13,
         letterSpacing: "0.04em",

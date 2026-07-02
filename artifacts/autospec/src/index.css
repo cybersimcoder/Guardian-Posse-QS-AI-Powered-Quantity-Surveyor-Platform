@@ -2,6 +2,9 @@
 @import "tailwindcss";
 /* a11y.css must come AFTER tailwind so its baseline rules win over preflight */
 @import "@workspace/brand-tokens/a11y.css";
+/* Guardian Posse "neon-sign" brand palette (2026-07-02) — shared source of
+   truth for --gp-* custom properties used below and by the CTA gradient. */
+@import "@workspace/brand-tokens/palette.css";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
@@ -55,75 +58,89 @@
 }
 
 :root {
+  /* Light mode: Electric Blue carries primary/accent (Neon Cyan is too pale
+     against white for AA contrast). Guardian Posse "neon-sign" palette,
+     2026-07-02. */
   --background: 0 0% 100%;
   --foreground: 0 0% 4%;
-  --border: 0 0% 90%;
+  --border: 205 30% 85%;
   --card: 0 0% 100%;
   --card-foreground: 0 0% 4%;
-  --card-border: 0 0% 90%;
+  --card-border: 205 30% 85%;
+  --primary-border: 200 92% 40%;
+  --secondary-border: 42 100% 38%;
+  --muted-border: 0 0% 90%;
+  --accent-border: 200 92% 40%;
+  --destructive-border: 0 84% 45%;
   --sidebar: 0 0% 98%;
   --sidebar-foreground: 0 0% 4%;
   --sidebar-border: 0 0% 90%;
-  --sidebar-primary: 217 91% 60%;
+  --sidebar-primary: 200 92% 49%;
   --sidebar-primary-foreground: 0 0% 100%;
   --sidebar-accent: 0 0% 94%;
   --sidebar-accent-foreground: 0 0% 4%;
-  --sidebar-ring: 217 91% 60%;
+  --sidebar-ring: 200 92% 49%;
   --popover: 0 0% 100%;
   --popover-foreground: 0 0% 4%;
-  --popover-border: 0 0% 90%;
-  --primary: 217 91% 60%;
+  --popover-border: 205 30% 85%;
+  --primary: 200 92% 35%;        /* Electric Blue, darkened from #0AA6F1 to hit 5:1 on white when used as text (e.g. text-primary) */
   --primary-foreground: 0 0% 100%;
-  --secondary: 0 0% 96%;
-  --secondary-foreground: 0 0% 4%;
+  --secondary: 42 100% 30%;      /* Amber Gold, darkened from #F2A900 to hit 4.7:1 on white when used as text */
+  --secondary-foreground: 0 0% 100%;
   --muted: 0 0% 96%;
   --muted-foreground: 0 0% 30%;
-  --accent: 0 0% 96%;
-  --accent-foreground: 0 0% 4%;
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 0 0% 100%;
-  --warning: 38 92% 50%;
-  --warning-foreground: 0 0% 10%;
-  --input: 0 0% 90%;
-  --ring: 217 91% 60%;
-  --radius: 0px;
-}
-
-.dark {
-  /* ── Dark palette — surface lift (May 2026) ──────────────────────────────
-     Lifted from 10/14/22 → 12/17/27 so AutoSpec calculator cards read as
-     graphite, not void. Matches the lift applied to Kojie + Guardian.      */
-  --background: 0 0% 12%;
-  --foreground: 0 0% 100%;
-  --border: 0 0% 27%;
-  --card: 0 0% 17%;
-  --card-foreground: 0 0% 100%;
-  --card-border: 0 0% 27%;
-  --sidebar: 0 0% 15%;
-  --sidebar-foreground: 0 0% 100%;
-  --sidebar-border: 0 0% 27%;
-  --sidebar-primary: 217 91% 60%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 0 0% 19%;
-  --sidebar-accent-foreground: 0 0% 100%;
-  --sidebar-ring: 217 91% 60%;
-  --popover: 0 0% 17%;
-  --popover-foreground: 0 0% 100%;
-  --popover-border: 0 0% 27%;
-  --primary: 217 91% 60%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 0 0% 19%;
-  --secondary-foreground: 0 0% 100%;
-  --muted: 0 0% 19%;
-  --muted-foreground: 0 0% 82%;
-  --accent: 0 0% 19%;
+  --accent: 200 92% 35%;         /* Electric Blue, darkened for AA text contrast on white — see --primary */
   --accent-foreground: 0 0% 100%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
   --warning: 38 92% 50%;
   --warning-foreground: 0 0% 10%;
-  --input: 0 0% 22%;
-  --ring: 217 91% 60%;
+  --input: 0 0% 90%;
+  --ring: 200 92% 49%;
+  --radius: 0px;
+}
+
+.dark {
+  /* ── Guardian Posse "neon-sign" brand palette (2026-07-02) ────────────────
+     Deep Shadow Blue background, Neon Cyan primary highlight, Electric Blue
+     borders/accents, Amber Gold secondary (badges only). Warning stays a
+     separate semantic (unrelated to brand identity).                      */
+  --background: 211 76% 10%;     /* #06182b Deep Shadow Blue */
+  --foreground: 0 0% 100%;
+  --border: 200 45% 22%;
+  --card: 211 60% 14%;
+  --card-foreground: 0 0% 100%;
+  --card-border: 205 55% 24%;
+  --primary-border: 186 100% 40%;
+  --secondary-border: 42 100% 38%;
+  --muted-border: 200 45% 22%;
+  --accent-border: 200 92% 40%;
+  --destructive-border: 0 84% 45%;
+  --sidebar: 211 60% 12%;
+  --sidebar-foreground: 0 0% 100%;
+  --sidebar-border: 200 45% 22%;
+  --sidebar-primary: 186 100% 50%;
+  --sidebar-primary-foreground: 211 76% 10%;
+  --sidebar-accent: 205 45% 16%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-ring: 186 100% 50%;
+  --popover: 211 60% 14%;
+  --popover-foreground: 0 0% 100%;
+  --popover-border: 205 55% 24%;
+  --primary: 186 100% 50%;       /* #00E5FF Neon Cyan */
+  --primary-foreground: 211 76% 10%;
+  --secondary: 42 100% 47%;      /* #F2A900 Amber Gold — badges/callouts only */
+  --secondary-foreground: 211 76% 10%;
+  --muted: 205 40% 20%;
+  --muted-foreground: 210 30% 88%;
+  --accent: 200 92% 49%;         /* #0AA6F1 Electric Blue */
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --warning: 38 92% 50%;
+  --warning-foreground: 0 0% 10%;
+  --input: 205 45% 16%;
+  --ring: 186 100% 50%;
 }
 
 @layer base {
@@ -134,4 +151,16 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
   }
+}
+
+/* Override the shared a11y.css focus-ring / skip-link color (which is
+   scoped to the old status-teal) with the brand Neon Cyan, so keyboard
+   focus reads as an active-state highlight per the approved palette. This
+   file loads after a11y.css, so source order wins without !important. */
+*:focus-visible {
+  outline-color: var(--gp-neon-cyan);
+}
+.skip-to-content {
+  background: var(--gp-neon-cyan);
+  color: var(--gp-deep-shadow-blue);
 }

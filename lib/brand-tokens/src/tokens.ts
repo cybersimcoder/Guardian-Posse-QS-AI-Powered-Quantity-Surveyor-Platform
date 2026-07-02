@@ -1,9 +1,14 @@
 /**
  * Guardian Posse / Kojie / AutoSpec — shared brand + accessibility tokens.
  *
- * Colors are LOCKED per the project brand. The token names here are the
- * canonical references used across all three artifacts so a future palette
- * shift only needs to happen in one place.
+ * This is the VERIFICATION-STATUS semantic system: primary/gold/violet mean
+ * "computed/passed", "regulated/premium tier", and "AI-augmented panel"
+ * respectively — a different concern from site-chrome brand identity
+ * (navbar, background, CTA buttons), which lives in ./palette.css /
+ * ./palette.ts as of the 2026-07-02 "neon-sign" rollout. The hex values here
+ * were aligned to match that approved palette for platform consistency, but
+ * this file should still be read/edited for its STATUS meaning, not as the
+ * brand-identity source of truth.
  *
  * Accessibility floor: WCAG 2.2 AA (4.5:1 small text) — and AAA (7:1) for the
  * primary body copy on the dark "kojie page" palette. Verified with WebAIM
@@ -21,18 +26,18 @@ export const brand = {
   textSoft:  "#c8ccd1",   //  9.7:1 on bg ✓ AAA
   textMuted: "#9aa0a6",   //  5.6:1 on bg ✓ AA  (use only for ≥14px)
 
-  primary:   "#00c8a0",   // verified-teal · "computed / passed"
-  gold:      "#d4a843",   // regulated / premium · ASME / NRC tier
-  violet:    "#a78bfa",   // AI-augmented panels
+  primary:   "#00E5FF",   // Neon Cyan (Guardian Posse brand) · "computed / passed"
+  gold:      "#F2A900",   // Amber Gold (Guardian Posse brand) · regulated / premium · ASME / NRC tier
+  violet:    "#8b5cf6",   // Purple (Guardian Posse brand) · AI-augmented panels
   danger:    "#ef6b6b",   // fail / over-limit
   warn:      "#ffd43b",   // caution / investigation
 } as const;
 
 // ── Accessibility-tuned background tints for state callouts ──────────────────
 export const tint = {
-  primaryBg:  "rgba(0,200,160,0.08)",
-  goldBg:     "rgba(212,168,67,0.10)",
-  violetBg:   "rgba(167,139,250,0.10)",
+  primaryBg:  "rgba(0,229,255,0.08)",
+  goldBg:     "rgba(242,169,0,0.10)",
+  violetBg:   "rgba(139,92,246,0.10)",
   dangerBg:   "rgba(239,107,107,0.10)",
   warnBg:     "rgba(255,212,59,0.08)",
 } as const;

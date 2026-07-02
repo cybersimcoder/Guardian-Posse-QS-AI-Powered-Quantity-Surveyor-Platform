@@ -2,10 +2,10 @@ import { useLocation } from "wouter";
 
 export function VerificationBar() {
   const [, navigate] = useLocation();
-  const teal = "#00c8a0";
-  const gold = "#d4a843";
+  const teal = "#00E5FF";
+  const gold = "#F2A900";
   const bg = "rgba(0,0,0,0.55)";
-  const border = "rgba(0,200,160,0.18)";
+  const border = "rgba(0,229,255,0.18)";
   const muted = "rgba(255,255,255,0.42)";
   const fg = "rgba(255,255,255,0.78)";
 

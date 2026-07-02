@@ -2,6 +2,9 @@
 @import "tailwindcss";
 /* a11y.css must come AFTER tailwind so its baseline rules win over preflight */
 @import "@workspace/brand-tokens/a11y.css";
+/* Guardian Posse "neon-sign" brand palette (2026-07-02) — shared source of
+   truth for --gp-* custom properties used below and by the CTA gradient. */
+@import "@workspace/brand-tokens/palette.css";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
@@ -43,40 +46,37 @@
   --clr-warning-border: rgba(255,212,59,.30);
   --clr-ok:             #00ffc8;              /* within-limits teal / Class A */
   --clr-ok-bg:          rgba(0,255,200,.08);
-  --clr-gold:           #d4a843;              /* machinist accent gold */
-  --clr-gold-bg:        rgba(212,168,67,.12);
-  --clr-gold-border:    rgba(212,168,67,.25);
+  --clr-gold:           #f2a900;              /* Amber Gold — machinist accent / brand secondary */
+  --clr-gold-bg:        rgba(242,169,0,.12);
+  --clr-gold-border:    rgba(242,169,0,.25);
   --clr-chart-bg:       #0f1626;              /* recharts tooltip background */
   --clr-chart-border:   rgba(255,255,255,.09);/* recharts tooltip border */
   --clr-chart-grid:     rgba(255,255,255,.05);/* recharts CartesianGrid stroke */
 
-  /* ── Dark palette — surface lift (May 2026) ───────────────────────────────
-     Lifted dark greys: cards, borders, and muted surfaces are all 3-6 pts
-     brighter than the original spec so calculator panels read as crisp
-     "graphite" rather than "void". Keeps the locked brand palette intact
-     (teal/gold/violet/danger unchanged); only the neutral scaffold moves.   */
-  --background: 220 28% 9%;        /* was 223 48% 7%  — 2 pt lift, slight desaturation */
+  /* ── Guardian Posse "neon-sign" brand palette (2026-07-02) ────────────────
+     Deep Shadow Blue background, Neon Cyan primary highlight, Electric Blue
+     borders/accents, Amber Gold secondary (badges only). Radiological
+     status colors above (--clr-ok/--clr-warning) are a separate semantic
+     system and are intentionally left unchanged.                          */
+  --background: 211 76% 10%;       /* #06182b Deep Shadow Blue */
   --foreground: 0 0% 100%;
-  --card: 222 24% 14%;             /* was 222 47% 11% — 3 pt lift, less navy bias */
+  --card: 211 60% 14%;
   --card-foreground: 0 0% 100%;
-  --popover: 222 24% 14%;
+  --popover: 211 60% 14%;
   --popover-foreground: 0 0% 100%;
-  --primary: 25 95% 53%;
-  --primary-foreground: 223 48% 7%;
-  --secondary: 42 63% 55%;
-  --secondary-foreground: 223 48% 7%;
-  --muted: 217 18% 23%;            /* was 217 32% 17% — 6 pt lift */
-  --muted-foreground: 215 12% 92%; /* was 215 14% 90% — global contrast bump May'26.
-                                       Stays 8 pt below foreground (100% L) to keep
-                                       visible hierarchy while making /60 /70 opacity
-                                       variants used as hint text more legible. */
-  --accent: 25 100% 50%;
-  --accent-foreground: 210 40% 98%;
+  --primary: 186 100% 50%;         /* #00E5FF Neon Cyan */
+  --primary-foreground: 211 76% 10%;
+  --secondary: 42 100% 47%;        /* #F2A900 Amber Gold — badges/callouts only */
+  --secondary-foreground: 211 76% 10%;
+  --muted: 205 40% 20%;
+  --muted-foreground: 210 30% 88%;
+  --accent: 200 92% 49%;           /* #0AA6F1 Electric Blue */
+  --accent-foreground: 0 0% 100%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 210 40% 98%;
-  --border: 217 18% 23%;           /* was 217 32% 17% — borders pop on lifted card */
-  --input: 217 18% 23%;
-  --ring: 25 95% 53%;
+  --border: 200 45% 22%;
+  --input: 205 45% 16%;
+  --ring: 186 100% 50%;
   --radius: 0.75rem;
 
   /* ── Sticky-bar geometry — single source of truth for nav + verification
@@ -113,9 +113,21 @@ html { scroll-padding-top: var(--bars-h); }
   -webkit-backdrop-filter: blur(12px);
 }
 
-.teal-glow { box-shadow: 0 0 40px rgba(249, 115, 22, 0.10); }
-.gold-text { color: #d4a843; }
-.teal-text { color: #f97316; }
+.teal-glow { box-shadow: 0 0 40px rgba(0, 229, 255, 0.10); }
+.gold-text { color: #f2a900; }
+.teal-text { color: #00e5ff; }
+
+/* Override the shared a11y.css focus-ring / skip-link color (which is
+   scoped to the old status-teal) with the brand Neon Cyan, so keyboard
+   focus reads as an active-state highlight per the approved palette. This
+   file loads after a11y.css, so source order wins without !important. */
+*:focus-visible {
+  outline-color: var(--gp-neon-cyan);
+}
+.skip-to-content {
+  background: var(--gp-neon-cyan);
+  color: var(--gp-deep-shadow-blue);
+}
 
 /* Long-form prose blocks (BlogPost, MarsSimLanding, WrsCalculator, Dcgl) */
 .prose-custom {
@@ -131,7 +143,7 @@ html { scroll-padding-top: var(--bars-h); }
   border-bottom: 1px solid hsl(217 32% 17%);
 }
 .prose-custom h3 {
-  color: #f97316;
+  color: #0aa6f1;
   font-size: 1.1rem;
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
@@ -140,7 +152,7 @@ html { scroll-padding-top: var(--bars-h); }
 .prose-custom ul { list-style: none; padding-left: 0; }
 .prose-custom ul li::before {
   content: "→ ";
-  color: #f97316;
+  color: #0aa6f1;
   font-weight: bold;
 }
 .prose-custom strong { color: hsl(0 0% 100%); }
@@ -149,10 +161,10 @@ html { scroll-padding-top: var(--bars-h); }
   padding: 0.1rem 0.4rem;
   border-radius: 4px;
   font-size: 0.85em;
-  color: #f97316;
+  color: #0aa6f1;
 }
 .prose-custom blockquote {
-  border-left: 3px solid #d4a843;
+  border-left: 3px solid #0aa6f1;
   padding-left: 1rem;
   color: hsl(215 15% 78%);
   font-style: italic;
@@ -185,7 +197,7 @@ html { scroll-padding-top: var(--bars-h); }
   html, body { background: white !important; color: black !important; }
   .bg-card\/60, .bg-card, .bg-background { background: white !important; }
   .text-muted-foreground { color: #555 !important; }
-  .text-primary { color: #c2410c !important; }   /* burnt orange readable on paper */
+  .text-primary { color: #0b5394 !important; }   /* dark electric blue readable on paper */
   .text-foreground { color: #111 !important; }
   .border, .border-border { border-color: #d1d5db !important; }
 

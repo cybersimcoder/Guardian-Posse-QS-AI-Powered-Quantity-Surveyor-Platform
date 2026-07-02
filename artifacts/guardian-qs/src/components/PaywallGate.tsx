@@ -201,21 +201,21 @@ function AmbientBackdrop() {
       <motion.div
         aria-hidden
         className="absolute top-0 left-1/2 w-[820px] h-[620px] rounded-full blur-3xl"
-        style={{ background: "rgba(0,204,160,0.10)", translateX: "-50%", translateY: "-30%" }}
+        style={{ background: "rgba(0,229,255,0.10)", translateX: "-50%", translateY: "-30%" }}
         animate={reduce ? undefined : { y: [0, 24, 0], opacity: [0.55, 0.85, 0.55] }}
         transition={reduce ? undefined : { duration: 11, repeat: Infinity, ease: "easeInOut" }}
       />
       <motion.div
         aria-hidden
         className="absolute bottom-[-180px] right-[12%] w-[460px] h-[360px] rounded-full blur-3xl"
-        style={{ background: "rgba(212,168,67,0.10)" }}
+        style={{ background: "rgba(242,169,0,0.10)" }}
         animate={reduce ? undefined : { y: [0, -18, 0], opacity: [0.4, 0.7, 0.4] }}
         transition={reduce ? undefined : { duration: 13, repeat: Infinity, ease: "easeInOut" }}
       />
       <motion.div
         aria-hidden
         className="absolute top-[20%] left-[8%] w-[280px] h-[220px] rounded-full blur-3xl"
-        style={{ background: "rgba(56,189,248,0.06)" }}
+        style={{ background: "rgba(10,166,241,0.06)" }}
         animate={reduce ? undefined : { y: [0, 16, 0], opacity: [0.35, 0.6, 0.35] }}
         transition={reduce ? undefined : { duration: 9, repeat: Infinity, ease: "easeInOut" }}
       />
@@ -248,9 +248,9 @@ function IntelligentLayerPanel() {
   }, [reduce]);
   const pillar = INTEL_PILLARS[idx];
   const tones = {
-    teal: { bar: "#00cca0", glow: "rgba(0,204,160,0.18)", border: "rgba(0,204,160,0.28)" },
-    gold: { bar: "#d4a843", glow: "rgba(212,168,67,0.18)", border: "rgba(212,168,67,0.32)" },
-    sky:  { bar: "#38bdf8", glow: "rgba(56,189,248,0.18)", border: "rgba(56,189,248,0.28)" },
+    teal: { bar: "#00E5FF", glow: "rgba(0,229,255,0.18)", border: "rgba(0,229,255,0.28)" },
+    gold: { bar: "#F2A900", glow: "rgba(242,169,0,0.18)", border: "rgba(242,169,0,0.32)" },
+    sky:  { bar: "#0AA6F1", glow: "rgba(10,166,241,0.18)", border: "rgba(10,166,241,0.28)" },
   } as const;
   const t = tones[pillar.tone];
   return (
@@ -368,9 +368,9 @@ const MATH_REGS: { reg: string; cite: string; math: string; tone: "teal" | "gold
 
 function FlawlessMathPanel({ reduce }: { reduce: boolean | null }) {
   const tones = {
-    teal: { bar: "#00cca0", glow: "rgba(0,204,160,0.18)", hover: "rgba(0,204,160,0.06)", border: "rgba(0,204,160,0.22)" },
-    gold: { bar: "#d4a843", glow: "rgba(212,168,67,0.18)", hover: "rgba(212,168,67,0.06)", border: "rgba(212,168,67,0.26)" },
-    sky:  { bar: "#38bdf8", glow: "rgba(56,189,248,0.16)", hover: "rgba(56,189,248,0.06)", border: "rgba(56,189,248,0.22)" },
+    teal: { bar: "#00E5FF", glow: "rgba(0,229,255,0.18)", hover: "rgba(0,229,255,0.06)", border: "rgba(0,229,255,0.22)" },
+    gold: { bar: "#F2A900", glow: "rgba(242,169,0,0.18)", hover: "rgba(242,169,0,0.06)", border: "rgba(242,169,0,0.26)" },
+    sky:  { bar: "#0AA6F1", glow: "rgba(10,166,241,0.16)", hover: "rgba(10,166,241,0.06)", border: "rgba(10,166,241,0.22)" },
   } as const;
   return (
     <motion.div
@@ -378,21 +378,21 @@ function FlawlessMathPanel({ reduce }: { reduce: boolean | null }) {
       style={{
         background: "rgba(8,14,22,0.55)",
         border: "1px solid rgba(255,255,255,0.06)",
-        boxShadow: "0 0 0 1px rgba(212,168,67,0.06) inset",
+        boxShadow: "0 0 0 1px rgba(242,169,0,0.06) inset",
       }}
       initial={reduce ? false : { opacity: 0, y: 12 }}
       whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={reduce ? undefined : { duration: 0.55, ease: "easeOut" }}
     >
-      <p className="text-[10px] font-mono font-bold uppercase tracking-[0.18em]" style={{ color: "#d4a843" }}>
+      <p className="text-[10px] font-mono font-bold uppercase tracking-[0.18em]" style={{ color: "#F2A900" }}>
         Verified Math Layer
       </p>
       <h3
         className="mt-1 text-2xl leading-tight text-foreground"
         style={{ fontFamily: "'Cormorant Garamond', serif" }}
       >
-        <span className="italic" style={{ color: "#00cca0" }}>Auditable mathematics</span>
+        <span className="italic" style={{ color: "#00E5FF" }}>Auditable mathematics</span>
         <span className="text-foreground/85"> — mapped to the regulations that pay for it.</span>
       </h3>
       <p className="text-xs text-muted-foreground mt-2 leading-relaxed">

@@ -12,7 +12,9 @@ const buttonVariants = cva(
       variant: {
         default:
            // @replit: no hover, and add primary border
-           "bg-primary text-primary-foreground border border-primary-border",
+           // Guardian Posse "neon-sign" CTA (2026-07-02): Neon Cyan → Electric
+           // Blue gradient fill with Deep Shadow Blue text, per brand spec.
+           "bg-[image:var(--gp-cta-gradient)] text-[color:var(--gp-cta-text)] border border-primary-border",
         destructive:
           "bg-destructive text-destructive-foreground shadow-sm border-destructive-border",
         outline:

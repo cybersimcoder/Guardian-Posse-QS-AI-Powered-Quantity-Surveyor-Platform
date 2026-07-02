@@ -34,11 +34,14 @@ const cardDeep = "#0a0d10";
 const muted    = "rgba(255,255,255,0.72)";
 const mutedHi  = "rgba(255,255,255,0.88)";
 const border   = "rgba(255,255,255,0.08)";
-const violet   = "#a78bfa";
+// Panel brand-identity accent — Electric Blue. Purple is reserved for the
+// single small SEV.info badge below (tertiary accent, never a button/panel
+// fill) per the Guardian Posse "neon-sign" palette (2026-07-02).
+const brandAccent = "#0AA6F1";
 
 const SEV: Record<Finding["severity"], { fg: string; bg: string; bd: string; label: string; Icon: typeof AlertTriangle }> = {
-  info:     { fg: "#a78bfa", bg: "rgba(167,139,250,0.07)", bd: "rgba(167,139,250,0.30)", label: "NOTE",     Icon: CheckCircle2  },
-  warning:  { fg: "#d4a843", bg: "rgba(212,168,67,0.08)",  bd: "rgba(212,168,67,0.35)",  label: "WARNING",  Icon: AlertTriangle },
+  info:     { fg: "#976ef7", bg: "rgba(139,92,246,0.07)", bd: "rgba(139,92,246,0.30)", label: "NOTE",     Icon: CheckCircle2  }, // lightened from base #8b5cf6 purple to hit 5:1 AA text contrast on the dark panel bg
+  warning:  { fg: "#F2A900", bg: "rgba(242,169,0,0.08)",  bd: "rgba(242,169,0,0.35)",  label: "WARNING",  Icon: AlertTriangle },
   critical: { fg: "#ef6b6b", bg: "rgba(239,107,107,0.08)", bd: "rgba(239,107,107,0.35)", label: "CRITICAL", Icon: XCircle       },
 };
 
@@ -88,10 +91,10 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
   }
 
   const counts = result ? result.findings.reduce((acc, f) => { acc[f.severity]++; return acc; }, { info: 0, warning: 0, critical: 0 } as Record<Finding["severity"], number>) : null;
-  const headerColor = counts?.critical ? "#ef6b6b" : counts?.warning ? "#d4a843" : violet;
+  const headerColor = counts?.critical ? "#ef6b6b" : counts?.warning ? "#F2A900" : brandAccent;
 
   return (
-    <div style={{ background: card, border: `1px solid ${violet}33`, borderRadius: 14, marginTop: 16, overflow: "hidden" }}>
+    <div style={{ background: card, border: `1px solid ${brandAccent}33`, borderRadius: 14, marginTop: 16, overflow: "hidden" }}>
       <button
         onClick={() => setOpen(o => !o)}
         style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 22px", background: "transparent", border: "none", color: "white", cursor: "pointer" }}
@@ -99,7 +102,7 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <Sparkles style={{ width: 18, height: 18, color: headerColor }} />
           <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, fontWeight: 600 }}>AI Engineering Reviewer</span>
-          <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.14em", padding: "2px 8px", border: `1px solid ${violet}55`, borderRadius: 4 }}>
+          <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: brandAccent, letterSpacing: "0.14em", padding: "2px 8px", border: `1px solid ${brandAccent}55`, borderRadius: 4 }}>
             GROK-4 FAST · GPT-4o FALLBACK
           </span>
           {counts && (
@@ -120,7 +123,7 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
               </p>
               <button
                 onClick={run}
-                style={{ padding: "10px 18px", background: violet, color: "#0a0d10", border: "none", borderRadius: 8, fontWeight: 700, fontSize: 13, letterSpacing: "0.04em", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8 }}
+                style={{ padding: "10px 18px", background: brandAccent, color: "#0a0d10", border: "none", borderRadius: 8, fontWeight: 700, fontSize: 13, letterSpacing: "0.04em", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8 }}
                 data-testid="run-lop-ai-review"
               >
                 <Wrench style={{ width: 14, height: 14 }} /> Run Review →
@@ -130,7 +133,7 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
 
           {loading && (
             <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 0" }}>
-              <div style={{ width: 14, height: 14, border: `2px solid ${violet}`, borderTopColor: "transparent", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
+              <div style={{ width: 14, height: 14, border: `2px solid ${brandAccent}`, borderTopColor: "transparent", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
               <span style={{ fontSize: 13, color: mutedHi }}>Reviewing against ASME B31.1, MSS SP-58, ASCE 7-22, ICC-ES anchor data…</span>
               <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
             </div>
@@ -173,11 +176,11 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
 
               {result.nextSteps.length > 0 && (
                 <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 8, padding: "12px 14px" }}>
-                  <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 8 }}>NEXT STEPS</div>
+                  <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: brandAccent, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 8 }}>NEXT STEPS</div>
                   <ul style={{ margin: 0, paddingLeft: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 6 }}>
                     {result.nextSteps.map((s, i) => (
                       <li key={i} style={{ fontSize: 13, color: mutedHi, lineHeight: 1.55, display: "flex", gap: 8 }}>
-                        <ArrowRight style={{ width: 13, height: 13, color: violet, flexShrink: 0, marginTop: 3 }} />
+                        <ArrowRight style={{ width: 13, height: 13, color: brandAccent, flexShrink: 0, marginTop: 3 }} />
                         <span>{s}</span>
                       </li>
                     ))}
@@ -187,7 +190,7 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
 
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.08em" }}>
                 <span>provider · {result.provider} · {result.model}</span>
-                <button onClick={run} style={{ background: "transparent", border: "none", color: violet, cursor: "pointer", fontSize: 11 }}>↺ Re-review</button>
+                <button onClick={run} style={{ background: "transparent", border: "none", color: brandAccent, cursor: "pointer", fontSize: 11 }}>↺ Re-review</button>
               </div>
             </div>
           )}

@@ -931,7 +931,7 @@ export default function Home() {
                   <p className="text-lg font-display font-black leading-none tracking-widest">
                     <span className="text-foreground">Guardian</span><span className="text-primary"> Posse</span><sup className="text-primary text-[10px]">™</sup>
                   </p>
-                  <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none mt-1" style={{ color: "#d4a843" }}>
+                  <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none mt-1" style={{ color: "#F2A900" }}>
                     A Verified AI Systems Product
                   </p>
                   <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground mt-1 leading-tight">

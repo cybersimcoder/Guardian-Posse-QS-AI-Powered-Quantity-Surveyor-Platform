@@ -18,13 +18,13 @@ export function AboutPage({
   const muted = "rgba(255,255,255,0.78)";
   const mutedHi = "rgba(255,255,255,0.78)";
   const fg = "#eef2f6";
-  const primary = "#00c8a0";
-  const primaryDim = "rgba(0,200,160,0.10)";
-  const primaryBorder = "rgba(0,200,160,0.25)";
-  const gold = "#d4a843";
-  const violet = "#a78bfa";
-  const blue = "#60a5fa";
-  const orange = "#f97316";
+  const primary = "#00E5FF";
+  const primaryDim = "rgba(0,229,255,0.10)";
+  const primaryBorder = "rgba(0,229,255,0.25)";
+  const gold = "#F2A900";
+  const violet = "#8b5cf6";
+  const blue = "#0AA6F1";
+  const orange = "#0AA6F1";
 
   const products: { id: Product; name: string; tag: string; desc: string; accent: string; url: string }[] = [
     { id: "guardian-qs", name: "GUARDIAN QS",  tag: "Nuclear D&D",           desc: "MARSSIM-native survey management, AI vision consensus, FSS reports.",   accent: primary, url: "https://guardian-posse.com/" },
@@ -45,8 +45,8 @@ export function AboutPage({
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Raleway:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" />
 
       <div style={{ height: 3, background: `linear-gradient(90deg, transparent 0%, ${primary} 30%, ${gold} 70%, transparent 100%)` }} />
-      <div style={{ position: "absolute", top: 80, right: -120, width: 760, height: 480, background: "radial-gradient(ellipse, rgba(212,168,67,0.07) 0%, transparent 65%)", pointerEvents: "none" }} />
-      <div style={{ position: "absolute", top: 360, left: -160, width: 600, height: 420, background: "radial-gradient(ellipse, rgba(0,200,160,0.06) 0%, transparent 65%)", pointerEvents: "none" }} />
+      <div style={{ position: "absolute", top: 80, right: -120, width: 760, height: 480, background: "radial-gradient(ellipse, rgba(242,169,0,0.07) 0%, transparent 65%)", pointerEvents: "none" }} />
+      <div style={{ position: "absolute", top: 360, left: -160, width: 600, height: 420, background: "radial-gradient(ellipse, rgba(0,229,255,0.06) 0%, transparent 65%)", pointerEvents: "none" }} />
 
       <div style={{ maxWidth: 1180, margin: "0 auto", padding: "44px 24px 64px", position: "relative" }}>
 
