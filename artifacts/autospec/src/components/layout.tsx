@@ -94,61 +94,32 @@ export function Layout({ children }: { children: ReactNode }) {
       />
       <header className="border-b border-border bg-card/50 sticky top-0 z-50 backdrop-blur-sm">
         <div className="container mx-auto px-4 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-4 z-50">
-            <Link href="/" className="font-mono font-bold text-xl tracking-tighter flex items-center gap-2 text-primary hover:text-primary/80 transition-colors">
-              <span className="text-foreground">AUTO</span>SPEC<span className="text-muted-foreground text-sm font-normal ml-2 tracking-normal hidden sm:inline">// <span className="text-foreground font-semibold">Guardian Posse™</span> <span className="text-primary">× Energration</span></span>
+          <div className="flex items-center gap-4 z-50 min-w-0">
+            <Link href="/" className="font-mono font-bold text-xl tracking-tighter flex items-center gap-2 text-primary hover:text-primary/80 transition-colors shrink-0">
+              <span className="text-foreground whitespace-nowrap">AUTO</span><span className="whitespace-nowrap">SPEC</span><span className="text-muted-foreground text-sm font-normal ml-2 tracking-normal hidden lg:inline whitespace-nowrap">// <span className="text-foreground font-semibold">Guardian Posse™</span> <span className="text-primary">× Energration</span></span>
             </Link>
             <a
               href="/kojie-tools/"
-              className="hidden sm:flex items-center gap-1 text-[10px] font-mono text-muted-foreground/50 hover:text-muted-foreground border border-border/40 hover:border-border rounded px-2 py-1 transition-all"
+              className="hidden lg:flex items-center gap-1 text-[10px] font-mono text-muted-foreground/50 hover:text-muted-foreground border border-border/40 hover:border-border rounded px-2 py-1 transition-all shrink-0 whitespace-nowrap"
             >
               <span>↑ Guardian Posse™</span>
             </a>
             <a
               href="/kojie-tools/blog"
-              className="hidden sm:flex items-center gap-1 text-[10px] font-mono text-muted-foreground/50 hover:text-muted-foreground border border-border/40 hover:border-border rounded px-2 py-1 transition-all"
+              className="hidden lg:flex items-center gap-1 text-[10px] font-mono text-muted-foreground/50 hover:text-muted-foreground border border-border/40 hover:border-border rounded px-2 py-1 transition-all shrink-0 whitespace-nowrap"
             >
               <span>KNOWLEDGE BASE</span>
             </a>
             <Link
               href="/pro"
-              className="hidden sm:flex items-center gap-1 text-[10px] font-mono font-bold tracking-wider text-primary border border-primary/40 hover:border-primary/70 bg-primary/10 hover:bg-primary/15 rounded px-2 py-1 transition-all"
+              className="hidden sm:flex items-center gap-1 text-[10px] font-mono font-bold tracking-wider text-primary border border-primary/40 hover:border-primary/70 bg-primary/10 hover:bg-primary/15 rounded px-2 py-1 transition-all shrink-0 whitespace-nowrap"
             >
               <span>PRO</span>
             </Link>
           </div>
-          
-          <div className="hidden md:flex gap-5 items-center">
-            {categories.map((cat) => {
-              const isActive = cat.tools.some(t => t.route === location);
-              return (
-                <div key={cat.title} className="relative group">
-                  <button className={`font-mono text-[11px] font-bold tracking-wider py-4 cursor-default transition-colors inline-flex items-center gap-1.5 ${isActive ? 'text-primary' : 'text-muted-foreground/70 group-hover:text-foreground'}`}>
-                    {cat.title}
-                    {cat.isNew && <span className="text-[8px] font-bold tracking-wide bg-primary/15 text-primary px-1 py-0.5 rounded">NEW</span>}
-                  </button>
-                  {isActive && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary/60 rounded-full" />}
-                  <div className="absolute top-full left-0 w-56 pt-1.5 opacity-0 translate-y-[-6px] invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-150">
-                    <ul className="flex flex-col p-1.5 bg-card border border-border/80 shadow-xl shadow-black/30 rounded-lg overflow-hidden">
-                      {cat.tools.map((tool) => (
-                        <li key={tool.route}>
-                          <Link
-                            href={tool.route}
-                            className={`block px-3 py-2 text-xs font-mono rounded-md transition-colors ${location === tool.route ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-accent hover:text-foreground'}`}
-                          >
-                            {tool.name}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
 
           <button 
-            className="md:hidden p-2 -mr-2 text-foreground z-50"
+            className="md:hidden p-2 -mr-2 text-foreground z-50 shrink-0"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle menu"
           >
@@ -158,6 +129,38 @@ export function Layout({ children }: { children: ReactNode }) {
               <span className={`h-0.5 w-full bg-current transition-transform ${mobileMenuOpen ? '-rotate-45 -translate-y-2' : ''}`} />
             </div>
           </button>
+        </div>
+
+        {/* Category tabs — own full-width row so they wrap onto a second
+            line instead of squeezing/wrapping text inside the h-14 brand
+            row (that per-word wrapping was the "menus jumping around" bug). */}
+        <div className="hidden md:flex flex-wrap items-center gap-x-5 gap-y-1 container mx-auto px-4 pb-2 -mt-1">
+          {categories.map((cat) => {
+            const isActive = cat.tools.some(t => t.route === location);
+            return (
+              <div key={cat.title} className="relative group shrink-0">
+                <button className={`font-mono text-[11px] font-bold tracking-wider py-2 cursor-default transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${isActive ? 'text-primary' : 'text-muted-foreground/70 group-hover:text-foreground'}`}>
+                  {cat.title}
+                  {cat.isNew && <span className="text-[8px] font-bold tracking-wide bg-primary/15 text-primary px-1 py-0.5 rounded whitespace-nowrap">NEW</span>}
+                </button>
+                {isActive && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary/60 rounded-full" />}
+                <div className="absolute top-full left-0 w-56 pt-1.5 opacity-0 translate-y-[-6px] invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-150 z-50">
+                  <ul className="flex flex-col p-1.5 bg-card border border-border/80 shadow-xl shadow-black/30 rounded-lg overflow-hidden">
+                    {cat.tools.map((tool) => (
+                      <li key={tool.route}>
+                        <Link
+                          href={tool.route}
+                          className={`block px-3 py-2 text-xs font-mono rounded-md transition-colors whitespace-nowrap ${location === tool.route ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-accent hover:text-foreground'}`}
+                        >
+                          {tool.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </header>
 
