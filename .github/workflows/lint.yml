@@ -1,0 +1,28 @@
+name: Lint (opt-in artifacts)
+
+# Workspace-wide ESLint adoption was declined for now (see
+# docs/decisions/eslint-workspace-adoption.md) — most artifacts have no lint
+# script yet, so this job simply runs `pnpm run lint`, which fans out to
+# whichever artifacts (currently just guardian-qs) have opted in via their
+# own `lint` script. As more artifacts opt in, this job picks them up
+# automatically with no further CI changes needed.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint opted-in artifacts
+        run: pnpm run lint

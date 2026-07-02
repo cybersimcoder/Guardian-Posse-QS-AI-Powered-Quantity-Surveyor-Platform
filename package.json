@@ -8,6 +8,7 @@
     "demo:verigate": "pnpm --filter @workspace/verigate-bridge-demo demo",
     "typecheck:libs": "tsc --build",
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck",
+    "lint": "pnpm -r --if-present run lint",
     "security:audit": "pnpm --filter @workspace/scripts run security:audit",
     "security:audit:baseline": "pnpm --filter @workspace/scripts run security:audit:baseline"
   },

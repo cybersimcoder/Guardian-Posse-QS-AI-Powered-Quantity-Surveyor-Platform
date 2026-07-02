@@ -892,6 +892,9 @@ importers:
       '@workspace/brand-tokens':
         specifier: workspace:*
         version: link:../../lib/brand-tokens
+      '@workspace/eslint-config':
+        specifier: workspace:*
+        version: link:../../lib/eslint-config
       '@workspace/i18n':
         specifier: workspace:*
         version: link:../../lib/i18n
@@ -1803,6 +1806,12 @@ importers:
       drizzle-kit:
         specifier: ^0.31.9
         version: 0.31.9
+
+  lib/eslint-config:
+    dependencies:
+      '@typescript-eslint/parser':
+        specifier: ^8.62.1
+        version: 8.62.1(eslint@9.39.4(jiti@2.6.1))(typescript@5.9.3)
 
   lib/i18n: {}
 

@@ -1,39 +1,23 @@
-import tsParser from "@typescript-eslint/parser";
+import { baseConfig } from "@workspace/eslint-config";
 import aiPanelWarning from "./eslint-rules/ai-panel-warning.mjs";
 
 /**
  * Minimal, scoped ESLint setup for guardian-qs (Task #139).
  *
- * No ESLint infra exists elsewhere in this monorepo yet — introducing it
- * workspace-wide (shared config, plugin choices, per-artifact rollout) is
- * a bigger decision left for a future task. This config is deliberately
- * narrow: it exists ONLY to surface the AI-panel slow-warning check
- * (`ai-panel-warning` rule, see eslint-rules/) in-editor and via
- * `pnpm lint`, rather than only at vitest/CI time. It does not lint
- * anything else (no style rules, no react-hooks rules, etc.) — that's
- * out of scope here.
+ * Workspace-wide ESLint adoption was evaluated separately (Task #142) and
+ * declined for now — see `docs/decisions/eslint-workspace-adoption.md`.
+ * This config remains deliberately narrow to guardian-qs: it exists ONLY to
+ * surface the AI-panel slow-warning check (`ai-panel-warning` rule, see
+ * eslint-rules/) in-editor and via `pnpm lint`, rather than only at
+ * vitest/CI time. It does not lint anything else (no style rules, no
+ * react-hooks rules, etc.) — that's out of scope here. The flat-config
+ * boilerplate (parser wiring, ignores) comes from the shared
+ * `@workspace/eslint-config` base so other artifacts that opt into their
+ * own scoped rule later don't have to re-derive it.
  */
 export default [
   {
-    files: ["src/**/*.ts", "src/**/*.tsx"],
-    ignores: ["src/**/*.test.ts", "src/**/*.test.tsx"],
-    // This config only registers the `ai-panel` plugin/rule below — it does
-    // not know about (and isn't trying to enforce) any other plugin's
-    // rules, such as `react-hooks/exhaustive-deps` referenced by existing
-    // `eslint-disable` comments elsewhere in the codebase. Without this,
-    // ESLint 9 errors on those comments ("Definition for rule ... was not
-    // found") since it can't tell whether an unrecognized rule name in a
-    // disable comment is stale.
-    linterOptions: {
-      reportUnusedDisableDirectives: "off",
-    },
-    languageOptions: {
-      parser: tsParser,
-      parserOptions: {
-        ecmaFeatures: { jsx: true },
-        sourceType: "module",
-      },
-    },
+    ...baseConfig()[0],
     plugins: {
       "ai-panel": { rules: { "ai-panel-warning": aiPanelWarning } },
       // Stub only: some existing files carry

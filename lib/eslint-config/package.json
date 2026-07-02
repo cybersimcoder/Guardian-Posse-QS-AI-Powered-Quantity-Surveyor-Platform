@@ -1,0 +1,16 @@
+{
+  "name": "@workspace/eslint-config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./base.mjs",
+  "exports": {
+    ".": "./base.mjs"
+  },
+  "dependencies": {
+    "@typescript-eslint/parser": "^8.62.1"
+  },
+  "peerDependencies": {
+    "eslint": "^9.39.4"
+  }
+}

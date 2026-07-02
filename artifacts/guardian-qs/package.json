@@ -52,6 +52,7 @@
     "@workspace/admin-emails": "workspace:*",
     "@workspace/api-client-react": "workspace:*",
     "@workspace/brand-tokens": "workspace:*",
+    "@workspace/eslint-config": "workspace:*",
     "@workspace/i18n": "workspace:*",
     "@workspace/kojie-tools": "workspace:*",
     "@workspace/object-storage-web": "workspace:*",
