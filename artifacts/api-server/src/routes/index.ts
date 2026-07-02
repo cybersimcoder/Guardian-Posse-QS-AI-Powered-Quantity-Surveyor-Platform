@@ -5,6 +5,7 @@ import partnerRouter from "./partner";
 import partnerBfsRouter from "./partner-bfs";
 import partnerNlsRouter from "./partner-nls";
 import healthRouter from "./health";
+import aiConfigRouter from "./ai-config";
 import projectsRouter from "./projects";
 import storageRouter from "./storage";
 import marssimRouter from "./marssim";
@@ -95,6 +96,9 @@ router.use(auditMiddleware);
 
 // ── Public routes (no auth token required) ───────────────────────────────────
 router.use(healthRouter);
+// Public, non-secret AI-mode indicator (local model vs hosted) — see
+// ai-config.ts for why only the boolean is ever exposed.
+router.use(aiConfigRouter);
 router.use(leadsRouter);
 router.use(stripeRouter);
 router.use(authRouter);

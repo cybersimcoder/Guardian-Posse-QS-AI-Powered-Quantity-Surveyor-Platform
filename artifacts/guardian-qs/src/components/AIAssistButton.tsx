@@ -19,6 +19,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { safeFetchJson } from "@/lib/aiFetch";
+import { useIsLocalAiMode } from "@/lib/aiConfig";
 import { Sparkles, X, Check, RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -57,6 +58,7 @@ export function AIAssistButton({
   const [applied, setApplied] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const isLocalAiMode = useIsLocalAiMode(API_BASE);
 
   useEffect(() => {
     if (state === "loading") {
@@ -76,15 +78,20 @@ export function AIAssistButton({
 
   // Local models (Ollama, LM Studio, etc.) can genuinely take up to two
   // minutes to draft a section — much longer than the hosted API's usual
-  // few seconds. Rather than leaving a static spinner on screen the whole
-  // time (which reads as "frozen" past ~10s), the loading copy escalates
-  // in stages so a slow-but-working request keeps looking alive.
-  const loadingMessage =
-    elapsedSec < 8
-      ? `Drafting ${fieldLabel}…`
-      : elapsedSec < 25
-      ? "Still working — analyzing site data and regulatory guidance…"
-      : "Still working. If this is running on a local AI model, drafts can take up to 2 minutes — please keep this open.";
+  // few seconds. When we know ahead of time (via /api/ai-config) that the
+  // backend is in local mode, set that expectation immediately instead of
+  // waiting for elapsed time to escalate the message. Otherwise, keep the
+  // original time-based escalation so a slow-but-working request against
+  // the hosted API still doesn't look frozen past ~10s.
+  const loadingMessage = isLocalAiMode
+    ? elapsedSec < 8
+      ? `Drafting ${fieldLabel}… running on a local AI model, this can take up to 2 minutes.`
+      : "Still working — local AI drafts can take up to 2 minutes. Please keep this open."
+    : elapsedSec < 8
+    ? `Drafting ${fieldLabel}…`
+    : elapsedSec < 25
+    ? "Still working — analyzing site data and regulatory guidance…"
+    : "Still working. If this is running on a local AI model, drafts can take up to 2 minutes — please keep this open.";
 
   const generate = async () => {
     setState("loading");
