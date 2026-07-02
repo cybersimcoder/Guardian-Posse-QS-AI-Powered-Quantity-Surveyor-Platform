@@ -3,6 +3,7 @@ import { Settings2, Link as LinkIcon, Database, Cpu, CheckCircle2, XCircle, Load
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/lib/authContext";
 import { useToast } from "@/hooks/use-toast";
 import { SparkModelPicker } from "@/components/SparkModelPicker";
@@ -80,8 +81,41 @@ export default function Settings() {
   const [aiTimeoutSource, setAiTimeoutSource]   = useState<"admin" | "env" | "route_default" | null>(null);
   const [aiTimeoutEnvMs, setAiTimeoutEnvMs]     = useState<number | null>(null);
   const [aiTimeoutInput, setAiTimeoutInput]     = useState("");
+  const [aiTimeoutUnit, setAiTimeoutUnit]       = useState<"seconds" | "minutes">("seconds");
   const [aiTimeoutLoading, setAiTimeoutLoading] = useState(false);
   const [aiTimeoutState, setAiTimeoutState]     = useState<SaveState>("idle");
+
+  const AI_TIMEOUT_UNIT_MS: Record<"seconds" | "minutes", number> = { seconds: 1000, minutes: 60000 };
+
+  const formatDuration = (ms: number | null): string => {
+    if (ms === null) return "—";
+    if (ms >= 60000 && ms % 60000 === 0) {
+      const minutes = ms / 60000;
+      return `${minutes} min${minutes === 1 ? "" : "s"}`;
+    }
+    if (ms % 1000 === 0) {
+      const seconds = ms / 1000;
+      return `${seconds} sec${seconds === 1 ? "" : "s"}`;
+    }
+    return `${ms}ms`;
+  };
+
+  const isAiTimeoutUnit = (v: string): v is "seconds" | "minutes" => v === "seconds" || v === "minutes";
+
+  const handleAiTimeoutUnitChange = (unit: "seconds" | "minutes") => {
+    if (unit === aiTimeoutUnit) return;
+    const trimmed = aiTimeoutInput.trim();
+    if (trimmed !== "" && Number.isFinite(Number(trimmed))) {
+      const ms = Number(trimmed) * AI_TIMEOUT_UNIT_MS[aiTimeoutUnit];
+      const converted = ms / AI_TIMEOUT_UNIT_MS[unit];
+      // Round to microsecond precision (6 decimals) rather than 2 so switching
+      // units (esp. seconds -> minutes) can't silently drift the saved ms value —
+      // e.g. "1" second must stay effectively 1000ms, not round to 1200ms.
+      const rounded = Math.round(converted * 1e6) / 1e6;
+      setAiTimeoutInput(String(rounded));
+    }
+    setAiTimeoutUnit(unit);
+  };
 
   const loadAiTimeout = useCallback(async () => {
     if (!isAdmin) return;
@@ -93,7 +127,14 @@ export default function Settings() {
       setAiTimeoutMs(data.valueMs);
       setAiTimeoutSource(data.source);
       setAiTimeoutEnvMs(data.envDefaultMs);
-      setAiTimeoutInput(data.valueMs !== null ? String(data.valueMs) : "");
+      if (data.valueMs !== null) {
+        const useMinutes = data.valueMs >= 60000 && data.valueMs % 60000 === 0;
+        setAiTimeoutUnit(useMinutes ? "minutes" : "seconds");
+        setAiTimeoutInput(String(data.valueMs / (useMinutes ? 60000 : 1000)));
+      } else {
+        setAiTimeoutUnit("seconds");
+        setAiTimeoutInput("");
+      }
     } catch {
       /* non-fatal — settings card just shows nothing loaded */
     } finally {
@@ -105,11 +146,15 @@ export default function Settings() {
 
   const saveAiTimeout = async () => {
     const trimmed = aiTimeoutInput.trim();
-    const valueMs = trimmed === "" ? null : Number(trimmed);
-    if (trimmed !== "" && (!Number.isFinite(valueMs) || (valueMs as number) <= 0)) {
-      toast({ title: "Enter a positive number of milliseconds, or leave blank to clear", variant: "destructive" });
+    const rawValue = trimmed === "" ? null : Number(trimmed);
+    if (trimmed !== "" && (!Number.isFinite(rawValue) || (rawValue as number) <= 0)) {
+      toast({
+        title: `Enter a positive number of ${aiTimeoutUnit}, or leave blank to clear`,
+        variant: "destructive",
+      });
       return;
     }
+    const valueMs = rawValue === null ? null : Math.round(rawValue * AI_TIMEOUT_UNIT_MS[aiTimeoutUnit]);
     setAiTimeoutState("saving");
     try {
       const res = await fetch(`${API_BASE}/api/admin/settings/ai-timeout`, {
@@ -122,7 +167,7 @@ export default function Settings() {
         throw new Error(err.error ?? `HTTP ${res.status}`);
       }
       setAiTimeoutState("saved");
-      toast({ title: valueMs === null ? "Override cleared" : `Local-model wait time set to ${valueMs}ms` });
+      toast({ title: valueMs === null ? "Override cleared" : `Local-model wait time set to ${trimmed} ${aiTimeoutUnit} (${valueMs}ms)` });
       await loadAiTimeout();
       setTimeout(() => setAiTimeoutState("idle"), 3000);
     } catch (e: any) {
@@ -503,23 +548,35 @@ export default function Settings() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
-                <div className="sm:col-span-2 relative">
-                  <Input
-                    type="number"
-                    min={1000}
-                    placeholder={aiTimeoutEnvMs ? `Env default: ${aiTimeoutEnvMs}ms` : "Leave blank to use each route's default"}
-                    value={aiTimeoutInput}
-                    onChange={e => setAiTimeoutInput(e.target.value)}
-                    disabled={aiTimeoutLoading}
-                    className="bg-background border-border font-mono text-sm"
-                  />
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center">
+                <Input
+                  type="number"
+                  min={aiTimeoutUnit === "minutes" ? 0.02 : 1}
+                  step="any"
+                  placeholder={
+                    aiTimeoutEnvMs
+                      ? `Env default: ${formatDuration(aiTimeoutEnvMs)}`
+                      : "Leave blank to use each route's default"
+                  }
+                  value={aiTimeoutInput}
+                  onChange={e => setAiTimeoutInput(e.target.value)}
+                  disabled={aiTimeoutLoading}
+                  className="bg-background border-border font-mono text-sm"
+                />
+                <Select value={aiTimeoutUnit} onValueChange={v => { if (isAiTimeoutUnit(v)) handleAiTimeoutUnitChange(v); }}>
+                  <SelectTrigger className="bg-background border-border text-sm" disabled={aiTimeoutLoading}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="seconds">Seconds</SelectItem>
+                    <SelectItem value="minutes">Minutes</SelectItem>
+                  </SelectContent>
+                </Select>
                 <Button
                   onClick={saveAiTimeout}
                   disabled={aiTimeoutState === "saving" || aiTimeoutLoading}
                   size="sm"
-                  className="bg-primary text-primary-foreground hover:bg-primary/90"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 sm:col-span-2"
                 >
                   {aiTimeoutState === "saving" ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
                   {aiTimeoutState === "saved" ? "Saved ✓" : "Save"}
@@ -530,9 +587,9 @@ export default function Settings() {
                 {aiTimeoutLoading
                   ? "Loading current setting…"
                   : aiTimeoutSource === "admin"
-                  ? `Active override: ${aiTimeoutMs}ms (set here)`
+                  ? `Active override: ${formatDuration(aiTimeoutMs)} (set here)`
                   : aiTimeoutSource === "env"
-                  ? `No override set — using AI_LOCAL_TIMEOUT_MS env var (${aiTimeoutEnvMs}ms)`
+                  ? `No override set — using AI_LOCAL_TIMEOUT_MS env var (${formatDuration(aiTimeoutEnvMs)})`
                   : "No override set — each route uses its own built-in default"}
               </div>
               <p className="text-xs text-muted-foreground">
