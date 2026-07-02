@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import { safeFetchJson } from "@/lib/aiFetch";
-import { useIsLocalAiMode } from "@/lib/aiConfig";
+import { useAiLoadingMessage, AI_SLOW_MODEL_NOTICE } from "@/lib/aiConfig";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 interface AgentConfig {
@@ -159,7 +159,10 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
   const [epaLoading,    setEpaLoading]    = useState(false);
   const [epaError,      setEpaError]      = useState("");
   const [epaSearched,   setEpaSearched]   = useState(false);
-  const isLocalAiMode = useIsLocalAiMode(`${getApiBase()}/api`);
+  const { loadingMessage: aiLoadingMessage } = useAiLoadingMessage(`${getApiBase()}/api`, {
+    fast: "",
+    slow: AI_SLOW_MODEL_NOTICE,
+  });
 
   async function searchEpaFacilities() {
     const query = address.trim() || name.trim();
@@ -514,9 +517,9 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
                     )}
                   </Button>
                 </div>
-                {analysing && isLocalAiMode && (
+                {analysing && aiLoadingMessage && (
                   <p className="text-[11px] text-amber-400">
-                    Running on a local AI model — this can take up to 2 minutes.
+                    {aiLoadingMessage}
                   </p>
                 )}
               </div>

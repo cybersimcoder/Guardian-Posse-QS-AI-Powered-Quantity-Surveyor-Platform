@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getApiBase } from "@/lib/api";
 
 /**
@@ -61,20 +61,13 @@ async function fetchIsLocalAiMode(apiBase: string): Promise<boolean> {
  * request so the mode check and the actual draft call always target the
  * same backend (see module doc above).
  *
- * Pattern for any NEW AI-calling panel (button, modal, chat widget, page,
- * etc.): call `useIsLocalAiMode(apiBase)` next to your other state, then
- * branch your loading/analyzing copy on it, e.g.
- *
- *   const isLocalAiMode = useIsLocalAiMode(`${API_BASE}/api`);
- *   const loadingMessage = isLocalAiMode
- *     ? "Running on a local AI model — this can take up to 2 minutes."
- *     : "Working…";
- *
- * There is no lint rule enforcing this — grep for `useIsLocalAiMode` before
- * shipping a new AI panel to confirm you've wired it in, and check the
- * existing call sites (AIAssistButton, GenerateClaimModal, AiAssistModal,
- * AIInsightPanel, SchedulesChat/schedule-intelligence, NewProjectModal,
- * project/ask.tsx, VoiceChatWidget) for reference.
+ * Low-level primitive — most call sites should NOT use this directly.
+ * Prefer `useAiLoadingMessage` (static fast/slow copy) or
+ * `useEscalatingAiLoadingMessage` (copy that also escalates with elapsed
+ * time) below, which always return the correctly-branched copy instead of
+ * requiring every panel to hand-roll its own ternary. This is exported for
+ * the rare case where a component needs the raw boolean for something other
+ * than loading copy (e.g. gating a feature).
  */
 export function useIsLocalAiMode(apiBase: string = DEFAULT_API_BASE): boolean {
   const [isLocal, setIsLocal] = useState(cache.get(apiBase) ?? false);
@@ -90,4 +83,85 @@ export function useIsLocalAiMode(apiBase: string = DEFAULT_API_BASE): boolean {
   }, [apiBase]);
 
   return isLocal;
+}
+
+/**
+ * The standard copy shown when a local model is doing the work. Exported so
+ * every call site (and the static guard test in `__tests__/aiConfig.test.ts`)
+ * uses the exact same wording rather than re-typing it.
+ */
+export const AI_SLOW_MODEL_NOTICE =
+  "Running on a local AI model — this can take up to 2 minutes.";
+
+/**
+ * Shared wrapper hook for any AI-calling panel that just needs static
+ * loading copy that changes depending on backend speed. THIS is the
+ * mechanism new AI panels should reach for — it's shorter to use than
+ * `useIsLocalAiMode` + a hand-written ternary, so there's no reason for a
+ * new panel to skip the warning.
+ *
+ * Pass the same `apiBase` your component already uses for its own AI
+ * request (see `useIsLocalAiMode` above for why).
+ *
+ *   const { loadingMessage } = useAiLoadingMessage(`${API_BASE}/api`, {
+ *     fast: "Analysing…",
+ *     slow: `Analysing… ${AI_SLOW_MODEL_NOTICE}`,
+ *   });
+ *
+ * `fast` may be `""` if the panel has no copy to show in the hosted-model
+ * case (e.g. it only renders an extra warning line when `loadingMessage` is
+ * truthy).
+ */
+export function useAiLoadingMessage(
+  apiBase: string,
+  messages: { fast: string; slow: string },
+): { isLocalAiMode: boolean; loadingMessage: string } {
+  const isLocalAiMode = useIsLocalAiMode(apiBase);
+  return {
+    isLocalAiMode,
+    loadingMessage: isLocalAiMode ? messages.slow : messages.fast,
+  };
+}
+
+/**
+ * Like `useAiLoadingMessage`, but for panels that also escalate their copy
+ * with elapsed time (so a slow-but-working hosted-API request never looks
+ * frozen either). Manages its own elapsed-seconds timer, active only while
+ * `active` is true (e.g. `state === "loading"`).
+ *
+ * See AIAssistButton for the reference implementation of this pattern.
+ */
+export function useEscalatingAiLoadingMessage(
+  apiBase: string,
+  active: boolean,
+  messages: {
+    fast: (elapsedSec: number) => string;
+    slow: (elapsedSec: number) => string;
+  },
+): { isLocalAiMode: boolean; loadingMessage: string; elapsedSec: number } {
+  const isLocalAiMode = useIsLocalAiMode(apiBase);
+  const [elapsedSec, setElapsedSec] = useState(0);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (active) {
+      setElapsedSec(0);
+      timerRef.current = setInterval(() => setElapsedSec((s) => s + 1), 1_000);
+    } else if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [active]);
+
+  const loadingMessage = isLocalAiMode
+    ? messages.slow(elapsedSec)
+    : messages.fast(elapsedSec);
+
+  return { isLocalAiMode, loadingMessage, elapsedSec };
 }

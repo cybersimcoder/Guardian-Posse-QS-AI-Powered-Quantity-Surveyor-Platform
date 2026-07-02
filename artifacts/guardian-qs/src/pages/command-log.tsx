@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { isAdminEmail } from "@workspace/admin-emails";
+import { useAiLoadingMessage } from "@/lib/aiConfig";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -261,6 +262,10 @@ function EntryCard({
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [agentBusy, setAgentBusy] = useState(false);
   const { toast } = useToast();
+  const { loadingMessage: aiLoadingMessage } = useAiLoadingMessage(`${getApiBase()}/api`, {
+    fast: "Asking…",
+    slow: "Asking… running on a local AI model, this can take up to 2 minutes.",
+  });
 
   const tc = typeConfig(entry.entryType, entry.direction);
   const Icon = tc.icon;
@@ -386,10 +391,11 @@ function EntryCard({
                     <button
                       onClick={askAgent}
                       disabled={agentBusy}
+                      title={agentBusy ? aiLoadingMessage : undefined}
                       className="text-[10px] text-blue-400/70 hover:text-blue-300 flex items-center gap-1 transition-colors px-2 py-1 rounded-md hover:bg-blue-500/10 disabled:opacity-50"
                     >
                       {agentBusy ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Bot className="w-3 h-3" />}
-                      {agentBusy ? "Asking…" : "→ Ask KOJIE"}
+                      {agentBusy ? aiLoadingMessage : "→ Ask KOJIE"}
                     </button>
                   )}
                   {entry.status === "active" && (

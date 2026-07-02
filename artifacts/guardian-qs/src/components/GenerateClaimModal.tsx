@@ -7,7 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 
 import { getApiBase, apiHeaders } from "@/lib/api";
 import { safeFetchJson } from "@/lib/aiFetch";
-import { useIsLocalAiMode } from "@/lib/aiConfig";
+import { useAiLoadingMessage, AI_SLOW_MODEL_NOTICE } from "@/lib/aiConfig";
 const API_BASE = getApiBase();
 
 interface AiAgent {
@@ -81,7 +81,10 @@ export function GenerateClaimModal({ open, onClose, projectId, onCreated }: Gene
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<"form" | "analysis" | "done">("form");
-  const isLocalAiMode = useIsLocalAiMode(`${API_BASE}/api`);
+  const { loadingMessage: aiLoadingMessage } = useAiLoadingMessage(`${API_BASE}/api`, {
+    fast: "",
+    slow: AI_SLOW_MODEL_NOTICE,
+  });
 
   const runAiAnalysis = async () => {
     if (!periodStart || !periodEnd) {
@@ -227,9 +230,9 @@ export function GenerateClaimModal({ open, onClose, projectId, onCreated }: Gene
                     </>
                   )}
                 </Button>
-                {isLocalAiMode && (
+                {aiLoadingMessage && (
                   <p className="text-[11px] text-amber-400 text-center -mt-2">
-                    Running on a local AI model — this can take up to 2 minutes.
+                    {aiLoadingMessage}
                   </p>
                 )}
               </>

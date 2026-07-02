@@ -16,10 +16,10 @@
  *   />
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { safeFetchJson } from "@/lib/aiFetch";
-import { useIsLocalAiMode } from "@/lib/aiConfig";
+import { useEscalatingAiLoadingMessage } from "@/lib/aiConfig";
 import { Sparkles, X, Check, RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -56,25 +56,6 @@ export function AIAssistButton({
   const [errorMsg, setErrorMsg] = useState("");
   const [showDataUsed, setShowDataUsed] = useState(false);
   const [applied, setApplied] = useState(false);
-  const [elapsedSec, setElapsedSec] = useState(0);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const isLocalAiMode = useIsLocalAiMode(API_BASE);
-
-  useEffect(() => {
-    if (state === "loading") {
-      setElapsedSec(0);
-      timerRef.current = setInterval(() => setElapsedSec((s) => s + 1), 1_000);
-    } else if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    return () => {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-        timerRef.current = null;
-      }
-    };
-  }, [state]);
 
   // Local models (Ollama, LM Studio, etc.) can genuinely take up to two
   // minutes to draft a section — much longer than the hosted API's usual
@@ -83,15 +64,22 @@ export function AIAssistButton({
   // waiting for elapsed time to escalate the message. Otherwise, keep the
   // original time-based escalation so a slow-but-working request against
   // the hosted API still doesn't look frozen past ~10s.
-  const loadingMessage = isLocalAiMode
-    ? elapsedSec < 8
-      ? `Drafting ${fieldLabel}… running on a local AI model, this can take up to 2 minutes.`
-      : "Still working — local AI drafts can take up to 2 minutes. Please keep this open."
-    : elapsedSec < 8
-    ? `Drafting ${fieldLabel}…`
-    : elapsedSec < 25
-    ? "Still working — analyzing site data and regulatory guidance…"
-    : "Still working. If this is running on a local AI model, drafts can take up to 2 minutes — please keep this open.";
+  const { loadingMessage, elapsedSec } = useEscalatingAiLoadingMessage(
+    API_BASE,
+    state === "loading",
+    {
+      slow: (sec) =>
+        sec < 8
+          ? `Drafting ${fieldLabel}… running on a local AI model, this can take up to 2 minutes.`
+          : "Still working — local AI drafts can take up to 2 minutes. Please keep this open.",
+      fast: (sec) =>
+        sec < 8
+          ? `Drafting ${fieldLabel}…`
+          : sec < 25
+          ? "Still working — analyzing site data and regulatory guidance…"
+          : "Still working. If this is running on a local AI model, drafts can take up to 2 minutes — please keep this open.",
+    },
+  );
 
   const generate = async () => {
     setState("loading");

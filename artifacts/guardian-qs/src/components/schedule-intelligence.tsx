@@ -20,7 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getApiBase, apiHeaders } from "@/lib/api";
-import { useIsLocalAiMode } from "@/lib/aiConfig";
+import { useAiLoadingMessage, AI_SLOW_MODEL_NOTICE } from "@/lib/aiConfig";
 
 const API_BASE = getApiBase();
 
@@ -752,7 +752,10 @@ export function SchedulesChat({ snapshotId, compareWithId, onClose }: {
   const [messages, setMsgs]  = useState<Array<{ role: "user" | "assistant"; content: string; meta?: any }>>([]);
   const [loading, setLoad]   = useState(false);
   const [error, setError]    = useState("");
-  const isLocalAiMode = useIsLocalAiMode(`${API_BASE}/api`);
+  const { loadingMessage: aiLoadingMessage } = useAiLoadingMessage(`${API_BASE}/api`, {
+    fast: "",
+    slow: AI_SLOW_MODEL_NOTICE,
+  });
 
   const suggestions = useMemo(() => compareWithId ? [
     "What's the difference between these two snapshots?",
@@ -825,9 +828,9 @@ export function SchedulesChat({ snapshotId, compareWithId, onClose }: {
               <div className="w-3 h-3 rounded-full border-2 border-primary border-t-transparent animate-spin" />
               Thinking…
             </div>
-            {isLocalAiMode && (
+            {aiLoadingMessage && (
               <p className="text-[11px] text-amber-400">
-                Running on a local AI model — this can take up to 2 minutes.
+                {aiLoadingMessage}
               </p>
             )}
           </div>

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ConsensusPanel } from "@/components/ConsensusPanel";
 
 import { getApiBase, apiHeaders } from "@/lib/api";
-import { useIsLocalAiMode } from "@/lib/aiConfig";
+import { useEscalatingAiLoadingMessage } from "@/lib/aiConfig";
 const API_BASE = getApiBase();
 
 interface Photo {
@@ -79,7 +79,6 @@ export default function AskQuestion() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [result, setResult] = useState<AskResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [elapsedSec, setElapsedSec] = useState(0);
 
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [selectedPhotos, setSelectedPhotos] = useState<Photo[]>([]);
@@ -89,7 +88,14 @@ export default function AskQuestion() {
   const [suggestedQuestions, setSuggestedQuestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(true);
 
-  const isLocalAiMode = useIsLocalAiMode(`${API_BASE}/api`);
+  const { isLocalAiMode, elapsedSec } = useEscalatingAiLoadingMessage(
+    `${API_BASE}/api`,
+    isAnalyzing,
+    {
+      slow: (sec) => `${sec}s — running on a local AI model, this can take up to 2 minutes`,
+      fast: (sec) => `${sec}s — vision analysis typically takes 15–40 seconds`,
+    },
+  );
 
   // Load project photos
   useEffect(() => {
@@ -110,13 +116,6 @@ export default function AskQuestion() {
       .then((data: any) => setSuggestedQuestions(data.questions ?? []))
       .catch(() => {});
   }, []);
-
-  // Elapsed timer during analysis
-  useEffect(() => {
-    if (!isAnalyzing) { setElapsedSec(0); return; }
-    const id = setInterval(() => setElapsedSec(s => s + 1), 1000);
-    return () => clearInterval(id);
-  }, [isAnalyzing]);
 
   const togglePhoto = (photo: Photo) => {
     setSelectedPhotos(prev =>
