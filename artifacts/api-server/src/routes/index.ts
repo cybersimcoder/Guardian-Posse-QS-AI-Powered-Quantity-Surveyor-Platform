@@ -89,6 +89,7 @@ import legalVerifyRouter from "./legal-verify";
 import legalCorpusRouter from "./legal-corpus";
 import rtosSdkCheckRouter from "./rtos-sdk-check";
 import verigateRouter from "./verigate";
+import adminSettingsRouter from "./admin-settings";
 
 const router: IRouter = Router();
 
@@ -246,6 +247,10 @@ protectedRouter.use(complianceReviewRouter);
 protectedRouter.use(documentAssistRouter);
 protectedRouter.use(demoSeedRouter);
 protectedRouter.use(parseUniversalRouter);
+// Admin-only platform settings (currently: local-model wait time). The
+// router itself chains requireAuth + requireAdmin, so this is safe to mount
+// alongside every other JWT-protected route.
+protectedRouter.use(adminSettingsRouter);
 
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so

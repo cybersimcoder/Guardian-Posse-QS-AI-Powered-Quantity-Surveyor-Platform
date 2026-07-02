@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from "react";
-import { Settings2, Link as LinkIcon, Database, Cpu, CheckCircle2, XCircle, Loader2, Eye, EyeOff, Save, Wifi, WifiOff, RefreshCw, AlertTriangle } from "lucide-react";
+import { Settings2, Link as LinkIcon, Database, Cpu, CheckCircle2, XCircle, Loader2, Eye, EyeOff, Save, Wifi, WifiOff, RefreshCw, AlertTriangle, Timer, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/authContext";
 import { useToast } from "@/hooks/use-toast";
 import { SparkModelPicker } from "@/components/SparkModelPicker";
+import { isAdminEmail } from "@workspace/admin-emails";
 
 import { getApiBase, apiHeaders } from "@/lib/api";
 const API_BASE = getApiBase();
@@ -72,6 +73,63 @@ export default function Settings() {
   const [procoreState, setProcoreState]         = useState<SaveState>("idle");
   const [procoreTestState, setProcoreTestState] = useState<"idle" | "testing" | "ok" | "error">("idle");
   const [procoreTestMsg, setProcoreTestMsg]     = useState("");
+
+  // ── Admin: local-model wait time ────────────────────────────────────────────
+  const isAdmin = isAdminEmail(userEmail);
+  const [aiTimeoutMs, setAiTimeoutMs]           = useState<number | null>(null);
+  const [aiTimeoutSource, setAiTimeoutSource]   = useState<"admin" | "env" | "route_default" | null>(null);
+  const [aiTimeoutEnvMs, setAiTimeoutEnvMs]     = useState<number | null>(null);
+  const [aiTimeoutInput, setAiTimeoutInput]     = useState("");
+  const [aiTimeoutLoading, setAiTimeoutLoading] = useState(false);
+  const [aiTimeoutState, setAiTimeoutState]     = useState<SaveState>("idle");
+
+  const loadAiTimeout = useCallback(async () => {
+    if (!isAdmin) return;
+    setAiTimeoutLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/settings/ai-timeout`, { headers: apiHeaders() });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json() as { valueMs: number | null; source: "admin" | "env" | "route_default"; envDefaultMs: number | null };
+      setAiTimeoutMs(data.valueMs);
+      setAiTimeoutSource(data.source);
+      setAiTimeoutEnvMs(data.envDefaultMs);
+      setAiTimeoutInput(data.valueMs !== null ? String(data.valueMs) : "");
+    } catch {
+      /* non-fatal — settings card just shows nothing loaded */
+    } finally {
+      setAiTimeoutLoading(false);
+    }
+  }, [isAdmin]);
+
+  useEffect(() => { loadAiTimeout(); }, [loadAiTimeout]);
+
+  const saveAiTimeout = async () => {
+    const trimmed = aiTimeoutInput.trim();
+    const valueMs = trimmed === "" ? null : Number(trimmed);
+    if (trimmed !== "" && (!Number.isFinite(valueMs) || (valueMs as number) <= 0)) {
+      toast({ title: "Enter a positive number of milliseconds, or leave blank to clear", variant: "destructive" });
+      return;
+    }
+    setAiTimeoutState("saving");
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/settings/ai-timeout`, {
+        method: "POST",
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({ valueMs }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error ?? `HTTP ${res.status}`);
+      }
+      setAiTimeoutState("saved");
+      toast({ title: valueMs === null ? "Override cleared" : `Local-model wait time set to ${valueMs}ms` });
+      await loadAiTimeout();
+      setTimeout(() => setAiTimeoutState("idle"), 3000);
+    } catch (e: any) {
+      setAiTimeoutState("error");
+      toast({ title: "Failed to save", description: e?.message, variant: "destructive" });
+    }
+  };
 
   // ── Kojie Core ───────────────────────────────────────────────────────────────
   const [pingState, setPingState]   = useState<PingState>("idle");
@@ -425,6 +483,65 @@ export default function Settings() {
             </div>
           </CardContent>
         </Card>
+
+        {/* ── Admin: local-model wait time ──────────────────────────────────── */}
+        {isAdmin && (
+          <Card className="bg-card border-border">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle className="flex items-center gap-2 font-display">
+                  <Timer className="w-5 h-5 text-primary" /> Local-Model Wait Time
+                </CardTitle>
+                <span className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wide text-muted-foreground">
+                  <ShieldCheck className="w-3 h-3" /> Admin only
+                </span>
+              </div>
+              <CardDescription>
+                How long AI routes wait on a self-hosted local model (Ollama, LM Studio, etc.) before giving up.
+                Applies only to the local-model path — hosted requests are unaffected. Takes effect on the next
+                request, no server restart needed.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+                <div className="sm:col-span-2 relative">
+                  <Input
+                    type="number"
+                    min={1000}
+                    placeholder={aiTimeoutEnvMs ? `Env default: ${aiTimeoutEnvMs}ms` : "Leave blank to use each route's default"}
+                    value={aiTimeoutInput}
+                    onChange={e => setAiTimeoutInput(e.target.value)}
+                    disabled={aiTimeoutLoading}
+                    className="bg-background border-border font-mono text-sm"
+                  />
+                </div>
+                <Button
+                  onClick={saveAiTimeout}
+                  disabled={aiTimeoutState === "saving" || aiTimeoutLoading}
+                  size="sm"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90"
+                >
+                  {aiTimeoutState === "saving" ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+                  {aiTimeoutState === "saved" ? "Saved ✓" : "Save"}
+                </Button>
+              </div>
+              <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
+                <StatusDot state={aiTimeoutLoading ? "pinging" : aiTimeoutState === "error" ? "error" : "ok"} />
+                {aiTimeoutLoading
+                  ? "Loading current setting…"
+                  : aiTimeoutSource === "admin"
+                  ? `Active override: ${aiTimeoutMs}ms (set here)`
+                  : aiTimeoutSource === "env"
+                  ? `No override set — using AI_LOCAL_TIMEOUT_MS env var (${aiTimeoutEnvMs}ms)`
+                  : "No override set — each route uses its own built-in default"}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Clear the field and save to remove the override and fall back to the environment variable or each
+                route's built-in default.
+              </p>
+            </CardContent>
+          </Card>
+        )}
 
         {/* ── Kojie Core ───────────────────────────────────────────────────── */}
         <Card className="bg-card border-border">

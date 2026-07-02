@@ -19,6 +19,9 @@
  * `docs/offline-edition/MODEL_GUIDANCE.md` for realistic expectations.
  */
 
+import { db, platformSettingsTable } from "@workspace/db";
+import { and, eq } from "drizzle-orm";
+
 export interface OpenAICompatEndpoint {
   baseUrl: string;
   apiKey: string;
@@ -61,25 +64,102 @@ export function resolveOpenAICompatEndpoint(opts: { forceLocal?: boolean } = {})
 }
 
 /**
+ * Admin-configurable override for the local-model wait time, stored in
+ * `platform_settings` under a sentinel "owner" that isn't a real user email
+ * (settings in that table are otherwise per-user). This lets an operator
+ * change the knob from an in-app admin settings screen — see
+ * `routes/admin-settings.ts` — instead of editing `AI_LOCAL_TIMEOUT_MS` in
+ * the environment and restarting the server.
+ */
+export const GLOBAL_SETTINGS_OWNER = "__global__";
+export const AI_LOCAL_TIMEOUT_SETTING_KEY = "ai_local_timeout_ms";
+
+// In-memory cache of the DB override, refreshed lazily so the hot path
+// (`resolveLocalTimeoutMs`, called on every local-model request) never
+// blocks on a DB round-trip. A background refresh is kicked off whenever
+// the cache is older than TTL; callers keep using the last-known value
+// until that refresh resolves. Worst case an operator's change takes one
+// TTL window to propagate to a given process — still no restart required.
+const DB_OVERRIDE_TTL_MS = 15_000;
+let cachedDbOverrideMs: number | null = null;
+let cacheFetchedAt = 0;
+let refreshInFlight: Promise<void> | null = null;
+
+async function fetchDbOverrideMs(): Promise<number | null> {
+  const rows = await db
+    .select({ value: platformSettingsTable.value })
+    .from(platformSettingsTable)
+    .where(and(
+      eq(platformSettingsTable.userEmail, GLOBAL_SETTINGS_OWNER),
+      eq(platformSettingsTable.key, AI_LOCAL_TIMEOUT_SETTING_KEY),
+    ))
+    .limit(1);
+  const raw = rows[0]?.value ?? null;
+  const parsed = raw !== null ? Number(raw) : NaN;
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
+function refreshDbOverrideCache(): void {
+  if (refreshInFlight) return;
+  refreshInFlight = fetchDbOverrideMs()
+    .then(value => {
+      cachedDbOverrideMs = value;
+      cacheFetchedAt = Date.now();
+    })
+    .catch(err => {
+      console.error("[localAiConfig] Failed to refresh AI_LOCAL_TIMEOUT_MS override from DB:", err);
+      // Keep serving the last-known value (or env/default fallback) — a DB
+      // hiccup should never make requests fail outright just to read a knob.
+    })
+    .finally(() => {
+      refreshInFlight = null;
+    });
+}
+
+/**
+ * Force-refresh the cached DB override and wait for it, then return the
+ * resolved value. Used by the admin settings route immediately after a
+ * write, so a GET right after a POST reflects the new value without
+ * waiting out the TTL.
+ */
+export async function refreshLocalTimeoutOverrideNow(): Promise<number | null> {
+  const value = await fetchDbOverrideMs();
+  cachedDbOverrideMs = value;
+  cacheFetchedAt = Date.now();
+  return value;
+}
+
+/**
  * Resolve how long a route should wait on a request before giving up.
  *
  * Every route that calls a local model needs its own *default* budget
  * (a quick classification call and a full document draft don't wait the
  * same amount of time by default) — but an operator tuning a local model
  * for their hardware needs ONE knob that raises or lowers all of them at
- * once, without hunting through every route file. `AI_LOCAL_TIMEOUT_MS`
- * is that knob: when set to a positive number it overrides every route's
- * local-path default; when unset (or invalid), each route keeps its own
- * `defaultMs`. This only affects the local-model path — hosted-provider
- * timeouts are unaffected by this env var and stay per-route, since a
- * hosted API's latency profile doesn't change with the operator's local
- * hardware.
+ * once, without hunting through every route file.
+ *
+ * Priority order:
+ *   1. An admin-set value in `platform_settings` (see
+ *      `refreshLocalTimeoutOverrideNow` / the admin settings route) —
+ *      lets an operator change this from the UI, no env var edit or
+ *      restart needed.
+ *   2. `AI_LOCAL_TIMEOUT_MS` env var, for deployments that prefer to pin
+ *      it at the infra layer.
+ *   3. The caller's own `defaultMs`.
+ *
+ * This only affects the local-model path — hosted-provider timeouts are
+ * unaffected and stay per-route, since a hosted API's latency profile
+ * doesn't change with the operator's local hardware.
  *
  * Usage: `endpoint.isLocal ? resolveLocalTimeoutMs(120_000) : 35_000`
  */
 export function resolveLocalTimeoutMs(defaultMs: number): number {
-  const override = Number(process.env.AI_LOCAL_TIMEOUT_MS);
-  return Number.isFinite(override) && override > 0 ? override : defaultMs;
+  if (Date.now() - cacheFetchedAt > DB_OVERRIDE_TTL_MS) {
+    refreshDbOverrideCache();
+  }
+  if (cachedDbOverrideMs !== null) return cachedDbOverrideMs;
+  const envOverride = Number(process.env.AI_LOCAL_TIMEOUT_MS);
+  return Number.isFinite(envOverride) && envOverride > 0 ? envOverride : defaultMs;
 }
 
 /**

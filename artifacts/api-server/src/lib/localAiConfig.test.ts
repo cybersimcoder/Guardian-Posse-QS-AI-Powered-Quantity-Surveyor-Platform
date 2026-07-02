@@ -1,10 +1,30 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
+
+// resolveLocalTimeoutMs reads an admin-configurable override from
+// platform_settings (see routes/admin-settings.ts). Mock @workspace/db so
+// these tests run with no real Postgres — limitMock's resolved value stands
+// in for "what's currently stored" and defaults to an empty result (no
+// admin override set), matching the pre-existing env-var-only test cases
+// below.
+const { limitMock } = vi.hoisted(() => {
+  const limitMock = vi.fn(async () => [] as { value: string | null }[]);
+  return { limitMock };
+});
+
+vi.mock("@workspace/db", () => ({
+  db: {
+    select: () => ({ from: () => ({ where: () => ({ limit: limitMock }) }) }),
+  },
+  platformSettingsTable: { value: "value", userEmail: "user_email", key: "key", id: "id" },
+}));
+
 import {
   resolveOpenAICompatEndpoint,
   adaptChatBodyForEndpoint,
   withoutJsonMode,
   extractJsonObject,
   resolveLocalTimeoutMs,
+  refreshLocalTimeoutOverrideNow,
 } from "./localAiConfig.js";
 
 const ORIGINAL_ENV = { ...process.env };
@@ -75,6 +95,40 @@ describe("localAiConfig", () => {
       process.env.AI_LOCAL_TIMEOUT_MS = "0";
       expect(resolveLocalTimeoutMs(120_000)).toBe(120_000);
       process.env.AI_LOCAL_TIMEOUT_MS = "-5000";
+      expect(resolveLocalTimeoutMs(120_000)).toBe(120_000);
+    });
+  });
+
+  describe("resolveLocalTimeoutMs — admin DB override", () => {
+    afterEach(() => {
+      limitMock.mockReset();
+      limitMock.mockImplementation(async () => []);
+    });
+
+    it("refreshLocalTimeoutOverrideNow picks up an admin-set value from the DB", async () => {
+      limitMock.mockImplementationOnce(async () => [{ value: "45000" }]);
+      const value = await refreshLocalTimeoutOverrideNow();
+      expect(value).toBe(45_000);
+    });
+
+    it("a DB override takes priority over AI_LOCAL_TIMEOUT_MS and the caller default", async () => {
+      process.env.AI_LOCAL_TIMEOUT_MS = "300000";
+      limitMock.mockImplementationOnce(async () => [{ value: "20000" }]);
+      await refreshLocalTimeoutOverrideNow();
+      expect(resolveLocalTimeoutMs(120_000)).toBe(20_000);
+    });
+
+    it("clearing the DB override (null value) falls back to env var / default", async () => {
+      limitMock.mockImplementationOnce(async () => [{ value: null }]);
+      await refreshLocalTimeoutOverrideNow();
+      delete process.env.AI_LOCAL_TIMEOUT_MS;
+      expect(resolveLocalTimeoutMs(120_000)).toBe(120_000);
+    });
+
+    it("ignores a non-numeric or non-positive stored value", async () => {
+      limitMock.mockImplementationOnce(async () => [{ value: "not-a-number" }]);
+      const value = await refreshLocalTimeoutOverrideNow();
+      expect(value).toBeNull();
       expect(resolveLocalTimeoutMs(120_000)).toBe(120_000);
     });
   });
