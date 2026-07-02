@@ -1,3 +1,4 @@
+- [Local-model JSON-mode retry coverage](local-model-json-mode-retry.md) — grep for `response_format: json_object` in a route's own fetch() call to know if it needs withoutJsonMode()/extractJsonObject(); aiClient.ts callers don't.
 - [Brand-token WCAG AA contrast tuning](brand-token-aa-contrast.md) — same hue as fill (3:1) vs. text (4.5:1) often needs two lightness values; darken/lighten a text-only duplicate, keep the raw fill token.
 - [Talent Scout Guardian Posse re-theme](talent-scout-dark-retheme.md) — dual-purpose brand+status tokens converted together, not split; also fixed light-theme leftover Tailwind badges unreadable on dark bg.
 - [AtomBeam Guardian Posse re-theme](atombeam-dark-retheme.md) — Volt-green→Neon Cyan brand sweep; excluded Energration partner wordmark's own hardcoded colors (different company's logo, not chrome).

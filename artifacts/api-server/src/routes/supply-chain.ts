@@ -21,7 +21,12 @@ import {
 } from "@workspace/db";
 import { eq, and, desc } from "drizzle-orm";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
-import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
+import {
+  resolveOpenAICompatEndpoint,
+  adaptChatBodyForEndpoint,
+  withoutJsonMode,
+  extractJsonObject,
+} from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -141,24 +146,31 @@ Focus on:
 - Missing contact information or qualification documentation`;
 
     const endpoint = resolveOpenAICompatEndpoint();
-    const aiRes = await fetchWithTimeout(
-      `${endpoint.baseUrl}/chat/completions`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${endpoint.apiKey}`,
-        },
-        body: JSON.stringify(adaptChatBodyForEndpoint({
-          model: endpoint.isLocal ? endpoint.model : "gpt-4o-mini",
-          temperature: 0.2,
-          max_tokens: 3000,
-          messages: [{ role: "user", content: prompt }],
-          response_format: { type: "json_object" },
-        }, endpoint)),
-      },
-      endpoint.isLocal ? 150_000 : 45_000,
-    );
+    const requestUrl = `${endpoint.baseUrl}/chat/completions`;
+    const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` };
+    const timeoutMs = endpoint.isLocal ? 150_000 : 45_000;
+    const body = adaptChatBodyForEndpoint({
+      model: endpoint.isLocal ? endpoint.model : "gpt-4o-mini",
+      temperature: 0.2,
+      max_tokens: 3000,
+      messages: [{ role: "user", content: prompt }],
+      response_format: { type: "json_object" },
+    }, endpoint);
+
+    let aiRes = await fetchWithTimeout(requestUrl, { method: "POST", headers, body: JSON.stringify(body) }, timeoutMs);
+
+    // Some local OpenAI-compat servers reject response_format: json_object.
+    // Retry once without JSON mode and recover JSON from raw text.
+    if (!aiRes.ok && endpoint.isLocal && body.response_format) {
+      const firstErr = await aiRes.text();
+      const looksLikeJsonModeRejection = aiRes.status < 500 && /response_format|json_object|json mode/i.test(firstErr);
+      if (looksLikeJsonModeRejection) {
+        console.warn("[SupplyChain] Local endpoint rejected response_format, retrying without JSON mode:", firstErr);
+        aiRes = await fetchWithTimeout(requestUrl, { method: "POST", headers, body: JSON.stringify(withoutJsonMode(body)) }, timeoutMs);
+      } else {
+        throw new Error(`AI error: ${aiRes.status} — ${firstErr.slice(0, 200)}`);
+      }
+    }
 
     if (!aiRes.ok) {
       const errText = await aiRes.text();
@@ -168,7 +180,7 @@ Focus on:
     const aiJson = await aiRes.json() as { choices: Array<{ message: { content: string } }> };
     const rawText = aiJson.choices?.[0]?.message?.content ?? "{}";
     let parsed: any;
-    try { parsed = JSON.parse(rawText); } catch { parsed = {}; }
+    try { parsed = extractJsonObject(rawText); } catch { parsed = {}; }
 
     const extractedVendors: any[] = parsed.vendors ?? [];
     const extractedTodos: any[]   = parsed.todos ?? [];

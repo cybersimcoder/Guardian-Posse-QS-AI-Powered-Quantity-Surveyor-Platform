@@ -9,7 +9,12 @@
  */
 
 import { Router } from "express";
-import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
+import {
+  resolveOpenAICompatEndpoint,
+  adaptChatBodyForEndpoint,
+  withoutJsonMode,
+  extractJsonObject,
+} from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -137,29 +142,49 @@ CSV preview:
 ${preview}`;
 
   try {
-    const resp = await fetch(`${endpoint.baseUrl}/chat/completions`, {
+    const requestUrl = `${endpoint.baseUrl}/chat/completions`;
+    const headers = { "Content-Type": "application/json", Authorization: `Bearer ${endpoint.apiKey}` };
+    const timeoutMs = endpoint.isLocal ? 60_000 : 15_000;
+    const body = adaptChatBodyForEndpoint({
+      // gpt-4o-mini matches the lightweight-classification pattern used by
+      // compliance-review.ts and other column/category detection routes.
+      // Previous value "gpt-5.2" is not a valid OpenAI model id and caused
+      // the AI column detector to silently fall through to {} (manual map).
+      model: endpoint.isLocal ? endpoint.model : "gpt-4o-mini",
+      max_tokens: 1024,
+      messages: [{ role: "user", content: prompt }],
+      response_format: { type: "json_object" },
+    }, endpoint);
+
+    let resp = await fetch(requestUrl, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${endpoint.apiKey}`,
-      },
-      body: JSON.stringify(adaptChatBodyForEndpoint({
-        // gpt-4o-mini matches the lightweight-classification pattern used by
-        // compliance-review.ts and other column/category detection routes.
-        // Previous value "gpt-5.2" is not a valid OpenAI model id and caused
-        // the AI column detector to silently fall through to {} (manual map).
-        model: endpoint.isLocal ? endpoint.model : "gpt-4o-mini",
-        max_tokens: 1024,
-        messages: [{ role: "user", content: prompt }],
-        response_format: { type: "json_object" },
-      }, endpoint)),
-      signal: AbortSignal.timeout(endpoint.isLocal ? 60_000 : 15_000),
+      headers,
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs),
     });
+
+    // Some local OpenAI-compat servers reject response_format: json_object.
+    // Retry once without JSON mode and recover JSON from raw text.
+    if (!resp.ok && endpoint.isLocal && body.response_format) {
+      const firstErr = await resp.text();
+      const looksLikeJsonModeRejection = resp.status < 500 && /response_format|json_object|json mode/i.test(firstErr);
+      if (looksLikeJsonModeRejection) {
+        console.warn("[DataNormalize] Local endpoint rejected response_format, retrying without JSON mode:", firstErr);
+        resp = await fetch(requestUrl, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(withoutJsonMode(body)),
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+      } else {
+        return {};
+      }
+    }
 
     if (!resp.ok) return {};
     const data = await resp.json() as any;
     const content = data.choices?.[0]?.message?.content ?? "{}";
-    return JSON.parse(content) as Record<string, string>;
+    return extractJsonObject(content) as Record<string, string>;
   } catch {
     return {};
   }

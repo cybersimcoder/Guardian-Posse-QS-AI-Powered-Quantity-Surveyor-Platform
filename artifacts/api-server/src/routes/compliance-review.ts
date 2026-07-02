@@ -26,7 +26,12 @@ import { db } from "@workspace/db";
 import { siteBriefTable, knowledgeBankTable } from "@workspace/db/schema";
 import { desc, or, eq } from "drizzle-orm";
 import { sanitizeAiInput, PromptInjectionError } from "../lib/promptSanitizer.js";
-import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
+import {
+  resolveOpenAICompatEndpoint,
+  adaptChatBodyForEndpoint,
+  withoutJsonMode,
+  extractJsonObject,
+} from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -383,22 +388,34 @@ Review this document against every NUREG-1757 SRP criterion listed above. Score 
   }
 
   try {
-    const aiRes = await fetchWithTimeout(`${endpoint.baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${endpoint.apiKey}`,
-      },
-      body: JSON.stringify(adaptChatBodyForEndpoint({
-        model: endpoint.model,
-        max_completion_tokens: 4000,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user",   content: userMsg },
-        ],
-      }, endpoint)),
-    }, endpoint.isLocal ? 150_000 : 45_000);
+    const requestUrl = `${endpoint.baseUrl}/chat/completions`;
+    const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` };
+    const timeoutMs = endpoint.isLocal ? 150_000 : 45_000;
+    const body = adaptChatBodyForEndpoint({
+      model: endpoint.model,
+      max_completion_tokens: 4000,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user",   content: userMsg },
+      ],
+    }, endpoint);
+
+    let aiRes = await fetchWithTimeout(requestUrl, { method: "POST", headers, body: JSON.stringify(body) }, timeoutMs);
+
+    // Some local OpenAI-compat servers reject response_format: json_object.
+    // Retry once without JSON mode and recover JSON from raw text.
+    if (!aiRes.ok && endpoint.isLocal && body.response_format) {
+      const firstErr = await aiRes.text();
+      const looksLikeJsonModeRejection = aiRes.status < 500 && /response_format|json_object|json mode/i.test(firstErr);
+      if (looksLikeJsonModeRejection) {
+        console.warn("[ComplianceReview] Local endpoint rejected response_format, retrying without JSON mode:", firstErr);
+        aiRes = await fetchWithTimeout(requestUrl, { method: "POST", headers, body: JSON.stringify(withoutJsonMode(body)) }, timeoutMs);
+      } else {
+        console.error("[ComplianceReview] OpenAI error:", firstErr);
+        return res.status(502).json({ error: "AI service error — try again" });
+      }
+    }
 
     if (!aiRes.ok) {
       const errText = await aiRes.text();
@@ -411,7 +428,7 @@ Review this document against every NUREG-1757 SRP criterion listed above. Score 
 
     let parsed: unknown;
     try {
-      parsed = JSON.parse(content);
+      parsed = extractJsonObject(content);
     } catch {
       return res.status(500).json({ error: "AI returned invalid JSON" });
     }

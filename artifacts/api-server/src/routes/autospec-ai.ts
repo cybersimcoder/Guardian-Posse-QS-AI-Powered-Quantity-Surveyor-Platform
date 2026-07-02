@@ -11,7 +11,12 @@
 import { Router } from "express";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
 import { sanitizeForPrompt } from "../lib/promptSanitizer.js";
-import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
+import {
+  resolveOpenAICompatEndpoint,
+  adaptChatBodyForEndpoint,
+  withoutJsonMode,
+  extractJsonObject,
+} from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -124,19 +129,34 @@ Review these results as a senior engineer and return your findings JSON.
   }
 
   try {
-    const aiRes = await fetchWithTimeout(`${endpoint.baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` },
-      body: JSON.stringify(adaptChatBodyForEndpoint({
-        model: endpoint.model,
-        max_completion_tokens: 800,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user",   content: userMsg },
-        ],
-      }, endpoint)),
-    }, endpoint.isLocal ? 120_000 : 25_000);
+    const requestUrl = `${endpoint.baseUrl}/chat/completions`;
+    const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` };
+    const timeoutMs = endpoint.isLocal ? 120_000 : 25_000;
+    const body = adaptChatBodyForEndpoint({
+      model: endpoint.model,
+      max_completion_tokens: 800,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user",   content: userMsg },
+      ],
+    }, endpoint);
+
+    let aiRes = await fetchWithTimeout(requestUrl, { method: "POST", headers, body: JSON.stringify(body) }, timeoutMs);
+
+    // Some local OpenAI-compat servers reject response_format: json_object.
+    // Retry once without JSON mode and recover JSON from raw text.
+    if (!aiRes.ok && endpoint.isLocal && body.response_format) {
+      const firstErr = await aiRes.text();
+      const looksLikeJsonModeRejection = aiRes.status < 500 && /response_format|json_object|json mode/i.test(firstErr);
+      if (looksLikeJsonModeRejection) {
+        console.warn("[AutoSpecAI] Local endpoint rejected response_format, retrying without JSON mode:", firstErr);
+        aiRes = await fetchWithTimeout(requestUrl, { method: "POST", headers, body: JSON.stringify(withoutJsonMode(body)) }, timeoutMs);
+      } else {
+        console.error("[AutoSpecAI] OpenAI error:", firstErr);
+        return res.status(502).json({ error: "AI service error" });
+      }
+    }
 
     if (!aiRes.ok) {
       const err = await aiRes.text();
@@ -146,7 +166,7 @@ Review these results as a senior engineer and return your findings JSON.
 
     const json = await aiRes.json() as { choices: Array<{ message: { content: string } }> };
     const content = json.choices?.[0]?.message?.content ?? "{}";
-    const parsed = JSON.parse(content);
+    const parsed = extractJsonObject(content);
     return res.json(parsed);
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);

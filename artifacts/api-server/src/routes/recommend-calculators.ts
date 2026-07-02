@@ -17,7 +17,12 @@ import {
   measurementsTable, calcSessionsTable,
 } from "@workspace/db/schema";
 import { eq, desc } from "drizzle-orm";
-import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
+import {
+  resolveOpenAICompatEndpoint,
+  adaptChatBodyForEndpoint,
+  withoutJsonMode,
+  extractJsonObject,
+} from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -312,23 +317,44 @@ Measurement Types: ${measureSummary || "none"}
 Previously Run Calculators: ${savedSlugs || "none (no saved sessions yet)"}
 Notes from requester: ${req.body?.notes ?? ""}`;
 
-    const response = await fetch(`${endpoint.baseUrl}/chat/completions`, {
+    const requestUrl = `${endpoint.baseUrl}/chat/completions`;
+    const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` };
+    const timeoutMs = endpoint.isLocal ? 120_000 : 30_000;
+    const body = adaptChatBodyForEndpoint({
+      model: endpoint.model,
+      max_completion_tokens: 1200,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user",   content: userMessage },
+      ],
+    }, endpoint);
+
+    let response = await fetch(requestUrl, {
       method: "POST",
-      headers: {
-        "Content-Type":  "application/json",
-        "Authorization": `Bearer ${endpoint.apiKey}`,
-      },
-      body: JSON.stringify(adaptChatBodyForEndpoint({
-        model: endpoint.model,
-        max_completion_tokens: 1200,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user",   content: userMessage },
-        ],
-      }, endpoint)),
-      signal: AbortSignal.timeout(endpoint.isLocal ? 120_000 : 30_000),
+      headers,
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs),
     });
+
+    // Some local OpenAI-compat servers reject response_format: json_object.
+    // Retry once without JSON mode and recover JSON from raw text.
+    if (!response.ok && endpoint.isLocal && body.response_format) {
+      const firstErr = await response.text();
+      const looksLikeJsonModeRejection = response.status < 500 && /response_format|json_object|json mode/i.test(firstErr);
+      if (looksLikeJsonModeRejection) {
+        console.warn("[RecommendCalc] Local endpoint rejected response_format, retrying without JSON mode:", firstErr);
+        response = await fetch(requestUrl, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(withoutJsonMode(body)),
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+      } else {
+        console.error("[RecommendCalc] OpenAI error:", firstErr);
+        return res.json({ recommendations: nuclearFallback(!!isNuclear, bac), source: "fallback" });
+      }
+    }
 
     if (!response.ok) {
       const errText = await response.text();
@@ -340,7 +366,7 @@ Notes from requester: ${req.body?.notes ?? ""}`;
     const raw  = json?.choices?.[0]?.message?.content ?? "{}";
     let parsed: { recommendations: Recommendation[] };
     try {
-      parsed = JSON.parse(raw);
+      parsed = extractJsonObject(raw) as { recommendations: Recommendation[] };
     } catch {
       return res.json({ recommendations: nuclearFallback(!!isNuclear, bac), source: "fallback" });
     }

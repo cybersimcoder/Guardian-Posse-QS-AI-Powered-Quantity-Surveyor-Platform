@@ -1,0 +1,18 @@
+Roll out our approved brand palette platform-wide to match our logo/neon-sign identity. Here's the palette and usage rules:
+
+Neon Cyan #00E5FF — primary highlight/glow color (text accents, active states, glow effects)
+Electric Blue #0AA6F1 — primary CTA color, paired with Neon Cyan in gradients
+Deep Shadow Blue #06182b — the dominant background color: navbar, body background, and dark surfaces
+Amber Gold #F2A900 — SECONDARY accent only. Use sparingly for things like stat callouts, badges, or a single emphasized word in a headline. Never use it as a button fill or primary CTA color.
+Purple #8b5cf6 — TERTIARY accent only, reserved for a single small use like a dropdown-header tag. Not for buttons or backgrounds.
+Rules:
+
+Primary/CTA buttons and the main "Sign In"-style buttons should use a linear-gradient(135deg, #00E5FF, #0AA6F1) background with dark text (#06182b) for contrast — never gold or purple as a button fill.
+Navbar and body background should be #06182b, with borders/accents in #0AA6F1.
+Centralize these as CSS custom properties (design tokens) in one shared stylesheet rather than hardcoding hex/rgba values in page-specific <style> blocks or per-template CSS — that causes inconsistent colors later when local overrides fight the global palette.
+After applying, please double check: (a) no leftover old brand colors hiding in page-local <style> blocks, inline style="" attributes, or duplicate/conflicting CSS rule definitions using !important, and (b) text stays readable against its background (WCAG AA contrast) everywhere the palette is applied, especially buttons and badges.
+If any CSS/JS file is cached aggressively, bump its cache-busting version query string so the changes are visible immediately instead of serving stale cached styles.
+A couple of things worth knowing before you use it:
+
+If that nuclear site is a separate Replit project, paste this directly into its own Agent chat there — I can't make changes to a different project from this session.
+If it's actually part of this same codebase (a page or blueprint within Guardian Posse), just tell me and I can apply this directly instead of you needing to hand off a prompt at all.

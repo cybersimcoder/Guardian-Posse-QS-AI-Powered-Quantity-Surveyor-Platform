@@ -21,7 +21,12 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
-import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
+import {
+  resolveOpenAICompatEndpoint,
+  adaptChatBodyForEndpoint,
+  withoutJsonMode,
+  extractJsonObject,
+} from "../lib/localAiConfig.js";
 import {
   projectsTable, siteBriefTable, photosTable,
   boqItemsTable, riskRegisterTable, loopDatasheetTable, tagRegisterTable,
@@ -301,22 +306,34 @@ router.post("/:projectId/triad", async (req, res) => {
   );
 
   try {
-    const aiRes = await fetchWithTimeout(`${endpoint.baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${endpoint.apiKey}`,
-        "Content-Type":  "application/json",
-      },
-      body: JSON.stringify(adaptChatBodyForEndpoint({
-        model:           endpoint.model,
-        response_format: { type: "json_object" },
-        max_completion_tokens:      2000,
-        messages: [
-          { role: "system",  content: prompt },
-          { role: "user",    content: "Run the triad synthesis now. Return JSON only." },
-        ],
-      }, endpoint)),
-    }, endpoint.isLocal ? 120_000 : 35_000);
+    const requestUrl = `${endpoint.baseUrl}/chat/completions`;
+    const headers = { "Authorization": `Bearer ${endpoint.apiKey}`, "Content-Type": "application/json" };
+    const timeoutMs = endpoint.isLocal ? 120_000 : 35_000;
+    const body = adaptChatBodyForEndpoint({
+      model:           endpoint.model,
+      response_format: { type: "json_object" },
+      max_completion_tokens:      2000,
+      messages: [
+        { role: "system",  content: prompt },
+        { role: "user",    content: "Run the triad synthesis now. Return JSON only." },
+      ],
+    }, endpoint);
+
+    let aiRes = await fetchWithTimeout(requestUrl, { method: "POST", headers, body: JSON.stringify(body) }, timeoutMs);
+
+    // Some local OpenAI-compat servers reject response_format: json_object.
+    // Retry once without JSON mode and recover JSON from raw text.
+    if (!aiRes.ok && endpoint.isLocal && body.response_format) {
+      const firstErr = await aiRes.text();
+      const looksLikeJsonModeRejection = aiRes.status < 500 && /response_format|json_object|json mode/i.test(firstErr);
+      if (looksLikeJsonModeRejection) {
+        console.warn("[Triad] Local endpoint rejected response_format, retrying without JSON mode:", firstErr);
+        aiRes = await fetchWithTimeout(requestUrl, { method: "POST", headers, body: JSON.stringify(withoutJsonMode(body)) }, timeoutMs);
+      } else {
+        console.error("[Triad] OpenAI error:", firstErr);
+        return res.json(fallback(docsN, photosN));
+      }
+    }
 
     if (!aiRes.ok) {
       const errText = await aiRes.text();
@@ -326,7 +343,7 @@ router.post("/:projectId/triad", async (req, res) => {
 
     const aiJson  = await aiRes.json() as any;
     const content = aiJson.choices?.[0]?.message?.content ?? "{}";
-    const parsed  = JSON.parse(content) as TriadReport;
+    const parsed  = extractJsonObject(content) as TriadReport;
 
     const report: TriadReport = {
       trilogyScore:  Math.min(100, Math.max(0, parsed.trilogyScore ?? 50)),

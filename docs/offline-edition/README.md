@@ -109,6 +109,20 @@ via `ollama serve` output), you should see the request land there.
   in the codebase, not just "AI Draft". Hosted-path behavior is unchanged
   when `AI_PROVIDER_DEFAULT` is unset — every route still falls back to
   `AI_INTEGRATIONS_OPENAI_BASE_URL`/`OPENAI_API_KEY` exactly as before.
+- Every one of those routes that requests `response_format:
+  {type:"json_object"}` — `document-assist.ts`, `watchdog.ts`, `triad.ts`,
+  `supply-chain.ts`, `reg-assist.ts`, `recommend-calculators.ts`,
+  `page-intelligence.ts`, `nuclear-ai.ts`, `data-normalize.ts`,
+  `baselines.ts` (compliance-scan), `autospec-ai.ts`, and
+  `compliance-review.ts` — now also carries the `withoutJsonMode()` retry +
+  `extractJsonObject()` recovery pattern described in section 6 below, not
+  just `document-assist.ts`. If a local server rejects JSON mode outright,
+  each of these routes retries once without it and recovers the JSON object
+  from the (possibly fenced/preambled) raw text instead of hard-failing the
+  request. Routes whose only AI calls go through `aiClient.ts`'s `chat()`
+  helper (`recruiter-agent.ts`, `recruiting.ts`, `voice.ts`,
+  `lead-on-pipe-ai.ts`, `nda-isotope-id.ts`, `schedules.ts`) don't need this
+  — that helper already normalizes the local-model path itself.
 - Gemini-specific routes (`geminiClient.ts`, used directly via the
   `@google/genai` SDK rather than a plain HTTP call) are **not** covered by
   this switch — the Gemini SDK doesn't speak the OpenAI-compat surface a

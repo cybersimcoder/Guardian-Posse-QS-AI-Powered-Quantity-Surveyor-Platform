@@ -14,7 +14,12 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
-import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
+import {
+  resolveOpenAICompatEndpoint,
+  adaptChatBodyForEndpoint,
+  withoutJsonMode,
+  extractJsonObject,
+} from "../lib/localAiConfig.js";
 import {
   projectsTable, boqItemsTable, riskRegisterTable,
   loopDatasheetTable, tagRegisterTable, loopPerformanceTable,
@@ -145,16 +150,31 @@ Rules:
 - Focus on cross-module connections that individual page AI cannot see
 - For nuclear D&D: prioritise MARSSIM/ALARA data integrity, cybersecurity of radiation monitoring systems`;
 
-    const aiRes = await fetchWithTimeout(`${endpoint.baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` },
-      body: JSON.stringify(adaptChatBodyForEndpoint({
-        model: endpoint.model,
-        max_completion_tokens: 1200,
-        response_format: { type: "json_object" },
-        messages: [{ role: "system", content: systemPrompt }, { role: "user", content: ctx }],
-      }, endpoint)),
-    }, endpoint.isLocal ? 120_000 : 30_000);
+    const requestUrl = `${endpoint.baseUrl}/chat/completions`;
+    const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` };
+    const timeoutMs = endpoint.isLocal ? 120_000 : 30_000;
+    const body = adaptChatBodyForEndpoint({
+      model: endpoint.model,
+      max_completion_tokens: 1200,
+      response_format: { type: "json_object" },
+      messages: [{ role: "system", content: systemPrompt }, { role: "user", content: ctx }],
+    }, endpoint);
+
+    let aiRes = await fetchWithTimeout(requestUrl, { method: "POST", headers, body: JSON.stringify(body) }, timeoutMs);
+
+    // Some local OpenAI-compat servers reject response_format: json_object.
+    // Retry once without JSON mode and recover JSON from raw text.
+    if (!aiRes.ok && endpoint.isLocal && body.response_format) {
+      const firstErr = await aiRes.text();
+      const looksLikeJsonModeRejection = aiRes.status < 500 && /response_format|json_object|json mode/i.test(firstErr);
+      if (looksLikeJsonModeRejection) {
+        console.warn("[Watchdog] Local endpoint rejected response_format, retrying without JSON mode:", firstErr);
+        aiRes = await fetchWithTimeout(requestUrl, { method: "POST", headers, body: JSON.stringify(withoutJsonMode(body)) }, timeoutMs);
+      } else {
+        console.error("[Watchdog] OpenAI error:", firstErr);
+        return res.json({ ...FALLBACK, moduleHealth, timestamp: new Date().toISOString(), source: "fallback" });
+      }
+    }
 
     if (!aiRes.ok) {
       console.error("[Watchdog] OpenAI error:", await aiRes.text());
@@ -164,7 +184,7 @@ Rules:
     const aiJson = await aiRes.json() as any;
     const raw = aiJson?.choices?.[0]?.message?.content ?? "{}";
     let parsed: Partial<WatchdogReport>;
-    try { parsed = JSON.parse(raw); } catch { return res.json({ ...FALLBACK, moduleHealth, timestamp: new Date().toISOString(), source: "fallback" }); }
+    try { parsed = extractJsonObject(raw) as Partial<WatchdogReport>; } catch { return res.json({ ...FALLBACK, moduleHealth, timestamp: new Date().toISOString(), source: "fallback" }); }
 
     res.json({ ...parsed, moduleHealth, timestamp: new Date().toISOString(), source: "ai" });
   } catch (err: any) {

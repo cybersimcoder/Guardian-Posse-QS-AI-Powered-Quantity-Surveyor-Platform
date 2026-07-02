@@ -16,7 +16,12 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
-import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
+import {
+  resolveOpenAICompatEndpoint,
+  adaptChatBodyForEndpoint,
+  withoutJsonMode,
+  extractJsonObject,
+} from "../lib/localAiConfig.js";
 import {
   projectsTable, boqItemsTable, riskRegisterTable,
   loopDatasheetTable, tagRegisterTable, loopPerformanceTable,
@@ -404,19 +409,34 @@ Active risks: ${riskCtx || "none"}
 Current page (${page}) data:
 ${pageDataStr}`;
 
-    const aiRes = await fetchWithTimeout(`${endpoint.baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` },
-      body: JSON.stringify(adaptChatBodyForEndpoint({
-        model: endpoint.model,
-        max_completion_tokens: 1400,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: buildSystemPrompt(page) },
-          { role: "user",   content: userMsg },
-        ],
-      }, endpoint)),
-    }, endpoint.isLocal ? 120_000 : 30_000);
+    const requestUrl = `${endpoint.baseUrl}/chat/completions`;
+    const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` };
+    const timeoutMs = endpoint.isLocal ? 120_000 : 30_000;
+    const body = adaptChatBodyForEndpoint({
+      model: endpoint.model,
+      max_completion_tokens: 1400,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: buildSystemPrompt(page) },
+        { role: "user",   content: userMsg },
+      ],
+    }, endpoint);
+
+    let aiRes = await fetchWithTimeout(requestUrl, { method: "POST", headers, body: JSON.stringify(body) }, timeoutMs);
+
+    // Some local OpenAI-compat servers reject response_format: json_object.
+    // Retry once without JSON mode and recover JSON from raw text.
+    if (!aiRes.ok && endpoint.isLocal && body.response_format) {
+      const firstErr = await aiRes.text();
+      const looksLikeJsonModeRejection = aiRes.status < 500 && /response_format|json_object|json mode/i.test(firstErr);
+      if (looksLikeJsonModeRejection) {
+        console.warn("[PageIntelligence] Local endpoint rejected response_format, retrying without JSON mode:", firstErr);
+        aiRes = await fetchWithTimeout(requestUrl, { method: "POST", headers, body: JSON.stringify(withoutJsonMode(body)) }, timeoutMs);
+      } else {
+        console.error("[PageIntelligence] OpenAI error:", firstErr);
+        return res.json({ ...FALLBACKS[page], source: "fallback" });
+      }
+    }
 
     if (!aiRes.ok) {
       console.error("[PageIntelligence] OpenAI error:", await aiRes.text());
@@ -427,7 +447,7 @@ ${pageDataStr}`;
     const raw = aiJson?.choices?.[0]?.message?.content ?? "{}";
     let parsed: PageIntelligence;
     try {
-      parsed = JSON.parse(raw);
+      parsed = extractJsonObject(raw) as PageIntelligence;
     } catch {
       return res.json({ ...FALLBACKS[page], source: "fallback" });
     }
