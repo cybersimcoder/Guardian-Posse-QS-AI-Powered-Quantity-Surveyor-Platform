@@ -8,7 +8,7 @@ export default function Hero() {
       {/* Ambient depth — animated glow fields */}
       <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
         <div className="glow-blob animate-drift absolute -top-24 -left-16 w-[460px] h-[460px] bg-primary/10" />
-        <div className="glow-blob animate-float-slow absolute top-32 -right-20 w-[400px] h-[400px] bg-[hsl(199_89%_45%/0.10)]" />
+        <div className="glow-blob animate-float-slow absolute top-32 -right-20 w-[400px] h-[400px] bg-accent/10" />
         <div className="glow-blob absolute bottom-0 left-1/3 w-[360px] h-[200px] bg-primary/[0.06]" />
       </div>
 

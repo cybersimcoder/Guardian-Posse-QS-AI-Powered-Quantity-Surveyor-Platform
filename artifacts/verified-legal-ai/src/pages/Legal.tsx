@@ -304,7 +304,7 @@ export default function Legal() {
           <div className="absolute inset-0 -z-10 bg-[radial-gradient(hsl(var(--muted-foreground)/0.08)_1px,transparent_1px)] [background-size:24px_24px] opacity-60" />
           <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
             <div className="glow-blob animate-drift absolute -top-28 -left-20 w-[420px] h-[420px] bg-primary/10" />
-            <div className="glow-blob animate-float-slow absolute -top-10 right-0 w-[360px] h-[360px] bg-[hsl(199_89%_45%/0.10)]" />
+            <div className="glow-blob animate-float-slow absolute -top-10 right-0 w-[360px] h-[360px] bg-accent/10" />
           </div>
 
           <div className="container mx-auto px-4 md:px-8 py-14 md:py-20 max-w-3xl">

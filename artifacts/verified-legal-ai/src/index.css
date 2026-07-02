@@ -1,6 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter:wght@300;400;500;600&display=swap');
 @layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
+/* a11y.css must come AFTER tailwind so its baseline rules win over preflight */
+@import "@workspace/brand-tokens/a11y.css";
+/* Guardian Posse "neon-sign" brand palette (2026-07-02) — shared source of
+   truth for --gp-* custom properties used below and by decorative glows. */
+@import "@workspace/brand-tokens/palette.css";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
@@ -46,35 +51,40 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* Guardian Posse "neon-sign" brand palette (2026-07-02): Deep Shadow Blue
+   background, Neon Cyan primary highlight, Electric Blue borders/accents,
+   Amber Gold secondary (badges only). Legal AI keeps its own serif/sans
+   type system (Fraunces/Inter) and sharper --radius — only the color
+   system is aligned with guardian-qs/kojie-tools/autospec. */
 :root {
-  --background: 0 0% 99.5%; /* FCFDFD */
-  --foreground: 222 47% 11%;
-  
-  --border: 214 32% 91%;
-  --input: 214 32% 91%;
-  --ring: 222 47% 11%;
+  --background: 211 76% 10%;     /* #06182b Deep Shadow Blue */
+  --foreground: 0 0% 100%;       /* pure white */
 
-  --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
-  --card-border: 214 32% 91%;
+  --border: 200 45% 22%;
+  --input: 205 45% 16%;
+  --ring: 186 100% 50%;
 
-  --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 11%;
-  --popover-border: 214 32% 91%;
+  --card: 211 60% 14%;
+  --card-foreground: 0 0% 100%;
+  --card-border: 205 55% 24%;
 
-  --primary: 222 47% 11%;
-  --primary-foreground: 210 40% 98%;
+  --popover: 211 60% 14%;
+  --popover-foreground: 0 0% 100%;
+  --popover-border: 205 55% 24%;
 
-  --secondary: 210 40% 96.1%;
-  --secondary-foreground: 222 47% 11%;
+  --primary: 186 100% 50%;       /* #00E5FF Neon Cyan */
+  --primary-foreground: 211 76% 10%;
 
-  --muted: 210 40% 96.1%;
-  --muted-foreground: 215 30% 26%;
+  --secondary: 42 100% 47%;      /* #F2A900 Amber Gold — badges/callouts only */
+  --secondary-foreground: 211 76% 10%;
 
-  --accent: 210 40% 96.1%;
-  --accent-foreground: 222 47% 11%;
+  --muted: 205 40% 20%;
+  --muted-foreground: 210 30% 88%;
 
-  --destructive: 0 84.2% 60.2%;
+  --accent: 200 92% 49%;         /* #0AA6F1 Electric Blue */
+  --accent-foreground: 0 0% 100%;
+
+  --destructive: 0 84% 60%;
   --destructive-foreground: 210 40% 98%;
 
   --app-font-sans: 'Inter', sans-serif;
@@ -82,9 +92,9 @@
   --app-font-mono: Menlo, monospace;
   --radius: 0.25rem; 
 
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.25);
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.35), 0 1px 2px -1px rgb(0 0 0 / 0.35);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.35), 0 2px 4px -2px rgb(0 0 0 / 0.35);
 }
 
 @layer base {
@@ -142,6 +152,18 @@
     color: transparent;
     animation: sheen 6s linear infinite;
   }
+}
+
+/* Override the shared a11y.css focus-ring / skip-link color (which is
+   scoped to the old status-teal) with the brand Neon Cyan, so keyboard
+   focus reads as an active-state highlight per the approved palette. This
+   file loads after a11y.css, so source order wins without !important. */
+*:focus-visible {
+  outline-color: var(--gp-neon-cyan);
+}
+.skip-to-content {
+  background: var(--gp-neon-cyan);
+  color: var(--gp-deep-shadow-blue);
 }
 
 @media (prefers-reduced-motion: reduce) {
