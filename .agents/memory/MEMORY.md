@@ -1,5 +1,6 @@
 - [Local-model JSON-mode retry coverage](local-model-json-mode-retry.md) — grep for `response_format: json_object` in a route's own fetch() call to know if it needs withoutJsonMode()/extractJsonObject(); aiClient.ts callers don't.
 - [AI-panel slow-model warning guard](ai-panel-slow-warning-guard.md) — guardian-qs aiConfig.ts wrapper hooks + vitest static-scan (no ESLint exists); match fetch-call URL args only, not whole-file text, or UI copy false-positives.
+- [ESLint scoped adoption](eslint-scoped-adoption.md) — first ESLint config scoped to one artifact not workspace-wide; ESLint 9 hard-errors on disable comments for unregistered rules (stub the rule, reportUnusedDisableDirectives doesn't help).
 - [Local-model AI timeout messaging](local-ai-timeout-messaging.md) — a public mode-exposure endpoint lets the frontend know ahead of time; key any per-backend cache by API base, wire new AI panels in from the start.
 - [Brand-token WCAG AA contrast tuning](brand-token-aa-contrast.md) — same hue as fill (3:1) vs. text (4.5:1) often needs two lightness values; darken/lighten a text-only duplicate, keep the raw fill token.
 - [Talent Scout Guardian Posse re-theme](talent-scout-dark-retheme.md) — dual-purpose brand+status tokens converted together, not split; also fixed light-theme leftover Tailwind badges unreadable on dark bg.

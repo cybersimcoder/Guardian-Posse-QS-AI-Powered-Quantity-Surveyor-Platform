@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve, join } from "node:path";
+import {
+  AI_ENDPOINT_PATTERNS,
+  AI_MODE_HOOK_NAMES,
+  KNOWN_NON_AI_FALSE_POSITIVES,
+} from "../../../eslint-rules/ai-panel-shared.mjs";
 
 /**
  * Structural guard: any file that fetches an AI-ish endpoint must also wire
@@ -8,52 +13,28 @@ import { resolve, join } from "node:path";
  * `useAiLoadingMessage`, or `useEscalatingAiLoadingMessage` from
  * `@/lib/aiConfig`). Local models (Ollama / LM Studio / mlx_lm.server) can
  * take up to ~2 minutes per response — without this wiring, a new AI panel
- * ships silently frozen-looking for local-model users, and the only way to
- * catch it is a manual audit (see Task #136).
+ * ships silently frozen-looking for local-model users.
  *
- * This test is a stand-in for a proper ESLint rule (no ESLint infra exists
- * in this monorepo yet) — it's intentionally a blunt, path-based static
- * scan rather than a real AST/call-graph analysis, so it can produce false
- * positives on genuinely-unrelated endpoints that merely match the
- * keyword list. If that happens, either rename the endpoint to not look
- * AI-ish, or add it to `KNOWN_NON_AI_FALSE_POSITIVES` with a comment
+ * As of Task #139 this same check also runs as a real ESLint rule
+ * (`../../../eslint-rules/ai-panel-warning.mjs`, wired in via
+ * `eslint.config.js`) so it surfaces in-editor at edit time, not just in
+ * CI. Both this test and the ESLint rule import their keyword list from
+ * `../../../eslint-rules/ai-panel-shared.mjs` so they can't drift apart —
+ * this test remains as a CI backstop (and to sanity-check the scan logic
+ * itself) even though the ESLint rule is now the primary, faster-feedback
+ * mechanism.
+ *
+ * This scan is intentionally blunt (path-based, not a real
+ * AST/call-graph analysis across files) so it can produce false positives
+ * on genuinely-unrelated endpoints that merely match the keyword list. If
+ * that happens, either rename the endpoint to not look AI-ish, or add it
+ * to `KNOWN_NON_AI_FALSE_POSITIVES` in `ai-panel-shared.mjs` (and mirror
+ * the exemption as an override in `eslint.config.js`) with a comment
  * explaining why it's exempt — do NOT loosen the keyword list itself,
  * since that's what keeps this guard meaningful.
  */
 
 const SRC_DIR = resolve(import.meta.dirname, "../..");
-
-// Path fragments that mark an endpoint as "AI-ish" — i.e. backed by an LLM
-// call that can be slow on a local model. Keep in sync with the actual
-// AI routes on the API server (document-assist, projects/ai-assist,
-// projects/:id/claims/ai-assist, marssim/ai-assist, qs/ask,
-// schedules/:id/ask, projects/:id/quick-ask, command-log/:id/ask-agent,
-// projects/:id/page-intelligence, chat).
-const AI_ENDPOINT_PATTERNS = [
-  /ai-assist/i,
-  /ask-agent/i,
-  /page-intelligence/i,
-  /quick-ask/i,
-  /document-assist/i,
-  /\/api\/qs\/ask\b/,
-  /schedules\/[^"'`]*\/ask\b/,
-  /\/api\/chat\b/,
-];
-
-const AI_MODE_HOOK_NAMES = [
-  "useIsLocalAiMode",
-  "useAiLoadingMessage",
-  "useEscalatingAiLoadingMessage",
-];
-
-// Files that call an AI-ish endpoint but are exempt from the slow-model
-// warning requirement, with a reason. Prefer fixing the file over adding
-// an entry here.
-const KNOWN_NON_AI_FALSE_POSITIVES: Record<string, string> = {
-  "lib/aiConfig.ts": "defines the hooks themselves, not a call site",
-  "lib/sparkAI.ts":
-    "AI toolkit dev console talks directly to a locally-detected Ollama proxy (/__ai/chat) — inherently local, not branched hosted-vs-local",
-};
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
