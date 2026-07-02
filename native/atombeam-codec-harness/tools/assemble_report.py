@@ -46,11 +46,15 @@ def main() -> int:
     ap.add_argument("--harness-json", required=True)
     ap.add_argument("--freertos-rc", required=True, type=int)
     ap.add_argument("--freertos-json", required=True)
+    ap.add_argument("--freertos-san-ok", required=True)
+    ap.add_argument("--freertos-san-detail", required=True)
     ap.add_argument("--safertos-compile-ok", required=True)
     ap.add_argument("--safertos-compile-detail", required=True)
     ap.add_argument("--safertos-json", required=True)
     ap.add_argument("--safertos-run-rc", required=True, type=int)
     ap.add_argument("--safertos-run-json", required=True)
+    ap.add_argument("--safertos-san-ok", required=True)
+    ap.add_argument("--safertos-san-detail", required=True)
     ap.add_argument("--overall", required=True)
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
@@ -132,6 +136,16 @@ def main() -> int:
             ),
         }
     )
+    # Sanitizer-clean run of the demonstrator ITSELF (RTOS integration layer: tasks,
+    # queue plumbing, static message buffers) — distinct from the correctness
+    # harness's sanitizer_clean check, which only covers the OS-independent cores.
+    freertos_checks.append(
+        {
+            "name": "freertos_sanitizer_clean",
+            "ok": boolify(args.freertos_san_ok),
+            "detail": args.freertos_san_detail,
+        }
+    )
     freertos_failed = sum(0 if c.get("ok") else 1 for c in freertos_checks)
 
     correctness = harness.get("gates", {}).get("correctness", {})
@@ -196,15 +210,27 @@ def main() -> int:
             ),
         }
     )
+    # Sanitizer-clean run of the SAME static-allocation source (no kernel heap, no
+    # timers) — proves the static task/queue plumbing itself is memory/UB-clean, not
+    # merely that it round-trips.
+    safertos_run_checks.append(
+        {
+            "name": "safertos_sanitizer_clean",
+            "ok": boolify(args.safertos_san_ok),
+            "detail": args.safertos_san_detail,
+        }
+    )
     safertos_run_failed = sum(0 if c.get("ok") else 1 for c in safertos_run_checks)
 
     overall = (
         boolify(args.overall)
         and args.harness_rc == 0
         and args.freertos_rc == 0
+        and boolify(args.freertos_san_ok)
         and safertos_failed == 0
         and args.safertos_run_rc == 0
         and safertos_run_failed == 0
+        and boolify(args.safertos_san_ok)
     )
 
     report = {

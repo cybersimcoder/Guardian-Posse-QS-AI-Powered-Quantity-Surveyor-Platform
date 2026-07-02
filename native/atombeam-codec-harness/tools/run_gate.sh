@@ -265,6 +265,36 @@ else
 fi
 [ "$FREERTOS_RC" -eq 0 ] || pass='false'
 
+# 4c-ii) Sanitizer-clean RUN of the FreeRTOS demonstrator (ASan+UBSan). Step 4b only
+#        sanitizer-checks the OS-independent codec/gate cores via the hosted harness;
+#        it says nothing about the RTOS INTEGRATION layer itself (tasks, queue
+#        plumbing, static message buffers) exercised by telemetry_demo.cpp. This
+#        rebuilds the SAME demonstrator + kernel objects under ASan+UBSan (separate
+#        object tree, never mixed with the plain build) and runs it under the real
+#        FreeRTOS scheduler. A build/run failure or any diagnostic output fails the
+#        gate. Leak detection disabled (sandbox cannot ptrace) — scope is memory
+#        errors + UB, not leaks. Still NOT on-target, NOT WCET, NOT certification.
+FREERTOS_SAN_ERR="freertos/build/freertos-run-san.err.log"
+FREERTOS_SAN_OK=false
+if command -v make >/dev/null 2>&1; then
+  rm -f "$FREERTOS_SAN_ERR"
+  if make -C freertos run-san > build/freertos_san_make.log 2>&1; then
+    if [ -s "$FREERTOS_SAN_ERR" ]; then
+      pass='false'
+      FREERTOS_SAN_DETAIL="FreeRTOS demonstrator sanitizer run produced diagnostics (see $FREERTOS_SAN_ERR)"
+    else
+      FREERTOS_SAN_OK=true
+      FREERTOS_SAN_DETAIL="FreeRTOS demonstrator (encoder/decoder tasks + queue) runs clean under ASan+UBSan (-fsanitize=address,undefined, -fno-sanitize-recover): no memory error or undefined behavior in the RTOS integration layer on host (leak detection N/A in sandbox)"
+    fi
+  else
+    pass='false'
+    FREERTOS_SAN_DETAIL="FreeRTOS demonstrator ASan+UBSan build/run FAILED (see build/freertos_san_make.log)"
+  fi
+else
+  pass='false'
+  FREERTOS_SAN_DETAIL="skipped: 'make' not found"
+fi
+
 # 4d) SafeRTOS-SUBSET conformance gate. Two INDEPENDENT enforcements that the
 #     codec+gate RTOS integration stays inside the SafeRTOS-safe API subset:
 #       (i)  COMPILE-CHECK — build the SafeRTOS-safe reference source -c against a
@@ -329,6 +359,34 @@ else
 fi
 [ "$SAFERTOS_RUN_RC" -eq 0 ] || pass='false'
 
+# 4d-iv) Sanitizer-clean RUN of the SafeRTOS-subset static-allocation demonstrator
+#        (ASan+UBSan). Same rationale as 4c-ii, applied to the STATIC-ALLOCATION
+#        integration: proves the static task/queue plumbing (no kernel heap, no
+#        timers) is memory/UB-clean on this host, not merely that it round-trips.
+#        Separate object tree from every other build. A build/run failure or any
+#        diagnostic output fails the gate. Still NOT SafeRTOS, NOT on-target, NOT
+#        WCET, NOT certification.
+SAFERTOS_SAN_ERR="freertos/build/safertos-run-san.err.log"
+SAFERTOS_SAN_OK=false
+if command -v make >/dev/null 2>&1; then
+  rm -f "$SAFERTOS_SAN_ERR"
+  if make -C freertos safertos-run-san > build/safertos_san_make.log 2>&1; then
+    if [ -s "$SAFERTOS_SAN_ERR" ]; then
+      pass='false'
+      SAFERTOS_SAN_DETAIL="SafeRTOS-subset static-allocation sanitizer run produced diagnostics (see $SAFERTOS_SAN_ERR)"
+    else
+      SAFERTOS_SAN_OK=true
+      SAFERTOS_SAN_DETAIL="SafeRTOS-subset static-allocation demonstrator (static tasks/queue, no kernel heap, no timers) runs clean under ASan+UBSan (-fsanitize=address,undefined, -fno-sanitize-recover): no memory error or undefined behavior in the RTOS integration layer on host (leak detection N/A in sandbox)"
+    fi
+  else
+    pass='false'
+    SAFERTOS_SAN_DETAIL="SafeRTOS-subset static-allocation ASan+UBSan build/run FAILED (see build/safertos_san_make.log)"
+  fi
+else
+  pass='false'
+  SAFERTOS_SAN_DETAIL="skipped: 'make' not found"
+fi
+
 # 5) Assemble the final report.
 python3 tools/assemble_report.py \
   --freestanding-ok "$FREESTANDING_OK" --freestanding-detail "$FREESTANDING_DETAIL" \
@@ -343,11 +401,13 @@ python3 tools/assemble_report.py \
   --harness-json build/harness.json \
   --freertos-rc "$FREERTOS_RC" \
   --freertos-json "$FREERTOS_JSON" \
+  --freertos-san-ok "$FREERTOS_SAN_OK" --freertos-san-detail "$FREERTOS_SAN_DETAIL" \
   --safertos-compile-ok "$SAFERTOS_COMPILE_OK" \
   --safertos-compile-detail "$SAFERTOS_COMPILE_DETAIL" \
   --safertos-json "$SAFERTOS_JSON" \
   --safertos-run-rc "$SAFERTOS_RUN_RC" \
   --safertos-run-json "$SAFERTOS_RUN_JSON" \
+  --safertos-san-ok "$SAFERTOS_SAN_OK" --safertos-san-detail "$SAFERTOS_SAN_DETAIL" \
   --overall "$pass" \
   --out build/gate-report.json
 
