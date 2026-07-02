@@ -6,7 +6,6 @@ import {
   PIPELINE,
   PIPELINE_INTRO,
   PIPELINE_STATUS_META,
-  DRONES_BOUNDARY,
   FLIGHT_CRITICAL_TIER,
   pipelineCounts,
   frameworksByFamily,
@@ -256,8 +255,8 @@ export function DronesCertPipeline() {
       <div>
         <h3 className="font-serif text-xl font-bold mb-2">VxWorks SDK integration kit</h3>
         <p className="text-muted-foreground leading-relaxed max-w-3xl mb-4">
-          The "scaffolded" stage is real, reviewable templates committed at{" "}
-          <code className="font-mono text-xs text-foreground">
+          The "scaffolded" stage is real, reviewable templates committed in the repository at{" "}
+          <code className="font-mono text-xs text-muted-foreground bg-white/5 px-1 py-0.5 rounded border border-border/40">
             native/atombeam-codec-harness/vxworks
           </code>
           : a Downloadable Kernel Module (DKM) build profile, a Real-Time Process (RTP) build
@@ -280,11 +279,6 @@ export function DronesCertPipeline() {
         </div>
       </div>
 
-      {/* Honest boundary */}
-      <div className="border-l-2 border-amber-500/50 bg-amber-500/5 pl-4 py-3 max-w-3xl text-sm">
-        <p className="text-amber-200/90 font-semibold mb-1">Honest boundary.</p>
-        <p className="text-muted-foreground leading-relaxed">{DRONES_BOUNDARY}</p>
-      </div>
     </div>
   );
 }
