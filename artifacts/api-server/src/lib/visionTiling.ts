@@ -42,7 +42,13 @@ const tilingEndpoint = resolveOpenAICompatEndpoint();
 const OPENAI_BASE = tilingEndpoint.baseUrl;
 const OPENAI_KEY  = tilingEndpoint.apiKey;
 const OPENAI_MODEL = tilingEndpoint.isLocal ? tilingEndpoint.model : "gpt-5";
-const TIMEOUT_MS  = tilingEndpoint.isLocal ? resolveLocalTimeoutMs(90_000) : 35_000;
+
+// Resolved per-request (not once at module load) so an admin change to the
+// AI wait-time setting in Settings takes effect on the next request, with
+// no server restart — see resolveLocalTimeoutMs in localAiConfig.ts.
+function getTileTimeoutMs(): number {
+  return tilingEndpoint.isLocal ? resolveLocalTimeoutMs(90_000) : 35_000;
+}
 
 // ─── Known reference objects with real-world sizes (mm) ───────────────────────
 const REFERENCE_OBJECTS: Array<{ name: string; heightMm: number; widthMm?: number }> = [
@@ -146,7 +152,7 @@ Category: ${category}. Be precise — do not guess, do not round up.`;
           },
         ],
       }, tilingEndpoint)),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(getTileTimeoutMs()),
     });
 
     if (!res.ok) {

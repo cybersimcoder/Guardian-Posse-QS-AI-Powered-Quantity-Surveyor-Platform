@@ -40,7 +40,13 @@ const ANTHROPIC_KEY  = process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY  ?? "";
 // participates in the shared, admin-tunable AI_LOCAL_TIMEOUT_MS override (see
 // resolveLocalTimeoutMs in localAiConfig.ts). xAI (Grok) is also always hosted.
 const TIMEOUT_MS = 40_000;
-const OPENAI_TIMEOUT_MS = openaiEndpoint.isLocal ? resolveLocalTimeoutMs(120_000) : TIMEOUT_MS;
+
+// Resolved per-request (not once at module load) so an admin change to the
+// AI wait-time setting in Settings takes effect on the next request, with
+// no server restart — see resolveLocalTimeoutMs in localAiConfig.ts.
+function getOpenaiTimeoutMs(): number {
+  return openaiEndpoint.isLocal ? resolveLocalTimeoutMs(120_000) : TIMEOUT_MS;
+}
 
 // ── Nuclear/KUMC context injected into every agent prompt ─────────────────────
 const NUCLEAR_CONTEXT = `
@@ -386,7 +392,7 @@ export async function analyzeImageWithTriad(
       useXai ? XAI_BASE : OPENAI_BASE,
       useXai ? XAI_KEY  : OPENAI_KEY,
       imageUrl,
-      useXai ? TIMEOUT_MS : OPENAI_TIMEOUT_MS,
+      useXai ? TIMEOUT_MS : getOpenaiTimeoutMs(),
     ),
     // AiOracle: GPT-5 Vision (or local model when AI_PROVIDER_DEFAULT=local)
     callOpenAIAgent(
@@ -396,7 +402,7 @@ export async function analyzeImageWithTriad(
       OPENAI_BASE,
       OPENAI_KEY,
       imageUrl,
-      OPENAI_TIMEOUT_MS,
+      getOpenaiTimeoutMs(),
     ),
     // DataWizard: Gemini 2.5 Flash Vision (REAL Gemini — not a GPT-5 persona)
     callGeminiAgent("DataWizard", prompts.DataWizard, imageUrl),
@@ -533,7 +539,7 @@ export async function extractPanoOcr(imageUrl: string, facilityCtx?: string): Pr
   const key    = useXai ? XAI_KEY  : OPENAI_KEY;
   const model  = useXai ? "grok-2-vision-1212" : OPENAI_MODEL;
   const label  = useXai ? "Grok-2 Vision" : (openaiEndpoint.isLocal ? "Local Vision Model" : "GPT-5 Vision");
-  const timeoutMs = useXai ? TIMEOUT_MS : OPENAI_TIMEOUT_MS;
+  const timeoutMs = useXai ? TIMEOUT_MS : getOpenaiTimeoutMs();
 
   try {
     const res = await fetch(`${base}/chat/completions`, {
