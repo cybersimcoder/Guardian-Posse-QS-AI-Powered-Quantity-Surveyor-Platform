@@ -61,6 +61,28 @@ export function resolveOpenAICompatEndpoint(opts: { forceLocal?: boolean } = {})
 }
 
 /**
+ * Resolve how long a route should wait on a request before giving up.
+ *
+ * Every route that calls a local model needs its own *default* budget
+ * (a quick classification call and a full document draft don't wait the
+ * same amount of time by default) — but an operator tuning a local model
+ * for their hardware needs ONE knob that raises or lowers all of them at
+ * once, without hunting through every route file. `AI_LOCAL_TIMEOUT_MS`
+ * is that knob: when set to a positive number it overrides every route's
+ * local-path default; when unset (or invalid), each route keeps its own
+ * `defaultMs`. This only affects the local-model path — hosted-provider
+ * timeouts are unaffected by this env var and stay per-route, since a
+ * hosted API's latency profile doesn't change with the operator's local
+ * hardware.
+ *
+ * Usage: `endpoint.isLocal ? resolveLocalTimeoutMs(120_000) : 35_000`
+ */
+export function resolveLocalTimeoutMs(defaultMs: number): number {
+  const override = Number(process.env.AI_LOCAL_TIMEOUT_MS);
+  return Number.isFinite(override) && override > 0 ? override : defaultMs;
+}
+
+/**
  * Some local model servers (older llama.cpp builds, some LM Studio
  * versions) reject `response_format: {type:"json_object"}` or
  * `max_completion_tokens`. Routes that request strict JSON mode should pass

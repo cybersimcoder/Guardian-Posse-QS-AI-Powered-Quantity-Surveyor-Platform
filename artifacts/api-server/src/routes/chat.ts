@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint, resolveLocalTimeoutMs } from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -182,7 +182,7 @@ router.post("/chat", async (req, res) => {
         ],
         max_completion_tokens: 400,
       }, endpoint)),
-      signal: AbortSignal.timeout(endpoint.isLocal ? 120_000 : 25_000),
+      signal: AbortSignal.timeout(endpoint.isLocal ? resolveLocalTimeoutMs(120_000) : 25_000),
     });
 
     if (!response.ok) {

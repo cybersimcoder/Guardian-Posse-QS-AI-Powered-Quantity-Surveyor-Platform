@@ -4,6 +4,7 @@ import {
   adaptChatBodyForEndpoint,
   withoutJsonMode,
   extractJsonObject,
+  resolveLocalTimeoutMs,
 } from "./localAiConfig.js";
 
 const ORIGINAL_ENV = { ...process.env };
@@ -48,6 +49,33 @@ describe("localAiConfig", () => {
       delete process.env.AI_PROVIDER_DEFAULT;
       const endpoint = resolveOpenAICompatEndpoint({ forceLocal: true });
       expect(endpoint.isLocal).toBe(true);
+    });
+  });
+
+  describe("resolveLocalTimeoutMs", () => {
+    it("falls back to the caller's default when AI_LOCAL_TIMEOUT_MS is unset", () => {
+      delete process.env.AI_LOCAL_TIMEOUT_MS;
+      expect(resolveLocalTimeoutMs(120_000)).toBe(120_000);
+      expect(resolveLocalTimeoutMs(60_000)).toBe(60_000);
+    });
+
+    it("applies the override uniformly across different route defaults", () => {
+      process.env.AI_LOCAL_TIMEOUT_MS = "300000";
+      expect(resolveLocalTimeoutMs(120_000)).toBe(300_000);
+      expect(resolveLocalTimeoutMs(60_000)).toBe(300_000);
+      expect(resolveLocalTimeoutMs(150_000)).toBe(300_000);
+    });
+
+    it("ignores a non-numeric override and falls back to the default", () => {
+      process.env.AI_LOCAL_TIMEOUT_MS = "not-a-number";
+      expect(resolveLocalTimeoutMs(120_000)).toBe(120_000);
+    });
+
+    it("ignores a zero or negative override and falls back to the default", () => {
+      process.env.AI_LOCAL_TIMEOUT_MS = "0";
+      expect(resolveLocalTimeoutMs(120_000)).toBe(120_000);
+      process.env.AI_LOCAL_TIMEOUT_MS = "-5000";
+      expect(resolveLocalTimeoutMs(120_000)).toBe(120_000);
     });
   });
 

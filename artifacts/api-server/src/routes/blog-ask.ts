@@ -12,7 +12,7 @@
 import { Router } from "express";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
 import { sanitizeAiInput, sanitizeForPrompt } from "../lib/promptSanitizer.js";
-import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint, resolveLocalTimeoutMs } from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -84,7 +84,7 @@ Please answer the question clearly and precisely.
           { role: "user",   content: userMsg },
         ],
       }, endpoint)),
-    }, endpoint.isLocal ? 120_000 : 25_000);
+    }, endpoint.isLocal ? resolveLocalTimeoutMs(120_000) : 25_000);
 
     if (!aiRes.ok) {
       const err = await aiRes.text();

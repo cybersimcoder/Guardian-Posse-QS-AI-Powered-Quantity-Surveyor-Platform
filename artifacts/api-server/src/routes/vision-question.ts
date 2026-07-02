@@ -16,7 +16,7 @@
 import { Router } from "express";
 import { analyzeImageWithTriad } from "../lib/visionAnalysis.js";
 import { sanitizeAiInput, PromptInjectionError } from "../lib/promptSanitizer.js";
-import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint, resolveLocalTimeoutMs } from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -78,7 +78,7 @@ Return JSON only, no prose:
           { role: "user",   content: `Question: "${question}"` },
         ],
       }, endpoint)),
-      signal: AbortSignal.timeout(endpoint.isLocal ? 120_000 : 15_000),
+      signal: AbortSignal.timeout(endpoint.isLocal ? resolveLocalTimeoutMs(120_000) : 15_000),
     });
 
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

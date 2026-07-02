@@ -22,6 +22,7 @@ import {
   adaptChatBodyForEndpoint,
   withoutJsonMode,
   extractJsonObject,
+  resolveLocalTimeoutMs,
 } from "../lib/localAiConfig.js";
 
 const router = Router();
@@ -319,7 +320,7 @@ Notes from requester: ${req.body?.notes ?? ""}`;
 
     const requestUrl = `${endpoint.baseUrl}/chat/completions`;
     const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` };
-    const timeoutMs = endpoint.isLocal ? 120_000 : 30_000;
+    const timeoutMs = endpoint.isLocal ? resolveLocalTimeoutMs(120_000) : 30_000;
     const body = adaptChatBodyForEndpoint({
       model: endpoint.model,
       max_completion_tokens: 1200,

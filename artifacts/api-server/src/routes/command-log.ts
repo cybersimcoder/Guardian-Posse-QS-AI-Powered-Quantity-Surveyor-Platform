@@ -16,7 +16,7 @@ import { db } from "@workspace/db";
 import { commandLogTable, calendarEventsTable } from "@workspace/db";
 import { eq, desc, and, type SQL } from "drizzle-orm";
 import crypto from "crypto";
-import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint, resolveLocalTimeoutMs } from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -214,7 +214,7 @@ router.post("/command-log/:id/ask-agent", async (req, res) => {
         ],
         max_completion_tokens:  1200,
       }, endpoint)),
-      signal: AbortSignal.timeout(endpoint.isLocal ? 120_000 : 30_000),
+      signal: AbortSignal.timeout(endpoint.isLocal ? resolveLocalTimeoutMs(120_000) : 30_000),
     });
 
     if (!response.ok) {

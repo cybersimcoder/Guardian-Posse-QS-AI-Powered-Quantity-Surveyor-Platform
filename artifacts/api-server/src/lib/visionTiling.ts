@@ -23,7 +23,7 @@
  *   - Radiation warning sign:   typically 254mm × 254mm (10"×10")
  */
 
-import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "./localAiConfig.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint, resolveLocalTimeoutMs } from "./localAiConfig.js";
 
 // sharp is a native addon. It must NOT be imported at module top level: this
 // module is reachable from the app route graph (routes/photos.ts), which
@@ -42,7 +42,7 @@ const tilingEndpoint = resolveOpenAICompatEndpoint();
 const OPENAI_BASE = tilingEndpoint.baseUrl;
 const OPENAI_KEY  = tilingEndpoint.apiKey;
 const OPENAI_MODEL = tilingEndpoint.isLocal ? tilingEndpoint.model : "gpt-5";
-const TIMEOUT_MS  = tilingEndpoint.isLocal ? 90_000 : 35_000;
+const TIMEOUT_MS  = tilingEndpoint.isLocal ? resolveLocalTimeoutMs(90_000) : 35_000;
 
 // ─── Known reference objects with real-world sizes (mm) ───────────────────────
 const REFERENCE_OBJECTS: Array<{ name: string; heightMm: number; widthMm?: number }> = [
@@ -207,7 +207,7 @@ Pixel dimensions = estimated bounding box in the image. No markdown. Pure JSON o
           },
         ],
       }, tilingEndpoint)),
-      signal: AbortSignal.timeout(tilingEndpoint.isLocal ? 45_000 : 20_000),
+      signal: AbortSignal.timeout(tilingEndpoint.isLocal ? resolveLocalTimeoutMs(45_000) : 20_000),
     });
 
     if (!res.ok) return null;

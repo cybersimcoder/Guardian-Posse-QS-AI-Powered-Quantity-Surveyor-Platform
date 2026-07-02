@@ -40,7 +40,7 @@ import {
 import { eq, desc, and } from "drizzle-orm";
 import { sanitizeForPrompt } from "../lib/promptSanitizer.js";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
-import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint, resolveLocalTimeoutMs } from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -350,7 +350,7 @@ async function parsePhotoAtoms(imageUrl: string, projectId: number, photoId: str
           ]},
         ],
       }, endpoint)),
-    }, endpoint.isLocal ? 150_000 : 35_000);
+    }, endpoint.isLocal ? resolveLocalTimeoutMs(150_000) : 35_000);
     const data = await resp.json() as { choices?: { message?: { content?: string } }[] };
     raw = data?.choices?.[0]?.message?.content ?? "[]";
   } catch (e) {

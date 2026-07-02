@@ -5,7 +5,7 @@ import { eq, desc } from "drizzle-orm";
 import * as ws from "../lib/worldsocialService";
 import { requireAuth } from "../middleware/security.js";
 import { sanitizeForPrompt } from "../lib/promptSanitizer.js";
-import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint, resolveLocalTimeoutMs } from "../lib/localAiConfig.js";
 
 import { isAdminEmail } from "@workspace/admin-emails";
 
@@ -119,7 +119,7 @@ async function generateAiTip(category: string, tone: string): Promise<string> {
           messages: [{ role: "user", content: prompt }],
           max_tokens: 300,
         }, endpoint)),
-        signal: AbortSignal.timeout(endpoint.isLocal ? 60_000 : 12000),
+        signal: AbortSignal.timeout(endpoint.isLocal ? resolveLocalTimeoutMs(60_000) : 12000),
       });
       if (res.ok) {
         const data = await res.json() as any;

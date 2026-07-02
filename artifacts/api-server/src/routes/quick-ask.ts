@@ -9,7 +9,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
-import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint, resolveLocalTimeoutMs } from "../lib/localAiConfig.js";
 import { sanitizeAiInput, sanitizeForPrompt } from "../lib/promptSanitizer.js";
 import { projectsTable, boqItemsTable, riskRegisterTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
@@ -86,7 +86,7 @@ router.post("/projects/:projectId/quick-ask", async (req, res) => {
           { role: "user",   content: userMessage },
         ],
       }, endpoint)),
-    }, endpoint.isLocal ? 120_000 : 20_000);
+    }, endpoint.isLocal ? resolveLocalTimeoutMs(120_000) : 20_000);
 
     if (!aiRes.ok) {
       console.error("[QuickAsk] OpenAI error:", await aiRes.text());

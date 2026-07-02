@@ -19,7 +19,7 @@
  */
 
 import { normalizeOpenAIChatBody } from "./openaiCompat.js";
-import { resolveOpenAICompatEndpoint } from "./localAiConfig.js";
+import { resolveOpenAICompatEndpoint, resolveLocalTimeoutMs } from "./localAiConfig.js";
 
 // ── Provider env vars ─────────────────────────────────────────────────────────
 const openaiEndpoint = resolveOpenAICompatEndpoint();
@@ -33,7 +33,14 @@ const GEMINI_KEY     = process.env.AI_INTEGRATIONS_GEMINI_API_KEY     ?? "";
 const ANTHROPIC_BASE = process.env.AI_INTEGRATIONS_ANTHROPIC_BASE_URL ?? "";
 const ANTHROPIC_KEY  = process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY  ?? "";
 
+// Gemini/Claude are always hosted providers (no local-model path), so their
+// timeout stays fixed. The OpenAI-compatible path, however, can resolve to a
+// local model server (Ollama/LM Studio/mlx_lm.server) when AI_PROVIDER_DEFAULT
+// =local, and those run far slower than the hosted API — so that path alone
+// participates in the shared, admin-tunable AI_LOCAL_TIMEOUT_MS override (see
+// resolveLocalTimeoutMs in localAiConfig.ts). xAI (Grok) is also always hosted.
 const TIMEOUT_MS = 40_000;
+const OPENAI_TIMEOUT_MS = openaiEndpoint.isLocal ? resolveLocalTimeoutMs(120_000) : TIMEOUT_MS;
 
 // ── Nuclear/KUMC context injected into every agent prompt ─────────────────────
 const NUCLEAR_CONTEXT = `
@@ -91,6 +98,7 @@ async function callOpenAIAgent(
   base: string,
   key: string,
   imageUrl: string,
+  timeoutMs: number = TIMEOUT_MS,
 ): Promise<AgentRaw | null> {
   if (!key) {
     console.warn(`[VisionEngine] ${agentName}: no API key — skipping`);
@@ -129,7 +137,7 @@ async function callOpenAIAgent(
           },
         ],
       })),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
 
     if (!res.ok) {
@@ -378,6 +386,7 @@ export async function analyzeImageWithTriad(
       useXai ? XAI_BASE : OPENAI_BASE,
       useXai ? XAI_KEY  : OPENAI_KEY,
       imageUrl,
+      useXai ? TIMEOUT_MS : OPENAI_TIMEOUT_MS,
     ),
     // AiOracle: GPT-5 Vision (or local model when AI_PROVIDER_DEFAULT=local)
     callOpenAIAgent(
@@ -387,6 +396,7 @@ export async function analyzeImageWithTriad(
       OPENAI_BASE,
       OPENAI_KEY,
       imageUrl,
+      OPENAI_TIMEOUT_MS,
     ),
     // DataWizard: Gemini 2.5 Flash Vision (REAL Gemini — not a GPT-5 persona)
     callGeminiAgent("DataWizard", prompts.DataWizard, imageUrl),
@@ -523,6 +533,7 @@ export async function extractPanoOcr(imageUrl: string, facilityCtx?: string): Pr
   const key    = useXai ? XAI_KEY  : OPENAI_KEY;
   const model  = useXai ? "grok-2-vision-1212" : OPENAI_MODEL;
   const label  = useXai ? "Grok-2 Vision" : (openaiEndpoint.isLocal ? "Local Vision Model" : "GPT-5 Vision");
+  const timeoutMs = useXai ? TIMEOUT_MS : OPENAI_TIMEOUT_MS;
 
   try {
     const res = await fetch(`${base}/chat/completions`, {
@@ -542,7 +553,7 @@ export async function extractPanoOcr(imageUrl: string, facilityCtx?: string): Pr
           },
         ],
       })),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
 
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

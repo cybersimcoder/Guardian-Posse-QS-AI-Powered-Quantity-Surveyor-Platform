@@ -27,6 +27,7 @@ import {
   adaptChatBodyForEndpoint,
   withoutJsonMode,
   extractJsonObject,
+  resolveLocalTimeoutMs,
 } from "../lib/localAiConfig.js";
 
 const router = Router();
@@ -277,15 +278,13 @@ Draft the "${safeFieldLabel}" section for this ${safeDocType} submittal. Use the
   }
 
   // Local 7-14B models on consumer hardware can genuinely take up to two
-  // minutes for a full section draft. AI_LOCAL_TIMEOUT_MS lets an operator
-  // tune that budget for their hardware (and lets tests exercise the
-  // timeout path without a real 120s wait). Computed outside the try block
-  // so the catch handler's timeout message always matches the value that
-  // was actually used for the request, even when the override is set.
-  const localTimeoutOverride = Number(process.env.AI_LOCAL_TIMEOUT_MS);
-  const timeoutMs = endpoint.isLocal
-    ? (Number.isFinite(localTimeoutOverride) && localTimeoutOverride > 0 ? localTimeoutOverride : 120_000)
-    : 35_000;
+  // minutes for a full section draft. AI_LOCAL_TIMEOUT_MS (resolveLocalTimeoutMs,
+  // shared by every AI route in this file) lets an operator tune that budget
+  // for their hardware (and lets tests exercise the timeout path without a
+  // real 120s wait). Computed outside the try block so the catch handler's
+  // timeout message always matches the value that was actually used for the
+  // request, even when the override is set.
+  const timeoutMs = endpoint.isLocal ? resolveLocalTimeoutMs(120_000) : 35_000;
 
   try {
     const body = adaptChatBodyForEndpoint({

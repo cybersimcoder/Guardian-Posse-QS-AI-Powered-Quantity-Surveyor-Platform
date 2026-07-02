@@ -23,7 +23,7 @@ import {
 } from "@workspace/db";
 import { eq, and, desc, count } from "drizzle-orm";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
-import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint, resolveLocalTimeoutMs } from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -313,7 +313,7 @@ Do NOT include generic filler — every sentence should contain actionable intel
           messages: [{ role: "user", content: prompt }],
         }, endpoint)),
       },
-      endpoint.isLocal ? 150_000 : 45_000,
+      endpoint.isLocal ? resolveLocalTimeoutMs(150_000) : 45_000,
     );
 
     if (!aiRes.ok) throw new Error(`AI error: ${aiRes.status}`);

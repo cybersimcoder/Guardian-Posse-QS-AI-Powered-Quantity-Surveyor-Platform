@@ -26,6 +26,7 @@ import {
   adaptChatBodyForEndpoint,
   withoutJsonMode,
   extractJsonObject,
+  resolveLocalTimeoutMs,
 } from "../lib/localAiConfig.js";
 
 const router = Router();
@@ -148,7 +149,7 @@ Focus on:
     const endpoint = resolveOpenAICompatEndpoint();
     const requestUrl = `${endpoint.baseUrl}/chat/completions`;
     const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` };
-    const timeoutMs = endpoint.isLocal ? 150_000 : 45_000;
+    const timeoutMs = endpoint.isLocal ? resolveLocalTimeoutMs(150_000) : 45_000;
     const body = adaptChatBodyForEndpoint({
       model: endpoint.isLocal ? endpoint.model : "gpt-4o-mini",
       temperature: 0.2,

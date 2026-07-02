@@ -14,6 +14,7 @@ import {
   adaptChatBodyForEndpoint,
   withoutJsonMode,
   extractJsonObject,
+  resolveLocalTimeoutMs,
 } from "../lib/localAiConfig.js";
 
 const router = Router();
@@ -144,7 +145,7 @@ ${preview}`;
   try {
     const requestUrl = `${endpoint.baseUrl}/chat/completions`;
     const headers = { "Content-Type": "application/json", Authorization: `Bearer ${endpoint.apiKey}` };
-    const timeoutMs = endpoint.isLocal ? 60_000 : 15_000;
+    const timeoutMs = endpoint.isLocal ? resolveLocalTimeoutMs(60_000) : 15_000;
     const body = adaptChatBodyForEndpoint({
       // gpt-4o-mini matches the lightweight-classification pattern used by
       // compliance-review.ts and other column/category detection routes.

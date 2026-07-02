@@ -26,6 +26,7 @@ import {
   adaptChatBodyForEndpoint,
   withoutJsonMode,
   extractJsonObject,
+  resolveLocalTimeoutMs,
 } from "../lib/localAiConfig.js";
 import {
   projectsTable, siteBriefTable, photosTable,
@@ -308,7 +309,7 @@ router.post("/:projectId/triad", async (req, res) => {
   try {
     const requestUrl = `${endpoint.baseUrl}/chat/completions`;
     const headers = { "Authorization": `Bearer ${endpoint.apiKey}`, "Content-Type": "application/json" };
-    const timeoutMs = endpoint.isLocal ? 120_000 : 35_000;
+    const timeoutMs = endpoint.isLocal ? resolveLocalTimeoutMs(120_000) : 35_000;
     const body = adaptChatBodyForEndpoint({
       model:           endpoint.model,
       response_format: { type: "json_object" },

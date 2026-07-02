@@ -6,7 +6,7 @@ import { randomUUID } from "crypto";
 import { extractPanoOcr, analyzeImageWithTriad } from "../lib/visionAnalysis.js";
 import { analyzeTiled, analyzePanoramaTiled, compareQuantities } from "../lib/visionTiling.js";
 import { normalizeOpenAIChatBody } from "../lib/openaiCompat.js";
-import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint, resolveLocalTimeoutMs } from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -637,7 +637,7 @@ router.post("/photos/compare", async (req, res) => {
               },
             ],
           })),
-          signal: AbortSignal.timeout(endpoint.isLocal && base === endpoint.baseUrl ? 90000 : 28000),
+          signal: AbortSignal.timeout(endpoint.isLocal && base === endpoint.baseUrl ? resolveLocalTimeoutMs(90000) : 28000),
         });
         if (!res.ok) return null;
         const data = await res.json() as any;
