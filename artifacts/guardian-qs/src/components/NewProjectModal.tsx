@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import { safeFetchJson } from "@/lib/aiFetch";
+import { useIsLocalAiMode } from "@/lib/aiConfig";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 interface AgentConfig {
@@ -158,6 +159,7 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
   const [epaLoading,    setEpaLoading]    = useState(false);
   const [epaError,      setEpaError]      = useState("");
   const [epaSearched,   setEpaSearched]   = useState(false);
+  const isLocalAiMode = useIsLocalAiMode(`${getApiBase()}/api`);
 
   async function searchEpaFacilities() {
     const query = address.trim() || name.trim();
@@ -490,26 +492,33 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
                 </div>
               )}
 
-              <div className="flex gap-3 justify-between">
-                <Button variant="outline" onClick={() => setStep(0)} className="text-foreground border-border">
-                  <ChevronLeft className="w-4 h-4 mr-1" /> Back
-                </Button>
-                <Button
-                  disabled={!projectType || analysing}
-                  onClick={runAnalysis}
-                  className="bg-primary text-primary-foreground font-bold px-6"
-                >
-                  {analysing ? (
-                    <>
-                      <div className="w-4 h-4 mr-2 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
-                      Agents Analysing…
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-4 h-4 mr-2" /> Run AI Configuration
-                    </>
-                  )}
-                </Button>
+              <div className="flex flex-col items-end gap-2">
+                <div className="flex gap-3 justify-between w-full">
+                  <Button variant="outline" onClick={() => setStep(0)} className="text-foreground border-border">
+                    <ChevronLeft className="w-4 h-4 mr-1" /> Back
+                  </Button>
+                  <Button
+                    disabled={!projectType || analysing}
+                    onClick={runAnalysis}
+                    className="bg-primary text-primary-foreground font-bold px-6"
+                  >
+                    {analysing ? (
+                      <>
+                        <div className="w-4 h-4 mr-2 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
+                        Agents Analysing…
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-4 h-4 mr-2" /> Run AI Configuration
+                      </>
+                    )}
+                  </Button>
+                </div>
+                {analysing && isLocalAiMode && (
+                  <p className="text-[11px] text-amber-400">
+                    Running on a local AI model — this can take up to 2 minutes.
+                  </p>
+                )}
               </div>
             </div>
           )}

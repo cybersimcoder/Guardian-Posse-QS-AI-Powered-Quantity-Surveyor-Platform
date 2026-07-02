@@ -9,6 +9,7 @@ import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { useIsLocalAiMode } from "@/lib/aiConfig";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -98,6 +99,7 @@ export default function AIInsightPanel({ projectId, page, defaultOpen = false }:
   const [thinkingLine, setThinkingLine] = useState(0);
   const thinkingRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const isLocalAiMode = useIsLocalAiMode(`${API_BASE}/api`);
 
   const { data, isLoading, isFetching } = useQuery<PageIntelligence>({
     queryKey: ["page-intelligence", projectId, page, refetchKey],
@@ -244,6 +246,11 @@ export default function AIInsightPanel({ projectId, page, defaultOpen = false }:
               <p className="text-[11px] text-primary/40 mt-1 animate-pulse">
                 {THINKING_LINES[thinkingLine]}
               </p>
+              {isLocalAiMode && (
+                <p className="text-[11px] text-amber-400 mt-1">
+                  Running on a local AI model — this can take up to 2 minutes.
+                </p>
+              )}
             </div>
           ) : data?.greeting ? (
             <div className="relative p-3.5 rounded-xl bg-primary/5 border border-primary/15">
@@ -446,6 +453,11 @@ export default function AIInsightPanel({ projectId, page, defaultOpen = false }:
                   </div>
                   <span className="text-xs text-primary/50">Kojie is thinking…</span>
                 </div>
+                {isLocalAiMode && (
+                  <p className="text-[11px] text-amber-400 mt-1.5">
+                    Running on a local AI model — this can take up to 2 minutes.
+                  </p>
+                )}
               </div>
             )}
             {answer && !askMutation.isPending && (

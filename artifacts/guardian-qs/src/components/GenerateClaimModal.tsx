@@ -7,6 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 
 import { getApiBase, apiHeaders } from "@/lib/api";
 import { safeFetchJson } from "@/lib/aiFetch";
+import { useIsLocalAiMode } from "@/lib/aiConfig";
 const API_BASE = getApiBase();
 
 interface AiAgent {
@@ -80,6 +81,7 @@ export function GenerateClaimModal({ open, onClose, projectId, onCreated }: Gene
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<"form" | "analysis" | "done">("form");
+  const isLocalAiMode = useIsLocalAiMode(`${API_BASE}/api`);
 
   const runAiAnalysis = async () => {
     if (!periodStart || !periodEnd) {
@@ -206,24 +208,31 @@ export function GenerateClaimModal({ open, onClose, projectId, onCreated }: Gene
 
             {/* Analyse button */}
             {step === "form" && (
-              <Button
-                onClick={runAiAnalysis}
-                disabled={analyzing}
-                className="w-full bg-primary/10 text-primary border border-primary/40 hover:bg-primary/20 font-bold"
-                variant="outline"
-              >
-                {analyzing ? (
-                  <>
-                    <div className="w-4 h-4 mr-2 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                    4-Agent Consensus Running…
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-4 h-4 mr-2" />
-                    Run AI Analysis (4-Agent Consensus)
-                  </>
+              <>
+                <Button
+                  onClick={runAiAnalysis}
+                  disabled={analyzing}
+                  className="w-full bg-primary/10 text-primary border border-primary/40 hover:bg-primary/20 font-bold"
+                  variant="outline"
+                >
+                  {analyzing ? (
+                    <>
+                      <div className="w-4 h-4 mr-2 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                      4-Agent Consensus Running…
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-4 h-4 mr-2" />
+                      Run AI Analysis (4-Agent Consensus)
+                    </>
+                  )}
+                </Button>
+                {isLocalAiMode && (
+                  <p className="text-[11px] text-amber-400 text-center -mt-2">
+                    Running on a local AI model — this can take up to 2 minutes.
+                  </p>
                 )}
-              </Button>
+              </>
             )}
 
             {error && (

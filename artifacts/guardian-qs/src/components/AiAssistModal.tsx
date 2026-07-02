@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { safeFetchJson } from "@/lib/aiFetch";
+import { useIsLocalAiMode } from "@/lib/aiConfig";
 
 interface AiAssistResponse {
   answer: string;
@@ -74,6 +75,7 @@ export function AiAssistModal({
   const [response, setResponse] = useState<AiAssistResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const isLocalAiMode = useIsLocalAiMode(`${API_BASE}/api`);
 
   const quickQuestions = QUICK_QUESTIONS[context] || QUICK_QUESTIONS["new_survey"];
 
@@ -186,6 +188,11 @@ export function AiAssistModal({
                 <Bot className="w-5 h-5 text-primary" />
               </div>
               <p className="text-sm text-muted-foreground font-mono">Consulting MARSSIM framework...</p>
+              {isLocalAiMode && (
+                <p className="text-xs text-amber-400 font-mono mt-2">
+                  Running on a local AI model — this can take up to 2 minutes.
+                </p>
+              )}
             </div>
           )}
 
