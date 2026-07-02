@@ -306,11 +306,20 @@ fi
 #     codec+gate RTOS integration stays inside the SafeRTOS-safe API subset:
 #       (i)  COMPILE-CHECK — build the SafeRTOS-safe reference source -c against a
 #            config with configSUPPORT_DYNAMIC_ALLOCATION 0 / STATIC 1 /
-#            INCLUDE_vTaskDelete 0. The kernel headers then DO NOT DECLARE
-#            xTaskCreate / xQueueCreate / vTaskDelete / pvPortMalloc, so any dynamic
-#            or deletion API fails to compile — the compiler IS the enforcement.
+#            INCLUDE_vTaskDelete 0. The kernel headers then DO NOT DECLARE the
+#            dynamic-CREATION family (xTaskCreate / xQueueCreate /
+#            xSemaphoreCreate* / xTimerCreate / ...), so referencing one fails to
+#            compile — the compiler IS the enforcement for creation APIs.
+#            HONEST SCOPE (see tools/test_safertos_compile_check.py): this kernel
+#            version declares vTaskDelete and pvPortMalloc/pvPortCalloc/vPortFree
+#            UNCONDITIONALLY (INCLUDE_vTaskDelete only gates the .c
+#            IMPLEMENTATION, not the header declaration; portable.h has no guard
+#            on the heap functions) — those four tokens compile clean regardless
+#            of config and rely SOLELY on check (ii) below, not the compiler.
 #       (ii) STATIC SCAN — tools/safertos_conformance.py proves the source uses only
-#            the allowlisted subset and asserts those config values.
+#            the allowlisted subset (this is the ONLY enforcement for
+#            vTaskDelete/pvPortMalloc/pvPortCalloc/vPortFree) and asserts the
+#            config values that make (i) meaningful for the creation family.
 #       (iii) STATIC-ALLOCATION RUN — build the SAME SafeRTOS-safe source into an
 #            executable (static tasks/queue, NO kernel heap, NO timers) and RUN it
 #            under the real FreeRTOS scheduler via the GCC/POSIX simulator. This
@@ -335,7 +344,7 @@ if ! $CXX -std=gnu++17 $SAFERTOS_INC -O2 -Wall -Wextra -c "$SAFERTOS_SRC" -o bui
   pass='false'
 fi
 if [ "$SAFERTOS_COMPILE_OK" = true ]; then
-  SAFERTOS_COMPILE_DETAIL="SafeRTOS-safe reference integration compiles -c against configSUPPORT_DYNAMIC_ALLOCATION 0 / configSUPPORT_STATIC_ALLOCATION 1 / INCLUDE_vTaskDelete 0 — the kernel headers compile out every dynamic-allocation, dynamic-create, and task-deletion API, so the compiler itself enforces the subset"
+  SAFERTOS_COMPILE_DETAIL="SafeRTOS-safe reference integration compiles -c against configSUPPORT_DYNAMIC_ALLOCATION 0 / configSUPPORT_STATIC_ALLOCATION 1 / INCLUDE_vTaskDelete 0 — the kernel headers compile out the dynamic-creation API family (xTaskCreate/xQueueCreate/xSemaphoreCreate*/xTimerCreate/...), so the compiler enforces the no-dynamic-creation rule; vTaskDelete and the pvPortMalloc/pvPortCalloc/vPortFree heap family are declared unconditionally by this kernel and are NOT excluded by this compile step (enforced solely by the scanner below, see tools/test_safertos_compile_check.py)"
 else
   SAFERTOS_COMPILE_DETAIL="SafeRTOS-subset compile-check FAILED (see build/safertos_compile.log)"
 fi
@@ -400,6 +409,35 @@ else
   pass='false'
   SAFERTOS_SAN_DETAIL="skipped: 'make' not found"
 fi
+
+# 4e) SafeRTOS-subset scanner SELF-TEST. The scanner above is only as trustworthy
+#     as its completeness: if a future revision drops a token from the forbidden
+#     list or weakens the structural detector, a non-subset API could pass
+#     silently. tools/test_safertos_conformance.py pins that down — it asserts the
+#     REAL source passes 7/7 (positive control) AND that injecting each class of
+#     non-subset construct is CAUGHT with the exact expected failing check(s):
+#     enumerated-forbidden tokens (xQueueCreate/vTaskDelete/pvPortMalloc), a
+#     structurally-detected-but-UNENUMERATED FreeRTOS call
+#     (xTaskGetTickCount/xTimerStart/xSemaphoreTake), C/C++ heap (malloc/new), and
+#     config drift (dynamic-alloc on / static-alloc off / vTaskDelete re-enabled).
+#     A regression in the gate's own detection therefore fails the gate here.
+python3 tools/test_safertos_conformance.py
+SAFERTOS_SELFTEST_RC=$?
+[ "$SAFERTOS_SELFTEST_RC" -eq 0 ] || pass='false'
+
+# 4f) SafeRTOS-subset COMPILE-CHECK self-test. Enforcement (i) above (4d) is only
+#     as strong as what the kernel headers actually gate: if a header change
+#     stopped declaration-gating the dynamic-creation family, or someone
+#     re-claimed compiler enforcement for vTaskDelete/pvPortMalloc (which this
+#     kernel version declares UNCONDITIONALLY — see freertos/safertos/README.md
+#     "Honest scope"), that drift would go unnoticed. tools/test_safertos_compile_check.py
+#     pins BOTH halves down: the real source compiles clean (positive control),
+#     injecting xTaskCreate/xQueueCreate FAILS to compile (creation family stays
+#     declaration-gated), and injecting vTaskDelete/pvPortMalloc COMPILES CLEAN
+#     (documents they are scanner-only, not compiler-excluded, in this kernel).
+python3 tools/test_safertos_compile_check.py
+SAFERTOS_COMPILE_SELFTEST_RC=$?
+[ "$SAFERTOS_COMPILE_SELFTEST_RC" -eq 0 ] || pass='false'
 
 # 5) Assemble the final report.
 python3 tools/assemble_report.py \

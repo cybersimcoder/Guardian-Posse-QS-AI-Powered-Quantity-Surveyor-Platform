@@ -31,13 +31,21 @@ trips it; reword. Makefile recipes need real TABs (edit tool converts TAB→spac
 fix with `sed -i -E 's/^        /\t/'`).
 
 **Two independent enforcements — keep both:**
-1. Compile-check (strong): compile `telemetry_safertos.cpp -c` against the subset
-   config (`configSUPPORT_DYNAMIC_ALLOCATION 0`, `configSUPPORT_STATIC_ALLOCATION 1`,
-   `INCLUDE_vTaskDelete 0`). The kernel headers then don't even DECLARE the dynamic
-   create / delete APIs, so any use fails to compile. This only covers
-   dynamic-create/delete APIs though.
-2. Allowlist scanner (legible): must judge EVERY FreeRTOS call, not just a known
-   universe.
+1. Compile-check (strong, but narrower than the docs used to claim): compile
+   `telemetry_safertos.cpp -c` against the subset config
+   (`configSUPPORT_DYNAMIC_ALLOCATION 0`, `configSUPPORT_STATIC_ALLOCATION 1`,
+   `INCLUDE_vTaskDelete 0`). In THIS kernel version, only the dynamic-**creation**
+   family (`xTaskCreate`/`xQueueCreate`/`xSemaphoreCreate*`/`xTimerCreate`/...) is
+   actually declaration-gated by `configSUPPORT_DYNAMIC_ALLOCATION` — referencing
+   one fails to compile. `vTaskDelete` and `pvPortMalloc`/`pvPortCalloc`/`vPortFree`
+   are declared **UNCONDITIONALLY**: `INCLUDE_vTaskDelete` only guards the `.c`
+   *implementation* in `tasks.c` (not the `task.h` declaration), and `portable.h`
+   has no config guard on the heap functions at all — those four compile clean
+   regardless of config and are excluded from the subset SOLELY by enforcement
+   (2). Don't re-claim compiler enforcement for them without re-verifying against
+   the in-repo kernel headers.
+2. Allowlist scanner (legible, and the ONLY enforcement for vTaskDelete/heap
+   family): must judge EVERY FreeRTOS call, not just a known universe.
 
 **Completeness rule (why the scanner nearly shipped broken):** an allowlist scanner
 that only judges tokens in `allowlist ∪ forbidden` silently PASSES any non-subset
@@ -49,6 +57,24 @@ fail anything used that isn't in `SAFE_ALLOWLIST`. `vApplication*` hooks are
 allowlisted defs (matched by has_token, not the call regex) — fine.
 **How to apply:** any time you gate "usage stays inside subset X", detect the full
 universe structurally; never trust an enumerated blacklist for a completeness claim.
+
+**Scanner self-test (`tools/test_safertos_conformance.py`, run_gate step 4e):** pins
+the completeness claim — positive control (real source passes 7/7) + negative
+controls that DERIVE fixtures from the real source at runtime (one-line injection,
+never separate drift-prone .cpp) and assert the EXACT failing check-set. Covers both
+detector paths (enumerated FORBIDDEN_APIS/HEAP vs structural-but-unenumerated) plus
+config-tamper. Gotcha: a config-override regex must use `[^\S\n]` (horizontal ws),
+not `\s*`, or it eats the newline and merges the next `#define`.
+
+**Compile-check self-test (`tools/test_safertos_compile_check.py`, run_gate step
+4f):** pins the compiler-enforcement claim itself down to its true scope —
+positive control (real source compiles clean) + creation-family injections
+(xTaskCreate/xQueueCreate) MUST fail to compile + vTaskDelete/pvPortMalloc
+injections MUST compile clean (locks in the documented gap so nobody silently
+re-widens the claim). Gotcha: writing `xSemaphoreCreate*/xTimerCreate` inside a
+C `/* ... */` block comment self-terminates the comment early (`*/` is read as
+the closer) and corrupts every following line — use a word-boundary style like
+`xSemaphoreCreate-family` or spaced slashes in comments instead.
 
 **STRICT-HONESTY (do not weaken):** NOT SafeRTOS (licensed/pre-certified — cannot
 build against or certify here), NOT on-target exec, NOT WCET/timing, NOT certification.

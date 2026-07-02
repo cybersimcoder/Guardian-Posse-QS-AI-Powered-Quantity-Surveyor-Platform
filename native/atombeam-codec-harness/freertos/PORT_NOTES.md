@@ -54,11 +54,18 @@ proves the items marked ▶. Nothing here is verified on target MCU hardware.
   (`xTaskCreateStatic`/`xQueueCreateStatic` over caller-owned storage), **no**
   `vTaskDelete` (a finished task `vTaskSuspend`s), **no** dynamic task/queue/timer
   creation, and bounded stacks/queue.
-- ✓ Enforced **by the compiler**: built against `safertos/FreeRTOSConfig.h`
-  (`configSUPPORT_DYNAMIC_ALLOCATION 0`, `configSUPPORT_STATIC_ALLOCATION 1`,
-  `INCLUDE_vTaskDelete 0`), so the kernel headers do not declare the dynamic /
-  deletion APIs and any violation fails to compile; a scanner
-  (`tools/safertos_conformance.py`) independently confirms the subset.
+- ✓ Enforced **by the compiler** for the dynamic-CREATION family specifically:
+  built against `safertos/FreeRTOSConfig.h` (`configSUPPORT_DYNAMIC_ALLOCATION
+  0`, `configSUPPORT_STATIC_ALLOCATION 1`, `INCLUDE_vTaskDelete 0`), so the
+  kernel headers do not declare `xTaskCreate`/`xQueueCreate`/`xSemaphoreCreate*`/
+  `xTimerCreate`/... and referencing one fails to compile. **Honest scope:**
+  `vTaskDelete` and `pvPortMalloc`/`pvPortCalloc`/`vPortFree` are declared
+  UNCONDITIONALLY by this kernel (`INCLUDE_vTaskDelete` only gates the `.c`
+  implementation, not the header declaration; `portable.h` has no guard on the
+  heap functions) — those four tokens compile clean regardless of config and
+  are excluded from the subset SOLELY by the allowlist scanner
+  (`tools/safertos_conformance.py`), never by the compiler. See
+  `tools/test_safertos_compile_check.py`, which pins this exact split down.
 - ✓ **Runs, not just compiles:** `make safertos-run` links the same source with a
   static-allocation kernel (`tasks.c`/`queue.c`/`list.c`/`port.c`/`wait_for_event.c`,
   **no** `heap_*.c`, **no** `timers.c`) and runs it under the real FreeRTOS scheduler

@@ -5,11 +5,22 @@
  * ---------------------
  * This config is used ONLY to COMPILE-CHECK the SafeRTOS-safe reference
  * integration (demo/../safertos/telemetry_safertos.cpp). It deliberately turns
- * DYNAMIC allocation OFF and STATIC allocation ON, and removes vTaskDelete. With
- * dynamic allocation disabled the FreeRTOS headers compile OUT xTaskCreate() /
- * xQueueCreate() / pvPortMalloc(), so the integration source structurally CANNOT
- * reference a dynamic-allocation API — the compiler itself enforces the
- * static-only rule, on top of the textual conformance scan (tools/safertos_conformance.py).
+ * DYNAMIC allocation OFF and STATIC allocation ON, and sets INCLUDE_vTaskDelete
+ * to 0. With dynamic allocation disabled the FreeRTOS headers compile OUT the
+ * dynamic-CREATION family — xTaskCreate() / xQueueCreate() / xSemaphoreCreate*()
+ * / xTimerCreate() / ... — so the integration source structurally CANNOT
+ * reference one of those — the compiler itself enforces the no-dynamic-creation
+ * rule, on top of the textual conformance scan (tools/safertos_conformance.py).
+ *
+ * HONEST SCOPE: this kernel version declares vTaskDelete() and
+ * pvPortMalloc()/pvPortCalloc()/vPortFree() UNCONDITIONALLY — INCLUDE_vTaskDelete
+ * only gates the .c IMPLEMENTATION in tasks.c (not the task.h declaration), and
+ * portable.h has no config guard on the heap functions at all. Those four
+ * tokens therefore compile clean under THIS config regardless of value; they are
+ * excluded from the subset SOLELY by the allowlist scanner
+ * (tools/safertos_conformance.py), never by the compiler. Verified by
+ * tools/test_safertos_compile_check.py — do not claim compiler enforcement for
+ * them without re-verifying against the in-repo kernel headers first.
  *
  * HONESTY / SCOPE (do not weaken — see ../README.md and README.md):
  *  - This is NOT SafeRTOS. SafeRTOS (WITTENSTEIN high integrity systems) is a
@@ -43,8 +54,12 @@
 #define configUSE_16_BIT_TICKS                  0
 
 /* THE SafeRTOS-SUBSET CONSTRAINT: static allocation only, dynamic allocation off.
- * With dynamic OFF the kernel headers do not even declare the dynamic-create /
- * pvPortMalloc APIs, so the integration source cannot compile if it uses one. */
+ * With dynamic OFF the kernel headers do not even declare the dynamic-CREATION
+ * family (xTaskCreate / xQueueCreate / xSemaphoreCreate-family / xTimerCreate /
+ * etc.), so the integration source cannot compile if it uses one. HONEST SCOPE:
+ * pvPortMalloc/pvPortCalloc/vPortFree are declared UNCONDITIONALLY by this
+ * kernel (no config guard in portable.h) and compile clean regardless of this
+ * setting -- see the detailed note above and tools/test_safertos_compile_check.py. */
 #define configSUPPORT_STATIC_ALLOCATION         1
 #define configSUPPORT_DYNAMIC_ALLOCATION        0
 
@@ -66,7 +81,10 @@
 #define configCHECK_FOR_STACK_OVERFLOW          2
 
 /* Optional API. vTaskDelete is DENIED (SafeRTOS-subset forbids task deletion);
- * the integration ends a finished task with vTaskSuspend instead. */
+ * the integration ends a finished task with vTaskSuspend instead. NOTE: this
+ * macro gates only the .c IMPLEMENTATION in tasks.c, not the task.h
+ * declaration (which is unconditional in this kernel) — the compile-check does
+ * NOT exclude vTaskDelete; the allowlist scanner is the sole enforcement. */
 #define INCLUDE_vTaskPrioritySet                0
 #define INCLUDE_uxTaskPriorityGet               0
 #define INCLUDE_vTaskDelete                     0

@@ -29,11 +29,23 @@ built and run** under static allocation (see *Static-allocation run* below).
    - `INCLUDE_vTaskDelete 0`
 
    With dynamic allocation off, the FreeRTOS-Kernel headers **do not even declare**
-   `xTaskCreate`, `xQueueCreate`, `xSemaphoreCreate*`, `xTimerCreate`,
-   `pvPortMalloc`/`vPortFree`, etc.; with `INCLUDE_vTaskDelete 0`, `vTaskDelete` is
-   likewise absent. Referencing any of them **fails to compile** — the compiler is
-   the enforcement, not a promise. (Verify: swap an `xTaskCreateStatic` for
-   `xTaskCreate` and the build breaks with *"was not declared in this scope"*.)
+   the dynamic-**creation** family — `xTaskCreate`, `xQueueCreate`,
+   `xSemaphoreCreate*`, `xTimerCreate`, `xEventGroupCreate`,
+   `xStreamBufferCreate`, `xMessageBufferCreate`, etc. Referencing any of them
+   **fails to compile** — the compiler is the enforcement, not a promise.
+   (Verify: swap an `xTaskCreateStatic` for `xTaskCreate` and the build breaks
+   with *"was not declared in this scope"*.)
+
+   **Honest scope — do not overclaim:** `vTaskDelete` and the
+   `pvPortMalloc`/`pvPortCalloc`/`vPortFree` heap family are declared
+   **UNCONDITIONALLY** by this kernel version. `INCLUDE_vTaskDelete` only gates
+   the `.c` *implementation* in `tasks.c`, not the `task.h` *declaration*, and
+   `portable.h` has no config guard on the heap functions at all. Those four
+   tokens compile clean under this config regardless of value — they are
+   excluded from the subset **solely by the allowlist scanner** below, never by
+   the compiler. `tools/test_safertos_compile_check.py` is a committed
+   regression test that pins this exact split down (asserts the creation family
+   fails to compile, and documents that these four do not).
 
 2. **Allowlist scanner (the legible one).** `safertos_conformance.py` strips
    comments, then proves the source uses **only** the allowlisted subset and asserts

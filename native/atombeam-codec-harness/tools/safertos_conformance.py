@@ -3,11 +3,20 @@
 
 SOURCE OF TRUTH for the SafeRTOS-safe API subset and coding constraints. The
 companion compile-check (tools/run_gate.sh builds the same source -c against
-freertos/safertos/FreeRTOSConfig.h with dynamic allocation disabled) is the
-*stronger* enforcement — the kernel headers simply do not declare the dynamic
-APIs, so a violation fails to compile. This scanner is the second, independent
-gate: it textually proves the integration source stays inside the allowlisted
-subset and asserts the config values that make the compile-check meaningful.
+freertos/safertos/FreeRTOSConfig.h with dynamic allocation disabled) is a
+*stronger, compiler-enforced* check for the dynamic-CREATION family specifically
+(xTaskCreate/xQueueCreate/xSemaphoreCreate*/xTimerCreate/...; this kernel's
+headers genuinely do not declare those when configSUPPORT_DYNAMIC_ALLOCATION is
+0). It is NOT compiler-enforced for everything the subset forbids: vTaskDelete
+and the pvPortMalloc/pvPortCalloc/vPortFree heap family are declared
+UNCONDITIONALLY by this kernel version (INCLUDE_vTaskDelete only gates the .c
+IMPLEMENTATION in tasks.c, not the task.h declaration; portable.h has no config
+guard on the heap functions at all) — see
+tools/test_safertos_compile_check.py, which pins this exact scope down. THIS
+scanner is therefore the ONLY enforcement for those four tokens, and the second,
+independent gate for everything else: it textually proves the integration
+source stays inside the allowlisted subset and asserts the config values that
+make the compile-check meaningful.
 
 HONESTY (do not weaken):
   * This is NOT SafeRTOS and does NOT prove SafeRTOS conformance. SafeRTOS

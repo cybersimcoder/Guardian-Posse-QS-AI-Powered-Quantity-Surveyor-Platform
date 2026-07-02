@@ -5,10 +5,22 @@
 //   (A) STATIC subset reference (the strong enforcement). It is compiled -c against
 //       safertos/FreeRTOSConfig.h with configSUPPORT_DYNAMIC_ALLOCATION 0 /
 //       configSUPPORT_STATIC_ALLOCATION 1 / INCLUDE_vTaskDelete 0, and textually
-//       scanned by tools/safertos_conformance.py. With dynamic allocation off the
-//       kernel headers do not even DECLARE xTaskCreate / xQueueCreate / vTaskDelete /
-//       pvPortMalloc, so referencing one fails to compile — the compiler is the
-//       enforcement, not a promise.
+//       scanned by tools/safertos_conformance.py.
+//       HOW IT IS ENFORCED (two independent gates — see ../tools/run_gate.sh):
+//         1. COMPILER: built -c against safertos/FreeRTOSConfig.h. The kernel headers
+//            then do not even DECLARE the dynamic-CREATION family (xTaskCreate /
+//            xQueueCreate / xSemaphoreCreate-family / xTimerCreate / ...), so
+//            referencing one fails to compile — the compiler is the enforcement for
+//            creation APIs, not a promise.
+//            HONEST SCOPE: this kernel version declares vTaskDelete and
+//            pvPortMalloc/pvPortCalloc/vPortFree UNCONDITIONALLY (INCLUDE_vTaskDelete
+//            only gates the .c IMPLEMENTATION in tasks.c, not the header declaration;
+//            portable.h has no guard on the heap functions) — those four tokens
+//            compile clean regardless of config and are caught ONLY by the scanner
+//            below, never by the compiler. See ../tools/test_safertos_compile_check.py.
+//         2. SCANNER: tools/safertos_conformance.py textually proves the source uses
+//            only the allowlisted subset and asserts the config values above; it is
+//            the ONLY enforcement for vTaskDelete/pvPortMalloc/pvPortCalloc/vPortFree.
 //
 //   (B) RUNNABLE static-allocation demonstrator (this file now also EXECUTES). The
 //       same source is linked against the in-repo FreeRTOS kernel + its GCC/POSIX
@@ -25,7 +37,7 @@
 //     caller-owned buffers; no pvPortMalloc, no kernel heap (heap_*.c is NOT linked),
 //     no C/C++ heap, no dynamic task/queue creation.
 //   * NO task deletion — a finished task ends with vTaskSuspend(nullptr), never
-//     vTaskDelete (which the SafeRTOS subset forbids and this config compiles out).
+//     vTaskDelete (which the SafeRTOS subset forbids and the allowlist scanner enforces).
 //   * BOUNDED resources — every task stack, the queue, and its storage are
 //     fixed-size, compile-time-constant, statically owned objects.
 //
