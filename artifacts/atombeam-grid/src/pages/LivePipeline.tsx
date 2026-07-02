@@ -5,12 +5,6 @@
  * Simulates an AtomBeam NeurPac decoder running on a VxWorks RTOS node,
  * stamping each frame with a CRTA chain tag, and verifying it through
  * the Guardian Posse VeriGate edge gate in real time.
- *
- * Patent applications in preparation:
- *   #01 CRTA — Codeword Round-Trip Attestation + Chain Binding
- *   #02 VeriGate edge attestation + Trust Score system
- *   #05 OPM — Runtime formal property assertion
- *   #06 Adversarial-Verifier Duality + Sensitivity Analysis
  */
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "wouter";
@@ -71,14 +65,14 @@ const ATTACK_CFG: Record<
   crta_forge: {
     label: "CRTA forge attempt",
     blurb:
-      "Adversary without the shared HMAC key tries to stamp a valid CRTA tag. The tag recomputation at the decoder boundary fails — caught ONLY by the CRTA check. Patent #01.",
+      "Adversary without the shared HMAC key tries to stamp a valid CRTA tag. The tag recomputation at the decoder boundary fails — caught ONLY by the CRTA check.",
     color: "text-red-400",
     badge: "bg-red-500/10 text-red-300 border-red-500/20",
   },
   chain_break: {
     label: "Replay attack",
     blurb:
-      "Adversary replays an old frame mid-stream. The tag was computed with a different chain state (wrong prevTag) — the CRTA chain check detects the broken link. Patent #01 Chain Binding.",
+      "Adversary replays an old frame mid-stream. The tag was computed with a different chain state (wrong prevTag) — the CRTA chain check detects the broken link.",
     color: "text-red-400",
     badge: "bg-red-500/10 text-red-300 border-red-500/20",
   },
@@ -339,9 +333,6 @@ export default function LivePipeline() {
             <span className="hidden md:block text-[10px] text-muted-foreground uppercase tracking-widest">
               AtomBeam × Energration · VxWorks RTOS
             </span>
-            <div className="text-[9px] uppercase tracking-widest text-muted-foreground border border-border rounded px-2 py-1">
-              Patent Appl. Filed
-            </div>
           </div>
         </div>
       </header>
@@ -496,9 +487,6 @@ export default function LivePipeline() {
                   {chainEnabled ? ", prevTag_{N−1}" : ""}&#125;)
                 </div>
               </div>
-              <div className="text-[10px] uppercase tracking-widest text-primary border border-primary/20 rounded px-1.5 py-0.5 flex-shrink-0">
-                Patent #01
-              </div>
             </div>
 
             <div className="flex-1 overflow-y-auto max-h-[430px] divide-y divide-border">
@@ -579,9 +567,6 @@ export default function LivePipeline() {
                   SHA-256 attested · provedProperties · OPM assertions
                 </div>
               </div>
-              <div className="text-[10px] uppercase tracking-widest text-muted-foreground border border-border rounded px-1.5 py-0.5 flex-shrink-0">
-                Patent #02
-              </div>
             </div>
 
             <div className="flex-1 overflow-y-auto max-h-[430px] divide-y divide-border">
@@ -654,9 +639,6 @@ export default function LivePipeline() {
                 highest-lift failing check = adversary's optimal target ·{" "}
                 <span className="font-mono">vts_adversarial_optimal</span>
               </div>
-            </div>
-            <div className="text-[10px] uppercase tracking-widest text-primary border border-primary/20 rounded px-1.5 py-0.5 flex-shrink-0">
-              Patent #06
             </div>
           </div>
 
@@ -741,7 +723,7 @@ export default function LivePipeline() {
         </div>
 
         {/* ── Platform branding footer ── */}
-        <div className="border border-border rounded-lg p-5 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="border border-border rounded-lg p-5 grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">
               Guardian Posse™ VeriGate
@@ -765,27 +747,6 @@ export default function LivePipeline() {
               pipelines don&rsquo;t provide. Designed for ARTOS / VxWorks
               deployment at the network perimeter.
             </p>
-          </div>
-          <div>
-            <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">
-              Patent Appl. Filed 2026-06-22
-            </div>
-            <div className="space-y-1.5">
-              {[
-                "#01 · CRTA — Codeword Round-Trip Attestation + Chain Binding",
-                "#02 · VeriGate edge attestation + Trust Score system",
-                "#05 · OPM — Runtime formal property assertion (Isabelle)",
-                "#06 · Adversarial-Verifier Duality + Sensitivity Analysis",
-              ].map((p) => (
-                <div
-                  key={p}
-                  className="text-[9px] text-muted-foreground flex items-start gap-1.5"
-                >
-                  <span className="w-1 h-1 rounded-full bg-primary flex-shrink-0 mt-1" />
-                  {p}
-                </div>
-              ))}
-            </div>
           </div>
         </div>
 

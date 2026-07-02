@@ -68,3 +68,16 @@ task — always reconcile it too.
   system moderate (combiner is prior art); Verified-Legal replay-identity+verdict
   moderate; Talent Scout BEM matching weakest (all components prior art, only the
   combination). Final patentability is the attorney's call.
+
+**2026-07-02 business decision — public "filed" markers removed from atombeam-grid:**
+user asked to remove all "patent filed/application in preparation" claims about
+the OWN unfiled CRTA/VeriGate invention from the live site (worried customers
+would feel misled once they learn nothing is granted yet). Removed: `PatentBadge`
+component + `lib/patent.ts` (deleted, no longer used anywhere), the VeriGate page
+badge, and every "Patent #NN" / "Patent Appl. Filed" chip on the LivePipeline demo.
+**Distinct from and does NOT touch:** the separate real ~70-issued-patent
+`PatentPortfolio.tsx` section (third-party AtomBeam compaction patents, already
+granted) — user explicitly chose to keep that. If patent UI is re-added later for
+CRTA/VeriGate, confirm with the user first; the underlying `/patent-filing/`
+paperwork and STATUS.md record are untouched, only the public-facing marker was
+pulled from the site.
