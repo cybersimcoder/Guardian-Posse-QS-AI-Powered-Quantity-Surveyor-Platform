@@ -218,6 +218,11 @@ export default function BridgeDemo() {
     <div className="min-h-screen bg-background text-foreground bg-grid">
       <Header />
 
+      {/* Spacer for the fixed h-20 Header, so the sticky banner below gets
+          real document-flow space instead of rendering underneath it
+          (that overlap was the "text blinking in/out and pages jumping" bug). */}
+      <div className="h-20" aria-hidden="true" />
+
       {/* Persistent live-status banner */}
       <div className="sticky top-20 z-40 border-y border-primary/40 bg-primary/10 backdrop-blur-sm">
         <div className="max-w-4xl mx-auto px-6 py-2 flex items-center gap-3 text-[11px] md:text-xs font-mono uppercase tracking-widest text-primary">

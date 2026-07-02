@@ -53,7 +53,7 @@ function patentLink(id: string) {
 
 export function PatentPortfolio() {
   return (
-    <section id="patents" className="py-24 bg-background border-t border-border relative overflow-hidden">
+    <section id="patents" className="py-24 bg-background border-t border-border relative overflow-hidden scroll-mt-20">
       <div className="absolute inset-0 bg-grid opacity-10 pointer-events-none" />
 
       <div className="container mx-auto px-6 max-w-6xl relative z-10">

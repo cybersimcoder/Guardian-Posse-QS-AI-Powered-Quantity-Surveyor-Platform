@@ -224,7 +224,7 @@ export function Visualizer() {
   const savingsPct = stats.totalRaw > 0 ? ((1 - stats.totalCompacted / stats.totalRaw) * 100).toFixed(1) : '0.0';
 
   return (
-    <section className="py-24 relative overflow-hidden bg-card" id="visualizer">
+    <section className="py-24 relative overflow-hidden bg-card scroll-mt-20" id="visualizer">
       <div className="absolute inset-0 bg-grid opacity-20" />
       <div className="container relative z-10 mx-auto px-6 max-w-6xl">
 

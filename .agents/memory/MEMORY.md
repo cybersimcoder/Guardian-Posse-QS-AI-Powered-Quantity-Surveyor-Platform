@@ -84,3 +84,4 @@
 - [FreeRTOS/SafeRTOS integration sanitizer gap](freertos-integration-sanitizer-gap.md) — correctness harness sanitizer coverage never reached RTOS task/queue layer; don't gate on stderr non-empty, grep for actual ASan/UBSan markers.
 - [Makefile space-indent corruption](makefile-space-indent-corruption.md) — "missing separator" can mean recipe lines got silently space-converted; verify raw bytes with od, don't trust cat -n rendering.
 - [Nav dropdown fixed positioning](nav-dropdown-fixed-positioning.md) — anchor floating dropdowns to navRef.getBoundingClientRect().bottom (not a hardcoded px), else they render on top of a wrapped second nav row.
+- [Web font @import causes delayed nav reflow (CLS)](webfont-css-import-cls.md) — a CSS `@import` for fonts adds a multi-hop fetch chain vs an index.html `<link>`, delaying font-swap by seconds and visibly shifting nav bars using that font.
