@@ -27,11 +27,74 @@ own database and your own model.
   GPT-5. See [`MODEL_GUIDANCE.md`](./MODEL_GUIDANCE.md) for a realistic
   comparison — this edition trades some draft quality/citation precision
   for full data sovereignty and zero external dependency.
-- **Not yet a signed, double-clickable macOS app.** This is a repo-based
-  local dev setup (`pnpm dev`). Packaging as a notarized Electron app is a
-  reasonable follow-up but is out of scope here.
+- **Not a notarized Electron app.** That would need an Apple Developer
+  certificate and a native packaging pipeline this repo doesn't ship.
+  What you get instead: a single installer script
+  (`scripts/offline/install.sh`) that installs Postgres, installs Ollama and
+  pulls a default model, creates the database, and writes the env file for
+  you — and after that a double-clickable launcher
+  (`scripts/offline/start.command`) for day-to-day use. See
+  [One-click install](#one-click-install) below.
 
-## 1. Prerequisites
+## One-click install
+
+**Requirements before you run this:** macOS or Linux, [Homebrew](https://brew.sh)
+installed if you're on macOS, and Node.js 20+ already on your machine. The
+installer handles Postgres, Ollama, the database, and the env file for you.
+
+```bash
+git clone <this repo>
+cd <this repo>
+bash scripts/offline/install.sh
+```
+
+This is one script, safe to re-run, that:
+
+1. Checks Node/pnpm (installs pnpm via corepack if missing).
+2. Installs PostgreSQL if it isn't already (Homebrew on macOS, `apt` on
+   Linux), starts it, and creates the `guardian_posse_local` database.
+3. Installs Ollama if it isn't already, starts it, and pulls a default
+   model (`llama3.1` — see [`MODEL_GUIDANCE.md`](./MODEL_GUIDANCE.md) if you
+   want a different size).
+4. Writes `.env.offline` at the repo root with `DATABASE_URL`,
+   `AI_PROVIDER_DEFAULT=local`, and the matching `AI_LOCAL_*` vars — this
+   file is machine-specific and gitignored, hand-edit it later if you switch
+   to LM Studio/MLX or a different model.
+5. Runs `pnpm install` and pushes the database schema
+   (`pnpm --filter @workspace/db run push`).
+
+**Every time after that**, just launch the app:
+
+- **macOS:** double-click `scripts/offline/start.command` in Finder.
+- **Any platform:** `bash scripts/offline/start.sh`
+
+The start script loads `.env.offline`, makes sure Postgres and Ollama are
+running (starting them if not), launches the API server and Guardian QS,
+and opens `http://localhost:5000` in your browser. Press Ctrl+C in the
+terminal to stop everything.
+
+This is a shell-script launcher, not a signed/notarized `.app` — see
+"What 'offline' means here" above for why, and what would be needed to go
+further.
+
+### What the installer doesn't do for you
+
+- It only starts **Guardian QS** + the **api-server** (the primary
+  experience). To also run another artifact locally (AutoSpec, Kojie
+  Tools, etc.), start it the same way in its own terminal:
+  `pnpm --filter @workspace/<artifact> run dev`.
+- It does not configure Voice/Twilio/Gmail integrations — see "Limits,
+  honestly" below.
+- If you're not on macOS/Linux, or prefer to wire things up by hand (a
+  Docker Postgres, LM Studio instead of Ollama, etc.), see
+  [Manual setup](#manual-setup) below.
+
+## Manual setup
+
+Use this path if the installer above doesn't fit your setup (Windows,
+Docker-based Postgres, LM Studio/MLX instead of Ollama, etc).
+
+### 1. Prerequisites
 
 - Node.js 20+, pnpm (see root `package.json` `"packageManager"` field for
   the pinned version)
@@ -43,15 +106,15 @@ own database and your own model.
   - **MLX-LM** (Apple Silicon native, fastest on M-series) —
     `pip install mlx-lm`, then `mlx_lm.server --model <repo-id>`
 
-## 2. Database
+### 2. Database
 
 ```bash
 createdb guardian_posse_local
 export DATABASE_URL="postgresql://localhost:5432/guardian_posse_local"
-pnpm --filter @workspace/db run migrate   # or the project's current migrate script — see lib/db/package.json
+pnpm --filter @workspace/db run push   # pushes the Drizzle schema — see lib/db/package.json
 ```
 
-## 3. Environment variables
+### 3. Environment variables
 
 Copy the variables your hosted `.env` normally gets from Replit's
 integrations system into a local `.env` (see the `environment-secrets`
@@ -75,7 +138,7 @@ For LM Studio, `AI_LOCAL_BASE_URL` is typically
 `http://localhost:1234/v1`. For `mlx_lm.server`, it's whatever host/port you
 passed to `--port` (default `http://localhost:8080/v1`).
 
-## 4. Run it
+### 4. Run it
 
 ```bash
 pnpm install
@@ -84,7 +147,7 @@ pnpm --filter @workspace/guardian-qs run dev     # Guardian QS frontend
 # repeat for any other artifact you need locally (autospec, kojie-tools, etc.)
 ```
 
-## 5. Verify the local model is actually being used
+## Verify the local model is actually being used
 
 Open Guardian QS locally, go to any document builder (e.g. PSDAR), and
 click "AI Draft" on a section (`AIAssistButton` →
@@ -115,7 +178,8 @@ via `ollama serve` output), you should see the request land there.
   `page-intelligence.ts`, `nuclear-ai.ts`, `data-normalize.ts`,
   `baselines.ts` (compliance-scan), `autospec-ai.ts`, and
   `compliance-review.ts` — now also carries the `withoutJsonMode()` retry +
-  `extractJsonObject()` recovery pattern described in section 6 below, not
+  `extractJsonObject()` recovery pattern described in the "Verification
+  pass" section below, not
   just `document-assist.ts`. If a local server rejects JSON mode outright,
   each of these routes retries once without it and recovers the JSON object
   from the (possibly fenced/preambled) raw text instead of hard-failing the
@@ -146,7 +210,7 @@ via `ollama serve` output), you should see the request land there.
     `null`), same as they already behave when the hosted Gemini key is
     unset. This is a deliberate scope boundary, not an oversight.
 
-## 6. Verification pass — proving the local-model wiring actually works
+## Verification pass — proving the local-model wiring actually works
 
 This sandboxed dev environment cannot run a real Ollama/LM Studio/MLX
 process (no GPU, and pulling a model binary exceeds the sandbox's disk

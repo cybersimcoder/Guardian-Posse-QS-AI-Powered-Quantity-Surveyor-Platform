@@ -205,7 +205,7 @@ patent-filing/
 - **AtomBeam Readiness Ladder** (`/readiness`): L0–L4 shared model in `readiness.ts`, single source of truth for `/readiness`, `/cmmc`, terminal.
 - **Talent Scout**: BEM-calibrated matching, DisciplineId taxonomy, sitemap.xml, llms.txt.
 - **Sweep 26–30.1 (TS Hardening, Nuclear CM, CMII)**: Progressive hardening passes closing architect review items.
-- **Offline Local-Model Export Edition** (`docs/offline-edition/`): self-hosted deployment target for users outside the hosted whitelist — full local run (Postgres + monorepo, no Replit dependency), AI proxy swappable to a local OpenAI-compatible model server (Ollama/LM Studio/MLX) via `AI_PROVIDER_DEFAULT=local`, model/hardware guidance for 48GB unified memory, and MLX-LM LoRA fine-tuning tooling (`export:offline-training-data` + `scripts/offline/mlx-lora-finetune.sh`).
+- **Offline Local-Model Export Edition** (`docs/offline-edition/`): self-hosted deployment target for users outside the hosted whitelist — full local run (Postgres + monorepo, no Replit dependency), AI proxy swappable to a local OpenAI-compatible model server (Ollama/LM Studio/MLX) via `AI_PROVIDER_DEFAULT=local`, model/hardware guidance for 48GB unified memory, and MLX-LM LoRA fine-tuning tooling (`export:offline-training-data` + `scripts/offline/mlx-lora-finetune.sh`). One-click install: `scripts/offline/install.sh` (installs Postgres + Ollama, creates the DB, writes `.env.offline`) then `scripts/offline/start.command` (macOS double-click) / `start.sh` to launch — not a signed/notarized app, an idempotent installer + launcher pair.
 
 ---
 
