@@ -532,7 +532,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
             href="https://gpcybersecurity.com"
             onClick={e => { e.preventDefault(); window.open("https://gpcybersecurity.com", "_blank", "noopener,noreferrer"); }}
             className="text-[9px] font-bold tracking-widest uppercase leading-none hover:opacity-80 transition-opacity cursor-pointer whitespace-nowrap block"
-            style={{ color: "#d4a843" }}
+            style={{ color: "#F2A900" }}
           >
             A Verified AI Systems Product ↗
           </a>

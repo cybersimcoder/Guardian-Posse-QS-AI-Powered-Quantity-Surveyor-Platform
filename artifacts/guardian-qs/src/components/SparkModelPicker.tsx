@@ -73,8 +73,8 @@ export function SparkModelPicker() {
                     onClick={() => setModel(m)}
                     className={`w-full text-left px-3 py-2 rounded-md border flex items-center justify-between gap-2 transition-colors ${
                       selected
-                        ? "border-[#00c8a0] bg-[#00c8a0]/10 text-[#00c8a0]"
-                        : "border-border bg-background/60 hover:border-[#00c8a0]/60"
+                        ? "border-[#00E5FF] bg-[#00E5FF]/10 text-[#00E5FF]"
+                        : "border-border bg-background/60 hover:border-[#00E5FF]/60"
                     }`}
                     aria-pressed={selected}
                     data-testid={`spark-picker-model-${m.replace(/[^a-z0-9]/gi, "-")}`}

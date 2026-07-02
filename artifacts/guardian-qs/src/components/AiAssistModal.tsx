@@ -108,7 +108,7 @@ export function AiAssistModal({
 
   return (
     <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="max-w-2xl bg-[#0d1424] border border-border text-foreground">
+      <DialogContent className="max-w-2xl bg-background border border-border text-foreground">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3 text-xl font-display">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-cyan-500 flex items-center justify-center">

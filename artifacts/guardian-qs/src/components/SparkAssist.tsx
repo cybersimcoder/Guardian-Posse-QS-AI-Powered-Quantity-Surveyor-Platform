@@ -89,7 +89,7 @@ export function SparkAssist({
     <div className="rounded-lg border border-border bg-card p-4 mt-4" data-testid="spark-assist">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#00c8a0]" aria-hidden />
+          <Sparkles className="w-4 h-4 text-[#00E5FF]" aria-hidden />
           <p className="text-sm font-bold">{title}</p>
           {status.available && (
             <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
@@ -112,7 +112,7 @@ export function SparkAssist({
               type="button"
               onClick={run}
               disabled={!canRun}
-              className="text-[10px] font-mono uppercase tracking-wider px-2 py-1 rounded border border-border hover:border-[#00c8a0] hover:text-[#00c8a0] disabled:opacity-40 disabled:cursor-not-allowed"
+              className="text-[10px] font-mono uppercase tracking-wider px-2 py-1 rounded border border-border hover:border-[#00E5FF] hover:text-[#00E5FF] disabled:opacity-40 disabled:cursor-not-allowed"
               data-testid="button-spark-generate"
             >
               Generate

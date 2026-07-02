@@ -954,7 +954,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             <h1 className="text-3xl font-display font-black text-foreground">
               <span className="text-primary">KOJIE</span><span className="text-foreground">.WORKS</span>
             </h1>
-            <p className="text-[9px] font-bold font-mono uppercase tracking-wider mt-1" style={{ color: "#d4a843" }}>A Verified AI Systems Product</p>
+            <p className="text-[9px] font-bold font-mono uppercase tracking-wider mt-1" style={{ color: "#F2A900" }}>A Verified AI Systems Product</p>
           </div>
 
           {!otpSent ? (
@@ -1091,15 +1091,15 @@ export function PaywallGate({ children }: PaywallGateProps) {
             >
               <div
                 className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
-                style={{ background: "rgba(0,204,160,0.10)", border: "1px solid rgba(0,204,160,0.30)" }}
+                style={{ background: "rgba(0,229,255,0.10)", border: "1px solid rgba(0,229,255,0.30)" }}
               >
-                <Atom className="w-5 h-5" style={{ color: "#00cca0" }} />
+                <Atom className="w-5 h-5" style={{ color: "#00E5FF" }} />
               </div>
               <div className="text-left">
                 <p className="text-lg font-display font-black leading-none tracking-widest">
-                  <span style={{ color: "#00cca0" }}>KOJIE</span><span className="text-foreground">.WORKS</span>
+                  <span style={{ color: "#00E5FF" }}>KOJIE</span><span className="text-foreground">.WORKS</span>
                 </p>
-                <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none" style={{ color: "#d4a843" }}>
+                <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none" style={{ color: "#F2A900" }}>
                   A Verified AI Systems Product
                 </p>
               </div>
@@ -1114,7 +1114,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             >
               <div
                 className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider"
-                style={{ background: "rgba(0,204,160,0.10)", border: "1px solid rgba(0,204,160,0.25)", color: "#00cca0" }}
+                style={{ background: "rgba(0,229,255,0.10)", border: "1px solid rgba(0,229,255,0.25)", color: "#00E5FF" }}
               >
                 <Atom className="w-3 h-3 animate-pulse" />
                 Verified AI Systems
@@ -1129,8 +1129,8 @@ export function PaywallGate({ children }: PaywallGateProps) {
               className="text-4xl md:text-6xl font-black leading-[1.05] mb-5"
               style={{ fontFamily: "'Cormorant Garamond', serif", letterSpacing: "-0.015em" }}
             >
-              <span style={{ color: "#d4a843", fontStyle: "italic", fontWeight: 500 }}>We eliminate</span>{" "}
-              <span style={{ color: "#00cca0" }}>hallucinations in AI</span>
+              <span style={{ color: "#F2A900", fontStyle: "italic", fontWeight: 500 }}>We eliminate</span>{" "}
+              <span style={{ color: "#00E5FF" }}>hallucinations in AI</span>
               <br />
               <span className="text-foreground">using multi-agent verification.</span>
             </motion.h1>
@@ -1180,11 +1180,11 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   viewport={{ once: true, margin: "-40px" }}
                   transition={prefersReducedMotion ? undefined : { duration: 0.45, delay: i * 0.05, ease: "easeOut" }}
                 >
-                  <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5" style={{ background: "rgba(212,168,67,0.08)", border: "1px solid rgba(212,168,67,0.25)" }}>
-                    <Icon className="w-3.5 h-3.5" style={{ color: "#d4a843" }} />
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5" style={{ background: "rgba(242,169,0,0.08)", border: "1px solid rgba(242,169,0,0.25)" }}>
+                    <Icon className="w-3.5 h-3.5" style={{ color: "#F2A900" }} />
                   </div>
                   <div>
-                    <p className="text-sm font-bold leading-tight" style={{ color: "#d4a843" }}>{text}</p>
+                    <p className="text-sm font-bold leading-tight" style={{ color: "#F2A900" }}>{text}</p>
                     <p className="text-xs text-muted-foreground leading-relaxed mt-0.5">{sub}</p>
                   </div>
                 </motion.div>
@@ -1555,7 +1555,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
       {/* Ambient brand orbs — match the Kojie.works / platform motion language */}
       <div aria-hidden className="absolute inset-0 pointer-events-none">
         <div className="absolute left-1/2 -translate-x-1/2 -top-32 w-[720px] h-[720px] rounded-full bg-primary/[0.06] blur-[140px] animate-pulse" />
-        <div className="absolute left-[10%] top-40 w-80 h-80 rounded-full blur-[120px]" style={{ background: "rgba(212,168,67,0.05)" }} />
+        <div className="absolute left-[10%] top-40 w-80 h-80 rounded-full blur-[120px]" style={{ background: "rgba(242,169,0,0.05)" }} />
         <div className="absolute right-[10%] top-40 w-80 h-80 rounded-full bg-secondary/[0.04] blur-[120px]" />
       </div>
 
@@ -1570,7 +1570,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                 <p className="text-lg font-display font-black leading-none tracking-widest">
                   <span className="text-primary">KOJIE</span><span className="text-foreground">.WORKS</span>
                 </p>
-                <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none" style={{ color: "#d4a843" }}>A Verified AI Systems Product</p>
+                <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none" style={{ color: "#F2A900" }}>A Verified AI Systems Product</p>
               </div>
             </div>
           </div>
@@ -1719,24 +1719,24 @@ export function PaywallGate({ children }: PaywallGateProps) {
         <div className="relative rounded-3xl overflow-hidden border border-border bg-card">
 
           {/* Gold header band */}
-          <div className="px-8 py-6" style={{ background: "linear-gradient(135deg, #1a1200 0%, #2a1e00 100%)", borderBottom: "1px solid rgba(212,168,67,0.6)" }}>
+          <div className="px-8 py-6" style={{ background: "linear-gradient(135deg, #1a1200 0%, #2a1e00 100%)", borderBottom: "1px solid rgba(242,169,0,0.6)" }}>
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(212,168,67,0.15)", border: "1px solid rgba(212,168,67,0.4)" }}>
-                  <Building2 className="w-5 h-5" style={{ color: "#d4a843" }} />
+                <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(242,169,0,0.15)", border: "1px solid rgba(242,169,0,0.4)" }}>
+                  <Building2 className="w-5 h-5" style={{ color: "#F2A900" }} />
                 </div>
                 <div>
-                  <p className="text-[10px] font-mono uppercase tracking-widest mb-0.5" style={{ color: "rgba(212,168,67,0.6)" }}>Section III · Enterprise</p>
+                  <p className="text-[10px] font-mono uppercase tracking-widest mb-0.5" style={{ color: "rgba(242,169,0,0.6)" }}>Section III · Enterprise</p>
                   <h2 className="text-xl font-display font-black text-white leading-tight">Enterprise Transformation<br />Partnership Package</h2>
                 </div>
               </div>
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-bold font-mono uppercase tracking-wider self-start shrink-0"
-                style={{ background: "rgba(212,168,67,0.15)", border: "1px solid rgba(212,168,67,0.5)", color: "#d4a843" }}>
+                style={{ background: "rgba(242,169,0,0.15)", border: "1px solid rgba(242,169,0,0.5)", color: "#F2A900" }}>
                 <Clock className="w-3 h-3" />
                 Q2 2026 · Only 3 Slots Left
               </div>
             </div>
-            <p className="text-sm mt-4 leading-relaxed max-w-2xl" style={{ color: "rgba(212,168,67,0.75)" }}>
+            <p className="text-sm mt-4 leading-relaxed max-w-2xl" style={{ color: "rgba(242,169,0,0.75)" }}>
               You bring the team. I built the platform. The source code is mine — always. What you get is
               all-access licensing at a founding-partner rate that locks in for life. Every calculation,
               every discipline, every future feature — your team uses it all without a new invoice.
@@ -1746,9 +1746,9 @@ export function PaywallGate({ children }: PaywallGateProps) {
           <div className="p-8 space-y-8">
 
             {/* Urgency banner */}
-            <div className="flex items-start gap-3 px-5 py-4 rounded-xl" style={{ background: "rgba(212,168,67,0.05)", border: "1px solid rgba(212,168,67,0.2)" }}>
-              <Clock className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "#d4a843" }} />
-              <p className="text-sm leading-relaxed" style={{ color: "rgba(212,168,67,0.85)" }}>
+            <div className="flex items-start gap-3 px-5 py-4 rounded-xl" style={{ background: "rgba(242,169,0,0.05)", border: "1px solid rgba(242,169,0,0.2)" }}>
+              <Clock className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "#F2A900" }} />
+              <p className="text-sm leading-relaxed" style={{ color: "rgba(242,169,0,0.85)" }}>
                 <strong className="text-white">Founding partner rates close end of Q2 2026.</strong> Lock your organization in now and this price never changes — even as the platform expands into new disciplines. Every week your team manually runs calculations costs approximately{" "}
                 <strong className="text-white">$4,000 in HP consultant-equivalent time.</strong> Waiting costs more than signing.
               </p>
@@ -1763,9 +1763,9 @@ export function PaywallGate({ children }: PaywallGateProps) {
                     week: "Week 0",
                     phase: "Discovery Call",
                     icon: "🔍",
-                    color: "rgba(212,168,67,0.12)",
-                    border: "rgba(212,168,67,0.3)",
-                    accent: "#d4a843",
+                    color: "rgba(242,169,0,0.12)",
+                    border: "rgba(242,169,0,0.3)",
+                    accent: "#F2A900",
                     items: [
                       "Map your active sites, isotope set, and NRC/DOE schedule",
                       "Audit your current tooling — what's manual, what's at risk",
@@ -1777,9 +1777,9 @@ export function PaywallGate({ children }: PaywallGateProps) {
                     week: "Weeks 1–2",
                     phase: "Platform Configuration",
                     icon: "⚙️",
-                    color: "rgba(0,204,160,0.08)",
-                    border: "rgba(0,204,160,0.25)",
-                    accent: "#00cca0",
+                    color: "rgba(0,229,255,0.08)",
+                    border: "rgba(0,229,255,0.25)",
+                    accent: "#00E5FF",
                     items: [
                       "Guardian QS configured for your specific project — site zones, survey unit boundaries, isotope DCGLs",
                       "MARSSIM survey design loaded: scan MDAs, instrument efficiencies, survey classification",
@@ -1791,9 +1791,9 @@ export function PaywallGate({ children }: PaywallGateProps) {
                     week: "Weeks 3–4",
                     phase: "Compliance Jumpstart",
                     icon: "✅",
-                    color: "rgba(56,189,248,0.08)",
-                    border: "rgba(56,189,248,0.25)",
-                    accent: "#38bdf8",
+                    color: "rgba(10,166,241,0.08)",
+                    border: "rgba(10,166,241,0.25)",
+                    accent: "#0AA6F1",
                     items: [
                       "First FSS cycle run with full NRC-ready audit trail",
                       "10 CFR 20.1402 DCGL_W documents generated and reviewed",
@@ -1824,13 +1824,13 @@ export function PaywallGate({ children }: PaywallGateProps) {
             </div>
 
             {/* ── Initial Compliance Support ── */}
-            <div className="rounded-2xl p-6 space-y-4" style={{ background: "rgba(56,189,248,0.05)", border: "1px solid rgba(56,189,248,0.2)" }}>
+            <div className="rounded-2xl p-6 space-y-4" style={{ background: "rgba(10,166,241,0.05)", border: "1px solid rgba(10,166,241,0.2)" }}>
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: "rgba(56,189,248,0.12)", border: "1px solid rgba(56,189,248,0.3)" }}>
-                  <BadgeCheck className="w-4 h-4" style={{ color: "#38bdf8" }} />
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: "rgba(10,166,241,0.12)", border: "1px solid rgba(10,166,241,0.3)" }}>
+                  <BadgeCheck className="w-4 h-4" style={{ color: "#0AA6F1" }} />
                 </div>
                 <div>
-                  <p className="text-[10px] font-mono uppercase tracking-widest mb-0.5" style={{ color: "rgba(56,189,248,0.7)" }}>Included in every tier</p>
+                  <p className="text-[10px] font-mono uppercase tracking-widest mb-0.5" style={{ color: "rgba(10,166,241,0.7)" }}>Included in every tier</p>
                   <p className="text-sm font-bold text-foreground">Initial Compliance Support Package</p>
                 </div>
               </div>
@@ -1847,7 +1847,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   ["Audit-ready calculation archive from day one", "Every calculation run, every AI consensus result, every report is crypto-signed and timestamped — ready for NRC inspector or DCAS auditor review."],
                 ] as [string, string][]).map(([heading, detail]) => (
                   <div key={heading} className="flex items-start gap-2">
-                    <CheckCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: "#38bdf8" }} />
+                    <CheckCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: "#0AA6F1" }} />
                     <div>
                       <p className="text-xs font-semibold text-foreground leading-tight">{heading}</p>
                       <p className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">{detail}</p>
@@ -1870,14 +1870,14 @@ export function PaywallGate({ children }: PaywallGateProps) {
                     <span className="text-5xl font-display font-black text-foreground">$27K</span>
                     <span className="text-muted-foreground mb-2 text-sm">/year</span>
                   </div>
-                  <p className="text-xs font-semibold" style={{ color: "#d4a843" }}>Founding rate — save $9,000</p>
+                  <p className="text-xs font-semibold" style={{ color: "#F2A900" }}>Founding rate — save $9,000</p>
                 </div>
                 <div className="space-y-1 text-xs text-muted-foreground">
                   <p>Or <strong className="text-foreground">$2,500/mo</strong> billed monthly</p>
                   <p>Or <strong className="text-foreground">$7,000/qtr</strong> billed quarterly</p>
                   <p>Or <strong className="text-foreground">$68,850 for 3 yrs</strong> — additional 15% off</p>
                 </div>
-                <div className="px-3 py-2.5 rounded-lg text-xs font-semibold text-center" style={{ background: "rgba(0,204,160,0.08)", border: "1px solid rgba(0,204,160,0.2)", color: "#00cca0" }}>
+                <div className="px-3 py-2.5 rounded-lg text-xs font-semibold text-center" style={{ background: "rgba(0,229,255,0.08)", border: "1px solid rgba(0,229,255,0.2)", color: "#00E5FF" }}>
                   ROI in ≈ 3 consulting hours
                 </div>
                 <div className="text-xs space-y-1 text-muted-foreground pt-1">
@@ -1887,9 +1887,9 @@ export function PaywallGate({ children }: PaywallGateProps) {
               </div>
 
               {/* ── Medium (Best Value) ── */}
-              <div className="relative bg-background rounded-2xl p-6 space-y-5" style={{ border: "1px solid rgba(212,168,67,0.5)", boxShadow: "0 0 40px rgba(212,168,67,0.07)" }}>
+              <div className="relative bg-background rounded-2xl p-6 space-y-5" style={{ border: "1px solid rgba(242,169,0,0.5)", boxShadow: "0 0 40px rgba(242,169,0,0.07)" }}>
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <span className="px-3 py-1 text-[10px] font-bold rounded-full font-mono uppercase tracking-wider" style={{ background: "#d4a843", color: "#0d0d0d" }}>Best Value</span>
+                  <span className="px-3 py-1 text-[10px] font-bold rounded-full font-mono uppercase tracking-wider" style={{ background: "#F2A900", color: "#0d0d0d" }}>Best Value</span>
                 </div>
                 <div>
                   <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-0.5">Medium Team</p>
@@ -1899,14 +1899,14 @@ export function PaywallGate({ children }: PaywallGateProps) {
                     <span className="text-5xl font-display font-black text-foreground">$54K</span>
                     <span className="text-muted-foreground mb-2 text-sm">/year</span>
                   </div>
-                  <p className="text-xs font-semibold" style={{ color: "#d4a843" }}>Founding rate — save $18,000</p>
+                  <p className="text-xs font-semibold" style={{ color: "#F2A900" }}>Founding rate — save $18,000</p>
                 </div>
                 <div className="space-y-1 text-xs text-muted-foreground">
                   <p>Or <strong className="text-foreground">$5,000/mo</strong> billed monthly</p>
                   <p>Or <strong className="text-foreground">$13,500/qtr</strong> billed quarterly</p>
                   <p>Or <strong className="text-foreground">$137,700 for 3 yrs</strong> — additional 15% off</p>
                 </div>
-                <div className="px-3 py-2.5 rounded-lg text-xs font-semibold text-center" style={{ background: "rgba(0,204,160,0.08)", border: "1px solid rgba(0,204,160,0.2)", color: "#00cca0" }}>
+                <div className="px-3 py-2.5 rounded-lg text-xs font-semibold text-center" style={{ background: "rgba(0,229,255,0.08)", border: "1px solid rgba(0,229,255,0.2)", color: "#00E5FF" }}>
                   ROI in ≈ 1.5 power-user days
                 </div>
                 <div className="text-xs space-y-1 text-muted-foreground pt-1">
@@ -1925,14 +1925,14 @@ export function PaywallGate({ children }: PaywallGateProps) {
                     <span className="text-5xl font-display font-black text-foreground">$108K</span>
                     <span className="text-muted-foreground mb-2 text-sm">/year</span>
                   </div>
-                  <p className="text-xs font-semibold" style={{ color: "#d4a843" }}>Founding rate — save $36,000</p>
+                  <p className="text-xs font-semibold" style={{ color: "#F2A900" }}>Founding rate — save $36,000</p>
                 </div>
                 <div className="space-y-1 text-xs text-muted-foreground">
                   <p>Or <strong className="text-foreground">$10,000/mo</strong> billed monthly</p>
                   <p>Or <strong className="text-foreground">$27,000/qtr</strong> billed quarterly</p>
                   <p>Or <strong className="text-foreground">$275,400 for 3 yrs</strong> — additional 15% off</p>
                 </div>
-                <div className="px-3 py-2.5 rounded-lg text-xs font-semibold text-center" style={{ background: "rgba(0,204,160,0.08)", border: "1px solid rgba(0,204,160,0.2)", color: "#00cca0" }}>
+                <div className="px-3 py-2.5 rounded-lg text-xs font-semibold text-center" style={{ background: "rgba(0,229,255,0.08)", border: "1px solid rgba(0,229,255,0.2)", color: "#00E5FF" }}>
                   ROI before kickoff meeting ends
                 </div>
                 <div className="text-xs space-y-1 text-muted-foreground pt-1">
@@ -1974,7 +1974,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
               <a
                 href="mailto:kojie@kojie.works?subject=Enterprise%20Transformation%20Partnership%20%E2%80%94%20Q2%202026&body=Hi%20Kojie%2C%0A%0AI%27d%20like%20to%20discuss%20the%20Enterprise%20Transformation%20Partnership.%0A%0ATeam%20size%3A%20%0ASeat%20tier%20of%20interest%3A%20%0AActive%20project%20or%20site%3A%20%0APrimary%20contact%3A%20"
                 className="flex-1 py-4 rounded-xl font-bold text-center flex items-center justify-center gap-2 transition-opacity hover:opacity-90 text-[15px]"
-                style={{ background: "#d4a843", color: "#0d0d0d" }}
+                style={{ background: "#F2A900", color: "#0d0d0d" }}
               >
                 <PhoneCall className="w-4 h-4" />
                 Book a 30-min Partnership Call
@@ -1989,7 +1989,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             </div>
 
             {/* ROI guarantee */}
-            <div className="flex items-start gap-4 px-5 py-4 rounded-xl" style={{ background: "rgba(0,204,160,0.05)", border: "1px solid rgba(0,204,160,0.15)" }}>
+            <div className="flex items-start gap-4 px-5 py-4 rounded-xl" style={{ background: "rgba(0,229,255,0.05)", border: "1px solid rgba(0,229,255,0.15)" }}>
               <BadgeCheck className="w-6 h-6 text-primary shrink-0 mt-0.5" />
               <p className="text-sm text-muted-foreground leading-relaxed">
                 <strong className="text-foreground">30-day ROI guarantee.</strong> If your team doesn't recover at least the cost of your plan in consultant-equivalent time within the first 30 days, we refund 100% — no questions asked. Your data is yours. Your IP is safe. Ours is on the line, so we're motivated to deliver.

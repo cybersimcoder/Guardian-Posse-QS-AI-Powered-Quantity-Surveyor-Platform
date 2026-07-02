@@ -171,7 +171,7 @@ function DownloadGateModal({ onClose, label }: { onClose: () => void; label: str
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ background: "rgba(0,0,0,0.78)", backdropFilter: "blur(4px)" }}
     >
-      <div className="relative bg-[#0f1117] border border-orange-500/20 rounded-2xl shadow-2xl max-w-md w-full p-7">
+      <div className="relative bg-background border border-orange-500/20 rounded-2xl shadow-2xl max-w-md w-full p-7">
 
         {/* Close */}
         <button

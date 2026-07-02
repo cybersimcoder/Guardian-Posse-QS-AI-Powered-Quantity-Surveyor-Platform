@@ -149,7 +149,7 @@ export function GenerateClaimModal({ open, onClose, projectId, onCreated }: Gene
 
   return (
     <Dialog open={open} onOpenChange={v => !v && handleClose()}>
-      <DialogContent className="max-w-3xl bg-[#0d1424] border border-border text-foreground">
+      <DialogContent className="max-w-3xl bg-background border border-border text-foreground">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3 text-xl font-display">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-cyan-500 flex items-center justify-center">

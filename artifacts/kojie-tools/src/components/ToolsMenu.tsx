@@ -30,7 +30,7 @@ export function ToolsMenu() {
     };
   }, [open]);
 
-  const teal = "#00c8a0";
+  const teal = "#00E5FF";
   const fg = "rgba(255,255,255,0.88)";
 
   const go = (slug: string) => {
@@ -220,7 +220,7 @@ export function ToolsMenu() {
                               marginLeft: 6,
                               fontFamily: "'JetBrains Mono', monospace",
                               fontSize: 12.5,
-                              color: "#d4a843",
+                              color: "#F2A900",
                               letterSpacing: "0.08em",
                             }}>★</span>
                           )}
@@ -234,8 +234,8 @@ export function ToolsMenu() {
           </div>
           <style>{`
             .km-menu-item:hover, .km-menu-item:focus-visible {
-              background: rgba(0,200,160,0.10) !important;
-              color: #00c8a0 !important;
+              background: rgba(0,229,255,0.10) !important;
+              color: #00E5FF !important;
               outline: none;
             }
           `}</style>
