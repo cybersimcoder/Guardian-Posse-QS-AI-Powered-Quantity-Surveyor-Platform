@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Mic, MicOff, X, Send, Volume2, VolumeX, MessageSquare, Loader2, ShieldCheck, FolderOpen } from "lucide-react";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { useIsLocalAiMode } from "@/lib/aiConfig";
 
 const API_BASE = getApiBase();
 
@@ -99,6 +100,7 @@ export function VoiceChatWidget({ projectId }: { projectId?: string }) {
   const [loading, setLoading] = useState(false);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const isLocalAiMode = useIsLocalAiMode(`${API_BASE}/api`);
   const [voiceOn, setVoiceOn] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -416,7 +418,11 @@ export function VoiceChatWidget({ projectId }: { projectId?: string }) {
               <div className="flex justify-start">
                 <div className="bg-muted/50 border border-border px-3 py-2 rounded-xl rounded-bl-sm flex items-center gap-2">
                   <Loader2 className="w-3 h-3 animate-spin text-primary" />
-                  <span className="text-xs text-muted-foreground">Analysing…</span>
+                  <span className="text-xs text-muted-foreground">
+                    {isLocalAiMode
+                      ? "Analysing… running on a local AI model, this can take up to 2 minutes."
+                      : "Analysing…"}
+                  </span>
                 </div>
               </div>
             )}

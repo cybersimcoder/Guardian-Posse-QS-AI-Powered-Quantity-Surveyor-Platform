@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ConsensusPanel } from "@/components/ConsensusPanel";
 
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { useIsLocalAiMode } from "@/lib/aiConfig";
 const API_BASE = getApiBase();
 
 interface Photo {
@@ -87,6 +88,8 @@ export default function AskQuestion() {
 
   const [suggestedQuestions, setSuggestedQuestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(true);
+
+  const isLocalAiMode = useIsLocalAiMode(`${API_BASE}/api`);
 
   // Load project photos
   useEffect(() => {
@@ -375,7 +378,10 @@ export default function AskQuestion() {
           <div className="text-center space-y-1">
             <p className="text-primary font-mono text-sm tracking-widest animate-pulse">RUNNING 4-AGENT CONSENSUS…</p>
             <p className="text-xs text-muted-foreground flex items-center justify-center gap-1.5">
-              <Clock className="w-3 h-3" /> {elapsedSec}s — vision analysis typically takes 15–40 seconds
+              <Clock className="w-3 h-3" />
+              {isLocalAiMode
+                ? `${elapsedSec}s — running on a local AI model, this can take up to 2 minutes`
+                : `${elapsedSec}s — vision analysis typically takes 15–40 seconds`}
             </p>
           </div>
           <div className="grid grid-cols-2 gap-4">

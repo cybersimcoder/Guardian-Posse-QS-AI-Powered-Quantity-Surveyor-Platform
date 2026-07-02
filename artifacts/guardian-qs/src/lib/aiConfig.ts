@@ -60,6 +60,21 @@ async function fetchIsLocalAiMode(apiBase: string): Promise<boolean> {
  * Pass the same `apiBase` your component already uses for its own AI
  * request so the mode check and the actual draft call always target the
  * same backend (see module doc above).
+ *
+ * Pattern for any NEW AI-calling panel (button, modal, chat widget, page,
+ * etc.): call `useIsLocalAiMode(apiBase)` next to your other state, then
+ * branch your loading/analyzing copy on it, e.g.
+ *
+ *   const isLocalAiMode = useIsLocalAiMode(`${API_BASE}/api`);
+ *   const loadingMessage = isLocalAiMode
+ *     ? "Running on a local AI model — this can take up to 2 minutes."
+ *     : "Working…";
+ *
+ * There is no lint rule enforcing this — grep for `useIsLocalAiMode` before
+ * shipping a new AI panel to confirm you've wired it in, and check the
+ * existing call sites (AIAssistButton, GenerateClaimModal, AiAssistModal,
+ * AIInsightPanel, SchedulesChat/schedule-intelligence, NewProjectModal,
+ * project/ask.tsx, VoiceChatWidget) for reference.
  */
 export function useIsLocalAiMode(apiBase: string = DEFAULT_API_BASE): boolean {
   const [isLocal, setIsLocal] = useState(cache.get(apiBase) ?? false);
