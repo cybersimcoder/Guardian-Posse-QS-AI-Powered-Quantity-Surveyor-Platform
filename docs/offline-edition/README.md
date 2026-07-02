@@ -100,21 +100,37 @@ via `ollama serve` output), you should see the request land there.
   alongside `openai`/`grok`/`grok-fast`. `AI_PROVIDER_DEFAULT=local`
   overrides every call site that goes through this client.
 - `artifacts/api-server/src/lib/localAiConfig.ts` — a second, smaller
-  resolver (`resolveOpenAICompatEndpoint()`) for the handful of AI routes
-  that historically built their own `fetch()` call directly against
-  `AI_INTEGRATIONS_OPENAI_BASE_URL` instead of going through `aiClient.ts`
-  (there are ~25 of these; `document-assist.ts` — Guardian QS's AI Draft
-  feature — has been migrated to it as the reference example for this
-  edition). Migrating the remaining routes is mechanical: swap the
-  hardcoded `OPENAI_BASE`/`OPENAI_KEY` constants for
-  `resolveOpenAICompatEndpoint()` and run the request body through
-  `adaptChatBodyForEndpoint()`.
+  resolver (`resolveOpenAICompatEndpoint()`) for the AI routes that build
+  their own `fetch()` call directly against `AI_INTEGRATIONS_OPENAI_BASE_URL`
+  instead of going through `aiClient.ts`. All of these (~24 routes plus the
+  vision/tiling/prediction lib helpers) have now been migrated to
+  `resolveOpenAICompatEndpoint()` + `adaptChatBodyForEndpoint()`, so
+  `AI_PROVIDER_DEFAULT=local` switches every hosted-OpenAI-shaped call site
+  in the codebase, not just "AI Draft". Hosted-path behavior is unchanged
+  when `AI_PROVIDER_DEFAULT` is unset — every route still falls back to
+  `AI_INTEGRATIONS_OPENAI_BASE_URL`/`OPENAI_API_KEY` exactly as before.
 - Gemini-specific routes (`geminiClient.ts`, used directly via the
   `@google/genai` SDK rather than a plain HTTP call) are **not** covered by
   this switch — the Gemini SDK doesn't speak the OpenAI-compat surface a
-  local server exposes. If a route hard-depends on Gemini's SDK shape (not
-  just chat completions), it will need its own local fallback or will
-  simply be unavailable offline until migrated to `aiClient.ts`.
+  local server exposes, and Gemini fills a genuinely different role in each
+  caller (a fourth, distinct-model-family agent in the Guardian Posse vision
+  consensus; an optional advisory layer in `rtos-sdk-check.ts`). Both
+  existing callers already document this and degrade honestly rather than
+  failing silently:
+  - `visionAnalysis.ts`'s DataWizard agent calls Gemini directly (not through
+    this resolver) so the four-agent consensus keeps four genuinely
+    different model families; if Gemini env vars are absent it is marked
+    `[offline]` and excluded from consensus (never silently swapped for the
+    local model).
+  - `rtos-sdk-check.ts` treats its Gemini-generated remediation plan as a
+    clearly-labeled ADVISORY layer on top of a deterministic scan; if Gemini
+    is not configured, `guidance` is `null` with an honest note — never
+    reported as a pass, never silently retried against the local model.
+  - Net effect for the offline edition: `AI_PROVIDER_DEFAULT=local` will not
+    make these two Gemini-backed pieces "go local" — they simply stay
+    disabled offline (DataWizard shows `[offline]`, RTOS guidance is
+    `null`), same as they already behave when the hosted Gemini key is
+    unset. This is a deliberate scope boundary, not an oversight.
 
 ## Limits, honestly
 

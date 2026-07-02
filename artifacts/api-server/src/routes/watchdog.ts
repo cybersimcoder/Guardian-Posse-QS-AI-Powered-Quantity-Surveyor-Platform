@@ -14,6 +14,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 import {
   projectsTable, boqItemsTable, riskRegisterTable,
   loopDatasheetTable, tagRegisterTable, loopPerformanceTable,
@@ -23,9 +24,6 @@ import {
 import { eq, desc } from "drizzle-orm";
 
 const router = Router();
-
-const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-const OPENAI_KEY  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? "";
 
 // ── Response shape ─────────────────────────────────────────────────────────────
 interface CrossAlert { text: string; severity: "critical" | "high" | "medium"; modules: string[] }
@@ -100,7 +98,8 @@ router.post("/projects/:projectId/watchdog", async (req, res) => {
       { module: "Cybersecurity",          status: health(cyberFindings.length,1,5), note: cyberFindings.length ? `${cyberFindings.length} findings, ${cyberFindings.filter(f=>f.sev==="critical"||f.sev==="high").length} critical/high` : "No findings logged", count: cyberFindings.length },
     ];
 
-    if (!OPENAI_KEY) {
+    const endpoint = resolveOpenAICompatEndpoint();
+    if (!endpoint.apiKey && !endpoint.isLocal) {
       return res.json({ ...FALLBACK, moduleHealth, timestamp: new Date().toISOString(), source: "fallback" });
     }
 
@@ -146,16 +145,16 @@ Rules:
 - Focus on cross-module connections that individual page AI cannot see
 - For nuclear D&D: prioritise MARSSIM/ALARA data integrity, cybersecurity of radiation monitoring systems`;
 
-    const aiRes = await fetchWithTimeout(`${OPENAI_BASE}/chat/completions`, {
+    const aiRes = await fetchWithTimeout(`${endpoint.baseUrl}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
-      body: JSON.stringify({
-        model: "gpt-5",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` },
+      body: JSON.stringify(adaptChatBodyForEndpoint({
+        model: endpoint.model,
         max_completion_tokens: 1200,
         response_format: { type: "json_object" },
         messages: [{ role: "system", content: systemPrompt }, { role: "user", content: ctx }],
-      }),
-    }, 30_000);
+      }, endpoint)),
+    }, endpoint.isLocal ? 120_000 : 30_000);
 
     if (!aiRes.ok) {
       console.error("[Watchdog] OpenAI error:", await aiRes.text());

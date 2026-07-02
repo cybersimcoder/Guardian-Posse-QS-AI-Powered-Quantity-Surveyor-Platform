@@ -19,10 +19,13 @@
  */
 
 import { normalizeOpenAIChatBody } from "./openaiCompat.js";
+import { resolveOpenAICompatEndpoint } from "./localAiConfig.js";
 
 // ── Provider env vars ─────────────────────────────────────────────────────────
-const OPENAI_BASE    = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL    ?? "https://api.openai.com/v1";
-const OPENAI_KEY     = process.env.AI_INTEGRATIONS_OPENAI_API_KEY     ?? "";
+const openaiEndpoint = resolveOpenAICompatEndpoint();
+const OPENAI_BASE    = openaiEndpoint.baseUrl;
+const OPENAI_KEY     = openaiEndpoint.apiKey;
+const OPENAI_MODEL   = openaiEndpoint.isLocal ? openaiEndpoint.model : "gpt-5";
 const XAI_BASE       = "https://api.x.ai/v1";
 const XAI_KEY        = process.env.XAI_API_KEY ?? "";
 const GEMINI_BASE    = process.env.AI_INTEGRATIONS_GEMINI_BASE_URL    ?? "";
@@ -371,16 +374,16 @@ export async function analyzeImageWithTriad(
     callOpenAIAgent(
       "SecuritySentinel",
       prompts.SecuritySentinel,
-      useXai ? "grok-2-vision-1212" : "gpt-5",
+      useXai ? "grok-2-vision-1212" : OPENAI_MODEL,
       useXai ? XAI_BASE : OPENAI_BASE,
       useXai ? XAI_KEY  : OPENAI_KEY,
       imageUrl,
     ),
-    // AiOracle: GPT-5 Vision
+    // AiOracle: GPT-5 Vision (or local model when AI_PROVIDER_DEFAULT=local)
     callOpenAIAgent(
       "AiOracle",
       prompts.AiOracle,
-      "gpt-5",
+      OPENAI_MODEL,
       OPENAI_BASE,
       OPENAI_KEY,
       imageUrl,
@@ -518,8 +521,8 @@ export async function extractPanoOcr(imageUrl: string, facilityCtx?: string): Pr
   const useXai = Boolean(XAI_KEY);
   const base   = useXai ? XAI_BASE : OPENAI_BASE;
   const key    = useXai ? XAI_KEY  : OPENAI_KEY;
-  const model  = useXai ? "grok-2-vision-1212" : "gpt-5";
-  const label  = useXai ? "Grok-2 Vision" : "GPT-5 Vision";
+  const model  = useXai ? "grok-2-vision-1212" : OPENAI_MODEL;
+  const label  = useXai ? "Grok-2 Vision" : (openaiEndpoint.isLocal ? "Local Vision Model" : "GPT-5 Vision");
 
   try {
     const res = await fetch(`${base}/chat/completions`, {

@@ -14,11 +14,9 @@
 
 import { Router } from "express";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
-
-const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-const OPENAI_KEY  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? "";
 
 const SYSTEM_PROMPT = `
 You are the Verified AI Systems Regulatory Intelligence Assistant — a senior compliance advisor with deep expertise across nuclear decommissioning, health physics, electrical engineering, and mechanical engineering regulations.
@@ -279,7 +277,8 @@ Rules:
 `.trim();
 
 router.post("/reg-assist", async (req, res) => {
-  if (!OPENAI_KEY) {
+  const endpoint = resolveOpenAICompatEndpoint();
+  if (!endpoint.apiKey && !endpoint.isLocal) {
     return res.status(503).json({ error: "OPENAI_API_KEY not configured" });
   }
 
@@ -299,24 +298,24 @@ router.post("/reg-assist", async (req, res) => {
 
   try {
     const aiRes = await fetchWithTimeout(
-      `${OPENAI_BASE}/chat/completions`,
+      `${endpoint.baseUrl}/chat/completions`,
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${OPENAI_KEY}`,
+          Authorization: `Bearer ${endpoint.apiKey}`,
         },
-        body: JSON.stringify({
-          model: "gpt-5",
+        body: JSON.stringify(adaptChatBodyForEndpoint({
+          model: endpoint.model,
           max_completion_tokens: 1200,
           messages: [
             { role: "system", content: SYSTEM_PROMPT },
             { role: "user",   content: userMsg },
           ],
           response_format: { type: "json_object" },
-        }),
+        }, endpoint)),
       },
-      30000
+      endpoint.isLocal ? 120000 : 30000
     );
 
     if (!aiRes.ok) {

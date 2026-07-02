@@ -12,11 +12,9 @@
 import { Router } from "express";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
 import { sanitizeAiInput, sanitizeForPrompt } from "../lib/promptSanitizer.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
-
-const OPENAI_BASE = "https://api.openai.com/v1";
-const OPENAI_KEY  = process.env.OPENAI_API_KEY ?? "";
 
 const SYSTEM_PROMPT = `
 You are the Kojie Knowledge Base Assistant — a senior engineer and health physicist embedded in the Kojie.works nuclear decommissioning and automation engineering platform. You have deep expertise in:
@@ -67,25 +65,26 @@ Reader's question: "${question.trim()}"
 Please answer the question clearly and precisely.
 `.trim();
 
-  if (!OPENAI_KEY) {
+  const endpoint = resolveOpenAICompatEndpoint();
+  if (!endpoint.apiKey && !endpoint.isLocal) {
     return res.json({
       answer: "AI assistant is not configured. Please contact the site administrator to enable blog Q&A.",
     });
   }
 
   try {
-    const aiRes = await fetchWithTimeout(`${OPENAI_BASE}/chat/completions`, {
+    const aiRes = await fetchWithTimeout(`${endpoint.baseUrl}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
-      body: JSON.stringify({
-        model: "gpt-5",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` },
+      body: JSON.stringify(adaptChatBodyForEndpoint({
+        model: endpoint.model,
         max_completion_tokens: 600,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user",   content: userMsg },
         ],
-      }),
-    }, 25_000);
+      }, endpoint)),
+    }, endpoint.isLocal ? 120_000 : 25_000);
 
     if (!aiRes.ok) {
       const err = await aiRes.text();

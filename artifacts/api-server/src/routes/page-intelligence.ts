@@ -16,6 +16,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 import {
   projectsTable, boqItemsTable, riskRegisterTable,
   loopDatasheetTable, tagRegisterTable, loopPerformanceTable,
@@ -28,8 +29,6 @@ import { eq, desc, sql } from "drizzle-orm";
 
 const router = Router();
 
-const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-const OPENAI_KEY  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? "";
 
 // ── Response shape ────────────────────────────────────────────────────────────
 interface Insight    { text: string; severity: "info" | "warn" | "alert"; category?: string }
@@ -388,7 +387,8 @@ router.post("/projects/:projectId/page-intelligence", async (req, res) => {
       .match(/nuclear|decom|rad|marssim|nrc|llw|waste/) != null;
 
     // ── No AI — return fallback ────────────────────────────────────────────
-    if (!OPENAI_KEY) {
+    const endpoint = resolveOpenAICompatEndpoint();
+    if (!endpoint.apiKey && !endpoint.isLocal) {
       return res.json({ ...FALLBACKS[page], source: "fallback" });
     }
 
@@ -404,19 +404,19 @@ Active risks: ${riskCtx || "none"}
 Current page (${page}) data:
 ${pageDataStr}`;
 
-    const aiRes = await fetchWithTimeout(`${OPENAI_BASE}/chat/completions`, {
+    const aiRes = await fetchWithTimeout(`${endpoint.baseUrl}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
-      body: JSON.stringify({
-        model: "gpt-5",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` },
+      body: JSON.stringify(adaptChatBodyForEndpoint({
+        model: endpoint.model,
         max_completion_tokens: 1400,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: buildSystemPrompt(page) },
           { role: "user",   content: userMsg },
         ],
-      }),
-    }, 30_000);
+      }, endpoint)),
+    }, endpoint.isLocal ? 120_000 : 30_000);
 
     if (!aiRes.ok) {
       console.error("[PageIntelligence] OpenAI error:", await aiRes.text());

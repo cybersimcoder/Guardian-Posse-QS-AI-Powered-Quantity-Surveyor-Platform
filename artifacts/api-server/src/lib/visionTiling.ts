@@ -23,6 +23,8 @@
  *   - Radiation warning sign:   typically 254mm × 254mm (10"×10")
  */
 
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "./localAiConfig.js";
+
 // sharp is a native addon. It must NOT be imported at module top level: this
 // module is reachable from the app route graph (routes/photos.ts), which
 // index.ts dynamically imports right after binding the deploy port. A top-level
@@ -36,9 +38,11 @@ async function getSharp(): Promise<typeof SharpNS> {
   return _sharp!;
 }
 
-const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-const OPENAI_KEY  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? "";
-const TIMEOUT_MS  = 35_000;
+const tilingEndpoint = resolveOpenAICompatEndpoint();
+const OPENAI_BASE = tilingEndpoint.baseUrl;
+const OPENAI_KEY  = tilingEndpoint.apiKey;
+const OPENAI_MODEL = tilingEndpoint.isLocal ? tilingEndpoint.model : "gpt-5";
+const TIMEOUT_MS  = tilingEndpoint.isLocal ? 90_000 : 35_000;
 
 // ─── Known reference objects with real-world sizes (mm) ───────────────────────
 const REFERENCE_OBJECTS: Array<{ name: string; heightMm: number; widthMm?: number }> = [
@@ -122,8 +126,8 @@ Category: ${category}. Be precise — do not guess, do not round up.`;
     const res = await fetch(`${OPENAI_BASE}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
-      body: JSON.stringify({
-        model: "gpt-5",
+      body: JSON.stringify(adaptChatBodyForEndpoint({
+        model: OPENAI_MODEL,
         max_completion_tokens: 350,
         messages: [
           { role: "system", content: system },
@@ -141,7 +145,7 @@ Category: ${category}. Be precise — do not guess, do not round up.`;
             ],
           },
         ],
-      }),
+      }, tilingEndpoint)),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
 
@@ -189,8 +193,8 @@ Pixel dimensions = estimated bounding box in the image. No markdown. Pure JSON o
     const res = await fetch(`${OPENAI_BASE}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
-      body: JSON.stringify({
-        model: "gpt-5",
+      body: JSON.stringify(adaptChatBodyForEndpoint({
+        model: OPENAI_MODEL,
         max_completion_tokens: 200,
         messages: [
           { role: "system", content: system },
@@ -202,8 +206,8 @@ Pixel dimensions = estimated bounding box in the image. No markdown. Pure JSON o
             ],
           },
         ],
-      }),
-      signal: AbortSignal.timeout(20_000),
+      }, tilingEndpoint)),
+      signal: AbortSignal.timeout(tilingEndpoint.isLocal ? 45_000 : 20_000),
     });
 
     if (!res.ok) return null;

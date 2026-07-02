@@ -1552,7 +1552,8 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
     .map(([t]) => t);
 
   const recruiterName = actor(req);
-  const hasLlmKey = !!(process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY ||
+  const localDefault = (process.env.AI_PROVIDER_DEFAULT ?? "").trim().toLowerCase() === "local";
+  const hasLlmKey = localDefault || !!(process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY ||
                        process.env.AI_INTEGRATIONS_OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY);
 
   // RAG-lite: pull up to 3 DOE-decommissioning JD entries whose tokens

@@ -32,12 +32,11 @@ import {
 import { eq, and, desc } from "drizzle-orm";
 import { relayState } from "../lib/guardianPosseRelay.js";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
 
 const GP_BASE  = "https://gpcybersecurity.com";
-const OPENAI_BASE = process.env.AI_GATEWAY_URL ?? "https://api.openai.com";
-const OPENAI_KEY  = process.env.OPENAI_API_KEY ?? "";
 
 // ── BASELINES ─────────────────────────────────────────────────────────────────
 
@@ -375,20 +374,21 @@ Return ONLY valid JSON:
 }`;
 
       try {
+        const endpoint = resolveOpenAICompatEndpoint();
         const aiRes = await fetchWithTimeout(
-          `${OPENAI_BASE}/v1/chat/completions`,
+          `${endpoint.baseUrl}/chat/completions`,
           {
             method: "POST",
-            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
-            body: JSON.stringify({
-              model: "gpt-4o-mini",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` },
+            body: JSON.stringify(adaptChatBodyForEndpoint({
+              model: endpoint.isLocal ? endpoint.model : "gpt-4o-mini",
               temperature: 0.2,
               max_tokens: 3000,
               messages: [{ role: "user", content: prompt }],
               response_format: { type: "json_object" },
-            }),
+            }, endpoint)),
           },
-          45_000,
+          endpoint.isLocal ? 150_000 : 45_000,
         );
 
         if (aiRes.ok) {

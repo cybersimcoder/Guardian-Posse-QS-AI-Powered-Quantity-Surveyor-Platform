@@ -11,11 +11,10 @@
 import { Router } from "express";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
 import { sanitizeForPrompt } from "../lib/promptSanitizer.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
 
-const OPENAI_BASE = "https://api.openai.com/v1";
-const OPENAI_KEY  = process.env.OPENAI_API_KEY ?? "";
 
 const CALC_CONTEXT: Record<string, string> = {
   "vfd-sizer":              "VFD / Variable Frequency Drive Sizer. Relevant standards: NEMA MG-1, IEEE 519-2022, NEC 430, IEC 60034.",
@@ -112,7 +111,8 @@ Review these results as a senior engineer and return your findings JSON.
 `.trim();
   }
 
-  if (!OPENAI_KEY) {
+  const endpoint = resolveOpenAICompatEndpoint();
+  if (!endpoint.apiKey && !endpoint.isLocal) {
     return res.json({
       summary: "AI review unavailable — no API key configured.",
       findings: [{
@@ -124,19 +124,19 @@ Review these results as a senior engineer and return your findings JSON.
   }
 
   try {
-    const aiRes = await fetchWithTimeout(`${OPENAI_BASE}/chat/completions`, {
+    const aiRes = await fetchWithTimeout(`${endpoint.baseUrl}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
-      body: JSON.stringify({
-        model: "gpt-5",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` },
+      body: JSON.stringify(adaptChatBodyForEndpoint({
+        model: endpoint.model,
         max_completion_tokens: 800,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user",   content: userMsg },
         ],
-      }),
-    }, 25_000);
+      }, endpoint)),
+    }, endpoint.isLocal ? 120_000 : 25_000);
 
     if (!aiRes.ok) {
       const err = await aiRes.text();

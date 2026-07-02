@@ -6,6 +6,7 @@ import { randomUUID } from "crypto";
 import { extractPanoOcr, analyzeImageWithTriad } from "../lib/visionAnalysis.js";
 import { analyzeTiled, analyzePanoramaTiled, compareQuantities } from "../lib/visionTiling.js";
 import { normalizeOpenAIChatBody } from "../lib/openaiCompat.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -608,7 +609,8 @@ router.post("/photos/compare", async (req, res) => {
 
     // ── Real 4-agent vision comparison ────────────────────────────────────
     const useXai = Boolean(process.env.XAI_API_KEY);
-    const hasOpenAI = Boolean(process.env.AI_INTEGRATIONS_OPENAI_BASE_URL);
+    const endpoint = resolveOpenAICompatEndpoint();
+    const hasOpenAI = Boolean(endpoint.apiKey) || endpoint.isLocal;
     const NUCLEAR_CTX = "Smith-East Lab (SEL), KUMC nuclear decommissioning site, 32,600 sq ft, 4 levels, isotopes C-14 & H-3.";
 
     // Call real vision when URLs are reachable public/storage URLs
@@ -635,7 +637,7 @@ router.post("/photos/compare", async (req, res) => {
               },
             ],
           })),
-          signal: AbortSignal.timeout(28000),
+          signal: AbortSignal.timeout(endpoint.isLocal && base === endpoint.baseUrl ? 90000 : 28000),
         });
         if (!res.ok) return null;
         const data = await res.json() as any;
@@ -644,24 +646,25 @@ router.post("/photos/compare", async (req, res) => {
       } catch { return null; }
     }
 
-    const openaiBase = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-    const openaiKey  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? "";
+    const openaiBase = endpoint.baseUrl;
+    const openaiKey  = endpoint.apiKey || (endpoint.isLocal ? "local" : "");
+    const openaiModel = endpoint.isLocal ? endpoint.model : "gpt-5";
     const xaiKey     = process.env.XAI_API_KEY ?? "";
 
     const [sentinelRaw, oracleRaw, wizardRaw, chiefRaw] = await Promise.all([
       callCompareVision("SecuritySentinel",
-        useXai ? "grok-2-vision-1212" : "gpt-5",
+        useXai ? "grok-2-vision-1212" : openaiModel,
         useXai ? "https://api.x.ai/v1" : openaiBase,
         useXai ? xaiKey : openaiKey,
         "You are SecuritySentinel — chain-of-custody and tamper detection. Check photo integrity, location consistency, metadata, PPE, and radiation area controls."
       ),
-      hasOpenAI ? callCompareVision("AiOracle", "gpt-5", openaiBase, openaiKey,
+      hasOpenAI ? callCompareVision("AiOracle", openaiModel, openaiBase, openaiKey,
         "You are AiOracle — quantity and element counter. Identify new installed elements, removed items, and estimate progress delta between the two photos."
       ) : null,
-      hasOpenAI ? callCompareVision("DataWizard", "gpt-5", openaiBase, openaiKey,
+      hasOpenAI ? callCompareVision("DataWizard", openaiModel, openaiBase, openaiKey,
         "You are DataWizard — statistical analyst. Estimate percentage progress delta, BOQ correlation, and lighting/exposure variance between photos."
       ) : null,
-      hasOpenAI ? callCompareVision("ComplianceChief", "gpt-5", openaiBase, openaiKey,
+      hasOpenAI ? callCompareVision("ComplianceChief", openaiModel, openaiBase, openaiKey,
         "You are ComplianceChief — MARSSIM/NRC compliance. Flag any regulatory non-conformances, verify photo interval meets claim evidence standards, assess NUREG-1575 compliance."
       ) : null,
     ]);

@@ -40,6 +40,7 @@ import {
 import { eq, desc, and } from "drizzle-orm";
 import { sanitizeForPrompt } from "../lib/promptSanitizer.js";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -49,10 +50,6 @@ const DCGL: Record<string, { w: number; emc: number; unit: string }> = {
   "H-3":     { w: 15_000, emc: 45_000, unit: "dpm/100cm²" },
   "default": { w: 5_000,  emc: 15_000, unit: "dpm/100cm²" },
 };
-
-// ── AI bridge env vars (same pattern as nuclear-ai.ts) ───────────────────────
-const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-const OPENAI_KEY  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? process.env.OPENAI_API_KEY ?? "";
 
 // ── DCGL math helper ─────────────────────────────────────────────────────────
 function computeDcgl(value: number, isotope: string | null): {
@@ -310,7 +307,8 @@ function atomizeDocumentText(text: string, projectId: number, sourceId: string, 
 
 // ── Photo parse via GPT-4o vision ─────────────────────────────────────────────
 async function parsePhotoAtoms(imageUrl: string, projectId: number, photoId: string, photoLabel: string): Promise<Array<Partial<typeof dataAtomsTable.$inferInsert>>> {
-  if (!OPENAI_KEY) return [];
+  const endpoint = resolveOpenAICompatEndpoint();
+  if (!endpoint.apiKey && !endpoint.isLocal) return [];
 
   // Build absolute URL for internal paths
   const absolute = imageUrl.startsWith("/")
@@ -338,11 +336,11 @@ async function parsePhotoAtoms(imageUrl: string, projectId: number, photoId: str
 
   let raw: string;
   try {
-    const resp = await fetchWithTimeout(`${OPENAI_BASE}/chat/completions`, {
+    const resp = await fetchWithTimeout(`${endpoint.baseUrl}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${OPENAI_KEY}` },
-      body: JSON.stringify({
-        model: "gpt-5",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${endpoint.apiKey}` },
+      body: JSON.stringify(adaptChatBodyForEndpoint({
+        model: endpoint.model,
         max_completion_tokens: 1500,
         messages: [
           { role: "system", content: PHOTO_PARSE_PROMPT },
@@ -351,8 +349,8 @@ async function parsePhotoAtoms(imageUrl: string, projectId: number, photoId: str
             { type: "text", text: "Extract all radiation readings from this image now." },
           ]},
         ],
-      }),
-    }, 35_000);
+      }, endpoint)),
+    }, endpoint.isLocal ? 150_000 : 35_000);
     const data = await resp.json() as { choices?: { message?: { content?: string } }[] };
     raw = data?.choices?.[0]?.message?.content ?? "[]";
   } catch (e) {

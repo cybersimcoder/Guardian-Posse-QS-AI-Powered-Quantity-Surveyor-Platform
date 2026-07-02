@@ -361,7 +361,8 @@ async function riskCrystallizationAgent(projectId: number, scheduleDrafts: Draft
 async function polishWithLLM(draft: DraftSignal): Promise<{ rationale: string; predictedImpact: string }> {
   const fallbackRationale = `Heuristic finding from the ${draft.agentName} agent. ${draft.signal} Severity assessed as ${draft.severity} based on the magnitude of the underlying metric; confidence ${draft.confidence} reflects the completeness of the supporting data.`;
   const fallbackImpact = draft.predictedImpact;
-  if (!process.env.AI_INTEGRATIONS_OPENAI_API_KEY && !process.env.OPENAI_API_KEY && !process.env.AI_INTEGRATIONS_OPENROUTER_API_KEY && !process.env.OPENROUTER_API_KEY) {
+  const localDefault = (process.env.AI_PROVIDER_DEFAULT ?? "").trim().toLowerCase() === "local";
+  if (!localDefault && !process.env.AI_INTEGRATIONS_OPENAI_API_KEY && !process.env.OPENAI_API_KEY && !process.env.AI_INTEGRATIONS_OPENROUTER_API_KEY && !process.env.OPENROUTER_API_KEY) {
     return { rationale: fallbackRationale, predictedImpact: fallbackImpact };
   }
   try {

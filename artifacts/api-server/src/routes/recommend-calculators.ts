@@ -17,12 +17,9 @@ import {
   measurementsTable, calcSessionsTable,
 } from "@workspace/db/schema";
 import { eq, desc } from "drizzle-orm";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
-
-// ── OpenAI (via Replit AI Integrations proxy) ─────────────────────────────────
-const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-const OPENAI_KEY  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? "";
 
 // ── Full 124-tool catalog (condensed for prompt) ──────────────────────────────
 const CALC_CATALOG = `
@@ -234,7 +231,8 @@ router.post("/projects/:projectId/recommend-calculators", async (req, res) => {
       || boqItems.some(b => b.description?.toLowerCase().match(/rad|nuclear|decon|marssim|radiation|tritium|isotope|contamination|smear|wipe|survey.?unit|dcgl|alara|fss/));
 
     // ── No AI key — return smart fallback ─────────────────────────────────
-    if (!OPENAI_KEY) {
+    const endpoint = resolveOpenAICompatEndpoint();
+    if (!endpoint.apiKey && !endpoint.isLocal) {
       return res.json({
         recommendations: nuclearFallback(!!isNuclear, bac),
         source: "fallback",
@@ -314,21 +312,22 @@ Measurement Types: ${measureSummary || "none"}
 Previously Run Calculators: ${savedSlugs || "none (no saved sessions yet)"}
 Notes from requester: ${req.body?.notes ?? ""}`;
 
-    const response = await fetch(`${OPENAI_BASE}/chat/completions`, {
+    const response = await fetch(`${endpoint.baseUrl}/chat/completions`, {
       method: "POST",
       headers: {
         "Content-Type":  "application/json",
-        "Authorization": `Bearer ${OPENAI_KEY}`,
+        "Authorization": `Bearer ${endpoint.apiKey}`,
       },
-      body: JSON.stringify({
-        model: "gpt-5",
+      body: JSON.stringify(adaptChatBodyForEndpoint({
+        model: endpoint.model,
         max_completion_tokens: 1200,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user",   content: userMessage },
         ],
-      }),
+      }, endpoint)),
+      signal: AbortSignal.timeout(endpoint.isLocal ? 120_000 : 30_000),
     });
 
     if (!response.ok) {

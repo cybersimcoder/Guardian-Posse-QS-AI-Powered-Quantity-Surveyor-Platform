@@ -28,6 +28,7 @@ import { eq, and, count, avg, sql } from "drizzle-orm";
 import crypto from "crypto";
 import { analyzeImageWithTriad, extractPanoOcr } from "../lib/visionAnalysis.js";
 import { getUserEmail, isAdmin } from "../middleware/security.js";
+import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -842,7 +843,8 @@ async function runAnalysis(
   let triad;
   const imageUrl = photo.fileUrl || photo.objectPath;
 
-  if (imageUrl && process.env.AI_INTEGRATIONS_OPENAI_BASE_URL) {
+  const visionEndpoint = resolveOpenAICompatEndpoint();
+  if (imageUrl && (visionEndpoint.apiKey || visionEndpoint.isLocal)) {
     // Build resolvable URL for private storage paths
     const resolvedUrl = imageUrl.startsWith("/api/storage")
       ? `http://localhost:8080${imageUrl}`

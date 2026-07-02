@@ -16,11 +16,10 @@ import { db } from "@workspace/db";
 import { commandLogTable, calendarEventsTable } from "@workspace/db";
 import { eq, desc, and, type SQL } from "drizzle-orm";
 import crypto from "crypto";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
 
-const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-const OPENAI_KEY  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? "";
 const WEBHOOK_SECRET = process.env.CROSS_PLATFORM_SSO_SECRET ?? "fallback-secret";
 
 function getWebhookToken(): string {
@@ -198,22 +197,24 @@ router.post("/command-log/:id/ask-agent", async (req, res) => {
     const id = Number(req.params.id);
     const [entry] = await db.select().from(commandLogTable).where(eq(commandLogTable.id, id));
     if (!entry) return res.status(404).json({ error: "Entry not found" });
-    if (!OPENAI_KEY) return res.status(503).json({ error: "AI gateway not configured" });
+    const endpoint = resolveOpenAICompatEndpoint();
+    if (!endpoint.apiKey && !endpoint.isLocal) return res.status(503).json({ error: "AI gateway not configured" });
 
-    const response = await fetch(`${OPENAI_BASE}/chat/completions`, {
+    const response = await fetch(`${endpoint.baseUrl}/chat/completions`, {
       method: "POST",
       headers: {
         "Content-Type":  "application/json",
-        "Authorization": `Bearer ${OPENAI_KEY}`,
+        "Authorization": `Bearer ${endpoint.apiKey}`,
       },
-      body: JSON.stringify({
-        model: "gpt-5",
+      body: JSON.stringify(adaptChatBodyForEndpoint({
+        model: endpoint.model,
         messages: [
           { role: "system", content: KOJIE_SYSTEM_PROMPT },
           { role: "user",   content: entry.content },
         ],
         max_completion_tokens:  1200,
-      }),
+      }, endpoint)),
+      signal: AbortSignal.timeout(endpoint.isLocal ? 120_000 : 30_000),
     });
 
     if (!response.ok) {

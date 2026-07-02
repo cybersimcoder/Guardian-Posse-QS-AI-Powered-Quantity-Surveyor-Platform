@@ -9,11 +9,9 @@
  */
 
 import { Router } from "express";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
-
-const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-const OPENAI_KEY  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? "";
 
 // ── Unit conversion factors to dpm/100cm² ─────────────────────────────────────
 // Conversion from common nuclear reporting units → dpm/100cm² (MARSSIM standard)
@@ -107,7 +105,8 @@ async function detectColumns(
   headerRow: string[],
   sampleRows: string[][],
 ): Promise<Record<string, string>> {
-  if (!OPENAI_KEY || !OPENAI_BASE) {
+  const endpoint = resolveOpenAICompatEndpoint();
+  if (!endpoint.apiKey && !endpoint.isLocal) {
     return {};
   }
 
@@ -138,23 +137,23 @@ CSV preview:
 ${preview}`;
 
   try {
-    const resp = await fetch(`${OPENAI_BASE}/chat/completions`, {
+    const resp = await fetch(`${endpoint.baseUrl}/chat/completions`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${OPENAI_KEY}`,
+        Authorization: `Bearer ${endpoint.apiKey}`,
       },
-      body: JSON.stringify({
+      body: JSON.stringify(adaptChatBodyForEndpoint({
         // gpt-4o-mini matches the lightweight-classification pattern used by
         // compliance-review.ts and other column/category detection routes.
         // Previous value "gpt-5.2" is not a valid OpenAI model id and caused
         // the AI column detector to silently fall through to {} (manual map).
-        model: "gpt-4o-mini",
+        model: endpoint.isLocal ? endpoint.model : "gpt-4o-mini",
         max_tokens: 1024,
         messages: [{ role: "user", content: prompt }],
         response_format: { type: "json_object" },
-      }),
-      signal: AbortSignal.timeout(15_000),
+      }, endpoint)),
+      signal: AbortSignal.timeout(endpoint.isLocal ? 60_000 : 15_000),
     });
 
     if (!resp.ok) return {};

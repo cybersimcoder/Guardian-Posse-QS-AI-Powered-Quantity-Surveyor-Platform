@@ -1,9 +1,7 @@
 import { Router } from "express";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
-
-const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-const OPENAI_KEY  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? "";
 
 const BASE_SYSTEM_PROMPT = `You are KOJIE, an AI assistant for nuclear decommissioning and radiological quantity surveying, built for Guardian Posse / Collins Federal Services.
 
@@ -168,22 +166,23 @@ router.post("/chat", async (req, res) => {
 
   try {
     const systemPrompt = buildSystemPrompt(projectContext);
+    const endpoint = resolveOpenAICompatEndpoint();
 
-    const response = await fetch(`${OPENAI_BASE}/chat/completions`, {
+    const response = await fetch(`${endpoint.baseUrl}/chat/completions`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${OPENAI_KEY}`,
+        "Authorization": `Bearer ${endpoint.apiKey}`,
       },
-      body: JSON.stringify({
-        model: "gpt-5",
+      body: JSON.stringify(adaptChatBodyForEndpoint({
+        model: endpoint.model,
         messages: [
           { role: "system", content: systemPrompt },
           ...cleaned,
         ],
         max_completion_tokens: 400,
-      }),
-      signal: AbortSignal.timeout(25_000),
+      }, endpoint)),
+      signal: AbortSignal.timeout(endpoint.isLocal ? 120_000 : 25_000),
     });
 
     if (!response.ok) {

@@ -23,11 +23,10 @@ import {
 } from "@workspace/db";
 import { eq, and, desc, count } from "drizzle-orm";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
 
-const OPENAI_BASE = process.env.AI_GATEWAY_URL ?? "https://api.openai.com";
-const OPENAI_KEY  = process.env.OPENAI_API_KEY ?? "";
 
 // Sanitize note body — strip HTML tags and JS injection attempts
 function sanitizeNoteBody(raw: string): string {
@@ -298,22 +297,23 @@ Generate a structured intelligence report with:
 Format the report clearly with section headers. Be specific and professional. 
 Do NOT include generic filler — every sentence should contain actionable intelligence.`;
 
+    const endpoint = resolveOpenAICompatEndpoint();
     const aiRes = await fetchWithTimeout(
-      `${OPENAI_BASE}/v1/chat/completions`,
+      `${endpoint.baseUrl}/chat/completions`,
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${OPENAI_KEY}`,
+          "Authorization": `Bearer ${endpoint.apiKey}`,
         },
-        body: JSON.stringify({
-          model: "gpt-4o-mini",
+        body: JSON.stringify(adaptChatBodyForEndpoint({
+          model: endpoint.isLocal ? endpoint.model : "gpt-4o-mini",
           temperature: 0.3,
           max_tokens: 2000,
           messages: [{ role: "user", content: prompt }],
-        }),
+        }, endpoint)),
       },
-      45_000,
+      endpoint.isLocal ? 150_000 : 45_000,
     );
 
     if (!aiRes.ok) throw new Error(`AI error: ${aiRes.status}`);

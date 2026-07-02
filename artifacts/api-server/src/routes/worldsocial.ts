@@ -5,6 +5,7 @@ import { eq, desc } from "drizzle-orm";
 import * as ws from "../lib/worldsocialService";
 import { requireAuth } from "../middleware/security.js";
 import { sanitizeForPrompt } from "../lib/promptSanitizer.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 
 import { isAdminEmail } from "@workspace/admin-emails";
 
@@ -107,19 +108,18 @@ async function generateAiTip(category: string, tone: string): Promise<string> {
     } catch { /* fall through */ }
   }
 
-  const openaiBase = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-  const openaiKey = process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? "";
-  if (openaiKey) {
+  const endpoint = resolveOpenAICompatEndpoint();
+  if (endpoint.apiKey || endpoint.isLocal) {
     try {
-      const res = await fetch(`${openaiBase}/chat/completions`, {
+      const res = await fetch(`${endpoint.baseUrl}/chat/completions`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${openaiKey}` },
-        body: JSON.stringify({
-          model: "gpt-4o-mini",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` },
+        body: JSON.stringify(adaptChatBodyForEndpoint({
+          model: endpoint.isLocal ? endpoint.model : "gpt-4o-mini",
           messages: [{ role: "user", content: prompt }],
           max_tokens: 300,
-        }),
-        signal: AbortSignal.timeout(12000),
+        }, endpoint)),
+        signal: AbortSignal.timeout(endpoint.isLocal ? 60_000 : 12000),
       });
       if (res.ok) {
         const data = await res.json() as any;

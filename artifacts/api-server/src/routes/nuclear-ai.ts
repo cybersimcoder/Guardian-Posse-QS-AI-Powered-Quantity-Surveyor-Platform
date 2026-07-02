@@ -16,11 +16,9 @@ import { sanitizeForPrompt } from "../lib/promptSanitizer.js";
 import { db } from "@workspace/db";
 import { siteBriefTable, knowledgeBankTable } from "@workspace/db/schema";
 import { desc, or, eq } from "drizzle-orm";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
-
-const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-const OPENAI_KEY  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? process.env.OPENAI_API_KEY ?? "";
 
 const CALC_CONTEXT: Record<string, string> = {
   "dcgl": "DCGL Comparison Calculator. Compares a measured surface activity or concentration against the Derived Concentration Guideline Level (DCGL_W) for a specific radionuclide per MARSSIM / NUREG-1757. Used to determine if individual survey measurements meet FSS acceptance criteria.",
@@ -151,7 +149,8 @@ ${JSON.stringify(outputs, null, 2)}
 Interpret these results in NRC regulatory language and provide actionable findings for the D&D engineer. Where site-specific DCGL values or isotopes are provided above, use those exact values — do not substitute generic defaults.
 `.trim();
 
-  if (!OPENAI_KEY) {
+  const endpoint = resolveOpenAICompatEndpoint();
+  if (!endpoint.apiKey && !endpoint.isLocal) {
     return res.json({
       summary: "AI interpretation unavailable — no API key configured.",
       findings: [{
@@ -163,19 +162,19 @@ Interpret these results in NRC regulatory language and provide actionable findin
   }
 
   try {
-    const aiRes = await fetchWithTimeout(`${OPENAI_BASE}/chat/completions`, {
+    const aiRes = await fetchWithTimeout(`${endpoint.baseUrl}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
-      body: JSON.stringify({
-        model: "gpt-5",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` },
+      body: JSON.stringify(adaptChatBodyForEndpoint({
+        model: endpoint.model,
         max_completion_tokens: 900,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user",   content: userMsg },
         ],
-      }),
-    }, 25_000);
+      }, endpoint)),
+    }, endpoint.isLocal ? 120_000 : 25_000);
 
     if (!aiRes.ok) {
       const err = await aiRes.text();

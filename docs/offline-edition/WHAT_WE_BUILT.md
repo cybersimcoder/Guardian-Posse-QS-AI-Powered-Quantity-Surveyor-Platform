@@ -35,12 +35,17 @@ allowed on the whitelist. Nothing about the live, hosted product changed.
 
 ## What's NOT done yet — please read this before relying on it
 
-- **Only one AI feature was fully switched over: "AI Draft" in the document
-  builder.** About 25 other AI-powered features in the app still call the
-  hosted service directly and haven't been converted yet. They won't work
-  offline until that follow-up work is done. (I've filed this as a
-  follow-up task: *"Let every AI feature work offline, not just AI
-  Draft."*)
+- **Every AI-powered feature that speaks the OpenAI chat-completions shape
+  has now been switched over** (not just "AI Draft" — all ~24 routes plus
+  the vision/tiling/prediction lib helpers now resolve through
+  `resolveOpenAICompatEndpoint()`, so `AI_PROVIDER_DEFAULT=local` covers the
+  whole app). Two Gemini-SDK-specific pieces are a documented exception:
+  the vision-consensus "DataWizard" agent and the RTOS-check advisory
+  guidance both call Gemini directly (not the OpenAI-compat shape a local
+  server exposes) and already degrade honestly — they mark themselves
+  offline/`null` rather than silently failing — when Gemini isn't
+  configured, and they behave the same way under local mode. See
+  `docs/offline-edition/README.md` for the exact list.
 - **The local-model connection has not been tested against a real running
   model.** I don't have a Mac or a model server available in this
   environment, so I verified the code is correct and wired up properly, but

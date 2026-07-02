@@ -16,11 +16,9 @@
 import { Router } from "express";
 import { analyzeImageWithTriad } from "../lib/visionAnalysis.js";
 import { sanitizeAiInput, PromptInjectionError } from "../lib/promptSanitizer.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
-
-const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-const OPENAI_KEY  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? "";
 
 // ── Intent extraction ─────────────────────────────────────────────────────────
 interface ParsedIntent {
@@ -33,7 +31,8 @@ interface ParsedIntent {
 }
 
 async function parseQuestionIntent(question: string): Promise<ParsedIntent> {
-  if (!OPENAI_KEY) {
+  const endpoint = resolveOpenAICompatEndpoint();
+  if (!endpoint.apiKey && !endpoint.isLocal) {
     // Fallback: naive keyword extraction
     const q = question.toLowerCase();
     const category =
@@ -68,18 +67,18 @@ Return JSON only, no prose:
 {"target_item":"...","category":"count","location":"...","time_range":"...","is_comparison":false,"summary":"..."}`;
 
   try {
-    const res = await fetch(`${OPENAI_BASE}/chat/completions`, {
+    const res = await fetch(`${endpoint.baseUrl}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${OPENAI_KEY}` },
-      body: JSON.stringify({
-        model: "gpt-5",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${endpoint.apiKey}` },
+      body: JSON.stringify(adaptChatBodyForEndpoint({
+        model: endpoint.model,
         max_completion_tokens: 300,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user",   content: `Question: "${question}"` },
         ],
-      }),
-      signal: AbortSignal.timeout(15_000),
+      }, endpoint)),
+      signal: AbortSignal.timeout(endpoint.isLocal ? 120_000 : 15_000),
     });
 
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

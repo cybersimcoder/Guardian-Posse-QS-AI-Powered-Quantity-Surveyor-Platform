@@ -21,6 +21,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 import {
   projectsTable, siteBriefTable, photosTable,
   boqItemsTable, riskRegisterTable, loopDatasheetTable, tagRegisterTable,
@@ -30,9 +31,6 @@ import {
 import { eq, desc, and, isNotNull, ne } from "drizzle-orm";
 
 const router = Router();
-
-const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-const OPENAI_KEY  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? "";
 
 // ── Response types ──────────────────────────────────────────────────────────
 interface TriadSource {
@@ -289,7 +287,8 @@ router.post("/:projectId/triad", async (req, res) => {
   const photosN = allPhotos.length;
 
   // ── Fallback if no AI key ───────────────────────────────────────────────────
-  if (!OPENAI_KEY) {
+  const endpoint = resolveOpenAICompatEndpoint();
+  if (!endpoint.apiKey && !endpoint.isLocal) {
     return res.json(fallback(docsN, photosN));
   }
 
@@ -302,22 +301,22 @@ router.post("/:projectId/triad", async (req, res) => {
   );
 
   try {
-    const aiRes = await fetchWithTimeout(`${OPENAI_BASE}/chat/completions`, {
+    const aiRes = await fetchWithTimeout(`${endpoint.baseUrl}/chat/completions`, {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${OPENAI_KEY}`,
+        "Authorization": `Bearer ${endpoint.apiKey}`,
         "Content-Type":  "application/json",
       },
-      body: JSON.stringify({
-        model:           "gpt-5",
+      body: JSON.stringify(adaptChatBodyForEndpoint({
+        model:           endpoint.model,
         response_format: { type: "json_object" },
         max_completion_tokens:      2000,
         messages: [
           { role: "system",  content: prompt },
           { role: "user",    content: "Run the triad synthesis now. Return JSON only." },
         ],
-      }),
-    });
+      }, endpoint)),
+    }, endpoint.isLocal ? 120_000 : 35_000);
 
     if (!aiRes.ok) {
       const errText = await aiRes.text();

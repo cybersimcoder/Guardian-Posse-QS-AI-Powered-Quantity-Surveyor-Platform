@@ -26,11 +26,10 @@ import { db } from "@workspace/db";
 import { siteBriefTable, knowledgeBankTable } from "@workspace/db/schema";
 import { desc, or, eq } from "drizzle-orm";
 import { sanitizeAiInput, PromptInjectionError } from "../lib/promptSanitizer.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
 
-const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-const OPENAI_KEY  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? process.env.OPENAI_API_KEY ?? "";
 
 // ─── NUREG-1757 SRP Criteria per Document Type ─────────────────────────────
 // Based on NUREG-1757 Vol. 1 Rev. 2, Appendix A (Staff Review Plan)
@@ -370,7 +369,8 @@ ${safeContent}
 Review this document against every NUREG-1757 SRP criterion listed above. Score each criterion. Identify all likely NRC RAIs and critical deficiencies. Be specific — cite the actual content (or lack thereof) in the document when explaining each finding.
 `.trim();
 
-  if (!OPENAI_KEY) {
+  const endpoint = resolveOpenAICompatEndpoint();
+  if (!endpoint.apiKey && !endpoint.isLocal) {
     return res.json({
       overallScore: 0,
       submissionReadiness: "Not Ready",
@@ -383,22 +383,22 @@ Review this document against every NUREG-1757 SRP criterion listed above. Score 
   }
 
   try {
-    const aiRes = await fetchWithTimeout(`${OPENAI_BASE}/chat/completions`, {
+    const aiRes = await fetchWithTimeout(`${endpoint.baseUrl}/chat/completions`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${OPENAI_KEY}`,
+        "Authorization": `Bearer ${endpoint.apiKey}`,
       },
-      body: JSON.stringify({
-        model: "gpt-5",
+      body: JSON.stringify(adaptChatBodyForEndpoint({
+        model: endpoint.model,
         max_completion_tokens: 4000,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user",   content: userMsg },
         ],
-      }),
-    }, 45_000);
+      }, endpoint)),
+    }, endpoint.isLocal ? 150_000 : 45_000);
 
     if (!aiRes.ok) {
       const errText = await aiRes.text();

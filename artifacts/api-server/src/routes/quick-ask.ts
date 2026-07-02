@@ -9,14 +9,12 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
 import { sanitizeAiInput, sanitizeForPrompt } from "../lib/promptSanitizer.js";
 import { projectsTable, boqItemsTable, riskRegisterTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
 
 const router = Router();
-
-const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-const OPENAI_KEY  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? "";
 
 const PAGE_CONTEXT: Record<string, string> = {
   risk:              "a risk register tracking project risks with probability, impact, and mitigation actions",
@@ -52,7 +50,8 @@ router.post("/projects/:projectId/quick-ask", async (req, res) => {
 
     const pageCtx = PAGE_CONTEXT[page] ?? `the ${page} page`;
 
-    if (!OPENAI_KEY) {
+    const endpoint = resolveOpenAICompatEndpoint();
+    if (!endpoint.apiKey && !endpoint.isLocal) {
       return res.json({
         answer: "I'd be happy to answer that — connect the AI integration in Settings to enable live responses. In the meantime, check the Kojie Tools calculators below for relevant engineering calculations.",
       });
@@ -76,18 +75,18 @@ router.post("/projects/:projectId/quick-ask", async (req, res) => {
       `Question: ${question.trim()}`,
     ].join("\n");
 
-    const aiRes = await fetchWithTimeout(`${OPENAI_BASE}/chat/completions`, {
+    const aiRes = await fetchWithTimeout(`${endpoint.baseUrl}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
-      body: JSON.stringify({
-        model: "gpt-5",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` },
+      body: JSON.stringify(adaptChatBodyForEndpoint({
+        model: endpoint.model,
         max_completion_tokens: 300,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user",   content: userMessage },
         ],
-      }),
-    }, 20_000);
+      }, endpoint)),
+    }, endpoint.isLocal ? 120_000 : 20_000);
 
     if (!aiRes.ok) {
       console.error("[QuickAsk] OpenAI error:", await aiRes.text());
