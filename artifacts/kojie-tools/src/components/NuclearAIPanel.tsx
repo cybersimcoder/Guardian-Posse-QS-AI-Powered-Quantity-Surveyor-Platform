@@ -10,6 +10,7 @@ import { useState } from "react";
 import { Atom, AlertTriangle, Info, XCircle, ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 import { Link } from "wouter";
 import { safeFetchJson } from "@/lib/aiFetch";
+import { useIsLocalAiMode } from "@/lib/aiConfig";
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
 const API_BASE = import.meta.env.PROD ? "" : BASE.replace("/kojie-tools", "/api-server");
@@ -43,6 +44,7 @@ export default function NuclearAIPanel({ calculator, inputs, outputs }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState<string | null>(null);
   const [open, setOpen]       = useState(true);
+  const isLocalAiMode = useIsLocalAiMode(`${API_BASE}/api`);
 
   async function runReview() {
     setLoading(true);
@@ -105,7 +107,11 @@ export default function NuclearAIPanel({ calculator, inputs, outputs }: Props) {
           {loading && (
             <div className="flex items-center gap-3 py-2">
               <div className="w-4 h-4 border-2 border-orange-500 border-t-transparent rounded-full animate-spin shrink-0" />
-              <span className="text-sm text-muted-foreground">Interpreting result against NUREG-1757, 10 CFR 20, MARSSIM…</span>
+              <span className="text-sm text-muted-foreground">
+                {isLocalAiMode
+                  ? "Interpreting result… running on a local AI model, this can take up to 2 minutes."
+                  : "Interpreting result against NUREG-1757, 10 CFR 20, MARSSIM…"}
+              </span>
             </div>
           )}
 

@@ -9,6 +9,7 @@
 import { useState } from "react";
 import { Sparkles, ChevronUp, ChevronDown, Wrench, AlertTriangle, XCircle, CheckCircle2, ArrowRight } from "lucide-react";
 import { safeFetchJson } from "@/lib/aiFetch";
+import { useIsLocalAiMode } from "@/lib/aiConfig";
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
 const API_BASE = import.meta.env.PROD ? "" : BASE.replace("/kojie-tools", "/api-server");
@@ -50,6 +51,7 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
   const [loading, setLoading] = useState(false);
   const [error,   setError]   = useState<string | null>(null);
   const [open,    setOpen]    = useState(true);
+  const isLocalAiMode = useIsLocalAiMode(`${API_BASE}/api`);
 
   async function run() {
     setLoading(true); setError(null);
@@ -134,7 +136,11 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
           {loading && (
             <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 0" }}>
               <div style={{ width: 14, height: 14, border: `2px solid ${brandAccent}`, borderTopColor: "transparent", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
-              <span style={{ fontSize: 13, color: mutedHi }}>Reviewing against ASME B31.1, MSS SP-58, ASCE 7-22, ICC-ES anchor data…</span>
+              <span style={{ fontSize: 13, color: mutedHi }}>
+                {isLocalAiMode
+                  ? "Reviewing… running on a local AI model, this can take up to 2 minutes."
+                  : "Reviewing against ASME B31.1, MSS SP-58, ASCE 7-22, ICC-ES anchor data…"}
+              </span>
               <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
             </div>
           )}

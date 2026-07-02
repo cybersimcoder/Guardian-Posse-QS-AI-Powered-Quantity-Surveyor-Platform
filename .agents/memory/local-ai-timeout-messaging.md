@@ -24,7 +24,14 @@ message — don't hardcode the default separately in the catch handler, or
 the message drifts from reality once the budget becomes tunable.
 
 Separately: a local model can take 10-20x longer than a hosted one. A
-loading spinner with static copy reads as "frozen" well before that. Stage
-the loading message by elapsed time instead of trying to know ahead of time
-whether the backend is in local mode (the frontend has no visibility into
-that without a dedicated config-exposure endpoint).
+loading spinner with static copy reads as "frozen" well before that.
+
+**Update:** a public mode-exposure endpoint now exists, so the frontend no
+longer has to guess via elapsed time — it can know ahead of the request
+whether the backend is local and show that expectation immediately. Each
+frontend artifact ports its own small hook rather than sharing a package
+(each artifact is a separate frontend package); keep the fetch-result cache
+keyed by the caller's own API base, not a single global, so a session that
+ever talks to more than one backend can't leak one backend's mode into
+another's lookup. When adding any new AI-calling panel, wire this in from
+the start rather than falling back to pure elapsed-time staging.

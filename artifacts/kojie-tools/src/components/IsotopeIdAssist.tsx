@@ -12,6 +12,7 @@
 import { useState } from "react";
 import { Atom, Sparkles, AlertTriangle, ChevronDown, ChevronUp, XCircle, Beaker, Lightbulb } from "lucide-react";
 import { safeFetchJson } from "@/lib/aiFetch";
+import { useIsLocalAiMode } from "@/lib/aiConfig";
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
 const API_BASE = import.meta.env.PROD ? "" : BASE.replace("/kojie-tools", "/api-server");
@@ -58,6 +59,7 @@ export default function IsotopeIdAssist({ peaks, sampleContext }: Props) {
   const [loading, setLoading] = useState(false);
   const [error,   setError]   = useState<string | null>(null);
   const [open,    setOpen]    = useState(true);
+  const isLocalAiMode = useIsLocalAiMode(`${API_BASE}/api`);
 
   const validPeaks = peaks.filter(p => p.energyKev > 0 && Number.isFinite(p.energyKev));
   const canRun = validPeaks.length > 0;
@@ -131,7 +133,11 @@ export default function IsotopeIdAssist({ peaks, sampleContext }: Props) {
           {loading && (
             <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 0" }}>
               <div style={{ width: 14, height: 14, border: `2px solid ${violet}`, borderTopColor: "transparent", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
-              <span style={{ fontSize: 13, color: mutedHi }}>Reasoning over {validPeaks.length} peaks against gamma library + interferences…</span>
+              <span style={{ fontSize: 13, color: mutedHi }}>
+                {isLocalAiMode
+                  ? "Reasoning… running on a local AI model, this can take up to 2 minutes."
+                  : `Reasoning over ${validPeaks.length} peaks against gamma library + interferences…`}
+              </span>
               <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
             </div>
           )}

@@ -17,23 +17,29 @@ import { getApiBase } from "@/lib/api";
  * draft request will — components that read `VITE_API_URL` for their own
  * calls should pass that value through here rather than relying on the
  * `getApiBase()` default, which ignores that override.
+ *
+ * The cache/in-flight dedup below is keyed by `apiBase` (not a single
+ * global) since a session could in principle talk to more than one
+ * backend (e.g. a component overriding `VITE_API_URL`) — keying prevents
+ * the first-resolved backend's mode from leaking into a lookup for a
+ * different backend.
  */
-let cached: boolean | null = null;
-let inFlight: Promise<boolean> | null = null;
+const cache = new Map<string, boolean>();
+const inFlight = new Map<string, Promise<boolean>>();
 
 const DEFAULT_API_BASE = `${getApiBase()}/api`;
 
 async function fetchIsLocalAiMode(apiBase: string): Promise<boolean> {
-  if (cached !== null) return cached;
-  if (inFlight) return inFlight;
+  if (cache.has(apiBase)) return cache.get(apiBase)!;
+  if (inFlight.has(apiBase)) return inFlight.get(apiBase)!;
 
-  inFlight = (async () => {
+  const promise = (async () => {
     try {
       const res = await fetch(`${apiBase}/ai-config`);
       if (!res.ok) return false;
       const data = await res.json();
       const isLocal = data?.isLocal === true;
-      cached = isLocal;
+      cache.set(apiBase, isLocal);
       return isLocal;
     } catch {
       // Network hiccup or offline — default to the hosted-model assumption
@@ -41,11 +47,12 @@ async function fetchIsLocalAiMode(apiBase: string): Promise<boolean> {
       // existing elapsed-time escalation.
       return false;
     } finally {
-      inFlight = null;
+      inFlight.delete(apiBase);
     }
   })();
 
-  return inFlight;
+  inFlight.set(apiBase, promise);
+  return promise;
 }
 
 /**
@@ -55,7 +62,7 @@ async function fetchIsLocalAiMode(apiBase: string): Promise<boolean> {
  * same backend (see module doc above).
  */
 export function useIsLocalAiMode(apiBase: string = DEFAULT_API_BASE): boolean {
-  const [isLocal, setIsLocal] = useState(cached ?? false);
+  const [isLocal, setIsLocal] = useState(cache.get(apiBase) ?? false);
 
   useEffect(() => {
     let cancelled = false;

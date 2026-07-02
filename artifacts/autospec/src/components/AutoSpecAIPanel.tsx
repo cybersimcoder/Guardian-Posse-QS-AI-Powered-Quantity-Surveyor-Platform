@@ -13,6 +13,7 @@ import { useState } from "react";
 import { Cpu, AlertTriangle, Info, XCircle, ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 import { Link } from "wouter";
 import { safeFetchJson } from "@/lib/aiFetch";
+import { useIsLocalAiMode } from "@/lib/aiConfig";
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
 const API_BASE = BASE.replace("/autospec", "/api-server");
@@ -53,8 +54,11 @@ export default function AutoSpecAIPanel({ calculator, inputs, outputs, context }
   const [open, setOpen]       = useState(true);
 
   const isContextMode = !calculator && !!context;
+  const isLocalAiMode = useIsLocalAiMode(`${API_BASE}/api`);
 
-  const loadingMessage = isContextMode
+  const loadingMessage = isLocalAiMode
+    ? "Reviewing… running on a local AI model, this can take up to 2 minutes."
+    : isContextMode
     ? "Reviewing against applicable process & safety standards…"
     : "Reviewing against NEMA, IEEE, NEC standards…";
 

@@ -9,6 +9,7 @@
 import { useState, useRef, useEffect } from "react";
 import { MessageCircle, X, Send, Atom, Loader2 } from "lucide-react";
 import { safeFetchJson } from "@/lib/aiFetch";
+import { useIsLocalAiMode } from "@/lib/aiConfig";
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
 const API_BASE = import.meta.env.PROD ? "" : BASE.replace("/kojie-tools", "/api-server");
@@ -37,6 +38,7 @@ export default function BlogAskWidget({ postTitle, postExcerpt, postTags, postCo
   const [error, setError]     = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const isLocalAiMode = useIsLocalAiMode(`${API_BASE}/api`);
 
   const contentText = stripHtml(postContent);
 
@@ -158,7 +160,11 @@ export default function BlogAskWidget({ postTitle, postExcerpt, postTags, postCo
               <div className="flex justify-start">
                 <div className="bg-muted rounded-xl px-3 py-2 flex items-center gap-2">
                   <Loader2 className="w-3.5 h-3.5 text-orange-400 animate-spin" />
-                  <span className="text-xs text-muted-foreground">Thinking…</span>
+                  <span className="text-xs text-muted-foreground">
+                    {isLocalAiMode
+                      ? "Thinking… running on a local AI model, this can take up to 2 minutes."
+                      : "Thinking…"}
+                  </span>
                 </div>
               </div>
             )}
