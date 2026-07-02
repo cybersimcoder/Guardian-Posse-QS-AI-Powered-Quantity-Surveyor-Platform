@@ -16,7 +16,7 @@ export function Header() {
   const backgroundColor = useTransform(
     scrollY,
     [0, 100],
-    ['rgba(10, 10, 10, 0)', 'rgba(10, 10, 10, 0.8)']
+    ['rgba(10, 10, 10, 0)', 'rgba(10, 10, 10, 1)']
   );
   const borderBottom = useTransform(
     scrollY,

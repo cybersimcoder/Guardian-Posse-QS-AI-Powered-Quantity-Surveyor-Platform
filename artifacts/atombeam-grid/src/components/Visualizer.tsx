@@ -301,14 +301,14 @@ export function Visualizer() {
               </div>
             </div>
 
-            <div className="flex-1 min-h-[340px] border border-border/40 rounded-lg p-4 md:p-6 relative overflow-hidden bg-black/40">
+            <div className="flex-1 h-[340px] border border-border/40 rounded-lg p-4 md:p-6 relative overflow-hidden bg-black/40 flex flex-col">
 
-              <div className="grid grid-cols-2 gap-4 mb-4 font-mono text-[10px] text-muted-foreground uppercase tracking-wider">
+              <div className="grid grid-cols-2 gap-4 mb-4 font-mono text-[10px] text-muted-foreground uppercase tracking-wider shrink-0">
                 <div>Raw payload (as received)</div>
                 <div className="text-primary">AtomBeam-compacted stream</div>
               </div>
 
-              <div className="flex flex-col gap-2 overflow-hidden">
+              <div className="flex flex-col gap-2 overflow-hidden flex-1">
                 <AnimatePresence initial={false}>
                   {frames.map((f) => (
                     <motion.div
