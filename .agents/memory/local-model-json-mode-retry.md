@@ -36,3 +36,15 @@ routes that don't request JSON mode at all (e.g. `photos.ts`'s
 `callCompareVision`, which relies on prompt instructions + manual fence
 stripping) don't need it either — check for `response_format` in the
 request body before assuming a route is in scope.
+
+**Test coverage (as of 2026-07):** only 3 of the 12 routes with this
+pattern have their own local-model integration test — document-assist
+(reference, has a `never-respond`/timeout case), autospec-ai (no-DB,
+502-on-AI-failure posture), and data-normalize (no-DB, silently degrades
+to `{}`/200 on AI failure instead of 502 — a distinct failure posture
+worth testing separately). The other 9 (watchdog, triad, supply-chain,
+reg-assist, recommend-calculators, page-intelligence, nuclear-ai,
+baselines, compliance-review) are untested against a local model; no GPU
+is available in this sandbox so real Ollama/LM Studio runs aren't
+possible — use the same real-HTTP-mock-server pattern (see
+`document-assist.local-model.integration.test.ts`) to add more.
