@@ -22,7 +22,12 @@ import { siteBriefTable, knowledgeBankTable, auditLogsTable } from "@workspace/d
 import { desc, or, eq, isNull } from "drizzle-orm";
 import { sanitizeAiInput, PromptInjectionError } from "../lib/promptSanitizer.js";
 import { getUserEmail } from "../middleware/security.js";
-import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint } from "../lib/localAiConfig.js";
+import {
+  resolveOpenAICompatEndpoint,
+  adaptChatBodyForEndpoint,
+  withoutJsonMode,
+  extractJsonObject,
+} from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -282,11 +287,41 @@ Draft the "${safeFieldLabel}" section for this ${safeDocType} submittal. Use the
       ],
     }, endpoint);
 
-    const aiRes = await fetchWithTimeout(`${endpoint.baseUrl}/chat/completions`, {
+    const timeoutMs = endpoint.isLocal ? 120_000 : 35_000;
+    const requestUrl = `${endpoint.baseUrl}/chat/completions`;
+    const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` };
+
+    let aiRes = await fetchWithTimeout(requestUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` },
+      headers,
       body: JSON.stringify(body),
-    }, endpoint.isLocal ? 120_000 : 35_000);
+    }, timeoutMs);
+
+    // Some local OpenAI-compat servers (older llama.cpp builds, some LM
+    // Studio versions) reject `response_format: {type:"json_object"}`
+    // outright, usually with a 4xx that mentions the field. Rather than
+    // hard-failing the draft, retry once without JSON mode and recover the
+    // JSON from the raw text (extractJsonObject below tolerates markdown
+    // fences / preamble local models sometimes add). Only retry on this
+    // specific, identifiable failure — a generic 5xx or auth error from a
+    // local endpoint should still surface as a real error, not mask itself
+    // behind a second, equally-failing request.
+    if (!aiRes.ok && endpoint.isLocal && body.response_format) {
+      const firstErr = await aiRes.text();
+      const looksLikeJsonModeRejection =
+        aiRes.status < 500 && /response_format|json_object|json mode/i.test(firstErr);
+      if (looksLikeJsonModeRejection) {
+        console.warn(`[DocumentAssist] Local endpoint rejected response_format, retrying without JSON mode:`, firstErr);
+        aiRes = await fetchWithTimeout(requestUrl, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(withoutJsonMode(body)),
+        }, timeoutMs);
+      } else {
+        console.error(`[DocumentAssist] AI endpoint error (local=${endpoint.isLocal}):`, firstErr);
+        return res.status(502).json({ error: "AI service error" });
+      }
+    }
 
     if (!aiRes.ok) {
       const err = await aiRes.text();
@@ -296,7 +331,21 @@ Draft the "${safeFieldLabel}" section for this ${safeDocType} submittal. Use the
 
     const json = await aiRes.json() as { choices: Array<{ message: { content: string } }> };
     const content = json.choices?.[0]?.message?.content ?? "{}";
-    const parsed = JSON.parse(content);
+
+    let parsedRaw: unknown;
+    try {
+      parsedRaw = extractJsonObject(content);
+    } catch (err) {
+      console.error(`[DocumentAssist] Model response was not valid/recoverable JSON (local=${endpoint.isLocal}):`, err);
+      return res.status(502).json({ error: "AI service returned an unparseable response" });
+    }
+    if (typeof parsedRaw !== "object" || parsedRaw === null || typeof (parsedRaw as any).draft !== "string") {
+      console.error(`[DocumentAssist] Model response JSON is missing a valid "draft" string (local=${endpoint.isLocal}):`, content.slice(0, 300));
+      return res.status(502).json({ error: "AI service returned an unexpected response shape" });
+    }
+    const parsed = parsedRaw as {
+      draft: string; confidence?: string; dataUsed?: unknown; missingData?: unknown;
+    };
 
     // ── AI draft audit trail ─────────────────────────────────────────────────
     // Log every successful AI draft for NRC compliance trail:

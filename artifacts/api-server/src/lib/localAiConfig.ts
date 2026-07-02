@@ -81,3 +81,50 @@ export function adaptChatBodyForEndpoint(
   }
   return adapted;
 }
+
+/**
+ * Drop `response_format` for a retry attempt against a local endpoint.
+ *
+ * Ollama (0.3+) and current LM Studio builds accept
+ * `response_format: {type:"json_object"}`, but older llama.cpp-based
+ * servers reply with a 4xx for that field. Rather than hard-failing the
+ * whole draft when that happens, routes should catch a non-2xx response
+ * from a local endpoint, strip `response_format` with this helper, and
+ * retry once — relying on the system/user prompt's own "return ONLY this
+ * JSON" instruction plus `extractJsonObject()` below to recover the JSON.
+ */
+export function withoutJsonMode(body: Record<string, unknown>): Record<string, unknown> {
+  const { response_format, ...rest } = body;
+  return rest;
+}
+
+/**
+ * Pull a JSON object out of a chat completion's text content.
+ *
+ * Hosted GPT-5 with `response_format: json_object` reliably returns pure
+ * JSON. Local models — especially once `response_format` has been dropped
+ * for compatibility (see `withoutJsonMode`) — often wrap the JSON in
+ * markdown code fences (```json ... ```) or prepend a sentence of
+ * preamble despite being told not to. `JSON.parse` on the raw content
+ * would throw in those cases even though the model actually did its job.
+ *
+ * Strategy: try a straight `JSON.parse` first (the common, hosted-model
+ * case); if that fails, strip a ```json fence if present, then fall back
+ * to slicing from the first `{` to the last `}` and parsing that.
+ * Throws the original error if no valid JSON object can be recovered.
+ */
+export function extractJsonObject(content: string): unknown {
+  try {
+    return JSON.parse(content);
+  } catch {
+    // fall through to recovery below
+  }
+  const fenceMatch = content.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = fenceMatch ? fenceMatch[1] : content;
+  const start = candidate.indexOf("{");
+  const end = candidate.lastIndexOf("}");
+  if (start === -1 || end === -1 || end < start) {
+    throw new Error("No JSON object found in model response");
+  }
+  return JSON.parse(candidate.slice(start, end + 1));
+}

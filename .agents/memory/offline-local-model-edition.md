@@ -10,6 +10,13 @@ A self-hosted deployment target (docs/offline-edition/) letting a user run the w
 
 **How to apply:** Before claiming a route works in offline mode, grep it for `AI_INTEGRATIONS_OPENAI_BASE_URL` — if found directly (not via `aiClient.ts`/`localAiConfig.ts`), it ignores `AI_PROVIDER_DEFAULT=local` and still calls the hosted endpoint.
 
+## Verifying against a real local server when the sandbox can't run one
+This dev sandbox cannot run a real Ollama/LM Studio/MLX process (no GPU; pulling a model binary hits a hard "Disk quota exceeded" well before `df` shows the mount as full — don't retry the same download, it's a real wall not flaky). Verify the wiring instead with a hand-rolled real HTTP server that speaks the OpenAI-compat `/v1/chat/completions` contract: it proves the response-parsing/retry logic works over real bytes on the wire, not just that the caller builds the right request — but it can't validate a specific real model's output quality.
+
+**Why:** a local-model retry/parse fallback path (triggered only when a real local server misbehaves in a specific way) is easy to leave untested if verification only mocks the HTTP client in-process.
+
+**How to apply:** before trusting a "local model support" claim for an AI route, check whether its incompatibility-handling (JSON-mode retry, fenced-JSON recovery, response-shape validation) has a test that drives it over a real socket — a passing typecheck alone does not mean the fallback path has ever executed.
+
 ## Fine-tuning data honesty gap
 The DB has no table storing AI-drafted section text (document-assist's drafts are shown to the user and audited as metadata only — doc type, section, confidence — never the draft body itself). So there is no ready supervised fine-tuning dataset to export; `export-offline-training-data.ts` only produces (a) real Knowledge Bank text for unsupervised domain adaptation and (b) unlabeled prompt templates. A user must supply their own reviewed prompt→completion pairs before LoRA fine-tuning.
 

@@ -132,6 +132,63 @@ via `ollama serve` output), you should see the request land there.
     `null`), same as they already behave when the hosted Gemini key is
     unset. This is a deliberate scope boundary, not an oversight.
 
+## 6. Verification pass — proving the local-model wiring actually works
+
+This sandboxed dev environment cannot run a real Ollama/LM Studio/MLX
+process (no GPU, and pulling a model binary exceeds the sandbox's disk
+quota), so the switch was verified two ways instead:
+
+1. **Contract-level integration test** (`document-assist.local-model.integration.test.ts`)
+   spins up a real local HTTP server that speaks the same
+   OpenAI-compatible `/v1/chat/completions` shape a real Ollama/LM Studio
+   instance does, points `AI_PROVIDER_DEFAULT=local` at it, and drives the
+   actual `document-assist.ts` route over real HTTP. It reproduces two
+   documented local-server quirks and confirms the route recovers from
+   both instead of just working in the one happy-path shape a hosted GPT-5
+   response always takes:
+   - A server that rejects `response_format: {type:"json_object"}` outright
+     (some older llama.cpp-based servers do this) — the route now retries
+     once with `response_format` stripped instead of failing the draft.
+   - A server that answers with the right JSON but wraps it in a markdown
+     code fence with a sentence of preamble (a common local-model habit
+     even when told to "return ONLY JSON") — the route now recovers the
+     JSON object instead of throwing on `JSON.parse`.
+   A fourth test confirms a genuinely broken local server still fails
+   cleanly (502, no hang, no crash) rather than something worse.
+2. **Unit tests** (`localAiConfig.test.ts`) cover the endpoint-resolution
+   priority order (env override → Ollama defaults → hosted fallback) and
+   the new `withoutJsonMode()` / `extractJsonObject()` helpers in
+   isolation.
+
+**What this does and doesn't prove:** it proves the request/response
+plumbing — endpoint resolution, body adaptation, the JSON-mode retry, JSON
+recovery, and the 120s local timeout budget — is exercised end-to-end over
+real HTTP and handles the two known local-server incompatibilities. It does
+**not** prove drafting quality or that every possible local model/server
+combination behaves identically; run the manual check below against your
+actual setup once you have Ollama (or LM Studio/MLX) running to confirm
+your specific model/server pair works, especially if you're using a
+server other than Ollama.
+
+**Manual check against a real local server**, once you have one running
+locally (this repo's sandboxed dev environment cannot do this step for
+you):
+
+```bash
+ollama serve &
+ollama pull llama3.1        # or a smaller model — see MODEL_GUIDANCE.md
+export AI_PROVIDER_DEFAULT=local
+pnpm --filter @workspace/api-server run dev
+# then, from another terminal:
+curl -s -X POST http://localhost:<api-server-port>/api/document-assist \
+  -H "Content-Type: application/json" \
+  -d '{"documentType":"psdar","sectionId":"phase1Activities","fieldLabel":"Phase 1 Activities"}' | jq
+```
+
+A successful response is a JSON object with a non-empty `draft` string and
+a `confidence` field. Watch `ollama serve`'s own log output — you should
+see the request land there, not at `api.openai.com`.
+
 ## Limits, honestly
 
 - Voice (`voiceClient.ts`/ElevenLabs), Twilio, and Gmail-integration
