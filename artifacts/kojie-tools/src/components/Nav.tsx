@@ -473,7 +473,7 @@ export default function Nav() {
   return (
     <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md print:hidden" ref={navRef}>
       <div className="w-full px-4 sm:px-6">
-        <div className="flex items-center h-16">
+        <div className="flex items-center justify-between h-16">
 
           {/* Logo — far left, no wrapper, shrink-0 so it never yields space */}
           <button onClick={() => navigate("/")} className="flex items-center gap-2.5 shrink-0">
@@ -492,104 +492,8 @@ export default function Nav() {
             </div>
           </button>
 
-          {/* Center nav — scrollable categories, fills middle. Right-edge fade hints at hidden tabs. */}
-          <div className="hidden lg:flex flex-1 min-w-0 items-center relative">
-            <div className="flex items-center gap-0.5 overflow-x-auto scrollbar-hide w-full pr-6">
-            {CATEGORIES.map(cat => {
-              const isOpen = activeCategory === cat.key;
-              const isCatActive = activeCategoryKey === cat.key;
-              return (
-                <div key={cat.key} className="relative">
-                  <button
-                    onClick={(e) => toggleCategory(cat.key, e)}
-                    className={`flex items-center gap-0.5 px-1.5 py-1.5 text-[10.5px] font-mono font-bold tracking-tight rounded-md transition-all duration-150 whitespace-nowrap ${
-                      isOpen || isCatActive
-                        ? "text-primary bg-primary/10"
-                        : "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10"
-                    }`}
-                  >
-                    {cat.label}
-                    <ChevronDown className={`w-2.5 h-2.5 transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180" : ""}`} />
-                  </button>
-
-                  {isOpen && (
-                    <div
-                      className={`fixed mt-1.5 rounded-xl border border-border bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-[200] ${
-                        cat.twoCol ? "w-[640px]" : "w-80"
-                      }`}
-                      style={{ top: "66px", left: `${dropdownLeft}px` }}
-                    >
-                      <div className="px-3 pt-3 pb-1">
-                        <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest px-2 pb-2 border-b border-border mb-2">
-                          {cat.fullLabel} · {cat.tools.length} tools
-                        </p>
-                        <div className={`${cat.twoCol ? "grid grid-cols-2 gap-x-2" : ""} max-h-[70vh] overflow-y-auto`}>
-                          {cat.tools.map((tool, i) => (
-                            (tool as any).header ? (
-                              <div
-                                key={`header-${i}`}
-                                className="col-span-2 px-2 pt-3 pb-1 text-[13px] font-mono font-bold text-emerald-400 uppercase tracking-widest border-b border-emerald-400/20 mb-1 mt-1 first:mt-0"
-                              >
-                                {(tool as any).header}
-                              </div>
-                            ) : tool.href ? (
-                              <a
-                                key={tool.path}
-                                href={tool.href}
-                                className="w-full text-left px-3 py-2 rounded-lg transition-all mb-0.5 flex items-start gap-2 hover:bg-amber-400/10 group"
-                              >
-                                <div className="flex-1 min-w-0">
-                                  <div className="text-xs font-semibold text-white leading-tight flex items-center gap-1.5">
-                                    {tool.label}
-                                    <span className="text-[13px] font-mono font-bold text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded px-1 py-0.5 shrink-0">AutoSpec ↗</span>
-                                  </div>
-                                  <div className="text-[13px] text-zinc-300 mt-0.5 leading-tight">{tool.desc}</div>
-                                </div>
-                              </a>
-                            ) : (
-                              <button
-                                key={tool.path}
-                                onClick={() => navigate(tool.path)}
-                                className={`w-full text-left px-3 py-2 rounded-lg transition-all mb-0.5 ${
-                                  isToolActive(tool.path)
-                                    ? "bg-white/8"
-                                    : "hover:bg-muted/60"
-                                }`}
-                              >
-                                <div className="text-xs font-semibold text-white leading-tight">{tool.label}</div>
-                                <div className="text-[13px] text-zinc-300 mt-0.5 leading-tight opacity-80">{tool.desc}</div>
-                              </button>
-                            )
-                          ))}
-                        </div>
-                      </div>
-                      <div className="border-t border-border px-3 py-2 space-y-1.5">
-                        {cat.key === "automation" && (
-                          <a
-                            href="/autospec/"
-                            className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-amber-400/10 text-amber-400 hover:bg-amber-400/20 transition-all text-[13px] font-mono font-bold uppercase tracking-wider border border-amber-400/20 hover:border-amber-400/40"
-                          >
-                            <span>All AutoSpec Tools — Full Drive & Motion Suite</span>
-                            <span className="opacity-70">↗</span>
-                          </a>
-                        )}
-                        <a
-                          href={PLATFORM_URL}
-                          className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-white/5 text-white hover:bg-white/10 transition-all text-[13px] font-mono font-bold uppercase tracking-wider"
-                        >
-                          Full Kojie.works Platform
-                          <span className="opacity-70">→</span>
-                        </a>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-            </div>
-            {/* fade-edge to indicate horizontal scroll for additional tabs */}
-            <div aria-hidden="true" className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-background to-transparent" />
-          </div>
+          {/* Pro Tools dropdown + right side + search + mobile buttons, top-right */}
+          <div className="flex items-center gap-1">
 
           {/* Pro Tools dropdown — pinned, always visible */}
           <div className="hidden lg:flex items-center ml-1 shrink-0 relative">
@@ -704,6 +608,103 @@ export default function Nav() {
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
+          </div>
+        </div>
+
+        {/* Category tabs — dropped to their own row so they wrap to a second line
+            instead of overflowing/scrolling off-screen when there isn't enough width. */}
+        <div className="hidden lg:flex flex-wrap items-center gap-0.5 pb-2 -mt-0.5">
+            {CATEGORIES.map(cat => {
+              const isOpen = activeCategory === cat.key;
+              const isCatActive = activeCategoryKey === cat.key;
+              return (
+                <div key={cat.key} className="relative">
+                  <button
+                    onClick={(e) => toggleCategory(cat.key, e)}
+                    className={`flex items-center gap-0.5 px-1.5 py-1.5 text-[10.5px] font-mono font-bold tracking-tight rounded-md transition-all duration-150 whitespace-nowrap ${
+                      isOpen || isCatActive
+                        ? "text-primary bg-primary/10"
+                        : "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10"
+                    }`}
+                  >
+                    {cat.label}
+                    <ChevronDown className={`w-2.5 h-2.5 transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180" : ""}`} />
+                  </button>
+
+                  {isOpen && (
+                    <div
+                      className={`fixed mt-1.5 rounded-xl border border-border bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-[200] ${
+                        cat.twoCol ? "w-[640px]" : "w-80"
+                      }`}
+                      style={{ top: "66px", left: `${dropdownLeft}px` }}
+                    >
+                      <div className="px-3 pt-3 pb-1">
+                        <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest px-2 pb-2 border-b border-border mb-2">
+                          {cat.fullLabel} · {cat.tools.length} tools
+                        </p>
+                        <div className={`${cat.twoCol ? "grid grid-cols-2 gap-x-2" : ""} max-h-[70vh] overflow-y-auto`}>
+                          {cat.tools.map((tool, i) => (
+                            (tool as any).header ? (
+                              <div
+                                key={`header-${i}`}
+                                className="col-span-2 px-2 pt-3 pb-1 text-[13px] font-mono font-bold text-emerald-400 uppercase tracking-widest border-b border-emerald-400/20 mb-1 mt-1 first:mt-0"
+                              >
+                                {(tool as any).header}
+                              </div>
+                            ) : tool.href ? (
+                              <a
+                                key={tool.path}
+                                href={tool.href}
+                                className="w-full text-left px-3 py-2 rounded-lg transition-all mb-0.5 flex items-start gap-2 hover:bg-amber-400/10 group"
+                              >
+                                <div className="flex-1 min-w-0">
+                                  <div className="text-xs font-semibold text-white leading-tight flex items-center gap-1.5">
+                                    {tool.label}
+                                    <span className="text-[13px] font-mono font-bold text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded px-1 py-0.5 shrink-0">AutoSpec ↗</span>
+                                  </div>
+                                  <div className="text-[13px] text-zinc-300 mt-0.5 leading-tight">{tool.desc}</div>
+                                </div>
+                              </a>
+                            ) : (
+                              <button
+                                key={tool.path}
+                                onClick={() => navigate(tool.path)}
+                                className={`w-full text-left px-3 py-2 rounded-lg transition-all mb-0.5 ${
+                                  isToolActive(tool.path)
+                                    ? "bg-white/8"
+                                    : "hover:bg-muted/60"
+                                }`}
+                              >
+                                <div className="text-xs font-semibold text-white leading-tight">{tool.label}</div>
+                                <div className="text-[13px] text-zinc-300 mt-0.5 leading-tight opacity-80">{tool.desc}</div>
+                              </button>
+                            )
+                          ))}
+                        </div>
+                      </div>
+                      <div className="border-t border-border px-3 py-2 space-y-1.5">
+                        {cat.key === "automation" && (
+                          <a
+                            href="/autospec/"
+                            className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-amber-400/10 text-amber-400 hover:bg-amber-400/20 transition-all text-[13px] font-mono font-bold uppercase tracking-wider border border-amber-400/20 hover:border-amber-400/40"
+                          >
+                            <span>All AutoSpec Tools — Full Drive & Motion Suite</span>
+                            <span className="opacity-70">↗</span>
+                          </a>
+                        )}
+                        <a
+                          href={PLATFORM_URL}
+                          className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-white/5 text-white hover:bg-white/10 transition-all text-[13px] font-mono font-bold uppercase tracking-wider"
+                        >
+                          Full Kojie.works Platform
+                          <span className="opacity-70">→</span>
+                        </a>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
         </div>
 
         {/* Mobile menu */}
