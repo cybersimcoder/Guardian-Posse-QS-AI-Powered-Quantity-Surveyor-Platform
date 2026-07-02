@@ -16,7 +16,7 @@
  *   />
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { safeFetchJson } from "@/lib/aiFetch";
 import { Sparkles, X, Check, RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
@@ -55,6 +55,36 @@ export function AIAssistButton({
   const [errorMsg, setErrorMsg] = useState("");
   const [showDataUsed, setShowDataUsed] = useState(false);
   const [applied, setApplied] = useState(false);
+  const [elapsedSec, setElapsedSec] = useState(0);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (state === "loading") {
+      setElapsedSec(0);
+      timerRef.current = setInterval(() => setElapsedSec((s) => s + 1), 1_000);
+    } else if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [state]);
+
+  // Local models (Ollama, LM Studio, etc.) can genuinely take up to two
+  // minutes to draft a section — much longer than the hosted API's usual
+  // few seconds. Rather than leaving a static spinner on screen the whole
+  // time (which reads as "frozen" past ~10s), the loading copy escalates
+  // in stages so a slow-but-working request keeps looking alive.
+  const loadingMessage =
+    elapsedSec < 8
+      ? `Drafting ${fieldLabel}…`
+      : elapsedSec < 25
+      ? "Still working — analyzing site data and regulatory guidance…"
+      : "Still working. If this is running on a local AI model, drafts can take up to 2 minutes — please keep this open.";
 
   const generate = async () => {
     setState("loading");
@@ -113,11 +143,24 @@ export function AIAssistButton({
         </Button>
       )}
 
-      {/* Loading state */}
+      {/* Loading state — copy escalates the longer this runs so a slow
+          local-model request never looks frozen (see loadingMessage above). */}
       {state === "loading" && (
-        <div className="flex items-center gap-2 text-xs text-purple-400 animate-pulse">
-          <Sparkles className="h-3 w-3 animate-spin" />
-          <span>Drafting {fieldLabel}…</span>
+        <div
+          className={cn(
+            "flex items-center gap-2 text-xs rounded-md px-2 py-1 transition-colors",
+            elapsedSec >= 25
+              ? "text-amber-300 bg-amber-400/10 border border-amber-400/30"
+              : "text-purple-400",
+          )}
+        >
+          <Sparkles className={cn("h-3 w-3 shrink-0", elapsedSec < 25 ? "animate-spin" : "animate-pulse")} />
+          <span>{loadingMessage}</span>
+          {elapsedSec >= 3 && (
+            <span className="font-mono text-[10px] text-muted-foreground shrink-0">
+              {Math.floor(elapsedSec / 60)}:{String(elapsedSec % 60).padStart(2, "0")}
+            </span>
+          )}
         </div>
       )}
 

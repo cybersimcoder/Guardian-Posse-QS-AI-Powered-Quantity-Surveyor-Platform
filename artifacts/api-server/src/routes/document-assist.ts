@@ -276,6 +276,17 @@ Draft the "${safeFieldLabel}" section for this ${safeDocType} submittal. Use the
     });
   }
 
+  // Local 7-14B models on consumer hardware can genuinely take up to two
+  // minutes for a full section draft. AI_LOCAL_TIMEOUT_MS lets an operator
+  // tune that budget for their hardware (and lets tests exercise the
+  // timeout path without a real 120s wait). Computed outside the try block
+  // so the catch handler's timeout message always matches the value that
+  // was actually used for the request, even when the override is set.
+  const localTimeoutOverride = Number(process.env.AI_LOCAL_TIMEOUT_MS);
+  const timeoutMs = endpoint.isLocal
+    ? (Number.isFinite(localTimeoutOverride) && localTimeoutOverride > 0 ? localTimeoutOverride : 120_000)
+    : 35_000;
+
   try {
     const body = adaptChatBodyForEndpoint({
       model: endpoint.model,
@@ -287,7 +298,6 @@ Draft the "${safeFieldLabel}" section for this ${safeDocType} submittal. Use the
       ],
     }, endpoint);
 
-    const timeoutMs = endpoint.isLocal ? 120_000 : 35_000;
     const requestUrl = `${endpoint.baseUrl}/chat/completions`;
     const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` };
 
@@ -373,8 +383,18 @@ Draft the "${safeFieldLabel}" section for this ${safeDocType} submittal. Use the
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error("[DocumentAssist] Error:", msg);
-    if (msg.includes("timeout") || msg.includes("aborted")) {
-      return res.status(504).json({ error: "AI draft timed out — please try again" });
+    if (msg.includes("timeout") || msg.includes("timed out") || msg.includes("aborted")) {
+      // timeoutMs is computed once above (before the try block) from the
+      // same AI_LOCAL_TIMEOUT_MS override used for the actual request, so
+      // this message always reflects the budget that was really applied —
+      // not a hardcoded default that can drift from a tuned environment.
+      const timeoutS = Math.round(timeoutMs / 1000);
+      return res.status(504).json({
+        error: endpoint.isLocal
+          ? `AI draft timed out after ${timeoutS}s — local models run much slower than the hosted API, especially for long or complex sections. Try again, or use a smaller/faster local model.`
+          : `AI draft timed out after ${timeoutS}s — please try again.`,
+        localModel: endpoint.isLocal,
+      });
     }
     return res.status(500).json({ error: "Internal error generating draft" });
   }

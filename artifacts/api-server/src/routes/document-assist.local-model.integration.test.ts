@@ -31,7 +31,7 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import documentAssistRouter from "./document-assist.js";
 
-type MockMode = "ok" | "reject-json-mode" | "fenced-with-preamble" | "always-error" | "missing-draft-field";
+type MockMode = "ok" | "reject-json-mode" | "fenced-with-preamble" | "always-error" | "missing-draft-field" | "never-respond";
 
 function startMockLocalModel(mode: MockMode): Promise<{ url: string; close: () => Promise<void>; requestBodies: any[] }> {
   const requestBodies: any[] = [];
@@ -53,6 +53,14 @@ function startMockLocalModel(mode: MockMode): Promise<{ url: string; close: () =
       if (mode === "always-error") {
         res.writeHead(500, { "Content-Type": "text/plain" });
         res.end("internal model error");
+        return;
+      }
+
+      if (mode === "never-respond") {
+        // Deliberately never call res.end() — simulates a genuinely slow
+        // local model that hasn't finished generating within the timeout
+        // budget. The client-side AbortController in fetchWithTimeout is
+        // what ends this, not the mock server.
         return;
       }
 
@@ -216,6 +224,34 @@ describe("document-assist against a local OpenAI-compat model server", () => {
           }),
         });
         expect(res.status).toBe(502);
+      });
+    } finally {
+      await mock.close();
+    }
+  });
+
+  it("returns a 504 with a local-model-speed explanation when the local server never responds", async () => {
+    const mock = await startMockLocalModel("never-respond");
+    setLocalEnv(mock.url);
+    // AI_LOCAL_TIMEOUT_MS lets this test exercise the real 504 timeout path
+    // (the production default is 120s, far too slow for a test) without
+    // faking fetchWithTimeout.
+    process.env.AI_LOCAL_TIMEOUT_MS = "200";
+    try {
+      await withDocumentAssistApp(async (base) => {
+        const res = await fetch(`${base}/api/document-assist`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            documentType: "psdar",
+            sectionId: "phase1Activities",
+            fieldLabel: "Phase 1 Activities",
+          }),
+        });
+        expect(res.status).toBe(504);
+        const json = await res.json() as any;
+        expect(json.localModel).toBe(true);
+        expect(json.error.toLowerCase()).toContain("local model");
       });
     } finally {
       await mock.close();
