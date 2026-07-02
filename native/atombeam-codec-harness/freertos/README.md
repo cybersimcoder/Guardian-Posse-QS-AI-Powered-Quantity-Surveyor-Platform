@@ -19,6 +19,7 @@ pthreads.
 ```bash
 # from native/atombeam-codec-harness/freertos
 make run          # builds + runs; writes build/freertos-run.json, prints a summary
+make run-san      # separate ASan+UBSan build; writes build/freertos-run-san.json
 make clean        # remove build/
 ```
 
@@ -51,6 +52,21 @@ a skipped demonstrator never reads as a pass.
 `freertos_sim` gate group of `build/gate-report.json`, which is published verbatim
 to the web surface (`/rtos`). The web page therefore cannot drift from what the
 demonstrator actually emitted.
+
+### Sanitizer coverage (ASan + UBSan)
+
+Correctness-harness sanitizer coverage (`make gate` step 4b, hosted `abharness`)
+only ever exercised the OS-independent codec/gate cores. It never touched the
+**RTOS integration layer** this demonstrator adds — the FreeRTOS tasks, queue,
+and static buffers that actually drive `abcodec`/`abgate` in a scheduler context.
+`make gate` step "4c-ii" closes that gap: it builds this same demonstrator into a
+**separate object tree** (`build/san/`) with `-fsanitize=address,undefined
+-fno-sanitize-recover=all`, runs it, and fails the gate on any diagnostic (the
+demonstrator always prints a human-readable summary to stderr regardless of
+outcome, so the gate greps for actual ASan/UBSan markers rather than treating a
+non-empty log as failure). Leak detection is disabled (`detect_leaks=0`) because
+the sandbox cannot `ptrace` — scope is memory-safety + undefined behavior in the
+task/queue plumbing, not leaks, and still **not** on-target execution or WCET.
 
 Representative run (host, illustrative — re-derive with `make run`):
 
@@ -91,3 +107,8 @@ certification. Unlike the demonstrator in *this* directory (which uses the kerne
 heap and is deliberately **outside** the subset), the subset run allocates nothing
 dynamically; only the POSIX port's own thread plumbing still uses host libc. See
 `safertos/README.md` for the allowlist source-of-truth.
+
+`make gate` step "4d-iv" (`make safertos-run-san`) applies the same ASan+UBSan
+treatment to this static-allocation source, in its own object tree
+(`build/safertos-san/`) — closing the same RTOS-integration sanitizer gap for the
+subset-constrained path, independently of the dynamic demonstrator above.

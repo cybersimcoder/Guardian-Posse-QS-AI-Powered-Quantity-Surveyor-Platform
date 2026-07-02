@@ -275,13 +275,20 @@ fi
 #        gate. Leak detection disabled (sandbox cannot ptrace) — scope is memory
 #        errors + UB, not leaks. Still NOT on-target, NOT WCET, NOT certification.
 FREERTOS_SAN_ERR="freertos/build/freertos-run-san.err.log"
+FREERTOS_SAN_JSON="freertos/build/freertos-run-san.json"
 FREERTOS_SAN_OK=false
 if command -v make >/dev/null 2>&1; then
-  rm -f "$FREERTOS_SAN_ERR"
+  rm -f "$FREERTOS_SAN_ERR" "$FREERTOS_SAN_JSON"
   if make -C freertos run-san > build/freertos_san_make.log 2>&1; then
-    if [ -s "$FREERTOS_SAN_ERR" ]; then
+    # The demonstrator ALWAYS prints a human-readable summary to stderr (pass or
+    # fail), so a non-empty log does not by itself indicate a sanitizer error — grep
+    # for the actual ASan/UBSan diagnostic markers instead.
+    if grep -qE 'ERROR: (AddressSanitizer|LeakSanitizer)|runtime error:|SUMMARY: (Address|UndefinedBehavior)Sanitizer' "$FREERTOS_SAN_ERR" 2>/dev/null; then
       pass='false'
       FREERTOS_SAN_DETAIL="FreeRTOS demonstrator sanitizer run produced diagnostics (see $FREERTOS_SAN_ERR)"
+    elif [ ! -s "$FREERTOS_SAN_JSON" ] || ! grep -q '"overall": "pass"' "$FREERTOS_SAN_JSON"; then
+      pass='false'
+      FREERTOS_SAN_DETAIL="FreeRTOS demonstrator ASan+UBSan run did not report overall=pass (see $FREERTOS_SAN_JSON / $FREERTOS_SAN_ERR)"
     else
       FREERTOS_SAN_OK=true
       FREERTOS_SAN_DETAIL="FreeRTOS demonstrator (encoder/decoder tasks + queue) runs clean under ASan+UBSan (-fsanitize=address,undefined, -fno-sanitize-recover): no memory error or undefined behavior in the RTOS integration layer on host (leak detection N/A in sandbox)"
@@ -367,13 +374,20 @@ fi
 #        diagnostic output fails the gate. Still NOT SafeRTOS, NOT on-target, NOT
 #        WCET, NOT certification.
 SAFERTOS_SAN_ERR="freertos/build/safertos-run-san.err.log"
+SAFERTOS_SAN_JSON="freertos/build/safertos-run-san.json"
 SAFERTOS_SAN_OK=false
 if command -v make >/dev/null 2>&1; then
-  rm -f "$SAFERTOS_SAN_ERR"
+  rm -f "$SAFERTOS_SAN_ERR" "$SAFERTOS_SAN_JSON"
   if make -C freertos safertos-run-san > build/safertos_san_make.log 2>&1; then
-    if [ -s "$SAFERTOS_SAN_ERR" ]; then
+    # The demonstrator ALWAYS prints a human-readable summary to stderr (pass or
+    # fail), so a non-empty log does not by itself indicate a sanitizer error — grep
+    # for the actual ASan/UBSan diagnostic markers instead.
+    if grep -qE 'ERROR: (AddressSanitizer|LeakSanitizer)|runtime error:|SUMMARY: (Address|UndefinedBehavior)Sanitizer' "$SAFERTOS_SAN_ERR" 2>/dev/null; then
       pass='false'
       SAFERTOS_SAN_DETAIL="SafeRTOS-subset static-allocation sanitizer run produced diagnostics (see $SAFERTOS_SAN_ERR)"
+    elif [ ! -s "$SAFERTOS_SAN_JSON" ] || ! grep -q '"overall": "pass"' "$SAFERTOS_SAN_JSON"; then
+      pass='false'
+      SAFERTOS_SAN_DETAIL="SafeRTOS-subset static-allocation ASan+UBSan run did not report overall=pass (see $SAFERTOS_SAN_JSON / $SAFERTOS_SAN_ERR)"
     else
       SAFERTOS_SAN_OK=true
       SAFERTOS_SAN_DETAIL="SafeRTOS-subset static-allocation demonstrator (static tasks/queue, no kernel heap, no timers) runs clean under ASan+UBSan (-fsanitize=address,undefined, -fno-sanitize-recover): no memory error or undefined behavior in the RTOS integration layer on host (leak detection N/A in sandbox)"

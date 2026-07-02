@@ -14,7 +14,7 @@ PORT      := $(KERNEL)/portable/ThirdParty/GCC/Posix
 CORE_INC  := ../include
 
 INCLUDES  := -I. -I$(KERNEL)/include -I$(PORT) -I$(PORT)/utils \
-             -Iinclude -I$(CORE_INC)
+	-Iinclude -I$(CORE_INC)
 
 # The GCC/POSIX port needs pthreads. Warnings are on but NOT -Werror for the vendored
 # kernel (upstream code we do not modify); our own layer is compiled -Wall -Wextra.
@@ -60,7 +60,7 @@ BIN := $(BUILD)/telemetry_demo
 SR_DIR      := safertos
 SR_BUILD    := $(BUILD)/safertos
 SR_INC      := -I$(SR_DIR) -I$(KERNEL)/include -I$(PORT) -I$(PORT)/utils \
-               -Iinclude -I$(CORE_INC)
+	-Iinclude -I$(CORE_INC)
 SR_CFLAGS   := -std=gnu11 -O2 -g -Wall $(SR_INC) -pthread
 SR_CXXFLAGS := -std=gnu++17 -O2 -g -Wall -Wextra $(SR_INC) -pthread
 
@@ -81,17 +81,17 @@ SR_BIN := $(SR_BUILD)/telemetry_safertos
 all: $(BIN)
 
 $(BUILD)/%.o: %.c
-        @mkdir -p $(dir $@)
-        $(CC) $(CFLAGS) -c $< -o $@
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BIN): $(KERNEL_OBJ) $(CORE_SRC) $(BACKEND_SRC) $(DEMO_SRC)
-        @mkdir -p $(BUILD)
-        $(CXX) $(CXXFLAGS) $(DEMO_SRC) $(BACKEND_SRC) $(CORE_SRC) $(KERNEL_OBJ) -o $@ $(LDFLAGS)
+	@mkdir -p $(BUILD)
+	$(CXX) $(CXXFLAGS) $(DEMO_SRC) $(BACKEND_SRC) $(CORE_SRC) $(KERNEL_OBJ) -o $@ $(LDFLAGS)
 
 # Build + run the demonstrator. Writes the JSON run record to build/freertos-run.json
 # and prints a human summary to stderr. Exit code is the demonstrator's pass/fail.
 run: $(BIN)
-        ./$(BIN) > $(BUILD)/freertos-run.json
+	./$(BIN) > $(BUILD)/freertos-run.json
 
 # --- Sanitizer-clean RUN of the FreeRTOS demonstrator (ASan+UBSan) ----------------
 # The correctness harness (../harness) is sanitizer-checked, but that only proves
@@ -104,42 +104,42 @@ run: $(BIN)
 # leaks. Still NOT on-target, NOT WCET, NOT certification — see honesty banner above.
 SAN_BUILD    := $(BUILD)/san
 SAN_CFLAGS   := -std=gnu11 -O1 -g -fno-omit-frame-pointer -Wall $(INCLUDES) -pthread \
-                -fsanitize=address,undefined -fno-sanitize-recover=all
+	-fsanitize=address,undefined -fno-sanitize-recover=all
 SAN_CXXFLAGS := -std=gnu++17 -O1 -g -fno-omit-frame-pointer -Wall -Wextra $(INCLUDES) -pthread \
-                -fsanitize=address,undefined -fno-sanitize-recover=all
+	-fsanitize=address,undefined -fno-sanitize-recover=all
 SAN_LDFLAGS  := -pthread -fsanitize=address,undefined
 
 SAN_KERNEL_OBJ := $(patsubst %.c,$(SAN_BUILD)/%.o,$(KERNEL_SRC))
 SAN_BIN := $(SAN_BUILD)/telemetry_demo
 
 $(SAN_BUILD)/%.o: %.c
-        @mkdir -p $(dir $@)
-        $(CC) $(SAN_CFLAGS) -c $< -o $@
+	@mkdir -p $(dir $@)
+	$(CC) $(SAN_CFLAGS) -c $< -o $@
 
 $(SAN_BIN): $(SAN_KERNEL_OBJ) $(CORE_SRC) $(BACKEND_SRC) $(DEMO_SRC)
-        @mkdir -p $(SAN_BUILD)
-        $(CXX) $(SAN_CXXFLAGS) $(DEMO_SRC) $(BACKEND_SRC) $(CORE_SRC) $(SAN_KERNEL_OBJ) -o $@ $(SAN_LDFLAGS)
+	@mkdir -p $(SAN_BUILD)
+	$(CXX) $(SAN_CXXFLAGS) $(DEMO_SRC) $(BACKEND_SRC) $(CORE_SRC) $(SAN_KERNEL_OBJ) -o $@ $(SAN_LDFLAGS)
 
 # Writes the JSON run record to build/freertos-run-san.json and any ASan/UBSan
 # diagnostics to build/freertos-run-san.err.log (empty log == clean).
 run-san: $(SAN_BIN)
-        ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 ./$(SAN_BIN) \
-          > $(BUILD)/freertos-run-san.json 2> $(BUILD)/freertos-run-san.err.log
+	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 ./$(SAN_BIN) \
+	> $(BUILD)/freertos-run-san.json 2> $(BUILD)/freertos-run-san.err.log
 
 # Static-allocation kernel objects (compiled against safertos/FreeRTOSConfig.h). GNU
 # make prefers this longer-prefix pattern (shorter stem) over the $(BUILD)/%.o rule.
 $(SR_BUILD)/%.o: %.c
-        @mkdir -p $(dir $@)
-        $(CC) $(SR_CFLAGS) -c $< -o $@
+	@mkdir -p $(dir $@)
+	$(CC) $(SR_CFLAGS) -c $< -o $@
 
 $(SR_BIN): $(SR_KERNEL_OBJ) $(CORE_SRC) $(BACKEND_SRC) $(SR_SRC)
-        @mkdir -p $(SR_BUILD)
-        $(CXX) $(SR_CXXFLAGS) $(SR_SRC) $(BACKEND_SRC) $(CORE_SRC) $(SR_KERNEL_OBJ) -o $@ $(LDFLAGS)
+	@mkdir -p $(SR_BUILD)
+	$(CXX) $(SR_CXXFLAGS) $(SR_SRC) $(BACKEND_SRC) $(CORE_SRC) $(SR_KERNEL_OBJ) -o $@ $(LDFLAGS)
 
 # Build + run the SafeRTOS-subset static-allocation demonstrator. Writes the JSON
 # run record to build/safertos-run.json; exit code is the demonstrator's pass/fail.
 safertos-run: $(SR_BIN)
-        ./$(SR_BIN) > $(BUILD)/safertos-run.json
+	./$(SR_BIN) > $(BUILD)/safertos-run.json
 
 # --- Sanitizer-clean RUN of the SafeRTOS-subset static-allocation demonstrator ----
 # Same rationale as run-san above, applied to the STATIC-ALLOCATION integration:
@@ -148,27 +148,27 @@ safertos-run: $(SR_BIN)
 # never mixes with the plain safertos-run build or the dynamic demo's sanitizer tree.
 SR_SAN_BUILD    := $(BUILD)/safertos-san
 SR_SAN_CFLAGS   := -std=gnu11 -O1 -g -fno-omit-frame-pointer -Wall $(SR_INC) -pthread \
-                   -fsanitize=address,undefined -fno-sanitize-recover=all
+	-fsanitize=address,undefined -fno-sanitize-recover=all
 SR_SAN_CXXFLAGS := -std=gnu++17 -O1 -g -fno-omit-frame-pointer -Wall -Wextra $(SR_INC) -pthread \
-                   -fsanitize=address,undefined -fno-sanitize-recover=all
+	-fsanitize=address,undefined -fno-sanitize-recover=all
 SR_SAN_LDFLAGS  := -pthread -fsanitize=address,undefined
 
 SR_SAN_KERNEL_OBJ := $(patsubst %.c,$(SR_SAN_BUILD)/%.o,$(SR_KERNEL_SRC))
 SR_SAN_BIN := $(SR_SAN_BUILD)/telemetry_safertos
 
 $(SR_SAN_BUILD)/%.o: %.c
-        @mkdir -p $(dir $@)
-        $(CC) $(SR_SAN_CFLAGS) -c $< -o $@
+	@mkdir -p $(dir $@)
+	$(CC) $(SR_SAN_CFLAGS) -c $< -o $@
 
 $(SR_SAN_BIN): $(SR_SAN_KERNEL_OBJ) $(CORE_SRC) $(BACKEND_SRC) $(SR_SRC)
-        @mkdir -p $(SR_SAN_BUILD)
-        $(CXX) $(SR_SAN_CXXFLAGS) $(SR_SRC) $(BACKEND_SRC) $(CORE_SRC) $(SR_SAN_KERNEL_OBJ) -o $@ $(SR_SAN_LDFLAGS)
+	@mkdir -p $(SR_SAN_BUILD)
+	$(CXX) $(SR_SAN_CXXFLAGS) $(SR_SRC) $(BACKEND_SRC) $(CORE_SRC) $(SR_SAN_KERNEL_OBJ) -o $@ $(SR_SAN_LDFLAGS)
 
 # Writes the JSON run record to build/safertos-run-san.json and any ASan/UBSan
 # diagnostics to build/safertos-run-san.err.log (empty log == clean).
 safertos-run-san: $(SR_SAN_BIN)
-        ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 ./$(SR_SAN_BIN) \
-          > $(BUILD)/safertos-run-san.json 2> $(BUILD)/safertos-run-san.err.log
+	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 ./$(SR_SAN_BIN) \
+	> $(BUILD)/safertos-run-san.json 2> $(BUILD)/safertos-run-san.err.log
 
 clean:
-        rm -rf $(BUILD)
+	rm -rf $(BUILD)

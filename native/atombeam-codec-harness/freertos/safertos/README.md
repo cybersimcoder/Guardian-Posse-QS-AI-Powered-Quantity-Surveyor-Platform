@@ -20,7 +20,7 @@ built and run** under static allocation (see *Static-allocation run* below).
 > nothing dynamically, but the POSIX port's own thread plumbing still uses host libc,
 > which a real target port would not.
 
-## Three independent enforcements
+## Four independent enforcements
 
 1. **Compile-check (the strong one).** `telemetry_safertos.cpp` is compiled `-c`
    against `FreeRTOSConfig.h`, which sets:
@@ -47,6 +47,15 @@ built and run** under static allocation (see *Static-allocation run* below).
    `build/safertos-run.json`. This proves the subset version actually *runs*, not
    merely that it compiles. It is a functional / portability signal only — still
    **NOT** SafeRTOS, on-target, WCET, or certified.
+
+4. **Sanitizer run (the memory-safety one).** The *same* static-allocation source
+   is separately built with `-fsanitize=address,undefined -fno-sanitize-recover=all`
+   in its own object tree (`build/safertos-san/`) and run (`make safertos-run-san`).
+   This catches memory errors and undefined behavior in the RTOS integration layer
+   itself (tasks/queue/static buffers) — a gap the correctness harness's own
+   sanitizer coverage never reached, since that harness only ever exercised the
+   OS-independent codec/gate cores. Leak detection is disabled (sandbox cannot
+   `ptrace`); still **NOT** on-target, WCET, or certified.
 
 ## Static-allocation run
 
