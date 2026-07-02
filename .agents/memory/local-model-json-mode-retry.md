@@ -37,14 +37,20 @@ routes that don't request JSON mode at all (e.g. `photos.ts`'s
 stripping) don't need it either — check for `response_format` in the
 request body before assuming a route is in scope.
 
-**Test coverage (as of 2026-07):** only 3 of the 12 routes with this
-pattern have their own local-model integration test — document-assist
-(reference, has a `never-respond`/timeout case), autospec-ai (no-DB,
-502-on-AI-failure posture), and data-normalize (no-DB, silently degrades
-to `{}`/200 on AI failure instead of 502 — a distinct failure posture
-worth testing separately). The other 9 (watchdog, triad, supply-chain,
-reg-assist, recommend-calculators, page-intelligence, nuclear-ai,
-baselines, compliance-review) are untested against a local model; no GPU
-is available in this sandbox so real Ollama/LM Studio runs aren't
-possible — use the same real-HTTP-mock-server pattern (see
-`document-assist.local-model.integration.test.ts`) to add more.
+**Test coverage (as of 2026-07):** 7 of the 12 routes with this pattern now
+have their own local-model integration test — document-assist (reference,
+has a `never-respond`/timeout case), autospec-ai (no-DB, 502-on-AI-failure),
+data-normalize (no-DB, silently degrades to `{}`/200), nuclear-ai (no-DB,
+502/500/400 posture, its local timeout is hardcoded to 120s and does NOT
+read `AI_LOCAL_TIMEOUT_MS` so a fast 504 test isn't feasible), compliance-review
+(no-DB, has its own prompt-injection 400 gate + a distinct 500 "AI returned
+invalid JSON" for unparsable model text, also hardcodes its local timeout),
+watchdog and recommend-calculators (both DB-backed — need a seeded
+`qs_projects` row via `@workspace/db`/`projectsTable`, 404 if missing — and
+both degrade to a 200 fallback response with `source:"fallback"` on ANY AI
+failure, never 502/504; mount routers at `"/api"` in a test app, not
+`"/api/projects"` — the route path itself already starts with
+`/projects/:id/...`). Remaining untested: triad, supply-chain, reg-assist,
+page-intelligence, baselines — same real-HTTP-mock-server pattern applies;
+check each route's actual failure posture (fallback-200 vs 502/500) before
+writing assertions.
