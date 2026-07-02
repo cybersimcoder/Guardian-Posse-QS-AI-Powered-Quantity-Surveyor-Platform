@@ -317,10 +317,10 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
     active: string; icon: string; iconHover: string; iconActive: string;
   }> = {
     default: {
-      dot: "bg-muted-foreground/60",      label: "text-emerald-500 dark:text-emerald-400/80",
-      text: "text-foreground/80",   hover: "hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-200",
-      active: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 dark:border-emerald-500/20",
-      icon: "text-muted-foreground",   iconHover: "group-hover:text-emerald-600 dark:group-hover:text-emerald-300", iconActive: "text-emerald-600 dark:text-emerald-400",
+      dot: "bg-muted-foreground/60",      label: "text-sky-500 dark:text-sky-400/80",
+      text: "text-foreground/80",   hover: "hover:bg-sky-500/10 hover:text-sky-700 dark:hover:text-sky-200",
+      active: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/30 dark:border-sky-500/20",
+      icon: "text-muted-foreground",   iconHover: "group-hover:text-sky-600 dark:group-hover:text-sky-300", iconActive: "text-sky-600 dark:text-sky-400",
     },
     sky: {
       dot: "bg-sky-500",       label: "text-sky-400/80",
@@ -341,10 +341,10 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       icon: "text-amber-400/60", iconHover: "group-hover:text-amber-300", iconActive: "text-amber-400",
     },
     emerald: {
-      dot: "bg-emerald-500",       label: "text-emerald-400/80",
-      text: "text-emerald-300/80", hover: "hover:bg-emerald-500/10 hover:text-emerald-200",
-      active: "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20",
-      icon: "text-emerald-400/60", iconHover: "group-hover:text-emerald-300", iconActive: "text-emerald-400",
+      dot: "bg-sky-500",       label: "text-sky-400/80",
+      text: "text-sky-300/80", hover: "hover:bg-sky-500/10 hover:text-sky-200",
+      active: "bg-sky-500/10 text-sky-300 border border-sky-500/20",
+      icon: "text-sky-400/60", iconHover: "group-hover:text-sky-300", iconActive: "text-sky-400",
     },
   };
 
@@ -526,7 +526,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         />
         <div className="flex-1 min-w-0">
           <h1 className="font-display font-black leading-none tracking-wider text-base">
-            <span className="text-emerald-400">GUARDIAN</span><span className="text-foreground"> POSSE™</span>
+            <span className="text-sky-400">GUARDIAN</span><span className="text-foreground"> POSSE™</span>
           </h1>
           <a
             href="https://gpcybersecurity.com"
@@ -537,7 +537,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
             A Verified AI Systems Product ↗
           </a>
           <div className="text-[9px] font-mono font-bold tracking-widest uppercase leading-none mt-1 whitespace-nowrap">
-            <span className="text-muted-foreground/50">×</span> <span className="text-emerald-400">Energration</span>
+            <span className="text-muted-foreground/50">×</span> <span className="text-sky-400">Energration</span>
           </div>
         </div>
         {mobileOpen && onMobileClose && (
@@ -624,7 +624,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
 
         {/* Categorized Calculators */}
         <div>
-          <h2 className="text-[10px] font-mono font-bold text-emerald-400/80 uppercase tracking-widest mb-2 px-2">
+          <h2 className="text-[10px] font-mono font-bold text-sky-400/80 uppercase tracking-widest mb-2 px-2">
             Calculators
           </h2>
           <div className="space-y-1">
@@ -640,15 +640,15 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                     className={cn(
                       "w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition-all",
                       isCatActive
-                        ? "text-emerald-400 bg-emerald-500/10"
-                        : "text-emerald-400/90 hover:text-emerald-300 hover:bg-emerald-500/5"
+                        ? "text-sky-400 bg-sky-500/10"
+                        : "text-sky-400/90 hover:text-sky-300 hover:bg-sky-500/5"
                     )}
                   >
                     <span>{tCat(cat.key, cat.label)}</span>
                     <div className="flex items-center gap-1.5">
                       <span className={cn(
                         "text-[9px] font-normal normal-case tracking-normal",
-                        isCatActive ? "text-emerald-400/80" : "text-emerald-400/60"
+                        isCatActive ? "text-sky-400/80" : "text-sky-400/60"
                       )}>
                         {cat.tools.length}
                       </span>
@@ -673,13 +673,13 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                             className={cn(
                               "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 group",
                               isActive
-                                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                                : "text-foreground/80 hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-200"
+                                ? "bg-sky-500/10 text-sky-700 dark:text-sky-400"
+                                : "text-foreground/80 hover:bg-sky-500/10 hover:text-sky-700 dark:hover:text-sky-200"
                             )}
                           >
                             <tool.icon className={cn(
                               "w-3.5 h-3.5 shrink-0",
-                              isActive ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground group-hover:text-emerald-600 dark:group-hover:text-emerald-300"
+                              isActive ? "text-sky-600 dark:text-sky-400" : "text-muted-foreground group-hover:text-sky-600 dark:group-hover:text-sky-300"
                             )} />
                             <span className="flex-1 truncate">{tool.name}</span>
                             <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-40 transition-opacity shrink-0" />

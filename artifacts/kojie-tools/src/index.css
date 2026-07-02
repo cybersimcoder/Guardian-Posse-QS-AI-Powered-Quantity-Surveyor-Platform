@@ -107,6 +107,30 @@ html { scroll-padding-top: var(--bars-h); }
 }
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 
+/* Always-visible scrollbar for scrollable menu/dropdown content —
+   opposite of .scrollbar-hide above. Styling the webkit pseudo-elements
+   also forces classic (non-overlay) scrollbar rendering in Chrome/Safari,
+   so the thumb stays visible on desktop and mobile instead of only
+   appearing on hover/scroll. */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--primary) / 0.5) transparent;
+}
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--primary) / 0.5);
+  border-radius: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(var(--primary) / 0.8);
+}
+
 .glass-panel {
   background: rgba(17, 24, 39, 0.7);
   backdrop-filter: blur(12px);

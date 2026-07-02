@@ -427,6 +427,7 @@ export default function Nav() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [dropdownLeft, setDropdownLeft] = useState<number>(0);
+  const [dropdownTop, setDropdownTop] = useState<number>(104);
   const [expandedMobile, setExpandedMobile] = useState<string | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
 
@@ -464,8 +465,14 @@ export default function Nav() {
       setActiveCategory(null);
     } else {
       const rect = e.currentTarget.getBoundingClientRect();
-      const left = Math.min(rect.left, window.innerWidth - (key === "civil" || key === "mechanical" || key === "automation" ? 644 : 324));
+      const isWide = key === "civil" || key === "mechanical" || key === "automation" || key === "pro";
+      const left = Math.min(rect.left, window.innerWidth - (isWide ? 644 : 324));
       setDropdownLeft(Math.max(8, left));
+      // Anchor below the *entire* nav (logo row + wrapped category row),
+      // not a hardcoded pixel value — otherwise the dropdown renders on
+      // top of the category tabs whenever they wrap to a second line.
+      const navBottom = navRef.current?.getBoundingClientRect().bottom;
+      setDropdownTop((navBottom ?? rect.bottom) + 6);
       setActiveCategory(key);
     }
   };
@@ -496,7 +503,7 @@ export default function Nav() {
           <div className="flex items-center gap-1">
 
           {/* Pro Tools dropdown — pinned, always visible */}
-          <div className="hidden lg:flex items-center ml-1 shrink-0 relative">
+          <div className="hidden lg:flex items-center ml-1 shrink-0">
               <button
                 onClick={(e) => toggleCategory("pro", e)}
                 aria-haspopup="menu"
@@ -512,12 +519,18 @@ export default function Nav() {
                 <ChevronDown className={`w-2.5 h-2.5 transition-transform duration-200 ${activeCategory === "pro" ? "rotate-180" : ""}`} />
               </button>
               {activeCategory === "pro" && (
-                <div id="pro-tools-menu" role="menu" aria-label="Pro Tools" className="absolute top-full mt-1.5 w-[640px] max-w-[calc(100vw-24px)] right-0 rounded-xl border border-primary/30 bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-50">
+                <div
+                  id="pro-tools-menu"
+                  role="menu"
+                  aria-label="Pro Tools"
+                  className="fixed w-[640px] max-w-[calc(100vw-24px)] rounded-xl border border-primary/30 bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-[200]"
+                  style={{ top: `${dropdownTop}px`, left: `${dropdownLeft}px` }}
+                >
                   <div className="px-3 pt-3 pb-2">
                     <p className="text-[13px] font-mono text-zinc-400 uppercase tracking-widest px-2 pb-2 border-b border-border mb-2">
                       Pro Tools · {PRO_TOOLS.length} premium calculators
                     </p>
-                    <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 max-h-[70vh] overflow-y-auto">
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 max-h-[70vh] overflow-y-auto custom-scrollbar">
                       {PRO_TOOLS.map(tool => (
                         <button
                           key={tool.path}
@@ -548,7 +561,7 @@ export default function Nav() {
                   className={`px-2 py-1.5 text-[10.5px] font-mono font-bold tracking-tight rounded-md transition-all duration-200 whitespace-nowrap ${
                     isTopActive(l.path)
                       ? "text-primary bg-primary/10"
-                      : "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10"
+                      : "text-sky-400 hover:text-sky-300 hover:bg-sky-400/10"
                   }`}
                 >
                   {l.label}
@@ -557,7 +570,7 @@ export default function Nav() {
             </div>
             <a
               href="/autospec/"
-              className="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-emerald-400/30 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10 hover:border-emerald-400/60 transition-all whitespace-nowrap"
+              className="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-sky-400/30 text-sky-400 hover:text-sky-300 hover:bg-sky-400/10 hover:border-sky-400/60 transition-all whitespace-nowrap"
               title="AutoSpec — Automation Engineering Calculators"
             >
               AUTOSPEC ↗
@@ -624,7 +637,7 @@ export default function Nav() {
                     className={`flex items-center gap-0.5 px-1.5 py-1.5 text-[10.5px] font-mono font-bold tracking-tight rounded-md transition-all duration-150 whitespace-nowrap ${
                       isOpen || isCatActive
                         ? "text-primary bg-primary/10"
-                        : "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10"
+                        : "text-sky-400 hover:text-sky-300 hover:bg-sky-400/10"
                     }`}
                   >
                     {cat.label}
@@ -633,21 +646,21 @@ export default function Nav() {
 
                   {isOpen && (
                     <div
-                      className={`fixed mt-1.5 rounded-xl border border-border bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-[200] ${
+                      className={`fixed rounded-xl border border-border bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-[200] ${
                         cat.twoCol ? "w-[640px]" : "w-80"
                       }`}
-                      style={{ top: "66px", left: `${dropdownLeft}px` }}
+                      style={{ top: `${dropdownTop}px`, left: `${dropdownLeft}px` }}
                     >
                       <div className="px-3 pt-3 pb-1">
                         <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest px-2 pb-2 border-b border-border mb-2">
                           {cat.fullLabel} · {cat.tools.length} tools
                         </p>
-                        <div className={`${cat.twoCol ? "grid grid-cols-2 gap-x-2" : ""} max-h-[70vh] overflow-y-auto`}>
+                        <div className={`${cat.twoCol ? "grid grid-cols-2 gap-x-2" : ""} max-h-[70vh] overflow-y-auto custom-scrollbar`}>
                           {cat.tools.map((tool, i) => (
                             (tool as any).header ? (
                               <div
                                 key={`header-${i}`}
-                                className="col-span-2 px-2 pt-3 pb-1 text-[13px] font-mono font-bold text-emerald-400 uppercase tracking-widest border-b border-emerald-400/20 mb-1 mt-1 first:mt-0"
+                                className="col-span-2 px-2 pt-3 pb-1 text-[13px] font-mono font-bold text-sky-400 uppercase tracking-widest border-b border-sky-400/20 mb-1 mt-1 first:mt-0"
                               >
                                 {(tool as any).header}
                               </div>
@@ -717,17 +730,17 @@ export default function Nav() {
                   className={`w-full flex items-center justify-between px-3 py-2.5 text-xs font-mono font-bold rounded-lg transition-all ${
                     activeCategoryKey === cat.key
                       ? "text-primary bg-primary/10"
-                      : "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10"
+                      : "text-sky-400 hover:text-sky-300 hover:bg-sky-400/10"
                   }`}
                 >
                   {cat.label}
                   <ChevronDown className={`w-3 h-3 transition-transform ${expandedMobile === cat.key ? "rotate-180" : ""}`} />
                 </button>
                 {expandedMobile === cat.key && (
-                  <div className="pl-3 mt-0.5 space-y-0.5">
+                  <div className="pl-3 mt-0.5 space-y-0.5 max-h-[50vh] overflow-y-auto custom-scrollbar">
                     {cat.tools.map((tool, i) => (
                       (tool as any).header ? (
-                        <div key={`mhdr-${i}`} className="px-2 pt-2 pb-0.5 text-[13px] font-mono font-bold text-emerald-400 uppercase tracking-widest border-b border-emerald-400/20">
+                        <div key={`mhdr-${i}`} className="px-2 pt-2 pb-0.5 text-[13px] font-mono font-bold text-sky-400 uppercase tracking-widest border-b border-sky-400/20">
                           {(tool as any).header}
                         </div>
                       ) : tool.href ? (
@@ -765,7 +778,7 @@ export default function Nav() {
                 <ChevronDown className={`w-3 h-3 transition-transform ${expandedMobile === "pro" ? "rotate-180" : ""}`} />
               </button>
               {expandedMobile === "pro" && (
-                <div className="pl-3 mt-0.5 space-y-0.5">
+                <div className="pl-3 mt-0.5 space-y-0.5 max-h-[50vh] overflow-y-auto custom-scrollbar">
                   {PRO_TOOLS.map(tool => (
                     <button
                       key={tool.path}

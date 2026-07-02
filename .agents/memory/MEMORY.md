@@ -82,3 +82,4 @@
 - [Patent PDF page size](patent-pdf-page-size.md) — gen-patent-drawings.mjs already outputs Letter portrait (612x792pt); USPTO-compliant, no A4 needed; verify via pdfinfo on actual output, not just script args.
 - [FreeRTOS/SafeRTOS integration sanitizer gap](freertos-integration-sanitizer-gap.md) — correctness harness sanitizer coverage never reached RTOS task/queue layer; don't gate on stderr non-empty, grep for actual ASan/UBSan markers.
 - [Makefile space-indent corruption](makefile-space-indent-corruption.md) — "missing separator" can mean recipe lines got silently space-converted; verify raw bytes with od, don't trust cat -n rendering.
+- [Nav dropdown fixed positioning](nav-dropdown-fixed-positioning.md) — anchor floating dropdowns to navRef.getBoundingClientRect().bottom (not a hardcoded px), else they render on top of a wrapped second nav row.
