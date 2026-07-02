@@ -1,103 +1,291 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { codewordTag, sha256hex } from '@workspace/verigate-contract';
+import { DEMO_CODEWORD_KEY } from '@workspace/verigate-edge';
 
-const DEVICE_PROFILES = [
-  { id: 'ami', name: 'AMI Smart Meter', payload: 120, cadenceStr: 'every 15 min', hz: 1 / (15 * 60), compaction: 6.0 },
-  { id: 'derms', name: 'DERMS Inverter', payload: 280, cadenceStr: 'every 5 s', hz: 0.2, compaction: 4.0 },
-  { id: 'scada', name: 'SCADA RTU', payload: 200, cadenceStr: '2 Hz', hz: 2.0, compaction: 5.0 },
-  { id: 'pmu', name: 'PMU Synchrophasor', payload: 64, cadenceStr: '60 Hz', hz: 60.0, compaction: 3.5 },
-  { id: 'ied', name: 'Substation IED', payload: 450, cadenceStr: '1 Hz', hz: 1.0, compaction: 8.0 },
-  { id: 'dist', name: 'Dist. Sensor', payload: 80, cadenceStr: 'every 1 min', hz: 1 / 60, compaction: 5.0 },
+// ── Device profiles — nuclear plant instrumentation + data-center telemetry ──
+// (AtomBeam / Guardian Posse's two priority verticals.)
+
+type Category = 'Nuclear' | 'Data Center';
+
+type DeviceProfile = {
+  id: string;
+  name: string;
+  category: Category;
+  cadenceStr: string;
+  gen: (seq: number) => string; // returns a JSON-stringified sample payload
+};
+
+const nowIso = () => new Date().toISOString();
+const jitter = (base: number, amp: number, seq: number, speed = 0.15) =>
+  base + Math.sin(seq * speed) * amp;
+
+const DEVICE_PROFILES: DeviceProfile[] = [
+  {
+    id: 'rps',
+    name: 'Reactor Protection Sensor',
+    category: 'Nuclear',
+    cadenceStr: '10 Hz',
+    gen: (seq) =>
+      JSON.stringify({
+        unit: `RPS-0${(seq % 4) + 1}`,
+        channel: ['A', 'B', 'C', 'D'][seq % 4],
+        neutronFluxPct: Number(jitter(98.6, 1.1, seq).toFixed(2)),
+        trip: false,
+        ts: nowIso(),
+      }),
+  },
+  {
+    id: 'rms',
+    name: 'Radiation Monitoring (RMS)',
+    category: 'Nuclear',
+    cadenceStr: '1 Hz',
+    gen: (seq) =>
+      JSON.stringify({
+        monitorId: `RMS-${String((seq % 12) + 1).padStart(2, '0')}`,
+        doseRateUSvH: Number(jitter(0.18, 0.03, seq, 0.2).toFixed(3)),
+        alarmSetpoint: 10.0,
+        status: 'NORMAL',
+        ts: nowIso(),
+      }),
+  },
+  {
+    id: 'ppi',
+    name: 'Plant Process Instrument',
+    category: 'Nuclear',
+    cadenceStr: '2 Hz',
+    gen: (seq) =>
+      JSON.stringify({
+        tag: `FT-${1000 + (seq % 90)}`,
+        value: Number(jitter(842.5, 6, seq, 0.25).toFixed(1)),
+        units: 'gpm',
+        quality: 'GOOD',
+        ts: nowIso(),
+      }),
+  },
+  {
+    id: 'pdu',
+    name: 'Rack PDU Telemetry',
+    category: 'Data Center',
+    cadenceStr: 'every 5 s',
+    gen: (seq) =>
+      JSON.stringify({
+        rackId: `R${String((seq % 48) + 1).padStart(2, '0')}`,
+        outlet: (seq % 24) + 1,
+        voltageV: Number(jitter(208.2, 1.5, seq, 0.3).toFixed(1)),
+        currentA: Number(jitter(11.4, 1.8, seq, 0.4).toFixed(2)),
+        kW: Number(jitter(2.37, 0.3, seq, 0.35).toFixed(2)),
+        ts: nowIso(),
+      }),
+  },
+  {
+    id: 'crac',
+    name: 'CRAC / Cooling Unit',
+    category: 'Data Center',
+    cadenceStr: '1 Hz',
+    gen: (seq) =>
+      JSON.stringify({
+        unitId: `CRAC-${String((seq % 8) + 1).padStart(2, '0')}`,
+        supplyTempF: Number(jitter(64.5, 0.8, seq, 0.2).toFixed(1)),
+        returnTempF: Number(jitter(78.2, 1.0, seq, 0.22).toFixed(1)),
+        fanSpeedPct: Number(jitter(72, 6, seq, 0.28).toFixed(0)),
+        mode: 'COOLING',
+        ts: nowIso(),
+      }),
+  },
+  {
+    id: 'dcim',
+    name: 'DCIM / SNMP Collector',
+    category: 'Data Center',
+    cadenceStr: '0.2 Hz',
+    gen: (seq) =>
+      JSON.stringify({
+        oid: `1.3.6.1.4.1.${9000 + (seq % 50)}`,
+        deviceId: `SW-${String((seq % 30) + 1).padStart(2, '0')}`,
+        metric: 'ifOutOctets',
+        value: Math.round(jitter(184320, 40000, seq, 0.5)),
+        ts: nowIso(),
+      }),
+  },
 ];
 
+// ── Illustrative in-browser codec ─────────────────────────────────────────────
+// A real (not fabricated) greedy pattern-to-codeword dictionary substitution,
+// executing here in the browser — same technique as the C++ reference codec
+// (native/atombeam-codec-harness), not the licensed AtomBeam NeurPac production
+// codec. Compaction below is genuinely computed from this substitution, not a
+// preset multiplier.
+
+const CODEBOOK: string[] = [
+  '{"unit":"RPS-0',
+  '","channel":"',
+  '","neutronFluxPct":',
+  ',"trip":false,"ts":"',
+  '{"monitorId":"RMS-',
+  '","doseRateUSvH":',
+  ',"alarmSetpoint":',
+  ',"status":"',
+  '{"tag":"FT-',
+  '","value":',
+  ',"units":"gpm","quality":"',
+  '{"rackId":"R',
+  '","outlet":',
+  ',"voltageV":',
+  ',"currentA":',
+  ',"kW":',
+  '{"unitId":"CRAC-',
+  '","supplyTempF":',
+  ',"returnTempF":',
+  ',"fanSpeedPct":',
+  ',"mode":"',
+  '{"oid":"1.3.6.1.4.1.',
+  '","deviceId":"SW-',
+  ',"metric":"',
+  ',"ts":"',
+];
+
+const CODE_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+const CODEBOOK_ENTRIES = CODEBOOK.map((pattern, i) => ({ pattern, code: '~' + CODE_CHARS[i] })).sort(
+  (a, b) => b.pattern.length - a.pattern.length
+);
+
+function compactPayload(raw: string): string {
+  let out = raw;
+  for (const { pattern, code } of CODEBOOK_ENTRIES) {
+    if (out.includes(pattern)) out = out.split(pattern).join(code);
+  }
+  return out;
+}
+function expandPayload(compacted: string): string {
+  let out = compacted;
+  for (const { pattern, code } of CODEBOOK_ENTRIES) {
+    if (out.includes(code)) out = out.split(code).join(pattern);
+  }
+  return out;
+}
+
+const byteLen = (s: string) => new TextEncoder().encode(s).length;
+const fmtTag = (t: string) => t.slice(0, 8) + '…';
+
+type Frame = {
+  id: number;
+  raw: string;
+  compacted: string;
+  rawBytes: number;
+  compactedBytes: number;
+  tag: string;
+  roundtripOk: boolean;
+};
+
 export function Visualizer() {
-  const [activeDevice, setActiveDevice] = useState(DEVICE_PROFILES[3]); // PMU is high hz, good default for movement
-  const [packets, setPackets] = useState<{ id: number; raw: number; compacted: number }[]>([]);
+  const [activeDevice, setActiveDevice] = useState(DEVICE_PROFILES[0]);
+  const [frames, setFrames] = useState<Frame[]>([]);
   const [stats, setStats] = useState({ totalRaw: 0, totalCompacted: 0, count: 0 });
-  const packetIdRef = useRef(0);
+  const seqRef = useRef(0);
 
   useEffect(() => {
-    let intervalId: number;
+    const intervalId = window.setInterval(() => {
+      const seq = seqRef.current++;
+      const raw = activeDevice.gen(seq);
+      const compacted = compactPayload(raw);
+      const rawBytes = byteLen(raw);
+      const compactedBytes = byteLen(compacted);
+      const roundtripOk = expandPayload(compacted) === raw;
 
-    // For high hz, cap visual updates to 20hz to avoid overwhelming DOM, but math reflects actual
-    const updateRate = Math.min(activeDevice.hz, 20);
-    const msPerUpdate = 1000 / updateRate;
-    const packetsPerUpdate = Math.max(1, activeDevice.hz / 20);
+      const tag = codewordTag(DEMO_CODEWORD_KEY, {
+        codebookId: 'atombeam-demo-dict-v1',
+        codebookVersion: '1.0.0',
+        bits: sha256hex(compacted),
+        sequence: seq,
+      });
 
-    intervalId = window.setInterval(() => {
-      packetIdRef.current++;
-      const packetId = Number(`${Date.now()}${packetIdRef.current % 1000}`);
-      
-      const rawBytes = activeDevice.payload * packetsPerUpdate;
-      const compactedBytes = rawBytes / activeDevice.compaction;
-
-      setStats(prev => ({
+      setStats((prev) => ({
         totalRaw: prev.totalRaw + rawBytes,
         totalCompacted: prev.totalCompacted + compactedBytes,
-        count: prev.count + packetsPerUpdate
+        count: prev.count + 1,
       }));
 
-      setPackets(prev => {
-        const next = [...prev, { id: packetId, raw: rawBytes, compacted: compactedBytes }];
-        if (next.length > 20) return next.slice(next.length - 20);
-        return next;
+      setFrames((prev) => {
+        const next = [{ id: seq, raw, compacted, rawBytes, compactedBytes, tag, roundtripOk }, ...prev];
+        return next.slice(0, 6);
       });
-    }, msPerUpdate);
+    }, 1100);
 
     return () => clearInterval(intervalId);
   }, [activeDevice]);
 
-  // Reset stats on device change
   useEffect(() => {
     setStats({ totalRaw: 0, totalCompacted: 0, count: 0 });
-    setPackets([]);
+    setFrames([]);
+    seqRef.current = 0;
   }, [activeDevice]);
 
-  const compactionRatio = stats.totalRaw > 0 ? (stats.totalRaw / stats.totalCompacted).toFixed(1) : "0.0";
-  const savingsPct = stats.totalRaw > 0 ? ((1 - stats.totalCompacted / stats.totalRaw) * 100).toFixed(1) : "0.0";
+  const compactionRatio = stats.totalCompacted > 0 ? (stats.totalRaw / stats.totalCompacted).toFixed(2) : '0.00';
+  const savingsPct = stats.totalRaw > 0 ? ((1 - stats.totalCompacted / stats.totalRaw) * 100).toFixed(1) : '0.0';
 
   return (
     <section className="py-24 relative overflow-hidden bg-card" id="visualizer">
       <div className="absolute inset-0 bg-grid opacity-20" />
       <div className="container relative z-10 mx-auto px-6 max-w-6xl">
-        
-        <div className="mb-12">
+
+        <div className="mb-8">
+          <div className="inline-flex items-center gap-2 mb-4 px-3 py-1 rounded-full border border-amber-500/30 bg-amber-500/10">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-amber-300">
+              Synthetic · illustrative
+            </span>
+          </div>
           <h2 className="text-3xl md:text-5xl font-bold mb-4">Live Telemetry Compaction</h2>
-          <p className="text-muted-foreground text-lg max-w-2xl">
-            Watch AtomBeam compress structured payloads in real-time. This is not standard compression; 
-            it's pattern-recognition replacing repetitive sequences with micro-codewords.
+          <p className="text-muted-foreground text-lg max-w-2xl mb-3">
+            Watch a real dictionary-substitution codec run against sample nuclear-plant and
+            data-center telemetry, live, in your browser — the shape our two priority verticals'
+            data actually takes.
+          </p>
+          <p className="text-xs text-muted-foreground/80 max-w-3xl leading-relaxed">
+            Payload content and values are <strong className="text-foreground/80">synthetic</strong> —
+            illustrative telemetry, not measurements from a live reactor or facility. The
+            compaction below is a genuinely computed greedy pattern → codeword substitution
+            (same technique as the reference codec in <code>native/atombeam-codec-harness</code>),
+            not the licensed AtomBeam NeurPac production codec. Each compacted frame carries a
+            CRTA integrity tag — a keyed HMAC from our own VeriGate contract library, computed
+            here with a co-located demo key — illustrative of the technique, not a live enclave
+            attestation.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          
-          <div className="lg:col-span-3 flex flex-col gap-2">
-            <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2 font-mono">Select Profile</div>
-            {DEVICE_PROFILES.map(d => (
-              <button
-                key={d.id}
-                onClick={() => setActiveDevice(d)}
-                className={`text-left px-4 py-3 rounded-md transition-colors border ${
-                  activeDevice.id === d.id 
-                    ? 'bg-primary/10 border-primary shadow-[0_0_15px_rgba(0,229,255,0.1)]' 
-                    : 'bg-background/50 border-border/50 text-muted-foreground hover:bg-muted/50 hover:border-border'
-                }`}
-              >
-                <div className={`text-sm font-medium ${activeDevice.id === d.id ? 'text-primary' : 'text-foreground'}`}>{d.name}</div>
-                <div className={`flex justify-between items-center mt-1 text-xs font-mono ${activeDevice.id === d.id ? 'text-primary/80' : 'opacity-80'}`}>
-                  <span>{d.payload}B</span>
-                  <span>{d.cadenceStr}</span>
-                </div>
-              </button>
+
+          <div className="lg:col-span-3 flex flex-col gap-4">
+            {(['Nuclear', 'Data Center'] as Category[]).map((cat) => (
+              <div key={cat} className="flex flex-col gap-2">
+                <div className="text-xs uppercase tracking-wider text-muted-foreground font-mono">{cat}</div>
+                {DEVICE_PROFILES.filter((d) => d.category === cat).map((d) => (
+                  <button
+                    key={d.id}
+                    onClick={() => setActiveDevice(d)}
+                    className={`text-left px-4 py-3 rounded-md transition-colors border ${
+                      activeDevice.id === d.id
+                        ? 'bg-primary/10 border-primary shadow-[0_0_15px_rgba(0,229,255,0.1)]'
+                        : 'bg-background/50 border-border/50 text-muted-foreground hover:bg-muted/50 hover:border-border'
+                    }`}
+                  >
+                    <div className={`text-sm font-medium ${activeDevice.id === d.id ? 'text-primary' : 'text-foreground'}`}>
+                      {d.name}
+                    </div>
+                    <div className={`mt-1 text-xs font-mono ${activeDevice.id === d.id ? 'text-primary/80' : 'opacity-80'}`}>
+                      {d.cadenceStr}
+                    </div>
+                  </button>
+                ))}
+              </div>
             ))}
           </div>
 
           <div className="lg:col-span-9 bg-background/80 border border-border rounded-xl p-6 md:p-8 backdrop-blur-sm flex flex-col">
-            
+
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
               <div className="bg-card/50 p-4 rounded-lg border border-border/50">
-                <div className="text-xs text-muted-foreground font-mono mb-1">Target Reduction</div>
-                <div className="text-2xl font-bold">{activeDevice.compaction.toFixed(1)}x</div>
+                <div className="text-xs text-muted-foreground font-mono mb-1">Live Reduction</div>
+                <div className="text-2xl font-bold">{compactionRatio}×</div>
               </div>
               <div className="bg-card/50 p-4 rounded-lg border border-border/50">
                 <div className="text-xs text-muted-foreground font-mono mb-1">Bandwidth Saved</div>
@@ -113,43 +301,49 @@ export function Visualizer() {
               </div>
             </div>
 
-            <div className="flex-1 min-h-[300px] border border-border/40 rounded-lg p-6 relative overflow-hidden bg-black/40">
-              
-              <div className="absolute inset-y-0 left-1/2 w-px bg-border/50 border-dashed" />
-              
-              <div className="flex justify-between mb-8 font-mono text-xs text-muted-foreground">
-                <div className="w-1/2 text-center uppercase">Raw Payload Stream</div>
-                <div className="w-1/2 text-center uppercase text-primary">AtomBeam Stream</div>
+            <div className="flex-1 min-h-[340px] border border-border/40 rounded-lg p-4 md:p-6 relative overflow-hidden bg-black/40">
+
+              <div className="grid grid-cols-2 gap-4 mb-4 font-mono text-[10px] text-muted-foreground uppercase tracking-wider">
+                <div>Raw payload (as received)</div>
+                <div className="text-primary">AtomBeam-compacted stream</div>
               </div>
 
-              <div className="relative h-full flex items-end pb-8">
-                <AnimatePresence>
-                  {packets.map((p, i) => (
+              <div className="flex flex-col gap-2 overflow-hidden">
+                <AnimatePresence initial={false}>
+                  {frames.map((f) => (
                     <motion.div
-                      key={p.id}
-                      initial={{ opacity: 0, y: -20, scale: 0.8 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      key={f.id}
+                      initial={{ opacity: 0, y: -8 }}
+                      animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.2 }}
-                      className="absolute w-full flex justify-between px-8"
-                      style={{ bottom: `${i * 12}px` }}
+                      className="grid grid-cols-2 gap-4 border-b border-border/20 pb-2"
                     >
-                      <div className="w-[45%] flex items-center gap-4 opacity-70">
-                        <div className="h-2 bg-foreground/20 w-full rounded" />
-                        <span className="text-xs font-mono w-16 text-right">{Math.round(p.raw)}B</span>
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-mono text-foreground/70 truncate">{f.raw}</div>
+                        <div className="text-[10px] font-mono text-muted-foreground mt-0.5">{f.rawBytes}B</div>
                       </div>
-                      <div className="w-[45%] flex items-center gap-4 flex-row-reverse opacity-90">
-                        <div 
-                          className="h-2 bg-primary w-full rounded" 
-                          style={{ width: `${(p.compacted / p.raw) * 100}%` }} 
-                        />
-                        <span className="text-xs font-mono w-16 text-left text-primary">{Math.round(p.compacted)}B</span>
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-mono text-primary truncate">{f.compacted}</div>
+                        <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                          <span className="text-[10px] font-mono text-primary/80">{f.compactedBytes}B</span>
+                          <span className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-border/50 text-muted-foreground">
+                            CRTA {fmtTag(f.tag)}
+                          </span>
+                          <span className={`text-[9px] font-mono ${f.roundtripOk ? 'text-primary/80' : 'text-red-400'}`}>
+                            {f.roundtripOk ? '✓ bit-exact' : '✗ mismatch'}
+                          </span>
+                        </div>
                       </div>
                     </motion.div>
                   ))}
                 </AnimatePresence>
+                {frames.length === 0 && (
+                  <div className="text-xs font-mono text-muted-foreground/60 py-8 text-center">
+                    Waiting for the first frame…
+                  </div>
+                )}
               </div>
-
             </div>
           </div>
         </div>
