@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { isDesktopBuild, sparkChat, useSparkModel, useSparkStatus, type ChatMessage } from "@/lib/sparkAI";
 import { SparkModelPicker } from "@/components/SparkModelPicker";
+import { AI_SLOW_MODEL_NOTICE } from "@/lib/aiConfig";
 
 interface DisplayMessage extends ChatMessage {
   id: string;
@@ -138,6 +139,15 @@ export default function AIConsole() {
               <pre className="whitespace-pre-wrap font-sans">{m.content || (streaming && m.role === "assistant" ? "…" : "")}</pre>
             </div>
           ))}
+          {streaming && (
+            <p
+              className="text-xs text-muted-foreground flex items-center gap-1.5"
+              data-testid="console-slow-notice"
+            >
+              <Cpu className="w-3 h-3 animate-pulse text-[#00c8a0]" aria-hidden />
+              {AI_SLOW_MODEL_NOTICE}
+            </p>
+          )}
           {error && (
             <p className="text-xs text-red-400 font-mono" data-testid="console-error">
               Error: {error}

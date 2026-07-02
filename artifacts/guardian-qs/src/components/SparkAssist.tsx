@@ -16,6 +16,7 @@
 import { useRef, useState } from "react";
 import { Sparkles, StopCircle, Copy, Check } from "lucide-react";
 import { isDesktopBuild, sparkChat, useSparkModel, useSparkStatus } from "@/lib/sparkAI";
+import { AI_SLOW_MODEL_NOTICE } from "@/lib/aiConfig";
 
 export interface SparkAssistProps {
   title?: string;
@@ -125,6 +126,16 @@ export function SparkAssist({
         <p className="text-xs text-muted-foreground">
           No local AI endpoint detected. Start Ollama on this machine or on a
           reachable NVIDIA Spark, then use the badge in the corner to retry.
+        </p>
+      )}
+
+      {running && (
+        <p
+          className="text-xs text-muted-foreground flex items-center gap-1.5 mb-2"
+          data-testid="spark-slow-notice"
+        >
+          <Sparkles className="w-3 h-3 animate-pulse text-[#00E5FF]" aria-hidden />
+          {AI_SLOW_MODEL_NOTICE}
         </p>
       )}
 
