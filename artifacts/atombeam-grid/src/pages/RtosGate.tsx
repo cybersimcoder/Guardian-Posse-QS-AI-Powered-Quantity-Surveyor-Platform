@@ -602,7 +602,7 @@ export default function RtosGate() {
             href="https://energration.com/contact"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex px-7 py-3.5 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-sm shadow-[0_0_30px_rgba(212,255,0,0.2)]"
+            className="inline-flex px-7 py-3.5 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-sm shadow-[0_0_30px_rgba(0,229,255,0.2)]"
           >
             Scope a target RTOS proof
           </a>

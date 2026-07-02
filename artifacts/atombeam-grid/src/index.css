@@ -1,7 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
 
+@layer theme, base, components, utilities;
+
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "@workspace/brand-tokens/a11y.css";
+@import "@workspace/brand-tokens/palette.css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
@@ -50,34 +54,38 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* Base Theme - Force Dark Mode aesthetic as default */
+/* Guardian Posse "neon-sign" brand palette (2026-07-02): Deep Shadow Blue
+   background, Neon Cyan primary highlight, Electric Blue borders/accents,
+   Amber Gold secondary (badges only). AtomBeam keeps its own Outfit/Space
+   Mono type system and sharp (0rem) --radius — only the color system is
+   aligned with guardian-qs/kojie-tools/autospec/verified-legal-ai/kojie-talent-scout. */
 :root, .dark {
-  --background: 204 24% 4%; /* Mood-board green-tinted near-black (#080b0d) */
+  --background: 211 76% 10%;     /* #06182b Deep Shadow Blue */
   --foreground: 0 0% 98%;
 
-  --border: 175 15% 12%;
-  --input: 175 15% 12%;
-  --ring: 75 100% 50%; /* Volt accent */
+  --border: 200 45% 22%;
+  --input: 205 45% 16%;
+  --ring: 186 100% 50%;          /* Neon Cyan */
 
-  --card: 200 19% 7%; /* #0f1316 mood-board card */
+  --card: 211 60% 14%;           /* #0e2339 */
   --card-foreground: 0 0% 98%;
-  --card-border: 175 15% 15%;
+  --card-border: 205 55% 24%;
 
-  --popover: 200 19% 7%;
+  --popover: 211 60% 14%;
   --popover-foreground: 0 0% 98%;
-  --popover-border: 175 15% 15%;
+  --popover-border: 205 55% 24%;
 
-  --primary: 75 100% 50%; /* Volt */
-  --primary-foreground: 204 24% 4%;
+  --primary: 186 100% 50%;       /* #00E5FF Neon Cyan */
+  --primary-foreground: 211 76% 10%;
 
-  --secondary: 175 15% 12%;
+  --secondary: 205 40% 20%;
   --secondary-foreground: 0 0% 98%;
 
-  --muted: 175 15% 12%;
-  --muted-foreground: 180 10% 78%;
+  --muted: 205 40% 20%;
+  --muted-foreground: 210 30% 88%;
 
-  --accent: 75 100% 50%;
-  --accent-foreground: 204 24% 4%;
+  --accent: 200 92% 49%;         /* #0AA6F1 Electric Blue */
+  --accent-foreground: 0 0% 100%;
 
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 98%;
@@ -133,7 +141,7 @@
 }
 
 .text-gradient-volt {
-  background: linear-gradient(135deg, #D4FF00 0%, #7CB300 100%);
+  background: linear-gradient(135deg, #00E5FF 0%, #0AA6F1 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }

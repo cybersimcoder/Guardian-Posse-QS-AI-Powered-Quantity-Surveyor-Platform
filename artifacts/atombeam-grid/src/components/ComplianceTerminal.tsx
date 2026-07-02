@@ -47,7 +47,7 @@ export function ComplianceTerminal() {
         </div>
 
         {/* Terminal shell */}
-        <div className="border border-border bg-card rounded-xl overflow-hidden shadow-[0_0_40px_-18px_rgba(212,255,0,0.3)]">
+        <div className="border border-border bg-card rounded-xl overflow-hidden shadow-[0_0_40px_-18px_rgba(0,229,255,0.3)]">
           {/* Title bar */}
           <div className="flex items-center gap-3 border-b border-border bg-background/60 px-4 py-2.5">
             <div className="flex items-center gap-1.5">

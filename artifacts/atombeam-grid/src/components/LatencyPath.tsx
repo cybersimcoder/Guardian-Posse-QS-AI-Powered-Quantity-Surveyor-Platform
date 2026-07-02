@@ -118,7 +118,7 @@ export function LatencyPath() {
         {/* Budget bar */}
         <div className="relative h-2 rounded-full bg-background border border-border/60 overflow-hidden mb-1">
           <div
-            className="absolute inset-y-0 left-0 bg-primary shadow-[0_0_10px_rgba(212,255,0,0.5)]"
+            className="absolute inset-y-0 left-0 bg-primary shadow-[0_0_10px_rgba(0,229,255,0.5)]"
             style={{ width: `${(elapsedMs / 1) * 100}%` }}
           />
           {/* 1ms ceiling marker is the full bar; total never exceeds ~0.70ms */}
@@ -133,15 +133,15 @@ export function LatencyPath() {
           {/* rail */}
           <div className="absolute top-1/2 left-0 right-0 h-px bg-border -translate-y-1/2" />
           <div
-            className="absolute top-1/2 left-0 h-px bg-primary/70 -translate-y-1/2 shadow-[0_0_8px_rgba(212,255,0,0.4)]"
+            className="absolute top-1/2 left-0 h-px bg-primary/70 -translate-y-1/2 shadow-[0_0_8px_rgba(0,229,255,0.4)]"
             style={{ width: `${progress * 100}%` }}
           />
           {/* endpoint nodes */}
           <div className="absolute top-1/2 left-0 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-foreground/30 border border-border" />
-          <div className="absolute top-1/2 right-0 -translate-y-1/2 translate-x-1/2 w-3 h-3 rounded-full bg-primary border border-primary shadow-[0_0_10px_rgba(212,255,0,0.6)]" />
+          <div className="absolute top-1/2 right-0 -translate-y-1/2 translate-x-1/2 w-3 h-3 rounded-full bg-primary border border-primary shadow-[0_0_10px_rgba(0,229,255,0.6)]" />
           {/* travelling packet */}
           <motion.div
-            className="absolute top-1/2 flex items-center justify-center rounded-sm bg-primary text-background font-mono font-bold shadow-[0_0_14px_rgba(212,255,0,0.6)]"
+            className="absolute top-1/2 flex items-center justify-center rounded-sm bg-primary text-background font-mono font-bold shadow-[0_0_14px_rgba(0,229,255,0.6)]"
             style={{
               left: `${progress * 100}%`,
               width: 44,

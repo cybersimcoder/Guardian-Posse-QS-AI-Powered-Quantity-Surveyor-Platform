@@ -649,7 +649,7 @@ export function LegalPosture() {
           <a
             href="/verified-legal-ai/"
             data-testid="link-verified-legal-cta"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-xs shrink-0 shadow-[0_0_30px_rgba(212,255,0,0.2)] hover:shadow-[0_0_45px_rgba(212,255,0,0.35)]"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-xs shrink-0 shadow-[0_0_30px_rgba(0,229,255,0.2)] hover:shadow-[0_0_45px_rgba(0,229,255,0.35)]"
           >
             Run the Verified Legal AI <ArrowUpRight className="w-4 h-4" />
           </a>

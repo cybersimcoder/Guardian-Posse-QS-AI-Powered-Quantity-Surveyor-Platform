@@ -462,6 +462,9 @@ importers:
       '@workspace/api-client-react':
         specifier: workspace:*
         version: link:../../lib/api-client-react
+      '@workspace/brand-tokens':
+        specifier: workspace:*
+        version: link:../../lib/brand-tokens
       '@workspace/verigate-contract':
         specifier: workspace:*
         version: link:../../lib/verigate-contract

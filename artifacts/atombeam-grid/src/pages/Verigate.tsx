@@ -911,7 +911,7 @@ export default function Verigate() {
             </p>
           </div>
 
-          <div className="border border-primary/30 bg-background rounded overflow-hidden shadow-[0_0_40px_-12px_rgba(212,255,0,0.18)]">
+          <div className="border border-primary/30 bg-background rounded overflow-hidden shadow-[0_0_40px_-12px_rgba(0,229,255,0.18)]">
             <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2 bg-card">
               <div className="flex items-center gap-2">
                 <motion.div

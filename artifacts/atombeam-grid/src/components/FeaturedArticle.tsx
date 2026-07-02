@@ -97,7 +97,7 @@ export function FeaturedArticle() {
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: i * 0.06 }}
               whileHover={reduce ? undefined : { y: -4 }}
-              className="group border border-border bg-card rounded-xl p-6 hover:border-primary/30 hover:shadow-[0_0_30px_-12px_rgba(212,255,0,0.35)] transition-all"
+              className="group border border-border bg-card rounded-xl p-6 hover:border-primary/30 hover:shadow-[0_0_30px_-12px_rgba(0,229,255,0.35)] transition-all"
             >
               <div className="w-10 h-10 rounded bg-primary/10 border border-primary/20 flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0">
                 <p.icon className="w-5 h-5 text-primary" />

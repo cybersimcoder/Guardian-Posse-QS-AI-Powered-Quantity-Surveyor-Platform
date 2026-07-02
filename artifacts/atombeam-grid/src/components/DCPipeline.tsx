@@ -28,7 +28,7 @@ function Stage({
     <div
       className={`rounded-lg border p-5 h-full flex flex-col gap-3 backdrop-blur ${
         highlight
-          ? 'bg-primary/10 border-primary shadow-[0_0_30px_rgba(212,255,0,0.12)]'
+          ? 'bg-primary/10 border-primary shadow-[0_0_30px_rgba(0,229,255,0.12)]'
           : 'bg-card/60 border-border'
       }`}
     >

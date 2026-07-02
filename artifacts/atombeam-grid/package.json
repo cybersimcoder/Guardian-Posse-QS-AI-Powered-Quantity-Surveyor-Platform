@@ -53,6 +53,7 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "@workspace/api-client-react": "workspace:*",
+    "@workspace/brand-tokens": "workspace:*",
     "@workspace/verigate-contract": "workspace:*",
     "@workspace/verigate-edge": "workspace:*",
     "class-variance-authority": "catalog:",

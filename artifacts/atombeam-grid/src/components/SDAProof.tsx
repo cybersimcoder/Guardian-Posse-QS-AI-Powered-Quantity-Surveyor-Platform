@@ -70,7 +70,7 @@ export function SDAProof() {
                       transition={{ duration: 1.2, ease: 'easeOut' }}
                       className={
                         row.tone === 'primary'
-                          ? 'h-full bg-primary shadow-[0_0_18px_rgba(212,255,0,0.55)]'
+                          ? 'h-full bg-primary shadow-[0_0_18px_rgba(0,229,255,0.55)]'
                           : 'h-full bg-muted-foreground/40'
                       }
                     />

@@ -308,7 +308,7 @@ function ContactModal({
                   disabled={status === 'loading'}
                   className={`inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold uppercase tracking-wide transition-all disabled:opacity-60 ${
                     intent === 'pilot'
-                      ? 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_0_20px_rgba(212,255,0,0.2)] hover:shadow-[0_0_30px_rgba(212,255,0,0.3)]'
+                      ? 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_0_20px_rgba(0,229,255,0.2)] hover:shadow-[0_0_30px_rgba(0,229,255,0.3)]'
                       : 'bg-foreground text-background hover:bg-foreground/90'
                   }`}
                 >
@@ -370,7 +370,7 @@ export function CtaBand() {
               <button
                 type="button"
                 onClick={() => setActiveIntent('pilot')}
-                className="group flex items-center justify-center gap-2 bg-primary text-primary-foreground px-6 py-4 rounded transition-all text-sm font-bold uppercase tracking-wide shadow-[0_0_20px_rgba(212,255,0,0.2)] hover:shadow-[0_0_30px_rgba(212,255,0,0.3)] hover:bg-primary/90"
+                className="group flex items-center justify-center gap-2 bg-primary text-primary-foreground px-6 py-4 rounded transition-all text-sm font-bold uppercase tracking-wide shadow-[0_0_20px_rgba(0,229,255,0.2)] hover:shadow-[0_0_30px_rgba(0,229,255,0.3)] hover:bg-primary/90"
               >
                 <PlaySquare className="w-4 h-4" />
                 Start a Pilot — 30 Days

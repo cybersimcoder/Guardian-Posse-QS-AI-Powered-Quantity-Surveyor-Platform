@@ -93,7 +93,7 @@ export function DCReadinessCalculator() {
                     onClick={() => setProfileId(p.id)}
                     className={`p-3 text-left rounded-md text-sm transition-colors border ${
                       profileId === p.id
-                        ? 'bg-primary/10 border-primary text-primary font-medium shadow-[0_0_15px_rgba(212,255,0,0.1)]'
+                        ? 'bg-primary/10 border-primary text-primary font-medium shadow-[0_0_15px_rgba(0,229,255,0.1)]'
                         : 'bg-card border-border hover:border-primary/50 text-foreground'
                     }`}
                   >
