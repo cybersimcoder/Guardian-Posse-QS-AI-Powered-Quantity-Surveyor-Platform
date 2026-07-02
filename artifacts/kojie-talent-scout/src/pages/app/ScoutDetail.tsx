@@ -1523,7 +1523,7 @@ function ResumeDetail({ resume, roleTitle }: { resume: ResumeRecord; roleTitle: 
               <div>
                 <div className="text-[10px] uppercase tracking-wider text-emerald-700 mb-1 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" />Matched</div>
                 <div className="flex flex-wrap gap-1">
-                  {fit.matched.map((t) => <span key={t} className="rounded bg-emerald-100 text-emerald-800 px-1.5 py-0.5">{t}</span>)}
+                  {fit.matched.map((t) => <span key={t} className="rounded bg-emerald-500/15 text-emerald-300 px-1.5 py-0.5">{t}</span>)}
                 </div>
               </div>
             )}
@@ -1531,7 +1531,7 @@ function ResumeDetail({ resume, roleTitle }: { resume: ResumeRecord; roleTitle: 
               <div>
                 <div className="text-[10px] uppercase tracking-wider text-rose-700 mb-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />Gaps</div>
                 <div className="flex flex-wrap gap-1">
-                  {fit.missing.map((t) => <span key={t} className="rounded bg-rose-100 text-rose-800 px-1.5 py-0.5">{t}</span>)}
+                  {fit.missing.map((t) => <span key={t} className="rounded bg-rose-500/15 text-rose-300 px-1.5 py-0.5">{t}</span>)}
                 </div>
               </div>
             )}

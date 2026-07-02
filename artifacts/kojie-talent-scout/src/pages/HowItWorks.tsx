@@ -300,7 +300,7 @@ function StepCard({ step, i }: { step: Step; i: number }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.55, delay: (i % 3) * 0.1, ease: "easeOut" }}
-      className="glass-panel rounded-xl border border-border p-7 flex flex-col transition-shadow hover:shadow-[0_20px_60px_-20px_rgba(46,157,131,0.25)]"
+      className="glass-panel rounded-xl border border-border p-7 flex flex-col transition-shadow hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.25)]"
     >
       <div className="flex items-start justify-between gap-4 mb-5">
         <div className={`rounded-2xl ${t.ring} ${t.text} p-3`}>
@@ -371,7 +371,7 @@ export default function HowItWorks() {
             className="absolute inset-0 -z-10 opacity-[0.06]"
             style={{
               backgroundImage:
-                "linear-gradient(rgba(46,157,131,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(46,157,131,.5) 1px, transparent 1px)",
+                "linear-gradient(rgba(0,229,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,.5) 1px, transparent 1px)",
               backgroundSize: "56px 56px",
               maskImage: "radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%)",
             }}

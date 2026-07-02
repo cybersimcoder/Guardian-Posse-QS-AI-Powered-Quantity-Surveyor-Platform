@@ -1,5 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Raleway:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+@layer theme, base, components, utilities;
 @import "tailwindcss";
+/* a11y.css must come AFTER tailwind so its baseline rules win over preflight */
+@import "@workspace/brand-tokens/a11y.css";
+/* Guardian Posse "neon-sign" brand palette (2026-07-02) — shared source of
+   truth for --gp-* custom properties used below and by decorative glows. */
+@import "@workspace/brand-tokens/palette.css";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
@@ -47,44 +53,41 @@
   --clr-warning:        #ffd43b;
   --clr-warning-bg:     rgba(255,212,59,.08);
   --clr-warning-border: rgba(255,212,59,.30);
-  /* Canonical muted viridian — same as --primary, .teal-text, and the
-     `teal` export in lib/jobsShared.ts. Keep all four aligned. */
-  --clr-ok:             #2e9d83;
-  --clr-ok-bg:          rgba(46,157,131,.10);
-  --clr-gold:           #d4a843;
-  --clr-gold-bg:        rgba(212,168,67,.12);
-  --clr-gold-border:    rgba(212,168,67,.25);
-  --clr-violet:         #a78bfa;
+  /* Canonical Neon Cyan — same as --primary, .teal-text (kept as a class
+     name for back-compat), and the `teal` export in lib/jobsShared.ts.
+     Keep all four aligned. */
+  --clr-ok:             #00e5ff;
+  --clr-ok-bg:          rgba(0,229,255,.10);
+  --clr-gold:           #f2a900;
+  --clr-gold-bg:        rgba(242,169,0,.12);
+  --clr-gold-border:    rgba(242,169,0,.25);
+  --clr-violet:         #8b5cf6;
 
-  /* Dark palette — re-tuned 2026-05-27 to match the Guardian QS auth
-     redesign (deep navy `rgba(8,14,22)` surface, muted viridian teal + gold
-     duet, Cormorant Garamond display). The previous primary was a 100%-sat
-     neon teal that read as cartoonish-green when used across every CTA,
-     badge, and dot in the app. We drop saturation to 55% and shift the
-     background two ticks cooler/deeper so the surface reads as the same
-     "verified-AI navy" used in Guardian QS. Card/muted/border lifts kept
-     so secondary surfaces still separate. Foreground contrast unchanged. */
-  --background: 212 42% 6%;
-  --foreground: 0 0% 100%;
-  --card: 211 28% 11%;
+  /* Guardian Posse "neon-sign" brand palette (2026-07-02): Deep Shadow Blue
+     background, Neon Cyan primary highlight/CTA, Electric Blue accent,
+     Amber Gold secondary (badges/callouts only). Talent Scout keeps its own
+     display/sans/mono type system (Cormorant Garamond/Raleway/Space Mono)
+     and rounder --radius — only the color system is aligned with
+     guardian-qs/kojie-tools/autospec/verified-legal-ai. */
+  --background: 211 76% 10%;     /* #06182b Deep Shadow Blue */
+  --foreground: 0 0% 100%;       /* pure white */
+  --card: 211 60% 14%;
   --card-foreground: 0 0% 100%;
-  --popover: 211 28% 11%;
+  --popover: 211 60% 14%;
   --popover-foreground: 0 0% 100%;
-  --primary: 168 55% 40%;
-  --primary-foreground: 213 48% 7%;
-  --secondary: 42 63% 55%;
-  --secondary-foreground: 213 48% 7%;
-  --muted: 213 22% 24%;
-  --muted-foreground: 215 14% 92%;
-  --accent: 42 63% 55%;
-  --accent-foreground: 210 40% 98%;
-  /* Darker red (lightness 35%) so pure-white foreground clears ~7:1 for
-     normal text in the dark theme. Previous 62% lightness only hit ~3.6:1. */
-  --destructive: 0 70% 35%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 213 22% 28%;
-  --input: 213 22% 28%;
-  --ring: 168 55% 40%;
+  --primary: 186 100% 50%;       /* #00E5FF Neon Cyan */
+  --primary-foreground: 211 76% 10%;
+  --secondary: 42 100% 47%;      /* #F2A900 Amber Gold — badges/callouts only */
+  --secondary-foreground: 211 76% 10%;
+  --muted: 205 40% 20%;
+  --muted-foreground: 210 30% 88%;
+  --accent: 200 92% 49%;         /* #0AA6F1 Electric Blue */
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 200 45% 22%;
+  --input: 205 45% 16%;
+  --ring: 186 100% 50%;
   --radius: 0.75rem;
 }
 
@@ -107,16 +110,27 @@
 }
 
 .glass-panel {
-  /* Tuned to the Guardian QS auth navy so panels read as the same surface
-     when the user crosses between products. */
-  background: rgba(8, 14, 22, 0.72);
+  /* Deep Shadow Blue surface so panels read as the same navy across the
+     whole Guardian Posse product family. */
+  background: rgba(6, 24, 43, 0.72);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* Muted viridian glow (was rgba(0,200,160) — too neon). The new value
-   mirrors --primary at 55% saturation. Keep aligned with --clr-ok. */
-.teal-glow { box-shadow: 0 0 40px rgba(46, 157, 131, 0.10); }
-.gold-text { color: #d4a843; }
-.teal-text { color: #2e9d83; }
-.violet-text { color: #a78bfa; }
+/* Neon Cyan glow. Keep aligned with --clr-ok / --primary. */
+.teal-glow { box-shadow: 0 0 40px rgba(0, 229, 255, 0.10); }
+.gold-text { color: #f2a900; }
+.teal-text { color: #00e5ff; }
+.violet-text { color: #8b5cf6; }
+
+/* Override the shared a11y.css focus-ring / skip-link color (which is
+   scoped to the old status-teal) with the brand Neon Cyan, so keyboard
+   focus reads as an active-state highlight per the approved palette. This
+   file loads after a11y.css, so source order wins without !important. */
+*:focus-visible {
+  outline-color: var(--gp-neon-cyan);
+}
+.skip-to-content {
+  background: var(--gp-neon-cyan);
+  color: var(--gp-deep-shadow-blue);
+}

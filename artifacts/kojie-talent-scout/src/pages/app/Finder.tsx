@@ -370,7 +370,7 @@ function LeadFinder() {
         )}
 
         {mode === "apollo-search" && !needsKey && (
-          <div style={{ padding: 10, borderRadius: 8, background: "#d4a84312", border: "1px solid #d4a84344", color: "#fcd97a", fontSize: 12, marginBottom: 12, display: "flex", gap: 8, alignItems: "flex-start" }}>
+          <div style={{ padding: 10, borderRadius: 8, background: "#f2a90012", border: "1px solid #f2a90044", color: "#fcd97a", fontSize: 12, marginBottom: 12, display: "flex", gap: 8, alignItems: "flex-start" }}>
             <AlertCircle size={14} style={{ marginTop: 2, flexShrink: 0 }} />
             <span>
               Apollo gates bulk people-search to its Professional / Organization tiers. If your Apollo key is on a lower tier (including Basic) this call returns a clear "tier required" error — try <strong>Apollo · match person</strong> for individual lookups, or <strong>Hunter · all emails @ domain</strong> to enumerate a company.
@@ -428,7 +428,7 @@ function LeadFinder() {
           {mode === "apollo-search" && (() => {
             const obfCount = results.filter((p: any) => p.lastNameObfuscated && p.firstName).length;
             return (
-              <div style={{ padding: "10px 12px", borderRadius: 8, background: "#2e9d8312", border: "1px solid #2e9d8333", color: muted, fontSize: 11.5, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+              <div style={{ padding: "10px 12px", borderRadius: 8, background: "#00e5ff12", border: "1px solid #00e5ff33", color: muted, fontSize: 11.5, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
                 <span style={{ flex: 1, minWidth: 240 }}>
                   Apollo Search returns discovery records — last names obfuscated, contact details hidden. Use the bulk reveal button or switch to <strong>Apollo · match person</strong> / <strong>Hunter · find email</strong>.
                 </span>
@@ -441,7 +441,7 @@ function LeadFinder() {
             );
           })()}
           {bulkSummary && (
-            <div style={{ padding: "8px 12px", borderRadius: 8, background: "#d4a84312", border: "1px solid #d4a84344", color: gold, fontSize: 11.5 }}>
+            <div style={{ padding: "8px 12px", borderRadius: 8, background: "#f2a90012", border: "1px solid #f2a90044", color: gold, fontSize: 11.5 }}>
               {bulkSummary}
             </div>
           )}
@@ -454,7 +454,7 @@ function LeadFinder() {
                   <div style={{ fontWeight: 600, fontSize: 14, color: text, display: "inline-flex", alignItems: "center", gap: 8 }}>
                     {displayName}
                     {obfuscated && (
-                      <span style={{ fontSize: 9, fontWeight: 600, letterSpacing: "0.1em", color: gold, background: "#d4a84318", border: "1px solid #d4a84355", padding: "1px 6px", borderRadius: 4 }}>OBFUSCATED</span>
+                      <span style={{ fontSize: 9, fontWeight: 600, letterSpacing: "0.1em", color: gold, background: "#f2a90018", border: "1px solid #f2a90055", padding: "1px 6px", borderRadius: 4 }}>OBFUSCATED</span>
                     )}
                   </div>
                   <div style={{ fontSize: 12, color: muted, marginTop: 2 }}>
@@ -515,7 +515,7 @@ function LeadFinder() {
                             : null;
                     if (!text) return null;
                     return (
-                      <div style={{ marginTop: 6, padding: "6px 8px", borderRadius: 6, background: "#d4a84310", border: "1px solid #d4a84333", color: muted, fontSize: 10.5, lineHeight: 1.35 }}>
+                      <div style={{ marginTop: 6, padding: "6px 8px", borderRadius: 6, background: "#f2a90010", border: "1px solid #f2a90033", color: muted, fontSize: 10.5, lineHeight: 1.35 }}>
                         <span style={{ color: gold, fontWeight: 600, marginRight: 6 }}>Hunter:</span>{text}
                       </div>
                     );

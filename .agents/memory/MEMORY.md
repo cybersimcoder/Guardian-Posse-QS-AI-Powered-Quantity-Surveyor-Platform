@@ -1,4 +1,5 @@
 - [Brand-token WCAG AA contrast tuning](brand-token-aa-contrast.md) — same hue as fill (3:1) vs. text (4.5:1) often needs two lightness values; darken/lighten a text-only duplicate, keep the raw fill token.
+- [Talent Scout Guardian Posse re-theme](talent-scout-dark-retheme.md) — dual-purpose brand+status tokens converted together, not split; also fixed light-theme leftover Tailwind badges unreadable on dark bg.
 - [Deploy IPv4 bind-host](deploy-ipv4-bind-host.md) — autoscale promote detected=0 despite listening: Node default binds IPv6 (::), detector reads IPv4 /proc/net/tcp; bind 0.0.0.0 explicitly.
 - [Reproducibility input-hash identity](legal-verify-input-hash.md) — replay-identity hashes must be pinned to a run's STORED effective config, never module defaults.
 - [Screenshot proxy vs /api-server rewrite](screenshot-proxy-api-base.md) — frontend API calls 502 under app_preview screenshot (localhost:80) but work for real users; never change API_BASE to fix it.

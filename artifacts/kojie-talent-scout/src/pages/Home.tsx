@@ -52,7 +52,7 @@ function AmbientBackground() {
         className="absolute inset-0 opacity-[0.07]"
         style={{
           backgroundImage:
-            "linear-gradient(rgba(46,157,131,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(46,157,131,.5) 1px, transparent 1px)",
+            "linear-gradient(rgba(0,229,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,.5) 1px, transparent 1px)",
           backgroundSize: "56px 56px",
           maskImage: "radial-gradient(ellipse at 50% 35%, black 30%, transparent 75%)",
         }}
@@ -165,9 +165,9 @@ function BemMatrix() {
           <motion.div
             key={c.code}
             animate={{
-              borderColor: on ? (isEnv ? "rgba(212,168,67,0.9)" : "rgba(46,157,131,0.9)")
+              borderColor: on ? (isEnv ? "rgba(242,169,0,0.9)" : "rgba(0,229,255,0.9)")
                               : "rgba(255,255,255,0.10)",
-              backgroundColor: on ? (isEnv ? "rgba(212,168,67,0.14)" : "rgba(46,157,131,0.12)")
+              backgroundColor: on ? (isEnv ? "rgba(242,169,0,0.14)" : "rgba(0,229,255,0.12)")
                                  : "rgba(255,255,255,0.02)",
             }}
             transition={{ duration: 0.35 }}
@@ -198,8 +198,8 @@ function IntelligentLayerPanel() {
   const term = (idx: number, content: React.ReactNode) => (
     <motion.span
       animate={{
-        color: litTerm === idx ? "#d4a843" : "rgba(255,255,255,0.85)",
-        textShadow: litTerm === idx ? "0 0 18px rgba(212,168,67,0.55)" : "0 0 0 rgba(0,0,0,0)",
+        color: litTerm === idx ? "#f2a900" : "rgba(255,255,255,0.85)",
+        textShadow: litTerm === idx ? "0 0 18px rgba(242,169,0,0.55)" : "0 0 0 rgba(0,0,0,0)",
       }}
       transition={{ duration: 0.4 }}
       className="font-display italic"
@@ -285,7 +285,7 @@ function TruthSequenceStrip() {
         transition={reduce ? undefined : { duration: 24, repeat: Infinity, ease: "linear" }}
         style={{
           backgroundImage:
-            "linear-gradient(90deg, transparent 0%, rgba(212,168,67,0.18) 50%, transparent 100%)",
+            "linear-gradient(90deg, transparent 0%, rgba(242,169,0,0.18) 50%, transparent 100%)",
           backgroundSize: "200% 100%",
         }}
       />
@@ -667,7 +667,7 @@ export default function Home() {
                   viewport={{ once: true, margin: "-80px" }}
                   transition={{ duration: 0.55, delay: i * 0.1, ease: "easeOut" }}
                   whileHover={{ y: -4 }}
-                  className="glass-panel p-8 rounded-xl border border-border transition-shadow hover:shadow-[0_20px_60px_-20px_rgba(46,157,131,0.25)]"
+                  className="glass-panel p-8 rounded-xl border border-border transition-shadow hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.25)]"
                 >
                   <div className={`w-12 h-12 rounded-lg ${c.ring} flex items-center justify-center mb-6`}>
                     {c.icon}
@@ -847,7 +847,7 @@ export default function Home() {
               Open the Scorecard, pick a Scout, watch the ratio move. That's the product.
             </p>
             <Link href="/auth">
-              <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 text-lg px-10 h-16 rounded-full shadow-[0_0_40px_rgba(46,157,131,0.3)]">
+              <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 text-lg px-10 h-16 rounded-full shadow-[0_0_40px_rgba(0,229,255,0.3)]">
                 Open my Scorecard
               </Button>
             </Link>

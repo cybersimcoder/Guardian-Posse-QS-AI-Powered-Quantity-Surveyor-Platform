@@ -71,11 +71,11 @@ function GroupedMessages({
           {/* Vertical band — gold rule mirrors the Scouts page section header
               so the two surfaces share one category grammar. */}
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#d4a843]">
+            <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#f2a900]">
               {verticalLabel(g.vertical)}
             </span>
             <span className="text-[10px] font-mono text-muted-foreground/55">{g.total}</span>
-            <div className="flex-1 h-px bg-gradient-to-r from-[#d4a843]/25 to-transparent" />
+            <div className="flex-1 h-px bg-gradient-to-r from-[#f2a900]/25 to-transparent" />
           </div>
           {g.scouts.map((s) => (
             <div key={s.sid} className="space-y-2.5 pl-1">
@@ -411,9 +411,9 @@ function MessageCard({
               ? `Email status: ${status} — re-validate before sending`
               : "";
         const emailBadgeClass =
-          status === "valid" ? "bg-emerald-100 text-emerald-800"
-          : status === "unknown" ? "bg-slate-100 text-slate-700"
-          : "bg-rose-100 text-rose-800";
+          status === "valid" ? "bg-emerald-500/15 text-emerald-300"
+          : status === "unknown" ? "bg-slate-500/15 text-slate-300"
+          : "bg-rose-500/15 text-rose-300";
         return (
           <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/60 flex-wrap">
             <div className="flex items-center gap-1.5 mr-auto flex-wrap">
@@ -428,14 +428,14 @@ function MessageCard({
                 email: {status}
               </span>
               {msg.contactPhoneE164 ? (
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-300">
                   phone: {msg.contactSmsConsentAt ? "sms-opted-in" : "no-sms-consent"}
                 </span>
               ) : (
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-50 text-slate-500">phone: —</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-500/10 text-muted-foreground">phone: —</span>
               )}
               {suppressed && (
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-800" title="On suppression list">
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300" title="On suppression list">
                   suppressed
                 </span>
               )}

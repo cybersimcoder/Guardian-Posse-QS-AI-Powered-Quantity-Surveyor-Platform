@@ -2,29 +2,28 @@ import type { CSSProperties } from "react";
 
 // Locked palette tokens — same hex used across the Kojie products so the
 // migrated Jobs UI keeps its visual continuity inside Talent Scout.
-// Brand teal — single source of truth for the muted viridian used wherever
-// a hex literal is unavoidable (SVG strokes, gradient stops, chart axes,
-// inline rgba glows). Keep this in sync with --primary in index.css
-// (HSL 168 55% 40% ≈ #2e9d83) and with .teal-text. Toned down from the
-// original neon mint (#00c8a0) to a
-// slightly desaturated, demo-friendly tone that doesn't compete with text
-// or pull the eye on every accent. Same hue family so all existing UI
-// (pills, buttons, status indicators) stays cohesive.
-export const teal = "#2e9d83";
+// Brand Neon Cyan — single source of truth for the Guardian Posse
+// "neon-sign" primary accent used wherever a hex literal is unavoidable
+// (SVG strokes, gradient stops, chart axes, inline rgba glows). Keep this
+// in sync with --primary in index.css (HSL 186 100% 50% = #00e5ff) and
+// with .teal-text (name kept for back-compat). Re-tuned 2026-07-02 to
+// match the shared @workspace/brand-tokens palette used across
+// guardian-qs/kojie-tools/autospec/verified-legal-ai.
+export const teal = "#00e5ff";
 // rgba channels for the same color — for places that need an alpha glow
 // (`shadow-[0_0_40px_rgba(...)]`, animated borders, etc.).
-export const tealRgb = "46,157,131";
-export const gold = "#d4a843";
-// Page surfaces — deep, slightly-cool navy that matches the Guardian QS
-// product family, with the card layer lifted just enough to separate from
-// page bg under the lighter text.
-// Re-tuned 2026-05-27 to track the global dark palette refresh in index.css:
-// bg matches `--background` (HSL 212 42% 6% = #090f16) and card matches
-// `--card` (HSL 211 28% 11% = #141c24) so the inline-styled in-app screens
+export const tealRgb = "0,229,255";
+export const gold = "#f2a900";
+// Page surfaces — Deep Shadow Blue that matches the Guardian Posse product
+// family, with the card layer lifted just enough to separate from page bg
+// under the lighter text.
+// Re-tuned 2026-07-02 to track the global dark palette refresh in index.css:
+// bg matches `--background` (HSL 211 76% 10% = #06182b) and card matches
+// `--card` (HSL 211 60% 14% = #0e2339) so the inline-styled in-app screens
 // (Pipeline, Finder, Calls, MoodBoard) sit on the same surface ladder as
 // the Tailwind-tokened screens instead of looking a shade muddier.
-export const bg = "#090f16";
-export const card = "#141c24";
+export const bg = "#06182b";
+export const card = "#0e2339";
 export const border = "rgba(255,255,255,0.18)";
 // Text contrast bumped: muted 0.55 → 0.72 → 0.78 for readable secondary
 // copy against the lifted card surface; body stays at 0.97.
@@ -94,7 +93,7 @@ export const selStyle: CSSProperties = { ...inpStyle, cursor: "pointer" };
 export const btnPrimary: CSSProperties = {
   display: "inline-flex", alignItems: "center", gap: 6,
   padding: "8px 14px", borderRadius: 8,
-  background: teal, color: "#001310", border: "none",
+  background: teal, color: "#06182b", border: "none",
   fontWeight: 600, fontSize: 12.5, cursor: "pointer",
 };
 export const btnSecondary: CSSProperties = {

@@ -29,12 +29,12 @@ import { verticalLabel, compareVerticalGroups } from "@/lib/verticals";
 // Environment cells take the gold family — visually reinforces Gilbert's
 // 2-axis split (Individual vs Environment).
 const BEM_CELL_COLOR: Record<BemCellCode, string> = {
-  K: "border-[#2e9d83]/40 text-[#2e9d83]",
-  C: "border-[#2e9d83]/60 text-[#2e9d83] bg-[#2e9d83]/10",
-  M: "border-[#2e9d83]/40 text-[#2e9d83]",
-  I: "border-[#d4a843]/30 text-[#d4a843]/70",
-  T: "border-[#d4a843]/40 text-[#d4a843]",
-  E: "border-[#d4a843]/40 text-[#d4a843]",
+  K: "border-[#00e5ff]/40 text-[#00e5ff]",
+  C: "border-[#00e5ff]/60 text-[#00e5ff] bg-[#00e5ff]/10",
+  M: "border-[#00e5ff]/40 text-[#00e5ff]",
+  I: "border-[#f2a900]/30 text-[#f2a900]/70",
+  T: "border-[#f2a900]/40 text-[#f2a900]",
+  E: "border-[#f2a900]/40 text-[#f2a900]",
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1701,11 +1701,11 @@ export default function Scouts() {
                     accent so the category band reads as part of the same
                     grammar, not chrome bolted on top. */}
                 <div className="flex items-center gap-2 px-1 pt-0.5">
-                  <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#d4a843]">
+                  <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#f2a900]">
                     {verticalLabel(v)}
                   </span>
                   <span className="text-[10px] font-mono text-muted-foreground/55">{vScouts.length}</span>
-                  <div className="flex-1 h-px bg-gradient-to-r from-[#d4a843]/25 to-transparent" />
+                  <div className="flex-1 h-px bg-gradient-to-r from-[#f2a900]/25 to-transparent" />
                 </div>
                 {vScouts.map((s) => {
                   const active = selectedId === s.id;
@@ -1722,7 +1722,7 @@ export default function Scouts() {
                       transition={{ type: "spring", stiffness: 320, damping: 28 }}
                       className={`group relative w-full text-left rounded-lg border p-3 pl-4 overflow-hidden transition-colors ${
                         active
-                          ? "border-primary/40 bg-primary/[0.06] shadow-[0_1px_0_0_rgba(212,168,67,0.18)_inset]"
+                          ? "border-primary/40 bg-primary/[0.06] shadow-[0_1px_0_0_rgba(242,169,0,0.18)_inset]"
                           : "border-border bg-card hover:bg-card/70 hover:border-border/80"
                       }`}
                     >
@@ -1733,7 +1733,7 @@ export default function Scouts() {
                         aria-hidden
                         className={`absolute left-0 top-2 bottom-2 w-[2px] rounded-full transition-colors ${
                           active
-                            ? "bg-[#d4a843]"
+                            ? "bg-[#f2a900]"
                             : "bg-transparent group-hover:bg-primary/40"
                         }`}
                       />
