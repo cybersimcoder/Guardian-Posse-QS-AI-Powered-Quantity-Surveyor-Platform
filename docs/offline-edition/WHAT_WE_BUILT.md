@@ -660,6 +660,15 @@ settings (look for "DHCP reservation" or "static lease" in your router's
 admin panel — enter the Mac's MAC address and a fixed IP like `192.168.1.10`).
 After that, the iPad bookmark never breaks.
 
+To find the Mac's MAC address, run this in Terminal:
+
+```bash
+ifconfig en0 | grep ether
+```
+
+The output looks like: `ether a4:83:e7:2c:1f:9a` — that string of six
+colon-separated pairs is the MAC address to enter in your router.
+
 #### OTP sign-in requires the Mac's Terminal
 
 The offline sign-in workaround (retrieving the OTP code from the database)
