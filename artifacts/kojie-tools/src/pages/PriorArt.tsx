@@ -140,8 +140,17 @@ export default function PriorArt() {
         ]}
       />
 
-      <div style={{ background: bg, color: fg, minHeight: "100vh", ...body }}>
-        <div style={{ maxWidth: 980, margin: "0 auto", padding: "44px 24px 80px" }}>
+      <div style={{ background: bg, color: fg, minHeight: "100vh", ...body, position: "relative", overflow: "hidden" }}>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Raleway:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" />
+
+        {/* Top accent bar */}
+        <div style={{ height: 3, background: `linear-gradient(90deg, transparent 0%, ${primary} 30%, ${gold} 70%, transparent 100%)` }} />
+
+        {/* Ambient glows */}
+        <div style={{ position: "absolute", top: -80, left: "20%", width: 700, height: 380, background: "radial-gradient(ellipse, rgba(0,200,160,0.07) 0%, transparent 65%)", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", top: 120, right: -120, width: 580, height: 400, background: "radial-gradient(ellipse, rgba(212,168,67,0.07) 0%, transparent 65%)", pointerEvents: "none" }} />
+
+        <div style={{ maxWidth: 980, margin: "0 auto", padding: "44px 24px 80px", position: "relative" }}>
 
           {/* Legal banner — the whole point of this page */}
           <div style={{ background: goldDim, border: `1px solid ${goldBorder}`, borderRadius: 12, padding: "14px 18px", marginBottom: 14, display: "flex", alignItems: "center", gap: 12 }}>
@@ -164,7 +173,7 @@ export default function PriorArt() {
           {/* Header */}
           <div style={{ marginBottom: 36 }}>
             <p style={{ ...mono, fontSize: 11, color: primary, letterSpacing: "0.22em", margin: "0 0 14px" }}>
-              VERIFIED AI SYSTEMS · LEGAL · PRIOR ART
+              GUARDIAN POSSE · LEGAL · PRIOR ART
             </p>
             <h1 style={{ ...display, fontSize: 48, lineHeight: 1.1, margin: "0 0 18px", fontWeight: 500, letterSpacing: "-0.01em" }}>
               Prior Art Disclosure — Composite Verification Pipeline
@@ -302,7 +311,7 @@ export default function PriorArt() {
           {/* Footer authority */}
           <div style={{ paddingTop: 22, borderTop: `1px solid ${border}`, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
             <p style={{ ...mono, fontSize: 13, color: muted, margin: 0, letterSpacing: "0.06em" }}>
-              VERIFIED AI SYSTEMS · GUARDIAN POSSE, LLC · KANSAS CITY, KS
+              GUARDIAN POSSE, LLC · KANSAS CITY, KS
             </p>
             <p style={{ ...mono, fontSize: 13, color: muted, margin: 0, letterSpacing: "0.04em" }}>
               35 U.S.C. § 102(a)(1) · § 102(b)(1)(A) · CC0 1.0

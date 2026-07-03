@@ -176,7 +176,7 @@ export default function MathVerification() {
   return (
     <>
       <SiteMeta
-        title="Math Verification Layer — How Verified AI Systems Catches Hallucinations | Kojie"
+        title="Math Verification Layer — How Guardian Posse Catches Hallucinations | Kojie"
         description="The statistical math behind multi-agent verification: weighted consensus, modified Z-score outlier rejection, Fleiss' kappa citation agreement, supermajority quorum, and crypto-signed audit chain. Worked across domains — nuclear DCGL and RO desalination specific energy. The proof layer behind every Kojie calculator."
         keywords="multi-agent verification, AI hallucination prevention, modified Z-score, Fleiss kappa, statistical consensus, AI audit trail, sha256 audit chain, NUREG-1757, 10 CFR 20.1402, RO desalination specific energy, FilmTec, Voutchkov, regulatory AI verification"
         path="/math-verification"
@@ -194,7 +194,7 @@ export default function MathVerification() {
             "@type": "TechArticle",
             "headline": "How the Math Verification Layer Catches Hallucinations in AI",
             "description": "The four-gate statistical verification pipeline used across all Kojie and Guardian Posse calculators: numerical consensus, modified Z-score outlier rejection, Fleiss' kappa citation agreement, and supermajority quorum — with crypto-signed audit chain.",
-            "author": { "@type": "Organization", "name": "Verified AI Systems", "parentOrganization": { "@type": "Organization", "name": "Guardian Posse, LLC" } },
+            "author": { "@type": "Organization", "name": "Guardian Posse, LLC" },
           },
         ]}
       />
@@ -207,13 +207,14 @@ export default function MathVerification() {
 
         {/* Glow */}
         <div style={{ position: "absolute", top: -100, left: "30%", width: 700, height: 380, background: "radial-gradient(ellipse, rgba(0,200,160,0.07) 0%, transparent 65%)", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", top: 80, right: -120, width: 600, height: 400, background: "radial-gradient(ellipse, rgba(212,168,67,0.07) 0%, transparent 65%)", pointerEvents: "none" }} />
 
         <div style={{ maxWidth: 1240, margin: "0 auto", padding: "44px 24px 64px", position: "relative" }}>
 
           {/* Kicker */}
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 22 }}>
             <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "7px 18px", borderRadius: 999, background: primaryDim, border: `1px solid ${primaryBorder}`, fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em" }}>
-              <span style={{ color: primary, fontWeight: 700 }}>VERIFIED AI SYSTEMS · MATH LAYER · v1.0</span>
+              <span style={{ color: primary, fontWeight: 700 }}>GUARDIAN POSSE · MATH LAYER · v1.0</span>
             </div>
           </div>
 
@@ -356,7 +357,7 @@ export default function MathVerification() {
           {/* Authority footer */}
           <div style={{ textAlign: "center", paddingTop: 24, borderTop: `1px solid ${border}` }}>
             <p style={{ fontSize: 12.5, color: "rgba(255,255,255,0.78)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
-              VERIFIED AI SYSTEMS · Math Layer v1.0 · Iglewicz &amp; Hoaglin (1993) · Fleiss (1971) · Landis &amp; Koch (1977) · FilmTec 609-00071 · Voutchkov (2018) · Guardian Posse, LLC
+              GUARDIAN POSSE · Math Layer v1.0 · Iglewicz &amp; Hoaglin (1993) · Fleiss (1971) · Landis &amp; Koch (1977) · FilmTec 609-00071 · Voutchkov (2018) · Russellville, AR 72802
             </p>
           </div>
         </div>

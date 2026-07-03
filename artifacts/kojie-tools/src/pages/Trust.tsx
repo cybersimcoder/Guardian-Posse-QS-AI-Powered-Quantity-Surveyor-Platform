@@ -76,7 +76,7 @@ export default function Trust() {
   return (
     <>
       <SiteMeta
-        title="Trust & Self-Compliance — Our Own Front Door Is Locked | Verified AI Systems"
+        title="Trust & Self-Compliance — Our Own Front Door Is Locked | Guardian Posse"
         description="The same scoring tools, frameworks, and math gates we sell to customers — applied to ourselves. NIST CSF 2.0, IEC 62443, NIST AI RMF, and 10 CFR 73.54 self-results, plus the team and controls running the platform."
         keywords="self-compliance, NIST CSF 2.0 self-assessment, IEC 62443 vendor security, NIST AI RMF, 10 CFR 73.54, AI vendor trust posture, math-verified cybersecurity, CMII self-baseline, sha256 deploy chain"
         path="/trust"
@@ -92,9 +92,9 @@ export default function Trust() {
           {
             "@context": "https://schema.org",
             "@type": "TechArticle",
-            "headline": "Our Own Front Door Is Locked. — Verified AI Systems self-compliance posture.",
-            "description": "How Verified AI Systems applies the same NIST CSF 2.0, IEC 62443, NIST AI RMF, and 10 CFR 73.54 frameworks to its own platform — with a self-baselined CMII Vault project and hash-chained deploys.",
-            "author": { "@type": "Organization", "name": "Verified AI Systems", "parentOrganization": { "@type": "Organization", "name": "Guardian Posse, LLC" } },
+            "headline": "Our Own Front Door Is Locked. — Guardian Posse self-compliance posture.",
+            "description": "How Guardian Posse applies the same NIST CSF 2.0, IEC 62443, NIST AI RMF, and 10 CFR 73.54 frameworks to its own platform — with a self-baselined CMII Vault project and hash-chained deploys.",
+            "author": { "@type": "Organization", "name": "Guardian Posse, LLC" },
           },
         ]}
       />
@@ -104,13 +104,14 @@ export default function Trust() {
 
         <div style={{ height: 3, background: `linear-gradient(90deg, transparent 0%, ${primary} 30%, ${gold} 70%, transparent 100%)` }} />
         <div style={{ position: "absolute", top: 60, left: -120, width: 700, height: 460, background: "radial-gradient(ellipse, rgba(0,200,160,0.08) 0%, transparent 65%)", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", top: 80, right: -100, width: 600, height: 420, background: "radial-gradient(ellipse, rgba(212,168,67,0.07) 0%, transparent 65%)", pointerEvents: "none" }} />
 
         <div style={{ maxWidth: 1240, margin: "0 auto", padding: "44px 24px 64px", position: "relative" }}>
 
           {/* Kicker */}
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 22 }}>
             <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "7px 18px", borderRadius: 999, background: "rgba(0,200,160,0.10)", border: `1px solid ${primaryBorder}`, fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: primary, letterSpacing: "0.12em", fontWeight: 700 }}>
-              ◆ VERIFIED AI SYSTEMS · SELF-COMPLIANCE POSTURE · v1.0
+              ◆ GUARDIAN POSSE · SELF-COMPLIANCE POSTURE · v1.0
             </div>
           </div>
 
@@ -260,7 +261,7 @@ export default function Trust() {
           {/* Footer authority */}
           <div style={{ paddingTop: 22, borderTop: `1px solid ${border}`, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
             <p style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.06em" }}>
-              VERIFIED AI SYSTEMS · Powered by Guardian Posse · Russellville, AR 72802
+              GUARDIAN POSSE · Math-Gated · Russellville, AR 72802
             </p>
             <p style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
               NIST CSF 2.0 · IEC 62443-3-3 · NIST AI RMF 1.0 · 10 CFR 73.54 · NIST SP 800-52 · EIA-649C

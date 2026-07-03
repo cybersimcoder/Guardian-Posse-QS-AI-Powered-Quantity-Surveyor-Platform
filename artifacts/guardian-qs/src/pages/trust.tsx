@@ -565,7 +565,7 @@ export default function Trust() {
         textAlign: "center", color: muted, fontSize: 11,
         fontFamily: "ui-monospace, monospace", letterSpacing: "0.05em",
       }}>
-        GUARDIAN POSSE QS · VERIFIED AI SYSTEMS PRODUCT · ZERO TRUST
+        GUARDIAN POSSE QS · ZERO TRUST
       </footer>
     </div>
   );

@@ -86,9 +86,9 @@ export default function AuditTrail() {
           {
             "@context": "https://schema.org",
             "@type": "TechArticle",
-            "headline": "Every Answer. Stamped. Forever. — How the Verified AI Systems audit trail works.",
-            "description": "The four-block sha256 hash chain that backs every output from a Verified AI System: query received → prompt construction → agent votes → verified consensus. Tamper-evident, reproducible, defensible.",
-            "author": { "@type": "Organization", "name": "Verified AI Systems", "parentOrganization": { "@type": "Organization", "name": "Guardian Posse, LLC" } },
+            "headline": "Every Answer. Stamped. Forever. — How the Guardian Posse audit trail works.",
+            "description": "The four-block sha256 hash chain that backs every output from Guardian Posse: query received → prompt construction → agent votes → verified consensus. Tamper-evident, reproducible, defensible.",
+            "author": { "@type": "Organization", "name": "Guardian Posse, LLC" },
           },
         ]}
       />
@@ -98,13 +98,14 @@ export default function AuditTrail() {
 
         <div style={{ height: 3, background: `linear-gradient(90deg, transparent 0%, ${primary} 30%, ${gold} 70%, transparent 100%)` }} />
         <div style={{ position: "absolute", top: 60, right: -100, width: 700, height: 460, background: "radial-gradient(ellipse, rgba(212,168,67,0.08) 0%, transparent 65%)", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", top: 120, left: -140, width: 600, height: 400, background: "radial-gradient(ellipse, rgba(0,200,160,0.06) 0%, transparent 65%)", pointerEvents: "none" }} />
 
         <div style={{ maxWidth: 1240, margin: "0 auto", padding: "44px 24px 64px", position: "relative" }}>
 
           {/* Kicker */}
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 22 }}>
             <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "7px 18px", borderRadius: 999, background: "rgba(212,168,67,0.10)", border: "1px solid rgba(212,168,67,0.30)", fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.12em", fontWeight: 700 }}>
-              ◆ VERIFIED AI SYSTEMS · THE RECEIPT · v1.0
+              ◆ GUARDIAN POSSE · THE RECEIPT · v1.0
             </div>
           </div>
 
@@ -245,7 +246,7 @@ export default function AuditTrail() {
           {/* Footer authority */}
           <div style={{ paddingTop: 22, borderTop: `1px solid ${border}`, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
             <p style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.06em" }}>
-              VERIFIED AI SYSTEMS · Powered by Guardian Posse · Russellville, AR 72802
+              GUARDIAN POSSE · Math-Gated · Russellville, AR 72802
             </p>
             <p style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
               EIA-649C · ASME NQA-1 Req.3 · 10 CFR 50.59 · NIST SP 800-92
