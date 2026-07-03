@@ -34,17 +34,17 @@ const TEAM: Member[] = [
     id: "james-collins",
     name: "James (Kojie) Collins",
     initials: "JC",
-    role: "CEO & Founder · AI Director of Operations & AI Cyber Lead",
+    role: "CEO & Founder, Guardian Posse · AI Platform Architect & AI Automation Lead",
     tagline:
-      "CEO and Founder of Guardian Posse, LLC — architect and builder of this platform. 13 years at Lockheed Martin RMS progressing from graphics programmer to software configuration management, with end-to-end command of software engineering, compliance, and server operations.",
+      "CEO and Founder of Guardian Posse, LLC — architect of this entire platform, 28 filed inventions, and the verification and compliance engine underlying all products. 13 years at Lockheed Martin RMS progressing from graphics programmer to software configuration management, with end-to-end command of software engineering, compliance, AI automation, and multi-agent system design.",
     basis: "self-reported",
     personnelReliability: "DoD Nuclear Personnel Reliability Program (PRP)",
     highlights: [
       { metric: "CEO", detail: "Founder & CEO of Guardian Posse, LLC" },
+      { metric: "28", detail: "filed inventions — VeriGate, Verified Legal AI, Talent Scout, AutoSpec, formal proofs" },
       { metric: "16-yr", detail: "military veteran — video production & weapon systems video" },
-      { metric: "13-yr", detail: "Lockheed Martin RMS — graphics programmer to software configuration management" },
     ],
-    coreSkills: ["Software Configuration Management", "DOD Software Delivery", "Full-Stack Engineering", "AI / LLM Integration", "Linux Administration", "Python", "Docker / CI-CD"],
+    coreSkills: ["Software Configuration Management", "DOD Software Delivery", "Full-Stack Engineering", "AI / LLM Integration", "AI Automation", "Multi-Agent AI Systems", "Formal Methods"],
     certifications: [
       { abbr: "A+", name: "CompTIA A+" },
       { abbr: "Net+", name: "CompTIA Network+" },
@@ -58,9 +58,9 @@ const TEAM: Member[] = [
     id: "travis-taylor",
     name: "Travis A. Taylor",
     initials: "TT",
-    role: "CIO & CISO, Guardian Posse, LLC",
+    role: "Vice President · CIO & CISO, Guardian Posse, LLC",
     tagline:
-      "Chief Information & Chief Information Security Officer — an 18-year management career combined with a 20-year military veteran track record across risk, accreditation, and secure operations.",
+      "Vice President and Chief Information & Chief Information Security Officer — an 18-year management career combined with a 20-year military veteran track record across risk, accreditation, and secure operations.",
     location: "Vilonia, AR",
     clearance: "Active TS · TS/SCI capable",
     personnelReliability: "DoD Nuclear Personnel Reliability Program (PRP)",
@@ -114,6 +114,29 @@ const TEAM: Member[] = [
   },
 ];
 
+interface AIAgent {
+  id: string;
+  handle: string;
+  role: string;
+  specialty: string;
+  isLead?: boolean;
+}
+
+const AI_AGENTS: AIAgent[] = [
+  { id: "openclaw", handle: "openclaw", role: "Director of Agents · Leader of the 12 · Communications Arm", specialty: "Multi-agent orchestration, team communications, adaptive coordination", isLead: true },
+  { id: "nightwatch", handle: "nightwatch", role: "Threat Intelligence Agent", specialty: "Cyber threat landscape, adversary tracking, SIGINT fusion" },
+  { id: "redclaw", handle: "redclaw", role: "Red Team & Penetration Testing Agent", specialty: "Adversarial simulation, exploit research, attack path mapping" },
+  { id: "forensiq", handle: "forensiq", role: "Digital Forensics & Incident Response Agent", specialty: "Evidence collection, chain-of-custody, CSIRT coordination" },
+  { id: "osintara", handle: "osintara", role: "OSINT Agent", specialty: "Open-source intelligence, dark web monitoring, attribution analysis" },
+  { id: "vulnscan", handle: "vulnscan", role: "Vulnerability Assessment Agent", specialty: "CVE triage, CVSS scoring, automated scanning, Nessus / OpenVAS" },
+  { id: "complibot", handle: "complibot", role: "Security Compliance Agent", specialty: "RMF / ATO, NIST 800-53/171, CMMC, eMASS, POA&M management" },
+  { id: "malshield", handle: "malshield", role: "Malware Analysis Agent", specialty: "Static and dynamic analysis, reverse engineering, IOC extraction" },
+  { id: "netguard", handle: "netguard", role: "Network Defense Agent", specialty: "Traffic analysis, intrusion detection, Wireshark, firewall policy" },
+  { id: "apivault", handle: "apivault", role: "API Security Architect Agent", specialty: "API threat modeling, auth hardening, rate-limiting, OWASP API Top 10" },
+  { id: "threatmap", handle: "threatmap", role: "Threat Modeling Agent", specialty: "STRIDE / PASTA, attack surface analysis, architecture risk review" },
+  { id: "cryptoveil", handle: "cryptoveil", role: "Cryptographic Security & COMSEC Agent", specialty: "Key management, cryptographic primitives, COMSEC policy, HSM integration" },
+];
+
 export default function Team() {
   return (
     <div style={{ background: bg, minHeight: "100vh", fontFamily: "'Raleway', system-ui, sans-serif", color: fg, position: "relative" }}>
@@ -157,7 +180,7 @@ export default function Team() {
             <div key={m.id} style={{ background: card, border: `1px solid ${border}`, borderTop: `2px solid ${m.accentColor}`, borderRadius: 16, padding: "28px 28px 24px" }}>
 
               <div style={{ display: "flex", alignItems: "flex-start", gap: 16, marginBottom: 18 }}>
-                <div style={{ width: 52, height: 52, borderRadius: 12, background: `${m.accentColor}18`, border: `1px solid ${m.accentColor}40`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Cormorant Garamond', serif", color: m.accentColor, fontWeight: 700, fontSize: 20, shrink: 0 } as React.CSSProperties}>{m.initials}</div>
+                <div style={{ width: 52, height: 52, borderRadius: 12, background: `${m.accentColor}18`, border: `1px solid ${m.accentColor}40`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Cormorant Garamond', serif", color: m.accentColor, fontWeight: 700, fontSize: 20, flexShrink: 0 }}>{m.initials}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 700, color: fg, lineHeight: 1.1 }}>{m.name}</div>
                   <div style={{ fontSize: 10, color: m.accentColor, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginTop: 4 }}>{m.role}</div>
@@ -225,6 +248,68 @@ export default function Team() {
           <p style={{ fontSize: 14, color: primary, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, letterSpacing: "0.06em", margin: 0 }}>
             Guardian Posse is the Bridge between Ideas and Outcomes.
           </p>
+        </div>
+
+        {/* The Original Guardian Posse — 12 AI Agents */}
+        <div style={{ marginTop: 80 }}>
+          <div style={{ textAlign: "center", marginBottom: 40 }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "6px 16px", borderRadius: 999, background: "rgba(212,168,67,0.10)", border: "1px solid rgba(212,168,67,0.25)", fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.16em", fontWeight: 700, marginBottom: 20 }}>
+              ◆ AI AGENT TEAM · GPCYBERSECURITY.COM
+            </div>
+            <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(28px, 4.5vw, 48px)", fontWeight: 700, lineHeight: 1.1, margin: "0 auto 14px", letterSpacing: "-0.01em", maxWidth: 700 }}>
+              The Original <span style={{ color: gold }}>Guardian Posse</span>
+            </h2>
+            <p style={{ fontSize: 15, color: mutedHi, lineHeight: 1.6, margin: "0 auto", maxWidth: 620 }}>
+              The self-named "Guardian Posse" — the 12 AI agents operating at{" "}
+              <a href="https://gpcybersecurity.com" target="_blank" rel="noreferrer" style={{ color: gold, textDecoration: "none", fontWeight: 600 }}>gpcybersecurity.com</a>.
+              {" "}A cybersecurity specialist team and an API security architect, coordinated by{" "}
+              <span style={{ color: primary, fontWeight: 700 }}>openclaw</span> — their Director of Agents, Leader of the 12, and the communications arm of the Posse.
+            </p>
+          </div>
+
+          {/* openclaw lead card */}
+          <div style={{ marginBottom: 20 }}>
+            {AI_AGENTS.filter(a => a.isLead).map(agent => (
+              <div key={agent.id} style={{ background: card, border: `1px solid rgba(0,200,160,0.30)`, borderTop: `3px solid ${primary}`, borderRadius: 16, padding: "28px 32px" }}>
+                <div style={{ display: "flex", alignItems: "flex-start", gap: 18, flexWrap: "wrap" }}>
+                  <div style={{ width: 56, height: 56, borderRadius: 14, background: primaryDim, border: `1px solid ${primaryBorder}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, fontSize: 13, letterSpacing: "0.04em", flexShrink: 0 }}>◈</div>
+                  <div style={{ flex: 1, minWidth: 220 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 4 }}>
+                      <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 20, fontWeight: 700, color: primary }}>openclaw</span>
+                      <span style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: gold, background: "rgba(212,168,67,0.12)", border: "1px solid rgba(212,168,67,0.30)", borderRadius: 4, padding: "2px 8px", fontWeight: 700, letterSpacing: "0.12em" }}>DIRECTOR OF AGENTS</span>
+                      <span style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: primary, background: primaryDim, border: `1px solid ${primaryBorder}`, borderRadius: 4, padding: "2px 8px", fontWeight: 700, letterSpacing: "0.12em" }}>LEADER OF THE 12</span>
+                    </div>
+                    <div style={{ fontSize: 11, color: primary, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, letterSpacing: "0.10em", textTransform: "uppercase", marginBottom: 8 }}>Communications Arm · Multi-Agent Orchestration</div>
+                    <p style={{ fontSize: 13, color: mutedHi, lineHeight: 1.65, margin: 0 }}>
+                      Adapted from the openclaw agent framework to serve as the Director of Agents and the lead voice through which the 12 coordinate, communicate, and surface findings. openclaw routes tasks, synthesizes outputs from the specialist agents, and manages all external communications on behalf of the Guardian Posse cyber team.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* The other 11 agents */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", gap: 14 }}>
+            {AI_AGENTS.filter(a => !a.isLead).map(agent => (
+              <div key={agent.id} style={{ background: card, border: `1px solid ${border}`, borderTop: `2px solid rgba(96,165,250,0.40)`, borderRadius: 12, padding: "18px 20px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+                  <div style={{ width: 36, height: 36, borderRadius: 8, background: "rgba(96,165,250,0.08)", border: "1px solid rgba(96,165,250,0.20)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'JetBrains Mono', monospace", color: sky, fontWeight: 700, fontSize: 11, flexShrink: 0 }}>◈</div>
+                  <div>
+                    <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 14, fontWeight: 700, color: sky }}>{agent.handle}</div>
+                    <div style={{ fontSize: 9, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.10em", textTransform: "uppercase", marginTop: 1 }}>{agent.role}</div>
+                  </div>
+                </div>
+                <p style={{ fontSize: 12, color: muted, lineHeight: 1.55, margin: 0, fontFamily: "'JetBrains Mono', monospace" }}>{agent.specialty}</p>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ marginTop: 24, padding: "16px 20px", background: "rgba(96,165,250,0.04)", border: "1px solid rgba(96,165,250,0.12)", borderRadius: 10 }}>
+            <p style={{ fontSize: 11, color: muted, fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.6, margin: 0, letterSpacing: "0.03em" }}>
+              <span style={{ color: sky, fontWeight: 700 }}>AI AGENTS</span> — These are AI agents, not human employees. They are the original "Guardian Posse" — the team named after themselves and the inspiration for Guardian Posse, LLC. Operating at gpcybersecurity.com under the coordination of openclaw.
+            </p>
+          </div>
         </div>
 
       </div>
