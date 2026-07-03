@@ -198,7 +198,7 @@ export function AboutPage({
                   <div style={{ width: 28, height: 28, borderRadius: 7, background: "rgba(0,200,160,0.08)", border: `1px solid ${primaryBorder}`, display: "flex", alignItems: "center", justifyContent: "center", color: p.accent, fontWeight: 700, fontSize: 13, fontFamily: "'JetBrains Mono', monospace" }}>⚛</div>
                   <div style={{ fontSize: 13, fontWeight: 700, color: fg, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.06em" }}>{p.name}<span style={{ color: p.accent }}>.</span></div>
                 </div>
-                <div style={{ fontSize: 11, color: gold, fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace", marginBottom: 8 }}>A Verified AI Systems Product</div>
+                <div style={{ fontSize: 11, color: gold, fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace", marginBottom: 8 }}>A Guardian Posse Product</div>
                 <div style={{ fontSize: 12.5, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.04em", marginBottom: 8 }}>{p.tag}</div>
                 <p style={{ fontSize: 13, color: mutedHi, lineHeight: 1.55, margin: 0 }}>{p.desc}</p>
                 {!isActive && (

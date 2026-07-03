@@ -45,6 +45,7 @@ import Documents from "@/pages/documents";
 import Settings from "@/pages/settings";
 import Legal from "@/pages/legal";
 import About from "@/pages/about";
+import Team from "@/pages/team";
 import Trust from "@/pages/trust";
 import ArktosPartner from "@/pages/partners/arktos";
 import NLSPartner from "@/pages/partners/nls";
@@ -209,6 +210,7 @@ function Router() {
         <Route path="/settings" component={Settings} />
         <Route path="/legal" component={Legal} />
         <Route path="/about" component={About} />
+        <Route path="/team" component={Team} />
         <Route path="/partners/arktos" component={ArktosPartner} />
         <Route path="/partners/nls" component={NLSPartner} />
         <Route path="/leads" component={Leads} />
@@ -259,6 +261,9 @@ function PublicOrGated() {
   const normalized = location.replace(/\/+$/, "") || "/";
   if (normalized === "/about") {
     return <PublicShell><About /></PublicShell>;
+  }
+  if (normalized === "/team") {
+    return <PublicShell><Team /></PublicShell>;
   }
   if (normalized === "/trust") {
     return <PublicShell><Trust /></PublicShell>;

@@ -11,7 +11,7 @@ import {
   ShieldAlert, TrendingUp, ChevronDown, ChevronRight, Waves, Building2,
   Binary, Clock, BarChart2, Tag, Cog, ListChecks, FactoryIcon, RefreshCw, Code2,
   CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
-  ClipboardList, Search, AlertTriangle, Wrench, Hammer, Download,
+  ClipboardList, Search, AlertTriangle, Wrench, Hammer, Download, Info,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
@@ -414,6 +414,8 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       items: [
         { name: "Blog",           path: "/blogs",     icon: BookOpen },
         { name: "Community Hub",  path: "/community", icon: Users },
+        { name: "Team",           path: "/team",      icon: Users },
+        { name: "About",          path: "/about",     icon: Info },
         ...(isAdminUser ? [
           { name: "Lead Capture",          path: "/leads",                  icon: Mail },
           { name: "Recruiting Moderation", path: "/recruiting-moderation", icon: Briefcase },
@@ -534,7 +536,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
             className="text-[9px] font-bold tracking-widest uppercase leading-none hover:opacity-80 transition-opacity cursor-pointer whitespace-nowrap block"
             style={{ color: "#F2A900" }}
           >
-            A Verified AI Systems Product ↗
+            gpcybersecurity.com ↗
           </a>
           <div className="text-[9px] font-mono font-bold tracking-widest uppercase leading-none mt-1 whitespace-nowrap">
             <span className="text-muted-foreground/50">×</span> <span className="text-sky-400">Ark-Tos Cybersecurity</span>
