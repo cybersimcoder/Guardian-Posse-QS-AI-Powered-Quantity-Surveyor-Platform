@@ -268,6 +268,7 @@ import MathVerification from "@/pages/MathVerification";
 import AuditTrail from "@/pages/AuditTrail";
 import About from "@/pages/About";
 import Trust from "@/pages/Trust";
+import Team from "@/pages/Team";
 import PriorArt from "@/pages/PriorArt";
 import HotCellDecommissioning from "@/pages/HotCellDecommissioning";
 import LeadOnPipeCalculator from "@/pages/LeadOnPipeCalculator";
@@ -344,6 +345,7 @@ function Router() {
           <Route path="/audit-trail" component={AuditTrail} />
           <Route path="/about" component={About} />
           <Route path="/trust" component={Trust} />
+          <Route path="/team" component={Team} />
           <Route path="/legal/prior-art" component={PriorArt} />
           <Route path="/hot-cell-decommissioning" component={HotCellDecommissioning} />
           <Route path="/lead-on-pipe-calculator" component={LeadOnPipeCalculator} />
