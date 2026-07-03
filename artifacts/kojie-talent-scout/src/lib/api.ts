@@ -492,7 +492,7 @@ export interface DesiredPreview {
 export interface ScoutMessage {
   id: number;
   sequenceId: number;
-  contactId: number;
+  contactId: number | null;
   runId: number | null;
   channel: "email" | string;
   subject: string;

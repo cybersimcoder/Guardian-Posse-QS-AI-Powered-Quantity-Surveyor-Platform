@@ -37,7 +37,7 @@ export default function Footer() {
         <p className="text-sm text-muted-foreground font-medium text-center md:text-left" data-testid="text-partnership">
           <span className="text-foreground">Guardian Posse™</span>
           <span className="mx-1.5 text-primary">&times;</span>
-          <span className="text-foreground">Energration</span>
+          <span className="text-foreground">Ark-Tos Cybersecurity</span>
           <span className="ml-2 text-muted-foreground font-light">&middot; A partnership</span>
         </p>
 

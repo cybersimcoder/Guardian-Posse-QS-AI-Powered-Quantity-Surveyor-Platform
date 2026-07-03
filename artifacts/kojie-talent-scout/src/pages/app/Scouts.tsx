@@ -852,12 +852,16 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
               a row to jump to that specific message in the Inbox. */}
           {(() => {
             const all = prospectsQ.data ?? [];
+            // Dedup by contactId — keep the highest-scoring message per contact.
+            // Use m.id as fallback key when contactId is null (legacy/pre-fix rows)
+            // so each message still appears rather than all collapsing to one slot.
             const byContact = new Map<number, typeof all[number]>();
             for (const m of all) {
-              const prev = byContact.get(m.contactId);
+              const key = m.contactId ?? -(m.id);
+              const prev = byContact.get(key);
               const score = m.candidateScore ?? 0;
               const prevScore = prev?.candidateScore ?? 0;
-              if (!prev || score > prevScore) byContact.set(m.contactId, m);
+              if (!prev || score > prevScore) byContact.set(key, m);
             }
             const candidates = Array.from(byContact.values())
               .sort((a, b) => (b.candidateScore ?? 0) - (a.candidateScore ?? 0));
@@ -879,15 +883,19 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
                 </h4>
                 {prospectsQ.isLoading ? (
                   <p className="text-xs text-muted-foreground"><Loader2 className="w-3 h-3 animate-spin inline mr-1.5" />Loading…</p>
+                ) : prospectsQ.isError ? (
+                  <p className="text-xs text-destructive/80 font-mono">
+                    Could not load candidates: {(prospectsQ.error as Error)?.message ?? "unknown error"}
+                  </p>
                 ) : candidates.length === 0 ? (
                   <p className="text-xs text-muted-foreground italic">
-                    No candidates yet. Click "Run now" to source candidates from Apollo.
+                    No candidates yet. Click &ldquo;Run now&rdquo; to source candidates from Apollo.
                   </p>
                 ) : (
                   <>
                     <ul className="text-sm divide-y divide-border/60 max-h-80 overflow-y-auto -mx-1 px-1">
                       {candidates.slice(0, 12).map((m) => (
-                        <li key={m.contactId} className="py-1.5">
+                        <li key={m.id} className="py-1.5">
                           <Link
                             to={`/app/inbox?scoutId=${scoutId}&messageId=${m.id}`}
                             className="block group"

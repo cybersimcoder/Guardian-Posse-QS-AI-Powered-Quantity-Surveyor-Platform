@@ -228,7 +228,8 @@ export default function Scorecard() {
     const byContact = new Map<number, ScoutMessage>();
     const sorted = [...messages].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     for (const m of sorted) {
-      if (!byContact.has(m.contactId)) byContact.set(m.contactId, m);
+      const key = m.contactId ?? -(m.id);
+      if (!byContact.has(key)) byContact.set(key, m);
     }
     return byContact;
   }, [messages]);

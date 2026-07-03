@@ -28,7 +28,7 @@ export function KojieLogo({ size = "md", showTagline = true }: { size?: Size; sh
               Verified AI Systems
             </div>
             <div className={`${s.tagline} font-mono font-bold tracking-widest uppercase leading-none mt-0.5`}>
-              <span className="text-muted-foreground/50">×</span> <span className="text-primary">Energration</span>
+              <span className="text-muted-foreground/50">×</span> <span className="text-sky-400">Ark-Tos Cybersecurity</span>
             </div>
           </>
         )}

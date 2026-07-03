@@ -39,7 +39,7 @@ function MobileHeader({ onOpenNav }: { onOpenNav: () => void }) {
             <span className="text-foreground"> POSSE™</span>
           </span>
           <div className="text-[8px] font-mono font-bold tracking-widest uppercase leading-none mt-0.5">
-            <span className="text-muted-foreground/50">×</span> <span className="text-emerald-400">Energration</span>
+            <span className="text-muted-foreground/50">×</span> <span className="text-sky-400">Ark-Tos Cybersecurity</span>
           </div>
         </div>
       </div>

@@ -1345,13 +1345,17 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
   const seqTagSet = new Set(seqTags.map((t) => t.toLowerCase()));
 
   // ── Compliance gate (Phase 1) ────────────────────────────────────────────
-  // Recruiter's explicit rule: every persisted candidate must have a
-  // valid, reachable email. We refuse to upsert (and therefore never draft
-  // or score) contacts that fail validation or are already on the email
-  // suppression list. Counts surface as a structured drop summary in
-  // workflow logs so funnel loss is visible.
+  // All candidates are upserted as contacts for tracking visibility. The
+  // email/suppression gates control CONTACTABILITY (drafting/sending) not
+  // PERSISTENCE. Gated candidates produce "rejected" message rows so the
+  // recruiter can see WHO was dropped and why in the Candidates Found panel.
   let droppedInvalidEmail = 0;
   let droppedSuppressed = 0;
+  // Track every candidate that actually produces a message row (rejected OR
+  // draft). This is what the "Candidates Found" badge should reflect — the
+  // raw Apollo count (people.length) is misleading when email-gate drops
+  // candidates silently, making the badge say 25 while the panel shows 0.
+  let candidatesInserted = 0;
   const { validateEmail } = await import("../services/emailValidation.js");
   const { isSuppressed } = await import("../services/suppressions.js");
 
@@ -1360,7 +1364,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
     if (!fullName) continue;
     const externalId = (p.id as string) ?? null;
 
-    // ── Gate 1: must have a syntactically/DNS-valid email ────────────────
+    // ── Email confidence map ──────────────────────────────────────────────
     // Apollo's `email_status` ('verified'|'guessed'|'likely_to_engage'|...)
     // maps to a 0–100 confidence we feed into validateEmail() so "guessed"
     // addresses get filtered out at the configured MIN_CONFIDENCE floor.
@@ -1369,15 +1373,12 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
       : p.email_status === "guessed" ? 50
       : null;
     const ev = await validateEmail(p.email ?? null, apolloConfidence);
-    if (ev.status !== "valid") {
-      droppedInvalidEmail += 1;
-      continue;
-    }
-    // ── Gate 2: not suppressed on the email channel ──────────────────────
-    if (await isSuppressed({ email: p.email, channel: "email" })) {
-      droppedSuppressed += 1;
-      continue;
-    }
+
+    // ── Upsert contact unconditionally ───────────────────────────────────
+    // We persist the contact regardless of email validity so that email-gated
+    // candidates still appear in the "Candidates Found" panel (as rejected
+    // rows) and the recruiter can see WHO was dropped and why. The gate
+    // enforces contactability for SENDING — not for tracking visibility.
     const contactValues = {
       fullName,
       firstName: p.first_name ?? null,
@@ -1420,11 +1421,6 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
             companyName: contactValues.companyName,
             location: contactValues.location,
             enrichmentRaw: contactValues.enrichmentRaw,
-            // Persist freshly-validated email fields on conflict so existing
-            // rows don't keep stale `email_status='unknown'` (or worse, a
-            // stale invalid status) after a re-ingest. We only reach this
-            // branch AFTER the gate above has confirmed the new email is
-            // valid, so it's always safe to upgrade.
             email: contactValues.email,
             emailConfidence: contactValues.emailConfidence,
             emailStatus: contactValues.emailStatus,
@@ -1439,6 +1435,39 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
         .values(contactValues)
         .returning({ id: recruitingContactsTable.id });
       contactId = inserted!.id;
+    }
+
+    // ── Gate 1: must have a syntactically/DNS-valid email ────────────────
+    if (ev.status !== "valid") {
+      droppedInvalidEmail += 1;
+      await db.insert(recruiterMessagesTable).values({
+        sequenceId: seq.id,
+        contactId,
+        runId,
+        channel: "email",
+        subject: `[gated] ${seq.roleTitle} — email unavailable`,
+        bodyMd: `Candidate visible but not contactable by email: status=${ev.status}${ev.reason ? ` (${ev.reason})` : ""}.`,
+        status: "rejected",
+        failureReason: `invalid_email:${ev.status}`,
+      });
+      candidatesInserted += 1;
+      continue;
+    }
+    // ── Gate 2: not suppressed on the email channel ──────────────────────
+    if (await isSuppressed({ email: p.email, channel: "email" })) {
+      droppedSuppressed += 1;
+      await db.insert(recruiterMessagesTable).values({
+        sequenceId: seq.id,
+        contactId,
+        runId,
+        channel: "email",
+        subject: `[gated] ${seq.roleTitle} — suppressed`,
+        bodyMd: `Candidate is on the email suppression list and cannot be contacted.`,
+        status: "rejected",
+        failureReason: "suppressed",
+      });
+      candidatesInserted += 1;
+      continue;
     }
     const cTags = profileToTags({
       title: p.title ?? null,
@@ -1476,6 +1505,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
           sequenceId: seq.id, runId, contactId,
           missingMustIds: gate.missingMustIds,
         }));
+        candidatesInserted += 1;
         continue;
       }
     }
@@ -1714,6 +1744,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
       llmProvider: out.provider,
     }));
     draftsCreated += 1;
+    candidatesInserted += 1;
   }
   console.info(JSON.stringify({
     ts: new Date().toISOString(), type: "AUDIT", action: "run.draft_mix",
@@ -1725,7 +1756,7 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
   await db.update(recruiterAgentRunsTable).set({
     status: "completed",
     completedAt: new Date(),
-    candidatesFound: people.length,
+    candidatesFound: candidatesInserted,
     draftsCreated,
     summaryJson: {
       provider: sourceTag,
@@ -1743,8 +1774,8 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
     },
   }).where(eq(recruiterAgentRunsTable.id, runId));
 
-  audit({ action: "run.search-apollo.complete", actor: actor(req), sequenceId: seq.id, runId, candidatesFound: people.length, draftsCreated, provider: sourceTag });
-  res.json({ ok: true, candidatesFound: people.length, draftsCreated, provider: sourceTag });
+  audit({ action: "run.search-apollo.complete", actor: actor(req), sequenceId: seq.id, runId, candidatesFound: candidatesInserted, draftsCreated, provider: sourceTag });
+  res.json({ ok: true, candidatesFound: candidatesInserted, draftsCreated, provider: sourceTag });
 }));
 
 // ── Messages (drafts → approved → sent) ────────────────────────────────────

@@ -1113,7 +1113,7 @@ export default function Inbox() {
         entry = { name: m.scoutName ?? `Scout #${m.sequenceId}`, contactIds: new Set() };
         byScout.set(m.sequenceId, entry);
       }
-      entry.contactIds.add(m.contactId);
+      if (m.contactId != null) entry.contactIds.add(m.contactId);
     }
     return {
       pending: filtered.filter((m) => m.status === "draft"),

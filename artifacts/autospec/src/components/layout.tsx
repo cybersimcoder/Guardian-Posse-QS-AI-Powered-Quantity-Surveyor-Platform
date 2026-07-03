@@ -96,7 +96,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <div className="container mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-4 z-50 min-w-0">
             <Link href="/" className="font-mono font-bold text-xl tracking-tighter flex items-center gap-2 text-primary hover:text-primary/80 transition-colors shrink-0">
-              <span className="text-foreground whitespace-nowrap">AUTO</span><span className="whitespace-nowrap">SPEC</span><span className="text-muted-foreground text-sm font-normal ml-2 tracking-normal hidden lg:inline whitespace-nowrap">// <span className="text-foreground font-semibold">Guardian Posse™</span> <span className="text-primary">× Energration</span></span>
+              <span className="text-foreground whitespace-nowrap">AUTO</span><span className="whitespace-nowrap">SPEC</span><span className="text-muted-foreground text-sm font-normal ml-2 tracking-normal hidden lg:inline whitespace-nowrap">// <span className="text-foreground font-semibold">Guardian Posse™</span> <span className="text-primary">× Ark-Tos Cybersecurity</span></span>
             </Link>
             <a
               href="/kojie-tools/"

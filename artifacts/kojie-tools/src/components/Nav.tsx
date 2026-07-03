@@ -2,7 +2,6 @@ import { useLocation } from "wouter";
 import { useState, useRef, useEffect } from "react";
 import { Menu, X, Zap, Atom, ChevronDown, Search } from "lucide-react";
 import { PLATFORM_URL } from "@/lib/platform";
-import { EnergrationWordmark } from "@/components/EnergrationWordmark";
 
 export const CATEGORIES = [
   {
@@ -495,7 +494,7 @@ export default function Nav() {
               <div className="text-[13px] gold-text font-bold tracking-widest uppercase leading-none">A Verified AI Systems Product</div>
               <div className="flex items-baseline gap-1 text-[9px] font-mono font-bold tracking-[0.2em] leading-none mt-1">
                 <span className="text-muted-foreground/50">×</span>
-                <EnergrationWordmark className="text-[11px] tracking-normal" />
+                <span className="text-sky-400 tracking-widest uppercase">Ark-Tos Cybersecurity</span>
               </div>
             </div>
           </button>
