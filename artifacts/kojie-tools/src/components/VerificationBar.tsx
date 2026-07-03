@@ -84,7 +84,7 @@ export function VerificationBar() {
           </button>
           <span className="vas-dot hidden sm:inline">·</span>
           <button onClick={() => navigate("/about")} className="vas-link hidden sm:inline-block" style={{ color: "rgba(255,255,255,0.82)" }} data-testid="link-about">
-            About Kojie →
+            About →
           </button>
         </div>
       </div>
