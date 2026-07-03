@@ -80,8 +80,8 @@ It will:
    macOS, `apt` on Linux), start it, and create a local database called
    `guardian_posse_local`.
 3. Install Ollama if it isn't already, start it, and pull the default model
-   (`llama3.1` — a solid general-purpose choice; see Step 5 below to use a
-   different model).
+   (`llama3.1` — a solid general-purpose choice; see the model-swapping section
+   below to use a different one).
 4. Write a file called `.env.offline` at the root of the repo with all the
    settings the app needs (database URL, AI provider, model name). You never
    have to touch this file unless you want to change something.
@@ -94,6 +94,175 @@ The first run takes a few minutes because it downloads the model (~4 GB for
 **If the installer exits with an error,** check the message it prints — it
 will tell you exactly what's missing (e.g. "Node.js not found" or "Homebrew
 not found") and what to install first.
+
+---
+
+### PostgreSQL in detail — installing, running, and connecting
+
+The installer handles this automatically, but here's exactly what it does and
+how to verify it or fix it if something goes wrong.
+
+#### What Postgres is used for
+
+The app stores all of its data — documents, users, knowledge bank files,
+audit records, settings — in a PostgreSQL database. In the hosted product,
+Replit manages that database for you. In the offline edition, you run your
+own Postgres instance locally and the app connects to it via a
+`DATABASE_URL` environment variable.
+
+#### How Postgres gets installed
+
+**macOS (via Homebrew — what the installer does):**
+
+```bash
+brew install postgresql@15
+brew services start postgresql@15
+```
+
+Homebrew installs Postgres as a background service that starts automatically
+when you log in. After installation, the `psql`, `createdb`, and `pg_isready`
+commands are available in your terminal.
+
+**Alternative for macOS — Postgres.app (GUI, no Homebrew needed):**
+
+Download from [postgresapp.com](https://postgresapp.com). Open it, click
+"Initialize", and Postgres starts immediately. It puts a menu-bar icon on
+your Mac. Add its CLI tools to your PATH by running the command shown in the
+Postgres.app instructions (something like
+`sudo mkdir -p /etc/paths.d && echo /Applications/Postgres.app/Contents/Versions/latest/bin | sudo tee /etc/paths.d/postgresapp`).
+
+**Linux (via apt — what the installer does):**
+
+```bash
+sudo apt-get update
+sudo apt-get install -y postgresql postgresql-contrib
+sudo service postgresql start
+```
+
+**Any platform — Docker (if you prefer not to install Postgres directly):**
+
+```bash
+docker run -d \
+  --name guardian-postgres \
+  -e POSTGRES_DB=guardian_posse_local \
+  -e POSTGRES_HOST_AUTH_METHOD=trust \
+  -p 5432:5432 \
+  postgres:15
+```
+
+This runs Postgres in a container on port 5432, creates the database for you,
+and requires no password for local connections (the `trust` auth method is
+fine for a local dev database — don't use it in production). If you use this
+approach, skip the `createdb` step below.
+
+#### Creating the database
+
+The installer runs this automatically, but you can also do it by hand:
+
+```bash
+createdb guardian_posse_local
+```
+
+If you get a "role does not exist" error, your Postgres install uses a
+different default user. Try:
+
+```bash
+createdb -U postgres guardian_posse_local
+# or, if your Mac username is the Postgres superuser:
+createdb -U $(whoami) guardian_posse_local
+```
+
+#### The connection string the app uses
+
+The app connects using a single `DATABASE_URL` environment variable in the
+format:
+
+```
+postgresql://<user>:<password>@<host>:<port>/<database>
+```
+
+The installer writes this to `.env.offline` for you:
+
+```
+DATABASE_URL=postgresql://localhost:5432/guardian_posse_local
+```
+
+This means: connect to Postgres running on this machine (`localhost`), on the
+default port (`5432`), with no username/password (local peer/trust auth), and
+use the `guardian_posse_local` database.
+
+**If your Postgres requires a password** (common on Linux installs), update
+the URL:
+
+```
+DATABASE_URL=postgresql://postgres:yourpassword@localhost:5432/guardian_posse_local
+```
+
+**If you're running Postgres on a non-default port,** change `5432` to
+match. Check with:
+
+```bash
+pg_lsclusters        # Linux
+brew services list   # macOS Homebrew
+```
+
+#### Pushing the database schema
+
+After Postgres is running and the database exists, the installer runs:
+
+```bash
+pnpm --filter @workspace/db run push
+```
+
+This creates all of the app's tables (users, documents, knowledge bank files,
+audit logs, settings, etc.) from the schema definition in `packages/db/`.
+It's safe to re-run — it only adds things that are missing, never drops
+existing data.
+
+#### Testing the connection manually
+
+To confirm Postgres is running and the database exists before starting the app:
+
+```bash
+pg_isready
+# Expected output: /tmp/.s.PGSQL.5432 - accepting connections
+
+psql guardian_posse_local
+# Opens a Postgres prompt — type \q to exit
+```
+
+If `pg_isready` says "no response", Postgres isn't running. Start it with:
+
+```bash
+brew services start postgresql@15     # macOS Homebrew
+# or
+sudo service postgresql start         # Linux
+# or open Postgres.app and click Initialize   # Postgres.app
+```
+
+#### Connecting with a GUI (optional)
+
+If you prefer a visual database browser rather than the command line:
+
+- **TablePlus** (macOS/Windows/Linux, free tier available) — create a new
+  PostgreSQL connection, host `localhost`, port `5432`, database
+  `guardian_posse_local`, leave username/password blank for a local trust
+  connection.
+- **pgAdmin** (free, all platforms) — same settings as above.
+- **DBeaver** (free, all platforms) — same settings.
+
+These let you browse tables, inspect rows, and run SQL queries — useful for
+debugging if something in the app isn't saving correctly.
+
+#### Common Postgres errors and fixes
+
+| Error | What it means | Fix |
+|---|---|---|
+| `could not connect to server: No such file or directory` | Postgres isn't running | `brew services start postgresql@15` or open Postgres.app |
+| `database "guardian_posse_local" does not exist` | Database wasn't created | `createdb guardian_posse_local` |
+| `role "username" does not exist` | Postgres user doesn't match your Mac username | `createdb -U postgres guardian_posse_local` |
+| `password authentication failed` | Your Postgres requires a password | Add `:password` to `DATABASE_URL` in `.env.offline` |
+| `FATAL: Peer authentication failed` | Linux auth config | Add `?sslmode=disable` to DATABASE_URL or edit `pg_hba.conf` to use `md5` auth |
 
 ---
 
