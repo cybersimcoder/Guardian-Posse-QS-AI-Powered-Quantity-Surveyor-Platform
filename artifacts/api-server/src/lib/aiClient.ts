@@ -166,6 +166,11 @@ export async function chat<T = unknown>(messages: ChatMessage[], opts: ChatOptio
 /**
  * Chat with automatic fallback: try `primary`, on error fall back to `secondary`.
  * Useful for "try Grok, fall back to OpenAI if it errors or is rate-limited".
+ *
+ * Honors AI_PROVIDER_DEFAULT: when set to "local", both the primary attempt
+ * and the fallback attempt are routed to the local endpoint — no cloud call
+ * is ever made, and the fallback is a second local attempt (useful for
+ * transient local-server hiccups). This preserves offline operation.
  */
 export async function chatWithFallback<T = unknown>(
   messages: ChatMessage[],
@@ -173,6 +178,12 @@ export async function chatWithFallback<T = unknown>(
   secondary: AiProvider,
   opts: ChatOptions = {},
 ): Promise<ChatResult<T>> {
+  // Resolve the global override once. If it's "local", pin every attempt to
+  // the local endpoint so the platform stays fully offline-capable.
+  const resolved = resolveProvider(primary);
+  const effectivePrimary   = resolved;
+  const effectiveSecondary = resolved !== primary ? resolved : resolveProvider(secondary);
+
   // Split the time budget so a slow primary cannot starve the fallback.
   // Replit's edge proxy returns its own HTML 5xx page after ~60 s — if
   // primary blocks the full 45 s and fallback then takes 15+ s, the proxy
@@ -190,13 +201,13 @@ export async function chatWithFallback<T = unknown>(
   const secondaryMs = total - primaryMs; // always ≥ MIN_ATTEMPT_MS by construction
   try {
     return await chat<T>(messages, {
-      ...opts, provider: primary, pinProvider: true, timeoutMs: primaryMs,
+      ...opts, provider: effectivePrimary, pinProvider: true, timeoutMs: primaryMs,
     });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    console.warn(`[aiClient] primary=${primary} failed in ${primaryMs}ms (${msg.slice(0, 120)}) — falling back to ${secondary} (${secondaryMs}ms left)`);
+    console.warn(`[aiClient] primary=${effectivePrimary} failed in ${primaryMs}ms (${msg.slice(0, 120)}) — falling back to ${effectiveSecondary} (${secondaryMs}ms left)`);
     return await chat<T>(messages, {
-      ...opts, provider: secondary, pinProvider: true, timeoutMs: secondaryMs,
+      ...opts, provider: effectiveSecondary, pinProvider: true, timeoutMs: secondaryMs,
     });
   }
 }
