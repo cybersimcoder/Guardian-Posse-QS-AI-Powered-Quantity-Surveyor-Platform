@@ -52,14 +52,16 @@ allowed on the whitelist. Nothing about the live, hosted product changed.
 
 ### Step 1 — Get the code
 
-Open Terminal and run:
+Open Terminal. On the repo's main page, click the **Code** button (GitHub)
+or **Clone** button (GitLab/Bitbucket) and copy the URL shown. Then run:
 
 ```bash
-git clone <this repo>
-cd <this repo>
+git clone <paste the URL here>
+cd <the folder it created>
 ```
 
-Replace `<this repo>` with the actual clone URL (shown on the repo's main page).
+If you're not sure which folder name was created, `ls` will show you — it
+matches the repo name.
 
 ---
 
