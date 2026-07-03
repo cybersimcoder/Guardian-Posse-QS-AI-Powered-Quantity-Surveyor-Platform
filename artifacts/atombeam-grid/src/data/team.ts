@@ -814,7 +814,7 @@ const chris: TeamMember = {
     "Senior IT Analyst with the U.S. Department of Veterans Affairs and a former VistA System Administrator, with 17+ years securing healthcare systems and patient data. Co-Owner/CTO of Guardian Posse, leading software development — with a stated focus on local, offline LLM integration. U.S. Air Force veteran.",
   basis: "resume",
   location: "Beebe, AR",
-  clearance: "Active TS · TS/SCI capable",
+  clearance: "Public Trust",
   yearsExperience: 17,
   yearsMilitary: 9,
   summary:
