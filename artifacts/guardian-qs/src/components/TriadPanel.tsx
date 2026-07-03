@@ -222,7 +222,7 @@ export default function TriadPanel({ projectId }: { projectId: number }) {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-bold text-base text-foreground">Kojie Triad</span>
+              <span className="font-bold text-base text-foreground">Guardian Triad</span>
               <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-mono tracking-widest px-1.5">PRO</Badge>
               {!isPro && <Badge variant="outline" className="text-[10px] text-muted-foreground font-mono">LOCKED</Badge>}
             </div>
@@ -268,7 +268,7 @@ export default function TriadPanel({ projectId }: { projectId: number }) {
               {/* Finding skeletons */}
               {[1,2,3].map(i => <div key={i} className="h-16 rounded-xl bg-card animate-pulse" />)}
               <p className="text-center text-xs text-muted-foreground/60 animate-pulse">
-                Kojie is cross-correlating your documents, photos, and project data…
+                Cross-correlating your documents, photos, and project data…
               </p>
             </div>
           ) : !data ? (

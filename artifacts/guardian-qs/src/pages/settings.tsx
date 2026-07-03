@@ -604,7 +604,7 @@ export default function Settings() {
         <Card className="bg-card border-border">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-display">
-              <Settings2 className="w-5 h-5 text-secondary" /> Kojie Core
+              <Settings2 className="w-5 h-5 text-secondary" /> Guardian Core
             </CardTitle>
             <CardDescription>
               Guardian Posse Local Agent Relay — connects to gpcybersecurity.com for task dispatch, agent orchestration, and Sovereign 144 verification.

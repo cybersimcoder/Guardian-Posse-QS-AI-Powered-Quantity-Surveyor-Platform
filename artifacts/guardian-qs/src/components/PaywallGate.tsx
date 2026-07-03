@@ -80,7 +80,7 @@ const PLAN_FEATURES: { icon: React.ElementType; heading: string; detail: string 
   {
     icon: FileText,
     heading: "Document Intelligence Engine",
-    detail: "Upload your characterization reports, isotope summaries, or P6 XER files — Kojie extracts radionuclides, DCGL values, hot zone classifications, and pre-seeds your entire project automatically",
+    detail: "Upload your characterization reports, isotope summaries, or P6 XER files — it extracts radionuclides, DCGL values, hot zone classifications, and pre-seeds your entire project automatically",
   },
   {
     icon: BookOpen,
@@ -1480,7 +1480,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-bold text-foreground">Prefer to talk first?</p>
-                        <p className="text-xs text-muted-foreground">15-min call with Kojie — no pitch, just answers.</p>
+                        <p className="text-xs text-muted-foreground">15-min call with our team — no pitch, just answers.</p>
                       </div>
                       <a
                         href="https://calendly.com/cpwe"
@@ -1700,7 +1700,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             </div>
 
             <div className="bg-card border border-border rounded-2xl p-6 space-y-3">
-              <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Why professionals choose Kojie</p>
+              <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Why professionals choose us</p>
               <blockquote className="text-sm text-foreground italic leading-relaxed border-l-2 border-primary/40 pl-4">
                 "Nuclear D&D consultants bill $150–300/hr. This platform pays for itself in two working hours and eliminates weeks of Excel rework before NRC submission. The 4-agent AI consensus is the only thing I've seen that actually reduces the back-and-forth with NRC reviewers."
               </blockquote>

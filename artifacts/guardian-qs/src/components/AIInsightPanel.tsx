@@ -198,7 +198,7 @@ export default function AIInsightPanel({ projectId, page, defaultOpen = false }:
         </div>
 
         <div className="flex-1 text-left">
-          <p className="text-sm font-semibold text-white leading-none">Kojie AI</p>
+          <p className="text-sm font-semibold text-white leading-none">Guardian AI</p>
           <p className="text-[11px] text-muted-foreground mt-0.5">
             {loading ? THINKING_LINES[thinkingLine] : `${pageLabel} Intelligence`}
           </p>
@@ -227,7 +227,7 @@ export default function AIInsightPanel({ projectId, page, defaultOpen = false }:
 
         {!open && !data && (
           <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-            <Sparkles className="h-3 w-3" /> Ask Kojie
+            <Sparkles className="h-3 w-3" /> Ask AI
           </span>
         )}
 
@@ -259,7 +259,7 @@ export default function AIInsightPanel({ projectId, page, defaultOpen = false }:
             <div className="relative p-3.5 rounded-xl bg-primary/5 border border-primary/15">
               {/* Kojie "speaking" indicator */}
               <div className="flex items-center gap-1.5 mb-2">
-                <span className="text-[10px] font-semibold text-primary/60 uppercase tracking-wider">Kojie</span>
+                <span className="text-[10px] font-semibold text-primary/60 uppercase tracking-wider">AI</span>
                 <div className="flex gap-0.5">
                   <span className="w-1 h-1 rounded-full bg-primary/40" />
                   <span className="w-1 h-1 rounded-full bg-primary/30" />
@@ -416,7 +416,7 @@ export default function AIInsightPanel({ projectId, page, defaultOpen = false }:
           {/* ── Ask Kojie ──────────────────────────────────────────────── */}
           <div className="pt-1 border-t border-white/8 space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-white/20 flex items-center gap-1.5">
-              <MessageCircle className="h-3 w-3" /> Ask Kojie
+              <MessageCircle className="h-3 w-3" /> Ask AI
             </p>
             <div className="flex gap-2">
               <input
@@ -454,7 +454,7 @@ export default function AIInsightPanel({ projectId, page, defaultOpen = false }:
                       />
                     ))}
                   </div>
-                  <span className="text-xs text-primary/50">Kojie is thinking…</span>
+                  <span className="text-xs text-primary/50">AI is thinking…</span>
                 </div>
                 {aiLoadingMessage && (
                   <p className="text-[11px] text-amber-400 mt-1.5">
@@ -466,7 +466,7 @@ export default function AIInsightPanel({ projectId, page, defaultOpen = false }:
             {answer && !askMutation.isPending && (
               <div className="p-3 rounded-lg bg-primary/5 border border-primary/15">
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <span className="text-[10px] font-semibold text-primary/60 uppercase tracking-wider">Kojie</span>
+                  <span className="text-[10px] font-semibold text-primary/60 uppercase tracking-wider">AI</span>
                 </div>
                 <p className="text-sm text-white/85 leading-relaxed">{answer}</p>
               </div>
@@ -476,7 +476,7 @@ export default function AIInsightPanel({ projectId, page, defaultOpen = false }:
           {/* Footer */}
           {!loading && data && (
             <div className="flex justify-between items-center text-[10px] text-white/20">
-              <span>Guardian QS · Kojie AI Partner</span>
+              <span>Guardian QS · AI Partner</span>
               <span>{data.source === "ai" ? "Powered by GPT-5" : "Static mode · Connect AI for live analysis"}</span>
             </div>
           )}
