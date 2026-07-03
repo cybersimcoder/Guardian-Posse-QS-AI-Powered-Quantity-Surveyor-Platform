@@ -68,7 +68,7 @@ export default function Trust() {
 
   const team = [
     { role: "ENGINEERING",  who: "James \"Kojie\" Collins",       acct: "Architecture · build · runtime",      ev: "Authors every CI · signs every release tag" },
-    { role: "VERIFICATION", who: "4× independent AI agents",       acct: "Math gating · citation agreement",     ev: "GPT-4o · Claude Sonnet · Gemini · Grok — quorum q ≥ 3" },
+    { role: "VERIFICATION", who: "4× independent AI agents",       acct: "Math gating · citation agreement",     ev: "GPT-5 · Claude Sonnet · Gemini · Grok — quorum q ≥ 3" },
     { role: "RECORDS",      who: "CMII Vault (project #3)",        acct: "Status accounting · baselines · CRs", ev: "FBL-PLATFORM-SWEEP28 · PBL-PLATFORM-SWEEP28 · 5 repos · 6 spec CIs" },
     { role: "COMPLIANCE",   who: "Guardian Posse, LLC",            acct: "Regulatory authority · NRC posture",   ev: "Russellville, AR 72802 · Verified AI Systems brand owner" },
   ];

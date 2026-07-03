@@ -65,7 +65,7 @@ export default function HotCellDecommissioning() {
       tone: primary,
       title: "Half the cells we touch have no usable operational log.",
       pain: "University and hospital hot cells from the 60s through the 90s often have a one-page commissioning memo and nothing else. Spill events, tracer experiments, and source changes were handwritten in lab notebooks that are now in a basement. The PSDAR can't be defended on memory.",
-      fix: "Four AI agents (GPT-4o, Claude Sonnet, Gemini, Grok) independently reconstruct the likely isotope inventory from whatever artifacts survive — purchase orders, dose records, decay-storage logs, anecdotal interviews — and only converge when they agree (Fleiss' κ ≥ 0.75, CV ≤ 1.0 %). Whatever ships gets a sha256 receipt.",
+      fix: "Four AI agents (GPT-5, Claude Sonnet, Gemini, Grok) independently reconstruct the likely isotope inventory from whatever artifacts survive — purchase orders, dose records, decay-storage logs, anecdotal interviews — and only converge when they agree (Fleiss' κ ≥ 0.75, CV ≤ 1.0 %). Whatever ships gets a sha256 receipt.",
       cite: "10 CFR 50.75 (g) records · NUREG-1757 Vol 2 §3 · DOE-STD-1120",
       tools: [
         { label: "NuDat Live Database", path: "/nudat-lookup" },
@@ -130,7 +130,7 @@ export default function HotCellDecommissioning() {
   ];
 
   const stats = [
-    { v: "4×", label: "agent consensus", sub: "GPT-4o · Claude · Gemini · Grok" },
+    { v: "4×", label: "agent consensus", sub: "GPT-5 · Claude · Gemini · Grok" },
     { v: "≤ 1.0 %", label: "CV gate", sub: "Iglewicz & Hoaglin (1993)" },
     { v: "≥ 0.75", label: "Fleiss' κ", sub: "agreement floor before release" },
     { v: "sha256", label: "per CI", sub: "every revision · every baseline" },

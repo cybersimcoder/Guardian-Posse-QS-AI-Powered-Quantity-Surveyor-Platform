@@ -197,7 +197,7 @@ export function exportLegalPDF(tab: string) {
       "• Hot-Zone Records — Aux Bldg Rm 3017 (Floor 3) and Rm 2007 (Floor 2) Class 1 designations; Containment & SFP work zones",
       "• Progress Claims & BOQ — $487.5M lump-sum contract, 5-tranche milestone schedule (T1–T5)",
       "• Project Schedules (SENSITIVE) — Primavera P6 XER / CSV / XLSX up to 50 MB; parsed activities (task code, name, dates, float, % complete, WBS, resource labels), promotable into new projects",
-      "• 4-Agent Consensus Logs — SecuritySentinel/Grok, AiOracle/GPT-4o, DataWizard/Gemini, ComplianceChief/Claude",
+      "• 4-Agent Consensus Logs — SecuritySentinel/Grok, AiOracle/GPT-5, DataWizard/Gemini, ComplianceChief/Claude",
       "• Sovereign 144 Hashes — SHA-256 audit trail for all verified measurements",
       "• Device & Usage Data — Browser type, anonymised IP (after 90 days), feature usage",
     ], pageW, tab);
@@ -377,7 +377,7 @@ export function exportLegalPDF(tab: string) {
     y = addSection(doc, y, "AI Sub-processors (All US-Based)", [
       "• Google Cloud Platform — Infrastructure, object storage, key management (US — Kansas/Iowa region)",
       "• Google Gemini 2.5 Flash — DataWizard: statistical analysis & consensus (US, no training)",
-      "• OpenAI GPT-4o — AiOracle: photo analysis & estimation (US, no training)",
+      "• OpenAI GPT-5 — AiOracle: photo analysis & estimation (US, no training)",
       "• Anthropic Claude 3.5 — ComplianceChief: MARSSIM standards validation (US, no training)",
       "• xAI Grok — SecuritySentinel: image integrity & chain of custody (US, no training)",
       "• Neon PostgreSQL — Relational database for project, survey & claims data (US us-east-1)",

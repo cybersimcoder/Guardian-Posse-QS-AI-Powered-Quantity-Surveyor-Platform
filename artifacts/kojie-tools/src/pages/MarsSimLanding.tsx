@@ -8,7 +8,7 @@ const features = [
   { icon: <BarChart2 className="w-5 h-5" />, title: "Automated WRS Testing", desc: "Run Wilcoxon Rank Sum tests automatically as measurements are entered. Instant pass/fail against site-specific DCGL_W and background data." },
   { icon: <Calculator className="w-5 h-5" />, title: "DCGL Management", desc: "Store and manage DCGL_W and DCGL_EMC values for each isotope and survey unit class. C-14 (5,000 dpm/100cm²) and H-3 (15,000 dpm/100cm²) pre-configured." },
   { icon: <FileText className="w-5 h-5" />, title: "NRC-Ready Reporting", desc: "Generate Final Status Survey reports formatted for NRC and Agreement State submission. Includes statistical tables, survey unit maps, and ALARA demonstration." },
-  { icon: <Zap className="w-5 h-5" />, title: "4-Agent AI Consensus", desc: "Every critical determination reviewed by SecuritySentinel (Grok), AiOracle (GPT-4o), DataWizard (Gemini), and ComplianceChief (Claude). Four models must agree." },
+  { icon: <Zap className="w-5 h-5" />, title: "4-Agent AI Consensus", desc: "Every critical determination reviewed by SecuritySentinel (Grok), AiOracle (GPT-5), DataWizard (Gemini), and ComplianceChief (Claude). Four models must agree." },
   { icon: <Shield className="w-5 h-5" />, title: "KDHE & NRC Compliance", desc: "Built for both NRC direct licenses and Agreement State (KDHE K.A.R. 28-35) jurisdictions. Kansas-specific regulatory guidance built in." },
 ];
 
@@ -195,7 +195,7 @@ export default function MarsSimLanding() {
                 { icon: <Database className="w-5 h-5" />,   label: "Field Capture",        sub: "Scan · smear · LSC",            color: "#00c8a0" },
                 { icon: <CheckCircle2 className="w-5 h-5" />, label: "Method Validation",  sub: "Isotope ↔ instrument",          color: "#00c8a0" },
                 { icon: <GitBranch className="w-5 h-5" />,  label: "Statistical Engine",   sub: "WRS · Sign · MDA",              color: "#d4a843" },
-                { icon: <Cpu className="w-5 h-5" />,        label: "4-Agent Consensus",    sub: "Grok · GPT-4o · Gemini · Claude", color: "#a78bfa" },
+                { icon: <Cpu className="w-5 h-5" />,        label: "4-Agent Consensus",    sub: "Grok · GPT-5 · Gemini · Claude", color: "#a78bfa" },
                 { icon: <Eye className="w-5 h-5" />,        label: "Sovereign 144 Review", sub: "Override on disagreement",      color: "#a78bfa" },
                 { icon: <FileCheck2 className="w-5 h-5" />, label: "FSS Report",           sub: "10 CFR 20.1402 ready",          color: "#00c8a0" },
               ].map((node, i, arr) => (
@@ -225,7 +225,7 @@ export default function MarsSimLanding() {
                 { icon: <Database className="w-4 h-4" />,   label: "Field Capture",        sub: "Scan · smear · LSC",            color: "#00c8a0" },
                 { icon: <CheckCircle2 className="w-4 h-4" />, label: "Method Validation",  sub: "Isotope ↔ instrument compatibility", color: "#00c8a0" },
                 { icon: <GitBranch className="w-4 h-4" />,  label: "Statistical Engine",   sub: "WRS · Sign · MDA computation",  color: "#d4a843" },
-                { icon: <Cpu className="w-4 h-4" />,        label: "4-Agent Consensus",    sub: "Grok · GPT-4o · Gemini · Claude", color: "#a78bfa" },
+                { icon: <Cpu className="w-4 h-4" />,        label: "4-Agent Consensus",    sub: "Grok · GPT-5 · Gemini · Claude", color: "#a78bfa" },
                 { icon: <Eye className="w-4 h-4" />,        label: "Sovereign 144 Review", sub: "Override review on agent disagreement", color: "#a78bfa" },
                 { icon: <FileCheck2 className="w-4 h-4" />, label: "FSS Report",           sub: "10 CFR 20.1402 license-termination ready", color: "#00c8a0" },
               ].map((n, i, arr) => (
@@ -275,7 +275,7 @@ export default function MarsSimLanding() {
                 {
                   tier: "L3",
                   name: "4-Agent Consensus",
-                  what: "SecuritySentinel (Grok) · AiOracle (GPT-4o) · DataWizard (Gemini) · ComplianceChief (Claude) — all four must agree",
+                  what: "SecuritySentinel (Grok) · AiOracle (GPT-5) · DataWizard (Gemini) · ComplianceChief (Claude) — all four must agree",
                   color: "#a78bfa",
                   width: "75%",
                 },

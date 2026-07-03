@@ -219,7 +219,7 @@ export default function AIInsightPanel({ projectId, page, defaultOpen = false }:
             )}
             {data.source === "ai" && (
               <Badge className="text-[10px] px-1.5 py-0 h-4 bg-primary/10 text-primary border-primary/20">
-                GPT-4o
+                GPT-5
               </Badge>
             )}
           </div>
@@ -477,7 +477,7 @@ export default function AIInsightPanel({ projectId, page, defaultOpen = false }:
           {!loading && data && (
             <div className="flex justify-between items-center text-[10px] text-white/20">
               <span>Guardian QS · Kojie AI Partner</span>
-              <span>{data.source === "ai" ? "Powered by GPT-4o" : "Static mode · Connect AI for live analysis"}</span>
+              <span>{data.source === "ai" ? "Powered by GPT-5" : "Static mode · Connect AI for live analysis"}</span>
             </div>
           )}
         </div>

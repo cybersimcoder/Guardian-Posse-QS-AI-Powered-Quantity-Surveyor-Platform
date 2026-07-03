@@ -62,7 +62,7 @@ interface AskResult {
   processing_time_ms: number;
 }
 
-const AGENT_LABELS = ["SecuritySentinel (Grok)", "AiOracle (GPT-4o)", "DataWizard (Gemini)", "ComplianceChief (Claude)"];
+const AGENT_LABELS = ["SecuritySentinel (Grok)", "AiOracle (GPT-5)", "DataWizard (Gemini)", "ComplianceChief (Claude)"];
 
 const AGENT_ANALYZING = [
   "Scanning for chain-of-custody markers…",

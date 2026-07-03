@@ -143,7 +143,7 @@ export const BLOG_POSTS: BlogPostType[] = [
 <h2>What Kojie Does Differently</h2>
 <p>Kojie was built from the ground up for MARSSIM. The data model reflects the actual MARSSIM workflow: survey units exist in a building context, are classified by class, are associated with specific isotopes and measurement methods, and link to background reference areas.</p>
 <p>The platform enforces regulatory requirements at the data entry level. You cannot specify a scan survey method for H-3 measurements — the system won't allow it. You cannot enter measurements for a survey unit before the DCGL is established. You get an automated WRS test with proper tie correction (not the simplified version most Excel templates use) the moment you've entered enough measurements.</p>
-<p>But the most distinctive feature is the <strong>4-agent AI consensus system</strong>. Every critical determination — survey unit pass/fail, remediation trigger, FSS report generation — is reviewed by four AI models simultaneously: SecuritySentinel (Grok), AiOracle (GPT-4o), DataWizard (Gemini), and ComplianceChief (Claude). All four must agree before the determination is accepted. If there's disagreement, a Sovereign 144 override review is triggered.</p>
+<p>But the most distinctive feature is the <strong>4-agent AI consensus system</strong>. Every critical determination — survey unit pass/fail, remediation trigger, FSS report generation — is reviewed by four AI models simultaneously: SecuritySentinel (Grok), AiOracle (GPT-5), DataWizard (Gemini), and ComplianceChief (Claude). All four must agree before the determination is accepted. If there's disagreement, a Sovereign 144 override review is triggered.</p>
 <p>This isn't AI for its own sake. It's a genuine quality assurance mechanism that mirrors the multi-discipline review process that sophisticated nuclear D&D projects already use, but makes it available for projects that can't afford a full review team for every measurement interpretation.</p>
 
 <h2>The Path Forward</h2>
@@ -262,7 +262,7 @@ export const BLOG_POSTS: BlogPostType[] = [
 
 <h2>The AI Advantage in Nuclear QS</h2>
 <p>Traditional QS work is labor-intensive and expert-dependent. In a specialized field like nuclear D&D, finding a QS with both quantity surveying credentials and nuclear decommissioning knowledge is extremely difficult. Kojie bridges this gap.</p>
-<p>The platform's 4-agent AI consensus system (GPT-4o, Claude, Gemini, Grok) provides expert review of progress claims, variation assessments, and cost reports. An AI trained on nuclear decommissioning regulatory requirements, MARSSIM methodology, NRC reporting standards, and quantity surveying principles can do in minutes what would take a specialized human expert hours — and with four independent AI agents checking each other's work.</p>
+<p>The platform's 4-agent AI consensus system (GPT-5, Claude, Gemini, Grok) provides expert review of progress claims, variation assessments, and cost reports. An AI trained on nuclear decommissioning regulatory requirements, MARSSIM methodology, NRC reporting standards, and quantity surveying principles can do in minutes what would take a specialized human expert hours — and with four independent AI agents checking each other's work.</p>
 <p>This doesn't replace the RPS or the project manager. It augments them with financial and cost management capability that they typically don't have and can't afford to hire for smaller projects.</p>
 
 <h2>The Market Opportunity</h2>

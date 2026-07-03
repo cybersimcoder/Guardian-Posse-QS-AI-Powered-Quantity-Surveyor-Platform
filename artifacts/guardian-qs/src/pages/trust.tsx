@@ -293,7 +293,7 @@ export default function Trust() {
         }}>
           {[
             { icon: Network, color: teal, step: "01 · PANEL", title: "Four-agent corroboration",
-              body: "Four independent frontier models cross-check the inputs and interpret free-text (operator notes, ADAMS narrative) in parallel — SecuritySentinel (Grok), AiOracle (GPT-4o), DataWizard (Gemini), ComplianceChief (Claude). They corroborate the work; they are never the generator of the regulated number." },
+              body: "Four independent frontier models cross-check the inputs and interpret free-text (operator notes, ADAMS narrative) in parallel — SecuritySentinel (Grok), AiOracle (GPT-5), DataWizard (Gemini), ComplianceChief (Claude). They corroborate the work; they are never the generator of the regulated number." },
             { icon: CheckCircle2, color: teal, step: "02 · MATH GATES", title: "Four statistical gates",
               body: "Agent agreement must clear four gates before it counts: Coefficient of Variation (CV), Modified Z-score, Fleiss' Kappa (κ) and Quorum. Any failure is surfaced UNVERIFIED — never silently published." },
             { icon: ShieldCheck, color: gold, step: "03 · VERIGATE", title: "Two-tier verification gate",

@@ -2838,7 +2838,7 @@ export default function MarssimSurvey() {
                       : `Reading at ${drillItem.surveyUnit} within normal operational bounds. No security escalation warranted. Continue standard survey protocol per NUREG-1575.`,
                   },
                   {
-                    name: "AiOracle", model: "GPT-4o", color: "text-primary", bg: "bg-primary/10", border: "border-primary/20",
+                    name: "AiOracle", model: "GPT-5", color: "text-primary", bg: "bg-primary/10", border: "border-primary/20",
                     verdict: (drillItem.elevated || drillItem.dcglStatus) ? "ACTION REQUIRED" : "NOMINAL",
                     note: (drillItem.elevated || drillItem.dcglStatus)
                       ? `Statistical analysis: measurement significantly exceeds DCGL_W threshold for this isotope/surface combination. Additional systematic scan of ${drillItem.surface || "contaminated area"} recommended to map contamination boundaries per NUREG-1575 §5.3.3.`

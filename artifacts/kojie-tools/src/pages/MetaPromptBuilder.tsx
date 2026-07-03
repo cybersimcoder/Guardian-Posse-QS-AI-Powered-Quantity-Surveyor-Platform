@@ -35,7 +35,7 @@ const DATABASES = [
 
 const AI_TARGETS = [
   "Claude (Anthropic)",
-  "GPT-4o (OpenAI)",
+  "GPT-5 (OpenAI)",
   "Gemini 1.5 Pro",
   "Mistral Large",
   "Command R+ (Cohere)",

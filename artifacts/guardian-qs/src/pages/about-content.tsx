@@ -33,7 +33,7 @@ export function AboutPage({
   ];
 
   const thesis = [
-    { ic: "△", title: "Multi-Agent",   color: violet, desc: "Four independent frontier models (GPT-4o, Claude, Gemini, Grok) answer in parallel — no single point of failure, no single training bias." },
+    { ic: "△", title: "Multi-Agent",   color: violet, desc: "Four independent frontier models (GPT-5, Claude, Gemini, Grok) answer in parallel — no single point of failure, no single training bias." },
     { ic: "Σ", title: "Math-Gated",    color: blue,   desc: "Four statistical gates (CV, Modified Z, Fleiss' κ, quorum) must all pass before any number is published. Failures are surfaced UNVERIFIED, never silent." },
     { ic: "◆", title: "Hash-Chained",  color: gold,   desc: "Every output is the tip of a sha256 receipt chain — query, prompt, agent votes, consensus, signer. Six years from now, the answer can be re-derived." },
   ];
@@ -115,7 +115,7 @@ export function AboutPage({
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 110px), 1fr))", gap: 8, marginBottom: 14 }}>
             {[
-              { m: "GPT-4o",  v: "4,988" },
+              { m: "GPT-5",  v: "4,988" },
               { m: "Claude",  v: "5,012" },
               { m: "Gemini",  v: "4,995" },
               { m: "Grok",    v: "5,005" },

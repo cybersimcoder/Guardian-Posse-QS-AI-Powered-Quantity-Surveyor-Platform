@@ -2,7 +2,7 @@
  * Lead-on-Pipe AI Engineering Reviewer Panel
  *
  * Drop-in for the Lead-on-Pipe calculator. Sends the active inputs +
- * deterministic results to /api/lead-on-pipe-ai (Grok-4 Fast → GPT-4o fallback)
+ * deterministic results to /api/lead-on-pipe-ai (Grok-4 Fast → GPT-5 fallback)
  * and returns an engineering-review narrative with severity-tagged findings
  * and concrete next steps. Math is unchanged; this is a second opinion.
  */
@@ -105,7 +105,7 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
           <Sparkles style={{ width: 18, height: 18, color: headerColor }} />
           <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, fontWeight: 600 }}>AI Engineering Reviewer</span>
           <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: brandAccent, letterSpacing: "0.14em", padding: "2px 8px", border: `1px solid ${brandAccent}55`, borderRadius: 4 }}>
-            GROK-4 FAST · GPT-4o FALLBACK
+            GROK-4 FAST · GPT-5 FALLBACK
           </span>
           {counts && (
             <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: mutedHi }}>

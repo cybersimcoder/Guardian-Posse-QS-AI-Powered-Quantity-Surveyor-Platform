@@ -94,7 +94,7 @@ export default function IsotopeIdAssist({ peaks, sampleContext }: Props) {
           <Sparkles style={{ width: 18, height: 18, color: violet }} />
           <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, fontWeight: 600 }}>AI Isotope-ID Assist</span>
           <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.14em", padding: "2px 8px", border: `1px solid ${violet}55`, borderRadius: 4 }}>
-            GROK-4 FAST · GPT-4o FALLBACK
+            GROK-4 FAST · GPT-5 FALLBACK
           </span>
           {result && (
             <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: mutedHi }}>

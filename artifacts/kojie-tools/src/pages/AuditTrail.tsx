@@ -37,7 +37,7 @@ export default function AuditTrail() {
       ts:    "2026-05-06T14:22:07Z",
       kind:  "AGENT VOTES",
       kindColor: violet,
-      claim: "GPT-4o → 4,988 · Claude → 5,012 · Gemini → 4,995 · Grok → 5,005",
+      claim: "GPT-5 → 4,988 · Claude → 5,012 · Gemini → 4,995 · Grok → 5,005",
       meta:  "4 raw responses · 4 citations captured · 0 timeouts",
       hash:  "b1c8…e09f",
       parent:"3a91…77c2",

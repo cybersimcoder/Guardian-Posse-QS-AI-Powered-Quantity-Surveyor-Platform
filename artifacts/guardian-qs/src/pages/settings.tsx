@@ -15,7 +15,7 @@ const AGENT_STORAGE_KEY = "kojie_agent_config";
 
 const ALL_AGENTS = [
   { id: "SecuritySentinel", label: "SecuritySentinel",  model: "Grok Vision",       color: "text-orange-400", dot: "bg-orange-400" },
-  { id: "AiOracle",         label: "AiOracle",          model: "GPT-4o Vision",      color: "text-blue-400",   dot: "bg-blue-400"   },
+  { id: "AiOracle",         label: "AiOracle",          model: "GPT-5 Vision",      color: "text-blue-400",   dot: "bg-blue-400"   },
   { id: "DataWizard",       label: "DataWizard",        model: "Gemini 2.5 Flash",   color: "text-teal-400",   dot: "bg-teal-400"   },
   { id: "ComplianceChief",  label: "ComplianceChief",   model: "Claude 3.5 Sonnet",  color: "text-violet-400", dot: "bg-violet-400" },
 ];

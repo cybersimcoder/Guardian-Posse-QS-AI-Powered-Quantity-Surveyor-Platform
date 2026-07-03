@@ -42,7 +42,7 @@ export default function PriorArt() {
     {
       n: "2",
       t: "Independent multi-LLM dispatch",
-      body: <>Submit the sanitized prompt to <strong>n ≥ 3</strong> (typically n = 4) independent LLMs from different vendors, different hardware, different training corpora. No shared inference state. Canonical set: xAI Grok Vision · OpenAI GPT-4o Vision · Google Gemini 2.5 Flash Vision · Anthropic Claude Sonnet Vision.</>,
+      body: <>Submit the sanitized prompt to <strong>n ≥ 3</strong> (typically n = 4) independent LLMs from different vendors, different hardware, different training corpora. No shared inference state. Canonical set: xAI Grok Vision · OpenAI GPT-5 Vision · Google Gemini 2.5 Flash Vision · Anthropic Claude Sonnet Vision.</>,
     },
     {
       n: "3",

@@ -152,7 +152,7 @@ function PrivacyPolicy() {
             </thead>
             <tbody className="divide-y divide-border/40">
               {[
-                { name: "OpenAI (GPT-4o / GPT-4o-mini)", purpose: "Primary model for JD parsing, JD writing, scout brief extraction, and candidate-fit reasoning.", data: "Pasted or uploaded JD text; recruiter-authored brief text. No candidate PII." },
+                { name: "OpenAI (GPT-5 / GPT-5-mini)", purpose: "Primary model for JD parsing, JD writing, scout brief extraction, and candidate-fit reasoning.", data: "Pasted or uploaded JD text; recruiter-authored brief text. No candidate PII." },
                 { name: "xAI Grok-2", purpose: "Fallback model invoked when OpenAI is unavailable or rate-limited.", data: "Same as above — JD text / brief text only." },
                 { name: "Apollo.io", purpose: "Public-profile sourcing layer for the Finder feature when the recruiter has supplied their own Apollo API key.", data: "Search filters you enter (role, location, tech stack). Only invoked if you opted in by adding the key." },
                 { name: "Twilio", purpose: "Outbound SMS to candidates from in-app outreach flows, when enabled.", data: "Candidate phone number and message body, only on explicit Send." },

@@ -25,7 +25,7 @@ export default function MathVerification() {
   const gold = "#d4a843";
 
   const agents = [
-    { name: "Agent A — GPT-4o",        value: 4988, cite: "NUREG-1757 Vol 2 §4.4.1",     delta: -1.13, ok: true },
+    { name: "Agent A — GPT-5",        value: 4988, cite: "NUREG-1757 Vol 2 §4.4.1",     delta: -1.13, ok: true },
     { name: "Agent B — Claude Sonnet", value: 5012, cite: "10 CFR 20.1402",              delta:  1.13, ok: true },
     { name: "Agent C — Gemini 2.5",    value: 4995, cite: "NUREG-1575 Rev 1 §6.7.1",     delta: -0.47, ok: true },
     { name: "Agent D — Grok-2",        value: 5005, cite: "10 CFR 20.1402 / NUREG-1757", delta:  0.47, ok: true },
@@ -112,7 +112,7 @@ export default function MathVerification() {
       decimals: 2,
       domainFormula: "π = 0.00279·TDS(g/L)·T(K)     SEC = (Q_f·P_f − Q_c·P_c·η_erd) / (η_pump·Q_p)",
       agents: [
-        { name: "Agent A — GPT-4o",        value: 2.43, cite: "Voutchkov 2018 §7.4",      delta: -1.22, ok: true },
+        { name: "Agent A — GPT-5",        value: 2.43, cite: "Voutchkov 2018 §7.4",      delta: -1.22, ok: true },
         { name: "Agent B — Claude Sonnet", value: 2.45, cite: "FilmTec 609-00071",        delta:  1.22, ok: true },
         { name: "Agent C — Gemini 2.5",    value: 2.44, cite: "Stover 2007 (ERD)",         delta:  0.00, ok: true },
         { name: "Agent D — Grok-2",        value: 2.44, cite: "AWWA M46 (2007)",           delta:  0.00, ok: true },
@@ -296,7 +296,7 @@ export default function MathVerification() {
   "quorum":    "4/4",
   "citations": ["10 CFR 20.1402"],
   "verdict":   "VERIFIED",
-  "agents":    ["gpt-4o","claude-3.7","gemini-2.5","grok-2"],
+  "agents":    ["gpt-5","claude-3.7","gemini-2.5","grok-2"],
   "parent":    "sha256:b1c8…e09f",
   "hash":      "sha256:7a2d…44b1"
 }`}

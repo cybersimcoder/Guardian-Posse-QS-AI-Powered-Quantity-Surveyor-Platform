@@ -116,7 +116,7 @@ export default function WatchdogPanel({ projectId, defaultOpen = false }: Props)
               </Badge>
             )}
             {data.source === "ai" && (
-              <Badge className="text-[10px] px-1.5 py-0 h-4 bg-primary/10 text-primary border-primary/20">GPT-4o</Badge>
+              <Badge className="text-[10px] px-1.5 py-0 h-4 bg-primary/10 text-primary border-primary/20">GPT-5</Badge>
             )}
           </div>
         )}
@@ -241,7 +241,7 @@ export default function WatchdogPanel({ projectId, defaultOpen = false }: Props)
           {!loading && data && (
             <div className="flex justify-between items-center text-[10px] text-white/20 pt-1">
               <span>Last analyzed: {data.timestamp ? new Date(data.timestamp).toLocaleTimeString() : "—"}</span>
-              <span>{data.source === "ai" ? "GPT-4o · Guardian AI Watchdog" : "Static mode · Add AI key for live analysis"}</span>
+              <span>{data.source === "ai" ? "GPT-5 · Guardian AI Watchdog" : "Static mode · Add AI key for live analysis"}</span>
             </div>
           )}
         </div>
