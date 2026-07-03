@@ -301,7 +301,7 @@ export function Visualizer() {
               </div>
             </div>
 
-            <div className="flex-1 h-[340px] border border-border/40 rounded-lg p-4 md:p-6 relative overflow-hidden bg-black/40 flex flex-col">
+            <div className="h-[340px] shrink-0 border border-border/40 rounded-lg p-4 md:p-6 relative overflow-hidden bg-black/40 flex flex-col">
 
               <div className="grid grid-cols-2 gap-4 mb-4 font-mono text-[10px] text-muted-foreground uppercase tracking-wider shrink-0">
                 <div>Raw payload (as received)</div>
@@ -313,10 +313,10 @@ export function Visualizer() {
                   {frames.map((f) => (
                     <motion.div
                       key={f.id}
-                      initial={{ opacity: 0, y: -8 }}
-                      animate={{ opacity: 1, y: 0 }}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
+                      transition={{ duration: 0.25 }}
                       className="grid grid-cols-2 gap-4 border-b border-border/20 pb-2"
                     >
                       <div className="min-w-0">
