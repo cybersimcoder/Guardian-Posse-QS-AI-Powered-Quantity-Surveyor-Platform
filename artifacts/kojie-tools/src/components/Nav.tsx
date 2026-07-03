@@ -590,7 +590,7 @@ export default function Nav() {
               href={PLATFORM_URL}
               className="ml-1 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity whitespace-nowrap"
             >
-              Try Kojie →
+              Try It →
             </a>
           </div>
 
@@ -709,7 +709,7 @@ export default function Nav() {
                           href={PLATFORM_URL}
                           className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-white/5 text-white hover:bg-white/10 transition-all text-[13px] font-mono font-bold uppercase tracking-wider"
                         >
-                          Full Kojie.works Platform
+                          Full Platform — kojie.works
                           <span className="opacity-70">→</span>
                         </a>
                       </div>
@@ -816,7 +816,7 @@ export default function Nav() {
               href={PLATFORM_URL}
               className="block w-full text-center mt-1 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-bold"
             >
-              Try Kojie →
+              Try It →
             </a>
           </div>
         )}

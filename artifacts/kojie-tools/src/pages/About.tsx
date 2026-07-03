@@ -86,7 +86,7 @@ export function AboutPage({
             ◆ THE COMPANY · EST. 2024
           </div>
           <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(40px, 7vw, 68px)", fontWeight: 700, lineHeight: 0.98, margin: "0 auto 14px", letterSpacing: "-0.015em", maxWidth: 940 }}>
-            Kojie catches hallucinations.<br />
+            We catch hallucinations.<br />
             <span style={{ color: gold }}>Cryptographically.</span>
           </h1>
           <p style={{ fontSize: 17, color: mutedHi, lineHeight: 1.55, margin: "0 auto", maxWidth: 720 }}>

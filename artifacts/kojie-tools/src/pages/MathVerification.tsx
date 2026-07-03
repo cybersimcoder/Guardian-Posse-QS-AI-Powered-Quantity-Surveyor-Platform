@@ -221,7 +221,7 @@ export default function MathVerification() {
           {/* Hero */}
           <div style={{ textAlign: "center", marginBottom: 14 }}>
             <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(34px, 6vw, 52px)", fontWeight: 700, lineHeight: 1.05, margin: "0 0 8px", letterSpacing: "-0.01em" }}>
-              How Kojie's Math Catches Hallucinations.
+              How Our Math Catches Hallucinations.
             </h1>
             <p style={{ fontSize: 14, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.04em", margin: 0 }}>
               Four independent agents · Statistical consensus · Citation agreement · Crypto-signed audit chain
@@ -330,7 +330,7 @@ export default function MathVerification() {
               See the layer in action.
             </h2>
             <p style={{ color: mutedHi, maxWidth: 580, margin: "0 auto 18px", fontSize: 14, lineHeight: 1.6 }}>
-              Every Kojie calculator is gated by this math. Try a regulated calculation — DCGL surface activity per 10 CFR 20.1402 — and watch the four-agent verdict run live.
+              Every calculator is gated by this math. Try a regulated calculation — DCGL surface activity per 10 CFR 20.1402 — and watch the four-agent verdict run live.
             </p>
             <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 10 }}>
               <button
