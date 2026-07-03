@@ -452,9 +452,6 @@ specific model recommendations and realistic quality expectations.
   real cloud credentials regardless of AI provider.
 - **Live regulatory data lookups** (IAEA NuDat, USGS, NIST WebBook, etc.)
   still call the public internet — only the AI provider dependency is removed.
-- **This isn't a double-click Mac app yet.** It's a developer-style local
-  setup (run a couple of commands in Terminal), not a packaged, signed
-  application you install like normal Mac software.
 - **There's no ready-made training dataset** for fine-tuning — the app
   doesn't save AI draft text (intentionally, since every draft needs human
   review). The export script gives you reference documents and prompt
