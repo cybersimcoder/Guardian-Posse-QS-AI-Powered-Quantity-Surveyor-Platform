@@ -9,8 +9,7 @@ Outdoor-recreation inventions added to the Guardian Posse patent portfolio, publ
 implemented at **arkansastrails.org** ("Powered by Guardian Posse AI"). Then #27 added for the
 Guardian Posse business-development & talent platform ("Talent Scout"). Then #28 added as the
 synthesis capstone invention — "Attestation Composition Algebra / Trust Monoid" — composing and
-generalizing #01–#27. **Portfolio is now 28** (grew 22 → 26 → 27 → 28). Inventor James Michael
-Collins ("Kojie"), assignee Guardian Posse, LLC, stage `preparing` (never "Patent Pending" pre-receipt).
+generalizing #01–#27. **Portfolio is now 28** (grew 22 → 26 → 27 → 28). Inventor: James (Kojie) Collins, assignee Guardian Posse, LLC, stage `preparing` (never "Patent Pending" pre-receipt).
 
 - #23 regulation-aware multimodal outdoor-area image analysis
 - #24 provenance-gated multi-agent outdoor-intelligence system
