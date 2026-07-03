@@ -1,40 +1,5 @@
 # Offline Edition — What We Just Built
 
-## The problem this solves
-
-The hosted product only works for people on an access whitelist. Nuclear
-professionals who aren't on that list couldn't use it at all, even though
-they'd benefit from it. This gives you a second way to run the same
-software: **entirely on your own Mac, with your own local AI model,
-disconnected from Replit's hosted services.**
-
-This is a parallel option, not a change to how the hosted app works or who's
-allowed on the whitelist. Nothing about the live, hosted product changed.
-
-## What you can now do
-
-1. **Run the whole app on your Mac.** Clone the code, run your own local
-   Postgres database, and start the app — no Replit account or hosted
-   database required.
-2. **Swap in a local AI model.** Instead of calling OpenAI/Gemini/OpenRouter
-   over the internet, the app can send its AI requests to a model running
-   on your own machine via Ollama, LM Studio, or MLX (Apple's tool for
-   Apple Silicon Macs). One environment variable (`AI_PROVIDER_DEFAULT=local`)
-   makes the switch — no other setup needed on the app side.
-3. **Get sized model recommendations for your hardware.** With 48GB of
-   memory on an M-series Mac, there's guidance on which model sizes will run
-   comfortably (roughly 8–14B models) versus which are too large
-   (70B+ models won't fit well).
-4. **Pull your own data out for fine-tuning.** A script exports the real
-   documents your team has uploaded (from the Knowledge Bank) plus the
-   prompt templates the "AI Draft" feature uses, so you have a starting
-   point if you want to teach a local model your organization's style.
-5. **Follow a fine-tuning recipe.** There's a step-by-step guide and a
-   ready-to-run script for doing a LoRA fine-tune (a lightweight, laptop-
-   friendly way to specialize an open model) using Apple's MLX toolkit.
-
----
-
 ## Step-by-step: installing the offline edition
 
 ### Before you start — what you need
@@ -283,8 +248,8 @@ opens `http://localhost:5000` in your browser.
 To stop the app, press **Ctrl+C** in the terminal where you ran the start
 script.
 
-**Every time after the first** you only need Step 3 — just run
-`start.command` (or `start.sh`) and you're up.
+**Every time after the first** you only need Step 3 — just double-click
+`start.command` (macOS) or run `start.sh` and you're up.
 
 ---
 
@@ -433,6 +398,43 @@ hosted cloud API (which won't work offline).
 
 See `docs/offline-edition/MODEL_GUIDANCE.md` for a full comparison including
 specific model recommendations and realistic quality expectations.
+
+---
+
+## What this solves and what you can now do
+
+### The problem this solves
+
+The hosted product only works for people on an access whitelist. Nuclear
+professionals who aren't on that list couldn't use it at all, even though
+they'd benefit from it. This gives you a second way to run the same
+software: **entirely on your own Mac, with your own local AI model,
+disconnected from Replit's hosted services.**
+
+This is a parallel option, not a change to how the hosted app works or who's
+allowed on the whitelist. Nothing about the live, hosted product changed.
+
+### What you can now do
+
+1. **Run the whole app on your Mac.** Clone the code, run your own local
+   Postgres database, and start the app — no Replit account or hosted
+   database required.
+2. **Swap in a local AI model.** Instead of calling OpenAI/Gemini/OpenRouter
+   over the internet, the app can send its AI requests to a model running
+   on your own machine via Ollama, LM Studio, or MLX (Apple's tool for
+   Apple Silicon Macs). One environment variable (`AI_PROVIDER_DEFAULT=local`)
+   makes the switch — no other setup needed on the app side.
+3. **Get sized model recommendations for your hardware.** With 48GB of
+   memory on an M-series Mac, there's guidance on which model sizes will run
+   comfortably (roughly 8–14B models) versus which are too large
+   (70B+ models won't fit well).
+4. **Pull your own data out for fine-tuning.** A script exports the real
+   documents your team has uploaded (from the Knowledge Bank) plus the
+   prompt templates the "AI Draft" feature uses, so you have a starting
+   point if you want to teach a local model your organization's style.
+5. **Follow a fine-tuning recipe.** There's a step-by-step guide and a
+   ready-to-run script for doing a LoRA fine-tune (a lightweight, laptop-
+   friendly way to specialize an open model) using Apple's MLX toolkit.
 
 ---
 
