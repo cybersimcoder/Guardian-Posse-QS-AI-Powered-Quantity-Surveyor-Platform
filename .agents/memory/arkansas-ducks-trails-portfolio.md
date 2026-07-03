@@ -1,21 +1,23 @@
 ---
-name: Guardian Posse patent portfolio lockstep (#23–#27)
-description: Honesty boundary + lockstep surface for portfolio groups added to the Guardian Posse patent filing (Arkansas Ducks & Trails #23–#26, Talent Scout #27).
+name: Guardian Posse patent portfolio lockstep (#23–#28)
+description: Honesty boundary + lockstep surface for portfolio groups added to the Guardian Posse patent filing (Arkansas Ducks & Trails #23–#26, Talent Scout #27, Attestation Composition Algebra #28).
 ---
 
-# Guardian Posse portfolio additions (#23–#26 Arkansas Ducks & Trails, #27 Talent Scout)
+# Guardian Posse portfolio additions (#23–#26 Arkansas Ducks & Trails, #27 Talent Scout, #28 Attestation Composition)
 
 Outdoor-recreation inventions added to the Guardian Posse patent portfolio, publicly
 implemented at **arkansastrails.org** ("Powered by Guardian Posse AI"). Then #27 added for the
-Guardian Posse business-development & talent platform ("Talent Scout"). **Portfolio is now 27**
-(grew 22 → 26 → 27). Inventor James Michael Collins ("Kojie"), assignee Guardian Posse, LLC,
-stage `preparing` (never "Patent Pending" pre-receipt).
+Guardian Posse business-development & talent platform ("Talent Scout"). Then #28 added as the
+synthesis capstone invention — "Attestation Composition Algebra / Trust Monoid" — composing and
+generalizing #01–#27. **Portfolio is now 28** (grew 22 → 26 → 27 → 28). Inventor James Michael
+Collins ("Kojie"), assignee Guardian Posse, LLC, stage `preparing` (never "Patent Pending" pre-receipt).
 
 - #23 regulation-aware multimodal outdoor-area image analysis
 - #24 provenance-gated multi-agent outdoor-intelligence system
 - #25 offline-first outdoor regulation-intelligence (PWA)
 - #26 environmental context-weighted AI outdoor trip planning
 - #27 input-bound, protocol-versioned cryptographic receipts for AI-assisted records (Talent Scout)
+- #28 Attestation Composition Algebra / Trust Monoid — deterministic, order-independent composition of content-addressed attestation receipts into a re-derivable composite trust score with a no-laundering severity floor (synthesis of #01–#27)
 
 ## #27 honesty boundary (non-negotiable)
 **Why:** receipt-layer claims are easy to overstate into "tamper-proof" / "proves the AI is right".

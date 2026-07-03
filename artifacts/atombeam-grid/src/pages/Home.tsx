@@ -25,7 +25,7 @@ import { FeaturedArticle } from '@/components/FeaturedArticle';
 import { VerigateSolution } from '@/components/VerigateSolution';
 import { ComplianceTerminal } from '@/components/ComplianceTerminal';
 import { Ecosystem } from '@/components/Ecosystem';
-import { Download, FileText, ExternalLink } from 'lucide-react';
+import { Download, FileText, ExternalLink, ShieldCheck, Cpu, Scale, Users, TrendingUp, Lock, Zap, BookOpen, Gavel } from 'lucide-react';
 import { gateTotals, GATE_REPORT } from '@/data/rtosGateReport';
 import { RTOS_TARGETS } from '@/data/rtosTargets';
 
@@ -125,30 +125,159 @@ export default function Home() {
       <DCReadinessCalculator />
       <Faq />
 
-      {/* Valuation Document Download */}
-      <section className="py-12 border-t border-border bg-card/40 relative overflow-hidden">
+      {/* Guardian Posse Investor Package */}
+      <section className="py-20 border-t border-border bg-card/40 relative overflow-hidden">
         <div className="absolute inset-0 bg-grid opacity-10 pointer-events-none" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[56rem] h-48 bg-primary/4 blur-[120px] pointer-events-none" />
+
         <div className="container mx-auto px-6 max-w-5xl relative z-10">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div>
-              <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-2">
-                Investor Documents
+
+          {/* Header */}
+          <div className="mb-12">
+            <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-3">
+              Investor Package · Guardian Posse, LLC
+            </div>
+            <h3 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
+              28 Filed Inventions. 5 Live Products.<br className="hidden md:block" /> One Platform.
+            </h3>
+            <p className="text-muted-foreground max-w-2xl leading-relaxed">
+              Guardian Posse has filed 28 provisional patent applications covering verified AI, 
+              attestation composition, formal methods, and regulated-industry automation. 
+              Five products are in active deployment today across nuclear decommissioning, 
+              legal AI, engineering automation, talent intelligence, and cybersecurity.
+            </p>
+          </div>
+
+          {/* Stat row */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+            {[
+              { n: '28',   l: 'Filed inventions',      sub: 'Provisional patents filed 2026',   icon: FileText },
+              { n: '5',    l: 'Live products',          sub: 'Shipping to paying customers',     icon: Zap },
+              { n: '263',  l: 'Free calculators',       sub: 'Regulated engineering tools',      icon: Cpu },
+              { n: '12',   l: 'AI agents per query',    sub: 'Multi-agent verified consensus',   icon: ShieldCheck },
+            ].map(({ n, l, sub, icon: Icon }) => (
+              <div key={l} className="border border-border bg-background rounded-xl p-5 text-center">
+                <Icon className="w-4 h-4 text-primary mx-auto mb-2" />
+                <div className="font-mono text-2xl text-primary font-bold leading-none mb-1">{n}</div>
+                <div className="text-[10px] font-mono uppercase tracking-widest text-foreground font-semibold leading-tight mb-1">{l}</div>
+                <div className="text-[10px] text-muted-foreground leading-tight">{sub}</div>
               </div>
-              <h3 className="text-xl font-bold text-foreground mb-1">
-                Guardian Posse × AtomBeam — Valuation Summary 2026
-              </h3>
-              <p className="text-sm text-muted-foreground max-w-xl">
-                Independent methodology. Three scenarios: bear $8–12M, base $22–30M, bull $50–80M.
-                Includes patent runway, TAM build-up, and team execution assessment.
-                Self-prepared — not an investment prospectus.
+            ))}
+          </div>
+
+          {/* Product lines */}
+          <div className="mb-10">
+            <div className="text-[9px] font-mono uppercase tracking-widest text-primary mb-4">Active product lines</div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {[
+                { icon: ShieldCheck, name: 'Guardian QS',        role: 'Nuclear D&D platform',         desc: 'MARSSIM-compliant decommissioning calculators, CMII Vault, project controls, and verified AI output — all sha256-chained.' },
+                { icon: Gavel,       name: 'Verified Legal AI',   role: 'Legal intelligence',           desc: 'Multi-agent re-derivation on every legal question. ABA + NIST AI RMF + EU AI Act regulatory evidence bundle per run.' },
+                { icon: BookOpen,    name: 'AutoSpec',            role: 'Engineering automation',       desc: '263 free regulated calculators spanning nuclear, power, oil & gas, civil, cybersecurity, and biomedical domains.' },
+                { icon: Users,       name: 'Talent Scout',        role: 'Recruiting intelligence',      desc: 'AI-sourced candidate pipelines with BEM-calibrated matching, multi-agent scoring, and in-app reply threading.' },
+                { icon: Lock,        name: 'Kojie Tools',         role: 'Nuclear decommissioning AI',   desc: 'AI agent orchestra for nuclear D&D: hot-cell decommissioning, ALARA, RWP builder, PQC, and formal verification.' },
+              ].map((p) => (
+                <div key={p.name} className="border border-border bg-background rounded-xl p-5 flex gap-4">
+                  <div className="w-9 h-9 rounded bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+                    <p.icon className="w-4 h-4 text-primary" />
+                  </div>
+                  <div>
+                    <div className="font-bold text-foreground text-sm">{p.name}</div>
+                    <div className="text-[10px] font-mono uppercase tracking-widest text-primary mb-1.5">{p.role}</div>
+                    <p className="text-muted-foreground text-xs leading-relaxed">{p.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Patent portfolio summary */}
+          <div className="mb-10 border border-border bg-background rounded-xl p-6">
+            <div className="flex items-center gap-3 mb-5">
+              <div className="w-9 h-9 rounded bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+                <Scale className="w-4 h-4 text-primary" />
+              </div>
+              <div>
+                <div className="font-bold text-foreground">IP Portfolio — 28 Filed Inventions</div>
+                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">All provisionals filed June 2026 · awaiting USPTO filing receipts</div>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-4">
+              {[
+                { group: 'VeriGate & Edge Attestation',     ids: '#01 CRTA · #02 VTS Edge · #05 OPM · #06 VTS Duality · #27 Input-Bound Receipts · #28 Attestation Composition Algebra' },
+                { group: 'Legal & Citation Intelligence',   ids: '#04 Legal Replay Verdict · #07 Legal Citation Attestation · #09 AI Confidence Certification · #11 Compliance Bundle' },
+                { group: 'Talent & Matching',               ids: '#03 BEM-Calibrated Matching · #10 Truth Sequence Cohort Fitness · #16 Self-Calibrating Veto Shadow Book · #18 Quorum Hysteresis' },
+                { group: 'Formal Methods & Safety',         ids: '#08 Platt Calibration Bounds · #12 ARCOS Assurance Case · #13 Consensus Gate · #14 OT Safety Floor · #15 Reproducibility Harness' },
+                { group: 'Outdoor & Vision Intelligence',   ids: '#23 Regulation-Aware Trail Vision · #24 Outdoor Truth Intelligence · #25 Offline Regulation Intelligence · #26 Context-Weighted Trip Planning' },
+                { group: 'Sensor & Signal Processing',      ids: '#17 Guard Quality Self-Audit · #19–#21 ELS 3D Cylinder / Resonance / Convergence · #22 Hebrew Transliteration' },
+              ].map((g) => (
+                <div key={g.group} className="border border-border/60 rounded-lg p-3">
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-primary mb-1 font-semibold">{g.group}</div>
+                  <div className="text-[11px] text-muted-foreground leading-relaxed font-mono">{g.ids}</div>
+                </div>
+              ))}
+            </div>
+            <p className="text-[10px] font-mono text-muted-foreground/70 leading-relaxed">
+              All 28 provisionals filed June 22, 2026. "Patent Pending" status displayed only after USPTO filing receipt is received. 
+              #28 Attestation Composition Algebra is the synthesis capstone — composing and generalizing #01–#27 into a single 
+              re-derivable trust score with a no-laundering severity floor. Arithmetic core machine-checked by SMT (Z3).
+            </p>
+          </div>
+
+          {/* Team strength */}
+          <div className="mb-10 border border-border bg-background rounded-xl p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-9 h-9 rounded bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+                <Users className="w-4 h-4 text-primary" />
+              </div>
+              <div>
+                <div className="font-bold text-foreground">Team Execution Depth</div>
+                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Résumé-backed · basis-verified · not self-reported</div>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {[
+                { v: '$3.4B',  l: 'DOE project portfolios managed', sub: 'Nuclear D&D · ARRA · transitions' },
+                { v: '28+',   l: 'Years nuclear PM experience',     sub: 'Portsmouth · LANL · $2.1B NNN-BWXT' },
+                { v: '5',     l: 'Active product deployments',      sub: 'Real customers, real revenue runway' },
+                { v: 'KAIROS',l: 'Formal methods framework',        sub: 'Chris Grauel · Ark-Tos · Isabelle/HOL' },
+              ].map(({ v, l, sub }) => (
+                <div key={l} className="border border-border/60 rounded-lg p-3 text-center">
+                  <div className="font-mono text-lg text-primary font-bold leading-none mb-1">{v}</div>
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-foreground font-semibold leading-tight mb-1">{l}</div>
+                  <div className="text-[10px] text-muted-foreground leading-tight">{sub}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Valuation scenarios + download */}
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border border-primary/20 bg-primary/[0.03] rounded-xl p-6">
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <TrendingUp className="w-4 h-4 text-primary" />
+                <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-primary font-semibold">
+                  Valuation Summary 2026
+                </div>
+              </div>
+              <p className="text-sm text-muted-foreground max-w-xl mb-3">
+                Independent methodology. Three scenarios across a 28-patent runway, 5-product TAM, 
+                and verified team execution record. Updated to reflect Attestation Composition (#28) 
+                and expanded product line revenue.
               </p>
+              <div className="flex flex-wrap gap-4 text-xs font-mono">
+                <span className="text-muted-foreground">Bear <span className="text-foreground font-bold">$8–12M</span></span>
+                <span className="text-primary">·</span>
+                <span className="text-muted-foreground">Base <span className="text-foreground font-bold">$22–30M</span></span>
+                <span className="text-primary">·</span>
+                <span className="text-muted-foreground">Bull <span className="text-foreground font-bold">$50–80M</span></span>
+              </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 shrink-0">
               <a
                 href={`${BASE}valuation-2026.html`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 border border-border bg-background hover:bg-muted px-5 py-3 text-sm font-bold uppercase tracking-wide transition-all text-foreground"
+                className="inline-flex items-center gap-2 border border-border bg-background hover:bg-muted px-5 py-3 text-sm font-bold uppercase tracking-wide transition-all text-foreground rounded"
               >
                 <ExternalLink className="w-4 h-4 text-primary" />
                 Open in Browser
@@ -156,14 +285,15 @@ export default function Home() {
               <a
                 href={`${BASE}guardian-posse-valuation-2026.zip`}
                 download
-                className="inline-flex items-center gap-2 bg-foreground text-background hover:bg-foreground/90 px-5 py-3 text-sm font-bold uppercase tracking-wide transition-all"
+                className="inline-flex items-center gap-2 bg-foreground text-background hover:bg-foreground/90 px-5 py-3 text-sm font-bold uppercase tracking-wide transition-all rounded"
               >
                 <Download className="w-4 h-4" />
                 Download ZIP
               </a>
             </div>
           </div>
-          <div className="mt-6 flex flex-wrap gap-4 text-[10px] font-mono text-muted-foreground/70 uppercase tracking-widest border-t border-border/40 pt-4">
+
+          <div className="mt-4 flex flex-wrap gap-4 text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest">
             <span className="flex items-center gap-1.5"><FileText className="w-3 h-3" /> guardian-posse-valuation-2026.html</span>
             <span>·</span>
             <span>Self-prepared · Not a prospectus or audit</span>
