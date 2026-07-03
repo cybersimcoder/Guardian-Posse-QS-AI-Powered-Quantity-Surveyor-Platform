@@ -1,437 +1,551 @@
 # Guardian Posse — Offline Installation Instructions
 
-This guide installs the full Guardian Posse platform on your own Mac or Linux
-machine, running entirely offline with a local AI model. No Replit account,
+This guide installs the full Guardian Posse platform on your own Mac,
+running entirely offline with a local AI model. No internet account,
 no hosted database, no cloud AI calls required after setup.
 
-**Who this is for:** nuclear-industry professionals, operators, and technical
-staff who need the platform but are not on the hosted access whitelist, or who
-need to run it in a network-restricted environment.
+**Who this is for:** anyone who needs to run Guardian Posse locally —
+including people with no prior experience using a Mac's command line.
+Every step is written so a complete beginner can follow it.
+
+---
+
+## Before you start — understanding two tools you'll use
+
+### What is Terminal?
+
+Terminal is an app that comes built into every Mac. It lets you type
+instructions directly to your computer using text, instead of clicking.
+Think of it like texting your Mac to tell it what to do.
+
+**How to open Terminal:**
+
+1. Press **⌘ (Command) + Spacebar** on your keyboard. A search bar appears.
+2. Type `Terminal` and press **Return**.
+3. A window opens with a blinking cursor. That's Terminal. Leave it open
+   for the rest of this guide.
+
+### How to run a command
+
+Throughout this guide you'll see instructions in gray boxes like this:
+
+```
+git --version
+```
+
+That's called a **command**. To run it:
+
+1. Click inside the Terminal window so it's active.
+2. Type the command exactly as shown — OR copy it (⌘C) and paste it into
+   Terminal (⌘V).
+3. Press **Return** on your keyboard.
+4. Wait for Terminal to finish. It's done when you see the prompt again
+   (a line ending in `$` or `%`).
+
+> **Tip:** You can copy any command in this guide by clicking on it, then
+> pressing ⌘C. Then click in Terminal and press ⌘V to paste it.
 
 ---
 
 ## Quick checklist
 
-Work through these in order — each section below has the full detail.
+Work through these in order. Check each one off as you go.
 
-- [ ] Install Git
-- [ ] Install Node.js 20+
-- [ ] Install Homebrew (macOS only)
-- [ ] Clone the repository
-- [ ] Run the installer script
-- [ ] Fix script permissions (one command)
-- [ ] Add `SESSION_SECRET` to `.env.offline`
-- [ ] Launch the app
-- [ ] Sign in for the first time (offline OTP workaround)
-- [ ] Verify the local AI model is active
+- [ ] **Step 1** — Install Git
+- [ ] **Step 2** — Install Node.js 20+
+- [ ] **Step 3** — Install Homebrew
+- [ ] **Step 4** — Clone the repository (download the code)
+- [ ] **Step 5** — Run the installer script
+- [ ] **Step 6** — Fix script permissions
+- [ ] **Step 7** — Add a secret key to the settings file
+- [ ] **Step 8** — Launch the app
+- [ ] **Step 9** — Sign in for the first time
+- [ ] **Step 10** — Confirm the local AI model is working
 
 ---
 
 ## Step 1 — Install Git
 
-Git is how you download the code. To check if you have it:
+Git is the tool that downloads the code from the internet to your Mac.
+
+**Check if you already have it** — type this in Terminal and press Return:
 
 ```bash
 git --version
 ```
 
-**macOS — Git comes with Xcode Command Line Tools.** If you don't have it,
-run:
+- If you see something like `git version 2.39.0` → **you already have it,
+  skip to Step 2.**
+- If you see `command not found` → run the command below:
 
 ```bash
 xcode-select --install
 ```
 
-A dialog will appear asking to install the Command Line Tools — click
-**Install**. This takes 2–5 minutes. When it finishes, `git --version` should
-return a version number.
-
-**Linux:**
-
-```bash
-sudo apt-get install git          # Ubuntu/Debian
-sudo yum install git              # RHEL/CentOS
-```
+A dialog box will pop up on your screen asking to install Command Line
+Developer Tools. Click **Install** (not "Get Xcode" — just Install).
+This takes 5–15 minutes. When the dialog says "Software installed," you're
+done. Run `git --version` again to confirm it now shows a version number.
 
 ---
 
 ## Step 2 — Install Node.js 20 or newer
 
-Node.js is the runtime the app runs on.
+Node.js is the engine the app runs on. It's free software from nodejs.org.
 
-To check if you already have it:
+**Check if you already have it:**
 
 ```bash
 node -v
 ```
 
-If the output starts with `v20` or higher, you're good. If not, or if the
-command isn't found:
+- If you see `v20.x.x` or higher → **you already have it, skip to Step 3.**
+- If you see a lower version or `command not found` → install it:
 
-**macOS / Windows:**
-
-1. Go to [nodejs.org](https://nodejs.org)
-2. Click the **LTS** download button (the left one)
-3. Open the downloaded `.pkg` (macOS) or `.msi` (Windows) and follow the
-   installer
-4. Open a **new** Terminal window (important — the old one won't see the new
-   PATH) and run `node -v` to confirm
-
-**Linux:**
+1. Open your web browser and go to **[nodejs.org](https://nodejs.org)**
+2. Click the big **LTS** button (the one on the left — LTS means "stable")
+3. A file ending in `.pkg` downloads to your Downloads folder
+4. Open that file and click through the installer (Continue → Agree →
+   Install → enter your Mac password if asked → Close)
+5. **Important: close Terminal and reopen it** (Terminal needs a fresh start
+   to see the new installation)
+6. Confirm it worked:
 
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
-sudo apt-get install -y nodejs
-node -v    # should say v20.x.x or higher
+node -v
 ```
+
+You should now see `v20.x.x` or higher.
 
 ---
 
-## Step 3 — Install Homebrew (macOS only, skip on Linux)
+## Step 3 — Install Homebrew
 
-Homebrew is the package manager the installer uses to set up Postgres and
-Ollama on macOS.
+Homebrew is a free tool that makes installing other software (like Postgres
+and Ollama) much easier on a Mac. It's the standard way developers add tools
+to their Mac.
 
-To check if you have it:
+**Check if you already have it:**
 
 ```bash
 brew -v
 ```
 
-If that returns a version number, skip to Step 4.
+- If you see `Homebrew 4.x.x` or similar → **you already have it, skip to
+  Step 4.**
+- If you see `command not found` → install it:
 
-If not, install it:
+Copy this entire command and paste it into Terminal, then press Return:
 
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
-This will ask for your Mac login password and may prompt for your Apple ID to
-accept Xcode license terms. Follow the prompts — it takes 3–10 minutes. When
-it finishes, follow any "Next steps" it prints (usually adding Homebrew to
-your PATH by running one `echo` command it shows you).
+**What happens next — read this carefully:**
 
-Verify:
+1. Terminal will ask for your **Mac login password**. Start typing it.
+   **Nothing will appear on screen as you type — this is normal and
+   intentional (it hides your password).** Type your full password and
+   press Return.
+
+2. It may ask you to press Return again to confirm. Press Return.
+
+3. The installation takes 3–10 minutes. You'll see a lot of text scrolling
+   by — this is normal.
+
+4. **Critical — read the "Next steps" section at the end:**
+   When the installer finishes, it prints a section at the bottom that
+   looks something like this:
+
+   ```
+   ==> Next steps:
+   - Run these two commands in your terminal to add Homebrew to your PATH:
+       echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
+       eval "$(/opt/homebrew/bin/brew shellenv)"
+   ```
+
+   **You must run both of those commands.** Copy the first one, paste it
+   into Terminal, press Return. Then copy the second one, paste it, press
+   Return. (The exact commands shown on YOUR screen may look slightly
+   different — always use what your Terminal printed, not this example.)
+
+5. Confirm Homebrew is working:
 
 ```bash
-brew -v    # should print a version like "Homebrew 4.x.x"
+brew -v
 ```
+
+You should see a version number. If you still see `command not found`,
+close Terminal, reopen it, and try `brew -v` again.
 
 ---
 
-## Step 4 — Clone the repository
+## Step 4 — Clone the repository (download the code)
 
-Open Terminal. On the repo's main page, click the **Code** button (GitHub)
-or **Clone** button (GitLab/Bitbucket) and copy the URL shown. Then run:
+"Cloning" means downloading a copy of the Guardian Posse code to your Mac.
+
+**Step 4a — Get the URL**
+
+Go to the Guardian Posse repository page in your browser. Look for a green
+button that says **Code** (on GitHub) or **Clone** (on other platforms).
+Click it, then click the copy icon next to the URL shown. The URL is now
+on your clipboard.
+
+**Step 4b — Download the code**
+
+In Terminal, type `git clone ` (with a space at the end), then paste the URL
+you just copied (⌘V):
 
 ```bash
-git clone <paste the URL here>
-cd <the folder it created>
+git clone <the URL you copied>
 ```
 
-If you're not sure which folder name was created, `ls` will show you — it
-matches the repo name.
+For example, it would look something like:
+`git clone https://github.com/guardian-posse/guardian-qs`
 
-> **All remaining commands in this guide are run from inside that folder.**
-> If you open a new Terminal window later, `cd` back into it first.
+Press Return. You'll see lines of text as the download happens. When it
+finishes, Terminal shows the prompt again.
+
+**Step 4c — Move into the folder**
+
+The download created a new folder. To see what it's named, type:
+
+```bash
+ls
+```
+
+Press Return. You'll see a list of folders and files. Look for the new
+folder — it's named after the repository (usually the last part of the URL,
+like `guardian-qs`).
+
+Now move into that folder:
+
+```bash
+cd guardian-qs
+```
+
+Replace `guardian-qs` with whatever name you saw in the list.
+
+> **From this point on, keep Terminal open and inside this folder.**
+> Every command for the rest of this guide must be run from here.
+> If you ever close Terminal and reopen it, you'll need to run
+> `cd guardian-qs` (or whatever the folder is named) before continuing.
+
+**Confirm you're in the right place:**
+
+```bash
+ls
+```
+
+You should see folders like `artifacts`, `scripts`, `docs`, and a file
+called `package.json`. If you see those, you're in the right place.
 
 ---
 
 ## Step 5 — Run the installer
 
-One script installs and configures everything — Postgres, Ollama, the
-database, and your environment file:
+One command does all the heavy setup — it installs Postgres (the database),
+Ollama (the AI model runner), creates the database, and writes your settings
+file.
 
 ```bash
 bash scripts/offline/install.sh
 ```
 
-**What it does, step by step:**
+Press Return and wait. Here's what to expect:
 
-1. Checks Node.js 20+ and pnpm. Installs pnpm via corepack if missing.
-2. Installs PostgreSQL via Homebrew (macOS) or `apt` (Linux), starts it, and
-   creates a local database called `guardian_posse_local`.
-3. Installs Ollama, starts it, and pulls the default model (`llama3.1` — about
-   4 GB, so expect 5–15 minutes on the first run depending on your connection).
-4. Writes `.env.offline` at the repo root with your database URL, AI provider,
-   model name, and server port.
-5. Runs `pnpm install` to install all app dependencies (~2–5 minutes).
-6. Pushes the database schema — creates all the app's tables.
+| What you'll see | What it means |
+|---|---|
+| Lines of green text | Normal progress — things installing |
+| A password prompt | Type your Mac password (nothing shows — that's fine) |
+| A progress bar with a percentage | Ollama downloading the AI model (~4 GB — takes 5–20 min) |
+| `Setup complete.` | The installer finished successfully |
 
-**What you'll see:** mostly green progress lines. The model download shows an
-Ollama progress bar. This is normal.
+**This is the longest step.** The AI model download is why it takes a while.
+Get a coffee. Don't close the Terminal window.
 
-**If it exits with an error:** the message will tell you exactly what's
-missing. Common ones:
+**If you see an error message** (red text or a line starting with `ERROR:`):
 
-- `Node.js not found` → go back to Step 2
-- `Homebrew not found` → go back to Step 3
-- `command not found: pnpm` → open a new Terminal and re-run the script
+| Error | What to do |
+|---|---|
+| `Node.js not found` | Go back to Step 2 |
+| `Homebrew not found` | Go back to Step 3 |
+| `command not found: pnpm` | Close Terminal, reopen it, move back into the folder (`cd guardian-qs`), and run the installer again |
 
 ---
 
-## Step 5a — PostgreSQL in detail
+## Step 5a — If Postgres has a problem (reference — skip if the installer succeeded)
 
-The installer handles Postgres automatically, but here's what to do if
-something goes wrong.
+The installer handles Postgres automatically. If it had an error, here's
+how to fix it.
 
-### How Postgres gets installed
-
-**macOS (what the installer does):**
+**Check if Postgres is running:**
 
 ```bash
-brew install postgresql@15
+pg_isready
+```
+
+- Good response: `/tmp/.s.PGSQL.5432 - accepting connections`
+- Bad response: `no response` — Postgres isn't running
+
+**Start Postgres:**
+
+```bash
 brew services start postgresql@15
 ```
 
-Postgres runs as a background service and starts automatically at login.
-
-**macOS alternative — Postgres.app (GUI, no Terminal needed):**
-
-Download from [postgresapp.com](https://postgresapp.com), open it, click
-**Initialize**. A menu-bar elephant icon confirms it's running. Then add its
-CLI tools to your PATH (run the command Postgres.app shows you under
-"Configure your `$PATH`").
-
-**Linux:**
-
-```bash
-sudo apt-get update && sudo apt-get install -y postgresql postgresql-contrib
-sudo service postgresql start
-```
-
-**Any platform — Docker:**
-
-```bash
-docker run -d \
-  --name guardian-postgres \
-  -e POSTGRES_DB=guardian_posse_local \
-  -e POSTGRES_HOST_AUTH_METHOD=trust \
-  -p 5432:5432 \
-  postgres:15
-```
-
-This creates the database for you — skip the `createdb` step below if you use
-Docker.
-
-### Creating the database (if the installer didn't)
+**Create the database (if it's missing):**
 
 ```bash
 createdb guardian_posse_local
 ```
 
-**"role does not exist" error:**
+If you see `role does not exist`, try:
 
 ```bash
 createdb -U postgres guardian_posse_local
-# or
-createdb -U $(whoami) guardian_posse_local
 ```
 
-### The connection URL
-
-The installer writes this to `.env.offline`:
-
-```
-DATABASE_URL=postgresql://localhost:5432/guardian_posse_local
-```
-
-**If Postgres requires a password** (common on Linux):
-
-```
-DATABASE_URL=postgresql://postgres:yourpassword@localhost:5432/guardian_posse_local
-```
-
-### Verify Postgres is running
-
-```bash
-pg_isready
-# Good: /tmp/.s.PGSQL.5432 - accepting connections
-# Bad:  /tmp/.s.PGSQL.5432 - no response  ← Postgres isn't running
-```
-
-Start it if needed:
-
-```bash
-brew services start postgresql@15    # macOS Homebrew
-sudo service postgresql start        # Linux
-# or just open Postgres.app           # Postgres.app
-```
-
-### Connect with a GUI (optional)
-
-Create a PostgreSQL connection in **TablePlus**, **pgAdmin**, or **DBeaver**
-with: host `localhost`, port `5432`, database `guardian_posse_local`, no
-username/password (local trust auth).
-
-### Common errors
+**Common errors:**
 
 | Error | Fix |
 |---|---|
-| `could not connect to server: No such file or directory` | Start Postgres (see above) |
-| `database "guardian_posse_local" does not exist` | `createdb guardian_posse_local` |
-| `role "username" does not exist` | `createdb -U postgres guardian_posse_local` |
-| `password authentication failed` | Add `:password` to `DATABASE_URL` in `.env.offline` |
-| `FATAL: Peer authentication failed` (Linux) | Add `?sslmode=disable` to `DATABASE_URL` |
+| `could not connect to server` | Run `brew services start postgresql@15` |
+| `database does not exist` | Run `createdb guardian_posse_local` |
+| `password authentication failed` | Open `.env.offline`, change `DATABASE_URL` to include your password: `postgresql://postgres:yourpassword@localhost:5432/guardian_posse_local` |
 
 ---
 
 ## Step 6 — Fix script permissions
 
-After cloning, the launcher scripts may not have execute permission set. Run
-this once:
+After downloading the code, the launcher scripts need one-time permission to
+run. This command grants it:
 
 ```bash
 chmod +x scripts/offline/start.sh scripts/offline/start.command
 ```
 
-You only need to do this once. It has no effect if permissions are already
-correct.
+Press Return. Nothing will appear — that means it worked.
 
 ---
 
-## Step 7 — Add SESSION_SECRET to `.env.offline`
+## Step 7 — Add a secret key to the settings file
 
-The app needs a secret key to sign login sessions. The installer doesn't set
-one automatically. Open `.env.offline` in any text editor:
+The app needs a secret password of your choosing to secure login sessions.
+The installer didn't set one, so you need to add it to a settings file
+called `.env.offline`.
 
-**macOS — open in TextEdit:**
+**Step 7a — Open the file in TextEdit**
 
-```bash
-open -e .env.offline
-```
-
-**Any platform — edit in the terminal:**
+In Terminal, run:
 
 ```bash
-nano .env.offline
+open -a TextEdit .env.offline
 ```
 
-Add this line anywhere in the file (the value can be any long random string —
-just make it something unique to your machine):
+A TextEdit window opens showing a file that looks something like:
 
 ```
-SESSION_SECRET=change-this-to-any-long-random-string-you-like
+DATABASE_URL=postgresql://localhost:5432/guardian_posse_local
+AI_PROVIDER_DEFAULT=local
+AI_LOCAL_BASE_URL=http://localhost:11434/v1
+AI_LOCAL_API_KEY=ollama
+AI_LOCAL_MODEL=llama3.1
+PORT=8080
 ```
 
-For example:
+**Step 7b — Add the secret key**
+
+Click at the very end of the last line in the file. Press **Return** to
+start a new line. Then type this (replace the example with any phrase you
+like — it just needs to be something unique):
 
 ```
-SESSION_SECRET=guardian-posse-offline-2026-myname-xk29qr
+SESSION_SECRET=guardian-posse-offline-2026-yourname
 ```
 
-Save and close the file. (`nano`: press Ctrl+O to save, Ctrl+X to exit.
-TextEdit: ⌘S to save.)
+It doesn't matter what the value is — just make it something only you
+would use. Avoid spaces in the value.
+
+**Step 7c — Save as plain text (important)**
+
+Before saving, check the TextEdit Format menu:
+
+- Click **Format** in the menu bar at the top of the screen
+- If you see **Make Plain Text**, click it (this ensures the file saves
+  correctly without hidden formatting)
+- If you see **Make Rich Text**, it's already plain — do nothing
+
+Now save: press **⌘S**.
+
+**Step 7d — Make sure the filename stayed correct**
+
+TextEdit sometimes adds `.txt` to the end of the filename. To check:
+
+```bash
+ls .env*
+```
+
+- If you see `.env.offline` → correct, you're done with this step
+- If you see `.env.offline.txt` → run this to fix it:
+
+```bash
+mv .env.offline.txt .env.offline
+```
 
 ---
 
 ## Step 8 — Launch the app
 
-**macOS — double-click in Finder:**
+**macOS — using Finder (easiest):**
 
-Open Finder, navigate to `scripts/offline/` inside the repo folder, and
-double-click **`start.command`**.
+First, open the repo folder in Finder:
 
-> **First time only — macOS security warning:**
-> macOS may block the script with a message like *"start.command cannot be
-> opened because it is from an unidentified developer."*
+```bash
+open .
+```
+
+This opens a Finder window showing the folder you're in. Inside it,
+double-click the **`scripts`** folder, then the **`offline`** folder.
+You'll see a file called **`start.command`**.
+
+Double-click **`start.command`**.
+
+> **If macOS blocks it the first time:**
+> You may see a message: *"start.command cannot be opened because it is
+> from an unidentified developer."*
 >
-> **Fix:** Right-click (or Ctrl+click) `start.command` → **Open** → click
-> **Open** in the dialog. You only need to do this once — after that,
-> double-clicking works normally.
+> **Fix:** Right-click `start.command` (or hold **Control** and click it)
+> → click **Open** → click **Open** in the dialog that appears.
+>
+> You only need to do this once. After that, double-clicking works
+> normally every time.
 
-**macOS or Linux — from Terminal:**
+A Terminal window will open and you'll see text scrolling as the app
+starts up.
+
+**Alternatively — launch from the Terminal you already have open:**
 
 ```bash
 bash scripts/offline/start.sh
 ```
 
-### What happens next
+---
 
-The script starts two background services (if they're not already running):
+### What happens after launching
 
-- **PostgreSQL** — your local database
-- **Ollama** — the local AI model server
+The app starts two things running in the background:
 
-Then it launches two app processes:
+- **The database** (Postgres) — where all your data is stored
+- **The AI model server** (Ollama) — the local AI
 
-- **API server** on `http://localhost:8080` (handles all data and AI requests)
-- **Guardian QS** on `http://localhost:5000` (the user interface)
+Then it opens two processes:
 
-After a few seconds, your browser opens automatically to
-**`http://localhost:5000`**.
+- The **API server** (the brain of the app) on port 8080
+- The **Guardian QS interface** (what you see and use) on port 5000
 
-**To stop the app:** press **Ctrl+C** in the Terminal window.
+After about 10 seconds, **your web browser should open automatically**
+to `http://localhost:5000`.
 
-### Every day after this
+**If the browser doesn't open automatically:**
+Open your browser yourself and type this in the address bar:
 
-macOS: double-click `start.command` in Finder.
-Linux: `bash scripts/offline/start.sh`
+```
+http://localhost:5000
+```
 
-That's it. The script checks that Postgres and Ollama are running (starting
-them if not) before launching the app.
+You should see the Guardian Posse sign-in page.
+
+**To stop the app:** click the Terminal window where the app is running
+and press **Control+C** (hold the Control key and press C).
+
+### Every day after the first setup
+
+macOS: double-click `start.command` in Finder (inside `scripts/offline/`).
+
+The script automatically checks that Postgres and Ollama are running
+(starting them if not) before launching the app.
 
 ---
 
 ## Step 9 — Sign in for the first time
 
-The app uses email sign-in with a one-time code. In offline mode, the code
-can't be emailed to you (that requires Gmail/email integration), so you'll
-retrieve it directly from your local database instead.
+The app normally sends a sign-in code to your email. In offline mode,
+email sending is disabled, so you'll get the code from your local database
+instead.
 
-### Sign up
+### Part A — Create your account
 
 1. In the browser, you'll see the Guardian Posse sign-in page.
-2. Enter your name and email address, then click **Get started** (or
-   **Sign up**).
-3. The sign-up succeeds even without email delivery — you'll see a
-   "Check your email" prompt. Your account has been created.
+2. Enter your **name** and **email address**.
+3. Click **Get started** (or **Sign up**).
+4. You'll see a "Check your email" message — this is expected. Even though
+   no email arrived, your account was created. Keep this browser tab open.
 
-### Get your code from the database
+### Part B — Get your sign-in code from the database
 
-Open a new Terminal window (leave the app running) and run:
+You need to open a **second** Terminal window for this. Do NOT close the
+one where the app is running — that would stop the app.
+
+**Open a new Terminal window:** Press **⌘N** while Terminal is active.
+(Or go to the Terminal menu → New Window → New Window with Profile.)
+
+In the new Terminal window, run:
 
 ```bash
 psql guardian_posse_local -c "SELECT email, code FROM otp_codes;"
 ```
 
-You'll see a table like:
+You'll see a small table like this:
 
 ```
-       email        |  code
---------------------+--------
- you@example.com    | 847291
+       email          |  code
+----------------------+--------
+ yourname@email.com   | 847291
 ```
 
-That 6-digit number is your sign-in code.
+The 6-digit number in the `code` column is your sign-in code. Write it
+down or leave this Terminal window open to refer to it.
 
-> If `psql` isn't on your PATH (common after Homebrew Postgres install), try:
+> **If you see `command not found: psql`**, try this instead:
 > ```bash
 > /opt/homebrew/opt/postgresql@15/bin/psql guardian_posse_local \
 >   -c "SELECT email, code FROM otp_codes;"
 > ```
 
-### Enter the code
+### Part C — Enter the code
 
-Back in the browser, enter that 6-digit code in the sign-in screen and click
-**Verify**. You're now signed in.
+Switch back to your browser window (press **⌘Tab** to flip between open
+apps, or click your browser in the Dock at the bottom of the screen).
 
-**Codes expire after 10 minutes** and are single-use. If it's expired or you
-need a new one: go back to the sign-in page, enter your email, and run the
-`psql` query again to get the new code.
+Enter the 6-digit code in the sign-in field and click **Verify**.
+
+You're now signed in.
+
+> **If you get "code expired" or "invalid code":**
+> Codes expire after 10 minutes and can only be used once. Go back to the
+> sign-in page, enter your email again, then run the `psql` command again
+> to get a fresh code. You have 10 minutes from when you request each code.
 
 ---
 
-## Step 10 — Verify the local AI model is active
+## Step 10 — Confirm the local AI model is working
 
-1. In the app, open any document builder (e.g., PSDAR).
-2. Click **AI Draft** on any section.
-3. Watch the Terminal window where the app is running — requests should go to
-   `localhost:11434` (Ollama), not `api.openai.com`.
-4. In the Terminal, Ollama also logs each request it receives.
+1. In the app, navigate to any document builder (for example, PSDAR).
+2. Find any section with an **AI Draft** button and click it.
+3. Switch to the **first** Terminal window (the one where you launched the
+   app with `start.command` or `start.sh`).
+4. In that window, look for a line containing `localhost:11434` — that
+   means the AI request went to your local Ollama model, not the internet.
 
-If no AI output appears, see `docs/offline-edition/README.md` →
-"Troubleshooting".
+If AI Draft produces text → your local model is working correctly.
+
+If nothing happens or you see an error:
+
+- Check that Ollama is running: open a new Terminal window and type
+  `ollama list` — you should see `llama3.1` in the list
+- If the list is empty: `ollama pull llama3.1` (re-downloads the model)
+- See `docs/offline-edition/README.md` → "Troubleshooting" for more
 
 ---
 
@@ -442,85 +556,76 @@ something different:
 
 ### Option A — Change models within Ollama (easiest)
 
-Browse models at [ollama.com/library](https://ollama.com/library), then pull
-the one you want:
+In a Terminal window (not the one running the app), pull a different model:
 
 ```bash
-ollama pull mistral          # fast, compact 7B
-ollama pull llama3.1:70b     # larger, higher quality — needs 48GB+ RAM
-ollama pull phi3             # Microsoft's small model, very fast
-ollama pull llama3.2:3b      # tiny, runs on almost any hardware
+ollama pull mistral          # fast, compact — good for slower Macs
+ollama pull llama3.1:70b     # higher quality — needs 48 GB RAM or more
+ollama pull phi3             # very small and fast
+ollama pull llama3.2:3b      # tiny — runs on almost any Mac
 ```
 
-Open `.env.offline` and change the model line:
+Then open `.env.offline` in TextEdit (same way as Step 7):
 
+```bash
+open -a TextEdit .env.offline
 ```
-AI_LOCAL_MODEL=mistral
-```
 
-Save and restart the app (Ctrl+C, then relaunch).
+Find the line that says `AI_LOCAL_MODEL=llama3.1` and change `llama3.1`
+to the name of your new model. Save (⌘S).
 
-To list models you've pulled: `ollama list`
+Stop the app (Control+C in the app Terminal window) and relaunch it
+(`start.command` or `bash scripts/offline/start.sh`).
 
-### Option B — Use LM Studio (GUI model browser)
+To see all models you've downloaded: `ollama list`
 
-1. Download from [lmstudio.ai](https://lmstudio.ai) and install.
-2. Open LM Studio, browse and download a model.
-3. Go to **Developer** tab (⌘D on Mac), click **Start Server**. Default port
-   is `1234`.
-4. Open `.env.offline` and update:
+### Option B — Use LM Studio (a GUI app — no Terminal needed for model picks)
+
+1. Download from [lmstudio.ai](https://lmstudio.ai) and install it like
+   any Mac app.
+2. Open LM Studio, search for and download a model using its built-in
+   browser.
+3. In LM Studio, press **⌘D** to open the Developer tab. Click
+   **Start Server**. Leave LM Studio open.
+4. Open `.env.offline` in TextEdit and update these three lines:
    ```
    AI_LOCAL_BASE_URL=http://localhost:1234/v1
    AI_LOCAL_API_KEY=lm-studio
    AI_LOCAL_MODEL=mistral-7b-instruct
    ```
-5. Save and restart the app.
+   (Change `mistral-7b-instruct` to match whatever model name LM Studio
+   shows for your downloaded model.)
+5. Save and relaunch the app.
 
-> LM Studio's server must be running before you start the app each time.
+> LM Studio must be open and its server running before you launch the
+> app each time.
 
-### Option C — Use MLX (Apple Silicon, fastest)
+### Model sizing — how much RAM do you need?
 
-Requires Python 3.10+ and an M-series Mac.
-
-```bash
-pip install mlx-lm
-mlx_lm.server --model mlx-community/Meta-Llama-3.1-8B-Instruct-4bit --port 8080
-```
-
-Open `.env.offline` and update:
-
-```
-AI_LOCAL_BASE_URL=http://localhost:8080/v1
-AI_LOCAL_API_KEY=mlx
-AI_LOCAL_MODEL=mlx-community/Meta-Llama-3.1-8B-Instruct-4bit
-```
-
-Save and restart the app. Run `mlx_lm.server` in a separate Terminal tab
-before launching each time.
-
-### Model sizing quick reference
-
-| RAM | What fits comfortably | Notes |
+| Mac RAM | What fits | Experience |
 |---|---|---|
-| 8 GB | 3B–7B models | Fast, shorter drafts |
+| 8 GB | 3B–7B models | Fastest; shorter answers |
 | 16 GB | 7B–8B models | Good balance |
-| 32 GB | 13B–14B models | Noticeably better |
-| 48 GB (M3 Max etc.) | Up to 30B | Recommended target |
-| 64 GB+ | 70B models | High quality, slower |
+| 32 GB | 13B–14B models | Noticeably better answers |
+| 48 GB | Up to 30B models | Recommended |
+| 64 GB+ | 70B models | Best quality, slower |
 
-See `docs/offline-edition/MODEL_GUIDANCE.md` for specific model
-recommendations and honest quality comparisons.
+To check how much RAM your Mac has: **Apple menu → About This Mac →
+look for "Memory"**.
 
 ---
 
 ## Updating when new code is released
 
+When there's a new version, run these two commands in Terminal (from
+inside the repo folder):
+
 ```bash
 git pull
-bash scripts/offline/install.sh   # safe to re-run — updates deps and schema
+bash scripts/offline/install.sh
 ```
 
-Then relaunch the app as normal.
+Then relaunch the app normally.
 
 ---
 
@@ -528,239 +633,160 @@ Then relaunch the app as normal.
 
 ### What's actually possible
 
-iPadOS cannot run Node.js, PostgreSQL, or Ollama. These are the core processes
-that make the app work, and Apple's iOS/iPadOS sandbox does not allow them to
-run natively on an iPad.
+iPadOS cannot run Node.js, PostgreSQL, or Ollama. These are the core
+processes that make the app work, and Apple does not allow them on iPad.
 
-**What works instead:** the iPad runs Safari and connects over local WiFi to a
-Mac that is running the full stack. From the user's perspective it feels like
-a local app — they open Safari, go to an address, and use the platform. The
-Mac handles all the computation in the background.
+**What works instead:** the iPad runs Safari and connects over local WiFi
+to a Mac that is running the full stack. From the user's perspective it
+feels like a local app — open Safari, type an address, and use the platform.
+The Mac does all the work in the background.
 
-This means delivering the software on an iPad requires **two devices**:
+This means iPad delivery requires **two devices**:
 
 | Device | Role |
 |---|---|
 | Mac (Apple Silicon recommended) | Runs the app, database, and local AI model |
 | iPad | Browser — the user's interface |
 
----
-
 ### Setting up the Mac as a local server
 
-Follow Steps 1–9 of this guide on the Mac first. The app must be running on
-the Mac before the iPad can connect.
+Complete Steps 1–10 of this guide on the Mac first, then make these
+additional changes.
 
-Then make two changes on the Mac so that devices on the same WiFi network can
-reach it:
+#### Find the Mac's local IP address
 
-#### 1. Find the Mac's local IP address
-
-Open Terminal on the Mac and run:
+In Terminal on the Mac:
 
 ```bash
-ipconfig getifaddr en0      # WiFi
-# or
-ipconfig getifaddr en1      # Ethernet (if plugged in)
+ipconfig getifaddr en0
 ```
 
-This returns something like `192.168.1.42`. That's the address the iPad will
-use. Write it down.
+This returns something like `192.168.1.42`. Write it down — the iPad uses
+this to connect.
 
-Alternatively: **System Settings → Wi-Fi → (your network) → Details → IP
-Address**.
+Or: **System Settings → Wi-Fi → (your network) → Details → IP Address**.
 
-#### 2. Open the Mac firewall to allow iPad connections
-
-By default, macOS may block incoming connections to the app's ports.
+#### Open the Mac firewall for iPad connections
 
 **System Settings → Network → Firewall → Options**
 
-Either:
-- Turn the firewall off temporarily (simplest for a controlled/trusted local
-  network), or
-- Click **+**, find the `node` executable in `/usr/local/bin/` or
-  `/opt/homebrew/bin/`, add it, and set it to **Allow incoming connections**
+Either turn the firewall off (fine for a trusted private network), or click
+**+**, add the `node` executable, and set it to **Allow incoming
+connections**.
 
-The app uses two ports — both must be reachable:
+The app needs two ports open:
 
-| Port | Service |
+| Port | What it's for |
 |---|---|
-| `5000` | Guardian QS (the user interface) |
-| `8080` | API server (handles data and AI) |
+| `5000` | The Guardian QS interface |
+| `8080` | The API server |
 
-#### 3. Tell the app to bind to all network interfaces
+#### Let other devices connect
 
-By default, the start script binds to `localhost` only, which means other
-devices on the network can't reach it. Open `.env.offline` on the Mac and add:
+Open `.env.offline` in TextEdit and add this line:
 
 ```
 HOST=0.0.0.0
 ```
 
-This tells the app to accept connections from any device on the local network,
-not just the Mac itself. Save the file and restart the app.
-
----
+Save and restart the app. This tells the app to accept connections from the
+iPad, not just the Mac itself.
 
 ### Connecting from the iPad
 
-Open **Safari** on the iPad and navigate to:
+Open **Safari** on the iPad. In the address bar, type:
 
 ```
-http://<mac-ip-address>:5000
+http://192.168.1.42:5000
 ```
 
-For example: `http://192.168.1.42:5000`
+(Replace `192.168.1.42` with your Mac's actual IP from the step above.)
 
-The Guardian Posse sign-in page will appear. Sign in using the same OTP
-workaround from Step 9 (run the `psql` command on the Mac, not the iPad — the
-iPad has no terminal).
+The Guardian Posse sign-in page appears. Complete the sign-in using the
+OTP workaround from Step 9 — run the `psql` command on the Mac and enter
+the code in the iPad's browser.
 
-**Bookmark it:** once the page loads, tap the **Share** icon → **Add to Home
-Screen**. This puts a bookmark on the iPad home screen that opens directly to
-the app, giving it a near-app-like feel.
+**Add to Home Screen:** tap the **Share** icon (box with an arrow) →
+**Add to Home Screen**. This creates an icon on the iPad that opens
+directly to the app.
 
----
+### Gaps and limits of iPad delivery
 
-### Gaps and honest limits of the iPad delivery
+#### The Mac must stay on
 
-#### The Mac must always be on and running
+If the Mac sleeps or the app stops, the iPad immediately loses access.
 
-The iPad is a thin client — it has no local processing. If the Mac sleeps,
-restarts, or the app stops, the iPad immediately loses access. There is no
-offline-on-iPad fallback.
-
-**Fix:** disable sleep on the Mac while in use.
-
-- **System Settings → Displays → Advanced → Prevent automatic sleeping when
-  the display is off** (M-series Macs)
-- Or: **System Settings → Battery → Power Adapter → Turn display off after →
-  Never**
-
-The display can sleep; the machine should not.
+**Fix:** **System Settings → Battery → Power Adapter → Turn display off
+after → Never** (the display can sleep; the machine cannot).
 
 #### Both devices must be on the same WiFi network
 
-The iPad connects to the Mac by local IP. If the iPad leaves that WiFi network
-(walks to another building, switches to cellular), it loses access. There is
-no cloud fallback in offline mode.
-
-This means the effective range of the "iPad delivery" is the WiFi coverage of
-the room or building where the Mac is running.
+If the iPad switches to cellular or connects to a different WiFi network,
+it loses access. The app only works over the local network.
 
 #### The local IP address can change
 
-DHCP assigns the Mac's local IP address and can reassign it after a router
-reboot or network change. If the iPad suddenly can't connect, the Mac's IP
-may have changed.
+If the router reboots, the Mac may get a new IP address and the iPad's
+saved address stops working.
 
-**Fix (recommended):** assign the Mac a static local IP in the router's DHCP
-settings (look for "DHCP reservation" or "static lease" in your router's
-admin panel — enter the Mac's MAC address and a fixed IP like `192.168.1.10`).
-After that, the iPad bookmark never breaks.
-
-To find the Mac's MAC address, run this in Terminal:
+**Fix:** assign the Mac a static IP in your router's settings (look for
+"DHCP reservation" or "static lease"). You'll need the Mac's hardware
+address (called the MAC address):
 
 ```bash
 ifconfig en0 | grep ether
 ```
 
-The output looks like: `ether a4:83:e7:2c:1f:9a` — that string of six
-colon-separated pairs is the MAC address to enter in your router.
+The output looks like `ether a4:83:e7:2c:1f:9a`. Enter that in your
+router's admin panel along with the fixed IP you want to assign.
 
-#### OTP sign-in requires the Mac's Terminal
+#### OTP sign-in needs the Mac's Terminal
 
-The offline sign-in workaround (retrieving the OTP code from the database)
-requires running a `psql` command on the Mac. The iPad cannot do this itself.
-Whoever sets up the iPad for a recipient needs to either:
-
-- Complete sign-in on the Mac before handing the iPad over, or
-- Stay available to run the `psql` command when the recipient first signs in
+The first sign-in requires running a `psql` command on the Mac — the iPad
+cannot do this. The person setting up the iPad should complete sign-in on
+the Mac's Terminal before handing the iPad to the end user.
 
 #### Safari on iPad vs. desktop browser
 
-The app was designed and tested in a desktop browser. On iPad Safari, expect:
+- **No right-click menus** — long-press instead
+- **File uploads** work via the iOS Files picker, not drag-and-drop
+- **Landscape orientation** recommended — the app is wide
+- **On-screen keyboard** covers part of the screen on some input areas
 
-- **No right-click menus** — long-press may bring up a context menu, or the
-  feature may not be accessible at all
-- **File uploads** work via the iOS Files app picker, not drag-and-drop
-- **Keyboard behavior** — the on-screen keyboard covers part of the screen;
-  some input areas may shift or be harder to reach
-- **Landscape orientation** recommended — the app's layout is wide; portrait
-  mode on a smaller iPad will feel cramped
-- **No developer tools** — if something looks broken, there's no easy way to
-  inspect it from the iPad itself
+#### Summary of iPad gaps
 
-#### The local AI model runs on the Mac, not the iPad
-
-Ollama (or LM Studio/MLX) runs on the Mac. The iPad sends AI requests to the
-Mac over the network, the Mac runs inference, and the response comes back. A
-larger model = slower response on the iPad because the Mac is doing more work.
-If the Mac has limited RAM, this is where it shows.
-
-#### No true App Store install
-
-The "Add to Home Screen" bookmark in Safari looks like an app icon but is just
-a browser shortcut. It is not a native iOS app, does not appear in the App
-Store, cannot receive push notifications, and does not have offline caching.
-Each tap opens Safari to the local URL.
-
-#### Summary of iPad delivery gaps
-
-| Gap | Impact | Mitigation |
+| Gap | Impact | Fix |
 |---|---|---|
-| Mac must stay on | App unavailable if Mac sleeps/restarts | Disable Mac sleep; keep it plugged in |
-| Same-WiFi requirement | iPad loses access off that network | Dedicated WiFi router for the deployment |
-| Dynamic local IP | Bookmark breaks after router reboot | Static DHCP lease for the Mac |
-| OTP setup needs Mac Terminal | Can't self-onboard from iPad alone | Admin completes sign-in before handoff |
-| No native iOS app | Home screen icon is just a bookmark | Acceptable for most internal deployments |
-| Safari quirks | Some UI may behave differently | Landscape mode; test before handing over |
-| AI runs on Mac, not iPad | Latency depends on Mac hardware | M-series Mac with 16 GB+ recommended |
-| Can't install/update from iPad | All maintenance done on the Mac | Document who manages the Mac |
+| Mac must stay on | App unavailable if Mac sleeps | Disable Mac sleep |
+| Same-WiFi required | iPad loses access on cellular or other WiFi | Dedicated local WiFi router |
+| IP address can change | iPad bookmark stops working | Static DHCP lease in router |
+| OTP needs Mac Terminal | User can't self-onboard on iPad | Admin completes sign-in first |
+| Not a native app | Home screen icon is a Safari bookmark | Acceptable for internal use |
+| AI runs on Mac | Response speed depends on Mac RAM | 16 GB+ Mac recommended |
 
 ---
 
 ## Known limits
 
-- **OTP emails don't work without Gmail configured.** Use the `psql` workaround
-  in Step 9 to get your code directly from the database.
-- **Two AI features stay cloud-only** regardless of the offline setting:
-  the vision DataWizard agent (shows `[offline]` when unavailable) and the
-  RTOS SDK check advisory layer (returns `null` cleanly — not a failure).
-- **Voice, SMS, and Gmail features** require real cloud credentials — they
-  won't work in a network-restricted environment.
-- **Live regulatory lookups** (IAEA NuDat, USGS, NIST, etc.) still call the
-  public internet. Only the AI-provider dependency is removed.
-- **Fine-tuning** is a separate process on your own machine — see
-  `docs/offline-edition/FINE_TUNING.md`.
+- **Sign-in codes don't arrive by email in offline mode.** This is expected —
+  use the `psql` workaround in Step 9.
+- **Two AI features are always cloud-only:** the vision DataWizard agent
+  (shows `[offline]` when unavailable) and the RTOS SDK advisory layer
+  (returns nothing cleanly — not an error).
+- **Voice, phone, and email features** need real cloud accounts to work.
+- **Live regulatory lookups** (IAEA, USGS, NIST, etc.) still use the
+  internet. Only the AI calls are replaced by the local model.
 
 ---
 
 ## Where to find things
 
-| File | What it is |
+| File or folder | What it is |
 |---|---|
-| `scripts/offline/install.sh` | One-shot installer — safe to re-run |
-| `scripts/offline/start.command` | macOS double-click launcher |
-| `scripts/offline/start.sh` | Terminal launcher (any platform) |
-| `.env.offline` | Your local settings — edit to change model, ports, passwords |
+| `scripts/offline/install.sh` | The installer — safe to re-run any time |
+| `scripts/offline/start.command` | Double-click launcher for macOS Finder |
+| `scripts/offline/start.sh` | Terminal launcher |
+| `.env.offline` | Your settings file — edit to change model, ports |
 | `docs/offline-edition/README.md` | Full technical detail and troubleshooting |
-| `docs/offline-edition/MODEL_GUIDANCE.md` | Model sizing and quality guide |
-| `docs/offline-edition/FINE_TUNING.md` | Fine-tuning walkthrough |
-
----
-
-## What this is and what it's not
-
-**What it is:** a full, self-contained run of the same Guardian Posse platform
-that nuclear professionals use, running on your own hardware with your own
-local AI model and local database. No data leaves your machine.
-
-**What it's not:** a signed, App-Store-style Mac application. Setup requires
-running a few Terminal commands once. After that, daily use is a double-click.
-It also does not include a bundled AI model — you install Ollama (or LM
-Studio/MLX) and choose your own model.
-
-This is a parallel deployment option, not a bypass of the hosted whitelist —
-it's a separate copy of the software you run yourself.
+| `docs/offline-edition/MODEL_GUIDANCE.md` | Model recommendations by hardware |
+| `docs/offline-edition/FINE_TUNING.md` | How to train a model on your own data |
