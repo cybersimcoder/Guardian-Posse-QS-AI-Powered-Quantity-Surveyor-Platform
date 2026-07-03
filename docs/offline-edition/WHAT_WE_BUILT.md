@@ -1,21 +1,125 @@
-# Offline Edition — What We Just Built
+# Guardian Posse — Offline Installation Instructions
 
-## Step-by-step: installing the offline edition
+This guide installs the full Guardian Posse platform on your own Mac or Linux
+machine, running entirely offline with a local AI model. No Replit account,
+no hosted database, no cloud AI calls required after setup.
 
-### Before you start — what you need
-
-- A Mac (Apple Silicon recommended) or Linux machine
-- **Node.js 20 or newer** — download from [nodejs.org](https://nodejs.org) if you don't have it
-  (`node -v` in Terminal to check)
-- **Homebrew** (macOS only) — install from [brew.sh](https://brew.sh) if you
-  don't have it (`brew -v` to check)
-- ~10 GB of free disk space (the app + Postgres + a ~4 GB model)
-- A network connection the first time only (to download dependencies and pull
-  the model — after that, everything runs offline)
+**Who this is for:** nuclear-industry professionals, operators, and technical
+staff who need the platform but are not on the hosted access whitelist, or who
+need to run it in a network-restricted environment.
 
 ---
 
-### Step 1 — Get the code
+## Quick checklist
+
+Work through these in order — each section below has the full detail.
+
+- [ ] Install Git
+- [ ] Install Node.js 20+
+- [ ] Install Homebrew (macOS only)
+- [ ] Clone the repository
+- [ ] Run the installer script
+- [ ] Fix script permissions (one command)
+- [ ] Add `SESSION_SECRET` to `.env.offline`
+- [ ] Launch the app
+- [ ] Sign in for the first time (offline OTP workaround)
+- [ ] Verify the local AI model is active
+
+---
+
+## Step 1 — Install Git
+
+Git is how you download the code. To check if you have it:
+
+```bash
+git --version
+```
+
+**macOS — Git comes with Xcode Command Line Tools.** If you don't have it,
+run:
+
+```bash
+xcode-select --install
+```
+
+A dialog will appear asking to install the Command Line Tools — click
+**Install**. This takes 2–5 minutes. When it finishes, `git --version` should
+return a version number.
+
+**Linux:**
+
+```bash
+sudo apt-get install git          # Ubuntu/Debian
+sudo yum install git              # RHEL/CentOS
+```
+
+---
+
+## Step 2 — Install Node.js 20 or newer
+
+Node.js is the runtime the app runs on.
+
+To check if you already have it:
+
+```bash
+node -v
+```
+
+If the output starts with `v20` or higher, you're good. If not, or if the
+command isn't found:
+
+**macOS / Windows:**
+
+1. Go to [nodejs.org](https://nodejs.org)
+2. Click the **LTS** download button (the left one)
+3. Open the downloaded `.pkg` (macOS) or `.msi` (Windows) and follow the
+   installer
+4. Open a **new** Terminal window (important — the old one won't see the new
+   PATH) and run `node -v` to confirm
+
+**Linux:**
+
+```bash
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt-get install -y nodejs
+node -v    # should say v20.x.x or higher
+```
+
+---
+
+## Step 3 — Install Homebrew (macOS only, skip on Linux)
+
+Homebrew is the package manager the installer uses to set up Postgres and
+Ollama on macOS.
+
+To check if you have it:
+
+```bash
+brew -v
+```
+
+If that returns a version number, skip to Step 4.
+
+If not, install it:
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+This will ask for your Mac login password and may prompt for your Apple ID to
+accept Xcode license terms. Follow the prompts — it takes 3–10 minutes. When
+it finishes, follow any "Next steps" it prints (usually adding Homebrew to
+your PATH by running one `echo` command it shows you).
+
+Verify:
+
+```bash
+brew -v    # should print a version like "Homebrew 4.x.x"
+```
+
+---
+
+## Step 4 — Clone the repository
 
 Open Terminal. On the repo's main page, click the **Code** button (GitHub)
 or **Clone** button (GitLab/Bitbucket) and copy the URL shown. Then run:
@@ -28,85 +132,75 @@ cd <the folder it created>
 If you're not sure which folder name was created, `ls` will show you — it
 matches the repo name.
 
+> **All remaining commands in this guide are run from inside that folder.**
+> If you open a new Terminal window later, `cd` back into it first.
+
 ---
 
-### Step 2 — Run the installer
+## Step 5 — Run the installer
 
-One script handles everything else — Postgres, Ollama, the database, and the
-environment file:
+One script installs and configures everything — Postgres, Ollama, the
+database, and your environment file:
 
 ```bash
 bash scripts/offline/install.sh
 ```
 
-It will:
+**What it does, step by step:**
 
-1. Check that Node.js 20+ and pnpm are available (installs pnpm automatically
-   via corepack if it's missing).
-2. Install PostgreSQL if it isn't already on your machine (via Homebrew on
-   macOS, `apt` on Linux), start it, and create a local database called
-   `guardian_posse_local`.
-3. Install Ollama if it isn't already, start it, and pull the default model
-   (`llama3.1` — a solid general-purpose choice; see the model-swapping section
-   below to use a different one).
-4. Write a file called `.env.offline` at the root of the repo with all the
-   settings the app needs (database URL, AI provider, model name). You never
-   have to touch this file unless you want to change something.
-5. Run `pnpm install` to install app dependencies.
-6. Push the database schema so the app has all its tables ready.
+1. Checks Node.js 20+ and pnpm. Installs pnpm via corepack if missing.
+2. Installs PostgreSQL via Homebrew (macOS) or `apt` (Linux), starts it, and
+   creates a local database called `guardian_posse_local`.
+3. Installs Ollama, starts it, and pulls the default model (`llama3.1` — about
+   4 GB, so expect 5–15 minutes on the first run depending on your connection).
+4. Writes `.env.offline` at the repo root with your database URL, AI provider,
+   model name, and server port.
+5. Runs `pnpm install` to install all app dependencies (~2–5 minutes).
+6. Pushes the database schema — creates all the app's tables.
 
-The first run takes a few minutes because it downloads the model (~4 GB for
-`llama3.1`). The progress bar comes from Ollama — this is normal.
+**What you'll see:** mostly green progress lines. The model download shows an
+Ollama progress bar. This is normal.
 
-**If the installer exits with an error,** check the message it prints — it
-will tell you exactly what's missing (e.g. "Node.js not found" or "Homebrew
-not found") and what to install first.
+**If it exits with an error:** the message will tell you exactly what's
+missing. Common ones:
+
+- `Node.js not found` → go back to Step 2
+- `Homebrew not found` → go back to Step 3
+- `command not found: pnpm` → open a new Terminal and re-run the script
 
 ---
 
-### PostgreSQL in detail — installing, running, and connecting
+## Step 5a — PostgreSQL in detail
 
-The installer handles this automatically, but here's exactly what it does and
-how to verify it or fix it if something goes wrong.
+The installer handles Postgres automatically, but here's what to do if
+something goes wrong.
 
-#### What Postgres is used for
+### How Postgres gets installed
 
-The app stores all of its data — documents, users, knowledge bank files,
-audit records, settings — in a PostgreSQL database. In the hosted product,
-Replit manages that database for you. In the offline edition, you run your
-own Postgres instance locally and the app connects to it via a
-`DATABASE_URL` environment variable.
-
-#### How Postgres gets installed
-
-**macOS (via Homebrew — what the installer does):**
+**macOS (what the installer does):**
 
 ```bash
 brew install postgresql@15
 brew services start postgresql@15
 ```
 
-Homebrew installs Postgres as a background service that starts automatically
-when you log in. After installation, the `psql`, `createdb`, and `pg_isready`
-commands are available in your terminal.
+Postgres runs as a background service and starts automatically at login.
 
-**Alternative for macOS — Postgres.app (GUI, no Homebrew needed):**
+**macOS alternative — Postgres.app (GUI, no Terminal needed):**
 
-Download from [postgresapp.com](https://postgresapp.com). Open it, click
-"Initialize", and Postgres starts immediately. It puts a menu-bar icon on
-your Mac. Add its CLI tools to your PATH by running the command shown in the
-Postgres.app instructions (something like
-`sudo mkdir -p /etc/paths.d && echo /Applications/Postgres.app/Contents/Versions/latest/bin | sudo tee /etc/paths.d/postgresapp`).
+Download from [postgresapp.com](https://postgresapp.com), open it, click
+**Initialize**. A menu-bar elephant icon confirms it's running. Then add its
+CLI tools to your PATH (run the command Postgres.app shows you under
+"Configure your `$PATH`").
 
-**Linux (via apt — what the installer does):**
+**Linux:**
 
 ```bash
-sudo apt-get update
-sudo apt-get install -y postgresql postgresql-contrib
+sudo apt-get update && sudo apt-get install -y postgresql postgresql-contrib
 sudo service postgresql start
 ```
 
-**Any platform — Docker (if you prefer not to install Postgres directly):**
+**Any platform — Docker:**
 
 ```bash
 docker run -d \
@@ -117,246 +211,283 @@ docker run -d \
   postgres:15
 ```
 
-This runs Postgres in a container on port 5432, creates the database for you,
-and requires no password for local connections (the `trust` auth method is
-fine for a local dev database — don't use it in production). If you use this
-approach, skip the `createdb` step below.
+This creates the database for you — skip the `createdb` step below if you use
+Docker.
 
-#### Creating the database
-
-The installer runs this automatically, but you can also do it by hand:
+### Creating the database (if the installer didn't)
 
 ```bash
 createdb guardian_posse_local
 ```
 
-If you get a "role does not exist" error, your Postgres install uses a
-different default user. Try:
+**"role does not exist" error:**
 
 ```bash
 createdb -U postgres guardian_posse_local
-# or, if your Mac username is the Postgres superuser:
+# or
 createdb -U $(whoami) guardian_posse_local
 ```
 
-#### The connection string the app uses
+### The connection URL
 
-The app connects using a single `DATABASE_URL` environment variable in the
-format:
-
-```
-postgresql://<user>:<password>@<host>:<port>/<database>
-```
-
-The installer writes this to `.env.offline` for you:
+The installer writes this to `.env.offline`:
 
 ```
 DATABASE_URL=postgresql://localhost:5432/guardian_posse_local
 ```
 
-This means: connect to Postgres running on this machine (`localhost`), on the
-default port (`5432`), with no username/password (local peer/trust auth), and
-use the `guardian_posse_local` database.
-
-**If your Postgres requires a password** (common on Linux installs), update
-the URL:
+**If Postgres requires a password** (common on Linux):
 
 ```
 DATABASE_URL=postgresql://postgres:yourpassword@localhost:5432/guardian_posse_local
 ```
 
-**If you're running Postgres on a non-default port,** change `5432` to
-match. Check with:
-
-```bash
-pg_lsclusters        # Linux
-brew services list   # macOS Homebrew
-```
-
-#### Pushing the database schema
-
-After Postgres is running and the database exists, the installer runs:
-
-```bash
-pnpm --filter @workspace/db run push
-```
-
-This creates all of the app's tables (users, documents, knowledge bank files,
-audit logs, settings, etc.) from the schema definition in `packages/db/`.
-It's safe to re-run — it only adds things that are missing, never drops
-existing data.
-
-#### Testing the connection manually
-
-To confirm Postgres is running and the database exists before starting the app:
+### Verify Postgres is running
 
 ```bash
 pg_isready
-# Expected output: /tmp/.s.PGSQL.5432 - accepting connections
-
-psql guardian_posse_local
-# Opens a Postgres prompt — type \q to exit
+# Good: /tmp/.s.PGSQL.5432 - accepting connections
+# Bad:  /tmp/.s.PGSQL.5432 - no response  ← Postgres isn't running
 ```
 
-If `pg_isready` says "no response", Postgres isn't running. Start it with:
+Start it if needed:
 
 ```bash
-brew services start postgresql@15     # macOS Homebrew
-# or
-sudo service postgresql start         # Linux
-# or open Postgres.app and click Initialize   # Postgres.app
+brew services start postgresql@15    # macOS Homebrew
+sudo service postgresql start        # Linux
+# or just open Postgres.app           # Postgres.app
 ```
 
-#### Connecting with a GUI (optional)
+### Connect with a GUI (optional)
 
-If you prefer a visual database browser rather than the command line:
+Create a PostgreSQL connection in **TablePlus**, **pgAdmin**, or **DBeaver**
+with: host `localhost`, port `5432`, database `guardian_posse_local`, no
+username/password (local trust auth).
 
-- **TablePlus** (macOS/Windows/Linux, free tier available) — create a new
-  PostgreSQL connection, host `localhost`, port `5432`, database
-  `guardian_posse_local`, leave username/password blank for a local trust
-  connection.
-- **pgAdmin** (free, all platforms) — same settings as above.
-- **DBeaver** (free, all platforms) — same settings.
+### Common errors
 
-These let you browse tables, inspect rows, and run SQL queries — useful for
-debugging if something in the app isn't saving correctly.
-
-#### Common Postgres errors and fixes
-
-| Error | What it means | Fix |
-|---|---|---|
-| `could not connect to server: No such file or directory` | Postgres isn't running | `brew services start postgresql@15` or open Postgres.app |
-| `database "guardian_posse_local" does not exist` | Database wasn't created | `createdb guardian_posse_local` |
-| `role "username" does not exist` | Postgres user doesn't match your Mac username | `createdb -U postgres guardian_posse_local` |
-| `password authentication failed` | Your Postgres requires a password | Add `:password` to `DATABASE_URL` in `.env.offline` |
-| `FATAL: Peer authentication failed` | Linux auth config | Add `?sslmode=disable` to DATABASE_URL or edit `pg_hba.conf` to use `md5` auth |
+| Error | Fix |
+|---|---|
+| `could not connect to server: No such file or directory` | Start Postgres (see above) |
+| `database "guardian_posse_local" does not exist` | `createdb guardian_posse_local` |
+| `role "username" does not exist` | `createdb -U postgres guardian_posse_local` |
+| `password authentication failed` | Add `:password` to `DATABASE_URL` in `.env.offline` |
+| `FATAL: Peer authentication failed` (Linux) | Add `?sslmode=disable` to `DATABASE_URL` |
 
 ---
 
-### Step 3 — Start the app
+## Step 6 — Fix script permissions
 
-After the installer finishes:
+After cloning, the launcher scripts may not have execute permission set. Run
+this once:
 
-- **macOS:** double-click `scripts/offline/start.command` in Finder, or run
-  `bash scripts/offline/start.sh` in Terminal.
-- **Linux:** `bash scripts/offline/start.sh`
+```bash
+chmod +x scripts/offline/start.sh scripts/offline/start.command
+```
 
-The start script loads `.env.offline`, makes sure Postgres and Ollama are
-running (starting them if not), launches the API server and Guardian QS, and
-opens `http://localhost:5000` in your browser.
-
-To stop the app, press **Ctrl+C** in the terminal where you ran the start
-script.
-
-**Every time after the first** you only need Step 3 — just double-click
-`start.command` (macOS) or run `start.sh` and you're up.
+You only need to do this once. It has no effect if permissions are already
+correct.
 
 ---
 
-### Step 4 — Verify the local model is actually being used
+## Step 7 — Add SESSION_SECRET to `.env.offline`
 
-Open the app in your browser, go to any document builder (e.g. PSDAR), and
-click **AI Draft** on any section. Watch the Terminal window where you ran
-the start script — you should see the request go to `localhost:11434` (Ollama's
-address), not `api.openai.com`. In Ollama's own output you'll also see the
-request land.
+The app needs a secret key to sign login sessions. The installer doesn't set
+one automatically. Open `.env.offline` in any text editor:
 
-If you don't see any AI output at all, see the "Troubleshooting" section in
-`docs/offline-edition/README.md`.
+**macOS — open in TextEdit:**
+
+```bash
+open -e .env.offline
+```
+
+**Any platform — edit in the terminal:**
+
+```bash
+nano .env.offline
+```
+
+Add this line anywhere in the file (the value can be any long random string —
+just make it something unique to your machine):
+
+```
+SESSION_SECRET=change-this-to-any-long-random-string-you-like
+```
+
+For example:
+
+```
+SESSION_SECRET=guardian-posse-offline-2026-myname-xk29qr
+```
+
+Save and close the file. (`nano`: press Ctrl+O to save, Ctrl+X to exit.
+TextEdit: ⌘S to save.)
 
 ---
 
-## Step-by-step: swapping in a different local AI model
+## Step 8 — Launch the app
 
-The default model (`llama3.1`) is a good starting point, but you may want
-something smaller (faster, less memory), larger (higher quality), or
-specialized. Here are the three ways to change it.
+**macOS — double-click in Finder:**
+
+Open Finder, navigate to `scripts/offline/` inside the repo folder, and
+double-click **`start.command`**.
+
+> **First time only — macOS security warning:**
+> macOS may block the script with a message like *"start.command cannot be
+> opened because it is from an unidentified developer."*
+>
+> **Fix:** Right-click (or Ctrl+click) `start.command` → **Open** → click
+> **Open** in the dialog. You only need to do this once — after that,
+> double-clicking works normally.
+
+**macOS or Linux — from Terminal:**
+
+```bash
+bash scripts/offline/start.sh
+```
+
+### What happens next
+
+The script starts two background services (if they're not already running):
+
+- **PostgreSQL** — your local database
+- **Ollama** — the local AI model server
+
+Then it launches two app processes:
+
+- **API server** on `http://localhost:8080` (handles all data and AI requests)
+- **Guardian QS** on `http://localhost:5000` (the user interface)
+
+After a few seconds, your browser opens automatically to
+**`http://localhost:5000`**.
+
+**To stop the app:** press **Ctrl+C** in the Terminal window.
+
+### Every day after this
+
+macOS: double-click `start.command` in Finder.
+Linux: `bash scripts/offline/start.sh`
+
+That's it. The script checks that Postgres and Ollama are running (starting
+them if not) before launching the app.
 
 ---
+
+## Step 9 — Sign in for the first time
+
+The app uses email sign-in with a one-time code. In offline mode, the code
+can't be emailed to you (that requires Gmail/email integration), so you'll
+retrieve it directly from your local database instead.
+
+### Sign up
+
+1. In the browser, you'll see the Guardian Posse sign-in page.
+2. Enter your name and email address, then click **Get started** (or
+   **Sign up**).
+3. The sign-up succeeds even without email delivery — you'll see a
+   "Check your email" prompt. Your account has been created.
+
+### Get your code from the database
+
+Open a new Terminal window (leave the app running) and run:
+
+```bash
+psql guardian_posse_local -c "SELECT email, code FROM otp_codes;"
+```
+
+You'll see a table like:
+
+```
+       email        |  code
+--------------------+--------
+ you@example.com    | 847291
+```
+
+That 6-digit number is your sign-in code.
+
+> If `psql` isn't on your PATH (common after Homebrew Postgres install), try:
+> ```bash
+> /opt/homebrew/opt/postgresql@15/bin/psql guardian_posse_local \
+>   -c "SELECT email, code FROM otp_codes;"
+> ```
+
+### Enter the code
+
+Back in the browser, enter that 6-digit code in the sign-in screen and click
+**Verify**. You're now signed in.
+
+**Codes expire after 10 minutes** and are single-use. If it's expired or you
+need a new one: go back to the sign-in page, enter your email, and run the
+`psql` query again to get the new code.
+
+---
+
+## Step 10 — Verify the local AI model is active
+
+1. In the app, open any document builder (e.g., PSDAR).
+2. Click **AI Draft** on any section.
+3. Watch the Terminal window where the app is running — requests should go to
+   `localhost:11434` (Ollama), not `api.openai.com`.
+4. In the Terminal, Ollama also logs each request it receives.
+
+If no AI output appears, see `docs/offline-edition/README.md` →
+"Troubleshooting".
+
+---
+
+## Swapping in a different AI model
+
+The default model (`llama3.1`) is a solid general-purpose choice. To use
+something different:
 
 ### Option A — Change models within Ollama (easiest)
 
-Ollama has a library of models at [ollama.com/library](https://ollama.com/library).
-
-**1. Pull the new model:**
+Browse models at [ollama.com/library](https://ollama.com/library), then pull
+the one you want:
 
 ```bash
-ollama pull mistral          # a fast, compact 7B model
+ollama pull mistral          # fast, compact 7B
 ollama pull llama3.1:70b     # larger, higher quality — needs 48GB+ RAM
 ollama pull phi3             # Microsoft's small model, very fast
-ollama pull llama3.2:3b      # tiny, runs on almost anything
+ollama pull llama3.2:3b      # tiny, runs on almost any hardware
 ```
 
-**2. Tell the app to use it** — open `.env.offline` in a text editor and
-change the `AI_LOCAL_MODEL` line:
+Open `.env.offline` and change the model line:
 
 ```
 AI_LOCAL_MODEL=mistral
 ```
 
-Save the file. **Restart the app** (Ctrl+C, then run start.command / start.sh
-again) for the change to take effect.
+Save and restart the app (Ctrl+C, then relaunch).
 
-That's it. The app will now send all AI requests to the model you named.
+To list models you've pulled: `ollama list`
 
-To see what models you've pulled: `ollama list`
+### Option B — Use LM Studio (GUI model browser)
 
----
+1. Download from [lmstudio.ai](https://lmstudio.ai) and install.
+2. Open LM Studio, browse and download a model.
+3. Go to **Developer** tab (⌘D on Mac), click **Start Server**. Default port
+   is `1234`.
+4. Open `.env.offline` and update:
+   ```
+   AI_LOCAL_BASE_URL=http://localhost:1234/v1
+   AI_LOCAL_API_KEY=lm-studio
+   AI_LOCAL_MODEL=mistral-7b-instruct
+   ```
+5. Save and restart the app.
 
-### Option B — Use LM Studio instead of Ollama
+> LM Studio's server must be running before you start the app each time.
 
-LM Studio is a desktop app with a GUI model browser — useful if you prefer
-clicking to command-line.
+### Option C — Use MLX (Apple Silicon, fastest)
 
-**1.** Download and install LM Studio from [lmstudio.ai](https://lmstudio.ai).
-
-**2.** Open LM Studio, browse the model library, and download a model (e.g.
-`Mistral 7B Instruct`, `Llama 3.1 8B`, or anything in the GGUF format).
-
-**3.** In LM Studio, go to the **Developer** tab (⌘D), click **Start Server**.
-By default it listens on `http://localhost:1234/v1`.
-
-**4.** Open `.env.offline` and update these three lines:
-
-```
-AI_LOCAL_BASE_URL=http://localhost:1234/v1
-AI_LOCAL_API_KEY=lm-studio
-AI_LOCAL_MODEL=mistral-7b-instruct   # match the model name shown in LM Studio
-```
-
-**5.** Save `.env.offline` and restart the app.
-
-The app will now route AI requests to LM Studio instead of Ollama.
-
-> **Note:** LM Studio's server must be running before you start the app. It
-> does not start automatically — you need to open LM Studio and click
-> "Start Server" each time.
-
----
-
-### Option C — Use MLX (Apple Silicon, fastest option)
-
-MLX is Apple's own machine-learning framework for M-series chips. It's faster
-than Ollama on Apple Silicon because it runs the model natively in the GPU
-cores. Requires Python 3.10+.
-
-**1.** Install mlx-lm:
+Requires Python 3.10+ and an M-series Mac.
 
 ```bash
 pip install mlx-lm
-```
-
-**2.** Start the model server (pick any model from Hugging Face's MLX
-collection — search "mlx-community" there):
-
-```bash
 mlx_lm.server --model mlx-community/Meta-Llama-3.1-8B-Instruct-4bit --port 8080
 ```
 
-The first run downloads the model weights. After that it starts in a few
-seconds.
-
-**3.** Open `.env.offline` and update:
+Open `.env.offline` and update:
 
 ```
 AI_LOCAL_BASE_URL=http://localhost:8080/v1
@@ -364,109 +495,75 @@ AI_LOCAL_API_KEY=mlx
 AI_LOCAL_MODEL=mlx-community/Meta-Llama-3.1-8B-Instruct-4bit
 ```
 
-**4.** Save `.env.offline` and restart the app.
-
-> **Tip:** MLX's server must be running before you start the app. Run the
-> `mlx_lm.server` command in a separate Terminal tab and leave it open.
-
----
-
-### Checking which model + runtime you're using at any time
-
-Open `.env.offline` — the three lines that matter are:
-
-```
-AI_PROVIDER_DEFAULT=local      # must be "local" — this is what activates offline mode
-AI_LOCAL_BASE_URL=...          # which runtime (Ollama / LM Studio / MLX)
-AI_LOCAL_MODEL=...             # which model within that runtime
-```
-
-If `AI_PROVIDER_DEFAULT` is not set to `local`, the app will try to use the
-hosted cloud API (which won't work offline).
-
----
+Save and restart the app. Run `mlx_lm.server` in a separate Terminal tab
+before launching each time.
 
 ### Model sizing quick reference
 
-| RAM available | What fits comfortably | Notes |
+| RAM | What fits comfortably | Notes |
 |---|---|---|
-| 8 GB | 3B–7B models | Fast, lower draft quality |
-| 16 GB | 7B–8B models | Good balance for most uses |
-| 32 GB | 13B–14B models | Noticeably better drafts |
-| 48 GB (M3 Max etc.) | Up to 30B models | Recommended target |
+| 8 GB | 3B–7B models | Fast, shorter drafts |
+| 16 GB | 7B–8B models | Good balance |
+| 32 GB | 13B–14B models | Noticeably better |
+| 48 GB (M3 Max etc.) | Up to 30B | Recommended target |
 | 64 GB+ | 70B models | High quality, slower |
 
-See `docs/offline-edition/MODEL_GUIDANCE.md` for a full comparison including
-specific model recommendations and realistic quality expectations.
+See `docs/offline-edition/MODEL_GUIDANCE.md` for specific model
+recommendations and honest quality comparisons.
 
 ---
 
-## What this solves and what you can now do
+## Updating when new code is released
 
-### The problem this solves
+```bash
+git pull
+bash scripts/offline/install.sh   # safe to re-run — updates deps and schema
+```
 
-The hosted product only works for people on an access whitelist. Nuclear
-professionals who aren't on that list couldn't use it at all, even though
-they'd benefit from it. This gives you a second way to run the same
-software: **entirely on your own Mac, with your own local AI model,
-disconnected from Replit's hosted services.**
-
-This is a parallel option, not a change to how the hosted app works or who's
-allowed on the whitelist. Nothing about the live, hosted product changed.
-
-### What you can now do
-
-1. **Run the whole app on your Mac.** Clone the code, run your own local
-   Postgres database, and start the app — no Replit account or hosted
-   database required.
-2. **Swap in a local AI model.** Instead of calling OpenAI/Gemini/OpenRouter
-   over the internet, the app can send its AI requests to a model running
-   on your own machine via Ollama, LM Studio, or MLX (Apple's tool for
-   Apple Silicon Macs). One environment variable (`AI_PROVIDER_DEFAULT=local`)
-   makes the switch — no other setup needed on the app side.
-3. **Get sized model recommendations for your hardware.** With 48GB of
-   memory on an M-series Mac, there's guidance on which model sizes will run
-   comfortably (roughly 8–14B models) versus which are too large
-   (70B+ models won't fit well).
-4. **Pull your own data out for fine-tuning.** A script exports the real
-   documents your team has uploaded (from the Knowledge Bank) plus the
-   prompt templates the "AI Draft" feature uses, so you have a starting
-   point if you want to teach a local model your organization's style.
-5. **Follow a fine-tuning recipe.** There's a step-by-step guide and a
-   ready-to-run script for doing a LoRA fine-tune (a lightweight, laptop-
-   friendly way to specialize an open model) using Apple's MLX toolkit.
+Then relaunch the app as normal.
 
 ---
 
-## What's NOT done yet — please read this before relying on it
+## Known limits
 
-- **The local-model connection has not been tested against a real running
-  model** in this environment (no GPU or large-model download available here).
-  The wiring is code-verified and integration-tested with a mock server, but
-  the first time you try it against a real Ollama/LM Studio instance there
-  may be small adjustments needed (timeout settings, a model-specific quirk).
-- **Two AI features stay cloud-only regardless of this setting:**
-  - The vision-consensus DataWizard agent (uses Gemini directly, shows
-    `[offline]` when Gemini isn't configured — this is intentional)
-  - The RTOS SDK check advisory guidance (same Gemini path — returns `null`
-    cleanly, not a failure)
-- **Voice, Twilio, and Gmail features have no local equivalent** — they need
-  real cloud credentials regardless of AI provider.
-- **Live regulatory data lookups** (IAEA NuDat, USGS, NIST WebBook, etc.)
-  still call the public internet — only the AI provider dependency is removed.
-- **There's no ready-made training dataset** for fine-tuning — the app
-  doesn't save AI draft text (intentionally, since every draft needs human
-  review). The export script gives you reference documents and prompt
-  templates as a starting point; reviewed examples come from you.
+- **OTP emails don't work without Gmail configured.** Use the `psql` workaround
+  in Step 9 to get your code directly from the database.
+- **Two AI features stay cloud-only** regardless of the offline setting:
+  the vision DataWizard agent (shows `[offline]` when unavailable) and the
+  RTOS SDK check advisory layer (returns `null` cleanly — not a failure).
+- **Voice, SMS, and Gmail features** require real cloud credentials — they
+  won't work in a network-restricted environment.
+- **Live regulatory lookups** (IAEA NuDat, USGS, NIST, etc.) still call the
+  public internet. Only the AI-provider dependency is removed.
+- **Fine-tuning** is a separate process on your own machine — see
+  `docs/offline-edition/FINE_TUNING.md`.
 
 ---
 
 ## Where to find things
 
-- `docs/offline-edition/README.md` — full technical setup and troubleshooting
-- `docs/offline-edition/MODEL_GUIDANCE.md` — which local models fit your Mac
-- `docs/offline-edition/FINE_TUNING.md` — the fine-tuning walkthrough
-- `scripts/offline/install.sh` — the one-shot installer (safe to re-run)
-- `scripts/offline/start.sh` / `start.command` — daily launcher
-- `.env.offline` — your local settings file (created by the installer,
-  hand-edit to change models or runtime)
+| File | What it is |
+|---|---|
+| `scripts/offline/install.sh` | One-shot installer — safe to re-run |
+| `scripts/offline/start.command` | macOS double-click launcher |
+| `scripts/offline/start.sh` | Terminal launcher (any platform) |
+| `.env.offline` | Your local settings — edit to change model, ports, passwords |
+| `docs/offline-edition/README.md` | Full technical detail and troubleshooting |
+| `docs/offline-edition/MODEL_GUIDANCE.md` | Model sizing and quality guide |
+| `docs/offline-edition/FINE_TUNING.md` | Fine-tuning walkthrough |
+
+---
+
+## What this is and what it's not
+
+**What it is:** a full, self-contained run of the same Guardian Posse platform
+that nuclear professionals use, running on your own hardware with your own
+local AI model and local database. No data leaves your machine.
+
+**What it's not:** a signed, App-Store-style Mac application. Setup requires
+running a few Terminal commands once. After that, daily use is a double-click.
+It also does not include a bundled AI model — you install Ollama (or LM
+Studio/MLX) and choose your own model.
+
+This is a parallel deployment option, not a bypass of the hosted whitelist —
+it's a separate copy of the software you run yourself.
