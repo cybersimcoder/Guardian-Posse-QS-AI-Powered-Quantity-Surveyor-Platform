@@ -118,7 +118,7 @@ export default function Trust() {
           {/* Hero */}
           <div style={{ textAlign: "center", marginBottom: 14 }}>
             <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(36px, 6.4vw, 58px)", fontWeight: 700, lineHeight: 1, margin: "0 0 12px", letterSpacing: "-0.015em" }}>
-              Kojie's Own Front Door Is <span style={{ color: gold, fontStyle: "italic" }}>Locked.</span>
+              Our Own Front Door Is <span style={{ color: gold, fontStyle: "italic" }}>Locked.</span>
             </h1>
             <p style={{ fontSize: 15, color: mutedHi, lineHeight: 1.55, margin: "0 auto", maxWidth: 760 }}>
               We sell math-verified compliance to nuclear D&amp;D, industrial automation, and AI risk teams.
