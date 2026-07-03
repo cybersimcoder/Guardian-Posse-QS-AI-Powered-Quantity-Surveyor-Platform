@@ -524,6 +524,194 @@ Then relaunch the app as normal.
 
 ---
 
+## Delivering on an iPad — gaps and setup
+
+### What's actually possible
+
+iPadOS cannot run Node.js, PostgreSQL, or Ollama. These are the core processes
+that make the app work, and Apple's iOS/iPadOS sandbox does not allow them to
+run natively on an iPad.
+
+**What works instead:** the iPad runs Safari and connects over local WiFi to a
+Mac that is running the full stack. From the user's perspective it feels like
+a local app — they open Safari, go to an address, and use the platform. The
+Mac handles all the computation in the background.
+
+This means delivering the software on an iPad requires **two devices**:
+
+| Device | Role |
+|---|---|
+| Mac (Apple Silicon recommended) | Runs the app, database, and local AI model |
+| iPad | Browser — the user's interface |
+
+---
+
+### Setting up the Mac as a local server
+
+Follow Steps 1–9 of this guide on the Mac first. The app must be running on
+the Mac before the iPad can connect.
+
+Then make two changes on the Mac so that devices on the same WiFi network can
+reach it:
+
+#### 1. Find the Mac's local IP address
+
+Open Terminal on the Mac and run:
+
+```bash
+ipconfig getifaddr en0      # WiFi
+# or
+ipconfig getifaddr en1      # Ethernet (if plugged in)
+```
+
+This returns something like `192.168.1.42`. That's the address the iPad will
+use. Write it down.
+
+Alternatively: **System Settings → Wi-Fi → (your network) → Details → IP
+Address**.
+
+#### 2. Open the Mac firewall to allow iPad connections
+
+By default, macOS may block incoming connections to the app's ports.
+
+**System Settings → Network → Firewall → Options**
+
+Either:
+- Turn the firewall off temporarily (simplest for a controlled/trusted local
+  network), or
+- Click **+**, find the `node` executable in `/usr/local/bin/` or
+  `/opt/homebrew/bin/`, add it, and set it to **Allow incoming connections**
+
+The app uses two ports — both must be reachable:
+
+| Port | Service |
+|---|---|
+| `5000` | Guardian QS (the user interface) |
+| `8080` | API server (handles data and AI) |
+
+#### 3. Tell the app to bind to all network interfaces
+
+By default, the start script binds to `localhost` only, which means other
+devices on the network can't reach it. Open `.env.offline` on the Mac and add:
+
+```
+HOST=0.0.0.0
+```
+
+This tells the app to accept connections from any device on the local network,
+not just the Mac itself. Save the file and restart the app.
+
+---
+
+### Connecting from the iPad
+
+Open **Safari** on the iPad and navigate to:
+
+```
+http://<mac-ip-address>:5000
+```
+
+For example: `http://192.168.1.42:5000`
+
+The Guardian Posse sign-in page will appear. Sign in using the same OTP
+workaround from Step 9 (run the `psql` command on the Mac, not the iPad — the
+iPad has no terminal).
+
+**Bookmark it:** once the page loads, tap the **Share** icon → **Add to Home
+Screen**. This puts a bookmark on the iPad home screen that opens directly to
+the app, giving it a near-app-like feel.
+
+---
+
+### Gaps and honest limits of the iPad delivery
+
+#### The Mac must always be on and running
+
+The iPad is a thin client — it has no local processing. If the Mac sleeps,
+restarts, or the app stops, the iPad immediately loses access. There is no
+offline-on-iPad fallback.
+
+**Fix:** disable sleep on the Mac while in use.
+
+- **System Settings → Displays → Advanced → Prevent automatic sleeping when
+  the display is off** (M-series Macs)
+- Or: **System Settings → Battery → Power Adapter → Turn display off after →
+  Never**
+
+The display can sleep; the machine should not.
+
+#### Both devices must be on the same WiFi network
+
+The iPad connects to the Mac by local IP. If the iPad leaves that WiFi network
+(walks to another building, switches to cellular), it loses access. There is
+no cloud fallback in offline mode.
+
+This means the effective range of the "iPad delivery" is the WiFi coverage of
+the room or building where the Mac is running.
+
+#### The local IP address can change
+
+DHCP assigns the Mac's local IP address and can reassign it after a router
+reboot or network change. If the iPad suddenly can't connect, the Mac's IP
+may have changed.
+
+**Fix (recommended):** assign the Mac a static local IP in the router's DHCP
+settings (look for "DHCP reservation" or "static lease" in your router's
+admin panel — enter the Mac's MAC address and a fixed IP like `192.168.1.10`).
+After that, the iPad bookmark never breaks.
+
+#### OTP sign-in requires the Mac's Terminal
+
+The offline sign-in workaround (retrieving the OTP code from the database)
+requires running a `psql` command on the Mac. The iPad cannot do this itself.
+Whoever sets up the iPad for a recipient needs to either:
+
+- Complete sign-in on the Mac before handing the iPad over, or
+- Stay available to run the `psql` command when the recipient first signs in
+
+#### Safari on iPad vs. desktop browser
+
+The app was designed and tested in a desktop browser. On iPad Safari, expect:
+
+- **No right-click menus** — long-press may bring up a context menu, or the
+  feature may not be accessible at all
+- **File uploads** work via the iOS Files app picker, not drag-and-drop
+- **Keyboard behavior** — the on-screen keyboard covers part of the screen;
+  some input areas may shift or be harder to reach
+- **Landscape orientation** recommended — the app's layout is wide; portrait
+  mode on a smaller iPad will feel cramped
+- **No developer tools** — if something looks broken, there's no easy way to
+  inspect it from the iPad itself
+
+#### The local AI model runs on the Mac, not the iPad
+
+Ollama (or LM Studio/MLX) runs on the Mac. The iPad sends AI requests to the
+Mac over the network, the Mac runs inference, and the response comes back. A
+larger model = slower response on the iPad because the Mac is doing more work.
+If the Mac has limited RAM, this is where it shows.
+
+#### No true App Store install
+
+The "Add to Home Screen" bookmark in Safari looks like an app icon but is just
+a browser shortcut. It is not a native iOS app, does not appear in the App
+Store, cannot receive push notifications, and does not have offline caching.
+Each tap opens Safari to the local URL.
+
+#### Summary of iPad delivery gaps
+
+| Gap | Impact | Mitigation |
+|---|---|---|
+| Mac must stay on | App unavailable if Mac sleeps/restarts | Disable Mac sleep; keep it plugged in |
+| Same-WiFi requirement | iPad loses access off that network | Dedicated WiFi router for the deployment |
+| Dynamic local IP | Bookmark breaks after router reboot | Static DHCP lease for the Mac |
+| OTP setup needs Mac Terminal | Can't self-onboard from iPad alone | Admin completes sign-in before handoff |
+| No native iOS app | Home screen icon is just a bookmark | Acceptable for most internal deployments |
+| Safari quirks | Some UI may behave differently | Landscape mode; test before handing over |
+| AI runs on Mac, not iPad | Latency depends on Mac hardware | M-series Mac with 16 GB+ recommended |
+| Can't install/update from iPad | All maintenance done on the Mac | Document who manages the Mac |
+
+---
+
 ## Known limits
 
 - **OTP emails don't work without Gmail configured.** Use the `psql` workaround
