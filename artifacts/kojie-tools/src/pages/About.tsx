@@ -9,9 +9,9 @@ export default function About() {
   return (
     <>
       <SiteMeta
-        title="About Verified AI Systems — We Catch AI Hallucinations Using Multi-Agent Verification | Kojie"
-        description="Verified AI Systems by Guardian Posse, LLC. Founded by James 'Kojie' Collins. Three product lines (Guardian QS, Kojie Tools, AutoSpec) all ship the same multi-agent-verified AI engine — math-gated, sha256-receipt-chained, audit-ready by construction."
-        keywords="Verified AI Systems, multi-agent AI, AI hallucination detection, Guardian Posse, James Collins, Kojie Collins, NRC AI verification, engineering AI peer review, sha256 audit trail"
+        title="About Guardian Posse — The Bridge Between Ideas and Outcomes | Kojie"
+        description="Guardian Posse, LLC — Russellville, AR. Three product lines (Guardian QS, Kojie Tools, AutoSpec) all ship the same multi-agent-verified AI engine — math-gated, sha256-receipt-chained, audit-ready by construction."
+        keywords="Guardian Posse, multi-agent AI, AI hallucination detection, James Collins, Kojie Collins, NRC AI verification, engineering AI peer review, sha256 audit trail"
         path="/about"
       />
       <AboutPage activeProduct="kojie" navInternal={(p) => nav(p)} platformUrl={PLATFORM_URL} />
@@ -72,10 +72,10 @@ export function AboutPage({
         {/* Master lockup */}
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 26 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div style={{ width: 44, height: 44, borderRadius: 10, background: primaryDim, border: `1px solid ${primaryBorder}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, fontSize: 20 }}>⚛</div>
+            <div style={{ width: 44, height: 44, borderRadius: 10, background: primaryDim, border: `1px solid ${primaryBorder}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, fontSize: 20 }}>◆</div>
             <div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: fg, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.08em" }}>VERIFIED AI SYSTEMS</div>
-              <a href="https://gpcybersecurity.com" target="_blank" rel="noreferrer" style={{ fontSize: 12.5, color: gold, fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace", marginTop: 3, display: "inline-block", textDecoration: "none" }}>Powered by Guardian Posse ↗</a>
+              <div style={{ fontSize: 18, fontWeight: 700, color: fg, fontFamily: "'Cormorant Garamond', serif", letterSpacing: "0.04em" }}>Guardian <span style={{ color: primary }}>Posse</span>™</div>
+              <a href="https://gpcybersecurity.com" target="_blank" rel="noreferrer" style={{ fontSize: 12, color: gold, fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace", marginTop: 2, display: "inline-block", textDecoration: "none" }}>gpcybersecurity.com ↗</a>
             </div>
           </div>
         </div>
@@ -94,18 +94,14 @@ export function AboutPage({
           </p>
         </div>
 
-        {/* Origin */}
-        <div style={{ marginTop: 36, marginBottom: 36, padding: "26px 28px", background: card, border: `1px solid ${border}`, borderRadius: 16 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
-            <span style={{ fontSize: 12.5, color: gold, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.18em", textTransform: "uppercase", fontWeight: 700 }}>§ origin</span>
-            <div style={{ flex: 1, height: 1, background: border }} />
-            <span style={{ fontSize: 12.5, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.06em" }}>Russellville, AR 72802</span>
-          </div>
-          <p style={{ fontSize: 15, color: mutedHi, lineHeight: 1.65, margin: 0 }}>
-            Verified AI Systems was founded by <span style={{ color: fg, fontWeight: 700 }}>James "Kojie" Collins</span> — twenty-plus years working around technology, always the guy called in to make things work. A Computer Programming degree from <span style={{ color: fg }}>Southwestern College in Kansas</span> got him into the field; a mechanical background kept him grounded. Today he lives in the best of both worlds as a <span style={{ color: fg }}>Maintenance Technician for Flight Simulators</span> — and built the math engine behind multiple platforms on nights and weekends after the full-time day was already done. The work speaks for itself. So we built the verification layer first and the products second. The math gates came before any design. That's on <a href="https://sovereign144.com" target="_blank" rel="noreferrer" style={{ color: gold, textDecoration: "none", fontWeight: 700 }}>sovereign144.com</a>.
-          </p>
-          <p style={{ fontSize: 14, color: muted, lineHeight: 1.65, margin: "12px 0 0", fontStyle: "italic" }}>
+        {/* Quote + tagline */}
+        <div style={{ marginTop: 36, marginBottom: 36, padding: "28px 32px", background: card, border: `1px solid ${primaryBorder}`, borderLeft: `3px solid ${primary}`, borderRadius: 16, textAlign: "center" }}>
+          <p style={{ fontSize: "clamp(16px, 2.2vw, 20px)", color: fg, lineHeight: 1.55, margin: "0 auto 14px", maxWidth: 680, fontFamily: "'Cormorant Garamond', serif", fontStyle: "italic", fontWeight: 600 }}>
             "Show me an AI answer worth bringing to a regulator. Then we'll talk about productivity."
+          </p>
+          <div style={{ height: 1, background: border, maxWidth: 200, margin: "0 auto 14px" }} />
+          <p style={{ fontSize: 15, color: primary, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, letterSpacing: "0.06em", margin: 0 }}>
+            Guardian Posse is the Bridge between Ideas and Outcomes.
           </p>
         </div>
 
@@ -271,7 +267,7 @@ export function AboutPage({
         {/* Footer */}
         <div style={{ paddingTop: 22, borderTop: `1px solid ${border}`, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
           <p style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.06em" }}>
-            VERIFIED AI SYSTEMS · Powered by Guardian Posse · Russellville, AR 72802
+            GUARDIAN POSSE, LLC · Russellville, AR 72802
           </p>
           <p style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
             We catch hallucinations. Cryptographically.
