@@ -33,47 +33,270 @@ allowed on the whitelist. Nothing about the live, hosted product changed.
    ready-to-run script for doing a LoRA fine-tune (a lightweight, laptop-
    friendly way to specialize an open model) using Apple's MLX toolkit.
 
+---
+
+## Step-by-step: installing the offline edition
+
+### Before you start — what you need
+
+- A Mac (Apple Silicon recommended) or Linux machine
+- **Node.js 20 or newer** — download from [nodejs.org](https://nodejs.org) if you don't have it
+  (`node -v` in Terminal to check)
+- **Homebrew** (macOS only) — install from [brew.sh](https://brew.sh) if you
+  don't have it (`brew -v` to check)
+- ~10 GB of free disk space (the app + Postgres + a ~4 GB model)
+- A network connection the first time only (to download dependencies and pull
+  the model — after that, everything runs offline)
+
+---
+
+### Step 1 — Get the code
+
+Open Terminal and run:
+
+```bash
+git clone <this repo>
+cd <this repo>
+```
+
+Replace `<this repo>` with the actual clone URL (shown on the repo's main page).
+
+---
+
+### Step 2 — Run the installer
+
+One script handles everything else — Postgres, Ollama, the database, and the
+environment file:
+
+```bash
+bash scripts/offline/install.sh
+```
+
+It will:
+
+1. Check that Node.js 20+ and pnpm are available (installs pnpm automatically
+   via corepack if it's missing).
+2. Install PostgreSQL if it isn't already on your machine (via Homebrew on
+   macOS, `apt` on Linux), start it, and create a local database called
+   `guardian_posse_local`.
+3. Install Ollama if it isn't already, start it, and pull the default model
+   (`llama3.1` — a solid general-purpose choice; see Step 5 below to use a
+   different model).
+4. Write a file called `.env.offline` at the root of the repo with all the
+   settings the app needs (database URL, AI provider, model name). You never
+   have to touch this file unless you want to change something.
+5. Run `pnpm install` to install app dependencies.
+6. Push the database schema so the app has all its tables ready.
+
+The first run takes a few minutes because it downloads the model (~4 GB for
+`llama3.1`). The progress bar comes from Ollama — this is normal.
+
+**If the installer exits with an error,** check the message it prints — it
+will tell you exactly what's missing (e.g. "Node.js not found" or "Homebrew
+not found") and what to install first.
+
+---
+
+### Step 3 — Start the app
+
+After the installer finishes:
+
+- **macOS:** double-click `scripts/offline/start.command` in Finder, or run
+  `bash scripts/offline/start.sh` in Terminal.
+- **Linux:** `bash scripts/offline/start.sh`
+
+The start script loads `.env.offline`, makes sure Postgres and Ollama are
+running (starting them if not), launches the API server and Guardian QS, and
+opens `http://localhost:5000` in your browser.
+
+To stop the app, press **Ctrl+C** in the terminal where you ran the start
+script.
+
+**Every time after the first** you only need Step 3 — just run
+`start.command` (or `start.sh`) and you're up.
+
+---
+
+### Step 4 — Verify the local model is actually being used
+
+Open the app in your browser, go to any document builder (e.g. PSDAR), and
+click **AI Draft** on any section. Watch the Terminal window where you ran
+the start script — you should see the request go to `localhost:11434` (Ollama's
+address), not `api.openai.com`. In Ollama's own output you'll also see the
+request land.
+
+If you don't see any AI output at all, see the "Troubleshooting" section in
+`docs/offline-edition/README.md`.
+
+---
+
+## Step-by-step: swapping in a different local AI model
+
+The default model (`llama3.1`) is a good starting point, but you may want
+something smaller (faster, less memory), larger (higher quality), or
+specialized. Here are the three ways to change it.
+
+---
+
+### Option A — Change models within Ollama (easiest)
+
+Ollama has a library of models at [ollama.com/library](https://ollama.com/library).
+
+**1. Pull the new model:**
+
+```bash
+ollama pull mistral          # a fast, compact 7B model
+ollama pull llama3.1:70b     # larger, higher quality — needs 48GB+ RAM
+ollama pull phi3             # Microsoft's small model, very fast
+ollama pull llama3.2:3b      # tiny, runs on almost anything
+```
+
+**2. Tell the app to use it** — open `.env.offline` in a text editor and
+change the `AI_LOCAL_MODEL` line:
+
+```
+AI_LOCAL_MODEL=mistral
+```
+
+Save the file. **Restart the app** (Ctrl+C, then run start.command / start.sh
+again) for the change to take effect.
+
+That's it. The app will now send all AI requests to the model you named.
+
+To see what models you've pulled: `ollama list`
+
+---
+
+### Option B — Use LM Studio instead of Ollama
+
+LM Studio is a desktop app with a GUI model browser — useful if you prefer
+clicking to command-line.
+
+**1.** Download and install LM Studio from [lmstudio.ai](https://lmstudio.ai).
+
+**2.** Open LM Studio, browse the model library, and download a model (e.g.
+`Mistral 7B Instruct`, `Llama 3.1 8B`, or anything in the GGUF format).
+
+**3.** In LM Studio, go to the **Developer** tab (⌘D), click **Start Server**.
+By default it listens on `http://localhost:1234/v1`.
+
+**4.** Open `.env.offline` and update these three lines:
+
+```
+AI_LOCAL_BASE_URL=http://localhost:1234/v1
+AI_LOCAL_API_KEY=lm-studio
+AI_LOCAL_MODEL=mistral-7b-instruct   # match the model name shown in LM Studio
+```
+
+**5.** Save `.env.offline` and restart the app.
+
+The app will now route AI requests to LM Studio instead of Ollama.
+
+> **Note:** LM Studio's server must be running before you start the app. It
+> does not start automatically — you need to open LM Studio and click
+> "Start Server" each time.
+
+---
+
+### Option C — Use MLX (Apple Silicon, fastest option)
+
+MLX is Apple's own machine-learning framework for M-series chips. It's faster
+than Ollama on Apple Silicon because it runs the model natively in the GPU
+cores. Requires Python 3.10+.
+
+**1.** Install mlx-lm:
+
+```bash
+pip install mlx-lm
+```
+
+**2.** Start the model server (pick any model from Hugging Face's MLX
+collection — search "mlx-community" there):
+
+```bash
+mlx_lm.server --model mlx-community/Meta-Llama-3.1-8B-Instruct-4bit --port 8080
+```
+
+The first run downloads the model weights. After that it starts in a few
+seconds.
+
+**3.** Open `.env.offline` and update:
+
+```
+AI_LOCAL_BASE_URL=http://localhost:8080/v1
+AI_LOCAL_API_KEY=mlx
+AI_LOCAL_MODEL=mlx-community/Meta-Llama-3.1-8B-Instruct-4bit
+```
+
+**4.** Save `.env.offline` and restart the app.
+
+> **Tip:** MLX's server must be running before you start the app. Run the
+> `mlx_lm.server` command in a separate Terminal tab and leave it open.
+
+---
+
+### Checking which model + runtime you're using at any time
+
+Open `.env.offline` — the three lines that matter are:
+
+```
+AI_PROVIDER_DEFAULT=local      # must be "local" — this is what activates offline mode
+AI_LOCAL_BASE_URL=...          # which runtime (Ollama / LM Studio / MLX)
+AI_LOCAL_MODEL=...             # which model within that runtime
+```
+
+If `AI_PROVIDER_DEFAULT` is not set to `local`, the app will try to use the
+hosted cloud API (which won't work offline).
+
+---
+
+### Model sizing quick reference
+
+| RAM available | What fits comfortably | Notes |
+|---|---|---|
+| 8 GB | 3B–7B models | Fast, lower draft quality |
+| 16 GB | 7B–8B models | Good balance for most uses |
+| 32 GB | 13B–14B models | Noticeably better drafts |
+| 48 GB (M3 Max etc.) | Up to 30B models | Recommended target |
+| 64 GB+ | 70B models | High quality, slower |
+
+See `docs/offline-edition/MODEL_GUIDANCE.md` for a full comparison including
+specific model recommendations and realistic quality expectations.
+
+---
+
 ## What's NOT done yet — please read this before relying on it
 
-- **Every AI-powered feature that speaks the OpenAI chat-completions shape
-  has now been switched over** (not just "AI Draft" — all ~24 routes plus
-  the vision/tiling/prediction lib helpers now resolve through
-  `resolveOpenAICompatEndpoint()`, so `AI_PROVIDER_DEFAULT=local` covers the
-  whole app). Two Gemini-SDK-specific pieces are a documented exception:
-  the vision-consensus "DataWizard" agent and the RTOS-check advisory
-  guidance both call Gemini directly (not the OpenAI-compat shape a local
-  server exposes) and already degrade honestly — they mark themselves
-  offline/`null` rather than silently failing — when Gemini isn't
-  configured, and they behave the same way under local mode. See
-  `docs/offline-edition/README.md` for the exact list.
 - **The local-model connection has not been tested against a real running
-  model.** I don't have a Mac or a model server available in this
-  environment, so I verified the code is correct and wired up properly, but
-  I have not clicked through it against an actual Ollama/LM Studio
-  instance. There's a real chance something small needs adjusting the first
-  time you try it (timeout settings, a model-specific quirk). I've also
-  filed this as a follow-up: *"Prove the local-model mode actually works
-  end-to-end."*
-- **There's no ready-made training dataset.** The app doesn't save the text
-  of AI drafts anywhere (only that a draft happened, not what it said) —
-  that's intentional, since every draft is supposed to be reviewed by a
-  human before it's used. So the export script gives you real reference
-  documents and prompt templates, but *not* finished example answers. If
-  you want to fine-tune, you'll need to supply your own reviewed
-  examples — the guide explains exactly how.
-- **Fine-tuning itself was not run.** That has to happen on your Mac, using
-  its GPU/memory — nothing in this environment can do that.
+  model** in this environment (no GPU or large-model download available here).
+  The wiring is code-verified and integration-tested with a mock server, but
+  the first time you try it against a real Ollama/LM Studio instance there
+  may be small adjustments needed (timeout settings, a model-specific quirk).
+- **Two AI features stay cloud-only regardless of this setting:**
+  - The vision-consensus DataWizard agent (uses Gemini directly, shows
+    `[offline]` when Gemini isn't configured — this is intentional)
+  - The RTOS SDK check advisory guidance (same Gemini path — returns `null`
+    cleanly, not a failure)
+- **Voice, Twilio, and Gmail features have no local equivalent** — they need
+  real cloud credentials regardless of AI provider.
+- **Live regulatory data lookups** (IAEA NuDat, USGS, NIST WebBook, etc.)
+  still call the public internet — only the AI provider dependency is removed.
 - **This isn't a double-click Mac app yet.** It's a developer-style local
   setup (run a couple of commands in Terminal), not a packaged, signed
   application you install like normal Mac software.
-- **A few features will never work fully offline regardless of the AI
-  model**, because they depend on other outside services: voice features,
-  phone/SMS integration, and live regulatory data lookups (like nuclear
-  data or chemistry reference lookups) still need internet access to those
-  specific providers.
+- **There's no ready-made training dataset** for fine-tuning — the app
+  doesn't save AI draft text (intentionally, since every draft needs human
+  review). The export script gives you reference documents and prompt
+  templates as a starting point; reviewed examples come from you.
+
+---
 
 ## Where to find things
 
-- `docs/offline-edition/README.md` — full setup instructions
+- `docs/offline-edition/README.md` — full technical setup and troubleshooting
 - `docs/offline-edition/MODEL_GUIDANCE.md` — which local models fit your Mac
 - `docs/offline-edition/FINE_TUNING.md` — the fine-tuning walkthrough
+- `scripts/offline/install.sh` — the one-shot installer (safe to re-run)
+- `scripts/offline/start.sh` / `start.command` — daily launcher
+- `.env.offline` — your local settings file (created by the installer,
+  hand-edit to change models or runtime)
