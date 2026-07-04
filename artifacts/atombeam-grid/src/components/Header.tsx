@@ -56,7 +56,7 @@ export function Header() {
         <nav className="hidden md:flex items-center gap-8 text-sm font-mono uppercase tracking-wider text-muted-foreground">
           <a href={sectionHref('visualizer')} className="hover:text-primary transition-colors">Visualizer</a>
           <a href={sectionHref('how-it-works')} className="hover:text-primary transition-colors">Technology</a>
-          <a href={sectionHref('maritime')} className="hover:text-primary transition-colors">Maritime</a>
+          <Link href="/maritime" className="hover:text-primary transition-colors">Maritime</Link>
           <a href={sectionHref('patents')} className="hover:text-primary transition-colors">Patents</a>
           <a href={sectionHref('legal')} className="hover:text-primary transition-colors">Legal</a>
           <a href={sectionHref('calculator')} className="hover:text-primary transition-colors">ROI Calculator</a>
@@ -104,7 +104,7 @@ export function Header() {
             <nav className="flex flex-col items-center justify-center flex-1 gap-8 text-xl font-mono uppercase tracking-wider text-foreground pb-20">
               <a href={sectionHref('visualizer')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Visualizer</a>
               <a href={sectionHref('how-it-works')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Technology</a>
-              <a href={sectionHref('maritime')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Maritime</a>
+              <Link href="/maritime" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Maritime</Link>
               <a href={sectionHref('patents')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Patents</a>
               <a href={sectionHref('legal')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Legal</a>
               <a href={sectionHref('calculator')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">ROI Calculator</a>
