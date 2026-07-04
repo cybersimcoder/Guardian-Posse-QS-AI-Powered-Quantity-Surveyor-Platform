@@ -57,6 +57,7 @@ export function Header() {
           <a href={sectionHref('visualizer')} className="hover:text-primary transition-colors">Visualizer</a>
           <a href={sectionHref('how-it-works')} className="hover:text-primary transition-colors">Technology</a>
           <Link href="/maritime" className="hover:text-primary transition-colors">Maritime</Link>
+          <Link href="/accreditation" className="hover:text-primary transition-colors">Accreditation</Link>
           <a href={sectionHref('patents')} className="hover:text-primary transition-colors">Patents</a>
           <a href={sectionHref('legal')} className="hover:text-primary transition-colors">Legal</a>
           <a href={sectionHref('calculator')} className="hover:text-primary transition-colors">ROI Calculator</a>
@@ -105,6 +106,7 @@ export function Header() {
               <a href={sectionHref('visualizer')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Visualizer</a>
               <a href={sectionHref('how-it-works')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Technology</a>
               <Link href="/maritime" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Maritime</Link>
+              <Link href="/accreditation" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Accreditation</Link>
               <a href={sectionHref('patents')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Patents</a>
               <a href={sectionHref('legal')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Legal</a>
               <a href={sectionHref('calculator')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">ROI Calculator</a>

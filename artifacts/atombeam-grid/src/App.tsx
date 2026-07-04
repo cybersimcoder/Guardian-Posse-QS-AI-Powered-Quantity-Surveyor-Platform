@@ -17,6 +17,7 @@ import LivePipeline from "@/pages/LivePipeline";
 import VerigateIntegration from "@/pages/VerigateIntegration";
 import NeurPacTelemetry from "@/pages/NeurPacTelemetry";
 import Maritime from "@/pages/Maritime";
+import AccreditationMatrix from "@/pages/AccreditationMatrix";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +29,7 @@ function Router() {
       <Route path="/verigate-integration" component={VerigateIntegration} />
       <Route path="/neurpac-telemetry" component={NeurPacTelemetry} />
       <Route path="/maritime" component={Maritime} />
+      <Route path="/accreditation" component={AccreditationMatrix} />
       <Route path="/pipeline" component={LivePipeline} />
       <Route path="/bridge" component={BridgeDemo} />
       <Route path="/cmmc" component={CmmcReadiness} />
