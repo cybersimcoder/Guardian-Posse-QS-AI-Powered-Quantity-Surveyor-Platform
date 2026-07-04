@@ -249,7 +249,7 @@ export default function Verigate() {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2, duration: 0.4 }}
             >
-              Prototype · proposed for DARPA DSO Leap C
+              Prototype · Proposed Solution for Verification Gate
             </motion.div>
             <motion.h1
               className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]"
@@ -323,27 +323,24 @@ export default function Verigate() {
               >
                 Guardian Posse™
               </a>{" "}
-              is the home of <strong>Verified AI Systems</strong> — a
-              multi-agent verification discipline applied across
-              engineering calculators, nuclear decommissioning, talent, and legal
-              reasoning, where an independent layer re-derives a result before it
-              is trusted. <strong>Energration</strong> is the energy- and
-              grid-modernization partner; together with <strong>AtomBeam</strong>{" "}
-              data compaction, the partnership pushes more data through
-              constrained links at the edge.
+              builds <strong>Verified AI Systems</strong> — tools where an
+              independent layer re-derives every result before it is trusted.
+              <strong> Energration</strong> is the energy and grid partner.{" "}
+              <strong>AtomBeam</strong> compresses more telemetry over the
+              constrained links common at the edge. Together they form the
+              edge-data stack this gate sits in front of.
             </p>
             <p>
-              <strong>Purpose of this instrument.</strong> VeriGate applies that
-              same verification discipline at the <em>decode boundary</em>: a
-              deterministic edge gate that checks decoded autonomy telemetry and
+              <strong>What this document covers.</strong> VeriGate applies that
+              same verification discipline at the <em>decode boundary</em>. It is
+              a deterministic edge gate that checks decoded autonomy telemetry and
               returns <span className="text-primary">verified</span> /{" "}
               <span className="text-amber-300">caveated</span> /{" "}
-              <span className="text-red-300">rejected</span> before autonomy acts,
-              with a tamper-evident receipt the core re-derives independently. It
-              is the edge-autonomy member of the Guardian Posse™ Verified AI Systems
-              family. This document specifies what is built, what is measured, and
-              what is proposed — and is binding only as a statement of current
-              capability, not of fielded performance.
+              <span className="text-red-300">rejected</span> before autonomy acts.
+              The core then re-derives the verdict independently from a
+              tamper-evident receipt. This document covers what is built, what is
+              measured, and what is proposed. It states current capability only —
+              not fielded performance.
             </p>
           </div>
         </motion.section>
@@ -355,20 +352,19 @@ export default function Verigate() {
           title="A two-tier, latency-budgeted verification gate"
         >
           <p>
-            The <strong>edge tier</strong> runs in your browser here —
-            deterministic, dependency-light, sub-millisecond — and renders a
-            digest-stamped attestation receipt against a measured fast-path
-            budget. Flagged or rejected receipts are uplinked to the deferred{" "}
-            <strong>core tier</strong> (multi-agent consensus + deterministic
-            reconciliation) in the API server, off the hot path.
+            The <strong>edge tier</strong> runs in your browser — deterministic,
+            lightweight, sub-millisecond. It stamps a digest-backed attestation
+            receipt and measures its speed against a fixed budget. Flagged or
+            rejected receipts are sent off the hot path to the{" "}
+            <strong>core tier</strong> (multi-agent consensus in the API server).
           </p>
           <p>
-            <strong>Why two tiers.</strong> The split exists for the rule
-            Guardian Posse was founded on — <strong>never act alone</strong>. The
-            edge proposes a verdict; the core refuses to take it on faith and{" "}
-            <strong>re-derives it from the payload</strong>, trusting the answer
-            only when both derivations agree. A forged receipt has nothing to
-            agree with, so it is caught.
+            <strong>Why two tiers.</strong> Guardian Posse is built on one rule:{" "}
+            <strong>never act alone</strong>. The edge proposes a verdict. The
+            core doesn&apos;t take it on faith — it{" "}
+            <strong>re-derives the answer from the raw payload</strong> and only
+            agrees when both sides match. A forged receipt has nothing to agree
+            with, so it gets caught.
           </p>
         </Article>
 
@@ -382,13 +378,12 @@ export default function Verigate() {
           bodyClass="text-amber-100/90"
         >
           <p>
-            Telemetry is <strong className="text-amber-200">synthetic</strong>.
-            The edge checks are real and run locally — including a deterministic{" "}
+            The telemetry is <strong className="text-amber-200">synthetic</strong>.
+            The edge checks are real and run locally. That includes a{" "}
             <strong className="text-amber-200">cross-field consistency</strong>{" "}
-            check that flags impossible field <em>combinations</em> the per-field
-            range checks accept (rules are <em>soft</em> ⇒ caveat or{" "}
-            <em>hard</em> ⇒ reject; the shipped supersonic-low-altitude rule is
-            soft, so it caveats). The core does{" "}
+            check that catches impossible field <em>combinations</em> even when
+            each field is in range on its own. Soft rules caveat; hard rules
+            reject. The core does{" "}
             <strong className="text-amber-200">not</strong> trust the receipt — it{" "}
             <strong className="text-amber-200">
               re-derives the verdict from the payload
@@ -396,18 +391,18 @@ export default function Verigate() {
             , so a forged receipt is caught.
           </p>
           <p>
-            The receipt digest is a non-keyed checksum (tamper-evidence,{" "}
-            <strong className="text-amber-200">not</strong> authentication);
-            per-node signing is future work. The core &ldquo;agents&rdquo; are{" "}
+            The receipt digest is a non-keyed checksum. It proves{" "}
+            <strong className="text-amber-200">tamper-evidence</strong>, not
+            authentication — per-node signing is future work. The core
+            &ldquo;agents&rdquo; are{" "}
             <strong className="text-amber-200">deterministic heuristics</strong>,
-            not LLM-grounded; calibration is an honest pass-through. The latency
-            budget is a{" "}
-            <strong className="text-amber-200">measured target on this host</strong>
-            , not a fielded real-time guarantee. The offline Python testbed (§5)
-            produces the tamper-evident evidence behind these claims — but on{" "}
+            not AI models. Latency figures are{" "}
+            <strong className="text-amber-200">measured on this host</strong> —
+            not a real-time deployment guarantee. The Python testbed (§5) backs
+            these claims with regenerable evidence, but on{" "}
             <strong className="text-amber-200">synthetic</strong> telemetry
-            through a <strong className="text-amber-200">surrogate codec</strong>,
-            so its figures validate the measurement pipeline,{" "}
+            through a <strong className="text-amber-200">surrogate codec</strong>.
+            Its figures validate the measurement pipeline,{" "}
             <strong className="text-amber-200">not</strong> NeurPac performance.
           </p>
         </Article>
@@ -421,29 +416,30 @@ export default function Verigate() {
           seal={<Seal tone="posture">Posture</Seal>}
         >
           <p>
-            <strong>Who this is for.</strong> The environments under{" "}
-            <strong>pursuit</strong> — not deployment — are the ones where the
-            cloud is not in the decision loop: <strong>drones and UAS</strong>,{" "}
-            <strong>ground and industrial robots</strong> and AMR fleets,{" "}
+            <strong>Who this is for.</strong> VeriGate targets environments
+            where the cloud is not in the decision loop:{" "}
+            <strong>drones and UAS</strong>,{" "}
+            <strong>ground robots and AMR fleets</strong>,{" "}
             <strong>autonomous and crewed vessels</strong>,{" "}
             <strong>satellites and ISR sensors</strong>, and{" "}
-            <strong>field and clinical systems</strong>. In each, latency,
-            connectivity, and safety cannot be delegated upstream, so{" "}
-            <em>refusing bad data</em> has to happen locally, in real time.
+            <strong>field and clinical systems</strong>. In each of these,
+            latency and connectivity constraints mean <em>bad data must be
+            refused locally</em>, in real time. These are targets under{" "}
+            <strong>pursuit</strong>, not active deployments.
           </p>
           <p>
-            <strong>The fit.</strong> Persistent-cognition and edge-autonomy
-            platforms claim to learn at the edge and to <em>refuse when
-            uncertain</em>. VeriGate is the layer that makes that refusal{" "}
-            <strong>verifiable</strong>: a deterministic, no-LLM gate returning{" "}
+            <strong>Where VeriGate fits.</strong> Edge-autonomy platforms need
+            to refuse data they can&apos;t trust. VeriGate makes that refusal{" "}
+            <strong>provable</strong> — a deterministic, no-LLM gate that
+            returns{" "}
             <span className="text-primary">verified</span> /{" "}
             <span className="text-amber-300">caveated</span> /{" "}
-            <span className="text-red-300">rejected</span> on decoded data before
-            autonomy acts, and emitting a receipt the core can independently
-            re-derive. It is a <strong>standalone gate</strong>; architectural
-            fit with a persistent-cognition stack (including AtomBeam&rsquo;s own
-            edge story) is the <em>intent</em> —{" "}
-            <strong>no such integration is claimed here</strong>.
+            <span className="text-red-300">rejected</span> on decoded data
+            before autonomy acts. The core independently re-derives the verdict
+            from the same receipt. VeriGate is a{" "}
+            <strong>standalone gate</strong>. Integration with any specific
+            edge stack — including AtomBeam&rsquo;s — is the intent, not a
+            current claim.
           </p>
           <div className="grid gap-2 pt-1">
             <Provision tone="built">
@@ -498,43 +494,41 @@ export default function Verigate() {
             <strong className="text-sky-100">The gap it closes.</strong> The
             other six checks verify the <em>decoded payload</em> — codebook
             id/version, schema, value range, decode-size drift, cross-field
-            consistency, and an optional self-checksum. None of them proves that
-            the codebook <strong className="text-sky-100">codeword</strong> the
-            decoder consumed is bit-identical to the codeword the{" "}
-            <strong className="text-sky-100">encoder</strong> emitted. A drifted
-            or substituted codebook can decode to a structurally valid payload
-            that silently differs from the source and passes every other check.
+            consistency, and an optional self-checksum. None of them can prove
+            that the <strong className="text-sky-100">codeword</strong> the
+            decoder consumed is bit-identical to the one the{" "}
+            <strong className="text-sky-100">encoder</strong> sent. A drifted or
+            swapped codebook can decode into a valid-looking payload that passes
+            every other check — silently.
           </p>
           <p>
             <strong className="text-sky-100">What is built.</strong> The encoder
-            stamps each codeword block with a compact{" "}
+            stamps each codeword block with a{" "}
             <strong className="text-sky-100">keyed HMAC-SHA256 tag</strong> over
-            (codebook id, version, codeword bits, sequence). At the{" "}
-            <strong className="text-sky-100">decode window</strong> the gate
-            recomputes the tag from the codeword the decoder{" "}
-            <em>actually</em> consumed and the codebook it believes it used, and
-            accepts only when encoder-tag == decoder-recomputed-tag. A mismatch is{" "}
+            the codebook id, version, codeword bits, and sequence number. At the
+            decode window, the gate recomputes that tag from what the decoder
+            actually consumed. If encoder-tag and decoder-tag don&apos;t match,
+            the payload is{" "}
             <strong className="text-sky-100">
               rejected at the decode boundary
             </strong>{" "}
-            as the seventh deterministic check,{" "}
-            <code className="text-sky-100">codeword.roundtrip</code>, and the core
-            deep-check re-derives it and surfaces it through a dedicated{" "}
-            <code className="text-sky-100">codeword-auditor</code> agent. Because
-            the tag is <em>keyed</em>, an adversary without the shared key cannot
-            forge a matching tag — this is{" "}
+            as check seven:{" "}
+            <code className="text-sky-100">codeword.roundtrip</code>. The core
+            re-derives this check independently through a dedicated{" "}
+            <code className="text-sky-100">codeword-auditor</code> agent.
+            Because the tag is <em>keyed</em>, an attacker without the shared
+            key can&apos;t forge a match. This is{" "}
             <strong className="text-sky-100">true authentication</strong> of the
-            codeword&harr;codebook binding, unlike the non-keyed receipt digest.
+            codeword–codebook binding.
           </p>
           <p>
-            <strong className="text-sky-100">Honest scope.</strong> The keyed
-            round-trip mechanism is real and runs end to end, but on{" "}
+            <strong className="text-sky-100">Honest scope.</strong> The
+            mechanism runs end to end today, but on{" "}
             <strong className="text-sky-100">synthetic</strong> codeword bits
-            (stand-ins, not real NeurPac codewords) with a{" "}
-            <strong className="text-sky-100">co-located demo key</strong>. A
-            fielded deployment provisions per-link keys out of band (never shipped
-            in client code) and stamps tags inside the real encoder; that
-            encoder-side integration and key provisioning are{" "}
+            with a <strong className="text-sky-100">co-located demo key</strong>.
+            A production deployment uses per-link keys provisioned out of band
+            and stamps tags inside the real encoder. That encoder-side
+            integration and key provisioning are{" "}
             <strong className="text-sky-100">future work</strong>.
           </p>
         </Article>
@@ -550,46 +544,46 @@ export default function Verigate() {
         >
           <p>
             <strong className="text-emerald-50">Why Python.</strong> Trust comes
-            from <em>reproducible, auditable measurement</em>, not assertions. A
-            standalone Python application runs the full evaluation pipeline —{" "}
+            from <em>reproducible, auditable measurement</em> — not assertions.
+            One command runs the full pipeline:{" "}
             <code className="text-emerald-100">
               corpus → encode/decode → timing/size/hash → entropy → drift →
               adversarial → report
-            </code>{" "}
-            — end-to-end on one command, so every figure is regenerable from raw
-            inputs.
+            </code>
+            . Every figure can be regenerated from the raw inputs.
           </p>
           <p>
-            <strong className="text-emerald-50">What it produces.</strong> Three
-            artifacts per run: a staged{" "}
-            <strong className="text-emerald-50">measurement report PDF</strong>, a{" "}
+            <strong className="text-emerald-50">What it produces.</strong> Each
+            run outputs three artifacts: a{" "}
+            <strong className="text-emerald-50">measurement report PDF</strong>,
+            a{" "}
             <strong className="text-emerald-50">
               CMMC 2.0 / NIST SP 800-171 evidence-mapping PDF
             </strong>
             , and a{" "}
             <strong className="text-emerald-50">hash-chained, tamper-evident</strong>{" "}
-            JSONL audit log that re-verifies its own chain. It checks{" "}
-            <strong className="text-emerald-50">bit-perfect</strong> SHA-256
-            round-trips, tail-percentile encode/decode timing against a fast-path
-            budget, entropy-relative compaction efficiency, distribution{" "}
-            <strong className="text-emerald-50">drift</strong> (Jensen-Shannon /
-            KS / Wasserstein) against a stationary no-drift control, and{" "}
-            <strong className="text-emerald-50">adversarial negative controls</strong>{" "}
-            (random and pre-compressed inputs are correctly rejected as
+            JSONL audit log that re-verifies its own chain. Checks include
+            bit-perfect SHA-256 round-trips, tail-percentile timing against
+            a fast-path budget, entropy-relative compaction efficiency,
+            distribution{" "}
+            <strong className="text-emerald-50">drift detection</strong>{" "}
+            (Jensen-Shannon / KS / Wasserstein), and{" "}
+            <strong className="text-emerald-50">adversarial controls</strong>{" "}
+            (random and pre-compressed inputs are correctly flagged as
             incompressible).
           </p>
           <p>
-            <strong className="text-emerald-50">Honest scope.</strong> It runs on{" "}
+            <strong className="text-emerald-50">Honest scope.</strong> The
+            testbed runs on{" "}
             <strong className="text-emerald-50">synthetic</strong> telemetry
             through a{" "}
-            <strong className="text-emerald-50">surrogate codec</strong> (a
-            trained zstd dictionary standing in for the learned codebook). It is{" "}
-            <strong className="text-emerald-50">not</strong> AtomBeam NeurPac and
-            emits <strong className="text-emerald-50">no NeurPac performance
-            claims</strong>; the figures are illustrative of the harness.
-            Swapping the codec interface for the AtomBeam SDK leaves every
-            downstream stage — metrics, drift, adversarial, report, telemetry,
-            CMMC mapping — unchanged.
+            <strong className="text-emerald-50">surrogate codec</strong> — a
+            trained zstd dictionary standing in for the real learned codebook.
+            It makes{" "}
+            <strong className="text-emerald-50">no NeurPac performance
+            claims</strong>. Swapping in the AtomBeam SDK leaves every
+            downstream stage — metrics, drift, adversarial, report, CMMC
+            mapping — unchanged.
           </p>
           <div className="pt-1">
             <p className="mb-2">
@@ -628,7 +622,7 @@ export default function Verigate() {
         {/* ── §6 Trust score method (VTS) ─────────────────────────── */}
         <Article
           n="6"
-          kicker="Method — proposed for DARPA DSO Leap C"
+          kicker="Method — how the confidence score is computed"
           title="VeriGate Trust Score (VTS) — how the confidence number is computed"
           accent="border-violet-500/60"
           seal={<Seal tone="built">Built</Seal>}
@@ -636,28 +630,29 @@ export default function Verigate() {
         >
           <p>
             <strong className="text-violet-50">Per-check margins.</strong> Each
-            check emits more than pass/fail: a continuous <em>margin</em>{" "}
-            <code className="text-violet-100">mᵢ ∈ [0,1]</code> for how comfortably
-            the payload cleared it — distance inside a numeric range, or the
-            decoded size&rsquo;s distance from the center of its drift window (1 =
-            dead-center, 0 = at the boundary). Structural pass/fail checks
-            (codebook, schema, checksum, cross-field consistency) are binary and
-            carry no margin.
+            check gives more than a pass/fail. It also emits a{" "}
+            <em>margin</em>{" "}
+            <code className="text-violet-100">mᵢ ∈ [0,1]</code> — how
+            comfortably the payload cleared the check. For numeric range checks,
+            it is the distance inside the allowed range. For decode-size drift,
+            it is the distance from the center of the drift window (1 = exact
+            center, 0 = at the edge). Structural checks (codebook, schema,
+            checksum, cross-field consistency) are binary and carry no margin.
           </p>
           <p>
-            <strong className="text-violet-50">Margin → reliability.</strong> Each
-            check maps to a reliability{" "}
-            <code className="text-violet-100">rᵢ ∈ [ε_hard, 1]</code>: a passing
-            check with a margin gives{" "}
-            <code className="text-violet-100">ρ_floor + (1−ρ_floor)·mᵢ</code>; a
-            passing structural check gives{" "}
-            <code className="text-violet-100">1</code> (identity); a failed check
-            gives a fixed floor by severity,{" "}
-            <code className="text-violet-100">ε_hard ≪ ε_soft</code>.
+            <strong className="text-violet-50">Margin → reliability.</strong>{" "}
+            Each margin maps to a reliability score{" "}
+            <code className="text-violet-100">rᵢ ∈ [ε_hard, 1]</code>. A
+            passing check with margin gives{" "}
+            <code className="text-violet-100">ρ_floor + (1−ρ_floor)·mᵢ</code>.
+            A passing structural check gives{" "}
+            <code className="text-violet-100">1</code>. A failed check gives a
+            fixed floor — lower for hard failures{" "}
+            (<code className="text-violet-100">ε_hard ≪ ε_soft</code>).
           </p>
           <p>
-            <strong className="text-violet-50">Combine.</strong> The score is the
-            weighted geometric mean of the reliabilities, evaluated in the log
+            <strong className="text-violet-50">Final score.</strong> The
+            reliabilities are combined as a weighted geometric mean in the log
             domain:
           </p>
           <div className="my-1 border border-violet-500/30 bg-background/40 px-3 py-2 text-center font-mono text-violet-100">
@@ -665,46 +660,43 @@ export default function Verigate() {
             round(100·T)
           </div>
           <p>
-            <strong className="text-violet-50">Provable properties.</strong> The
-            method is not asserted — it is{" "}
-            <strong className="text-violet-50">proven</strong> to satisfy:
+            <strong className="text-violet-50">Proven properties.</strong> These
+            are not asserted — they are{" "}
+            <strong className="text-violet-50">proven</strong>:
           </p>
           <ol className="list-decimal pl-5 space-y-1">
             <li>
-              <strong className="text-violet-50">Bounded.</strong> T always lies
-              in <code className="text-violet-100">[ε_hard, 1]</code>, so
-              confidence is well-defined in [0,100].
+              <strong className="text-violet-50">Bounded.</strong> T always
+              falls in{" "}
+              <code className="text-violet-100">[ε_hard, 1]</code>, so
+              confidence is always in [0,100].
             </li>
             <li>
-              <strong className="text-violet-50">Monotone.</strong> Raising any
-              single check&rsquo;s margin never lowers the score — more comfort
-              can only help.
+              <strong className="text-violet-50">Monotone.</strong> Improving
+              any single check margin never lowers the overall score.
             </li>
             <li>
               <strong className="text-violet-50">
-                Intrinsic severity gating.
+                Severity gating by design.
               </strong>{" "}
-              A single hard failure bounds{" "}
-              <code className="text-violet-100">T ≤ ε_hard^(wᵢ/Σw)</code>. Gating
-              falls out of the math; it is not a post-hoc clamp on the final
-              number.
+              One hard failure caps{" "}
+              <code className="text-violet-100">T ≤ ε_hard^(wᵢ/Σw)</code>.
+              This comes from the math — it is not an after-the-fact clamp.
             </li>
           </ol>
           <p>
-            <strong className="text-violet-50">Honest scope.</strong> The combiner
-            itself is <strong className="text-violet-50">classical</strong> — the
-            weighted noisy-AND / log-evidence family — and is{" "}
-            <strong className="text-violet-50">not</strong> claimed as a VeriGate
-            invention. What is bespoke is the{" "}
-            <em>per-check margin definitions</em>. Those margins are{" "}
+            <strong className="text-violet-50">Honest scope.</strong> The
+            combiner itself is classical — the weighted noisy-AND / log-evidence
+            family. VeriGate does not claim to have invented it. What is
+            bespoke is the <em>per-check margin definitions</em>. Those margins
+            are{" "}
             <strong className="text-violet-50">
-              designed heuristics calibrated on synthetic data
+              heuristics calibrated on synthetic data
             </strong>
-            , <strong className="text-violet-50">not</strong> fielded-validated;
-            the weights and floors (ρ_floor, ε_hard, ε_soft) are tunable policy,
-            not empirically fitted from operational telemetry. They{" "}
-            <strong className="text-violet-50">may or may not require revision</strong>{" "}
-            as real deployment data arrives.
+            , not validated on real deployments. Weights and floors are tunable
+            policy and{" "}
+            <strong className="text-violet-50">may need revision</strong> when
+            real operational data is available.
           </p>
         </Article>
 
@@ -890,19 +882,18 @@ export default function Verigate() {
 
           <div className="border-l-2 border-primary/40 pl-4 md:pl-6 space-y-4 text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground mb-5">
             <p>
-              The interactive demo above (§7) runs individual scenarios on demand.
-              Below is the <strong>continuous pipeline</strong>: a simulated
-              VxWorks RTOS telemetry stream with CRTA chain binding, processing
-              frames in real time through the same edge gate — clean, drifted,
-              injected, forged, and replay attacks all fire automatically. Watch
-              the chain hash advance, the verdict badges flip, and the uplink
-              counter accumulate receipts in the core ledger.
+              The demo above (§7) runs individual scenarios on demand. Below is
+              the <strong>continuous pipeline</strong> — a simulated VxWorks
+              RTOS telemetry stream with CRTA chain binding. Clean, drifted,
+              injected, forged, and replay attacks fire automatically. Watch the
+              chain hash advance, the verdict badges flip, and the uplink counter
+              add receipts to the core ledger in real time.
             </p>
             <p>
-              <strong>Nothing here is pre-recorded or scripted.</strong> Each frame is
+              <strong>Nothing here is pre-recorded.</strong> Every frame is
               built, stamped, and verified by the same{" "}
-              <code>verifyPayload()</code> call §7 uses — the pipeline just runs
-              it continuously with attack injection on a schedule.
+              <code>verifyPayload()</code> call used in §7. The pipeline just
+              runs it continuously with scheduled attack injection.
             </p>
           </div>
 
@@ -947,18 +938,20 @@ export default function Verigate() {
             Attestation &amp; revision
           </div>
           <p className="text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground max-w-3xl">
-            This specification reflects the <strong>current implementation</strong>{" "}
-            of VeriGate, prototyped under a proposed DARPA DSO Leap C framing. Its methods
-            are <strong>deterministic and reproducible</strong>, and its
-            algorithmic properties (bounded, monotone, intrinsic severity gating)
-            are <strong>proven</strong>. All quantitative figures derive from{" "}
-            <strong>synthetic telemetry through a surrogate codec</strong> and are
-            therefore <strong>illustrative of the harness, not of NeurPac or any
-            fielded deployment</strong>. Heuristics, weights, and floors are
-            tunable policy and <strong>may or may not require updates</strong> as
-            operational data arrives. Nothing herein constitutes a flight-critical,
-            safety-certified, or certification-ready claim without separate written
-            validation per deployment.
+            This specification reflects the <strong>current state</strong> of
+            VeriGate — a working prototype proposed as a verification gate
+            solution. Its methods are{" "}
+            <strong>deterministic and reproducible</strong>. Its core algorithmic
+            properties — bounded, monotone, and severity-gated — are{" "}
+            <strong>proven</strong>. All quantitative figures come from{" "}
+            <strong>synthetic telemetry through a surrogate codec</strong> and
+            are <strong>illustrative of the measurement harness, not of
+            NeurPac or any fielded system</strong>. Heuristics, weights, and
+            floors are tunable policy and{" "}
+            <strong>may need updates</strong> as real operational data arrives.
+            Nothing here is a flight-critical, safety-certified, or
+            certification-ready claim without separate written validation per
+            deployment.
           </p>
           <div className="mt-5 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-t border-border pt-4">
             <div>
