@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Link } from 'wouter';
 import { Header } from '@/components/Header';
+import { API_BASE } from '@/lib/api';
 import { EnergrationWordmark } from '@/components/EnergrationWordmark';
 import { Hero } from '@/components/Hero';
 import { Explainer } from '@/components/Explainer';
@@ -97,6 +99,51 @@ function RtosGateSection() {
 }
 
 export default function Home() {
+  const [adminToken, setAdminToken] = useState<string | null>(() =>
+    sessionStorage.getItem('rtos_sdk_admin_token'),
+  );
+  const [otpEmail, setOtpEmail] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [otpStep, setOtpStep] = useState<'idle' | 'sent' | 'loading'>('idle');
+  const [otpError, setOtpError] = useState('');
+
+  async function requestOtp() {
+    setOtpStep('loading');
+    setOtpError('');
+    try {
+      const res = await fetch(`${API_BASE}auth/send-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: otpEmail }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      setOtpStep('sent');
+    } catch (e) {
+      setOtpError((e as Error).message);
+      setOtpStep('idle');
+    }
+  }
+
+  async function verifyOtp() {
+    setOtpStep('loading');
+    setOtpError('');
+    try {
+      const res = await fetch(`${API_BASE}auth/verify-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: otpEmail, code: otpCode }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      const data: { token: string } = await res.json();
+      sessionStorage.setItem('rtos_sdk_admin_token', data.token);
+      setAdminToken(data.token);
+      setOtpStep('idle');
+    } catch (e) {
+      setOtpError((e as Error).message);
+      setOtpStep('idle');
+    }
+  }
+
   return (
     <div className="min-h-screen w-full flex flex-col font-sans">
       <Header />
@@ -141,9 +188,9 @@ export default function Home() {
               28 Filed Inventions. 5 Live Products.<br className="hidden md:block" /> One Platform.
             </h3>
             <p className="text-muted-foreground max-w-2xl leading-relaxed">
-              Guardian Posse has filed 28 provisional patent applications covering verified AI, 
-              attestation composition, formal methods, and regulated-industry automation. 
-              Five products are in active deployment today across nuclear decommissioning, 
+              Guardian Posse has filed 28 patent applications covering verified AI,
+              attestation composition, formal methods, and regulated-industry automation.
+              Five products are in active deployment today across nuclear decommissioning,
               legal AI, engineering automation, talent intelligence, and cybersecurity.
             </p>
           </div>
@@ -151,7 +198,7 @@ export default function Home() {
           {/* Stat row */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
             {[
-              { n: '28',   l: 'Filed inventions',      sub: 'Provisional patents filed 2026',   icon: FileText },
+              { n: '28',   l: 'Filed inventions',      sub: 'Patent applications filed 2026',   icon: FileText },
               { n: '5',    l: 'Live products',          sub: 'Shipping to paying customers',     icon: Zap },
               { n: '263',  l: 'Free calculators',       sub: 'Regulated engineering tools',      icon: Cpu },
               { n: '12',   l: 'AI agents per query',    sub: 'Multi-agent verified consensus',   icon: ShieldCheck },
@@ -198,7 +245,7 @@ export default function Home() {
               </div>
               <div>
                 <div className="font-bold text-foreground">IP Portfolio — 28 Filed Inventions</div>
-                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">All provisionals filed June 2026 · awaiting USPTO filing receipts</div>
+                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">All filed June 2026 · awaiting USPTO filing receipts</div>
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-4">
@@ -217,7 +264,7 @@ export default function Home() {
               ))}
             </div>
             <p className="text-[10px] font-mono text-muted-foreground/70 leading-relaxed">
-              All 28 provisionals filed June 22, 2026. "Patent Pending" status displayed only after USPTO filing receipt is received. 
+              All 28 applications filed June 22, 2026. "Patent Pending" status displayed only after USPTO filing receipt is received. 
               #28 Attestation Composition Algebra is the synthesis capstone — composing and generalizing #01–#27 into a single 
               re-derivable trust score with a no-laundering severity floor. Arithmetic core machine-checked by SMT (Z3).
             </p>
@@ -239,7 +286,7 @@ export default function Home() {
                 { v: '$3.4B',  l: 'DOE project portfolios managed', sub: 'Nuclear D&D · ARRA · transitions' },
                 { v: '28+',   l: 'Years nuclear PM experience',     sub: 'Portsmouth · LANL · $2.1B NNN-BWXT' },
                 { v: '5',     l: 'Active product deployments',      sub: 'Real customers, real revenue runway' },
-                { v: 'KAIROS',l: 'Formal methods framework',        sub: 'Chris Grauel · Ark-Tos · Isabelle/HOL' },
+                { v: 'VeriGate', l: 'Verification framework',        sub: 'Guardian Posse · Kojie Collins · Isabelle/HOL' },
               ].map(({ v, l, sub }) => (
                 <div key={l} className="border border-border/60 rounded-lg p-3 text-center">
                   <div className="font-mono text-lg text-primary font-bold leading-none mb-1">{v}</div>
@@ -250,47 +297,124 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Valuation scenarios + download */}
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border border-primary/20 bg-primary/[0.03] rounded-xl p-6">
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <TrendingUp className="w-4 h-4 text-primary" />
-                <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-primary font-semibold">
-                  Valuation Summary 2026
+          {/* Valuation scenarios + download — admin-gated */}
+          <div className="border border-primary/20 bg-primary/[0.03] rounded-xl p-6 space-y-5">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <TrendingUp className="w-4 h-4 text-primary" />
+                  <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-primary font-semibold">
+                    Valuation Summary 2026
+                  </div>
+                </div>
+                <p className="text-sm text-muted-foreground max-w-xl mb-3">
+                  Independent methodology. Three scenarios across a 28-application runway, 5-product TAM,
+                  and verified team execution record. Updated to reflect Attestation Composition (#28)
+                  and expanded product line revenue.
+                </p>
+                <div className="flex flex-wrap gap-4 text-xs font-mono">
+                  <span className="text-muted-foreground">Bear <span className="text-foreground font-bold">$8–12M</span></span>
+                  <span className="text-primary">·</span>
+                  <span className="text-muted-foreground">Base <span className="text-foreground font-bold">$22–30M</span></span>
+                  <span className="text-primary">·</span>
+                  <span className="text-muted-foreground">Bull <span className="text-foreground font-bold">$50–80M</span></span>
                 </div>
               </div>
-              <p className="text-sm text-muted-foreground max-w-xl mb-3">
-                Independent methodology. Three scenarios across a 28-patent runway, 5-product TAM, 
-                and verified team execution record. Updated to reflect Attestation Composition (#28) 
-                and expanded product line revenue.
-              </p>
-              <div className="flex flex-wrap gap-4 text-xs font-mono">
-                <span className="text-muted-foreground">Bear <span className="text-foreground font-bold">$8–12M</span></span>
-                <span className="text-primary">·</span>
-                <span className="text-muted-foreground">Base <span className="text-foreground font-bold">$22–30M</span></span>
-                <span className="text-primary">·</span>
-                <span className="text-muted-foreground">Bull <span className="text-foreground font-bold">$50–80M</span></span>
+
+              {/* Download buttons — shown only when admin token is present */}
+              {adminToken ? (
+                <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+                  <a
+                    href={`${BASE}valuation-2026.html`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 border border-border bg-background hover:bg-muted px-5 py-3 text-sm font-bold uppercase tracking-wide transition-all text-foreground rounded"
+                  >
+                    <ExternalLink className="w-4 h-4 text-primary" />
+                    Open in Browser
+                  </a>
+                  <a
+                    href={`${BASE}guardian-posse-valuation-2026.zip`}
+                    download
+                    className="inline-flex items-center gap-2 bg-foreground text-background hover:bg-foreground/90 px-5 py-3 text-sm font-bold uppercase tracking-wide transition-all rounded"
+                  >
+                    <Download className="w-4 h-4" />
+                    Download ZIP
+                  </a>
+                </div>
+              ) : (
+                <div className="shrink-0 flex items-center gap-2 border border-amber-500/30 bg-amber-500/[0.06] rounded px-4 py-3 text-xs font-mono uppercase tracking-widest text-amber-300">
+                  <Lock className="w-3.5 h-3.5" />
+                  Admin access required
+                </div>
+              )}
+            </div>
+
+            {/* OTP gate — shown when no admin token */}
+            {!adminToken && (
+              <div className="border border-border bg-card/60 rounded-lg p-5">
+                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+                  Admin verification — investor document access
+                </div>
+
+                {otpStep === 'idle' || otpStep === 'loading' ? (
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <input
+                      type="email"
+                      placeholder="Admin email address"
+                      value={otpEmail}
+                      onChange={(e) => setOtpEmail(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && requestOtp()}
+                      className="flex-1 border border-border bg-background px-3 py-2 text-sm font-mono focus:outline-none focus:border-primary/60 rounded"
+                    />
+                    <button
+                      type="button"
+                      disabled={!otpEmail || otpStep === 'loading'}
+                      onClick={requestOtp}
+                      className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 text-xs font-bold uppercase tracking-wide rounded hover:bg-primary/90 transition-colors disabled:opacity-50"
+                    >
+                      {otpStep === 'loading' ? 'Sending…' : 'Send Code'}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <input
+                      type="text"
+                      placeholder="6-digit code"
+                      value={otpCode}
+                      onChange={(e) => setOtpCode(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && verifyOtp()}
+                      maxLength={6}
+                      className="flex-1 border border-border bg-background px-3 py-2 text-sm font-mono focus:outline-none focus:border-primary/60 rounded tracking-widest"
+                    />
+                    <button
+                      type="button"
+                      disabled={otpCode.length < 6}
+                      onClick={verifyOtp}
+                      className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 text-xs font-bold uppercase tracking-wide rounded hover:bg-primary/90 transition-colors disabled:opacity-50"
+                    >
+                      Verify &amp; Unlock
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setOtpStep('idle'); setOtpCode(''); }}
+                      className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      ← Back
+                    </button>
+                  </div>
+                )}
+
+                {otpError && (
+                  <p className="mt-2 text-xs text-red-400 font-mono">{otpError}</p>
+                )}
+                {otpStep === 'sent' && !otpError && (
+                  <p className="mt-2 text-xs text-primary font-mono">
+                    Code sent — check your inbox.
+                  </p>
+                )}
               </div>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-              <a
-                href={`${BASE}valuation-2026.html`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 border border-border bg-background hover:bg-muted px-5 py-3 text-sm font-bold uppercase tracking-wide transition-all text-foreground rounded"
-              >
-                <ExternalLink className="w-4 h-4 text-primary" />
-                Open in Browser
-              </a>
-              <a
-                href={`${BASE}guardian-posse-valuation-2026.zip`}
-                download
-                className="inline-flex items-center gap-2 bg-foreground text-background hover:bg-foreground/90 px-5 py-3 text-sm font-bold uppercase tracking-wide transition-all rounded"
-              >
-                <Download className="w-4 h-4" />
-                Download ZIP
-              </a>
-            </div>
+            )}
           </div>
 
           <div className="mt-4 flex flex-wrap gap-4 text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest">
@@ -298,7 +422,7 @@ export default function Home() {
             <span>·</span>
             <span>Self-prepared · Not a prospectus or audit</span>
             <span>·</span>
-            <span>Print to PDF via browser</span>
+            <span>Admin-only download</span>
           </div>
         </div>
       </section>
