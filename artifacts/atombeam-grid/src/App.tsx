@@ -1,4 +1,5 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
+import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
 import { Toaster } from "@/components/ui/toaster";
@@ -21,8 +22,16 @@ import AccreditationMatrix from "@/pages/AccreditationMatrix";
 
 const queryClient = new QueryClient();
 
+function ScrollToTop() {
+  const [location] = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [location]);
+  return null;
+}
+
 function Router() {
   return (
+    <>
+      <ScrollToTop />
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/verigate" component={Verigate} />
@@ -40,6 +49,7 @@ function Router() {
       <Route path="/team" component={TeamMatrix} />
       <Route component={NotFound} />
     </Switch>
+    </>
   );
 }
 
