@@ -596,8 +596,22 @@ export default function Home() {
               </div>
             </motion.div>
 
-            {/* Right column — live intelligent layer console. */}
-            <div className="relative">
+            {/* Right column — Guardian Posse logo + live intelligent layer console. */}
+            <div className="relative flex flex-col items-center gap-8">
+              {/* Guardian Posse logo — fills the visual dead space above the panel */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.88 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.9, delay: 0.3, ease: "easeOut" }}
+                className="relative flex items-center justify-center"
+              >
+                <div className="absolute inset-0 rounded-full blur-3xl bg-primary/10 scale-90 pointer-events-none" />
+                <img
+                  src="/talent-scout/guardian-posse-logo.png"
+                  alt="Guardian Posse"
+                  className="relative w-56 h-56 md:w-64 md:h-64 object-contain drop-shadow-[0_0_40px_rgba(0,200,160,0.25)]"
+                />
+              </motion.div>
               <IntelligentLayerPanel />
             </div>
           </div>
