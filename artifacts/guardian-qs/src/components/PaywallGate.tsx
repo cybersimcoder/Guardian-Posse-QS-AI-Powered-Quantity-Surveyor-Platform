@@ -947,14 +947,16 @@ export function PaywallGate({ children }: PaywallGateProps) {
         <div className="w-full max-w-md space-y-8">
           <div className="text-center">
             <div className="flex justify-center mb-4">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center">
-                <Atom className="w-5 h-5 text-primary" />
-              </div>
+              <img
+                src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+                alt="Guardian Posse"
+                className="w-20 h-20 object-contain drop-shadow-[0_0_20px_rgba(0,200,160,0.3)]"
+              />
             </div>
             <h1 className="text-3xl font-display font-black text-foreground">
-              <span className="text-primary">KOJIE</span><span className="text-foreground">.WORKS</span>
+              Guardian<span className="text-primary"> Posse</span><sup className="text-primary text-sm">™</sup>
             </h1>
-            <p className="text-[9px] font-bold font-mono uppercase tracking-wider mt-1" style={{ color: "#F2A900" }}>A Verified AI Systems Product</p>
+            <p className="text-[9px] font-bold font-mono uppercase tracking-wider mt-1" style={{ color: "#F2A900" }}>Verified AI Systems</p>
           </div>
 
           {!otpSent ? (
@@ -1089,23 +1091,22 @@ export function PaywallGate({ children }: PaywallGateProps) {
               transition={{ duration: 0.5, ease: "easeOut" }}
               className="flex items-center justify-center gap-3 mb-6"
             >
-              <div
-                className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
-                style={{ background: "rgba(0,229,255,0.10)", border: "1px solid rgba(0,229,255,0.30)" }}
-              >
-                <Atom className="w-5 h-5" style={{ color: "#00E5FF" }} />
-              </div>
+              <img
+                src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+                alt="Guardian Posse"
+                className="w-14 h-14 object-contain shrink-0 drop-shadow-[0_0_16px_rgba(0,200,160,0.35)]"
+              />
               <div className="text-left">
                 <p className="text-lg font-display font-black leading-none tracking-widest">
-                  <span style={{ color: "#00E5FF" }}>KOJIE</span><span className="text-foreground">.WORKS</span>
+                  Guardian<span style={{ color: "#00E5FF" }}> Posse</span><sup style={{ color: "#00E5FF", fontSize: "0.55em" }}>™</sup>
                 </p>
                 <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none" style={{ color: "#F2A900" }}>
-                  A Verified AI Systems Product
+                  Verified AI Systems
                 </p>
               </div>
             </motion.div>
 
-            {/* Verified AI Systems badge */}
+            {/* Guardian Posse badge */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1116,8 +1117,8 @@ export function PaywallGate({ children }: PaywallGateProps) {
                 className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider"
                 style={{ background: "rgba(0,229,255,0.10)", border: "1px solid rgba(0,229,255,0.25)", color: "#00E5FF" }}
               >
-                <Atom className="w-3 h-3 animate-pulse" />
-                Verified AI Systems
+                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse inline-block" />
+                Guardian Posse™ Platform
               </div>
             </motion.div>
 
@@ -1563,19 +1564,21 @@ export function PaywallGate({ children }: PaywallGateProps) {
         <div className="text-center space-y-4">
           <div className="flex justify-center mb-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center">
-                <Atom className="w-5 h-5 text-primary" />
-              </div>
+              <img
+                src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+                alt="Guardian Posse"
+                className="w-14 h-14 object-contain shrink-0 drop-shadow-[0_0_16px_rgba(0,200,160,0.3)]"
+              />
               <div className="text-left">
                 <p className="text-lg font-display font-black leading-none tracking-widest">
-                  <span className="text-primary">KOJIE</span><span className="text-foreground">.WORKS</span>
+                  Guardian<span className="text-primary"> Posse</span><sup className="text-primary text-[0.55em]">™</sup>
                 </p>
-                <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none" style={{ color: "#F2A900" }}>A Verified AI Systems Product</p>
+                <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none" style={{ color: "#F2A900" }}>Verified AI Systems</p>
               </div>
             </div>
           </div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-wider">
-            <Atom className="w-3 h-3 animate-pulse" /> Verified AI Systems
+            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse inline-block" /> Guardian Posse™ Platform
           </div>
           <h1 className="text-4xl md:text-5xl font-display font-black text-foreground">
             We Catch AI Hallucinations<br /><span className="text-primary">Using Multi-Agent Verification.</span>
