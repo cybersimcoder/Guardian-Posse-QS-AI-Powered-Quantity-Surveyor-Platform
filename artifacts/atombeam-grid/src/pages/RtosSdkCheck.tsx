@@ -607,12 +607,13 @@ export default function RtosSdkCheck() {
           <div className="mb-5 border border-primary/20 bg-primary/5 rounded p-4 flex flex-col sm:flex-row sm:items-center gap-3">
             <div className="flex-1 min-w-0">
               <p className="text-xs font-mono uppercase tracking-widest text-primary mb-1">
-                AtomBeam SDK — Example Validation Run
+                Guardian Posse SDK — Example Validation Run
               </p>
               <p className="text-sm text-muted-foreground">
-                Load the canonical AtomBeam C++ SDK ({AB_SDK_FILE_COUNT} files ·{" "}
+                Load the canonical Guardian Posse C++ SDK ({AB_SDK_FILE_COUNT} files ·{" "}
                 {(AB_SDK_TOTAL_BYTES / 1000).toFixed(1)} KB) and run the full
-                validator to generate an example compliance report.
+                validator to generate an example compliance report. Customer SDK
+                source (e.g. AtomBeam) is uploaded directly in production.
               </p>
             </div>
             <button
