@@ -2,9 +2,9 @@ import { Shield, Zap, Lock, Database } from 'lucide-react';
 
 export function SecurityBenefit() {
   return (
-    <section className="py-24 bg-card border-y border-border">
+    <section className="py-12 bg-card border-y border-border">
       <div className="container mx-auto px-6 max-w-6xl">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
           
           <div>
             <div className="inline-flex items-center gap-2 text-primary font-mono text-xs uppercase tracking-widest mb-6">

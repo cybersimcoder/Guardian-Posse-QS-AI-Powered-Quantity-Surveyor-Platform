@@ -333,7 +333,7 @@ export function CtaBand() {
 
   return (
     <>
-      <section className="py-16 bg-primary/5 border-t border-b border-primary/20 relative overflow-hidden">
+      <section className="py-8 bg-primary/5 border-t border-b border-primary/20 relative overflow-hidden">
         <div className="absolute inset-0 bg-grid opacity-10 pointer-events-none" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl h-64 bg-primary/10 blur-[120px] pointer-events-none" />
 

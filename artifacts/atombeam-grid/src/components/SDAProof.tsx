@@ -3,7 +3,7 @@ import { Satellite, Radio, ArrowUpRight } from 'lucide-react';
 
 export function SDAProof() {
   return (
-    <section className="py-24 bg-background border-t border-border relative overflow-hidden">
+    <section className="py-12 bg-background border-t border-border relative overflow-hidden">
       <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-primary/5 blur-[140px] rounded-full pointer-events-none" />
 
       <div className="container mx-auto px-6 max-w-6xl relative z-10">

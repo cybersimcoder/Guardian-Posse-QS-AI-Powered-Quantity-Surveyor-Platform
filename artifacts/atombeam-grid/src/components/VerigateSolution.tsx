@@ -42,7 +42,7 @@ const VERDICTS = [
 export function VerigateSolution() {
   const reduce = useReducedMotion();
   return (
-    <section id="verigate" className="py-24 bg-background border-t border-border relative overflow-hidden">
+    <section id="verigate" className="py-12 bg-background border-t border-border relative overflow-hidden">
       <div className="absolute inset-0 bg-grid opacity-10" />
       <motion.div
         aria-hidden

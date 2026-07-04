@@ -56,7 +56,7 @@ export function Calculator() {
     : `${activeDevice.hz} Hz`;
 
   return (
-    <section className="py-24 bg-background scroll-mt-20" id="calculator">
+    <section className="py-12 bg-background scroll-mt-20" id="calculator">
       <div className="container mx-auto px-6 max-w-6xl">
         <div className="mb-16">
           <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">{vertical.shortName}</div>

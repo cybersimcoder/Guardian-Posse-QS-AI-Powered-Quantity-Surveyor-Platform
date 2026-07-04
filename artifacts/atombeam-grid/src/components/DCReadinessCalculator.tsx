@@ -65,7 +65,7 @@ export function DCReadinessCalculator() {
     n >= 1000 ? `${(n / 1000).toFixed(digits)}k` : n.toFixed(digits);
 
   return (
-    <section className="py-24 bg-card/30 border-y border-border" id="dc-readiness">
+    <section className="py-12 bg-card/30 border-y border-border" id="dc-readiness">
       <div className="container mx-auto px-6 max-w-6xl">
         <div className="mb-16">
           <div className="inline-flex items-center gap-2 mb-4 px-3 py-1 rounded-full border border-primary/30 bg-primary/5">

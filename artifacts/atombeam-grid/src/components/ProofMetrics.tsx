@@ -107,7 +107,7 @@ export function ProofMetrics() {
     <section
       ref={ref}
       id="proof"
-      className="py-24 bg-background border-t border-border relative overflow-hidden"
+      className="py-12 bg-background border-t border-border relative overflow-hidden"
     >
       <div className="absolute inset-0 bg-grid opacity-[0.12]" />
       <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[760px] h-[420px] bg-primary/5 blur-[150px] rounded-full pointer-events-none" />

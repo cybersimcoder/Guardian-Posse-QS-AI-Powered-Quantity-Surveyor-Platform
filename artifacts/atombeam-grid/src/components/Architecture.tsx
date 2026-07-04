@@ -5,7 +5,7 @@ export function Architecture() {
   const { vertical } = useActiveVertical();
 
   return (
-    <section className="py-24 bg-background border-t border-border overflow-hidden">
+    <section className="py-12 bg-background border-t border-border overflow-hidden">
       <div className="container mx-auto px-6 max-w-6xl">
         <div className="mb-16">
           <div className="inline-flex items-center gap-2 text-primary font-mono text-xs uppercase tracking-widest mb-6">

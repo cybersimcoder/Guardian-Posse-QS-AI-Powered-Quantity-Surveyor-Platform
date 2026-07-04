@@ -30,7 +30,7 @@ const PROBLEMS = [
 export function FeaturedArticle() {
   const reduce = useReducedMotion();
   return (
-    <section id="featured" className="py-24 bg-background border-t border-border relative overflow-hidden">
+    <section id="featured" className="py-12 bg-background border-t border-border relative overflow-hidden">
       <div className="absolute inset-0 bg-grid opacity-10" />
       <motion.div
         aria-hidden

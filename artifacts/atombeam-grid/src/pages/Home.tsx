@@ -34,7 +34,7 @@ const BASE = import.meta.env.BASE_URL;
 function RtosGateSection() {
   const totals = gateTotals();
   return (
-    <section className="py-24 border-t border-border relative overflow-hidden">
+    <section className="py-12 border-t border-border relative overflow-hidden">
       <div className="absolute inset-0 bg-grid opacity-10" />
       <div className="container mx-auto px-6 max-w-5xl relative z-10">
         <div className="inline-flex items-center gap-2 mb-6 px-3 py-1.5 rounded-full border border-border bg-background/50 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
@@ -44,7 +44,7 @@ function RtosGateSection() {
         <h2 className="text-3xl md:text-4xl font-bold mb-4 max-w-3xl">
           A real harness proves the portability boundary — not an RTOS certificate.
         </h2>
-        <p className="text-muted-foreground text-lg mb-10 max-w-3xl leading-relaxed">
+        <p className="text-muted-foreground text-lg mb-5 max-w-3xl leading-relaxed">
           An OS-independent C++ reference codec compiles freestanding-strict, links no
           heap or OS symbols, runs deterministically, and respects its output bound — and
           passes a full correctness gate (round-trip, tamper detection, deterministic
@@ -52,7 +52,7 @@ function RtosGateSection() {
           honest precondition for targeting one.
         </p>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border border border-border mb-10">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border border border-border mb-5">
           <div className="bg-background px-4 py-5 text-center">
             <div className="text-3xl font-bold text-primary">{totals.passed}/{totals.total}</div>
             <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Gate checks pass</div>
@@ -126,14 +126,14 @@ export default function Home() {
       <Faq />
 
       {/* Guardian Posse Investor Package */}
-      <section className="py-20 border-t border-border bg-card/40 relative overflow-hidden">
+      <section className="py-10 border-t border-border bg-card/40 relative overflow-hidden">
         <div className="absolute inset-0 bg-grid opacity-10 pointer-events-none" />
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[56rem] h-48 bg-primary/4 blur-[120px] pointer-events-none" />
 
         <div className="container mx-auto px-6 max-w-5xl relative z-10">
 
           {/* Header */}
-          <div className="mb-12">
+          <div className="mb-7">
             <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-3">
               Investor Package · Guardian Posse, LLC
             </div>
@@ -149,7 +149,7 @@ export default function Home() {
           </div>
 
           {/* Stat row */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
             {[
               { n: '28',   l: 'Filed inventions',      sub: 'Provisional patents filed 2026',   icon: FileText },
               { n: '5',    l: 'Live products',          sub: 'Shipping to paying customers',     icon: Zap },
@@ -166,7 +166,7 @@ export default function Home() {
           </div>
 
           {/* Product lines */}
-          <div className="mb-10">
+          <div className="mb-5">
             <div className="text-[9px] font-mono uppercase tracking-widest text-primary mb-4">Active product lines</div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {[
@@ -191,7 +191,7 @@ export default function Home() {
           </div>
 
           {/* Patent portfolio summary */}
-          <div className="mb-10 border border-border bg-background rounded-xl p-6">
+          <div className="mb-5 border border-border bg-background rounded-xl p-6">
             <div className="flex items-center gap-3 mb-5">
               <div className="w-9 h-9 rounded bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
                 <Scale className="w-4 h-4 text-primary" />
@@ -224,7 +224,7 @@ export default function Home() {
           </div>
 
           {/* Team strength */}
-          <div className="mb-10 border border-border bg-background rounded-xl p-6">
+          <div className="mb-5 border border-border bg-background rounded-xl p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-9 h-9 rounded bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
                 <Users className="w-4 h-4 text-primary" />
@@ -306,7 +306,7 @@ export default function Home() {
       <CtaBand />
       
       {/* Energration Co-brand Block */}
-      <section className="py-24 bg-card border-t border-border relative overflow-hidden">
+      <section className="py-12 bg-card border-t border-border relative overflow-hidden">
         <div className="absolute inset-0 bg-grid opacity-20" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl h-64 bg-primary/5 blur-[120px] pointer-events-none" />
         
@@ -314,18 +314,18 @@ export default function Home() {
           <div className="mb-3">
             <EnergrationWordmark className="text-5xl md:text-7xl" />
           </div>
-          <div className="text-xs md:text-sm font-mono uppercase tracking-[0.35em] mb-10" style={{ color: '#8fa1cc' }}>
+          <div className="text-xs md:text-sm font-mono uppercase tracking-[0.35em] mb-5" style={{ color: '#8fa1cc' }}>
             People · Performance · Results
           </div>
 
           <h2 className="text-3xl md:text-5xl font-bold mb-6">Delivered by Energration.<br />Powered by AtomBeam.</h2>
-          <p className="text-muted-foreground text-lg mb-12 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-muted-foreground text-lg mb-7 max-w-2xl mx-auto leading-relaxed">
             Energration operates delivery centers on four continents with a 95% on-time, on-budget delivery record. 
             AtomBeam provides the deep-tech foundation to make massive telemetry feasible. 
             Together, we modernize the grid without breaking the backhaul budget.
           </p>
           
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12 text-sm font-mono text-muted-foreground uppercase tracking-widest border-y border-border/50 py-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-7 text-sm font-mono text-muted-foreground uppercase tracking-widest border-y border-border/50 py-8">
             <div>Honesty</div>
             <div>Integrity</div>
             <div>Respect</div>

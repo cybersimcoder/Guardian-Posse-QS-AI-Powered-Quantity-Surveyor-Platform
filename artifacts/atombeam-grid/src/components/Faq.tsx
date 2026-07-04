@@ -62,7 +62,7 @@ const FAQS = [
 
 export function Faq() {
   return (
-    <section className="py-24 bg-card border-t border-border">
+    <section className="py-12 bg-card border-t border-border">
       <div className="container mx-auto px-6 max-w-4xl">
         <div className="mb-16 text-center">
           <h2 className="text-3xl md:text-5xl font-bold mb-4">Frequently Asked Questions</h2>

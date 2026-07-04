@@ -254,7 +254,7 @@ export function LegalPosture() {
     <section
       id="legal"
       data-testid="section-legal"
-      className="py-24 bg-background border-t border-border relative overflow-hidden scroll-mt-20"
+      className="py-12 bg-background border-t border-border relative overflow-hidden scroll-mt-20"
     >
       <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-violet-500/5 blur-[140px] rounded-full pointer-events-none" />
 

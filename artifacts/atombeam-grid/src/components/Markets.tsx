@@ -6,7 +6,7 @@ export function Markets() {
   const { setVertical, verticalId } = useActiveVertical();
 
   return (
-    <section className="py-24 bg-background border-t border-border" id="markets">
+    <section className="py-12 bg-background border-t border-border" id="markets">
       <div className="container mx-auto px-6 max-w-6xl">
         <div className="mb-12">
           <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">Industries We Serve</div>

@@ -5,7 +5,7 @@ export function UseCases() {
   const { vertical } = useActiveVertical();
 
   return (
-    <section className="py-24 bg-card border-t border-border relative overflow-hidden" id="usecases">
+    <section className="py-12 bg-card border-t border-border relative overflow-hidden" id="usecases">
       <div className="absolute inset-0 bg-grid opacity-10 pointer-events-none" />
 
       <div className="container mx-auto px-6 max-w-6xl relative z-10">

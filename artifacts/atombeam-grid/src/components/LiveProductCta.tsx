@@ -7,7 +7,7 @@ export function LiveProductCta() {
   if (!product) return null;
 
   return (
-    <section className="py-20 bg-background border-t border-border relative overflow-hidden">
+    <section className="py-10 bg-background border-t border-border relative overflow-hidden">
       <div className="absolute inset-0 bg-grid opacity-10 pointer-events-none" />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl h-64 bg-primary/10 blur-[120px] pointer-events-none" />
 

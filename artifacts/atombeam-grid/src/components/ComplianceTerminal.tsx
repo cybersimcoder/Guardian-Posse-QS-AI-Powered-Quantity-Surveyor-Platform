@@ -21,7 +21,7 @@ export function ComplianceTerminal() {
   return (
     <section
       id="ask-kojie"
-      className="py-24 bg-background border-t border-border relative overflow-hidden"
+      className="py-12 bg-background border-t border-border relative overflow-hidden"
     >
       <div className="absolute inset-0 bg-grid opacity-10" />
       <div className="container mx-auto px-6 max-w-5xl relative z-10">

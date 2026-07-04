@@ -50,7 +50,7 @@ const RELAY = [
 export function Ecosystem() {
   const reduce = useReducedMotion();
   return (
-    <section id="ecosystem" className="py-24 bg-card border-t border-border relative overflow-hidden">
+    <section id="ecosystem" className="py-12 bg-card border-t border-border relative overflow-hidden">
       <div className="absolute inset-0 bg-grid opacity-10" />
       <motion.div
         aria-hidden

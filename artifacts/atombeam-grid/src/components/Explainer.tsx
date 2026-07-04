@@ -3,9 +3,9 @@ import { LatencyPath } from './LatencyPath';
 
 export function Explainer() {
   return (
-    <section className="py-24 bg-background scroll-mt-20" id="how-it-works">
+    <section className="py-12 bg-background scroll-mt-20" id="how-it-works">
       <div className="container mx-auto px-6 max-w-6xl">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
           
           <div>
             <h2 className="text-3xl md:text-5xl font-bold mb-6">Not Compression.<br />Compaction.</h2>

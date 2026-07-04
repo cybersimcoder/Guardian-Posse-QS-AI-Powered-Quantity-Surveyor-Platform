@@ -6,7 +6,7 @@ export function DeploymentStack() {
   const { vertical } = useActiveVertical();
 
   return (
-    <section className="py-24 bg-card border-t border-border" id="deployment-stack">
+    <section className="py-12 bg-card border-t border-border" id="deployment-stack">
       <div className="container mx-auto px-6 max-w-6xl">
         <div className="mb-12">
           <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3 flex items-center gap-2">

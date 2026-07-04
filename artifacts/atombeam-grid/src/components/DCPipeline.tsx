@@ -80,7 +80,7 @@ function Arrow({ label }: { label?: string }) {
 
 export function DCPipeline() {
   return (
-    <section className="py-24 bg-background relative overflow-hidden" id="dc-pipeline">
+    <section className="py-12 bg-background relative overflow-hidden" id="dc-pipeline">
       <div className="absolute inset-0 bg-grid opacity-10 pointer-events-none" />
       <div className="container mx-auto px-6 max-w-7xl relative z-10">
         <div className="mb-16 max-w-3xl">
