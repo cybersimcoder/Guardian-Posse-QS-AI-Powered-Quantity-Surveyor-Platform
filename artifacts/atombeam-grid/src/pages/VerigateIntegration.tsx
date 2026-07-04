@@ -365,6 +365,12 @@ export default function VerigateIntegration() {
               ← VeriGate Spec
             </Link>
             <Link
+              href="/neurpac-telemetry"
+              className="hover:text-foreground transition-colors"
+            >
+              NeurPac Telemetry
+            </Link>
+            <Link
               href="/pipeline"
               className="hover:text-foreground transition-colors"
             >

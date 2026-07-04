@@ -203,6 +203,13 @@ export default function Verigate() {
               Integration Testbed
             </Link>
             <Link
+              href="/neurpac-telemetry"
+              className="hover:text-foreground transition-colors"
+              data-testid="link-neurpac-telemetry"
+            >
+              NeurPac Telemetry
+            </Link>
+            <Link
               href="/rtos-sdk"
               className="hover:text-foreground transition-colors"
               data-testid="link-rtos-sdk"

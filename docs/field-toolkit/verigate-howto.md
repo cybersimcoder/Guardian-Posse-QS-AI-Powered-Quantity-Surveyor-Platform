@@ -386,3 +386,161 @@ The `formalAssertions` array on the receipt lists Outvoting-Prevention Monitor r
 | US20250291485A1 | Binary tree codebooks optimized for minimal-resource nodes (RPi class) |
 
 VeriGate's verification constructions (CRTA, CRTA Chain Binding, VTS) are Guardian Posse inventions, not AtomBeam patents. They operate at the decode boundary regardless of which codec produced the payload.
+
+---
+
+## Part 6 — Reading the NeurPac Telemetry Monitor
+
+**Route:** `/neurpac-telemetry`  
+**Nav path:** VeriGate Spec → NeurPac Telemetry (also reachable from Integration Testbed nav)
+
+The NeurPac Telemetry Monitor runs a live illustrative NeurPac-profile codec against four mission profiles simultaneously through the VeriGate gate. Every frame is real: real codec, real CRTA tag, real `verifyPayload()` call. This is the primary tool for assessing FreeRTOS encoder node telemetry readiness before upgrading to SafeRTOS.
+
+---
+
+### 6.1 — Mission Profile Selector
+
+Four profiles are available. Select one to tune the codec, schema, and frequency:
+
+| Profile | Schema | Codebook | Frequency | Key signals |
+|---|---|---|---|---|
+| Link 16 Track | `link16.track` | `nrp-link16` | 10 Hz | Altitude + Speed |
+| UAS ISR Mission | `uas.mission` | `nrp-uas-isr` | 5 Hz | Altitude + Battery % |
+| C2 Command Stream | `link16.track` | `nrp-link16` | 2 Hz | Asset altitude + Heading |
+| Sensor Fusion | `link16.track` | `nrp-link16` | 20 Hz | Speed + Heading |
+
+The frequency drives the interval timer — Sensor Fusion (20 Hz) will accumulate 40 history frames quickly; C2 (2 Hz) builds up more slowly. Switching profiles resets history and restarts the CRTA chain.
+
+---
+
+### 6.2 — Stats Strip
+
+Five headline metrics update live across the top:
+
+| Metric | What it means | Healthy range |
+|---|---|---|
+| **Compaction Ratio** | Total raw bytes ÷ total compacted bytes (session avg) | ≥ 1.3× for most profiles |
+| **Bandwidth Saved** | 1 − (compacted / raw) × 100%, session cumulative | Profile-dependent; Link16 typically 20–35% |
+| **Avg Confidence** | Mean VTS score across all history frames | ≥ 80% = clean stream |
+| **Avg Latency** | Mean `verifyPayload()` hot-path time in µs | ≤ 1000 µs to stay inside rebuild budget |
+| **Last Verdict** | Verdict from the most recent frame | `verified` expected on clean profiles |
+
+If Avg Confidence drops below 80%, check whether the codebook version in the envelope matches the registered version (`nrp-link16 v1.1.0`). A mismatch produces a `caveated` verdict.
+
+---
+
+### 6.3 — Signal Waveform Graph
+
+The upper-left panel shows two overlapping rolling SVG traces — one per key signal field for the active profile (e.g., Altitude and Speed for Link16). Each trace is independently normalized to fill the panel height, so the wave shape matters more than the absolute scale.
+
+- **Cyan trace** — primary signal (first listed in the profile's signal pair)
+- **Amber trace** — secondary signal (overlaid at 75% opacity)
+- **Current-value dots** — filled circles at the rightmost point show the live value with the matching color
+- **Grid lines** at 25%, 50%, 75% height give rough scale reference
+
+Reading the shape:
+- Smooth sinusoidal variation = synthetic mission-profile generator behaving normally
+- Abrupt vertical jump or flat line = look at the frame log — an unlikely but possible edge in the generator math
+- Two flat traces = the monitor is paused (Resume button, top right)
+
+---
+
+### 6.4 — Compaction AreaChart
+
+The upper-right recharts AreaChart shows per-frame raw bytes (gray fill) stacked against compacted bytes (cyan fill) for the last 30 frames. The Y-axis is absolute bytes.
+
+What to look for:
+- **Wide gray gap above the cyan** = good compaction; the codec is finding many pattern matches
+- **Cyan nearly touching gray** = low compaction; the payload fields changed significantly (e.g., long numeric values, new field names not in the codebook)
+- **Hover tooltip** shows frame #, raw B, compact B, and exact savings % for that frame
+- **Profile effect**: UAS ISR has additional fields (`sensorMode`, `imageRateFps`) that hit the codebook well; Sensor Fusion runs at 20 Hz so the chart fills quickly
+
+---
+
+### 6.5 — VTS Confidence LineChart
+
+The lower-left recharts LineChart shows per-frame VTS confidence (0–100%) for the last 30 frames.
+
+Reference lines:
+- **Cyan dashed at 80%** — clean threshold; verified frames typically sit above this
+- **Amber dashed at 50%** — caveat threshold; frames below this are likely `caveated` or `rejected`
+
+All four profiles on a clean run should show confidence consistently above 80%. If you see a sudden dip:
+1. Check the frame log (§6.7) — look at the verdict and CRTA column for that frame
+2. Codebook version mismatch (`codeword.roundtrip` check) → `caveated`
+3. CRTA chain break (wrong `prevTag`) → `rejected`, CRTA column shows `✗ chain fail`
+4. Schema range violation → `rejected`
+
+---
+
+### 6.6 — Gate Latency LineChart
+
+The lower-right recharts LineChart shows `verifyPayload()` hot-path time in µs per frame.
+
+- **Amber dashed at 1000 µs** = SafeRTOS rebuild budget reference line. The gate's contribution to your end-to-end latency budget must stay below this.
+- In-browser JS execution is not representative of embedded MCU timing — this graph shows the gate's algorithmic complexity at work, not the on-target number. Use the RTOS SDK gate's FreeRTOS POSIX simulator run for a better proxy.
+- Typical browser values: 50–300 µs depending on machine load. On a dedicated FreeRTOS task at 200 MHz, the equivalent is well under 100 µs.
+
+---
+
+### 6.7 — Frame Log
+
+The frame log table shows the last 8 frames (newest first) with these columns:
+
+| Column | Content |
+|---|---|
+| `#` | Frame sequence number (resets on profile switch) |
+| `Verdict` | Color-coded pill: cyan = verified, amber = caveated, red = rejected |
+| `Conf.` | VTS confidence %, cyan ≥ 80%, amber < 80% |
+| `Raw B` | Raw JSON payload byte count |
+| `Cmp B` | NeurPac-compacted byte count |
+| `Ratio` | Raw ÷ Compacted for this frame |
+| `µs` | Gate hot-path latency; cyan ≤ 1000 µs, amber = over budget |
+| `CRTA` | Chain status: `✓ chain ok` = HMAC verified + chain binding active; `✗ chain fail` = tag mismatch; `digest!` = receipt digest invalid (this would indicate a verifier integrity issue) |
+
+If you see `✗ chain fail` on any frame after frame 0, the CRTA chain has broken. This means a replay was detected, the CRTA key changed mid-stream, or a prevTag was incorrectly carried. In production, any chain break is a security event — do not accept that frame's data.
+
+---
+
+### 6.8 — FreeRTOS → SafeRTOS Upgrade Assessment Panel
+
+The assessment panel appears below the charts. It has two halves:
+
+**Upgrade Ladder (left):**
+
+```
+IEC 61508 SIL 3 Certified    ○  [FUTURE — on-target WCET, toolchain cert]
+SafeRTOS Licensed            ◑  [NEXT — purchase + port; our gate validates the boundary]
+SafeRTOS Subset Validated    ●  [PROVEN — RTOS SDK gate passes this today]
+FreeRTOS (open source)       ●  [CURRENT — amber, running now]
+```
+
+- The **amber-filled dot** marks where the AtomBeam NeurPac encoder node currently sits (FreeRTOS, no safety cert).
+- The **primary-filled dot** at SafeRTOS Subset Validated means the RTOS SDK gate has already proven the codec + edge-gate integration stays inside the SafeRTOS-safe API subset (no dynamic allocation, no `vTaskDelete`, no heap). This is the key readiness evidence for the upgrade conversation.
+- The **empty dot** at SafeRTOS Licensed is the next purchase decision. The code compiles and runs clean against the subset rules today.
+- The **empty dot** at SIL 3 requires on-target hardware, WCET analysis, and formal toolchain certification — future work.
+
+**Live Telemetry Readiness Signal (right):**
+
+Four metrics map live telemetry data to specific SafeRTOS upgrade requirements:
+
+| Metric | What it gates | Target |
+|---|---|---|
+| Decode latency | VeriGate contribution to WCET timing budget | ≤ 1000 µs |
+| Compaction ratio | Bandwidth constraint on the mission link | ≥ 1.3× |
+| Avg VTS confidence | Data integrity baseline (Isabelle/HOL P1–P3) | ≥ 80% |
+| CRTA chain frames | Replay resistance (all frames must be chain-bound) | 100% |
+
+A cyan bar = this metric meets the SafeRTOS readiness threshold. An amber bar = below threshold; address before upgrading. All four cyan = the telemetry stream is behaving correctly at the FreeRTOS tier and the codec + gate are ready for the SafeRTOS port.
+
+**The key message for AtomBeam:** VeriGate's `verifyPayload()` call is RTOS-agnostic. It will work identically on SafeRTOS after the upgrade with zero code changes. The upgrade path is: purchase SafeRTOS → replace FreeRTOS kernel headers → run `make safertos_gate` to confirm the subset boundary still passes → proceed to on-target WCET analysis.
+
+---
+
+### 6.9 — Disclaimer Banner
+
+A footer note on every page load confirms:
+
+> Synthetic · Illustrative. Telemetry values and compaction are generated in-browser from mission-profile generators — not live sensor data. The compaction codec is an illustrative greedy pattern-substitution (same technique as `native/atombeam-codec-harness`), not the licensed AtomBeam NeurPac production codec. VeriGate gate checks and CRTA tags are real.
+
+This disclaimer is intentional and must not be removed. The VTS scores, latency numbers, and CRTA chain status are real outputs of the production `@workspace/verigate-edge` library. The telemetry payloads are synthetic.

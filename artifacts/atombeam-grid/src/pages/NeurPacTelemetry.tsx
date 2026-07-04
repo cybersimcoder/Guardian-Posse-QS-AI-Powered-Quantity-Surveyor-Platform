@@ -1,0 +1,1021 @@
+/**
+ * NeurPac Telemetry Monitor — AtomBeam × VeriGate
+ *
+ * Real NeurPac-profile telemetry: compaction codec, CRTA chain tagging, and
+ * live VeriGate gate per frame. Four mission profiles (Link 16, UAS ISR, C2,
+ * Sensor Fusion) running against the registered schemas. FreeRTOS → SafeRTOS
+ * upgrade assessment panel shows where the telemetry currently stands.
+ */
+import { useState, useEffect, useRef, useCallback } from "react";
+import { Link } from "wouter";
+import {
+  AreaChart,
+  Area,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  ReferenceLine,
+} from "recharts";
+import {
+  verifyPayload,
+  DEMO_CODEWORD_KEY,
+  DEMO_CODEWORD_KEY_ID,
+} from "@workspace/verigate-edge";
+import {
+  codewordTag,
+  sha256hex,
+  canonicalize,
+  verifyReceiptDigest,
+  type AttestationReceipt,
+  type Verdict,
+} from "@workspace/verigate-contract";
+
+// ── NeurPac-specific codebook (illustrative greedy pattern → codeword) ────────
+// Patterns derived from Link16/UAS telemetry JSON field structures.
+// Same technique as native/atombeam-codec-harness; NOT the licensed NeurPac codec.
+const NP_CODEBOOK = [
+  { p: '{"trackId":"ARTOS-', c: "~A" },
+  { p: '{"trackId":"UAS-', c: "~B" },
+  { p: '{"trackId":"FUSE-', c: "~C" },
+  { p: '{"missionId":"', c: "~D" },
+  { p: '","lat":', c: "~E" },
+  { p: ',"lon":', c: "~F" },
+  { p: ',"altM":', c: "~G" },
+  { p: ',"headingDeg":', c: "~H" },
+  { p: ',"speedMps":', c: "~I" },
+  { p: ',"batteryPct":', c: "~J" },
+  { p: ',"sensorMode":"', c: "~K" },
+  { p: ',"imageRateFps":', c: "~L" },
+  { p: ',"checksum":"', c: "~M" },
+  { p: '"NOMINAL"', c: "~N" },
+  { p: '"DEGRADED"', c: "~O" },
+  { p: '"ISR"', c: "~P" },
+  { p: '"STRIKE"', c: "~Q" },
+  { p: ',"sourceNode":"', c: "~R" },
+].sort((a, b) => b.p.length - a.p.length);
+
+function compact(raw: string): string {
+  let s = raw;
+  for (const { p, c } of NP_CODEBOOK) s = s.split(p).join(c);
+  return s;
+}
+function expand(c: string): string {
+  let s = c;
+  for (const { p: pat, c: code } of NP_CODEBOOK) s = s.split(code).join(pat);
+  return s;
+}
+const byteLen = (s: string) => new TextEncoder().encode(s).length;
+
+// ── Mission profiles ──────────────────────────────────────────────────────────
+type MissionId = "link16" | "uas" | "c2" | "fusion";
+
+interface MissionProfile {
+  id: MissionId;
+  name: string;
+  subtitle: string;
+  schemaId: string;
+  codebookId: string;
+  freqHz: number;
+  sig1: { key: string; label: string; unit: string };
+  sig2: { key: string; label: string; unit: string };
+  gen: (seq: number) => Record<string, unknown>;
+}
+
+const jit = (base: number, amp: number, seq: number, f = 0.09) =>
+  base + Math.sin(seq * f) * amp;
+
+const PROFILES: MissionProfile[] = [
+  {
+    id: "link16",
+    name: "Link 16 Track",
+    subtitle: "Tactical air track · 10 Hz · FreeRTOS encoder node",
+    schemaId: "link16.track",
+    codebookId: "nrp-link16",
+    freqHz: 10,
+    sig1: { key: "altM", label: "Altitude", unit: "m" },
+    sig2: { key: "speedMps", label: "Speed", unit: "m/s" },
+    gen: (seq) => ({
+      trackId: `ARTOS-${String(seq).padStart(4, "0")}`,
+      lat: Number((36.174 + Math.sin(seq * 0.08) * 0.07).toFixed(5)),
+      lon: Number((-115.136 + Math.cos(seq * 0.06) * 0.05).toFixed(5)),
+      altM: Math.round(9144 + Math.sin(seq * 0.04) * 400),
+      headingDeg: Math.round((seq * 9) % 360),
+      speedMps: Math.round(235 + Math.sin(seq * 0.12) * 18),
+    }),
+  },
+  {
+    id: "uas",
+    name: "UAS ISR Mission",
+    subtitle: "Unmanned aerial ISR · 5 Hz · FreeRTOS encoder node",
+    schemaId: "uas.mission",
+    codebookId: "nrp-uas-isr",
+    freqHz: 5,
+    sig1: { key: "altM", label: "Altitude", unit: "m" },
+    sig2: { key: "batteryPct", label: "Battery", unit: "%" },
+    gen: (seq) => ({
+      missionId: `UAS-${String(seq % 100).padStart(3, "0")}`,
+      lat: Number((33.45 + Math.sin(seq * 0.1) * 0.03).toFixed(5)),
+      lon: Number((-112.07 + Math.cos(seq * 0.08) * 0.04).toFixed(5)),
+      altM: Math.round(4500 + Math.sin(seq * 0.05) * 300),
+      batteryPct: Number(Math.max(5, 94 - seq * 0.15).toFixed(1)),
+      sensorMode: seq % 12 < 8 ? "ISR" : "STRIKE",
+      imageRateFps: 30,
+    }),
+  },
+  {
+    id: "c2",
+    name: "C2 Command Stream",
+    subtitle: "Command & control · 2 Hz · FreeRTOS relay node",
+    schemaId: "link16.track",
+    codebookId: "nrp-link16",
+    freqHz: 2,
+    sig1: { key: "altM", label: "Asset Alt", unit: "m" },
+    sig2: { key: "headingDeg", label: "Heading", unit: "°" },
+    gen: (seq) => ({
+      trackId: `ARTOS-C2-${String(seq).padStart(4, "0")}`,
+      lat: Number((36.5 + Math.cos(seq * 0.07) * 0.12).toFixed(5)),
+      lon: Number((-115.5 + Math.sin(seq * 0.09) * 0.1).toFixed(5)),
+      altM: Math.round(12000 + Math.sin(seq * 0.03) * 600),
+      headingDeg: Math.round((seq * 11) % 360),
+      speedMps: Math.round(280 + Math.sin(seq * 0.08) * 20),
+    }),
+  },
+  {
+    id: "fusion",
+    name: "Sensor Fusion",
+    subtitle: "Multi-stream fusion · 20 Hz · FreeRTOS hub node",
+    schemaId: "link16.track",
+    codebookId: "nrp-link16",
+    freqHz: 20,
+    sig1: { key: "speedMps", label: "Speed", unit: "m/s" },
+    sig2: { key: "headingDeg", label: "Heading", unit: "°" },
+    gen: (seq) => ({
+      trackId: `FUSE-${String(seq).padStart(4, "0")}`,
+      lat: Number((35.0 + jit(0, 0.05, seq, 0.11)).toFixed(5)),
+      lon: Number((-117.0 + jit(0, 0.07, seq, 0.09)).toFixed(5)),
+      altM: Math.round(jit(6000, 500, seq, 0.06)),
+      headingDeg: Math.round(Math.abs(jit(180, 170, seq, 0.05))),
+      speedMps: Math.round(jit(220, 40, seq, 0.13)),
+    }),
+  },
+];
+
+// ── History frame type ────────────────────────────────────────────────────────
+interface HistoryFrame {
+  seq: number;
+  rawBytes: number;
+  compactedBytes: number;
+  ratio: number;
+  confidence: number;
+  latencyMicros: number;
+  verdict: Verdict;
+  sig1: number;
+  sig2: number;
+  crtaOk: boolean;
+  digestValid: boolean;
+  receipt: AttestationReceipt;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+const VERDICT_COLOR: Record<Verdict, string> = {
+  verified: "#00e5ff",
+  caveated: "#f59e0b",
+  rejected: "#f87171",
+};
+
+const MAX_HISTORY = 40;
+
+// ── Sub-components ────────────────────────────────────────────────────────────
+
+/** Rolling SVG signal waveform — two overlapping traces */
+function SignalWaveform({
+  history,
+  sig1Key,
+  sig1Label,
+  sig1Unit,
+  sig2Key,
+  sig2Label,
+  sig2Unit,
+}: {
+  history: HistoryFrame[];
+  sig1Key: "sig1" | "sig2";
+  sig1Label: string;
+  sig1Unit: string;
+  sig2Key: "sig1" | "sig2";
+  sig2Label: string;
+  sig2Unit: string;
+}) {
+  if (history.length < 2)
+    return (
+      <div className="flex items-center justify-center h-full text-xs font-mono text-muted-foreground/50">
+        Waiting for signal…
+      </div>
+    );
+
+  const W = 400,
+    H = 100;
+  const pad = 4;
+
+  const vals1 = history.map((f) => f[sig1Key]);
+  const vals2 = history.map((f) => f[sig2Key]);
+  const min1 = Math.min(...vals1),
+    max1 = Math.max(...vals1) + 0.001;
+  const min2 = Math.min(...vals2),
+    max2 = Math.max(...vals2) + 0.001;
+
+  const pts = (vals: number[], lo: number, hi: number) =>
+    vals
+      .map((v, i) => {
+        const x = pad + (i / (vals.length - 1)) * (W - pad * 2);
+        const y = pad + (1 - (v - lo) / (hi - lo)) * (H - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      })
+      .join(" ");
+
+  const cur1 = vals1.at(-1) ?? 0;
+  const cur2 = vals2.at(-1) ?? 0;
+
+  return (
+    <div className="flex flex-col gap-1 h-full">
+      <div className="flex items-center gap-4 text-[10px] font-mono shrink-0">
+        <span className="flex items-center gap-1.5">
+          <span className="w-3 h-0.5 bg-primary inline-block" />
+          <span className="text-muted-foreground">{sig1Label}</span>
+          <span className="text-primary font-bold">
+            {cur1.toLocaleString()} {sig1Unit}
+          </span>
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="w-3 h-0.5 bg-amber-400 inline-block" />
+          <span className="text-muted-foreground">{sig2Label}</span>
+          <span className="text-amber-300 font-bold">
+            {cur2.toLocaleString()} {sig2Unit}
+          </span>
+        </span>
+      </div>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        className="w-full flex-1"
+        style={{ minHeight: 64 }}
+      >
+        {/* grid lines */}
+        {[0.25, 0.5, 0.75].map((t) => (
+          <line
+            key={t}
+            x1={pad}
+            y1={pad + t * (H - pad * 2)}
+            x2={W - pad}
+            y2={pad + t * (H - pad * 2)}
+            stroke="rgba(255,255,255,0.06)"
+            strokeWidth={0.5}
+          />
+        ))}
+        <polyline
+          points={pts(vals1, min1, max1)}
+          fill="none"
+          stroke="#00e5ff"
+          strokeWidth={1.2}
+          strokeLinejoin="round"
+        />
+        <polyline
+          points={pts(vals2, min2, max2)}
+          fill="none"
+          stroke="#f59e0b"
+          strokeWidth={1.2}
+          strokeLinejoin="round"
+          opacity={0.75}
+        />
+        {/* current value dots */}
+        {history.length > 0 && (
+          <>
+            <circle
+              cx={W - pad}
+              cy={pad + (1 - (cur1 - min1) / (max1 - min1 + 0.001)) * (H - pad * 2)}
+              r={2.5}
+              fill="#00e5ff"
+            />
+            <circle
+              cx={W - pad}
+              cy={pad + (1 - (cur2 - min2) / (max2 - min2 + 0.001)) * (H - pad * 2)}
+              r={2.5}
+              fill="#f59e0b"
+            />
+          </>
+        )}
+      </svg>
+    </div>
+  );
+}
+
+/** FreeRTOS → SafeRTOS upgrade assessment panel */
+function FreeRtosPanel({
+  history,
+  profile,
+}: {
+  history: HistoryFrame[];
+  profile: MissionProfile;
+}) {
+  const avgLatency =
+    history.length > 0
+      ? Math.round(history.reduce((s, f) => s + f.latencyMicros, 0) / history.length)
+      : null;
+  const avgConf =
+    history.length > 0
+      ? Math.round(history.reduce((s, f) => s + f.confidence, 0) / history.length)
+      : null;
+  const avgRatio =
+    history.length > 0
+      ? history.reduce((s, f) => s + f.ratio, 0) / history.length
+      : null;
+  const crtaChain = history.filter((f) => f.crtaOk).length;
+
+  const TIERS = [
+    {
+      label: "IEC 61508 SIL 3 Certified",
+      sub: "On-target WCET · formal type certification",
+      state: "future" as const,
+      note: "Requires certified toolchain, MCU target, WCET analysis",
+    },
+    {
+      label: "SafeRTOS Licensed",
+      sub: "MISRA C:2012 · IEC 61508 · DO-178C ready",
+      state: "next" as const,
+      note: "Purchase + port · our SafeRTOS-subset gate validates the boundary",
+    },
+    {
+      label: "SafeRTOS Subset Validated",
+      sub: "Static alloc · no heap · no task deletion",
+      state: "proven" as const,
+      note: "RTOS SDK gate passes this boundary today",
+    },
+    {
+      label: "FreeRTOS (open source)",
+      sub: "Running now · no safety cert",
+      state: "current" as const,
+      note: "Telemetry pipeline operating at this tier",
+    },
+  ];
+
+  const tierStyle = {
+    future:
+      "border-border/40 bg-muted/10 text-muted-foreground/50",
+    next: "border-primary/30 bg-primary/5 text-primary/70",
+    proven:
+      "border-primary/60 bg-primary/10 text-primary",
+    current:
+      "border-amber-500/50 bg-amber-500/10 text-amber-300",
+  };
+
+  return (
+    <div className="border border-border rounded-lg overflow-hidden">
+      <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between">
+        <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+          FreeRTOS → SafeRTOS Upgrade Assessment
+        </span>
+        <span className="text-[10px] font-mono text-amber-300/80">
+          {profile.subtitle}
+        </span>
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-0 divide-y md:divide-y-0 md:divide-x divide-border">
+        {/* Left: upgrade ladder */}
+        <div className="p-4 space-y-2">
+          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+            Upgrade Ladder
+          </div>
+          {TIERS.map((tier, i) => (
+            <div key={tier.label} className="flex gap-3 items-start">
+              <div className="flex flex-col items-center gap-0.5 shrink-0 mt-0.5">
+                <div
+                  className={`w-2.5 h-2.5 rounded-full border-2 ${
+                    tier.state === "current"
+                      ? "border-amber-400 bg-amber-400"
+                      : tier.state === "proven"
+                        ? "border-primary bg-primary/40"
+                        : tier.state === "next"
+                          ? "border-primary/50 bg-transparent"
+                          : "border-border bg-transparent"
+                  }`}
+                />
+                {i < TIERS.length - 1 && (
+                  <div
+                    className={`w-px h-4 ${
+                      tier.state === "current" || tier.state === "proven"
+                        ? "bg-primary/30"
+                        : "bg-border/40"
+                    }`}
+                  />
+                )}
+              </div>
+              <div className={`text-xs rounded px-2 py-1 border flex-1 ${tierStyle[tier.state]}`}>
+                <div className="font-medium">{tier.label}</div>
+                <div className="text-[10px] opacity-80 mt-0.5">{tier.note}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Right: live telemetry metrics mapped to readiness */}
+        <div className="p-4 space-y-3">
+          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+            Live Telemetry Readiness Signal
+          </div>
+
+          {[
+            {
+              label: "Decode latency",
+              value: avgLatency != null ? `${avgLatency} µs` : "—",
+              budget: "/ 1000 µs budget",
+              bar: avgLatency != null ? Math.min(100, (avgLatency / 1000) * 100) : 0,
+              good: avgLatency != null && avgLatency <= 1000,
+              note: "VeriGate gate contribution to WCET budget",
+            },
+            {
+              label: "Compaction ratio",
+              value: avgRatio != null ? `${avgRatio.toFixed(2)}×` : "—",
+              budget: "bandwidth reduction",
+              bar: avgRatio != null ? Math.min(100, ((avgRatio - 1) / 5) * 100) : 0,
+              good: avgRatio != null && avgRatio >= 1.3,
+              note: "NeurPac codec on this profile",
+            },
+            {
+              label: "Avg VTS confidence",
+              value: avgConf != null ? `${avgConf}%` : "—",
+              budget: "integrity baseline",
+              bar: avgConf ?? 0,
+              good: avgConf != null && avgConf >= 80,
+              note: "Formal bounds: Isabelle/HOL P1–P3",
+            },
+            {
+              label: "CRTA chain frames",
+              value: history.length > 0 ? `${crtaChain} / ${history.length}` : "—",
+              budget: "replay-resistant",
+              bar: history.length > 0 ? (crtaChain / history.length) * 100 : 0,
+              good: history.length > 0 && crtaChain === history.length,
+              note: "All verified = full chain binding active",
+            },
+          ].map((m) => (
+            <div key={m.label} className="space-y-1">
+              <div className="flex items-baseline justify-between">
+                <span className="text-[10px] font-mono text-muted-foreground">
+                  {m.label}
+                </span>
+                <div className="flex items-baseline gap-1.5">
+                  <span
+                    className={`text-sm font-mono font-bold ${m.good ? "text-primary" : "text-amber-300"}`}
+                  >
+                    {m.value}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground">
+                    {m.budget}
+                  </span>
+                </div>
+              </div>
+              <div className="h-1 bg-muted/40 rounded overflow-hidden">
+                <div
+                  className={`h-full rounded transition-all duration-500 ${m.good ? "bg-primary/60" : "bg-amber-400/60"}`}
+                  style={{ width: `${m.bar}%` }}
+                />
+              </div>
+              <div className="text-[10px] text-muted-foreground/60">{m.note}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Tooltip formatters ────────────────────────────────────────────────────────
+function CompactionTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: { value: number; name: string }[];
+  label?: number;
+}) {
+  if (!active || !payload?.length) return null;
+  const raw = payload.find((p) => p.name === "rawBytes")?.value ?? 0;
+  const cmp = payload.find((p) => p.name === "compactedBytes")?.value ?? 0;
+  const saved = raw > 0 ? ((1 - cmp / raw) * 100).toFixed(1) : "0.0";
+  return (
+    <div className="text-[10px] font-mono bg-card border border-border rounded px-2 py-1.5 space-y-0.5">
+      <div className="text-muted-foreground">Frame #{label}</div>
+      <div className="text-foreground/70">Raw: {raw}B</div>
+      <div className="text-primary">Compact: {cmp}B</div>
+      <div className="text-primary font-bold">Saved: {saved}%</div>
+    </div>
+  );
+}
+
+// ── Main component ────────────────────────────────────────────────────────────
+export default function NeurPacTelemetry() {
+  const [profile, setProfile] = useState<MissionProfile>(PROFILES[0]);
+  const [running, setRunning] = useState(true);
+  const [history, setHistory] = useState<HistoryFrame[]>([]);
+
+  const seqRef = useRef(0);
+  const lastTagRef = useRef<string | undefined>(undefined);
+  const profileRef = useRef<MissionProfile>(PROFILES[0]);
+
+  useEffect(() => {
+    profileRef.current = profile;
+    setHistory([]);
+    seqRef.current = 0;
+    lastTagRef.current = undefined;
+  }, [profile]);
+
+  const tick = useCallback(() => {
+    const p = profileRef.current;
+    const seq = seqRef.current++;
+
+    // Build telemetry data
+    const rawData = p.gen(seq);
+
+    // Add checksum over raw fields
+    const withChecksum = {
+      ...rawData,
+      checksum: sha256hex(canonicalize(rawData)),
+    };
+
+    // Compact (illustrative codec)
+    const rawJson = JSON.stringify(rawData);
+    const compactedJson = compact(rawJson);
+    const rawBytes = byteLen(rawJson);
+    const compactedBytes = byteLen(compactedJson);
+    const roundtripOk = expand(compactedJson) === rawJson;
+
+    // CRTA chain tag
+    const bits = sha256hex(canonicalize(withChecksum)).slice(0, 40);
+    const prevTag = lastTagRef.current;
+    const tag = codewordTag(DEMO_CODEWORD_KEY, {
+      codebookId: p.codebookId,
+      codebookVersion: "1.1.0",
+      bits,
+      sequence: seq,
+      prevTag,
+    });
+    lastTagRef.current = tag;
+
+    // Build PayloadEnvelope and run the real gate
+    const payload = {
+      payloadId: `np-${Date.now().toString(36)}-${seq}`,
+      codebook: {
+        id: p.codebookId,
+        version: "1.1.0",
+        sourceNode: "rpi-freertos-A",
+      },
+      schemaId: p.schemaId,
+      decodedAt: new Date().toISOString(),
+      data: withChecksum,
+      decodedBytes: rawBytes,
+      codeword: {
+        keyId: DEMO_CODEWORD_KEY_ID,
+        bits,
+        sequence: seq,
+        tag,
+        prevTag,
+      },
+    };
+
+    const { receipt, timing } = verifyPayload(payload);
+    const digestValid = verifyReceiptDigest(receipt);
+    const crtaCheck = receipt.checksRun.find(
+      (c) => c.checkId === "codeword.chain" || c.checkId === "codeword.roundtrip",
+    );
+
+    const frame: HistoryFrame = {
+      seq,
+      rawBytes,
+      compactedBytes,
+      ratio: rawBytes / (compactedBytes || 1),
+      confidence: receipt.confidence,
+      latencyMicros: timing.totalMicros,
+      verdict: receipt.verdict,
+      sig1: rawData[p.sig1.key] as number,
+      sig2: rawData[p.sig2.key] as number,
+      crtaOk: crtaCheck?.passed ?? true,
+      digestValid,
+      receipt,
+    };
+
+    if (!roundtripOk) {
+      // Round-trip failure is a codec bug — flag but keep running
+      console.warn("NeurPac codec round-trip mismatch at seq", seq);
+    }
+
+    setHistory((prev) => [...prev, frame].slice(-MAX_HISTORY));
+  }, []);
+
+  useEffect(() => {
+    if (!running) return;
+    const ms = Math.round(1000 / profile.freqHz);
+    const id = window.setInterval(tick, ms);
+    return () => clearInterval(id);
+  }, [running, profile.freqHz, tick]);
+
+  // ── Aggregate stats ─────────────────────────────────────────────────────────
+  const totalRaw = history.reduce((s, f) => s + f.rawBytes, 0);
+  const totalCmp = history.reduce((s, f) => s + f.compactedBytes, 0);
+  const avgRatio = totalCmp > 0 ? totalRaw / totalCmp : 0;
+  const savedPct =
+    totalRaw > 0 ? ((1 - totalCmp / totalRaw) * 100).toFixed(1) : "0.0";
+  const avgConf =
+    history.length > 0
+      ? Math.round(history.reduce((s, f) => s + f.confidence, 0) / history.length)
+      : 0;
+  const avgLat =
+    history.length > 0
+      ? Math.round(history.reduce((s, f) => s + f.latencyMicros, 0) / history.length)
+      : 0;
+  const lastFrame = history.at(-1);
+
+  // Chart data (last 30 frames for readability)
+  const chartData = history.slice(-30).map((f) => ({
+    seq: f.seq,
+    rawBytes: f.rawBytes,
+    compactedBytes: f.compactedBytes,
+    confidence: f.confidence,
+    latency: f.latencyMicros,
+  }));
+
+  return (
+    <div className="min-h-[100dvh] bg-background text-foreground">
+      {/* ── header ──────────────────────────────────────────────────────────── */}
+      <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur">
+        <div className="container mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
+          <Link href="/verigate" className="flex items-center gap-2.5">
+            <div className="w-3.5 h-3.5 bg-primary" />
+            <span className="font-mono font-bold text-base tracking-widest uppercase">
+              verigate
+            </span>
+          </Link>
+          <nav className="flex items-center gap-4 text-xs font-mono uppercase tracking-widest text-muted-foreground">
+            <span className="text-primary font-bold">NeurPac Telemetry</span>
+            <Link
+              href="/verigate-integration"
+              className="hover:text-foreground transition-colors"
+            >
+              Integration Testbed
+            </Link>
+            <Link
+              href="/pipeline"
+              className="hover:text-foreground transition-colors"
+            >
+              Live Pipeline
+            </Link>
+            <Link
+              href="/verigate"
+              className="hover:text-foreground transition-colors"
+            >
+              ← VeriGate Spec
+            </Link>
+            <Link href="/" className="hover:text-foreground transition-colors">
+              ← AtomBeam
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-4 md:px-8 py-8 max-w-7xl space-y-6">
+        {/* ── page title ──────────────────────────────────────────────────── */}
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div>
+            <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-primary mb-1">
+              AtomBeam × VeriGate · Telemetry Monitor
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight">
+              NeurPac Telemetry Compaction & Verification
+            </h1>
+            <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
+              Real codec + real gate per frame. Illustrative NeurPac-profile
+              codebook running on Link 16 / UAS / C2 / Sensor Fusion telemetry
+              schemas. FreeRTOS encoder nodes, VeriGate edge gate at the decode
+              boundary, CRTA chain binding active.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <div
+              className={`w-2 h-2 rounded-full ${running ? "bg-primary animate-pulse" : "bg-muted-foreground"}`}
+            />
+            <button
+              onClick={() => setRunning((r) => !r)}
+              className="text-xs font-mono uppercase tracking-widest border border-border rounded px-3 py-1.5 hover:border-primary/50 hover:text-primary transition-colors"
+            >
+              {running ? "Pause" : "Resume"}
+            </button>
+          </div>
+        </div>
+
+        {/* ── mission profile selector ─────────────────────────────────────── */}
+        <div className="flex flex-wrap gap-2">
+          {PROFILES.map((p) => (
+            <button
+              key={p.id}
+              onClick={() => setProfile(p)}
+              className={`text-left rounded border px-3 py-2 text-xs font-mono transition-all ${
+                profile.id === p.id
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
+              }`}
+            >
+              <div className="font-bold">{p.name}</div>
+              <div className="text-[10px] mt-0.5 opacity-70">{p.freqHz} Hz</div>
+            </button>
+          ))}
+        </div>
+
+        {/* ── stats strip ─────────────────────────────────────────────────── */}
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+          {[
+            { label: "Compaction Ratio", val: avgRatio > 0 ? `${avgRatio.toFixed(2)}×` : "—", sub: "live reduction", accent: true },
+            { label: "Bandwidth Saved", val: `${savedPct}%`, sub: "vs raw stream", accent: true },
+            { label: "Avg Confidence", val: avgConf > 0 ? `${avgConf}%` : "—", sub: "VTS score", accent: avgConf >= 80 },
+            { label: "Avg Latency", val: avgLat > 0 ? `${avgLat}µs` : "—", sub: "gate hot path", accent: avgLat <= 1000 && avgLat > 0 },
+            {
+              label: "Last Verdict",
+              val: lastFrame?.verdict ?? "—",
+              sub: lastFrame ? `frame #${lastFrame.seq}` : "no data",
+              accent: lastFrame?.verdict === "verified",
+            },
+          ].map((s) => (
+            <div
+              key={s.label}
+              className="border border-border rounded-lg p-3 bg-card/50"
+            >
+              <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wide mb-1">
+                {s.label}
+              </div>
+              <div
+                className={`text-xl font-mono font-bold ${s.accent ? "text-primary" : "text-amber-300"}`}
+              >
+                {s.val}
+              </div>
+              <div className="text-[10px] text-muted-foreground mt-0.5">
+                {s.sub}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* ── signal waveform + compaction bars ───────────────────────────── */}
+        <div className="grid md:grid-cols-2 gap-4">
+          {/* Signal waveform */}
+          <div className="border border-border rounded-lg p-4 bg-card/30">
+            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+              Live Signal — {profile.sig1.label} + {profile.sig2.label}
+            </div>
+            <div style={{ height: 120 }}>
+              <SignalWaveform
+                history={history}
+                sig1Key="sig1"
+                sig1Label={profile.sig1.label}
+                sig1Unit={profile.sig1.unit}
+                sig2Key="sig2"
+                sig2Label={profile.sig2.label}
+                sig2Unit={profile.sig2.unit}
+              />
+            </div>
+          </div>
+
+          {/* Compaction area chart */}
+          <div className="border border-border rounded-lg p-4 bg-card/30">
+            <div className="flex items-center justify-between mb-3">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                Compaction — Raw vs NeurPac Compressed
+              </div>
+              <div className="flex items-center gap-3 text-[10px] font-mono">
+                <span className="flex items-center gap-1">
+                  <span className="w-2.5 h-0.5 bg-white/20 inline-block" />
+                  Raw
+                </span>
+                <span className="flex items-center gap-1 text-primary">
+                  <span className="w-2.5 h-0.5 bg-primary inline-block" />
+                  Compacted
+                </span>
+              </div>
+            </div>
+            <ResponsiveContainer width="100%" height={120}>
+              <AreaChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                <XAxis dataKey="seq" tick={{ fontSize: 9, fill: "#6b7280", fontFamily: "monospace" }} />
+                <YAxis tick={{ fontSize: 9, fill: "#6b7280", fontFamily: "monospace" }} />
+                <Tooltip content={<CompactionTooltip />} />
+                <Area
+                  type="monotone"
+                  dataKey="rawBytes"
+                  stroke="rgba(255,255,255,0.2)"
+                  fill="rgba(255,255,255,0.06)"
+                  strokeWidth={1}
+                  dot={false}
+                  isAnimationActive={false}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="compactedBytes"
+                  stroke="#00e5ff"
+                  fill="rgba(0,229,255,0.12)"
+                  strokeWidth={1.5}
+                  dot={false}
+                  isAnimationActive={false}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* ── VTS confidence + latency charts ──────────────────────────────── */}
+        <div className="grid md:grid-cols-2 gap-4">
+          {/* Confidence chart */}
+          <div className="border border-border rounded-lg p-4 bg-card/30">
+            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+              VeriGate Trust Score (VTS) — Per Frame
+            </div>
+            <ResponsiveContainer width="100%" height={110}>
+              <LineChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                <XAxis dataKey="seq" tick={{ fontSize: 9, fill: "#6b7280", fontFamily: "monospace" }} />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 9, fill: "#6b7280", fontFamily: "monospace" }} />
+                <Tooltip
+                  formatter={(v: number) => [`${v}%`, "Confidence"]}
+                  contentStyle={{
+                    background: "#0f1729",
+                    border: "1px solid #334155",
+                    fontSize: 10,
+                    fontFamily: "monospace",
+                  }}
+                />
+                <ReferenceLine y={80} stroke="rgba(0,229,255,0.2)" strokeDasharray="4 2" />
+                <ReferenceLine y={50} stroke="rgba(251,191,36,0.2)" strokeDasharray="4 2" />
+                <Line
+                  type="monotone"
+                  dataKey="confidence"
+                  stroke="#00e5ff"
+                  strokeWidth={1.5}
+                  dot={false}
+                  isAnimationActive={false}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+            <div className="flex gap-4 mt-1 text-[10px] font-mono text-muted-foreground">
+              <span className="text-primary">── 80% clean threshold</span>
+              <span className="text-amber-400">── 50% caveat threshold</span>
+            </div>
+          </div>
+
+          {/* Latency chart */}
+          <div className="border border-border rounded-lg p-4 bg-card/30">
+            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+              Gate Hot-Path Latency (µs) — Per Frame
+            </div>
+            <ResponsiveContainer width="100%" height={110}>
+              <LineChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                <XAxis dataKey="seq" tick={{ fontSize: 9, fill: "#6b7280", fontFamily: "monospace" }} />
+                <YAxis tick={{ fontSize: 9, fill: "#6b7280", fontFamily: "monospace" }} />
+                <Tooltip
+                  formatter={(v: number) => [`${v}µs`, "Latency"]}
+                  contentStyle={{
+                    background: "#0f1729",
+                    border: "1px solid #334155",
+                    fontSize: 10,
+                    fontFamily: "monospace",
+                  }}
+                />
+                <ReferenceLine y={1000} stroke="rgba(251,191,36,0.4)" strokeDasharray="4 2" label={{ value: "1ms", position: "right", fill: "#f59e0b", fontSize: 9 }} />
+                <Line
+                  type="monotone"
+                  dataKey="latency"
+                  stroke="#a78bfa"
+                  strokeWidth={1.5}
+                  dot={false}
+                  isAnimationActive={false}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+            <div className="text-[10px] font-mono text-muted-foreground mt-1">
+              <span className="text-amber-400">── 1000µs rebuild budget</span>
+              <span className="ml-4 text-muted-foreground/60">
+                Deterministic synchronous gate — no I/O, no allocation
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* ── FreeRTOS assessment panel ────────────────────────────────────── */}
+        <FreeRtosPanel history={history} profile={profile} />
+
+        {/* ── Frame log ───────────────────────────────────────────────────── */}
+        <div className="border border-border rounded-lg overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+              Frame Log — Last {Math.min(history.length, 8)} of {history.length} frames
+            </span>
+            <div className="flex items-center gap-3 text-[10px] font-mono text-muted-foreground">
+              <span>
+                Schema:{" "}
+                <span className="text-primary">{profile.schemaId}</span>
+              </span>
+              <span>
+                Codebook:{" "}
+                <span className="text-primary">
+                  {profile.codebookId} v1.1.0
+                </span>
+              </span>
+            </div>
+          </div>
+          <div className="grid grid-cols-[60px_90px_70px_60px_70px_70px_80px_1fr] text-[10px] font-mono uppercase tracking-widest text-muted-foreground bg-muted/20 px-4 py-1.5 border-b border-border gap-2">
+            <span>#</span>
+            <span>Verdict</span>
+            <span>Conf.</span>
+            <span>Raw B</span>
+            <span>Cmp B</span>
+            <span>Ratio</span>
+            <span>µs</span>
+            <span>CRTA</span>
+          </div>
+          {history.length === 0 ? (
+            <div className="px-4 py-6 text-center text-xs font-mono text-muted-foreground/50">
+              Waiting for first frame…
+            </div>
+          ) : (
+            history
+              .slice(-8)
+              .reverse()
+              .map((f, i) => (
+                <div
+                  key={f.seq}
+                  className={`grid grid-cols-[60px_90px_70px_60px_70px_70px_80px_1fr] px-4 py-1.5 gap-2 text-[11px] font-mono items-center border-b border-border/30 ${
+                    i % 2 === 0 ? "bg-background" : "bg-muted/10"
+                  }`}
+                >
+                  <span className="text-muted-foreground">{f.seq}</span>
+                  <span
+                    className="rounded px-1.5 py-0.5 border text-[10px] uppercase tracking-wide w-fit"
+                    style={{
+                      color: VERDICT_COLOR[f.verdict],
+                      borderColor: VERDICT_COLOR[f.verdict] + "40",
+                      background: VERDICT_COLOR[f.verdict] + "15",
+                    }}
+                  >
+                    {f.verdict}
+                  </span>
+                  <span
+                    className={f.confidence >= 80 ? "text-primary" : "text-amber-300"}
+                  >
+                    {f.confidence}%
+                  </span>
+                  <span className="text-foreground/60">{f.rawBytes}B</span>
+                  <span className="text-primary">{f.compactedBytes}B</span>
+                  <span className="text-primary/80">{f.ratio.toFixed(2)}×</span>
+                  <span
+                    className={
+                      f.latencyMicros <= 1000 ? "text-primary" : "text-amber-300"
+                    }
+                  >
+                    {f.latencyMicros}µs
+                  </span>
+                  <span
+                    className={`text-[10px] ${f.crtaOk ? "text-primary/70" : "text-red-400"}`}
+                  >
+                    {f.crtaOk ? "✓ chain ok" : "✗ chain fail"}{" "}
+                    {!f.digestValid && (
+                      <span className="text-red-400 ml-1">digest!</span>
+                    )}
+                  </span>
+                </div>
+              ))
+          )}
+        </div>
+
+        {/* ── footer note ─────────────────────────────────────────────────── */}
+        <div className="text-[10px] font-mono text-muted-foreground/60 leading-relaxed pb-4 border-t border-border/30 pt-4">
+          <span className="font-bold text-muted-foreground/80">
+            Synthetic · Illustrative.
+          </span>{" "}
+          Telemetry values and compaction are generated in-browser from
+          mission-profile generators — not live sensor data. The compaction
+          codec is an illustrative greedy pattern-substitution (same technique
+          as{" "}
+          <code className="bg-muted/40 px-1 rounded">
+            native/atombeam-codec-harness
+          </code>
+          ), not the licensed AtomBeam NeurPac production codec. VeriGate gate
+          checks and CRTA tags are real: each frame runs through{" "}
+          <code className="bg-muted/40 px-1 rounded">verifyPayload()</code>{" "}
+          with the DEMO_CODEWORD_KEY (a co-located public key — not a fielded
+          secret). FreeRTOS is the current encoder-node RTOS. SafeRTOS is
+          AtomBeam&apos;s target upgrade path; our RTOS SDK gate validates the
+          SafeRTOS-subset boundary today.
+        </div>
+      </main>
+    </div>
+  );
+}

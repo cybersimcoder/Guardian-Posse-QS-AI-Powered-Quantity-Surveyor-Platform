@@ -15,6 +15,7 @@ import Drones from "@/pages/Drones";
 import TeamMatrix from "@/pages/TeamMatrix";
 import LivePipeline from "@/pages/LivePipeline";
 import VerigateIntegration from "@/pages/VerigateIntegration";
+import NeurPacTelemetry from "@/pages/NeurPacTelemetry";
 
 const queryClient = new QueryClient();
 
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/verigate" component={Verigate} />
       <Route path="/verigate-integration" component={VerigateIntegration} />
+      <Route path="/neurpac-telemetry" component={NeurPacTelemetry} />
       <Route path="/pipeline" component={LivePipeline} />
       <Route path="/bridge" component={BridgeDemo} />
       <Route path="/cmmc" component={CmmcReadiness} />
