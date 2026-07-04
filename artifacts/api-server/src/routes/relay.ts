@@ -1,11 +1,13 @@
 /**
  * Guardian Posse Relay — Inbound Callback Routes
  *
- * Endpoints that gpcybersecurity.com calls back on kojie.works:
+ * Endpoints that gpcybersecurity.com / guardianposse.com call back on kojie.works:
  *   POST /api/qs/agent-result   — receive analysis results from platform agents → persists to qs_measurements
  *   POST /api/qs/reanalyze      — re-trigger analysis for a measurement → updates job status
  *   GET  /api/qs/measurements   — pull measurements for Project Controls dashboard → real DB query
- *   GET  /api/relay/status      — current relay health (used by Settings page)
+ *   GET  /relay/status          — current relay health (used by Settings page)
+ *   GET  /relay/api/status      — ZeroClaw fleet-health probe format
+ *   GET  /relay/identity        — IDENTITY.json compatible (ZeroClaw Step 1 assertion)
  */
 
 import { Router } from "express";
@@ -21,24 +23,75 @@ import { relayState } from "../lib/guardianPosseRelay.js";
 
 const router = Router();
 
+const RELAY_CAPABILITIES = [
+  "vision_analysis", "consensus_engine", "photo_processing",
+  "measurement_reporting", "marssim_compliance", "nuclear_decommissioning",
+  "baseline_management", "approval_workflow", "compliance_scanning",
+  "intelligence_reporting", "verigate_attestation",
+] as const;
+
 // ── Relay status — for the Settings / Kojie Core pane ────────────────────────
 router.get("/relay/status", (_req, res) => {
   res.json({
-    online:      relayState.online,
-    registered:  relayState.registered,
-    relayId:     relayState.relayId ?? null,
-    lastCheckin: relayState.lastCheckin?.toISOString() ?? null,
-    activeJobs:  relayState.activeJobs,
-    errors:      relayState.errors,
-    platform:    "gpcybersecurity.com",
-    capabilities: [
-      "vision_analysis",
-      "consensus_engine",
-      "photo_processing",
-      "measurement_reporting",
-      "marssim_compliance",
-      "nuclear_decommissioning",
-    ],
+    online:          relayState.online,
+    registered:      relayState.registered,
+    relayId:         relayState.relayId ?? null,
+    lastCheckin:     relayState.lastCheckin?.toISOString() ?? null,
+    activeJobs:      relayState.activeJobs,
+    errors:          relayState.errors,
+    evidencePushed:  relayState.evidencePushed,
+    evidenceFailed:  relayState.evidenceFailed,
+    lastEvidenceAt:  relayState.lastEvidenceAt?.toISOString() ?? null,
+    platform:        "guardianposse.com",
+    capabilities:    RELAY_CAPABILITIES,
+  });
+});
+
+// ── ZeroClaw fleet-health probe: GET /relay/api/status ───────────────────────
+// ZeroClaw's fleet oversight reads this path to confirm the local relay is live.
+// Returns the shape ZeroClaw Step 6 ("relay oversight dashboard") expects.
+router.get("/relay/api/status", (_req, res) => {
+  const lastSeenMs = relayState.lastCheckin
+    ? Date.now() - relayState.lastCheckin.getTime()
+    : null;
+  res.json({
+    relay_id:             relayState.relayId ?? null,
+    status:               relayState.online ? "active" : "offline",
+    is_connected:         relayState.online && relayState.registered,
+    registered:           relayState.registered,
+    last_seen_seconds_ago: lastSeenMs !== null ? Math.round(lastSeenMs / 1000) : null,
+    active_jobs:          relayState.activeJobs,
+    errors:               relayState.errors,
+    evidence_pushed:      relayState.evidencePushed,
+    evidence_failed:      relayState.evidenceFailed,
+    last_evidence_at:     relayState.lastEvidenceAt?.toISOString() ?? null,
+    platform:             "kojie.works",
+    home_domain:          "kojie.works",
+    capabilities_active:  RELAY_CAPABILITIES,
+    uptime_s:             Math.round(process.uptime()),
+    timestamp:            new Date().toISOString(),
+  });
+});
+
+// ── ZeroClaw identity assertion: GET /relay/identity ─────────────────────────
+// ZeroClaw Step 1: assert identity.version == "2.0.0" and
+//   identity.relay_id matches env GP_RELAY_ID.
+// The platform also reads this to populate its own static/zeroclaw/IDENTITY.json.
+// Served at /relay/identity (mounted at /api, accessible as /api/relay/identity).
+router.get("/relay/identity", (_req, res) => {
+  res.json({
+    identity: {
+      version:     "2.0.0",
+      relay_id:    relayState.relayId ?? process.env.GP_RELAY_ID ?? null,
+      relay_name:  "kojie.works QS Relay",
+      platform:    "quantity_surveyor",
+      home_domain: "kojie.works",
+      capabilities: RELAY_CAPABILITIES,
+      protocol:    "zeroclaw-v2",
+    },
+    relay_status: relayState.online ? "active" : "offline",
+    registered:   relayState.registered,
+    verified_at:  new Date().toISOString(),
   });
 });
 

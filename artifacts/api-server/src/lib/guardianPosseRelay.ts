@@ -11,6 +11,7 @@
  * Handles its own error recovery — never crashes the main server.
  */
 
+import { createHmac } from "node:crypto";
 import { analyzeImageWithTriad } from "./visionAnalysis.js";
 import { db } from "@workspace/db";
 import { measurementsTable, analysisJobsTable, photosTable } from "@workspace/db/schema";
@@ -22,8 +23,11 @@ import { eq, and } from "drizzle-orm";
 // (or the relay session key) to an arbitrary domain. Permit only the Guardian
 // Posse production domain plus Replit-hosted deployments (where a GP staging or
 // preview Fleet API would live). Anything else falls back to the prod default.
-const DEFAULT_GP_BASE        = "https://gpcybersecurity.com";
-const APPROVED_RELAY_HOSTS   = ["gpcybersecurity.com", "www.gpcybersecurity.com"];
+const DEFAULT_GP_BASE        = "https://guardianposse.com";
+const APPROVED_RELAY_HOSTS   = [
+  "gpcybersecurity.com", "www.gpcybersecurity.com",
+  "guardianposse.com",   "www.guardianposse.com",
+];
 const APPROVED_RELAY_SUFFIXES = [".replit.app", ".replit.dev", ".repl.co"];
 
 export function isApprovedRelayHost(host: string): boolean {
@@ -63,14 +67,49 @@ function resolveGpBase(): string {
   return `${u.protocol}//${u.host}`;
 }
 const GP_BASE    = resolveGpBase();
-const SSO_SECRET = process.env.CROSS_PLATFORM_SSO_SECRET ?? "";
-const RELAY_NAME = "kojie.works QS Relay";
-const CHECKIN_MS = 30_000;
+const SSO_SECRET     = process.env.CROSS_PLATFORM_SSO_SECRET ?? "";
+// GP_RELAY_ID: static relay ID injected at deploy time (matches identity.relay_id in
+//   guardianposse.com/static/zeroclaw/IDENTITY.json). Dynamic registration falls back
+//   when not set. ZeroClaw Step 1 asserts identity.relay_id == GP_RELAY_ID, so this
+//   must be set in production once fleet-provision has assigned a relay_id.
+const STATIC_RELAY_ID  = process.env.GP_RELAY_ID          ?? null;
+// GP_RELAY_JWT_SECRET: returned by /local-agent/api/relay/fleet-provision as jwt_secret.
+//   Used to sign HS256 JWTs for the { relay_id, token, status } checkin body format
+//   that ZeroClaw's startup Step 2 expects.
+const JWT_SECRET       = process.env.GP_RELAY_JWT_SECRET   ?? "";
+// RELAY_OPERATOR_KEY: used to authenticate operator-command dispatches from ZeroClaw.
+const OPERATOR_KEY     = process.env.RELAY_OPERATOR_KEY    ?? "";
+
+const RELAY_NAME     = "kojie.works QS Relay";
+const CHECKIN_MS     = 30_000;
 const FETCH_TIMEOUT_MS = 12_000;
+
+// ── JWT HS256 signing (for checkin token) ─────────────────────────────────────
+// Produces a minimal JWT signed with HMAC-SHA256. No external dependency — uses
+// Node.js built-in crypto. exp is 5 minutes from issuance (checkin interval is 30s).
+function signJwt(payload: Record<string, unknown>, secret: string): string {
+  const hdr  = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const sig  = createHmac("sha256", secret).update(`${hdr}.${body}`).digest("base64url");
+  return `${hdr}.${body}.${sig}`;
+}
+
+// ── HMAC-SHA256 signing for cross-platform requests ───────────────────────────
+// ZeroClaw brief: Authorization: HMAC-SHA256 ts=<unix_seconds>,sig=<hex_digest>
+//   sig = HMAC_SHA256(key=<api_key>, msg=`${METHOD}\n${path}\n${ts}`)
+// Replay window on guardianposse.com is 300 s. Called for every outbound
+// request to sister platforms (guardianposse.com, gpcybersecurity.com).
+function hmacAuth(method: string, path: string, apiKey: string): string {
+  const ts  = Math.floor(Date.now() / 1000).toString();
+  const msg = `${method}\n${path}\n${ts}`;
+  const sig = createHmac("sha256", apiKey).update(msg).digest("hex");
+  return `HMAC-SHA256 ts=${ts},sig=${sig}`;
+}
 
 interface RelayState {
   relayId:     string | null;
   relayApiKey: string | null;
+  jwtSecret:   string | null;  // received from fleet-provision; used to sign HS256 JWT
   registered:  boolean;
   online:      boolean;
   lastCheckin: Date | null;
@@ -83,8 +122,9 @@ interface RelayState {
 }
 
 export const relayState: RelayState = {
-  relayId:     null,
+  relayId:     STATIC_RELAY_ID, // pre-seeded from GP_RELAY_ID env var; overwritten on registration
   relayApiKey: null,
+  jwtSecret:   JWT_SECRET || null,
   registered:  false,
   online:      false,
   lastCheckin: null,
@@ -96,16 +136,72 @@ export const relayState: RelayState = {
   lastEvidenceDigest: null,
 };
 
+// ── Fleet provisioning (ZeroClaw 404 self-heal) ───────────────────────────────
+// Called when checkin returns 404 (relay_id not registered on the platform).
+// POST /local-agent/api/relay/fleet-provision returns a fresh relay_id + jwt_secret.
+// ZeroClaw brief: "Store returned relay_id + jwt_secret → set as GP_RELAY_ID +
+// GP_RELAY_JWT_SECRET, Retry checkin — should now succeed."
+async function fleetProvision(): Promise<void> {
+  if (!SSO_SECRET) return;
+  const path = "/local-agent/api/relay/fleet-provision";
+  try {
+    const res = await fetch(`${GP_BASE}${path}`, {
+      method: "POST",
+      headers: {
+        "Content-Type":   "application/json",
+        "X-Fleet-API-Key": SSO_SECRET,
+        Authorization:    hmacAuth("POST", path, SSO_SECRET),
+      },
+      body: JSON.stringify({
+        instance_id: RELAY_NAME,
+        platform:    "quantity_surveyor",
+        home_domain: "kojie.works",
+        capabilities: [
+          "vision_analysis", "consensus_engine", "marssim_compliance",
+          "baseline_management", "compliance_scanning", "verigate_attestation",
+        ],
+      }),
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    if (res.ok) {
+      const data = await res.json() as { relay_id?: string; jwt_secret?: string; api_key?: string };
+      if (data.relay_id)   relayState.relayId   = data.relay_id;
+      if (data.jwt_secret) relayState.jwtSecret = data.jwt_secret;
+      if (data.api_key)    relayState.relayApiKey = data.api_key;
+      relayState.registered = !!(relayState.relayId && (relayState.jwtSecret || relayState.relayApiKey));
+      console.log(`[Relay] Fleet provisioned. relay_id=${relayState.relayId}`);
+    } else {
+      console.warn(`[Relay] Fleet provision HTTP ${res.status}`);
+    }
+  } catch (err: any) {
+    console.warn("[Relay] Fleet provision unreachable:", err?.message ?? err);
+  }
+}
+
 // ── Relay registration ────────────────────────────────────────────────────────
 async function register(): Promise<void> {
   if (!SSO_SECRET) {
     console.log("[Relay] CROSS_PLATFORM_SSO_SECRET not set — relay operates in local-only mode");
-    relayState.online = true; // still "online" for local tasks
+    relayState.online = true;
     return;
   }
 
+  // If GP_RELAY_ID + GP_RELAY_JWT_SECRET are already set (static env config from
+  // a previous fleet-provision or operator setup), skip registration and go straight
+  // to heartbeat. ZeroClaw's Step 2 does a checkin against the platform directly —
+  // registration is just how we get these credentials the first time.
+  if (STATIC_RELAY_ID && JWT_SECRET) {
+    relayState.relayId   = STATIC_RELAY_ID;
+    relayState.jwtSecret = JWT_SECRET;
+    relayState.registered = true;
+    relayState.online     = true;
+    console.log(`[Relay] Using static credentials. relay_id=${STATIC_RELAY_ID}`);
+    return;
+  }
+
+  const path = "/local-agent/api/relay/register";
   try {
-    const res = await fetch(`${GP_BASE}/local-agent/api/relay/register`, {
+    const res = await fetch(`${GP_BASE}${path}`, {
       method: "POST",
       headers: {
         "Content-Type":  "application/json",
@@ -115,18 +211,10 @@ async function register(): Promise<void> {
         relay_name:   RELAY_NAME,
         platform:     "quantity_surveyor",
         capabilities: [
-          "vision_analysis",
-          "consensus_engine",
-          "photo_processing",
-          "measurement_reporting",
-          "marssim_compliance",
-          "nuclear_decommissioning",
-          "baseline_management",
-          "approval_workflow",
-          "compliance_scanning",
-          "intelligence_reporting",
-          "supply_chain_risk",
-          "human_in_the_middle",
+          "vision_analysis", "consensus_engine", "photo_processing",
+          "measurement_reporting", "marssim_compliance", "nuclear_decommissioning",
+          "baseline_management", "approval_workflow", "compliance_scanning",
+          "intelligence_reporting", "supply_chain_risk", "verigate_attestation",
         ],
         version:     "1.1.0",
         home_domain: "kojie.works",
@@ -135,27 +223,21 @@ async function register(): Promise<void> {
     });
 
     if (res.ok) {
-      const data = await res.json() as { relay_id?: string; api_key?: string };
-      relayState.relayId     = data.relay_id  ?? null;
-      relayState.relayApiKey = data.api_key   ?? null;
-      // "registered" must imply we actually hold a usable session — both an id
-      // AND a key. A 200 with a missing credential is NOT a live session, and
-      // reporting it as registered would let /relay-status falsely claim "live"
-      // while the evidence path stays local-only.
-      relayState.registered  = !!(data.relay_id && data.api_key);
+      const data = await res.json() as { relay_id?: string; api_key?: string; jwt_secret?: string };
+      relayState.relayId     = data.relay_id   ?? relayState.relayId;
+      relayState.relayApiKey = data.api_key    ?? null;
+      relayState.jwtSecret   = data.jwt_secret ?? relayState.jwtSecret;
+      relayState.registered  = !!(relayState.relayId && (relayState.jwtSecret || relayState.relayApiKey));
       relayState.online      = true;
       console.log(`[Relay] Registered with Guardian Posse. relay_id=${relayState.relayId}`);
     } else {
       const body = await res.text().catch(() => "");
-      // Common expected case: remote platform Fleet API not yet enabled.
-      // Treat as INFO (single line) rather than WARN spam — local-only mode
-      // is the documented graceful fallback.
       if (res.status === 403 && /fleet api not configured/i.test(body)) {
         console.log("[Relay] Local-only mode — Guardian Posse Fleet API not configured remotely (HTTP 403). Heartbeat suppressed.");
       } else {
         console.warn(`[Relay] Registration returned HTTP ${res.status} — ${body.slice(0, 120)}`);
       }
-      relayState.online = true; // run locally even if platform registration failed
+      relayState.online = true;
     }
   } catch (err: any) {
     console.warn("[Relay] Registration unreachable:", err?.message ?? err);
@@ -164,34 +246,67 @@ async function register(): Promise<void> {
 }
 
 // ── Relay heartbeat ───────────────────────────────────────────────────────────
+// ZeroClaw Step 2 expects: POST /local-agent/api/relay/checkin
+//   Body: { relay_id, token (HS256 JWT), status: "active", ...metrics }
+// Fallback: legacy X-Relay-ID / X-Relay-Key header auth (pre-ZeroClaw protocol).
 async function checkin(): Promise<void> {
   relayState.lastCheckin = new Date();
 
-  if (!relayState.relayId || !relayState.relayApiKey) {
-    // Not registered with platform — no commands to pick up
-    return;
+  if (!relayState.relayId) return; // nothing to check in with
+
+  const path = "/local-agent/api/relay/checkin";
+  const jwtSecret = relayState.jwtSecret;
+  const now  = Math.floor(Date.now() / 1000);
+
+  const metrics = {
+    status:              "active",
+    current_load:        { active_analyses: relayState.activeJobs, queue_depth: 0 },
+    capabilities_active: [
+      "vision_analysis", "consensus_engine", "marssim_compliance",
+      "baseline_management", "approval_workflow", "compliance_scanning",
+      "intelligence_reporting", "verigate_attestation",
+    ],
+    system_metrics: {
+      cpu_usage:       process.cpuUsage ? Math.round(process.cpuUsage().user / 1000) : 0,
+      memory_usage_mb: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
+      uptime_s:        Math.round(process.uptime()),
+    },
+  };
+
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  let body: Record<string, unknown>;
+
+  if (jwtSecret) {
+    // ZeroClaw JWT checkin format
+    const token = signJwt(
+      { relay_id: relayState.relayId, iat: now, exp: now + 300, platform: "quantity_surveyor" },
+      jwtSecret,
+    );
+    headers["Authorization"] = hmacAuth("POST", path, jwtSecret);
+    body = { relay_id: relayState.relayId, token, ...metrics };
+  } else if (relayState.relayApiKey) {
+    // Legacy header auth
+    headers["X-Relay-ID"]  = relayState.relayId;
+    headers["X-Relay-Key"] = relayState.relayApiKey;
+    body = { relay_id: relayState.relayId, ...metrics };
+  } else {
+    return; // no credentials available
   }
 
   try {
-    const res = await fetch(`${GP_BASE}/local-agent/api/relay/checkin`, {
+    const res = await fetch(`${GP_BASE}${path}`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Relay-ID":   relayState.relayId,
-        "X-Relay-Key":  relayState.relayApiKey,
-      },
-      body: JSON.stringify({
-        status:              "online",
-        current_load:        { active_analyses: relayState.activeJobs, queue_depth: 0 },
-        capabilities_active: ["vision_analysis", "consensus_engine", "marssim_compliance", "baseline_management", "approval_workflow", "compliance_scanning", "intelligence_reporting"],
-        system_metrics:      {
-          cpu_usage:     process.cpuUsage ? Math.round(process.cpuUsage().user / 1000) : 0,
-          memory_usage_mb: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
-          uptime_s:      Math.round(process.uptime()),
-        },
-      }),
+      headers,
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
+
+    if (res.status === 404) {
+      // ZeroClaw self-heal: relay_id not known to platform — re-provision.
+      console.warn("[Relay] Checkin 404 — relay_id not registered, attempting fleet-provision…");
+      await fleetProvision();
+      return; // next heartbeat will retry with new credentials
+    }
 
     if (!res.ok) {
       console.warn(`[Relay] Checkin HTTP ${res.status}`);
@@ -355,7 +470,45 @@ async function handleCommand(cmd: {
 
       await submitResult(dispatch_id, "completed", { approval_id, decision, recorded: true });
 
+    } else if (command_type === "operator_command" || command_type === "zeroclaw_command") {
+    // ZeroClaw operator commands — authenticated via RELAY_OPERATOR_KEY.
+    // ZeroClaw brief Step 3: POST /local-agent/api/relay/operator-command
+    //   { relay_id, command: "ping", operator_key }
+    // These arrive via the platform's command dispatch → our checkin pickup loop.
+    const { command, operator_key } = payload as { command?: string; operator_key?: string };
+
+    if (OPERATOR_KEY && operator_key !== OPERATOR_KEY) {
+      console.warn(`[Relay] Operator command rejected — invalid operator_key (dispatch=${dispatch_id})`);
+      await submitResult(dispatch_id, "failed", { error: "Invalid operator_key" });
+      return;
+    }
+
+    if (command === "ping") {
+      await submitResult(dispatch_id, "completed", {
+        pong: true,
+        relay_id:    relayState.relayId,
+        status:      "active",
+        uptime_s:    Math.round(process.uptime()),
+        active_jobs: relayState.activeJobs,
+        evidence_pushed: relayState.evidencePushed,
+      });
+    } else if (command === "status") {
+      await submitResult(dispatch_id, "completed", {
+        relay_id:        relayState.relayId,
+        registered:      relayState.registered,
+        online:          relayState.online,
+        active_jobs:     relayState.activeJobs,
+        errors:          relayState.errors,
+        evidence_pushed: relayState.evidencePushed,
+        evidence_failed: relayState.evidenceFailed,
+        last_checkin:    relayState.lastCheckin?.toISOString() ?? null,
+        uptime_s:        Math.round(process.uptime()),
+      });
     } else {
+      await submitResult(dispatch_id, "failed", { error: `Unknown operator command: ${command}` });
+    }
+
+  } else {
       console.warn(`[Relay] Unknown command_type: ${command_type}`);
       await submitResult(dispatch_id, "failed", { error: `Unknown command_type: ${command_type}` });
     }
@@ -370,16 +523,23 @@ async function submitResult(
   status:     "completed" | "failed",
   result:     Record<string, any>,
 ): Promise<void> {
-  if (!relayState.relayId || !relayState.relayApiKey) return;
+  const hasResultCreds = relayState.jwtSecret || relayState.relayApiKey;
+  if (!relayState.relayId || !hasResultCreds) return;
+
+  const resultPath = "/local-agent/api/relay/result";
+  const resultHeaders: Record<string, string> = { "Content-Type": "application/json" };
+  if (relayState.jwtSecret) {
+    resultHeaders["Authorization"] = hmacAuth("POST", resultPath, relayState.jwtSecret);
+    resultHeaders["X-Relay-ID"]    = relayState.relayId;
+  } else {
+    resultHeaders["X-Relay-ID"]  = relayState.relayId;
+    resultHeaders["X-Relay-Key"] = relayState.relayApiKey!;
+  }
 
   try {
-    const res = await fetch(`${GP_BASE}/local-agent/api/relay/result`, {
+    const res = await fetch(`${GP_BASE}${resultPath}`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Relay-ID":   relayState.relayId,
-        "X-Relay-Key":  relayState.relayApiKey,
-      },
+      headers: resultHeaders,
       body: JSON.stringify({ dispatch_id: dispatchId, status, result }),
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
@@ -422,7 +582,9 @@ export async function submitEvidence(
   receipt: RelayReceipt,
 ): Promise<{ relayed: boolean; status: EvidenceStatus; ack?: unknown }> {
   // Dormant until a live GP session exists — the documented graceful fallback.
-  if (!relayState.registered || !relayState.relayId || !relayState.relayApiKey) {
+  // JWT-only sessions (GP_RELAY_ID + GP_RELAY_JWT_SECRET) are valid; no relayApiKey needed.
+  const hasCredentials = relayState.jwtSecret || relayState.relayApiKey;
+  if (!relayState.registered || !relayState.relayId || !hasCredentials) {
     return { relayed: false, status: "local-only" };
   }
 
@@ -439,14 +601,21 @@ export async function submitEvidence(
     return { relayed: false, status: "failed" };
   }
 
+  const jwtSecret = relayState.jwtSecret;
+  const evidenceHeaders: Record<string, string> = { "Content-Type": "application/json" };
+  if (jwtSecret) {
+    // HMAC-SHA256 for sister-platform cross-platform requests (ZeroClaw brief)
+    evidenceHeaders["Authorization"] = hmacAuth("POST", EVIDENCE_PATH, jwtSecret);
+    evidenceHeaders["X-Relay-ID"]    = relayState.relayId;
+  } else if (relayState.relayApiKey) {
+    evidenceHeaders["X-Relay-ID"]  = relayState.relayId;
+    evidenceHeaders["X-Relay-Key"] = relayState.relayApiKey;
+  }
+
   try {
     const res = await fetch(url, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Relay-ID":   relayState.relayId,
-        "X-Relay-Key":  relayState.relayApiKey,
-      },
+      headers: evidenceHeaders,
       body: JSON.stringify({
         kind:     "verigate_attestation",
         relay_id: relayState.relayId,
@@ -591,13 +760,12 @@ export async function startRelay(): Promise<void> {
   console.log("[Relay] Starting Guardian Posse relay client…");
   await register();
 
-  // Dormant until a live Guardian Posse session exists. The bridge only holds a
-  // session when CROSS_PLATFORM_SSO_SECRET is set AND GP's Fleet API accepts the
-  // registration (it currently declines with HTTP 403 "Fleet API not configured").
-  // Without a session, checkin() has nothing to pick up and would early-return on
-  // every tick — so starting a heartbeat would falsely advertise an active bridge
-  // when the honest state is local-only. Stay genuinely dormant instead.
-  if (!relayState.registered) {
+  // Dormant until a live Guardian Posse session exists.
+  // Active if: (a) static GP_RELAY_ID env var provided (ZeroClaw flow — credentials
+  // are pre-provisioned), OR (b) registration succeeded and returned both id + key.
+  const hasStaticId  = !!(STATIC_RELAY_ID && (JWT_SECRET || relayState.relayApiKey));
+  const hasDynamic   = relayState.registered;
+  if (!hasStaticId && !hasDynamic) {
     console.log("[Relay] Dormant — local-only mode. No live Guardian Posse session, heartbeat not started.");
     return;
   }
