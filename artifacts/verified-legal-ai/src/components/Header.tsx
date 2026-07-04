@@ -31,7 +31,11 @@ export default function Header() {
       <div className="container mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Link href="/" className="flex items-center gap-2.5" data-testid="link-home">
-            <div className="w-4 h-4 bg-primary rounded-sm" />
+            <img
+              src={`${basePath}/guardian-posse-logo.png`}
+              alt="Guardian Posse"
+              className="w-7 h-7 object-contain shrink-0"
+            />
             <div className="flex flex-col leading-none gap-0.5">
               <span className="font-serif font-semibold text-lg tracking-tight">Verified Legal AI</span>
               <span className="text-[11px] font-medium tracking-wide text-muted-foreground">

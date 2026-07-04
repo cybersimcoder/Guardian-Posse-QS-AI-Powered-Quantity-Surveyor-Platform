@@ -1,6 +1,6 @@
 import { useLocation } from "wouter";
 import { useState, useRef, useEffect } from "react";
-import { Menu, X, Zap, Atom, ChevronDown, Search } from "lucide-react";
+import { Menu, X, Zap, ChevronDown, Search } from "lucide-react";
 import { PLATFORM_URL } from "@/lib/platform";
 
 export const CATEGORIES = [
@@ -484,9 +484,11 @@ export default function Nav() {
 
           {/* Logo — far left, no wrapper, shrink-0 so it never yields space */}
           <button onClick={() => navigate("/")} className="flex items-center gap-2.5 shrink-0">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center">
-              <Atom className="w-4 h-4 text-primary" />
-            </div>
+            <img
+              src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+              alt="Guardian Posse"
+              className="w-8 h-8 object-contain shrink-0"
+            />
             <div className="text-left">
               <span className="text-sm font-bold text-foreground font-display tracking-wider">
                 Guardian<span className="text-primary"> Posse</span><sup className="text-primary text-[8px]">™</sup>
