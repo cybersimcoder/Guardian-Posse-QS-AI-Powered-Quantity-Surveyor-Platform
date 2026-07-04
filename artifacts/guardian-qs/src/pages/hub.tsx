@@ -223,12 +223,10 @@ export default function Hub() {
             </span>
             <span className="text-border">×</span>
             <a
-              href="https://energration.com"
-              target="_blank"
-              rel="noopener noreferrer"
+              href={`${import.meta.env.BASE_URL}partners/ark-tos`}
               className="font-bold text-foreground hover:text-primary transition-colors"
             >
-              Energration
+              Ark-Tos Cybersecurity
             </a>
           </div>
           <p className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">

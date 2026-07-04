@@ -27,6 +27,7 @@ import {
 import { detectRtosProfile, type RtosProfile } from "../lib/rtosDetect.js";
 import { getGemini, isGeminiConfigured } from "../lib/geminiClient.js";
 import { sanitizeForPrompt } from "../lib/promptSanitizer.js";
+import { requireAuth, requireAdmin } from "../middleware/security.js";
 import {
   buildRequirementsReport,
   REG_FAMILIES,
@@ -276,7 +277,7 @@ interface IncomingFile {
   content?: unknown;
 }
 
-router.post("/rtos-sdk-check", async (req, res) => {
+router.post("/rtos-sdk-check", requireAuth, requireAdmin, async (req, res) => {
   const rawFiles = req.body?.files;
   if (!Array.isArray(rawFiles) || rawFiles.length === 0) {
     return res
