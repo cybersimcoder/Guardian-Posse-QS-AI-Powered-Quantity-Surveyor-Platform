@@ -1,6 +1,7 @@
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 import { Header } from "@/components/Header";
 import { API_BASE } from "@/lib/api";
+import { AB_SDK_EXAMPLE, AB_SDK_FILE_COUNT, AB_SDK_TOTAL_BYTES } from "@/data/rtosExampleSdk";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -453,6 +454,41 @@ export default function RtosSdkCheck() {
     setStatus("idle");
   }
 
+  const loadExample = useCallback(async () => {
+    const prepared = AB_SDK_EXAMPLE.map((f) => ({
+      path: f.path,
+      content: f.content,
+      bytes: f.content.length,
+    }));
+    setFiles(prepared);
+    setSkippedNames([]);
+    setResult(null);
+    setStatus("loading");
+    setError(null);
+    try {
+      const res = await fetch(`${API_BASE}rtos-sdk-check`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(adminToken ? { Authorization: `Bearer ${adminToken}` } : {}),
+        },
+        body: JSON.stringify({
+          files: prepared.map((f) => ({ path: f.path, content: f.content })),
+        }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error((body as { error?: string }).error || `HTTP ${res.status}`);
+      }
+      const data = (await res.json()) as ApiResponse;
+      setResult(data);
+      setStatus("done");
+    } catch (e) {
+      setError((e as Error).message);
+      setStatus("error");
+    }
+  }, [adminToken]);
+
   async function runScan() {
     if (files.length === 0) return;
     setStatus("loading");
@@ -567,6 +603,28 @@ export default function RtosSdkCheck() {
             {(MAX_TOTAL_BYTES / 1000).toFixed(0)} KB total. Nothing is stored.
           </p>
 
+          {/* Admin-only example loader */}
+          <div className="mb-5 border border-primary/20 bg-primary/5 rounded p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-mono uppercase tracking-widest text-primary mb-1">
+                AtomBeam SDK — Example Validation Run
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Load the canonical AtomBeam C++ SDK ({AB_SDK_FILE_COUNT} files ·{" "}
+                {(AB_SDK_TOTAL_BYTES / 1000).toFixed(1)} KB) and run the full
+                validator to generate an example compliance report.
+              </p>
+            </div>
+            <button
+              onClick={loadExample}
+              disabled={status === "loading"}
+              className="shrink-0 rounded bg-primary px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+              data-testid="button-load-example"
+            >
+              Load &amp; Analyze
+            </button>
+          </div>
+
           <div className="flex flex-wrap gap-3">
             <button
               onClick={() => fileInput.current?.click()}
@@ -659,26 +717,40 @@ export default function RtosSdkCheck() {
         {/* Results */}
         {result && (
           <>
-            {/* Download buttons */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                Analysis complete
-              </p>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => downloadMarkdown(result)}
-                  className="rounded border border-primary/40 bg-primary/10 px-4 py-2 text-sm font-bold uppercase tracking-wide text-primary transition-colors hover:bg-primary/20"
-                  data-testid="button-download-md"
-                >
-                  ↓ Markdown (.md)
-                </button>
-                <button
-                  onClick={() => downloadHtmlReport(result)}
-                  className="rounded bg-primary px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground transition-colors hover:bg-primary/90"
-                  data-testid="button-download-report"
-                >
-                  ↓ Professional Report (HTML/PDF)
-                </button>
+            {/* Admin export bar */}
+            <div className="rounded border border-primary/30 bg-primary/5 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-mono uppercase tracking-widest text-primary mb-0.5">
+                    Admin Export — Restricted
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Analysis complete · {result.scan.filesScanned} files · {result.scan.linesScanned} lines scanned
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => downloadMarkdown(result)}
+                    className="rounded border border-primary/50 bg-primary/10 px-4 py-2 text-sm font-bold uppercase tracking-wide text-primary transition-colors hover:bg-primary/20"
+                    data-testid="button-download-md"
+                  >
+                    ↓ Markdown (.md)
+                  </button>
+                  <button
+                    onClick={() => downloadJsonReport(result)}
+                    className="rounded border border-primary/50 bg-primary/10 px-4 py-2 text-sm font-bold uppercase tracking-wide text-primary transition-colors hover:bg-primary/20"
+                    data-testid="button-download-json"
+                  >
+                    ↓ JSON (machine-readable)
+                  </button>
+                  <button
+                    onClick={() => downloadHtmlReport(result)}
+                    className="rounded bg-primary px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground transition-colors hover:bg-primary/90"
+                    data-testid="button-download-report"
+                  >
+                    ↓ Professional Report (HTML/PDF)
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -1416,6 +1488,20 @@ function PathForwardPanel({ path }: { path: PathForward }) {
 }
 
 // ── Export functions ──────────────────────────────────────────────────────────
+
+function downloadJsonReport(result: ApiResponse) {
+  const json = JSON.stringify(result, null, 2);
+  const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const stamp = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `rtos-sdk-result-${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
 
 function downloadMarkdown(result: ApiResponse) {
   const md = buildReportMarkdown(result);
