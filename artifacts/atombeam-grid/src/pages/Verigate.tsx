@@ -196,6 +196,13 @@ export default function Verigate() {
               ▶ Live Pipeline
             </Link>
             <Link
+              href="/verigate-integration"
+              className="hover:text-foreground transition-colors"
+              data-testid="link-verigate-integration"
+            >
+              Integration Testbed
+            </Link>
+            <Link
               href="/rtos-sdk"
               className="hover:text-foreground transition-colors"
               data-testid="link-rtos-sdk"
