@@ -23,15 +23,23 @@ function isWindows(): boolean {
   return /^Win/i.test(platform);
 }
 
+/**
+ * Returns the OS-appropriate Ollama restart command for the current
+ * platform. Exported for unit testing — do NOT call from server-side
+ * (no navigator there).
+ */
+export function getOllamaRestartCommand(): string {
+  return isWindows()
+    ? "powershell -ExecutionPolicy Bypass -File scripts\\offline\\start-windows.ps1"
+    : "bash scripts/offline/start.sh";
+}
+
 export function OllamaBanner() {
   const { isLocalMode, reachable, dismissed, dismiss } = useOllamaHealth();
 
   if (!isLocalMode || reachable || dismissed) return null;
 
-  const windows = isWindows();
-  const restartCommand = windows
-    ? "powershell -ExecutionPolicy Bypass -File scripts\\offline\\start-windows.ps1"
-    : "bash scripts/offline/start.sh";
+  const restartCommand = getOllamaRestartCommand();
 
   return (
     <div
