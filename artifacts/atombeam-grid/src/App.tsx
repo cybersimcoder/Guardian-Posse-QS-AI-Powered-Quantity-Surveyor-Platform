@@ -16,6 +16,7 @@ import Drones from "@/pages/Drones";
 import TeamMatrix from "@/pages/TeamMatrix";
 import LivePipeline from "@/pages/LivePipeline";
 import VerigateIntegration from "@/pages/VerigateIntegration";
+import VerigateAtombeam from "@/pages/VerigateAtombeam";
 import NeurPacTelemetry from "@/pages/NeurPacTelemetry";
 import Maritime from "@/pages/Maritime";
 import AccreditationMatrix from "@/pages/AccreditationMatrix";
@@ -36,6 +37,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/verigate" component={Verigate} />
       <Route path="/verigate-integration" component={VerigateIntegration} />
+      <Route path="/verigate-atombeam" component={VerigateAtombeam} />
       <Route path="/neurpac-telemetry" component={NeurPacTelemetry} />
       <Route path="/maritime" component={Maritime} />
       <Route path="/accreditation" component={AccreditationMatrix} />

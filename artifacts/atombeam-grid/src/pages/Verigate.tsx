@@ -546,6 +546,13 @@ export default function Verigate() {
               Integration Testbed
             </Link>
             <Link
+              href="/verigate-atombeam"
+              className="hover:text-foreground transition-colors"
+              data-testid="link-verigate-atombeam"
+            >
+              AtomBeam
+            </Link>
+            <Link
               href="/neurpac-telemetry"
               className="hover:text-foreground transition-colors"
               data-testid="link-neurpac-telemetry"

@@ -5,12 +5,13 @@ import { Menu, X, ChevronDown } from 'lucide-react';
 import { EnergrationWordmark } from '@/components/EnergrationWordmark';
 
 const VERIGATE_LINKS = [
-  { label: '▶ Live Pipeline',      href: '/pipeline',             primary: true },
-  { label: 'Integration Testbed',  href: '/verigate-integration', primary: false },
-  { label: 'NeurPac Telemetry',    href: '/neurpac-telemetry',    primary: false },
-  { label: 'SDK Validator',        href: '/rtos-sdk',             primary: false },
-  { label: 'Readiness Map',        href: '/cmmc',                 primary: false },
-  { label: 'VeriGate Spec',        href: '/verigate',             primary: false },
+  { label: '▶ Live Pipeline',      href: '/pipeline',              primary: true },
+  { label: 'Integration Testbed',  href: '/verigate-integration',  primary: false },
+  { label: 'AtomBeam',             href: '/verigate-atombeam',     primary: false },
+  { label: 'NeurPac Telemetry',    href: '/neurpac-telemetry',     primary: false },
+  { label: 'SDK Validator',        href: '/rtos-sdk',              primary: false },
+  { label: 'Readiness Map',        href: '/cmmc',                  primary: false },
+  { label: 'VeriGate Spec',        href: '/verigate',              primary: false },
 ];
 
 export function Header() {
