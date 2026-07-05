@@ -237,6 +237,208 @@ const COMPLEXITY_META: Record<
   },
 };
 
+// ── VeriGate device-key provisioning panel ────────────────────────────────────
+
+interface KeyPackage {
+  keyId: string;
+  secret: string;
+  sourceNode: string;
+  streamSeed: number;
+  label: string;
+  cFile: string;
+  curlExample: string;
+  testReceipt: unknown;
+}
+
+function VeriGateConnectPanel() {
+  const [email, setEmail]       = useState("");
+  const [label, setLabel]       = useState("");
+  const [loading, setLoading]   = useState(false);
+  const [error, setError]       = useState<string | null>(null);
+  const [pkg, setPkg]           = useState<KeyPackage | null>(null);
+  const [copied, setCopied]     = useState<string | null>(null);
+
+  const copy = useCallback((text: string, id: string) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(id);
+      setTimeout(() => setCopied(null), 2000);
+    });
+  }, []);
+
+  const downloadCFile = useCallback(() => {
+    if (!pkg) return;
+    const blob = new Blob([pkg.cFile], { type: "text/plain" });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement("a");
+    a.href     = url;
+    a.download = "verigate_device_key.h";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, [pkg]);
+
+  const submit = useCallback(async () => {
+    if (!email.trim()) { setError("Email is required."); return; }
+    if (!label.trim()) { setError("Device label is required."); return; }
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}verigate/keys`, {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({ email: email.trim(), label: label.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data?.error ?? `Error ${res.status}`);
+      } else {
+        setPkg(data as KeyPackage);
+      }
+    } catch (e: any) {
+      setError(e?.message ?? "Network error");
+    } finally {
+      setLoading(false);
+    }
+  }, [email, label]);
+
+  return (
+    <section className="mt-10 border border-cyan-500/30 bg-cyan-950/20 p-6">
+      <h2 className="font-serif text-2xl font-bold mb-1">
+        <span className="text-primary font-mono text-base mr-3">10</span>
+        VeriGate API Key — connect your device
+      </h2>
+      <p className="text-xs text-muted-foreground mb-6 max-w-3xl">
+        Provision a per-device secret that authenticates live attestation receipts
+        sent to the VeriGate ingest endpoint. The secret is shown <strong>once</strong>{" "}
+        and never stored — save it immediately. You receive a ready-to-embed C header
+        and a curl verify command.
+      </p>
+
+      {!pkg && (
+        <div className="flex flex-col gap-4 max-w-lg">
+          <div className="flex flex-col gap-1">
+            <label className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              Your email
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="bg-background border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-cyan-500/60"
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              Device / project label
+            </label>
+            <input
+              type="text"
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              placeholder="e.g. STM32-Actuator-Node-1"
+              className="bg-background border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-cyan-500/60"
+            />
+          </div>
+          {error && (
+            <p className="text-xs text-red-400 font-mono">{error}</p>
+          )}
+          <button
+            onClick={submit}
+            disabled={loading}
+            className="bg-cyan-500/20 border border-cyan-500/40 hover:bg-cyan-500/30 text-cyan-200 font-mono text-xs uppercase tracking-widest px-5 py-2.5 disabled:opacity-50 transition-colors self-start"
+          >
+            {loading ? "Provisioning…" : "Provision device key"}
+          </button>
+        </div>
+      )}
+
+      {pkg && (
+        <div className="flex flex-col gap-5 max-w-3xl">
+          <div className="bg-green-900/20 border border-green-500/30 px-4 py-3 text-sm text-green-300">
+            <span className="font-mono font-bold">Key issued.</span> Copy or download
+            everything below now — the secret cannot be retrieved again.
+          </div>
+
+          {/* Key ID + secret */}
+          <div className="flex flex-col gap-2">
+            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              Key ID (public)
+            </p>
+            <div className="flex items-center gap-2">
+              <code className="flex-1 bg-background border border-border px-3 py-2 text-xs text-cyan-300 font-mono break-all">
+                {pkg.keyId}
+              </code>
+              <button
+                onClick={() => copy(pkg.keyId, "keyId")}
+                className="border border-border px-3 py-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
+              >
+                {copied === "keyId" ? "Copied" : "Copy"}
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <p className="font-mono text-[10px] uppercase tracking-widest text-amber-300">
+              Secret — shown once, never stored
+            </p>
+            <div className="flex items-center gap-2">
+              <code className="flex-1 bg-background border border-amber-500/40 px-3 py-2 text-xs text-amber-200 font-mono break-all">
+                {pkg.secret}
+              </code>
+              <button
+                onClick={() => copy(pkg.secret, "secret")}
+                className="border border-amber-500/40 px-3 py-2 text-[10px] font-mono uppercase tracking-widest text-amber-300 hover:text-amber-100 transition-colors whitespace-nowrap"
+              >
+                {copied === "secret" ? "Copied" : "Copy"}
+              </button>
+            </div>
+          </div>
+
+          {/* C header download */}
+          <div className="flex flex-col gap-2">
+            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              C header — embed in your RTOS build
+            </p>
+            <button
+              onClick={downloadCFile}
+              className="bg-background border border-border hover:border-cyan-500/40 px-4 py-2.5 text-xs font-mono text-muted-foreground hover:text-cyan-300 transition-colors self-start"
+            >
+              ↓ Download verigate_device_key.h
+            </button>
+          </div>
+
+          {/* curl verify */}
+          <div className="flex flex-col gap-2">
+            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              Curl — test authenticated receipt ingest
+            </p>
+            <div className="flex items-start gap-2">
+              <pre className="flex-1 bg-background border border-border px-3 py-2 text-[11px] text-foreground font-mono whitespace-pre-wrap break-all overflow-x-auto">
+                {pkg.curlExample}
+              </pre>
+              <button
+                onClick={() => copy(pkg.curlExample, "curl")}
+                className="border border-border px-3 py-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap mt-0"
+              >
+                {copied === "curl" ? "Copied" : "Copy"}
+              </button>
+            </div>
+          </div>
+
+          <button
+            onClick={() => { setPkg(null); setEmail(""); setLabel(""); }}
+            className="text-xs font-mono text-muted-foreground underline underline-offset-2 hover:text-foreground self-start transition-colors"
+          >
+            Provision another key
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export default function RtosSdkCheck() {
@@ -602,6 +804,8 @@ export default function RtosSdkCheck() {
             {result.pathForward && <PathForwardPanel path={result.pathForward} />}
 
             <GuidancePanel guidance={result.guidance} note={result.guidanceNote} />
+
+            <VeriGateConnectPanel />
           </>
         )}
       </main>

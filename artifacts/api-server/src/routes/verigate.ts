@@ -24,15 +24,71 @@ import {
   digestReceipt,
   type DeepCheckResult,
 } from "@workspace/verigate-contract";
-import { db } from "@workspace/db";
+import { db, pool } from "@workspace/db";
 import { verigateReceiptsTable } from "@workspace/db/schema";
 import { desc } from "drizzle-orm";
 import { deepCheck } from "../services/verigateCore.js";
 import { submitEvidence, relayState } from "../lib/guardianPosseRelay.js";
+import { hashSecret, keyIdFromSecret } from "../lib/verigateKeyProvisioner.js";
 
 const router: IRouter = Router();
 
 const MAX_RUNS = 200;
+
+// ── Device key authentication ─────────────────────────────────────────────────
+// Optional: if the request carries "Authorization: Bearer vgs_...", validate
+// against verigate_device_keys and return the device identity. Returns null for
+// anonymous (no-token) requests; throws for invalid/revoked tokens.
+
+interface DeviceKeyInfo {
+  keyId: string;
+  sourceNode: string;
+  label: string;
+}
+
+async function authenticateDeviceKey(
+  authHeader: string | undefined,
+): Promise<DeviceKeyInfo | null> {
+  if (!authHeader?.startsWith("Bearer vgs_")) return null;
+
+  const secret = authHeader.slice(7); // strip "Bearer "
+  const keyId  = keyIdFromSecret(secret);
+  if (!keyId) return null;
+
+  const h = hashSecret(secret);
+  let rows: any[];
+  try {
+    const result = await pool.query(
+      `SELECT key_id, source_node, label
+       FROM verigate_device_keys
+       WHERE key_id = $1 AND key_hash = $2 AND revoked_at IS NULL
+       LIMIT 1`,
+      [keyId, h],
+    );
+    rows = result.rows;
+  } catch {
+    // DB unavailable — fail-open (treat as anonymous)
+    return null;
+  }
+
+  if (!rows[0]) return null;
+
+  // Update last_seen_at + receipt_count asynchronously (never block the hot path).
+  pool
+    .query(
+      `UPDATE verigate_device_keys
+       SET last_seen_at = NOW(), receipt_count = receipt_count + 1
+       WHERE key_id = $1`,
+      [keyId],
+    )
+    .catch(() => {});
+
+  return {
+    keyId:      rows[0].key_id      as string,
+    sourceNode: rows[0].source_node as string,
+    label:      rows[0].label       as string,
+  };
+}
 const runs: DeepCheckResult[] = [];
 
 function record(result: DeepCheckResult) {
@@ -146,7 +202,24 @@ router.post("/verigate/receipts", async (req, res) => {
     ((req.headers["x-forwarded-for"] as string) ?? "").split(",")[0].trim() ||
     req.socket?.remoteAddress ||
     "unknown";
-  if (rateLimited(ip)) {
+
+  // Authenticate device key if the request carries "Authorization: Bearer vgs_...".
+  // Anonymous (no-token) requests continue as before. Invalid/revoked tokens are
+  // rejected with 401 rather than falling back to anonymous.
+  let deviceKey: DeviceKeyInfo | null = null;
+  const authHeader = req.headers["authorization"] as string | undefined;
+  if (authHeader?.startsWith("Bearer vgs_")) {
+    deviceKey = await authenticateDeviceKey(authHeader);
+    if (deviceKey === null) {
+      return res.status(401).json({ error: "invalid or revoked verigate key" });
+    }
+  }
+
+  // Rate limit: anonymous → per-IP bucket; keyed → per-keyId bucket.
+  // Both paths share the same global cap (RATE_MAX_GLOBAL). Using keyId instead
+  // of IP for authenticated requests avoids cross-device interference while
+  // still bounding per-key volume.
+  if (rateLimited(deviceKey ? deviceKey.keyId : ip)) {
     return res.status(429).json({ error: "rate limited" });
   }
 
@@ -208,6 +281,9 @@ router.post("/verigate/receipts", async (req, res) => {
       ok: true,
       receiptId: r.receiptId,
       relay: { relayed: relay.relayed, status: relay.status },
+      ...(deviceKey
+        ? { authenticated: true, sourceNode: deviceKey.sourceNode, label: deviceKey.label }
+        : {}),
     });
   } catch (err: any) {
     console.error("[VeriGate] receipt ingest error:", err?.message ?? err);

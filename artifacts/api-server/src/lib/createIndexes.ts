@@ -422,6 +422,30 @@ const TABLES: { name: string; ddl: string }[] = [
       created_at            TIMESTAMP NOT NULL DEFAULT NOW()
     )`,
   },
+  {
+    // VeriGate device keys — per-device API keys issued by the provisioner.
+    // key_id is the public identifier ("vgk_<8hex>"); key_hash is SHA-256 of
+    // the secret (which is shown ONCE and never stored). source_node is the
+    // 32-hex device identity written into the generated C header. stream_seed
+    // seeds the VERIGATE_STREAM_SEED #define. revoked_at IS NULL = active.
+    name: "verigate_device_keys",
+    ddl: `CREATE TABLE IF NOT EXISTS verigate_device_keys (
+      id            SERIAL PRIMARY KEY,
+      key_id        TEXT        NOT NULL,
+      key_hash      TEXT        NOT NULL,
+      source_node   TEXT        NOT NULL,
+      stream_seed   BIGINT      NOT NULL,
+      label         TEXT        NOT NULL,
+      email         TEXT        NOT NULL,
+      issued_by     TEXT,
+      revoked_at    TIMESTAMP,
+      last_seen_at  TIMESTAMP,
+      receipt_count INTEGER     NOT NULL DEFAULT 0,
+      created_at    TIMESTAMP   NOT NULL DEFAULT NOW(),
+      CONSTRAINT verigate_device_keys_key_id_unique     UNIQUE (key_id),
+      CONSTRAINT verigate_device_keys_source_node_unique UNIQUE (source_node)
+    )`,
+  },
 ];
 
 const INDEXES: { name: string; ddl: string }[] = [
@@ -805,6 +829,13 @@ const INDEXES: { name: string; ddl: string }[] = [
   // VirtuoCFO). NULL falls back to the platform brand at render time.
   { name: "recruiting_jobs_company_name_col",
     ddl: "ALTER TABLE recruiting_jobs ADD COLUMN IF NOT EXISTS company_name TEXT" },
+  // VeriGate device keys: primary lookup by key_id; email for admin view
+  { name: "verigate_device_keys_key_id_idx",
+    ddl: "CREATE UNIQUE INDEX IF NOT EXISTS verigate_device_keys_key_id_idx ON verigate_device_keys (key_id)" },
+  { name: "verigate_device_keys_email_idx",
+    ddl: "CREATE INDEX IF NOT EXISTS verigate_device_keys_email_idx ON verigate_device_keys (email)" },
+  { name: "verigate_device_keys_created_idx",
+    ddl: "CREATE INDEX IF NOT EXISTS verigate_device_keys_created_idx ON verigate_device_keys (created_at DESC)" },
 ];
 
 export interface CreateIndexesOptions {
