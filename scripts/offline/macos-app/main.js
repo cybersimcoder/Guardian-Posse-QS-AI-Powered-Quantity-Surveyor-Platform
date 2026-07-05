@@ -5,7 +5,7 @@
  * Responsibilities:
  *   1. On first launch, run install.sh and show a native setup-progress window.
  *   2. On subsequent launches, start api-server + guardian-qs directly.
- *   3. Open the app in the system browser once the server is ready.
+ *   3. Open the app in an embedded BrowserWindow once the server is ready.
  *   4. Put a system-tray icon in the menu bar with Open / Quit options.
  *   5. On quit, cleanly stop all child processes.
  *
@@ -76,6 +76,7 @@ if (!app.requestSingleInstanceLock()) {
 // ---------------------------------------------------------------------------
 let tray = null;
 let setupWindow = null;
+let mainWindow = null;    // the embedded app window (replaces shell.openExternal)
 let installerProc = null; // the install.sh child (non-null during first-run)
 let serverProc = null;    // the start.sh child process
 let appReady = false;
@@ -92,7 +93,7 @@ function buildTrayMenu() {
   const items = [
     {
       label: "Open Guardian Posse",
-      click: () => shell.openExternal(APP_URL),
+      click: () => focusOrOpenAppWindow(),
       enabled: appReady,
     },
     { type: "separator" },
@@ -121,6 +122,77 @@ function buildTrayMenu() {
 
 function updateTray() {
   if (tray) tray.setContextMenu(buildTrayMenu());
+}
+
+// ---------------------------------------------------------------------------
+// Main app window
+// ---------------------------------------------------------------------------
+
+/**
+ * Create (or recreate) the embedded BrowserWindow that hosts the local app.
+ * External links triggered inside the page are intercepted and sent to the
+ * system browser instead of opening a second Electron window.
+ */
+function openAppWindow() {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.focus();
+    return;
+  }
+
+  mainWindow = new BrowserWindow({
+    width: 1280,
+    height: 820,
+    minWidth: 900,
+    minHeight: 600,
+    title: "Guardian Posse",
+    icon: ICON_PATH,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      // The app is a trusted local server — allow mixed content from localhost.
+      webSecurity: true,
+    },
+  });
+
+  mainWindow.loadURL(APP_URL);
+
+  // Intercept any navigation away from the local origin and open it in the
+  // system browser instead of navigating the embedded window.
+  mainWindow.webContents.on("will-navigate", (event, url) => {
+    if (!url.startsWith(APP_URL)) {
+      event.preventDefault();
+      shell.openExternal(url);
+    }
+  });
+
+  // Intercept target="_blank" links (new-window requests) and open them in
+  // the system browser rather than spawning a second Electron window.
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith(APP_URL)) {
+      // Internal link that wants a new tab — load it in the same window.
+      mainWindow.loadURL(url);
+    } else {
+      shell.openExternal(url);
+    }
+    return { action: "deny" };
+  });
+
+  mainWindow.on("closed", () => {
+    mainWindow = null;
+  });
+}
+
+/**
+ * Focus the existing app window, or open it if it has been closed.
+ */
+function focusOrOpenAppWindow() {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.focus();
+  } else {
+    openAppWindow();
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -219,12 +291,12 @@ function startServers() {
     updateTray();
   });
 
-  // Poll until the Guardian QS port responds, then open the browser.
+  // Poll until the Guardian QS port responds, then open the embedded window.
   waitForServer(APP_URL, 90).then((ok) => {
     if (ok) {
       appReady = true;
       updateTray();
-      shell.openExternal(APP_URL);
+      openAppWindow();
       // Close the setup window if it's still open (first-run case)
       if (setupWindow && !setupWindow.isDestroyed()) {
         setTimeout(() => {
@@ -337,7 +409,7 @@ app.whenReady().then(() => {
   tray.setToolTip("Guardian Posse");
   tray.setContextMenu(buildTrayMenu());
   tray.on("click", () => {
-    if (appReady) shell.openExternal(APP_URL);
+    if (appReady) focusOrOpenAppWindow();
     else tray.popUpContextMenu();
   });
 
@@ -362,5 +434,6 @@ app.on("before-quit", () => {
 });
 
 app.on("second-instance", () => {
-  if (appReady) shell.openExternal(APP_URL);
+  // A second launch attempt should surface the existing window.
+  if (appReady) focusOrOpenAppWindow();
 });
