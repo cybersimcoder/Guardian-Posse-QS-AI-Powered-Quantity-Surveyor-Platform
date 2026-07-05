@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "verification-enclave-source-sbom",
-  "documentNamespace": "urn:kojie:sbom:source:1780670650977",
+  "documentNamespace": "urn:kojie:sbom:source:1783263043961",
   "creationInfo": {
-    "created": "2026-06-05T14:44:10.977Z",
+    "created": "2026-07-05T14:50:43.961Z",
     "creators": [
       "Tool: enclave-source-sbom"
     ],
@@ -333,6 +333,14 @@
       "comment": "declared range, installed:false"
     },
     {
+      "SPDXID": "SPDXRef-Package--typescript-eslint-parser-8.62.1",
+      "name": "@typescript-eslint/parser",
+      "versionInfo": "^8.62.1",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "declared range, installed:false"
+    },
+    {
       "SPDXID": "SPDXRef-Package--uppy-aws-s3-5.0.0",
       "name": "@uppy/aws-s3",
       "versionInfo": "^5.0.0",
@@ -469,6 +477,14 @@
       "comment": "workspace package"
     },
     {
+      "SPDXID": "SPDXRef-Package--workspace-eslint-config-0.1.0",
+      "name": "@workspace/eslint-config",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
       "SPDXID": "SPDXRef-Package--workspace-guardian-qs-0.0.0",
       "name": "@workspace/guardian-qs",
       "versionInfo": "0.0.0",
@@ -525,6 +541,14 @@
       "comment": "workspace package"
     },
     {
+      "SPDXID": "SPDXRef-Package--workspace-verifier-signing-0.1.0",
+      "name": "@workspace/verifier-signing",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
       "SPDXID": "SPDXRef-Package--workspace-verigate-contract-0.1.0",
       "name": "@workspace/verigate-contract",
       "versionInfo": "0.1.0",
@@ -535,6 +559,14 @@
     {
       "SPDXID": "SPDXRef-Package--workspace-verigate-edge-0.1.0",
       "name": "@workspace/verigate-edge",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "workspace package"
+    },
+    {
+      "SPDXID": "SPDXRef-Package--workspace-verigate-sdk-kit-0.1.0",
+      "name": "@workspace/verigate-sdk-kit",
       "versionInfo": "0.1.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
@@ -701,9 +733,9 @@
       "comment": "declared range, installed:false"
     },
     {
-      "SPDXID": "SPDXRef-Package-http-proxy-middleware-4.0.0",
+      "SPDXID": "SPDXRef-Package-http-proxy-middleware-4.1.1",
       "name": "http-proxy-middleware",
-      "versionInfo": "^4.0.0",
+      "versionInfo": "^4.1.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "declared range, installed:false"
@@ -813,9 +845,9 @@
       "comment": "declared range, installed:false"
     },
     {
-      "SPDXID": "SPDXRef-Package-nodemailer-8.0.3",
+      "SPDXID": "SPDXRef-Package-nodemailer-9.0.1",
       "name": "nodemailer",
-      "versionInfo": "^8.0.3",
+      "versionInfo": "^9.0.1",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "comment": "declared range, installed:false"
