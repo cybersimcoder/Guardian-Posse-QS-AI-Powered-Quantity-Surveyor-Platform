@@ -308,13 +308,29 @@ else
 fi
 
 info "Waiting for PostgreSQL to accept connections..."
+_pg_wait_rc=2
 for i in $(seq 1 20); do
-  if _pg_isready; then break; fi
-  sleep 1
-  if [ "$i" -eq 20 ]; then
-    warn "PostgreSQL did not report ready after 20s — continuing, but createdb below may fail."
+  if _pg_isready; then
+    _pg_wait_rc=0
+    break
+  else
+    _pg_wait_rc=$?
   fi
+  sleep 1
 done
+if [ "$_pg_wait_rc" -ne 0 ]; then
+  _wait_sock="$(_pg_socket_host)"
+  warn "PostgreSQL did not report ready after 20s — continuing, but createdb below may fail."
+  if [ -n "$_wait_sock" ]; then
+    warn "(Detected socket directory: $_wait_sock)"
+  fi
+  if [ "$_pg_wait_rc" -eq 1 ]; then
+    warn "pg_isready returned 'rejecting connections' — the service appears to be running"
+    warn "but is refusing this connection. This is often a peer-authentication constraint"
+    warn "(pg_hba.conf). The createdb step below tries 'sudo -u postgres' as a fallback"
+    warn "and may still succeed."
+  fi
+fi
 
 # On a fresh Linux install Postgres uses peer auth, so psql/createdb run as
 # the current Unix user may fail. Try the current user first (macOS /
