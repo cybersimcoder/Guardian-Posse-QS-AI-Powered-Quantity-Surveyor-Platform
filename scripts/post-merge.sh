@@ -46,6 +46,18 @@ if ! diff \
 fi
 echo "sync-check: env-set-fn identical in install.sh and test-install-env.sh — OK"
 
+# ---------------------------------------------------------------------------
+# Offline-installer env-file unit tests (fast, no system deps)
+# ---------------------------------------------------------------------------
+bash scripts/offline/test-install-env.sh
+echo "offline-installer: env-file unit tests passed"
+
+# ---------------------------------------------------------------------------
+# Offline-installer idempotency integration tests (mocked system commands)
+# ---------------------------------------------------------------------------
+bash scripts/offline/test-install-idempotent.sh
+echo "offline-installer: idempotency tests passed"
+
 pnpm install --frozen-lockfile
 pnpm --filter db push-force
 pnpm --filter @workspace/api-server run gen:verifier-assets

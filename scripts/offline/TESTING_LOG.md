@@ -229,9 +229,50 @@ Update this file with the results of each manual step once they have been run.
 
 ---
 
+---
+
+## Automated idempotency test added — 2026-07-05
+
+`scripts/offline/test-install-idempotent.sh` was added to give automated
+coverage of the "safe to re-run" guarantee documented at the top of
+`install.sh`.
+
+### What the test does
+
+The test creates a fully isolated temp directory containing:
+
+* A copy of `install.sh` at the expected `scripts/offline/` depth so that
+  `REPO_ROOT` resolves to a temp folder (never the real workspace).
+* A `mock-bin/` directory with stub implementations of every system command
+  the installer calls: `psql`, `pg_isready`, `createdb`, `ollama`, `curl`,
+  `brew`, `systemctl`, `sudo`, `pnpm`, and `corepack`.
+
+The mock `psql -lqt` uses a state file (`MOCK_STATE_DIR/db_created`) to
+simulate the real behaviour: the database does not exist on the first run,
+so `createdb` is called; on subsequent runs `psql -lqt` reports the database
+as present and `createdb` is skipped.
+
+Four scenarios are exercised:
+
+| Scenario | What is verified |
+|---|---|
+| A | First run creates `.env.offline`; second run refreshes managed keys, preserves user-added keys, preserves custom DATABASE_URL and PORT, no duplicate keys |
+| B | `--db-url` flag on re-run overwrites even a user-customised URL |
+| C | `--port` flag on re-run overwrites even a user-customised PORT |
+| D | `createdb` is **not** called a second time when the DB already exists |
+
+All four scenarios run automatically in `scripts/post-merge.sh` (added
+alongside the existing env-file unit tests).
+
+### Results (2026-07-05)
+
+26/26 assertions pass in the Replit sandbox.
+
+---
+
 ### Summary
 
-Two static passes complete. Fixes applied across both passes:
+Two static passes complete, plus one automated test pass. Fixes applied across both passes:
 
 1. Stale port 5000 reference in `docs/offline-edition/README.md` → corrected
    to `5173`.
