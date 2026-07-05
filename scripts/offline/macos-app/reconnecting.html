@@ -89,16 +89,16 @@
 </head>
 <body>
   <div class="card">
-    <div class="spinner"></div>
+    <div class="spinner" aria-hidden="true"></div>
 
     <h1>Reconnecting…</h1>
 
-    <p class="reconnecting-msg">
+    <p class="reconnecting-msg" role="status" aria-live="polite">
       The local server is starting up.<br />
       This window will reload automatically.
     </p>
 
-    <p class="fatal" style="color:#f87171;">
+    <p class="fatal" role="alert" style="color:#f87171;">
       Could not reach the local server after multiple attempts.<br />
       Make sure Guardian Posse is still running.
     </p>
