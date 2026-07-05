@@ -242,9 +242,15 @@ bold "4. Env file"
 set_env_var() {
   local key="$1" val="$2"
   if grep -q "^${key}=" "$ENV_FILE" 2>/dev/null; then
+    # Escape characters that sed treats as special in the *replacement* field:
+    #   \  -> \\   (must come first to avoid double-escaping)
+    #   &  -> \&   (& expands to the matched text if left bare)
+    # This ensures values like URLs with & or encoded %xx strings survive.
+    local _esc_val
+    _esc_val="$(printf '%s\n' "$val" | sed 's/\\/\\\\/g; s/&/\\&/g')"
     # In-place replacement; the .bak file is always removed on success or
     # failure so re-runs never leave stale backup files lying around.
-    sed -i.bak "s|^${key}=.*|${key}=${val}|" "$ENV_FILE" && rm -f "${ENV_FILE}.bak"
+    sed -i.bak "s|^${key}=.*|${key}=${_esc_val}|" "$ENV_FILE" && rm -f "${ENV_FILE}.bak"
   else
     printf '%s=%s\n' "$key" "$val" >> "$ENV_FILE"
   fi
