@@ -61,14 +61,6 @@ export const CATEGORIES = [
       { label: "Volumetric Activation Estimator", path: "/volumetric-activation-estimator", desc: "Neutron-activated steel/Inconel/concrete · per-nuclide Bq/g · Co-60 · Ni-63 · Nb-94 · Eu-152/154 · H-3 · 10 CFR 61.55 Class A/B/C screening · NUREG/CR-3474 · IAEA TRS-389 · ASTM E261" },
       { label: "Laser Decon Feasibility (SS)", path: "/laser-decon-feasibility", desc: "Pulsed-fiber laser ablation sizing for stainless · passes · processing time · HEPA waste · ALARA dose savings vs electropolish/bead blast/strippable/chemical · NUREG-1757 V2 · EPRI 3002000590 · IAEA NW-T-1.33 · ASTM E3081 · 10 CFR 20.1402 · ANSI Z136.1 · NFPA 115" },
       { label: "Plutonium Shipment Reg Map", path: "/plutonium-shipment-regulatory-map", desc: "6-question scoping tool · 10 CFR 71 · 49 CFR 173 · 10 CFR 73.20/25/26/27 (Cat-I) · §73.67 (Cat-II/III) · §73.72 advance notice · IAEA SSR-6 · INFCIRC/225 · DOE O 461.1C/461.2 · 10 CFR 110/810 · 10 CFR 74 · ANS-8" },
-    ],
-  },
-  {
-    key: "uranium-conversion",
-    label: "URANIUM CONVERSION",
-    fullLabel: "Uranium Conversion & Fuel Cycle",
-    twoCol: true,
-    tools: [
       { label: "UF₄ Metallothermic Reduction", path: "/uf4-metallothermic-reduction", desc: "Green salt → uranium metal · UF₄ + 2 Mg → U + 2 MgF₂ (Ca alt) · stoichiometric reductant & slag mass · derby yield · reaction enthalpy from ΔH°f · first-order adiabatic temp vs 1132 °C U melting point · enrichment-aware subcritical note" },
       { label: "DUF₆ Deconversion Mass Balance", path: "/duf6-deconversion-mass-balance", desc: "Depleted UF₆ → UF₄ / UO₂ / U₃O₈ + anhydrous HF byproduct · fluorine-conservation mass balance (UF₄ route 2 F → ~114 kg HF/t · oxide routes 6 F → ~341 kg HF/t) · uranium content · reagent demand" },
       { label: "HF Byproduct Hazard Screen", path: "/hf-byproduct-hazard-screen", desc: "Anhydrous HF release → idealized airborne ppm vs OSHA 3 ppm PEL (29 CFR 1910.1000) · NIOSH 6 ppm ceiling · 30 ppm IDLH · storage/material compatibility · acute-toxicity context" },
