@@ -73,7 +73,7 @@ This is one script, safe to re-run, that:
 
 The start script loads `.env.offline`, makes sure Postgres and Ollama are
 running (starting them if not), launches the API server and Guardian QS,
-and opens `http://localhost:5000` in your browser. Press Ctrl+C in the
+and opens `http://localhost:5173` in your browser. Press Ctrl+C in the
 terminal to stop everything.
 
 This is a shell-script launcher, not a signed/notarized `.app`. A full
