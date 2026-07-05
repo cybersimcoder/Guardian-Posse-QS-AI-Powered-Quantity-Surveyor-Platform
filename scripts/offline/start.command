@@ -11,5 +11,13 @@
 # it needs to ask for your password (sudo/Homebrew) at least once, which
 # Finder double-click launches can't prompt for interactively.
 
+# Terminal.app launched by Finder double-click runs a non-login, non-interactive
+# shell — ~/.zshrc / ~/.bash_profile are NOT sourced.  Homebrew on ARM Macs
+# installs to /opt/homebrew (not /usr/local), which is not in the default PATH
+# that Finder-opened shells inherit.  Prepend both standard Homebrew prefixes so
+# that brew, pnpm, and node are always found, regardless of the user's shell
+# profile configuration.
+export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/local/sbin:$PATH"
+
 cd "$(dirname "${BASH_SOURCE[0]}")"
 ./start.sh

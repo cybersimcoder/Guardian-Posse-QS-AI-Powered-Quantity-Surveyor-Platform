@@ -151,18 +151,29 @@ confirmed on a real machine.
 
 ---
 
-#### NOTED — Finder double-click opens correct Terminal window (cannot be tested in sandbox)
+#### FIXED — Finder double-click PATH inheritance
 
-When `start.command` is double-clicked in Finder, macOS opens
-Terminal.app (or whatever the user's default `.command` handler is) and
-runs the script. The script inherits a fresh environment with no active
-`pnpm` or `node` shims beyond what the user's `~/.zshrc`/`~/.bash_profile`
-exports. Confirm that `node`, `pnpm`, and `brew` are all found in that
-environment. If `brew` is not on the default PATH for Terminal.app
-(common for ARM Homebrew at `/opt/homebrew/bin`), `start.sh` will silently
-fail the `brew services start` calls (they use `|| true` so will not abort,
-but services won't start). Installation notes should remind users to have
-Homebrew's bin in their shell profile PATH.
+When `start.command` is double-clicked in Finder, macOS opens Terminal.app
+in a **non-login, non-interactive** shell session. `~/.zshrc` and
+`~/.bash_profile` are never sourced, so Homebrew's bin directory is not
+on the inherited `PATH`. On ARM Macs Homebrew installs to `/opt/homebrew`
+(not `/usr/local`), which is not in the macOS default `PATH` at all.
+
+Without a PATH fix, every `brew services start …` call in `start.sh` would
+fail silently (they use `|| true` guards) — Postgres and Ollama would never
+start, and the app would fail with a blank/error page rather than a useful
+message.
+
+**Fix applied (`start.command`):** prepend both standard Homebrew prefixes
+before delegating to `start.sh`:
+
+```bash
+export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/local/sbin:$PATH"
+```
+
+This makes `brew`, `pnpm`, and `node` findable regardless of the user's
+shell-profile configuration and regardless of whether the machine is ARM
+(`/opt/homebrew`) or Intel (`/usr/local`).
 
 ---
 
@@ -195,16 +206,47 @@ Update this file with the results of each manual step once they have been run.
 
 ---
 
+### Real-Mac test results
+
+> **Test environment required:** clean macOS 14 (Sonoma) or 15 (Sequoia),
+> Apple Silicon (M-series), Homebrew already installed, Node.js 20+ already
+> installed. Repo obtained as a **zip download** (not `git clone`) to
+> reproduce Gatekeeper quarantine behaviour.
+
+| # | Checklist item | Status | Notes |
+|---|----------------|--------|-------|
+| 1 | `install.sh` runs to completion on a clean machine; `.env.offline` created | PENDING | — |
+| 2 | `start.sh` starts the app; browser opens at `http://localhost:5173` | PENDING | — |
+| 3 | Finder double-click on `start.command` opens Terminal, app starts, browser opens | PENDING | PATH fix applied — see below |
+| 4 | `brew install ollama` completes; `ollama serve` starts without Gatekeeper prompt | PENDING | — |
+| 5 | 20s `pg_isready` poll is sufficient on a cold spinning-disk machine | PENDING | Increase loop to 30 if tight |
+| 6 | Homebrew bin in PATH when Terminal.app spawns `start.command` shell | **FIXED (static)** | See "FIXED — Finder double-click PATH inheritance" above |
+
+**End-to-end run record** (install → start → app loads):
+
+> Not yet recorded. Update this table and add a run record below once a
+> human tester completes the checklist on a real machine.
+
+---
+
 ### Summary
 
-All static checks pass. One documentation bug was fixed (stale port 5000
-reference in README). The scripts themselves had already been updated in a
-prior pass to fix the port/AirPlay conflict, BSD `xargs -r`, Linux
-`createdb` auth, and Ollama systemd double-start. No further code changes
-were required.
+Two static passes complete. Fixes applied across both passes:
 
-The remaining open items are all in the "must test on a real machine"
-category — Gatekeeper quarantine behaviour on zip-downloaded repos,
-Homebrew cask install prompts, real Postgres wait timings, and
-Finder-double-click PATH inheritance. These cannot be confirmed from within
-the Replit sandbox and need a human tester.
+1. Stale port 5000 reference in `docs/offline-edition/README.md` → corrected
+   to `5173`.
+2. PATH inheritance bug in `start.command` → prepend `/opt/homebrew/bin` and
+   `/usr/local/bin` before calling `start.sh` so Homebrew tools are always
+   found in a Finder-launched non-login shell (ARM and Intel Macs both
+   covered).
+
+All other static checks pass (BSD `xargs -r` portability, Linux `createdb`
+peer-auth fallback, Ollama systemd double-start guard, `sed -i` portability,
+`REPO_ROOT` resolution, file permissions, model detection regex, keg-only
+PostgreSQL PATH).
+
+The remaining open items require a human tester on a real macOS 14+ machine:
+Gatekeeper quarantine behaviour on zip-downloaded repos, Homebrew cask install
+prompts, real Postgres wait timings, and end-to-end Finder-double-click flow
+(the PATH issue that made this last item most likely to fail has been fixed).
+Record results in the table above once the manual run is complete.
