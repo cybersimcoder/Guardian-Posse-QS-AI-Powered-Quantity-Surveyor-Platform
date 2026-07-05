@@ -249,6 +249,21 @@ bold "4. Env file"
 # set_env_var KEY VALUE
 #   If KEY already exists in the file, update its value.
 #   If KEY is absent, append it.  All other lines are untouched.
+#
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# SYNC NOTICE — keep this function identical to the copy in:
+#   scripts/offline/test-install-env.sh  (inside apply_env_update)
+#
+# The test file replicates set_env_var verbatim so it can exercise the
+# env-file logic without running the full installer.  If you change this
+# function you MUST update the copy in that file in the same commit.
+#
+# A post-merge CI check (scripts/post-merge.sh) will fail the build if the
+# two copies diverge.  The replicated region is delimited by:
+#   SYNC-MARKER-BEGIN: env-set-fn
+#   SYNC-MARKER-END:   env-set-fn
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# SYNC-MARKER-BEGIN: env-set-fn (replicated in test-install-env.sh — keep identical)
 set_env_var() {
   local key="$1" val="$2"
   if grep -q "^${key}=" "$ENV_FILE" 2>/dev/null; then
@@ -265,6 +280,7 @@ set_env_var() {
     printf '%s=%s\n' "$key" "$val" >> "$ENV_FILE"
   fi
 }
+# SYNC-MARKER-END: env-set-fn
 
 # If --db-url was passed, prefer it over the auto-derived value.
 _effective_db_url="${DB_URL_OVERRIDE:-$DATABASE_URL}"

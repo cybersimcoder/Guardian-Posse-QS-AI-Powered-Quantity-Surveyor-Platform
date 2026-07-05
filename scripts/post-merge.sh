@@ -1,5 +1,51 @@
 #!/bin/bash
 set -e
+
+# ---------------------------------------------------------------------------
+# Sync check: set_env_var in install.sh vs test-install-env.sh
+#
+# Both files contain identical copies of set_env_var delimited by:
+#   # SYNC-MARKER-BEGIN: env-set-fn
+#   # SYNC-MARKER-END:   env-set-fn
+#
+# If a contributor edits one copy and forgets the other, this check fails
+# the build immediately with a clear error rather than letting the test file
+# silently become stale.
+# ---------------------------------------------------------------------------
+_extract_env_set_fn() {
+  # Match "SYNC-MARKER-BEGIN: env-set-fn (" (note the space+open-paren) so the
+  # explanatory comment lines that merely reference the marker name are NOT
+  # treated as range starts.  The real begin markers in both files always end
+  # with "env-set-fn (" followed by a parenthetical note.
+  #
+  # After extraction we:
+  #   1. Drop the SYNC-MARKER delimiter lines themselves.
+  #   2. Strip leading whitespace (the test copy is indented inside a function).
+  #   3. Drop comment-only lines (lines whose first non-space char is #).
+  #      install.sh carries explanatory prose comments inside the function;
+  #      the test copy intentionally omits them.  Only the executable logic
+  #      must stay in lockstep, so comments are excluded from the comparison.
+  sed -n '/SYNC-MARKER-BEGIN: env-set-fn (/,/SYNC-MARKER-END: env-set-fn/p' "$1" \
+    | grep -v 'SYNC-MARKER' \
+    | sed 's/^[[:space:]]*//' \
+    | grep -v '^#'
+}
+if ! diff \
+    <(_extract_env_set_fn scripts/offline/install.sh) \
+    <(_extract_env_set_fn scripts/offline/test-install-env.sh) \
+    > /dev/null 2>&1; then
+  echo "" >&2
+  echo "SYNC ERROR: set_env_var in install.sh and test-install-env.sh have diverged." >&2
+  echo "  Edit BOTH files together — see the SYNC-MARKER-BEGIN: env-set-fn comments." >&2
+  echo "  Diff (install.sh vs test-install-env.sh):" >&2
+  diff \
+    <(_extract_env_set_fn scripts/offline/install.sh) \
+    <(_extract_env_set_fn scripts/offline/test-install-env.sh) >&2 || true
+  echo "" >&2
+  exit 1
+fi
+echo "sync-check: env-set-fn identical in install.sh and test-install-env.sh — OK"
+
 pnpm install --frozen-lockfile
 pnpm --filter db push-force
 pnpm --filter @workspace/api-server run gen:verifier-assets

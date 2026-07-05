@@ -49,15 +49,25 @@ assert_not_contains() {
 # ---------------------------------------------------------------------------
 # apply_env_update ENV_FILE DB_URL_OVERRIDE AUTO_DERIVED_URL
 #
-# Replicates EXACTLY the subsequent-runs block from install.sh (lines 242-300)
-# so tests stay in lockstep with the real implementation.
+# Replicates EXACTLY the set_env_var function and the subsequent-runs block
+# from install.sh so tests exercise the real logic in isolation (no Postgres,
+# Ollama, or system-level changes needed).
+#
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# SYNC NOTICE — the set_env_var body below MUST stay identical to the copy in:
+#   scripts/offline/install.sh  (look for SYNC-MARKER-BEGIN: env-set-fn)
+#
+# If you change set_env_var in install.sh you MUST update this copy too.
+# A post-merge CI check (scripts/post-merge.sh) will fail the build if the
+# two copies diverge.
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 # ---------------------------------------------------------------------------
 apply_env_update() {
   local ENV_FILE="$1"
   local DB_URL_OVERRIDE="$2"
   local DATABASE_URL="$3"
 
-  # Replicated verbatim from install.sh (set_env_var function).
+  # SYNC-MARKER-BEGIN: env-set-fn (source: install.sh — keep identical)
   set_env_var() {
     local key="$1" val="$2"
     if grep -q "^${key}=" "$ENV_FILE" 2>/dev/null; then
@@ -68,8 +78,9 @@ apply_env_update() {
       printf '%s=%s\n' "$key" "$val" >> "$ENV_FILE"
     fi
   }
+  # SYNC-MARKER-END: env-set-fn
 
-  # Replicated verbatim from install.sh (subsequent-runs block, lines 283-294).
+  # Replicated verbatim from install.sh (subsequent-runs block).
   _stored_db_url="$(grep '^DATABASE_URL=' "$ENV_FILE" 2>/dev/null | head -1 \
     | sed 's/^DATABASE_URL=//' | tr -d '"' || true)"
   if [ -n "$DB_URL_OVERRIDE" ]; then
