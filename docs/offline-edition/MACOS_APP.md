@@ -22,7 +22,7 @@ scripts/offline/macos-app/
     entitlements.mac.plist       Hardened-runtime entitlements (DMG build)
     entitlements.mas.plist       Mac App Store entitlements (for future use)
     entitlements.mas.inherit.plist
-    icon.png                     ← REPLACE with 1024×1024 GP logo before ship
+    icon.png                     1024×1024 Guardian Posse logo (Dock / Finder / Launchpad)
 
 scripts/offline/
   build-macos-app.sh             One-shot build + sign + notarize + staple
@@ -120,10 +120,11 @@ read from the repo root, same as the shell-script launcher.
 
 ## App icon
 
-Replace `scripts/offline/macos-app/assets/icon.png` with a **1024 × 1024 px
-PNG** of the Guardian Posse logo before building for distribution.  The build
-script generates the `icon.icns` from that PNG automatically.  Until you
-replace it, a placeholder dark-gray square is used so the build doesn't fail.
+`scripts/offline/macos-app/assets/icon.png` is the **1024 × 1024 px**
+Guardian Posse logo (cyan eagle, gold circle, black background).  The build
+script converts it to `icon.icns` automatically via `sips` + `iconutil` — no
+manual step required.  To swap the artwork, replace `icon.png` with a new
+1024 × 1024 PNG before running `build-macos-app.sh`.
 
 ---
 
@@ -182,7 +183,7 @@ building and notarizing:
 | 7 | **Gatekeeper** | On a clean Mac (no prior trust), double-clicking the `.dmg` and then `.app` succeeds without a "cannot be opened" Gatekeeper warning |
 | 8 | **Notarization staple** | `spctl --assess --type open --context context:primary-signature -v GuardianPosse.dmg` exits 0 |
 | 9 | **Setup failure** | If `install.sh` exits non-zero (e.g. Homebrew not installed), an error dialog appears with the exit code; the app does not hang |
-| 10 | **icon.png replaced** | App icon in Dock, Launchpad, and Finder shows the GP logo, not a placeholder |
+| 10 | **App icon** | Dock, Launchpad, and Finder show the cyan-eagle GP logo (not a dark-gray square) |
 
 ---
 
