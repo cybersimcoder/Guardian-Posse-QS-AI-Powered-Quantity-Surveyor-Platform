@@ -47,7 +47,7 @@ assert_not_contains() {
 }
 
 # ---------------------------------------------------------------------------
-# apply_env_update ENV_FILE DB_URL_OVERRIDE AUTO_DERIVED_URL [PORT_OVERRIDE]
+# apply_env_update ENV_FILE DB_URL_OVERRIDE AUTO_DERIVED_URL [PORT_OVERRIDE [UPDATE_URL_ONLY]]
 #
 # Replicates EXACTLY the set_env_var function and the subsequent-runs block
 # from install.sh so tests exercise the real logic in isolation (no Postgres,
