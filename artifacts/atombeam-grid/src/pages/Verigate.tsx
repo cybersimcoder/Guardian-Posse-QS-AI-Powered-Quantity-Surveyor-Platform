@@ -693,9 +693,19 @@ export default function Verigate() {
             , so a forged receipt is caught.
           </p>
           <p>
-            The receipt digest is a non-keyed checksum. It proves{" "}
-            <strong className="text-amber-200">tamper-evidence</strong>, not
-            authentication — per-node signing is future work. The core
+            Two authentication layers are{" "}
+            <strong className="text-amber-200">separate</strong>. The{" "}
+            <strong className="text-amber-200">CRTA tag (§5) is keyed</strong>{" "}
+            — HMAC-SHA256 over the codeword–codebook binding — and the
+            production key-provisioning pattern (
+            <code className="text-amber-100 text-[11px]">CRTA_KEY_ID</code> +{" "}
+            <code className="text-amber-100 text-[11px]">CRTA_KEY</code>,
+            out-of-band) is already documented in the Integration Testbed
+            onboarding package (VG-INTEG-001). The{" "}
+            <strong className="text-amber-200">receipt digest</strong> is still
+            non-keyed (tamper-evidence, not authentication); per-receipt signing
+            and per-node key management are{" "}
+            <strong className="text-amber-200">future work</strong>. The core
             &ldquo;agents&rdquo; are{" "}
             <strong className="text-amber-200">deterministic heuristics</strong>,
             not AI models. Latency figures are{" "}
@@ -706,6 +716,11 @@ export default function Verigate() {
             through a <strong className="text-amber-200">surrogate codec</strong>.
             Its figures validate the measurement pipeline,{" "}
             <strong className="text-amber-200">not</strong> NeurPac performance.
+            Codebook auto-retraining (US11422978B2) is handled gracefully:{" "}
+            <strong className="text-amber-200">CAVEATED</strong> on the first
+            drift frame, <strong className="text-amber-200">VERIFIED</strong>{" "}
+            once the new codebook converges — a live exhibit is on the AtomBeam
+            Path Forward page.
           </p>
         </Article>
 
@@ -723,11 +738,15 @@ export default function Verigate() {
             <strong>drones and UAS</strong>,{" "}
             <strong>ground robots and AMR fleets</strong>,{" "}
             <strong>autonomous and crewed vessels</strong>,{" "}
-            <strong>satellites and ISR sensors</strong>, and{" "}
-            <strong>field and clinical systems</strong>. In each of these,
-            latency and connectivity constraints mean <em>bad data must be
-            refused locally</em>, in real time. These are targets under{" "}
-            <strong>pursuit</strong>, not active deployments.
+            <strong>satellites and ISR sensors</strong>,{" "}
+            <strong>field and clinical systems</strong>,{" "}
+            <strong>industrial and nuclear sensor networks</strong> running
+            safety-certified RTOSes (SafeRTOS / IEC 61508 SIL 3), and{" "}
+            <strong>law-firm and legal-intelligence platforms</strong> requiring
+            SOC II Type II processing-integrity evidence (PI1 series). In each
+            of these, latency and connectivity constraints mean{" "}
+            <em>bad data must be refused locally</em>, in real time. These are
+            targets under <strong>pursuit</strong>, not active deployments.
           </p>
           <p>
             <strong>Where VeriGate fits.</strong> Edge-autonomy platforms need
@@ -766,14 +785,26 @@ export default function Verigate() {
             </Provision>
             <Provision tone="built">
               Keyed <strong>codeword round-trip attestation</strong> (CRTA, §5)
-              is <strong>built</strong> — an HMAC binding of the codeword to its
-              codebook, recomputed at decode (true authentication on synthetic
-              codewords with a co-located demo key).
+              is <strong>built</strong> — HMAC-SHA256 over the codeword–codebook
+              binding, recomputed at decode. The production key-provisioning
+              pattern (
+              <code className="font-mono text-[10px]">CRTA_KEY_ID</code> +{" "}
+              <code className="font-mono text-[10px]">CRTA_KEY</code>, out of
+              band) is documented in the{" "}
+              <Link
+                href="/verigate-integration"
+                className="underline underline-offset-2 hover:text-primary transition-colors"
+              >
+                Integration Testbed onboarding package (VG-INTEG-001)
+              </Link>
+              . Demo today uses a co-located synthetic key.
             </Provision>
             <Provision tone="proposed">
-              The receipt digest is still <strong>non-keyed</strong>
-              (tamper-evidence, not authentication); per-node receipt signing and
-              real per-link key provisioning are <strong>future work</strong>.
+              The <strong>receipt digest</strong> is still non-keyed
+              (tamper-evidence, not authentication); per-receipt signing and
+              per-node key management are <strong>future work</strong>.
+              Encoder-side integration with the real NeurPac SDK is the
+              remaining step for the keyed CRTA path.
             </Provision>
             <Provision tone="synthetic">
               All telemetry here is <strong>synthetic</strong> through a surrogate
@@ -795,7 +826,7 @@ export default function Verigate() {
           <p>
             <strong className="text-sky-100">Why this matters.</strong> Drones,
             UAS, ground robots, and ISR sensors running real-time operating
-            systems (FreeRTOS, VxWorks, Zephyr, INTEGRITY, LynxOS) capture
+            systems (FreeRTOS, <strong className="text-sky-100">SafeRTOS</strong>, VxWorks, Zephyr, INTEGRITY, LynxOS) capture
             continuous video and still imagery at the edge. That media travels
             over constrained, adversarially-observable links before it is acted
             on. <strong className="text-sky-100">A lossy codec, a splice, a
@@ -965,14 +996,36 @@ export default function Verigate() {
             codeword–codebook binding.
           </p>
           <p>
-            <strong className="text-sky-100">Honest scope.</strong> The
-            mechanism runs end to end today, but on{" "}
+            <strong className="text-sky-100">What is in the onboarding package.</strong>{" "}
+            The production key-provisioning pattern is already documented:{" "}
+            <code className="text-sky-100 text-[11px]">CRTA_KEY_ID</code> (a
+            shared key identifier, e.g.{" "}
+            <code className="text-sky-100 text-[11px]">prod-link16-2026</code>)
+            and{" "}
+            <code className="text-sky-100 text-[11px]">CRTA_KEY</code> (64-hex
+            HMAC-SHA256 key, provisioned out of band, never committed to source)
+            are specified in{" "}
+            <Link
+              href="/verigate-integration"
+              className="underline underline-offset-2 hover:text-sky-50 transition-colors"
+            >
+              VG-INTEG-001 — Integration Testbed §4 (Docker Deployment)
+            </Link>
+            . The 6-scenario smoke suite in VG-INTEG-001 maps each scenario to
+            AICPA SOC II Trust Service Criteria (CC6, CC7, PI1 series) — the
+            keyed path is the core of the SOC II audit evidence package for
+            law-firm deployments.
+          </p>
+          <p>
+            <strong className="text-sky-100">Remaining future work.</strong> The
+            demo today runs on{" "}
             <strong className="text-sky-100">synthetic</strong> codeword bits
-            with a <strong className="text-sky-100">co-located demo key</strong>.
-            A production deployment uses per-link keys provisioned out of band
-            and stamps tags inside the real encoder. That encoder-side
-            integration and key provisioning are{" "}
-            <strong className="text-sky-100">future work</strong>.
+            with a{" "}
+            <strong className="text-sky-100">co-located demo key</strong>.
+            Encoder-side integration — stamping CRTA tags inside the real
+            AtomBeam NeurPac SDK before the link (pending SDK handoff) — is the
+            remaining step. Key provisioning itself is documented and
+            production-ready today.
           </p>
         </Article>
 
