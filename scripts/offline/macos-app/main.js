@@ -28,6 +28,7 @@ const {
 const path = require("path");
 const fs = require("fs");
 const { spawn, execFile } = require("child_process");
+const { autoUpdater } = require("electron-updater");
 
 // ---------------------------------------------------------------------------
 // Paths
@@ -78,6 +79,7 @@ let setupWindow = null;
 let installerProc = null; // the install.sh child (non-null during first-run)
 let serverProc = null;    // the start.sh child process
 let appReady = false;
+let updateReady = false;  // true once an update has been downloaded
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -87,21 +89,34 @@ function firstRunNeeded() {
 }
 
 function buildTrayMenu() {
-  return Menu.buildFromTemplate([
+  const items = [
     {
       label: "Open Guardian Posse",
       click: () => shell.openExternal(APP_URL),
       enabled: appReady,
     },
     { type: "separator" },
-    {
-      label: "Quit",
+  ];
+
+  if (updateReady) {
+    items.push({
+      label: "Update available — restart to install",
       click: () => {
-        stopServers();
-        app.quit();
+        autoUpdater.quitAndInstall(false, true);
       },
+    });
+    items.push({ type: "separator" });
+  }
+
+  items.push({
+    label: "Quit",
+    click: () => {
+      stopServers();
+      app.quit();
     },
-  ]);
+  });
+
+  return Menu.buildFromTemplate(items);
 }
 
 function updateTray() {
@@ -276,6 +291,34 @@ function waitForServer(url, maxSeconds) {
 }
 
 // ---------------------------------------------------------------------------
+// Auto-updater (electron-updater → GitHub Releases)
+// ---------------------------------------------------------------------------
+function configureAutoUpdater() {
+  // Only active in a packaged build; silently skip in dev mode.
+  if (!IS_PACKAGED) return;
+
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+
+  autoUpdater.on("update-downloaded", () => {
+    updateReady = true;
+    updateTray();
+  });
+
+  // Non-fatal: log errors but don't surface a dialog — the app works without updates.
+  autoUpdater.on("error", (err) => {
+    console.error("[auto-updater] error:", err == null ? "unknown" : err.message);
+  });
+
+  // Check once shortly after launch; don't block startup.
+  setTimeout(() => {
+    autoUpdater.checkForUpdates().catch((err) => {
+      console.error("[auto-updater] checkForUpdates failed:", err == null ? "unknown" : err.message);
+    });
+  }, 10_000);
+}
+
+// ---------------------------------------------------------------------------
 // IPC: renderer → main
 // ---------------------------------------------------------------------------
 ipcMain.on("installer-cancel", () => {
@@ -297,6 +340,9 @@ app.whenReady().then(() => {
     if (appReady) shell.openExternal(APP_URL);
     else tray.popUpContextMenu();
   });
+
+  // Wire up background update checks (no-op in dev mode).
+  configureAutoUpdater();
 
   if (firstRunNeeded()) {
     runInstaller();

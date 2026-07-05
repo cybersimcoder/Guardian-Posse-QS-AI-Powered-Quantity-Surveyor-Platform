@@ -19,6 +19,12 @@
 #         --password "xxxx-xxxx-xxxx-xxxx"
 #  6. Node.js 20+ on the build host.
 #  7. Run this script from the repo root or pass --repo-root <path>.
+#  8. For auto-update publishing: a GitHub Personal Access Token with
+#     "repo" scope stored as GH_TOKEN in the environment:
+#       export GH_TOKEN=ghp_...
+#     electron-builder reads this token to upload the .dmg and the
+#     latest-mac.yml update manifest to the GitHub Release.
+#     Without GH_TOKEN the .dmg is built locally but not published.
 # ─────────────────────────────────────────────────────────────────────────────
 # Environment variables (override on the command line or export before running)
 # ─────────────────────────────────────────────────────────────────────────────
@@ -27,6 +33,9 @@
 #                        (default: GP_NOTARY)
 #   SKIP_NOTARIZE        Set to 1 to build and sign but skip notarization
 #                        (useful for local smoke-tests)
+#   GH_TOKEN             GitHub Personal Access Token (repo scope) used by
+#                        electron-builder to publish the .dmg + latest-mac.yml
+#                        to GitHub Releases.  Omit to skip publishing.
 #   REPO_ROOT            Path to repo root (default: auto-detected)
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
@@ -133,13 +142,24 @@ export APPLE_TEAM_ID
 ok "CSC_NAME='$CSC_NAME'"
 echo
 
-# ── Step 4: Build the .app and .dmg ──────────────────────────────────────────
+# ── Step 4: Build the .app and .dmg (+ publish latest-mac.yml if GH_TOKEN set)
 bold "4. Building .app and .dmg (electron-builder)"
 info "This bundles the entire repo into the app's extraResources — may take several minutes."
 cd "$MACOS_APP_DIR"
-npx electron-builder --mac dmg --config electron-builder.json
+
+# When GH_TOKEN is present electron-builder uploads both the .dmg and the
+# auto-update manifest (latest-mac.yml) to the GitHub Release so installed
+# copies can discover the new version via electron-updater.
+if [ -n "${GH_TOKEN:-}" ]; then
+  info "GH_TOKEN found — building and publishing to GitHub Releases."
+  npx electron-builder --mac dmg --config electron-builder.json --publish always
+else
+  warn "GH_TOKEN not set — building locally only (no GitHub publish)."
+  warn "Set GH_TOKEN=ghp_... and re-run to publish the auto-update manifest."
+  npx electron-builder --mac dmg --config electron-builder.json --publish never
+fi
 echo
-ok ".dmg built in $DIST_DIR"
+ok ".dmg and latest-mac.yml built in $DIST_DIR"
 echo
 
 # ── Step 5: Notarize ──────────────────────────────────────────────────────────
@@ -172,9 +192,14 @@ fi
 # ── Done ──────────────────────────────────────────────────────────────────────
 bold "Build complete."
 echo
-echo "  DMG: $(ls "$DIST_DIR"/*.dmg 2>/dev/null | head -1 || echo '(none found)')"
+echo "  DMG:          $(ls "$DIST_DIR"/*.dmg 2>/dev/null | head -1 || echo '(none found)')"
+echo "  Update feed:  $(ls "$DIST_DIR"/latest-mac.yml 2>/dev/null | head -1 || echo '(not published — set GH_TOKEN to publish)')"
 echo
 echo "Distribute the .dmg — users drag Guardian Posse.app into /Applications."
 echo "On first launch the app runs install.sh with a native progress window."
 echo "On every subsequent launch it starts the servers and opens the app in"
 echo "the default browser, with a menu-bar icon for easy access and quit."
+echo
+echo "Auto-update: installed copies check GitHub Releases ~10 s after launch."
+echo "When a newer version is available they download it silently and show a"
+echo "\"Update available — restart to install\" item in the menu-bar tray menu."

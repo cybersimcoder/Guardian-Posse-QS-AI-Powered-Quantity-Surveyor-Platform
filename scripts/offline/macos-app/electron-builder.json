@@ -59,5 +59,14 @@
     "category": "public.app-category.productivity",
     "entitlements": "assets/entitlements.mas.plist",
     "entitlementsInherit": "assets/entitlements.mas.inherit.plist"
-  }
+  },
+
+  "publish": [
+    {
+      "provider": "github",
+      "owner": "kojie-works",
+      "repo": "guardian-posse",
+      "releaseType": "release"
+    }
+  ]
 }
