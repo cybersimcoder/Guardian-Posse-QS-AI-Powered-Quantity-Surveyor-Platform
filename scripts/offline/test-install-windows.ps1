@@ -20,6 +20,8 @@
       T13 -UpdateUrl TCP overwrites custom URL
       T14 -UpdateUrl pipe overwrites TCP URL
       T15 -UpdateUrl errors when .env.offline missing
+      T16 Re-run preserves a user-customised PORT (differs from 8080)
+      T17 Re-run keeps PORT=8080 when stored value matches the default
 
     All tests run without a real PostgreSQL instance.  pg_isready is stubbed
     by placing .cmd wrappers earlier on PATH.  All other external commands
@@ -747,6 +749,105 @@ if ($out15 -match "(?i)(not found|does not exist|install-windows\.ps1 without)")
 } else {
     Fail "T15: -UpdateUrl output contains a helpful error message when .env.offline missing"
     Write-Host "       output: $out15" -ForegroundColor DarkGray
+}
+
+# ---------------------------------------------------------------------------
+# T16: Re-run preserves a user-customised PORT (differs from 8080)
+#
+# Scenario: .env.offline already exists and contains PORT=9090 (user changed
+# it).  The installer is re-run.  PORT must not be silently reset to 8080.
+# ---------------------------------------------------------------------------
+$FakeRepoT16 = Join-Path $TmpDir "repo-t16"
+New-Item -ItemType Directory -Path $FakeRepoT16 | Out-Null
+
+$EnvFileT16 = Join-Path $FakeRepoT16 ".env.offline"
+
+@"
+# Pre-existing configuration with custom PORT
+DATABASE_URL="postgresql://localhost:5432/guardian_posse_local"
+AI_PROVIDER_DEFAULT=local
+AI_LOCAL_BASE_URL=http://localhost:11434/v1
+AI_LOCAL_API_KEY=ollama
+AI_LOCAL_MODEL=llama3.1
+PORT=9090
+"@ | Set-Content -Path $EnvFileT16 -Encoding UTF8
+
+$out16 = Invoke-Installer -StubBinPath $StubTcp -FakeRepoRoot $FakeRepoT16
+$rc16  = $script:LastExitCode
+
+if ($rc16 -eq 0) {
+    Pass "T16: installer exits 0 when re-run with custom PORT in .env.offline"
+} else {
+    Fail "T16: installer exits 0 when re-run with custom PORT in .env.offline"
+    Write-Host "       output: $out16" -ForegroundColor DarkGray
+}
+
+if (Test-Path $EnvFileT16) {
+    $content16 = Get-Content $EnvFileT16 -Raw
+
+    # Custom PORT must be preserved — must not have been reset to 8080
+    if ($content16 -match "PORT=9090") {
+        Pass "T16: custom PORT=9090 preserved after re-run"
+    } else {
+        Fail "T16: custom PORT=9090 preserved after re-run"
+        Write-Host "       env file content:`n$content16" -ForegroundColor DarkGray
+    }
+
+    # 8080 must not have overwritten the custom port
+    if ($content16 -notmatch "PORT=8080") {
+        Pass "T16: default PORT=8080 did not overwrite custom PORT"
+    } else {
+        Fail "T16: default PORT=8080 did not overwrite custom PORT"
+        Write-Host "       env file content:`n$content16" -ForegroundColor DarkGray
+    }
+} else {
+    Fail "T16: .env.offline still exists after re-run"
+    Write-Host "       env file not found at: $EnvFileT16" -ForegroundColor DarkGray
+}
+
+# ---------------------------------------------------------------------------
+# T17: Re-run keeps PORT=8080 when stored value matches the default
+#
+# Scenario: .env.offline has PORT=8080 (the default, not customised).  A
+# re-run must still write PORT=8080 (overwrite allowed because stored == default).
+# ---------------------------------------------------------------------------
+$FakeRepoT17 = Join-Path $TmpDir "repo-t17"
+New-Item -ItemType Directory -Path $FakeRepoT17 | Out-Null
+
+$EnvFileT17 = Join-Path $FakeRepoT17 ".env.offline"
+
+@"
+# Pre-existing configuration with default PORT
+DATABASE_URL="postgresql://localhost:5432/guardian_posse_local"
+AI_PROVIDER_DEFAULT=local
+AI_LOCAL_BASE_URL=http://localhost:11434/v1
+AI_LOCAL_API_KEY=ollama
+AI_LOCAL_MODEL=llama3.1
+PORT=8080
+"@ | Set-Content -Path $EnvFileT17 -Encoding UTF8
+
+$out17 = Invoke-Installer -StubBinPath $StubTcp -FakeRepoRoot $FakeRepoT17
+$rc17  = $script:LastExitCode
+
+if ($rc17 -eq 0) {
+    Pass "T17: installer exits 0 when re-run with default PORT=8080 in .env.offline"
+} else {
+    Fail "T17: installer exits 0 when re-run with default PORT=8080 in .env.offline"
+    Write-Host "       output: $out17" -ForegroundColor DarkGray
+}
+
+if (Test-Path $EnvFileT17) {
+    $content17 = Get-Content $EnvFileT17 -Raw
+
+    if ($content17 -match "PORT=8080") {
+        Pass "T17: PORT=8080 still present after re-run (stored == default → update allowed)"
+    } else {
+        Fail "T17: PORT=8080 still present after re-run"
+        Write-Host "       env file content:`n$content17" -ForegroundColor DarkGray
+    }
+} else {
+    Fail "T17: .env.offline still exists after re-run"
+    Write-Host "       env file not found at: $EnvFileT17" -ForegroundColor DarkGray
 }
 
 } finally {

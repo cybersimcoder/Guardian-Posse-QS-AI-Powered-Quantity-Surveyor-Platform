@@ -471,7 +471,6 @@ PORT=$EffectivePort
         }
     }
     Set-EnvVar "AI_PROVIDER_DEFAULT" "local"
-
     # PORT: always update when -Port was supplied; otherwise only update if still
     # at the default (8080) so user customisations are preserved.
     if ($Port) {
@@ -486,7 +485,6 @@ PORT=$EffectivePort
             Write-Info "  To override, re-run with: -Port <number>"
         }
     }
-
     Write-Ok "Updated managed keys in existing $EnvFile (user keys preserved)"
 }
 
