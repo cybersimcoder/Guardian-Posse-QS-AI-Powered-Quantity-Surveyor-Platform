@@ -313,6 +313,16 @@ async function checkin(): Promise<void> {
       return;
     }
 
+    // Guard against CDN/proxy HTML error pages that return 200 with HTML body.
+    // res.json() throwing "Unexpected token '<'" from every heartbeat fills
+    // errors with noise and hides real failures.
+    const ct = res.headers.get("content-type") ?? "";
+    if (!ct.includes("application/json")) {
+      const preview = (await res.text().catch(() => "")).slice(0, 120);
+      console.warn(`[Relay] Checkin returned non-JSON (${res.status}, ${ct.slice(0, 40)}): ${preview}`);
+      return; // treat as transient platform hiccup — do NOT increment errors
+    }
+
     const data = await res.json() as {
       commands?: Array<{
         dispatch_id:   string;
