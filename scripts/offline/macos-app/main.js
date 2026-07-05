@@ -912,3 +912,29 @@ app.on("second-instance", () => {
     });
   }
 });
+
+// ---------------------------------------------------------------------------
+// Test-only exports — inactive in production; activated by NODE_ENV=test.
+// Exposes internal functions and state so unit tests can exercise the
+// did-fail-load handler without launching a real Electron window.
+// ---------------------------------------------------------------------------
+if (process.env.NODE_ENV === "test") {
+  module.exports = {
+    openAppWindow,
+    APP_URL,
+    _getState: () => ({
+      reconnectAttempts,
+      transientReloadPending,
+      reconnectTimer,
+    }),
+    _resetState: () => {
+      reconnectAttempts = 0;
+      transientReloadPending = false;
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+      mainWindow = null;
+    },
+  };
+}
