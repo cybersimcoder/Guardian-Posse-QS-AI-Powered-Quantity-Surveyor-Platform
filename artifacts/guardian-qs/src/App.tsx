@@ -8,6 +8,7 @@ import { SdvosbBadge } from "@/components/SdvosbBadge";
 import { logNav } from "@/lib/api";
 
 import { PaywallGate } from "@/components/PaywallGate";
+import { OllamaBanner } from "@/components/OllamaBanner";
 import Dashboard from "@/pages/dashboard";
 import Hub from "@/pages/hub";
 import IntelligenceShowcase from "@/pages/intelligence";
@@ -316,6 +317,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
+        <OllamaBanner />
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <PublicOrGated />
         </WouterRouter>

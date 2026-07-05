@@ -6,6 +6,7 @@ import partnerBfsRouter from "./partner-bfs";
 import partnerNlsRouter from "./partner-nls";
 import healthRouter from "./health";
 import aiConfigRouter from "./ai-config";
+import ollamaHealthRouter from "./ollama-health";
 import projectsRouter from "./projects";
 import storageRouter from "./storage";
 import marssimRouter from "./marssim";
@@ -101,6 +102,7 @@ router.use(healthRouter);
 // Public, non-secret AI-mode indicator (local model vs hosted) — see
 // ai-config.ts for why only the boolean is ever exposed.
 router.use(aiConfigRouter);
+router.use(ollamaHealthRouter);
 router.use(leadsRouter);
 router.use(stripeRouter);
 router.use(authRouter);

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getApiBase } from "@/lib/api";
 
 /**
@@ -131,6 +131,88 @@ export function useAiLoadingMessage(
  *
  * See AIAssistButton for the reference implementation of this pattern.
  */
+/**
+ * Ollama pre-flight health hook — offline / local-model edition only.
+ *
+ * On mount (and every `POLL_INTERVAL_MS` thereafter) it asks the server
+ * whether Ollama is reachable. The server-side proxy is necessary because
+ * browsers cannot call http://localhost:11434 directly (CORS / mixed
+ * content). When the backend is not in local mode the hook immediately
+ * returns `reachable: true` so callers always have a sensible default.
+ *
+ * The hook also tracks a per-session `dismissed` flag so the banner can
+ * be closed by the user without stopping the underlying poll — if Ollama
+ * goes down again after dismissal the flag is reset so the banner
+ * reappears.
+ */
+const POLL_INTERVAL_MS = 15_000;
+
+interface OllamaHealthState {
+  isLocalMode: boolean;
+  reachable: boolean;
+  dismissed: boolean;
+  dismiss: () => void;
+}
+
+export function useOllamaHealth(
+  apiBase: string = DEFAULT_API_BASE,
+): OllamaHealthState {
+  const [isLocalMode, setIsLocalMode] = useState(cache.get(apiBase) ?? false);
+  const [reachable, setReachable] = useState(true);
+  const [dismissed, setDismissed] = useState(false);
+  const prevReachable = useRef(true);
+
+  // Track local-mode state (reuse the same cache / in-flight dedup).
+  useEffect(() => {
+    let cancelled = false;
+    fetchIsLocalAiMode(apiBase).then((val) => {
+      if (!cancelled) setIsLocalMode(val);
+    });
+    return () => { cancelled = true; };
+  }, [apiBase]);
+
+  // Poll the Ollama health proxy only when in local mode.
+  useEffect(() => {
+    if (!isLocalMode) return;
+
+    let cancelled = false;
+
+    async function probe() {
+      try {
+        const res = await fetch(`${apiBase}/ollama-health`);
+        if (!res.ok) {
+          if (!cancelled) setReachable(false);
+          return;
+        }
+        const data = (await res.json()) as { reachable?: boolean };
+        const ok = data?.reachable !== false;
+        if (!cancelled) {
+          setReachable(ok);
+          // If Ollama came back up after being unreachable, reset the
+          // dismissed flag so the banner reappears on the next outage.
+          if (ok && !prevReachable.current) {
+            setDismissed(false);
+          }
+          prevReachable.current = ok;
+        }
+      } catch {
+        if (!cancelled) setReachable(false);
+      }
+    }
+
+    probe();
+    const id = setInterval(probe, POLL_INTERVAL_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [isLocalMode, apiBase]);
+
+  const dismiss = useCallback(() => setDismissed(true), []);
+
+  return { isLocalMode, reachable, dismissed, dismiss };
+}
+
 export function useEscalatingAiLoadingMessage(
   apiBase: string,
   active: boolean,
