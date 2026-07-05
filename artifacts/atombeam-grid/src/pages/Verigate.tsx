@@ -4,12 +4,15 @@ import { Link } from "wouter";
 import {
   makeTrack,
   makeImageAnchor,
+  makeVideoFrame,
   verifyPayload,
   SCENARIOS,
   IMAGE_SCENARIOS,
+  VIDEO_SCENARIOS,
   type EdgeTiming,
   type ScenarioKind,
   type ImageScenarioKind,
+  type VideoScenarioKind,
 } from "@workspace/verigate-edge";
 import {
   verifyReceiptDigest,
@@ -97,11 +100,48 @@ const IMAGE_SCENARIO_LABELS: Record<
   },
 };
 
+const VIDEO_SCENARIO_LABELS: Record<
+  VideoScenarioKind,
+  { title: string; blurb: string }
+> = {
+  vid_clean: {
+    title: "Video — clean frame",
+    blurb:
+      "All five layers: lossless codec, pHash static (Hamming 0), GOP Merkle committed, sequence continuous, CRTA chain verified. Expected: VERIFIED.",
+  },
+  vid_motion: {
+    title: "Video — natural motion",
+    blurb:
+      "Natural camera motion: pHash Hamming 15 ≤ MOTION_MAX (25), lossless codec, CRTA chain verified. Expected: VERIFIED.",
+  },
+  vid_scene_change: {
+    title: "Video — scene change",
+    blurb:
+      "Large pHash Hamming 38 (> MOTION_MAX, ≤ SCENE_MAX 45) — possible cut, flag for review. Expected: CAVEATED (soft).",
+  },
+  vid_splice: {
+    title: "Video — splice detected",
+    blurb:
+      "pHash Hamming 52 > SCENE_MAX (45) — anomalous content jump, likely splice or frame substitution. Expected: REJECTED (hard).",
+  },
+  vid_drop: {
+    title: "Video — dropped frames",
+    blurb:
+      "Frame index gap: expected 42, received 44 — 2 frames dropped from the sequence. Expected: REJECTED (hard).",
+  },
+  vid_lossy: {
+    title: "Video — lossy codec",
+    blurb:
+      'Codec "h264" is not lossless — sha256 over compressed bytes cannot prove losslessness. Expected: REJECTED (hard).',
+  },
+};
+
 function getScenarioLabel(
-  s: ScenarioKind | ImageScenarioKind,
+  s: ScenarioKind | ImageScenarioKind | VideoScenarioKind,
 ): { title: string; blurb: string } {
   if (s in SCENARIO_LABELS) return SCENARIO_LABELS[s as ScenarioKind];
-  return IMAGE_SCENARIO_LABELS[s as ImageScenarioKind];
+  if (s in IMAGE_SCENARIO_LABELS) return IMAGE_SCENARIO_LABELS[s as ImageScenarioKind];
+  return VIDEO_SCENARIO_LABELS[s as VideoScenarioKind];
 }
 
 const VERDICT_STYLE: Record<Verdict, string> = {
@@ -112,7 +152,6 @@ const VERDICT_STYLE: Record<Verdict, string> = {
 
 // Latency tiering: which deterministic edge tier each check belongs to.
 // Tier 0 = cheap admission/structural gates; Tier 1 = semantic/physical checks.
-// image_anchor.schema and .merkle are Tier 0 structural; .phash is Tier 1 semantic.
 // (Tier 2 is the deferred multi-agent core consensus, run off the hot path.)
 function tierOf(checkId: string): 0 | 1 {
   const tier0Prefixes = [
@@ -120,12 +159,27 @@ function tierOf(checkId: string): 0 | 1 {
     "schema",
     "image_anchor.schema",
     "image_anchor.merkle",
+    "video_anchor.schema",
+    "video_anchor.codec",
+    "video_anchor.sequence",
   ];
   return tier0Prefixes.some((p) => checkId.startsWith(p)) ? 0 : 1;
 }
 
+/** Client-side 64-bit Hamming distance between two 16-char hex pHash strings. */
+function hammingHex(a: string, b: string): number {
+  if (a.length !== 16 || b.length !== 16) return -1;
+  let diff = BigInt(`0x${a}`) ^ BigInt(`0x${b}`);
+  let count = 0;
+  while (diff > 0n) {
+    count += Number(diff & 1n);
+    diff >>= 1n;
+  }
+  return count;
+}
+
 interface Row {
-  scenario: ScenarioKind | ImageScenarioKind;
+  scenario: ScenarioKind | ImageScenarioKind | VideoScenarioKind;
   payload: PayloadEnvelope;
   receipt: AttestationReceipt;
   timing: EdgeTiming;
@@ -223,6 +277,126 @@ function ImageAnchorPanel({
   );
 }
 
+/** Inline panel showing video frame anchor details when a video payload is in a row. */
+function VideoFramePanel({
+  payload,
+  checks,
+}: {
+  payload: PayloadEnvelope;
+  checks: CheckResult[];
+}) {
+  const raw = payload.data["video_anchor"];
+  if (!raw || typeof raw !== "object") return null;
+  const v = raw as Record<string, unknown>;
+
+  const phashStr = String(v["phash"] ?? "");
+  const phashPrev = String(v["phash_prev"] ?? "");
+  const h = hammingHex(phashStr, phashPrev);
+
+  function phashColor(hamming: number): string {
+    if (hamming < 0) return "text-muted-foreground";
+    if (hamming <= 25) return "text-primary";
+    if (hamming <= 45) return "text-amber-300";
+    return "text-red-300";
+  }
+
+  function phashLabel(hamming: number): string {
+    if (hamming < 0) return "";
+    if (hamming === 0) return " — static scene";
+    if (hamming <= 25) return " — natural motion";
+    if (hamming <= 45) return " — possible scene cut";
+    return " — splice / anomaly";
+  }
+
+  const codec = String(v["codec"] ?? "");
+  const LOSSLESS = ["raw", "lossless-h264", "lossless-h265", "lossless-vp9", "png-sequence"];
+  const isLossless = LOSSLESS.includes(codec);
+  const crtaCheck = checks.find((c) => c.checkId === "video_anchor.crta");
+
+  return (
+    <div className="mt-3 border border-border/60 bg-muted/20 p-3 rounded-sm">
+      <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
+        Lossless video chain-of-custody (A · C · B · D · E)
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs font-mono">
+        <div>
+          <span className="text-muted-foreground">codec </span>
+          <span className={isLossless ? "text-primary" : "text-red-300"}>
+            {codec}
+          </span>
+          {!isLossless && (
+            <span className="text-red-300/70"> — lossy</span>
+          )}
+        </div>
+        <div>
+          <span className="text-muted-foreground">frame </span>
+          #{String(v["frame_index"])} · GOP {String(v["gop_index"])}
+          {v["is_keyframe"] === true && (
+            <span className="text-primary/70"> · keyframe</span>
+          )}
+        </div>
+        <div>
+          <span className="text-muted-foreground">pts </span>
+          {Number(v["pts_us"]).toLocaleString()} µs
+        </div>
+        <div>
+          <span className="text-muted-foreground">size </span>
+          {Number(v["size_bytes"]).toLocaleString()} B
+        </div>
+        <div>
+          <span className="text-muted-foreground">phash </span>
+          <span className={h >= 0 ? phashColor(h) : ""}>{phashStr}</span>
+        </div>
+        <div>
+          <span className="text-muted-foreground">phash_prev </span>
+          {phashPrev}
+        </div>
+        {h >= 0 && (
+          <div className="sm:col-span-2">
+            <span className="text-muted-foreground">Hamming </span>
+            <span className={phashColor(h)}>
+              {h}{phashLabel(h)}
+            </span>
+          </div>
+        )}
+        <div>
+          <span className="text-muted-foreground">sha256 </span>
+          {String(v["sha256"] ?? "").slice(0, 16)}…
+        </div>
+        <div>
+          <span className="text-muted-foreground">stream </span>
+          {String(v["stream_id"] ?? "")}
+        </div>
+        {v["gop_merkle_root"] && (
+          <>
+            <div>
+              <span className="text-muted-foreground">GOP Merkle </span>
+              {String(v["gop_merkle_root"]).slice(0, 16)}…
+            </div>
+            <div>
+              <span className="text-muted-foreground">GOP frames </span>
+              {String(v["gop_frame_count"])}
+            </div>
+          </>
+        )}
+        {v["frame_tag"] && (
+          <div className="sm:col-span-2">
+            <span className="text-muted-foreground">CRTA frame tag </span>
+            <span className={
+              crtaCheck?.passed ? "text-primary" : "text-amber-300"
+            }>
+              {String(v["frame_tag"]).slice(0, 16)}…
+            </span>
+            {crtaCheck?.passed && v["prev_frame_tag"] && (
+              <span className="text-muted-foreground"> · chain bound</span>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function reasonFor(verdict: Verdict): UplinkReason {
   if (verdict === "rejected") return "rejected";
   if (verdict === "caveated") return "flagged";
@@ -294,6 +468,24 @@ export default function Verigate() {
 
   function runImage(scenario: ImageScenarioKind) {
     const row = buildImage(scenario);
+    setRows((prev) => [row, ...prev].slice(0, 12));
+    relayReceipt(row.receipt);
+  }
+
+  function buildVideo(scenario: VideoScenarioKind): Row {
+    const payload = makeVideoFrame(scenario);
+    const { receipt, timing } = verifyPayload(payload);
+    return {
+      scenario,
+      payload,
+      receipt,
+      timing,
+      digestValid: verifyReceiptDigest(receipt),
+    };
+  }
+
+  function runVideo(scenario: VideoScenarioKind) {
+    const row = buildVideo(scenario);
     setRows((prev) => [row, ...prev].slice(0, 12));
     relayReceipt(row.receipt);
   }
@@ -920,6 +1112,34 @@ export default function Verigate() {
             </div>
           </div>
 
+          {/* Lossless Video Chain-of-Custody — A · C · B · D · E */}
+          <div className="mt-4 pt-4 border-t border-border/50">
+            <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-1">
+              Lossless video chain-of-custody — codec (A) · pHash temporal
+              chain (C) · GOP Merkle (B) · sequence (D) · CRTA frame chain (E)
+            </div>
+            <p className="text-xs text-muted-foreground mb-3">
+              Patent bindings:{" "}
+              <span className="text-foreground/70">
+                #01 CRTA iterative frame chain · #02 VTS per-frame confidence ·
+                #28 ⊕ attestation composition (no-laundering severity floor)
+              </span>
+            </p>
+            <div className="flex flex-wrap gap-3">
+              {VIDEO_SCENARIOS.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => runVideo(s)}
+                  className="inline-flex items-center border border-sky-500/40 text-sm font-medium h-9 px-4 hover:bg-sky-500/10 transition-colors"
+                  data-testid={`button-run-${s}`}
+                >
+                  {VIDEO_SCENARIO_LABELS[s].title}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {(relay.ok > 0 || relay.failed > 0 || relay.pending > 0) && (
             <p
               className="text-xs font-mono text-muted-foreground"
@@ -1013,6 +1233,15 @@ export default function Verigate() {
                     c.checkId.startsWith("image_anchor"),
                   ) && (
                     <ImageAnchorPanel
+                      payload={row.payload}
+                      checks={r.checksRun}
+                    />
+                  )}
+
+                  {r.checksRun.some((c) =>
+                    c.checkId.startsWith("video_anchor"),
+                  ) && (
+                    <VideoFramePanel
                       payload={row.payload}
                       checks={r.checksRun}
                     />

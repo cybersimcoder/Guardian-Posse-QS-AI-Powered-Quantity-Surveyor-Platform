@@ -1,6 +1,7 @@
 import {
   canonicalize,
   codewordTag,
+  hmacSha256hex,
   sha256hex,
   type CodewordAttestation,
   type PayloadEnvelope,
@@ -234,4 +235,175 @@ export const IMAGE_SCENARIOS: ImageScenarioKind[] = [
   "img_reencoded",
   "img_substituted",
   "img_merkle_gap",
+];
+
+// ─── Lossless video synthetic generators ─────────────────────────────────────
+
+/**
+ * Lossless video frame chain-of-custody scenarios — five evidence families
+ * (A codec, C pHash temporal chain, B GOP Merkle, D sequence ordering, E CRTA).
+ *
+ *  vid_clean       — All five layers: lossless codec, pHash static (Hamming 0),
+ *                    GOP Merkle committed, frame sequence continuous, CRTA chain
+ *                    verified under the demo key. → VERIFIED
+ *
+ *  vid_motion      — Natural camera motion: pHash Hamming 15 ≤ MOTION_MAX (25),
+ *                    lossless codec, CRTA chain verified. → VERIFIED
+ *
+ *  vid_scene_change — Possible scene cut: pHash Hamming 38 (> MOTION_MAX but
+ *                    ≤ SCENE_MAX 45), soft flag. → CAVEATED
+ *
+ *  vid_splice      — Anomalous content jump: pHash Hamming 52 > SCENE_MAX (45),
+ *                    likely splice or frame substitution. → REJECTED (hard)
+ *
+ *  vid_drop        — Frame gap: expected index 42, received 44 → 2 frames
+ *                    dropped. → REJECTED (hard, sequence)
+ *
+ *  vid_lossy       — Lossy codec "h264": sha256 over compressed bytes cannot
+ *                    prove losslessness. → REJECTED (hard, codec)
+ *
+ * pHash construction (all Hamming distances from VID_PHASH_REF):
+ *   VID_PHASH_REF        = "f8c842a76b3d1e5f"
+ *   VID_PHASH_MOTION     = ref XOR "07030303030f0000" → Hamming 15 (3+2+2+2+2+4)
+ *   VID_PHASH_SCENE_CHANGE = ref XOR "ffffffff3f000000" → Hamming 38 (32+6)
+ *   VID_PHASH_SPLICE     = ref XOR "ffffffffffff00f0" → Hamming 52 (48+4)
+ *
+ * Patent bindings:
+ *   #01 CRTA  — iterative keyed frame-tag chain (vid_clean, vid_motion)
+ *   #02 VTS   — per-frame confidence across 5 evidence families
+ *   #28 ⊕     — Attestation Composition Algebra: N frame receipts compose into
+ *               one GOP receipt; no-laundering severity floor propagates any
+ *               hard-fail frame into the whole GOP score
+ */
+
+const VID_PHASH_REF = "f8c842a76b3d1e5f";
+const VID_PHASH_MOTION = "ffcb41a468321e5f";       // Hamming 15 — natural motion
+const VID_PHASH_SCENE_CHANGE = "0737bd58543d1e5f"; // Hamming 38 — scene change
+const VID_PHASH_SPLICE = "0737bd5894c21eaf";        // Hamming 52 — splice/anomaly
+
+/**
+ * Stamp a CRTA video frame tag.
+ * tag = HMAC(key, canonical({stream_id, frame_index, pts_us, sha256, phash, prev_frame_tag?}))
+ * The prev_frame_tag binding iteratively chains frames: any edit to an earlier
+ * frame invalidates every subsequent tag, closing the splice/reorder gap (#01).
+ */
+function videoFrameTag(
+  key: string,
+  input: {
+    stream_id: string;
+    frame_index: number;
+    pts_us: number;
+    sha256: string;
+    phash: string;
+    prev_frame_tag?: string;
+  },
+): string {
+  return hmacSha256hex(key, canonicalize(input));
+}
+
+export type VideoScenarioKind =
+  | "vid_clean"
+  | "vid_motion"
+  | "vid_scene_change"
+  | "vid_splice"
+  | "vid_drop"
+  | "vid_lossy";
+
+export function makeVideoFrame(kind: VideoScenarioKind): PayloadEnvelope {
+  const n = seq++;
+  const streamId = `uas-video-A7-${n.toString().padStart(4, "0")}`;
+  const frameSha256 = sha256hex(`synthetic-video-frame-${n}`);
+  const gopSha256 = sha256hex(`synthetic-gop-${n}`);
+
+  let codec = "raw";
+  let phash = VID_PHASH_REF;
+  const phash_prev = VID_PHASH_REF;
+  let frame_index = 42;
+  const expected_prev_frame_index = 41;
+  // 30 fps: 33,333 µs per frame
+  const pts_us = 1_400_000 + n * 33_333;
+  let gop_merkle_root: string | undefined = gopSha256;
+  let gop_frame_count: number | undefined = 30;
+  let crta_key_id: string | undefined;
+  let frame_tag: string | undefined;
+  let prev_frame_tag: string | undefined;
+
+  if (kind === "vid_motion") {
+    phash = VID_PHASH_MOTION;
+  } else if (kind === "vid_scene_change") {
+    phash = VID_PHASH_SCENE_CHANGE;
+    gop_merkle_root = undefined;
+    gop_frame_count = undefined;
+  } else if (kind === "vid_splice") {
+    phash = VID_PHASH_SPLICE;
+    gop_merkle_root = undefined;
+    gop_frame_count = undefined;
+  } else if (kind === "vid_drop") {
+    frame_index = 44; // expected 42, got 44 → 2 frames dropped
+    gop_merkle_root = undefined;
+    gop_frame_count = undefined;
+  } else if (kind === "vid_lossy") {
+    codec = "h264"; // not in VIDEO_LOSSLESS_CODECS → hard reject
+    gop_merkle_root = undefined;
+    gop_frame_count = undefined;
+  }
+
+  // Stamp CRTA frame tag for the fully-attested scenarios (clean + motion).
+  // Both include a simulated prev_frame_tag to demonstrate iterative chain binding.
+  if (kind === "vid_clean" || kind === "vid_motion") {
+    crta_key_id = DEMO_CODEWORD_KEY_ID;
+    prev_frame_tag = hmacSha256hex(
+      DEMO_CODEWORD_KEY,
+      canonicalize({
+        stream_id: streamId,
+        frame_index: expected_prev_frame_index,
+        pts_us: pts_us - 33_333,
+        sha256: sha256hex(`synthetic-video-frame-${n - 1}`),
+        phash: phash_prev,
+      }),
+    );
+    frame_tag = videoFrameTag(DEMO_CODEWORD_KEY, {
+      stream_id: streamId,
+      frame_index,
+      pts_us,
+      sha256: frameSha256,
+      phash,
+      prev_frame_tag,
+    });
+  }
+
+  const videoAnchor: Record<string, unknown> = {
+    sha256: frameSha256,
+    phash,
+    phash_prev,
+    stream_id: streamId,
+    frame_index,
+    pts_us,
+    // 1920×1080 YUV420 raw decoded: Y(1920×1080) + U(960×540) + V(960×540) = 3,110,400 B
+    size_bytes: 3_110_400,
+    codec,
+    is_keyframe: frame_index % 30 === 0,
+    gop_index: Math.floor(frame_index / 30),
+    expected_prev_frame_index,
+    ...(gop_merkle_root !== undefined && { gop_merkle_root, gop_frame_count }),
+    ...(crta_key_id !== undefined && { crta_key_id, frame_tag, prev_frame_tag }),
+  };
+
+  return {
+    payloadId: `pl-vid-${Date.now().toString(36)}-${n}`,
+    codebook: { id: "nrp-uas-video", version: "1.0.0", sourceNode: "node-A7" },
+    schemaId: "link16.video-frame-anchor.v1",
+    decodedAt: new Date().toISOString(),
+    data: { video_anchor: videoAnchor },
+    decodedBytes: 3_110_400,
+  };
+}
+
+export const VIDEO_SCENARIOS: VideoScenarioKind[] = [
+  "vid_clean",
+  "vid_motion",
+  "vid_scene_change",
+  "vid_splice",
+  "vid_drop",
+  "vid_lossy",
 ];

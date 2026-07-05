@@ -290,6 +290,107 @@ export const PHASH_HARD_MAX = 20;
  *       merkle_root + chunk_count + chunk_size_bytes. Each chunk carries a leaf
  *       proof; core verifies Merkle inclusion progressively as chunks arrive.
  */
+// ─── Lossless video verification schemas ──────────────────────────────────────
+
+/**
+ * Codec allowlist for lossless video trust. Any codec NOT on this list means
+ * sha256 over "raw decoded bytes" is meaningless — you hashed a lossy artefact,
+ * not the original signal. The gate hard-rejects any other codec string.
+ *
+ * Bound to:
+ *   #02  VeriGate VTS — per-frame confidence is defined only for lossless sources.
+ *   #28  Attestation Composition — a lossy-codec frame cannot compose into a
+ *        trusted GOP receipt; the no-laundering floor propagates the hard failure.
+ */
+export const VIDEO_LOSSLESS_CODECS = [
+  "raw",
+  "lossless-h264",
+  "lossless-h265",
+  "lossless-vp9",
+  "png-sequence",
+] as const;
+export type VideoLosslessCodec = (typeof VIDEO_LOSSLESS_CODECS)[number];
+
+/**
+ * Temporal pHash thresholds for video frame sequences.
+ *   Hamming 0–MOTION_MAX   → natural motion between frames (VERIFIED)
+ *   Hamming MOTION_MAX+1–SCENE_MAX → possible scene cut (CAVEATED / soft — flag)
+ *   Hamming > SCENE_MAX    → anomalous content jump, likely splice (REJECTED / hard)
+ *
+ * Video thresholds are deliberately wider than the image-pair thresholds
+ * (PHASH_SOFT_MAX=10) because natural camera motion routinely shifts 10–25 bits
+ * between consecutive frames.
+ */
+export const VPHASH_MOTION_MAX = 25;
+export const VPHASH_SCENE_MAX = 45;
+
+/**
+ * Video Frame Anchor — the commitment embedded per decoded frame for lossless
+ * video chain-of-custody. Combines all three image-anchor innovation layers
+ * with two new ones specific to video:
+ *
+ *  C  Temporal pHash chain
+ *       phash + phash_prev — edge computes Hamming distance to distinguish
+ *       natural motion from scene changes and splices, without frame bytes.
+ *
+ *  A  Lossless sha256 content anchor
+ *       sha256 over raw decoded frame bytes. Valid ONLY when codec is lossless;
+ *       any lossy codec hard-rejects at video_anchor.codec.
+ *
+ *  B  GOP Merkle tree
+ *       gop_merkle_root over all frames in the Group of Pictures. Edge checks
+ *       gop_frame_count plausibility; core re-hashes on full GOP buffer.
+ *
+ *  D  Frame sequence ordering
+ *       frame_index + expected_prev_frame_index — gap = dropped frame (hard);
+ *       regression = loop/replay (hard). Monotonic pts_us enforced by convention.
+ *
+ *  E  CRTA temporal chain (#01 applied to video)
+ *       frame_tag = HMAC(key, {stream_id, frame_index, pts_us, sha256, phash,
+ *       prev_frame_tag?}) — closes the splice/reorder gap without the full frame.
+ *       prev_frame_tag iteratively chains frames, making any edit to any earlier
+ *       frame invalidate all subsequent tags.
+ *
+ * Patent bindings:
+ *   #01 CRTA  — iterative keyed chain applied temporally (layer E above)
+ *   #02 VTS   — per-frame confidence score over 5 evidence families
+ *   #28 ⊕     — N frame receipts compose into one GOP receipt; no-laundering
+ *               floor means one corrupted frame cannot be averaged out
+ */
+export const VideoFrameAnchorV1Schema = z.object({
+  // A: SHA-256 of raw decoded frame bytes — valid integrity only when codec is lossless
+  sha256: z.string().regex(/^[0-9a-f]{64}$/i, "sha256 must be 64 hex chars"),
+  // C: perceptual hash of this frame (64-bit dHash, 16 hex chars)
+  phash: z.string().regex(/^[0-9a-f]{16}$/i, "phash must be 16 hex chars"),
+  // C: previous frame's pHash — temporal chain for splice detection
+  phash_prev: z.string().regex(/^[0-9a-f]{16}$/i, "phash_prev must be 16 hex chars"),
+  // stream identifier
+  stream_id: z.string().min(1).max(128),
+  // D: monotonic frame index (gaps indicate dropped frames)
+  frame_index: z.number().int().nonnegative(),
+  // D: presentation timestamp in microseconds (must be monotonically increasing)
+  pts_us: z.number().int().nonnegative(),
+  // raw decoded frame size in bytes (YUV420/RGB; NOT compressed size)
+  size_bytes: z.number().int().positive().max(500_000_000),
+  // A: codec — validated against VIDEO_LOSSLESS_CODECS by checkVideoFrameAnchor
+  codec: z.string().min(1),
+  is_keyframe: z.boolean(),
+  gop_index: z.number().int().nonnegative(),
+  // D: expected previous frame index (frame_index − 1); gap detection
+  expected_prev_frame_index: z.number().int().nonnegative().optional(),
+  // B: Merkle root over all frames in this GOP (64 hex chars)
+  gop_merkle_root: z.string().regex(/^[0-9a-f]{64}$/i).optional(),
+  // B: number of frames in this GOP
+  gop_frame_count: z.number().int().positive().max(10_000).optional(),
+  // E: CRTA frame tag key id (reuses the codewordKeys registry)
+  crta_key_id: z.string().optional(),
+  // E: HMAC tag over {stream_id, frame_index, pts_us, sha256, phash, prev_frame_tag?}
+  frame_tag: z.string().optional(),
+  // E: previous frame's tag (iterative chain binding)
+  prev_frame_tag: z.string().optional(),
+});
+export type VideoFrameAnchorV1 = z.infer<typeof VideoFrameAnchorV1Schema>;
+
 export const ImageAnchorV1Schema = z.object({
   // C: perceptual hash of this frame (64-bit dHash encoded as 16 hex chars)
   phash: z

@@ -15,6 +15,7 @@ export {
   checkConsistency,
   checkCodewordRoundtrip,
   checkImageAnchor,
+  checkVideoFrameAnchor,
 } from "./checks.js";
 export {
   DEFAULT_CONFIG,
@@ -35,6 +36,9 @@ export {
   SCENARIOS,
   makeImageAnchor,
   IMAGE_SCENARIOS,
+  makeVideoFrame,
+  VIDEO_SCENARIOS,
   type ScenarioKind,
   type ImageScenarioKind,
+  type VideoScenarioKind,
 } from "./synthetic.js";

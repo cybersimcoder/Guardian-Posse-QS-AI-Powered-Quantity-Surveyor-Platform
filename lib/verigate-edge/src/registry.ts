@@ -113,6 +113,7 @@ export const DEFAULT_VTS: VtsPolicy = {
     drift: 0.8,
     consistency: 1.5,
     image_anchor: 3.0,
+    video_anchor: 3.5,
   },
   defaultWeight: 1.0,
 };
@@ -133,6 +134,7 @@ export const DEFAULT_CONFIG: VerifierConfig = {
     "nrp-link16": { versions: ["1.0.0", "1.1.0"] },
     "nrp-uas-isr": { versions: ["2.0.0"] },
     "nrp-uas-isr-img": { versions: ["1.0.0"] },
+    "nrp-uas-video": { versions: ["1.0.0"] },
   },
   schemas: {
     "link16.track": {
@@ -167,6 +169,16 @@ export const DEFAULT_CONFIG: VerifierConfig = {
       requiredFields: ["image_anchor"],
       fields: {},
       expectedBytes: { min: 1_024, max: 500_000_000 },
+    },
+    /**
+     * Video frame anchor — lossless chain-of-custody per decoded frame.
+     * Structural/semantic validation delegated entirely to checkVideoFrameAnchor
+     * (5 evidence families: codec, sequence, pHash chain, GOP Merkle, CRTA).
+     */
+    "link16.video-frame-anchor.v1": {
+      requiredFields: ["video_anchor"],
+      fields: {},
+      expectedBytes: { min: 65_536, max: 500_000_000 },
     },
     "uas.mission": {
       requiredFields: ["missionId", "lat", "lon", "altM", "batteryPct"],

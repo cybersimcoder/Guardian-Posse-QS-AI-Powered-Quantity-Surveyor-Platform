@@ -1,3 +1,4 @@
+- [VeriGate video anchor design](verigate-video-anchor.md) — 5 evidence families: A codec lossless allowlist, C temporal pHash chain (Hamming 0–25/26–45/>45), B GOP Merkle, D frame sequence gap, E CRTA iterative frame-tag chain; patents #01/#02/#28.
 - [VeriGate image anchor design](verigate-image-anchor.md) — C→A→B pattern: pHash Hamming gate (no image bytes at edge), sha256 content anchor commitment, optional Merkle chunk geometry; ImageAnchorV1Schema in contract, checkImageAnchor in checks.ts.
 - [Local-model JSON-mode retry coverage](local-model-json-mode-retry.md) — grep for `response_format: json_object` in a route's own fetch() call to know if it needs withoutJsonMode()/extractJsonObject(); aiClient.ts callers don't.
 - [kojie-tools nav two-row layout](kojie-tools-nav-two-row.md) — desktop category tabs moved off the h-16 logo row onto their own flex-wrap row below; "guardian posse"/"nuclear menu" from the user usually means THIS Nav.tsx, not guardian-qs.

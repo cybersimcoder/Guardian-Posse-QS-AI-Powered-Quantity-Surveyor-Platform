@@ -1,10 +1,15 @@
 import {
   canonicalize,
   codewordTag,
+  hmacSha256hex,
   sha256hex,
   ImageAnchorV1Schema,
   PHASH_SOFT_MAX,
   PHASH_HARD_MAX,
+  VideoFrameAnchorV1Schema,
+  VIDEO_LOSSLESS_CODECS,
+  VPHASH_MOTION_MAX,
+  VPHASH_SCENE_MAX,
   type CheckResult,
   type PayloadEnvelope,
 } from "@workspace/verigate-contract";
@@ -491,6 +496,199 @@ export function checkImageAnchor(
   return results;
 }
 
+/**
+ * 9. Video Frame Anchor checks — five evidence families for lossless video
+ * chain-of-custody.
+ *
+ * Only runs when schemaId === "link16.video-frame-anchor.v1". Returns [] for
+ * every other schema, so it composes cleanly in runChecks.
+ *
+ *  A  Lossless sha256 content anchor — valid ONLY when codec is lossless.
+ *     video_anchor.codec hard-gates on the lossless allowlist: any lossy codec
+ *     means sha256 over "compressed bytes" proves nothing about the original signal.
+ *
+ *  C  Temporal pHash chain — Hamming(phash, phash_prev) distinguishes natural
+ *     camera motion from scene cuts from splice/frame-substitution anomalies, all
+ *     without requiring the frame bytes at the edge.
+ *
+ *  B  GOP Merkle geometry — when gop_merkle_root is present, gop_frame_count must
+ *     also be present or the tree is unverifiable (soft flag).
+ *
+ *  D  Frame sequence ordering — frame_index vs expected_prev_frame_index.
+ *     Gap ≥ 1 → dropped frames (hard); negative gap → loop/replay (hard).
+ *
+ *  E  CRTA temporal chain — when crta_key_id + frame_tag are present, recomputes
+ *     HMAC over {stream_id, frame_index, pts_us, sha256, phash, prev_frame_tag?}
+ *     and compares. The prev_frame_tag iteratively chains frames so any edit to
+ *     any earlier frame invalidates all subsequent tags — patent #01 applied
+ *     temporally, without moving frame bytes.
+ *
+ * Patent bindings:
+ *   #01 CRTA  layer E — iterative keyed chain applied to video frame sequence
+ *   #02 VTS   per-frame confidence score across all five evidence families
+ *   #28 ⊕     N frame receipts compose into one GOP receipt; the no-laundering
+ *             severity floor means one corrupted frame cannot be averaged out
+ */
+export function checkVideoFrameAnchor(
+  env: PayloadEnvelope,
+  cfg: VerifierConfig,
+): CheckResult[] {
+  if (env.schemaId !== "link16.video-frame-anchor.v1") return [];
+
+  const raw = env.data["video_anchor"];
+  const parsed = VideoFrameAnchorV1Schema.safeParse(raw);
+
+  if (!parsed.success) {
+    return [
+      {
+        checkId: "video_anchor.schema",
+        passed: false,
+        severity: "hard",
+        detail: `video anchor malformed: ${parsed.error.issues.map((i) => i.message).join("; ")}`,
+        margin: 0,
+      },
+    ];
+  }
+
+  const v = parsed.data;
+  const results: CheckResult[] = [];
+
+  // A — Tier 0: structural parse passed
+  results.push({ checkId: "video_anchor.schema", passed: true, severity: "info" });
+
+  // A — Tier 0: lossless codec enforcement
+  // A lossy codec means the sha256 is over compressed artefact bytes, not the
+  // original signal. Integrity cannot be guaranteed without lossless encoding.
+  const isLossless = (VIDEO_LOSSLESS_CODECS as readonly string[]).includes(v.codec);
+  results.push({
+    checkId: "video_anchor.codec",
+    passed: isLossless,
+    severity: "hard",
+    detail: isLossless
+      ? `lossless codec confirmed — ${v.codec}; sha256 over raw decoded bytes is trustworthy`
+      : `lossy codec "${v.codec}" — sha256 over compressed bytes cannot prove losslessness; frame integrity unverifiable`,
+    margin: isLossless ? 1 : 0,
+  });
+
+  // D — Tier 0: frame sequence ordering (dropped frames / loop detection)
+  if (v.expected_prev_frame_index !== undefined) {
+    const expectedCurrent = v.expected_prev_frame_index + 1;
+    const gap = v.frame_index - expectedCurrent;
+    const sequenceOk = gap === 0;
+    results.push({
+      checkId: "video_anchor.sequence",
+      passed: sequenceOk,
+      severity: "hard",
+      detail: sequenceOk
+        ? `frame sequence continuous — index ${v.frame_index} follows expected ${expectedCurrent}`
+        : gap > 0
+          ? `frame gap — expected index ${expectedCurrent}, received ${v.frame_index} (${gap} frame${gap === 1 ? "" : "s"} dropped)`
+          : `frame regression — expected ≥ ${expectedCurrent}, received ${v.frame_index} (possible loop or replay)`,
+      observed: v.frame_index,
+      expected: expectedCurrent,
+      margin: sequenceOk ? 1 : 0,
+    });
+  }
+
+  // C — Tier 1: temporal pHash chain
+  // Hamming(phash, phash_prev) distinguishes three trust levels:
+  //   0 – MOTION_MAX  → natural motion (verified)
+  //   MOTION_MAX+1 – SCENE_MAX → possible scene cut (soft — flag)
+  //   > SCENE_MAX     → anomalous jump, likely splice (hard — rejected)
+  const hamming = phashHamming(v.phash, v.phash_prev);
+  if (hamming <= VPHASH_MOTION_MAX) {
+    results.push({
+      checkId: "video_anchor.phash_chain",
+      passed: true,
+      severity: "info",
+      detail:
+        hamming === 0
+          ? "pHash unchanged (Hamming 0) — static scene or identical consecutive frames"
+          : `pHash temporal chain intact — Hamming ${hamming} ≤ ${VPHASH_MOTION_MAX}, natural camera motion`,
+      margin: 1 - hamming / VPHASH_MOTION_MAX,
+    });
+  } else if (hamming <= VPHASH_SCENE_MAX) {
+    results.push({
+      checkId: "video_anchor.phash_chain",
+      passed: false,
+      severity: "soft",
+      detail: `pHash Hamming ${hamming} (${VPHASH_MOTION_MAX}–${VPHASH_SCENE_MAX}) — large content change; possible scene cut, flag for review`,
+      observed: hamming,
+      expected: `≤ ${VPHASH_MOTION_MAX}`,
+      margin: 0,
+    });
+  } else {
+    results.push({
+      checkId: "video_anchor.phash_chain",
+      passed: false,
+      severity: "hard",
+      detail: `pHash Hamming ${hamming} > ${VPHASH_SCENE_MAX} — anomalous content jump; likely splice or frame substitution`,
+      observed: hamming,
+      expected: `≤ ${VPHASH_SCENE_MAX}`,
+      margin: 0,
+    });
+  }
+
+  // B — Tier 1: GOP Merkle (present only when encoder committed it)
+  if (v.gop_merkle_root !== undefined) {
+    const hasCount = v.gop_frame_count !== undefined;
+    results.push({
+      checkId: "video_anchor.merkle",
+      passed: hasCount,
+      severity: "soft",
+      detail: hasCount
+        ? `GOP Merkle committed — root covers ${v.gop_frame_count} frames in GOP ${v.gop_index}`
+        : "gop_merkle_root present but gop_frame_count missing — GOP Merkle geometry unverifiable",
+      margin: hasCount ? 1 : 0,
+    });
+  }
+
+  // E — CRTA temporal chain (#01 applied temporally to video frames)
+  // tag = HMAC(key, canonical({stream_id, frame_index, pts_us, sha256, phash, prev_frame_tag?}))
+  // The prev_frame_tag binding chains frames iteratively: any edit to a prior
+  // frame invalidates every subsequent tag — closing the splice/reorder gap.
+  if (v.crta_key_id && v.frame_tag) {
+    const key = cfg.codewordKeys?.[v.crta_key_id];
+    if (!key) {
+      results.push({
+        checkId: "video_anchor.crta",
+        passed: false,
+        severity: "soft",
+        detail: `video CRTA frame tag present for keyId "${v.crta_key_id}" but no shared key provisioned — temporal chain unverifiable`,
+        observed: v.crta_key_id,
+        expected: Object.keys(cfg.codewordKeys ?? {}),
+        margin: 0,
+      });
+    } else {
+      const expected = hmacSha256hex(
+        key,
+        canonicalize({
+          stream_id: v.stream_id,
+          frame_index: v.frame_index,
+          pts_us: v.pts_us,
+          sha256: v.sha256,
+          phash: v.phash,
+          prev_frame_tag: v.prev_frame_tag,
+        }),
+      );
+      const valid = expected === v.frame_tag;
+      results.push({
+        checkId: "video_anchor.crta",
+        passed: valid,
+        severity: "hard",
+        detail: valid
+          ? `video CRTA frame tag verified — frame identity (stream, index, pts, sha256, phash) authenticated under shared key${v.prev_frame_tag ? "; iterative chain binding intact (#01)" : ""}`
+          : "video CRTA frame tag mismatch — frame identity tampered or wrong key; possible splice or replay",
+        observed: valid ? undefined : v.frame_tag.slice(0, 16),
+        expected: valid ? undefined : expected.slice(0, 16),
+        margin: valid ? 1 : 0,
+      });
+    }
+  }
+
+  return results;
+}
+
 /** Run all checks in canonical order. */
 export function runChecks(
   env: PayloadEnvelope,
@@ -505,5 +703,6 @@ export function runChecks(
     checkConsistency(env, cfg),
     checkCodewordRoundtrip(env, cfg),
     ...checkImageAnchor(env, cfg),
+    ...checkVideoFrameAnchor(env, cfg),
   ];
 }
