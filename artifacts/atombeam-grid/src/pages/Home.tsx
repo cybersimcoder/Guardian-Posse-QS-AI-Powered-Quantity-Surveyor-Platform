@@ -150,6 +150,7 @@ export default function Home() {
       <Hero />
       <Markets />
       <LiveProductCta />
+      <VerigateSolution />
       <Explainer />
       <SDAProof />
       <ProofMetrics />
@@ -161,7 +162,6 @@ export default function Home() {
       <UseCases />
       <SecurityBenefit />
       <FeaturedArticle />
-      <VerigateSolution />
       <RtosGateSection />
       <ComplianceTerminal />
       <Ecosystem />
