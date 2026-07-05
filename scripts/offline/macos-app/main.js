@@ -112,11 +112,24 @@ function firstRunNeeded() {
 }
 
 function buildTrayMenu() {
+  const windowVisible =
+    mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible();
+
   const items = [
     {
       label: "Open Guardian Posse",
       click: () => focusOrOpenAppWindow(),
       enabled: appReady,
+    },
+    {
+      label: "Hide",
+      click: () => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.hide();
+          updateTray();
+        }
+      },
+      enabled: !!windowVisible,
     },
     { type: "separator" },
   ];
@@ -200,18 +213,26 @@ function openAppWindow() {
     return { action: "deny" };
   });
 
-  mainWindow.on("closed", () => {
-    mainWindow = null;
+  // Intercept the close button — hide to tray instead of destroying.
+  // The window is only truly destroyed when the app quits (before-quit).
+  mainWindow.on("close", (e) => {
+    if (!app.isQuitting) {
+      e.preventDefault();
+      mainWindow.hide();
+      updateTray();
+    }
   });
 }
 
 /**
- * Focus the existing app window, or open it if it has been closed.
+ * Show and focus the existing app window, or open it fresh if it doesn't exist.
  */
 function focusOrOpenAppWindow() {
   if (mainWindow && !mainWindow.isDestroyed()) {
+    if (!mainWindow.isVisible()) mainWindow.show();
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.focus();
+    updateTray();
   } else {
     openAppWindow();
   }
@@ -517,6 +538,7 @@ app.on("window-all-closed", (e) => {
 });
 
 app.on("before-quit", () => {
+  app.isQuitting = true;
   stopInstaller();
   stopServers();
 });
