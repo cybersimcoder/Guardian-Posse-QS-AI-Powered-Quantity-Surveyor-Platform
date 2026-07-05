@@ -31,8 +31,9 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$Model  = $env:OFFLINE_MODEL ?? "llama3.1",
-    [string]$DbName = $env:OFFLINE_DB_NAME ?? "guardian_posse_local",
+    # NOTE: ?? (null-coalescing) requires PowerShell 7+; use if/else for PS 5.1 compat.
+    [string]$Model  = $(if ($env:OFFLINE_MODEL)   { $env:OFFLINE_MODEL }   else { "llama3.1" }),
+    [string]$DbName = $(if ($env:OFFLINE_DB_NAME) { $env:OFFLINE_DB_NAME } else { "guardian_posse_local" }),
     [switch]$NoModelPull
 )
 
@@ -143,7 +144,9 @@ $pgInstalled = Test-Command "psql"
 if (-not $pgInstalled) {
     $pm = Get-PkgManager
     if ($pm -eq "winget") {
-        Install-ViaWinget "PostgreSQL.PostgreSQL.15" "PostgreSQL 15"
+        # Use the unversioned ID so winget installs whatever current release is
+        # available (15, 16, 17, …) rather than failing on a version-pinned ID.
+        Install-ViaWinget "PostgreSQL.PostgreSQL" "PostgreSQL"
     } elseif ($pm -eq "choco") {
         Ensure-Chocolatey
         Install-ViaChoco "postgresql15" "PostgreSQL 15"
@@ -153,15 +156,17 @@ if (-not $pgInstalled) {
     # Reload PATH — PostgreSQL installer adds its bin dir to the machine PATH
     $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" +
                 [System.Environment]::GetEnvironmentVariable("PATH", "User")
-    # Also check common install paths
-    $pgBin = "C:\Program Files\PostgreSQL\15\bin"
-    if (Test-Path $pgBin) { $env:PATH = "$pgBin;$env:PATH" }
+    # Also probe common install paths across all supported versions (14–17+)
+    foreach ($pgVer in @("17","16","15","14")) {
+        $pgBin = "C:\Program Files\PostgreSQL\$pgVer\bin"
+        if (Test-Path $pgBin) { $env:PATH = "$pgBin;$env:PATH"; break }
+    }
 } else {
     Write-Ok "PostgreSQL already installed ($(psql --version))"
 }
 
-# Start the Windows service (name varies by installer)
-$pgServiceNames = @("postgresql-x64-15", "postgresql-x64-14", "postgresql", "PostgreSQL")
+# Start the Windows service (name varies by installer and version)
+$pgServiceNames = @("postgresql-x64-17", "postgresql-x64-16", "postgresql-x64-15", "postgresql-x64-14", "postgresql", "PostgreSQL")
 $pgStarted = $false
 foreach ($svc in $pgServiceNames) {
     $svcObj = Get-Service -Name $svc -ErrorAction SilentlyContinue

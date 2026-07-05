@@ -65,7 +65,7 @@ if ($pgReady) {
     Write-Info "PostgreSQL already running"
 } else {
     Write-Info "Starting PostgreSQL..."
-    $pgServiceNames = @("postgresql-x64-15", "postgresql-x64-14", "postgresql")
+    $pgServiceNames = @("postgresql-x64-17", "postgresql-x64-16", "postgresql-x64-15", "postgresql-x64-14", "postgresql", "PostgreSQL")
     foreach ($svc in $pgServiceNames) {
         $s = Get-Service -Name $svc -ErrorAction SilentlyContinue
         if ($s) {
@@ -117,22 +117,40 @@ Set-Location $RepoRoot
 $ApiPort      = if ($env:PORT) { $env:PORT } else { "8080" }
 $GuardianPort = "5173"
 
+# NOTE: Start-Job spawns a new PowerShell session that does NOT inherit
+# Process-scoped env vars set above.  Pass $EnvFile into each job and
+# re-load it there so DATABASE_URL, AI_LOCAL_BASE_URL, etc. reach the servers.
+
 Write-Host ""
 Write-Host "Starting api-server on http://localhost:$ApiPort ..."
 $apiJob = Start-Job -ScriptBlock {
-    param($root, $port)
+    param($root, $port, $envFile)
     Set-Location $root
+    if (Test-Path $envFile) {
+        Get-Content $envFile | Where-Object { $_ -match "^[A-Z_]+=.+" -and $_ -notmatch "^#" } | ForEach-Object {
+            $parts = $_ -split "=", 2
+            $k = $parts[0].Trim(); $v = $parts[1].Trim().Trim('"')
+            [System.Environment]::SetEnvironmentVariable($k, $v, "Process")
+        }
+    }
     $env:PORT = $port
     pnpm --filter "@workspace/api-server" run dev
-} -ArgumentList $RepoRoot, $ApiPort
+} -ArgumentList $RepoRoot, $ApiPort, $EnvFile
 
 Write-Host "Starting Guardian QS on http://localhost:$GuardianPort ..."
 $gqsJob = Start-Job -ScriptBlock {
-    param($root, $port)
+    param($root, $port, $envFile)
     Set-Location $root
+    if (Test-Path $envFile) {
+        Get-Content $envFile | Where-Object { $_ -match "^[A-Z_]+=.+" -and $_ -notmatch "^#" } | ForEach-Object {
+            $parts = $_ -split "=", 2
+            $k = $parts[0].Trim(); $v = $parts[1].Trim().Trim('"')
+            [System.Environment]::SetEnvironmentVariable($k, $v, "Process")
+        }
+    }
     $env:PORT = $port
     pnpm --filter "@workspace/guardian-qs" run dev
-} -ArgumentList $RepoRoot, $GuardianPort
+} -ArgumentList $RepoRoot, $GuardianPort, $EnvFile
 
 if (-not $SkipOpen) {
     Start-Sleep -Seconds 3

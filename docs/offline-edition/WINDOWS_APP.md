@@ -258,10 +258,91 @@ Run these manually on a clean Windows machine after building and signing:
 
 ---
 
+## Script audit — clean-machine fixes applied
+
+The following bugs were identified by reviewing the scripts against a clean
+Windows 10 22H2 / Windows 11 machine with no prior software installed.
+All fixes are committed into the scripts.
+
+### 1 · PowerShell 5.1 parse error (CRITICAL)
+
+**Symptom:** `install-windows.ps1` exits immediately with a parse error; nothing
+is installed.
+
+**Root cause:** The script used the `??` null-coalescing operator (e.g.
+`$env:OFFLINE_MODEL ?? "llama3.1"`) in the `param()` block.  `??` was
+introduced in **PowerShell 7.0**.  The default Windows PowerShell is 5.1, so
+the script failed to parse at all — before any step ran.
+
+**Fix:** Replaced `??` with `if/else` expressions compatible with PS 5.1.
+
+---
+
+### 2 · PostgreSQL service name coverage (versions 16 / 17)
+
+**Symptom:** After winget installs PostgreSQL 16 or 17, the scripts cannot find
+the Windows service to start it.  `pg_isready` times out; the schema push step
+fails.
+
+**Root cause:** The hardcoded service-name list only covered
+`postgresql-x64-15` and `postgresql-x64-14`.  winget's unversioned
+`PostgreSQL.PostgreSQL` package installs whatever the current release is
+(16 as of early 2025, 17 later), creating a service named
+`postgresql-x64-16` or `postgresql-x64-17`.
+
+**Fix:** Extended both scripts to probe
+`postgresql-x64-17 → 16 → 15 → 14 → postgresql → PostgreSQL`.
+
+---
+
+### 3 · PostgreSQL binary PATH probe (version mismatch)
+
+**Symptom:** `psql`, `createdb`, and `pg_isready` are not found after install
+even though PostgreSQL was installed successfully.
+
+**Root cause:** `install-windows.ps1` only appended
+`C:\Program Files\PostgreSQL\15\bin` to `$env:PATH`; that directory does not
+exist when PostgreSQL 16 or 17 is installed.
+
+**Fix:** The script now iterates over versions 17 → 16 → 15 → 14 and adds
+the first path that exists.
+
+---
+
+### 4 · Pinned winget package ID for PostgreSQL
+
+**Root cause:** `PostgreSQL.PostgreSQL.15` is a version-pinned winget ID.
+If winget no longer indexes that exact version it returns a non-zero exit code
+and PostgreSQL is not installed.
+
+**Fix:** Changed to the unversioned `PostgreSQL.PostgreSQL` ID, which always
+resolves to the current release.
+
+---
+
+### 5 · Environment variables not inherited by background jobs (services crash)
+
+**Symptom:** `start-windows.ps1` starts both servers (api-server, Guardian QS)
+but they exit immediately or cannot connect to the database.  `DATABASE_URL`
+and other `.env.offline` variables are undefined inside the server processes.
+
+**Root cause:** `Start-Job` spawns a **new PowerShell session**.  Variables
+set in the parent via
+`[System.Environment]::SetEnvironmentVariable(…, "Process")` are
+**not inherited** by that child session.  The servers were started without
+`DATABASE_URL`, `AI_LOCAL_BASE_URL`, or any other key from `.env.offline`.
+
+**Fix:** Each job scriptblock now accepts `$EnvFile` as a parameter and
+re-loads `.env.offline` at the start of the job, exactly the same way the
+parent does.
+
+---
+
 ## Troubleshooting
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
+| `install-windows.ps1` exits immediately with a parse error | Running on Windows PowerShell 5.1 with an older copy of the script | Pull the latest scripts; the `??` operator incompatibility has been fixed |
 | "Windows protected your PC" on installer launch | Unsigned or new-publisher installer | Use a signed EV cert; or right-click → More info → Run anyway (testing only) |
 | Setup window appears then closes with installer error | winget unavailable or PostgreSQL install failed | Ensure Windows 10 22H2+ with App Installer updated; check the log in the progress window |
 | Browser opens but shows "Unable to connect" | Servers didn't start in time | Wait 30 s; click "Open Guardian Posse" in the tray icon |
@@ -269,6 +350,7 @@ Run these manually on a clean Windows machine after building and signing:
 | `WIN_CSC_LINK` error during build | .pfx not found or wrong path | Verify the path exists; use `Test-Path $env:WIN_CSC_LINK` |
 | App icon missing in tray / taskbar | `icon.ico` not found | Add a multi-resolution `.ico` to `assets/` (see App icon section above) |
 | Ollama port 11434 conflict | Another Ollama instance running | Stop it with `taskkill /IM ollama.exe /F` and restart the app |
+| PostgreSQL service not found after install | Newer PostgreSQL version (16/17) installed | Scripts now cover all current versions; ensure you have the latest scripts |
 
 ---
 
