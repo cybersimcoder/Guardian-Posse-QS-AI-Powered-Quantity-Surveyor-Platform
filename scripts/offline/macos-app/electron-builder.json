@@ -1,0 +1,63 @@
+{
+  "appId": "works.kojie.guardian-posse-offline",
+  "productName": "Guardian Posse",
+  "copyright": "Copyright © 2024 Kojie.Works",
+
+  "directories": {
+    "buildResources": "assets",
+    "output": "../../../dist/macos-app"
+  },
+
+  "files": [
+    "main.js",
+    "preload.js",
+    "setup.html",
+    "assets/**",
+    "!assets/icon.svg"
+  ],
+
+  "extraResources": [
+    {
+      "from": "../../../",
+      "to": "app",
+      "filter": [
+        "**/*",
+        "!node_modules/**",
+        "!.git/**",
+        "!dist/**",
+        "!attached_assets/**",
+        "!.local/**",
+        "!.agents/**",
+        "!.env*",
+        "!**/*.log"
+      ]
+    }
+  ],
+
+  "mac": {
+    "category": "public.app-category.productivity",
+    "icon": "assets/icon.icns",
+    "hardenedRuntime": true,
+    "gatekeeperAssess": false,
+    "entitlements": "assets/entitlements.mac.plist",
+    "entitlementsInherit": "assets/entitlements.mac.plist",
+    "notarize": false
+  },
+
+  "dmg": {
+    "title": "Guardian Posse — Offline Edition",
+    "icon": "assets/icon.icns",
+    "iconSize": 80,
+    "contents": [
+      { "x": 130, "y": 220, "type": "file" },
+      { "x": 410, "y": 220, "type": "link", "path": "/Applications" }
+    ],
+    "window": { "width": 540, "height": 380 }
+  },
+
+  "mas": {
+    "category": "public.app-category.productivity",
+    "entitlements": "assets/entitlements.mas.plist",
+    "entitlementsInherit": "assets/entitlements.mas.inherit.plist"
+  }
+}

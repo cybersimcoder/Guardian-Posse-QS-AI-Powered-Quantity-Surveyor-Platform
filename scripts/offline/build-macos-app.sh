@@ -1,0 +1,180 @@
+#!/usr/bin/env bash
+# build-macos-app.sh — Build, sign, notarize, and staple the Guardian Posse
+#                      Offline Edition as a distributable macOS .dmg.
+#
+# ─────────────────────────────────────────────────────────────────────────────
+# Prerequisites (must be done ONCE before running this script)
+# ─────────────────────────────────────────────────────────────────────────────
+#  1. macOS 12+ build host (Apple Silicon or Intel)
+#  2. Xcode Command Line Tools: xcode-select --install
+#  3. Apple Developer account enrolled for "Developer ID" (not just free tier)
+#  4. "Developer ID Application: <Your Name> (<TEAM_ID>)" certificate installed
+#     in Keychain Access.  Export the Team ID:
+#       security find-identity -v -p codesigning | grep "Developer ID"
+#  5. App-specific password created at appleid.apple.com → Sign-In and
+#     Security → App-Specific Passwords.  Store it in the system keychain:
+#       xcrun notarytool store-credentials "GP_NOTARY" \
+#         --apple-id "you@example.com" \
+#         --team-id "XXXXXXXXXX" \
+#         --password "xxxx-xxxx-xxxx-xxxx"
+#  6. Node.js 20+ on the build host.
+#  7. Run this script from the repo root or pass --repo-root <path>.
+# ─────────────────────────────────────────────────────────────────────────────
+# Environment variables (override on the command line or export before running)
+# ─────────────────────────────────────────────────────────────────────────────
+#   APPLE_TEAM_ID        Your 10-character Apple Developer Team ID (required)
+#   NOTARY_KEYCHAIN_PROFILE  Keychain profile name set via notarytool store-credentials
+#                        (default: GP_NOTARY)
+#   SKIP_NOTARIZE        Set to 1 to build and sign but skip notarization
+#                        (useful for local smoke-tests)
+#   REPO_ROOT            Path to repo root (default: auto-detected)
+# ─────────────────────────────────────────────────────────────────────────────
+set -euo pipefail
+
+# ── Colors ───────────────────────────────────────────────────────────────────
+bold()  { printf '\033[1m%s\033[0m\n' "$1"; }
+info()  { printf '  \033[34m->\033[0m %s\n' "$1"; }
+ok()    { printf '  \033[32m✓\033[0m  %s\n' "$1"; }
+warn()  { printf '  \033[33m!!\033[0m %s\n' "$1"; }
+die()   { printf '\033[31mERROR:\033[0m %s\n' "$1" >&2; exit 1; }
+
+# ── Locate repo root ─────────────────────────────────────────────────────────
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="${REPO_ROOT:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
+MACOS_APP_DIR="$SCRIPT_DIR/macos-app"
+DIST_DIR="$REPO_ROOT/dist/macos-app"
+
+# ── Required env ──────────────────────────────────────────────────────────────
+: "${APPLE_TEAM_ID:?Required: export APPLE_TEAM_ID=XXXXXXXXXX}"
+NOTARY_KEYCHAIN_PROFILE="${NOTARY_KEYCHAIN_PROFILE:-GP_NOTARY}"
+SKIP_NOTARIZE="${SKIP_NOTARIZE:-0}"
+
+# ── Sanity checks ─────────────────────────────────────────────────────────────
+bold "Guardian Posse — macOS App Build"
+echo "Repo:    $REPO_ROOT"
+echo "Dist:    $DIST_DIR"
+echo "Team ID: $APPLE_TEAM_ID"
+echo
+
+[ "$(uname -s)" = "Darwin" ] || die "This script must be run on macOS."
+
+command -v node   >/dev/null 2>&1 || die "Node.js not found. Install Node.js 20+."
+command -v pnpm   >/dev/null 2>&1 || die "pnpm not found. Run: corepack enable && corepack prepare pnpm@latest --activate"
+command -v xcrun  >/dev/null 2>&1 || die "Xcode Command Line Tools not found. Run: xcode-select --install"
+
+# Verify the signing certificate is in the keychain
+CERT_IDENTITY="Developer ID Application"
+if ! security find-identity -v -p codesigning 2>/dev/null | grep -q "$CERT_IDENTITY"; then
+  die "No '$CERT_IDENTITY' certificate found in Keychain Access.\nSee the Prerequisites section at the top of this script."
+fi
+ok "Signing certificate found"
+
+# ── Step 1: Install Electron dependencies ────────────────────────────────────
+bold "1. Installing Electron dependencies"
+cd "$MACOS_APP_DIR"
+npm install --legacy-peer-deps
+ok "Dependencies installed"
+echo
+
+# ── Step 2: Generate the app icon (.icns) ────────────────────────────────────
+bold "2. Generating app icon"
+ICON_SRC="$MACOS_APP_DIR/assets/icon.png"
+ICON_ICNS="$MACOS_APP_DIR/assets/icon.icns"
+
+if [ ! -f "$ICON_SRC" ]; then
+  warn "assets/icon.png not found — using a placeholder."
+  warn "Replace scripts/offline/macos-app/assets/icon.png with a 1024×1024"
+  warn "PNG of the Guardian Posse logo before distributing."
+  # Create a minimal 1024×1024 gray PNG as a stand-in so the build succeeds
+  python3 - <<'PYEOF'
+import struct, zlib
+def make_png(w,h,color):
+    def chunk(tag,data):
+        c=zlib.crc32(tag+data)&0xffffffff
+        return struct.pack('>I',len(data))+tag+data+struct.pack('>I',c)
+    sig=b'\x89PNG\r\n\x1a\n'
+    ihdr=chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))
+    raw=b''.join(b'\x00'+bytes(color)*w for _ in range(h))
+    idat=chunk(b'IDAT',zlib.compress(raw))
+    iend=chunk(b'IEND',b'')
+    return sig+ihdr+idat+iend
+import os
+os.makedirs('assets',exist_ok=True)
+open('assets/icon.png','wb').write(make_png(1024,1024,[30,30,46]))
+PYEOF
+  ok "Placeholder icon.png created"
+fi
+
+if command -v iconutil >/dev/null 2>&1; then
+  ICONSET="$MACOS_APP_DIR/assets/icon.iconset"
+  mkdir -p "$ICONSET"
+  for SIZE in 16 32 64 128 256 512 1024; do
+    sips -z "$SIZE" "$SIZE" "$ICON_SRC" --out "$ICONSET/icon_${SIZE}x${SIZE}.png" >/dev/null
+  done
+  # @2x variants
+  for SIZE in 16 32 64 128 256 512; do
+    DOUBLE=$((SIZE*2))
+    cp "$ICONSET/icon_${DOUBLE}x${DOUBLE}.png" "$ICONSET/icon_${SIZE}x${SIZE}@2x.png"
+  done
+  iconutil -c icns "$ICONSET" -o "$ICON_ICNS"
+  rm -rf "$ICONSET"
+  ok "icon.icns generated"
+else
+  warn "iconutil not found — skipping .icns generation (build may lack a proper app icon)"
+fi
+echo
+
+# ── Step 3: Set APPLE_TEAM_ID in electron-builder config ─────────────────────
+bold "3. Injecting Team ID into build config"
+# electron-builder reads CSC_NAME / APPLE_TEAM_ID from the environment;
+# we export them so the builder picks them up without editing the JSON.
+export CSC_NAME="$CERT_IDENTITY: $(security find-identity -v -p codesigning | grep "$CERT_IDENTITY" | head -1 | awk -F'"' '{print $2}' | sed 's/'"$CERT_IDENTITY"': //')"
+export APPLE_TEAM_ID
+ok "CSC_NAME='$CSC_NAME'"
+echo
+
+# ── Step 4: Build the .app and .dmg ──────────────────────────────────────────
+bold "4. Building .app and .dmg (electron-builder)"
+info "This bundles the entire repo into the app's extraResources — may take several minutes."
+cd "$MACOS_APP_DIR"
+npx electron-builder --mac dmg --config electron-builder.json
+echo
+ok ".dmg built in $DIST_DIR"
+echo
+
+# ── Step 5: Notarize ──────────────────────────────────────────────────────────
+if [ "$SKIP_NOTARIZE" = "1" ]; then
+  warn "SKIP_NOTARIZE=1 — skipping notarization (not safe for distribution)."
+else
+  bold "5. Notarizing with Apple (this can take 2–10 minutes)"
+  DMG_PATH="$(ls "$DIST_DIR"/*.dmg | head -1)"
+  [ -f "$DMG_PATH" ] || die "No .dmg found in $DIST_DIR"
+  info "Submitting $DMG_PATH …"
+
+  xcrun notarytool submit "$DMG_PATH" \
+    --keychain-profile "$NOTARY_KEYCHAIN_PROFILE" \
+    --wait \
+    --timeout 600
+
+  ok "Notarization approved"
+  echo
+
+  bold "6. Stapling notarization ticket"
+  xcrun stapler staple "$DMG_PATH"
+  ok "Stapled: $DMG_PATH"
+  echo
+
+  bold "7. Verifying Gatekeeper"
+  spctl --assess --type open --context context:primary-signature -v "$DMG_PATH" && ok "Gatekeeper: PASS"
+  echo
+fi
+
+# ── Done ──────────────────────────────────────────────────────────────────────
+bold "Build complete."
+echo
+echo "  DMG: $(ls "$DIST_DIR"/*.dmg 2>/dev/null | head -1 || echo '(none found)')"
+echo
+echo "Distribute the .dmg — users drag Guardian Posse.app into /Applications."
+echo "On first launch the app runs install.sh with a native progress window."
+echo "On every subsequent launch it starts the servers and opens the app in"
+echo "the default browser, with a menu-bar icon for easy access and quit."

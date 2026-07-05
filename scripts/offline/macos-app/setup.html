@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guardian Posse — First-Run Setup</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      user-select: none;
+      -webkit-app-region: drag;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    header img {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+    }
+
+    header h1 {
+      font-size: 17px;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    header p {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    #log-box {
+      flex: 1;
+      background: #1e2130;
+      border: 1px solid #2d3748;
+      border-radius: 8px;
+      padding: 12px;
+      overflow-y: auto;
+      font-family: "SF Mono", "Menlo", monospace;
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: #a0aec0;
+      -webkit-app-region: no-drag;
+    }
+
+    .line { white-space: pre-wrap; word-break: break-word; }
+    .line.stderr { color: #fc8181; }
+    .line.error  { color: #f56565; font-weight: 600; }
+    .line.done   { color: #68d391; font-weight: 600; }
+    .line.info   { color: #63b3ed; }
+
+    footer {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    #status-text {
+      font-size: 12px;
+      color: #718096;
+      flex: 1;
+    }
+
+    #spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #4a5568;
+      border-top-color: #63b3ed;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    button {
+      -webkit-app-region: no-drag;
+      background: #2d3748;
+      color: #cbd5e0;
+      border: 1px solid #4a5568;
+      border-radius: 6px;
+      padding: 6px 16px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    button:hover { background: #3d4a5e; }
+    button:active { background: #252f3e; }
+    button:disabled { opacity: 0.4; cursor: default; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Guardian Posse — First-Run Setup</h1>
+      <p>Installing PostgreSQL, Ollama, and pulling the default model…</p>
+    </div>
+  </header>
+
+  <div id="log-box" aria-live="polite" aria-label="Installer output"></div>
+
+  <footer>
+    <div id="spinner"></div>
+    <span id="status-text">Running install.sh…</span>
+    <button id="cancel-btn" onclick="cancel()">Cancel</button>
+  </footer>
+
+  <script>
+    const logBox    = document.getElementById("log-box");
+    const statusEl  = document.getElementById("status-text");
+    const spinner   = document.getElementById("spinner");
+    const cancelBtn = document.getElementById("cancel-btn");
+
+    function appendLine(text, cls) {
+      const div = document.createElement("div");
+      div.className = "line " + (cls || "");
+      div.textContent = text;
+      logBox.appendChild(div);
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    window.gpSetup.onInstaller(({ type, text }) => {
+      switch (type) {
+        case "stdout":
+          appendLine(text.trimEnd(), "");
+          break;
+        case "stderr":
+          appendLine(text.trimEnd(), "stderr");
+          break;
+        case "error":
+          appendLine("ERROR: " + text, "error");
+          statusEl.textContent = "Setup failed. See output above.";
+          spinner.style.display = "none";
+          break;
+        case "done":
+          appendLine(text, "done");
+          appendLine("Starting servers…", "info");
+          statusEl.textContent = "Setup complete — launching app…";
+          spinner.style.borderTopColor = "#68d391";
+          cancelBtn.disabled = true;
+          break;
+      }
+    });
+
+    function cancel() {
+      window.gpSetup.cancel();
+    }
+  </script>
+</body>
+</html>

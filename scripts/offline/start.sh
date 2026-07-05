@@ -5,12 +5,26 @@
 # run repeatedly — this only starts services, it doesn't reinstall anything.
 #
 # Usage:
-#   bash scripts/offline/start.sh
+#   bash scripts/offline/start.sh [--no-open]
+#
+#   --no-open             Skip the automatic browser launch.  The Electron
+#                         wrapper (scripts/offline/macos-app/) passes this so
+#                         it can open the browser itself after polling for
+#                         server readiness.  Can also be set via the env var
+#                         OFFLINE_NO_BROWSER=1.
 #
 # macOS users can also just double-click scripts/offline/start.command,
 # which calls this script.
 
 set -euo pipefail
+
+# Parse flags
+NO_OPEN="${OFFLINE_NO_BROWSER:-0}"
+for arg in "$@"; do
+  case "$arg" in
+    --no-open) NO_OPEN=1 ;;
+  esac
+done
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ENV_FILE="$REPO_ROOT/.env.offline"
@@ -97,11 +111,13 @@ echo "Starting Guardian QS on http://localhost:${GUARDIAN_PORT} (opens automatic
 PORT=$GUARDIAN_PORT pnpm --filter @workspace/guardian-qs run dev &
 WEB_PID=$!
 
-sleep 3
-if command -v open >/dev/null 2>&1; then
-  open "http://localhost:${GUARDIAN_PORT}" >/dev/null 2>&1 || true
-elif command -v xdg-open >/dev/null 2>&1; then
-  xdg-open "http://localhost:${GUARDIAN_PORT}" >/dev/null 2>&1 || true
+if [ "$NO_OPEN" != "1" ]; then
+  sleep 3
+  if command -v open >/dev/null 2>&1; then
+    open "http://localhost:${GUARDIAN_PORT}" >/dev/null 2>&1 || true
+  elif command -v xdg-open >/dev/null 2>&1; then
+    xdg-open "http://localhost:${GUARDIAN_PORT}" >/dev/null 2>&1 || true
+  fi
 fi
 
 echo

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Mac App Store sandbox entitlements.
+  NOTE: MAS distribution is NOT the primary target — the shell-out to
+  install.sh / start.sh (spawning bash, brew, psql, ollama) is almost
+  certainly incompatible with the MAS sandbox.  This file is provided only
+  as a starting point if you later pursue an App Store submission with a
+  rewritten native launcher. Do not submit without legal + sandbox review.
+-->
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.app-sandbox</key>
+  <true/>
+
+  <key>com.apple.security.network.client</key>
+  <true/>
+
+  <key>com.apple.security.files.user-selected.read-write</key>
+  <true/>
+
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+
+  <key>com.apple.security.cs.allow-dyld-environment-variables</key>
+  <true/>
+</dict>
+</plist>

@@ -27,14 +27,17 @@ own database and your own model.
   GPT-5. See [`MODEL_GUIDANCE.md`](./MODEL_GUIDANCE.md) for a realistic
   comparison — this edition trades some draft quality/citation precision
   for full data sovereignty and zero external dependency.
-- **Not a notarized Electron app.** That would need an Apple Developer
-  certificate and a native packaging pipeline this repo doesn't ship.
-  What you get instead: a single installer script
-  (`scripts/offline/install.sh`) that installs Postgres, installs Ollama and
-  pulls a default model, creates the database, and writes the env file for
-  you — and after that a double-clickable launcher
-  (`scripts/offline/start.command`) for day-to-day use. See
-  [One-click install](#one-click-install) below.
+- **Electron app scaffold is included; signing requires a Mac + Apple Developer
+  account.** `scripts/offline/macos-app/` contains a full Electron wrapper
+  with a native first-run progress window, system-tray integration, and a
+  one-shot `build-macos-app.sh` that signs, notarizes, and packages a
+  distributable `.dmg`. The build must run on a macOS host with a
+  "Developer ID Application" certificate in Keychain. See
+  [`docs/offline-edition/MACOS_APP.md`](./MACOS_APP.md) for the complete
+  step-by-step packaging guide.
+  Until then: a single installer script (`scripts/offline/install.sh`) and a
+  double-clickable launcher (`scripts/offline/start.command`) give you the
+  same result via Terminal. See [One-click install](#one-click-install) below.
 
 ## One-click install
 
@@ -73,9 +76,11 @@ running (starting them if not), launches the API server and Guardian QS,
 and opens `http://localhost:5000` in your browser. Press Ctrl+C in the
 terminal to stop everything.
 
-This is a shell-script launcher, not a signed/notarized `.app` — see
-"What 'offline' means here" above for why, and what would be needed to go
-further.
+This is a shell-script launcher, not a signed/notarized `.app`. A full
+Electron wrapper with a native progress window and system-tray icon is
+scaffolded in `scripts/offline/macos-app/` — see
+[`MACOS_APP.md`](./MACOS_APP.md) for how to sign and package it on a Mac
+with an Apple Developer certificate.
 
 ### What the installer doesn't do for you
 
