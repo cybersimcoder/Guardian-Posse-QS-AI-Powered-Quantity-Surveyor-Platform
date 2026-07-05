@@ -16,6 +16,10 @@
 #   D2  --db-url=<url>  (equals form) written to .env.offline
 #   P1  --port <num>    (space form) written to .env.offline
 #   P2  --port=<num>    (equals form) written to .env.offline
+#   R1  --update-url exits 0 and updates DATABASE_URL
+#   R2  --repair exits 0 (alias for --update-url)
+#   R3  --update-url overwrites a previously customised DATABASE_URL
+#   R4  --help output mentions --update-url
 #
 # Usage:
 #   bash scripts/offline/test-install-args.sh
@@ -190,8 +194,9 @@ printf '\n--- H: --help / -h flag ---\n'
 
 run_installer_capture --help
 assert_exit_code 0 "H1: --help exits 0"
-assert_contains "$_LAST_OUTPUT" "--db-url" "H2: --help output contains --db-url"
-assert_contains "$_LAST_OUTPUT" "--port"   "H3: --help output contains --port"
+assert_contains "$_LAST_OUTPUT" "--db-url"     "H2: --help output contains --db-url"
+assert_contains "$_LAST_OUTPUT" "--port"       "H3: --help output contains --port"
+assert_contains "$_LAST_OUTPUT" "--update-url" "R4: --help output mentions --update-url"
 
 # H3  -h is accepted (same as --help)
 run_installer_capture -h
@@ -272,6 +277,50 @@ else
 fi
 assert_file_contains "$ENV_FILE" "PORT=9876" \
   "P2: --port=<num> (equals form) written to .env.offline"
+
+# ---------------------------------------------------------------------------
+# R: --update-url / --repair flag
+# ---------------------------------------------------------------------------
+printf '\n--- R: --update-url / --repair flag ---\n'
+
+STALE_DB_URL="postgresql:///guardian_posse_local?host=/var/run/postgresql/16-main"
+
+# R1  --update-url exits 0 and writes a DATABASE_URL into a fresh env file.
+rm -f "$ENV_FILE"
+run_installer_capture --update-url
+assert_exit_code 0 "R1: --update-url exits 0"
+if [ -f "$ENV_FILE" ] && grep -q 'DATABASE_URL=' "$ENV_FILE"; then
+  pass "R1: --update-url writes DATABASE_URL to .env.offline"
+else
+  fail "R1: --update-url writes DATABASE_URL to .env.offline"
+fi
+
+# R2  --repair is accepted as an alias and also exits 0.
+rm -f "$ENV_FILE"
+run_installer_capture --repair
+assert_exit_code 0 "R2: --repair exits 0 (alias for --update-url)"
+
+# R3  --update-url overwrites a previously customised DATABASE_URL
+#     (the stale-path scenario: install.sh must NOT preserve the old value).
+rm -f "$ENV_FILE"
+cat > "$ENV_FILE" <<STALE_EOF
+DATABASE_URL="$STALE_DB_URL"
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+STALE_EOF
+
+run_installer_capture --update-url
+assert_exit_code 0 "R3: --update-url exits 0 with pre-existing stale URL"
+# The stale URL must be gone — replaced by whatever install.sh auto-detects.
+if ! grep -qF "$STALE_DB_URL" "$ENV_FILE"; then
+  pass "R3: stale DATABASE_URL replaced after --update-url"
+else
+  fail "R3: stale DATABASE_URL replaced after --update-url"
+  printf '       .env.offline still contains: %s\n' "$STALE_DB_URL" >&2
+fi
+# The output should say DATABASE_URL was updated.
+assert_contains "$_LAST_OUTPUT" "DATABASE_URL updated" \
+  "R3: output confirms DATABASE_URL was updated"
 
 # ---------------------------------------------------------------------------
 # Summary

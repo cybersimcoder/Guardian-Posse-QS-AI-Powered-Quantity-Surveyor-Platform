@@ -11,15 +11,20 @@
 #
 # Usage:
 #   bash scripts/offline/install.sh [--db-url <postgresql://...>] [--port <number>]
+#                                   [--update-url | --repair]
 #
-#   --db-url   Override the auto-derived DATABASE_URL (e.g. custom port,
-#              Unix socket, or remote host).  If omitted and .env.offline
-#              already contains a customised DATABASE_URL, the existing
-#              value is preserved and a note is printed.
-#   --port     Set the HTTP port the app listens on (default: 8080).  If
-#              omitted and .env.offline already contains a PORT value that
-#              differs from 8080, the existing value is preserved and a note
-#              is printed.
+#   --db-url      Override the auto-derived DATABASE_URL (e.g. custom port,
+#                 Unix socket, or remote host).  If omitted and .env.offline
+#                 already contains a customised DATABASE_URL, the existing
+#                 value is preserved and a note is printed.
+#   --port        Set the HTTP port the app listens on (default: 8080).  If
+#                 omitted and .env.offline already contains a PORT value that
+#                 differs from 8080, the existing value is preserved and a note
+#                 is printed.
+#   --update-url  Re-detect the PostgreSQL socket / address and update only
+#   --repair      DATABASE_URL in .env.offline, then exit.  Nothing else is
+#                 installed or changed.  Use after a PostgreSQL major-version
+#                 upgrade moves the socket to a new path (e.g. 16-main → 17-main).
 #
 # Safe to re-run: every step checks for the thing it's about to create
 # before creating it.
@@ -31,6 +36,7 @@ set -euo pipefail
 # ---------------------------------------------------------------------------
 DB_URL_OVERRIDE=""
 PORT_OVERRIDE=""
+UPDATE_URL_ONLY=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --db-url)
@@ -43,6 +49,8 @@ while [[ $# -gt 0 ]]; do
       PORT_OVERRIDE="$2"; shift 2 ;;
     --port=*)
       PORT_OVERRIDE="${1#*=}"; shift ;;
+    --update-url|--repair)
+      UPDATE_URL_ONLY=1; shift ;;
     -h|--help)
       sed -n '2,/^$/p' "${BASH_SOURCE[0]}" | sed 's/^# \?//'
       exit 0 ;;
@@ -389,7 +397,13 @@ echo
 
 # ---------------------------------------------------------------------------
 # 4. Ollama — install, start, pull the default model
+#    Skip entirely when running in --update-url / --repair mode.
 # ---------------------------------------------------------------------------
+if [ "$UPDATE_URL_ONLY" = 1 ]; then
+  bold "3. Local model runtime (Ollama)"
+  info "Skipped (--update-url mode — only DATABASE_URL is being updated)"
+  echo
+else
 bold "3. Local model runtime (Ollama)"
 if ! command -v ollama >/dev/null 2>&1; then
   info "Ollama not found — installing"
@@ -447,6 +461,7 @@ else
   ollama pull "$OLLAMA_MODEL" || warn "Model pull failed or was skipped. You can pull it later with: ollama pull $OLLAMA_MODEL"
 fi
 echo
+fi  # end: if [ "$UPDATE_URL_ONLY" = 1 ] ... else ... fi  (Ollama section)
 
 # ---------------------------------------------------------------------------
 # 5. Env file — idempotent: create once, then merge managed keys only.
@@ -530,12 +545,19 @@ else
   if [ -n "$DB_URL_OVERRIDE" ]; then
     set_env_var "DATABASE_URL" "\"$DB_URL_OVERRIDE\""
     info "DATABASE_URL updated to '$DB_URL_OVERRIDE' (--db-url flag)"
+  elif [ "$UPDATE_URL_ONLY" = 1 ]; then
+    # --update-url / --repair: always write the freshly detected value,
+    # even if the stored URL was previously customised.  This is exactly
+    # what the flag is for (e.g. after a PG major-version upgrade).
+    set_env_var "DATABASE_URL" "\"$DATABASE_URL\""
+    info "DATABASE_URL updated to '$DATABASE_URL' (--update-url)"
   elif [ -z "$_stored_db_url" ] || [ "$_stored_db_url" = "$DATABASE_URL" ]; then
     set_env_var "DATABASE_URL" "\"$DATABASE_URL\""
   else
     info "DATABASE_URL already customised ('$_stored_db_url') — keeping your value"
     info "  (auto-derived default would be '$DATABASE_URL')"
-    info "  To override, re-run: bash scripts/offline/install.sh --db-url <url>"
+    info "  To update to the auto-detected value, re-run: bash scripts/offline/install.sh --update-url"
+    info "  To set a specific URL, re-run: bash scripts/offline/install.sh --db-url <url>"
   fi
 
   set_env_var "AI_PROVIDER_DEFAULT" "local"
@@ -559,6 +581,17 @@ else
   info "Updated managed keys in existing $ENV_FILE (user keys preserved)"
 fi
 echo
+
+# Early exit for --update-url / --repair mode: all other steps are irrelevant.
+if [ "$UPDATE_URL_ONLY" = 1 ]; then
+  bold "DATABASE_URL updated successfully."
+  echo "The stored URL in $ENV_FILE now points to:"
+  echo "  $DATABASE_URL"
+  echo
+  echo "Start (or restart) the app with:"
+  echo "  bash scripts/offline/start.sh"
+  exit 0
+fi
 
 # ---------------------------------------------------------------------------
 # 6. Install workspace dependencies and push the schema

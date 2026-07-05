@@ -266,6 +266,34 @@ if [ -z "$_db_host" ]; then
     # Probe the named socket directory directly.
     echo "  -> Verifying database connection (Unix socket: $_db_sock_host)..."
     if ! pg_isready -h "$_db_sock_host" -q 2>/dev/null; then
+      # Before emitting the generic error, check whether the socket path
+      # stored in DATABASE_URL is stale — i.e. PostgreSQL upgraded to a new
+      # major version and the cluster socket moved to a different directory
+      # (e.g. /var/run/postgresql/16-main → /var/run/postgresql/17-main).
+      # _pg_socket_host() returns the currently live socket, so if it finds
+      # one that differs from what the env file says, we can give a precise,
+      # actionable message instead of a generic "cannot reach" error.
+      _current_sock="$(_pg_socket_host)"
+      if [ -n "$_current_sock" ] && [ "$_current_sock" != "$_db_sock_host" ]; then
+        echo >&2
+        echo "ERROR: The PostgreSQL socket path stored in DATABASE_URL is stale." >&2
+        echo >&2
+        echo "  Stored path (from $ENV_FILE):" >&2
+        echo "    $_db_sock_host" >&2
+        echo "  Current live socket path:" >&2
+        echo "    $_current_sock" >&2
+        echo >&2
+        echo "This typically happens after a PostgreSQL major-version upgrade" >&2
+        echo "(e.g. pg 16 → pg 17) which moves the cluster socket to a new" >&2
+        echo "version-specific directory." >&2
+        echo >&2
+        echo "Fix — update DATABASE_URL to the current socket path:" >&2
+        echo "  bash scripts/offline/install.sh --update-url" >&2
+        echo >&2
+        echo "Then restart the app:" >&2
+        echo "  bash scripts/offline/start.sh" >&2
+        exit 1
+      fi
       echo >&2
       echo "ERROR: Cannot reach PostgreSQL via Unix socket at $_db_sock_host." >&2
       echo >&2

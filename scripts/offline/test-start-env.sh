@@ -292,6 +292,96 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# T9: Stale socket path — DATABASE_URL points to a version-specific socket
+#     directory that pg_isready rejects, but _pg_socket_host() can now find
+#     the live socket at a DIFFERENT path → must emit the specific "stale
+#     socket" message and suggest install.sh --update-url.
+#
+# This scenario only arises on Linux (macOS uses TCP, not sockets, so
+# _pg_socket_host() always returns empty there and the stale-socket check
+# never triggers).  The test is therefore Linux-only; on other platforms it
+# is marked as a skip/pass rather than a failure.
+# ---------------------------------------------------------------------------
+OLD_SOCK_DIR="/var/run/postgresql/16-main"
+NEW_SOCK_DIR="/var/run/postgresql/17-main"
+
+if [ "$(uname -s)" != Linux ]; then
+  pass "T9: stale-socket detection (Linux-only — skipped on $(uname -s))"
+else
+
+ENV9="$_TMPDIR/env9"
+cat > "$ENV9" <<EOF
+DATABASE_URL="postgresql:///guardian_posse_local?host=${OLD_SOCK_DIR}"
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+EOF
+
+# Run start.sh with:
+#   • pg_isready failing when probed with the OLD socket dir
+#   • PGHOST set so _pg_socket_host() returns the NEW socket dir
+# The stale-socket guard in start.sh must detect the mismatch and print a
+# targeted error before falling through to the generic "cannot reach" message.
+output9=$(
+  bash -c "
+    pg_isready() {
+      for _a in \"\$@\"; do
+        [ \"\$_a\" = '${OLD_SOCK_DIR}' ] && return 1
+      done
+      return 0
+    }
+    curl()   { return 0; }
+    pnpm()   { exit 0;   }
+    export -f pg_isready curl pnpm 2>/dev/null || true
+    PGHOST='${NEW_SOCK_DIR}' OFFLINE_ENV_FILE='${ENV9}' OFFLINE_NO_BROWSER=1 \
+      bash '${START_SH}' --no-open
+  " 2>&1 || true
+)
+exit_code9=0
+bash -c "
+  pg_isready() {
+    for _a in \"\$@\"; do
+      [ \"\$_a\" = '${OLD_SOCK_DIR}' ] && return 1
+    done
+    return 0
+  }
+  curl() { return 0; }
+  pnpm() { exit 0;   }
+  export -f pg_isready curl pnpm 2>/dev/null || true
+  PGHOST='${NEW_SOCK_DIR}' OFFLINE_ENV_FILE='${ENV9}' OFFLINE_NO_BROWSER=1 \
+    bash '${START_SH}' --no-open
+" >/dev/null 2>&1 || exit_code9=$?
+
+if [ "$exit_code9" -ne 0 ]; then
+  pass "T9: exits non-zero when socket path is stale"
+else
+  fail "T9: exits non-zero when socket path is stale"
+  printf '       actual output: %s\n' "$output9" >&2
+fi
+
+if echo "$output9" | grep -qi "stale"; then
+  pass "T9: error message mentions 'stale' socket path"
+else
+  fail "T9: error message mentions 'stale' socket path"
+  printf '       actual output: %s\n' "$output9" >&2
+fi
+
+if echo "$output9" | grep -q "${NEW_SOCK_DIR}"; then
+  pass "T9: error message shows the current live socket path"
+else
+  fail "T9: error message shows the current live socket path"
+  printf '       actual output: %s\n' "$output9" >&2
+fi
+
+if echo "$output9" | grep -q -- "--update-url"; then
+  pass "T9: error message mentions --update-url fix"
+else
+  fail "T9: error message mentions --update-url fix"
+  printf '       actual output: %s\n' "$output9" >&2
+fi
+
+fi  # end Linux-only block
+
+# ---------------------------------------------------------------------------
 # Summary
 # ---------------------------------------------------------------------------
 echo
