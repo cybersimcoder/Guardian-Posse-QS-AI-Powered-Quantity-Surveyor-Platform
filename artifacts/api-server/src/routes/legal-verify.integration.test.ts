@@ -221,6 +221,28 @@ function verifyJsonDivergentGrounding() {
   });
 }
 
+// ── Minimal STORE-zip reader (no external dependency) ─────────────────────────
+// The audit-pack archive is written with STORE (uncompressed) entries. Walking
+// local file headers from offset 0 is sufficient to read it back — identical to
+// the helper in the smoke test suite.
+function readStoreZip(buf: Buffer): Map<string, Buffer> {
+  const out = new Map<string, Buffer>();
+  let off = 0;
+  while (off + 4 <= buf.length && buf.readUInt32LE(off) === 0x04034b50) {
+    const method = buf.readUInt16LE(off + 8);
+    const compSize = buf.readUInt32LE(off + 18);
+    const nameLen = buf.readUInt16LE(off + 26);
+    const extraLen = buf.readUInt16LE(off + 28);
+    const nameStart = off + 30;
+    const dataStart = nameStart + nameLen + extraLen;
+    const name = buf.subarray(nameStart, nameStart + nameLen).toString("utf8");
+    if (method !== 0) throw new Error(`zip entry "${name}" is not STORE-method`);
+    out.set(name, buf.subarray(dataStart, dataStart + compSize));
+    off = dataStart + compSize;
+  }
+  return out;
+}
+
 // ── Tiny real-HTTP harness around the router (no supertest dependency) ────────
 function makeApp() {
   const app = express();
@@ -771,6 +793,130 @@ describe.skipIf(!HAS_DB)("legal-verify route layer (HTTP)", () => {
       await withServer(async (base) => {
         const res = await fetch(`${base}/api/legal-verify/replay/does-not-exist`, { method: "POST" });
         expect(res.status).toBe(404);
+      });
+    });
+  });
+
+  // ── GET /audit-pack — auth gate and envelope ─────────────────────────────
+  // The audit-pack download endpoint must reject unauthenticated callers (401)
+  // and signed-in non-admins (403), and for an allowlisted admin it must return
+  // a valid .zip whose embedded compliance-audit-pack.json has the documented
+  // envelope shape (format, formatVersion, scheme with all four commitment
+  // fields) and whose runs are ordered genesis→head (consecutive
+  // runs[i].bundle.prevRoot === runs[i-1].bundle.root).
+  describe("GET /audit-pack", () => {
+    it("returns 401 when unauthenticated", async () => {
+      h.authState.userId = null;
+      h.authState.email = null;
+      await withServer(async (base) => {
+        const res = await fetch(`${base}/api/legal-verify/audit-pack`);
+        expect(res.status).toBe(401);
+        const body = await readJson(res);
+        expect(typeof body.error).toBe("string");
+      });
+    });
+
+    it("returns 403 for a signed-in non-admin", async () => {
+      h.authState.userId = "test-user-non-admin";
+      h.authState.email = NON_ADMIN_EMAIL;
+      await withServer(async (base) => {
+        const res = await fetch(`${base}/api/legal-verify/audit-pack`);
+        expect(res.status).toBe(403);
+        const body = await readJson(res);
+        expect(typeof body.error).toBe("string");
+      });
+    });
+
+    it("returns 200 zip with correct envelope and chain contiguity for allowlisted admin", async () => {
+      // Seed two runs within this test so the pack has at least two entries with
+      // bundles. Each POST /legal-verify call pops one item from verifyResponseQueue.
+      verifyResponseQueue.push(verifyJsonOriginal(), verifyJsonOriginal());
+
+      await withServer(async (base) => {
+        // Seed 2 runs. The beforeEach model state (mode "ok", draftResponseJson set)
+        // is already in place; each POST consumes one verify-queue entry.
+        const seedQuestions = [
+          `${MARKER} audit-pack: Is a nationwide non-compete enforceable? (seed-0)`,
+          `${MARKER} audit-pack: Can an at-will employee sue for wrongful discharge? (seed-1)`,
+        ];
+        for (const question of seedQuestions) {
+          const r = await fetch(`${base}/api/legal-verify`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ question, jurisdiction: "United States (federal + state)" }),
+          });
+          expect(r.status).toBe(200);
+          const b = await readJson(r);
+          // Track for afterAll cleanup.
+          if (b.audit?.runId) createdRunIds.push(b.audit.runId);
+        }
+
+        // ── Fetch the audit pack as an admin ──────────────────────────────
+        const res = await fetch(`${base}/api/legal-verify/audit-pack`);
+        expect(res.status).toBe(200);
+        expect(res.headers.get("content-type")).toMatch(/application\/zip/);
+
+        // X-Audit-Pack-Run-Count must be a non-negative integer and match the
+        // actual run count embedded in the JSON (the two sources must agree).
+        const runCountHeader = Number(res.headers.get("x-audit-pack-run-count"));
+        expect(Number.isFinite(runCountHeader)).toBe(true);
+        expect(runCountHeader).toBeGreaterThanOrEqual(2);
+
+        // ── Parse the archive and extract the pack JSON ───────────────────
+        const buf = Buffer.from(await res.arrayBuffer());
+        // A valid STORE-method zip starts with a local file header magic.
+        expect(buf.readUInt32LE(0)).toBe(0x04034b50);
+        const entries = readStoreZip(buf);
+        expect(entries.has("compliance-audit-pack.json")).toBe(true);
+
+        const pack = JSON.parse(entries.get("compliance-audit-pack.json")!.toString("utf8"));
+
+        // ── Envelope shape ────────────────────────────────────────────────
+        expect(pack.format).toBe("verified-legal-ai/compliance-audit-pack");
+        expect(pack.formatVersion).toBe("1");
+        expect(typeof pack.exportedAt).toBe("string");
+        expect(typeof pack.engineVersion).toBe("string");
+        expect(typeof pack.runCount).toBe("number");
+        expect(Array.isArray(pack.runs)).toBe(true);
+        // The header and the embedded count must agree.
+        expect(pack.runCount).toBe(pack.runs.length);
+        expect(pack.runCount).toBe(runCountHeader);
+        expect(pack.runCount).toBeGreaterThanOrEqual(2);
+
+        // ── Commitment scheme block ───────────────────────────────────────
+        const { scheme } = pack;
+        expect(scheme).toBeTruthy();
+        expect(typeof scheme.leafPrefix).toBe("string");
+        expect(scheme.leafPrefix.length).toBeGreaterThan(0);
+        expect(typeof scheme.nodePrefix).toBe("string");
+        expect(scheme.nodePrefix.length).toBeGreaterThan(0);
+        expect(typeof scheme.chainPrefix).toBe("string");
+        expect(scheme.chainPrefix.length).toBeGreaterThan(0);
+        // The genesis sentinel must be present so the verifier never hardcodes it.
+        expect(typeof scheme.genesis).toBe("string");
+        expect(scheme.genesis.length).toBeGreaterThan(0);
+
+        // ── Per-run bundle structure ──────────────────────────────────────
+        for (const run of pack.runs) {
+          expect(typeof run.runId).toBe("string");
+          expect(typeof run.source).toBe("string");
+          expect(run.bundle).toBeTruthy();
+          expect(typeof run.bundle.root).toBe("string");
+          expect(run.bundle.root).toHaveLength(64); // sha256 hex
+          // prevRoot is either null (genesis) or a 64-hex sha256.
+          expect(run.bundle.prevRoot === null || (typeof run.bundle.prevRoot === "string" && run.bundle.prevRoot.length === 64)).toBe(true);
+          expect(Array.isArray(run.bundle.leaves)).toBe(true);
+          expect(run.bundle.leaves.length).toBeGreaterThan(0);
+        }
+
+        // ── Chain contiguity: genesis→head (oldest-first) order ──────────
+        // For every consecutive pair, the later run's prevRoot must equal the
+        // earlier run's root. This confirms the pack was NOT reordered and no
+        // runs were silently inserted or removed between what was exported.
+        const { runs } = pack;
+        for (let i = 1; i < runs.length; i++) {
+          expect(runs[i].bundle.prevRoot).toBe(runs[i - 1].bundle.root);
+        }
       });
     });
   });
