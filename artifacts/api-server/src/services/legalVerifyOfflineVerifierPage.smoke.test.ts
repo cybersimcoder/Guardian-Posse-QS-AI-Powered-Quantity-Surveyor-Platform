@@ -141,6 +141,16 @@ describe("offline verifier page — key structural elements are present and wire
 // 'change', and wait for the page to render a verdict. Returns the rendered verdict
 // element, the #result container and any boot/runtime script errors so each test
 // can assert on what the page actually showed.
+//
+// FileReader root-cause note: jsdom's real FileReader.readAsText fires its onload
+// as an async macrotask (via setImmediate/setTimeout internally). Under the full CI
+// suite, the Node.js event loop is heavily contended — those macrotasks can be
+// delayed by many seconds, causing the verdict to never appear within vitest's 5s
+// default test timeout. The page assigns reader.onload BEFORE calling
+// reader.readAsText, so a synchronous stub that fires onload inline is correct and
+// exercises exactly the same inline-script verification logic. The verdict is
+// rendered synchronously inside dispatchEvent, so waitFor trivially passes on its
+// first poll regardless of CI load.
 async function drivePayload(payload: unknown): Promise<{
   verdict: Element;
   result: HTMLElement;
@@ -152,11 +162,27 @@ async function drivePayload(payload: unknown): Promise<{
   // as a real browser would when the user picks a file.
   (window as unknown as { TextEncoder: typeof TextEncoder }).TextEncoder = TextEncoder;
 
+  const payloadJson = JSON.stringify(payload);
+
+  // Replace jsdom's async FileReader with a synchronous stub. The page's
+  // handleFile() sets reader.onload before calling reader.readAsText(), so
+  // calling onload synchronously inside readAsText() is correct. This removes
+  // the async scheduling delay that causes timeouts under CI load.
+  (window as unknown as { FileReader: unknown }).FileReader = class SyncFileReader {
+    result: string | null = null;
+    onload: ((e: { target: SyncFileReader }) => void) | null = null;
+    onerror: (() => void) | null = null;
+    readAsText(_file: unknown): void {
+      this.result = payloadJson;
+      if (this.onload) this.onload({ target: this });
+    }
+  };
+
   const fileInput = document.getElementById("file") as HTMLInputElement;
   const result = document.getElementById("result")!;
   expect(result.innerHTML.trim()).toBe("");
 
-  const fileObj = new window.File([JSON.stringify(payload)], "bundle.json", {
+  const fileObj = new window.File([payloadJson], "bundle.json", {
     type: "application/json",
   });
 
@@ -167,7 +193,9 @@ async function drivePayload(payload: unknown): Promise<{
   });
   fileInput.dispatchEvent(new window.Event("change"));
 
-  // FileReader.readAsText resolves on a microtask/macrotask; poll until rendered.
+  // The verdict is rendered synchronously (SyncFileReader fires onload inline),
+  // so this poll completes on its first check. It is kept as a clear assertion
+  // boundary: a page that never renders a verdict still fails here loudly.
   await waitFor(() => result.querySelector(".verdict") !== null);
 
   return { verdict: result.querySelector(".verdict")!, result, scriptErrors };
