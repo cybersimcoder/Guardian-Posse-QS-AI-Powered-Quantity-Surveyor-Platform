@@ -260,7 +260,7 @@ function ImageAnchorPanel({
           <span className="text-muted-foreground">mime </span>
           {String(a["mime"])}
         </div>
-        {a["merkle_root"] && (
+        {!!(a["merkle_root"]) && (
           <>
             <div>
               <span className="text-muted-foreground">merkle_root </span>
@@ -368,7 +368,7 @@ function VideoFramePanel({
           <span className="text-muted-foreground">stream </span>
           {String(v["stream_id"] ?? "")}
         </div>
-        {v["gop_merkle_root"] && (
+        {!!(v["gop_merkle_root"]) && (
           <>
             <div>
               <span className="text-muted-foreground">GOP Merkle </span>
@@ -380,7 +380,7 @@ function VideoFramePanel({
             </div>
           </>
         )}
-        {v["frame_tag"] && (
+        {!!(v["frame_tag"]) && (
           <div className="sm:col-span-2">
             <span className="text-muted-foreground">CRTA frame tag </span>
             <span className={
@@ -388,7 +388,7 @@ function VideoFramePanel({
             }>
               {String(v["frame_tag"]).slice(0, 16)}…
             </span>
-            {crtaCheck?.passed && v["prev_frame_tag"] && (
+            {!!(crtaCheck?.passed && v["prev_frame_tag"]) && (
               <span className="text-muted-foreground"> · chain bound</span>
             )}
           </div>

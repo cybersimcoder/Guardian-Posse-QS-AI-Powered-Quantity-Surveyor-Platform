@@ -20,6 +20,7 @@ import VerigateAtombeam from "@/pages/VerigateAtombeam";
 import NeurPacTelemetry from "@/pages/NeurPacTelemetry";
 import Maritime from "@/pages/Maritime";
 import AccreditationMatrix from "@/pages/AccreditationMatrix";
+import ReceiptLedger from "@/pages/ReceiptLedger";
 
 const queryClient = new QueryClient();
 
@@ -49,6 +50,7 @@ function Router() {
       <Route path="/rtos-sdk" component={RtosSdkCheck} />
       <Route path="/drones" component={Drones} />
       <Route path="/team" component={TeamMatrix} />
+      <Route path="/receipts" component={ReceiptLedger} />
       <Route component={NotFound} />
     </Switch>
     </>

@@ -1,0 +1,306 @@
+/**
+ * VeriGate Receipt Ledger
+ *
+ * Live read of the durable verigate_receipts table — every accepted attestation
+ * receipt that has been ingested through this relay, newest first.
+ */
+import { useState, useEffect, useCallback } from "react";
+import { API_BASE } from "@/lib/api";
+
+interface ReceiptRow {
+  id: number;
+  receiptId: string;
+  contractVersion: string;
+  inputHash: string;
+  codebookVersion: string;
+  verdict: "verified" | "caveated" | "rejected";
+  confidence: number;
+  latencyMicros: number;
+  digest: string;
+  issuedAt: string;
+  relayStatus: string | null;
+  relayedAt: string | null;
+  createdAt: string;
+  checksRun: Array<{
+    checkId: string;
+    passed: boolean;
+    severity: string;
+    detail?: string;
+    margin?: number;
+  }>;
+}
+
+const VERDICT_STYLE: Record<string, string> = {
+  verified: "border-primary/50 bg-primary/10 text-primary",
+  caveated: "border-amber-500/50 bg-amber-500/10 text-amber-300",
+  rejected: "border-red-500/50 bg-red-500/10 text-red-400",
+};
+
+function fmt_ago(iso: string) {
+  const diff = Date.now() - Date.parse(iso);
+  if (diff < 60_000) return `${Math.floor(diff / 1000)}s ago`;
+  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;
+  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`;
+  return new Date(iso).toLocaleDateString();
+}
+
+function ReceiptRow({ r, expanded, onToggle }: {
+  r: ReceiptRow;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
+  const failed = r.checksRun.filter(c => !c.passed);
+  const passed = r.checksRun.filter(c => c.passed);
+  return (
+    <div className="border-b border-border last:border-b-0">
+      <button
+        onClick={onToggle}
+        className="w-full text-left px-4 py-3 hover:bg-card/60 transition-colors"
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`inline-flex rounded-sm border px-2 py-0.5 text-[10px] font-mono font-semibold ${VERDICT_STYLE[r.verdict] ?? "border-border text-muted-foreground"}`}>
+            {r.verdict}
+          </span>
+          <span className="font-mono text-xs text-foreground">{r.receiptId.slice(0, 28)}…</span>
+          <span className="font-mono text-xs text-muted-foreground ml-auto">{fmt_ago(r.issuedAt)}</span>
+          <span className="font-mono text-[10px] text-muted-foreground">{r.confidence}%</span>
+          <span className="text-muted-foreground text-[10px]">{expanded ? "▲" : "▼"}</span>
+        </div>
+      </button>
+
+      {expanded && (
+        <div className="px-4 pb-4 space-y-3">
+          {/* Key fields */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1.5 font-mono text-[11px]">
+            {[
+              ["contractVersion", r.contractVersion],
+              ["codebookVersion", r.codebookVersion],
+              ["confidence",      `${r.confidence}%`],
+              ["latency",         `${(r.latencyMicros / 1000).toFixed(1)} ms`],
+              ["relayStatus",     r.relayStatus ?? "—"],
+              ["issuedAt",        new Date(r.issuedAt).toISOString()],
+              ["inputHash",       r.inputHash.slice(0, 20) + "…"],
+              ["digest",          r.digest.slice(0, 20) + "…"],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <span className="text-muted-foreground">{k} </span>
+                <span className="text-foreground">{v}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Checks */}
+          <div>
+            <div className="text-[9px] font-mono uppercase tracking-[0.16em] text-muted-foreground mb-1.5">
+              checks run ({r.checksRun.length} total · {passed.length} pass · {failed.length} fail)
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {r.checksRun.map(c => (
+                <span
+                  key={c.checkId}
+                  title={c.detail ?? c.checkId}
+                  className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[10px] font-mono ${
+                    c.passed
+                      ? "border-primary/30 bg-primary/5 text-primary"
+                      : c.severity === "soft"
+                      ? "border-amber-500/40 bg-amber-500/5 text-amber-300"
+                      : "border-red-500/40 bg-red-500/5 text-red-400"
+                  }`}
+                >
+                  {c.passed ? "✓" : "✗"} {c.checkId}
+                  {typeof c.margin === "number" && (
+                    <span className="ml-1 text-muted-foreground">({(c.margin * 100).toFixed(0)}%)</span>
+                  )}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function ReceiptLedger() {
+  const [receipts, setReceipts] = useState<ReceiptRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [limit, setLimit] = useState(50);
+
+  const load = useCallback(async (n: number) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`${API_BASE}verigate/receipts?limit=${n}`, {
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      setReceipts(data.receipts ?? []);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { load(limit); }, [load, limit]);
+
+  const toggle = (id: string) => {
+    setExpanded(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  };
+
+  const verdictCounts = receipts.reduce<Record<string, number>>((acc, r) => {
+    acc[r.verdict] = (acc[r.verdict] ?? 0) + 1;
+    return acc;
+  }, {});
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Header */}
+      <header className="border-b border-border bg-card/40 px-6 py-4">
+        <div className="container mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-0.5">
+              Guardian Posse · VeriGate
+            </div>
+            <h1 className="font-serif text-2xl font-bold tracking-tight">
+              Receipt Ledger
+            </h1>
+          </div>
+          <div className="flex items-center gap-3">
+            <a
+              href="/atombeam-grid/readiness"
+              className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors"
+            >
+              ← Readiness Dashboard
+            </a>
+            <a
+              href="/atombeam-grid/verigate"
+              className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors"
+            >
+              VeriGate Spec →
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-6 py-8 max-w-5xl space-y-6">
+
+        {/* Summary row */}
+        {receipts.length > 0 && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-border border border-border bg-card/40">
+            {[
+              { k: "Total receipts", v: String(receipts.length) },
+              { k: "Verified",  v: String(verdictCounts["verified"]  ?? 0), cls: "text-primary" },
+              { k: "Caveated",  v: String(verdictCounts["caveated"]  ?? 0), cls: "text-amber-300" },
+              { k: "Rejected",  v: String(verdictCounts["rejected"]  ?? 0), cls: "text-red-400" },
+            ].map(({ k, v, cls }) => (
+              <div key={k} className="px-4 py-3 text-center">
+                <div className="text-[9px] font-mono uppercase tracking-[0.18em] text-muted-foreground">{k}</div>
+                <div className={`font-mono text-xl font-bold mt-0.5 ${cls ?? "text-foreground"}`}>{v}</div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Honest note */}
+        <p className="text-xs text-muted-foreground max-w-3xl">
+          Every row is a receipt accepted through the ingest pipeline: schema-validated,
+          digest-verified (SHA-256 over canonicalized body), freshness-gated (±10 min), and
+          persisted to the <code className="font-mono text-[10px]">verigate_receipts</code> table.
+          Rows with <code className="font-mono text-[10px]">relay_status: relayed</code> were
+          forwarded to Guardian Posse. All other rows are local ledger entries.
+        </p>
+
+        {/* Table */}
+        <div className="border border-border bg-card/40">
+          {/* Toolbar */}
+          <div className="flex items-center justify-between px-4 py-2.5 border-b border-border">
+            <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
+              {loading ? "Loading…" : `${receipts.length} receipt${receipts.length !== 1 ? "s" : ""}`}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => load(limit)}
+                className="text-[10px] font-mono text-muted-foreground hover:text-foreground transition-colors border border-border px-2 py-1"
+              >
+                ↻ refresh
+              </button>
+              {receipts.length >= limit && (
+                <button
+                  onClick={() => setLimit(n => n + 50)}
+                  className="text-[10px] font-mono text-muted-foreground hover:text-foreground transition-colors border border-border px-2 py-1"
+                >
+                  load more
+                </button>
+              )}
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="px-4 py-8 text-center text-sm text-muted-foreground animate-pulse">
+              Loading receipt ledger…
+            </div>
+          ) : error ? (
+            <div className="px-4 py-6 text-sm text-red-400 font-mono">
+              Error: {error}
+            </div>
+          ) : receipts.length === 0 ? (
+            <div className="px-4 py-8 text-center space-y-2">
+              <div className="text-muted-foreground text-sm">No receipts yet.</div>
+              <div className="text-xs text-muted-foreground">
+                Fire a test receipt from the{" "}
+                <a href="/atombeam-grid/readiness" className="text-primary underline underline-offset-2">
+                  Readiness Dashboard
+                </a>{" "}
+                to see the first entry.
+              </div>
+            </div>
+          ) : (
+            receipts.map(r => (
+              <ReceiptRow
+                key={r.receiptId}
+                r={r}
+                expanded={expanded.has(r.receiptId)}
+                onToggle={() => toggle(r.receiptId)}
+              />
+            ))
+          )}
+        </div>
+
+        {/* Security notes */}
+        <div className="border border-border bg-card/40 px-4 py-4 text-xs text-muted-foreground space-y-1.5">
+          <div className="text-[9px] font-mono uppercase tracking-[0.18em] text-foreground mb-2">
+            Pipeline integrity notes
+          </div>
+          <p>
+            <strong className="text-foreground">Digest</strong> — SHA-256 over sorted-key canonicalized
+            receipt body (all fields except <code className="font-mono text-[10px]">digest</code> itself).
+            Proves integrity in transit; non-keyed, tamper-evident not tamper-proof.
+          </p>
+          <p>
+            <strong className="text-foreground">Rate limits</strong> — 120 receipts/IP/min,
+            600 receipts/min global ceiling. Header-independent global backstop prevents
+            XFF-spoofed IP rotation from bypassing the per-IP cap.
+          </p>
+          <p>
+            <strong className="text-foreground">Freshness window</strong> — receipts older than 10 min
+            or more than 2 min in the future are rejected before persistence. Prevents replay
+            attacks within the window; idempotent re-ingest via <code className="font-mono text-[10px]">receiptId</code> primary key.
+          </p>
+          <p>
+            <strong className="text-foreground">Device keys</strong> — bearer tokens
+            (<code className="font-mono text-[10px]">vgs_…</code>) bind a receipt to a registered
+            edge node. Anonymous receipts are accepted but unattributed.
+          </p>
+        </div>
+      </main>
+    </div>
+  );
+}

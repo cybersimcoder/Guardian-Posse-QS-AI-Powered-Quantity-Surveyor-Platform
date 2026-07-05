@@ -56,7 +56,7 @@ async function authenticateDeviceKey(
   if (!keyId) return null;
 
   const h = hashSecret(secret);
-  let rows: any[];
+  let rows: { key_id: string; source_node: string; label: string }[];
   try {
     const result = await pool.query(
       `SELECT key_id, source_node, label
