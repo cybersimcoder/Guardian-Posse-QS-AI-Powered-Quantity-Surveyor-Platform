@@ -15,7 +15,8 @@
  * setup script, so the committed PDF is refreshed without a manual step after any
  * edit to the markdown. Re-run manually with the command above if needed.
  */
-import { readFileSync, createWriteStream } from "node:fs";
+import { readFileSync, createWriteStream, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -451,3 +452,14 @@ for (let i = 0; i < range.count; i++) {
 doc.end();
 await new Promise((res) => stream.on("finish", res));
 console.log("WROTE " + OUT);
+
+// Emit a sha256 sidecar of the markdown source so the drift-check-exports
+// script can detect when the markdown is edited without regenerating the PDF.
+const SIDECAR_OUT = path.join(ARTIFACT, "src/data/whitepaperSource.generated.json");
+const mdHash = createHash("sha256").update(md, "utf8").digest("hex");
+const sidecar = {
+  markdownSha256: mdHash,
+  generatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+};
+writeFileSync(SIDECAR_OUT, JSON.stringify(sidecar, null, 2) + "\n", "utf8");
+console.log("WROTE sidecar: markdownSha256=" + mdHash);

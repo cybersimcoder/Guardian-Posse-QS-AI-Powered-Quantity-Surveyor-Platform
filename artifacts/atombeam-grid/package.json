@@ -12,7 +12,8 @@
     "gen:whitepaper-pdf": "node scripts/gen-bridge-whitepaper-pdf.mjs",
     "gen:patent-drawings": "node scripts/gen-patent-drawings.mjs",
     "gen:verigate-howto-pdf": "node scripts/gen-verigate-howto-pdf.mjs",
-    "gen:exports": "pnpm run gen:oscal && pnpm run gen:whitepaper-pdf && pnpm run gen:verigate-howto-pdf"
+    "gen:exports": "pnpm run gen:oscal && pnpm run gen:whitepaper-pdf && pnpm run gen:verigate-howto-pdf",
+    "test:drift": "tsx scripts/drift-check-exports.ts"
   },
   "devDependencies": {
     "@hookform/resolvers": "^3.10.0",
