@@ -101,6 +101,12 @@ echo "offline-installer: argument-parsing smoke tests passed"
 bash scripts/offline/test-install-idempotent.sh
 echo "offline-installer: idempotency tests passed"
 
+# ---------------------------------------------------------------------------
+# Offline-installer peer-auth warning tests (mocked system commands)
+# ---------------------------------------------------------------------------
+bash scripts/offline/test-peer-auth-warning.sh
+echo "offline-installer: peer-auth warning tests passed"
+
 pnpm install --frozen-lockfile
 pnpm --filter db push-force
 pnpm --filter @workspace/api-server run gen:verifier-assets
