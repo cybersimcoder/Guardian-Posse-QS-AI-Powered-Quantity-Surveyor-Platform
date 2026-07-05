@@ -325,3 +325,181 @@ describe("OllamaBanner – dismiss-state transitions", () => {
     expect(dismiss).toHaveBeenCalledTimes(1);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Layer 1c: pure-function tests — Firefox / Safari fallback paths
+//
+// Firefox and Safari do not expose navigator.userAgentData at all.
+// The isWindows() implementation uses:
+//   userAgentData?.platform ?? navigator.platform
+//
+// That means two distinct "no userAgentData" shapes must fall back to
+// navigator.platform:
+//   a) userAgentData = { platform: undefined }  — partial object, platform
+//      key present but value is undefined (partial Chromium-lite shim)
+//   b) userAgentData = null / omitted entirely  — typical Firefox/Safari
+//
+// These cases were not covered by the earlier blocks, which only set a
+// non-undefined userAgentData.platform string.
+// ---------------------------------------------------------------------------
+
+/**
+ * Sets navigator.userAgentData to an object whose .platform is undefined.
+ * This mimics a partial shim (or a future browser that exposes the object
+ * but leaves platform unpopulated) and forces the ?? fallback.
+ */
+function mockPartialUserAgentData() {
+  Object.defineProperty(navigator, "userAgentData", {
+    configurable: true,
+    writable: true,
+    value: { platform: undefined },
+  });
+}
+
+/**
+ * Sets navigator.userAgentData to null, mirroring a browser that actively
+ * sets the property to null rather than leaving it absent.
+ */
+function mockNullUserAgentData() {
+  Object.defineProperty(navigator, "userAgentData", {
+    configurable: true,
+    writable: true,
+    value: null,
+  });
+}
+
+describe("getOllamaRestartCommand – Firefox/Safari fallback (no userAgentData.platform)", () => {
+  afterEach(() => {
+    clearUserAgentData();
+  });
+
+  // ── partial object: userAgentData = { platform: undefined } ──────────────
+
+  it("falls back to navigator.platform (Win32) when userAgentData.platform is undefined", () => {
+    mockPartialUserAgentData();
+    mockPlatform("Win32");
+    expect(getOllamaRestartCommand()).toBe(POWERSHELL_CMD);
+  });
+
+  it("falls back to navigator.platform (Win64) when userAgentData.platform is undefined", () => {
+    mockPartialUserAgentData();
+    mockPlatform("Win64");
+    expect(getOllamaRestartCommand()).toBe(POWERSHELL_CMD);
+  });
+
+  it("falls back to navigator.platform (MacIntel) when userAgentData.platform is undefined", () => {
+    mockPartialUserAgentData();
+    mockPlatform("MacIntel");
+    expect(getOllamaRestartCommand()).toBe(BASH_CMD);
+  });
+
+  it("falls back to navigator.platform (Linux x86_64) when userAgentData.platform is undefined", () => {
+    mockPartialUserAgentData();
+    mockPlatform("Linux x86_64");
+    expect(getOllamaRestartCommand()).toBe(BASH_CMD);
+  });
+
+  // ── null userAgentData ────────────────────────────────────────────────────
+
+  it("falls back to navigator.platform (Win32) when userAgentData is null", () => {
+    mockNullUserAgentData();
+    mockPlatform("Win32");
+    expect(getOllamaRestartCommand()).toBe(POWERSHELL_CMD);
+  });
+
+  it("falls back to navigator.platform (MacIntel) when userAgentData is null", () => {
+    mockNullUserAgentData();
+    mockPlatform("MacIntel");
+    expect(getOllamaRestartCommand()).toBe(BASH_CMD);
+  });
+
+  it("falls back to navigator.platform (Linux x86_64) when userAgentData is null", () => {
+    mockNullUserAgentData();
+    mockPlatform("Linux x86_64");
+    expect(getOllamaRestartCommand()).toBe(BASH_CMD);
+  });
+
+  // ── absent userAgentData (jsdom default — true Firefox/Safari shape) ──────
+
+  it("uses navigator.platform (Win32) when userAgentData is absent entirely", () => {
+    // clearUserAgentData() sets it to undefined, which is the jsdom default
+    // (no userAgentData property). We clear it explicitly here to be certain.
+    clearUserAgentData();
+    mockPlatform("Win32");
+    expect(getOllamaRestartCommand()).toBe(POWERSHELL_CMD);
+  });
+
+  it("uses navigator.platform (MacIntel) when userAgentData is absent entirely", () => {
+    clearUserAgentData();
+    mockPlatform("MacIntel");
+    expect(getOllamaRestartCommand()).toBe(BASH_CMD);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Layer 2c: render-level tests — Firefox / Safari fallback paths
+//
+// Mirrors Layer 1c at the render level so a regression in how the component
+// wires the command into the <code> element is also caught.
+// ---------------------------------------------------------------------------
+
+describe("OllamaBanner – rendered <code> block (Firefox/Safari fallback)", () => {
+  afterEach(() => {
+    cleanup();
+    clearUserAgentData();
+  });
+
+  it("shows the PowerShell command when userAgentData.platform is undefined and platform is Win32", () => {
+    mockPartialUserAgentData();
+    mockPlatform("Win32");
+    const { getByTestId } = render(<OllamaBanner />);
+    const codeEl = getByTestId("ollama-unreachable-banner").querySelector("code");
+    expect(codeEl).not.toBeNull();
+    expect(codeEl!.textContent).toBe(POWERSHELL_CMD);
+  });
+
+  it("shows the bash command when userAgentData.platform is undefined and platform is MacIntel", () => {
+    mockPartialUserAgentData();
+    mockPlatform("MacIntel");
+    const { getByTestId } = render(<OllamaBanner />);
+    const codeEl = getByTestId("ollama-unreachable-banner").querySelector("code");
+    expect(codeEl).not.toBeNull();
+    expect(codeEl!.textContent).toBe(BASH_CMD);
+  });
+
+  it("shows the PowerShell command when userAgentData is null and platform is Win32", () => {
+    mockNullUserAgentData();
+    mockPlatform("Win32");
+    const { getByTestId } = render(<OllamaBanner />);
+    const codeEl = getByTestId("ollama-unreachable-banner").querySelector("code");
+    expect(codeEl).not.toBeNull();
+    expect(codeEl!.textContent).toBe(POWERSHELL_CMD);
+  });
+
+  it("shows the bash command when userAgentData is null and platform is MacIntel", () => {
+    mockNullUserAgentData();
+    mockPlatform("MacIntel");
+    const { getByTestId } = render(<OllamaBanner />);
+    const codeEl = getByTestId("ollama-unreachable-banner").querySelector("code");
+    expect(codeEl).not.toBeNull();
+    expect(codeEl!.textContent).toBe(BASH_CMD);
+  });
+
+  it("shows the PowerShell command when userAgentData is absent and platform is Win32", () => {
+    clearUserAgentData();
+    mockPlatform("Win32");
+    const { getByTestId } = render(<OllamaBanner />);
+    const codeEl = getByTestId("ollama-unreachable-banner").querySelector("code");
+    expect(codeEl).not.toBeNull();
+    expect(codeEl!.textContent).toBe(POWERSHELL_CMD);
+  });
+
+  it("shows the bash command when userAgentData is absent and platform is Linux x86_64", () => {
+    clearUserAgentData();
+    mockPlatform("Linux x86_64");
+    const { getByTestId } = render(<OllamaBanner />);
+    const codeEl = getByTestId("ollama-unreachable-banner").querySelector("code");
+    expect(codeEl).not.toBeNull();
+    expect(codeEl!.textContent).toBe(BASH_CMD);
+  });
+});
