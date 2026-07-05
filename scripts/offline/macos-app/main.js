@@ -509,9 +509,134 @@ ipcMain.on("installer-cancel", () => {
 });
 
 // ---------------------------------------------------------------------------
+// Application menu (restores standard macOS keyboard shortcuts)
+// ---------------------------------------------------------------------------
+
+/**
+ * Build and register the native application menu.
+ *
+ * Without this, macOS Electron apps have no menu bar, which silently breaks
+ * every standard shortcut (Cmd+C/V/X/A, Cmd+R, Cmd+Q, Cmd+W, etc.).
+ *
+ * Role-based items delegate to Electron's built-in implementations so that
+ * copy/paste/undo work correctly inside <input> and <textarea> elements.
+ */
+function setApplicationMenu() {
+  const template = [
+    // ── Apple menu (first menu is always the app menu on macOS) ────────────
+    {
+      label: app.name,
+      submenu: [
+        { role: "about" },
+        { type: "separator" },
+        { role: "services" },
+        { type: "separator" },
+        { role: "hide" },
+        { role: "hideOthers" },
+        { role: "unhide" },
+        { type: "separator" },
+        {
+          label: "Quit Guardian Posse",
+          accelerator: "CmdOrCtrl+Q",
+          click() {
+            stopServers();
+            app.quit();
+          },
+        },
+      ],
+    },
+
+    // ── File ────────────────────────────────────────────────────────────────
+    {
+      label: "File",
+      submenu: [
+        {
+          label: "Close Window",
+          accelerator: "CmdOrCtrl+W",
+          click() {
+            // Hide rather than destroy — keeps the tray app alive.
+            const win = mainWindow;
+            if (win && !win.isDestroyed()) win.hide();
+          },
+        },
+      ],
+    },
+
+    // ── Edit ────────────────────────────────────────────────────────────────
+    {
+      label: "Edit",
+      submenu: [
+        { role: "undo" },
+        { role: "redo" },
+        { type: "separator" },
+        { role: "cut" },
+        { role: "copy" },
+        { role: "paste" },
+        { role: "pasteAndMatchStyle" },
+        { role: "delete" },
+        { role: "selectAll" },
+      ],
+    },
+
+    // ── View ────────────────────────────────────────────────────────────────
+    {
+      label: "View",
+      submenu: [
+        {
+          label: "Reload",
+          accelerator: "CmdOrCtrl+R",
+          click() {
+            const win = mainWindow;
+            if (win && !win.isDestroyed()) win.webContents.reload();
+          },
+        },
+        {
+          label: "Force Reload",
+          accelerator: "CmdOrCtrl+Shift+R",
+          click() {
+            const win = mainWindow;
+            if (win && !win.isDestroyed()) win.webContents.reloadIgnoringCache();
+          },
+        },
+        { type: "separator" },
+        { role: "resetZoom" },
+        { role: "zoomIn" },
+        { role: "zoomOut" },
+        { type: "separator" },
+        { role: "togglefullscreen" },
+      ],
+    },
+
+    // ── Window ──────────────────────────────────────────────────────────────
+    {
+      label: "Window",
+      submenu: [
+        { role: "minimize" },
+        { role: "zoom" },
+        { type: "separator" },
+        { role: "front" },
+        {
+          label: "Open Guardian Posse",
+          accelerator: "CmdOrCtrl+1",
+          click() {
+            if (appReady) focusOrOpenAppWindow();
+          },
+        },
+      ],
+    },
+  ];
+
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+// ---------------------------------------------------------------------------
 // App lifecycle
 // ---------------------------------------------------------------------------
 app.whenReady().then(() => {
+  // Native application menu (must come before any window is created so that
+  // macOS picks it up immediately on the first focus event).
+  setApplicationMenu();
+
   // System tray
   const icon = nativeImage.createFromPath(ICON_PATH);
   tray = new Tray(IS_WIN ? icon : icon.resize({ width: 16, height: 16 }));
