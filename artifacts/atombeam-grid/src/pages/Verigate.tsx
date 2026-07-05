@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "wouter";
+import { Header } from "@/components/Header";
 import {
   makeTrack,
   makeImageAnchor,
@@ -521,73 +522,10 @@ export default function Verigate() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-background text-foreground">
-      <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur">
-        <div className="container mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-3.5 h-3.5 bg-primary" />
-            <span className="font-mono font-bold text-base tracking-widest uppercase">
-              verigate
-            </span>
-          </Link>
-          <nav className="flex items-center gap-4 text-xs font-mono uppercase tracking-widest text-muted-foreground">
-            <Link
-              href="/pipeline"
-              className="text-primary hover:text-primary/80 transition-colors font-bold"
-              data-testid="link-pipeline"
-            >
-              ▶ Live Pipeline
-            </Link>
-            <Link
-              href="/verigate-integration"
-              className="hover:text-foreground transition-colors"
-              data-testid="link-verigate-integration"
-            >
-              Integration Testbed
-            </Link>
-            <Link
-              href="/verigate-atombeam"
-              className="hover:text-foreground transition-colors"
-              data-testid="link-verigate-atombeam"
-            >
-              AtomBeam
-            </Link>
-            <Link
-              href="/neurpac-telemetry"
-              className="hover:text-foreground transition-colors"
-              data-testid="link-neurpac-telemetry"
-            >
-              NeurPac Telemetry
-            </Link>
-            <Link
-              href="/rtos-sdk"
-              className="hover:text-foreground transition-colors"
-              data-testid="link-rtos-sdk"
-            >
-              SDK Validator
-            </Link>
-            <Link
-              href="/cmmc"
-              className="hover:text-foreground transition-colors"
-              data-testid="link-cmmc"
-            >
-              Readiness Map
-            </Link>
-            <a
-              href="https://kojie.works"
-              className="hover:text-foreground transition-colors"
-              data-testid="link-kojie-works"
-            >
-              Guardian Posse™ ↗
-            </a>
-            <Link href="/" className="hover:text-foreground transition-colors">
-              ← AtomBeam × Energration
-            </Link>
-          </nav>
-        </div>
-      </header>
+    <div className="min-h-[100dvh] bg-background text-foreground verigate-page">
+      <Header />
 
-      <main className="container mx-auto px-4 md:px-8 py-10 max-w-4xl">
+      <main className="container mx-auto px-4 md:px-8 pt-28 pb-10 max-w-4xl">
         {/* ── Document masthead / letterhead ──────────────────────── */}
         <motion.article
           className="border-2 border-border bg-card"

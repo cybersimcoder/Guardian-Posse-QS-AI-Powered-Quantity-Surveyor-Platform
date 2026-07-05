@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
+import { Header } from "@/components/Header";
 import {
   CheckCircle2,
   Circle,
@@ -1165,24 +1166,9 @@ export default function VerigateAtombeam() {
         {codecOpen && <CodecChangeModal key="codec-change" onClose={() => setCodecOpen(false)} />}
       </AnimatePresence>
 
-      {/* ── sticky header ───────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
-        <div className="container mx-auto px-4 md:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-baseline gap-2 text-xs uppercase tracking-widest">
-            <Link href="/verigate" className="text-muted-foreground hover:text-foreground transition-colors">← VeriGate</Link>
-            <span className="text-border">/</span>
-            <span className="text-primary font-bold">AtomBeam Path Forward</span>
-          </div>
-          <nav className="flex items-center gap-4 text-xs font-mono uppercase tracking-widest text-muted-foreground">
-            <Link href="/verigate-integration" className="hover:text-foreground transition-colors">Integration Testbed</Link>
-            <Link href="/rtos-sdk" className="hover:text-foreground transition-colors">SDK Validator</Link>
-            <Link href="/pipeline" className="text-primary hover:text-primary/80 transition-colors font-bold">▶ Live Pipeline</Link>
-            <Link href="/" className="hover:text-foreground transition-colors">← AtomBeam × Energration</Link>
-          </nav>
-        </div>
-      </header>
+      <Header />
 
-      <main className="container mx-auto px-4 md:px-8 py-10 max-w-4xl">
+      <main className="container mx-auto px-4 md:px-8 pt-28 pb-10 max-w-4xl">
         {/* ── masthead ────────────────────────────────────────────────────── */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
           className="py-10 space-y-4">
@@ -1191,7 +1177,10 @@ export default function VerigateAtombeam() {
             <Provision>Roadmap · Not a certification</Provision>
             <Provision>Honest posture</Provision>
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight leading-tight">
+          <p className="text-[11px] font-mono uppercase tracking-[0.25em] text-primary/70">
+            A Guardian Posse™ Verified AI Systems Product · AtomBeam × VeriGate
+          </p>
+          <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
             AtomBeam — Route to Lossless<br />
             <span className="text-primary">Chain-of-Custody</span>
           </h1>
@@ -1200,7 +1189,7 @@ export default function VerigateAtombeam() {
             families VeriGate requires. It gives concrete code against the{" "}
             <strong className="text-foreground">real verigate-contract API</strong>,
             patent-matched C implementations for each eligible patent, and{" "}
-            <strong className="text-violet-300">FreeRTOS-specific constraints</strong> throughout.
+            <strong className="text-violet-300">SafeRTOS / FreeRTOS constraints</strong> throughout.
             Staged roadmap — not a certification.
           </p>
           {/* SDK Validator callout + Codec Change demo */}
