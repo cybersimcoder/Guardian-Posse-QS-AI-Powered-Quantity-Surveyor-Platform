@@ -104,11 +104,19 @@ for i in $(seq 1 20); do
   fi
 done
 
-if psql -lqt 2>/dev/null | cut -d '|' -f 1 | grep -qw "$DB_NAME"; then
+# On a fresh Linux install Postgres uses peer auth, so psql/createdb run as the
+# current Unix user fail. Try the current user first (macOS / pre-configured
+# Linux), then fall back to 'sudo -u postgres' (stock Linux fresh install).
+_pg_list_dbs() {
+  psql -lqt 2>/dev/null || sudo -u postgres psql -lqt 2>/dev/null
+}
+if _pg_list_dbs | cut -d '|' -f 1 | grep -qw "$DB_NAME"; then
   info "Database '$DB_NAME' already exists"
 else
   info "Creating database '$DB_NAME'"
-  createdb "$DB_NAME" || die "Failed to create database '$DB_NAME'. If Postgres uses a non-default user/role on your machine, create it manually: createdb $DB_NAME"
+  createdb "$DB_NAME" 2>/dev/null \
+    || sudo -u postgres createdb "$DB_NAME" 2>/dev/null \
+    || die "Failed to create database '$DB_NAME'. Create it manually: createdb $DB_NAME  (or: sudo -u postgres createdb $DB_NAME)"
 fi
 DATABASE_URL="postgresql://localhost:5432/$DB_NAME"
 echo
@@ -123,20 +131,41 @@ if ! command -v ollama >/dev/null 2>&1; then
     brew install ollama
     brew services start ollama
   else
+    # The official Linux installer creates (and starts) an ollama systemd
+    # service when systemd is present.  Do NOT also run 'nohup ollama serve'
+    # here — that would start a second instance on the same port (11434) and
+    # cause both to crash.  We start the service via systemd below instead.
     curl -fsSL https://ollama.com/install.sh | sh
-    (nohup ollama serve >/tmp/ollama-offline-edition.log 2>&1 &) || true
+    if command -v systemctl >/dev/null 2>&1; then
+      sudo systemctl enable ollama >/dev/null 2>&1 || true
+      sudo systemctl start  ollama >/dev/null 2>&1 || true
+    else
+      # Non-systemd Linux (e.g. older Debian, WSL1, container): fall back to
+      # a background nohup process.
+      (nohup ollama serve >/tmp/ollama-offline-edition.log 2>&1 &) || true
+    fi
   fi
 else
   info "Ollama already installed"
   if [ "$PLATFORM" = mac ]; then
     brew services start ollama >/dev/null 2>&1 || true
+  else
+    # Try systemd first; only fall back to nohup if systemd is not available
+    # or does not know about the service.
+    if command -v systemctl >/dev/null 2>&1; then
+      sudo systemctl start ollama >/dev/null 2>&1 || true
+    else
+      (nohup ollama serve >/tmp/ollama-offline-edition.log 2>&1 &) || true
+    fi
   fi
 fi
 
 info "Waiting for Ollama to come up..."
 for i in $(seq 1 20); do
   if curl -sf http://localhost:11434/api/version >/dev/null 2>&1; then break; fi
-  if [ "$PLATFORM" = linux ] && [ "$i" -eq 1 ]; then
+  # On non-systemd Linux (WSL1, container) try a nohup fallback once, but
+  # only if systemd has not already claimed the port.
+  if [ "$PLATFORM" = linux ] && [ "$i" -eq 3 ] && ! command -v systemctl >/dev/null 2>&1; then
     (nohup ollama serve >/tmp/ollama-offline-edition.log 2>&1 &) || true
   fi
   sleep 1

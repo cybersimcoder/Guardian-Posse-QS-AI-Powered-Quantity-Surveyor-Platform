@@ -31,37 +31,56 @@ set +a
 
 OS="$(uname -s)"
 
-start_background_service() {
-  local name="$1"
-  local check_cmd="$2"
-  local start_cmd="$3"
-  if eval "$check_cmd" >/dev/null 2>&1; then
-    echo "  -> $name already running"
-    return
-  fi
-  echo "  -> starting $name"
+echo "Checking background services..."
+
+# PostgreSQL — start synchronously so 'sudo' can prompt if needed before we
+# continue.  (Running sudo in a backgrounded subshell with stderr redirected
+# silently fails to authenticate on a fresh Linux install.)
+if pg_isready >/dev/null 2>&1; then
+  echo "  -> PostgreSQL already running"
+else
+  echo "  -> starting PostgreSQL"
   if [ "$OS" = Darwin ] && command -v brew >/dev/null 2>&1; then
-    eval "$start_cmd" >/dev/null 2>&1 || true
+    brew services start postgresql@15 >/dev/null 2>&1 \
+      || brew services start postgresql >/dev/null 2>&1 \
+      || true
   else
-    eval "$start_cmd" >/dev/null 2>&1 &
-    disown || true
+    sudo service postgresql start >/dev/null 2>&1 \
+      || sudo systemctl start postgresql >/dev/null 2>&1 \
+      || true
   fi
   for _ in $(seq 1 15); do
-    if eval "$check_cmd" >/dev/null 2>&1; then break; fi
+    if pg_isready >/dev/null 2>&1; then break; fi
     sleep 1
   done
-}
+fi
 
-echo "Checking background services..."
-start_background_service "PostgreSQL" "pg_isready" \
-  "brew services start postgresql@15 || brew services start postgresql || sudo service postgresql start || sudo systemctl start postgresql"
-start_background_service "Ollama" "curl -sf http://localhost:11434/api/version" \
-  "brew services start ollama || nohup ollama serve"
+# Ollama — long-running daemon; start in background when not already up.
+if curl -sf http://localhost:11434/api/version >/dev/null 2>&1; then
+  echo "  -> Ollama already running"
+else
+  echo "  -> starting Ollama"
+  if [ "$OS" = Darwin ] && command -v brew >/dev/null 2>&1; then
+    brew services start ollama >/dev/null 2>&1 || true
+  elif command -v systemctl >/dev/null 2>&1; then
+    sudo systemctl start ollama >/dev/null 2>&1 \
+      || (nohup ollama serve >/tmp/ollama-offline-edition.log 2>&1 &) || true
+  else
+    (nohup ollama serve >/tmp/ollama-offline-edition.log 2>&1 &) || true
+  fi
+  for _ in $(seq 1 15); do
+    if curl -sf http://localhost:11434/api/version >/dev/null 2>&1; then break; fi
+    sleep 1
+  done
+fi
 
 cleanup() {
   echo
   echo "Shutting down..."
-  jobs -p | xargs -r kill 2>/dev/null || true
+  # 'xargs -r' is GNU-only and absent on macOS BSD xargs; use an explicit
+  # check instead so the trap works on both platforms.
+  local pids
+  pids=$(jobs -p 2>/dev/null) && [ -n "$pids" ] && kill $pids 2>/dev/null || true
 }
 trap cleanup EXIT INT TERM
 
@@ -70,15 +89,19 @@ echo "Starting api-server on http://localhost:${PORT:-8080} ..."
 pnpm --filter @workspace/api-server run dev &
 API_PID=$!
 
-echo "Starting Guardian QS on http://localhost:5000 (opens automatically) ..."
-PORT=5000 pnpm --filter @workspace/guardian-qs run dev &
+# Port 5000 is reserved by macOS AirPlay Receiver on macOS 12+, causing a
+# silent connection failure if the user hasn't disabled that feature.  Use
+# 5173 (Vite's own default) which is safe on macOS and Linux.
+GUARDIAN_PORT=5173
+echo "Starting Guardian QS on http://localhost:${GUARDIAN_PORT} (opens automatically) ..."
+PORT=$GUARDIAN_PORT pnpm --filter @workspace/guardian-qs run dev &
 WEB_PID=$!
 
 sleep 3
 if command -v open >/dev/null 2>&1; then
-  open "http://localhost:5000" >/dev/null 2>&1 || true
+  open "http://localhost:${GUARDIAN_PORT}" >/dev/null 2>&1 || true
 elif command -v xdg-open >/dev/null 2>&1; then
-  xdg-open "http://localhost:5000" >/dev/null 2>&1 || true
+  xdg-open "http://localhost:${GUARDIAN_PORT}" >/dev/null 2>&1 || true
 fi
 
 echo
