@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guardian Posse — Change Local Model</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      user-select: none;
+      -webkit-app-region: drag;
+      overflow: hidden;
+    }
+
+    header {
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    header p {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 3px;
+    }
+
+    #current-model-row {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+
+    #current-model-row span {
+      color: #63b3ed;
+      font-family: "SF Mono", Menlo, monospace;
+    }
+
+    section {
+      margin-bottom: 14px;
+    }
+
+    section label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #718096;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .model-list {
+      -webkit-app-region: no-drag;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .model-list::-webkit-scrollbar { width: 5px; }
+    .model-list::-webkit-scrollbar-track { background: transparent; }
+    .model-list::-webkit-scrollbar-thumb { background: #2d3748; border-radius: 3px; }
+
+    .model-card {
+      -webkit-app-region: no-drag;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #1e2130;
+      border: 1px solid #2d3748;
+      border-radius: 7px;
+      padding: 9px 12px;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+    }
+
+    .model-card:hover { background: #252d3d; border-color: #4a5568; }
+
+    .model-card.selected {
+      border-color: #63b3ed;
+      background: #1a2540;
+    }
+
+    .model-card input[type="radio"] {
+      accent-color: #63b3ed;
+      flex-shrink: 0;
+    }
+
+    .model-info { flex: 1; min-width: 0; }
+
+    .model-tag {
+      font-family: "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    .model-desc {
+      font-size: 11px;
+      color: #718096;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .model-size {
+      font-size: 11px;
+      color: #4a5568;
+      flex-shrink: 0;
+    }
+
+    .custom-row {
+      -webkit-app-region: no-drag;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .custom-row input[type="radio"] {
+      accent-color: #63b3ed;
+      flex-shrink: 0;
+    }
+
+    .custom-row input[type="text"] {
+      flex: 1;
+      background: #1e2130;
+      border: 1px solid #2d3748;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-family: "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      color: #e2e8f0;
+      outline: none;
+      transition: border-color 0.12s;
+    }
+
+    .custom-row input[type="text"]:focus {
+      border-color: #63b3ed;
+    }
+
+    .custom-row input[type="text"]::placeholder {
+      color: #4a5568;
+    }
+
+    #log-box {
+      flex: 1;
+      background: #1e2130;
+      border: 1px solid #2d3748;
+      border-radius: 8px;
+      padding: 10px 12px;
+      overflow-y: auto;
+      font-family: "SF Mono", "Menlo", monospace;
+      font-size: 11px;
+      line-height: 1.6;
+      color: #a0aec0;
+      -webkit-app-region: no-drag;
+      min-height: 72px;
+      margin-bottom: 14px;
+    }
+
+    #log-box::-webkit-scrollbar { width: 5px; }
+    #log-box::-webkit-scrollbar-track { background: transparent; }
+    #log-box::-webkit-scrollbar-thumb { background: #2d3748; border-radius: 3px; }
+
+    .log-line { white-space: pre-wrap; word-break: break-all; }
+    .log-line.stderr { color: #fc8181; }
+    .log-line.error  { color: #f56565; font-weight: 600; }
+    .log-line.done   { color: #68d391; font-weight: 600; }
+    .log-line.info   { color: #63b3ed; }
+
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      -webkit-app-region: no-drag;
+    }
+
+    #spinner {
+      display: none;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #4a5568;
+      border-top-color: #63b3ed;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #status-text {
+      font-size: 12px;
+      color: #718096;
+      flex: 1;
+    }
+
+    button {
+      -webkit-app-region: no-drag;
+      background: #2d3748;
+      color: #cbd5e0;
+      border: 1px solid #4a5568;
+      border-radius: 6px;
+      padding: 6px 16px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+
+    button:hover { background: #3d4a5e; }
+    button:active { background: #252f3e; }
+    button:disabled { opacity: 0.4; cursor: default; }
+
+    #pull-btn {
+      background: #2b5096;
+      border-color: #3b6cc5;
+      color: #e2e8f0;
+    }
+
+    #pull-btn:hover:not(:disabled) { background: #3460b0; }
+    #pull-btn:active:not(:disabled) { background: #204080; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Change Local Model</h1>
+    <p>Choose a model to download and activate. Larger models need more RAM.</p>
+    <div id="current-model-row">Current model: <span id="current-model">—</span></div>
+  </header>
+
+  <section>
+    <label>Curated models</label>
+    <div class="model-list" id="model-list"></div>
+    <div class="custom-row">
+      <input type="radio" name="model" id="radio-custom" value="__custom__" />
+      <input
+        type="text"
+        id="custom-input"
+        placeholder="Custom Ollama tag, e.g. mistral:7b-instruct"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+  </section>
+
+  <div id="log-box" aria-live="polite" aria-label="Pull output"></div>
+
+  <footer>
+    <div id="spinner"></div>
+    <span id="status-text">Select a model above, then click Pull.</span>
+    <button id="cancel-btn" onclick="cancelPull()">Close</button>
+    <button id="pull-btn" onclick="startPull()" disabled>Pull &amp; Activate</button>
+  </footer>
+
+  <script>
+    const MODELS = [
+      { tag: "llama3.1",        desc: "Meta Llama 3.1 — well-rounded general model",    size: "4.7 GB" },
+      { tag: "llama3.2:3b",     desc: "Meta Llama 3.2 3B — fast, lower RAM",            size: "2.0 GB" },
+      { tag: "llama3.2:1b",     desc: "Meta Llama 3.2 1B — ultra-light, CPU-friendly",  size: "1.3 GB" },
+      { tag: "mistral",         desc: "Mistral 7B — strong general-purpose EU model",    size: "4.1 GB" },
+      { tag: "codellama:13b",   desc: "Code Llama 13B — code generation & completion",   size: "7.4 GB" },
+      { tag: "codellama:7b",    desc: "Code Llama 7B — code generation, lower RAM",      size: "3.8 GB" },
+      { tag: "qwen2.5-coder:7b",desc: "Qwen 2.5 Coder 7B — coding + reasoning",        size: "4.7 GB" },
+      { tag: "phi3:mini",       desc: "Microsoft Phi-3 Mini — compact, fast",            size: "2.3 GB" },
+      { tag: "phi3:medium",     desc: "Microsoft Phi-3 Medium — balanced quality",       size: "7.9 GB" },
+      { tag: "gemma2:2b",       desc: "Google Gemma 2 2B — tiny, runs on CPU",          size: "1.6 GB" },
+      { tag: "gemma2:9b",       desc: "Google Gemma 2 9B — mid-range quality",          size: "5.4 GB" },
+      { tag: "deepseek-r1:7b",  desc: "DeepSeek R1 7B — reasoning-focused model",       size: "4.7 GB" },
+    ];
+
+    let currentModel = "";
+    let pulling = false;
+
+    function buildList(current) {
+      const list = document.getElementById("model-list");
+      list.innerHTML = "";
+      MODELS.forEach(({ tag, desc, size }) => {
+        const card = document.createElement("label");
+        card.className = "model-card" + (tag === current ? " selected" : "");
+        card.htmlFor = "radio-" + tag;
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "model";
+        radio.id = "radio-" + tag;
+        radio.value = tag;
+        if (tag === current) radio.checked = true;
+
+        const info = document.createElement("div");
+        info.className = "model-info";
+        info.innerHTML = `<div class="model-tag">${tag}</div><div class="model-desc">${desc}</div>`;
+
+        const sizeEl = document.createElement("div");
+        sizeEl.className = "model-size";
+        sizeEl.textContent = size;
+
+        card.appendChild(radio);
+        card.appendChild(info);
+        card.appendChild(sizeEl);
+
+        card.addEventListener("click", () => {
+          document.querySelectorAll(".model-card").forEach(c => c.classList.remove("selected"));
+          card.classList.add("selected");
+          document.getElementById("custom-input").value = "";
+          updatePullBtn();
+        });
+
+        list.appendChild(card);
+      });
+
+      document.querySelectorAll("input[name='model']").forEach(r => {
+        r.addEventListener("change", updatePullBtn);
+      });
+    }
+
+    function updatePullBtn() {
+      const selected = getSelectedModel();
+      document.getElementById("pull-btn").disabled = !selected || pulling;
+    }
+
+    function getSelectedModel() {
+      const checked = document.querySelector("input[name='model']:checked");
+      if (!checked) return "";
+      if (checked.value === "__custom__") {
+        return document.getElementById("custom-input").value.trim();
+      }
+      return checked.value;
+    }
+
+    document.getElementById("custom-input").addEventListener("input", () => {
+      const radio = document.getElementById("radio-custom");
+      radio.checked = true;
+      document.querySelectorAll(".model-card").forEach(c => c.classList.remove("selected"));
+      updatePullBtn();
+    });
+
+    document.getElementById("custom-input").addEventListener("click", () => {
+      document.getElementById("radio-custom").checked = true;
+      document.querySelectorAll(".model-card").forEach(c => c.classList.remove("selected"));
+      updatePullBtn();
+    });
+
+    function appendLog(text, cls) {
+      const box = document.getElementById("log-box");
+      const div = document.createElement("div");
+      div.className = "log-line " + (cls || "");
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function setStatus(text) {
+      document.getElementById("status-text").textContent = text;
+    }
+
+    function setPulling(active) {
+      pulling = active;
+      document.getElementById("spinner").style.display = active ? "inline-block" : "none";
+      document.getElementById("pull-btn").disabled = active;
+      document.getElementById("cancel-btn").textContent = active ? "Cancel" : "Close";
+      document.querySelectorAll(".model-card, .custom-row input[type='text']").forEach(el => {
+        el.style.pointerEvents = active ? "none" : "";
+        el.style.opacity = active ? "0.5" : "";
+      });
+    }
+
+    function startPull() {
+      const model = getSelectedModel();
+      if (!model || pulling) return;
+
+      document.getElementById("log-box").innerHTML = "";
+      appendLog("Starting pull for model: " + model, "info");
+      setPulling(true);
+      setStatus("Pulling " + model + "…");
+
+      window.gpModelSwitcher.pull(model);
+    }
+
+    function cancelPull() {
+      if (pulling) {
+        window.gpModelSwitcher.cancel();
+      } else {
+        window.close();
+      }
+    }
+
+    window.gpModelSwitcher.onProgress(({ type, text, model }) => {
+      switch (type) {
+        case "stdout":
+          appendLog(text.trimEnd(), "");
+          break;
+        case "stderr":
+          appendLog(text.trimEnd(), "stderr");
+          break;
+        case "done":
+          appendLog(text, "done");
+          setStatus("Model activated — restart the app to apply.");
+          setPulling(false);
+          document.getElementById("spinner").style.borderTopColor = "#68d391";
+          document.getElementById("spinner").style.display = "inline-block";
+          if (model) { currentModel = model; }
+          document.getElementById("current-model").textContent = currentModel || "(unknown)";
+          break;
+        case "error":
+          appendLog("ERROR: " + text, "error");
+          setStatus("Pull failed. See output above.");
+          setPulling(false);
+          break;
+        case "cancelled":
+          appendLog("Cancelled.", "stderr");
+          setStatus("Pull cancelled.");
+          setPulling(false);
+          break;
+      }
+    });
+
+    window.gpModelSwitcher.getCurrentModel().then(({ model }) => {
+      currentModel = model || "";
+      document.getElementById("current-model").textContent = currentModel || "(not set)";
+      buildList(currentModel);
+      updatePullBtn();
+    });
+  </script>
+</body>
+</html>

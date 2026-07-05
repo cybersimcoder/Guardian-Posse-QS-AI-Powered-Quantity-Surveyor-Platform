@@ -12,6 +12,7 @@
     "main.js",
     "preload.js",
     "setup.html",
+    "model-switcher.html",
     "assets/**",
     "!assets/icon.svg"
   ],

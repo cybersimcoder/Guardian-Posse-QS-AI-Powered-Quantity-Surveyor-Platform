@@ -98,11 +98,14 @@ if (!app.requestSingleInstanceLock()) {
 // ---------------------------------------------------------------------------
 let tray = null;
 let setupWindow = null;
-let mainWindow = null;    // the embedded app window (replaces shell.openExternal)
-let installerProc = null; // the installer child (non-null during first-run)
-let serverProc = null;    // the start script child process
+let mainWindow = null;          // the embedded app window (replaces shell.openExternal)
+let modelSwitcherWindow = null; // the "Change Local Model" settings window
+let installerProc = null;       // the installer child (non-null during first-run)
+let pullProc = null;            // running `ollama pull` child process (non-null during pull)
+let pullCancelled = false;      // true when the user requested a cancel on pullProc
+let serverProc = null;          // the start script child process
 let appReady = false;
-let updateReady = false;  // true once an update has been downloaded
+let updateReady = false;        // true once an update has been downloaded
 
 // Reconnect state — reset each time a new mainWindow is created.
 const RECONNECT_DELAY_MS = 2000;
@@ -206,6 +209,13 @@ function buildTrayMenu() {
     });
     items.push({ type: "separator" });
   }
+
+  items.push({
+    label: "Change Local Model…",
+    click: () => openModelSwitcherWindow(),
+  });
+
+  items.push({ type: "separator" });
 
   items.push({
     label: "Quit",
@@ -500,6 +510,82 @@ function openSetupWindow() {
 }
 
 // ---------------------------------------------------------------------------
+// Model-switcher window — "Change Local Model"
+// ---------------------------------------------------------------------------
+
+/**
+ * Read the current AI_LOCAL_MODEL value from .env.offline.
+ * Returns an empty string if the file or key is absent.
+ */
+function getCurrentModelFromEnv() {
+  try {
+    const content = fs.readFileSync(ENV_FILE, "utf8");
+    const match = content.match(/^AI_LOCAL_MODEL=(.*)$/m);
+    return match ? match[1].trim().replace(/^"|"$/g, "") : "";
+  } catch (_) {
+    return "";
+  }
+}
+
+/**
+ * Update (or append) AI_LOCAL_MODEL in .env.offline without touching any
+ * other key the user may have customised.
+ */
+function writeModelToEnv(model) {
+  try {
+    let content = fs.existsSync(ENV_FILE) ? fs.readFileSync(ENV_FILE, "utf8") : "";
+    if (/^AI_LOCAL_MODEL=/m.test(content)) {
+      content = content.replace(/^AI_LOCAL_MODEL=.*$/m, `AI_LOCAL_MODEL=${model}`);
+    } else {
+      content += (content.endsWith("\n") ? "" : "\n") + `AI_LOCAL_MODEL=${model}\n`;
+    }
+    fs.writeFileSync(ENV_FILE, content, "utf8");
+    return true;
+  } catch (err) {
+    console.error("[model-switcher] failed to write .env.offline:", err.message);
+    return false;
+  }
+}
+
+/**
+ * Open (or focus) the model-switcher settings window.
+ */
+function openModelSwitcherWindow() {
+  if (modelSwitcherWindow && !modelSwitcherWindow.isDestroyed()) {
+    if (!modelSwitcherWindow.isVisible()) modelSwitcherWindow.show();
+    modelSwitcherWindow.focus();
+    return;
+  }
+
+  modelSwitcherWindow = new BrowserWindow({
+    width: 560,
+    height: 580,
+    minWidth: 480,
+    minHeight: 480,
+    resizable: true,
+    title: "Guardian Posse — Change Local Model",
+    icon: ICON_PATH,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+    show: false,
+  });
+
+  modelSwitcherWindow.loadFile(path.join(__dirname, "model-switcher.html"));
+  modelSwitcherWindow.once("ready-to-show", () => modelSwitcherWindow.show());
+
+  modelSwitcherWindow.on("closed", () => {
+    modelSwitcherWindow = null;
+    if (pullProc) {
+      killProc(pullProc, "SIGTERM");
+      pullProc = null;
+    }
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Spawn the platform installer with streaming output → setup window
 // ---------------------------------------------------------------------------
 function spawnInstaller() {
@@ -750,6 +836,84 @@ ipcMain.on("installer-cancel", () => {
   app.quit();
 });
 
+// ── Model-switcher IPC ──────────────────────────────────────────────────────
+
+ipcMain.handle("model-switcher-get-current", () => {
+  return { model: getCurrentModelFromEnv() };
+});
+
+ipcMain.on("model-switcher-pull", (_event, model) => {
+  if (!model || typeof model !== "string") return;
+
+  const send = (type, text, extra = {}) => {
+    if (modelSwitcherWindow && !modelSwitcherWindow.isDestroyed()) {
+      modelSwitcherWindow.webContents.send("model-switcher-progress", { type, text, ...extra });
+    }
+  };
+
+  if (pullProc) {
+    send("error", "A model pull is already in progress.");
+    return;
+  }
+
+  const tag = model.trim().replace(/[^a-zA-Z0-9.:_-]/g, "");
+  if (!tag) {
+    send("error", "Invalid model tag.");
+    return;
+  }
+
+  pullCancelled = false;
+
+  try {
+    pullProc = spawn("ollama", ["pull", tag], {
+      cwd: REPO_ROOT,
+      env: { ...process.env },
+    });
+  } catch (err) {
+    send("error", `Failed to start ollama pull: ${err.message}`);
+    pullProc = null;
+    return;
+  }
+
+  pullProc.stdout.on("data", (d) => send("stdout", d.toString()));
+  pullProc.stderr.on("data", (d) => send("stderr", d.toString()));
+
+  pullProc.on("error", (err) => {
+    pullProc = null;
+    if (!pullCancelled) {
+      send("error", `ollama pull failed: ${err.message}`);
+    }
+  });
+
+  pullProc.on("close", (code) => {
+    pullProc = null;
+
+    if (pullCancelled) {
+      send("cancelled", "Pull cancelled.");
+      pullCancelled = false;
+      return;
+    }
+
+    if (code === 0) {
+      const wrote = writeModelToEnv(tag);
+      if (wrote) {
+        send("done", `Model '${tag}' pulled and set as the active local model. Restart the app to use it.`, { model: tag });
+      } else {
+        send("error", `Model pulled but .env.offline could not be updated. Set AI_LOCAL_MODEL=${tag} manually.`);
+      }
+    } else if (code !== null) {
+      send("error", `ollama pull exited with code ${code}. Check the output above.`);
+    }
+  });
+});
+
+ipcMain.on("model-switcher-cancel", () => {
+  if (pullProc) {
+    pullCancelled = true;
+    killProc(pullProc, "SIGTERM");
+  }
+});
+
 // ---------------------------------------------------------------------------
 // Application menu (restores standard macOS keyboard shortcuts)
 // ---------------------------------------------------------------------------
@@ -799,6 +963,20 @@ function setApplicationMenu() {
             // Hide rather than destroy — keeps the tray app alive.
             const win = mainWindow;
             if (win && !win.isDestroyed()) win.hide();
+          },
+        },
+      ],
+    },
+
+    // ── Settings ─────────────────────────────────────────────────────────────
+    {
+      label: "Settings",
+      submenu: [
+        {
+          label: "Change Local Model…",
+          accelerator: "CmdOrCtrl+Shift+M",
+          click() {
+            openModelSwitcherWindow();
           },
         },
       ],
