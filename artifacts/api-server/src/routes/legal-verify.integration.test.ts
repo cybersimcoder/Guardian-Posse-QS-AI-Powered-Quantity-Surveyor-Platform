@@ -919,5 +919,77 @@ describe.skipIf(!HAS_DB)("legal-verify route layer (HTTP)", () => {
         }
       });
     });
+
+    // ── Size-cap tests ────────────────────────────────────────────────────────
+    // These guard against regressions that silently ignore or raise the cap —
+    // an oversized pack could be too large for auditors to download reliably.
+
+    it("honours limit=1: pack contains at most 1 run", async () => {
+      // Seed one run so the DB has at least one bundled entry to pull.
+      verifyResponseQueue.push(verifyJsonOriginal());
+      await withServer(async (base) => {
+        const seed = await fetch(`${base}/api/legal-verify`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            question: `${MARKER} audit-pack limit=1 cap test`,
+            jurisdiction: "United States (federal + state)",
+          }),
+        });
+        expect(seed.status).toBe(200);
+        const seedBody = await readJson(seed);
+        if (seedBody.audit?.runId) createdRunIds.push(seedBody.audit.runId);
+
+        // Fetch with limit=1 — even if the DB has many rows, the pack must
+        // contain exactly 1 run (the cap is enforced end-to-end).
+        const res = await fetch(`${base}/api/legal-verify/audit-pack?limit=1`);
+        expect(res.status).toBe(200);
+
+        const buf = Buffer.from(await res.arrayBuffer());
+        const entries = readStoreZip(buf);
+        const pack = JSON.parse(entries.get("compliance-audit-pack.json")!.toString("utf8"));
+
+        expect(Array.isArray(pack.runs)).toBe(true);
+        expect(pack.runs.length).toBeGreaterThanOrEqual(1);
+        expect(pack.runs.length).toBeLessThanOrEqual(1);
+        // The header must agree with the embedded count.
+        expect(Number(res.headers.get("x-audit-pack-run-count"))).toBe(pack.runs.length);
+      });
+    });
+
+    it("clamps a negative limit to ≥1: pack is non-empty when runs exist", async () => {
+      // Seed one run so there is at least one bundled entry to pull.
+      verifyResponseQueue.push(verifyJsonOriginal());
+      await withServer(async (base) => {
+        const seed = await fetch(`${base}/api/legal-verify`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            question: `${MARKER} audit-pack negative-limit clamp test`,
+            jurisdiction: "United States (federal + state)",
+          }),
+        });
+        expect(seed.status).toBe(200);
+        const seedBody = await readJson(seed);
+        if (seedBody.audit?.runId) createdRunIds.push(seedBody.audit.runId);
+
+        // limit=-5: parseInt returns -5 (truthy, bypasses the || 100 fallback),
+        // so listRunsWithBundles receives -5 and its Math.max(1, …) floor clamps
+        // it to 1. The pack must never be empty when bundled runs exist.
+        const res = await fetch(`${base}/api/legal-verify/audit-pack?limit=-5`);
+        expect(res.status).toBe(200);
+
+        const buf = Buffer.from(await res.arrayBuffer());
+        const entries = readStoreZip(buf);
+        const pack = JSON.parse(entries.get("compliance-audit-pack.json")!.toString("utf8"));
+
+        expect(Array.isArray(pack.runs)).toBe(true);
+        // Minimum floor of 1 was applied — the endpoint did not return 0 runs.
+        expect(pack.runs.length).toBeGreaterThanOrEqual(1);
+        // With limit clamped to 1, the pack is also bounded above.
+        expect(pack.runs.length).toBeLessThanOrEqual(1);
+        expect(Number(res.headers.get("x-audit-pack-run-count"))).toBe(pack.runs.length);
+      });
+    });
   });
 });
