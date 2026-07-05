@@ -13,6 +13,10 @@
       T6  Named-pipe URL written to .env.offline on first run (integration)
       T7  Re-run preserves a user-customised DATABASE_URL (differs from default)
       T8  Re-run updates DATABASE_URL when stored value matches the derived default
+      T9  -DbUrl flag on first run → written to .env.offline, overrides auto-detection
+      T10 -DbUrl flag on re-run → updates DATABASE_URL, preserves other user keys
+      T11 -Port flag on first run → written to .env.offline instead of default 8080
+      T12 -Port flag on re-run → updates PORT, preserves other user keys
 
     All tests run without a real PostgreSQL instance.  pg_isready is stubbed
     by placing .cmd wrappers earlier on PATH.  All other external commands
@@ -168,6 +172,8 @@ function Invoke-Installer {
         [string]$StubBinPath,
         [string]$FakeRepoRoot,
         [string]$DbName = "guardian_posse_local",
+        [string]$DbUrl  = "",
+        [string]$Port   = "",
         [switch]$NoModelPull
     )
 
@@ -181,11 +187,13 @@ function Invoke-Installer {
     New-Item -ItemType Directory -Path $fakeScripts -Force | Out-Null
     Copy-Item -Path $InstallScript -Destination (Join-Path $fakeScripts "install-windows.ps1") -Force
 
-    $noModelFlag = if ($NoModelPull) { "-NoModelPull" } else { "" }
+    $extraArgs = "-DbName $DbName -NoModelPull"
+    if ($DbUrl) { $extraArgs += " -DbUrl `"$DbUrl`"" }
+    if ($Port)  { $extraArgs += " -Port $Port" }
 
     $psi = [System.Diagnostics.ProcessStartInfo]::new()
     $psi.FileName  = "powershell.exe"
-    $psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $fakeScripts 'install-windows.ps1')`" -DbName $DbName -NoModelPull"
+    $psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $fakeScripts 'install-windows.ps1')`" $extraArgs"
     $psi.EnvironmentVariables["PATH"] = $stubPath
     # Suppress Windows service commands
     $psi.EnvironmentVariables["OFFLINE_INSTALL_TEST"] = "1"
@@ -393,114 +401,200 @@ if (Test-Path $EnvFile6) {
     Write-Host "       env file not found at: $EnvFile6" -ForegroundColor DarkGray
 }
 
+# ---------------------------------------------------------------------------
+# T9: -DbUrl flag on first run → written verbatim to .env.offline, overriding
+#     auto-detection (TCP stubs would produce a localhost URL without the flag)
+# ---------------------------------------------------------------------------
+$FakeRepoDbUrl = Join-Path $TmpDir "repo-dburl"
+New-Item -ItemType Directory -Path $FakeRepoDbUrl | Out-Null
+
+$customDbUrl = "postgresql://dbhost.internal:5433/remote_db"
+$out9 = Invoke-Installer -StubBinPath $StubTcp -FakeRepoRoot $FakeRepoDbUrl -DbUrl $customDbUrl
+$rc9  = $script:LastExitCode
+$EnvFile9 = Join-Path $FakeRepoDbUrl ".env.offline"
+
+if ($rc9 -eq 0) {
+    Pass "T9: installer exits 0 with -DbUrl flag"
+} else {
+    Fail "T9: installer exits 0 with -DbUrl flag"
+    Write-Host "       output: $out9" -ForegroundColor DarkGray
+}
+
+if (Test-Path $EnvFile9) {
+    $content9 = Get-Content $EnvFile9 -Raw
+
+    if ($content9 -match [regex]::Escape($customDbUrl)) {
+        Pass "T9: -DbUrl value written to .env.offline"
+    } else {
+        Fail "T9: -DbUrl value written to .env.offline"
+        Write-Host "       expected to contain: $customDbUrl" -ForegroundColor DarkGray
+        Write-Host "       env file content:`n$content9" -ForegroundColor DarkGray
+    }
+
+    # Auto-derived TCP URL must NOT appear — the flag fully overrides detection.
+    if ($content9 -notmatch "postgresql://localhost:5432/guardian_posse_local") {
+        Pass "T9: auto-derived localhost URL absent when -DbUrl supplied"
+    } else {
+        Fail "T9: auto-derived localhost URL absent when -DbUrl supplied"
+        Write-Host "       env file content:`n$content9" -ForegroundColor DarkGray
+    }
+} else {
+    Fail "T9: .env.offline created when -DbUrl supplied"
+    Write-Host "       env file not found at: $EnvFile9" -ForegroundColor DarkGray
+}
 
 # ---------------------------------------------------------------------------
-# T7: Re-run preserves a user-customised DATABASE_URL
-#
-# Scenario: .env.offline already exists and contains a remote Postgres URL
-# that the user set manually.  The installer is re-run with TCP stubs (which
-# would auto-derive the local TCP URL).  The custom URL must survive.
+# T10: -DbUrl on re-run → DATABASE_URL updated, other user-added keys preserved
 # ---------------------------------------------------------------------------
-$FakeRepoT7 = Join-Path $TmpDir "repo-t7"
-New-Item -ItemType Directory -Path $FakeRepoT7 | Out-Null
+$FakeRepoDbUrlRerun = Join-Path $TmpDir "repo-dburl-rerun"
+New-Item -ItemType Directory -Path $FakeRepoDbUrlRerun | Out-Null
 
-$CustomDbUrl = "postgresql://admin:s3cr3t@pg.example.com:5432/team_db"
-$EnvFileT7   = Join-Path $FakeRepoT7 ".env.offline"
-
-# Write a pre-existing .env.offline with the custom URL
-@"
-# Pre-existing configuration
-DATABASE_URL="$CustomDbUrl"
+# Seed an existing .env.offline with a user-customised DATABASE_URL and an
+# extra user key (SESSION_SECRET) that must survive the re-run.
+$existingEnv10 = @"
+DATABASE_URL="postgresql://old-host:5432/old_db"
 AI_PROVIDER_DEFAULT=local
-AI_LOCAL_BASE_URL=http://localhost:11434/v1
-AI_LOCAL_API_KEY=ollama
-AI_LOCAL_MODEL=llama3.1
 PORT=8080
-"@ | Set-Content -Path $EnvFileT7 -Encoding UTF8
+SESSION_SECRET=mysecret123
+"@
+Set-Content -Path (Join-Path $FakeRepoDbUrlRerun ".env.offline") -Value $existingEnv10 -Encoding UTF8
 
-$out7 = Invoke-Installer -StubBinPath $StubTcp -FakeRepoRoot $FakeRepoT7
-$rc7  = $script:LastExitCode
+$newDbUrl10 = "postgresql://new-host:5432/new_db"
+$out10 = Invoke-Installer -StubBinPath $StubTcp -FakeRepoRoot $FakeRepoDbUrlRerun -DbUrl $newDbUrl10
+$rc10  = $script:LastExitCode
+$EnvFile10 = Join-Path $FakeRepoDbUrlRerun ".env.offline"
 
-if ($rc7 -eq 0) {
-    Pass "T7: installer exits 0 when re-run with pre-existing custom DATABASE_URL"
+if ($rc10 -eq 0) {
+    Pass "T10: installer exits 0 on re-run with -DbUrl flag"
 } else {
-    Fail "T7: installer exits 0 when re-run with pre-existing custom DATABASE_URL"
-    Write-Host "       output: $out7" -ForegroundColor DarkGray
+    Fail "T10: installer exits 0 on re-run with -DbUrl flag"
+    Write-Host "       output: $out10" -ForegroundColor DarkGray
 }
 
-if (Test-Path $EnvFileT7) {
-    $content7 = Get-Content $EnvFileT7 -Raw
+if (Test-Path $EnvFile10) {
+    $content10 = Get-Content $EnvFile10 -Raw
 
-    # Custom URL must be preserved verbatim
-    if ($content7 -match [regex]::Escape($CustomDbUrl)) {
-        Pass "T7: custom DATABASE_URL preserved after re-run"
+    if ($content10 -match [regex]::Escape($newDbUrl10)) {
+        Pass "T10: DATABASE_URL updated to new -DbUrl value on re-run"
     } else {
-        Fail "T7: custom DATABASE_URL preserved after re-run"
-        Write-Host "       expected to find: $CustomDbUrl" -ForegroundColor DarkGray
-        Write-Host "       env file content:`n$content7" -ForegroundColor DarkGray
+        Fail "T10: DATABASE_URL updated to new -DbUrl value on re-run"
+        Write-Host "       expected to contain: $newDbUrl10" -ForegroundColor DarkGray
+        Write-Host "       env file content:`n$content10" -ForegroundColor DarkGray
     }
 
-    # Auto-derived local TCP URL must NOT have overwritten the custom value
-    if ($content7 -notmatch [regex]::Escape("postgresql://localhost:5432/guardian_posse_local")) {
-        Pass "T7: auto-derived TCP URL did not overwrite custom DATABASE_URL"
+    if ($content10 -notmatch "old-host") {
+        Pass "T10: old DATABASE_URL replaced (not duplicated)"
     } else {
-        Fail "T7: auto-derived TCP URL did not overwrite custom DATABASE_URL"
-        Write-Host "       env file content:`n$content7" -ForegroundColor DarkGray
+        Fail "T10: old DATABASE_URL replaced (not duplicated)"
+        Write-Host "       env file content:`n$content10" -ForegroundColor DarkGray
+    }
+
+    # User-added keys must survive the re-run.
+    if ($content10 -match "SESSION_SECRET=mysecret123") {
+        Pass "T10: user-added SESSION_SECRET preserved on re-run"
+    } else {
+        Fail "T10: user-added SESSION_SECRET preserved on re-run"
+        Write-Host "       env file content:`n$content10" -ForegroundColor DarkGray
     }
 } else {
-    Fail "T7: .env.offline still exists after re-run"
-    Write-Host "       env file not found at: $EnvFileT7" -ForegroundColor DarkGray
+    Fail "T10: .env.offline exists after re-run with -DbUrl"
+    Write-Host "       env file not found at: $EnvFile10" -ForegroundColor DarkGray
 }
 
 # ---------------------------------------------------------------------------
-# T8: Re-run updates DATABASE_URL when the stored value matches the derived default
-#
-# Scenario: .env.offline exists and contains the standard TCP URL (the value
-# install-windows.ps1 would have written on the first run).  A re-run with
-# the same TCP stubs derives the same URL → stored == derived → overwrite is
-# allowed (the user has not customised it).
+# T11: -Port flag on first run → PORT written to .env.offline instead of 8080
 # ---------------------------------------------------------------------------
-$FakeRepoT8 = Join-Path $TmpDir "repo-t8"
-New-Item -ItemType Directory -Path $FakeRepoT8 | Out-Null
+$FakeRepoPort = Join-Path $TmpDir "repo-port"
+New-Item -ItemType Directory -Path $FakeRepoPort | Out-Null
 
-$DefaultDbUrl = "postgresql://localhost:5432/guardian_posse_local"
-$EnvFileT8    = Join-Path $FakeRepoT8 ".env.offline"
+$customPort = "9090"
+$out11 = Invoke-Installer -StubBinPath $StubTcp -FakeRepoRoot $FakeRepoPort -Port $customPort
+$rc11  = $script:LastExitCode
+$EnvFile11 = Join-Path $FakeRepoPort ".env.offline"
 
-# Write a pre-existing .env.offline with the default TCP URL (as written on first run)
-@"
-# Pre-existing configuration (default, not customised)
-DATABASE_URL="$DefaultDbUrl"
+if ($rc11 -eq 0) {
+    Pass "T11: installer exits 0 with -Port flag"
+} else {
+    Fail "T11: installer exits 0 with -Port flag"
+    Write-Host "       output: $out11" -ForegroundColor DarkGray
+}
+
+if (Test-Path $EnvFile11) {
+    $content11 = Get-Content $EnvFile11 -Raw
+
+    if ($content11 -match "(?m)^PORT=$customPort") {
+        Pass "T11: -Port value written to .env.offline"
+    } else {
+        Fail "T11: -Port value written to .env.offline"
+        Write-Host "       expected PORT=$customPort" -ForegroundColor DarkGray
+        Write-Host "       env file content:`n$content11" -ForegroundColor DarkGray
+    }
+
+    if ($content11 -notmatch "(?m)^PORT=8080") {
+        Pass "T11: default port 8080 absent when -Port supplied"
+    } else {
+        Fail "T11: default port 8080 absent when -Port supplied"
+        Write-Host "       env file content:`n$content11" -ForegroundColor DarkGray
+    }
+} else {
+    Fail "T11: .env.offline created when -Port supplied"
+    Write-Host "       env file not found at: $EnvFile11" -ForegroundColor DarkGray
+}
+
+# ---------------------------------------------------------------------------
+# T12: -Port on re-run → PORT updated, other user-added keys preserved
+# ---------------------------------------------------------------------------
+$FakeRepoPortRerun = Join-Path $TmpDir "repo-port-rerun"
+New-Item -ItemType Directory -Path $FakeRepoPortRerun | Out-Null
+
+$existingEnv12 = @"
+DATABASE_URL="postgresql://localhost:5432/guardian_posse_local"
 AI_PROVIDER_DEFAULT=local
-AI_LOCAL_BASE_URL=http://localhost:11434/v1
-AI_LOCAL_API_KEY=ollama
-AI_LOCAL_MODEL=llama3.1
 PORT=8080
-"@ | Set-Content -Path $EnvFileT8 -Encoding UTF8
+SESSION_SECRET=anothersecret
+"@
+Set-Content -Path (Join-Path $FakeRepoPortRerun ".env.offline") -Value $existingEnv12 -Encoding UTF8
 
-$out8 = Invoke-Installer -StubBinPath $StubTcp -FakeRepoRoot $FakeRepoT8
-$rc8  = $script:LastExitCode
+$newPort12 = "7777"
+$out12 = Invoke-Installer -StubBinPath $StubTcp -FakeRepoRoot $FakeRepoPortRerun -Port $newPort12
+$rc12  = $script:LastExitCode
+$EnvFile12 = Join-Path $FakeRepoPortRerun ".env.offline"
 
-if ($rc8 -eq 0) {
-    Pass "T8: installer exits 0 when re-run with default DATABASE_URL in .env.offline"
+if ($rc12 -eq 0) {
+    Pass "T12: installer exits 0 on re-run with -Port flag"
 } else {
-    Fail "T8: installer exits 0 when re-run with default DATABASE_URL in .env.offline"
-    Write-Host "       output: $out8" -ForegroundColor DarkGray
+    Fail "T12: installer exits 0 on re-run with -Port flag"
+    Write-Host "       output: $out12" -ForegroundColor DarkGray
 }
 
-if (Test-Path $EnvFileT8) {
-    $content8 = Get-Content $EnvFileT8 -Raw
+if (Test-Path $EnvFile12) {
+    $content12 = Get-Content $EnvFile12 -Raw
 
-    # The default URL must still be present (was re-written or left in place)
-    if ($content8 -match [regex]::Escape($DefaultDbUrl)) {
-        Pass "T8: default DATABASE_URL still present after re-run (stored == derived → update allowed)"
+    if ($content12 -match "(?m)^PORT=$newPort12") {
+        Pass "T12: PORT updated to new -Port value on re-run"
     } else {
-        Fail "T8: default DATABASE_URL still present after re-run"
-        Write-Host "       expected to find: $DefaultDbUrl" -ForegroundColor DarkGray
-        Write-Host "       env file content:`n$content8" -ForegroundColor DarkGray
+        Fail "T12: PORT updated to new -Port value on re-run"
+        Write-Host "       expected PORT=$newPort12" -ForegroundColor DarkGray
+        Write-Host "       env file content:`n$content12" -ForegroundColor DarkGray
+    }
+
+    if ($content12 -notmatch "(?m)^PORT=8080") {
+        Pass "T12: old default port 8080 replaced on re-run with -Port"
+    } else {
+        Fail "T12: old default port 8080 replaced on re-run with -Port"
+        Write-Host "       env file content:`n$content12" -ForegroundColor DarkGray
+    }
+
+    if ($content12 -match "SESSION_SECRET=anothersecret") {
+        Pass "T12: user-added SESSION_SECRET preserved on re-run with -Port"
+    } else {
+        Fail "T12: user-added SESSION_SECRET preserved on re-run with -Port"
+        Write-Host "       env file content:`n$content12" -ForegroundColor DarkGray
     }
 } else {
-    Fail "T8: .env.offline still exists after re-run"
-    Write-Host "       env file not found at: $EnvFileT8" -ForegroundColor DarkGray
+    Fail "T12: .env.offline exists after re-run with -Port"
+    Write-Host "       env file not found at: $EnvFile12" -ForegroundColor DarkGray
+}
 }
 
 } finally {

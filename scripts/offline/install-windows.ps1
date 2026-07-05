@@ -26,14 +26,33 @@
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1
 
+.PARAMETER DbUrl
+    Override the auto-derived DATABASE_URL (e.g. remote host, non-standard port, second
+    local cluster).  When supplied the value is written to .env.offline unconditionally
+    and auto-detection is skipped.  If omitted on a re-run, an existing user-customised
+    DATABASE_URL in .env.offline is preserved.
+
+.PARAMETER Port
+    HTTP port the app listens on (default: 8080).  When supplied the value is written to
+    .env.offline unconditionally.  If omitted on a re-run, an existing user-customised
+    PORT value is preserved.
+
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1 -Model llama3.2:3b
+
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1 -DbUrl "postgresql://dbhost:5433/mydb"
+
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1 -DbUrl "postgresql://dbhost:5433/mydb" -Port 9090
 #>
 [CmdletBinding()]
 param(
     # NOTE: ?? (null-coalescing) requires PowerShell 7+; use if/else for PS 5.1 compat.
     [string]$Model  = $(if ($env:OFFLINE_MODEL)   { $env:OFFLINE_MODEL }   else { "llama3.1" }),
     [string]$DbName = $(if ($env:OFFLINE_DB_NAME) { $env:OFFLINE_DB_NAME } else { "guardian_posse_local" }),
+    [string]$DbUrl  = "",
+    [string]$Port   = "",
     [switch]$NoModelPull
 )
 
@@ -98,6 +117,8 @@ Write-Host "Guardian Posse — Offline Edition installer (Windows)" -ForegroundC
 Write-Host "Repo: $RepoRoot"
 Write-Host "DB:   $DbName"
 Write-Host "LLM:  $Model"
+if ($DbUrl) { Write-Host "DbUrl override: $DbUrl" }
+if ($Port)  { Write-Host "Port override:  $Port"  }
 Write-Host ""
 
 # ── 1. Node.js + pnpm ─────────────────────────────────────────────────────────
@@ -267,6 +288,12 @@ if ($TcpReachable) {
     }
 }
 
+# If -DbUrl was supplied, it takes precedence over whatever was auto-detected.
+if ($DbUrl) {
+    Write-Info "-DbUrl supplied — using '$DbUrl' (auto-detection overridden)"
+    $DatabaseUrl = $DbUrl
+}
+
 # ── 3. Ollama ─────────────────────────────────────────────────────────────────
 Write-Header "3. Local model runtime (Ollama)"
 
@@ -357,6 +384,19 @@ function Set-EnvVar([string]$Key, [string]$Value) {
     }
 }
 
+function Get-EnvVar([string]$Key) {
+    if (Test-Path $EnvFile) {
+        $content = Get-Content $EnvFile -Raw
+        if ($content -match "(?m)^$([regex]::Escape($Key))=`"?([^`"\r\n]*)`"?") {
+            return $Matches[1].Trim()
+        }
+    }
+    return $null
+}
+
+# Resolve the effective port: flag wins, then default 8080.
+$EffectivePort = if ($Port) { $Port } else { "8080" }
+
 if (-not (Test-Path $EnvFile)) {
     $timestamp = (Get-Date -Format "yyyy-MM-ddTHH:mm:ssZ")
     @"
@@ -370,33 +410,49 @@ AI_PROVIDER_DEFAULT=local
 AI_LOCAL_BASE_URL=http://localhost:11434/v1
 AI_LOCAL_API_KEY=ollama
 AI_LOCAL_MODEL=$Model
-PORT=8080
+PORT=$EffectivePort
 # Set a strong random secret before exposing this instance to a network.
 # Generate one with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 "@ | Set-Content -Path $EnvFile -Encoding UTF8
     Write-Ok "Created $EnvFile"
 } else {
-    # DATABASE_URL: only overwrite when the stored value still matches the
-    # auto-derived default (i.e. has never been customised).  A user who has
-    # pointed DATABASE_URL at a remote Postgres host keeps their value untouched.
-    $storedDbUrl = ""
-    $storedLine  = (Get-Content $EnvFile | Where-Object { $_ -match "^DATABASE_URL=" } | Select-Object -First 1)
-    if ($storedLine) {
-        $storedDbUrl = $storedLine -replace '^DATABASE_URL=', '' -replace '^"(.*)"$', '$1'
-    }
-    if (-not $storedDbUrl -or $storedDbUrl -eq $DatabaseUrl) {
+    # DATABASE_URL: always update when -DbUrl was supplied; otherwise only update
+    # if the stored value still matches the auto-derived URL (preserve user edits).
+    if ($DbUrl) {
         Set-EnvVar "DATABASE_URL" "`"$DatabaseUrl`""
+        Write-Ok "DATABASE_URL updated to '$DatabaseUrl' (-DbUrl flag)"
     } else {
-        # Redact any user:password@ component before printing so credentials
-        # are not echoed to the console or captured in terminal history.
-        $redactedStored  = $storedDbUrl  -replace '(?<=://)([^@]+)@', '***@'
-        $redactedDerived = $DatabaseUrl  -replace '(?<=://)([^@]+)@', '***@'
-        Write-Info "DATABASE_URL already customised ('$redactedStored') — keeping your value"
-        Write-Info "  (auto-derived default would be '$redactedDerived')"
-        Write-Info "  To update to the auto-detected value, remove DATABASE_URL from $EnvFile and re-run."
+        $storedDbUrl = Get-EnvVar "DATABASE_URL"
+        # $DatabaseUrl holds the auto-derived value (no -DbUrl flag was given).
+        if ($null -eq $storedDbUrl -or $storedDbUrl -eq $DatabaseUrl) {
+            Set-EnvVar "DATABASE_URL" "`"$DatabaseUrl`""
+        } else {
+            # Redact any user:password@ component before printing so credentials
+            # are not echoed to the console or captured in terminal history.
+            $redactedStored  = $storedDbUrl  -replace '(?<=://)([^@]+)@', '***@'
+            $redactedDerived = $DatabaseUrl  -replace '(?<=://)([^@]+)@', '***@'
+            Write-Info "DATABASE_URL already customised ('$redactedStored') — keeping your value"
+            Write-Info "  (auto-derived default would be '$redactedDerived')"
+            Write-Info "  To update to a specific value, re-run with: -DbUrl <url>"
+        }
     }
     Set-EnvVar "AI_PROVIDER_DEFAULT" "local"
-    Set-EnvVar "PORT" "8080"
+
+    # PORT: always update when -Port was supplied; otherwise only update if still
+    # at the default (8080) so user customisations are preserved.
+    if ($Port) {
+        Set-EnvVar "PORT" $EffectivePort
+        Write-Info "PORT updated to '$EffectivePort' (-Port flag)"
+    } else {
+        $storedPort = Get-EnvVar "PORT"
+        if ($null -eq $storedPort -or $storedPort -eq "8080") {
+            Set-EnvVar "PORT" "8080"
+        } else {
+            Write-Info "PORT already customised ('$storedPort') — keeping your value"
+            Write-Info "  To override, re-run with: -Port <number>"
+        }
+    }
+
     Write-Ok "Updated managed keys in existing $EnvFile (user keys preserved)"
 }
 
