@@ -755,7 +755,7 @@ export default function Verigate() {
             <strong className="text-amber-200">deterministic heuristics</strong>,
             not AI models. Latency figures are{" "}
             <strong className="text-amber-200">measured on this host</strong> —
-            not a real-time deployment guarantee. The Python testbed (§5) backs
+            not a real-time deployment guarantee. The Python testbed (§6) backs
             these claims with regenerable evidence, but on{" "}
             <strong className="text-amber-200">synthetic</strong> telemetry
             through a <strong className="text-amber-200">surrogate codec</strong>.
@@ -820,7 +820,7 @@ export default function Verigate() {
               verdict from the payload, so a forged receipt is caught.
             </Provision>
             <Provision tone="built">
-              Keyed <strong>codeword round-trip attestation</strong> (CRTA, §4)
+              Keyed <strong>codeword round-trip attestation</strong> (CRTA, §5)
               is <strong>built</strong> — an HMAC binding of the codeword to its
               codebook, recomputed at decode (true authentication on synthetic
               codewords with a co-located demo key).
@@ -838,9 +838,150 @@ export default function Verigate() {
           </div>
         </Article>
 
-        {/* ── §4 Codeword Round-Trip Attestation — built ──────────── */}
+        {/* ── §4 RTOS telemetry capture — lossless video & images ─── */}
         <Article
           n="4"
+          kicker="RTOS media capture"
+          title="Lossless video and image verification from RTOS-equipped edge devices"
+          accent="border-sky-500/60"
+          seal={<Seal tone="built">Built</Seal>}
+          bodyClass="text-sky-100/90"
+        >
+          <p>
+            <strong className="text-sky-100">Why this matters.</strong> Drones,
+            UAS, ground robots, and ISR sensors running real-time operating
+            systems (FreeRTOS, VxWorks, Zephyr, INTEGRITY, LynxOS) capture
+            continuous video and still imagery at the edge. That media travels
+            over constrained, adversarially-observable links before it is acted
+            on. <strong className="text-sky-100">A lossy codec, a splice, a
+            dropped frame, or a substituted image cannot be detected by the
+            naked eye</strong> — and many RTOS platforms have no built-in
+            chain-of-custody layer. VeriGate fills that gap: a deterministic
+            gate that verifies the integrity of lossless media at the decode
+            boundary, before autonomy acts on it.
+          </p>
+          <p>
+            <strong className="text-sky-100">
+              Image anchor — layers C · A · B.
+            </strong>{" "}
+            For still imagery (ISR frames, EO/IR snapshots, mapping runs),
+            VeriGate runs a three-layer evidence chain at the edge:
+          </p>
+          <ol className="list-decimal pl-5 space-y-1.5">
+            <li>
+              <strong className="text-sky-100">Perceptual hash gate (C).</strong>{" "}
+              Hamming distance between the arriving frame's pHash and the
+              reference pHash committed at capture time. Distances above 0
+              but ≤ threshold caveat (re-encode in transit); distances above
+              the scene-change threshold hard-reject (doctored frame). No pixel
+              data crosses the link for this check.
+            </li>
+            <li>
+              <strong className="text-sky-100">Content anchor (A).</strong>{" "}
+              sha256 of the raw decoded bytes is committed in the receipt.
+              This is the non-repudiable fingerprint of exactly what the decoder
+              saw.
+            </li>
+            <li>
+              <strong className="text-sky-100">Merkle geometry (B).</strong>{" "}
+              Chunk count × chunk size is validated against the declared image
+              size. A Merkle-inconsistent image cannot be re-hashed and caught
+              later — it is flagged at the boundary.
+            </li>
+          </ol>
+          <p>
+            <strong className="text-sky-100">
+              Video chain-of-custody — layers A · C · B · D · E.
+            </strong>{" "}
+            For lossless video streams (mission footage, sensor logs, body-worn
+            camera feeds), VeriGate verifies five evidence families per frame:
+          </p>
+          <ol className="list-decimal pl-5 space-y-1.5">
+            <li>
+              <strong className="text-sky-100">Codec lossless allowlist (A).</strong>{" "}
+              Only codec identifiers proven lossless (
+              <code className="text-sky-200">raw</code>,{" "}
+              <code className="text-sky-200">lossless-h264</code>,{" "}
+              <code className="text-sky-200">lossless-h265</code>,{" "}
+              <code className="text-sky-200">lossless-vp9</code>,{" "}
+              <code className="text-sky-200">png-sequence</code>) are
+              accepted. Any lossy codec — including plain{" "}
+              <code className="text-sky-200">h264</code> — is hard-rejected at
+              the gate. A sha256 over the raw decoded bytes is only meaningful
+              when the codec is provably lossless.
+            </li>
+            <li>
+              <strong className="text-sky-100">Temporal pHash chain (C).</strong>{" "}
+              Hamming distance between consecutive frame perceptual hashes:
+              0–25 bits = natural motion (VERIFIED); 26–45 = possible scene
+              cut (CAVEATED, flagged for review); &gt;45 = anomalous splice or
+              substitution (hard REJECTED). No pixel data is transmitted for
+              this check — only the 64-bit hash.
+            </li>
+            <li>
+              <strong className="text-sky-100">GOP Merkle root (B).</strong>{" "}
+              Group-of-pictures Merkle root and frame count committed per GOP.
+              The edge validates presence and geometry; the core re-hashes on
+              the full GOP buffer.
+            </li>
+            <li>
+              <strong className="text-sky-100">Frame sequence integrity (D).</strong>{" "}
+              <code className="text-sky-200">frame_index</code> is compared
+              against the expected sequence. A gap of ≥ 1 hard-rejects (dropped
+              frames); a negative gap hard-rejects (loop or replay of a prior
+              frame).
+            </li>
+            <li>
+              <strong className="text-sky-100">
+                CRTA temporal frame chain — Patent #01 applied (E).
+              </strong>{" "}
+              Each frame tag binds{" "}
+              <code className="text-sky-200">
+                stream_id · frame_index · pts_us · sha256 · phash · prev_frame_tag
+              </code>{" "}
+              under HMAC-SHA256. The chain is iterative: any edit to any prior
+              frame invalidates every tag that follows it — without moving a
+              single byte of video data. A splice, reorder, or frame
+              substitution is caught at the decode boundary. This is the same
+              CRTA keyed-authentication principle applied to the video time axis.
+            </li>
+          </ol>
+          <div className="grid gap-2 pt-2">
+            <Provision tone="built">
+              <strong>
+                No pixel or frame bytes required at the edge
+              </strong>{" "}
+              for the Hamming gate or the CRTA chain — only a 64-bit pHash,
+              a 256-bit sha256, and a 256-bit HMAC tag per frame. Bandwidth
+              overhead is minimal on constrained RTOS links.
+            </Provision>
+            <Provision tone="built">
+              <strong>Hard/soft verdict structure applies identically</strong>{" "}
+              to media and telemetry: lossy codec, sequence gap, Hamming &gt;
+              SCENE_MAX, and CRTA mismatch are all hard (reject); Hamming in
+              the motion–scene range is soft (caveat). The VTS score (§7)
+              accounts for all five evidence families.
+            </Provision>
+            <Provision tone="proposed">
+              <strong>On-device attestation</strong> — stamping the frame tag{" "}
+              <em>inside</em> the RTOS capture pipeline (before the link) is
+              the production architecture. The demo today uses synthetic frames
+              and a co-located key. Real per-device key provisioning and
+              encoder-side integration are <strong>future work</strong>.
+            </Provision>
+            <Provision tone="synthetic">
+              All media shown in this document is{" "}
+              <strong>synthetic</strong>. Codec enforcement is spec-level;
+              pHash thresholds are calibrated on surrogate data; frame tags
+              use a co-located demo key. This validates the gate logic —
+              not NeurPac, any RTOS, or any fielded deployment.
+            </Provision>
+          </div>
+        </Article>
+
+        {/* ── §5 Codeword Round-Trip Attestation — built ──────────── */}
+        <Article
+          n="5"
           kicker="Keyed authentication"
           title="Codeword Round-Trip Attestation (CRTA)"
           accent="border-sky-500/60"
@@ -890,9 +1031,9 @@ export default function Verigate() {
           </p>
         </Article>
 
-        {/* ── §5 Measurement testbed ──────────────────────────────── */}
+        {/* ── §6 Measurement testbed ──────────────────────────────── */}
         <Article
-          n="5"
+          n="6"
           kicker="Evidence of method"
           title="Python measurement testbed — defensible compaction evidence"
           accent="border-emerald-500/60"
@@ -976,9 +1117,9 @@ export default function Verigate() {
           </div>
         </Article>
 
-        {/* ── §6 Trust score method (VTS) ─────────────────────────── */}
+        {/* ── §7 Trust score method (VTS) ─────────────────────────── */}
         <Article
-          n="6"
+          n="7"
           kicker="Method — how the confidence score is computed"
           title="VeriGate Trust Score (VTS) — how the confidence number is computed"
           accent="border-violet-500/60"
@@ -1057,9 +1198,9 @@ export default function Verigate() {
           </p>
         </Article>
 
-        {/* ── §7 Live demonstration ───────────────────────────────── */}
+        {/* ── §8 Live demonstration ───────────────────────────────── */}
         <Article
-          n="7"
+          n="8"
           kicker="Exhibit — runs locally"
           title="Live demonstration of the edge gate"
         >
@@ -1277,7 +1418,7 @@ export default function Verigate() {
           </div>
         </Article>
 
-        {/* ── §8 Live Pipeline — full CRTA stream in action ────────── */}
+        {/* ── §9 Live Pipeline — full CRTA stream in action ────────── */}
         <motion.section
           className="mt-8 pt-6 border-t border-border"
           initial={{ opacity: 0, y: 18 }}
@@ -1287,7 +1428,7 @@ export default function Verigate() {
         >
           <div className="flex items-baseline gap-3 mb-4">
             <span className="font-mono text-sm font-bold text-primary shrink-0 tabular-nums">
-              §8
+              §9
             </span>
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -1306,7 +1447,7 @@ export default function Verigate() {
 
           <div className="border-l-2 border-primary/40 pl-4 md:pl-6 space-y-4 text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground mb-5">
             <p>
-              The demo above (§7) runs individual scenarios on demand. Below is
+              The demo above (§8) runs individual scenarios on demand. Below is
               the <strong>continuous pipeline</strong> — a simulated VxWorks
               RTOS telemetry stream with CRTA chain binding. Clean, drifted,
               injected, forged, and replay attacks fire automatically. Watch the
@@ -1316,7 +1457,7 @@ export default function Verigate() {
             <p>
               <strong>Nothing here is pre-recorded.</strong> Every frame is
               built, stamped, and verified by the same{" "}
-              <code>verifyPayload()</code> call used in §7. The pipeline just
+              <code>verifyPayload()</code> call used in §8. The pipeline just
               runs it continuously with scheduled attack injection.
             </p>
           </div>
