@@ -96,6 +96,37 @@ fi
 
 echo "Checking background services..."
 
+# On macOS, warn early if Homebrew's bin directory is not in PATH.
+# We probe the known fixed locations WITHOUT relying on PATH — the failure
+# mode we are guarding against is exactly "brew installed but bin dir absent
+# from the login shell's PATH", which also causes `command -v brew` to fail.
+# We also export the resolved bin dir so that the `brew services start` calls
+# below work correctly in this session even before the user fixes ~/.zprofile.
+if [ "$OS" = Darwin ]; then
+  _BREW_BIN=""
+  for _candidate in /opt/homebrew/bin /usr/local/bin; do
+    if [ -x "${_candidate}/brew" ]; then
+      _BREW_BIN="$_candidate"
+      break
+    fi
+  done
+
+  if [ -n "$_BREW_BIN" ]; then
+    case ":${PATH}:" in
+      *":${_BREW_BIN}:"*) ;;
+      *)
+        echo "  !! WARNING: Homebrew's bin directory ($_BREW_BIN) is not in your PATH." >&2
+        echo "  !! Postgres and Ollama may not start correctly from a Finder double-click." >&2
+        echo "  !! Add the following line to your ~/.zprofile, then open a new terminal:" >&2
+        echo "  !!   eval \"\$(${_BREW_BIN}/brew shellenv)\"" >&2
+        echo >&2
+        # Prepend now so the brew service-start calls below work in this session.
+        export PATH="${_BREW_BIN}:${PATH}"
+        ;;
+    esac
+  fi
+fi
+
 # Derive the Homebrew service name from the major version reported by psql.
 # Prints e.g. "postgresql@15", "postgresql@14", "postgresql@16".
 # Falls back to "postgresql@15" when the version cannot be parsed.

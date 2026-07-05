@@ -97,9 +97,38 @@ echo
 # 2. Package manager for system deps (brew on mac, apt on linux)
 # ---------------------------------------------------------------------------
 if [ "$PLATFORM" = mac ]; then
-  if ! command -v brew >/dev/null 2>&1; then
+  # Probe for Homebrew at its known fixed locations WITHOUT relying on PATH.
+  # This is intentional: the failure mode we are guarding against is exactly
+  # "brew is installed but its bin dir is not in the login-shell PATH", so we
+  # cannot use `command -v brew` (which also fails in that scenario) to find it.
+  _BREW_BIN=""
+  for _candidate in /opt/homebrew/bin /usr/local/bin; do
+    if [ -x "${_candidate}/brew" ]; then
+      _BREW_BIN="$_candidate"
+      break
+    fi
+  done
+
+  if [ -z "$_BREW_BIN" ]; then
     die "Homebrew not found. Install it from https://brew.sh, then re-run this script."
   fi
+
+  # Warn when the resolved Homebrew bin dir is absent from PATH, and add it
+  # immediately so that brew/psql/createdb calls later in this script work even
+  # if the user hasn't fixed their ~/.zprofile yet.
+  case ":${PATH}:" in
+    *":${_BREW_BIN}:"*) ;;
+    *)
+      warn "Homebrew's bin directory ($_BREW_BIN) is not in your PATH."
+      warn "brew services calls will silently fail when start.command is launched"
+      warn "from Finder or a fresh Terminal.app login shell."
+      warn "Fix: add the following line to your ~/.zprofile, then open a new terminal:"
+      warn "  eval \"\$(${_BREW_BIN}/brew shellenv)\""
+      echo
+      # Prepend now so the rest of this installer run can call brew/psql/etc.
+      export PATH="${_BREW_BIN}:${PATH}"
+      ;;
+  esac
 fi
 
 # ---------------------------------------------------------------------------

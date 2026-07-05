@@ -45,6 +45,23 @@ own database and your own model.
 installed if you're on macOS, and Node.js 20+ already on your machine. The
 installer handles Postgres, Ollama, the database, and the env file for you.
 
+> **macOS: make sure Homebrew is on your PATH in login shells.**
+> When you double-click `start.command` in Finder, Terminal.app opens a fresh
+> _login_ shell — it sources `~/.zprofile` (zsh) or `~/.bash_profile` (bash)
+> but does **not** inherit the `PATH` you may have set in an interactive
+> terminal. If `eval "$(brew shellenv)"` is not in your `~/.zprofile`, the
+> `brew services start` calls will silently do nothing, leaving Postgres and
+> Ollama stopped and the app unable to connect.
+>
+> **One-time fix:** open a terminal and run:
+> ```bash
+> echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile   # Apple Silicon
+> # or, on Intel Macs:
+> echo 'eval "$(/usr/local/bin/brew shellenv)"' >> ~/.zprofile
+> ```
+> Then open a new terminal window. The installer and start script will warn
+> you if this is not yet set up when they run.
+
 ```bash
 git clone <this repo>
 cd <this repo>
