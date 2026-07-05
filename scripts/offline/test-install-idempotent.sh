@@ -81,7 +81,11 @@ mkdir -p "$MOCK_BIN" "$STATE_DIR" "$FAKE_ROOT/scripts/offline"
 cp "$(dirname "${BASH_SOURCE[0]}")/install.sh" "$FAKE_ROOT/scripts/offline/install.sh"
 
 ENV_FILE="$FAKE_ROOT/.env.offline"
-DEFAULT_DB_URL="postgresql://localhost:5432/guardian_posse_local"
+# The auto-derived URL form depends on the runtime: TCP on macOS / Linux with
+# a default socket; socket-style (postgresql:///db?host=...) on Linux systems
+# where _pg_socket_host() detects a non-default directory.  We capture the
+# actual written value after the first run rather than hardcoding a form.
+DEFAULT_DB_URL=""   # filled in after the first run (see Scenario A below)
 
 # Export so mock scripts can find the state directory.
 export MOCK_STATE_DIR="$STATE_DIR"
@@ -253,8 +257,22 @@ printf '\n--- Scenario A: default flags (no --db-url, no --port) ---\n'
 run_installer "A: first run"
 
 assert_contains "$ENV_FILE" "AI_PROVIDER_DEFAULT=local"   "A: first run — AI_PROVIDER_DEFAULT written"
-assert_contains "$ENV_FILE" "DATABASE_URL=\"$DEFAULT_DB_URL\""  "A: first run — DATABASE_URL written"
-assert_contains "$ENV_FILE" "PORT=8080"                         "A: first run — PORT written"
+assert_contains "$ENV_FILE" "PORT=8080"                   "A: first run — PORT written"
+
+# The auto-derived DATABASE_URL form depends on _pg_socket_host(): TCP on
+# macOS / default-socket Linux, socket-style on non-default-socket Linux.
+# Assert only that a valid postgresql URL was written, not the exact form.
+if grep -qE '^DATABASE_URL="postgresql://' "$ENV_FILE"; then
+  pass "A: first run — DATABASE_URL written"
+else
+  fail "A: first run — DATABASE_URL written"
+  printf '       expected a line matching: DATABASE_URL="postgresql://...\n' >&2
+  sed 's/^/         /' "$ENV_FILE" >&2
+fi
+
+# Capture the actual auto-derived URL written on first run so subsequent
+# re-run assertions can verify it is NOT clobbered after user customisation.
+DEFAULT_DB_URL="$(grep '^DATABASE_URL=' "$ENV_FILE" | head -1 | sed 's/^DATABASE_URL=//' | tr -d '"')"
 
 # Simulate user customisations between runs:
 #   - adds SESSION_SECRET (should survive)

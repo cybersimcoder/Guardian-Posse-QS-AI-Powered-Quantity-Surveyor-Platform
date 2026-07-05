@@ -189,6 +189,109 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# T6: Socket-style URL without explicit host (postgresql:///dbname) → passes
+#     Regression guard: the empty-_db_host branch must not false-positive as
+#     an invalid URL — pg_isready (stubbed to 0) is probed without -h.
+# ---------------------------------------------------------------------------
+ENV6="$_TMPDIR/env6"
+cat > "$ENV6" <<'EOF'
+DATABASE_URL="postgresql:///guardian_posse_local"
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+EOF
+
+output6=$(run_start "$ENV6" || true)
+exit_code6=0; run_start "$ENV6" >/dev/null 2>&1 || exit_code6=$?
+
+if [ "$exit_code6" -eq 0 ]; then
+  pass "T6: exits 0 for socket-style URL (no explicit host)"
+else
+  fail "T6: exits 0 for socket-style URL (no explicit host)"
+  printf '       exit code    : %d\n' "$exit_code6" >&2
+  printf '       actual output: %s\n' "$output6" >&2
+fi
+
+if ! echo "$output6" | grep -q "DATABASE_URL is not set"; then
+  pass "T6: no DATABASE_URL error printed for socket URL"
+else
+  fail "T6: no DATABASE_URL error printed for socket URL"
+  printf '       actual output: %s\n' "$output6" >&2
+fi
+
+if echo "$output6" | grep -qi "unix socket"; then
+  pass "T6: 'Unix socket' appears in verification output"
+else
+  fail "T6: 'Unix socket' appears in verification output"
+  printf '       actual output: %s\n' "$output6" >&2
+fi
+
+# ---------------------------------------------------------------------------
+# T7: Socket-style URL with explicit ?host=/tmp path → passes and probes /tmp
+#     Verifies the ?host= query-parameter extraction added to start.sh.
+# ---------------------------------------------------------------------------
+ENV7="$_TMPDIR/env7"
+cat > "$ENV7" <<'EOF'
+DATABASE_URL="postgresql:///guardian_posse_local?host=/tmp"
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+EOF
+
+output7=$(run_start "$ENV7" || true)
+exit_code7=0; run_start "$ENV7" >/dev/null 2>&1 || exit_code7=$?
+
+if [ "$exit_code7" -eq 0 ]; then
+  pass "T7: exits 0 for socket-style URL with ?host=/tmp"
+else
+  fail "T7: exits 0 for socket-style URL with ?host=/tmp"
+  printf '       exit code    : %d\n' "$exit_code7" >&2
+  printf '       actual output: %s\n' "$output7" >&2
+fi
+
+if ! echo "$output7" | grep -q "DATABASE_URL is not set"; then
+  pass "T7: no DATABASE_URL error printed for ?host= socket URL"
+else
+  fail "T7: no DATABASE_URL error printed for ?host= socket URL"
+  printf '       actual output: %s\n' "$output7" >&2
+fi
+
+if echo "$output7" | grep -q "/tmp"; then
+  pass "T7: /tmp socket path appears in verification output"
+else
+  fail "T7: /tmp socket path appears in verification output"
+  printf '       actual output: %s\n' "$output7" >&2
+fi
+
+# ---------------------------------------------------------------------------
+# T8: Socket-style URL with query params but NO host= key → still passes
+#     Regression guard: grep '^host=' returns 1 when no host= is present;
+#     under set -euo pipefail this killed the script before the fix.
+# ---------------------------------------------------------------------------
+ENV8="$_TMPDIR/env8"
+cat > "$ENV8" <<'EOF'
+DATABASE_URL="postgresql:///guardian_posse_local?sslmode=require"
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+EOF
+
+output8=$(run_start "$ENV8" || true)
+exit_code8=0; run_start "$ENV8" >/dev/null 2>&1 || exit_code8=$?
+
+if [ "$exit_code8" -eq 0 ]; then
+  pass "T8: exits 0 for socket URL with query params but no host= key"
+else
+  fail "T8: exits 0 for socket URL with query params but no host= key"
+  printf '       exit code    : %d\n' "$exit_code8" >&2
+  printf '       actual output: %s\n' "$output8" >&2
+fi
+
+if ! echo "$output8" | grep -q "DATABASE_URL is not set"; then
+  pass "T8: no DATABASE_URL error for ?sslmode= socket URL"
+else
+  fail "T8: no DATABASE_URL error for ?sslmode= socket URL"
+  printf '       actual output: %s\n' "$output8" >&2
+fi
+
+# ---------------------------------------------------------------------------
 # Summary
 # ---------------------------------------------------------------------------
 echo

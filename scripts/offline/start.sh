@@ -94,6 +94,18 @@ else
   _db_port="5432"
 fi
 
+# For socket-style URLs (e.g. postgresql:///dbname?host=/tmp), _db_host is
+# empty and the socket directory is encoded in the ?host= query parameter.
+# Extract it here so the pg_isready pre-flight can probe the right socket.
+_db_sock_host=""
+if [ -z "$_db_host" ]; then
+  _qs="${_db_url##*\?}"
+  if [ "$_qs" != "$_db_url" ]; then
+    _db_sock_host=$(printf '%s\n' "$_qs" | tr '&' '\n' \
+                    | grep '^host=' | head -1 | sed 's/^host=//' || true)
+  fi
+fi
+
 echo "Checking background services..."
 
 # On macOS, warn early if Homebrew's bin directory is not in PATH.
@@ -249,20 +261,38 @@ fi
 # port is caught here rather than producing silent 500 errors at runtime.
 # ---------------------------------------------------------------------------
 if [ -z "$_db_host" ]; then
-  # Socket-only URL (e.g. postgresql:///dbname) — pg_isready with no flags
-  # probes the default Unix socket, which is correct.
-  echo "  -> Verifying database connection (Unix socket)..."
-  if ! pg_isready -q 2>/dev/null; then
-    echo >&2
-    echo "ERROR: Cannot reach PostgreSQL via Unix socket." >&2
-    echo >&2
-    echo "DATABASE_URL in $ENV_FILE is:" >&2
-    echo "  $_db_url" >&2
-    echo >&2
-    echo "Possible fixes:" >&2
-    echo "  1. Start PostgreSQL and re-run this script." >&2
-    echo "  2. To reset to the local default, re-run: bash scripts/offline/install.sh" >&2
-    exit 1
+  if [ -n "$_db_sock_host" ]; then
+    # Socket-style URL with explicit path: postgresql:///dbname?host=/tmp
+    # Probe the named socket directory directly.
+    echo "  -> Verifying database connection (Unix socket: $_db_sock_host)..."
+    if ! pg_isready -h "$_db_sock_host" -q 2>/dev/null; then
+      echo >&2
+      echo "ERROR: Cannot reach PostgreSQL via Unix socket at $_db_sock_host." >&2
+      echo >&2
+      echo "DATABASE_URL in $ENV_FILE is:" >&2
+      echo "  $_db_url" >&2
+      echo >&2
+      echo "Possible fixes:" >&2
+      echo "  1. Start PostgreSQL and re-run this script." >&2
+      echo "  2. To reset to the local default, re-run: bash scripts/offline/install.sh" >&2
+      exit 1
+    fi
+  else
+    # Socket-only URL with no explicit path (e.g. postgresql:///dbname) —
+    # pg_isready with no flags probes the default Unix socket, which is correct.
+    echo "  -> Verifying database connection (Unix socket)..."
+    if ! pg_isready -q 2>/dev/null; then
+      echo >&2
+      echo "ERROR: Cannot reach PostgreSQL via Unix socket." >&2
+      echo >&2
+      echo "DATABASE_URL in $ENV_FILE is:" >&2
+      echo "  $_db_url" >&2
+      echo >&2
+      echo "Possible fixes:" >&2
+      echo "  1. Start PostgreSQL and re-run this script." >&2
+      echo "  2. To reset to the local default, re-run: bash scripts/offline/install.sh" >&2
+      exit 1
+    fi
   fi
 else
   echo "  -> Verifying database connection (${_db_host}:${_db_port})..."
