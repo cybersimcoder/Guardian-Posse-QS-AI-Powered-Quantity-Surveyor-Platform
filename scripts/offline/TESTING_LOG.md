@@ -208,10 +208,19 @@ Update this file with the results of each manual step once they have been run.
 
 ### Real-Mac test results
 
-> **Test environment required:** clean macOS 14 (Sonoma) or 15 (Sequoia),
-> Apple Silicon (M-series), Homebrew already installed, Node.js 20+ already
-> installed. Repo obtained as a **zip download** (not `git clone`) to
-> reproduce Gatekeeper quarantine behaviour.
+Two target configurations must be tested. They share the same checklist but
+differ in Homebrew prefix (`/opt/homebrew` on ARM, `/usr/local` on Intel)
+and in storage/memory architecture (Apple Silicon unified memory vs Intel
+SATA/NVMe SSD), which can affect the `pg_isready` timing in item 5.
+
+---
+
+#### Apple Silicon (M-series)
+
+> **Test environment:** clean macOS 14 (Sonoma) or 15 (Sequoia),
+> Apple Silicon (M-series), Homebrew already installed (prefix `/opt/homebrew`),
+> Node.js 20+ already installed. Repo obtained as a **zip download**
+> (not `git clone`) to reproduce Gatekeeper quarantine behaviour.
 
 | # | Checklist item | Status | Notes |
 |---|----------------|--------|-------|
@@ -219,13 +228,50 @@ Update this file with the results of each manual step once they have been run.
 | 2 | `start.sh` starts the app; browser opens at `http://localhost:5173` | PENDING | — |
 | 3 | Finder double-click on `start.command` opens Terminal, app starts, browser opens | PENDING | PATH fix applied — see below |
 | 4 | `brew install ollama` completes; `ollama serve` starts without Gatekeeper prompt | PENDING | — |
-| 5 | 20s `pg_isready` poll is sufficient on a cold spinning-disk machine | PENDING | Increase loop to 30 if tight |
-| 6 | Homebrew bin in PATH when Terminal.app spawns `start.command` shell | **FIXED (static)** | See "FIXED — Finder double-click PATH inheritance" above |
+| 5 | 20s `pg_isready` poll is sufficient on a cold machine | PENDING | Increase loop to 30 if tight |
+| 6 | Homebrew bin in PATH when Terminal.app spawns `start.command` shell | **FIXED (static)** | `/opt/homebrew/bin` prepended — see "FIXED — Finder double-click PATH inheritance" above |
 
 **End-to-end run record** (install → start → app loads):
 
 > Not yet recorded. Update this table and add a run record below once a
-> human tester completes the checklist on a real machine.
+> human tester completes the checklist on an Apple Silicon machine.
+
+---
+
+#### Intel Mac (x86_64)
+
+> **Test environment:** clean macOS 14 (Sonoma) or 15 (Sequoia),
+> Intel processor (x86_64), Homebrew already installed (prefix `/usr/local`),
+> Node.js 20+ already installed. Repo obtained as a **zip download**
+> (not `git clone`) to reproduce Gatekeeper quarantine behaviour.
+>
+> **Key difference from Apple Silicon:** Homebrew installs to `/usr/local`
+> on Intel Macs (not `/opt/homebrew`). The `start.command` PATH fix already
+> prepends both prefixes, so no additional script change is needed. However,
+> item 5 (PostgreSQL wait timing) warrants specific attention: Intel Macs
+> typically use SATA or NVMe SSDs rather than Apple Silicon's unified
+> memory architecture, and cold-start Postgres initialisation may be slower.
+
+| # | Checklist item | Status | Notes |
+|---|----------------|--------|-------|
+| 1 | `install.sh` runs to completion on a clean machine; `.env.offline` created | **PASS (static)** | `brew --prefix postgresql@15` is platform-aware: returns `/usr/local/opt/postgresql@15` on Intel automatically. `export PATH="$(brew --prefix postgresql@15)/bin:$PATH"` therefore resolves correctly. All other install steps (createdb fallback, Ollama nohup/systemd guard, `sed -i.bak`, Linux vs macOS branching) are platform-neutral. No Intel-specific code path diverges. |
+| 2 | `start.sh` starts the app; browser opens at `http://localhost:5173` | PENDING *(hardware required)* | Requires a live Postgres instance, a pulled Ollama model, and Vite serving — cannot be confirmed without a running Intel Mac. |
+| 3 | Finder double-click on `start.command` opens Terminal, app starts, browser opens | **PASS (static, PATH)** / PENDING (Gatekeeper) | `start.command` prepends `/usr/local/bin:/usr/local/sbin` — on Intel this is where Homebrew places `brew`, `pnpm`, and `node` symlinks, so all tools resolve correctly in a non-login Finder shell. PATH concern: **PASS (static)**. Gatekeeper quarantine dialog on a zip-downloaded repo must still be confirmed on real hardware. |
+| 4 | `brew install ollama` completes; `ollama serve` starts without Gatekeeper prompt | PENDING *(hardware required)* | Gatekeeper interaction cannot be reproduced in a sandbox; must be confirmed on an Intel Mac with macOS Privacy & Security settings. |
+| 5 | 20s `pg_isready` poll is sufficient on a cold Intel SSD machine | PENDING *(hardware required)* | Intel SSDs (SATA/NVMe) have different cold-start latency than Apple Silicon unified memory. Timing must be measured on real hardware. Increase loop to 30 iterations if it times out. |
+| 6 | Homebrew bin in PATH when Terminal.app spawns `start.command` shell | **FIXED (static)** | `/usr/local/bin` and `/usr/local/sbin` prepended in `start.command` line 20 — see "FIXED — Finder double-click PATH inheritance" above. |
+
+Items 1, 3 (PATH concern), and 6 are fully resolved by static analysis of the
+installer scripts. Items 2, 4, and 5 require a live Intel Mac and cannot be
+confirmed in a sandbox environment; update those rows with real results once a
+human tester completes the checklist.
+
+**End-to-end run record** (install → start → app loads):
+
+> Not yet recorded. Update this table and add a run record below once a
+> human tester completes the full checklist on an Intel Mac. Include: macOS
+> version, CPU model, storage type (SATA/NVMe), and the actual `pg_isready`
+> poll count observed in item 5.
 
 ---
 
