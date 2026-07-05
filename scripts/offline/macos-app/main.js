@@ -104,6 +104,25 @@ let serverProc = null;    // the start script child process
 let appReady = false;
 let updateReady = false;  // true once an update has been downloaded
 
+// Reconnect state — reset each time a new mainWindow is created.
+const RECONNECT_DELAY_MS = 2000;
+const RECONNECT_MAX_ATTEMPTS = 30;
+let reconnectAttempts = 0;
+let reconnectTimer = null;
+
+// Chromium net error codes that indicate the local server is unreachable.
+const CONNECTION_ERROR_CODES = new Set([
+  -102, // ERR_CONNECTION_REFUSED
+  -7,   // ERR_TIMED_OUT
+  -21,  // ERR_NETWORK_CHANGED
+  -100, // ERR_CONNECTION_CLOSED
+  -101, // ERR_CONNECTION_RESET
+  -104, // ERR_CONNECTION_FAILED
+  -106, // ERR_INTERNET_DISCONNECTED (e.g. loopback gone)
+]);
+
+const RECONNECTING_PAGE = path.join(__dirname, "reconnecting.html");
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -167,12 +186,24 @@ function updateTray() {
  * Create (or recreate) the embedded BrowserWindow that hosts the local app.
  * External links triggered inside the page are intercepted and sent to the
  * system browser instead of opening a second Electron window.
+ *
+ * Reconnect behaviour: if the page fails to load because the local server is
+ * not yet reachable (e.g. after a crash or restart), a friendly
+ * reconnecting.html overlay is shown and loadURL is retried every
+ * RECONNECT_DELAY_MS ms for up to RECONNECT_MAX_ATTEMPTS attempts.
  */
 function openAppWindow() {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.focus();
     return;
   }
+
+  // Reset reconnect counters for the new window instance.
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+  reconnectAttempts = 0;
 
   mainWindow = new BrowserWindow({
     width: 1280,
@@ -191,6 +222,79 @@ function openAppWindow() {
   });
 
   mainWindow.loadURL(APP_URL);
+
+  // ------------------------------------------------------------------
+  // Reconnect on server unavailability
+  // ------------------------------------------------------------------
+
+  /**
+   * Schedule a retry of APP_URL after RECONNECT_DELAY_MS.
+   * Loads the reconnecting.html overlay immediately so the window never
+   * shows a blank Chromium error page.
+   */
+  function scheduleReconnect(win) {
+    if (reconnectTimer) return; // already pending
+
+    reconnectAttempts += 1;
+
+    // Show the reconnecting overlay straight away (file: URL — no server needed).
+    if (!win.isDestroyed()) {
+      const params = new URLSearchParams({
+        attempt: String(reconnectAttempts),
+        max: String(RECONNECT_MAX_ATTEMPTS),
+        appUrl: APP_URL,
+      });
+      win.loadFile(RECONNECTING_PAGE, { search: params.toString() }).catch(() => {});
+    }
+
+    if (reconnectAttempts >= RECONNECT_MAX_ATTEMPTS) {
+      // Overlay already shows the "failed" state via the `attempt >= max` branch.
+      console.warn("[reconnect] giving up after", reconnectAttempts, "attempts");
+      return;
+    }
+
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null;
+      if (win && !win.isDestroyed()) {
+        win.loadURL(APP_URL).catch(() => {
+          // did-fail-load will fire and call scheduleReconnect again.
+        });
+      }
+    }, RECONNECT_DELAY_MS);
+  }
+
+  mainWindow.webContents.on(
+    "did-fail-load",
+    (_event, errorCode, errorDescription, validatedURL, isMainFrame) => {
+      // Only act on main-frame failures for the local APP_URL.
+      if (!isMainFrame) return;
+      if (!validatedURL.startsWith(APP_URL)) return;
+      if (!CONNECTION_ERROR_CODES.has(errorCode)) return;
+
+      console.warn(
+        `[reconnect] did-fail-load — code ${errorCode} (${errorDescription}), attempt ${reconnectAttempts + 1}`
+      );
+
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        scheduleReconnect(mainWindow);
+      }
+    }
+  );
+
+  // Reset the counter when the app loads successfully.
+  mainWindow.webContents.on("did-navigate", (_event, url) => {
+    if (url.startsWith(APP_URL)) {
+      reconnectAttempts = 0;
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+    }
+  });
+
+  // ------------------------------------------------------------------
+  // Navigation guards
+  // ------------------------------------------------------------------
 
   // Intercept any navigation away from the local origin and open it in the
   // system browser instead of navigating the embedded window.
@@ -221,6 +325,16 @@ function openAppWindow() {
       mainWindow.hide();
       updateTray();
     }
+  });
+
+  // When the window is truly destroyed (on quit), clean up any pending
+  // reconnect timer so it doesn't fire against a gone window.
+  mainWindow.on("closed", () => {
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+    mainWindow = null;
   });
 }
 
