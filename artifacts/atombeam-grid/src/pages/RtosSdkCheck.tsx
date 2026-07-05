@@ -790,13 +790,24 @@ function FindingsList({ scan }: { scan: ScanResult }) {
                       <span className={`h-1.5 w-1.5 rounded-full ${m.dot}`} />
                       {m.label}
                     </span>
+                    {(f as any).isAbsence && (
+                      <span className="shrink-0 inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest bg-amber-950/60 text-amber-300 border border-amber-700/40">
+                        ↯ requirement missing
+                      </span>
+                    )}
                   </div>
                   <div className="font-mono text-[11px] text-muted-foreground/70">
-                    {f.file}:{f.line}
+                    {(f as any).isAbsence ? (
+                      <span className="text-amber-400/70">SDK-wide — pattern not found in any file</span>
+                    ) : (
+                      <>{f.file}:{f.line}</>
+                    )}
                   </div>
-                  <pre className="mt-2 overflow-x-auto rounded bg-card/60 border border-border/60 px-3 py-2 font-mono text-xs text-foreground/90 whitespace-pre-wrap break-all">
-                    {f.snippet}
-                  </pre>
+                  {!(f as any).isAbsence && (
+                    <pre className="mt-2 overflow-x-auto rounded bg-card/60 border border-border/60 px-3 py-2 font-mono text-xs text-foreground/90 whitespace-pre-wrap break-all">
+                      {f.snippet}
+                    </pre>
+                  )}
                 </div>
                 <span className="text-xs text-muted-foreground/60 shrink-0 mt-1">
                   {open ? "▲ collapse" : "▼ details"}
@@ -816,11 +827,22 @@ function FindingsList({ scan }: { scan: ScanResult }) {
                     <p className="font-mono text-[10px] uppercase tracking-widest text-primary/70 mb-1">How to fix</p>
                     <p className="text-sm text-foreground/90 leading-relaxed">{f.fix}</p>
                   </div>
-                  {/* Category tag */}
-                  <div>
+                  {/* Category + patent tags */}
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-[10px] rounded border border-border bg-card/60 px-2 py-0.5 text-muted-foreground">
                       category: {f.category}
                     </span>
+                    {(f as any).patents?.map((p: string) => (
+                      <a
+                        key={p}
+                        href={`https://patents.google.com/patent/${p}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-mono text-[10px] rounded border border-primary/30 bg-primary/10 px-2 py-0.5 text-primary/80 hover:bg-primary/20 transition-colors"
+                      >
+                        {p}
+                      </a>
+                    ))}
                   </div>
                 </div>
               )}

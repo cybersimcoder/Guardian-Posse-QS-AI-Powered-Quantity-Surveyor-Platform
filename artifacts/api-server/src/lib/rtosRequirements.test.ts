@@ -31,6 +31,9 @@ const ALL_CATEGORIES_SRC = [
   "  usleep(10);",
   '  strtok(s, ",");',
   "  float d = 1.0;",
+  "  frame_index++;",             // → frame-counter-race
+  "  srand(time(NULL));",          // → codebook-nondeterminism
+  "  att.pts_us = gettimeofday(&tv, NULL);", // → verigate-pts-source (timing also fires)
   "}",
 ].join("\n");
 
