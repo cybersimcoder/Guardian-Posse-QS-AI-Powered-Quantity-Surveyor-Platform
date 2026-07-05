@@ -116,11 +116,11 @@
     </div>
   </header>
 
-  <div id="log-box" aria-live="polite" aria-label="Installer output"></div>
+  <div id="log-box" role="log" aria-live="polite" aria-label="Installer output"></div>
 
   <footer>
-    <div id="spinner"></div>
-    <span id="status-text">Running install.sh…</span>
+    <div id="spinner" aria-hidden="true"></div>
+    <span id="status-text" role="status" aria-live="polite">Running install.sh…</span>
     <button id="cancel-btn" onclick="cancel()">Cancel</button>
   </footer>
 

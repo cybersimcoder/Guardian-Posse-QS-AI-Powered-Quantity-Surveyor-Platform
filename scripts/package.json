@@ -12,7 +12,8 @@
     "proofs:smt": "tsx ./src/check-smt-proofs.ts && tsx ./src/check-smt-bundle.ts",
     "proofs:smt-trust-monoid": "tsx ./src/check-smt-proofs.ts",
     "proofs:smt-bundle": "tsx ./src/check-smt-bundle.ts",
-    "test:a11y-reconnecting": "node ./offline/macos-app/reconnecting-a11y.test.mjs"
+    "test:a11y-reconnecting": "node ./offline/macos-app/reconnecting-a11y.test.mjs",
+    "test:a11y-setup": "node ./offline/macos-app/setup-a11y.test.mjs"
   },
   "devDependencies": {
     "@types/node": "catalog:",
