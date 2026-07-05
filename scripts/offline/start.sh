@@ -27,7 +27,9 @@ for arg in "$@"; do
 done
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-ENV_FILE="$REPO_ROOT/.env.offline"
+# OFFLINE_ENV_FILE can be set by tests to point at a synthetic env file
+# without touching the real workspace root.  Normal users never set this.
+ENV_FILE="${OFFLINE_ENV_FILE:-$REPO_ROOT/.env.offline}"
 cd "$REPO_ROOT"
 
 if [ ! -f "$ENV_FILE" ]; then
@@ -38,10 +40,23 @@ if [ ! -f "$ENV_FILE" ]; then
 fi
 
 echo "Loading environment from $ENV_FILE"
+# Unset DATABASE_URL before sourcing so the validation below reflects only
+# what the env file provides — not whatever the caller's shell exported.
+unset DATABASE_URL
 set -a
 # shellcheck disable=SC1090
 source "$ENV_FILE"
 set +a
+
+# Validate that DATABASE_URL was set by the env file.  A missing or empty
+# value means the file is corrupt / partially written and the server will
+# fail immediately with a cryptic Postgres connection error.
+if [ -z "${DATABASE_URL:-}" ]; then
+  echo "ERROR: DATABASE_URL is not set in $ENV_FILE." >&2
+  echo "The file may be missing this key or was only partially written." >&2
+  echo "Re-run 'bash scripts/offline/install.sh' to regenerate it." >&2
+  exit 1
+fi
 
 OS="$(uname -s)"
 
