@@ -17,6 +17,9 @@
       T10 -DbUrl flag on re-run → updates DATABASE_URL, preserves other user keys
       T11 -Port flag on first run → written to .env.offline instead of default 8080
       T12 -Port flag on re-run → updates PORT, preserves other user keys
+      T13 -UpdateUrl TCP overwrites custom URL
+      T14 -UpdateUrl pipe overwrites TCP URL
+      T15 -UpdateUrl errors when .env.offline missing
 
     All tests run without a real PostgreSQL instance.  pg_isready is stubbed
     by placing .cmd wrappers earlier on PATH.  All other external commands
@@ -174,7 +177,8 @@ function Invoke-Installer {
         [string]$DbName = "guardian_posse_local",
         [string]$DbUrl  = "",
         [string]$Port   = "",
-        [switch]$NoModelPull
+        [switch]$NoModelPull,
+        [switch]$UpdateUrl
     )
 
     $stubPath = "$StubBinPath;$env:PATH"
@@ -188,8 +192,9 @@ function Invoke-Installer {
     Copy-Item -Path $InstallScript -Destination (Join-Path $fakeScripts "install-windows.ps1") -Force
 
     $extraArgs = "-DbName $DbName -NoModelPull"
-    if ($DbUrl) { $extraArgs += " -DbUrl `"$DbUrl`"" }
-    if ($Port)  { $extraArgs += " -Port $Port" }
+    if ($DbUrl)     { $extraArgs += " -DbUrl `"$DbUrl`"" }
+    if ($Port)      { $extraArgs += " -Port $Port" }
+    if ($UpdateUrl) { $extraArgs += " -UpdateUrl" }
 
     $psi = [System.Diagnostics.ProcessStartInfo]::new()
     $psi.FileName  = "powershell.exe"
@@ -595,6 +600,153 @@ if (Test-Path $EnvFile12) {
     Fail "T12: .env.offline exists after re-run with -Port"
     Write-Host "       env file not found at: $EnvFile12" -ForegroundColor DarkGray
 }
+}
+
+# ---------------------------------------------------------------------------
+# T13: -UpdateUrl with TCP stubs — overwrites a previously customised URL
+#
+# Scenario: .env.offline contains a remote Postgres URL the user set manually.
+# Running with -UpdateUrl and TCP stubs must overwrite it unconditionally with
+# the auto-detected TCP URL and exit 0 (it does NOT preserve the custom value,
+# unlike a plain re-run — that is exactly the point of -UpdateUrl).
+# ---------------------------------------------------------------------------
+$FakeRepoT13 = Join-Path $TmpDir "repo-t13"
+New-Item -ItemType Directory -Path $FakeRepoT13 | Out-Null
+
+$CustomUrlT13 = "postgresql://admin:s3cr3t@pg.example.com:5432/team_db"
+$EnvFileT13   = Join-Path $FakeRepoT13 ".env.offline"
+
+@"
+# Pre-existing configuration (customised remote URL)
+DATABASE_URL="$CustomUrlT13"
+AI_PROVIDER_DEFAULT=local
+AI_LOCAL_BASE_URL=http://localhost:11434/v1
+AI_LOCAL_API_KEY=ollama
+AI_LOCAL_MODEL=llama3.1
+PORT=8080
+"@ | Set-Content -Path $EnvFileT13 -Encoding UTF8
+
+$out13 = Invoke-Installer -StubBinPath $StubTcp -FakeRepoRoot $FakeRepoT13 -UpdateUrl
+$rc13  = $script:LastExitCode
+
+if ($rc13 -eq 0) {
+    Pass "T13: -UpdateUrl exits 0 with TCP stubs"
+} else {
+    Fail "T13: -UpdateUrl exits 0 with TCP stubs"
+    Write-Host "       output: $out13" -ForegroundColor DarkGray
+}
+
+if (Test-Path $EnvFileT13) {
+    $content13 = Get-Content $EnvFileT13 -Raw
+
+    if ($content13 -match [regex]::Escape("postgresql://localhost:5432/guardian_posse_local")) {
+        Pass "T13: -UpdateUrl wrote auto-detected TCP URL unconditionally"
+    } else {
+        Fail "T13: -UpdateUrl wrote auto-detected TCP URL unconditionally"
+        Write-Host "       expected: postgresql://localhost:5432/guardian_posse_local" -ForegroundColor DarkGray
+        Write-Host "       env file content:`n$content13" -ForegroundColor DarkGray
+    }
+
+    if ($content13 -notmatch [regex]::Escape($CustomUrlT13)) {
+        Pass "T13: -UpdateUrl replaced the previously customised URL"
+    } else {
+        Fail "T13: -UpdateUrl replaced the previously customised URL"
+        Write-Host "       custom URL should have been overwritten but was found: $CustomUrlT13" -ForegroundColor DarkGray
+        Write-Host "       env file content:`n$content13" -ForegroundColor DarkGray
+    }
+} else {
+    Fail "T13: .env.offline still exists after -UpdateUrl"
+    Write-Host "       env file not found at: $EnvFileT13" -ForegroundColor DarkGray
+}
+
+# ---------------------------------------------------------------------------
+# T14: -UpdateUrl with named-pipe stubs — overwrites URL with pipe URL
+#
+# Scenario: .env.offline contains the default TCP URL (from original install).
+# Running with -UpdateUrl and pipe stubs must overwrite it unconditionally with
+# the canonical named-pipe URL and exit 0.
+# ---------------------------------------------------------------------------
+$FakeRepoT14 = Join-Path $TmpDir "repo-t14"
+New-Item -ItemType Directory -Path $FakeRepoT14 | Out-Null
+
+$TcpUrlT14  = "postgresql://localhost:5432/guardian_posse_local"
+$EnvFileT14 = Join-Path $FakeRepoT14 ".env.offline"
+
+@"
+# Pre-existing configuration (TCP URL from original install)
+DATABASE_URL="$TcpUrlT14"
+AI_PROVIDER_DEFAULT=local
+AI_LOCAL_BASE_URL=http://localhost:11434/v1
+AI_LOCAL_API_KEY=ollama
+AI_LOCAL_MODEL=llama3.1
+PORT=8080
+"@ | Set-Content -Path $EnvFileT14 -Encoding UTF8
+
+$out14 = Invoke-Installer -StubBinPath $StubPipe -FakeRepoRoot $FakeRepoT14 -UpdateUrl
+$rc14  = $script:LastExitCode
+
+if ($rc14 -eq 0) {
+    Pass "T14: -UpdateUrl exits 0 with named-pipe stubs"
+} else {
+    Fail "T14: -UpdateUrl exits 0 with named-pipe stubs"
+    Write-Host "       output: $out14" -ForegroundColor DarkGray
+}
+
+if (Test-Path $EnvFileT14) {
+    $content14 = Get-Content $EnvFileT14 -Raw
+
+    if ($content14 -match [regex]::Escape("postgresql://./guardian_posse_local")) {
+        Pass "T14: -UpdateUrl wrote canonical named-pipe URL unconditionally"
+    } else {
+        Fail "T14: -UpdateUrl wrote canonical named-pipe URL unconditionally"
+        Write-Host "       expected: postgresql://./guardian_posse_local" -ForegroundColor DarkGray
+        Write-Host "       env file content:`n$content14" -ForegroundColor DarkGray
+    }
+
+    if ($content14 -notmatch [regex]::Escape($TcpUrlT14)) {
+        Pass "T14: -UpdateUrl replaced the previous TCP URL"
+    } else {
+        Fail "T14: -UpdateUrl replaced the previous TCP URL"
+        Write-Host "       TCP URL should have been overwritten but was found: $TcpUrlT14" -ForegroundColor DarkGray
+        Write-Host "       env file content:`n$content14" -ForegroundColor DarkGray
+    }
+
+    if ($content14 -notmatch [regex]::Escape("localhost")) {
+        Pass "T14: -UpdateUrl result does not contain 'localhost' for pipe install"
+    } else {
+        Fail "T14: -UpdateUrl result does not contain 'localhost' for pipe install"
+        Write-Host "       env file content:`n$content14" -ForegroundColor DarkGray
+    }
+} else {
+    Fail "T14: .env.offline still exists after -UpdateUrl"
+    Write-Host "       env file not found at: $EnvFileT14" -ForegroundColor DarkGray
+}
+
+# ---------------------------------------------------------------------------
+# T15: -UpdateUrl fails with a clear error when .env.offline is missing
+#
+# Scenario: no .env.offline exists yet.  -UpdateUrl must exit non-zero with
+# an error message (initial setup must be run first).
+# ---------------------------------------------------------------------------
+$FakeRepoT15 = Join-Path $TmpDir "repo-t15"
+New-Item -ItemType Directory -Path $FakeRepoT15 | Out-Null
+
+$out15 = Invoke-Installer -StubBinPath $StubTcp -FakeRepoRoot $FakeRepoT15 -UpdateUrl
+$rc15  = $script:LastExitCode
+
+if ($rc15 -ne 0) {
+    Pass "T15: -UpdateUrl exits non-zero when .env.offline is missing"
+} else {
+    Fail "T15: -UpdateUrl exits non-zero when .env.offline is missing"
+    Write-Host "       expected non-zero exit but got 0" -ForegroundColor DarkGray
+    Write-Host "       output: $out15" -ForegroundColor DarkGray
+}
+
+if ($out15 -match "(?i)(not found|does not exist|install-windows\.ps1 without)") {
+    Pass "T15: -UpdateUrl output contains a helpful error message when .env.offline missing"
+} else {
+    Fail "T15: -UpdateUrl output contains a helpful error message when .env.offline missing"
+    Write-Host "       output: $out15" -ForegroundColor DarkGray
 }
 
 } finally {

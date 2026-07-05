@@ -23,6 +23,12 @@
 .PARAMETER NoModelPull
     Skip the Ollama model pull step (pull it later with: ollama pull <model>).
 
+.PARAMETER UpdateUrl
+    Re-detect the PostgreSQL transport (TCP or named pipe) and update only
+    DATABASE_URL in .env.offline, then exit.  Nothing else is installed or
+    changed.  Useful after a PostgreSQL major-version upgrade or when switching
+    from TCP to named-pipe (or vice versa).  Alias: -Repair.
+
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1
 
@@ -45,6 +51,9 @@
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1 -DbUrl "postgresql://dbhost:5433/mydb" -Port 9090
+
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1 -UpdateUrl
 #>
 [CmdletBinding()]
 param(
@@ -53,7 +62,9 @@ param(
     [string]$DbName = $(if ($env:OFFLINE_DB_NAME) { $env:OFFLINE_DB_NAME } else { "guardian_posse_local" }),
     [string]$DbUrl  = "",
     [string]$Port   = "",
-    [switch]$NoModelPull
+    [switch]$NoModelPull,
+    [Alias("Repair")]
+    [switch]$UpdateUrl
 )
 
 Set-StrictMode -Version Latest
@@ -79,6 +90,51 @@ function Abort([string]$msg) {
 
 function Test-Command([string]$Name) {
     return [bool](Get-Command $Name -ErrorAction SilentlyContinue)
+}
+
+# Set-EnvVar KEY VALUE
+#   If KEY already exists in the file, update its value in place.
+#   If KEY is absent, append it.  All other lines are untouched.
+function Set-EnvVar([string]$Key, [string]$Value) {
+    if (Test-Path $EnvFile) {
+        $content = Get-Content $EnvFile -Raw
+        if ($content -match "(?m)^$([regex]::Escape($Key))=") {
+            $content = $content -replace "(?m)^$([regex]::Escape($Key))=.*", "$Key=$Value"
+            Set-Content -Path $EnvFile -Value $content -NoNewline
+        } else {
+            Add-Content -Path $EnvFile -Value "$Key=$Value"
+        }
+    }
+}
+
+# Detect-DatabaseUrl
+#   Probes TCP and named-pipe transports and returns the appropriate
+#   connection string for $DbName.  Prints warnings on failure.
+function Detect-DatabaseUrl([string]$DbName) {
+    $TcpReachable = $false
+    try {
+        pg_isready -h localhost -p 5432 2>$null | Out-Null
+        if ($LASTEXITCODE -eq 0) { $TcpReachable = $true }
+    } catch {}
+
+    if ($TcpReachable) {
+        return "postgresql://localhost:5432/$DbName"
+    }
+
+    $PipeReachable = $false
+    try {
+        pg_isready -h . 2>$null | Out-Null
+        if ($LASTEXITCODE -eq 0) { $PipeReachable = $true }
+    } catch {}
+
+    if ($PipeReachable) {
+        Write-Info "PostgreSQL reachable via Windows named pipe — using pipe connection string."
+        return "postgresql://./$DbName"
+    }
+
+    Write-Warn "Could not confirm PostgreSQL transport (TCP or named pipe) — defaulting to TCP."
+    Write-Warn "If the app fails to connect, edit DATABASE_URL in $EnvFile manually."
+    return "postgresql://localhost:5432/$DbName"
 }
 
 # ── Package manager selection ─────────────────────────────────────────────────
@@ -120,6 +176,30 @@ Write-Host "LLM:  $Model"
 if ($DbUrl) { Write-Host "DbUrl override: $DbUrl" }
 if ($Port)  { Write-Host "Port override:  $Port"  }
 Write-Host ""
+
+# ── -UpdateUrl / -Repair early exit ──────────────────────────────────────────
+# Re-detect the PostgreSQL transport and write DATABASE_URL unconditionally,
+# then exit.  Nothing else is installed or changed.  Mirrors --update-url in
+# install.sh — use after a PostgreSQL major-version upgrade or transport switch.
+if ($UpdateUrl) {
+    Write-Header "Updating DATABASE_URL (-UpdateUrl)"
+
+    if (-not (Test-Path $EnvFile)) {
+        Abort ".env.offline not found at $EnvFile`nRun install-windows.ps1 without -UpdateUrl first to perform the initial setup."
+    }
+
+    $NewDatabaseUrl = Detect-DatabaseUrl -DbName $DbName
+    Set-EnvVar "DATABASE_URL" "`"$NewDatabaseUrl`""
+
+    $redacted = $NewDatabaseUrl -replace '(?<=://)([^@]+)@', '***@'
+    Write-Ok "DATABASE_URL updated to '$redacted' (-UpdateUrl)"
+    Write-Host ""
+    Write-Host "DATABASE_URL updated. Restart the app to pick up the new value." -ForegroundColor Green
+    Write-Host ""
+    Write-Host "To start Guardian Posse:"
+    Write-Host "  powershell -ExecutionPolicy Bypass -File scripts\offline\start-windows.ps1"
+    exit 0
+}
 
 # ── 1. Node.js + pnpm ─────────────────────────────────────────────────────────
 Write-Header "1. Node.js and pnpm"
@@ -245,48 +325,9 @@ if ($dbExists) {
 }
 
 # Derive the correct DATABASE_URL based on how PostgreSQL is reachable.
-#
-# Prefer TCP (postgresql://localhost:5432/<db>) because it works out of the
-# box on all supported Windows configurations.  Fall back to a named-pipe
-# connection string (host=.) when the TCP listener is absent — this happens
-# on some PostgreSQL Windows installs that are configured to accept only
-# Windows Named Pipe connections rather than TCP.
-#
-# Detection order:
-#   1. TCP reachable on localhost:5432  → TCP URL
-#   2. Named pipe reachable (host=.)    → named-pipe URL
-#   3. Neither confirmed               → TCP URL with a warning
-#      (pg_isready already warned above; we still write a URL so the env
-#       file is created and the user can edit DATABASE_URL by hand.)
-$DatabaseUrl = $null
-
-$TcpReachable = $false
-try {
-    pg_isready -h localhost -p 5432 2>$null | Out-Null
-    if ($LASTEXITCODE -eq 0) { $TcpReachable = $true }
-} catch {}
-
-if ($TcpReachable) {
-    $DatabaseUrl = "postgresql://localhost:5432/$DbName"
-} else {
-    # Try Windows Named Pipe.  libpq treats host="." as the local named pipe.
-    $PipeReachable = $false
-    try {
-        pg_isready -h . 2>$null | Out-Null
-        if ($LASTEXITCODE -eq 0) { $PipeReachable = $true }
-    } catch {}
-
-    if ($PipeReachable) {
-        Write-Info "PostgreSQL reachable via Windows named pipe — using pipe connection string."
-        # "." is the libpq host value that selects the Windows Named Pipe transport.
-        # Use a single path separator so the URL parses as host=".", dbname="$DbName".
-        $DatabaseUrl = "postgresql://./$DbName"
-    } else {
-        Write-Warn "Could not confirm PostgreSQL transport (TCP or named pipe) — defaulting to TCP."
-        Write-Warn "If the app fails to connect, edit DATABASE_URL in $EnvFile manually."
-        $DatabaseUrl = "postgresql://localhost:5432/$DbName"
-    }
-}
+# Detect-DatabaseUrl (defined in the helpers section above) probes TCP then
+# named pipe and returns the appropriate connection string.
+$DatabaseUrl = Detect-DatabaseUrl -DbName $DbName
 
 # If -DbUrl was supplied, it takes precedence over whatever was auto-detected.
 if ($DbUrl) {
@@ -371,18 +412,6 @@ if (-not $NoModelPull) {
 
 # ── 4. .env.offline ───────────────────────────────────────────────────────────
 Write-Header "4. Env file"
-
-function Set-EnvVar([string]$Key, [string]$Value) {
-    if (Test-Path $EnvFile) {
-        $content = Get-Content $EnvFile -Raw
-        if ($content -match "(?m)^$([regex]::Escape($Key))=") {
-            $content = $content -replace "(?m)^$([regex]::Escape($Key))=.*", "$Key=$Value"
-            Set-Content -Path $EnvFile -Value $content -NoNewline
-        } else {
-            Add-Content -Path $EnvFile -Value "$Key=$Value"
-        }
-    }
-}
 
 function Get-EnvVar([string]$Key) {
     if (Test-Path $EnvFile) {
