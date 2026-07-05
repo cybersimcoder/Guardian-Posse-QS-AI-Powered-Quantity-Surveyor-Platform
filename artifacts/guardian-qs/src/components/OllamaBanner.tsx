@@ -16,10 +16,22 @@
 import { X, AlertTriangle } from "lucide-react";
 import { useOllamaHealth } from "@/lib/aiConfig";
 
+function isWindows(): boolean {
+  const platform =
+    (navigator as Navigator & { userAgentData?: { platform?: string } })
+      .userAgentData?.platform ?? navigator.platform;
+  return /^Win/i.test(platform);
+}
+
 export function OllamaBanner() {
   const { isLocalMode, reachable, dismissed, dismiss } = useOllamaHealth();
 
   if (!isLocalMode || reachable || dismissed) return null;
+
+  const windows = isWindows();
+  const restartCommand = windows
+    ? "powershell -ExecutionPolicy Bypass -File scripts\\offline\\start-windows.ps1"
+    : "bash scripts/offline/start.sh";
 
   return (
     <div
@@ -37,7 +49,7 @@ export function OllamaBanner() {
         </span>{" "}
         Verification requests will fail until Ollama is started. Run:{" "}
         <code className="font-mono bg-amber-900/60 rounded px-1 py-0.5 text-amber-100">
-          bash scripts/offline/start.sh
+          {restartCommand}
         </code>
       </p>
       <button
