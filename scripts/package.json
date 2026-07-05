@@ -11,10 +11,12 @@
     "proofs:check": "PROOFS_ALLOW_MISSING_ISABELLE=1 tsx ./src/check-formal-proofs.ts",
     "proofs:smt": "tsx ./src/check-smt-proofs.ts && tsx ./src/check-smt-bundle.ts",
     "proofs:smt-trust-monoid": "tsx ./src/check-smt-proofs.ts",
-    "proofs:smt-bundle": "tsx ./src/check-smt-bundle.ts"
+    "proofs:smt-bundle": "tsx ./src/check-smt-bundle.ts",
+    "test:a11y-reconnecting": "node ./offline/macos-app/reconnecting-a11y.test.mjs"
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "playwright": "^1.61.1",
     "tsx": "catalog:",
     "z3-solver": "catalog:"
   }
