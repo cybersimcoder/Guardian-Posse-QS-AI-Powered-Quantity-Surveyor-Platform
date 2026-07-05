@@ -251,6 +251,32 @@ _sudo_pg_run() {
   fi
 }
 
+# Print a peer-authentication diagnostic and the exact manual command to run.
+# Called only after both _pg_run and _sudo_pg_run have failed for createdb,
+# so the user gets a copy-pasteable fix instead of a bare "failed" message.
+_peer_auth_hint() {
+  local dbname="$1"
+  local sock
+  sock="$(_pg_socket_host)"
+  local h_flag=""
+  [ -n "$sock" ] && h_flag="-h $sock "
+  warn "Both direct and 'sudo -u postgres' createdb attempts failed."
+  warn "This usually means PostgreSQL is using peer authentication: the server"
+  warn "only allows the 'postgres' Unix user to connect via the local socket,"
+  warn "and sudo either prompted for a password or is not permitted here."
+  printf '  !!\n'
+  warn "Run the following command manually, then re-run this installer:"
+  printf '  !!\n'
+  warn "  sudo -u postgres createdb ${h_flag}${dbname}"
+  printf '  !!\n'
+  warn "Or, from a postgres superuser shell (psql -U postgres):"
+  warn "  CREATE DATABASE ${dbname};"
+  if [ -n "$sock" ]; then
+    printf '  !!\n'
+    warn "(Detected socket directory: $sock)"
+  fi
+}
+
 bold "2. PostgreSQL"
 if ! command -v psql >/dev/null 2>&1; then
   info "PostgreSQL not found — installing"
@@ -303,9 +329,11 @@ if _pg_list_dbs | cut -d '|' -f 1 | grep -qw "$DB_NAME"; then
   info "Database '$DB_NAME' already exists"
 else
   info "Creating database '$DB_NAME'"
-  _pg_run createdb "$DB_NAME" 2>/dev/null \
-    || _sudo_pg_run createdb "$DB_NAME" 2>/dev/null \
-    || die "Failed to create database '$DB_NAME'. Create it manually: createdb $DB_NAME  (or: sudo -u postgres createdb $DB_NAME)"
+  if ! _pg_run createdb "$DB_NAME" 2>/dev/null && \
+     ! _sudo_pg_run createdb "$DB_NAME" 2>/dev/null; then
+    _peer_auth_hint "$DB_NAME"
+    die "Failed to create database '$DB_NAME'."
+  fi
 fi
 DATABASE_URL="postgresql://localhost:5432/$DB_NAME"
 echo
