@@ -239,7 +239,7 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
               <div>CRTA tag</div>
               <div>RT</div>
             </div>
-            <div className="mt-2 space-y-1">
+            <div className="mt-2 h-[240px] overflow-y-auto space-y-1">
               <AnimatePresence initial={false}>
                 {frames.map((f) => (
                   <motion.div
