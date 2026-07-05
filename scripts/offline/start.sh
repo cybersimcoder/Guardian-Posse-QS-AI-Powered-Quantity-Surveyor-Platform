@@ -45,6 +45,40 @@ set +a
 
 OS="$(uname -s)"
 
+# ---------------------------------------------------------------------------
+# Parse DATABASE_URL so we can run a targeted pg_isready check after Postgres
+# has been started.  We do the parsing here (before the service-start block)
+# so the variables are available throughout the rest of the script.
+#
+# Supported forms (all produced by install.sh):
+#   postgresql://localhost:5432/mydb
+#   postgresql://user:pass@host:5433/mydb
+#   postgresql://localhost/mydb          (port defaults to 5432)
+#   postgresql:///mydb                   (Unix-socket path, no TCP check)
+# ---------------------------------------------------------------------------
+_db_url="${DATABASE_URL:-}"
+if [ -z "$_db_url" ]; then
+  echo "ERROR: DATABASE_URL is not set in $ENV_FILE." >&2
+  echo "Run 'bash scripts/offline/install.sh' to recreate the env file." >&2
+  exit 1
+fi
+
+# Strip the scheme (postgresql:// or postgres://).
+_db_authority="${_db_url#*://}"
+# Drop any path component (/dbname).
+_db_authority="${_db_authority%%/*}"
+# Drop any userinfo (user:pass@).
+_db_authority="${_db_authority##*@}"
+
+# Split host and port on the last ':'.  If there is no ':', port defaults to 5432.
+if [[ "$_db_authority" == *:* ]]; then
+  _db_host="${_db_authority%:*}"
+  _db_port="${_db_authority##*:}"
+else
+  _db_host="$_db_authority"
+  _db_port="5432"
+fi
+
 echo "Checking background services..."
 
 # Derive the Homebrew service name from the major version reported by psql.
@@ -84,6 +118,49 @@ else
     sleep 1
   done
 fi
+
+# ---------------------------------------------------------------------------
+# Pre-flight: verify the DATABASE_URL the app will use is actually reachable.
+#
+# This runs after the Postgres auto-start attempt above so that the common
+# case (local Postgres was stopped) still auto-recovers.  The check targets
+# the exact host:port from DATABASE_URL rather than the bare local default,
+# so a customised URL pointing at an unreachable remote host or non-standard
+# port is caught here rather than producing silent 500 errors at runtime.
+# ---------------------------------------------------------------------------
+if [ -z "$_db_host" ]; then
+  # Socket-only URL (e.g. postgresql:///dbname) — pg_isready with no flags
+  # probes the default Unix socket, which is correct.
+  echo "  -> Verifying database connection (Unix socket)..."
+  if ! pg_isready -q 2>/dev/null; then
+    echo >&2
+    echo "ERROR: Cannot reach PostgreSQL via Unix socket." >&2
+    echo >&2
+    echo "DATABASE_URL in $ENV_FILE is:" >&2
+    echo "  $_db_url" >&2
+    echo >&2
+    echo "Possible fixes:" >&2
+    echo "  1. Start PostgreSQL and re-run this script." >&2
+    echo "  2. To reset to the local default, re-run: bash scripts/offline/install.sh" >&2
+    exit 1
+  fi
+else
+  echo "  -> Verifying database connection (${_db_host}:${_db_port})..."
+  if ! pg_isready -h "$_db_host" -p "$_db_port" -q 2>/dev/null; then
+    echo >&2
+    echo "ERROR: Cannot reach the database at ${_db_host}:${_db_port}." >&2
+    echo >&2
+    echo "DATABASE_URL in $ENV_FILE is:" >&2
+    echo "  $_db_url" >&2
+    echo >&2
+    echo "Possible fixes:" >&2
+    echo "  1. Start PostgreSQL and re-run this script." >&2
+    echo "  2. If you customised DATABASE_URL, make sure that host/port is running." >&2
+    echo "  3. To reset to the local default, re-run: bash scripts/offline/install.sh" >&2
+    exit 1
+  fi
+fi
+echo "  -> Database is reachable"
 
 # Ollama — long-running daemon; start in background when not already up.
 if curl -sf http://localhost:11434/api/version >/dev/null 2>&1; then
