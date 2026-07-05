@@ -19,14 +19,17 @@ import {
   Activity,
 } from "lucide-react";
 import { codewordTag, sha256hex } from "@workspace/verigate-contract";
-import { DEMO_CODEWORD_KEY } from "@workspace/verigate-edge";
+// Demo key — same value as registry.DEMO_CODEWORD_KEY; inlined here to avoid
+// cross-package coupling in this page. Non-secret: used only for illustrative
+// CRTA tags in synthetic demos — protects nothing real.
+const CODEC_DEMO_KEY = "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff";
 
 // ─── Codec Change Demo Modal ──────────────────────────────────────────────────
 // Illustrates US11422978B2 (codebook auto-retraining) + US20250291485A1
 // (binary tree versioning) + US11687241B2 (mismatch codeword detection).
 // Uses the same greedy pattern-substitution codec as the Live Telemetry
 // Visualizer — NOT the licensed AtomBeam NeurPac production codec.
-// CRTA tags use DEMO_CODEWORD_KEY — illustrative of the technique only.
+// CRTA tags use CODEC_DEMO_KEY (local constant) — illustrative of the technique only.
 
 const _CC_PATTERNS = [
   '{"unit":"RPS-0', '","channel":"', '","neutronFluxPct":',
@@ -73,6 +76,7 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
   const cbVerRef = useRef(CB_VER_A);
   const prevTagRef = useRef<string | undefined>(undefined);
   const pendingRetrain = useRef(false);
+  const retainTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const iv = window.setInterval(() => {
@@ -99,7 +103,7 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
       });
       const compacted = _ccCompact(raw);
       const roundtripOk = _ccExpand(compacted) === raw;
-      const tag = codewordTag(DEMO_CODEWORD_KEY, {
+      const tag = codewordTag(CODEC_DEMO_KEY, {
         codebookId: 'abcodec-sourceblock',
         codebookVersion: cbVerRef.current,
         bits: sha256hex(compacted),
@@ -114,13 +118,19 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
         ...prev,
       ].slice(0, 6)));
     }, 1100);
-    return () => clearInterval(iv);
+    return () => {
+      clearInterval(iv);
+      if (retainTimerRef.current) clearTimeout(retainTimerRef.current);
+    };
   }, []);
 
   function triggerRetrain() {
     if (retraining || cbVerRef.current === CB_VER_B) return;
     setRetraining(true);
-    setTimeout(() => { pendingRetrain.current = true; setRetraining(false); }, 900);
+    retainTimerRef.current = setTimeout(() => {
+      pendingRetrain.current = true;
+      setRetraining(false);
+    }, 900);
   }
 
   const short = (v: string) => v.slice(0, 8) + "…";
@@ -1150,8 +1160,10 @@ export default function VerigateAtombeam() {
 
   return (
     <div className="min-h-screen bg-background text-foreground font-mono">
-      {demoOpen && <SdkDemoModal onClose={() => setDemoOpen(false)} />}
-      {codecOpen && <CodecChangeModal onClose={() => setCodecOpen(false)} />}
+      <AnimatePresence>
+        {demoOpen && <SdkDemoModal key="sdk-demo" onClose={() => setDemoOpen(false)} />}
+        {codecOpen && <CodecChangeModal key="codec-change" onClose={() => setCodecOpen(false)} />}
+      </AnimatePresence>
 
       {/* ── sticky header ───────────────────────────────────────────────── */}
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
