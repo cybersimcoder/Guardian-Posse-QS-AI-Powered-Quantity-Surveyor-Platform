@@ -349,12 +349,36 @@ function openAppWindow() {
       }
 
       if (!CONNECTION_ERROR_CODES.has(errorCode)) {
-        // Unknown code — not a recognised connection error, but not a known
-        // intentional ignore either.  Log it so it can be triaged and
-        // potentially moved into one of the explicit sets above.
+        // Unknown code — not in CONNECTION_ERROR_CODES, TRANSIENT_LOAD_CODES,
+        // or INTENTIONAL_IGNORE_CODES.  Log it so it can be triaged and moved
+        // into the right set.
+        //
+        // To look up the code, see:
+        //   https://source.chromium.org/chromium/chromium/src/+/main:net/base/net_error_list.h
+        //
+        // To classify it, compare against the three constant sets defined in
+        // this file (~line 128):
+        //   • CONNECTION_ERROR_CODES  — server unreachable; triggers reconnect overlay
+        //   • TRANSIENT_LOAD_CODES    — transient glitch; triggers a single silent reload
+        //   • INTENTIONAL_IGNORE_CODES — expected navigation side-effect; no action needed
         console.warn(
-          `[reconnect] did-fail-load unrecognised — code ${errorCode} (${errorDescription}), ignoring`
+          `[reconnect] did-fail-load unrecognised — code ${errorCode} (${errorDescription}), ignoring. ` +
+          `Look up the code at https://source.chromium.org/chromium/chromium/src/+/main:net/base/net_error_list.h ` +
+          `then add it to CONNECTION_ERROR_CODES, TRANSIENT_LOAD_CODES, or INTENTIONAL_IGNORE_CODES in main.js (~line 128).`
         );
+        if (process.env.ELECTRON_DEV === "1" && mainWindow && !mainWindow.isDestroyed()) {
+          dialog.showMessageBox(mainWindow, {
+            type: "warning",
+            title: "Unrecognised Chromium error code",
+            message: `did-fail-load: code ${errorCode}`,
+            detail:
+              `Description: ${errorDescription}\n\n` +
+              `This code is not in any of the three classification sets in main.js (~line 128).\n\n` +
+              `Look it up at:\nhttps://source.chromium.org/chromium/chromium/src/+/main:net/base/net_error_list.h\n\n` +
+              `Then add it to CONNECTION_ERROR_CODES, TRANSIENT_LOAD_CODES, or INTENTIONAL_IGNORE_CODES.`,
+            buttons: ["OK"],
+          }).catch(() => {});
+        }
         return;
       }
 
