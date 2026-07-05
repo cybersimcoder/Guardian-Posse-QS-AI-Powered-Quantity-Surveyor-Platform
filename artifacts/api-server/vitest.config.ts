@@ -14,5 +14,12 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
     restoreMocks: true,
     clearMocks: true,
+    // The offline-verifier page smoke tests boot a full jsdom page, dispatch a
+    // FileReader event, and poll (waitFor) until the inline SHA-256 completes
+    // and the page renders a verdict. Under heavy CI load that can take well
+    // over the 5 s vitest default, so the test was killed before waitFor ever
+    // had a chance to time out on its own. 30 s matches the waitFor ceiling
+    // (20 s) with headroom for the boot + hashing phase.
+    testTimeout: 30000,
   },
 });
