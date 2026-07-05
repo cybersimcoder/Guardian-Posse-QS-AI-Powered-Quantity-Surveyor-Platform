@@ -142,10 +142,84 @@ _pg_brew_svc() {
   fi
 }
 
+# Detect the PostgreSQL socket directory on Linux when the default path
+# (/var/run/postgresql) is not in use.  Returns empty string when the
+# default works fine (macOS always returns empty — brew uses TCP).
+#
+# Detection order:
+#   1. Honour PGHOST if the caller already set it.
+#   2. Default socket dir — direct .s.PGSQL.* files in /var/run/postgresql.
+#   3. pg_lsclusters (Debian/Ubuntu) — finds the port of the online cluster,
+#      then resolves the ACTUAL directory containing the socket file:
+#        a. version-specific sub-dir under /var/run/postgresql/ (e.g. 16-main/)
+#        b. /tmp (used by Arch, Alpine, and some custom configurations)
+#   4. Generic /tmp scan (when pg_lsclusters is absent).
+_pg_socket_host() {
+  # macOS uses TCP by default via brew; no socket detection needed.
+  [ "$OS" != Linux ] && return 0
+
+  # 1. Honour explicit PGHOST.
+  if [ -n "${PGHOST:-}" ]; then
+    printf '%s' "$PGHOST"
+    return 0
+  fi
+
+  # 2. Default socket directory (most Debian/Ubuntu/RHEL installs).
+  if ls /var/run/postgresql/.s.PGSQL.* 2>/dev/null | grep -q .; then
+    return 0   # empty → callers use pg defaults
+  fi
+
+  # 3. pg_lsclusters path (Debian/Ubuntu).
+  if command -v pg_lsclusters >/dev/null 2>&1; then
+    local port
+    port=$(pg_lsclusters --no-header 2>/dev/null \
+           | awk '$4=="online"{print $3; exit}')
+    if [ -n "$port" ]; then
+      # a. Version-specific sub-directories, e.g. /var/run/postgresql/16-main/
+      #    Return the ACTUAL directory that contains the socket file.
+      local subdir_sock
+      subdir_sock=$(ls /var/run/postgresql/*/.s.PGSQL."$port" 2>/dev/null \
+                    | head -1 || true)
+      if [ -n "$subdir_sock" ]; then
+        printf '%s' "$(dirname "$subdir_sock")"
+        return 0
+      fi
+      # b. /tmp (Arch, Alpine, custom builds).
+      if [ -S "/tmp/.s.PGSQL.$port" ]; then
+        printf '/tmp'
+        return 0
+      fi
+    fi
+  fi
+
+  # 4. Generic /tmp scan (when pg_lsclusters is absent).
+  local tmp_sock
+  tmp_sock=$(ls /tmp/.s.PGSQL.* 2>/dev/null | head -1 || true)
+  if [ -n "$tmp_sock" ]; then
+    printf '/tmp'
+    return 0
+  fi
+
+  # Could not detect a socket — return empty.  Callers use pg defaults and
+  # will fail loudly if the socket is truly absent, which is correct.
+  return 0
+}
+
+# Wrapper: run pg_isready with -h <socket_dir> when needed.
+_pg_isready() {
+  local sock
+  sock="$(_pg_socket_host)"
+  if [ -n "$sock" ]; then
+    pg_isready -h "$sock" "$@" >/dev/null 2>&1
+  else
+    pg_isready "$@" >/dev/null 2>&1
+  fi
+}
+
 # PostgreSQL — start synchronously so 'sudo' can prompt if needed before we
 # continue.  (Running sudo in a backgrounded subshell with stderr redirected
 # silently fails to authenticate on a fresh Linux install.)
-if pg_isready >/dev/null 2>&1; then
+if _pg_isready; then
   echo "  -> PostgreSQL already running"
 else
   echo "  -> starting PostgreSQL"
@@ -160,7 +234,7 @@ else
       || true
   fi
   for _ in $(seq 1 15); do
-    if pg_isready >/dev/null 2>&1; then break; fi
+    if _pg_isready; then break; fi
     sleep 1
   done
 fi

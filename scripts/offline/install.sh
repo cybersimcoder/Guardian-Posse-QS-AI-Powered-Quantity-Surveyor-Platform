@@ -151,6 +151,106 @@ _pg_brew_svc() {
   fi
 }
 
+# Detect the PostgreSQL socket directory on Linux when the default path
+# (/var/run/postgresql) is not in use.  Returns empty string when the
+# default works fine (macOS always returns empty — brew uses TCP).
+#
+# Detection order:
+#   1. Honour PGHOST if the caller already set it.
+#   2. Default socket dir — direct .s.PGSQL.* files in /var/run/postgresql.
+#   3. pg_lsclusters (Debian/Ubuntu) — finds the port of the online cluster,
+#      then resolves the ACTUAL directory containing the socket file:
+#        a. version-specific sub-dir under /var/run/postgresql/ (e.g. 16-main/)
+#        b. /tmp (used by Arch, Alpine, and some custom configurations)
+#   4. Generic /tmp scan (when pg_lsclusters is absent).
+_pg_socket_host() {
+  [ "$PLATFORM" != linux ] && return 0
+
+  # 1. Honour explicit PGHOST.
+  if [ -n "${PGHOST:-}" ]; then
+    printf '%s' "$PGHOST"
+    return 0
+  fi
+
+  # 2. Default socket directory (most Debian/Ubuntu/RHEL installs).
+  if ls /var/run/postgresql/.s.PGSQL.* 2>/dev/null | grep -q .; then
+    return 0   # empty → callers use pg defaults
+  fi
+
+  # 3. pg_lsclusters path (Debian/Ubuntu).
+  if command -v pg_lsclusters >/dev/null 2>&1; then
+    local port
+    port=$(pg_lsclusters --no-header 2>/dev/null \
+           | awk '$4=="online"{print $3; exit}')
+    if [ -n "$port" ]; then
+      # a. Version-specific sub-directories, e.g. /var/run/postgresql/16-main/
+      #    Return the ACTUAL directory that contains the socket file.
+      local subdir_sock
+      subdir_sock=$(ls /var/run/postgresql/*/.s.PGSQL."$port" 2>/dev/null \
+                    | head -1 || true)
+      if [ -n "$subdir_sock" ]; then
+        printf '%s' "$(dirname "$subdir_sock")"
+        return 0
+      fi
+      # b. /tmp (Arch, Alpine, custom builds).
+      if [ -S "/tmp/.s.PGSQL.$port" ]; then
+        printf '/tmp'
+        return 0
+      fi
+    fi
+  fi
+
+  # 4. Generic /tmp scan (when pg_lsclusters is absent).
+  local tmp_sock
+  tmp_sock=$(ls /tmp/.s.PGSQL.* 2>/dev/null | head -1 || true)
+  if [ -n "$tmp_sock" ]; then
+    printf '/tmp'
+    return 0
+  fi
+
+  # Could not detect a socket — return empty.  Callers use pg defaults and
+  # will fail loudly if the socket is truly absent, which is correct.
+  return 0
+}
+
+# Run pg_isready with -h <socket_dir> when the default socket is absent.
+_pg_isready() {
+  local sock
+  sock="$(_pg_socket_host)"
+  if [ -n "$sock" ]; then
+    pg_isready -h "$sock" "$@" >/dev/null 2>&1
+  else
+    pg_isready "$@" >/dev/null 2>&1
+  fi
+}
+
+# Run psql or createdb as the current user with -h <socket_dir> when needed.
+# Usage: _pg_run psql [args...]  or  _pg_run createdb [args...]
+_pg_run() {
+  local cmd="$1"; shift
+  local sock
+  sock="$(_pg_socket_host)"
+  if [ -n "$sock" ]; then
+    "$cmd" -h "$sock" "$@"
+  else
+    "$cmd" "$@"
+  fi
+}
+
+# Run psql or createdb as the 'postgres' system user.  Shell functions cannot
+# be passed to sudo directly, so we propagate the socket directory via PGHOST
+# (pg clients honour PGHOST just like -h) instead of using _pg_run.
+_sudo_pg_run() {
+  local cmd="$1"; shift
+  local sock
+  sock="$(_pg_socket_host)"
+  if [ -n "$sock" ]; then
+    sudo -u postgres env PGHOST="$sock" "$cmd" "$@"
+  else
+    sudo -u postgres "$cmd" "$@"
+  fi
+}
+
 bold "2. PostgreSQL"
 if ! command -v psql >/dev/null 2>&1; then
   info "PostgreSQL not found — installing"
@@ -168,7 +268,7 @@ if ! command -v psql >/dev/null 2>&1; then
   fi
 else
   info "PostgreSQL already installed ($(psql --version))"
-  if pg_isready >/dev/null 2>&1; then
+  if _pg_isready; then
     info "PostgreSQL is already running — skipping service start"
   elif [ "$PLATFORM" = mac ]; then
     PG_SVC="$(_pg_brew_svc)"
@@ -183,25 +283,28 @@ fi
 
 info "Waiting for PostgreSQL to accept connections..."
 for i in $(seq 1 20); do
-  if pg_isready >/dev/null 2>&1; then break; fi
+  if _pg_isready; then break; fi
   sleep 1
   if [ "$i" -eq 20 ]; then
     warn "PostgreSQL did not report ready after 20s — continuing, but createdb below may fail."
   fi
 done
 
-# On a fresh Linux install Postgres uses peer auth, so psql/createdb run as the
-# current Unix user fail. Try the current user first (macOS / pre-configured
-# Linux), then fall back to 'sudo -u postgres' (stock Linux fresh install).
+# On a fresh Linux install Postgres uses peer auth, so psql/createdb run as
+# the current Unix user may fail. Try the current user first (macOS /
+# pre-configured Linux), then fall back to 'sudo -u postgres' (stock Linux
+# fresh install). _pg_run passes -h for non-default sockets; _sudo_pg_run
+# propagates the socket path via PGHOST (shell functions can't be sudo'd).
 _pg_list_dbs() {
-  psql -lqt 2>/dev/null || sudo -u postgres psql -lqt 2>/dev/null
+  _pg_run psql -lqt 2>/dev/null \
+    || _sudo_pg_run psql -lqt 2>/dev/null
 }
 if _pg_list_dbs | cut -d '|' -f 1 | grep -qw "$DB_NAME"; then
   info "Database '$DB_NAME' already exists"
 else
   info "Creating database '$DB_NAME'"
-  createdb "$DB_NAME" 2>/dev/null \
-    || sudo -u postgres createdb "$DB_NAME" 2>/dev/null \
+  _pg_run createdb "$DB_NAME" 2>/dev/null \
+    || _sudo_pg_run createdb "$DB_NAME" 2>/dev/null \
     || die "Failed to create database '$DB_NAME'. Create it manually: createdb $DB_NAME  (or: sudo -u postgres createdb $DB_NAME)"
 fi
 DATABASE_URL="postgresql://localhost:5432/$DB_NAME"
