@@ -391,7 +391,9 @@ function spawnInstaller() {
       ],
       {
         cwd: REPO_ROOT,
-        env: { ...process.env },
+        // GP_PARENT_PID is read by the PowerShell orphan-watchdog so child
+        // processes are cleaned up even if Electron crashes without warning.
+        env: { ...process.env, GP_PARENT_PID: String(process.pid) },
         // On Windows we must NOT use detached + process group killing,
         // so leave detached unset (default false).
       }
@@ -420,7 +422,9 @@ function spawnServers() {
       ],
       {
         cwd: REPO_ROOT,
-        env: { ...process.env, OFFLINE_NO_BROWSER: "1" },
+        // GP_PARENT_PID lets the PowerShell watchdog detect when Electron
+        // crashes (before-quit never fires on a hard kill) and self-terminate.
+        env: { ...process.env, OFFLINE_NO_BROWSER: "1", GP_PARENT_PID: String(process.pid) },
         detached: false,
       }
     );

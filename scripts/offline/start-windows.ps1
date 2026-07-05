@@ -53,6 +53,19 @@ Get-Content $EnvFile | Where-Object { $_ -match "^[A-Z_]+=.+" -and $_ -notmatch 
 $NoOpenEnv = ($env:OFFLINE_NO_BROWSER -eq "1")
 $SkipOpen  = $NoOpen -or $NoOpenEnv
 
+# ── Orphan-watchdog state ──────────────────────────────────────────────────────
+# Initialise to $null so the finally block is safe even when GP_PARENT_PID is
+# absent (Set-StrictMode -Version Latest throws on unbound variables).
+$watchdogRunspace = $null
+$OllamaPidStarted = 0   # non-zero only when *we* launched Ollama this run
+
+# GP_PARENT_PID is set by Electron in main.js.  When absent (direct CLI use)
+# the watchdog is skipped and behaviour is unchanged.
+$WatchParentPid = 0
+if ($env:GP_PARENT_PID -match '^\d+$') {
+    $WatchParentPid = [int]$env:GP_PARENT_PID
+}
+
 # ── Start PostgreSQL ──────────────────────────────────────────────────────────
 Write-Host "Checking background services..."
 $pgReady = $false
@@ -95,9 +108,11 @@ if ($ollamaUp) {
     Write-Info "Starting Ollama..."
     $ollamaExe = Get-Command "ollama" -ErrorAction SilentlyContinue
     if ($ollamaExe) {
-        Start-Process -FilePath $ollamaExe.Source -ArgumentList "serve" `
+        $ollamaProc = Start-Process -FilePath $ollamaExe.Source -ArgumentList "serve" `
             -WindowStyle Hidden -RedirectStandardOutput "$env:TEMP\ollama-offline-edition.log" `
-            -ErrorAction SilentlyContinue
+            -ErrorAction SilentlyContinue -PassThru
+        # Record PID so the watchdog and finally block can stop it on crash/exit.
+        if ($ollamaProc) { $OllamaPidStarted = $ollamaProc.Id }
     }
     for ($i = 1; $i -le 15; $i++) {
         Start-Sleep -Seconds 1
@@ -152,6 +167,49 @@ $gqsJob = Start-Job -ScriptBlock {
     pnpm --filter "@workspace/guardian-qs" run dev
 } -ArgumentList $RepoRoot, $GuardianPort, $EnvFile
 
+# ── Orphan-watchdog runspace ──────────────────────────────────────────────────
+# When Electron hard-crashes (Task Manager kill, BSOD, forced reboot) the
+# before-quit handler never fires, so taskkill is never called.  This
+# in-process runspace polls every 2 s; when the parent Electron PID vanishes
+# it kills the background jobs, the Ollama process (if we started it), and
+# exits this PowerShell process.
+# Running inside a runspace (a managed thread) rather than Start-Job means
+# the watchdog itself cannot become an orphan — it lives in our process.
+if ($WatchParentPid -gt 0) {
+    $watchdogPs = [System.Management.Automation.PowerShell]::Create()
+    [void]$watchdogPs.AddScript({
+        param([int]$ppid, [int]$selfPid, [int]$apiJobId, [int]$gqsJobId, [int]$ollamaPid)
+        while ($true) {
+            Start-Sleep -Seconds 2
+            $parent = Get-Process -Id $ppid -ErrorAction SilentlyContinue
+            if (-not $parent) {
+                # Parent (Electron) is gone — clean up and exit.
+                Stop-Job   -Id $apiJobId -ErrorAction SilentlyContinue
+                Remove-Job -Id $apiJobId -Force -ErrorAction SilentlyContinue
+                Stop-Job   -Id $gqsJobId -ErrorAction SilentlyContinue
+                Remove-Job -Id $gqsJobId -Force -ErrorAction SilentlyContinue
+                # Kill Ollama only when we were the ones who started it.
+                if ($ollamaPid -gt 0) {
+                    Stop-Process -Id $ollamaPid -Force -ErrorAction SilentlyContinue
+                }
+                Stop-Process -Id $selfPid -Force -ErrorAction SilentlyContinue
+                break
+            }
+        }
+    })
+    [void]$watchdogPs.AddParameters(@{
+        ppid      = $WatchParentPid
+        selfPid   = $PID
+        apiJobId  = $apiJob.Id
+        gqsJobId  = $gqsJob.Id
+        ollamaPid = $OllamaPidStarted
+    })
+    $watchdogRunspace = [System.Management.Automation.Runspaces.RunspaceFactory]::CreateRunspace()
+    $watchdogRunspace.Open()
+    $watchdogPs.Runspace = $watchdogRunspace
+    $watchdogPs.BeginInvoke() | Out-Null
+}
+
 if (-not $SkipOpen) {
     Start-Sleep -Seconds 3
     try {
@@ -180,4 +238,9 @@ try {
     Write-Host "Shutting down..."
     Stop-Job -Job $apiJob, $gqsJob -ErrorAction SilentlyContinue
     Remove-Job -Job $apiJob, $gqsJob -Force -ErrorAction SilentlyContinue
+    # Stop Ollama only when we were the ones who started it this session.
+    if ($OllamaPidStarted -gt 0) {
+        Stop-Process -Id $OllamaPidStarted -Force -ErrorAction SilentlyContinue
+    }
+    if ($watchdogRunspace) { $watchdogRunspace.Close() }
 }
