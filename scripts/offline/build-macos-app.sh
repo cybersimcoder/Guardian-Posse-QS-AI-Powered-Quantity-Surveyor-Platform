@@ -78,6 +78,12 @@ if ! security find-identity -v -p codesigning 2>/dev/null | grep -q "$CERT_IDENT
 fi
 ok "Signing certificate found"
 
+# ── Step 0: Validate the committed iconset ───────────────────────────────────
+bold "0. Validating committed Apple iconset"
+bash "$SCRIPT_DIR/macos-app/validate-iconset.sh" "$SCRIPT_DIR/macos-app/assets/icon.iconset" \
+  || die "Iconset validation failed — fix the errors above before building."
+echo
+
 # ── Step 1: Install Electron dependencies ────────────────────────────────────
 bold "1. Installing Electron dependencies"
 cd "$MACOS_APP_DIR"

@@ -10,7 +10,8 @@
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck",
     "lint": "pnpm -r --if-present run lint",
     "security:audit": "pnpm --filter @workspace/scripts run security:audit",
-    "security:audit:baseline": "pnpm --filter @workspace/scripts run security:audit:baseline"
+    "security:audit:baseline": "pnpm --filter @workspace/scripts run security:audit:baseline",
+    "validate:iconset": "bash scripts/offline/macos-app/validate-iconset.sh"
   },
   "private": true,
   "devDependencies": {
