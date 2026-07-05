@@ -376,7 +376,25 @@ PORT=8080
 "@ | Set-Content -Path $EnvFile -Encoding UTF8
     Write-Ok "Created $EnvFile"
 } else {
-    Set-EnvVar "DATABASE_URL" "`"$DatabaseUrl`""
+    # DATABASE_URL: only overwrite when the stored value still matches the
+    # auto-derived default (i.e. has never been customised).  A user who has
+    # pointed DATABASE_URL at a remote Postgres host keeps their value untouched.
+    $storedDbUrl = ""
+    $storedLine  = (Get-Content $EnvFile | Where-Object { $_ -match "^DATABASE_URL=" } | Select-Object -First 1)
+    if ($storedLine) {
+        $storedDbUrl = $storedLine -replace '^DATABASE_URL=', '' -replace '^"(.*)"$', '$1'
+    }
+    if (-not $storedDbUrl -or $storedDbUrl -eq $DatabaseUrl) {
+        Set-EnvVar "DATABASE_URL" "`"$DatabaseUrl`""
+    } else {
+        # Redact any user:password@ component before printing so credentials
+        # are not echoed to the console or captured in terminal history.
+        $redactedStored  = $storedDbUrl  -replace '(?<=://)([^@]+)@', '***@'
+        $redactedDerived = $DatabaseUrl  -replace '(?<=://)([^@]+)@', '***@'
+        Write-Info "DATABASE_URL already customised ('$redactedStored') — keeping your value"
+        Write-Info "  (auto-derived default would be '$redactedDerived')"
+        Write-Info "  To update to the auto-detected value, remove DATABASE_URL from $EnvFile and re-run."
+    }
     Set-EnvVar "AI_PROVIDER_DEFAULT" "local"
     Set-EnvVar "PORT" "8080"
     Write-Ok "Updated managed keys in existing $EnvFile (user keys preserved)"

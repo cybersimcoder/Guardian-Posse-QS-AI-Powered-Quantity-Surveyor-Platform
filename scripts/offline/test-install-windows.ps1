@@ -8,9 +8,11 @@
       T1  TCP reachable  → postgresql://localhost:5432/<db>
       T2  Named pipe reachable (TCP absent) → postgresql://.//<db>
       T3  Neither reachable → falls back to TCP URL (with a warning)
-      T4  TCP reachable → .env.offline written with TCP URL (first run)
-      T5  Pipe reachable, existing .env.offline → DATABASE_URL updated in-place
-      T6  DEFAULT_URL preserved when .env.offline has a user-customised value
+      T4  Custom DbName embedded in all URL forms
+      T5  TCP URL written to .env.offline on first run (integration)
+      T6  Named-pipe URL written to .env.offline on first run (integration)
+      T7  Re-run preserves a user-customised DATABASE_URL (differs from default)
+      T8  Re-run updates DATABASE_URL when stored value matches the derived default
 
     All tests run without a real PostgreSQL instance.  pg_isready is stubbed
     by placing .cmd wrappers earlier on PATH.  All other external commands
@@ -389,6 +391,116 @@ if (Test-Path $EnvFile6) {
 } else {
     Fail "T6: .env.offline created by installer (pipe)"
     Write-Host "       env file not found at: $EnvFile6" -ForegroundColor DarkGray
+}
+
+
+# ---------------------------------------------------------------------------
+# T7: Re-run preserves a user-customised DATABASE_URL
+#
+# Scenario: .env.offline already exists and contains a remote Postgres URL
+# that the user set manually.  The installer is re-run with TCP stubs (which
+# would auto-derive the local TCP URL).  The custom URL must survive.
+# ---------------------------------------------------------------------------
+$FakeRepoT7 = Join-Path $TmpDir "repo-t7"
+New-Item -ItemType Directory -Path $FakeRepoT7 | Out-Null
+
+$CustomDbUrl = "postgresql://admin:s3cr3t@pg.example.com:5432/team_db"
+$EnvFileT7   = Join-Path $FakeRepoT7 ".env.offline"
+
+# Write a pre-existing .env.offline with the custom URL
+@"
+# Pre-existing configuration
+DATABASE_URL="$CustomDbUrl"
+AI_PROVIDER_DEFAULT=local
+AI_LOCAL_BASE_URL=http://localhost:11434/v1
+AI_LOCAL_API_KEY=ollama
+AI_LOCAL_MODEL=llama3.1
+PORT=8080
+"@ | Set-Content -Path $EnvFileT7 -Encoding UTF8
+
+$out7 = Invoke-Installer -StubBinPath $StubTcp -FakeRepoRoot $FakeRepoT7
+$rc7  = $script:LastExitCode
+
+if ($rc7 -eq 0) {
+    Pass "T7: installer exits 0 when re-run with pre-existing custom DATABASE_URL"
+} else {
+    Fail "T7: installer exits 0 when re-run with pre-existing custom DATABASE_URL"
+    Write-Host "       output: $out7" -ForegroundColor DarkGray
+}
+
+if (Test-Path $EnvFileT7) {
+    $content7 = Get-Content $EnvFileT7 -Raw
+
+    # Custom URL must be preserved verbatim
+    if ($content7 -match [regex]::Escape($CustomDbUrl)) {
+        Pass "T7: custom DATABASE_URL preserved after re-run"
+    } else {
+        Fail "T7: custom DATABASE_URL preserved after re-run"
+        Write-Host "       expected to find: $CustomDbUrl" -ForegroundColor DarkGray
+        Write-Host "       env file content:`n$content7" -ForegroundColor DarkGray
+    }
+
+    # Auto-derived local TCP URL must NOT have overwritten the custom value
+    if ($content7 -notmatch [regex]::Escape("postgresql://localhost:5432/guardian_posse_local")) {
+        Pass "T7: auto-derived TCP URL did not overwrite custom DATABASE_URL"
+    } else {
+        Fail "T7: auto-derived TCP URL did not overwrite custom DATABASE_URL"
+        Write-Host "       env file content:`n$content7" -ForegroundColor DarkGray
+    }
+} else {
+    Fail "T7: .env.offline still exists after re-run"
+    Write-Host "       env file not found at: $EnvFileT7" -ForegroundColor DarkGray
+}
+
+# ---------------------------------------------------------------------------
+# T8: Re-run updates DATABASE_URL when the stored value matches the derived default
+#
+# Scenario: .env.offline exists and contains the standard TCP URL (the value
+# install-windows.ps1 would have written on the first run).  A re-run with
+# the same TCP stubs derives the same URL → stored == derived → overwrite is
+# allowed (the user has not customised it).
+# ---------------------------------------------------------------------------
+$FakeRepoT8 = Join-Path $TmpDir "repo-t8"
+New-Item -ItemType Directory -Path $FakeRepoT8 | Out-Null
+
+$DefaultDbUrl = "postgresql://localhost:5432/guardian_posse_local"
+$EnvFileT8    = Join-Path $FakeRepoT8 ".env.offline"
+
+# Write a pre-existing .env.offline with the default TCP URL (as written on first run)
+@"
+# Pre-existing configuration (default, not customised)
+DATABASE_URL="$DefaultDbUrl"
+AI_PROVIDER_DEFAULT=local
+AI_LOCAL_BASE_URL=http://localhost:11434/v1
+AI_LOCAL_API_KEY=ollama
+AI_LOCAL_MODEL=llama3.1
+PORT=8080
+"@ | Set-Content -Path $EnvFileT8 -Encoding UTF8
+
+$out8 = Invoke-Installer -StubBinPath $StubTcp -FakeRepoRoot $FakeRepoT8
+$rc8  = $script:LastExitCode
+
+if ($rc8 -eq 0) {
+    Pass "T8: installer exits 0 when re-run with default DATABASE_URL in .env.offline"
+} else {
+    Fail "T8: installer exits 0 when re-run with default DATABASE_URL in .env.offline"
+    Write-Host "       output: $out8" -ForegroundColor DarkGray
+}
+
+if (Test-Path $EnvFileT8) {
+    $content8 = Get-Content $EnvFileT8 -Raw
+
+    # The default URL must still be present (was re-written or left in place)
+    if ($content8 -match [regex]::Escape($DefaultDbUrl)) {
+        Pass "T8: default DATABASE_URL still present after re-run (stored == derived → update allowed)"
+    } else {
+        Fail "T8: default DATABASE_URL still present after re-run"
+        Write-Host "       expected to find: $DefaultDbUrl" -ForegroundColor DarkGray
+        Write-Host "       env file content:`n$content8" -ForegroundColor DarkGray
+    }
+} else {
+    Fail "T8: .env.offline still exists after re-run"
+    Write-Host "       env file not found at: $EnvFileT8" -ForegroundColor DarkGray
 }
 
 } finally {
