@@ -26,6 +26,8 @@ import {
   fieldSmearsTable,
   hotZonesTable,
   rwpPermitsTable,
+  ncrEventsTable,
+  stitchJobsTable,
 } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
 
@@ -43,6 +45,8 @@ const createdFieldScanIds: number[] = [];
 const createdFieldSmearIds: number[] = [];
 const createdHotZoneIds: number[] = [];
 const createdRwpPermitIds: number[] = [];
+const createdNcrEventIds: number[] = [];
+const createdStitchJobIds: number[] = [];
 
 describe.skipIf(!HAS_DB)("feature ledger storage smoke (fresh DB)", () => {
   afterAll(async () => {
@@ -60,9 +64,24 @@ describe.skipIf(!HAS_DB)("feature ledger storage smoke (fresh DB)", () => {
         // best-effort cleanup
       }
     }
+    for (const id of createdStitchJobIds) {
+      try {
+        await db.delete(stitchJobsTable).where(eq(stitchJobsTable.id, id));
+      } catch {
+        // best-effort cleanup
+      }
+    }
     // Children-before-parents FK ordering for the marssim_* record types:
-    // radiation measurements -> survey units -> surveys, and the project-level
-    // records (alara dose, field scans/smears, hot zones, rwp permits) -> projects.
+    // ncr events -> radiation measurements -> survey units -> surveys,
+    // and the project-level records (alara dose, field scans/smears, hot zones,
+    // rwp permits) -> projects.
+    for (const id of createdNcrEventIds) {
+      try {
+        await db.delete(ncrEventsTable).where(eq(ncrEventsTable.id, id));
+      } catch {
+        // best-effort cleanup
+      }
+    }
     for (const id of createdRadiationMeasurementIds) {
       try {
         await db.delete(radiationMeasurementsTable).where(eq(radiationMeasurementsTable.id, id));
@@ -552,5 +571,122 @@ describe.skipIf(!HAS_DB)("feature ledger storage smoke (fresh DB)", () => {
     expect(stored.status).toBe("open");
     expect(stored.createdAt).toBeInstanceOf(Date);
     expect(stored.updatedAt).toBeInstanceOf(Date);
+  });
+
+  it("marssim ledger: writes and reads back an NCR event with its column defaults", async () => {
+    // FK chain: project -> survey -> survey_unit -> radiation_measurement -> ncr_event.
+    const [project] = await db
+      .insert(projectsTable)
+      .values({
+        name: `${MARKER} NCR Project`,
+        clientName: `${MARKER} Client`,
+        ownerEmail: `${MARKER}@example.com`,
+      })
+      .returning();
+    createdProjectIds.push(project.id);
+
+    const [survey] = await db
+      .insert(marssimSurveysTable)
+      .values({
+        projectId: project.id,
+        surveyName: `${MARKER} NCR Survey`,
+      })
+      .returning();
+    createdMarssimSurveyIds.push(survey.id);
+
+    const [unit] = await db
+      .insert(surveyUnitsTable)
+      .values({
+        surveyId: survey.id,
+        unitName: `${MARKER} NCR Unit`,
+      })
+      .returning();
+    createdSurveyUnitIds.push(unit.id);
+
+    const [measurement] = await db
+      .insert(radiationMeasurementsTable)
+      .values({
+        surveyUnitId: unit.id,
+        measurementType: "gross_activity",
+        value: 9999.9,
+        unit: "dpm/100cm2",
+      })
+      .returning();
+    createdRadiationMeasurementIds.push(measurement.id);
+
+    const [inserted] = await db
+      .insert(ncrEventsTable)
+      .values({
+        projectId: project.id,
+        surveyId: survey.id,
+        surveyUnitId: unit.id,
+        measurementId: measurement.id,
+        breachType: "dcgl_w",
+        measuredValue: 9999.9,
+        limitValue: 5000.0,
+        exceedanceFactor: 1.9998,
+        unitName: `${MARKER} NCR Unit`,
+        surveyName: `${MARKER} NCR Survey`,
+      })
+      .returning();
+
+    expect(inserted).toBeTruthy();
+    expect(inserted.id).toBeGreaterThan(0);
+    createdNcrEventIds.push(inserted.id);
+
+    const [stored] = await db
+      .select()
+      .from(ncrEventsTable)
+      .where(eq(ncrEventsTable.id, inserted.id));
+
+    expect(stored).toBeTruthy();
+    expect(stored.projectId).toBe(project.id);
+    expect(stored.surveyId).toBe(survey.id);
+    expect(stored.surveyUnitId).toBe(unit.id);
+    expect(stored.measurementId).toBe(measurement.id);
+    expect(stored.breachType).toBe("dcgl_w");
+    expect(stored.measuredValue).toBe(9999.9);
+    expect(stored.limitValue).toBe(5000.0);
+    expect(stored.unitName).toBe(`${MARKER} NCR Unit`);
+    expect(stored.surveyName).toBe(`${MARKER} NCR Survey`);
+    // Column defaults provisioned by the schema must materialize on a fresh DB.
+    expect(stored.status).toBe("open");
+    expect(stored.autoTriggered).toBe(true);
+    expect(stored.createdAt).toBeInstanceOf(Date);
+  });
+
+  it("stitch jobs ledger: writes and reads back a stitch job with its column defaults", async () => {
+    const jobId = `${MARKER}-stitch-001`;
+    const photoIds = JSON.stringify([1, 2, 3]);
+
+    const [inserted] = await db
+      .insert(stitchJobsTable)
+      .values({
+        jobId,
+        photoIds,
+      })
+      .returning();
+
+    expect(inserted).toBeTruthy();
+    expect(inserted.id).toBeGreaterThan(0);
+    createdStitchJobIds.push(inserted.id);
+
+    const [stored] = await db
+      .select()
+      .from(stitchJobsTable)
+      .where(eq(stitchJobsTable.id, inserted.id));
+
+    expect(stored).toBeTruthy();
+    expect(stored.jobId).toBe(jobId);
+    expect(stored.photoIds).toBe(photoIds);
+    // Column defaults provisioned by the schema must materialize on a fresh DB.
+    expect(stored.status).toBe("queued");
+    expect(stored.method).toBe("sequential");
+    expect(stored.createdAt).toBeInstanceOf(Date);
+    // Optional columns not provided must be null.
+    expect(stored.resultPhotoId).toBeNull();
+    expect(stored.resultObjectPath).toBeNull();
+    expect(stored.error).toBeNull();
+    expect(stored.completedAt).toBeNull();
   });
 });
