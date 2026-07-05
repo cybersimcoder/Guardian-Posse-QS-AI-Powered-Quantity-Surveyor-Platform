@@ -318,6 +318,12 @@ const CHECKLIST = [
     detail:
       "Point the live telemetry source at the encoder node (PORT 8800). Receipts flow: encoder → decoder (8801) → VeriGate edge (8802) → core api-server → Guardian Posse relay.",
   },
+  {
+    step: "09",
+    title: "Verify codec-change telemetry continuity",
+    detail:
+      "When ab_build_binary_tree_codebook() retrains (US11422978B2), codebookVersion changes in the next AbRtosAttestation. Confirm: (a) first post-retrain frame carries the new version hex; (b) VeriGate emits CAVEATED on that frame — mismatch codewords elevated during distribution shift is expected per US11687241B2 and not a rejection; (c) subsequent frames return to VERIFIED with the new version. The Video Codec Change Demo on the AtomBeam Path Forward page simulates this live event — same codebookVersion field, CRTA tag chain, and mismatch_count fields visible in the Live Pipeline telemetry stream.",
+  },
 ];
 
 // ─── component ────────────────────────────────────────────────────────────────

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -16,7 +16,281 @@ import {
   X,
   Terminal,
   ChevronRight,
+  Activity,
 } from "lucide-react";
+import { codewordTag, sha256hex } from "@workspace/verigate-contract";
+import { DEMO_CODEWORD_KEY } from "@workspace/verigate-edge";
+
+// ─── Codec Change Demo Modal ──────────────────────────────────────────────────
+// Illustrates US11422978B2 (codebook auto-retraining) + US20250291485A1
+// (binary tree versioning) + US11687241B2 (mismatch codeword detection).
+// Uses the same greedy pattern-substitution codec as the Live Telemetry
+// Visualizer — NOT the licensed AtomBeam NeurPac production codec.
+// CRTA tags use DEMO_CODEWORD_KEY — illustrative of the technique only.
+
+const _CC_PATTERNS = [
+  '{"unit":"RPS-0', '","channel":"', '","neutronFluxPct":',
+  ',"trip":false,"ts":"', '{"monitorId":"RMS-', '","doseRateUSvH":',
+  ',"alarmSetpoint":', ',"status":"NORMAL","ts":"',
+];
+const _CC_CODE_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+const _CC_ENTRIES = _CC_PATTERNS
+  .map((pattern, i) => ({ pattern, code: '~' + _CC_CODE_CHARS[i] }))
+  .sort((a, b) => b.pattern.length - a.pattern.length);
+function _ccCompact(raw: string) {
+  let s = raw;
+  for (const { pattern, code } of _CC_ENTRIES) s = s.split(pattern).join(code);
+  return s;
+}
+function _ccExpand(s: string) {
+  let out = s;
+  for (const { pattern, code } of _CC_ENTRIES) out = out.split(code).join(pattern);
+  return out;
+}
+const _byteLen = (s: string) => new TextEncoder().encode(s).length;
+
+// Synthetic codebook version hex strings — deterministic stand-ins for
+// sha256(weights_array). Real device computes: sha256_hex(probs, n*sizeof(float)).
+const CB_VER_A = "a1b2c3d4e5f67891a1b2c3d4e5f67891a1b2c3d4e5f67891a1b2c3d4e5f67891";
+const CB_VER_B = "b9e1f2a35c8d4706b9e1f2a35c8d4706b9e1f2a35c8d4706b9e1f2a35c8d4706";
+
+type CcFrame = {
+  id: number;
+  rawBytes: number;
+  compactedBytes: number;
+  tag: string;
+  roundtripOk: boolean;
+  cbVersion: string;
+  mismatches: number;
+  isVersionChange: boolean;
+};
+
+function CodecChangeModal({ onClose }: { onClose: () => void }) {
+  const [frames, setFrames] = useState<CcFrame[]>([]);
+  const [cbVersion, setCbVersion] = useState(CB_VER_A);
+  const [retraining, setRetraining] = useState(false);
+  const seqRef = useRef(0);
+  const cbVerRef = useRef(CB_VER_A);
+  const prevTagRef = useRef<string | undefined>(undefined);
+  const pendingRetrain = useRef(false);
+
+  useEffect(() => {
+    const iv = window.setInterval(() => {
+      const seq = seqRef.current++;
+      const nowIso = new Date().toISOString();
+
+      const versionChanged = pendingRetrain.current;
+      if (versionChanged) {
+        pendingRetrain.current = false;
+        cbVerRef.current = CB_VER_B;
+        setCbVersion(CB_VER_B);
+      }
+
+      // Mismatch codewords spike on first frames after retrain (distribution shift)
+      const mismatches = versionChanged ? Math.floor(Math.random() * 4) + 2
+        : (seq > 0 && cbVerRef.current === CB_VER_B && seq % 7 === 0) ? 1 : 0;
+
+      const raw = JSON.stringify({
+        unit: `RPS-0${(seq % 4) + 1}`,
+        channel: ['A','B','C','D'][seq % 4],
+        neutronFluxPct: +(98.6 + Math.sin(seq * 0.15) * 1.1).toFixed(2),
+        trip: false,
+        ts: nowIso,
+      });
+      const compacted = _ccCompact(raw);
+      const roundtripOk = _ccExpand(compacted) === raw;
+      const tag = codewordTag(DEMO_CODEWORD_KEY, {
+        codebookId: 'abcodec-sourceblock',
+        codebookVersion: cbVerRef.current,
+        bits: sha256hex(compacted),
+        sequence: seq,
+        prevTag: prevTagRef.current,
+      });
+      prevTagRef.current = tag;
+
+      setFrames((prev) => ([
+        { id: seq, rawBytes: _byteLen(raw), compactedBytes: _byteLen(compacted),
+          tag, roundtripOk, cbVersion: cbVerRef.current, mismatches, isVersionChange: versionChanged },
+        ...prev,
+      ].slice(0, 6)));
+    }, 1100);
+    return () => clearInterval(iv);
+  }, []);
+
+  function triggerRetrain() {
+    if (retraining || cbVerRef.current === CB_VER_B) return;
+    setRetraining(true);
+    setTimeout(() => { pendingRetrain.current = true; setRetraining(false); }, 900);
+  }
+
+  const short = (v: string) => v.slice(0, 8) + "…";
+  const fmtTag = (t: string) => t.slice(0, 8) + "…";
+  const retrained = cbVersion === CB_VER_B;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[200] flex items-start justify-center p-4 md:p-8 overflow-y-auto"
+      style={{ background: "rgba(0,0,0,0.85)", backdropFilter: "blur(8px)" }}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 24 }} transition={{ duration: 0.2 }}
+        className="relative w-full max-w-3xl bg-background border border-border rounded-lg overflow-hidden my-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-background/95 backdrop-blur px-5 py-3">
+          <div className="flex items-center gap-2">
+            <Activity className="w-4 h-4 text-primary" />
+            <span className="font-mono text-xs font-bold uppercase tracking-widest text-foreground">
+              Video Codec Change — Live Demo
+            </span>
+            <span className="inline-flex items-center gap-1 border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 rounded text-[9px] font-mono uppercase tracking-widest text-amber-300">
+              Synthetic · Illustrative
+            </span>
+          </div>
+          <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors p-1">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="p-5 space-y-5 font-mono text-[11px]">
+          {/* Honest note */}
+          <p className="text-[10px] text-muted-foreground/70 leading-relaxed border-l-2 border-border pl-3">
+            Demonstrates <strong className="text-foreground/80">US11422978B2</strong> (codebook auto-retraining) +{" "}
+            <strong className="text-foreground/80">US20250291485A1</strong> (binary tree versioning) +{" "}
+            <strong className="text-foreground/80">US11687241B2</strong> (mismatch codeword detection) using the
+            same greedy pattern-substitution codec as the Live Telemetry Visualizer.
+            Not the licensed AtomBeam NeurPac production codec. CRTA tags use a co-located demo key.
+          </p>
+
+          {/* Status + retrain trigger */}
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded border border-border/50 bg-muted/20 px-3 py-2 text-center">
+              <div className={`text-xs font-bold font-mono ${retrained ? 'text-primary' : 'text-foreground'}`}>
+                {short(cbVersion)}
+              </div>
+              <div className="text-[9px] text-muted-foreground uppercase tracking-widest mt-0.5">codebook_version</div>
+            </div>
+            <div className={`rounded border px-3 py-2 text-center transition-colors ${retrained ? 'border-primary/40 bg-primary/10' : 'border-border/50 bg-muted/20'}`}>
+              <div className={`text-xs font-bold ${retrained ? 'text-primary' : 'text-muted-foreground'}`}>
+                {retrained ? 'v1.1 weights' : 'v1.0 weights'}
+              </div>
+              <div className="text-[9px] text-muted-foreground uppercase tracking-widest mt-0.5">weights_tag</div>
+            </div>
+            <div className="flex items-center justify-center">
+              <button
+                onClick={triggerRetrain}
+                disabled={retraining || retrained}
+                className={`w-full px-3 py-1.5 rounded border text-[10px] uppercase tracking-widest font-bold transition-colors ${
+                  retraining ? 'border-amber-500/40 bg-amber-500/10 text-amber-300 cursor-wait'
+                  : retrained ? 'border-border/30 bg-muted/10 text-muted-foreground/40 cursor-not-allowed'
+                  : 'border-primary/50 bg-primary/10 text-primary hover:bg-primary/20 cursor-pointer'
+                }`}
+              >
+                {retraining ? '⟳ Retraining…' : retrained ? '✓ Retrained' : 'Trigger Retrain'}
+              </button>
+            </div>
+          </div>
+
+          {/* Version-change event banner */}
+          <AnimatePresence>
+            {retrained && frames.some((f) => f.isVersionChange) && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }} className="overflow-hidden"
+              >
+                <div className="rounded border border-primary/40 bg-primary/10 px-4 py-3 space-y-1.5">
+                  <div className="text-primary font-bold uppercase tracking-widest text-[10px]">
+                    ↑ Codebook version changed — first frame of new CRTA chain
+                  </div>
+                  <p className="text-[10px] text-muted-foreground/80 leading-relaxed">
+                    <strong className="text-foreground/80">US11422978B2:</strong>{" "}
+                    <code className="text-violet-300">g_version_dirty=true</code> propagated under{" "}
+                    <code className="text-violet-300">xSemaphoreTake(g_frame_mutex)</code>. New{" "}
+                    <code className="text-violet-300">codebookVersion</code> appears in AbRtosAttestation.
+                    VeriGate emits <strong className="text-amber-300">CAVEATED</strong> on this frame —
+                    mismatch codewords elevated during distribution shift is expected (US11687241B2).
+                    CRTA chain continues with the new <code className="text-violet-300">prevTag</code> after this frame.
+                  </p>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Live frame stream */}
+          <div>
+            <div className="grid grid-cols-[auto_1fr_auto_auto_auto] gap-x-3 text-[9px] uppercase tracking-widest text-muted-foreground/50 pb-1.5 border-b border-border/30">
+              <div>#</div>
+              <div>Codebook version</div>
+              <div>Bytes</div>
+              <div>CRTA tag</div>
+              <div>RT</div>
+            </div>
+            <div className="mt-2 space-y-1">
+              <AnimatePresence initial={false}>
+                {frames.map((f) => (
+                  <motion.div
+                    key={f.id}
+                    initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
+                    className={`grid grid-cols-[auto_1fr_auto_auto_auto] gap-x-3 items-center rounded border px-3 py-2 ${
+                      f.isVersionChange
+                        ? 'border-primary/40 bg-primary/5'
+                        : f.mismatches > 0
+                        ? 'border-amber-500/20 bg-amber-500/5'
+                        : 'border-border/20 bg-muted/10'
+                    }`}
+                  >
+                    <span className="text-[9px] text-muted-foreground/40 font-mono w-5 text-right shrink-0">{f.id}</span>
+                    <div className="min-w-0">
+                      <div className={`text-[10px] font-mono truncate ${f.isVersionChange ? 'text-primary font-bold' : 'text-muted-foreground'}`}>
+                        {f.isVersionChange && <span className="text-[8px] mr-1 text-primary">NEW→</span>}
+                        {f.cbVersion.slice(0, 12)}…
+                      </div>
+                      {f.mismatches > 0 && (
+                        <div className="text-[9px] text-amber-300/80 mt-0.5">
+                          mismatch_count={f.mismatches} · US11687241B2
+                        </div>
+                      )}
+                    </div>
+                    <span className="text-[9px] text-muted-foreground/60 shrink-0 font-mono">
+                      {f.rawBytes}→<span className="text-primary">{f.compactedBytes}</span>B
+                    </span>
+                    <span className="text-[9px] text-muted-foreground/40 font-mono shrink-0">{fmtTag(f.tag)}</span>
+                    <span className={`text-[9px] shrink-0 ${f.roundtripOk ? 'text-primary/70' : 'text-red-400'}`}>
+                      {f.roundtripOk ? '✓' : '✗'}
+                    </span>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+              {frames.length === 0 && (
+                <div className="text-center text-muted-foreground/40 py-8 text-[10px]">
+                  Waiting for first frame…
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Legend */}
+          <div className="flex flex-wrap gap-2 text-[9px] text-muted-foreground/50 uppercase tracking-widest border-t border-border/30 pt-3">
+            <span className="border border-primary/30 bg-primary/5 px-2 py-0.5 rounded text-primary/70">
+              New codebook version
+            </span>
+            <span className="border border-amber-500/20 bg-amber-500/5 px-2 py-0.5 rounded text-amber-300/70">
+              Mismatch codewords detected
+            </span>
+            <span className="ml-auto">
+              US11422978B2 · US20250291485A1 · US11687241B2
+            </span>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
 
 // ─── SDK Validator Demo Modal ─────────────────────────────────────────────────
 // Realistic preview of what the SDK Validator produces when given the AtomBeam
@@ -872,10 +1146,12 @@ function RtosBox({ children }: { children: ReactNode }) {
 // ─── page ─────────────────────────────────────────────────────────────────────
 export default function VerigateAtombeam() {
   const [demoOpen, setDemoOpen] = useState(false);
+  const [codecOpen, setCodecOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background text-foreground font-mono">
       {demoOpen && <SdkDemoModal onClose={() => setDemoOpen(false)} />}
+      {codecOpen && <CodecChangeModal onClose={() => setCodecOpen(false)} />}
 
       {/* ── sticky header ───────────────────────────────────────────────── */}
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
@@ -915,12 +1191,17 @@ export default function VerigateAtombeam() {
             <strong className="text-violet-300">FreeRTOS-specific constraints</strong> throughout.
             Staged roadmap — not a certification.
           </p>
-          {/* SDK Validator callout */}
+          {/* SDK Validator callout + Codec Change demo */}
           <div className="flex flex-wrap gap-3 pt-1">
             <button onClick={() => setDemoOpen(true)}
               className="inline-flex items-center gap-2 border border-primary/50 bg-primary/10 px-4 py-2 rounded text-xs font-mono uppercase tracking-widest text-primary hover:bg-primary/20 transition-colors">
               <FlaskConical className="w-3.5 h-3.5" />
               Preview SDK Validator Output
+            </button>
+            <button onClick={() => setCodecOpen(true)}
+              className="inline-flex items-center gap-2 border border-violet-500/50 bg-violet-500/10 px-4 py-2 rounded text-xs font-mono uppercase tracking-widest text-violet-300 hover:bg-violet-500/20 transition-colors">
+              <Activity className="w-3.5 h-3.5" />
+              Video Codec Change Demo
             </button>
             <Link href="/rtos-sdk"
               className="inline-flex items-center gap-2 border border-border bg-muted/10 px-4 py-2 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
@@ -1272,6 +1553,11 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
               className="inline-flex items-center gap-2 border border-primary/40 bg-primary/10 px-4 py-2 rounded text-xs font-mono uppercase tracking-widest text-primary hover:bg-primary/20 transition-colors">
               <FlaskConical className="w-3.5 h-3.5" />
               Preview SDK Validator Output
+            </button>
+            <button onClick={() => setCodecOpen(true)}
+              className="inline-flex items-center gap-2 border border-violet-500/40 bg-violet-500/10 px-4 py-2 rounded text-xs font-mono uppercase tracking-widest text-violet-300 hover:bg-violet-500/20 transition-colors">
+              <Activity className="w-3.5 h-3.5" />
+              Video Codec Change Demo
             </button>
             <Link href="/rtos-sdk"
               className="inline-flex items-center gap-2 border border-border bg-muted/20 px-4 py-2 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
