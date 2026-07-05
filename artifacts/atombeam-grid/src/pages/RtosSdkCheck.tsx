@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, useCallback } from "react";
+import { useRef, useState, useCallback } from "react";
 import { Header } from "@/components/Header";
 import { API_BASE } from "@/lib/api";
 import { AB_SDK_EXAMPLE, AB_SDK_FILE_COUNT, AB_SDK_TOTAL_BYTES } from "@/data/rtosExampleSdk";
@@ -237,186 +237,15 @@ const COMPLEXITY_META: Record<
   },
 };
 
-// ── Admin gate ─────────────────────────────────────────────────────────────────
-
-const ADMIN_SESSION_KEY = "rtos_sdk_admin_token";
-
-function decodeJwtIsAdmin(token: string): boolean {
-  try {
-    const parts = token.split(".");
-    if (parts.length !== 3) return false;
-    const padded = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-    const payload = JSON.parse(atob(padded));
-    if (!payload.isAdmin) return false;
-    if (payload.exp && Date.now() / 1000 > payload.exp) return false;
-    return true;
-  } catch { return false; }
-}
-
-function getStoredAdminToken(): string | null {
-  try {
-    const token = sessionStorage.getItem(ADMIN_SESSION_KEY);
-    if (!token) return null;
-    return decodeJwtIsAdmin(token) ? token : null;
-  } catch { return null; }
-}
-
-interface AdminGateProps {
-  onGranted: (token: string) => void;
-}
-
-function AdminGate({ onGranted }: AdminGateProps) {
-  const [step, setStep] = useState<"email" | "otp">("email");
-  const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ kind: "error" | "info"; text: string } | null>(null);
-
-  async function sendOtp() {
-    if (!email.trim() || !email.includes("@")) {
-      setMsg({ kind: "error", text: "A valid email address is required." });
-      return;
-    }
-    setBusy(true);
-    setMsg(null);
-    try {
-      const res = await fetch(`${API_BASE}auth/send-otp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim().toLowerCase() }),
-      });
-      const body = await res.json().catch(() => ({})) as { error?: string };
-      if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
-      setStep("otp");
-      setMsg({ kind: "info", text: "Verification code sent. Check your email." });
-    } catch (e) {
-      setMsg({ kind: "error", text: (e as Error).message });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function verifyOtp() {
-    if (!code.trim()) {
-      setMsg({ kind: "error", text: "Enter the verification code from your email." });
-      return;
-    }
-    setBusy(true);
-    setMsg(null);
-    try {
-      const res = await fetch(`${API_BASE}auth/verify-otp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim().toLowerCase(), code: code.trim() }),
-      });
-      const body = await res.json().catch(() => ({})) as { isAdmin?: boolean; token?: string; error?: string };
-      if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
-      if (!body.isAdmin || !body.token) {
-        setMsg({ kind: "error", text: "Access is restricted to authorized personnel." });
-        return;
-      }
-      try { sessionStorage.setItem(ADMIN_SESSION_KEY, body.token); } catch {}
-      onGranted(body.token);
-    } catch (e) {
-      setMsg({ kind: "error", text: (e as Error).message });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="min-h-screen w-full flex flex-col font-sans bg-background">
-      <Header />
-      <div className="flex-1 flex items-center justify-center p-8">
-        <div className="w-full max-w-sm border border-border bg-card p-8">
-          <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-primary mb-2">
-            <svg className="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <rect x="3" y="11" width="18" height="11" rx="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
-            <span>Admin Access Required</span>
-          </div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-1 uppercase tracking-widest">
-            Guardian Posse™ × Ark-Tos Cybersecurity
-          </p>
-          <p className="text-sm text-muted-foreground mb-6 mt-4">
-            This tool is restricted to authorized personnel. Sign in with your admin email to continue.
-          </p>
-          {step === "email" ? (
-            <div className="flex flex-col gap-3">
-              <input
-                type="email"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                onKeyDown={e => e.key === "Enter" && sendOtp()}
-                placeholder="admin@guardianposse.com"
-                className="w-full bg-background border border-border rounded px-3 py-2.5 text-sm font-mono placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary/60"
-                autoComplete="email"
-                autoFocus
-              />
-              <button
-                onClick={sendOtp}
-                disabled={busy}
-                className="w-full rounded bg-primary py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
-              >
-                {busy ? "Sending…" : "Send verification code"}
-              </button>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-3">
-              <p className="text-xs font-mono text-muted-foreground mb-1">
-                Code sent to <span className="text-foreground">{email}</span>
-                <button
-                  onClick={() => { setStep("email"); setCode(""); setMsg(null); }}
-                  className="text-primary hover:underline ml-2 text-[11px]"
-                >
-                  Change
-                </button>
-              </p>
-              <input
-                type="text"
-                inputMode="numeric"
-                value={code}
-                onChange={e => setCode(e.target.value)}
-                onKeyDown={e => e.key === "Enter" && verifyOtp()}
-                placeholder="6-digit code"
-                maxLength={8}
-                className="w-full bg-background border border-border rounded px-3 py-2.5 text-sm font-mono tracking-widest placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary/60"
-                autoFocus
-              />
-              <button
-                onClick={verifyOtp}
-                disabled={busy}
-                className="w-full rounded bg-primary py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
-              >
-                {busy ? "Verifying…" : "Verify code"}
-              </button>
-            </div>
-          )}
-          {msg && (
-            <p className={`mt-3 text-xs font-mono ${msg.kind === "error" ? "text-red-400" : "text-emerald-400"}`}>
-              {msg.text}
-            </p>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export default function RtosSdkCheck() {
-  const [adminToken, setAdminToken] = useState<string | null>(null);
   const [files, setFiles] = useState<PreparedFile[]>([]);
   const [skippedNames, setSkippedNames] = useState<string[]>([]);
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ApiResponse | null>(null);
 
-  useEffect(() => {
-    setAdminToken(getStoredAdminToken());
-  }, []);
   const fileInput = useRef<HTMLInputElement>(null);
   const dirInput = useRef<HTMLInputElement>(null);
 
@@ -468,10 +297,7 @@ export default function RtosSdkCheck() {
     try {
       const res = await fetch(`${API_BASE}rtos-sdk-check`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(adminToken ? { Authorization: `Bearer ${adminToken}` } : {}),
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           files: prepared.map((f) => ({ path: f.path, content: f.content })),
         }),
@@ -487,7 +313,7 @@ export default function RtosSdkCheck() {
       setError((e as Error).message);
       setStatus("error");
     }
-  }, [adminToken]);
+  }, []);
 
   async function runScan() {
     if (files.length === 0) return;
@@ -497,10 +323,7 @@ export default function RtosSdkCheck() {
     try {
       const res = await fetch(`${API_BASE}rtos-sdk-check`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(adminToken ? { Authorization: `Bearer ${adminToken}` } : {}),
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           files: files.map((f) => ({ path: f.path, content: f.content })),
         }),
@@ -529,10 +352,6 @@ export default function RtosSdkCheck() {
   }
 
   const totalBytes = files.reduce((a, f) => a + f.bytes, 0);
-
-  if (!adminToken) {
-    return <AdminGate onGranted={setAdminToken} />;
-  }
 
   return (
     <div className="min-h-screen w-full flex flex-col font-sans bg-background">
