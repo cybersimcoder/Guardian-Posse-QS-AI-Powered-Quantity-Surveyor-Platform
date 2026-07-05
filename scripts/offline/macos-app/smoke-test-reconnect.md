@@ -54,6 +54,64 @@
 
 ---
 
+## Scenario 5 — First-run install → clean reconnect state on first window open
+
+This scenario covers the **installer → startServers → openAppWindow** path that runs
+only on a fresh machine where `.env.offline` does not yet exist.
+
+### Key properties to verify
+
+| Property | Where it is enforced |
+|----------|----------------------|
+| `reconnectAttempts` is 0 when the window first opens | `openAppWindow()` resets the counter unconditionally on every new window |
+| `reconnectTimer` is `null` when the window first opens | `openAppWindow()` calls `clearTimeout(reconnectTimer)` before creating the `BrowserWindow` |
+| If guardian-qs is slow to become ready, `waitForServer()` waits (up to 90 s) before opening the window | `startServers()` polls the URL before calling `openAppWindow()` |
+| If guardian-qs responds to `waitForServer` but then briefly drops the first `loadURL`, the reconnecting overlay appears (not a blank Chromium error page) | `did-fail-load` listener in `openAppWindow()` fires on `ERR_CONNECTION_REFUSED` and calls `scheduleReconnect()` |
+
+### Manual walkthrough (requires a macOS build environment)
+
+| Step | Action | Expected result |
+|------|--------|----------------|
+| 1 | Ensure `.env.offline` does **not** exist in the repo root: `rm -f .env.offline` | — |
+| 2 | Launch the app: `electron .` from `scripts/offline/macos-app/` | The **First-Run Setup** window opens. The main app window does **not** appear yet. |
+| 3 | Allow the installer to run to completion. | "Setup complete." message appears in the setup window. |
+| 4 | Observe Electron's DevTools console (View → Toggle Developer Tools) on the setup window as the installer finishes. | No `reconnectAttempts` increment messages. `reconnectTimer` is `null`. |
+| 5 | After the installer exits with code 0, `startServers()` begins polling. Temporarily block guardian-qs from starting by commenting out its launch in `start.sh`, wait 5–10 seconds, then re-enable it. | No app window appears yet. No error dialog until the 90-second `waitForServer` deadline. |
+| 6 | Once guardian-qs is reachable, `waitForServer()` resolves and `openAppWindow()` is called. | The setup window closes automatically (after a 1.5 s grace period). The main app window opens showing the Guardian Posse UI. |
+| 7 | In DevTools for the newly opened main window, run: `require('electron').ipcRenderer` — or observe the console — to confirm no reconnect cycles fired. | `attempt-line` text node in `reconnecting.html` was never rendered; the app loaded directly. |
+
+### Simulated slow-start variant (no Electron required)
+
+Run the CI-friendly Node.js simulation script that replays the `waitForServer` +
+`openAppWindow` reconnect-state lifecycle without a GUI:
+
+```sh
+# From the repo root
+node scripts/offline/macos-app/simulate-first-run-slow-start.mjs
+```
+
+The script:
+1. Confirms `reconnectAttempts` and `reconnectTimer` start at their zero values.
+2. Starts a minimal HTTP server that responds only **after a configurable delay**
+   (default 5 s) — simulating guardian-qs being slow to start after the installer.
+3. Runs the same `waitForServer` polling loop used in `main.js`.
+4. Asserts that polling eventually resolves `true` and that no reconnect counter was
+   incremented before the server came up (because `openAppWindow` is not called until
+   `waitForServer` resolves).
+5. Exits 0 on success, 1 on failure.
+
+Expected output (success path):
+
+```
+[simulate-first-run] reconnect state before openAppWindow: attempts=0 timer=null ✓
+[simulate-first-run] Server will become ready in 5000 ms…
+[simulate-first-run] waitForServer resolved: ok=true after ~5 s ✓
+[simulate-first-run] reconnect state still clean at openAppWindow call: attempts=0 timer=null ✓
+[simulate-first-run] All assertions passed.
+```
+
+---
+
 ## What the code does (for reviewers)
 
 `openAppWindow()` in `main.js` now:
