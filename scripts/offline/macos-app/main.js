@@ -109,16 +109,60 @@ const RECONNECT_DELAY_MS = 2000;
 const RECONNECT_MAX_ATTEMPTS = 30;
 let reconnectAttempts = 0;
 let reconnectTimer = null;
+// One-shot guard for transient-reload recovery (TRANSIENT_LOAD_CODES).
+// Set to true while a root-URL reload is in flight so a second -300 before
+// the reload completes does not spawn a second loadURL call.  Cleared on
+// did-navigate (successful load) or on the next mainWindow creation.
+let transientReloadPending = false;
 
-// Chromium net error codes that indicate the local server is unreachable.
+// ---------------------------------------------------------------------------
+// Chromium net error-code sets used by the did-fail-load handler.
+//
+// Only codes in CONNECTION_ERROR_CODES trigger the full reconnect overlay
+// loop (scheduleReconnect).  The other two sets are explicitly named so that
+// future readers know each code is a deliberate no-op, not an oversight.
+// ---------------------------------------------------------------------------
+
+// Codes that mean the local server is genuinely unreachable.
+// These warrant repeatedly retrying with the reconnecting.html overlay.
 const CONNECTION_ERROR_CODES = new Set([
-  -102, // ERR_CONNECTION_REFUSED
-  -7,   // ERR_TIMED_OUT
-  -21,  // ERR_NETWORK_CHANGED
-  -100, // ERR_CONNECTION_CLOSED
-  -101, // ERR_CONNECTION_RESET
-  -104, // ERR_CONNECTION_FAILED
-  -106, // ERR_INTERNET_DISCONNECTED (e.g. loopback gone)
+  -7,   // ERR_TIMED_OUT          — server is alive but not responding (e.g.
+        //                          Node.js startup hung before it bound the port)
+  -21,  // ERR_NETWORK_CHANGED    — loopback interface was briefly reconfigured
+        //                          (rare, but possible on macOS network switches)
+  -100, // ERR_CONNECTION_CLOSED  — server closed the connection mid-response
+        //                          (common during a graceful restart)
+  -101, // ERR_CONNECTION_RESET   — server reset the TCP connection (crash/SIGKILL)
+  -102, // ERR_CONNECTION_REFUSED — server not yet listening on the port; most
+        //                          common on first launch while Node.js starts up
+  -104, // ERR_CONNECTION_FAILED  — generic connect failure (covers OS-level
+        //                          socket errors not mapped to a specific code)
+  -106, // ERR_INTERNET_DISCONNECTED — loopback adapter went away entirely
+        //                          (unusual but seen after some VPN transitions)
+]);
+
+// Codes that signal a transient server-side glitch that leaves a blank window
+// but does NOT mean the server is down.  We navigate back to APP_URL exactly
+// once without incrementing the reconnect counter so the window recovers
+// without showing the overlay.
+const TRANSIENT_LOAD_CODES = new Set([
+  -300, // ERR_TOO_MANY_REDIRECTS — Vite dev-server or Express auth middleware
+        //                          entered a redirect loop during hot-reload;
+        //                          reloading the root URL clears the loop state
+]);
+
+// Codes that are expected side-effects of intentional in-app navigation and
+// carry no information about server health.  Log them and do nothing else.
+const INTENTIONAL_IGNORE_CODES = new Set([
+  -3,   // ERR_ABORTED            — a navigation was cancelled mid-flight by a
+        //                          newer navigation (SPA route change, Clerk
+        //                          auth redirect, or user clicking a link while
+        //                          the previous load was still in progress)
+  -6,   // ERR_FILE_NOT_FOUND     — file:// 404; guarded here for completeness
+        //                          even though APP_URL is always http://localhost
+  -10,  // ERR_ACCESS_DENIED      — OS-level permission denial (e.g. sandbox
+        //                          blocks a resource the app referenced); the
+        //                          app remains usable on its other routes
 ]);
 
 const RECONNECTING_PAGE = path.join(__dirname, "reconnecting.html");
@@ -204,6 +248,7 @@ function openAppWindow() {
     reconnectTimer = null;
   }
   reconnectAttempts = 0;
+  transientReloadPending = false;
 
   mainWindow = new BrowserWindow({
     width: 1280,
@@ -269,7 +314,49 @@ function openAppWindow() {
       // Only act on main-frame failures for the local APP_URL.
       if (!isMainFrame) return;
       if (!validatedURL.startsWith(APP_URL)) return;
-      if (!CONNECTION_ERROR_CODES.has(errorCode)) return;
+
+      if (INTENTIONAL_IGNORE_CODES.has(errorCode)) {
+        // Expected in-app navigation event — no server health implication.
+        console.debug(
+          `[nav] did-fail-load ignored (intentional) — code ${errorCode} (${errorDescription})`
+        );
+        return;
+      }
+
+      if (TRANSIENT_LOAD_CODES.has(errorCode)) {
+        // Transient server glitch (e.g. redirect loop during hot-reload).
+        // Navigate back to the app root once without triggering the reconnect
+        // overlay or incrementing the reconnect counter.
+        // transientReloadPending ensures only one loadURL is in flight at a
+        // time — a second -300 before the reload settles is a no-op.
+        if (transientReloadPending) {
+          console.debug(
+            `[nav] did-fail-load transient — code ${errorCode} (${errorDescription}), reload already in flight, skipping`
+          );
+          return;
+        }
+        console.warn(
+          `[nav] did-fail-load transient — code ${errorCode} (${errorDescription}), reloading root`
+        );
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          transientReloadPending = true;
+          mainWindow.loadURL(APP_URL).catch(() => {
+            // If this also fails, the next did-fail-load will classify it.
+            transientReloadPending = false;
+          });
+        }
+        return;
+      }
+
+      if (!CONNECTION_ERROR_CODES.has(errorCode)) {
+        // Unknown code — not a recognised connection error, but not a known
+        // intentional ignore either.  Log it so it can be triaged and
+        // potentially moved into one of the explicit sets above.
+        console.warn(
+          `[reconnect] did-fail-load unrecognised — code ${errorCode} (${errorDescription}), ignoring`
+        );
+        return;
+      }
 
       console.warn(
         `[reconnect] did-fail-load — code ${errorCode} (${errorDescription}), attempt ${reconnectAttempts + 1}`
@@ -285,6 +372,7 @@ function openAppWindow() {
   mainWindow.webContents.on("did-navigate", (_event, url) => {
     if (url.startsWith(APP_URL)) {
       reconnectAttempts = 0;
+      transientReloadPending = false;
       if (reconnectTimer) {
         clearTimeout(reconnectTimer);
         reconnectTimer = null;
