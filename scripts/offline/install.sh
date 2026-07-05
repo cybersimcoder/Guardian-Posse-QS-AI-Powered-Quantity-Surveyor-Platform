@@ -10,12 +10,16 @@
 # double-clicking start.command from then on.
 #
 # Usage:
-#   bash scripts/offline/install.sh [--db-url <postgresql://...>]
+#   bash scripts/offline/install.sh [--db-url <postgresql://...>] [--port <number>]
 #
 #   --db-url   Override the auto-derived DATABASE_URL (e.g. custom port,
 #              Unix socket, or remote host).  If omitted and .env.offline
 #              already contains a customised DATABASE_URL, the existing
 #              value is preserved and a note is printed.
+#   --port     Set the HTTP port the app listens on (default: 8080).  If
+#              omitted and .env.offline already contains a PORT value that
+#              differs from 8080, the existing value is preserved and a note
+#              is printed.
 #
 # Safe to re-run: every step checks for the thing it's about to create
 # before creating it.
@@ -26,6 +30,7 @@ set -euo pipefail
 # Argument parsing
 # ---------------------------------------------------------------------------
 DB_URL_OVERRIDE=""
+PORT_OVERRIDE=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --db-url)
@@ -33,6 +38,11 @@ while [[ $# -gt 0 ]]; do
       DB_URL_OVERRIDE="$2"; shift 2 ;;
     --db-url=*)
       DB_URL_OVERRIDE="${1#*=}"; shift ;;
+    --port)
+      [[ $# -ge 2 ]] || { echo "ERROR: --port requires a value" >&2; exit 1; }
+      PORT_OVERRIDE="$2"; shift 2 ;;
+    --port=*)
+      PORT_OVERRIDE="${1#*=}"; shift ;;
     -h|--help)
       sed -n '2,/^$/p' "${BASH_SOURCE[0]}" | sed 's/^# \?//'
       exit 0 ;;
@@ -265,16 +275,18 @@ if [ ! -f "$ENV_FILE" ]; then
 # Created by scripts/offline/install.sh on $(date -u +"%Y-%m-%dT%H:%M:%SZ").
 # Loaded automatically by scripts/offline/start.sh / start.command.
 # Hand-edit to customise (e.g. point AI_LOCAL_BASE_URL at LM Studio or MLX).
-# Re-running install.sh will UPDATE PORT and AI_PROVIDER_DEFAULT below but
-# will NOT remove SESSION_SECRET or any key you have added.
+# Re-running install.sh will UPDATE AI_PROVIDER_DEFAULT but will NOT remove
+# SESSION_SECRET or any key you have added.
 # DATABASE_URL is only updated when it still matches the auto-derived default;
 # if you have customised it, re-run with --db-url to change it explicitly.
+# PORT is only updated when it still equals 8080 (the default); if you have
+# changed it, re-run with --port to change it explicitly.
 DATABASE_URL="$_effective_db_url"
 AI_PROVIDER_DEFAULT=local
 AI_LOCAL_BASE_URL=http://localhost:11434/v1
 AI_LOCAL_API_KEY=ollama
 AI_LOCAL_MODEL=$OLLAMA_MODEL
-PORT=8080
+PORT=${PORT_OVERRIDE:-8080}
 # Set a strong random secret before exposing this instance to a network:
 #   echo "SESSION_SECRET=$(openssl rand -hex 32)" >> $ENV_FILE
 ENVEOF
@@ -300,7 +312,19 @@ else
   fi
 
   set_env_var "AI_PROVIDER_DEFAULT" "local"
-  set_env_var "PORT" "8080"
+  # PORT: keep if already customised (same guard as DATABASE_URL).
+  _stored_port="$(grep '^PORT=' "$ENV_FILE" 2>/dev/null | head -1 \
+    | sed 's/^PORT=//' | tr -d '"' || true)"
+  if [ -n "$PORT_OVERRIDE" ]; then
+    set_env_var "PORT" "$PORT_OVERRIDE"
+    info "PORT updated to '$PORT_OVERRIDE' (--port flag)"
+  elif [ -z "$_stored_port" ] || [ "$_stored_port" = "8080" ]; then
+    set_env_var "PORT" "8080"
+  else
+    info "PORT already customised ('$_stored_port') — keeping your value"
+    info "  (default would be '8080')"
+    info "  To override, re-run: bash scripts/offline/install.sh --port <number>"
+  fi
   # AI_LOCAL_* keys are intentionally NOT updated here so that a user who
   # has switched to LM Studio / MLX keeps their custom endpoint.
   info "Updated managed keys in existing $ENV_FILE (user keys preserved)"
