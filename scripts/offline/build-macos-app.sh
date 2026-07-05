@@ -114,20 +114,24 @@ PYEOF
   ok "Placeholder icon.png created"
 fi
 
+ICONSET="$MACOS_APP_DIR/assets/icon.iconset"
+
 if command -v iconutil >/dev/null 2>&1; then
-  ICONSET="$MACOS_APP_DIR/assets/icon.iconset"
-  mkdir -p "$ICONSET"
-  for SIZE in 16 32 64 128 256 512 1024; do
-    sips -z "$SIZE" "$SIZE" "$ICON_SRC" --out "$ICONSET/icon_${SIZE}x${SIZE}.png" >/dev/null
-  done
-  # @2x variants
-  for SIZE in 16 32 64 128 256 512; do
-    DOUBLE=$((SIZE*2))
-    cp "$ICONSET/icon_${DOUBLE}x${DOUBLE}.png" "$ICONSET/icon_${SIZE}x${SIZE}@2x.png"
-  done
+  # The iconset directory is pre-built and committed (all sizes rendered with
+  # Lanczos resampling via gen-iconset.sh).  The build only runs iconutil —
+  # no resampling happens here, so quality is deterministic regardless of
+  # which image tools are installed on the build host.
+  #
+  # If you replace assets/icon.png with a new master, regenerate the iconset:
+  #   bash scripts/offline/macos-app/gen-iconset.sh \
+  #        scripts/offline/macos-app/assets/icon.png \
+  #        scripts/offline/macos-app/assets/icon.iconset
+  # then commit the updated .iconset/ files.
+  if [ ! -d "$ICONSET" ]; then
+    die "Pre-built iconset missing: $ICONSET\nRun gen-iconset.sh to regenerate it (see comment above)."
+  fi
   iconutil -c icns "$ICONSET" -o "$ICON_ICNS"
-  rm -rf "$ICONSET"
-  ok "icon.icns generated"
+  ok "icon.icns generated from pre-built iconset"
 else
   warn "iconutil not found — skipping .icns generation (build may lack a proper app icon)"
 fi
