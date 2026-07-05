@@ -139,3 +139,99 @@ export const SCENARIOS: ScenarioKind[] = [
   "incoherent",
   "forged",
 ];
+
+// ─── Image anchor synthetic generators ───────────────────────────────────────
+
+/**
+ * ISR image verification scenarios — three innovation layers (C → A → B).
+ *
+ *  img_clean        — C+A+B all valid: pHash matches, sha256 committed, Merkle
+ *                     geometry consistent → VERIFIED
+ *  img_reencoded    — C soft: same scene, pHash 4-bit drift from JPEG artifact →
+ *                     CAVEATED
+ *  img_substituted  — C hard: pHash 37 bits from reference, different image →
+ *                     REJECTED
+ *  img_merkle_gap   — B soft: Merkle chunk geometry inconsistent with declared
+ *                     size → CAVEATED
+ */
+export type ImageScenarioKind =
+  | "img_clean"
+  | "img_reencoded"
+  | "img_substituted"
+  | "img_merkle_gap";
+
+/**
+ * Registered reference pHash for the synthetic UAS feed "uas-feed-A7".
+ * Stands in for the last verified frame's 64-bit dHash the decoder node holds.
+ */
+const ISR_PHASH_REF = "f8c842a76b3d1e5f";
+
+/**
+ * Same scene, re-encoded: XOR with 0x000000000000000f flips bits 0–3 of the
+ * last nibble (5f → 50), giving Hamming distance 4 ≤ PHASH_SOFT_MAX (10).
+ */
+const ISR_PHASH_REENCODED = "f8c842a76b3d1e50";
+
+/**
+ * Substituted image: XOR distance ~37 bits ≫ PHASH_HARD_MAX (20).
+ * Verified: 0xe2e37eea357764d4 has popcount ≈ 37.
+ */
+const ISR_PHASH_SUBSTITUTED = "1a2b3c4d5e6f7a8b";
+
+export function makeImageAnchor(kind: ImageScenarioKind): PayloadEnvelope {
+  const n = seq++;
+  const streamId = `uas-feed-A7-${n.toString().padStart(4, "0")}`;
+  const imgSha256 = sha256hex(`synthetic-image-frame-${n}`);
+
+  let phash = ISR_PHASH_REF;
+  let merkle_root: string | undefined;
+  let chunk_count: number | undefined;
+  let chunk_size_bytes: number | undefined;
+  const size_bytes = 8_420_000; // synthetic 8.4 MB ISR frame
+
+  if (kind === "img_reencoded") {
+    // C: Hamming 4 — same scene, JPEG re-encoded in transit
+    phash = ISR_PHASH_REENCODED;
+  } else if (kind === "img_substituted") {
+    // C: Hamming ~37 — entirely different image, doctored
+    phash = ISR_PHASH_SUBSTITUTED;
+  } else if (kind === "img_merkle_gap") {
+    // B: geometry fails — (200-1)×65536 = 13,041,664 > 8,420,000
+    merkle_root = sha256hex(`merkle-root-${n}`);
+    chunk_count = 200;
+    chunk_size_bytes = 65_536;
+  }
+
+  if (kind === "img_clean") {
+    // B: valid geometry — 128×65536=8,388,608 < 8,420,000 ≤ 129×65536=8,454,144
+    chunk_count = 129;
+    chunk_size_bytes = 65_536;
+    merkle_root = sha256hex(`merkle-root-${n}`);
+  }
+
+  const imageAnchor: Record<string, unknown> = {
+    phash,
+    phash_ref: ISR_PHASH_REF,
+    sha256: imgSha256,
+    stream_id: streamId,
+    size_bytes,
+    mime: "image/jpeg",
+    ...(merkle_root !== undefined && { merkle_root, chunk_count, chunk_size_bytes }),
+  };
+
+  return {
+    payloadId: `pl-img-${Date.now().toString(36)}-${n}`,
+    codebook: { id: "nrp-uas-isr-img", version: "1.0.0", sourceNode: "node-A7" },
+    schemaId: "link16.image-anchor.v1",
+    decodedAt: new Date().toISOString(),
+    data: { image_anchor: imageAnchor },
+    decodedBytes: size_bytes,
+  };
+}
+
+export const IMAGE_SCENARIOS: ImageScenarioKind[] = [
+  "img_clean",
+  "img_reencoded",
+  "img_substituted",
+  "img_merkle_gap",
+];

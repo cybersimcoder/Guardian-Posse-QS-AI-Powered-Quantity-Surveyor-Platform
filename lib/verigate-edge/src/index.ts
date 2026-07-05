@@ -14,6 +14,7 @@ export {
   checkCorruption,
   checkConsistency,
   checkCodewordRoundtrip,
+  checkImageAnchor,
 } from "./checks.js";
 export {
   DEFAULT_CONFIG,
@@ -32,5 +33,8 @@ export {
 export {
   makeTrack,
   SCENARIOS,
+  makeImageAnchor,
+  IMAGE_SCENARIOS,
   type ScenarioKind,
+  type ImageScenarioKind,
 } from "./synthetic.js";

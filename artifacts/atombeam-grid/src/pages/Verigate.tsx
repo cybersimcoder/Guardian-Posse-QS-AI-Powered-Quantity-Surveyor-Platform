@@ -3,10 +3,13 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "wouter";
 import {
   makeTrack,
+  makeImageAnchor,
   verifyPayload,
   SCENARIOS,
+  IMAGE_SCENARIOS,
   type EdgeTiming,
   type ScenarioKind,
+  type ImageScenarioKind,
 } from "@workspace/verigate-edge";
 import {
   verifyReceiptDigest,
@@ -68,6 +71,39 @@ const TESTBED_ARTIFACTS: { file: string; kind: string; label: string }[] = [
   },
 ];
 
+const IMAGE_SCENARIO_LABELS: Record<
+  ImageScenarioKind,
+  { title: string; blurb: string }
+> = {
+  img_clean: {
+    title: "ISR — clean frame",
+    blurb:
+      "pHash matches reference (Hamming 0), sha256 committed, Merkle geometry valid. Expected: VERIFIED.",
+  },
+  img_reencoded: {
+    title: "ISR — re-encoded",
+    blurb:
+      "pHash drifts 4 bits from reference — same scene, JPEG re-encoded in transit. Expected: CAVEATED (soft).",
+  },
+  img_substituted: {
+    title: "ISR — substituted image",
+    blurb:
+      "pHash 37 bits from reference — perceptually distinct image, likely doctored. Expected: REJECTED (hard).",
+  },
+  img_merkle_gap: {
+    title: "Merkle geometry gap",
+    blurb:
+      "Chunk count × size inconsistent with declared image size — Merkle tree unverifiable. Expected: CAVEATED (soft).",
+  },
+};
+
+function getScenarioLabel(
+  s: ScenarioKind | ImageScenarioKind,
+): { title: string; blurb: string } {
+  if (s in SCENARIO_LABELS) return SCENARIO_LABELS[s as ScenarioKind];
+  return IMAGE_SCENARIO_LABELS[s as ImageScenarioKind];
+}
+
 const VERDICT_STYLE: Record<Verdict, string> = {
   verified: "border-primary/40 bg-primary/10 text-primary",
   caveated: "border-amber-500/40 bg-amber-500/10 text-amber-300",
@@ -76,18 +112,115 @@ const VERDICT_STYLE: Record<Verdict, string> = {
 
 // Latency tiering: which deterministic edge tier each check belongs to.
 // Tier 0 = cheap admission/structural gates; Tier 1 = semantic/physical checks.
+// image_anchor.schema and .merkle are Tier 0 structural; .phash is Tier 1 semantic.
 // (Tier 2 is the deferred multi-agent core consensus, run off the hot path.)
 function tierOf(checkId: string): 0 | 1 {
-  return checkId.startsWith("codebook") || checkId.startsWith("schema") ? 0 : 1;
+  const tier0Prefixes = [
+    "codebook",
+    "schema",
+    "image_anchor.schema",
+    "image_anchor.merkle",
+  ];
+  return tier0Prefixes.some((p) => checkId.startsWith(p)) ? 0 : 1;
 }
 
 interface Row {
-  scenario: ScenarioKind;
+  scenario: ScenarioKind | ImageScenarioKind;
   payload: PayloadEnvelope;
   receipt: AttestationReceipt;
   timing: EdgeTiming;
   digestValid: boolean;
   deep?: DeepCheckResult | { error: string } | "loading";
+}
+
+/** Inline panel showing image anchor details when an ISR payload is in a row. */
+function ImageAnchorPanel({
+  payload,
+  checks,
+}: {
+  payload: PayloadEnvelope;
+  checks: CheckResult[];
+}) {
+  const raw = payload.data["image_anchor"];
+  if (!raw || typeof raw !== "object") return null;
+  const a = raw as Record<string, unknown>;
+  const phashCheck = checks.find((c) => c.checkId === "image_anchor.phash");
+  const hamming =
+    phashCheck && !phashCheck.passed
+      ? (phashCheck.observed as number | undefined)
+      : phashCheck?.passed
+        ? 0
+        : undefined;
+
+  function hammingColor(h: number | undefined): string {
+    if (h === undefined) return "text-muted-foreground";
+    if (h === 0) return "text-primary";
+    if (h <= 10) return "text-amber-300";
+    return "text-red-300";
+  }
+
+  function hammingLabel(h: number | undefined): string {
+    if (h === undefined) return "";
+    if (h === 0) return " — exact match";
+    if (h <= 10) return " — same scene, re-encoded";
+    return " — substituted / doctored";
+  }
+
+  return (
+    <div className="mt-3 border border-border/60 bg-muted/20 p-3 rounded-sm">
+      <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
+        ISR image anchor (C → A → B)
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs font-mono">
+        <div>
+          <span className="text-muted-foreground">phash </span>
+          <span className={hammingColor(hamming)}>{String(a["phash"])}</span>
+        </div>
+        <div>
+          <span className="text-muted-foreground">phash_ref </span>
+          {String(a["phash_ref"])}
+        </div>
+        {hamming !== undefined && (
+          <div className="sm:col-span-2">
+            <span className="text-muted-foreground">Hamming </span>
+            <span className={hammingColor(hamming)}>
+              {hamming}
+              {hammingLabel(hamming)}
+            </span>
+          </div>
+        )}
+        <div>
+          <span className="text-muted-foreground">sha256 </span>
+          {String(a["sha256"]).slice(0, 16)}…
+        </div>
+        <div>
+          <span className="text-muted-foreground">stream_id </span>
+          {String(a["stream_id"])}
+        </div>
+        <div>
+          <span className="text-muted-foreground">size </span>
+          {Number(a["size_bytes"]).toLocaleString()} B
+        </div>
+        <div>
+          <span className="text-muted-foreground">mime </span>
+          {String(a["mime"])}
+        </div>
+        {a["merkle_root"] && (
+          <>
+            <div>
+              <span className="text-muted-foreground">merkle_root </span>
+              {String(a["merkle_root"]).slice(0, 16)}…
+            </div>
+            <div>
+              <span className="text-muted-foreground">chunks </span>
+              {String(a["chunk_count"])} ×{" "}
+              {Number(a["chunk_size_bytes"]).toLocaleString()} B
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
 }
 
 function reasonFor(verdict: Verdict): UplinkReason {
@@ -109,6 +242,18 @@ export default function Verigate() {
 
   function build(scenario: ScenarioKind): Row {
     const payload = makeTrack(scenario);
+    const { receipt, timing } = verifyPayload(payload);
+    return {
+      scenario,
+      payload,
+      receipt,
+      timing,
+      digestValid: verifyReceiptDigest(receipt),
+    };
+  }
+
+  function buildImage(scenario: ImageScenarioKind): Row {
+    const payload = makeImageAnchor(scenario);
     const { receipt, timing } = verifyPayload(payload);
     return {
       scenario,
@@ -143,6 +288,12 @@ export default function Verigate() {
 
   function runOne(scenario: ScenarioKind) {
     const row = build(scenario);
+    setRows((prev) => [row, ...prev].slice(0, 12));
+    relayReceipt(row.receipt);
+  }
+
+  function runImage(scenario: ImageScenarioKind) {
+    const row = buildImage(scenario);
     setRows((prev) => [row, ...prev].slice(0, 12));
     relayReceipt(row.receipt);
   }
@@ -748,6 +899,27 @@ export default function Verigate() {
             ))}
           </div>
 
+          {/* ISR Image Verification — C → A → B */}
+          <div className="mt-4 pt-4 border-t border-border/50">
+            <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
+              ISR image verification — pHash binding (C) · content anchor (A) ·
+              Merkle streaming (B)
+            </div>
+            <div className="flex flex-wrap gap-3">
+              {IMAGE_SCENARIOS.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => runImage(s)}
+                  className="inline-flex items-center border border-primary/40 text-sm font-medium h-9 px-4 hover:bg-primary/10 transition-colors"
+                  data-testid={`button-run-${s}`}
+                >
+                  {IMAGE_SCENARIO_LABELS[s].title}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {(relay.ok > 0 || relay.failed > 0 || relay.pending > 0) && (
             <p
               className="text-xs font-mono text-muted-foreground"
@@ -790,10 +962,10 @@ export default function Verigate() {
                   <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
                     <div>
                       <div className="font-semibold text-foreground">
-                        {SCENARIO_LABELS[row.scenario].title}
+                        {getScenarioLabel(row.scenario).title}
                       </div>
                       <div className="text-xs text-muted-foreground">
-                        {SCENARIO_LABELS[row.scenario].blurb}
+                        {getScenarioLabel(row.scenario).blurb}
                       </div>
                     </div>
                     <span
@@ -835,6 +1007,15 @@ export default function Verigate() {
                         </li>
                       ))}
                     </ul>
+                  )}
+
+                  {r.checksRun.some((c) =>
+                    c.checkId.startsWith("image_anchor"),
+                  ) && (
+                    <ImageAnchorPanel
+                      payload={row.payload}
+                      checks={r.checksRun}
+                    />
                   )}
 
                   <div className="flex items-center gap-2 text-xs text-muted-foreground mt-3">

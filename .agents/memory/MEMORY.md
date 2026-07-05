@@ -1,3 +1,4 @@
+- [VeriGate image anchor design](verigate-image-anchor.md) — C→A→B pattern: pHash Hamming gate (no image bytes at edge), sha256 content anchor commitment, optional Merkle chunk geometry; ImageAnchorV1Schema in contract, checkImageAnchor in checks.ts.
 - [Local-model JSON-mode retry coverage](local-model-json-mode-retry.md) — grep for `response_format: json_object` in a route's own fetch() call to know if it needs withoutJsonMode()/extractJsonObject(); aiClient.ts callers don't.
 - [kojie-tools nav two-row layout](kojie-tools-nav-two-row.md) — desktop category tabs moved off the h-16 logo row onto their own flex-wrap row below; "guardian posse"/"nuclear menu" from the user usually means THIS Nav.tsx, not guardian-qs.
 - [Nav menu word-wrap jump bug](nav-menu-word-wrap-jump.md) — "menus jumping" has 2 distinct causes: fixed-dropdown mispositioning OR per-word text wrap in a packed fixed-height row (no whitespace-nowrap/flex-wrap); screenshot first to tell which.

@@ -2,6 +2,9 @@ import {
   canonicalize,
   codewordTag,
   sha256hex,
+  ImageAnchorV1Schema,
+  PHASH_SOFT_MAX,
+  PHASH_HARD_MAX,
   type CheckResult,
   type PayloadEnvelope,
 } from "@workspace/verigate-contract";
@@ -346,6 +349,148 @@ export function checkCodewordRoundtrip(
   };
 }
 
+/**
+ * Compute the Hamming distance between two 64-bit perceptual hashes represented
+ * as 16-character hex strings. Returns the number of differing bits (0–64).
+ */
+function phashHamming(a: string, b: string): number {
+  let diff = BigInt(`0x${a}`) ^ BigInt(`0x${b}`);
+  let count = 0;
+  while (diff > 0n) {
+    count += Number(diff & 1n);
+    diff >>= 1n;
+  }
+  return count;
+}
+
+/**
+ * 8. Image Content Anchor checks — three innovation layers in one function.
+ *
+ * Only runs when schemaId === "link16.image-anchor.v1". Returns an empty slice
+ * for every other schema so it composes cleanly in runChecks.
+ *
+ *  C  Perceptual Hash Binding (checkId: "image_anchor.phash")
+ *       Computes Hamming distance between the frame pHash and the feed reference
+ *       pHash embedded by the encoder. No image bytes required at the edge.
+ *       Hamming 0          → verified (exact match)
+ *       Hamming 1–SOFT_MAX → caveated/soft (same scene, re-encoded)
+ *       Hamming > SOFT_MAX → rejected/hard (perceptually distinct — substituted)
+ *
+ *  A  Content Anchor Hash Commitment (checkIds: "image_anchor.schema", ".size")
+ *       Tier-0 structural gate: anchor exists, all fields parse, MIME valid, size
+ *       in plausible range. sha256 is format-checked here; re-derivation happens
+ *       at the core tier when the full image stream arrives.
+ *
+ *  B  Merkle-Chunked Streaming (checkId: "image_anchor.merkle")
+ *       When merkle_root is present, validates chunk geometry:
+ *       (chunk_count−1) × chunk_size_bytes < size_bytes ≤ chunk_count × chunk_size_bytes.
+ *       A mismatch means the declared byte count cannot be covered by the stated
+ *       chunk layout — the Merkle tree is unverifiable at rest.
+ */
+export function checkImageAnchor(
+  env: PayloadEnvelope,
+  _cfg: VerifierConfig,
+): CheckResult[] {
+  if (env.schemaId !== "link16.image-anchor.v1") return [];
+
+  const raw = env.data["image_anchor"];
+  const parsed = ImageAnchorV1Schema.safeParse(raw);
+
+  if (!parsed.success) {
+    return [
+      {
+        checkId: "image_anchor.schema",
+        passed: false,
+        severity: "hard",
+        detail: `image anchor malformed: ${parsed.error.issues.map((i) => i.message).join("; ")}`,
+        margin: 0,
+      },
+    ];
+  }
+
+  const a = parsed.data;
+  const results: CheckResult[] = [];
+
+  // A — Tier 0: structural parse passed
+  results.push({ checkId: "image_anchor.schema", passed: true, severity: "info" });
+
+  // A — Tier 0: declared size plausibility [1 KB, 100 MB]
+  const SIZE_MIN = 1_024;
+  const SIZE_MAX = 100_000_000;
+  const sizeOk = a.size_bytes >= SIZE_MIN && a.size_bytes <= SIZE_MAX;
+  results.push({
+    checkId: "image_anchor.size",
+    passed: sizeOk,
+    severity: "soft",
+    detail: sizeOk
+      ? undefined
+      : `declared size ${a.size_bytes.toLocaleString()}B outside plausible window [${SIZE_MIN.toLocaleString()}, ${SIZE_MAX.toLocaleString()}]B`,
+    margin: sizeOk ? insideMargin(a.size_bytes, SIZE_MIN, SIZE_MAX) : 0,
+  });
+
+  // C — Tier 1: perceptual hash Hamming distance vs. feed reference
+  const hamming = phashHamming(a.phash, a.phash_ref);
+  if (hamming === 0) {
+    results.push({
+      checkId: "image_anchor.phash",
+      passed: true,
+      severity: "info",
+      detail: "pHash matches reference exactly (Hamming 0) — same scene, same encoding",
+      margin: 1,
+    });
+  } else if (hamming <= PHASH_SOFT_MAX) {
+    results.push({
+      checkId: "image_anchor.phash",
+      passed: false,
+      severity: "soft",
+      detail: `pHash Hamming ${hamming} ≤ ${PHASH_SOFT_MAX} — same scene, likely re-encoded (JPEG artifact or format conversion)`,
+      observed: hamming,
+      expected: 0,
+      margin: 0,
+    });
+  } else {
+    results.push({
+      checkId: "image_anchor.phash",
+      passed: false,
+      severity: "hard",
+      detail: `pHash Hamming ${hamming} > ${PHASH_SOFT_MAX} — perceptually distinct image; likely substituted or doctored`,
+      observed: hamming,
+      expected: `≤ ${PHASH_SOFT_MAX}`,
+      margin: 0,
+    });
+  }
+
+  // B — Tier 1: Merkle chunk geometry (only when merkle_root is present)
+  if (a.merkle_root !== undefined) {
+    const hasGeom = a.chunk_count !== undefined && a.chunk_size_bytes !== undefined;
+    if (!hasGeom) {
+      results.push({
+        checkId: "image_anchor.merkle",
+        passed: false,
+        severity: "soft",
+        detail: "merkle_root present but chunk_count / chunk_size_bytes missing — Merkle tree unverifiable",
+        margin: 0,
+      });
+    } else {
+      const cc = a.chunk_count!;
+      const cs = a.chunk_size_bytes!;
+      const geomOk =
+        a.size_bytes > (cc - 1) * cs && a.size_bytes <= cc * cs;
+      results.push({
+        checkId: "image_anchor.merkle",
+        passed: geomOk,
+        severity: "soft",
+        detail: geomOk
+          ? `Merkle geometry valid — ${cc} × ${cs.toLocaleString()}B chunks covers declared ${a.size_bytes.toLocaleString()}B`
+          : `Merkle geometry inconsistent — ${cc} × ${cs.toLocaleString()}B cannot cover declared ${a.size_bytes.toLocaleString()}B`,
+        margin: geomOk ? 1 : 0,
+      });
+    }
+  }
+
+  return results;
+}
+
 /** Run all checks in canonical order. */
 export function runChecks(
   env: PayloadEnvelope,
@@ -359,5 +504,6 @@ export function runChecks(
     checkCorruption(env),
     checkConsistency(env, cfg),
     checkCodewordRoundtrip(env, cfg),
+    ...checkImageAnchor(env, cfg),
   ];
 }

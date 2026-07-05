@@ -258,3 +258,65 @@ export const DeepCheckResultSchema = z.object({
   notes: z.string().optional(),
 });
 export type DeepCheckResult = z.infer<typeof DeepCheckResultSchema>;
+
+// ─── Large-image verification schemas ─────────────────────────────────────────
+
+/**
+ * Perceptual-hash Hamming distance thresholds (64-bit dHash).
+ *   Hamming 0              → exact match, same encoding (VERIFIED)
+ *   Hamming 1–SOFT_MAX     → same scene, likely re-encoded (CAVEATED / soft)
+ *   Hamming SOFT_MAX+1–    → perceptually distinct, likely substituted
+ *     HARD_MAX             →   (CAVEATED / soft — ambiguous zone, flag for review)
+ *   Hamming > HARD_MAX     → different image, doctored/substituted (REJECTED / hard)
+ */
+export const PHASH_SOFT_MAX = 10;
+export const PHASH_HARD_MAX = 20;
+
+/**
+ * Image Content Anchor — commitment embedded in a telemetry payload for
+ * large-image chain-of-custody verification over a constrained link.
+ *
+ * Three innovation layers (built in this order):
+ *
+ *  C  Perceptual Hash Binding (ISR imagery)
+ *       phash + phash_ref — 64-bit dHash pair. Edge computes Hamming distance
+ *       without the image bytes, distinguishing substitution from re-encoding.
+ *
+ *  A  Content Anchor Hash Commitment
+ *       sha256 + stream_id + size_bytes + mime. Edge verifies format/plausibility;
+ *       core re-hashes the arriving stream to confirm.
+ *
+ *  B  Merkle-Chunked Streaming (optional overlay)
+ *       merkle_root + chunk_count + chunk_size_bytes. Each chunk carries a leaf
+ *       proof; core verifies Merkle inclusion progressively as chunks arrive.
+ */
+export const ImageAnchorV1Schema = z.object({
+  // C: perceptual hash of this frame (64-bit dHash encoded as 16 hex chars)
+  phash: z
+    .string()
+    .regex(/^[0-9a-f]{16}$/i, "phash must be 16 hex chars (64-bit dHash)"),
+  // C: pHash of the last verified frame on this feed — encoder embeds it so
+  //    the edge can compute Hamming distance without receiving the image.
+  phash_ref: z
+    .string()
+    .regex(/^[0-9a-f]{16}$/i, "phash_ref must be 16 hex chars"),
+  // A: SHA-256 of the raw image bytes, hex-encoded (64 chars)
+  sha256: z.string().regex(/^[0-9a-f]{64}$/i, "sha256 must be 64 hex chars"),
+  // A: stream identifier — used to retrieve chunks from the ingest endpoint
+  stream_id: z.string().min(1).max(128),
+  // A: declared byte size (encoder-reported; edge checks plausibility only)
+  size_bytes: z.number().int().positive().max(500_000_000),
+  // A: MIME type of the image
+  mime: z.enum(["image/jpeg", "image/png", "image/webp", "image/tiff"]),
+  // B: Merkle root of the chunk tree (64 hex chars) — optional; present when
+  //    chunked streaming is used (schemaId v2 and above)
+  merkle_root: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/i)
+    .optional(),
+  // B: number of fixed-size chunks the encoder split the image into
+  chunk_count: z.number().int().positive().max(10_000).optional(),
+  // B: bytes per chunk (last chunk may be shorter than this)
+  chunk_size_bytes: z.number().int().positive().max(10_485_760).optional(),
+});
+export type ImageAnchorV1 = z.infer<typeof ImageAnchorV1Schema>;
