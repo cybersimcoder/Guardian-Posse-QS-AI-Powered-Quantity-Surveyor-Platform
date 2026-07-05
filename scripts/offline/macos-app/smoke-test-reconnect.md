@@ -54,7 +54,20 @@
 
 ---
 
-## Scenario 5 — First-run install → clean reconnect state on first window open
+## Scenario 5 — Tray > Open while reconnecting — focuses existing window, no second window opens
+
+| Step | Action | Expected result |
+|------|--------|----------------|
+| 1 | Kill the server. Observe the reconnecting overlay in the main window. | Window shows the reconnecting overlay (dark background, spinner, attempt counter). The reconnect retry timer is ticking in the background. |
+| 2 | While the overlay is visible, click the tray icon and choose **Open Guardian Posse**. | `focusOrOpenAppWindow()` fires. Because `mainWindow` exists and is not destroyed, the function takes the focus-existing-window branch — it does **not** call `openAppWindow()`. |
+| 3 | Observe the window count. | Only **one** Guardian Posse window exists. The reconnecting overlay is still showing; no second window opened. |
+| 4 | Restart the server. | The reconnect loop (already running in the original window) succeeds; the window loads the app normally. |
+
+**Why this works:** `focusOrOpenAppWindow()` guards on `mainWindow && !mainWindow.isDestroyed()`. During the reconnect cycle `mainWindow` is still a live, non-destroyed `BrowserWindow` — it is merely displaying a local `file://` page. The guard is therefore satisfied regardless of which URL the window is currently loading, so no second window is ever created.
+
+---
+
+## Scenario 6 — First-run install → clean reconnect state on first window open
 
 This scenario covers the **installer → startServers → openAppWindow** path that runs
 only on a fresh machine where `.env.offline` does not yet exist.

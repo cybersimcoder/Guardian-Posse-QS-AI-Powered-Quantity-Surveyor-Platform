@@ -452,9 +452,21 @@ function openAppWindow() {
 
 /**
  * Show and focus the existing app window, or open it fresh if it doesn't exist.
+ *
+ * Single-window guarantee — covers the reconnecting state:
+ * When the local server is unreachable, mainWindow loads the local
+ * reconnecting.html file (a file: URL) rather than APP_URL.  The window
+ * reference (mainWindow) is still live and non-destroyed in that state, so
+ * the `mainWindow && !mainWindow.isDestroyed()` guard below is sufficient —
+ * it focuses the existing reconnecting window instead of opening a second one.
+ * No additional URL-check is needed here; the reconnect loop in openAppWindow()
+ * owns the retry lifecycle and will resume APP_URL loading on its own schedule.
  */
 function focusOrOpenAppWindow() {
   if (mainWindow && !mainWindow.isDestroyed()) {
+    // NOTE: mainWindow may currently be showing reconnecting.html (file: URL)
+    // while the reconnect loop retries APP_URL in the background.  Focusing the
+    // existing window here is intentional — we must NOT open a second window.
     if (!mainWindow.isVisible()) mainWindow.show();
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.focus();
