@@ -321,11 +321,20 @@ done
 # pre-configured Linux), then fall back to 'sudo -u postgres' (stock Linux
 # fresh install). _pg_run passes -h for non-default sockets; _sudo_pg_run
 # propagates the socket path via PGHOST (shell functions can't be sudo'd).
-_pg_list_dbs() {
-  _pg_run psql -lqt 2>/dev/null \
-    || _sudo_pg_run psql -lqt 2>/dev/null
-}
-if _pg_list_dbs | cut -d '|' -f 1 | grep -qw "$DB_NAME"; then
+_list_dbs_out=""
+if ! _list_dbs_out="$(_pg_run psql -lqt 2>/dev/null)"; then
+  if ! _list_dbs_out="$(_sudo_pg_run psql -lqt 2>/dev/null)"; then
+    _list_sock="$(_pg_socket_host)"
+    warn "Could not list databases — both direct and 'sudo -u postgres' psql attempts failed."
+    warn "This usually means PostgreSQL is using peer authentication: the server"
+    warn "only allows the 'postgres' Unix user to connect via the local socket."
+    if [ -n "$_list_sock" ]; then
+      warn "(Detected socket directory: $_list_sock)"
+    fi
+    warn "Continuing — will attempt to create '$DB_NAME' below, but that may also fail."
+  fi
+fi
+if echo "$_list_dbs_out" | cut -d '|' -f 1 | grep -qw "$DB_NAME"; then
   info "Database '$DB_NAME' already exists"
 else
   info "Creating database '$DB_NAME'"
