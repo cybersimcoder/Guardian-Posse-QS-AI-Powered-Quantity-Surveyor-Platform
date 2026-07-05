@@ -1,12 +1,13 @@
 /**
- * Unit tests for the OllamaBanner platform-detection branching.
+ * Unit tests for the OllamaBanner platform-detection branching and
+ * dismiss-state transitions.
  *
  * The banner shows a different restart command depending on whether the
  * user is on Windows (PowerShell) or macOS/Linux (bash). These tests
  * pin that branching so a future refactor can't silently break it for
  * half the user base.
  *
- * Two complementary layers:
+ * Three complementary layers:
  *
  *  1. Pure-function tests (no React): stub navigator.platform, call the
  *     exported getOllamaRestartCommand() helper, assert the right string.
@@ -17,14 +18,20 @@
  *     the component ever bypassing the helper or wiring a different value
  *     into the code block.
  *
+ *  3. Dismiss-state tests: verify that the banner hides when dismissed=true
+ *     and that clicking the dismiss button invokes the dismiss callback.
+ *     Guards against future changes to useOllamaHealth or the conditional
+ *     rendering logic silently breaking the session-suppress behaviour.
+ *
  * vitest config sets restoreMocks: true, so vi.spyOn stubs are torn down
  * automatically after each test. RTL cleanup() removes rendered trees.
  */
 
 import React from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { getOllamaRestartCommand, OllamaBanner } from "../OllamaBanner";
+import * as aiConfig from "@/lib/aiConfig";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -68,22 +75,23 @@ function clearUserAgentData() {
 }
 
 // ---------------------------------------------------------------------------
-// Mock useOllamaHealth so the banner is always visible in render tests.
+// Mock useOllamaHealth — vi.fn() lets individual tests override the return
+// value via mockReturnValue() without re-hoisting the whole mock.
 // ---------------------------------------------------------------------------
 
 vi.mock("@/lib/aiConfig", () => ({
-  useOllamaHealth: () => ({
+  useOllamaHealth: vi.fn(() => ({
     isLocalMode: true,
     reachable: false,
     dismissed: false,
     dismiss: vi.fn(),
-  }),
-  useIsLocalAiMode: () => false,
-  useAiLoadingMessage: () => ({ isLocalAiMode: false, loadingMessage: "" }),
-  useEscalatingAiLoadingMessage: () => ({
+  })),
+  useIsLocalAiMode: vi.fn(() => false),
+  useAiLoadingMessage: vi.fn(() => ({ isLocalAiMode: false, loadingMessage: "" })),
+  useEscalatingAiLoadingMessage: vi.fn(() => ({
     isLocalAiMode: false,
     loadingMessage: "",
-  }),
+  })),
 }));
 
 // ---------------------------------------------------------------------------
@@ -251,5 +259,69 @@ describe("OllamaBanner – rendered <code> block command (userAgentData path)", 
     const codeEl = banner.querySelector("code");
     expect(codeEl).not.toBeNull();
     expect(codeEl!.textContent).toBe(BASH_CMD);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Layer 3: dismiss-state tests — session-suppress behaviour
+//
+// These tests use vi.mocked() to override useOllamaHealth's return value
+// per-test, covering the three key state transitions the component cares
+// about:
+//   a) dismissed=false  → banner is rendered
+//   b) dismissed=true   → banner is NOT rendered (null return)
+//   c) button click     → dismiss callback is invoked
+// ---------------------------------------------------------------------------
+
+describe("OllamaBanner – dismiss-state transitions", () => {
+  afterEach(() => {
+    cleanup();
+    vi.mocked(aiConfig.useOllamaHealth).mockReset();
+  });
+
+  it("renders the banner when dismissed is false (not yet dismissed)", () => {
+    vi.mocked(aiConfig.useOllamaHealth).mockReturnValue({
+      isLocalMode: true,
+      reachable: false,
+      dismissed: false,
+      dismiss: vi.fn(),
+    });
+
+    render(<OllamaBanner />);
+
+    // getByTestId throws if the element is absent — finding it proves presence.
+    const banner = screen.getByTestId("ollama-unreachable-banner");
+    expect(banner).toBeTruthy();
+  });
+
+  it("does NOT render the banner when dismissed is true (session-suppressed)", () => {
+    vi.mocked(aiConfig.useOllamaHealth).mockReturnValue({
+      isLocalMode: true,
+      reachable: false,
+      dismissed: true,
+      dismiss: vi.fn(),
+    });
+
+    render(<OllamaBanner />);
+
+    // queryByTestId returns null when the element is absent.
+    expect(screen.queryByTestId("ollama-unreachable-banner")).toBeNull();
+  });
+
+  it("calls the dismiss callback exactly once when the dismiss button is clicked", () => {
+    const dismiss = vi.fn();
+    vi.mocked(aiConfig.useOllamaHealth).mockReturnValue({
+      isLocalMode: true,
+      reachable: false,
+      dismissed: false,
+      dismiss,
+    });
+
+    render(<OllamaBanner />);
+
+    const btn = screen.getByTestId("ollama-banner-dismiss");
+    fireEvent.click(btn);
+
+    expect(dismiss).toHaveBeenCalledTimes(1);
   });
 });
