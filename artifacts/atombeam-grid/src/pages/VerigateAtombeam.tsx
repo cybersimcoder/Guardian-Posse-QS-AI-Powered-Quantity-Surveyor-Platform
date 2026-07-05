@@ -244,8 +244,9 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
                 {frames.map((f) => (
                   <motion.div
                     key={f.id}
-                    initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
+                    layout
+                    initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }} transition={{ duration: 0.15, layout: { duration: 0.2, ease: "easeOut" } }}
                     className={`grid grid-cols-[auto_1fr_auto_auto_auto] gap-x-3 items-center rounded border px-3 py-2 ${
                       f.isVersionChange
                         ? 'border-primary/40 bg-primary/5'
@@ -1621,9 +1622,153 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
           </p>
         </Article>
 
-        {/* ── §9 Honest scope ───────────────────────────────────────────────── */}
+        {/* ── §9 LynxOS-178 & SafeRTOS — Route Forward ─────────────────────── */}
         <Article>
-          <SectionLabel n="9" title="Honest scope" />
+          <SectionLabel n="9" title="LynxOS-178 & SafeRTOS — route forward for avionics and industrial verticals" />
+          <p className="text-[11px] text-muted-foreground leading-relaxed mb-5">
+            These two RTOS targets represent the highest-assurance paths for AtomBeam codec deployment in
+            defense avionics and IEC 61508 industrial/nuclear verticals. Each card shows where the evidence
+            stands today and the ordered steps to close the gap — always mapped to the governing regulation.
+          </p>
+
+          {/* ── LynxOS-178 card ─────────────────────────────────────────────── */}
+          <div className="rounded-lg border border-border/60 bg-muted/5 overflow-hidden mb-4">
+            {/* header */}
+            <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 border-b border-border/40 bg-muted/10">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="inline-flex items-center gap-1 border border-zinc-500/40 bg-zinc-500/10 px-2 py-0.5 rounded text-[9px] font-mono uppercase tracking-widest text-zinc-300">
+                    Conditional — on demand
+                  </span>
+                  <span className="inline-flex items-center gap-1 border border-primary/40 bg-primary/10 px-2 py-0.5 rounded text-[9px] font-mono uppercase tracking-widest text-primary">
+                    Vendor-certified configurations
+                  </span>
+                </div>
+                <h3 className="font-mono text-sm font-bold text-foreground tracking-tight">LynxOS-178 · Lynx Software Technologies</h3>
+                <p className="text-[10px] text-muted-foreground mt-0.5">DO-178C DAL A · POSIX conformance · FACE Technical Standard</p>
+              </div>
+              <div className="text-right shrink-0">
+                <div className="text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest">Target verticals</div>
+                <div className="text-[11px] font-mono text-foreground/80">Defense avionics · UAV · NAVAIR programs</div>
+              </div>
+            </div>
+
+            {/* regulation → requirement strip */}
+            <div className="px-5 py-3 border-b border-border/30 bg-muted/5">
+              <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-2">Governing regulations mapped to requirements</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+                {[
+                  { reg: "DO-178C DAL A", req: "MC/DC coverage of ALL code branches · qualified compiler + tools · full requirements traceability · independent test team · DER involvement" },
+                  { reg: "FACE Technical Standard", req: "Portable Components (PC) interface conformance · US Navy NAVAIR program office review · OS Segment qualification record" },
+                  { reg: "DoD RMF (DoDI 8510.01)", req: "ATO package: system categorize → NIST SP 800-53 control selection → independent assessment → authorizing official sign-off" },
+                  { reg: "MIL-STD-882E", req: "Software Hazard Analysis (SWHA) · hazard mitigations traced to codec + gate source code · residual risk acceptance by program office" },
+                ].map((r) => (
+                  <div key={r.reg} className="rounded border border-border/30 bg-background/50 px-3 py-2">
+                    <div className="text-[9px] font-mono font-bold text-primary uppercase tracking-widest mb-0.5">{r.reg}</div>
+                    <div className="text-[10px] text-muted-foreground leading-relaxed">{r.req}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* path forward steps */}
+            <div className="px-5 py-4 space-y-2">
+              <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-3">Ordered path forward — activated by customer program mandate</p>
+              {[
+                { gate: "Trigger", status: "gap", text: "Customer program identifies LynxOS-178 as the mandated RTOS → this path activates. Without a program mandate, LynxOS-178 is out-of-scope by default." },
+                { gate: "Step 1",  status: "target", text: "Structural compile check under LynxOS-178 port headers — mirrors the INTEGRITY-178C scaffold already in this repo. Confirms portability boundary holds." },
+                { gate: "Step 2",  status: "target", text: "Lynx Software Technologies tool qualification kit engagement. GHS-class qualified compiler required for DO-178C Level A; GCC must be qualified separately or replaced." },
+                { gate: "Step 3",  status: "target", text: "Application software DO-178C Level A activities: MC/DC coverage demonstration, requirements traceability matrix from regulation clause → codec function → test, independent test team, DER designation." },
+                { gate: "Step 4",  status: "target", text: "FACE Technical Standard portable component (PC) interface qualification. NAVAIR program office review of interface control document. OS Segment qualification record." },
+                { gate: "Step 5",  status: "target", text: "DoD RMF ATO package leveraging LynxOS-178 Common Criteria and DO-178C evidence. VeriGate CRTA chain receipts map to SI-7 (software integrity) control." },
+              ].map((s) => (
+                <div key={s.gate} className="flex gap-3 items-start rounded border border-border/30 bg-muted/10 px-3 py-2.5">
+                  <span className={`text-[9px] font-mono uppercase tracking-widest shrink-0 px-1.5 py-0.5 rounded border min-w-[3.5rem] text-center mt-0.5 ${
+                    s.status === 'gap' ? 'border-red-500/40 bg-red-500/10 text-red-300'
+                    : 'border-zinc-500/40 bg-zinc-500/10 text-zinc-300'
+                  }`}>{s.gate}</span>
+                  <p className="text-[11px] font-mono text-muted-foreground leading-relaxed">{s.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ── SafeRTOS card ───────────────────────────────────────────────── */}
+          <div className="rounded-lg border border-border/60 bg-muted/5 overflow-hidden">
+            {/* header */}
+            <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 border-b border-border/40 bg-muted/10">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="inline-flex items-center gap-1 border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 rounded text-[9px] font-mono uppercase tracking-widest text-sky-300">
+                    Precondition met — partial evidence
+                  </span>
+                  <span className="inline-flex items-center gap-1 border border-primary/40 bg-primary/10 px-2 py-0.5 rounded text-[9px] font-mono uppercase tracking-widest text-primary">
+                    Kernel SIL 3 certified
+                  </span>
+                </div>
+                <h3 className="font-mono text-sm font-bold text-foreground tracking-tight">SafeRTOS · WITTENSTEIN High Integrity Systems (WHIS)</h3>
+                <p className="text-[10px] text-muted-foreground mt-0.5">IEC 61508 SIL 3 certified kernel · derived from FreeRTOS · formally verified</p>
+              </div>
+              <div className="text-right shrink-0">
+                <div className="text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest">Target verticals</div>
+                <div className="text-[11px] font-mono text-foreground/80">Industrial · Nuclear sensors · Maritime MCU nodes</div>
+              </div>
+            </div>
+
+            {/* regulation → requirement strip */}
+            <div className="px-5 py-3 border-b border-border/30 bg-muted/5">
+              <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-2">Governing regulations mapped to requirements</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+                {[
+                  { reg: "IEC 61508 SIL 3", req: "PFD ≤ 10⁻⁴ for safety function · application layer FMEA/FMEDA · decision coverage (DC) of codec + gate paths · no dynamic allocation at runtime" },
+                  { reg: "IEC 62304 Class C", req: "Software lifecycle for medical devices · full traceability maintenance → verification → validation · anomaly resolution process" },
+                  { reg: "IACS UR E22 (maritime)", req: "MCU codec node sits upstream of shipboard gateway · VeriGate gate at MCU→gateway boundary provides E22 §6.2 integrity evidence for received data" },
+                  { reg: "ISO 26262 ASIL B/C", req: "Automotive functional safety · application SW safety goal traceability · hardware–software interface (HSI) specification · SOTIF scope exclusion documented" },
+                ].map((r) => (
+                  <div key={r.reg} className="rounded border border-border/30 bg-background/50 px-3 py-2">
+                    <div className="text-[9px] font-mono font-bold text-primary uppercase tracking-widest mb-0.5">{r.reg}</div>
+                    <div className="text-[10px] text-muted-foreground leading-relaxed">{r.req}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* evidence today + path forward */}
+            <div className="px-5 py-4 space-y-2">
+              <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-3">Evidence today → ordered path forward</p>
+              {[
+                { gate: "Today ✓", status: "evidenced", text: "FreeRTOS POSIX simulator layer proven — same codec source, real FreeRTOS V11.1.0 scheduler, real queue, AtomBeam codec + VeriGate gate in the loop. Portability + functional proof on build host." },
+                { gate: "Today ✓", status: "evidenced", text: "SafeRTOS-subset gate passes — structural compile check confirms no heap allocation, no blocking libc calls, symbol allowlist clean. Same source compiles against SafeRTOS port headers." },
+                { gate: "Next",    status: "target", text: "On-MCU build under SafeRTOS scheduler — target: STM32F7 (Cortex-M7) or Cortex-M4 MCU with WHIS SafeRTOS port. Validates timing, interrupt latency, and static allocation in hardware context." },
+                { gate: "Next",    status: "target", text: "WHIS SafeRTOS-ported codec layer — static-alloc, no timers, no heap, task stack pre-allocated. Encode/decode/gate cycle under real SafeRTOS task scheduler with xSemaphore protection." },
+                { gate: "Then",    status: "target", text: "IEC 61508 SIL 3 application layer FMEA/FMEDA with an independent safety assessor. Decision coverage (DC) analysis of codec + gate control flow paths. Covers codec functions + VeriGate boundary." },
+                { gate: "Gate",    status: "target", text: "WHIS SafeRTOS certification kit engagement → IEC 61508 SIL 3 application-level claim. SafeRTOS kernel SIL 3 certificate covers the kernel; AtomBeam codec layer requires its own application assessment." },
+              ].map((s, i) => (
+                <div key={i} className="flex gap-3 items-start rounded border border-border/30 bg-muted/10 px-3 py-2.5">
+                  <span className={`text-[9px] font-mono uppercase tracking-widest shrink-0 px-1.5 py-0.5 rounded border min-w-[3.5rem] text-center mt-0.5 ${
+                    s.status === 'evidenced' ? 'border-primary/40 bg-primary/10 text-primary'
+                    : 'border-sky-500/40 bg-sky-500/10 text-sky-300'
+                  }`}>{s.gate}</span>
+                  <p className="text-[11px] font-mono text-muted-foreground leading-relaxed">{s.text}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* honesty note */}
+            <div className="px-5 pb-4">
+              <p className="text-[10px] font-mono text-muted-foreground/50 border-t border-border/30 pt-3 leading-relaxed">
+                <strong className="text-foreground/60">Honest posture:</strong>{" "}
+                SafeRTOS kernel certification (WHIS IEC 61508 SIL 3) covers the kernel only — not AtomBeam's application layer.
+                The codec + VeriGate gate layer requires a separate application-level safety assessment before any SIL 3 claim can be made.
+                "Today ✓" steps are build-host evidence only; MCU-target behavior, timing, and interrupt handling will differ.
+              </p>
+            </div>
+          </div>
+        </Article>
+
+        {/* ── §10 Honest scope ──────────────────────────────────────────────── */}
+        <Article>
+          <SectionLabel n="10" title="Honest scope" />
           <div className="space-y-2 text-[11px] text-muted-foreground leading-relaxed">
             <p>Authored by Guardian Posse. Based on AtomBeam's published patent record and the verigate-contract/verigate-edge library specification. Not reviewed or endorsed by AtomBeam, Inc.</p>
             <p>The three abcodec.cpp portability issues are observed in the reference SDK as committed. AtomBeam's production SDK may differ. Verify against the current SDK version before applying fixes.</p>
