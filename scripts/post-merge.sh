@@ -47,6 +47,43 @@ fi
 echo "sync-check: env-set-fn identical in install.sh and test-install-env.sh — OK"
 
 # ---------------------------------------------------------------------------
+# Sync check: db-port-update block in install.sh vs test-install-env.sh
+#
+# The subsequent-runs DATABASE_URL/PORT guard is delimited by:
+#   # SYNC-MARKER-BEGIN: db-port-update
+#   # SYNC-MARKER-END:   db-port-update
+#
+# The extractor additionally strips:
+#   - "info " lines (install.sh logging absent from the test harness)
+#   - bare ":" no-op lines (harness placeholders for info-only else branches)
+# This leaves only the executable comparison/branch logic, which must be
+# identical in both files.
+# ---------------------------------------------------------------------------
+_extract_db_port_update() {
+  sed -n '/SYNC-MARKER-BEGIN: db-port-update (/,/SYNC-MARKER-END: db-port-update/p' "$1" \
+    | grep -v 'SYNC-MARKER' \
+    | sed 's/^[[:space:]]*//' \
+    | grep -v '^#' \
+    | grep -v '^info ' \
+    | grep -v '^:$'
+}
+if ! diff \
+    <(_extract_db_port_update scripts/offline/install.sh) \
+    <(_extract_db_port_update scripts/offline/test-install-env.sh) \
+    > /dev/null 2>&1; then
+  echo "" >&2
+  echo "SYNC ERROR: db-port-update block in install.sh and test-install-env.sh have diverged." >&2
+  echo "  Edit BOTH files together — see the SYNC-MARKER-BEGIN: db-port-update comments." >&2
+  echo "  Diff (install.sh vs test-install-env.sh):" >&2
+  diff \
+    <(_extract_db_port_update scripts/offline/install.sh) \
+    <(_extract_db_port_update scripts/offline/test-install-env.sh) >&2 || true
+  echo "" >&2
+  exit 1
+fi
+echo "sync-check: db-port-update identical in install.sh and test-install-env.sh — OK"
+
+# ---------------------------------------------------------------------------
 # Offline-installer env-file unit tests (fast, no system deps)
 # ---------------------------------------------------------------------------
 bash scripts/offline/test-install-env.sh

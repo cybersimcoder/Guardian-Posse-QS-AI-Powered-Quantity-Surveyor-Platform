@@ -310,6 +310,8 @@ ENVEOF
 else
   # Subsequent runs: update only the managed keys; preserve everything else.
 
+  # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  # SYNC-MARKER-BEGIN: db-port-update (replicated in test-install-env.sh — keep identical)
   # DATABASE_URL: only overwrite when (a) the user passed --db-url, or
   # (b) the stored value still matches the auto-derived default (i.e. has
   # never been customised).  A user who changed the port, socket path, or
@@ -341,6 +343,8 @@ else
     info "  (default would be '8080')"
     info "  To override, re-run: bash scripts/offline/install.sh --port <number>"
   fi
+  # SYNC-MARKER-END: db-port-update
+  # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   # AI_LOCAL_* keys are intentionally NOT updated here so that a user who
   # has switched to LM Studio / MLX keeps their custom endpoint.
   info "Updated managed keys in existing $ENV_FILE (user keys preserved)"

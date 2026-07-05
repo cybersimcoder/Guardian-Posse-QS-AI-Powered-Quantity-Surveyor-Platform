@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Test suite: DATABASE_URL preservation across install.sh re-runs.
+# Test suite: DATABASE_URL/PORT preservation across install.sh re-runs.
 #
-# Exercises the env-file "subsequent runs" block (install.sh lines 277-300)
-# in complete isolation — no Postgres, Ollama, or system-level changes needed.
+# Exercises the env-file "subsequent runs" block in complete isolation —
+# no Postgres, Ollama, or system-level changes needed.
 #
 # Usage:
 #   bash scripts/offline/test-install-env.sh
@@ -47,25 +47,26 @@ assert_not_contains() {
 }
 
 # ---------------------------------------------------------------------------
-# apply_env_update ENV_FILE DB_URL_OVERRIDE AUTO_DERIVED_URL
+# apply_env_update ENV_FILE DB_URL_OVERRIDE AUTO_DERIVED_URL [PORT_OVERRIDE]
 #
 # Replicates EXACTLY the set_env_var function and the subsequent-runs block
 # from install.sh so tests exercise the real logic in isolation (no Postgres,
 # Ollama, or system-level changes needed).
 #
 # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-# SYNC NOTICE — the set_env_var body below MUST stay identical to the copy in:
-#   scripts/offline/install.sh  (look for SYNC-MARKER-BEGIN: env-set-fn)
+# SYNC NOTICE — TWO regions below MUST stay identical to install.sh copies:
+#   1. set_env_var body  →  SYNC-MARKER-BEGIN: env-set-fn
+#   2. db/port guard     →  SYNC-MARKER-BEGIN: db-port-update
 #
-# If you change set_env_var in install.sh you MUST update this copy too.
-# A post-merge CI check (scripts/post-merge.sh) will fail the build if the
-# two copies diverge.
+# A post-merge CI check (scripts/post-merge.sh) will fail the build if either
+# region diverges.  Edit BOTH files together.
 # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 # ---------------------------------------------------------------------------
 apply_env_update() {
   local ENV_FILE="$1"
   local DB_URL_OVERRIDE="$2"
   local DATABASE_URL="$3"
+  local PORT_OVERRIDE="${4:-}"
 
   # SYNC-MARKER-BEGIN: env-set-fn (source: install.sh — keep identical)
   set_env_var() {
@@ -80,18 +81,28 @@ apply_env_update() {
   }
   # SYNC-MARKER-END: env-set-fn
 
-  # Replicated verbatim from install.sh (subsequent-runs block).
+  # SYNC-MARKER-BEGIN: db-port-update (source: install.sh — keep identical)
   _stored_db_url="$(grep '^DATABASE_URL=' "$ENV_FILE" 2>/dev/null | head -1 \
     | sed 's/^DATABASE_URL=//' | tr -d '"' || true)"
   if [ -n "$DB_URL_OVERRIDE" ]; then
     set_env_var "DATABASE_URL" "\"$DB_URL_OVERRIDE\""
   elif [ -z "$_stored_db_url" ] || [ "$_stored_db_url" = "$DATABASE_URL" ]; then
     set_env_var "DATABASE_URL" "\"$DATABASE_URL\""
+  else
+    :
   fi
-  # else: custom value present and != default → leave untouched (no call).
 
   set_env_var "AI_PROVIDER_DEFAULT" "local"
-  set_env_var "PORT" "8080"
+  _stored_port="$(grep '^PORT=' "$ENV_FILE" 2>/dev/null | head -1 \
+    | sed 's/^PORT=//' | tr -d '"' || true)"
+  if [ -n "$PORT_OVERRIDE" ]; then
+    set_env_var "PORT" "$PORT_OVERRIDE"
+  elif [ -z "$_stored_port" ] || [ "$_stored_port" = "8080" ]; then
+    set_env_var "PORT" "8080"
+  else
+    :
+  fi
+  # SYNC-MARKER-END: db-port-update
 }
 
 DEFAULT_URL="postgresql://localhost:5432/guardian_posse_local"
@@ -224,7 +235,7 @@ apply_env_update "$ENV" "" "$DEFAULT_URL"
 assert_contains "$ENV" "DATABASE_URL=\"$DEFAULT_URL\""  "T8: missing DATABASE_URL filled in with auto-derived"
 
 # ---------------------------------------------------------------------------
-# T9: Managed keys (AI_PROVIDER_DEFAULT, PORT) are updated on re-run
+# T9: AI_PROVIDER_DEFAULT is always reset; custom PORT is preserved when ≠ 8080
 # ---------------------------------------------------------------------------
 ENV="$_TMPDIR/env9"
 cat > "$ENV" <<EOF
@@ -235,8 +246,38 @@ EOF
 
 apply_env_update "$ENV" "" "$DEFAULT_URL"
 
-assert_contains "$ENV" "AI_PROVIDER_DEFAULT=local"  "T9: AI_PROVIDER_DEFAULT reset to local"
-assert_contains "$ENV" "PORT=8080"                  "T9: PORT reset to 8080"
+assert_contains     "$ENV" "AI_PROVIDER_DEFAULT=local"  "T9: AI_PROVIDER_DEFAULT reset to local"
+assert_contains     "$ENV" "PORT=3000"                  "T9: custom PORT preserved when no --port flag"
+assert_not_contains "$ENV" "PORT=8080"                  "T9: default PORT not substituted for custom"
+
+# ---------------------------------------------------------------------------
+# T10: --port flag overwrites a custom PORT
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env10"
+cat > "$ENV" <<EOF
+DATABASE_URL="$CUSTOM_URL"
+AI_PROVIDER_DEFAULT=local
+PORT=3000
+EOF
+
+apply_env_update "$ENV" "" "$DEFAULT_URL" "9090"
+
+assert_contains     "$ENV" "PORT=9090"   "T10: --port flag overwrites custom PORT"
+assert_not_contains "$ENV" "PORT=3000"   "T10: old custom PORT replaced by --port"
+
+# ---------------------------------------------------------------------------
+# T11: Default PORT (8080) is refreshed on re-run (idempotent)
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env11"
+cat > "$ENV" <<EOF
+DATABASE_URL="$CUSTOM_URL"
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+EOF
+
+apply_env_update "$ENV" "" "$DEFAULT_URL"
+
+assert_contains "$ENV" "PORT=8080"  "T11: default PORT still 8080 after re-run"
 
 # ---------------------------------------------------------------------------
 # Summary
