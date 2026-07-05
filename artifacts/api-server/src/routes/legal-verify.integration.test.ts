@@ -36,6 +36,9 @@ const h = vi.hoisted(() => {
     // "real" round-trips to the Postgres ledger; "fail" simulates a ledger write
     // outage (recordRun returns null) without touching the DB.
     ledgerMode: "real" as "real" | "fail",
+    // "real" delegates to the actual ledger; "throw" simulates a transient DB
+    // error on listRunsWithBundles (used to assert the audit-pack error surface).
+    listRunsMode: "real" as "real" | "throw",
   };
   // Mutable Clerk identity the @clerk/express stub reads from. Tests flip these
   // to exercise the auth gates: null userId → unauthenticated; a non-allowlisted
@@ -135,6 +138,10 @@ vi.mock("../services/legalVerifyLedger.js", async (importActual) => {
     recordRun: async (input: Parameters<typeof actual.recordRun>[0]) => {
       if (h.state.ledgerMode === "fail") return null;
       return actual.recordRun(input);
+    },
+    listRunsWithBundles: async (...args: Parameters<typeof actual.listRunsWithBundles>) => {
+      if (h.state.listRunsMode === "throw") throw new Error("test: simulated DB read outage");
+      return actual.listRunsWithBundles(...args);
     },
   };
 });
@@ -280,6 +287,7 @@ describe.skipIf(!HAS_DB)("legal-verify route layer (HTTP)", () => {
     state.corpusCalls = 0;
     state.modelMode = "ok";
     state.ledgerMode = "real";
+    state.listRunsMode = "real";
     h.setPassages(FIXTURE_PASSAGES);
     verifyResponseQueue.length = 0;
     // Reset to a signed-in allowlisted admin so the happy-path tests pass; the
@@ -989,6 +997,20 @@ describe.skipIf(!HAS_DB)("legal-verify route layer (HTTP)", () => {
         // With limit clamped to 1, the pack is also bounded above.
         expect(pack.runs.length).toBeLessThanOrEqual(1);
         expect(Number(res.headers.get("x-audit-pack-run-count"))).toBe(pack.runs.length);
+      });
+    });
+
+    it("returns 500 with a JSON error field when the DB read throws", async () => {
+      // Simulate a transient DB outage on listRunsWithBundles. The route's
+      // catch block must serialise the failure as JSON (not a raw 500 HTML
+      // page) so callers can inspect the error surface programmatically.
+      state.listRunsMode = "throw";
+      await withServer(async (base) => {
+        const res = await fetch(`${base}/api/legal-verify/audit-pack`);
+        expect(res.status).toBe(500);
+        const body = await readJson(res);
+        expect(typeof body.error).toBe("string");
+        expect(body.error.length).toBeGreaterThan(0);
       });
     });
   });
