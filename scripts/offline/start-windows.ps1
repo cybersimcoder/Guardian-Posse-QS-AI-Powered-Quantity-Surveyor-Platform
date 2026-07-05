@@ -29,7 +29,9 @@ $ErrorActionPreference = "Stop"
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot  = (Resolve-Path (Join-Path $ScriptDir "..\..")).Path
-$EnvFile   = Join-Path $RepoRoot ".env.offline"
+# OFFLINE_ENV_FILE can be set by tests to point at a synthetic env file
+# without touching the real workspace root.  Normal users never set this.
+$EnvFile   = if ($env:OFFLINE_ENV_FILE) { $env:OFFLINE_ENV_FILE } else { Join-Path $RepoRoot ".env.offline" }
 
 function Write-Info([string]$msg) { Write-Host "  -> $msg" }
 function Write-Warn([string]$msg) { Write-Host "  !! $msg" -ForegroundColor Yellow }
@@ -42,13 +44,85 @@ if (-not (Test-Path $EnvFile)) {
     exit 1
 }
 
-# Load .env.offline into the current process environment
-Get-Content $EnvFile | Where-Object { $_ -match "^[A-Z_]+=.+" -and $_ -notmatch "^#" } | ForEach-Object {
+# Clear any inherited DATABASE_URL *before* loading the env file so that
+# validation below reflects only what .env.offline provides — not whatever
+# the caller's shell or parent process exported.  Mirrors start.sh's
+# `unset DATABASE_URL` guard.
+Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
+
+# Load .env.offline into the current process environment.
+# The regex accepts both key=value AND key= (empty) lines so that an
+# explicitly-empty DATABASE_URL= is loaded and caught by the validation
+# block below, rather than silently skipped (causing a false pass when an
+# inherited DATABASE_URL is present in the caller's environment).
+Get-Content $EnvFile | Where-Object { $_ -match "^[A-Z_]+=" -and $_ -notmatch "^#" } | ForEach-Object {
     $parts = $_ -split "=", 2
     $k = $parts[0].Trim()
-    $v = $parts[1].Trim().Trim('"')
+    $v = if ($parts.Count -gt 1) { $parts[1].Trim().Trim('"') } else { "" }
     [System.Environment]::SetEnvironmentVariable($k, $v, "Process")
 }
+
+# ── Validate DATABASE_URL ──────────────────────────────────────────────────────
+# Fail fast with a clear message when DATABASE_URL is absent or empty — the
+# server will otherwise crash immediately with a cryptic Postgres error.
+$_DbUrl = $env:DATABASE_URL
+if ([string]::IsNullOrWhiteSpace($_DbUrl)) {
+    Write-Host "ERROR: DATABASE_URL is not set in $EnvFile." -ForegroundColor Red
+    Write-Host "The file may be missing this key or was only partially written."
+    Write-Host "Re-run install-windows.ps1 to regenerate it."
+    exit 1
+}
+
+# Parse DATABASE_URL to extract the connection target for a pre-flight check.
+# Strip the scheme (postgresql:// or postgres://).
+$_DbAuthority = $_DbUrl -replace '^(postgresql|postgres)://', ''
+# Drop the path (/dbname) and any query string (?...).
+$_DbAuthority = $_DbAuthority -replace '/.*$', ''
+# Drop any userinfo (user:pass@).
+$_DbAuthority = $_DbAuthority -replace '^[^@]+@', ''
+
+# Detect named-pipe URL: host is "." (Windows libpq convention).
+if ($_DbAuthority -eq '.') {
+    Write-Info "Verifying database connection (Windows named pipe: host=.)..."
+    pg_isready -h . 2>$null | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "" 
+        Write-Host "ERROR: Cannot reach PostgreSQL via Windows named pipe (host=.)." -ForegroundColor Red
+        Write-Host ""
+        Write-Host "DATABASE_URL in ${EnvFile}:" -ForegroundColor Yellow
+        Write-Host "  $_DbUrl"
+        Write-Host ""
+        Write-Host "Possible fixes:"
+        Write-Host "  1. Start the PostgreSQL service and re-run this script."
+        Write-Host "  2. To reset to the local default, re-run: install-windows.ps1"
+        exit 1
+    }
+} else {
+    # TCP connection: split host and port on the last ':'.
+    if ($_DbAuthority -match '^(.+):(\d+)$') {
+        $_DbHost = $Matches[1]
+        $_DbPort = $Matches[2]
+    } else {
+        $_DbHost = $_DbAuthority
+        $_DbPort = "5432"
+    }
+    Write-Info "Verifying database connection (${_DbHost}:${_DbPort})..."
+    pg_isready -h $_DbHost -p $_DbPort 2>$null | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host ""
+        Write-Host "ERROR: Cannot reach the database at ${_DbHost}:${_DbPort}." -ForegroundColor Red
+        Write-Host ""
+        Write-Host "DATABASE_URL in ${EnvFile}:" -ForegroundColor Yellow
+        Write-Host "  $_DbUrl"
+        Write-Host ""
+        Write-Host "Possible fixes:"
+        Write-Host "  1. Start the PostgreSQL service and re-run this script."
+        Write-Host "  2. If you customised DATABASE_URL, make sure that host/port is running."
+        Write-Host "  3. To reset to the local default, re-run: install-windows.ps1"
+        exit 1
+    }
+}
+Write-Info "Database is reachable"
 
 $NoOpenEnv = ($env:OFFLINE_NO_BROWSER -eq "1")
 $SkipOpen  = $NoOpen -or $NoOpenEnv

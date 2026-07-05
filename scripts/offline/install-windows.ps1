@@ -223,7 +223,49 @@ if ($dbExists) {
     Write-Ok "Database '$DbName' created"
 }
 
-$DatabaseUrl = "postgresql://localhost:5432/$DbName"
+# Derive the correct DATABASE_URL based on how PostgreSQL is reachable.
+#
+# Prefer TCP (postgresql://localhost:5432/<db>) because it works out of the
+# box on all supported Windows configurations.  Fall back to a named-pipe
+# connection string (host=.) when the TCP listener is absent — this happens
+# on some PostgreSQL Windows installs that are configured to accept only
+# Windows Named Pipe connections rather than TCP.
+#
+# Detection order:
+#   1. TCP reachable on localhost:5432  → TCP URL
+#   2. Named pipe reachable (host=.)    → named-pipe URL
+#   3. Neither confirmed               → TCP URL with a warning
+#      (pg_isready already warned above; we still write a URL so the env
+#       file is created and the user can edit DATABASE_URL by hand.)
+$DatabaseUrl = $null
+
+$TcpReachable = $false
+try {
+    pg_isready -h localhost -p 5432 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) { $TcpReachable = $true }
+} catch {}
+
+if ($TcpReachable) {
+    $DatabaseUrl = "postgresql://localhost:5432/$DbName"
+} else {
+    # Try Windows Named Pipe.  libpq treats host="." as the local named pipe.
+    $PipeReachable = $false
+    try {
+        pg_isready -h . 2>$null | Out-Null
+        if ($LASTEXITCODE -eq 0) { $PipeReachable = $true }
+    } catch {}
+
+    if ($PipeReachable) {
+        Write-Info "PostgreSQL reachable via Windows named pipe — using pipe connection string."
+        # "." is the libpq host value that selects the Windows Named Pipe transport.
+        # Use a single path separator so the URL parses as host=".", dbname="$DbName".
+        $DatabaseUrl = "postgresql://./$DbName"
+    } else {
+        Write-Warn "Could not confirm PostgreSQL transport (TCP or named pipe) — defaulting to TCP."
+        Write-Warn "If the app fails to connect, edit DATABASE_URL in $EnvFile manually."
+        $DatabaseUrl = "postgresql://localhost:5432/$DbName"
+    }
+}
 
 # ── 3. Ollama ─────────────────────────────────────────────────────────────────
 Write-Header "3. Local model runtime (Ollama)"
