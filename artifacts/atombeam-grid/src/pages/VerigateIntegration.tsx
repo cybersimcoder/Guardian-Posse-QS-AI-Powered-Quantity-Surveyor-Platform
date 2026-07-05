@@ -53,6 +53,46 @@ const SCENARIO_META: Record<
   },
 };
 
+// ─── SOC II Trust Service Criteria mapping ────────────────────────────────────
+// Maps each smoke-test scenario to the AICPA TSC controls it validates.
+// The relay is the SOC II scoped system; the RTOS feeds cryptographically-bound
+// receipts into the relay's audit evidence package.
+const SOC2_TSC: Record<
+  ScenarioKind,
+  { criteria: string[]; rationale: string }
+> = {
+  clean: {
+    criteria: ["CC7.2", "PI1.2", "CC6.1"],
+    rationale:
+      "Verified receipt confirms complete, accurate processing (PI1.2) and that logical access controls held (CC6.1). Establishes monitoring baseline for the relay audit log (CC7.2).",
+  },
+  drifted: {
+    criteria: ["CC7.3", "PI1.4"],
+    rationale:
+      "CAVEATED verdict triggers security-event evaluation (CC7.3). Output flagged as potentially incomplete satisfies the obligation to identify processing exceptions before they reach the legal record (PI1.4).",
+  },
+  corrupted: {
+    criteria: ["CC7.4", "CC9.1"],
+    rationale:
+      "REJECTED verdict drives incident-response workflow (CC7.4). Demonstrates that vendor/partner integrity controls (CC9.1) catch silent data corruption — critical for law-firm chain-of-custody evidence.",
+  },
+  injected: {
+    criteria: ["CC6.6", "CC7.4"],
+    rationale:
+      "REJECTED verdict confirms prevention of unauthorized actions from untrusted entities (CC6.6). Physical injection scenario exercises the incident-response obligation (CC7.4).",
+  },
+  incoherent: {
+    criteria: ["CC7.2", "PI1.3"],
+    rationale:
+      "CAVEATED verdict surfaces anomalous cross-field state for monitoring review (CC7.2) and confirms only authorized, coherent data advances to downstream processing (PI1.3).",
+  },
+  forged: {
+    criteria: ["CC6.8", "CC7.4", "PI1.5"],
+    rationale:
+      "CRTA-only catch of a forged codeword satisfies CC6.8 (prevent unauthorized code substitution). Drives the highest-priority incident-response tier (CC7.4). Directly protects the processing-integrity evidence chain presented to auditors (PI1.5).",
+  },
+};
+
 const VERDICT_STYLE: Record<Verdict, string> = {
   verified: "border-primary/40 bg-primary/10 text-primary",
   caveated: "border-amber-500/40 bg-amber-500/10 text-amber-300",
@@ -324,6 +364,30 @@ const CHECKLIST = [
     detail:
       "When ab_build_binary_tree_codebook() retrains (US11422978B2), codebookVersion changes in the next AbRtosAttestation. Confirm: (a) first post-retrain frame carries the new version hex; (b) VeriGate emits CAVEATED on that frame — mismatch codewords elevated during distribution shift is expected per US11687241B2 and not a rejection; (c) subsequent frames return to VERIFIED with the new version. The Video Codec Change Demo on the AtomBeam Path Forward page simulates this live event — same codebookVersion field, CRTA tag chain, and mismatch_count fields visible in the Live Pipeline telemetry stream.",
   },
+  {
+    step: "10",
+    title: "SOC II — Confirm all 6 scenarios pass before declaring relay in-scope",
+    detail:
+      "Run the full 6-scenario smoke suite (§3). Every scenario must match its expected verdict. A single failure invalidates the Processing Integrity (PI1) claim for that deployment. Document the passing run output as Exhibit A in the SOC II audit package. Map results to TSC controls: clean→CC7.2/PI1.2, drifted→CC7.3/PI1.4, corrupted→CC7.4/CC9.1, injected→CC6.6/CC7.4, incoherent→CC7.2/PI1.3, forged→CC6.8/CC7.4/PI1.5.",
+  },
+  {
+    step: "11",
+    title: "SOC II — Enforce relay audit-log retention (CC7.2)",
+    detail:
+      "Configure the Guardian Posse relay to retain every AttestationReceipt for ≥12 months (SOC II CC7.2 monitoring evidence). Receipts are digest-stamped (verifyReceiptDigest) — any tampered entry fails re-verification. Store as append-only records. For a law-firm deployment, confirm log retention policy is documented in the System Description and reviewed annually.",
+  },
+  {
+    step: "12",
+    title: "SOC II — Encrypt all relay connections TLS 1.3+ with mutual authentication (CC6.7)",
+    detail:
+      "All connections from SafeRTOS edge MCU gateway → relay, relay → VeriGate core, and relay → law-firm client must use TLS 1.3 minimum with mutual certificate authentication. Disable TLS 1.1/1.2. Document cipher suites in the System Description. CC6.7 requires encryption of data in transit; for confidential client data this also satisfies Confidentiality (C1.2).",
+  },
+  {
+    step: "13",
+    title: "SOC II — Document SafeRTOS RTOS selection rationale for audit",
+    detail:
+      "Record in the SOC II System Description: SafeRTOS (WITTENSTEIN WHIS, IEC 61508 SIL 3 certified kernel) was selected for edge MCU nodes because (1) static allocation only — no heap fragmentation in sensitive deployments; (2) deterministic scheduling — CRTA HMAC-SHA256 recomputation is bounded; (3) certifiable kernel baseline — defensible in a legal audit context. Note: kernel cert covers the kernel only; application-layer safety assessment is separate and not yet performed.",
+  },
 ];
 
 // ─── component ────────────────────────────────────────────────────────────────
@@ -424,14 +488,23 @@ export default function VerigateIntegration() {
               NeurPac Integration Testbed
             </h1>
             <p className="text-sm text-muted-foreground max-w-2xl mx-auto">
-              Patent-grounded swap layer for evaluating AtomBeam&apos;s real
-              encoder/decoder and SDK in place of the synthetic surrogate.
-              Connects VeriGate as C2 for sub-millisecond rebuild verification
-              across Raspberry Pi Docker edge nodes.
+              Cybersecurity compliance is the primary testbed criterion.
+              Every smoke-test scenario maps to AICPA SOC II Trust Service
+              Criteria, making the 6-scenario suite the core of the relay's
+              SOC II Type II audit evidence package for law-firm deployments.
             </p>
 
+            {/* SOC II compliance badge row */}
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              {["SOC II Type II", "AICPA TSC", "Processing Integrity PI1", "CC6 · CC7 · CC9"].map((b) => (
+                <span key={b} className="inline-flex items-center border border-primary/40 bg-primary/10 px-2.5 py-0.5 rounded text-[9px] font-mono uppercase tracking-widest text-primary">
+                  {b}
+                </span>
+              ))}
+            </div>
+
             {/* metadata row */}
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
               <span>Doc: VG-INTEG-001</span>
               <span className="text-border">·</span>
               <span>Issued: {issued}</span>
@@ -441,6 +514,93 @@ export default function VerigateIntegration() {
               <ModeChip mode="surrogate" />
             </div>
           </div>
+
+          {/* ── §0 SOC II Compliance Criteria ─────────────────────── */}
+          <Article>
+            <SectionLabel n="0" title="SOC II Compliance Criteria — Primary Testbed Frame" />
+
+            {/* RTOS recommendation callout */}
+            <div className="rounded border border-primary/40 bg-primary/5 px-5 py-4 space-y-2 mb-5">
+              <div className="flex flex-wrap items-center gap-2 mb-1">
+                <span className="text-[9px] font-mono uppercase tracking-widest border border-primary/40 bg-primary/10 text-primary px-2 py-0.5 rounded">Recommended RTOS</span>
+                <span className="text-[9px] font-mono uppercase tracking-widest border border-primary/40 bg-primary/10 text-primary px-2 py-0.5 rounded">VeriGate + Relay + SOC II</span>
+              </div>
+              <p className="text-sm font-medium text-foreground">SafeRTOS (WITTENSTEIN WHIS) — for edge MCU nodes feeding the relay</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] text-muted-foreground leading-relaxed">
+                <div>
+                  <p className="font-bold text-foreground/80 mb-1">Why SafeRTOS for this stack</p>
+                  <ul className="space-y-1 list-none">
+                    {[
+                      "IEC 61508 SIL 3 certified kernel (WHIS) — defensible in a legal audit context",
+                      "Static allocation only — no heap fragmentation risk in sensitive deployments",
+                      "Same source as FreeRTOS, already proven via POSIX sim + subset gate in this repo",
+                      "VeriGate CRTA chain receipts from SafeRTOS nodes map directly to SOC II PI1",
+                    ].map((p) => <li key={p} className="flex gap-1.5"><span className="text-primary shrink-0">›</span>{p}</li>)}
+                  </ul>
+                </div>
+                <div>
+                  <p className="font-bold text-foreground/80 mb-1">SOC II audit boundary</p>
+                  <ul className="space-y-1 list-none">
+                    {[
+                      "The relay is the SOC II scoped system — not the RTOS itself",
+                      "SafeRTOS produces CRTA receipts; the relay holds them as PI1 audit evidence",
+                      "LynxOS-178 / INTEGRITY-178C are avionics RTOSes (DO-178C) — wrong vertical for law-firm SOC II",
+                      "Honest posture: SafeRTOS kernel SIL 3 cert covers the kernel only; application layer assessment is separate",
+                    ].map((p) => <li key={p} className="flex gap-1.5"><span className="text-primary shrink-0">›</span>{p}</li>)}
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            {/* SOC II architecture narrative */}
+            <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+              The compliance chain runs: <strong className="text-foreground/80">SafeRTOS edge MCU</strong> produces a CRTA-tagged
+              AtomBeam-compressed frame → <strong className="text-foreground/80">VeriGate edge gate</strong> issues a
+              digest-stamped <code className="font-mono text-xs bg-muted/60 px-1 rounded">AttestationReceipt</code> →{" "}
+              <strong className="text-foreground/80">Guardian Posse relay</strong> logs the receipt and surfaces it
+              to the SOC II auditor as Processing Integrity (PI1) evidence. The six smoke-test scenarios below
+              are the primary testbed criteria — each one validates a specific AICPA Trust Service Criterion.
+            </p>
+
+            {/* SOC II TSC scenario grid */}
+            <div className="space-y-0 border border-border rounded overflow-hidden">
+              <div className="grid grid-cols-[120px_90px_1fr] text-[10px] font-mono uppercase tracking-widest text-muted-foreground bg-muted/40 px-3 py-1.5">
+                <span>Scenario</span>
+                <span>Verdict</span>
+                <span>SOC II TSC Controls Validated</span>
+              </div>
+              {(Object.keys(SOC2_TSC) as ScenarioKind[]).map((s, i) => {
+                const meta = SCENARIO_META[s];
+                const tsc = SOC2_TSC[s];
+                return (
+                  <div key={s} className={`grid grid-cols-[120px_90px_1fr] px-3 py-2.5 gap-3 ${i % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
+                    <div>
+                      <div className="text-[10px] font-mono font-bold text-foreground/80">{meta.label}</div>
+                    </div>
+                    <div>
+                      <span className={`inline-flex text-[9px] font-mono uppercase tracking-widest border px-1.5 py-0.5 rounded ${VERDICT_STYLE[meta.expected]}`}>
+                        {meta.expected}
+                      </span>
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap gap-1">
+                        {tsc.criteria.map((c) => (
+                          <span key={c} className="text-[9px] font-mono border border-primary/30 bg-primary/5 text-primary px-1.5 py-0.5 rounded">{c}</span>
+                        ))}
+                      </div>
+                      <p className="text-[10px] text-muted-foreground leading-relaxed">{tsc.rationale}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <p className="text-[10px] font-mono text-muted-foreground/50 pt-3 leading-relaxed">
+              All 6 scenarios must produce their expected verdict for the relay's SOC II audit package to be
+              valid. A single scenario failure invalidates the Processing Integrity claim for that deployment.
+              CC = Common Criteria (Security), PI = Processing Integrity, under AICPA TSC 2017.
+            </p>
+          </Article>
 
           {/* ── §1 Patent-grounded architecture ───────────────────── */}
           <Article>

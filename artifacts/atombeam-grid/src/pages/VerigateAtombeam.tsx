@@ -1693,7 +1693,12 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
           </div>
 
           {/* ── SafeRTOS card ───────────────────────────────────────────────── */}
-          <div className="rounded-lg border border-border/60 bg-muted/5 overflow-hidden">
+          <div className="rounded-lg border border-primary/50 bg-muted/5 overflow-hidden ring-1 ring-primary/20">
+            {/* recommended banner */}
+            <div className="flex items-center gap-2 px-5 py-2 bg-primary/10 border-b border-primary/30">
+              <span className="text-[9px] font-mono uppercase tracking-widest text-primary font-bold">★ Recommended for VeriGate + Relay + SOC II</span>
+              <span className="text-[9px] font-mono text-muted-foreground/60">— correct RTOS for law-firm cybersecurity compliance deployments</span>
+            </div>
             {/* header */}
             <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 border-b border-border/40 bg-muted/10">
               <div>
@@ -1704,13 +1709,17 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
                   <span className="inline-flex items-center gap-1 border border-primary/40 bg-primary/10 px-2 py-0.5 rounded text-[9px] font-mono uppercase tracking-widest text-primary">
                     Kernel SIL 3 certified
                   </span>
+                  <span className="inline-flex items-center gap-1 border border-violet-500/40 bg-violet-500/10 px-2 py-0.5 rounded text-[9px] font-mono uppercase tracking-widest text-violet-300">
+                    SOC II PI1 evidence chain
+                  </span>
                 </div>
                 <h3 className="font-mono text-sm font-bold text-foreground tracking-tight">SafeRTOS · WITTENSTEIN High Integrity Systems (WHIS)</h3>
-                <p className="text-[10px] text-muted-foreground mt-0.5">IEC 61508 SIL 3 certified kernel · derived from FreeRTOS · formally verified</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">IEC 61508 SIL 3 certified kernel · derived from FreeRTOS · formally verified · static allocation only</p>
               </div>
               <div className="text-right shrink-0">
                 <div className="text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest">Target verticals</div>
                 <div className="text-[11px] font-mono text-foreground/80">Industrial · Nuclear sensors · Maritime MCU nodes</div>
+                <div className="text-[10px] font-mono text-primary mt-0.5">Legal / SOC II deployments</div>
               </div>
             </div>
 
