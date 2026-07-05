@@ -47,6 +47,21 @@ OS="$(uname -s)"
 
 echo "Checking background services..."
 
+# Derive the Homebrew service name from the major version reported by psql.
+# Prints e.g. "postgresql@15", "postgresql@14", "postgresql@16".
+# Falls back to "postgresql@15" when the version cannot be parsed.
+_pg_brew_svc() {
+  local maj
+  # Use "|| true" so the pipeline always exits 0 under set -euo pipefail.
+  # If psql is absent or grep finds nothing, maj is empty and we fall back.
+  maj=$(psql --version 2>/dev/null | grep -oE '[0-9]+' | head -1 || true)
+  if [ -n "$maj" ] && [ "$maj" -ge 10 ] 2>/dev/null; then
+    echo "postgresql@${maj}"
+  else
+    echo "postgresql@15"
+  fi
+}
+
 # PostgreSQL — start synchronously so 'sudo' can prompt if needed before we
 # continue.  (Running sudo in a backgrounded subshell with stderr redirected
 # silently fails to authenticate on a fresh Linux install.)
@@ -55,7 +70,8 @@ if pg_isready >/dev/null 2>&1; then
 else
   echo "  -> starting PostgreSQL"
   if [ "$OS" = Darwin ] && command -v brew >/dev/null 2>&1; then
-    brew services start postgresql@15 >/dev/null 2>&1 \
+    PG_SVC="$(_pg_brew_svc)"
+    brew services start "$PG_SVC" >/dev/null 2>&1 \
       || brew services start postgresql >/dev/null 2>&1 \
       || true
   else

@@ -71,6 +71,23 @@ fi
 # ---------------------------------------------------------------------------
 # 3. PostgreSQL — install, start, create the local database
 # ---------------------------------------------------------------------------
+
+# Derive the Homebrew service name from the major version reported by psql.
+# Prints e.g. "postgresql@15", "postgresql@14", "postgresql@16".
+# Falls back to "postgresql@15" when the version cannot be parsed so that a
+# fresh install (psql not yet on PATH) still uses the intended default.
+_pg_brew_svc() {
+  local maj
+  # Use "|| true" so the pipeline always exits 0 under set -euo pipefail.
+  # If psql is absent or grep finds nothing, maj is empty and we fall back.
+  maj=$(psql --version 2>/dev/null | grep -oE '[0-9]+' | head -1 || true)
+  if [ -n "$maj" ] && [ "$maj" -ge 10 ] 2>/dev/null; then
+    echo "postgresql@${maj}"
+  else
+    echo "postgresql@15"
+  fi
+}
+
 bold "2. PostgreSQL"
 if ! command -v psql >/dev/null 2>&1; then
   info "PostgreSQL not found — installing"
@@ -88,8 +105,14 @@ if ! command -v psql >/dev/null 2>&1; then
   fi
 else
   info "PostgreSQL already installed ($(psql --version))"
-  if [ "$PLATFORM" = mac ]; then
-    brew services start postgresql@15 >/dev/null 2>&1 || brew services start postgresql >/dev/null 2>&1 || true
+  if pg_isready >/dev/null 2>&1; then
+    info "PostgreSQL is already running — skipping service start"
+  elif [ "$PLATFORM" = mac ]; then
+    PG_SVC="$(_pg_brew_svc)"
+    info "Starting brew service: $PG_SVC"
+    brew services start "$PG_SVC" >/dev/null 2>&1 \
+      || brew services start postgresql >/dev/null 2>&1 \
+      || true
   else
     sudo service postgresql start >/dev/null 2>&1 || sudo systemctl start postgresql >/dev/null 2>&1 || true
   fi
