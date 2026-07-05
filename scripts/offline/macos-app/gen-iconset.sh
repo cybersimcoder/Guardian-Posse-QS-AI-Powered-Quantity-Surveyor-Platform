@@ -26,12 +26,18 @@
 #   icon_512x512.png      512×512
 #   icon_512x512@2x.png   1024×1024
 #
-# Resampling strategy (in order of preference):
-#   1. Python + Pillow  — LANCZOS (best quality, widely available)
-#   2. ImageMagick      — Lanczos resampling via `convert`
-#   3. sips             — macOS built-in (bilinear, acceptable fallback)
+# Hand-crafted small-icon sources (preferred over auto-resize):
+#   assets/iconset-sources/icon_16x16.png   — sharpened/contrast-lifted 16×16
+#   assets/iconset-sources/icon_32x32.png   — sharpened/contrast-lifted 32×32
 #
-# Each unique pixel size is rendered once from the 1024×1024 source;
+#   If a hand-crafted source exists for a given pixel size it is copied
+#   directly into the iconset without any further resampling.  All other
+#   sizes are derived from the 1024×1024 master using the best available
+#   resampling tool (in priority order):
+#     1. Python + Pillow  — LANCZOS (best quality, widely available)
+#     2. ImageMagick      — Lanczos resampling via `magick`/`convert`
+#     3. sips             — macOS built-in (bilinear, acceptable fallback)
+#
 # @2x names are hard-links to the corresponding larger-size file so no
 # extra resampling pass is needed.
 
@@ -44,11 +50,42 @@ ICONSET="${2:?Usage: gen-iconset.sh <source.png> <output.iconset>}"
 
 mkdir -p "$ICONSET"
 
-# Ordered list of unique pixel sizes needed
+# Directory of hand-crafted small-icon sources (relative to this script).
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SOURCES_DIR="$SCRIPT_DIR/assets/iconset-sources"
+
+# ── Copy any hand-crafted sources first ──────────────────────────────────────
+# Sizes that have a dedicated source PNG get copied verbatim; their names are
+# recorded so the resize loop below can skip them.
+declare -A HANDCRAFTED=()
+for CANDIDATE_SRC in "$SOURCES_DIR"/icon_*x*.png; do
+  [ -f "$CANDIDATE_SRC" ] || continue
+  BASENAME="$(basename "$CANDIDATE_SRC")"
+  # Extract the pixel size from filenames of the form icon_NxN.png
+  if [[ "$BASENAME" =~ ^icon_([0-9]+)x([0-9]+)\.png$ ]]; then
+    PX="${BASH_REMATCH[1]}"
+    DEST="$ICONSET/$BASENAME"
+    cp "$CANDIDATE_SRC" "$DEST"
+    echo "  hand-crafted    ${PX}x${PX}  → $BASENAME"
+    HANDCRAFTED[$PX]=1
+  fi
+done
+
+# Ordered list of unique pixel sizes needed; hand-crafted ones are skipped.
 SIZES=(16 32 64 128 256 512 1024)
 
+# Build the list of sizes that still need auto-resizing.
+RESIZE_SIZES=()
+for S in "${SIZES[@]}"; do
+  if [[ -z "${HANDCRAFTED[$S]+set}" ]]; then
+    RESIZE_SIZES+=("$S")
+  fi
+done
+
+if [ "${#RESIZE_SIZES[@]}" -gt 0 ]; then
+
 # ── Attempt 1: Python + Pillow (LANCZOS) ─────────────────────────────────────
-if python3 - <<'PYEOF' "$SRC" "$ICONSET" "${SIZES[@]}" 2>/dev/null
+if python3 - <<'PYEOF' "$SRC" "$ICONSET" "${RESIZE_SIZES[@]}" 2>/dev/null
 import sys, pathlib
 try:
     from PIL import Image
@@ -69,18 +106,27 @@ PYEOF
 then
   METHOD="Pillow (LANCZOS)"
 
-# ── Attempt 2: ImageMagick convert (Lanczos) ─────────────────────────────────
-elif command -v convert >/dev/null 2>&1; then
-  for SIZE in "${SIZES[@]}"; do
-    convert -filter Lanczos -resize "${SIZE}x${SIZE}" "$SRC" \
-      "$ICONSET/icon_${SIZE}x${SIZE}.png" 2>/dev/null
-    echo "  ImageMagick     ${SIZE}x${SIZE}  → icon_${SIZE}x${SIZE}.png"
+# ── Attempt 2: ImageMagick (Lanczos) ─────────────────────────────────────────
+# `magick` (IMv7) takes: magick <input> [ops] <output>
+# `convert` (IMv6 compat) takes: convert [ops] <input> <output>
+elif command -v magick >/dev/null 2>&1; then
+  for SIZE in "${RESIZE_SIZES[@]}"; do
+    magick "$SRC" -filter Lanczos -resize "${SIZE}x${SIZE}" \
+      "$ICONSET/icon_${SIZE}x${SIZE}.png"
+    echo "  ImageMagick(v7) ${SIZE}x${SIZE}  → icon_${SIZE}x${SIZE}.png"
   done
-  METHOD="ImageMagick (Lanczos)"
+  METHOD="ImageMagick v7 (Lanczos)"
+elif command -v convert >/dev/null 2>&1; then
+  for SIZE in "${RESIZE_SIZES[@]}"; do
+    convert -filter Lanczos -resize "${SIZE}x${SIZE}" "$SRC" \
+      "$ICONSET/icon_${SIZE}x${SIZE}.png"
+    echo "  ImageMagick(v6) ${SIZE}x${SIZE}  → icon_${SIZE}x${SIZE}.png"
+  done
+  METHOD="ImageMagick v6 (Lanczos)"
 
 # ── Attempt 3: sips (bilinear, last resort) ───────────────────────────────────
 elif command -v sips >/dev/null 2>&1; then
-  for SIZE in "${SIZES[@]}"; do
+  for SIZE in "${RESIZE_SIZES[@]}"; do
     sips -z "$SIZE" "$SIZE" "$SRC" --out "$ICONSET/icon_${SIZE}x${SIZE}.png" >/dev/null
     echo "  sips (bilinear) ${SIZE}x${SIZE}  → icon_${SIZE}x${SIZE}.png"
   done
@@ -89,6 +135,10 @@ elif command -v sips >/dev/null 2>&1; then
 else
   echo "ERROR: no image-resize tool found (need python3+Pillow, ImageMagick, or sips)" >&2
   exit 1
+fi
+
+else
+  METHOD="hand-crafted only (all sizes covered)"
 fi
 
 # ── Wire @2x names as hard-links (same bytes, no extra resampling) ────────────
