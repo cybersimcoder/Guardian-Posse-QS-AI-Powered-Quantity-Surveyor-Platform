@@ -43,6 +43,30 @@ function mockPlatform(value: string) {
   vi.spyOn(navigator, "platform", "get").mockReturnValue(value);
 }
 
+/**
+ * Override navigator.userAgentData.platform — the modern path that
+ * isWindows() prefers over the legacy navigator.platform getter.
+ *
+ * jsdom does not implement userAgentData at all, so we define the
+ * property directly. The afterEach() below deletes it so the property
+ * is absent again (mirroring a non-Chromium browser) for the next test.
+ */
+function mockUserAgentData(platform: string) {
+  Object.defineProperty(navigator, "userAgentData", {
+    configurable: true,
+    writable: true,
+    value: { platform },
+  });
+}
+
+function clearUserAgentData() {
+  Object.defineProperty(navigator, "userAgentData", {
+    configurable: true,
+    writable: true,
+    value: undefined,
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Mock useOllamaHealth so the banner is always visible in render tests.
 // ---------------------------------------------------------------------------
@@ -100,6 +124,54 @@ describe("getOllamaRestartCommand – platform-specific string selection", () =>
 });
 
 // ---------------------------------------------------------------------------
+// Layer 1b: pure-function tests via navigator.userAgentData.platform
+//
+// Modern Chromium-based browsers expose navigator.userAgentData.platform
+// instead of (or in addition to) navigator.platform. isWindows() prefers
+// userAgentData when present, so these tests exercise that fast path
+// independently of the legacy fallback.
+// ---------------------------------------------------------------------------
+
+describe("getOllamaRestartCommand – userAgentData.platform path", () => {
+  afterEach(() => {
+    clearUserAgentData();
+  });
+
+  it("returns the PowerShell command when userAgentData.platform is 'Windows'", () => {
+    mockUserAgentData("Windows");
+    const cmd = getOllamaRestartCommand();
+    expect(cmd).toBe(POWERSHELL_CMD);
+    expect(cmd).toContain("powershell");
+  });
+
+  it("returns the PowerShell command when userAgentData.platform is 'Windows' regardless of navigator.platform", () => {
+    mockUserAgentData("Windows");
+    mockPlatform("MacIntel");
+    const cmd = getOllamaRestartCommand();
+    expect(cmd).toBe(POWERSHELL_CMD);
+  });
+
+  it("returns the bash command when userAgentData.platform is 'macOS'", () => {
+    mockUserAgentData("macOS");
+    const cmd = getOllamaRestartCommand();
+    expect(cmd).toBe(BASH_CMD);
+    expect(cmd).not.toContain("powershell");
+  });
+
+  it("returns the bash command when userAgentData.platform is 'Linux'", () => {
+    mockUserAgentData("Linux");
+    const cmd = getOllamaRestartCommand();
+    expect(cmd).toBe(BASH_CMD);
+    expect(cmd).not.toContain("powershell");
+  });
+
+  it("returns the bash command when userAgentData.platform is 'iOS'", () => {
+    mockUserAgentData("iOS");
+    expect(getOllamaRestartCommand()).toBe(BASH_CMD);
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Layer 2: render-level tests — assert the <code> block in the DOM.
 // Each test renders into a fresh container; cleanup() tears it down.
 // ---------------------------------------------------------------------------
@@ -131,6 +203,49 @@ describe("OllamaBanner – rendered <code> block command", () => {
 
   it("shows the bash command in the code block on Linux (Linux x86_64)", () => {
     mockPlatform("Linux x86_64");
+    const { getByTestId } = render(<OllamaBanner />);
+    const banner = getByTestId("ollama-unreachable-banner");
+    const codeEl = banner.querySelector("code");
+    expect(codeEl).not.toBeNull();
+    expect(codeEl!.textContent).toBe(BASH_CMD);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Layer 2b: render-level tests via navigator.userAgentData.platform
+//
+// Mirrors Layer 2 but exercises the Chromium userAgentData path so a
+// regression there would be caught even in a render context.
+// ---------------------------------------------------------------------------
+
+describe("OllamaBanner – rendered <code> block command (userAgentData path)", () => {
+  afterEach(() => {
+    cleanup();
+    clearUserAgentData();
+  });
+
+  it("shows the PowerShell command in the code block when userAgentData.platform is 'Windows'", () => {
+    mockUserAgentData("Windows");
+    const { getByTestId } = render(<OllamaBanner />);
+    const banner = getByTestId("ollama-unreachable-banner");
+    const codeEl = banner.querySelector("code");
+    expect(codeEl).not.toBeNull();
+    expect(codeEl!.textContent).toBe(POWERSHELL_CMD);
+    expect(codeEl!.textContent).toContain("powershell");
+  });
+
+  it("shows the bash command in the code block when userAgentData.platform is 'macOS'", () => {
+    mockUserAgentData("macOS");
+    const { getByTestId } = render(<OllamaBanner />);
+    const banner = getByTestId("ollama-unreachable-banner");
+    const codeEl = banner.querySelector("code");
+    expect(codeEl).not.toBeNull();
+    expect(codeEl!.textContent).toBe(BASH_CMD);
+    expect(codeEl!.textContent).not.toContain("powershell");
+  });
+
+  it("shows the bash command in the code block when userAgentData.platform is 'Linux'", () => {
+    mockUserAgentData("Linux");
     const { getByTestId } = render(<OllamaBanner />);
     const banner = getByTestId("ollama-unreachable-banner");
     const codeEl = banner.querySelector("code");
