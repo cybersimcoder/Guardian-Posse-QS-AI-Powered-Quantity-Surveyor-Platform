@@ -1,0 +1,365 @@
+#Requires -Version 5.1
+<#
+.SYNOPSIS
+    One-time setup for the Guardian Posse Offline Local-Model Edition on Windows.
+
+.DESCRIPTION
+    Installs and configures PostgreSQL, Ollama, Node.js (if needed), and pnpm,
+    then creates the database and writes .env.offline.
+
+    Safe to re-run: every step checks for the thing it is about to create before
+    creating it.
+
+    Prerequisites: Windows 10 22H2 / Windows 11 / Windows Server 2019+.
+    winget (App Installer) is included by default on those versions; if it is
+    missing, Chocolatey is used as a fallback.
+
+.PARAMETER Model
+    Ollama model name to pull (default: llama3.1).
+
+.PARAMETER DbName
+    PostgreSQL database name to create (default: guardian_posse_local).
+
+.PARAMETER NoModelPull
+    Skip the Ollama model pull step (pull it later with: ollama pull <model>).
+
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1
+
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1 -Model llama3.2:3b
+#>
+[CmdletBinding()]
+param(
+    [string]$Model  = $env:OFFLINE_MODEL ?? "llama3.1",
+    [string]$DbName = $env:OFFLINE_DB_NAME ?? "guardian_posse_local",
+    [switch]$NoModelPull
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+# ── Locate repo root ──────────────────────────────────────────────────────────
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$RepoRoot  = (Resolve-Path (Join-Path $ScriptDir "..\..")).Path
+$EnvFile   = Join-Path $RepoRoot ".env.offline"
+
+# ── Helpers ───────────────────────────────────────────────────────────────────
+function Write-Header([string]$msg) {
+    Write-Host ""
+    Write-Host "==> $msg" -ForegroundColor Cyan
+}
+function Write-Info([string]$msg)   { Write-Host "  -> $msg" -ForegroundColor White }
+function Write-Ok([string]$msg)     { Write-Host "  OK $msg" -ForegroundColor Green }
+function Write-Warn([string]$msg)   { Write-Host "  !! $msg" -ForegroundColor Yellow }
+function Abort([string]$msg) {
+    Write-Host "ERROR: $msg" -ForegroundColor Red
+    exit 1
+}
+
+function Test-Command([string]$Name) {
+    return [bool](Get-Command $Name -ErrorAction SilentlyContinue)
+}
+
+# ── Package manager selection ─────────────────────────────────────────────────
+# Prefer winget (built in on Windows 10 22H2+); fall back to Chocolatey.
+function Get-PkgManager {
+    if (Test-Command "winget") { return "winget" }
+    if (Test-Command "choco")  { return "choco"  }
+    return $null
+}
+
+function Install-ViaWinget([string]$Id, [string]$DisplayName) {
+    Write-Info "Installing $DisplayName via winget..."
+    winget install --id $Id --silent --accept-source-agreements --accept-package-agreements
+}
+
+function Install-ViaChoco([string]$Pkg, [string]$DisplayName) {
+    Write-Info "Installing $DisplayName via Chocolatey..."
+    choco install $Pkg -y --no-progress
+}
+
+function Ensure-Chocolatey {
+    if (-not (Test-Command "choco")) {
+        Write-Info "Installing Chocolatey (winget unavailable)..."
+        Set-ExecutionPolicy Bypass -Scope Process -Force
+        [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
+        Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
+        # Reload PATH so choco is visible
+        $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" +
+                    [System.Environment]::GetEnvironmentVariable("PATH", "User")
+    }
+}
+
+# ── Banner ────────────────────────────────────────────────────────────────────
+Write-Host ""
+Write-Host "Guardian Posse — Offline Edition installer (Windows)" -ForegroundColor Magenta
+Write-Host "Repo: $RepoRoot"
+Write-Host "DB:   $DbName"
+Write-Host "LLM:  $Model"
+Write-Host ""
+
+# ── 1. Node.js + pnpm ─────────────────────────────────────────────────────────
+Write-Header "1. Node.js and pnpm"
+
+if (-not (Test-Command "node")) {
+    $pm = Get-PkgManager
+    if ($pm -eq "winget") {
+        Install-ViaWinget "OpenJS.NodeJS.LTS" "Node.js LTS"
+    } elseif ($pm -eq "choco") {
+        Ensure-Chocolatey
+        Install-ViaChoco "nodejs-lts" "Node.js LTS"
+    } else {
+        Abort "Node.js not found and no package manager available.`nInstall Node.js 20+ from https://nodejs.org then re-run this script."
+    }
+    # Refresh PATH after install
+    $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" +
+                [System.Environment]::GetEnvironmentVariable("PATH", "User")
+}
+
+$nodeVer = node -e "console.log(process.versions.node.split('.')[0])" 2>$null
+if ([int]$nodeVer -lt 20) {
+    Abort "Node.js 20+ required, found $(node -v). Upgrade Node.js and re-run."
+}
+Write-Ok "Node $(node -v)"
+
+if (-not (Test-Command "pnpm")) {
+    Write-Info "Installing pnpm via corepack..."
+    try {
+        corepack enable 2>$null
+        corepack prepare pnpm@latest --activate 2>$null
+    } catch {
+        npm install -g pnpm
+    }
+    $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" +
+                [System.Environment]::GetEnvironmentVariable("PATH", "User")
+}
+Write-Ok "pnpm $(pnpm -v)"
+
+# ── 2. PostgreSQL ─────────────────────────────────────────────────────────────
+Write-Header "2. PostgreSQL"
+
+$pgInstalled = Test-Command "psql"
+if (-not $pgInstalled) {
+    $pm = Get-PkgManager
+    if ($pm -eq "winget") {
+        Install-ViaWinget "PostgreSQL.PostgreSQL.15" "PostgreSQL 15"
+    } elseif ($pm -eq "choco") {
+        Ensure-Chocolatey
+        Install-ViaChoco "postgresql15" "PostgreSQL 15"
+    } else {
+        Abort "No package manager found. Install PostgreSQL 15 manually from https://www.postgresql.org/download/windows/"
+    }
+    # Reload PATH — PostgreSQL installer adds its bin dir to the machine PATH
+    $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" +
+                [System.Environment]::GetEnvironmentVariable("PATH", "User")
+    # Also check common install paths
+    $pgBin = "C:\Program Files\PostgreSQL\15\bin"
+    if (Test-Path $pgBin) { $env:PATH = "$pgBin;$env:PATH" }
+} else {
+    Write-Ok "PostgreSQL already installed ($(psql --version))"
+}
+
+# Start the Windows service (name varies by installer)
+$pgServiceNames = @("postgresql-x64-15", "postgresql-x64-14", "postgresql", "PostgreSQL")
+$pgStarted = $false
+foreach ($svc in $pgServiceNames) {
+    $svcObj = Get-Service -Name $svc -ErrorAction SilentlyContinue
+    if ($svcObj) {
+        if ($svcObj.Status -ne "Running") {
+            Write-Info "Starting service '$svc'..."
+            Start-Service -Name $svc -ErrorAction SilentlyContinue
+        }
+        $pgStarted = $true
+        break
+    }
+}
+if (-not $pgStarted) {
+    Write-Warn "Could not find a PostgreSQL Windows service. PostgreSQL may need to be started manually."
+}
+
+Write-Info "Waiting for PostgreSQL to accept connections..."
+$pgReady = $false
+for ($i = 1; $i -le 20; $i++) {
+    $out = pg_isready 2>&1
+    if ($LASTEXITCODE -eq 0) { $pgReady = $true; break }
+    Start-Sleep -Seconds 1
+}
+if (-not $pgReady) {
+    Write-Warn "PostgreSQL did not report ready after 20 s — continuing, but the createdb step below may fail."
+}
+
+# Create the database (the Windows installer creates a 'postgres' superuser by
+# default; try the current Windows user first, then fall back to -U postgres).
+$dbExists = $false
+try {
+    $dbs = psql -U $env:USERNAME -lqt 2>$null
+    if ($dbs -match [regex]::Escape($DbName)) { $dbExists = $true }
+} catch {}
+if (-not $dbExists) {
+    try {
+        $dbs = psql -U postgres -lqt 2>$null
+        if ($dbs -match [regex]::Escape($DbName)) { $dbExists = $true }
+    } catch {}
+}
+
+if ($dbExists) {
+    Write-Ok "Database '$DbName' already exists"
+} else {
+    Write-Info "Creating database '$DbName'..."
+    $created = $false
+    try { createdb -U $env:USERNAME $DbName 2>$null; $created = $true } catch {}
+    if (-not $created) {
+        try { createdb -U postgres $DbName 2>$null; $created = $true } catch {}
+    }
+    if (-not $created) {
+        Abort "Failed to create database '$DbName'.`nCreate it manually:`n  createdb -U postgres $DbName"
+    }
+    Write-Ok "Database '$DbName' created"
+}
+
+$DatabaseUrl = "postgresql://localhost:5432/$DbName"
+
+# ── 3. Ollama ─────────────────────────────────────────────────────────────────
+Write-Header "3. Local model runtime (Ollama)"
+
+if (-not (Test-Command "ollama")) {
+    $pm = Get-PkgManager
+    if ($pm -eq "winget") {
+        Install-ViaWinget "Ollama.Ollama" "Ollama"
+    } elseif ($pm -eq "choco") {
+        Ensure-Chocolatey
+        Install-ViaChoco "ollama" "Ollama"
+    } else {
+        Write-Info "Downloading Ollama installer from ollama.com..."
+        $ollamaInstaller = Join-Path $env:TEMP "OllamaSetup.exe"
+        Invoke-WebRequest "https://ollama.com/download/OllamaSetup.exe" -OutFile $ollamaInstaller
+        Start-Process -FilePath $ollamaInstaller -ArgumentList "/S" -Wait
+        Remove-Item $ollamaInstaller -ErrorAction SilentlyContinue
+    }
+    $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" +
+                [System.Environment]::GetEnvironmentVariable("PATH", "User")
+    # Common Ollama install location
+    $ollamaPath = "$env:LOCALAPPDATA\Programs\Ollama"
+    if (Test-Path $ollamaPath) { $env:PATH = "$ollamaPath;$env:PATH" }
+} else {
+    Write-Ok "Ollama already installed"
+}
+
+# Start Ollama (it registers itself as a background tray app / service on Windows)
+Write-Info "Starting Ollama..."
+$ollamaRunning = $false
+try {
+    $resp = Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -ErrorAction Stop
+    $ollamaRunning = $true
+} catch {}
+
+if (-not $ollamaRunning) {
+    $ollamaExe = Get-Command "ollama" -ErrorAction SilentlyContinue
+    if ($ollamaExe) {
+        Start-Process -FilePath $ollamaExe.Source -ArgumentList "serve" `
+            -WindowStyle Hidden -RedirectStandardOutput "$env:TEMP\ollama-offline-edition.log" `
+            -ErrorAction SilentlyContinue
+    }
+    Write-Info "Waiting for Ollama to come up..."
+    for ($i = 1; $i -le 20; $i++) {
+        Start-Sleep -Seconds 1
+        try {
+            Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -ErrorAction Stop | Out-Null
+            $ollamaRunning = $true; break
+        } catch {}
+    }
+    if (-not $ollamaRunning) {
+        Write-Warn "Ollama did not respond after 20 s. You may need to start it manually before launching the app."
+    }
+}
+
+if (-not $NoModelPull) {
+    $modelPresent = $false
+    try {
+        $list = ollama list 2>$null
+        if ($list -match [regex]::Escape($Model.Split(":")[0])) { $modelPresent = $true }
+    } catch {}
+
+    if ($modelPresent) {
+        Write-Ok "Model '$Model' already pulled"
+    } else {
+        Write-Info "Pulling model '$Model' (may take several minutes on first run)..."
+        Write-Info "See docs/offline-edition/MODEL_GUIDANCE.md for sizing options."
+        try {
+            ollama pull $Model
+            Write-Ok "Model '$Model' pulled"
+        } catch {
+            Write-Warn "Model pull failed or was interrupted. Pull it later with: ollama pull $Model"
+        }
+    }
+}
+
+# ── 4. .env.offline ───────────────────────────────────────────────────────────
+Write-Header "4. Env file"
+
+function Set-EnvVar([string]$Key, [string]$Value) {
+    if (Test-Path $EnvFile) {
+        $content = Get-Content $EnvFile -Raw
+        if ($content -match "(?m)^$([regex]::Escape($Key))=") {
+            $content = $content -replace "(?m)^$([regex]::Escape($Key))=.*", "$Key=$Value"
+            Set-Content -Path $EnvFile -Value $content -NoNewline
+        } else {
+            Add-Content -Path $EnvFile -Value "$Key=$Value"
+        }
+    }
+}
+
+if (-not (Test-Path $EnvFile)) {
+    $timestamp = (Get-Date -Format "yyyy-MM-ddTHH:mm:ssZ")
+    @"
+# Created by scripts\offline\install-windows.ps1 on $timestamp.
+# Loaded automatically by scripts\offline\start-windows.ps1.
+# Hand-edit to customise (e.g. point AI_LOCAL_BASE_URL at LM Studio).
+# Re-running install-windows.ps1 will UPDATE the managed keys below but will
+# NOT remove SESSION_SECRET or any other key you have added.
+DATABASE_URL="$DatabaseUrl"
+AI_PROVIDER_DEFAULT=local
+AI_LOCAL_BASE_URL=http://localhost:11434/v1
+AI_LOCAL_API_KEY=ollama
+AI_LOCAL_MODEL=$Model
+PORT=8080
+# Set a strong random secret before exposing this instance to a network.
+# Generate one with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+"@ | Set-Content -Path $EnvFile -Encoding UTF8
+    Write-Ok "Created $EnvFile"
+} else {
+    Set-EnvVar "DATABASE_URL" "`"$DatabaseUrl`""
+    Set-EnvVar "AI_PROVIDER_DEFAULT" "local"
+    Set-EnvVar "PORT" "8080"
+    Write-Ok "Updated managed keys in existing $EnvFile (user keys preserved)"
+}
+
+# ── 5. Install workspace dependencies ─────────────────────────────────────────
+Write-Header "5. Installing workspace dependencies"
+Push-Location $RepoRoot
+pnpm install
+Pop-Location
+
+# ── 6. Push database schema ───────────────────────────────────────────────────
+Write-Header "6. Applying database schema"
+# Load env vars from .env.offline so the db push sees DATABASE_URL
+Get-Content $EnvFile | Where-Object { $_ -match "^[A-Z_]+=.+" -and $_ -notmatch "^#" } | ForEach-Object {
+    $parts = $_ -split "=", 2
+    $k = $parts[0].Trim()
+    $v = $parts[1].Trim().Trim('"')
+    [System.Environment]::SetEnvironmentVariable($k, $v, "Process")
+}
+
+Push-Location $RepoRoot
+pnpm --filter "@workspace/db" run push
+Pop-Location
+
+# ── Done ──────────────────────────────────────────────────────────────────────
+Write-Host ""
+Write-Host "Setup complete." -ForegroundColor Green
+Write-Host ""
+Write-Host "To start Guardian Posse:"
+Write-Host "  powershell -ExecutionPolicy Bypass -File scripts\offline\start-windows.ps1"
+Write-Host ""
+Write-Host "Or just launch the Guardian Posse app if you installed the .exe."

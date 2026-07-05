@@ -1,18 +1,18 @@
 /**
  * Guardian Posse — Offline Edition
- * Electron main process
+ * Electron main process  (macOS + Windows)
  *
  * Responsibilities:
- *   1. On first launch, run install.sh and show a native setup-progress window.
+ *   1. On first launch, run the platform installer and show a native
+ *      setup-progress window.
  *   2. On subsequent launches, start api-server + guardian-qs directly.
  *   3. Open the app in an embedded BrowserWindow once the server is ready.
  *   4. Put a system-tray icon in the menu bar with Open / Quit options.
  *   5. On quit, cleanly stop all child processes.
  *
- * Build environment requirements (not enforced here — see build-macos-app.sh):
- *   - macOS 12+ build host
- *   - Apple Developer account with "Developer ID Application" certificate
- *   - App-specific password for notarytool (stored in keychain, not here)
+ * Build environment requirements (not enforced here):
+ *   macOS  — see docs/offline-edition/MACOS_APP.md
+ *   Windows — see docs/offline-edition/WINDOWS_APP.md
  */
 
 const {
@@ -31,6 +31,12 @@ const { spawn, execFile } = require("child_process");
 const { autoUpdater } = require("electron-updater");
 
 // ---------------------------------------------------------------------------
+// Platform helpers
+// ---------------------------------------------------------------------------
+const IS_WIN = process.platform === "win32";
+const IS_MAC = process.platform === "darwin";
+
+// ---------------------------------------------------------------------------
 // Paths
 // ---------------------------------------------------------------------------
 const IS_PACKAGED = app.isPackaged;
@@ -45,30 +51,46 @@ const REPO_ROOT = IS_PACKAGED
   : path.resolve(__dirname, "../../..");
 
 const ENV_FILE = path.join(REPO_ROOT, ".env.offline");
-const INSTALL_SCRIPT = path.join(REPO_ROOT, "scripts", "offline", "install.sh");
-const START_SCRIPT = path.join(REPO_ROOT, "scripts", "offline", "start.sh");
+
+// Platform-specific installer and start scripts
+const INSTALL_SCRIPT = IS_WIN
+  ? path.join(REPO_ROOT, "scripts", "offline", "install-windows.ps1")
+  : path.join(REPO_ROOT, "scripts", "offline", "install.sh");
+
+const START_SCRIPT = IS_WIN
+  ? path.join(REPO_ROOT, "scripts", "offline", "start-windows.ps1")
+  : path.join(REPO_ROOT, "scripts", "offline", "start.sh");
 
 const ASSETS_DIR = path.join(__dirname, "assets");
-const ICON_PATH = path.join(ASSETS_DIR, "icon.png");
 
-// Ports used by the two services (must match .env.offline / start.sh)
+// On Windows prefer the .ico for the tray; fall back to .png.
+const ICON_PATH = IS_WIN
+  ? (fs.existsSync(path.join(ASSETS_DIR, "icon.ico"))
+      ? path.join(ASSETS_DIR, "icon.ico")
+      : path.join(ASSETS_DIR, "icon.png"))
+  : path.join(ASSETS_DIR, "icon.png");
+
+// Ports used by the two services (must match .env.offline / start scripts)
 const API_PORT = 8080;
-const GQS_PORT = 5000;
+const GQS_PORT = 5173;
 const APP_URL = `http://localhost:${GQS_PORT}`;
 
 // ---------------------------------------------------------------------------
 // Single-instance lock — must be acquired BEFORE app.whenReady().
-// A second instance sees the lock is taken, shows an error, and exits.
 // ---------------------------------------------------------------------------
 if (!app.requestSingleInstanceLock()) {
   // Show a brief native error then exit immediately (no window yet).
-  const { execSync } = require("child_process");
-  try {
-    execSync(
-      `osascript -e 'display dialog "Guardian Posse is already running. Check the menu-bar icon." buttons {"OK"} default button 1 with title "Already Running"'`
+  // Use Electron's dialog rather than osascript so this works on all platforms.
+  app.whenReady().then(() => {
+    dialog.showErrorBox(
+      "Already Running",
+      "Guardian Posse is already running. Check the system-tray icon."
     );
-  } catch (_) {}
-  app.exit(0);
+    app.exit(0);
+  });
+  // On Windows app.whenReady may not fire before the lock check resolves;
+  // exit unconditionally after a short delay as a safety net.
+  setTimeout(() => app.exit(0), 2000);
 }
 
 // ---------------------------------------------------------------------------
@@ -77,8 +99,8 @@ if (!app.requestSingleInstanceLock()) {
 let tray = null;
 let setupWindow = null;
 let mainWindow = null;    // the embedded app window (replaces shell.openExternal)
-let installerProc = null; // the install.sh child (non-null during first-run)
-let serverProc = null;    // the start.sh child process
+let installerProc = null; // the installer child (non-null during first-run)
+let serverProc = null;    // the start script child process
 let appReady = false;
 let updateReady = false;  // true once an update has been downloaded
 
@@ -219,15 +241,96 @@ function openSetupWindow() {
 }
 
 // ---------------------------------------------------------------------------
-// Run install.sh with streaming output → setup window
+// Spawn the platform installer with streaming output → setup window
+// ---------------------------------------------------------------------------
+function spawnInstaller() {
+  if (IS_WIN) {
+    // PowerShell: bypass execution policy for this invocation.
+    return spawn(
+      "powershell.exe",
+      [
+        "-NoProfile",
+        "-NonInteractive",
+        "-ExecutionPolicy", "Bypass",
+        "-File", INSTALL_SCRIPT,
+      ],
+      {
+        cwd: REPO_ROOT,
+        env: { ...process.env },
+        // On Windows we must NOT use detached + process group killing,
+        // so leave detached unset (default false).
+      }
+    );
+  } else {
+    return spawn("bash", [INSTALL_SCRIPT], {
+      cwd: REPO_ROOT,
+      env: { ...process.env, TERM: "dumb" },
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Spawn the platform start script
+// ---------------------------------------------------------------------------
+function spawnServers() {
+  if (IS_WIN) {
+    return spawn(
+      "powershell.exe",
+      [
+        "-NoProfile",
+        "-NonInteractive",
+        "-ExecutionPolicy", "Bypass",
+        "-File", START_SCRIPT,
+        "-NoOpen",
+      ],
+      {
+        cwd: REPO_ROOT,
+        env: { ...process.env, OFFLINE_NO_BROWSER: "1" },
+        detached: false,
+      }
+    );
+  } else {
+    return spawn("bash", [START_SCRIPT, "--no-open"], {
+      cwd: REPO_ROOT,
+      env: { ...process.env, TERM: "dumb", OFFLINE_NO_BROWSER: "1" },
+      detached: false,
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Kill a child process (and its children) cross-platform.
+// ---------------------------------------------------------------------------
+function killProc(proc, signal) {
+  if (!proc || proc.killed) return;
+  if (IS_WIN) {
+    // On Windows, spawn() does not support process groups the Unix way.
+    // Use taskkill /T to kill the process tree.
+    try {
+      const { execFileSync } = require("child_process");
+      execFileSync("taskkill", ["/F", "/T", "/PID", String(proc.pid)], {
+        stdio: "ignore",
+      });
+    } catch (_) {
+      try { proc.kill(); } catch (__) {}
+    }
+  } else {
+    // Kill the entire Unix process group so any brew/psql/ollama children die.
+    try {
+      process.kill(-proc.pid, signal || "SIGTERM");
+    } catch (_) {
+      try { proc.kill(signal || "SIGTERM"); } catch (__) {}
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Run installer
 // ---------------------------------------------------------------------------
 function runInstaller() {
   openSetupWindow();
 
-  installerProc = spawn("bash", [INSTALL_SCRIPT], {
-    cwd: REPO_ROOT,
-    env: { ...process.env, TERM: "dumb" },
-  });
+  installerProc = spawnInstaller();
 
   const send = (type, text) => {
     if (setupWindow && !setupWindow.isDestroyed()) {
@@ -244,11 +347,11 @@ function runInstaller() {
       send("done", "Setup complete.");
       startServers();
     } else if (code !== null) {
-      // null = killed intentionally (e.g. Cancel button) — no dialog needed
+      // null = killed intentionally (Cancel button) — no dialog needed
       send("error", `Installer exited with code ${code}.`);
       dialog.showErrorBox(
         "Setup failed",
-        `install.sh exited with code ${code}.\n\nCheck the output above for details.`
+        `The installer exited with code ${code}.\n\nCheck the output above for details.`
       );
     }
   });
@@ -258,25 +361,21 @@ function runInstaller() {
     send("error", `Failed to run installer: ${err.message}`);
     dialog.showErrorBox(
       "Setup failed",
-      `Could not run install.sh:\n${err.message}`
+      `Could not run the installer:\n${err.message}`
     );
   });
 }
 
 // ---------------------------------------------------------------------------
-// Start servers via start.sh
+// Start servers
 // ---------------------------------------------------------------------------
 function startServers() {
-  serverProc = spawn("bash", [START_SCRIPT, "--no-open"], {
-    cwd: REPO_ROOT,
-    env: { ...process.env, TERM: "dumb", OFFLINE_NO_BROWSER: "1" },
-    detached: false,
-  });
+  serverProc = spawnServers();
 
   serverProc.on("error", (err) => {
     dialog.showErrorBox(
       "Failed to start servers",
-      `start.sh could not be launched:\n${err.message}`
+      `The start script could not be launched:\n${err.message}`
     );
   });
 
@@ -284,7 +383,7 @@ function startServers() {
     if (code !== 0 && code !== null) {
       dialog.showErrorBox(
         "Servers stopped unexpectedly",
-        `start.sh exited with code ${code}.`
+        `The start script exited with code ${code}.`
       );
     }
     appReady = false;
@@ -313,31 +412,22 @@ function startServers() {
 }
 
 function stopServers() {
-  if (serverProc && !serverProc.killed) {
-    try {
-      process.kill(-serverProc.pid, "SIGTERM");
-    } catch (_) {
-      serverProc.kill("SIGTERM");
-    }
+  if (serverProc) {
+    killProc(serverProc, "SIGTERM");
     serverProc = null;
   }
 }
 
 function stopInstaller() {
-  if (installerProc && !installerProc.killed) {
-    try {
-      // Kill the whole process group so any brew/psql/ollama children also die
-      process.kill(-installerProc.pid, "SIGTERM");
-    } catch (_) {
-      try { installerProc.kill("SIGTERM"); } catch (__) {}
-    }
+  if (installerProc) {
+    killProc(installerProc, "SIGTERM");
     installerProc = null;
   }
 }
 
 /**
  * Poll url every second for up to maxSeconds.
- * Returns true when a 2xx (or any non-connection-refused) response arrives.
+ * Returns true when any non-connection-refused response arrives.
  */
 function waitForServer(url, maxSeconds) {
   return new Promise((resolve) => {
@@ -345,9 +435,7 @@ function waitForServer(url, maxSeconds) {
     const check = () => {
       attempts++;
       const http = require("http");
-      const req = http.get(url, (res) => {
-        resolve(true);
-      });
+      const req = http.get(url, () => { resolve(true); });
       req.on("error", () => {
         if (attempts >= maxSeconds) return resolve(false);
         setTimeout(check, 1000);
@@ -394,7 +482,7 @@ function configureAutoUpdater() {
 // IPC: renderer → main
 // ---------------------------------------------------------------------------
 ipcMain.on("installer-cancel", () => {
-  stopInstaller(); // kill install.sh + its brew/psql/ollama children
+  stopInstaller();
   stopServers();
   app.quit();
 });
@@ -405,7 +493,7 @@ ipcMain.on("installer-cancel", () => {
 app.whenReady().then(() => {
   // System tray
   const icon = nativeImage.createFromPath(ICON_PATH);
-  tray = new Tray(icon.resize({ width: 16, height: 16 }));
+  tray = new Tray(IS_WIN ? icon : icon.resize({ width: 16, height: 16 }));
   tray.setToolTip("Guardian Posse");
   tray.setContextMenu(buildTrayMenu());
   tray.on("click", () => {
@@ -435,5 +523,15 @@ app.on("before-quit", () => {
 
 app.on("second-instance", () => {
   // A second launch attempt should surface the existing window.
-  if (appReady) focusOrOpenAppWindow();
+  if (appReady) {
+    focusOrOpenAppWindow();
+  } else {
+    dialog.showMessageBox({
+      type: "info",
+      title: "Guardian Posse",
+      message: "Guardian Posse is already running.",
+      detail: "Check the system-tray icon to open the app or quit.",
+      buttons: ["OK"],
+    });
+  }
 });
