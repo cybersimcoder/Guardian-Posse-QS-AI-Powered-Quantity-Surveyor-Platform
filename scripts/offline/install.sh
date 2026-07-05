@@ -344,7 +344,31 @@ else
     die "Failed to create database '$DB_NAME'."
   fi
 fi
-DATABASE_URL="postgresql://localhost:5432/$DB_NAME"
+# Derive DATABASE_URL that matches how the connection actually succeeded.
+#
+# _pg_socket_host returns non-empty only when the socket lives in a
+# non-default directory (e.g. /var/run/postgresql/16-main or /tmp).
+# On macOS it always returns empty — brew Postgres uses TCP.
+#
+# Decision tree:
+#   1. Non-empty socket dir  → socket URL (host= query param)
+#   2. Empty + Linux + TCP unreachable → socket URL with default dir
+#      (/var/run/postgresql — the libpq default; omit host= so libpq
+#       picks the right socket automatically)
+#   3. Everything else (macOS, or TCP confirmed reachable) → TCP URL
+_derived_sock="$(_pg_socket_host)"
+if [ -n "$_derived_sock" ]; then
+  # Non-default socket directory — encode it explicitly.
+  DATABASE_URL="postgresql:///$DB_NAME?host=$_derived_sock"
+elif [ "$PLATFORM" = linux ] && \
+     ! pg_isready -h localhost -p 5432 -q 2>/dev/null; then
+  # Default socket dir in use and TCP listener is not reachable.
+  # Encode the libpq default socket directory explicitly so the URL is
+  # self-contained and portable across Postgres minor-version upgrades.
+  DATABASE_URL="postgresql:///$DB_NAME?host=/var/run/postgresql"
+else
+  DATABASE_URL="postgresql://localhost:5432/$DB_NAME"
+fi
 echo
 
 # ---------------------------------------------------------------------------

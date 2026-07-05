@@ -108,6 +108,8 @@ apply_env_update() {
 DEFAULT_URL="postgresql://localhost:5432/guardian_posse_local"
 CUSTOM_URL="postgresql://myhost:5433/mydb"
 OVERRIDE_URL="postgresql://override-host:9999/overridedb"
+SOCKET_URL="postgresql:///guardian_posse_local?host=/var/run/postgresql/16-main"
+SOCKET_DEFAULT_URL="postgresql:///guardian_posse_local?host=/var/run/postgresql"
 
 # ---------------------------------------------------------------------------
 # T1: Custom DATABASE_URL is preserved when stored value ≠ default
@@ -278,6 +280,72 @@ EOF
 apply_env_update "$ENV" "" "$DEFAULT_URL"
 
 assert_contains "$ENV" "PORT=8080"  "T11: default PORT still 8080 after re-run"
+
+# ---------------------------------------------------------------------------
+# T12: Socket URL as auto-derived — stored matches → refreshed on re-run
+# (Peer-auth system where install.sh wrote a socket URL; re-run should
+# keep writing the same socket URL as long as the user has not customised.)
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env12"
+cat > "$ENV" <<EOF
+DATABASE_URL="$SOCKET_URL"
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+EOF
+
+apply_env_update "$ENV" "" "$SOCKET_URL"
+
+assert_contains     "$ENV" "DATABASE_URL=\"$SOCKET_URL\""   "T12: socket URL refreshed when stored matches socket default"
+assert_not_contains "$ENV" "DATABASE_URL=\"$DEFAULT_URL\""  "T12: TCP URL not substituted for socket default"
+
+# ---------------------------------------------------------------------------
+# T13: Socket URL as auto-derived — stored is a custom TCP URL → preserved
+# (User customised DATABASE_URL after a socket install; re-run must not
+# clobber it with the newly-derived socket URL.)
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env13"
+cat > "$ENV" <<EOF
+DATABASE_URL="$CUSTOM_URL"
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+EOF
+
+apply_env_update "$ENV" "" "$SOCKET_URL"
+
+assert_contains     "$ENV" "DATABASE_URL=\"$CUSTOM_URL\""  "T13: custom URL preserved when auto-derived switched to socket"
+assert_not_contains "$ENV" "DATABASE_URL=\"$SOCKET_URL\""  "T13: socket auto-derived not substituted for custom URL"
+
+# ---------------------------------------------------------------------------
+# T14: Default-dir socket URL as auto-derived — stored matches → refreshed
+# (Peer-auth with default /var/run/postgresql socket; no custom dir.)
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env14"
+cat > "$ENV" <<EOF
+DATABASE_URL="$SOCKET_DEFAULT_URL"
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+EOF
+
+apply_env_update "$ENV" "" "$SOCKET_DEFAULT_URL"
+
+assert_contains     "$ENV" "DATABASE_URL=\"$SOCKET_DEFAULT_URL\""  "T14: default-socket URL refreshed when stored matches"
+assert_not_contains "$ENV" "DATABASE_URL=\"$DEFAULT_URL\""         "T14: TCP URL not substituted for default-socket URL"
+
+# ---------------------------------------------------------------------------
+# T15: --db-url flag overwrites a socket URL
+# (Even when the system derived a socket URL, --db-url takes precedence.)
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env15"
+cat > "$ENV" <<EOF
+DATABASE_URL="$SOCKET_URL"
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+EOF
+
+apply_env_update "$ENV" "$OVERRIDE_URL" "$SOCKET_URL"
+
+assert_contains     "$ENV" "DATABASE_URL=\"$OVERRIDE_URL\""  "T15: --db-url overwrites socket URL"
+assert_not_contains "$ENV" "DATABASE_URL=\"$SOCKET_URL\""    "T15: socket URL replaced by --db-url"
 
 # ---------------------------------------------------------------------------
 # Summary
