@@ -274,6 +274,31 @@ export default function ReceiptLedger() {
           )}
         </div>
 
+        {/* Field Toolkit download */}
+        <div className="border border-primary/40 bg-primary/5 px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="text-[9px] font-mono uppercase tracking-[0.2em] text-primary/70 mb-0.5">
+              Field Toolkit · VG-HOW-001 · Rev. A
+            </div>
+            <div className="font-semibold text-foreground text-sm">
+              How To: VeriGate Telemetry Verification &amp; Live Data Integration
+            </div>
+            <div className="text-xs text-muted-foreground mt-0.5 max-w-xl">
+              Step-by-step guide: browser demo → 6-scenario smoke test → live AtomBeam SDK swap-in → RPi Docker deployment.
+            </div>
+          </div>
+          <a
+            href="/atombeam-grid/field-toolkit/VG-HOW-001-VeriGate-Howto.pdf"
+            download="VG-HOW-001-VeriGate-Howto.pdf"
+            className="inline-flex items-center gap-2 border border-primary/60 bg-primary/10 hover:bg-primary/20 px-4 py-2.5 text-sm font-semibold text-primary transition-colors whitespace-nowrap"
+          >
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Download PDF
+          </a>
+        </div>
+
         {/* Security notes */}
         <div className="border border-border bg-card/40 px-4 py-4 text-xs text-muted-foreground space-y-1.5">
           <div className="text-[9px] font-mono uppercase tracking-[0.18em] text-foreground mb-2">

@@ -11,7 +11,8 @@
     "gen:oscal": "tsx scripts/gen-oscal.ts",
     "gen:whitepaper-pdf": "node scripts/gen-bridge-whitepaper-pdf.mjs",
     "gen:patent-drawings": "node scripts/gen-patent-drawings.mjs",
-    "gen:exports": "pnpm run gen:oscal && pnpm run gen:whitepaper-pdf"
+    "gen:verigate-howto-pdf": "node scripts/gen-verigate-howto-pdf.mjs",
+    "gen:exports": "pnpm run gen:oscal && pnpm run gen:whitepaper-pdf && pnpm run gen:verigate-howto-pdf"
   },
   "devDependencies": {
     "@hookform/resolvers": "^3.10.0",
