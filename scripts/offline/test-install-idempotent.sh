@@ -207,6 +207,16 @@ exit 0
 EOF
 chmod +x "$MOCK_BIN/corepack"
 
+# ---------------------------------------------------------------------------
+# Mock: pg_lsclusters — always exits non-zero (no clusters) so the socket
+#   detection in _pg_socket_host() falls through to the TCP branch.
+# ---------------------------------------------------------------------------
+cat > "$MOCK_BIN/pg_lsclusters" <<'EOF'
+#!/usr/bin/env bash
+exit 1
+EOF
+chmod +x "$MOCK_BIN/pg_lsclusters"
+
 # Prepend the mock bin directory to PATH so all mocks take precedence.
 # Real node, bash, sed, grep, awk, etc. remain on the tail.
 ORIGINAL_PATH="$PATH"
@@ -219,7 +229,11 @@ run_installer() {
   local label="$1"
   shift
   # Run in a sub-shell so set -e in install.sh does not propagate.
-  if bash "$FAKE_ROOT/scripts/offline/install.sh" "$@" \
+  # Unset all PG* env vars so the real Replit environment (PGHOST=helium,
+  # etc.) does not leak into _pg_socket_host() and cause a socket-format
+  # DATABASE_URL to be written instead of the expected TCP URL.
+  if env -u PGHOST -u PGPORT -u PGUSER -u PGDATABASE -u PGPASSWORD \
+       bash "$FAKE_ROOT/scripts/offline/install.sh" "$@" \
        >/dev/null 2>&1; then
     pass "$label — exits 0"
     return 0
