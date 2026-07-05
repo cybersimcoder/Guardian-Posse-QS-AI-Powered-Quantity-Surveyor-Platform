@@ -10,12 +10,36 @@
 # double-clicking start.command from then on.
 #
 # Usage:
-#   bash scripts/offline/install.sh
+#   bash scripts/offline/install.sh [--db-url <postgresql://...>]
+#
+#   --db-url   Override the auto-derived DATABASE_URL (e.g. custom port,
+#              Unix socket, or remote host).  If omitted and .env.offline
+#              already contains a customised DATABASE_URL, the existing
+#              value is preserved and a note is printed.
 #
 # Safe to re-run: every step checks for the thing it's about to create
 # before creating it.
 
 set -euo pipefail
+
+# ---------------------------------------------------------------------------
+# Argument parsing
+# ---------------------------------------------------------------------------
+DB_URL_OVERRIDE=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --db-url)
+      [[ $# -ge 2 ]] || { echo "ERROR: --db-url requires a value" >&2; exit 1; }
+      DB_URL_OVERRIDE="$2"; shift 2 ;;
+    --db-url=*)
+      DB_URL_OVERRIDE="${1#*=}"; shift ;;
+    -h|--help)
+      sed -n '2,/^$/p' "${BASH_SOURCE[0]}" | sed 's/^# \?//'
+      exit 0 ;;
+    *)
+      echo "ERROR: unknown option '$1'" >&2; exit 1 ;;
+  esac
+done
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ENV_FILE="$REPO_ROOT/.env.offline"
@@ -226,15 +250,20 @@ set_env_var() {
   fi
 }
 
+# If --db-url was passed, prefer it over the auto-derived value.
+_effective_db_url="${DB_URL_OVERRIDE:-$DATABASE_URL}"
+
 if [ ! -f "$ENV_FILE" ]; then
   # First run: write the full skeleton including the SESSION_SECRET reminder.
   cat > "$ENV_FILE" <<ENVEOF
 # Created by scripts/offline/install.sh on $(date -u +"%Y-%m-%dT%H:%M:%SZ").
 # Loaded automatically by scripts/offline/start.sh / start.command.
 # Hand-edit to customise (e.g. point AI_LOCAL_BASE_URL at LM Studio or MLX).
-# Re-running install.sh will UPDATE the managed keys below but will NOT
-# remove SESSION_SECRET or any other key you have added.
-DATABASE_URL="$DATABASE_URL"
+# Re-running install.sh will UPDATE PORT and AI_PROVIDER_DEFAULT below but
+# will NOT remove SESSION_SECRET or any key you have added.
+# DATABASE_URL is only updated when it still matches the auto-derived default;
+# if you have customised it, re-run with --db-url to change it explicitly.
+DATABASE_URL="$_effective_db_url"
 AI_PROVIDER_DEFAULT=local
 AI_LOCAL_BASE_URL=http://localhost:11434/v1
 AI_LOCAL_API_KEY=ollama
@@ -246,7 +275,24 @@ ENVEOF
   info "Created $ENV_FILE"
 else
   # Subsequent runs: update only the managed keys; preserve everything else.
-  set_env_var "DATABASE_URL" "\"$DATABASE_URL\""
+
+  # DATABASE_URL: only overwrite when (a) the user passed --db-url, or
+  # (b) the stored value still matches the auto-derived default (i.e. has
+  # never been customised).  A user who changed the port, socket path, or
+  # host keeps their value untouched.
+  _stored_db_url="$(grep '^DATABASE_URL=' "$ENV_FILE" 2>/dev/null | head -1 \
+    | sed 's/^DATABASE_URL=//' | tr -d '"' || true)"
+  if [ -n "$DB_URL_OVERRIDE" ]; then
+    set_env_var "DATABASE_URL" "\"$DB_URL_OVERRIDE\""
+    info "DATABASE_URL updated to '$DB_URL_OVERRIDE' (--db-url flag)"
+  elif [ -z "$_stored_db_url" ] || [ "$_stored_db_url" = "$DATABASE_URL" ]; then
+    set_env_var "DATABASE_URL" "\"$DATABASE_URL\""
+  else
+    info "DATABASE_URL already customised ('$_stored_db_url') — keeping your value"
+    info "  (auto-derived default would be '$DATABASE_URL')"
+    info "  To override, re-run: bash scripts/offline/install.sh --db-url <url>"
+  fi
+
   set_env_var "AI_PROVIDER_DEFAULT" "local"
   set_env_var "PORT" "8080"
   # AI_LOCAL_* keys are intentionally NOT updated here so that a user who
