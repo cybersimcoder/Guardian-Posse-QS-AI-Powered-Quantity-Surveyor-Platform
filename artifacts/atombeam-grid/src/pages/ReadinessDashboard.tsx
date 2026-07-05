@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { useState, useEffect } from "react";
 import {
   RUNGS,
   RUNG_ORDER,
@@ -18,8 +19,200 @@ import {
 import { COMPLIANCE_MAP } from "@/data/complianceMap";
 import { RungBadge, RungLadder } from "@/components/RungBadge";
 import oscalSummary from "@/data/oscalExport.generated.json";
+import { API_BASE } from "@/lib/api";
 
 const BASE = import.meta.env.BASE_URL;
+
+// ── Relay live status ─────────────────────────────────────────────────────────
+interface RelayApiStatus {
+  relay_id:              string | null;
+  status:                string;
+  is_connected:          boolean;
+  registered:            boolean;
+  last_seen_seconds_ago: number | null;
+  active_jobs:           number;
+  errors:                number;
+  evidence_pushed:       number;
+  evidence_failed:       number;
+  last_evidence_at:      string | null;
+  uptime_s:              number;
+  timestamp:             string;
+  capabilities_active:   string[];
+}
+
+function fmt_age(s: number | null): string {
+  if (s === null) return "—";
+  if (s < 60) return `${s}s ago`;
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  return `${Math.floor(s / 3600)}h ago`;
+}
+
+function fmt_uptime(s: number): string {
+  if (s < 60) return `${s}s`;
+  if (s < 3600) return `${Math.floor(s / 60)}m`;
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return m ? `${h}h ${m}m` : `${h}h`;
+}
+
+function RelayPulse() {
+  const [status, setStatus] = useState<RelayApiStatus | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [fetchErr, setFetchErr] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    async function poll() {
+      try {
+        const res = await fetch(`${API_BASE}relay/api/status`, { signal: AbortSignal.timeout(8000) });
+        if (res.ok && !cancelled) {
+          setStatus(await res.json());
+          setFetchErr(false);
+        } else if (!cancelled) {
+          setFetchErr(true);
+        }
+      } catch {
+        if (!cancelled) setFetchErr(true);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    poll();
+    const iv = setInterval(poll, 30_000);
+    return () => { cancelled = true; clearInterval(iv); };
+  }, []);
+
+  const online = status?.status === "active";
+  const registered = status?.registered ?? false;
+
+  return (
+    <section className="mt-8" data-testid="relay-pulse">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+        <h2 className="font-serif text-2xl font-bold tracking-tight">
+          Guardian Posse relay · live pulse
+        </h2>
+        <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+          polls every 30 s · matches relay heartbeat
+        </span>
+      </div>
+      <p className="text-sm text-muted-foreground max-w-3xl mb-4">
+        The relay runs continuously on the api-server and checks in with{" "}
+        <strong className="text-foreground">guardianposse.com</strong> every 30 seconds,
+        advertising the{" "}
+        <code className="font-mono text-[11px] bg-primary/10 border border-primary/20 rounded px-1 text-primary">
+          verigate_attestation
+        </code>{" "}
+        capability. When{" "}
+        <code className="font-mono text-[11px] text-muted-foreground">GP_RELAY_ID</code> is
+        provisioned, VeriGate receipts from edge nodes route through this relay and are
+        counted here — transitioning the test path from synthetic to live telemetry.
+      </p>
+
+      {loading ? (
+        <div className="border border-border bg-card/40 p-4 text-sm text-muted-foreground animate-pulse">
+          Polling relay…
+        </div>
+      ) : fetchErr ? (
+        <div className="border border-red-500/30 bg-red-500/5 p-4 text-sm text-red-300">
+          Relay status endpoint unreachable — api-server may be starting up.
+        </div>
+      ) : status ? (
+        <div className="border border-border bg-card/40">
+          {/* Top status bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border">
+            <div className="flex items-center gap-2.5">
+              <span className="relative flex h-2.5 w-2.5">
+                {online ? (
+                  <>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary" />
+                  </>
+                ) : (
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-zinc-500" />
+                )}
+              </span>
+              <span className="font-mono text-xs font-semibold tracking-wide">
+                {online ? "RELAY ACTIVE" : "RELAY OFFLINE"}
+              </span>
+              {registered ? (
+                <span className="inline-flex items-center gap-1 rounded-sm border border-primary/40 bg-primary/10 text-primary px-2 py-0.5 text-[10px] font-mono">
+                  ✓ registered
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-sm border border-amber-500/40 bg-amber-500/10 text-amber-300 px-2 py-0.5 text-[10px] font-mono">
+                  local-only mode
+                </span>
+              )}
+            </div>
+            <span className="font-mono text-[10px] text-muted-foreground">
+              {status.relay_id ? `relay_id: ${status.relay_id}` : "relay_id: unprovisioned"}
+            </span>
+          </div>
+
+          {/* Metrics grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border text-center">
+            {[
+              { k: "Last heartbeat", v: fmt_age(status.last_seen_seconds_ago) },
+              { k: "Evidence pushed", v: String(status.evidence_pushed) },
+              { k: "Active jobs", v: String(status.active_jobs) },
+              { k: "Uptime", v: fmt_uptime(status.uptime_s) },
+            ].map(({ k, v }) => (
+              <div key={k} className="px-3 py-3">
+                <div className="text-[9px] font-mono uppercase tracking-[0.18em] text-muted-foreground">{k}</div>
+                <div className={`font-mono text-lg font-bold mt-0.5 ${
+                  k === "Evidence pushed" && status.evidence_pushed > 0
+                    ? "text-primary"
+                    : "text-foreground"
+                }`}>{v}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Capabilities */}
+          <div className="border-t border-border px-4 py-3">
+            <div className="text-[9px] font-mono uppercase tracking-[0.18em] text-muted-foreground mb-2">
+              Advertised capabilities
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {status.capabilities_active.map((cap) => (
+                <span
+                  key={cap}
+                  className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[10px] font-mono ${
+                    cap === "verigate_attestation"
+                      ? "border-primary/50 bg-primary/10 text-primary font-semibold"
+                      : "border-border bg-card/60 text-muted-foreground"
+                  }`}
+                >
+                  {cap}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Honest note */}
+          <div className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
+            {registered ? (
+              <>
+                <strong className="text-foreground">Registered.</strong> Relay is checked in with
+                guardianposse.com. VeriGate receipts from edge nodes routed to this relay increment{" "}
+                <em>evidence pushed</em> above — a zero here means no edge receipts have arrived this
+                session, not that the relay is broken.
+              </>
+            ) : (
+              <>
+                <strong className="text-foreground">Local-only mode.</strong> The relay is running and
+                advertising capabilities, but{" "}
+                <code className="font-mono text-[10px]">GP_RELAY_ID</code> /{" "}
+                <code className="font-mono text-[10px]">CROSS_PLATFORM_SSO_SECRET</code> are not
+                provisioned in this environment — heartbeats are suppressed. Provision these in the
+                production deployment to enable live receipt routing and evidence counting.
+              </>
+            )}
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}
 
 /**
  * How to drive the readiness toolset — honest, runnable instructions. Every row is
@@ -399,6 +592,7 @@ export default function ReadinessDashboard() {
           </div>
         </section>
 
+        <RelayPulse />
         <DomainSection domain="cmmc" />
         <DomainSection domain="enclave" />
         <SectorSection />
