@@ -75,6 +75,11 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot  = (Resolve-Path (Join-Path $ScriptDir "..\..")).Path
 $EnvFile   = Join-Path $RepoRoot ".env.offline"
 
+# ── Shared modules ────────────────────────────────────────────────────────────
+# Get-DatabaseUrl: single source of truth for DATABASE_URL construction.
+# Also dot-sourced by test-install-windows-pure.ps1 so the two never drift.
+. (Join-Path $ScriptDir "Get-DatabaseUrl.ps1")
+
 # ── Helpers ───────────────────────────────────────────────────────────────────
 function Write-Header([string]$msg) {
     Write-Host ""
@@ -117,24 +122,24 @@ function Detect-DatabaseUrl([string]$DbName) {
         if ($LASTEXITCODE -eq 0) { $TcpReachable = $true }
     } catch {}
 
-    if ($TcpReachable) {
-        return "postgresql://localhost:5432/$DbName"
-    }
-
     $PipeReachable = $false
-    try {
-        pg_isready -h . 2>$null | Out-Null
-        if ($LASTEXITCODE -eq 0) { $PipeReachable = $true }
-    } catch {}
-
-    if ($PipeReachable) {
-        Write-Info "PostgreSQL reachable via Windows named pipe — using pipe connection string."
-        return "postgresql://./$DbName"
+    if (-not $TcpReachable) {
+        try {
+            pg_isready -h . 2>$null | Out-Null
+            if ($LASTEXITCODE -eq 0) { $PipeReachable = $true }
+        } catch {}
     }
 
-    Write-Warn "Could not confirm PostgreSQL transport (TCP or named pipe) — defaulting to TCP."
-    Write-Warn "If the app fails to connect, edit DATABASE_URL in $EnvFile manually."
-    return "postgresql://localhost:5432/$DbName"
+    if (-not $TcpReachable -and $PipeReachable) {
+        Write-Info "PostgreSQL reachable via Windows named pipe — using pipe connection string."
+    } elseif (-not $TcpReachable -and -not $PipeReachable) {
+        Write-Warn "Could not confirm PostgreSQL transport (TCP or named pipe) — defaulting to TCP."
+        Write-Warn "If the app fails to connect, edit DATABASE_URL in $EnvFile manually."
+    }
+
+    # URL building delegated to the shared module so Detect-DatabaseUrl and
+    # test-install-windows-pure.ps1 both exercise exactly the same code path.
+    return Get-DatabaseUrl -DbName $DbName -TcpReachable $TcpReachable -PipeReachable $PipeReachable
 }
 
 # ── Package manager selection ─────────────────────────────────────────────────
@@ -326,7 +331,7 @@ if ($dbExists) {
 
 # Derive the correct DATABASE_URL based on how PostgreSQL is reachable.
 # Detect-DatabaseUrl (defined in the helpers section above) probes TCP then
-# named pipe and returns the appropriate connection string.
+# named pipe via Get-DatabaseUrl (shared module) and returns the connection string.
 $DatabaseUrl = Detect-DatabaseUrl -DbName $DbName
 
 # If -DbUrl was supplied, it takes precedence over whatever was auto-detected.

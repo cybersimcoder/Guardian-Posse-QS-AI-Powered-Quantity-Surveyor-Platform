@@ -90,6 +90,41 @@ bash scripts/offline/test-install-env.sh
 echo "offline-installer: env-file unit tests passed"
 
 # ---------------------------------------------------------------------------
+# Windows-installer pure derivation/parsing tests (pwsh, cross-platform)
+#
+# test-install-windows-pure.ps1 tests Get-DatabaseUrl (dot-sourced by
+# install-windows.ps1) — no child processes, no pg_isready, no real DB.
+#
+# test-start-windows-pure.ps1 tests Get-DatabaseConnection (dot-sourced by
+# start-windows.ps1) — same guarantees.
+#
+# Both files dot-source the same shared modules the real scripts use, so
+# they cannot drift from the installer or launcher behaviour.
+#
+# Failure policy:
+#   - CI environments (CI=true): pwsh is required; absent → hard failure.
+#   - Local dev (no CI variable): gracefully skipped with an install hint.
+#
+# The full integration tests in test-install-windows.ps1 and
+# test-start-windows.ps1 spawn powershell.exe child processes and require a
+# Windows runner; they are not invoked here (see task #274).
+# ---------------------------------------------------------------------------
+if command -v pwsh > /dev/null 2>&1; then
+  pwsh -NonInteractive -File scripts/offline/test-install-windows-pure.ps1
+  pwsh -NonInteractive -File scripts/offline/test-start-windows-pure.ps1
+  echo "offline-installer: Windows pure derivation/parsing tests passed"
+elif [ -n "${CI:-}" ]; then
+  echo "" >&2
+  echo "ERROR: pwsh (PowerShell Core) is required in CI to run Windows installer" >&2
+  echo "       pure tests but was not found on PATH." >&2
+  echo "       Install it: https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell" >&2
+  echo "" >&2
+  exit 1
+else
+  echo "offline-installer: pwsh not found — skipping Windows pure tests (install pwsh to enable)"
+fi
+
+# ---------------------------------------------------------------------------
 # Offline-installer argument-parsing smoke tests (mocked system commands)
 # ---------------------------------------------------------------------------
 bash scripts/offline/test-install-args.sh

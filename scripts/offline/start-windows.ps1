@@ -36,6 +36,11 @@ $EnvFile   = if ($env:OFFLINE_ENV_FILE) { $env:OFFLINE_ENV_FILE } else { Join-Pa
 function Write-Info([string]$msg) { Write-Host "  -> $msg" }
 function Write-Warn([string]$msg) { Write-Host "  !! $msg" -ForegroundColor Yellow }
 
+# ── Shared modules ────────────────────────────────────────────────────────────
+# Get-DatabaseConnection: single source of truth for DATABASE_URL parsing.
+# Also dot-sourced by test-start-windows-pure.ps1 so the two never drift.
+. (Join-Path $ScriptDir "Get-DatabaseConnection.ps1")
+
 # ── Guard ─────────────────────────────────────────────────────────────────────
 if (-not (Test-Path $EnvFile)) {
     Write-Host "ERROR: $EnvFile not found." -ForegroundColor Red
@@ -73,16 +78,11 @@ if ([string]::IsNullOrWhiteSpace($_DbUrl)) {
     exit 1
 }
 
-# Parse DATABASE_URL to extract the connection target for a pre-flight check.
-# Strip the scheme (postgresql:// or postgres://).
-$_DbAuthority = $_DbUrl -replace '^(postgresql|postgres)://', ''
-# Drop the path (/dbname) and any query string (?...).
-$_DbAuthority = $_DbAuthority -replace '/.*$', ''
-# Drop any userinfo (user:pass@).
-$_DbAuthority = $_DbAuthority -replace '^[^@]+@', ''
+# Parse DATABASE_URL via the shared module (Get-DatabaseConnection.ps1).
+$_Conn = Get-DatabaseConnection -DbUrl $_DbUrl
 
 # Detect named-pipe URL: host is "." (Windows libpq convention).
-if ($_DbAuthority -eq '.') {
+if ($_Conn.Transport -eq 'pipe') {
     Write-Info "Verifying database connection (Windows named pipe: host=.)..."
     pg_isready -h . 2>$null | Out-Null
     if ($LASTEXITCODE -ne 0) {
@@ -98,14 +98,8 @@ if ($_DbAuthority -eq '.') {
         exit 1
     }
 } else {
-    # TCP connection: split host and port on the last ':'.
-    if ($_DbAuthority -match '^(.+):(\d+)$') {
-        $_DbHost = $Matches[1]
-        $_DbPort = $Matches[2]
-    } else {
-        $_DbHost = $_DbAuthority
-        $_DbPort = "5432"
-    }
+    $_DbHost = $_Conn.Host
+    $_DbPort = $_Conn.Port
     Write-Info "Verifying database connection (${_DbHost}:${_DbPort})..."
     pg_isready -h $_DbHost -p $_DbPort 2>$null | Out-Null
     if ($LASTEXITCODE -ne 0) {
