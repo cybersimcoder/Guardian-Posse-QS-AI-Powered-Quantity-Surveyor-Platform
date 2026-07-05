@@ -67,6 +67,7 @@ apply_env_update() {
   local DB_URL_OVERRIDE="$2"
   local DATABASE_URL="$3"
   local PORT_OVERRIDE="${4:-}"
+  local UPDATE_URL_ONLY="${5:-0}"
 
   # SYNC-MARKER-BEGIN: env-set-fn (source: install.sh — keep identical)
   set_env_var() {
@@ -86,6 +87,8 @@ apply_env_update() {
     | sed 's/^DATABASE_URL=//' | tr -d '"' || true)"
   if [ -n "$DB_URL_OVERRIDE" ]; then
     set_env_var "DATABASE_URL" "\"$DB_URL_OVERRIDE\""
+  elif [ "$UPDATE_URL_ONLY" = 1 ]; then
+    set_env_var "DATABASE_URL" "\"$DATABASE_URL\""
   elif [ -z "$_stored_db_url" ] || [ "$_stored_db_url" = "$DATABASE_URL" ]; then
     set_env_var "DATABASE_URL" "\"$DATABASE_URL\""
   else
