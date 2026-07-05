@@ -112,11 +112,11 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
       });
       prevTagRef.current = tag;
 
-      setFrames((prev) => ([
+      setFrames((prev) => [
+        ...prev,
         { id: seq, rawBytes: _byteLen(raw), compactedBytes: _byteLen(compacted),
           tag, roundtripOk, cbVersion: cbVerRef.current, mismatches, isVersionChange: versionChanged },
-        ...prev,
-      ].slice(0, 6)));
+      ].slice(-6));
     }, 1100);
     return () => {
       clearInterval(iv);
@@ -244,9 +244,8 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
                 {frames.map((f) => (
                   <motion.div
                     key={f.id}
-                    layout
                     initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }} transition={{ duration: 0.15, layout: { duration: 0.2, ease: "easeOut" } }}
+                    exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
                     className={`grid grid-cols-[auto_1fr_auto_auto_auto] gap-x-3 items-center rounded border px-3 py-2 ${
                       f.isVersionChange
                         ? 'border-primary/40 bg-primary/5'
