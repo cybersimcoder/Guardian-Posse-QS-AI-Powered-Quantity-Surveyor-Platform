@@ -53,6 +53,12 @@ bash scripts/offline/test-install-env.sh
 echo "offline-installer: env-file unit tests passed"
 
 # ---------------------------------------------------------------------------
+# Offline-installer argument-parsing smoke tests (mocked system commands)
+# ---------------------------------------------------------------------------
+bash scripts/offline/test-install-args.sh
+echo "offline-installer: argument-parsing smoke tests passed"
+
+# ---------------------------------------------------------------------------
 # Offline-installer idempotency integration tests (mocked system commands)
 # ---------------------------------------------------------------------------
 bash scripts/offline/test-install-idempotent.sh
