@@ -1,0 +1,83 @@
+# nginx configuration template for the Guardian Posse web Cloud Run service.
+# ${API_URL} is substituted at container startup by the official nginx image's
+# envsubst support (files in /etc/nginx/templates/ are processed automatically).
+# Set API_URL to the Cloud Run URL of the api-server service, e.g.:
+#   https://api-server-abc123-uc.a.run.app
+
+server {
+    listen 8080;
+    server_name _;
+
+    # ── API proxy ────────────────────────────────────────────────────────────
+    # All /api/* requests are forwarded to the api-server Cloud Run service.
+    # Nginx is the only caller, so app-level CORS handles browser auth as usual.
+    location /api/ {
+        proxy_pass          ${API_URL}/api/;
+        proxy_http_version  1.1;
+        proxy_set_header    Host              $http_host;
+        proxy_set_header    X-Real-IP         $remote_addr;
+        proxy_set_header    X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header    X-Forwarded-Proto $scheme;
+        proxy_read_timeout  120s;
+        proxy_send_timeout  120s;
+    }
+
+    # ── Voice / WebSocket proxy ───────────────────────────────────────────────
+    location /api/voice/ {
+        proxy_pass          ${API_URL}/api/voice/;
+        proxy_http_version  1.1;
+        proxy_set_header    Upgrade    $http_upgrade;
+        proxy_set_header    Connection "upgrade";
+        proxy_set_header    Host       $http_host;
+        proxy_read_timeout  3600s;
+    }
+
+    # ── Web artifact SPAs ─────────────────────────────────────────────────────
+    # Each SPA uses try_files to serve its index.html for any unmatched route
+    # (client-side routing support).
+
+    location /verified-legal-ai/ {
+        root /usr/share/nginx/html;
+        try_files $uri /verified-legal-ai/index.html;
+    }
+
+    location /atombeam-grid/ {
+        root /usr/share/nginx/html;
+        try_files $uri /atombeam-grid/index.html;
+    }
+
+    location /talent-scout/ {
+        root /usr/share/nginx/html;
+        try_files $uri /talent-scout/index.html;
+    }
+
+    location /autospec/ {
+        root /usr/share/nginx/html;
+        try_files $uri /autospec/index.html;
+    }
+
+    location /kojie-tools/ {
+        root /usr/share/nginx/html;
+        try_files $uri /kojie-tools/index.html;
+    }
+
+    # ── Guardian QS at root / ─────────────────────────────────────────────────
+    location / {
+        root /usr/share/nginx/html;
+        try_files $uri /index.html;
+    }
+
+    # ── Static asset cache headers ────────────────────────────────────────────
+    location ~* \.(js|css|woff2?|ttf|otf|svg|png|jpg|jpeg|gif|ico|webp)$ {
+        root       /usr/share/nginx/html;
+        expires    1y;
+        add_header Cache-Control "public, immutable";
+        access_log off;
+    }
+
+    # ── Gzip compression ──────────────────────────────────────────────────────
+    gzip            on;
+    gzip_types      text/plain text/css application/javascript application/json
+                    image/svg+xml;
+    gzip_min_length 1024;
+}

@@ -154,121 +154,108 @@ connection through the Cloud SQL proxy.
 
 ---
 
-## Phase 5 — Code Changes Needed (agent does this)
+## Phase 5 — Deployment Files ✅ (committed to repo)
 
-Three files need to be added to the repo before Cloud Build can work.
+All four files have been written to the repository root. Here is what each does:
 
-### 5.1 `Dockerfile.api` — containerizes the API server
-```dockerfile
-FROM node:22-alpine AS builder
-WORKDIR /app
-COPY pnpm-lock.yaml package.json pnpm-workspace.yaml ./
-COPY lib/ lib/
-COPY artifacts/api-server/ artifacts/api-server/
-RUN corepack enable pnpm && pnpm install --frozen-lockfile
-RUN pnpm --filter @workspace/api-server run build
+### `Dockerfile.api`
+Two-stage build using **Node 24 Alpine**.
+- Stage 1: installs the full monorepo, runs `pnpm --filter @workspace/api-server run build`
+  (esbuild with code splitting → `dist/index.mjs` + lazy chunks)
+- Uses `pnpm deploy --prod` to create a clean prod-only `node_modules` tree
+  (resolves workspace:* deps; includes native externals: `pg`, `sharp`, `twilio`, etc.)
+- Stage 2: copies only `node_modules` + `dist/` — no source code in the image
+- Health probe matches `artifact.toml`: `GET /api/healthz`
 
-FROM node:22-alpine
-WORKDIR /app
-COPY --from=builder /app/artifacts/api-server/dist ./dist
-COPY --from=builder /app/node_modules ./node_modules
-ENV NODE_ENV=production PORT=8080
-EXPOSE 8080
-CMD ["node", "dist/index.mjs"]
+### `Dockerfile.web`
+Two-stage build using **Node 24 Alpine → nginx:stable-alpine**.
+- Stage 1: builds all 6 web SPAs in one pass via
+  `pnpm -r --filter "./artifacts/!(api-server)" run build`
+- Each artifact outputs to `dist/public/` (verified against all `artifact.toml` files)
+- Stage 2: copies each SPA's `dist/public` to its nginx path prefix:
+
+| SPA | nginx path |
+|-----|-----------|
+| guardian-qs | `/` (root) |
+| verified-legal-ai | `/verified-legal-ai/` |
+| atombeam-grid | `/atombeam-grid/` |
+| kojie-talent-scout | `/talent-scout/` |
+| autospec | `/autospec/` |
+| kojie-tools | `/kojie-tools/` |
+
+### `nginx.conf.template`
+- nginx's official image auto-runs `envsubst` on files in `/etc/nginx/templates/` at
+  startup — no custom entrypoint needed
+- `${API_URL}` is the only substitution variable; Cloud Build injects the API Cloud Run URL
+- Handles: SPA client-side routing (`try_files`), WebSocket upgrade for `/api/voice/`,
+  static asset cache headers (1yr immutable), gzip compression
+- Listens on port **8080** (Cloud Run requirement)
+
+### `cloudbuild.yaml`
+Six-step pipeline with parallel builds:
+
+```
+build-api ──▶ push-api ──▶ deploy-api ──┐
+                                         ├──▶ deploy-web
+build-web ──▶ push-web ──────────────────┘
 ```
 
-### 5.2 `Dockerfile.web` — nginx serving all 6 SPAs
-```dockerfile
-FROM node:22-alpine AS builder
-WORKDIR /app
-COPY . .
-RUN corepack enable pnpm && pnpm install --frozen-lockfile
-RUN pnpm -r --filter "./artifacts/!(api-server)" --if-present run build
+- API and Web Docker images build **in parallel** (saves ~3–5 min per deploy)
+- After `deploy-api`, Cloud Build reads the API service URL via `gcloud run services describe`
+  and injects it as `API_URL` into the web service — no hardcoded URLs anywhere
+- All secrets passed via `--set-secrets` (reads from Secret Manager at runtime)
+- Uses `E2_HIGHCPU_8` machine (parallel Docker builds are CPU-intensive)
 
-FROM nginx:stable-alpine
-COPY --from=builder /app/artifacts/guardian-qs/dist/public     /usr/share/nginx/html/
-COPY --from=builder /app/artifacts/verified-legal-ai/dist      /usr/share/nginx/html/verified-legal-ai/
-COPY --from=builder /app/artifacts/atombeam-grid/dist          /usr/share/nginx/html/atombeam-grid/
-COPY --from=builder /app/artifacts/kojie-talent-scout/dist     /usr/share/nginx/html/talent-scout/
-COPY --from=builder /app/artifacts/autospec/dist               /usr/share/nginx/html/autospec/
-COPY --from=builder /app/artifacts/kojie-tools/dist            /usr/share/nginx/html/kojie-tools/
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-EXPOSE 8080
-```
+### Substitution variables to set in the Cloud Build trigger
+Before the first build, update these four values in `cloudbuild.yaml` substitutions
+(or override them in the trigger settings — trigger values take precedence):
 
-### 5.3 `nginx.conf` — path routing + API proxy
-```nginx
-server {
-  listen 8080;
-  root /usr/share/nginx/html;
-
-  location /api/ {
-    proxy_pass http://API_CLOUD_RUN_URL/api/;
-    proxy_set_header Host $host;
-  }
-
-  location /verified-legal-ai/ { try_files $uri /verified-legal-ai/index.html; }
-  location /atombeam-grid/     { try_files $uri /atombeam-grid/index.html; }
-  location /talent-scout/      { try_files $uri /talent-scout/index.html; }
-  location /autospec/          { try_files $uri /autospec/index.html; }
-  location /kojie-tools/       { try_files $uri /kojie-tools/index.html; }
-  location /                   { try_files $uri /index.html; }
-}
-```
-*(The `API_CLOUD_RUN_URL` placeholder gets substituted at deploy time by Cloud Build.)*
-
-### 5.4 `cloudbuild.yaml` — CI/CD pipeline
-```yaml
-steps:
-  # Build API image
-  - name: 'gcr.io/cloud-builders/docker'
-    args: [build, -f, Dockerfile.api, -t, 'REGION-docker.pkg.dev/PROJECT/repo/api-server:$COMMIT_SHA', .]
-
-  # Build Web image
-  - name: 'gcr.io/cloud-builders/docker'
-    args: [build, -f, Dockerfile.web, -t, 'REGION-docker.pkg.dev/PROJECT/repo/web:$COMMIT_SHA', .]
-
-  # Push both
-  - name: 'gcr.io/cloud-builders/docker'
-    args: [push, 'REGION-docker.pkg.dev/PROJECT/repo/api-server:$COMMIT_SHA']
-  - name: 'gcr.io/cloud-builders/docker'
-    args: [push, 'REGION-docker.pkg.dev/PROJECT/repo/web:$COMMIT_SHA']
-
-  # Deploy API
-  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
-    entrypoint: gcloud
-    args:
-      - run deploy api-server
-      - --image=REGION-docker.pkg.dev/PROJECT/repo/api-server:$COMMIT_SHA
-      - --region=us-central1
-      - --add-cloudsql-instances=guardian-posse-prod:us-central1:gp-postgres
-      - --set-secrets=DATABASE_URL=DATABASE_URL:latest,CLERK_SECRET_KEY=CLERK_SECRET_KEY:latest
-      # add remaining secrets here
-
-  # Deploy Web
-  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
-    entrypoint: gcloud
-    args:
-      - run deploy web
-      - --image=REGION-docker.pkg.dev/PROJECT/repo/web:$COMMIT_SHA
-      - --region=us-central1
-      - --update-env-vars=API_URL=https://api-server-XXXX-uc.a.run.app
-
-images:
-  - 'REGION-docker.pkg.dev/PROJECT/repo/api-server:$COMMIT_SHA'
-  - 'REGION-docker.pkg.dev/PROJECT/repo/web:$COMMIT_SHA'
-```
+| Variable | Default value in file | What to set |
+|----------|----------------------|-------------|
+| `_REGION` | `us-central1` | Your chosen GCP region |
+| `_PROJECT` | `guardian-posse-prod` | Your actual GCP project ID |
+| `_REPO` | `guardian-posse` | Your Artifact Registry repo name |
+| `_SQL_INSTANCE` | `guardian-posse-prod:us-central1:gp-postgres` | Your Cloud SQL instance path |
 
 ---
 
-## Phase 6 — Connect GitHub → Cloud Build
+## Phase 6 — One-time GCP Setup (before first build)
 
+### 6.1 Create the Artifact Registry repository
+Cloud Build pushes Docker images here. Run once:
+```bash
+gcloud artifacts repositories create guardian-posse \
+  --repository-format=docker \
+  --location=us-central1 \
+  --description="Guardian Posse container images"
+```
+
+### 6.2 Grant Cloud Build permissions
+The default Cloud Build service account needs rights to deploy to Cloud Run and
+access secrets:
+```bash
+PROJECT_NUMBER=$(gcloud projects describe guardian-posse-prod --format='value(projectNumber)')
+SA="${PROJECT_NUMBER}@cloudbuild.gserviceaccount.com"
+
+gcloud projects add-iam-policy-binding guardian-posse-prod \
+  --member="serviceAccount:${SA}" --role="roles/run.admin"
+gcloud projects add-iam-policy-binding guardian-posse-prod \
+  --member="serviceAccount:${SA}" --role="roles/iam.serviceAccountUser"
+gcloud projects add-iam-policy-binding guardian-posse-prod \
+  --member="serviceAccount:${SA}" --role="roles/secretmanager.secretAccessor"
+gcloud projects add-iam-policy-binding guardian-posse-prod \
+  --member="serviceAccount:${SA}" --role="roles/artifactregistry.writer"
+```
+
+### 6.3 Connect GitHub → Cloud Build trigger
 In GCP Console:
 1. **Cloud Build → Triggers → Create Trigger**
-2. Source: GitHub (connect your private repo)
+2. Source: **GitHub (Cloud Build GitHub App)** — connect your private repo
 3. Branch filter: `^main$`
-4. Config: `cloudbuild.yaml` (repo root)
-5. Service account: use the default Cloud Build SA
+4. Config type: **Cloud Build configuration file** → `cloudbuild.yaml`
+5. Substitution variables: override `_PROJECT`, `_REGION`, `_REPO`, `_SQL_INSTANCE`
+   if they differ from the defaults in the file
+6. Service account: leave as default Cloud Build SA
 
 From this point, every `git push origin main` automatically builds and deploys.
 
@@ -299,20 +286,24 @@ Have ready:
 
 ## Execution Order Summary
 
-| Step | Who | Effort |
-|------|-----|--------|
-| 1. Create GCP project + enable APIs | You (5 min in console) | Low |
-| 2. Create private GitHub repo | You (2 min) | Low |
-| 3. Push code to GitHub | Agent or you | Low |
-| 4. Migrate secrets to Secret Manager | You (inventory) + Agent (automate) | Medium |
-| 5. Create Cloud SQL instance | You (gcloud commands above) | Low |
-| 6. Add Dockerfile.api, Dockerfile.web, nginx.conf, cloudbuild.yaml | Agent | Medium |
-| 7. Connect GitHub trigger in Cloud Build console | You (5 min) | Low |
-| 8. First push → watch build logs | Both | Low |
-| 9. Custom domain (optional) | You | Low |
-| 10. Apply to Google for Startups | You | Medium |
+| Step | Status | Who | Notes |
+|------|--------|-----|-------|
+| 1. Create GCP project + enable 5 APIs | ⬜ You | 5 min in GCP Console | Commands in Phase 1 |
+| 2. Create private GitHub repo | ⬜ You | 2 min on GitHub | No README, empty |
+| 3. Create Cloud SQL instance + DB user | ⬜ You | gcloud commands in Phase 4 | Store password safely |
+| 4. Migrate secrets to Secret Manager | ⬜ You | One `gcloud secrets` command per var | Phase 3 has the full list |
+| 5. Create Artifact Registry repo | ⬜ You | 1 gcloud command in Phase 6.1 | Run once |
+| 6. Grant Cloud Build IAM permissions | ⬜ You | 4 gcloud commands in Phase 6.2 | Run once |
+| 7. Push code to GitHub | ⬜ Agent | `git remote add` + `git push` | Ready when repo exists |
+| 8. Connect GitHub trigger in Cloud Build | ⬜ You | Phase 6.3 — console UI | Needs GitHub App install |
+| 9. First `git push origin main` → watch build | ⬜ Both | Cloud Build logs show progress | ~10–15 min first build |
+| 10. Verify live URLs, run smoke tests | ⬜ Both | Check `/api/healthz` + each SPA | Fix any env var gaps |
+| 11. Custom domain (optional) | ⬜ You | Phase 7 | DNS + GCP managed TLS |
+| 12. Apply to Google for Startups | ⬜ You | Phase 8 | After workload is live |
 
-**Total agent work: Steps 3 + 6 — I can do both in one session once you have the GCP project created and the GitHub repo ready.**
+**Deployment files already committed to repo:** ✅ `Dockerfile.api` · `Dockerfile.web` · `nginx.conf.template` · `cloudbuild.yaml` · `.dockerignore`
+
+**Remaining agent work (Step 7):** Push to GitHub — ready to do the moment you share the repo URL.
 
 ---
 

@@ -1,0 +1,35 @@
+# ── Stage 1: Build all web SPAs ──────────────────────────────────────────────
+FROM node:24-alpine AS builder
+WORKDIR /app
+
+RUN corepack enable && corepack prepare pnpm@latest --activate
+
+COPY . .
+RUN pnpm install --frozen-lockfile
+
+# Build every web artifact except the API server in one pass
+RUN pnpm -r --filter "./artifacts/!(api-server)" --if-present run build
+
+# ── Stage 2: nginx serving all 6 SPAs ────────────────────────────────────────
+# The official nginx image auto-runs envsubst on /etc/nginx/templates/*.template
+# so ${API_URL} in the config gets replaced with the Cloud Run API service URL
+# at container startup — no custom entrypoint needed.
+FROM nginx:stable-alpine
+
+# Guardian QS lives at root /
+COPY --from=builder /app/artifacts/guardian-qs/dist/public          /usr/share/nginx/html/
+
+# All other SPAs at their own path prefixes (matching Replit previewPaths)
+COPY --from=builder /app/artifacts/verified-legal-ai/dist/public    /usr/share/nginx/html/verified-legal-ai/
+COPY --from=builder /app/artifacts/atombeam-grid/dist/public        /usr/share/nginx/html/atombeam-grid/
+COPY --from=builder /app/artifacts/kojie-talent-scout/dist/public   /usr/share/nginx/html/talent-scout/
+COPY --from=builder /app/artifacts/autospec/dist/public             /usr/share/nginx/html/autospec/
+COPY --from=builder /app/artifacts/kojie-tools/dist/public          /usr/share/nginx/html/kojie-tools/
+
+# Template: nginx applies envsubst at startup (replaces ${API_URL})
+COPY nginx.conf.template /etc/nginx/templates/default.conf.template
+
+EXPOSE 8080
+
+# Override default nginx port (Cloud Run expects 8080)
+ENV PORT=8080

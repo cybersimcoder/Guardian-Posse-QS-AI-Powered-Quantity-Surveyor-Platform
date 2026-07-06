@@ -1,0 +1,35 @@
+# ── Stage 1: Build ──────────────────────────────────────────────────────────
+# Full monorepo context needed so workspace:* packages resolve correctly.
+FROM node:24-alpine AS builder
+WORKDIR /app
+
+RUN corepack enable && corepack prepare pnpm@latest --activate
+
+COPY . .
+RUN pnpm install --frozen-lockfile
+
+# Build the API server (esbuild splitting → dist/index.mjs + chunks)
+RUN pnpm --filter @workspace/api-server run build
+
+# Create a clean prod-only node_modules tree for the runtime stage.
+# pnpm deploy resolves workspace:* deps and copies only production deps.
+RUN pnpm --filter @workspace/api-server deploy --prod /deploy
+
+# ── Stage 2: Runtime ─────────────────────────────────────────────────────────
+FROM node:24-alpine
+WORKDIR /app
+
+# Only the prod node_modules (pg, sharp, twilio, clerk, etc.)
+COPY --from=builder /deploy/node_modules ./node_modules
+
+# esbuild splitting emits index.mjs + lazy chunks — copy the whole dist dir
+COPY --from=builder /app/artifacts/api-server/dist ./dist
+
+ENV NODE_ENV=production PORT=8080
+EXPOSE 8080
+
+# Health probe path matches artifact.toml: /api/healthz
+HEALTHCHECK --interval=10s --timeout=5s --start-period=15s \
+  CMD wget -qO- http://localhost:8080/api/healthz || exit 1
+
+CMD ["node", "dist/index.mjs"]

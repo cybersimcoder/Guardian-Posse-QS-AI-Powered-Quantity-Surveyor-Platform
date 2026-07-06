@@ -1,11 +1,18 @@
-# Build-context excludes for the Verification Enclave air-gap image
-# (deploy/airgap/Dockerfile builds from this repo root). Keeps the image small
-# and avoids copying host node_modules / build output into the build.
+# Build-context excludes for GCP Cloud Run images
+# (Dockerfile.api and Dockerfile.web build from this repo root)
 node_modules
 **/node_modules
 **/dist
 .git
 .local
+.agents
 attached_assets
+patent-filing
+formal
+scripts/offline
 **/.turbo
 **/*.log
+**/.env
+**/.env.*
+**/coverage
+**/.nyc_output
