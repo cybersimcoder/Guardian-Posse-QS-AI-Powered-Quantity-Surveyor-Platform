@@ -850,6 +850,93 @@ function CompactionTooltip({
   );
 }
 
+// ── Codebook / Lookup-Table Browser ──────────────────────────────────────────
+function CodebookBrowser({ profile }: { profile: MissionProfile }) {
+  const [open, setOpen] = useState(false);
+
+  const rows = NP_CODEBOOK.map(({ p, c }) => {
+    const patBytes = new TextEncoder().encode(p).length;
+    const tokBytes = new TextEncoder().encode(c).length;
+    return { pattern: p, token: c, patBytes, tokBytes, saved: patBytes - tokBytes };
+  }).sort((a, b) => b.saved - a.saved);
+
+  const totalSaved = rows.reduce((s, r) => s + r.saved, 0);
+
+  return (
+    <div className="border border-border rounded-lg overflow-hidden">
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between hover:bg-muted/50 transition-colors"
+      >
+        <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+          NeurPac Codebook · Lookup Table Browser
+          <span className="ml-2 text-primary">{rows.length} entries · {totalSaved}B peak savings/frame</span>
+          <span className="ml-2 text-muted-foreground/60">· active: {profile.codebookId}</span>
+        </span>
+        <span className="text-[10px] font-mono text-muted-foreground">{open ? "▲ collapse" : "▼ expand"}</span>
+      </button>
+
+      {open && (
+        <div className="p-4">
+          <p className="text-[10px] font-mono text-muted-foreground/70 mb-3 leading-relaxed">
+            Illustrative greedy pattern-substitution codebook. Each JSON field pattern is
+            replaced by a 2-byte token (<code className="bg-muted/40 px-0.5 rounded">~X</code>).
+            Longer patterns are applied first (sorted by length desc) to avoid partial overlaps.
+            This is the same technique as <code className="bg-muted/40 px-0.5 rounded">native/atombeam-codec-harness</code> —
+            not the licensed NeurPac production codec. The production codec uses a learned
+            behaviour codebook per US11700013B2.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-[10px] font-mono border-collapse">
+              <thead>
+                <tr className="border-b border-border text-muted-foreground uppercase tracking-widest">
+                  <th className="text-left pb-1.5 pr-4">#</th>
+                  <th className="text-left pb-1.5 pr-4">Pattern (JSON fragment)</th>
+                  <th className="text-center pb-1.5 pr-4">Token</th>
+                  <th className="text-right pb-1.5 pr-4">Pat B</th>
+                  <th className="text-right pb-1.5 pr-4">Tok B</th>
+                  <th className="text-right pb-1.5">Saved B</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r, i) => (
+                  <tr key={r.token} className={`border-b border-border/40 ${i % 2 === 0 ? "bg-muted/10" : ""}`}>
+                    <td className="py-1 pr-4 text-muted-foreground/50">{i + 1}</td>
+                    <td className="py-1 pr-4 text-foreground/80 whitespace-nowrap">
+                      <code>{r.pattern}</code>
+                    </td>
+                    <td className="py-1 pr-4 text-center text-primary font-bold">
+                      <code>{r.token}</code>
+                    </td>
+                    <td className="py-1 pr-4 text-right text-muted-foreground">{r.patBytes}</td>
+                    <td className="py-1 pr-4 text-right text-muted-foreground">{r.tokBytes}</td>
+                    <td className="py-1 text-right">
+                      <span className={r.saved > 0 ? "text-emerald-400 font-bold" : "text-muted-foreground"}>
+                        {r.saved > 0 ? `+${r.saved}` : r.saved}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t-2 border-border text-muted-foreground/70">
+                  <td colSpan={5} className="pt-2 text-right pr-4">Peak savings if all patterns fire once:</td>
+                  <td className="pt-2 text-right text-emerald-400 font-bold">{totalSaved}B</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <p className="text-[10px] font-mono text-muted-foreground/50 mt-3">
+            Real NeurPac compression ratio depends on field distribution across sourceblocks.
+            Production codebook entries are learned (not hand-written) and vary per mission profile.
+            Swap in the AtomBeam SDK via <code className="bg-muted/40 px-0.5 rounded">atombeamAdapter.ts</code> to use the licensed codebook.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Main component ────────────────────────────────────────────────────────────
 export default function NeurPacTelemetry() {
   const [profile, setProfile] = useState<MissionProfile>(PROFILES[0]);
@@ -1340,6 +1427,9 @@ export default function NeurPacTelemetry() {
 
         {/* ── PCM Geometric Math Card panel ────────────────────────────────── */}
         <PCMGeometricPanel snap={pcmSnap} profile={profile} />
+
+        {/* ── Codebook / Lookup Table Browser ─────────────────────────────── */}
+        <CodebookBrowser profile={profile} />
 
         {/* ── Frame log ───────────────────────────────────────────────────── */}
         <div className="border border-border rounded-lg overflow-hidden">

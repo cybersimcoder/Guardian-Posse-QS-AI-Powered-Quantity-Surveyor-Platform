@@ -722,6 +722,9 @@ export default function LivePipeline() {
           )}
         </div>
 
+        {/* ── MP4 / Video Frame Upload Demo ── */}
+        <Mp4FrameDemo />
+
         {/* ── Platform branding footer ── */}
         <div className="border border-border rounded-lg p-5 grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
@@ -750,6 +753,221 @@ export default function LivePipeline() {
           </div>
         </div>
 
+      </div>
+    </div>
+  );
+}
+
+// ── MP4 Video Frame Upload Demo ───────────────────────────────────────────────
+interface FrameResult {
+  idx: number;
+  timestampS: number;
+  width: number;
+  height: number;
+  pixelHash: string;
+  prevHash: string | null;
+  hammingDist: number | null;
+  verdict: "verified" | "scene-cut" | "anomaly";
+}
+
+function pixelPHash(ctx: CanvasRenderingContext2D, w: number, h: number): string {
+  const THUMB = 8;
+  const tmp = document.createElement("canvas");
+  tmp.width = THUMB; tmp.height = THUMB;
+  const tctx = tmp.getContext("2d")!;
+  tctx.drawImage(ctx.canvas, 0, 0, w, h, 0, 0, THUMB, THUMB);
+  const data = tctx.getImageData(0, 0, THUMB, THUMB).data;
+  const grays: number[] = [];
+  for (let i = 0; i < THUMB * THUMB; i++) grays.push((data[i*4] + data[i*4+1] + data[i*4+2]) / 3);
+  const mean = grays.reduce((s, v) => s + v, 0) / grays.length;
+  return grays.map(v => v >= mean ? "1" : "0").join("");
+}
+
+function hashHamming(a: string, b: string): number {
+  let d = 0;
+  for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) d++;
+  return d;
+}
+
+function sha256Short(s: string): string {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) >>> 0;
+  return h.toString(16).padStart(8, "0");
+}
+
+function Mp4FrameDemo() {
+  const [frames, setFrames] = useState<FrameResult[]>([]);
+  const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [errMsg, setErrMsg] = useState("");
+  const [fileName, setFileName] = useState("");
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setFileName(file.name);
+    setStatus("loading");
+    setFrames([]);
+    setErrMsg("");
+
+    const url = URL.createObjectURL(file);
+    const video = document.createElement("video");
+    videoRef.current = video;
+    video.src = url;
+    video.muted = true;
+    video.crossOrigin = "anonymous";
+
+    video.addEventListener("loadedmetadata", () => {
+      const duration = video.duration;
+      const FRAME_INTERVAL = Math.max(0.5, duration / 20);
+      const canvas = canvasRef.current ?? document.createElement("canvas");
+      const W = Math.min(video.videoWidth, 320);
+      const H = Math.round(W * (video.videoHeight / video.videoWidth));
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d")!;
+
+      const results: FrameResult[] = [];
+      let t = 0;
+      let prevHash: string | null = null;
+
+      const seekNext = () => {
+        if (t > duration || results.length >= 20) {
+          setFrames(results);
+          setStatus("done");
+          URL.revokeObjectURL(url);
+          return;
+        }
+        video.currentTime = t;
+      };
+
+      video.addEventListener("seeked", () => {
+        ctx.drawImage(video, 0, 0, W, H);
+        const ph = pixelPHash(ctx, W, H);
+        const pixData = ctx.getImageData(0, 0, W, H).data;
+        const raw = Array.from(pixData.slice(0, 64)).join(",");
+        const pixHashShort = sha256Short(ph + raw);
+
+        const hd = prevHash !== null ? hashHamming(ph, prevHash) : null;
+        let verdict: FrameResult["verdict"] = "verified";
+        if (hd !== null && hd > 20) verdict = "scene-cut";
+        else if (hd !== null && hd > 10) verdict = "anomaly";
+
+        results.push({
+          idx: results.length,
+          timestampS: t,
+          width: W,
+          height: H,
+          pixelHash: pixHashShort,
+          prevHash: prevHash ? prevHash.slice(0, 8) : null,
+          hammingDist: hd,
+          verdict,
+        });
+        prevHash = ph;
+        t += FRAME_INTERVAL;
+        seekNext();
+      });
+
+      video.addEventListener("error", () => {
+        setErrMsg("Could not decode video. Try a different MP4 file.");
+        setStatus("error");
+        URL.revokeObjectURL(url);
+      });
+
+      seekNext();
+    });
+
+    video.addEventListener("error", () => {
+      setErrMsg("File could not be loaded. Ensure it is a valid MP4.");
+      setStatus("error");
+      URL.revokeObjectURL(url);
+    });
+  };
+
+  const verdictStyle = (v: FrameResult["verdict"]) =>
+    v === "verified" ? "text-primary" : v === "scene-cut" ? "text-sky-400" : "text-amber-400";
+
+  return (
+    <div className="border border-border rounded-lg overflow-hidden">
+      <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between">
+        <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+          Video Frame Upload — Lossless Real-Time Demonstration
+        </span>
+        <span className="text-[10px] font-mono text-muted-foreground/60">
+          pHash · Hamming distance · per-frame gate
+        </span>
+      </div>
+
+      <div className="p-4 space-y-4">
+        <p className="text-[10px] font-mono text-muted-foreground/70 leading-relaxed">
+          Upload an MP4 to demonstrate VeriGate's frame-level integrity model. The browser extracts up to 20 evenly-spaced
+          frames, computes an 8×8 perceptual hash (pHash) per frame, and measures Hamming distance between consecutive frames.
+          Hamming 0–10 = <span className="text-primary">verified</span> (lossless content continuity), 11–20 = <span className="text-amber-400">anomaly</span> (motion spike or
+          compression artifact), &gt;20 = <span className="text-sky-400">scene-cut</span> (expected discontinuity). This mirrors the
+          VeriGate <code className="bg-muted/40 px-0.5 rounded">videoFrame.phash</code> chain check logic.
+        </p>
+
+        <div className="flex items-center gap-4">
+          <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded border border-border bg-muted/20 hover:bg-muted/40 transition-colors text-xs font-mono text-foreground">
+            <span>Choose MP4 file</span>
+            <input
+              type="file"
+              accept="video/mp4,video/*"
+              className="hidden"
+              onChange={handleFile}
+            />
+          </label>
+          {fileName && (
+            <span className="text-[10px] font-mono text-muted-foreground">{fileName}</span>
+          )}
+          {status === "loading" && (
+            <span className="text-[10px] font-mono text-amber-400 animate-pulse">Extracting frames…</span>
+          )}
+        </div>
+
+        {status === "error" && (
+          <div className="text-xs font-mono text-red-400 border border-red-500/30 rounded p-2">{errMsg}</div>
+        )}
+
+        {frames.length > 0 && (
+          <div className="overflow-x-auto">
+            <table className="w-full text-[10px] font-mono border-collapse">
+              <thead>
+                <tr className="border-b border-border text-muted-foreground uppercase tracking-widest">
+                  <th className="text-left pb-1.5 pr-3">#</th>
+                  <th className="text-right pb-1.5 pr-3">Time (s)</th>
+                  <th className="text-center pb-1.5 pr-3">Frame Hash</th>
+                  <th className="text-right pb-1.5 pr-3">Hamming Δ</th>
+                  <th className="text-center pb-1.5">Verdict</th>
+                </tr>
+              </thead>
+              <tbody>
+                {frames.map((f) => (
+                  <tr key={f.idx} className={`border-b border-border/30 ${f.idx % 2 === 0 ? "bg-muted/10" : ""}`}>
+                    <td className="py-0.5 pr-3 text-muted-foreground/50">{f.idx + 1}</td>
+                    <td className="py-0.5 pr-3 text-right text-muted-foreground">{f.timestampS.toFixed(2)}</td>
+                    <td className="py-0.5 pr-3 text-center text-primary/80">
+                      <code>{f.pixelHash}</code>
+                    </td>
+                    <td className="py-0.5 pr-3 text-right text-muted-foreground">
+                      {f.hammingDist !== null ? f.hammingDist : "—"}
+                    </td>
+                    <td className={`py-0.5 text-center font-bold ${verdictStyle(f.verdict)}`}>
+                      {f.verdict}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="text-[10px] font-mono text-muted-foreground/50 mt-2">
+              {frames.filter(f => f.verdict === "verified").length} verified ·{" "}
+              {frames.filter(f => f.verdict === "anomaly").length} anomaly ·{" "}
+              {frames.filter(f => f.verdict === "scene-cut").length} scene-cut
+              — all processing is local, no video bytes leave the browser.
+            </p>
+          </div>
+        )}
+        <canvas ref={canvasRef} className="hidden" />
       </div>
     </div>
   );

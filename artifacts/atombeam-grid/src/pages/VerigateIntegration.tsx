@@ -391,6 +391,448 @@ const CHECKLIST = [
   },
 ];
 
+// ─── SDK Download panel ────────────────────────────────────────────────────────
+const SDK_FILES = [
+  {
+    name: "@workspace/verigate-sdk-kit/src/index.ts",
+    desc: "Customer integration adapter — wire your own codebook + CRTA into VeriGate without changing your pipeline.",
+    size: "~12 KB",
+  },
+  {
+    name: "@workspace/verigate-edge/src/index.ts",
+    desc: "Core gate: verifyPayload(), makeTrack(), SCENARIOS, DEFAULT_CONFIG.",
+    size: "~3 KB",
+  },
+  {
+    name: "@workspace/verigate-edge/src/checks.ts",
+    desc: "All 7 check functions (codebook, schema, range, consistency, corruption, digest, CRTA/chain).",
+    size: "~18 KB",
+  },
+  {
+    name: "@workspace/verigate-contract/src/schemas.ts",
+    desc: "PayloadEnvelope, AttestationReceipt, Verdict — the shared type contract.",
+    size: "~6 KB",
+  },
+  {
+    name: "@workspace/verigate-edge/src/registry.ts",
+    desc: "DEFAULT_CONFIG with codebook registry, schema specs, VTS policy weights.",
+    size: "~4 KB",
+  },
+  {
+    name: "artifacts/atombeam-grid/src/data/atombeamAdapter.ts",
+    desc: "NeurPac SDK adapter interface — patent-annotated TypeScript types for SDK handoff.",
+    size: "~8 KB",
+  },
+  {
+    name: "@workspace/neurpac-pcm/src/orchestrator.ts",
+    desc: "PCM Geometric Math Card orchestrator: encode, verifyCRTA, PUF key derivation.",
+    size: "~10 KB",
+  },
+  {
+    name: "@workspace/neurpac-pcm/src/innovations.ts",
+    desc: "All 8 PCM innovations: WearOracle, PhaseCoherence, DualPort, PUFKey, EvolutionEngine, NormBinder, AnalogCodec, GeodesicTile.",
+    size: "~14 KB",
+  },
+];
+
+function SdkDownloadPanel() {
+  const [open, setOpen] = useState(false);
+
+  const handleDownload = () => {
+    const lines: string[] = [
+      "# Guardian Posse VeriGate SDK — File Manifest",
+      "# Generated: " + new Date().toISOString(),
+      "# Contact: gpcybersecurity.com | guardianposse.com",
+      "",
+      "## Installation (pnpm monorepo):",
+      "  pnpm add @workspace/verigate-sdk-kit",
+      "  pnpm add @workspace/verigate-edge",
+      "  pnpm add @workspace/verigate-contract",
+      "  pnpm add @workspace/neurpac-pcm",
+      "",
+      "## Files included in this SDK bundle:",
+      "",
+      ...SDK_FILES.map(f => `  ${f.name}\n    ${f.desc}\n    Size: ${f.size}\n`),
+      "## Quick-start (TypeScript):",
+      "  import { createVeriGateConfig, verifyWithSdk } from '@workspace/verigate-sdk-kit';",
+      "  import { verifyPayload } from '@workspace/verigate-edge';",
+      "",
+      "  const cfg = createVeriGateConfig({",
+      "    codebook: { id: 'your-codebook-id', versions: ['1.0.0'] },",
+      "    crta: { verifyTag: ({ tag, bits, sequence, prevTag, codebookId, codebookVersion }) =>",
+      "      yourHmacVerify(tag, bits, sequence, prevTag, codebookId, codebookVersion) },",
+      "  });",
+      "",
+      "  const { receipt, combinedVerdict } = verifyWithSdk(payloadEnvelope, cfg);",
+      "",
+      "## Patent estate (AtomBeam, referenced):",
+      ...PATENT_REFS.map(p => `  ${p.id}: ${p.title}`),
+      "",
+      "## Guardian Posse inventions (filed 2026-06-22):",
+      "  #01 CRTA, #02 VeriGate Edge Gate, #05 OPM, #06 Adversarial Duality,",
+      "  #07 LCRA, #08 Platt Calibration, #09 Verified AI Certification,",
+      "  #10 Truth Sequence, #11 Compliance Bundle, #12 ARCOS Assurance Case,",
+      "  #13 Consensus Gate, #28 Attestation Composition Algebra (+15 more).",
+    ];
+    const blob = new Blob([lines.join("\n")], { type: "text/plain" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "verigate-sdk-manifest.txt";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  return (
+    <Article>
+      <SectionLabel n="SDK" title="Locate & Download the VeriGate SDK" />
+      <p className="text-sm text-muted-foreground leading-relaxed">
+        The VeriGate SDK ships as a pnpm workspace library. Below is the complete file inventory —
+        click <strong className="text-foreground">Download Manifest</strong> to get a text bundle
+        you can hand to your integration team, or expand to see each module's purpose.
+      </p>
+
+      <div className="flex items-center gap-3">
+        <button
+          onClick={handleDownload}
+          className="px-4 py-2 rounded border border-primary/40 bg-primary/10 text-primary text-xs font-mono hover:bg-primary/20 transition-colors"
+        >
+          Download SDK Manifest (.txt)
+        </button>
+        <button
+          onClick={() => setOpen(o => !o)}
+          className="px-3 py-2 rounded border border-border text-xs font-mono text-muted-foreground hover:bg-muted/30 transition-colors"
+        >
+          {open ? "▲ Hide files" : "▼ Browse SDK files"}
+        </button>
+      </div>
+
+      {open && (
+        <div className="space-y-2 mt-2">
+          {SDK_FILES.map((f) => (
+            <div key={f.name} className="border border-border/50 rounded p-3 bg-muted/10">
+              <div className="font-mono text-[11px] text-primary">{f.name}</div>
+              <div className="text-[10px] text-muted-foreground mt-0.5">{f.desc}</div>
+              <div className="text-[9px] text-muted-foreground/50 mt-0.5">{f.size}</div>
+            </div>
+          ))}
+          <p className="text-[10px] font-mono text-muted-foreground/60">
+            Source lives in <code className="bg-muted/40 px-0.5 rounded">lib/</code> and{" "}
+            <code className="bg-muted/40 px-0.5 rounded">artifacts/atombeam-grid/src/data/</code>.
+            For the full SDK handoff package, contact Guardian Posse at gpcybersecurity.com.
+          </p>
+        </div>
+      )}
+    </Article>
+  );
+}
+
+// ─── Patent Registry Demo panel ────────────────────────────────────────────────
+type PatentStage = "preparing" | "submitted" | "pending" | "granted";
+interface PatentEntry {
+  num: number;
+  title: string;
+  stage: PatentStage;
+  filingDate?: string;
+  appNumber?: string;
+  patentNumber?: string;
+  domain: string;
+}
+
+function patentLabel(e: PatentEntry): string {
+  switch (e.stage) {
+    case "granted": return e.patentNumber ? `U.S. Patent No. ${e.patentNumber}` : "Patented";
+    case "pending": return e.appNumber ? `Patent Pending — App. No. ${e.appNumber}` : "Patent Pending";
+    case "submitted": return e.filingDate ? `Filed ${e.filingDate}` : "Application filed";
+    default: return "In preparation";
+  }
+}
+
+const GP_PATENTS: PatentEntry[] = [
+  { num: 1,  title: "Codeword Round-Trip Attestation (CRTA)", stage: "submitted", filingDate: "2026-06-22", domain: "VeriGate · Telemetry" },
+  { num: 2,  title: "VeriGate Edge Attestation Gate", stage: "submitted", filingDate: "2026-06-22", domain: "VeriGate · Telemetry" },
+  { num: 3,  title: "Talent Scout BEM (Behavioral Evidence Matrix)", stage: "submitted", filingDate: "2026-06-22", domain: "Talent Scout" },
+  { num: 4,  title: "Replay-Identity + Grounded-Verdict Verification", stage: "submitted", filingDate: "2026-06-22", domain: "Legal AI" },
+  { num: 5,  title: "Orbital Phase Modulator (OPM) Trust Attestation", stage: "submitted", filingDate: "2026-06-22", domain: "VeriGate · Telemetry" },
+  { num: 6,  title: "Adversarial Duality Formal Bound", stage: "submitted", filingDate: "2026-06-22", domain: "VeriGate · Telemetry" },
+  { num: 7,  title: "Legal Citation Round-Trip Attestation (LCRA)", stage: "submitted", filingDate: "2026-06-22", domain: "Legal AI" },
+  { num: 8,  title: "Platt Calibration Formal Bounds for Legal AI Confidence", stage: "submitted", filingDate: "2026-06-22", domain: "Legal AI" },
+  { num: 9,  title: "Domain-Agnostic Formally Verified AI Confidence Certification", stage: "submitted", filingDate: "2026-06-22", domain: "Legal AI" },
+  { num: 10, title: "Truth Sequence Cohort Fitness (Ω formula)", stage: "submitted", filingDate: "2026-06-22", domain: "Talent Scout" },
+  { num: 11, title: "Verifiable Compliance Bundle (Merkle + selective disclosure)", stage: "preparing", domain: "Legal AI" },
+  { num: 12, title: "ARCOS-aligned Assurance Case (GSN/SACM per-run graph)", stage: "preparing", domain: "Legal AI" },
+  { num: 13, title: "Multi-Agent Answer-Verification Consensus Gate", stage: "preparing", domain: "Legal AI · VeriGate" },
+  { num: 14, title: "OT Safety Floor Action Gate", stage: "submitted", filingDate: "2026-06-22", domain: "Cyber / OT" },
+  { num: 15, title: "Agent Reproducibility Assurance Harness", stage: "submitted", filingDate: "2026-06-22", domain: "Legal AI" },
+  { num: 16, title: "Self-Calibrating Veto Shadow Book", stage: "submitted", filingDate: "2026-06-22", domain: "Legal AI" },
+  { num: 17, title: "Closed-Loop Guard Quality Self-Audit", stage: "submitted", filingDate: "2026-06-22", domain: "Legal AI · Cyber" },
+  { num: 18, title: "Capability-Aware Quorum Hysteresis", stage: "submitted", filingDate: "2026-06-22", domain: "VeriGate · Telemetry" },
+  { num: 19, title: "ELS 3D Cylinder Visualization", stage: "submitted", filingDate: "2026-06-22", domain: "Trail / ELS" },
+  { num: 20, title: "ELS Resonance Spectrum", stage: "submitted", filingDate: "2026-06-22", domain: "Trail / ELS" },
+  { num: 21, title: "ELS Convergence Zone Detection", stage: "submitted", filingDate: "2026-06-22", domain: "Trail / ELS" },
+  { num: 22, title: "Cascading AI Hebrew Transliteration", stage: "submitted", filingDate: "2026-06-22", domain: "NLP" },
+  { num: 23, title: "Regulation-Aware Trail Vision", stage: "submitted", filingDate: "2026-06-22", domain: "Trail" },
+  { num: 24, title: "Multi-Agent Truth-Verified Outdoor Intelligence", stage: "submitted", filingDate: "2026-06-22", domain: "Trail" },
+  { num: 25, title: "Offline-First Regulation Intelligence", stage: "submitted", filingDate: "2026-06-22", domain: "Trail" },
+  { num: 26, title: "Environmental-Context Weighted Trip Planning", stage: "submitted", filingDate: "2026-06-22", domain: "Trail" },
+  { num: 27, title: "Verifiable Input-Bound Receipts", stage: "submitted", filingDate: "2026-06-22", domain: "Legal AI · VeriGate" },
+  { num: 28, title: "Attestation Composition Algebra (Trust Monoid)", stage: "submitted", filingDate: "2026-06-22", domain: "VeriGate · Formal" },
+];
+
+const STAGE_STYLE: Record<PatentStage, string> = {
+  granted:   "text-emerald-400 border-emerald-500/40 bg-emerald-500/10",
+  pending:   "text-sky-400 border-sky-500/40 bg-sky-500/10",
+  submitted: "text-primary border-primary/40 bg-primary/10",
+  preparing: "text-muted-foreground border-border/60 bg-muted/20",
+};
+
+function PatentRegistryPanel() {
+  const [filter, setFilter] = useState<PatentStage | "all">("all");
+  const [domain, setDomain] = useState("all");
+
+  const domains = Array.from(new Set(GP_PATENTS.map(p => p.domain.split(" · ")[0]))).sort();
+  const visible = GP_PATENTS.filter(p =>
+    (filter === "all" || p.stage === filter) &&
+    (domain === "all" || p.domain.includes(domain))
+  );
+
+  return (
+    <Article>
+      <SectionLabel n="28" title="Patent Registry — Live Code Demo" />
+      <p className="text-sm text-muted-foreground leading-relaxed">
+        The <code className="bg-muted/40 px-1 rounded text-xs">patent.ts</code> module is the single
+        source of truth for all 28 Guardian Posse inventions. Each entry carries a{" "}
+        <code className="bg-muted/40 px-1 rounded text-xs">PatentStage</code> (preparing → submitted → pending → granted)
+        and a <code className="bg-muted/40 px-1 rounded text-xs">patentLabel()</code> function that produces the correct
+        legal marker. "Patent Pending" may only appear after a USPTO filing receipt is in hand.
+        Below the filter controls, the table runs <code className="bg-muted/40 px-1 rounded text-xs">patentLabel()</code> live on every row.
+      </p>
+
+      <div className="flex flex-wrap gap-2 text-[10px] font-mono">
+        {(["all", "submitted", "preparing", "pending", "granted"] as const).map(s => (
+          <button
+            key={s}
+            onClick={() => setFilter(s)}
+            className={`px-2 py-1 rounded border transition-colors ${filter === s ? "border-primary bg-primary/20 text-primary" : "border-border text-muted-foreground hover:bg-muted/30"}`}
+          >
+            {s === "all" ? `All (${GP_PATENTS.length})` : s}
+            {s !== "all" && ` (${GP_PATENTS.filter(p => p.stage === s).length})`}
+          </button>
+        ))}
+        <select
+          value={domain}
+          onChange={e => setDomain(e.target.value)}
+          className="px-2 py-1 rounded border border-border bg-background text-muted-foreground text-[10px] font-mono"
+        >
+          <option value="all">All domains</option>
+          {domains.map(d => <option key={d} value={d}>{d}</option>)}
+        </select>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full text-[10px] font-mono border-collapse">
+          <thead>
+            <tr className="border-b border-border text-muted-foreground uppercase tracking-widest">
+              <th className="text-left pb-1.5 pr-3">#</th>
+              <th className="text-left pb-1.5 pr-3">Invention Title</th>
+              <th className="text-left pb-1.5 pr-3">Domain</th>
+              <th className="text-left pb-1.5">patentLabel() output</th>
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map(p => (
+              <tr key={p.num} className={`border-b border-border/30 ${p.num % 2 === 0 ? "bg-muted/10" : ""}`}>
+                <td className="py-1 pr-3 text-muted-foreground/60 font-bold">{String(p.num).padStart(2, "0")}</td>
+                <td className="py-1 pr-3 text-foreground/80 max-w-[280px]">{p.title}</td>
+                <td className="py-1 pr-3 text-muted-foreground/60 whitespace-nowrap">{p.domain}</td>
+                <td className="py-1">
+                  <span className={`px-1.5 py-0.5 rounded border text-[9px] font-bold ${STAGE_STYLE[p.stage]}`}>
+                    {patentLabel(p)}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {visible.length === 0 && (
+          <p className="text-center text-muted-foreground/50 py-4">No patents match the current filter.</p>
+        )}
+      </div>
+
+      <div className="bg-muted/10 border border-border/50 rounded p-3 font-mono text-[10px] text-muted-foreground">
+        <div className="text-foreground/60 mb-1">{"// Code that parses and labels each patent:"}</div>
+        <div><span className="text-primary">function</span> <span className="text-sky-400">patentLabel</span>(e: PatentEntry): string {"{"}</div>
+        <div className="pl-4"><span className="text-primary">switch</span> (e.stage) {"{"}</div>
+        <div className="pl-8"><span className="text-primary">case</span> <span className="text-amber-400">"granted"</span>: <span className="text-primary">return</span> e.patentNumber ? `U.S. Patent No. ${"${e.patentNumber}"}` : <span className="text-amber-400">"Patented"</span>;</div>
+        <div className="pl-8"><span className="text-primary">case</span> <span className="text-amber-400">"pending"</span>: <span className="text-primary">return</span> e.appNumber ? `Patent Pending — App. No. ${"${e.appNumber}"}` : <span className="text-amber-400">"Patent Pending"</span>;</div>
+        <div className="pl-8"><span className="text-primary">case</span> <span className="text-amber-400">"submitted"</span>: <span className="text-primary">return</span> e.filingDate ? `Filed ${"${e.filingDate}"}` : <span className="text-amber-400">"Application filed"</span>;</div>
+        <div className="pl-8"><span className="text-primary">default</span>: <span className="text-primary">return</span> <span className="text-amber-400">"In preparation"</span>;</div>
+        <div className="pl-4">{"}"}</div>
+        <div>{"}"}</div>
+      </div>
+    </Article>
+  );
+}
+
+// ─── Isabelle VTS Quorum panel ─────────────────────────────────────────────────
+const VTS_CHECKS_DEFAULT = [
+  { label: "codebook.match",      weight: 2.5, reliability: 0.99 },
+  { label: "schema.valid",        weight: 2.0, reliability: 0.99 },
+  { label: "range.check",         weight: 2.0, reliability: 0.95 },
+  { label: "consistency.check",   weight: 1.5, reliability: 0.90 },
+  { label: "corruption.digest",   weight: 3.0, reliability: 0.99 },
+  { label: "codeword.roundtrip",  weight: 3.0, reliability: 0.99 },
+];
+
+function computeVTS(checks: { weight: number; reliability: number }[], eps = 0.01): number {
+  const sumW = checks.reduce((s, c) => s + c.weight, 0);
+  const sumWlnR = checks.reduce((s, c) => s + c.weight * Math.log(Math.max(eps, c.reliability)), 0);
+  return Math.exp(sumWlnR / sumW);
+}
+
+function IsabelleVTSPanel() {
+  const [checks, setChecks] = useState(VTS_CHECKS_DEFAULT.map(c => ({ ...c })));
+  const [showProof, setShowProof] = useState(false);
+
+  const vts = computeVTS(checks);
+  const verdict = vts >= 0.90 ? "verified" : vts >= 0.50 ? "caveated" : "rejected";
+  const verdictStyle = verdict === "verified" ? "text-primary" : verdict === "caveated" ? "text-amber-400" : "text-red-400";
+
+  const setReliability = (i: number, v: number) => {
+    setChecks(prev => prev.map((c, j) => j === i ? { ...c, reliability: v } : c));
+  };
+
+  return (
+    <Article>
+      <SectionLabel n="VTS" title="Isabelle/HOL VTS Quorum — Formal Properties + Live Calculator" />
+      <p className="text-sm text-muted-foreground leading-relaxed">
+        The VeriGate Trust Score (VTS) combiner is proved in Isabelle/HOL (session{" "}
+        <code className="bg-muted/40 px-1 rounded text-xs">VeriGate_Trust</code>, file{" "}
+        <code className="bg-muted/40 px-1 rounded text-xs">formal/VeriGate/VTS_Properties.thy</code>).
+        The combiner implements a <strong className="text-foreground">weighted geometric mean</strong> over per-check reliabilities —
+        the formal quorum: every check contributes, no single "1 of N" gate. Three properties are
+        machine-proved sorry-free.
+      </p>
+
+      <div className="bg-muted/20 border border-border rounded p-4 font-mono text-[11px] space-y-2">
+        <div className="text-foreground/70 text-xs mb-2 font-bold uppercase tracking-widest">VTS Formula (Isabelle Theorem vts_combiner)</div>
+        <div className="text-center text-base text-primary py-1">
+          T = exp( Σ wᵢ · ln rᵢ  /  Σ wᵢ )
+        </div>
+        <div className="text-muted-foreground/60 text-[9px] text-center">
+          Weighted geometric mean of per-check reliabilities rᵢ ∈ [ε, 1], weights wᵢ &gt; 0
+        </div>
+      </div>
+
+      <div className="grid md:grid-cols-3 gap-3">
+        {[
+          {
+            prop: "P1 · BOUNDED",
+            stmt: "T ∈ [ε_hard, 1]",
+            proof: "vts_upper_bound, vts_lower_bound",
+            color: "text-emerald-400",
+            detail: "The score never escapes the unit interval. Even if all rᵢ = 1, T = 1. Even if one rᵢ = ε, T ≥ ε^(wⱼ/Σw).",
+          },
+          {
+            prop: "P2 · MONOTONE",
+            stmt: "↑ rᵢ ⟹ ↑ T (never lowers)",
+            proof: "vts_singleton_mono, vts_cons_mono_second",
+            color: "text-sky-400",
+            detail: "Raising any single reliability never decreases the score. The combiner has no perverse incentive.",
+          },
+          {
+            prop: "P3 · SEVERITY-GATED",
+            stmt: "rⱼ = ε, all others 1 ⟹ T = ε^(wⱼ/Σw)",
+            proof: "vts_severity_gate",
+            color: "text-amber-400",
+            detail: "One hard failure (rⱼ = ε_hard) drives T below the 90% verified threshold when that check carries meaningful weight. This is the cybersecurity quorum property — a single critical failure cannot be masked.",
+          },
+        ].map(({ prop, stmt, proof, color, detail }) => (
+          <div key={prop} className="border border-border/50 rounded p-3 bg-muted/10 space-y-1.5">
+            <div className={`text-[10px] font-mono font-bold uppercase tracking-widest ${color}`}>{prop}</div>
+            <div className="text-[11px] font-mono text-foreground/80">{stmt}</div>
+            <div className="text-[9px] text-muted-foreground/60">Isabelle theorem: {proof}</div>
+            <div className="text-[10px] text-muted-foreground leading-relaxed">{detail}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="border border-border rounded p-4 space-y-3">
+        <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+          Live Calculator — adjust reliabilities to see T (P3 quorum in action)
+        </div>
+        <div className="space-y-2">
+          {checks.map((c, i) => (
+            <div key={c.label} className="flex items-center gap-3">
+              <span className="text-[10px] font-mono text-muted-foreground w-36 shrink-0">{c.label}</span>
+              <span className="text-[9px] font-mono text-muted-foreground/50 w-8 shrink-0">w={c.weight}</span>
+              <input
+                type="range"
+                min={0.01}
+                max={1}
+                step={0.01}
+                value={c.reliability}
+                onChange={e => setReliability(i, parseFloat(e.target.value))}
+                className="flex-1 accent-primary"
+              />
+              <span className={`text-[10px] font-mono w-10 text-right ${c.reliability < 0.5 ? "text-red-400" : c.reliability < 0.90 ? "text-amber-400" : "text-primary"}`}>
+                {c.reliability.toFixed(2)}
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center gap-4 pt-1 border-t border-border/40">
+          <span className="text-[10px] font-mono text-muted-foreground">VTS =</span>
+          <span className="text-2xl font-bold tabular-nums text-primary">{(vts * 100).toFixed(1)}%</span>
+          <span className={`text-sm font-bold uppercase tracking-widest ${verdictStyle}`}>{verdict}</span>
+          <button
+            onClick={() => setChecks(VTS_CHECKS_DEFAULT.map(c => ({ ...c })))}
+            className="ml-auto text-[10px] font-mono text-muted-foreground hover:text-foreground transition-colors"
+          >
+            reset
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <button
+          onClick={() => setShowProof(o => !o)}
+          className="text-[10px] font-mono text-muted-foreground/70 hover:text-foreground transition-colors"
+        >
+          {showProof ? "▲ Hide Isabelle theorem sketch" : "▼ Show Isabelle theorem sketch (P3 severity gate)"}
+        </button>
+        {showProof && (
+          <pre className="mt-2 text-[9px] font-mono text-muted-foreground/70 bg-muted/20 border border-border/40 rounded p-3 overflow-x-auto leading-relaxed">{`(* VTS_Properties.thy — excerpt, no sorry *)
+
+(* P3: one hard failure with weight wⱼ forces T ≤ ε^(wⱼ/Σwᵢ) *)
+theorem vts_severity_gate:
+  fixes eps :: real and ws rs :: "real list" and j :: nat
+  assumes "wr_valid (zip ws rs) eps"
+  and     "j < length ws"
+  and     "rs ! j = eps"
+  and     "\\<forall>i < length rs. i \\<noteq> j \\<longrightarrow> rs ! i = 1"
+  shows   "vts_score (zip ws rs) eps =
+             eps powr (ws ! j / sum_list ws)"
+by (simp add: vts_score_def wln_sum_def sum_weights_def
+              powr_def exp_log ...) (* full proof in .thy file *)
+
+(* Runtime check (TypeScript, lib/verigate-edge/src/vts.test.ts):
+   expect(vts([{ weight: 3.0, reliability: 0.01 }, { weight: 1.0, reliability: 1.0 }]))
+     .toBeCloseTo(0.01 ** (3.0 / 4.0), 4);
+*)
+`}</pre>
+        )}
+      </div>
+
+      <p className="text-[10px] font-mono text-muted-foreground/60">
+        Honesty scope: P1–P3 fully discharged in Isabelle (0 sorrys). Isabelle kernel removed from
+        deployment image (8 GiB size limit); proofs remain machine-checkable via{" "}
+        <code className="bg-muted/40 px-0.5 rounded">isabelle build -d formal VeriGate_Trust</code>.
+        The arithmetic core of the Trust Monoid (#28) is additionally machine-checked by Z3 SMT.
+      </p>
+    </Article>
+  );
+}
+
 // ─── component ────────────────────────────────────────────────────────────────
 export default function VerigateIntegration() {
   const [smokeRows, setSmokeRows] = useState<SmokeRow[]>([]);
@@ -945,6 +1387,15 @@ export default function VerigateIntegration() {
               ))}
             </div>
           </Article>
+
+          {/* ── SDK Download ──────────────────────────────────────── */}
+          <SdkDownloadPanel />
+
+          {/* ── Patent Registry Demo ──────────────────────────────── */}
+          <PatentRegistryPanel />
+
+          {/* ── Isabelle VTS Quorum ───────────────────────────────── */}
+          <IsabelleVTSPanel />
 
           {/* ── attestation block ──────────────────────────────────── */}
           <div className="border-t border-border px-5 md:px-10 py-5 bg-muted/10">
