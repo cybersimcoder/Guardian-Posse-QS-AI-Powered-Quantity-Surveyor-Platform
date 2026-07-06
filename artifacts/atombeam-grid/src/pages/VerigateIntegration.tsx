@@ -548,34 +548,11 @@ function patentLabel(e: PatentEntry): string {
 }
 
 const GP_PATENTS: PatentEntry[] = [
-  { num: 1,  title: "Codeword Round-Trip Attestation (CRTA)", stage: "submitted", filingDate: "2026-06-22", domain: "VeriGate · Telemetry" },
-  { num: 2,  title: "VeriGate Edge Attestation Gate", stage: "submitted", filingDate: "2026-06-22", domain: "VeriGate · Telemetry" },
-  { num: 3,  title: "Talent Scout BEM (Behavioral Evidence Matrix)", stage: "submitted", filingDate: "2026-06-22", domain: "Talent Scout" },
-  { num: 4,  title: "Replay-Identity + Grounded-Verdict Verification", stage: "submitted", filingDate: "2026-06-22", domain: "Legal AI" },
-  { num: 5,  title: "Orbital Phase Modulator (OPM) Trust Attestation", stage: "submitted", filingDate: "2026-06-22", domain: "VeriGate · Telemetry" },
-  { num: 6,  title: "Adversarial Duality Formal Bound", stage: "submitted", filingDate: "2026-06-22", domain: "VeriGate · Telemetry" },
-  { num: 7,  title: "Legal Citation Round-Trip Attestation (LCRA)", stage: "submitted", filingDate: "2026-06-22", domain: "Legal AI" },
-  { num: 8,  title: "Platt Calibration Formal Bounds for Legal AI Confidence", stage: "submitted", filingDate: "2026-06-22", domain: "Legal AI" },
-  { num: 9,  title: "Domain-Agnostic Formally Verified AI Confidence Certification", stage: "submitted", filingDate: "2026-06-22", domain: "Legal AI" },
-  { num: 10, title: "Truth Sequence Cohort Fitness (Ω formula)", stage: "submitted", filingDate: "2026-06-22", domain: "Talent Scout" },
-  { num: 11, title: "Verifiable Compliance Bundle (Merkle + selective disclosure)", stage: "preparing", domain: "Legal AI" },
-  { num: 12, title: "ARCOS-aligned Assurance Case (GSN/SACM per-run graph)", stage: "preparing", domain: "Legal AI" },
-  { num: 13, title: "Multi-Agent Answer-Verification Consensus Gate", stage: "preparing", domain: "Legal AI · VeriGate" },
-  { num: 14, title: "OT Safety Floor Action Gate", stage: "submitted", filingDate: "2026-06-22", domain: "Cyber / OT" },
-  { num: 15, title: "Agent Reproducibility Assurance Harness", stage: "submitted", filingDate: "2026-06-22", domain: "Legal AI" },
-  { num: 16, title: "Self-Calibrating Veto Shadow Book", stage: "submitted", filingDate: "2026-06-22", domain: "Legal AI" },
-  { num: 17, title: "Closed-Loop Guard Quality Self-Audit", stage: "submitted", filingDate: "2026-06-22", domain: "Legal AI · Cyber" },
-  { num: 18, title: "Capability-Aware Quorum Hysteresis", stage: "submitted", filingDate: "2026-06-22", domain: "VeriGate · Telemetry" },
-  { num: 19, title: "ELS 3D Cylinder Visualization", stage: "submitted", filingDate: "2026-06-22", domain: "Trail / ELS" },
-  { num: 20, title: "ELS Resonance Spectrum", stage: "submitted", filingDate: "2026-06-22", domain: "Trail / ELS" },
-  { num: 21, title: "ELS Convergence Zone Detection", stage: "submitted", filingDate: "2026-06-22", domain: "Trail / ELS" },
-  { num: 22, title: "Cascading AI Hebrew Transliteration", stage: "submitted", filingDate: "2026-06-22", domain: "NLP" },
-  { num: 23, title: "Regulation-Aware Trail Vision", stage: "submitted", filingDate: "2026-06-22", domain: "Trail" },
-  { num: 24, title: "Multi-Agent Truth-Verified Outdoor Intelligence", stage: "submitted", filingDate: "2026-06-22", domain: "Trail" },
-  { num: 25, title: "Offline-First Regulation Intelligence", stage: "submitted", filingDate: "2026-06-22", domain: "Trail" },
-  { num: 26, title: "Environmental-Context Weighted Trip Planning", stage: "submitted", filingDate: "2026-06-22", domain: "Trail" },
-  { num: 27, title: "Verifiable Input-Bound Receipts", stage: "submitted", filingDate: "2026-06-22", domain: "Legal AI · VeriGate" },
-  { num: 28, title: "Attestation Composition Algebra (Trust Monoid)", stage: "submitted", filingDate: "2026-06-22", domain: "VeriGate · Formal" },
+  { num: 1,  title: "Codeword Round-Trip Attestation (CRTA) — iterative frame chain binding", stage: "preparing", domain: "VeriGate" },
+  { num: 2,  title: "VeriGate Edge Attestation Gate — edge attestation + Trust Score (VTS)", stage: "preparing", domain: "VeriGate" },
+  { num: 5,  title: "Orbital Phase Modulator (OPM) Trust Attestation — runtime formal property assertion", stage: "preparing", domain: "VeriGate" },
+  { num: 6,  title: "Adversarial Duality Formal Bound — adversarial-verifier duality + VTS sensitivity analysis", stage: "preparing", domain: "VeriGate" },
+  { num: 28, title: "Attestation Composition Algebra (Trust Monoid) — ⊕ no-laundering severity floor over content-addressed receipts", stage: "preparing", domain: "VeriGate" },
 ];
 
 const STAGE_STYLE: Record<PatentStage, string> = {
@@ -586,47 +563,17 @@ const STAGE_STYLE: Record<PatentStage, string> = {
 };
 
 function PatentRegistryPanel() {
-  const [filter, setFilter] = useState<PatentStage | "all">("all");
-  const [domain, setDomain] = useState("all");
-
-  const domains = Array.from(new Set(GP_PATENTS.map(p => p.domain.split(" · ")[0]))).sort();
-  const visible = GP_PATENTS.filter(p =>
-    (filter === "all" || p.stage === filter) &&
-    (domain === "all" || p.domain.includes(domain))
-  );
-
   return (
     <Article>
-      <SectionLabel n="28" title="Patent Registry — Live Code Demo" />
+      <SectionLabel n="28" title="VeriGate Patent Applications — In Preparation" />
       <p className="text-sm text-muted-foreground leading-relaxed">
-        The <code className="bg-muted/40 px-1 rounded text-xs">patent.ts</code> module is the single
-        source of truth for all 28 Guardian Posse inventions. Each entry carries a{" "}
-        <code className="bg-muted/40 px-1 rounded text-xs">PatentStage</code> (preparing → submitted → pending → granted)
-        and a <code className="bg-muted/40 px-1 rounded text-xs">patentLabel()</code> function that produces the correct
-        legal marker. "Patent Pending" may only appear after a USPTO filing receipt is in hand.
-        Below the filter controls, the table runs <code className="bg-muted/40 px-1 rounded text-xs">patentLabel()</code> live on every row.
+        The five inventions below are the Guardian Posse patent applications directly applicable to
+        VeriGate. Each entry carries a{" "}
+        <code className="bg-muted/40 px-1 rounded text-xs">PatentStage</code> driven by{" "}
+        <code className="bg-muted/40 px-1 rounded text-xs">patent.ts</code>. All five are currently
+        at stage <code className="bg-muted/40 px-1 rounded text-xs">preparing</code> — no
+        application has been filed. "Patent Pending" may only appear after a USPTO filing receipt is in hand.
       </p>
-
-      <div className="flex flex-wrap gap-2 text-[10px] font-mono">
-        {(["all", "submitted", "preparing", "pending", "granted"] as const).map(s => (
-          <button
-            key={s}
-            onClick={() => setFilter(s)}
-            className={`px-2 py-1 rounded border transition-colors ${filter === s ? "border-primary bg-primary/20 text-primary" : "border-border text-muted-foreground hover:bg-muted/30"}`}
-          >
-            {s === "all" ? `All (${GP_PATENTS.length})` : s}
-            {s !== "all" && ` (${GP_PATENTS.filter(p => p.stage === s).length})`}
-          </button>
-        ))}
-        <select
-          value={domain}
-          onChange={e => setDomain(e.target.value)}
-          className="px-2 py-1 rounded border border-border bg-background text-muted-foreground text-[10px] font-mono"
-        >
-          <option value="all">All domains</option>
-          {domains.map(d => <option key={d} value={d}>{d}</option>)}
-        </select>
-      </div>
 
       <div className="overflow-x-auto">
         <table className="w-full text-[10px] font-mono border-collapse">
@@ -639,8 +586,8 @@ function PatentRegistryPanel() {
             </tr>
           </thead>
           <tbody>
-            {visible.map(p => (
-              <tr key={p.num} className={`border-b border-border/30 ${p.num % 2 === 0 ? "bg-muted/10" : ""}`}>
+            {GP_PATENTS.map((p, idx) => (
+              <tr key={p.num} className={`border-b border-border/30 ${idx % 2 === 0 ? "bg-muted/10" : ""}`}>
                 <td className="py-1 pr-3 text-muted-foreground/60 font-bold">{String(p.num).padStart(2, "0")}</td>
                 <td className="py-1 pr-3 text-foreground/80 max-w-[280px]">{p.title}</td>
                 <td className="py-1 pr-3 text-muted-foreground/60 whitespace-nowrap">{p.domain}</td>
@@ -653,9 +600,6 @@ function PatentRegistryPanel() {
             ))}
           </tbody>
         </table>
-        {visible.length === 0 && (
-          <p className="text-center text-muted-foreground/50 py-4">No patents match the current filter.</p>
-        )}
       </div>
 
       <div className="bg-muted/10 border border-border/50 rounded p-3 font-mono text-[10px] text-muted-foreground">

@@ -67,11 +67,11 @@ type Phase = "idle" | "drafting" | "verifying" | "done" | "error";
 function statusMeta(status: AgentReport["status"]) {
   switch (status) {
     case "pass":
-      return { icon: <CheckCircle2 className="w-4 h-4" />, color: "text-emerald-600", bg: "bg-emerald-50", border: "border-emerald-200", label: "Pass" };
+      return { icon: <CheckCircle2 className="w-4 h-4" />, color: "text-emerald-400", bg: "bg-emerald-500/[0.08]", border: "border-emerald-500/30", label: "Pass" };
     case "fail":
-      return { icon: <XCircle className="w-4 h-4" />, color: "text-red-600", bg: "bg-red-50", border: "border-red-200", label: "Fail" };
+      return { icon: <XCircle className="w-4 h-4" />, color: "text-red-400", bg: "bg-red-500/[0.08]", border: "border-red-500/30", label: "Fail" };
     default:
-      return { icon: <AlertTriangle className="w-4 h-4" />, color: "text-amber-600", bg: "bg-amber-50", border: "border-amber-200", label: "Flagged" };
+      return { icon: <AlertTriangle className="w-4 h-4" />, color: "text-amber-400", bg: "bg-amber-500/[0.08]", border: "border-amber-500/30", label: "Flagged" };
   }
 }
 
@@ -412,7 +412,7 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
               <div key={i} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-md border border-border bg-background px-3 py-2">
                 <span className="text-sm font-medium text-foreground">{c.authority}</span>
                 {c.grounded && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 ring-1 ring-emerald-200">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400">
                     <Link2 className="w-2.5 h-2.5" /> grounded
                   </span>
                 )}
@@ -429,12 +429,12 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
         <details className="group">
           <summary className="cursor-pointer text-xs font-mono uppercase tracking-wide text-muted-foreground hover:text-foreground flex items-center gap-1.5 flex-wrap">
             <Link2 className="w-3.5 h-3.5" /> Citation attestation chain
-            <span className="ml-1 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 normal-case tracking-normal">
+            <span className="ml-1 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400 normal-case tracking-normal">
               {result.audit.lcraChain.length} grounded link{result.audit.lcraChain.length === 1 ? "" : "s"}
             </span>
             <PatentMarker label={patentLabel(PATENT_07)} title="Invention #07 — Legal Citation Round-Trip Attestation" />
           </summary>
-          <div className="mt-2 rounded-lg border border-blue-200 bg-blue-50/30 p-3 space-y-2">
+          <div className="mt-2 rounded-lg border border-sky-500/30 bg-sky-500/[0.06] p-3 space-y-2">
             <p className="text-[11px] text-muted-foreground leading-relaxed">
               Each grounded citation is HMAC-bound to the corpus document it was retrieved from
               at run time (<code className="font-mono">lcraTag = HMAC(key, &#123;queryHash, docId, contentHash, citation, position[, prevTag]&#125;)</code>).
@@ -444,12 +444,12 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
             </p>
             <div className="space-y-1.5">
               {result.audit.lcraChain.map((link, i) => (
-                <div key={i} className="rounded-md border border-blue-200/60 bg-background px-3 py-2 text-[11px] space-y-0.5">
+                <div key={i} className="rounded-md border border-sky-500/20 bg-background px-3 py-2 text-[11px] space-y-0.5">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                    <Hash className="w-3 h-3 text-blue-600 shrink-0" />
+                    <Hash className="w-3 h-3 text-sky-400 shrink-0" />
                     <span className="font-medium text-foreground">{link.citationText}</span>
                     {link.chained && (
-                      <span className="inline-flex items-center gap-0.5 rounded-full bg-blue-100 px-1.5 py-0.5 text-[9px] font-medium text-blue-700">
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-sky-500/20 px-1.5 py-0.5 text-[9px] font-medium text-sky-400">
                         <Link2 className="w-2 h-2" /> chain-bound
                       </span>
                     )}
@@ -477,10 +477,10 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
       )}
 
       {result.grounding?.used && result.grounding.passages.length > 0 && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3">
-          <p className="text-xs font-mono uppercase tracking-wide text-emerald-700 mb-2 flex items-center gap-1.5">
+        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/[0.06] p-3">
+          <p className="text-xs font-mono uppercase tracking-wide text-emerald-400 mb-2 flex items-center gap-1.5">
             <Database className="w-3.5 h-3.5" /> Knowledgebase grounding
-            <span className="ml-1 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">
+            <span className="ml-1 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400">
               {result.grounding.passageCount} excerpt{result.grounding.passageCount === 1 ? "" : "s"}
             </span>
           </p>
@@ -489,13 +489,13 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
           </p>
           <div className="space-y-1.5">
             {result.grounding.passages.map((p, i) => (
-              <details key={i} className="rounded-md border border-emerald-200/70 bg-background px-3 py-2">
+              <details key={i} className="rounded-md border border-emerald-500/20 bg-background px-3 py-2">
                 <summary className="cursor-pointer list-none">
                   <span className="text-sm font-medium text-foreground">{p.citation || p.title}</span>
                   {p.sectionRef && <span className="ml-1.5 text-xs text-muted-foreground">{p.sectionRef}</span>}
                   {p.jurisdiction && <span className="ml-1.5 text-xs text-muted-foreground">· {p.jurisdiction}</span>}
                   {p.goodLawStatus && p.goodLawStatus !== "good" && (
-                    <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-700">
+                    <span className="ml-1.5 rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-medium text-amber-400">
                       {p.goodLawStatus} law
                     </span>
                   )}
@@ -678,21 +678,21 @@ function evidenceStatusMeta(status: EvidenceStatus) {
   switch (status) {
     case "evidenced":
       return {
-        badge: "bg-emerald-100 text-emerald-700",
-        border: "border-emerald-200/70",
-        bg: "bg-emerald-50/40",
+        badge: "bg-emerald-500/20 text-emerald-400",
+        border: "border-emerald-500/30",
+        bg: "bg-emerald-500/[0.06]",
       };
     case "partial":
       return {
-        badge: "bg-amber-100 text-amber-700",
-        border: "border-amber-200/70",
-        bg: "bg-amber-50/30",
+        badge: "bg-amber-500/20 text-amber-400",
+        border: "border-amber-500/30",
+        bg: "bg-amber-500/[0.06]",
       };
     case "requires-human":
       return {
-        badge: "bg-sky-100 text-sky-700",
-        border: "border-sky-200/70",
-        bg: "bg-sky-50/30",
+        badge: "bg-sky-500/20 text-sky-400",
+        border: "border-sky-500/30",
+        bg: "bg-sky-500/[0.06]",
       };
     default:
       return {
@@ -741,7 +741,7 @@ function DisclosureRow({
           <CheckCircle2 className="w-3 h-3" /> Folds to root
         </span>
       ) : (
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-500/10 px-1.5 py-0.5 text-[10px] font-medium text-red-700">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-500/10 px-1.5 py-0.5 text-[10px] font-medium text-red-400">
           <XCircle className="w-3 h-3" /> Root mismatch
         </span>
       )}
@@ -823,7 +823,7 @@ function BundlePanel({ bundle }: { bundle: VerifiableBundle }) {
                 <span
                   className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-medium ${
                     leaf.disclosable
-                      ? "bg-sky-500/10 text-sky-700"
+                      ? "bg-sky-500/10 text-sky-400"
                       : "bg-muted text-muted-foreground"
                   }`}
                 >
@@ -845,7 +845,7 @@ function BundlePanel({ bundle }: { bundle: VerifiableBundle }) {
                 onClick={() => setTampered((t) => !t)}
                 className={`rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors ${
                   tampered
-                    ? "border-red-300 bg-red-50 text-red-700"
+                    ? "border-red-500/50 bg-red-500/20 text-red-400"
                     : "border-border bg-muted/40 text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -878,7 +878,7 @@ const GSN_LABELS: Record<string, string> = {
 
 const NODE_STATUS_STYLE: Record<string, string> = {
   proved: "bg-primary/10 text-primary",
-  attested: "bg-sky-500/10 text-sky-700",
+  attested: "bg-sky-500/10 text-sky-400",
   "self-asserted": "bg-muted text-muted-foreground",
 };
 
@@ -906,7 +906,7 @@ function AssuranceNodeRow({ node }: { node: AssuranceNode }) {
             {node.status}
           </span>
           {node.confidence !== null && (
-            <span className="rounded-full bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-medium text-amber-700">
+            <span className="rounded-full bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-medium text-amber-400">
               {node.confidence}% calibrated
             </span>
           )}
@@ -971,7 +971,7 @@ function AssuranceCasePanel({ ac }: { ac: AssuranceCase }) {
               onClick={() => setTampered((t) => !t)}
               className={`rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors ${
                 tampered
-                  ? "border-red-300 bg-red-50 text-red-700"
+                  ? "border-red-500/50 bg-red-500/20 text-red-400"
                   : "border-border bg-muted/40 text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -989,7 +989,7 @@ function AssuranceCasePanel({ ac }: { ac: AssuranceCase }) {
                 <CheckCircle2 className="w-3 h-3" /> Folds to root
               </span>
             ) : (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-500/10 px-1.5 py-0.5 text-[10px] font-medium text-red-700">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-500/10 px-1.5 py-0.5 text-[10px] font-medium text-red-400">
                 <XCircle className="w-3 h-3" /> {verify.badNodeId ? `${verify.badNodeId} digest mismatch` : "Root mismatch"}
               </span>
             )}
@@ -1037,7 +1037,7 @@ function PatentMarker({ label, title }: { label: string; title?: string }) {
   return (
     <span
       title={title}
-      className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[9px] font-medium text-amber-700 font-mono uppercase tracking-wide"
+      className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-medium text-amber-400 font-mono uppercase tracking-wide"
     >
       <Shield className="w-2.5 h-2.5 shrink-0" />
       {label}
@@ -1055,12 +1055,12 @@ function VerdictBadge({ verdict }: { verdict: VerificationResult["verdict"] }) {
     caveated: {
       icon: <ShieldAlert className="w-3.5 h-3.5" />,
       label: "Verified with caveats",
-      cls: "bg-amber-500/10 text-amber-700",
+      cls: "bg-amber-500/10 text-amber-400",
     },
     abstained: {
       icon: <Ban className="w-3.5 h-3.5" />,
       label: "Abstained",
-      cls: "bg-red-500/10 text-red-700",
+      cls: "bg-red-500/10 text-red-400",
     },
   } as const;
   const v = map[verdict] ?? map.caveated;
