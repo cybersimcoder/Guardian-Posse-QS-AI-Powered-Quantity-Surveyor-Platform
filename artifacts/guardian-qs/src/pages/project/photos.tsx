@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useRoute } from "wouter";
-import { Upload, Image as ImageIcon, CheckCircle, Search, Filter, Layers, Zap, X, Bot, AlertTriangle, Eye, Maximize2, GitMerge, GitCompare } from "lucide-react";
+import { Upload, Image as ImageIcon, CheckCircle, Search, Filter, Layers, Zap, X, Bot, AlertTriangle, Eye, Maximize2, GitMerge, GitCompare, Camera, RefreshCw, Building2, Clock, MapPin, Wifi, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +14,169 @@ import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
 import { getApiBase, apiHeaders } from "@/lib/api";
 const API_BASE = getApiBase();
+
+// ── Multivista demo dataset ────────────────────────────────────────────────────
+// Simulates photos already synced from a Multivista site-documentation integration.
+// IDs are negative to distinguish from real DB rows.
+interface MultivistaDemoPhoto {
+  id: number;
+  url: string;
+  building: string;
+  wing: string;
+  status: string;
+  captureDate: string;
+  isPano: boolean;
+  filename: string;
+  mvJobId: string;
+  mvCaptureCrew: string;
+}
+
+const MULTIVISTA_DEMO_PHOTOS: MultivistaDemoPhoto[] = [
+  {
+    id: -1,
+    url: "https://picsum.photos/seed/sv144-reactor-a/800/600",
+    building: "Reactor Building",
+    wing: "Containment — Level 1",
+    status: "analyzed",
+    captureDate: "2026-06-15",
+    isPano: false,
+    filename: "MV_SV144_RB_L1_0001.jpg",
+    mvJobId: "MV-2026-0615-A",
+    mvCaptureCrew: "Crew Alpha",
+  },
+  {
+    id: -2,
+    url: "https://picsum.photos/seed/sv144-reactor-b/800/600",
+    building: "Reactor Building",
+    wing: "Containment — Level 2",
+    status: "analyzed",
+    captureDate: "2026-06-15",
+    isPano: false,
+    filename: "MV_SV144_RB_L2_0002.jpg",
+    mvJobId: "MV-2026-0615-A",
+    mvCaptureCrew: "Crew Alpha",
+  },
+  {
+    id: -3,
+    url: "https://picsum.photos/seed/sv144-sfp-bay/800/600",
+    building: "Reactor Building",
+    wing: "Spent Fuel Pool Bay",
+    status: "analyzed",
+    captureDate: "2026-06-15",
+    isPano: true,
+    filename: "MV_SV144_SFP_PANO_0003.jpg",
+    mvJobId: "MV-2026-0615-A",
+    mvCaptureCrew: "Crew Alpha",
+  },
+  {
+    id: -4,
+    url: "https://picsum.photos/seed/sv144-turbine-a/800/600",
+    building: "Turbine Hall",
+    wing: "A-Side",
+    status: "analyzed",
+    captureDate: "2026-06-14",
+    isPano: false,
+    filename: "MV_SV144_TH_A_0004.jpg",
+    mvJobId: "MV-2026-0614-B",
+    mvCaptureCrew: "Crew Beta",
+  },
+  {
+    id: -5,
+    url: "https://picsum.photos/seed/sv144-turbine-b/800/600",
+    building: "Turbine Hall",
+    wing: "B-Side",
+    status: "analyzed",
+    captureDate: "2026-06-14",
+    isPano: false,
+    filename: "MV_SV144_TH_B_0005.jpg",
+    mvJobId: "MV-2026-0614-B",
+    mvCaptureCrew: "Crew Beta",
+  },
+  {
+    id: -6,
+    url: "https://picsum.photos/seed/sv144-turbine-pano/800/600",
+    building: "Turbine Hall",
+    wing: "Bay 3 — Full Sweep",
+    status: "analyzed",
+    captureDate: "2026-06-14",
+    isPano: true,
+    filename: "MV_SV144_TH_B3_PANO_0006.jpg",
+    mvJobId: "MV-2026-0614-B",
+    mvCaptureCrew: "Crew Beta",
+  },
+  {
+    id: -7,
+    url: "https://picsum.photos/seed/sv144-rwb-east/800/600",
+    building: "Radioactive Waste Bldg",
+    wing: "East Bay",
+    status: "analyzed",
+    captureDate: "2026-06-13",
+    isPano: false,
+    filename: "MV_SV144_RWB_E_0007.jpg",
+    mvJobId: "MV-2026-0613-C",
+    mvCaptureCrew: "Crew Gamma",
+  },
+  {
+    id: -8,
+    url: "https://picsum.photos/seed/sv144-rwb-drum/800/600",
+    building: "Radioactive Waste Bldg",
+    wing: "Drum Storage",
+    status: "analyzed",
+    captureDate: "2026-06-13",
+    isPano: false,
+    filename: "MV_SV144_RWB_DS_0008.jpg",
+    mvJobId: "MV-2026-0613-C",
+    mvCaptureCrew: "Crew Gamma",
+  },
+  {
+    id: -9,
+    url: "https://picsum.photos/seed/sv144-admin-ctrl/800/600",
+    building: "Admin Building",
+    wing: "Control Room",
+    status: "analyzed",
+    captureDate: "2026-06-12",
+    isPano: false,
+    filename: "MV_SV144_AB_CR_0009.jpg",
+    mvJobId: "MV-2026-0612-D",
+    mvCaptureCrew: "Crew Delta",
+  },
+  {
+    id: -10,
+    url: "https://picsum.photos/seed/sv144-admin-tech/800/600",
+    building: "Admin Building",
+    wing: "Technical Support Centre",
+    status: "pending",
+    captureDate: "2026-06-12",
+    isPano: false,
+    filename: "MV_SV144_AB_TSC_0010.jpg",
+    mvJobId: "MV-2026-0612-D",
+    mvCaptureCrew: "Crew Delta",
+  },
+  {
+    id: -11,
+    url: "https://picsum.photos/seed/sv144-perimeter-n/800/600",
+    building: "Site Perimeter",
+    wing: "North Fence Line",
+    status: "pending",
+    captureDate: "2026-06-11",
+    isPano: false,
+    filename: "MV_SV144_PERIM_N_0011.jpg",
+    mvJobId: "MV-2026-0611-E",
+    mvCaptureCrew: "Crew Epsilon",
+  },
+  {
+    id: -12,
+    url: "https://picsum.photos/seed/sv144-perimeter-pano/800/600",
+    building: "Site Perimeter",
+    wing: "South Gate — 360°",
+    status: "analyzed",
+    captureDate: "2026-06-11",
+    isPano: true,
+    filename: "MV_SV144_PERIM_S_PANO_0012.jpg",
+    mvJobId: "MV-2026-0611-E",
+    mvCaptureCrew: "Crew Epsilon",
+  },
+];
 
 interface UploadedPhoto {
   id: number;
@@ -40,6 +203,8 @@ export default function ProjectPhotos() {
   const [match, params] = useRoute("/projects/:id/photos");
   const projectId = params?.id ? parseInt(params.id) : 1;
 
+  const [demoActive, setDemoActive] = useState(false);
+  const [demoSyncing, setDemoSyncing] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showAiAssist, setShowAiAssist] = useState(false);
   const [uploadFiles, setUploadFiles] = useState<UploadFile[]>([]);
@@ -210,8 +375,16 @@ export default function ProjectPhotos() {
     }, 2000);
   };
 
-  // Map DB photos to display format
-  const allPhotos = libraryPhotos.map(p => ({
+  const handleDemoSync = () => {
+    setDemoSyncing(true);
+    setTimeout(() => {
+      setDemoSyncing(false);
+      setDemoActive(true);
+    }, 1800);
+  };
+
+  // Map DB photos to display format, then merge Multivista demo photos when active
+  const dbPhotos = libraryPhotos.map(p => ({
     id: p.id,
     url: p.fileUrl,
     building: p.building ?? "Site",
@@ -219,7 +392,26 @@ export default function ProjectPhotos() {
     status: p.analysisStatus,
     isPano: p.isPanorama,
     filename: p.originalFilename,
+    isDemo: false,
   }));
+
+  const allPhotos = demoActive
+    ? [
+        ...dbPhotos,
+        ...MULTIVISTA_DEMO_PHOTOS.map(p => ({
+          id: p.id,
+          url: p.url,
+          building: p.building,
+          wing: p.wing,
+          status: p.status,
+          isPano: p.isPano,
+          filename: p.filename,
+          isDemo: true,
+          captureDate: p.captureDate,
+          mvJobId: p.mvJobId,
+        })),
+      ]
+    : dbPhotos;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
@@ -229,7 +421,31 @@ export default function ProjectPhotos() {
           <h1 className="text-3xl font-display font-bold text-foreground">Photo Library</h1>
           <p className="text-muted-foreground mt-1">Upload and manage progress photography. Supports standard images and panoramas with auto-stitching.</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
+          {!demoActive ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleDemoSync}
+              disabled={demoSyncing}
+              className="border-orange-500/40 text-orange-400 hover:bg-orange-500/10 font-mono"
+            >
+              {demoSyncing ? (
+                <><RefreshCw className="w-3.5 h-3.5 mr-2 animate-spin" /> Syncing Multivista…</>
+              ) : (
+                <><Camera className="w-3.5 h-3.5 mr-2" /> Load Multivista Demo</>
+              )}
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => { setDemoActive(false); setSelectedPhotos(new Set()); }}
+              className="border-border text-muted-foreground hover:bg-muted/20 font-mono text-xs"
+            >
+              <X className="w-3 h-3 mr-1" /> Clear Demo
+            </Button>
+          )}
           <Button
             variant="outline"
             size="sm"
@@ -243,6 +459,80 @@ export default function ProjectPhotos() {
           </Button>
         </div>
       </div>
+
+      {/* Multivista integration banner */}
+      {demoActive && (
+        <div className="rounded-xl border border-orange-500/30 bg-orange-500/5 p-4">
+          <div className="flex flex-col sm:flex-row sm:items-start gap-4">
+            {/* Multivista brand mark */}
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-orange-500/20 border border-orange-500/30 flex items-center justify-center">
+                <Camera className="w-5 h-5 text-orange-400" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-bold text-orange-400 tracking-wide">MULTIVISTA</span>
+                  <Badge className="text-[9px] bg-green-500/20 text-green-400 border-green-500/30 font-mono">
+                    <Wifi className="w-2.5 h-2.5 mr-1" /> LIVE SYNC
+                  </Badge>
+                </div>
+                <p className="text-[10px] text-muted-foreground font-mono mt-0.5">
+                  Sovereign 144 Decommissioning Site · Capture runs 2026-06-11 → 2026-06-15
+                </p>
+              </div>
+            </div>
+
+            {/* Stats strip */}
+            <div className="flex gap-5 flex-wrap sm:ml-auto">
+              {[
+                { icon: ImageIcon, label: "Photos imported", value: "12" },
+                { icon: Layers, label: "Panoramas", value: "3" },
+                { icon: Building2, label: "Buildings covered", value: "5" },
+                { icon: Clock, label: "Last sync", value: "Just now" },
+              ].map(({ icon: Icon, label, value }) => (
+                <div key={label} className="text-center">
+                  <div className="flex items-center gap-1 justify-center text-orange-400/70 mb-0.5">
+                    <Icon className="w-3 h-3" />
+                    <span className="text-[9px] font-mono uppercase tracking-wide">{label}</span>
+                  </div>
+                  <p className="text-base font-bold font-mono text-orange-400">{value}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Crew manifest */}
+          <div className="mt-3 pt-3 border-t border-orange-500/20 grid grid-cols-2 sm:grid-cols-5 gap-2">
+            {[
+              { job: "MV-2026-0615-A", crew: "Crew Alpha", area: "Reactor Bldg", photos: 3, date: "Jun 15" },
+              { job: "MV-2026-0614-B", crew: "Crew Beta",  area: "Turbine Hall", photos: 3, date: "Jun 14" },
+              { job: "MV-2026-0613-C", crew: "Crew Gamma", area: "RW Building",  photos: 2, date: "Jun 13" },
+              { job: "MV-2026-0612-D", crew: "Crew Delta", area: "Admin Bldg",   photos: 2, date: "Jun 12" },
+              { job: "MV-2026-0611-E", crew: "Crew Epsilon",area: "Perimeter",   photos: 2, date: "Jun 11" },
+            ].map(({ job, crew, area, photos, date }) => (
+              <div key={job} className="bg-orange-500/5 border border-orange-500/15 rounded-lg p-2">
+                <div className="flex items-center gap-1 mb-0.5">
+                  <MapPin className="w-2.5 h-2.5 text-orange-400/60 shrink-0" />
+                  <span className="text-[10px] font-bold text-foreground/80 truncate">{area}</span>
+                </div>
+                <p className="text-[9px] text-muted-foreground font-mono">{crew}</p>
+                <div className="flex items-center justify-between mt-1">
+                  <span className="text-[9px] text-orange-400/70">{photos} photos</span>
+                  <span className="text-[9px] text-muted-foreground/60">{date}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <p className="text-[10px] text-muted-foreground/50 font-mono mt-2">
+            Demo mode — photos are illustrative placeholders for the Multivista integration flow. In production,
+            images are pulled via the Multivista REST API and stored in object storage.{" "}
+            <a href="https://www.multivista.com" target="_blank" rel="noopener noreferrer" className="text-orange-400/60 hover:text-orange-400 inline-flex items-center gap-0.5">
+              multivista.com <ExternalLink className="w-2.5 h-2.5" />
+            </a>
+          </p>
+        </div>
+      )}
 
       {/* Stats bar */}
       <div className="grid grid-cols-3 gap-4">
@@ -355,6 +645,9 @@ export default function ProjectPhotos() {
                 </div>
               </div>
               <div className="absolute top-2 right-2 flex flex-col gap-1 items-end">
+                {"isDemo" in photo && photo.isDemo && (
+                  <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30 text-[9px] font-bold">MV</Badge>
+                )}
                 {photo.isPano && <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/30 text-[10px]">360°</Badge>}
                 {photo.status === "analyzed" ? (
                   <Badge className="bg-primary/20 text-primary border-primary/30 text-[10px]"><CheckCircle className="w-2.5 h-2.5 mr-1" /> OK</Badge>
