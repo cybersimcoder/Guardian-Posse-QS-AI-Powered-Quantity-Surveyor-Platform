@@ -33,6 +33,7 @@ export {
 export {
   WearOracle,
   PhaseCoherence,
+  DualPortIsolation,
   PUFKeyManager,
   EvolutionEngine,
   NormBinder,
@@ -61,6 +62,8 @@ export type {
   PhaseCoherenceConfig,
   PhaseCoherenceState,
   TemporallyWeightedBlock,
+  // PCM-III
+  DualPortIsolationResult,
   // PCM-IV
   PUFEnrollmentData,
   PUFDerivedKey,

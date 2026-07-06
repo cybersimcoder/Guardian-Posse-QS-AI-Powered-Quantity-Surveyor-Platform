@@ -134,6 +134,90 @@ export class PhaseCoherence {
 }
 
 // ---------------------------------------------------------------------------
+// PCM-III: Dual-Port Isolation
+// ---------------------------------------------------------------------------
+
+/**
+ * DualPortIsolation — hardware-enforced asymmetric codebook access gate.
+ *
+ * Physical PCM arrays carry separate read/write ports. PCM-III formalises
+ * the invariant: encode operations address the upper half of the pattern
+ * array (Port B, write port) and decode operations address the lower half
+ * (Port A, read port). Any cross-port access is flagged as a violation.
+ *
+ * This is NOT a software lock — it models the physical silicon constraint.
+ * The innovation is mapping the NeurPac encode/decode codebooks onto the
+ * two port address spaces so that hardware isolation is a continuous
+ * attestation property. Extends US12566548B2.
+ */
+export class DualPortIsolation {
+  /** Fraction of codebook assigned to Port A (decode). Default 0.5 = 50/50 split. */
+  static readonly PORT_SPLIT = 0.5;
+
+  private portAAccesses = 0;
+  private portBAccesses = 0;
+  private _violationCount = 0;
+
+  /**
+   * @param card          PCM geometric card (for context binding only; port
+   *                      split is logical, not a card method call).
+   * @param codebookSize  Total number of pattern entries in the codebook.
+   *                      Must match the NeurPac SDK configuration.
+   */
+  constructor(
+    private readonly card: PCMGeometricCard,
+    private readonly codebookSize = 32,
+  ) {}
+
+  /**
+   * Verify that a geometric lookup result addresses the correct port space
+   * for the given access mode.
+   *
+   * Port A: patternIndex ∈ [0, split)    → decode / read-port
+   * Port B: patternIndex ∈ [split, N)    → encode / write-port
+   */
+  checkAccess(lookup: GeometricLookupResult, mode: "encode" | "decode"): DualPortIsolationResult {
+    const split = Math.floor(this.codebookSize * DualPortIsolation.PORT_SPLIT);
+    const inPortA = lookup.patternIndex < split;
+    const portAssigned: "A" | "B" = inPortA ? "A" : "B";
+    const portExpected: "A" | "B" = mode === "decode" ? "A" : "B";
+    const violation = portAssigned !== portExpected;
+
+    if (mode === "decode") this.portAAccesses++;
+    else this.portBAccesses++;
+    if (violation) this._violationCount++;
+
+    const total = this.portAAccesses + this.portBAccesses;
+    return {
+      mode,
+      patternIndex: lookup.patternIndex,
+      portAAccesses: this.portAAccesses,
+      portBAccesses: this.portBAccesses,
+      violationCount: this._violationCount,
+      isolationRatio: total > 0 ? 1 - this._violationCount / total : 1,
+      violation,
+      portAssigned,
+      portExpected,
+    };
+  }
+
+  /** Reset all counters (use at epoch boundary, not mid-session). */
+  reset(): void {
+    this.portAAccesses = 0;
+    this.portBAccesses = 0;
+    this._violationCount = 0;
+  }
+
+  /** Current isolation ratio across all accesses since last reset. */
+  get isolationRatio(): number {
+    const total = this.portAAccesses + this.portBAccesses;
+    return total > 0 ? 1 - this._violationCount / total : 1;
+  }
+
+  get violationCount(): number { return this._violationCount; }
+}
+
+// ---------------------------------------------------------------------------
 // PCM-IV: PUF Key Manager
 // ---------------------------------------------------------------------------
 

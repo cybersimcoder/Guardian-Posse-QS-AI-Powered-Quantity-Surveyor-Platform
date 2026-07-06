@@ -13,6 +13,7 @@ import {
   PCMSurrogateCard,
   WearOracle,
   PhaseCoherence,
+  DualPortIsolation,
   PUFKeyManager,
   EvolutionEngine,
   NormBinder,
@@ -372,7 +373,75 @@ describe("NeurPacPCMOrchestrator — surrogate mode", () => {
     const orch = createSurrogateOrchestrator(makeMockNeurPac());
     const active = orch.activeEnhancements;
     expect(active).toContain("PCM-I:wear-oracle");
+    expect(active).toContain("PCM-III:dual-port");
     expect(active).toContain("PCM-IV:puf-key");
     expect(active).toContain("PCM-VI:norm-binding");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// PCM-III: DualPortIsolation — unit tests
+// ---------------------------------------------------------------------------
+
+describe("DualPortIsolation (PCM-III)", () => {
+  function makeLookup(patternIndex: number) {
+    return { patternIndex, hammingDistance: 1, residual: 1, lookupLatencyNs: 40 };
+  }
+
+  it("decode access to Port-A address space (index < N/2) has no violation", () => {
+    const iso = new DualPortIsolation(new PCMSurrogateCard(), 32);
+    const result = iso.checkAccess(makeLookup(5), "decode");
+    expect(result.violation).toBe(false);
+    expect(result.portAssigned).toBe("A");
+    expect(result.portExpected).toBe("A");
+    expect(result.isolationRatio).toBe(1);
+    expect(result.violationCount).toBe(0);
+  });
+
+  it("encode access to Port-B address space (index >= N/2) has no violation", () => {
+    const iso = new DualPortIsolation(new PCMSurrogateCard(), 32);
+    const result = iso.checkAccess(makeLookup(20), "encode");
+    expect(result.violation).toBe(false);
+    expect(result.portAssigned).toBe("B");
+    expect(result.portExpected).toBe("B");
+    expect(result.violationCount).toBe(0);
+  });
+
+  it("decode access to Port-B space (index >= N/2) is flagged as a violation", () => {
+    const iso = new DualPortIsolation(new PCMSurrogateCard(), 32);
+    const result = iso.checkAccess(makeLookup(25), "decode");
+    expect(result.violation).toBe(true);
+    expect(result.portAssigned).toBe("B");
+    expect(result.portExpected).toBe("A");
+    expect(result.violationCount).toBe(1);
+    expect(result.isolationRatio).toBeLessThan(1);
+  });
+
+  it("encode access to Port-A space (index < N/2) is flagged as a violation", () => {
+    const iso = new DualPortIsolation(new PCMSurrogateCard(), 32);
+    const result = iso.checkAccess(makeLookup(3), "encode");
+    expect(result.violation).toBe(true);
+    expect(result.portAssigned).toBe("A");
+    expect(result.portExpected).toBe("B");
+  });
+
+  it("isolation ratio degrades correctly with mixed violations", () => {
+    const iso = new DualPortIsolation(new PCMSurrogateCard(), 32);
+    iso.checkAccess(makeLookup(5),  "decode"); // valid  — Port A
+    iso.checkAccess(makeLookup(20), "encode"); // valid  — Port B
+    const r = iso.checkAccess(makeLookup(30), "decode"); // violation — Port B hit for decode
+    expect(r.violationCount).toBe(1);
+    expect(r.isolationRatio).toBeCloseTo(2 / 3, 5);
+  });
+
+  it("reset() clears all counters; subsequent access restarts from zero", () => {
+    const iso = new DualPortIsolation(new PCMSurrogateCard(), 32);
+    iso.checkAccess(makeLookup(25), "decode"); // violation
+    iso.reset();
+    expect(iso.isolationRatio).toBe(1);
+    expect(iso.violationCount).toBe(0);
+    const r = iso.checkAccess(makeLookup(5), "decode");
+    expect(r.portAAccesses).toBe(1);
+    expect(r.violationCount).toBe(0);
   });
 });

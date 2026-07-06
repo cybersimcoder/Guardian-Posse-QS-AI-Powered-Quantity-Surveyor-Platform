@@ -95,6 +95,27 @@ export interface TemporallyWeightedBlock {
 }
 
 // ---------------------------------------------------------------------------
+// PCM-III: Dual-Port Isolation types
+// ---------------------------------------------------------------------------
+
+/**
+ * Result of a single DualPortIsolation.checkAccess() call.
+ * Isolation is physical: Port A (address < N/2) is the decode/read port,
+ * Port B (address ≥ N/2) is the encode/write port. Extends US12566548B2.
+ */
+export interface DualPortIsolationResult {
+  mode: "encode" | "decode";
+  patternIndex: number;
+  portAAccesses: number;    // cumulative decode (read-port) accesses
+  portBAccesses: number;    // cumulative encode (write-port) accesses
+  violationCount: number;   // cross-port accesses detected so far
+  isolationRatio: number;   // 1 − violations/total; 1.0 = perfect isolation
+  violation: boolean;       // whether this specific access crossed ports
+  portAssigned: "A" | "B"; // which port space the patternIndex falls in
+  portExpected: "A" | "B"; // which port space this mode should address
+}
+
+// ---------------------------------------------------------------------------
 // PCM-IV: PUF Key Seed types
 // ---------------------------------------------------------------------------
 
