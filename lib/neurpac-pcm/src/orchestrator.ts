@@ -29,7 +29,7 @@
  *     └─[PCM-V]   Evolution engine: observe residual, commit if needed
  */
 
-import { createHmac } from "node:crypto";
+import { bytesToHex } from "@workspace/verigate-contract";
 import {
   WearOracle,
   PhaseCoherence,
@@ -152,7 +152,10 @@ export class NeurPacPCMOrchestrator {
     let finalCrtaTag = codeword.crtaTag;
 
     if (this.config.enableNormBinding) {
-      normBinding = NormBinder.compute(activeBlock);
+      // Norm binding uses the ORIGINAL (unweighted) block so it is independently
+      // verifiable — phase coherence weights the codec input but must not affect
+      // the integrity anchor.
+      normBinding = NormBinder.compute(block);
       const material = NormBinder.buildCRTAMaterial(
         { ...codeword, crtaTag: "" },
         normBinding,
@@ -161,7 +164,8 @@ export class NeurPacPCMOrchestrator {
 
       // ── PCM-IV: PUF-keyed CRTA ──────────────────────────────────────────
       const pufKey = this.pufKeyManager.deriveKey();
-      finalCrtaTag = NormBinder.computeTag(pufKey.keyBytes, material);
+      const pufKeyHex = bytesToHex(pufKey.keyBytes);
+      finalCrtaTag = NormBinder.computeTag(pufKeyHex, material);
       this.lastCrtaTag = finalCrtaTag;
 
       enhancements.push(`PCM-VI:norm-binding(||B||=${normBinding.hammingWeight})`);
@@ -208,7 +212,7 @@ export class NeurPacPCMOrchestrator {
       prevTag
     );
     const pufKey = this.pufKeyManager.deriveKey();
-    return NormBinder.verifyTag(pufKey.keyBytes, material, codeword.crtaTag);
+    return NormBinder.verifyTag(bytesToHex(pufKey.keyBytes), material, codeword.crtaTag);
   }
 
   /**

@@ -244,7 +244,7 @@ describe("PCM-VI: NormBinder", () => {
     const block2 = { bytes: new Uint8Array([0x00, 0x00]), sensorId: "s", timestampMs: 0 };
 
     const codeword = { bits: "aa", codebookId: "cb", version: 1, sequence: 1, crtaTag: "" };
-    const key = Buffer.alloc(32, 0x42);
+    const keyHex = "42".repeat(32);   // 32-byte key as hex
 
     const norm1 = NormBinder.compute(block1);
     const norm2 = NormBinder.compute(block2);
@@ -252,19 +252,19 @@ describe("PCM-VI: NormBinder", () => {
     const m1 = NormBinder.buildCRTAMaterial(codeword, norm1, "prev");
     const m2 = NormBinder.buildCRTAMaterial(codeword, norm2, "prev");
 
-    expect(NormBinder.computeTag(key, m1)).not.toBe(NormBinder.computeTag(key, m2));
+    expect(NormBinder.computeTag(keyHex, m1)).not.toBe(NormBinder.computeTag(keyHex, m2));
   });
 
   it("verifyTag passes for correct tag and fails for tampered tag", () => {
     const block = makeBlock(0xCC, 8);
     const codeword = { bits: "cc", codebookId: "cb", version: 1, sequence: 5, crtaTag: "" };
-    const key = Buffer.alloc(32, 0x77);
+    const keyHex = "77".repeat(32);   // 32-byte key as hex
     const norm = NormBinder.compute(block);
     const mat = NormBinder.buildCRTAMaterial(codeword, norm, "genesis");
-    const tag = NormBinder.computeTag(key, mat);
+    const tag = NormBinder.computeTag(keyHex, mat);
 
-    expect(NormBinder.verifyTag(key, mat, tag)).toBe(true);
-    expect(NormBinder.verifyTag(key, mat, tag.replace("a", "b"))).toBe(false);
+    expect(NormBinder.verifyTag(keyHex, mat, tag)).toBe(true);
+    expect(NormBinder.verifyTag(keyHex, mat, tag.replace("a", "b"))).toBe(false);
   });
 });
 
