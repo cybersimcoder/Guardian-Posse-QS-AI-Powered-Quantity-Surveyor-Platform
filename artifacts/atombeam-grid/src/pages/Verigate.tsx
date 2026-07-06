@@ -936,7 +936,7 @@ export default function Verigate() {
             </li>
             <li>
               <strong className="text-sky-100">
-                CRTA temporal frame chain — Patent #01 applied (E).
+                CRTA temporal frame chain — Invention #01 (application in preparation) (E).
               </strong>{" "}
               Each frame tag binds{" "}
               <code className="text-sky-200">
@@ -1284,13 +1284,18 @@ export default function Verigate() {
               Lossless video chain-of-custody — codec (A) · pHash temporal
               chain (C) · GOP Merkle (B) · sequence (D) · CRTA frame chain (E)
             </div>
-            <p className="text-xs text-muted-foreground mb-3">
-              Patent bindings:{" "}
-              <span className="text-foreground/70">
-                #01 CRTA iterative frame chain · #02 VTS per-frame confidence ·
-                #28 ⊕ attestation composition (no-laundering severity floor)
-              </span>
-            </p>
+            <div className="mb-3 space-y-1">
+              <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground">
+                VeriGate-applicable inventions — all applications in preparation
+              </p>
+              <ul className="text-xs text-muted-foreground space-y-0.5">
+                <li><span className="text-foreground/60">#01</span> — CRTA: Codeword Round-Trip Attestation + iterative frame chain binding</li>
+                <li><span className="text-foreground/60">#02</span> — VeriGate edge attestation + Trust Score (VTS) per-frame confidence</li>
+                <li><span className="text-foreground/60">#05</span> — OPM: Outvoting-Prevention Monitor — runtime formal property assertion</li>
+                <li><span className="text-foreground/60">#06</span> — Adversarial-Verifier Duality + VTS sensitivity analysis</li>
+                <li><span className="text-foreground/60">#28</span> — Attestation Composition Algebra ("Trust Monoid") — no-laundering severity floor · ⊕ associative-commutative composition over content-addressed receipts</li>
+              </ul>
+            </div>
             <div className="flex flex-wrap gap-3">
               {VIDEO_SCENARIOS.map((s) => (
                 <button

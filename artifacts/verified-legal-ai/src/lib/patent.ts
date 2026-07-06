@@ -25,16 +25,16 @@ export interface PatentStatus {
 }
 
 /** Invention #04 — Replay-identity + grounded-verdict verification method. */
-export const PATENT_04: PatentStatus = { stage: "submitted", filingDate: "2026-06-22" };
+export const PATENT_04: PatentStatus = { stage: "preparing" };
 
 /** Invention #07 — Legal Citation Round-Trip Attestation (LCRA). */
-export const PATENT_07: PatentStatus = { stage: "submitted", filingDate: "2026-06-22" };
+export const PATENT_07: PatentStatus = { stage: "preparing" };
 
 /** Invention #08 — Platt Calibration Formal Bounds for Legal AI Confidence. */
-export const PATENT_08: PatentStatus = { stage: "submitted", filingDate: "2026-06-22" };
+export const PATENT_08: PatentStatus = { stage: "preparing" };
 
 /** Invention #09 — Domain-Agnostic Formally Verified AI Confidence Certification. */
-export const PATENT_09: PatentStatus = { stage: "submitted", filingDate: "2026-06-22" };
+export const PATENT_09: PatentStatus = { stage: "preparing" };
 
 /**
  * Invention #11 — Verifiable Compliance Bundle (Merkle commitment over the six

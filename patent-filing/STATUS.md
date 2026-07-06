@@ -2,43 +2,28 @@
 
 ## Current plan: file the full portfolio as non-provisional utility applications (DIY, pro se)
 
-The portfolio now tracks **28 inventions (#01–#28)**. Per the inventor: 10 applications
-(#01–#10) were **submitted/filed as provisional** applications on **June 22, 2026**
-(application numbers not yet confirmed below). The inventor is now **re-filing #01–#10 as
-non-provisional utility applications** under 35 U.S.C. § 111(a), filed *pro se* via USPTO
-Patent Center, at micro/small entity rates. **#11–#28 have not been filed at all yet** — they
-are in preparation (see the per-row Stage column).
+The portfolio tracks **28 inventions (#01–#28)**. **All 28 are confirmed not yet filed** —
+every application is at stage `preparing`. Public sites display **"Patent application in
+preparation"** for all inventions until a provisional or non-provisional is actually filed
+and a USPTO filing receipt is in hand.
 
-**Filing packets for the non-provisionals live in `applications/NN-*.md`; the DIY guidance
-lives in `filing-kit/`.** Each non-provisional for #01–#10 may claim § 119(e) benefit of its
-provisional **only if** that provisional was actually filed and its number/date are confirmed,
-and **only if filed within 12 months** of the provisional (by ~2027-06-22). #11–#28 have
-no provisional and would stand on their own filing dates.
-
-> **Entity-status cost note (see `filing-kit/micro-entity-and-fees.md`):** provisionals do not
-> count toward the micro-entity four-application limit, but non-provisionals do — so
-> micro-entity rates hold only through roughly the **fifth** non-provisional; #6 onward drop to
-> small entity. Confirm against your actual count of prior non-provisionals before filing.
-
-Status below remains **submitted (provisional) — awaiting USPTO filing receipts**. Public
-sites display **"Patent application filed 2026-06-22"** until filing receipts are in hand.
-When a (provisional or non-provisional) filing receipt arrives, set Stage to `pending`,
-record the application number, and update `appNumber` in the relevant
-`artifacts/*/src/lib/patent.ts` — at that point the live sites will lawfully display
-**"Patent Pending"**.
+**Filing packets live in `applications/NN-*.md`; the DIY guidance lives in `filing-kit/`.**
+When a filing receipt arrives, set Stage to `pending`, record the application number, and
+update `appNumber` in the relevant `artifacts/*/src/lib/patent.ts` — at that point the live
+sites will lawfully display **"Patent Pending"**.
 
 | # | Invention | Stage | Type | App. No. | Filing date | Attorney |
 |---|-----------|-------|------|----------|-------------|----------|
-| 01 | CRTA — Codeword Round-Trip Attestation (+Chain Binding addendum) | submitted | provisional | pending assignment | 2026-06-22 | — |
-| 02 | VeriGate edge attestation + Trust Score | submitted | provisional | pending assignment | 2026-06-22 | — |
-| 03 | Talent Scout — BEM calibrated matching | submitted | provisional | pending assignment | 2026-06-22 | — |
-| 04 | Verified Legal AI — replay-identity + verdict | submitted | provisional | pending assignment | 2026-06-22 | — |
-| 05 | OPM — Outvoting-Prevention Monitor (runtime formal property assertion) | submitted | provisional | pending assignment | 2026-06-22 | — |
-| 06 | Adversarial-Verifier Duality + VTS Sensitivity Analysis | submitted | provisional | pending assignment | 2026-06-22 | — |
-| 07 | Legal Citation Round-Trip Attestation (LCRA) — corpus-bound citation chain | submitted | provisional | pending assignment | 2026-06-22 | — |
-| 08 | Platt Calibration Formal Bounds — machine-checked monotonicity + conservatism | submitted | provisional | pending assignment | 2026-06-22 | — |
-| 09 | Domain-Agnostic Formally Verified AI Confidence Certification — parent lemma + protocol (DARPA-rigor) | submitted | provisional | pending assignment | 2026-06-22 | — |
-| 10 | Truth Sequence Cohort Fitness Scoring System — Ω = (1/N)·Σ(Φ_W·R·Ψ_B·δ_A), BEM-gated + recency-weighted reply velocity per unit behavior cost | submitted | provisional | pending assignment | 2026-06-22 | — |
+| 01 | CRTA — Codeword Round-Trip Attestation (+Chain Binding addendum) | preparing | provisional | — | — | — |
+| 02 | VeriGate edge attestation + Trust Score | preparing | provisional | — | — | — |
+| 03 | Talent Scout — BEM calibrated matching | preparing | provisional | — | — | — |
+| 04 | Verified Legal AI — replay-identity + verdict | preparing | provisional | — | — | — |
+| 05 | OPM — Outvoting-Prevention Monitor (runtime formal property assertion) | preparing | provisional | — | — | — |
+| 06 | Adversarial-Verifier Duality + VTS Sensitivity Analysis | preparing | provisional | — | — | — |
+| 07 | Legal Citation Round-Trip Attestation (LCRA) — corpus-bound citation chain | preparing | provisional | — | — | — |
+| 08 | Platt Calibration Formal Bounds — machine-checked monotonicity + conservatism | preparing | provisional | — | — | — |
+| 09 | Domain-Agnostic Formally Verified AI Confidence Certification — parent lemma + protocol (DARPA-rigor) | preparing | provisional | — | — | — |
+| 10 | Truth Sequence Cohort Fitness Scoring System — Ω = (1/N)·Σ(Φ_W·R·Ψ_B·δ_A), BEM-gated + recency-weighted reply velocity per unit behavior cost | preparing | provisional | — | — | — |
 | 11 | Verifiable Compliance Bundle — Merkle commitment over six per-run compliance leaves + selective-disclosure proofs + cross-run transparency chain | preparing | provisional | — | — | — |
 | 12 | ARCOS-methodology-aligned Assurance Case — per-run GSN/SACM-aligned claim→argument→evidence graph, theorem/crypto-grounded nodes, fold bound to the #11 bundle root | preparing | provisional | — | — | — |
 | 13 | Multi-Agent Answer-Verification Consensus Gate — MAD outlier rejection (before consensus) + weighted CV/2σ band + Fleiss' κ ≥ 0.75 citation agreement + survivor-conditioned ⌈3n/4⌉ quorum coupling numeric-band AND accepted-citation membership | preparing | non-provisional | — | — | — |
@@ -58,8 +43,8 @@ record the application number, and update `appNumber` in the relevant
 | 27 | Input-bound, protocol-versioned cryptographic receipts for AI-assisted records — binds output + producing model/source + an independent recomputable input digest + a protocol-version token in one portable, uniform receipt envelope; deterministic fallback emits an identically-structured envelope (provenance distinguishable, availability ≠ auditability); inbound recompute-to-trust; entry-time compliance classification that is itself receipted, audited, and consumed as the highest-weighted prioritization factor. Unkeyed SHA-256 → tamper-evident, not tamper-proof (Guardian Posse Talent Scout) | preparing | provisional | — | — | — |
 | 28 | Attestation Composition Algebra ("Trust Monoid") — SYNTHESIS of #01–#27: represents heterogeneous checks as content-addressed receipt objects carrying a log-domain accumulator (S,W)=(Σw·ln r, Σw), an ε_hard floor, a weight, and a proof-obligation id; composes them with an associative-commutative-unital operator ⊕ that is a monoid homomorphism, so the composite is order- and fold-shape-independent and offline re-derivable up a Merkle carrier; a single floored receipt provably caps the composite for any number of passing checks (no-laundering, lifts #05/#02), enforced by a runtime monitor; adversarial-verifier duality (#06) preserved under context. Deterministic math alone is §101-ineligible → claim the SYSTEM. First-order arithmetic core of A1–A4 machine-checked in-environment by the Z3 SMT solver (`proofs:smt`, unsat-of-negation); full Isabelle theory sorry-free but FORMALIZED, pending independent kernel confirmation (not kernel-checked here, not yet gated; exp/ln facts assumed background). Integrity/provenance of aggregation, not correctness; unkeyed → tamper-evident, not tamper-proof (Guardian Posse / Kojie.Works VeriGate + Verified Legal AI) | preparing | provisional | — | — | — |
 
-Stage values: `idea` → `disclosure-ready` → `attorney-review` → `submitted` →
-`pending` (USPTO receipt confirmed) → `granted` / `abandoned`.
+Stage values: `idea` → `disclosure-ready` → `attorney-review` → `preparing` →
+`submitted` (filed; receipt pending) → `pending` (USPTO receipt confirmed) → `granted` / `abandoned`.
 
 > **#14 and #15 (Guardian Posse Cybersecurity candidates).** Added from a pre-filing
 > Tier-1 invention disclosure (gpcybersecurity.com). Both are at stage `preparing` — no
@@ -175,13 +160,14 @@ Stage values: `idea` → `disclosure-ready` → `attorney-review` → `submitted
 ## Public marker sync
 
 Each artifact's `patent.ts` drives the badge label:
-- `preparing`  → "Patent application in preparation"   (pre-filing)
-- `submitted`  → "Patent application filed {date}"     (submitted; receipt pending) ← **we are here**
+All 28 inventions are currently at stage `preparing`. ← **we are here**
+- `preparing`  → "Patent application in preparation"   (pre-filing)  ← current
+- `submitted`  → "Patent application filed {date}"     (filed; receipt pending)
 - `pending`    → "Patent Pending" (+ App. No. once assigned)  (receipt confirmed)
 - `granted`    → "U.S. Patent No. …"
 
-Files to update when receipts arrive:
-- AtomBeam VeriGate (#01/#02): `artifacts/atombeam-grid/src/lib/patent.ts`
+Files to update when applications are filed and receipts arrive:
+- AtomBeam VeriGate (#01/#02/#05/#06/#28): `artifacts/atombeam-grid/src/lib/patent.ts` (does not yet exist — create when filing)
 - Talent Scout (#03): `artifacts/kojie-talent-scout/src/lib/patent.ts`
 - Verified Legal AI (#04, #07, #08, #09): `artifacts/verified-legal-ai/src/lib/patent.ts`
 
@@ -189,9 +175,9 @@ Files to update when receipts arrive:
 
 ## Next steps
 
-- [ ] Record USPTO filing receipts and application numbers here as received (2–6 weeks).
+- [ ] File provisional or non-provisional applications and obtain USPTO filing receipts.
+- [ ] Set `stage: "submitted"` and `filingDate` in each `patent.ts` when application is filed.
 - [ ] Set `stage: "pending"` and `appNumber` in each `patent.ts` once receipt is confirmed.
-- [ ] File non-provisional applications within 12 months of provisional filing (by 2027-06-22).
 - [ ] Confirm PCT strategy with counsel if international coverage is desired.
 
 ---

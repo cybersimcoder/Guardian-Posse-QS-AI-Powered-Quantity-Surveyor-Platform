@@ -77,23 +77,34 @@ Primary isotopes: C-14 (DCGL_W 5,000 dpm/100 cm²) and H-3 (DCGL_W 15,000 dpm/10
 All surveys per MARSSIM NUREG-1575 and 10 CFR 20 Subpart E.
 
 Examine this photograph and extract EVERY radiation measurement visible.
-Look for: meter displays (Ludlum 2241-2, Mirion RDS-31, Thermo FH-40GL, pancake probes), survey tags, room placards, hand-written data sheets.
+Look for: meter displays (Ludlum 2241-2, Mirion RDS-31, Thermo FH-40GL, pancake probes GM-15/HP-270/2241-2),
+survey tags, room placards, hand-written and printed data sheets, stickers, calibration labels.
 
 For EACH distinct reading found, return one object.
 Return ONLY a JSON array — no prose, no markdown:
 [
   {
-    "value": <number — the displayed reading>,
-    "unit": "<cpm | mrem/hr | dpm | mrem | mSv/hr | DAC-hr | Bq>",
-    "atomType": "<scan_cpm | dose_rate_mrem | smear_c14 | smear_h3 | background_cpm | net_cpm | air_dac>",
+    "value": <number — the displayed or recorded reading>,
+    "unit": "<cpm | mrem/hr | dpm | dpm/100cm2 | mrem | mSv/hr | DAC-hr | Bq | uR/hr>",
+    "atomType": "<scan_cpm | dose_rate_mrem | smear_c14 | smear_h3 | background_cpm | net_cpm | air_dac | mda_cpm>",
     "isotope": "<C-14 | H-3 | null>",
+    "readingType": "<gross | net | background | mda | null — whether explicitly stated>",
+    "backgroundSubtracted": <true | false | null — only true when document confirms subtraction>,
     "room": "<room number if visible e.g. 2007 | null>",
     "floor": "<floor/level number if visible | null>",
     "surveyUnit": "<survey unit ID if visible e.g. SEL-2007-Aa1 | null>",
-    "instrument": "<instrument model if visible | null>",
+    "instrument": "<full instrument model if visible e.g. Ludlum 2241-2 | null>",
+    "detectorType": "<GM | NaI | proportional | LSC | alpha | beta | null>",
+    "probeType": "<probe model or description if visible e.g. Ludlum 44-9 pancake GM | null>",
+    "probeSerialNumber": "<probe or instrument serial number if visible | null>",
+    "calibrationDate": "<calibration or last-cal date if visible on instrument sticker, ISO format if possible | null>",
+    "surveyDate": "<date of the survey if visible on data sheet or tag, ISO format if possible | null>",
+    "surveyor": "<surveyor name or initials if visible | null>",
+    "probeEfficiency": <probe efficiency as a decimal 0.0–1.0 if stated on data sheet, e.g. 0.25 for 25% | null>,
+    "mda": <MDA value in same unit as reading if stated | null>,
     "confidence": <0.0–1.0>,
-    "reasoning": "<concise explanation ≤40 words>",
-    "notes": "<any flags: background reading, gross vs net, instrument alarm, etc. | null>"
+    "reasoning": "<concise explanation ≤60 words — what you saw and where>",
+    "notes": "<any additional flags: alarm threshold, meter-holds, count-time, dose-rate range switch, surface type, smear wipe area, occupancy factor, etc. | null>"
   }
 ]
 If no radiation readings are visible, return an empty array: []
@@ -383,6 +394,35 @@ async function parsePhotoAtoms(imageUrl: string, projectId: number, photoId: str
     const isDpmAtom = unit.toLowerCase().includes("dpm") && isotope;
     const dcgl = isDpmAtom ? computeDcgl(value, isotope) : { dcglW: null, dcglFraction: null, dcglStatus: null };
 
+    // ── Build a rich notes string from all extracted instrument context ────
+    const noteParts: string[] = [];
+    if (item.instrument)        noteParts.push(`Instrument: ${item.instrument}`);
+    if (item.detectorType && item.detectorType !== "null")
+                                noteParts.push(`Detector: ${item.detectorType}`);
+    if (item.probeType && item.probeType !== "null")
+                                noteParts.push(`Probe: ${item.probeType}`);
+    if (item.probeSerialNumber && item.probeSerialNumber !== "null")
+                                noteParts.push(`S/N: ${item.probeSerialNumber}`);
+    if (item.calibrationDate && item.calibrationDate !== "null")
+                                noteParts.push(`Cal: ${item.calibrationDate}`);
+    if (item.surveyDate && item.surveyDate !== "null")
+                                noteParts.push(`Survey date: ${item.surveyDate}`);
+    if (item.surveyor && item.surveyor !== "null")
+                                noteParts.push(`Surveyor: ${item.surveyor}`);
+    if (item.probeEfficiency != null && item.probeEfficiency !== "null") {
+      const eff = parseFloat(item.probeEfficiency);
+      if (isFinite(eff)) noteParts.push(`Efficiency: ${Math.round(eff * 100)}%`);
+    }
+    if (item.readingType && item.readingType !== "null")
+                                noteParts.push(`Reading type: ${item.readingType}`);
+    if (item.backgroundSubtracted === true)
+                                noteParts.push("Background subtracted");
+    if (item.mda != null && item.mda !== "null") {
+      const mdaVal = parseFloat(item.mda);
+      if (isFinite(mdaVal))   noteParts.push(`MDA: ${mdaVal} ${unit}`);
+    }
+    if (item.notes && item.notes !== "null") noteParts.push(item.notes);
+
     atoms.push({
       projectId,
       source:      "photo",
@@ -396,10 +436,10 @@ async function parsePhotoAtoms(imageUrl: string, projectId: number, photoId: str
       floor:       item.floor ? String(item.floor) : null,
       surveyUnit:  item.surveyUnit ? String(item.surveyUnit) : null,
       location:    [item.room && `Rm ${item.room}`, item.floor && `Level ${item.floor}`].filter(Boolean).join(" · ") || null,
-      measuredAt:  now,
+      measuredAt:  item.surveyDate ? new Date(item.surveyDate) : now,
       confidence:  Math.min(1, Math.max(0, parseFloat(item.confidence) || 0.75)),
       traceability: photoId,
-      notes:       item.instrument ? `Instrument: ${item.instrument}${item.notes ? " · " + item.notes : ""}` : (item.notes ?? null),
+      notes:       noteParts.length ? noteParts.join(" · ") : null,
       ...dcgl,
     });
   }

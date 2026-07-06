@@ -185,10 +185,10 @@ export default function Home() {
               Investor Package · Guardian Posse, LLC
             </div>
             <h3 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
-              28 Filed Inventions. 5 Live Products.<br className="hidden md:block" /> One Platform.
+              28 Inventions in Preparation. 5 Live Products.<br className="hidden md:block" /> One Platform.
             </h3>
             <p className="text-muted-foreground max-w-2xl leading-relaxed">
-              Guardian Posse has filed 28 patent applications covering verified AI,
+              Guardian Posse is preparing 28 patent applications covering verified AI,
               attestation composition, formal methods, and regulated-industry automation.
               Five products are in active deployment today across nuclear decommissioning,
               legal AI, engineering automation, talent intelligence, and cybersecurity.
@@ -198,7 +198,7 @@ export default function Home() {
           {/* Stat row */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
             {[
-              { n: '28',   l: 'Filed inventions',      sub: 'Patent applications filed 2026',   icon: FileText },
+              { n: '28',   l: 'Inventions in preparation', sub: 'Patent applications in preparation', icon: FileText },
               { n: '5',    l: 'Live products',          sub: 'Shipping to paying customers',     icon: Zap },
               { n: '263',  l: 'Free calculators',       sub: 'Regulated engineering tools',      icon: Cpu },
               { n: '12',   l: 'AI agents per query',    sub: 'Multi-agent verified consensus',   icon: ShieldCheck },

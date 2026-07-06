@@ -26,8 +26,8 @@ export interface PatentStatus {
 
 /** Covers the BEM-rubric calibrated matching method.
  *  See /patent-filing/inventions/03.
- *  Filed June 22, 2026 — awaiting USPTO filing receipt. */
-export const PATENT_STATUS: PatentStatus = { stage: "submitted", filingDate: "2026-06-22" };
+ *  Application in preparation — not yet filed. */
+export const PATENT_STATUS: PatentStatus = { stage: "preparing" };
 
 export function patentLabel(s: PatentStatus = PATENT_STATUS): string {
   switch (s.stage) {
