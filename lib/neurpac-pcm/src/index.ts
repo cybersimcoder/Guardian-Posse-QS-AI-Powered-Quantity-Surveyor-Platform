@@ -3,15 +3,17 @@
  *
  * PCM Geometric Math Card orchestration layer for NeurPac.
  *
- * Eight PCM innovations wired into a composable pipeline:
- *   PCM-I   WearOracle          — cell fatigue as codebook retraining signal
- *   PCM-II  PhaseCoherence      — KWW decay as physical LSTM forget gate
- *   PCM-III Dual-Port Isolation — hardware-enforced asymmetric codebooks
- *   PCM-IV  PUFKeyManager       — fabrication-variance CRTA key seed
- *   PCM-V   EvolutionEngine     — in-PCM online VQ without CPU/network
- *   PCM-VI  NormBinder          — Hamming-weight-bound CRTA chain
- *   PCM-VII AnalogCodec         — continuous resistance interpolation codec
- *   PCM-VIII GeodesicTileNetwork — Voronoi-partitioned humanoid tile network
+ * Ten PCM innovations wired into a composable pipeline:
+ *   PCM-I    WearOracle           — cell fatigue as codebook retraining signal
+ *   PCM-II   PhaseCoherence       — KWW decay as physical LSTM forget gate
+ *   PCM-III  DualPortIsolation    — hardware-enforced asymmetric codebooks
+ *   PCM-IV   PUFKeyManager        — fabrication-variance CRTA key seed
+ *   PCM-V    EvolutionEngine      — in-PCM online VQ without CPU/network
+ *   PCM-VI   NormBinder           — Hamming-weight-bound CRTA chain
+ *   PCM-VII  AnalogCodec          — continuous resistance interpolation codec
+ *   PCM-VIII GeodesicTileNetwork  — Voronoi-partitioned humanoid tile network
+ *   PCM-IX   WearGatedEvolution   — (I×V) wear health gate on centroid election
+ *   PCM-X    TemporalNormGate     — (II×VI) KWW-contracted norm threshold
  *
  * Quick start:
  *   import { createSurrogateOrchestrator } from "@workspace/neurpac-pcm";
@@ -39,6 +41,8 @@ export {
   NormBinder,
   AnalogCodec,
   GeodesicTileNetwork,
+  WearGatedEvolution,
+  TemporalNormGate,
 } from "./innovations.js";
 
 // PCM card hardware interface + surrogate
@@ -64,6 +68,11 @@ export type {
   TemporallyWeightedBlock,
   // PCM-III
   DualPortIsolationResult,
+  // PCM-IX
+  WearRejectedCandidate,
+  WearGatedResult,
+  // PCM-X
+  TemporalNormGateResult,
   // PCM-IV
   PUFEnrollmentData,
   PUFDerivedKey,

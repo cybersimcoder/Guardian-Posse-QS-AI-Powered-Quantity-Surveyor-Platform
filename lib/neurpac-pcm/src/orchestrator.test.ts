@@ -19,6 +19,8 @@ import {
   NormBinder,
   AnalogCodec,
   GeodesicTileNetwork,
+  WearGatedEvolution,
+  TemporalNormGate,
   hammingWeight,
   kwwDecay,
 } from "./index.js";
@@ -443,5 +445,127 @@ describe("DualPortIsolation (PCM-III)", () => {
     const r = iso.checkAccess(makeLookup(5), "decode");
     expect(r.portAAccesses).toBe(1);
     expect(r.violationCount).toBe(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// PCM-IX: WearGatedEvolution — unit tests
+// ---------------------------------------------------------------------------
+
+describe("WearGatedEvolution (PCM-IX)", () => {
+  it("health() is 1.0 for zero wear", () => {
+    expect(WearGatedEvolution.health(0)).toBe(1);
+  });
+
+  it("health() is 0 when normalizedWear equals θ_high", () => {
+    expect(WearGatedEvolution.health(WearOracle.THETA_HIGH)).toBe(0);
+  });
+
+  it("health() is 0 when normalizedWear exceeds θ_high (pcm_ix_wear_gate)", () => {
+    expect(WearGatedEvolution.health(WearOracle.THETA_HIGH + 1)).toBe(0);
+    expect(WearGatedEvolution.health(WearOracle.THETA_HIGH * 2)).toBe(0);
+  });
+
+  it("health() is bounded in [0, 1] for all non-negative wear (pcm_ix_health_bounded)", () => {
+    for (const w of [0, 0.5, 1, 5, 9, 10, 15, 100]) {
+      const h = WearGatedEvolution.health(w);
+      expect(h).toBeGreaterThanOrEqual(0);
+      expect(h).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("gate() admits healthy candidates and rejects exhausted ones", () => {
+    const candidates = [
+      { patternIndex: 0, currentPattern: new Uint8Array(2), proposedPattern: new Uint8Array(2), residualBefore: 30, estimatedResidualAfter: 10 },
+      { patternIndex: 1, currentPattern: new Uint8Array(2), proposedPattern: new Uint8Array(2), residualBefore: 25, estimatedResidualAfter: 8 },
+    ];
+    const wearProfile = {
+      entries: [
+        { patternIndex: 0, estimatedCycles: 1,  normalizedWear: 0.1 },  // healthy
+        { patternIndex: 1, estimatedCycles: 50, normalizedWear: WearOracle.THETA_HIGH + 2 }, // exhausted
+      ],
+      meanCycles: 10,
+      capturedAtMs: Date.now(),
+    };
+    const result = WearGatedEvolution.gate(candidates, wearProfile);
+    expect(result.admitted).toHaveLength(1);
+    expect(result.admitted[0]!.patternIndex).toBe(0);
+    expect(result.rejected).toHaveLength(1);
+    expect(result.rejected[0]!.candidate.patternIndex).toBe(1);
+    expect(result.gatedCount).toBe(1);
+  });
+
+  it("orchestrator activeEnhancements includes PCM-IX when I+V are enabled", () => {
+    const orch = createSurrogateOrchestrator(makeMockNeurPac());
+    expect(orch.activeEnhancements).toContain("PCM-IX:wear-gated-evolution");
+  });
+
+  it("maintenance report carries wearGatedResult when PCM-IX is enabled", async () => {
+    const orch = createSurrogateOrchestrator(makeMockNeurPac());
+    // force residual to trigger evolution candidates
+    for (let i = 0; i < 5; i++) await orch.encode(makeBlock(i * 0x33, 16));
+    const report = orch.runMaintenance();
+    expect(report.wearProfile).toBeDefined();
+    // wearGatedResult is defined when PCM-IX ran
+    expect(report.wearGatedResult).toBeDefined();
+    expect(typeof report.wearGatedResult!.gatedCount).toBe("number");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// PCM-X: TemporalNormGate — unit tests
+// ---------------------------------------------------------------------------
+
+describe("TemporalNormGate (PCM-X)", () => {
+  const τ = 100; const β = 0.7; const θMax = 128;
+
+  it("threshold at Δt=0 equals θ_max (KWW(0;β) = exp(0) = 1)", () => {
+    expect(TemporalNormGate.threshold(θMax, 0, τ, β)).toBeCloseTo(θMax, 5);
+  });
+
+  it("threshold is monotone decreasing in Δt (pcm_x_threshold_antitone)", () => {
+    const t1 = TemporalNormGate.threshold(θMax, 50,  τ, β);
+    const t2 = TemporalNormGate.threshold(θMax, 100, τ, β);
+    const t3 = TemporalNormGate.threshold(θMax, 500, τ, β);
+    expect(t1).toBeGreaterThanOrEqual(t2);
+    expect(t2).toBeGreaterThanOrEqual(t3);
+    expect(t3).toBeGreaterThan(0);
+  });
+
+  it("admit() returns admitted=true for a low-norm block at Δt=0", () => {
+    const block = makeBlock(0x0f, 16); // low Hamming weight
+    const result = TemporalNormGate.admit(block, 0, τ, β, θMax);
+    expect(result.threshold).toBeCloseTo(θMax, 3);
+    expect(result.admitted).toBe(true);
+    expect(result.kwwForgetGate).toBeCloseTo(1, 3);
+  });
+
+  it("admit() kwwForgetGate matches KWW formula directly", () => {
+    const deltaMs = 200;
+    const result = TemporalNormGate.admit(makeBlock(0x00, 16), deltaMs, τ, β, θMax);
+    const expectedKww = Math.exp(-Math.pow(deltaMs / τ, β));
+    expect(result.kwwForgetGate).toBeCloseTo(expectedKww, 6);
+    expect(result.threshold).toBeCloseTo(θMax * expectedKww, 6);
+  });
+
+  it("orchestrator activeEnhancements includes PCM-X when II+VI are enabled", () => {
+    const orch = createSurrogateOrchestrator(makeMockNeurPac());
+    expect(orch.activeEnhancements).toContain("PCM-X:temporal-norm-gate");
+  });
+
+  it("orchestrator encode() carries temporalNormGate result", async () => {
+    const orch = createSurrogateOrchestrator(makeMockNeurPac());
+    const result = await orch.encode(makeBlock(0x55, 16));
+    expect(result.temporalNormGate).toBeDefined();
+    expect(result.temporalNormGate!.threshold).toBeGreaterThan(0);
+    expect(typeof result.temporalNormGate!.admitted).toBe("boolean");
+  });
+
+  it("successive encodes: second call has shorter deltaMs than first (epoch reset)", async () => {
+    const orch = createSurrogateOrchestrator(makeMockNeurPac());
+    await orch.encode(makeBlock(0x11, 16));
+    const r2 = await orch.encode(makeBlock(0x22, 16));
+    // second delta should be very small (< first delta from constructor)
+    expect(r2.temporalNormGate!.deltaMs).toBeLessThan(500);
   });
 });

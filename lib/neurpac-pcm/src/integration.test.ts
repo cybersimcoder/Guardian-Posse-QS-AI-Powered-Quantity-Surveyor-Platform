@@ -32,6 +32,8 @@ import type { NeurPacSourceBlock, NeurPacCodeword, NeurPacSdkMinimal } from "./t
 function makeMockNeurPac(codebookId = "nrp-test"): NeurPacSdkMinimal {
   let seq = 0;
   return {
+    getCodebookId: () => codebookId,
+    getCodebookVersion: () => 1,
     async encode(block: NeurPacSourceBlock): Promise<NeurPacCodeword> {
       return {
         bits: bytesToHex(block.bytes.subarray(0, 4)),
@@ -272,12 +274,14 @@ describe("PCM-IV PUF: key stability across re-derivation", () => {
     mode: "surrogate" as const,
     enableWearOracle: false,
     enablePhaseCoherence: true,
+    enableNormBinding: true,
     enableAnalogCodec: false,
     enableGeodesicTiles: false,
-    enableNormBinding: true,
-    enableEvolution: false,
+    enableInPCMEvolution: false,
+    enableWearGatedEvolution: false,
+    enableTemporalNormGate: true,
+    analogMlcLevels: 32,
     phaseCoherenceConfig: { tauDataMs: 200, beta: 0.7 },
-    jointTiles: [],
   };
 
   it("same card exports/loads enrollment and both orchestrators produce PCM-IV enhancements", async () => {

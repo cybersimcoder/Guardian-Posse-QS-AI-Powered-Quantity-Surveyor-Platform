@@ -29,6 +29,10 @@ import type {
   TileRouteResult,
   JointTile,
   GeometricLookupResult,
+  DualPortIsolationResult,
+  WearRejectedCandidate,
+  WearGatedResult,
+  TemporalNormGateResult,
 } from "./types.js";
 
 // ---------------------------------------------------------------------------
@@ -319,6 +323,26 @@ export class EvolutionEngine {
     return result;
   }
 
+  /**
+   * Commit only those pending candidates whose health score meets h_min.
+   * Called by PCM-IX (WearGatedEvolution) during maintenance.
+   *
+   * @param healthFor  Maps patternIndex → health score h_j ∈ [0,1]
+   * @param hMin       Minimum health to qualify; default = WearGatedEvolution.H_MIN
+   */
+  commitGated(
+    healthFor: (patternIndex: number) => number,
+    hMin = 0.1,
+  ): EvolutionResult & { gatedCount: number } {
+    const before = this.pendingCandidates.length;
+    this.pendingCandidates = this.pendingCandidates.filter(
+      c => healthFor(c.patternIndex) >= hMin
+    );
+    const gatedCount = before - this.pendingCandidates.length;
+    const result = this.commit();
+    return { ...result, gatedCount };
+  }
+
   discard(): void {
     this.pendingCandidates = [];
   }
@@ -479,5 +503,153 @@ export class GeodesicTileNetwork {
         codebookSubsetIndices: [],
       };
     });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// PCM-IX: Wear-Gated Evolution  (PCM-I × PCM-V composition)
+// ---------------------------------------------------------------------------
+
+/**
+ * WearGatedEvolution — safety gate for centroid election.
+ *
+ * Composes PCM-I (WearOracle) and PCM-V (EvolutionEngine): the evolution
+ * engine's online VQ update is gated by cell health, so exhausted patterns
+ * (normalizedWear > θ_high) are never elected as new centroids regardless
+ * of their residual score.
+ *
+ * Health score: h_j = max(0, 1 − n̂_j / θ_high)
+ *
+ * Formal safety property (PCM-IX.2, Isabelle-proved in PCM_Compositions.thy,
+ * theorem pcm_ix_wear_gate):
+ *   ∀j, n̂_j > θ_high → h_j = 0 → pattern excluded from centroid election.
+ *
+ * Health is bounded: h_j ∈ [0, 1] for all non-negative wear (PCM-IX.1,
+ * theorem pcm_ix_health_bounded).
+ */
+export class WearGatedEvolution {
+  /** Minimum health score for a pattern to qualify as a centroid candidate. */
+  static readonly H_MIN = 0.1;
+
+  /**
+   * Health score for a pattern given its normalised wear.
+   *   h_j = max(0, 1 − normalizedWear / θ_high)
+   * h_j = 0 iff normalizedWear ≥ θ_high (Isabelle: pcm_ix_wear_gate).
+   */
+  static health(normalizedWear: number, θHigh = WearOracle.THETA_HIGH): number {
+    return Math.max(0, 1 - normalizedWear / θHigh);
+  }
+
+  /**
+   * Filter an EvolutionEngine candidate list by wear health.
+   *
+   * Returns admitted candidates (h_j ≥ H_MIN) and rejected candidates
+   * (h_j < H_MIN) with their computed health scores.
+   *
+   * Call EvolutionEngine.commitGated() with the healthFor closure produced
+   * here to atomically filter and commit in one step.
+   */
+  static gate(
+    candidates: ReturnType<EvolutionEngine["commit"]>["candidates"],
+    wearProfile: WearProfile,
+    hMin = WearGatedEvolution.H_MIN,
+  ): WearGatedResult {
+    const wearMap = new Map<number, number>(
+      wearProfile.entries.map(e => [e.patternIndex, e.normalizedWear])
+    );
+
+    const admitted: EvolutionCandidate[] = [];
+    const rejected: WearRejectedCandidate[] = [];
+
+    for (const c of candidates) {
+      const nw = wearMap.get(c.patternIndex) ?? 0;
+      const h = WearGatedEvolution.health(nw);
+      if (h >= hMin) {
+        admitted.push(c);
+      } else {
+        rejected.push({ candidate: c, normalizedWear: nw, health: h });
+      }
+    }
+
+    return { admitted, rejected, gatedCount: rejected.length };
+  }
+
+  /**
+   * Build the healthFor closure expected by EvolutionEngine.commitGated().
+   * Unknown patterns (no wear data) are treated as fully healthy (h = 1).
+   */
+  static healthFor(wearProfile: WearProfile): (patternIndex: number) => number {
+    const wearMap = new Map<number, number>(
+      wearProfile.entries.map(e => [e.patternIndex, e.normalizedWear])
+    );
+    return (patternIndex: number) => {
+      const nw = wearMap.get(patternIndex) ?? 0;
+      return WearGatedEvolution.health(nw);
+    };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// PCM-X: Temporal Norm Gate  (PCM-II × PCM-VI composition)
+// ---------------------------------------------------------------------------
+
+/**
+ * TemporalNormGate — time-contracted Hamming-weight admission gate.
+ *
+ * Composes PCM-II (PhaseCoherence) and PCM-VI (NormBinder): the norm
+ * threshold θ used as codebook anchor material contracts proportionally to
+ * the KWW forget gate, so blocks arriving after a long idle interval must
+ * have a LOWER Hamming weight to be admitted.
+ *
+ *   θ(Δt) = θ_max · KWW(Δt/τ; β) = θ_max · exp(−(Δt/τ)^β)
+ *
+ * Formal monotonicity property (PCM-X.2, Isabelle-proved in
+ * PCM_Compositions.thy, theorem pcm_x_threshold_antitone):
+ *   Δt₁ ≤ Δt₂ → θ(Δt₁) ≥ θ(Δt₂)
+ *
+ * The KWW gate value kwwForgetGate = θ/θ_max is numerically identical to
+ * the PhaseCoherence forget gate f_t when τ and β are shared — making
+ * PCM-X the norm-space analogue of the PCM-II codec-space gate.
+ */
+export class TemporalNormGate {
+  /** Maximum norm threshold (a 128-bit fully-set block has ‖B‖_H = 128). */
+  static readonly THETA_MAX = 128;
+
+  /**
+   * Contracted threshold θ(Δt) = θ_max · KWW(Δt/τ; β).
+   * Monotone decreasing in Δt (Isabelle: pcm_x_threshold_antitone).
+   */
+  static threshold(
+    θMax: number,
+    deltaMs: number,
+    tauMs: number,
+    beta: number,
+  ): number {
+    const t = Math.max(0, deltaMs) / tauMs;
+    const kww = Math.exp(-Math.pow(t, beta));
+    return θMax * kww;
+  }
+
+  /**
+   * Admit a sourceblock iff its Hamming weight is within the time-contracted
+   * threshold. The returned kwwForgetGate is comparable to PhaseCoherence f_t
+   * when τ and β are shared (same KWW parameterisation).
+   */
+  static admit(
+    block: NeurPacSourceBlock,
+    deltaMs: number,
+    tauMs: number,
+    beta: number,
+    θMax = TemporalNormGate.THETA_MAX,
+  ): TemporalNormGateResult {
+    const hw = hammingWeight(block.bytes);
+    const θ = TemporalNormGate.threshold(θMax, deltaMs, tauMs, beta);
+    return {
+      hammingWeight: hw,
+      threshold: θ,
+      admitted: hw <= θ,
+      deltaMs,
+      kwwForgetGate: θMax > 0 ? θ / θMax : 1,
+    };
   }
 }

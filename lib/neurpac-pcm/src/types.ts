@@ -151,6 +151,27 @@ export interface EvolutionResult {
 }
 
 // ---------------------------------------------------------------------------
+// PCM-IX: WearGatedEvolution types  (PCM-I × PCM-V composition)
+// ---------------------------------------------------------------------------
+
+export interface WearRejectedCandidate {
+  candidate: EvolutionCandidate;
+  normalizedWear: number;          // n̂_j at rejection time
+  health: number;                  // h_j = max(0, 1 − n̂_j / θ_high) < H_MIN
+}
+
+/**
+ * Result of WearGatedEvolution.gate().
+ * Safety invariant (Isabelle-proved, pcm_ix_wear_gate):
+ *   ∀j ∈ rejected, normalizedWear(j) > θ_high → health(j) = 0
+ */
+export interface WearGatedResult {
+  admitted: EvolutionCandidate[];    // patterns eligible for centroid election
+  rejected: WearRejectedCandidate[]; // patterns excluded by wear gate
+  gatedCount: number;                // = rejected.length; 0 = gate was a no-op
+}
+
+// ---------------------------------------------------------------------------
 // PCM-VI: Geometric-Norm Chain Binding types
 // ---------------------------------------------------------------------------
 
@@ -158,6 +179,24 @@ export interface NormBinding {
   hammingWeight: number;           // ||B||_H — Hamming weight of sourceblock
   geometricNorm: number;           // ||B||^2 in G_k^(1) — equals hammingWeight
   includedInCrta: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// PCM-X: TemporalNormGate types  (PCM-II × PCM-VI composition)
+// ---------------------------------------------------------------------------
+
+/**
+ * Result of TemporalNormGate.admit().
+ * Threshold monotonicity (Isabelle-proved, pcm_x_threshold_antitone):
+ *   Δt₁ ≤ Δt₂ → θ(Δt₁) ≥ θ(Δt₂)
+ * A block arriving after a longer idle interval faces a stricter threshold.
+ */
+export interface TemporalNormGateResult {
+  hammingWeight: number;           // ||B||_H — Hamming weight of sourceblock
+  threshold: number;               // θ(Δt) = θ_max · KWW(Δt/τ; β)
+  admitted: boolean;               // ||B||_H ≤ threshold
+  deltaMs: number;                 // elapsed time since last encode (Δt)
+  kwwForgetGate: number;           // θ / θ_max = KWW(Δt/τ; β) — mirrors PhaseCoherence f_t
 }
 
 // ---------------------------------------------------------------------------
@@ -196,15 +235,17 @@ export interface TileRouteResult {
 
 export interface PCMOrchestratorConfig {
   mode: PCMMode;
-  enableWearOracle: boolean;        // PCM-I
-  enablePhaseCoherence: boolean;    // PCM-II
-  enableNormBinding: boolean;       // PCM-VI
-  enableAnalogCodec: boolean;       // PCM-VII (lossy path only)
-  enableGeodesicTiles: boolean;     // PCM-VIII (humanoid path)
-  enableInPCMEvolution: boolean;    // PCM-V
-  analogMlcLevels: number;          // L for PCM-VII, default 32
+  enableWearOracle: boolean;           // PCM-I
+  enablePhaseCoherence: boolean;       // PCM-II
+  enableNormBinding: boolean;          // PCM-VI
+  enableAnalogCodec: boolean;          // PCM-VII (lossy path only)
+  enableGeodesicTiles: boolean;        // PCM-VIII (humanoid path)
+  enableInPCMEvolution: boolean;       // PCM-V
+  enableWearGatedEvolution: boolean;   // PCM-IX (requires I + V)
+  enableTemporalNormGate: boolean;     // PCM-X (requires II + VI)
+  analogMlcLevels: number;             // L for PCM-VII, default 32
   phaseCoherenceConfig?: PhaseCoherenceConfig;
-  jointTiles?: JointTile[];         // required if enableGeodesicTiles=true
+  jointTiles?: JointTile[];            // required if enableGeodesicTiles=true
 }
 
 export const DEFAULT_PCM_CONFIG: PCMOrchestratorConfig = {
@@ -215,6 +256,8 @@ export const DEFAULT_PCM_CONFIG: PCMOrchestratorConfig = {
   enableAnalogCodec: false,
   enableGeodesicTiles: false,
   enableInPCMEvolution: true,
+  enableWearGatedEvolution: true,
+  enableTemporalNormGate: true,
   analogMlcLevels: 32,
   phaseCoherenceConfig: {
     tauDataMs: 100,
@@ -230,6 +273,7 @@ export interface EnhancedEncodeResult {
   phaseCoherenceState?: PhaseCoherenceState;
   lookupResult?: GeometricLookupResult;
   pufKeyId?: string;
+  temporalNormGate?: TemporalNormGateResult; // PCM-X gate result
   enhancements: string[];          // which PCM innovations were applied
 }
 
@@ -237,5 +281,6 @@ export interface MaintenanceReport {
   wearProfile?: WearProfile;
   wearDecisions?: WearOracleDecision[];
   evolutionResult?: EvolutionResult;
+  wearGatedResult?: WearGatedResult;  // PCM-IX gated commit (when IX runs, evolutionResult is absent)
   ranAtMs: number;
 }

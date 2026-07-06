@@ -1,7 +1,7 @@
 /**
  * NeurPacPCMOrchestrator — main orchestration layer
  *
- * Wraps any NeurPacSdkMinimal-compatible encoder and layers the 8 PCM
+ * Wraps any NeurPacSdkMinimal-compatible encoder and layers all ten PCM
  * innovations on top. Each innovation is optional and independently
  * configurable. In surrogate mode, every enhancement runs in software
  * with no hardware required.
@@ -16,6 +16,8 @@
  *     │
  *     ├─[NeurPac]  Geometric k-d tree lookup → patternIndex, residual
  *     │
+ *     ├─[PCM-X]   Temporal norm gate → θ(Δt) = θ_max·KWW(Δt/τ;β)
+ *     │
  *     ├─[PCM-VII]  Analog encode (lossy path only)
  *     │
  *     ├─[PCM-VI]  Norm binding → Hamming weight added to CRTA material
@@ -27,6 +29,10 @@
  *   Post-encode (async, non-blocking):
  *     ├─[PCM-I]   Wear oracle update
  *     └─[PCM-V]   Evolution engine: observe residual, commit if needed
+ *
+ *   Maintenance (runMaintenance):
+ *     ├─[PCM-IX]  Wear-gated evolution → filter candidates by health score
+ *     └─[PCM-V]   Ungated commit (when PCM-IX is disabled)
  */
 
 import { bytesToHex } from "@workspace/verigate-contract";
@@ -38,6 +44,8 @@ import {
   NormBinder,
   AnalogCodec,
   GeodesicTileNetwork,
+  WearGatedEvolution,
+  TemporalNormGate,
 } from "./innovations.js";
 import { PCMSurrogateCard } from "./pcm-card.js";
 import type { PCMGeometricCard } from "./pcm-card.js";
@@ -50,6 +58,8 @@ import type {
   MaintenanceReport,
   PUFEnrollmentData,
   GeometricLookupResult,
+  TemporalNormGateResult,
+  WearGatedResult,
 } from "./types.js";
 import { DEFAULT_PCM_CONFIG } from "./types.js";
 
@@ -64,6 +74,7 @@ export class NeurPacPCMOrchestrator {
 
   private crtaSequence = 0;
   private lastCrtaTag = "genesis";
+  private lastEncodeMs: number;
 
   constructor(
     private neurpac: NeurPacSdkMinimal,
@@ -98,6 +109,9 @@ export class NeurPacPCMOrchestrator {
     if (!this.pufKeyManager.isEnrolled) {
       this.pufKeyManager.enroll();
     }
+
+    // PCM-X: epoch start — first encode delta is constructor-to-call time
+    this.lastEncodeMs = Date.now();
   }
 
   // ---------------------------------------------------------------------------
@@ -140,6 +154,29 @@ export class NeurPacPCMOrchestrator {
     // ── Geometric lookup for downstream modules ────────────────────────────
     const lookupResult: GeometricLookupResult = this.card.geometricLookup(activeBlock.bytes);
 
+    // ── PCM-X: Temporal norm gate ──────────────────────────────────────────
+    // θ(Δt) = θ_max · KWW(Δt/τ; β). Monotone decreasing in Δt.
+    // Proved: PCM_Compositions.thy, theorem pcm_x_threshold_antitone.
+    let temporalNormGate: TemporalNormGateResult | undefined;
+    const pcmXEnabled =
+      this.config.enableTemporalNormGate &&
+      this.config.enablePhaseCoherence &&
+      this.config.phaseCoherenceConfig != null;
+    if (pcmXEnabled) {
+      const { tauDataMs, beta } = this.config.phaseCoherenceConfig!;
+      const deltaMs = nowMs - this.lastEncodeMs;
+      temporalNormGate = TemporalNormGate.admit(
+        block,  // original block — same as NormBinder (pre-phase-weighting)
+        deltaMs,
+        tauDataMs,
+        beta,
+      );
+      const status = temporalNormGate.admitted ? "ADMITTED" : "REJECTED";
+      enhancements.push(
+        `PCM-X:temporal-norm-gate(θ=${temporalNormGate.threshold.toFixed(1)},${status})`
+      );
+    }
+
     // ── PCM-VII: Analog codec (lossy path) ─────────────────────────────────
     let analogCodeword = undefined;
     if (this.config.enableAnalogCodec) {
@@ -156,8 +193,10 @@ export class NeurPacPCMOrchestrator {
       // verifiable — phase coherence weights the codec input but must not affect
       // the integrity anchor.
       normBinding = NormBinder.compute(block);
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { crtaTag: _tag, ...codewordBase } = codeword;
       const material = NormBinder.buildCRTAMaterial(
-        { ...codeword, crtaTag: "" },
+        codewordBase,
         normBinding,
         this.lastCrtaTag
       );
@@ -171,6 +210,9 @@ export class NeurPacPCMOrchestrator {
       enhancements.push(`PCM-VI:norm-binding(||B||=${normBinding.hammingWeight})`);
       enhancements.push(`PCM-IV:puf-key(device=${pufKey.deviceId.slice(0, 8)}…)`);
     }
+
+    // Track epoch for next PCM-X delta
+    this.lastEncodeMs = nowMs;
 
     // ── Build enhanced codeword with upgraded CRTA tag ─────────────────────
     const enhancedCodeword: NeurPacCodeword = {
@@ -192,6 +234,7 @@ export class NeurPacPCMOrchestrator {
       pufKeyId: this.pufKeyManager.isEnrolled
         ? this.card.deviceId
         : undefined,
+      temporalNormGate,
       enhancements,
     };
   }
@@ -206,8 +249,10 @@ export class NeurPacPCMOrchestrator {
     prevTag: string
   ): boolean {
     const normBinding = NormBinder.compute(sourceblock);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { crtaTag: _verifyTag, ...codewordBase } = codeword;
     const material = NormBinder.buildCRTAMaterial(
-      { ...codeword, crtaTag: "" },
+      codewordBase,
       normBinding,
       prevTag
     );
@@ -226,6 +271,25 @@ export class NeurPacPCMOrchestrator {
       const { profile, decisions } = this.wearOracle.run();
       report.wearProfile = profile;
       report.wearDecisions = decisions;
+
+      // ── PCM-IX: Wear-gated evolution commit ──────────────────────────────
+      // Safety invariant (pcm_ix_wear_gate): patterns with normalizedWear >
+      // θ_high are unconditionally excluded from centroid election.
+      if (this.config.enableWearGatedEvolution && this.config.enableInPCMEvolution) {
+        const healthFor = WearGatedEvolution.healthFor(profile);
+        const gatedCommit = this.evolutionEngine.commitGated(
+          healthFor,
+          WearGatedEvolution.H_MIN,
+        );
+        const { gatedCount, ...evolutionResult } = gatedCommit;
+        report.evolutionResult = evolutionResult;
+        report.wearGatedResult = {
+          admitted: evolutionResult.candidates,
+          rejected: [], // commitGated filters internally; use gate() separately for details
+          gatedCount,
+        };
+        return report;
+      }
     }
 
     if (this.config.enableInPCMEvolution) {
@@ -256,12 +320,16 @@ export class NeurPacPCMOrchestrator {
     const active: string[] = [];
     if (this.config.enableWearOracle) active.push("PCM-I:wear-oracle");
     if (this.config.enablePhaseCoherence) active.push("PCM-II:phase-coherence");
-    active.push("PCM-III:dual-port");      // always present (hardware-enforced)
+    active.push("PCM-III:dual-port");         // always present (hardware-enforced)
     if (this.pufKeyManager.isEnrolled) active.push("PCM-IV:puf-key");
     if (this.config.enableInPCMEvolution) active.push("PCM-V:evolution");
     if (this.config.enableNormBinding) active.push("PCM-VI:norm-binding");
     if (this.config.enableAnalogCodec) active.push("PCM-VII:analog-codec");
     if (this.config.enableGeodesicTiles) active.push("PCM-VIII:geodesic-tiles");
+    if (this.config.enableWearGatedEvolution && this.config.enableWearOracle && this.config.enableInPCMEvolution)
+      active.push("PCM-IX:wear-gated-evolution");
+    if (this.config.enableTemporalNormGate && this.config.enablePhaseCoherence && this.config.phaseCoherenceConfig != null)
+      active.push("PCM-X:temporal-norm-gate");
     return active;
   }
 

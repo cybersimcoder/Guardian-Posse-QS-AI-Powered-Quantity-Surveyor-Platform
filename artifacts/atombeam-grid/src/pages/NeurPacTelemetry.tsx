@@ -37,7 +37,7 @@ import {
 } from "@workspace/verigate-contract";
 
 // ── PCM Geometric Math Card — browser-safe simulation helpers ─────────────────
-// These implement the core math of the 8 PCM innovations in pure browser JS.
+// These implement the core math of all ten PCM innovations in pure browser JS.
 // No node:crypto — uses Web Crypto (via verigate-contract) and typed arrays.
 
 const PCM_PATTERNS = 32; // simulated codebook size (surrogate)
@@ -102,6 +102,8 @@ const INNOVATION_BADGES = [
   { id: "PCM-VI",  label: "Norm Binding",        color: "text-primary",    border: "border-primary/40",   bg: "bg-primary/10" },
   { id: "PCM-VII", label: "Analog Codec",        color: "text-sky-400",    border: "border-sky-500/30",   bg: "bg-sky-500/10" },
   { id: "PCM-VIII",label: "Geodesic Tiles",      color: "text-fuchsia-400",border: "border-fuchsia-500/30",bg: "bg-fuchsia-500/10" },
+  { id: "PCM-IX",  label: "Wear Gate",           color: "text-orange-400", border: "border-orange-500/30",bg: "bg-orange-500/10" },
+  { id: "PCM-X",   label: "Temporal Norm",       color: "text-teal-400",   border: "border-teal-500/30",  bg: "bg-teal-500/10" },
 ];
 
 function PCMGeometricPanel({
@@ -347,7 +349,7 @@ function PCMGeometricPanel({
         </div>
       </div>
 
-      {/* ── Footer: PCM-III, PCM-VII, PCM-VIII notes ── */}
+      {/* ── Footer: PCM-III, PCM-VII, PCM-VIII, PCM-IX, PCM-X notes ── */}
       <div className="border-t border-border px-4 py-2.5 bg-muted/10 grid md:grid-cols-3 gap-3">
         <div className="text-[10px] font-mono text-muted-foreground/70">
           <span className="text-emerald-400 font-bold">PCM-III</span> Dual-Port Isolation —
@@ -363,6 +365,16 @@ function PCMGeometricPanel({
           <span className="text-fuchsia-400 font-bold">PCM-VIII</span> Geodesic Voronoi Tiles —
           Quaternion S³ routing partitions codebook across 24 humanoid
           joints. Extends US12375101B1 to intra-robot kinematic chains.
+        </div>
+        <div className="text-[10px] font-mono text-muted-foreground/70">
+          <span className="text-orange-400 font-bold">PCM-IX</span> Wear-Gated Evolution (I×V) —
+          h_j = max(0, 1 − n̂_j/θ_high). Patterns with n̂_j &gt; θ_high
+          excluded from centroid election. Proved: pcm_ix_wear_gate (Isabelle).
+        </div>
+        <div className="text-[10px] font-mono text-muted-foreground/70">
+          <span className="text-teal-400 font-bold">PCM-X</span> Temporal Norm Gate (II×VI) —
+          θ(Δt) = θ_max · KWW(Δt/τ; β). Monotone ↓ in Δt: longer idle →
+          stricter norm budget. Proved: pcm_x_threshold_antitone (Isabelle).
         </div>
       </div>
     </div>

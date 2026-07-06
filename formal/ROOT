@@ -114,3 +114,22 @@ session VeriGate_Composition in "VeriGate" = VeriGate_Trust +
   options [document = false]
   theories
     "AttestationAlgebra_Properties" (* Invention #28 *)
+
+session PCM_Compositions in "VeriGate" = HOL +
+  description "
+    PCM Geometric Math Card composition properties (PCM-IX + PCM-X).
+    Proves four invariants arising from composing the first-order PCM
+    innovations:
+
+      PCM-IX.1  Health bounded:    h_j = max(0, 1-w/θ) ∈ [0,1]
+      PCM-IX.2  Wear safety gate:  w > θ → h = 0 (pattern excluded)
+      PCM-X.1   KWW antitone:      t₁ ≤ t₂ → KWW(t₂;β) ≤ KWW(t₁;β)
+      PCM-X.2   Threshold antitone: Δt₁ ≤ Δt₂ → θ(Δt₂) ≤ θ(Δt₁)
+
+    NOTE: Isabelle is NOT installed in the authoring environment.
+    Build with: isabelle build -d . PCM_Compositions
+    NOT yet in the honesty gate (check-formal-proofs.ts).
+  "
+  options [document = false]
+  theories
+    "PCM_Compositions"
