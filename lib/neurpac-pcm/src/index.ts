@@ -1,0 +1,83 @@
+/**
+ * @workspace/neurpac-pcm
+ *
+ * PCM Geometric Math Card orchestration layer for NeurPac.
+ *
+ * Eight PCM innovations wired into a composable pipeline:
+ *   PCM-I   WearOracle          — cell fatigue as codebook retraining signal
+ *   PCM-II  PhaseCoherence      — KWW decay as physical LSTM forget gate
+ *   PCM-III Dual-Port Isolation — hardware-enforced asymmetric codebooks
+ *   PCM-IV  PUFKeyManager       — fabrication-variance CRTA key seed
+ *   PCM-V   EvolutionEngine     — in-PCM online VQ without CPU/network
+ *   PCM-VI  NormBinder          — Hamming-weight-bound CRTA chain
+ *   PCM-VII AnalogCodec         — continuous resistance interpolation codec
+ *   PCM-VIII GeodesicTileNetwork — Voronoi-partitioned humanoid tile network
+ *
+ * Quick start:
+ *   import { createSurrogateOrchestrator } from "@workspace/neurpac-pcm";
+ *
+ *   const orch = createSurrogateOrchestrator(myNeurPacSdk);
+ *   const result = await orch.encode(sourceBlock);
+ *   console.log(result.enhancements);  // which PCM innovations applied
+ */
+
+// Main orchestrator + factories
+export {
+  NeurPacPCMOrchestrator,
+  createSurrogateOrchestrator,
+  createHumanoidOrchestrator,
+  createDataCenterOrchestrator,
+} from "./orchestrator.js";
+
+// Innovation modules (individually importable)
+export {
+  WearOracle,
+  PhaseCoherence,
+  PUFKeyManager,
+  EvolutionEngine,
+  NormBinder,
+  AnalogCodec,
+  GeodesicTileNetwork,
+} from "./innovations.js";
+
+// PCM card hardware interface + surrogate
+export { PCMSurrogateCard, kwwDecay, hammingDistance, hammingWeight } from "./pcm-card.js";
+export type { PCMGeometricCard } from "./pcm-card.js";
+
+// All types
+export type {
+  // NeurPac compat
+  NeurPacSourceBlock,
+  NeurPacCodeword,
+  NeurPacSdkMinimal,
+  // PCM card
+  PCMMode,
+  GeometricLookupResult,
+  // PCM-I
+  WearProfile,
+  CellWearEntry,
+  WearOracleDecision,
+  // PCM-II
+  PhaseCoherenceConfig,
+  PhaseCoherenceState,
+  TemporallyWeightedBlock,
+  // PCM-IV
+  PUFEnrollmentData,
+  PUFDerivedKey,
+  // PCM-V
+  EvolutionCandidate,
+  EvolutionResult,
+  // PCM-VI
+  NormBinding,
+  // PCM-VII
+  AnalogCodeword,
+  // PCM-VIII
+  JointTile,
+  TileRouteResult,
+  // Orchestrator
+  PCMOrchestratorConfig,
+  EnhancedEncodeResult,
+  MaintenanceReport,
+} from "./types.js";
+
+export { DEFAULT_PCM_CONFIG } from "./types.js";
