@@ -548,11 +548,11 @@ function patentLabel(e: PatentEntry): string {
 }
 
 const GP_PATENTS: PatentEntry[] = [
-  { num: 1,  title: "Codeword Round-Trip Attestation (CRTA) — iterative frame chain binding", stage: "preparing", domain: "VeriGate" },
-  { num: 2,  title: "VeriGate Edge Attestation Gate — edge attestation + Trust Score (VTS)", stage: "preparing", domain: "VeriGate" },
-  { num: 5,  title: "Orbital Phase Modulator (OPM) Trust Attestation — runtime formal property assertion", stage: "preparing", domain: "VeriGate" },
-  { num: 6,  title: "Adversarial Duality Formal Bound — adversarial-verifier duality + VTS sensitivity analysis", stage: "preparing", domain: "VeriGate" },
-  { num: 28, title: "Attestation Composition Algebra (Trust Monoid) — ⊕ no-laundering severity floor over content-addressed receipts", stage: "preparing", domain: "VeriGate" },
+  { num: 1,  title: "Codeword Round-Trip Attestation (CRTA) — iterative frame chain binding", stage: "submitted", filingDate: "2026-07-07", domain: "VeriGate" },
+  { num: 2,  title: "VeriGate Edge Attestation Gate — edge attestation + Trust Score (VTS)", stage: "submitted", filingDate: "2026-07-07", domain: "VeriGate" },
+  { num: 5,  title: "Orbital Phase Modulator (OPM) Trust Attestation — runtime formal property assertion", stage: "submitted", filingDate: "2026-07-07", domain: "VeriGate" },
+  { num: 6,  title: "Adversarial Duality Formal Bound — adversarial-verifier duality + VTS sensitivity analysis", stage: "submitted", filingDate: "2026-07-07", domain: "VeriGate" },
+  { num: 28, title: "Attestation Composition Algebra (Trust Monoid) — ⊕ no-laundering severity floor over content-addressed receipts", stage: "submitted", filingDate: "2026-07-07", domain: "VeriGate" },
 ];
 
 const STAGE_STYLE: Record<PatentStage, string> = {
@@ -565,14 +565,15 @@ const STAGE_STYLE: Record<PatentStage, string> = {
 function PatentRegistryPanel() {
   return (
     <Article>
-      <SectionLabel n="28" title="VeriGate Patent Applications — In Preparation" />
+      <SectionLabel n="28" title="VeriGate Patent Applications — Filed 2026-07-07" />
       <p className="text-sm text-muted-foreground leading-relaxed">
         The five inventions below are the Guardian Posse patent applications directly applicable to
         VeriGate. Each entry carries a{" "}
         <code className="bg-muted/40 px-1 rounded text-xs">PatentStage</code> driven by{" "}
-        <code className="bg-muted/40 px-1 rounded text-xs">patent.ts</code>. All five are currently
-        at stage <code className="bg-muted/40 px-1 rounded text-xs">preparing</code> — no
-        application has been filed. "Patent Pending" may only appear after a USPTO filing receipt is in hand.
+        <code className="bg-muted/40 px-1 rounded text-xs">patent.ts</code>. All five were filed
+        pro se on 2026-07-07 as non-provisional utility applications — each backed by a
+        live, production-tested implementation in this codebase.
+        "Patent Pending" will appear once USPTO filing receipts are confirmed.
       </p>
 
       <div className="overflow-x-auto">

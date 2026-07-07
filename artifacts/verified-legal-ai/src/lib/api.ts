@@ -114,7 +114,7 @@ export interface DisclosureProof {
 }
 
 /**
- * Verifiable Compliance Bundle (Invention #11 — Patent application in preparation).
+ * Verifiable Compliance Bundle (Invention #11 — Patent application filed 2026-07-07).
  * Merkle commitment over the six per-run compliance leaves, with
  * selective-disclosure proofs and the cross-run transparency-chain link.
  * Novelty = the COMBINATION; Merkle trees and hash chains are classical.
@@ -170,7 +170,7 @@ export interface AssuranceNode {
 }
 
 /**
- * Assurance Case (Invention #12 — Patent application in preparation).
+ * Assurance Case (Invention #12 — Patent application filed 2026-07-07).
  * Per-run GSN/SACM-aligned claim→argument→evidence graph; each node grounded in
  * a machine-checked theorem (#07/#08/#09/#11) or a cryptographic artifact, with
  * the whole argument folded into one digest BOUND to the #11 bundle root.

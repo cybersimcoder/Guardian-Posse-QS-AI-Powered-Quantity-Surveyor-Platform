@@ -151,7 +151,7 @@ const PCM_INNOVATIONS = [
     detail:
       "PCM-IX is the composition of Wear Oracle (I) with Evolution Engine (V). Patterns with normalised wear n̂_j above θ_high are excluded from centroid election — the oracle physically blocks evolution of cells near end-of-life. Proved in Isabelle: pcm_ix_wear_gate.",
     math: "h_j = max(0, 1 − n̂_j/θ_high)",
-    patent: "GP-#01 (preparing)",
+    patent: "GP-#01 (filed 2026-07-07)",
   },
   {
     id: "PCM-X",
@@ -164,7 +164,7 @@ const PCM_INNOVATIONS = [
     detail:
       "PCM-X composes Phase Coherence (II) with Norm Binding (VI). Longer idle periods lower the KWW gate, which tightens the Hamming-norm admission threshold. A block arriving after a long gap must fit within a stricter budget — discourages stale-replay attacks. Proved in Isabelle: pcm_x_threshold_antitone.",
     math: "θ(Δt) = θ_max · exp(−(Δt/τ)^β)",
-    patent: "GP-#02 (preparing)",
+    patent: "GP-#02 (filed 2026-07-07)",
   },
   {
     id: "PCM-XI",
@@ -177,7 +177,7 @@ const PCM_INNOVATIONS = [
     detail:
       "PCM-XI composes PUF Key (IV) with Evolution Engine (V). Each codebook evolution event is CRTA-tagged under the device-local PUF key — not the shared gateway key. Only the originating PCM silicon can produce a tag that verifies under its own fabrication-variance PUF key, making codebook drift non-repudiable and audit-complete. Proved in Isabelle: pcm_xi_eligible_iff_subthreshold, pcm_xi_evo_chain_sequential.",
     math: "evo_tag = HMAC(k_PUF, {patIdx, H(Φ_before), H(Φ_after), residual, seq, prevEvoTag})",
-    patent: "GP-#11 (preparing)",
+    patent: "GP-#11 (filed 2026-07-07)",
   },
   {
     id: "PCM-XII",
@@ -190,7 +190,7 @@ const PCM_INNOVATIONS = [
     detail:
       "PCM-XII composes Wear Oracle (I) with Phase Coherence (II). The effective KWW time constant τ_eff is scaled by the pattern's health score: τ_eff = τ_base · max(0, 1 − ŵ_j/θ_high). As a cell approaches end-of-life its coherence window narrows — the gate demands more up-to-date phase evidence from wear-stressed cells. Proved in Isabelle: pcm_xii_tau_eff_antitone, pcm_xii_gate_tightens.",
     math: "τ_eff(w) = τ_base · max(0, 1 − ŵ_j/θ_high)",
-    patent: "GP-#12 (preparing)",
+    patent: "GP-#12 (filed 2026-07-07)",
   },
 ];
 
@@ -1093,7 +1093,7 @@ export default function NeurPacHowItWorks() {
                   items: [
                     "Not the licensed AtomBeam NeurPac production codec",
                     "Not on-device / certified RTOS execution",
-                    "Patents all stage: preparing (not filed)",
+                    "Patents #01–#28 filed 2026-07-07 — awaiting USPTO receipts",
                     "Demo CRTA key is non-secret — protects nothing real",
                     "Testbed codec is greedy pattern-substitution (surrogate)",
                   ],

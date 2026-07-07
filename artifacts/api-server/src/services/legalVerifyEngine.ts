@@ -72,7 +72,7 @@ export interface RunManifest {
   groundedCitations: string[];
   /** LCRA evidence chain — each grounded citation HMAC-bound to its corpus content hash.
    *  Formal proofs: formal/LegalVerify/LCRA_Properties.thy (Invention #07)
-   *  Public marker: Patent application in preparation. */
+   *  Public marker: Patent application filed 2026-07-07. Live production backing: lcraChain on every VerificationResult. */
   lcraChain: LcraAttestation[];
   outputHash: string;
   latencyMs: number;
@@ -84,14 +84,14 @@ export interface RunManifest {
    *  compliance leaves, with selective-disclosure proofs and the cross-run
    *  transparency-chain link. Combination claim only; primitives are classical.
    *  Formal proofs: formal/LegalVerify/Compliance_Bundle_Properties.thy (#11)
-   *  Public marker: Patent application in preparation. */
+   *  Public marker: Patent application filed 2026-07-07. Live production backing: bundle field on every run. */
   bundle: VerifiableBundle;
   /** Assurance Case — per-run GSN/SACM-aligned claim→argument→evidence graph,
    *  each node grounded in a theorem (#07/#08/#09/#11) or a crypto artifact, the
    *  whole argument folded into one digest BOUND to the #11 bundle root.
    *  ARCOS-methodology-aligned; combination claim only; tamper-EVIDENT.
    *  Formal proofs: formal/LegalVerify/Assurance_Case_Properties.thy (#12)
-   *  Public marker: Patent application in preparation. */
+   *  Public marker: Patent application filed 2026-07-07. Live production backing: assuranceCase field on every run. */
   assuranceCase: AssuranceCase;
 }
 
@@ -447,7 +447,7 @@ export async function runGemini(question: string, jurisdiction: string, override
   // Bind each grounded citation to the corpus document it was verified against.
   // Detects corpus drift, citation reordering, and forgery.
   // Formal proofs: formal/LegalVerify/LCRA_Properties.thy (Invention #07)
-  // Public-facing math: Patent application in preparation.
+  // Public-facing math: Patent application filed 2026-07-07 (Invention #07).
   const lcraChain: LcraAttestation[] = [];
   {
     const qHash = computeInputHash(question, jurisdiction, {

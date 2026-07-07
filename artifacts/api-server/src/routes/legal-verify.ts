@@ -135,16 +135,16 @@ function buildAudit(manifest: RunManifest, persisted: boolean) {
     latencyMs: manifest.latencyMs,
     thresholds: VERDICT_THRESHOLDS,
     thresholdContract: thresholdContractText(),
-    /** LCRA citation attestation chain (Invention #07 — Patent application in preparation) */
+    /** LCRA citation attestation chain (Invention #07 — Patent application filed 2026-07-07) */
     lcraChain: manifest.lcraChain ?? [],
     /** Regulatory evidence annotations — ABA Rules + NIST AI RMF 1.0 + EU AI Act,
      *  computed deterministically from this run's actual output. */
     regulatoryEvidence: manifest.regulatoryEvidence ?? [],
-    /** Verifiable Compliance Bundle (Invention #11 — Patent application in preparation):
+    /** Verifiable Compliance Bundle (Invention #11 — Patent application filed 2026-07-07):
      *  Merkle commitment over the six compliance leaves + selective-disclosure
      *  proofs + cross-run transparency-chain link. Combination claim only. */
     bundle: manifest.bundle ?? null,
-    /** Assurance Case (Invention #12 — Patent application in preparation):
+    /** Assurance Case (Invention #12 — Patent application filed 2026-07-07):
      *  per-run GSN/SACM-aligned claim→argument→evidence graph, each node
      *  grounded in a theorem or crypto artifact, folded into one digest bound
      *  to the #11 bundle root. ARCOS-methodology-aligned; combination claim. */

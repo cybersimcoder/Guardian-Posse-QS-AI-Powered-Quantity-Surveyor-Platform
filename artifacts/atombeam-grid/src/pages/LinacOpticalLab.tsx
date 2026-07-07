@@ -11,7 +11,7 @@
  * - VeriGate frame-integrity logic (5 families) runs against synthetic frame stubs.
  * - No NRC certification, ASME NDE qualification, or on-site inspection is claimed.
  * - Compaction figures are mathematical estimates on illustrative telemetry payloads.
- * - Patent references (#01, #02) are in "preparing" stage — not filed.
+ * - Patent references (#01, #02) filed 2026-07-07 — awaiting USPTO receipt.
  */
 import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
@@ -365,7 +365,7 @@ export default function LinacOpticalLab() {
                       <div className="flex items-center gap-3 mb-1.5 flex-wrap">
                         <h3 className="text-sm font-bold text-foreground">{f.title}</h3>
                         <span className="font-mono text-xs border rounded px-1.5 py-0.5 text-primary/88 border-primary/20">
-                          Patent {f.patent} (preparing)
+                          Patent {f.patent} (filed 2026-07-07)
                         </span>
                       </div>
                       <p className="text-xs text-muted-foreground/88 leading-relaxed mb-2">{f.body}</p>
@@ -566,7 +566,7 @@ export default function LinacOpticalLab() {
               {[
                 { ok: true,  claim: "VeriGate 5-family frame integrity logic runs on real code against synthetic frames." },
                 { ok: true,  claim: "Compaction estimates are mathematical; based on illustrative positioning-telemetry payloads." },
-                { ok: true,  claim: "Patents #01 (CRTA) and #02 (VeriGate edge attestation) are in 'preparing' stage — not filed." },
+                { ok: true,  claim: "Patents #01 (CRTA) and #02 (VeriGate edge attestation) filed 2026-07-07 — awaiting USPTO receipts." },
                 { ok: false, claim: "No NRC certification, ASME NDE qualification, or production inspection deployment is implied." },
                 { ok: false, claim: "No real radiographic pixel data is processed here — all frames are synthetic stubs." },
                 { ok: false, claim: "Compaction is never applied to lossless radiographic image data on this or any deployment." },

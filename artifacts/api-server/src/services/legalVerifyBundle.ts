@@ -32,7 +32,7 @@
 //     the Isabelle/HOL proof in formal/LegalVerify/Compliance_Bundle_Properties.thy).
 //
 // Formal proofs: formal/LegalVerify/Compliance_Bundle_Properties.thy (Invention #11)
-// Public marker: Patent application in preparation.
+// Public marker: Patent application filed 2026-07-07. Live production: bundle on every VerificationResult.
 
 import { sha256, canonicalJson } from "./legalVerifyLedger.js";
 import { createZip } from "./zipArchive.js";

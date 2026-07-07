@@ -25,8 +25,9 @@
  *   State bar disclosure rules (CA, NY, FL, TX) — vary by jurisdiction and
  *   require the firm's own policy documentation.
  *
- * Patent application in preparation: Invention #09 (Domain-Agnostic Formally
+ * Patent application filed 2026-07-07: Invention #09 (Domain-Agnostic Formally
  * Verified AI Confidence Certification) applies to the confidence fields here.
+ * Live production backing: regulatory evidence bundle on every run.
  */
 
 export type EvidenceStatus =
@@ -217,7 +218,7 @@ export function buildRegulatoryEvidence(s: RunSummary): RegulatoryEvidenceItem[]
     evidence:
       `Confidence ${calText}. ` +
       `Formal bounds proved: calibrated output ∈ (0, 1) and monotone — ` +
-      `Patent application in preparation (Invention #08, #09). ` +
+      `Patent applications filed 2026-07-07 (Invention #08, #09). ` +
       `4 independent verification agents including adversarial reviewer. ` +
       `Raw model self-report separated from calibrated probability estimate.`,
     runArtifact: "audit.rawConfidence / audit.calibratedConfidence / audit.calibrationApplied",

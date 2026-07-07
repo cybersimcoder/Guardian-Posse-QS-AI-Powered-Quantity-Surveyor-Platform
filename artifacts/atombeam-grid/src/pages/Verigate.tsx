@@ -936,7 +936,7 @@ export default function Verigate() {
             </li>
             <li>
               <strong className="text-sky-100">
-                CRTA temporal frame chain — Invention #01 (application in preparation) (E).
+                CRTA temporal frame chain — Invention #01 (filed 2026-07-07) (E).
               </strong>{" "}
               Each frame tag binds{" "}
               <code className="text-sky-200">
@@ -1352,7 +1352,7 @@ export default function Verigate() {
             </div>
             <div className="mb-3 space-y-1">
               <p className="text-xs font-mono uppercase tracking-[0.15em] text-muted-foreground">
-                VeriGate-applicable inventions — all applications in preparation
+                VeriGate-applicable inventions — all filed 2026-07-07 · awaiting USPTO receipts
               </p>
               <ul className="text-xs text-muted-foreground space-y-0.5">
                 <li><span className="text-foreground/88">#01</span> — CRTA: Codeword Round-Trip Attestation + iterative frame chain binding</li>

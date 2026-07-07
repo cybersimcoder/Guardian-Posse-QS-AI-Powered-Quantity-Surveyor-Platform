@@ -38,7 +38,7 @@
 //     formal/LegalVerify/Assurance_Case_Properties.thy (Invention #12).
 //
 // Formal proofs: formal/LegalVerify/Assurance_Case_Properties.thy (#12)
-// Public marker: Patent application in preparation.
+// Public marker: Patent application filed 2026-07-07. Live production: assuranceCase on every VerificationResult.
 
 import { sha256 } from "./legalVerifyLedger.js";
 import type { VerifiableBundle, BundleLeafLabel } from "./legalVerifyBundle.js";

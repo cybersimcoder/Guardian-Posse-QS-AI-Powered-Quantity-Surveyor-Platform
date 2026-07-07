@@ -218,14 +218,14 @@ const BUNDLE_ITEMS: BundleItem[] = [
   {
     icon: <Layers className="w-5 h-5" />,
     title: "Verifiable compliance bundle",
-    description: "All six artifacts above bound into one domain-separated Merkle root, with selective-disclosure proofs for the two non-privileged leaves (confidence cert + regulatory map) and a per-run transparency chain. Verify any disclosable leaf against the root without seeing the privileged ones. Merkle trees and hash chains are classical — the novelty is the combination. Patent application in preparation (Invention #11).",
+    description: "All six artifacts above bound into one domain-separated Merkle root, with selective-disclosure proofs for the two non-privileged leaves (confidence cert + regulatory map) and a per-run transparency chain. Verify any disclosable leaf against the root without seeing the privileged ones. Merkle trees and hash chains are classical — the novelty is the combination. Patent application filed 2026-07-07 (Invention #11).",
     badge: "Per run · #11",
     badgeColor: "bg-amber-500/10 text-amber-700",
   },
   {
     icon: <Network className="w-5 h-5" />,
     title: "ARCOS-methodology-aligned assurance case",
-    description: "A per-run claim → argument → evidence graph (GSN/SACM-aligned notation) over the artifacts above. Each node is grounded in a sorry-free Isabelle/HOL theorem (proved), a cryptographic artifact this run produced (attested), or an authored process claim (self-asserted); the whole argument folds into one digest bound to the compliance-bundle root. Exportable as GSN or SACM JSON and re-verifiable in the browser. ARCOS-methodology-aligned and GSN/SACM-aligned (notation only) — NOT an ARCOS certification or a SACM/GSN conformance certification. Patent application in preparation (Invention #12).",
+    description: "A per-run claim → argument → evidence graph (GSN/SACM-aligned notation) over the artifacts above. Each node is grounded in a sorry-free Isabelle/HOL theorem (proved), a cryptographic artifact this run produced (attested), or an authored process claim (self-asserted); the whole argument folds into one digest bound to the compliance-bundle root. Exportable as GSN or SACM JSON and re-verifiable in the browser. ARCOS-methodology-aligned and GSN/SACM-aligned (notation only) — NOT an ARCOS certification or a SACM/GSN conformance certification. Patent application filed 2026-07-07 (Invention #12).",
     badge: "Per run · #12",
     badgeColor: "bg-amber-500/10 text-amber-700",
   },
@@ -371,8 +371,8 @@ export default function Certification() {
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
               Five Isabelle/HOL theorem files — all sorry-free. Machine-checkable by any standard
-              Isabelle/HOL installation. Patent applications filed 2026-06-22 (Inventions #07, #08, #09);
-              Inventions #11 and #12 are patent applications in preparation.
+              Isabelle/HOL installation. All seven inventions (#07, #08, #09, #11, #12 + #04, #13) filed
+              2026-07-07 as non-provisional utility applications — each backed by a live production implementation.
             </p>
           </div>
           <div className="space-y-3">

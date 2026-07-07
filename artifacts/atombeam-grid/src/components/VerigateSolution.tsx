@@ -219,7 +219,7 @@ export function VerigateSolution() {
         {/* Patent binding strip */}
         <div className="border border-border/60 bg-card/50 rounded-xl p-5 mb-8">
           <div className="text-xs font-mono uppercase tracking-[0.2em] text-primary mb-3">
-            Filed patent bindings — 33 applications · July 2026
+            Filed patent bindings — 28 applications filed 2026-07-07
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono text-muted-foreground">
             <div>
