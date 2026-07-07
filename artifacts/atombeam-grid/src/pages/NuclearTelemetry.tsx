@@ -1,0 +1,784 @@
+/**
+ * Nuclear Decommissioning — VeriGate Live Telemetry
+ *
+ * Bridges MARSSIM survey data, ALARA dose events, and contamination
+ * mapper readings to the VeriGate audit chain. Every survey result
+ * gets sha256-anchored, CRTA-chained, and (where co-located) bundled
+ * into a Gap B MARSSIM co-location proof.
+ *
+ * Guardian Posse dark theme.
+ */
+import { useState, useEffect, useRef } from "react";
+import { Link } from "wouter";
+import { motion, AnimatePresence } from "framer-motion";
+import { Header } from "@/components/Header";
+import { sha256hex } from "@workspace/verigate-contract";
+import {
+  Activity,
+  Shield,
+  Layers,
+  Radio,
+  ChevronRight,
+  ExternalLink,
+  CheckCircle2,
+  AlertTriangle,
+  Database,
+  Zap,
+  Cpu,
+  GitBranch,
+  FileText,
+} from "lucide-react";
+
+// ─── constants ──────────────────────────────────────────────────────────────
+
+const HOT_ROOMS  = ["2013 Cell", "Rm 3017", "Rm 2007", "Rm 1004", "Rm 2019"];
+const GRID_ROWS  = "ABCDEFGHIJ".split("");
+const GRID_COLS  = ["a","b","c","d","e","f"];
+const INSTRUMENTS = [
+  "Ludlum 2241-2 / 44-9 pancake",
+  "Mirion RDS-31",
+  "Thermo FH-40GL",
+  "Bicron RSO-5",
+  "Berthold LB 6500",
+];
+const DELTA_MS = 180; // Gap B synchrony window
+
+function randGrid() {
+  return `${GRID_ROWS[Math.floor(Math.random() * GRID_ROWS.length)]}${GRID_COLS[Math.floor(Math.random() * GRID_COLS.length)]}`;
+}
+function randRoom() { return HOT_ROOMS[Math.floor(Math.random() * HOT_ROOMS.length)]; }
+function randInst() { return INSTRUMENTS[Math.floor(Math.random() * INSTRUMENTS.length)]; }
+function randFloat(lo: number, hi: number, dp = 1) {
+  return +(Math.random() * (hi - lo) + lo).toFixed(dp);
+}
+
+// ─── survey ingestion types ─────────────────────────────────────────────────
+
+type ToolSource =
+  | "MARSSIM WRS"
+  | "Contamination Mapper"
+  | "ALARA Dose Budget"
+  | "Air Sample Calc"
+  | "NDA Report Builder";
+
+type SurveyReading = {
+  id: string;
+  tool: ToolSource;
+  room: string;
+  grid: string;
+  instrument: string;
+  label: string;       // human-readable measurement
+  regulation: string;
+  verdict: "PASS" | "FAIL" | "WARN" | "DATA";
+  ts: number;
+  hash: string;
+};
+
+const TOOL_COLORS: Record<ToolSource, string> = {
+  "MARSSIM WRS":          "text-cyan-400",
+  "Contamination Mapper": "text-yellow-400",
+  "ALARA Dose Budget":    "text-orange-400",
+  "Air Sample Calc":      "text-violet-400",
+  "NDA Report Builder":   "text-rose-400",
+};
+
+const TOOL_SLUGS: Record<ToolSource, string> = {
+  "MARSSIM WRS":          "/kojie-tools/wrs-calculator",
+  "Contamination Mapper": "/kojie-tools/contamination-mapper",
+  "ALARA Dose Budget":    "/kojie-tools/alara-dose-budget",
+  "Air Sample Calc":      "/kojie-tools/air-sample-calculator",
+  "NDA Report Builder":   "/kojie-tools/nda-report",
+};
+
+function generateReading(seq: number): SurveyReading {
+  const room = randRoom();
+  const grid = randGrid();
+  const ts   = Date.now();
+  const tool: ToolSource = (
+    [
+      "MARSSIM WRS",
+      "Contamination Mapper",
+      "ALARA Dose Budget",
+      "Air Sample Calc",
+      "NDA Report Builder",
+    ] as ToolSource[]
+  )[seq % 5];
+
+  let label = "";
+  let regulation = "";
+  let verdict: SurveyReading["verdict"] = "DATA";
+
+  if (tool === "MARSSIM WRS") {
+    const W_s        = randFloat(1.2, 3.8);
+    const W_critical = randFloat(2.0, 4.2);
+    const pass       = W_s <= W_critical;
+    label      = `WRS: W_s=${W_s} / W_crit=${W_critical} · n=42 · m=41`;
+    regulation = "NUREG-1575 §9.3.3 · 10 CFR 20.1402";
+    verdict    = pass ? "PASS" : "FAIL";
+  } else if (tool === "Contamination Mapper") {
+    const dpm        = randFloat(120, 2400, 0);
+    const dcgl       = 1000;
+    const removable  = randFloat(8, 32, 1);
+    const elevated   = dpm > dcgl;
+    label      = `${dpm.toLocaleString()} dpm/100cm² · removable ${removable}% · ${elevated ? "ELEVATED" : "below DCGL"}`;
+    regulation = "10 CFR 835.603 · MARSSIM DCGL_W";
+    verdict    = elevated ? "WARN" : "PASS";
+  } else if (tool === "ALARA Dose Budget") {
+    const dose    = randFloat(0.04, 0.58);
+    const al1pct  = randFloat(12, 81, 0);
+    label      = `Dose: ${dose} mSv · AL-1 ${al1pct}% · Task RT-2026-${String(40 + seq).padStart(3,"0")}`;
+    regulation = "NRC RG 8.29 · 10 CFR 20.1101(b)";
+    verdict    = al1pct > 75 ? "WARN" : "DATA";
+  } else if (tool === "Air Sample Calc") {
+    const dacFrac = randFloat(0.02, 0.38, 3);
+    const vol     = randFloat(40, 200, 0);
+    label      = `DAC fraction: ${dacFrac} · vol: ${vol} L · ${dacFrac < 0.1 ? "< 10% DAC" : "Investigational"}`;
+    regulation = "10 CFR 835.209 · NRC RP Handbook";
+    verdict    = dacFrac < 0.1 ? "PASS" : "WARN";
+  } else {
+    const isotope = ["C-14", "H-3", "Co-60", "Cs-137", "Ni-63"][seq % 5];
+    const act     = randFloat(0.08, 4.2, 2);
+    label      = `${isotope}: ${act} µCi · container Cat-A · DOE/RW-0006`;
+    regulation = "10 CFR 61.55 · DOE/RW-0006";
+    verdict    = "DATA";
+  }
+
+  const hash = sha256hex(`${tool}:${room}:${grid}:${label}:${ts}:${seq}`);
+  return { id: `R-${seq.toString().padStart(4,"0")}`, tool, room, grid, instrument: randInst(), label, regulation, verdict, ts, hash };
+}
+
+// ─── Survey Ingestion Ticker ────────────────────────────────────────────────
+
+function SurveyIngestionFeed({ onReading }: { onReading: (r: SurveyReading) => void }) {
+  const [readings, setReadings] = useState<SurveyReading[]>([]);
+  const seqRef = useRef(0);
+
+  useEffect(() => {
+    const emit = () => {
+      const r = generateReading(seqRef.current++);
+      setReadings(prev => [r, ...prev].slice(0, 8));
+      onReading(r);
+    };
+    emit();
+    const iv = setInterval(emit, 2800);
+    return () => clearInterval(iv);
+  }, [onReading]);
+
+  const verdictStyle: Record<string, string> = {
+    PASS: "text-emerald-400 border-emerald-500/30 bg-emerald-500/10",
+    FAIL: "text-red-400 border-red-500/30 bg-red-500/10",
+    WARN: "text-yellow-400 border-yellow-500/30 bg-yellow-500/10",
+    DATA: "text-sky-400 border-sky-500/30 bg-sky-500/10",
+  };
+
+  return (
+    <div className="rounded-lg border border-primary/30 overflow-hidden font-mono text-[11px]">
+      <div className="flex items-center justify-between px-4 py-2.5 border-b border-primary/20 bg-primary/5">
+        <div className="flex items-center gap-2">
+          <motion.div animate={{ opacity:[1,0.3,1] }} transition={{ duration:2.4, repeat:Infinity }}
+            className="w-2 h-2 rounded-full bg-primary" />
+          <span className="uppercase tracking-widest text-[10px] text-muted-foreground">
+            Survey Reading Ingestion · 5 tools → VeriGate
+          </span>
+        </div>
+        <span className="text-[10px] text-primary/40">~1 reading / 2.8 s</span>
+      </div>
+
+      <div className="grid grid-cols-[auto_auto_1fr_auto] gap-x-3 px-4 py-1.5 text-[9px] uppercase tracking-widest text-muted-foreground/30 border-b border-border/20">
+        <div>tool</div><div>location</div><div>measurement</div><div>verdict</div>
+      </div>
+
+      <div className="min-h-[280px]">
+        <AnimatePresence initial={false}>
+          {readings.map(r => (
+            <motion.div
+              key={r.id}
+              initial={{ opacity:0, backgroundColor:"rgba(0,229,255,0.08)" }}
+              animate={{ opacity:1, backgroundColor:"rgba(0,0,0,0)" }}
+              transition={{ duration:0.7 }}
+              className="border-b border-border/10 last:border-0 px-4 py-2.5"
+            >
+              <div className="grid grid-cols-[auto_auto_1fr_auto] gap-x-3 items-start">
+                <span className={`${TOOL_COLORS[r.tool]} text-[9px] font-bold w-28 shrink-0 leading-snug`}>
+                  {r.tool}
+                </span>
+                <span className="text-[9px] text-muted-foreground/50 w-20 shrink-0 leading-snug">
+                  {r.room}<br/><span className="text-muted-foreground/30">Grid {r.grid}</span>
+                </span>
+                <span className="text-[9px] text-muted-foreground/65 leading-snug break-words">
+                  {r.label}
+                </span>
+                <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${verdictStyle[r.verdict]}`}>
+                  {r.verdict}
+                </span>
+              </div>
+              <div className="mt-1 text-[8px] text-muted-foreground/25 leading-tight">
+                {r.regulation} · {r.hash.slice(0,24)}…
+              </div>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+// ─── VeriGate Chain Processing ──────────────────────────────────────────────
+
+type ChainFrame = {
+  frameIdx: number;
+  readingId: string;
+  tool: string;
+  room: string;
+  prevHash: string;
+  frameHash: string;
+  sessionIdx: number;
+};
+
+function VeriGateChainPanel({ latestReading }: { latestReading: SurveyReading | null }) {
+  const [frames, setFrames] = useState<ChainFrame[]>([]);
+  const stateRef = useRef({ sessionIdx: 0, prevHash: "genesis", frameIdx: 0 });
+
+  useEffect(() => {
+    if (!latestReading) return;
+    const { sessionIdx, prevHash, frameIdx } = stateRef.current;
+
+    // Simulate a session boundary occasionally (every ~12 frames)
+    const newSession = frameIdx > 0 && frameIdx % 12 === 0;
+    const actualSession = newSession ? sessionIdx + 1 : sessionIdx;
+    const actualPrev    = newSession ? sha256hex(`BOUNDARY:${sessionIdx}:${frameIdx}`) : prevHash;
+
+    const frameHash = sha256hex(`${actualPrev}:${latestReading.hash}:${actualSession}:${frameIdx}`);
+
+    stateRef.current = {
+      sessionIdx: actualSession,
+      prevHash: frameHash,
+      frameIdx: frameIdx + 1,
+    };
+
+    setFrames(prev => [
+      {
+        frameIdx,
+        readingId: latestReading.id,
+        tool: latestReading.tool,
+        room: latestReading.room,
+        prevHash: actualPrev,
+        frameHash,
+        sessionIdx: actualSession,
+      },
+      ...prev,
+    ].slice(0, 6));
+  }, [latestReading]);
+
+  const { sessionIdx, frameIdx } = stateRef.current;
+
+  return (
+    <div className="rounded-lg border border-emerald-500/30 overflow-hidden font-mono text-[11px]">
+      <div className="flex items-center justify-between px-4 py-2.5 border-b border-emerald-500/20 bg-emerald-500/5">
+        <div className="flex items-center gap-2">
+          <motion.div animate={{ opacity:[1,0.3,1] }} transition={{ duration:1.8, repeat:Infinity }}
+            className="w-2 h-2 rounded-full bg-emerald-400" />
+          <span className="uppercase tracking-widest text-[10px] text-muted-foreground">
+            VeriGate · CRTA Chain — Session S-{String(sessionIdx).padStart(3,"0")}
+          </span>
+        </div>
+        <span className="text-[10px] text-emerald-400/50">{frameIdx} frames</span>
+      </div>
+
+      {/* Chain stats */}
+      <div className="grid grid-cols-3 gap-px bg-border/30 border-b border-border/30">
+        {[
+          { label: "Session",    val: `S-${String(sessionIdx).padStart(3,"0")}` },
+          { label: "Frames",     val: String(frameIdx) },
+          { label: "Chain head", val: frames[0] ? frames[0].frameHash.slice(0,10) + "…" : "—" },
+        ].map(s => (
+          <div key={s.label} className="px-4 py-2 bg-background/30">
+            <div className="text-[8px] uppercase tracking-widest text-muted-foreground/40">{s.label}</div>
+            <div className="text-[11px] font-bold text-emerald-400 mt-0.5">{s.val || "—"}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="min-h-[200px]">
+        <AnimatePresence initial={false}>
+          {frames.map(f => (
+            <motion.div
+              key={`${f.sessionIdx}-${f.frameIdx}`}
+              initial={{ opacity:0, backgroundColor:"rgba(52,211,153,0.10)" }}
+              animate={{ opacity:1, backgroundColor:"rgba(0,0,0,0)" }}
+              transition={{ duration:0.5 }}
+              className="border-b border-border/10 last:border-0 px-4 py-2"
+            >
+              <div className="flex items-center gap-3">
+                <span className="text-[9px] font-bold text-emerald-400/70 w-12 shrink-0">
+                  F-{String(f.frameIdx).padStart(4,"0")}
+                </span>
+                <span className="text-[9px] text-muted-foreground/40 shrink-0 w-24">{f.tool.slice(0,12)}</span>
+                <span className="text-[9px] text-muted-foreground/60 truncate">
+                  {f.prevHash.slice(0,14)}… → {f.frameHash.slice(0,14)}…
+                </span>
+              </div>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+        {frames.length === 0 && (
+          <div className="h-[200px] flex items-center justify-center text-[10px] text-muted-foreground/25 uppercase tracking-widest">
+            Awaiting first survey reading…
+          </div>
+        )}
+      </div>
+
+      <div className="px-4 py-2 border-t border-border/20 bg-muted/5 text-[9px] text-muted-foreground/35 font-mono space-y-0.5">
+        <div>frameHash = sha256(prevHash ‖ readingHash ‖ sessionIdx ‖ frameIdx)</div>
+        <div className="text-emerald-400/35">Every survey result tamper-evident · gap-free across reboots (Gap A)</div>
+      </div>
+    </div>
+  );
+}
+
+// ─── MARSSIM Co-location Bundle Ticker (Gap B) ──────────────────────────────
+
+const BUNDLE_SENSORS = [
+  { id:"γ-scan",   label:"Gamma scan",    color:"text-yellow-400" },
+  { id:"n-flux",   label:"Neutron flux",  color:"text-orange-400" },
+  { id:"dose-r",   label:"Dose rate",     color:"text-rose-400"   },
+];
+
+type BundleRecord = {
+  bundleIdx: number;
+  room: string;
+  grid: string;
+  anchor: number;
+  streams: Array<{ id:string; label:string; color:string; ts:number; delta:number; hash:string; reading:string }>;
+  spread: number;
+  withinWindow: boolean;
+  bundleHash: string;
+  passedDCGL: boolean;
+};
+
+function MarssimBundleTicker() {
+  const [bundles, setBundles] = useState<BundleRecord[]>([]);
+  const idxRef = useRef(0);
+
+  useEffect(() => {
+    const emit = () => {
+      const idx  = idxRef.current++;
+      const room = randRoom();
+      const grid = randGrid();
+      const anchor = Date.now();
+
+      const streams = BUNDLE_SENSORS.map(s => {
+        const jitter = (Math.random() * 2 - 1) * DELTA_MS * 0.85;
+        const ts     = anchor + jitter;
+        const reading =
+          s.id === "γ-scan"  ? `${randFloat(80, 920, 0)} dpm/100cm²` :
+          s.id === "n-flux"  ? `${randFloat(0.2, 8.4, 1)} mrem/h` :
+                               `${randFloat(0.1, 3.6, 2)} µSv/h`;
+        const hash = sha256hex(`${s.id}:${room}:${grid}:${ts.toFixed(0)}:${idx}`);
+        return { ...s, ts, delta: jitter, hash, reading };
+      });
+
+      const spread = Math.max(...streams.map(s=>s.ts)) - Math.min(...streams.map(s=>s.ts));
+      const withinWindow = spread <= 2 * DELTA_MS;
+      const bundleHash = sha256hex(streams.map(s=>s.hash).join(":"));
+      const passedDCGL = Math.random() > 0.25;
+
+      setBundles(prev => [{bundleIdx:idx, room, grid, anchor, streams, spread, withinWindow, bundleHash, passedDCGL}, ...prev].slice(0,4));
+    };
+
+    emit();
+    const iv = setInterval(emit, 7500);
+    return () => clearInterval(iv);
+  }, []);
+
+  return (
+    <div className="rounded-lg border border-rose-500/30 overflow-hidden font-mono text-[11px]">
+      <div className="flex items-center justify-between px-4 py-2.5 border-b border-rose-500/20 bg-rose-500/5">
+        <div className="flex items-center gap-2">
+          <motion.div animate={{ opacity:[1,0.3,1] }} transition={{ duration:3.1, repeat:Infinity }}
+            className="w-2 h-2 rounded-full bg-rose-400" />
+          <span className="uppercase tracking-widest text-[10px] text-muted-foreground">
+            Gap B · MARSSIM Co-location Bundle · 3-sensor grid point
+          </span>
+        </div>
+        <span className="text-[10px] text-rose-400/40">δ={DELTA_MS}ms · ~1 bundle / 7.5s</span>
+      </div>
+
+      <div className="min-h-[320px]">
+        {bundles.length === 0 ? (
+          <div className="h-[320px] flex items-center justify-center text-[10px] text-muted-foreground/25 uppercase tracking-widest">
+            Awaiting first co-location bundle…
+          </div>
+        ) : (
+          <AnimatePresence initial={false}>
+            {bundles.map(b => (
+              <motion.div
+                key={b.bundleIdx}
+                initial={{ opacity:0, backgroundColor:"rgba(244,63,94,0.10)" }}
+                animate={{ opacity:1, backgroundColor:"rgba(0,0,0,0)" }}
+                transition={{ duration:0.6 }}
+                className="border-b border-border/10 last:border-0 px-4 py-3 space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[9px] text-muted-foreground/50">
+                      Bundle #{String(b.bundleIdx).padStart(4,"0")}
+                    </span>
+                    <span className="text-[9px] font-bold text-foreground">{b.room} · Grid {b.grid}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded border ${
+                      b.withinWindow
+                        ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
+                        : "text-red-400 border-red-500/30 bg-red-500/10"
+                    }`}>
+                      {b.withinWindow ? `≤2δ ✓` : `>2δ ✗`}
+                    </span>
+                    <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded border ${
+                      b.passedDCGL
+                        ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
+                        : "text-red-400 border-red-500/30 bg-red-500/10"
+                    }`}>
+                      DCGL {b.passedDCGL ? "PASS" : "FAIL"}
+                    </span>
+                    <span className="text-[9px] text-muted-foreground/35">
+                      spread {b.spread.toFixed(1)}ms
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid gap-1.5">
+                  {b.streams.map(s => (
+                    <div key={s.id} className="flex items-center gap-3 text-[9px]">
+                      <span className={`${s.color} w-14 font-bold shrink-0`}>{s.id}</span>
+                      <span className="text-muted-foreground/60 w-24 shrink-0">{s.reading}</span>
+                      <span className="text-muted-foreground/35 w-14 shrink-0">
+                        {s.delta >= 0 ? "+" : ""}{s.delta.toFixed(1)}ms
+                      </span>
+                      <span className="text-muted-foreground/40 truncate">{s.hash.slice(0,20)}…</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="text-[8px] text-muted-foreground/25 truncate">
+                  bundleHash: {b.bundleHash.slice(0,40)}…
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        )}
+      </div>
+
+      <div className="px-4 py-2 border-t border-border/20 bg-muted/5 text-[9px] text-muted-foreground/35 font-mono space-y-0.5">
+        <div>bundleHash = sha256(γHash ‖ nHash ‖ doseHash) · spread ≤ 2δ proves MARSSIM Class 1 co-location</div>
+        <div className="text-rose-400/35">Isabelle: bundle_window_spread · bundle_sync_pairwise (CrossStream_Properties.thy)</div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Section head ───────────────────────────────────────────────────────────
+
+function SectionHead({ label, title, sub }: { label:string; title:string; sub?:string }) {
+  return (
+    <div className="space-y-2 mb-8">
+      <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-primary/60">{label}</p>
+      <h2 className="font-serif text-2xl md:text-3xl font-bold tracking-tight">{title}</h2>
+      {sub && <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">{sub}</p>}
+    </div>
+  );
+}
+
+// ─── Main page ───────────────────────────────────────────────────────────────
+
+export default function NuclearTelemetry() {
+  const [latestReading, setLatestReading] = useState<SurveyReading | null>(null);
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <Header />
+      <main className="pt-28 pb-24">
+        <div className="container mx-auto px-6 max-w-5xl">
+
+          {/* ── Hero ────────────────────────────────────────────────────── */}
+          <div className="mb-16">
+            <div className="flex flex-wrap items-center gap-2 mb-4">
+              <span className="text-[9px] font-mono uppercase tracking-[0.3em] text-primary/60 border border-primary/30 px-2 py-1 rounded">
+                GP-NEURPAC-TEL-001
+              </span>
+              <span className="text-[9px] font-mono uppercase tracking-[0.3em] text-emerald-400/60 border border-emerald-500/30 px-2 py-1 rounded">
+                MARSSIM · ALARA · VeriGate
+              </span>
+              <span className="text-[9px] font-mono uppercase tracking-[0.3em] text-rose-400/60 border border-rose-500/30 px-2 py-1 rounded">
+                Gap A + Gap B live
+              </span>
+            </div>
+
+            <h1 className="font-serif text-4xl md:text-5xl font-bold tracking-tight mb-4 leading-tight">
+              Nuclear Survey Tools
+              <br />
+              <span className="text-primary">Feeding VeriGate — Live</span>
+            </h1>
+
+            <p className="text-base text-muted-foreground leading-relaxed max-w-2xl mb-6">
+              Every MARSSIM survey reading, ALARA dose event, and contamination scan gets
+              sha256-anchored and CRTA-chained the moment it leaves the calculator. Session
+              boundaries across reboots are provably gap-free (Gap A). Multi-sensor readings
+              at the same grid point are bundled with a cryptographic co-location proof
+              (Gap B). The FSS report package becomes self-verifying.
+            </p>
+
+            <div className="flex flex-wrap gap-3">
+              <a href="/kojie-tools/#nuclear-vertical"
+                className="inline-flex items-center gap-2 border border-primary bg-primary/10 px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-primary hover:bg-primary/20 transition-colors font-bold">
+                <ExternalLink className="w-3.5 h-3.5" />
+                Open Nuclear Tools
+              </a>
+              <Link href="/verigate-first-use-case"
+                className="inline-flex items-center gap-2 border border-border px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
+                Gap A + Gap B Reference
+                <ChevronRight className="w-3 h-3" />
+              </Link>
+              <Link href="/neurpac-telemetry"
+                className="inline-flex items-center gap-2 border border-border px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
+                PCM Telemetry
+                <ChevronRight className="w-3 h-3" />
+              </Link>
+            </div>
+          </div>
+
+          {/* ── §1 Live ingestion + chain ───────────────────────────────── */}
+          <section className="mb-16">
+            <SectionHead
+              label="§1 — Live data flow"
+              title="Survey readings → CRTA chain in real time"
+              sub="Five nuclear tools feed readings into VeriGate simultaneously. Each reading is sha256-anchored and added to the current session's CRTA chain within the same tick."
+            />
+            <div className="grid md:grid-cols-2 gap-6">
+              <div>
+                <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-3">
+                  Ingestion feed — 5 tools
+                </p>
+                <SurveyIngestionFeed onReading={setLatestReading} />
+              </div>
+              <div>
+                <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-3">
+                  VeriGate chain — CRTA frames
+                </p>
+                <VeriGateChainPanel latestReading={latestReading} />
+              </div>
+            </div>
+          </section>
+
+          {/* ── §2 MARSSIM co-location bundles ─────────────────────────── */}
+          <section className="mb-16">
+            <SectionHead
+              label="§2 — MARSSIM co-location · Gap B"
+              title="Three sensors, one cryptographic survey-point proof"
+              sub="When gamma, neutron flux, and dose-rate readings arrive from the same grid cell within 2δ = 360 ms, a Gap B bundle is formed. One hash proves all three were co-located in time — satisfying MARSSIM Class 1 multi-sensor survey requirements without operator attestation."
+            />
+            <MarssimBundleTicker />
+          </section>
+
+          {/* ── §3 Connection workflow ─────────────────────────────────── */}
+          <section className="mb-16">
+            <SectionHead
+              label="§3 — How it connects"
+              title="From calculator output to tamper-evident receipt"
+              sub="Each nuclear calculator produces a structured result object. VeriGate consumes it, anchors it, and returns a chain receipt that travels with the FSS data package."
+            />
+
+            <div className="grid md:grid-cols-4 gap-3 mb-8">
+              {[
+                {
+                  step: "01", icon: <Cpu className="w-4 h-4" />, color: "text-primary border-primary/30",
+                  label: "Calculator Output",
+                  body: "MARSSIM WRS returns { W_s, W_critical, pass, n, m }. ALARA returns { dose_mSv, al1_pct }. Each is a typed JSON result with a regulation ref.",
+                },
+                {
+                  step: "02", icon: <Shield className="w-4 h-4" />, color: "text-emerald-400 border-emerald-500/30",
+                  label: "sha256 Anchor",
+                  body: "sha256(tool ‖ room ‖ grid ‖ result ‖ ts) — computed at the edge before any network hop. The hash is the tamper-evident identity of this exact measurement.",
+                },
+                {
+                  step: "03", icon: <GitBranch className="w-4 h-4" />, color: "text-violet-400 border-violet-500/30",
+                  label: "CRTA Chain",
+                  body: "frameHash = sha256(prevHash ‖ readingHash ‖ sessionIdx ‖ frameIdx). Session boundaries are bound across reboots via Gap A boundary records.",
+                },
+                {
+                  step: "04", icon: <FileText className="w-4 h-4" />, color: "text-rose-400 border-rose-500/30",
+                  label: "Receipt",
+                  body: "VeriGate returns { chainRoot, sessionIdx, frameIdx, ts, verdictLabel }. Attach to the FSS data package. Any auditor can re-derive the chain without trusting the device.",
+                },
+              ].map(s => (
+                <div key={s.step} className={`rounded-lg border ${s.color.split(" ")[1]} bg-muted/5 px-4 py-4 space-y-2`}>
+                  <div className="flex items-center gap-2">
+                    <span className={`${s.color.split(" ")[0]}`}>{s.icon}</span>
+                    <span className={`text-[9px] font-mono font-bold ${s.color.split(" ")[0]} border border-current/30 rounded px-1.5 py-0.5`}>{s.step}</span>
+                  </div>
+                  <p className={`text-[10px] font-bold uppercase tracking-widest ${s.color.split(" ")[0]}`}>{s.label}</p>
+                  <p className="text-[10px] text-muted-foreground/70 leading-relaxed">{s.body}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Tool link cards */}
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {([
+                { tool:"MARSSIM WRS" as ToolSource,          desc:"WRS + Sign Test · NUREG-1575 §9.3.3 · outputs W_s/W_critical/pass verdict" },
+                { tool:"Contamination Mapper" as ToolSource, desc:"Grid-based smear map · 10 CFR 835.603 · outputs dpm/100cm² + isopleth" },
+                { tool:"ALARA Dose Budget" as ToolSource,    desc:"Per-task collective dose · NRC RG 8.29 · outputs dose_mSv + AL triggers" },
+                { tool:"Air Sample Calc" as ToolSource,      desc:"Flow×time→DAC fraction · 10 CFR 835.209 · outputs DAC-Hours" },
+                { tool:"NDA Report Builder" as ToolSource,   desc:"Gamma spectra → isotope ID · DOE/RW-0006 · outputs container category" },
+              ]).map(({ tool, desc }) => (
+                <a key={tool} href={TOOL_SLUGS[tool]}
+                  className="group flex items-start gap-3 rounded-lg border border-border bg-muted/5 px-4 py-3 hover:bg-muted/10 transition-colors">
+                  <div>
+                    <p className={`text-[10px] font-bold uppercase tracking-widest ${TOOL_COLORS[tool]}`}>{tool}</p>
+                    <p className="text-[9px] text-muted-foreground/60 leading-relaxed mt-1">{desc}</p>
+                    <p className={`text-[9px] font-mono mt-2 ${TOOL_COLORS[tool]} opacity-50 group-hover:opacity-100 transition-opacity`}>
+                      Open tool →
+                    </p>
+                  </div>
+                  <ExternalLink className="w-3 h-3 text-muted-foreground/30 shrink-0 mt-0.5" />
+                </a>
+              ))}
+            </div>
+          </section>
+
+          {/* ── §4 What goes in the FSS package ───────────────────────── */}
+          <section className="mb-16">
+            <SectionHead
+              label="§4 — FSS report package"
+              title="What the verified stack adds to your data package"
+              sub="NUREG-1757 Vol. 2 requires that FSS data be traceable, reproducible, and auditable by a third party. VeriGate provides the cryptographic layer that makes those requirements self-evidently satisfied."
+            />
+
+            <div className="grid md:grid-cols-2 gap-4">
+              {[
+                {
+                  icon:<Database className="w-4 h-4 text-emerald-400" />, border:"border-emerald-500/30",
+                  label:"Session-indexed measurement log",
+                  items:[
+                    "Every WRS result, smear reading, and dose event in sequence order",
+                    "Session boundary records prove no frames were inserted or deleted",
+                    "Gap-free across planned outages and watchdog resets (Gap A)",
+                    "Independent re-verification path: no trusted server required",
+                  ],
+                },
+                {
+                  icon:<Layers className="w-4 h-4 text-rose-400" />, border:"border-rose-500/30",
+                  label:"MARSSIM Class 1 co-location bundles",
+                  items:[
+                    "Each survey grid point gets a bundle hash committing all three sensor streams",
+                    "Cryptographic proof that gamma, neutron, and dose-rate were co-located in time",
+                    "Spread ≤ 2δ = 360 ms demonstrated, not just asserted by the operator",
+                    "NUREG-1575 Class 1 multi-sensor requirement satisfied without attestation",
+                  ],
+                },
+                {
+                  icon:<Shield className="w-4 h-4 text-violet-400" />, border:"border-violet-500/30",
+                  label:"Per-survey-unit chain receipts",
+                  items:[
+                    "chainRoot + sessionIdx + frameRange identifies the exact block of measurements",
+                    "Attach to the Survey Unit Summary Report per NUREG-1757 §3.7",
+                    "Auditor verifies: sha256 the same inputs, get the same root",
+                    "Tamper-evident: any change in any reading changes the chain root",
+                  ],
+                },
+                {
+                  icon:<Activity className="w-4 h-4 text-primary" />, border:"border-primary/30",
+                  label:"GP relay evidence push",
+                  items:[
+                    "Boundary records + bundle envelopes dispatched to gpcybersecurity.com",
+                    "submitEvidence() dormant until CROSS_PLATFORM_SSO_SECRET configured",
+                    "compliance_check commands picked up by platform dispatch loop",
+                    "Results returned to the Guardian QS project MARSSIM dashboard",
+                  ],
+                },
+              ].map(card => (
+                <div key={card.label} className={`rounded-lg border ${card.border} bg-muted/5 px-5 py-4 space-y-2`}>
+                  <div className="flex items-center gap-2">
+                    {card.icon}
+                    <p className="text-sm font-bold text-foreground">{card.label}</p>
+                  </div>
+                  <ul className="space-y-1.5">
+                    {card.items.map(item => (
+                      <li key={item} className="flex items-start gap-2 text-[11px] text-muted-foreground/75 leading-relaxed">
+                        <span className="text-muted-foreground/40 shrink-0 mt-0.5 text-[10px]">›</span>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* ── §5 Honesty posture ──────────────────────────────────────── */}
+          <section className="mb-16">
+            <div className="rounded-lg border border-border bg-muted/5 px-6 py-5">
+              <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-4">
+                Honest posture — what this is and is not
+              </p>
+              <div className="grid md:grid-cols-2 gap-4 text-[11px] text-muted-foreground/80 leading-relaxed">
+                {[
+                  { title:"What it IS", mark:"✓", col:"text-emerald-400", items:[
+                    "Real sha256 computations from @workspace/verigate-contract in every ticker",
+                    "Realistic MARSSIM data vocabulary (WRS W_s/W_critical, dpm/100cm², DAC fractions)",
+                    "Gap A + Gap B formally proved — SessionBoundary + CrossStream Isabelle theories, 0 sorry",
+                    "The kojie-tools nuclear calculators are production code running real regulations",
+                    "Guardian QS MARSSIM project module stores and manages real survey data",
+                  ]},
+                  { title:"What it IS NOT", mark:"—", col:"text-muted-foreground/40", items:[
+                    "Live data from real instruments — readings are simulated surrogates",
+                    "A certified NRC measurement system — proofs are mathematical, not regulatory approval",
+                    "On-target hardware — all tickers run on build host (not RTOS or field device)",
+                    "GP relay live — gpcybersecurity.com Fleet API returns 403 until configured",
+                    "Isabelle CI-gated yet — Gap A/B proofs are source-level; promote after build",
+                  ]},
+                ].map(col => (
+                  <div key={col.title} className="space-y-2">
+                    <p className={`text-xs font-bold uppercase tracking-widest ${col.col}`}>{col.title}</p>
+                    <ul className="space-y-1.5">
+                      {col.items.map(item => (
+                        <li key={item} className="flex items-start gap-2">
+                          <span className={`${col.col} shrink-0 font-mono`}>{col.mark}</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* ── CTA band ────────────────────────────────────────────────── */}
+          <div className="rounded-lg border border-primary/30 bg-primary/5 px-6 py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-bold text-foreground mb-1">Run a real MARSSIM WRS test</p>
+              <p className="text-[11px] text-muted-foreground/70 max-w-lg">
+                Open the WRS calculator in kojie-tools, enter your survey data, and get a
+                regulation-grounded result that VeriGate can anchor and chain.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <a href="/kojie-tools/wrs-calculator"
+                className="inline-flex items-center gap-2 border border-primary bg-primary/10 px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-primary hover:bg-primary/20 transition-colors font-bold whitespace-nowrap">
+                <ExternalLink className="w-3.5 h-3.5" />
+                MARSSIM WRS Calc
+              </a>
+              <a href="/guardian-qs/projects"
+                className="inline-flex items-center gap-2 border border-border px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap">
+                Guardian QS Projects
+                <ChevronRight className="w-3 h-3" />
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  );
+}

@@ -7,6 +7,7 @@ import { EnergrationWordmark } from '@/components/EnergrationWordmark';
 const VERIGATE_LINKS = [
   { label: '▶ Live Pipeline',      href: '/pipeline',                    primary: true },
   { label: 'First Use Case',       href: '/verigate-first-use-case',     primary: false },
+  { label: 'Nuclear Telemetry',    href: '/nuclear-telemetry',           primary: false },
   { label: 'How It Works',         href: '/neurpac-how-it-works',        primary: false },
   { label: 'NeurPac Telemetry',    href: '/neurpac-telemetry',           primary: false },
   { label: 'AtomBeam',             href: '/verigate-atombeam',           primary: false },

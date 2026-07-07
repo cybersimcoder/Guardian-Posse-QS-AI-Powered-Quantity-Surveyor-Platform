@@ -23,6 +23,7 @@ import Maritime from "@/pages/Maritime";
 import AccreditationMatrix from "@/pages/AccreditationMatrix";
 import ReceiptLedger from "@/pages/ReceiptLedger";
 import NeurPacFirstUseCase from "@/pages/NeurPacFirstUseCase";
+import NuclearTelemetry from "@/pages/NuclearTelemetry";
 
 const queryClient = new QueryClient();
 
@@ -55,6 +56,7 @@ function Router() {
       <Route path="/team" component={TeamMatrix} />
       <Route path="/receipts" component={ReceiptLedger} />
       <Route path="/verigate-first-use-case" component={NeurPacFirstUseCase} />
+      <Route path="/nuclear-telemetry" component={NuclearTelemetry} />
       <Route component={NotFound} />
     </Switch>
     </>

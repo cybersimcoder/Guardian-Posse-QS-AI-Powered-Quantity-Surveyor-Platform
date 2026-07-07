@@ -197,10 +197,16 @@ export default function Home() {
 
               <div className="flex flex-wrap gap-3">
                 <a
-                  href="/atombeam-grid/verigate-first-use-case"
+                  href="/atombeam-grid/nuclear-telemetry"
                   className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 rounded font-bold text-sm hover:bg-primary/90 transition-colors uppercase tracking-widest font-mono"
                 >
-                  VeriGate Testbed
+                  Live Telemetry →
+                </a>
+                <a
+                  href="/atombeam-grid/verigate-first-use-case"
+                  className="inline-flex items-center gap-2 border border-primary/40 px-5 py-2.5 rounded font-bold text-sm text-primary hover:bg-primary/10 transition-colors uppercase tracking-widest font-mono"
+                >
+                  Gap A + Gap B
                 </a>
                 <a
                   href="/kojie-tools/#nuclear-vertical"
