@@ -3,8 +3,8 @@
     "uuid": "d6d45a96-16a0-5fcd-8481-878a1fa58d4f",
     "metadata": {
       "title": "AtomBeam Edge Verification Gate — NIST SP 800-171 Rev. 2 self-asserted component definition",
-      "published": "2026-07-07T08:30:22Z",
-      "last-modified": "2026-07-07T08:30:22Z",
+      "published": "2026-07-07T08:50:48Z",
+      "last-modified": "2026-07-07T08:50:48Z",
       "version": "2026.06.07",
       "oscal-version": "1.1.2",
       "roles": [
@@ -94,7 +94,7 @@
               {
                 "uuid": "db64fbfe-aa74-5607-a0cb-2b4442729623",
                 "control-id": "c-3_2",
-                "description": "NIST SP 800-171 Rev. 2 family 3.2 (AT — Awareness & Training). Self-asserted, family-level posture: Organizational; no code nexus. A training plan would scope it (L1).",
+                "description": "NIST SP 800-171 Rev. 2 family 3.2 (AT — Awareness & Training). Self-asserted, family-level posture: Scoped (L1): a system-specific Security Posture Briefing page (atombeam-grid /security-briefing) serves as AT.L2-3.2.1 awareness activity — documents the system's actual controls (egress guard, audit chain, VeriGate, Clerk auth, dep-audit gate) as structured operator-onboarding material. AT.L2-3.2.2 (supply-chain threat awareness) is addressed by the dep-audit gate surfacing disclosed CVEs. A formal training plan, completion records, role-based curriculum, and periodic refresh cadence are organizational — preventing the family from reaching L2. Reg refs: NIST SP 800-50 (IT Security Awareness and Training), CMMC 3.2.1/3.2.2, DOE Order 470.4B §6 (safeguards & security training), 10 CFR 50.54(q) (emergency planning training scope).",
                 "props": [
                   {
                     "ns": "https://kojie.works/ns/oscal",
@@ -109,12 +109,12 @@
                   {
                     "ns": "https://kojie.works/ns/oscal",
                     "name": "readiness-rung",
-                    "value": "L0"
+                    "value": "L1"
                   },
                   {
                     "ns": "https://kojie.works/ns/oscal",
                     "name": "readiness-rung-label",
-                    "value": "Not started"
+                    "value": "Scoped"
                   },
                   {
                     "ns": "https://kojie.works/ns/oscal",
@@ -127,7 +127,7 @@
                   }
                 ],
                 "links": [],
-                "remarks": "To reach the next rung (Not started → up): Security Awareness & Training plan — draft."
+                "remarks": "To reach the next rung (Scoped → up): Security Awareness & Training plan — draft."
               },
               {
                 "uuid": "80fac548-e167-57bb-aa24-965d5918bcf7",
@@ -252,7 +252,7 @@
               {
                 "uuid": "fdc29516-a5bb-5246-ad8f-6fbafe90c474",
                 "control-id": "c-3_6",
-                "description": "NIST SP 800-171 Rev. 2 family 3.6 (IR — Incident Response). Self-asserted, family-level posture: Organizational; none in place.",
+                "description": "NIST SP 800-171 Rev. 2 family 3.6 (IR — Incident Response). Self-asserted, family-level posture: Scoped (L1): draft IR plan defines the boundary. Code nexuses: (1) VeriGate CRTA chain verdict=REJECTED/FAIL events are structured IR detection records — maps to IR.L2-3.6.1 'detection' phase of NIST SP 800-61r2 §3.2; (2) GET /api/verigate/nuclear/incidents surfaces all REJECTED anchors as IR events with regulation tags (CMMC 3.6.1, NQA-1 Req 16, 10 CFR 73.77 applicability note); (3) Guardian QS audit trail provides the 'track and document' scaffold for IR.L2-3.6.2; (4) HMAC-keyed audit origin ties each audit record to its source for post-incident forensics (IR.L2-3.6.3 partial). Incident testing exercises, reporting channels, escalation procedures, and response team roles remain organizational — preventing the family from reaching L2. Reg refs: NIST SP 800-61r2 §3, CMMC 3.6.1/3.6.2/3.6.3, NQA-1 Req 16 (corrective action), 10 CFR 73.77 (NRC safeguards event notifications).",
                 "props": [
                   {
                     "ns": "https://kojie.works/ns/oscal",
@@ -267,12 +267,12 @@
                   {
                     "ns": "https://kojie.works/ns/oscal",
                     "name": "readiness-rung",
-                    "value": "L0"
+                    "value": "L1"
                   },
                   {
                     "ns": "https://kojie.works/ns/oscal",
                     "name": "readiness-rung-label",
-                    "value": "Not started"
+                    "value": "Scoped"
                   },
                   {
                     "ns": "https://kojie.works/ns/oscal",
@@ -285,7 +285,7 @@
                   }
                 ],
                 "links": [],
-                "remarks": "To reach the next rung (Not started → up): Incident Response plan — draft."
+                "remarks": "To reach the next rung (Scoped → up): Incident Response plan — draft."
               },
               {
                 "uuid": "7efae7a9-1485-5f6f-a817-5b235b6ca144",

@@ -549,4 +549,72 @@ router.get("/verigate/nuclear/fss-bundle/:surveyId", async (req, res) => {
   }
 });
 
+// ── GET /verigate/nuclear/incidents — IR.L2-3.6.1 detection surface ──────────
+// Surfaces every FAIL/REJECTED VeriGate anchor as a structured incident record.
+// Regulation mapping:
+//   NIST SP 800-61r2 §3   — "Detection & Analysis" phase of the IR lifecycle
+//   CMMC 3.6.1             — operational incident-handling capability
+//   CMMC 3.6.2             — track, document, report
+//   10 CFR 73.77           — NRC notification for security events at nuclear facilities
+//   NQA-1 Req 16           — corrective action triggered by non-conforming condition
+
+type IncidentRow = {
+  id: number; survey_id: number; record_type: string;
+  verdict: string; frame_hash: string | null; frame_idx: number | null;
+  session_idx: number | null; tool: string | null;
+  regulation: string | null; room: string | null;
+  grid: string | null; created_at: string;
+};
+
+router.get("/verigate/nuclear/incidents", async (_req, res) => {
+  try {
+    const qr = await pool.query<IncidentRow>(
+      `SELECT id, survey_id, record_type, verdict, frame_hash, frame_idx,
+              session_idx, tool, regulation, room, grid, created_at
+       FROM verigate_nuclear_anchors
+       WHERE verdict IN ('FAIL','REJECTED')
+       ORDER BY created_at DESC
+       LIMIT 200`,
+    );
+    const rows: IncidentRow[] = qr.rows;
+
+    const incidents = rows.map((r: IncidentRow) => ({
+      incidentId:        `IR-${r.id}`,
+      surveyId:          r.survey_id,
+      irLifecyclePhase:  "detection",               // NIST SP 800-61r2 §3.2
+      detector:          "VeriGate-CRTA-chain",
+      severity:          r.verdict === "REJECTED" ? "high" : "medium",
+      verdict:           r.verdict,
+      recordType:        r.record_type,
+      chainFrame:        r.frame_idx,
+      chainSession:      r.session_idx,
+      frameHash:         r.frame_hash,
+      tool:              r.tool,
+      location:          r.room && r.grid ? `${r.room} / grid ${r.grid}` : r.room ?? null,
+      detectedAt:        r.created_at,
+      regulationRefs: {
+        cmmc:            ["3.6.1 — detect incidents", "3.6.2 — track & document"],
+        nistSp80061r2:   "§3.2 Detection & Analysis",
+        nqa1:            "Req 16 — Corrective Action (non-conforming condition)",
+        cfr73_77:        r.verdict === "REJECTED"
+                           ? "reportable-condition — verify applicability at licensed facility"
+                           : "review-recommended",
+      },
+      remediation:       "Investigate chain break. Re-survey affected unit. Document findings per IR plan.",
+    }));
+
+    return res.json({
+      incidents,
+      count:       incidents.length,
+      highCount:   incidents.filter((inc) => inc.severity === "high").length,
+      mediumCount: incidents.filter((inc) => inc.severity === "medium").length,
+      generatedAt: new Date().toISOString(),
+      honesty:     "Detection only — each record is a tamper-evidence signal from the VeriGate CRTA chain. Actual IR response, reporting, and escalation are operator-owned procedures.",
+    });
+  } catch (err: any) {
+    console.error("[verigate-nuclear] incidents error:", err?.message ?? err);
+    return res.status(500).json({ error: "incident query failed" });
+  }
+});
+
 export default router;

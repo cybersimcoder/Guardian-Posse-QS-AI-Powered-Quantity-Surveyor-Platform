@@ -464,9 +464,101 @@ export default function LinacOpticalLab() {
             </div>
           </section>
 
-          {/* ── §4 Honesty posture ────────────────────────────────────────── */}
+          {/* ── §4 Regulatory mapping ────────────────────────────────────── */}
           <section className="mb-16">
-            <SH n="4" label="Honesty posture"
+            <SH n="4" label="NRC · NQA-1 · ASME · ASTM · 10 CFR"
+              title="Regulatory Mapping — Each VeriGate Family to Its Governing Standard"
+              sub="Every evidence family maps to a specific inspection-data-integrity requirement. The family is the mechanism; the standard is the obligation it satisfies." />
+
+            <div className="rounded-xl border border-border overflow-hidden font-mono">
+              <div className="grid grid-cols-[2.5rem_10rem_1fr_1fr] text-[8px] uppercase tracking-widest text-muted-foreground/40 bg-muted/10 px-4 py-2 border-b border-border">
+                <span>Fam.</span><span>Standard / §</span><span>Requirement</span><span>How VeriGate satisfies it</span>
+              </div>
+              {[
+                {
+                  id: "A",
+                  std: "ASTM E2807 §6.1",
+                  req: "Radiographic digital records must use lossless or uncompressed encoding — lossy compression is prohibited for primary NDE records.",
+                  how: "Codec Allowlist hard-rejects any non-lossless codec at the frame-grabber boundary. No lossy pixel can enter the chain.",
+                },
+                {
+                  id: "A",
+                  std: "NQA-1 Req 17.3",
+                  req: "Computer software used in safety-important activities must be qualified; unqualified software must be rejected.",
+                  how: "Only allowlisted codec identifiers pass. Any new codec must be explicitly added to the allowlist — rejected by default.",
+                },
+                {
+                  id: "C",
+                  std: "ASME Sec XI App VIII §VIII-3110",
+                  req: "Examination procedure qualification: the continuity and completeness of the examination sequence must be verifiable.",
+                  how: "Temporal pHash Hamming gate detects frame substitution or splice (>45 = REJECTED) that would disrupt the qualified examination sequence.",
+                },
+                {
+                  id: "C",
+                  std: "NRC Reg Guide 1.162 §C.2",
+                  req: "Performance-based containment leak-rate testing records must be complete, legible, and unaltered from acquisition to archive.",
+                  how: "pHash chain + frame identity hash proves no pixel alteration between capture and archive ingestion — without transmitting image data.",
+                },
+                {
+                  id: "B",
+                  std: "10 CFR 50 App B Criterion XVII",
+                  req: "Quality Assurance Records: records must be identifiable, retrievable, and protected against loss, damage, or alteration.",
+                  how: "GOP Merkle root commits frame count and geometry at capture time. Truncated or padded GOPs break the Merkle check at the analysis boundary.",
+                },
+                {
+                  id: "B",
+                  std: "NQA-1 Requirement 17 §17.2",
+                  req: "QA records must be in a form suitable for storage, retrieval, and reconstruction of the examination.",
+                  how: "Merkle tree provides a compact cryptographic proof of completeness — any auditor can verify the GOP record without re-transmitting frames.",
+                },
+                {
+                  id: "D",
+                  std: "NRC NUREG-1600 §3.3",
+                  req: "Licensee records must be continuously maintained; gaps in the sequence of inspection records are reportable.",
+                  how: "Sequence Gap gate hard-rejects any frame_index discontinuity (≥1 gap or negative step). A gapped session cannot reach VERIFIED.",
+                },
+                {
+                  id: "D",
+                  std: "10 CFR 50 App J §III.B",
+                  req: "Type B/C containment test records must be a continuous, uninterrupted dataset from the approved test period.",
+                  how: "Gap detection ensures no frames are dropped between the test start and end timestamps — sequence is either complete or flagged.",
+                },
+                {
+                  id: "E",
+                  std: "NQA-1 Requirement 6",
+                  req: "Document Control: each document must be identifiable by its originator and traceable through every transfer point.",
+                  how: "CRTA chain tags each frame with stream_id · frame_index · pts_us · sha256 · prevTag under HMAC-SHA256 — every transfer point is authenticated.",
+                },
+                {
+                  id: "E",
+                  std: "ASTM E2807 §7.4",
+                  req: "Chain of custody for digital radiographic images must be documented from initial acquisition to final archive.",
+                  how: "Iterative CRTA chain creates an unbroken, tamper-evident chain from capture (frame 0) to the NDE workstation. Any gap or substitution breaks every downstream tag.",
+                },
+                {
+                  id: "A–E",
+                  std: "10 CFR 50 App J (all types)",
+                  req: "Combined: the chain of custody of containment test data must be attestable to a third party.",
+                  how: "All 5 families together provide a portable, re-derivable proof bundle — any qualified examiner can verify the session without trusting the device.",
+                },
+              ].map((row, i) => (
+                <div key={i} className={`grid grid-cols-[2.5rem_10rem_1fr_1fr] text-[9px] px-4 py-3 border-b border-border/40 hover:bg-muted/5 ${i % 2 === 0 ? "" : "bg-muted/2"}`}>
+                  <span className={`font-bold ${row.id.includes("–") ? "text-primary/60" : "text-primary"}`}>{row.id}</span>
+                  <span className="text-primary/60 pr-3 leading-relaxed">{row.std}</span>
+                  <span className="text-muted-foreground/60 pr-3 leading-relaxed">{row.req}</span>
+                  <span className="text-foreground/70 leading-relaxed">{row.how}</span>
+                </div>
+              ))}
+            </div>
+
+            <p className="mt-3 text-[9px] font-mono text-muted-foreground/30 text-center">
+              No NRC certification, ASME qualification, or C3PAO assessment. This mapping is a precondition analysis — what the controls ARE designed to satisfy, not a certification claim.
+            </p>
+          </section>
+
+          {/* ── §5 Honesty posture ────────────────────────────────────────── */}
+          <section className="mb-16">
+            <SH n="5" label="Honesty posture"
               title="What This Page Claims — and What It Does Not"
               sub="Strict-honesty contract for every statement on this page." />
 
@@ -489,9 +581,9 @@ export default function LinacOpticalLab() {
             </div>
           </section>
 
-          {/* ── Cross-links ───────────────────────────────────────────────── */}
+          {/* ── §6 Cross-links ────────────────────────────────────────────── */}
           <section>
-            <SH n="5" label="Adjacent work"
+            <SH n="6" label="Adjacent work"
               title="Nuclear NDE → MARSSIM → VeriGate Chain"
               sub="The optical lab VeriGate layer connects directly to the nuclear decommissioning telemetry bridge." />
 

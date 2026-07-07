@@ -8,12 +8,14 @@ const VERIGATE_LINKS = [
   { label: '▶ Live Pipeline',      href: '/pipeline',                    primary: true },
   { label: 'First Use Case',       href: '/verigate-first-use-case',     primary: false },
   { label: 'Nuclear Telemetry',    href: '/nuclear-telemetry',           primary: false },
+  { label: 'Optical Lab / Linac',  href: '/linac',                       primary: false },
   { label: 'How It Works',         href: '/neurpac-how-it-works',        primary: false },
   { label: 'NeurPac Telemetry',    href: '/neurpac-telemetry',           primary: false },
   { label: 'AtomBeam',             href: '/verigate-atombeam',           primary: false },
   { label: 'Integration Testbed',  href: '/verigate-integration',        primary: false },
   { label: 'SDK Validator',        href: '/rtos-sdk',                    primary: false },
   { label: 'Readiness Map',        href: '/cmmc',                        primary: false },
+  { label: 'Security Briefing',    href: '/security-briefing',           primary: false },
   { label: 'VeriGate Spec',        href: '/verigate',                    primary: false },
 ];
 
