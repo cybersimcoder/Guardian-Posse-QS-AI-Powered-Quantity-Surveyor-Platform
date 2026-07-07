@@ -1497,7 +1497,7 @@ export default function VerigateAtombeam() {
             </h2>
           </div>
           <p className="text-xs text-amber-200/80 leading-relaxed">
-            Four things must be in place. Skipping any one causes hard rejections or silent incorrect behaviour with no diagnostic output.
+            Five things must be in place. Skipping any one causes hard rejections or silent incorrect behaviour with no diagnostic output.
           </p>
           <div className="space-y-3">
             {[
@@ -1527,6 +1527,26 @@ Rebuild and redeploy the verifier after this change.`,
      Fix: #ifdef ABCODEC_DEBUG gate or vLoggingPrintf().
   3. abcodec_decompress() calls strtok() (line ~198) → non-reentrant under preemptive scheduling.
      Fix: strtok_r(meta_buf, ":", &save_ptr)`,
+              },
+              {
+                icon: <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />,
+                title: "PCM NeurPac path boundary — PCM-XVI / PCM-XVIII / PCM-XIX are the LOSSY path",
+                body: `PCM-XVI (Quaternion VQ-VAE on S³, GP-#35) is lossy by design — geodesic quantisation
+  introduces reconstruction error exactly like US12199643B1 (VQ-VAE). It is NOT
+  eligible for VIDEO_LOSSLESS_CODECS. Do NOT register it as a lossless codec.
+
+PCM-XVIII (Temporal Residual PCM, GP-#38) operates on inter-frame residuals.
+  Lossless mode (losslessEpsilon=0): zero-residual required; qualifies for L5 lossless path.
+  Lossy mode (losslessEpsilon>0): L∞-bounded, NOT byte-identical; use PQA attestation.
+
+PCM-XIX (Perceptual Quality Attestation, GP-#39) is a GATEWAY-SIDE extension to the
+  L5 codewordTag() step. Run pqaAttest() on original vs decoded bytes; include the
+  pqaTag in the envelope. VeriGate's new evidence family F gate reads it.
+  Neither TRP lossy mode nor PQA replaces families A–E for the lossless chain.
+
+Rotor CRTA (GP-#37) is wired into the NeurPac C2 encode path (rotorCrtaTag field).
+  At L5, include rotorCrtaTag in VideoFrameAnchorV1 or as a separate envelope field.
+  The gateway calls rotorCrtaSign() with the frame's unit quaternion if available.`,
               },
             ].map((item, i) => (
               <div key={i} className="flex gap-3 rounded border border-amber-500/20 bg-amber-900/20 px-4 py-3">
@@ -2038,9 +2058,139 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
           </div>
         </Article>
 
-        {/* ── §10 Honest scope ──────────────────────────────────────────────── */}
+        {/* ── §10 PCM NeurPac Video Extensions ─────────────────────────────── */}
         <Article>
-          <SectionLabel n="10" title="Honest scope" />
+          <SectionLabel n="10" title="PCM NeurPac Video Extensions — Lossless & Perceptual Attestation" />
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            The L0–L5 ladder above is the <strong className="text-foreground/90">byte-identical lossless path</strong>.
+            Two new Guardian Posse inventions (GP-#38 / PCM-XVIII and GP-#39 / PCM-XIX) extend the
+            ladder with a <strong className="text-foreground/90">lossy-path attestation tier</strong> that issues
+            cryptographically-bound perceptual quality certificates alongside the standard CRTA chain.
+            These run at the <em>gateway</em> — not on the FreeRTOS device.
+          </p>
+          <div className="grid md:grid-cols-2 gap-3">
+            <div className="rounded border border-orange-500/30 bg-orange-500/8 p-4 space-y-2">
+              <div className="flex items-center gap-2">
+                <Activity className="w-4 h-4 text-orange-400" />
+                <span className="text-xs font-bold text-orange-300 uppercase tracking-widest">PCM-XVIII — Temporal Residual PCM (GP-#38)</span>
+              </div>
+              <p className="text-xs text-orange-200/80 leading-relaxed">
+                Extends NeurPac PCM to inter-frame residuals. Three proved properties: KWW coherence
+                gate detects scene cuts (TRP.1), L∞-bounded residual carries a proved PSNR floor (TRP.2),
+                lossless mode requires exactly zero residual (TRP.3).
+              </p>
+              <div className="mt-2 space-y-1 text-xs font-mono text-orange-300/80">
+                <p>Lossless mode  (losslessEpsilon=0):  LOSSLESS | REJECTED</p>
+                <p>Lossy mode (losslessEpsilon=ε, ε∈1–127):  QUALITY_BOUNDED | REJECTED</p>
+                <p>Scene cut:  φ_t {"<"} θ_scene → SCENE_CUT (state reset)</p>
+              </div>
+            </div>
+            <div className="rounded border border-teal-500/30 bg-teal-500/8 p-4 space-y-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-teal-400" />
+                <span className="text-xs font-bold text-teal-300 uppercase tracking-widest">PCM-XIX — Perceptual Quality Attestation (GP-#39)</span>
+              </div>
+              <p className="text-xs text-teal-200/80 leading-relaxed">
+                Binds PSNR + simplified block-SSIM into a CRTA chain tag at the gateway.
+                Extends VeriGate evidence family A from binary lossless/lossy to a continuous
+                quality scale with a cryptographically-bound certificate.
+              </p>
+              <div className="mt-2 space-y-1 text-xs font-mono text-teal-300/80">
+                <p>PSNR ≥ 40 dB ∧ SSIM ≥ 0.97  →  PERCEPTUAL_LOSSLESS</p>
+                <p>PSNR ≥ 30 dB                 →  QUALITY_BOUNDED_LOSSY</p>
+                <p>PSNR {"<"} 30 dB                 →  REJECTED</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Gateway integration code */}
+          <div className="space-y-1">
+            <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/80 mb-2">
+              Gateway integration — add after L5 codewordTag() call
+            </p>
+            <CodePane>{`// ── PCM NeurPac Video Extensions — Gateway (TypeScript) ─────────────────────
+// Runs AFTER the L5 codewordTag() call. Both the lossless chain (L5) and the
+// PCM lossy-path attestation (TRP + PQA) can coexist in the same envelope.
+// Import from @workspace/neurpac-pcm (lib/neurpac-pcm)
+
+import {
+  trpProcess, createTrpState, DEFAULT_TRP_CONFIG, type TrpConfig,
+  pqaAttest, DEFAULT_PQA_CONFIG, type PqaConfig,
+} from "@workspace/neurpac-pcm";
+import { sha256hex } from "@workspace/verigate-contract";
+
+// ── Session state — persist across frames on the gateway ─────────────────────
+const TRP_CONFIG: TrpConfig = {
+  ...DEFAULT_TRP_CONFIG,
+  losslessEpsilon: 4,   // lossy path: allow L∞ ≤ 4 (PSNR floor ≥ 36 dB)
+};
+const trpState = createTrpState(TRP_CONFIG);
+let prevPqaTag = "genesis";   // reset per session
+
+// ── Per-frame processing ──────────────────────────────────────────────────────
+function processFramePcmNeurPac(
+  originalBytes:  Uint8Array,   // pre-compress raw frame (gateway has this from device)
+  decodedBytes:   Uint8Array,   // post-decompress bytes (gateway decodes the compressed)
+  width:          number,        // frame width in pixels (luma plane)
+  height:         number,        // frame height in pixels
+  nowMs:          number,
+  frameIndex:     number,
+  pqaKeyHex:      string,        // 32-byte hex key — gateway only
+) {
+  // PCM-XVIII: inter-frame residual gate (TRP)
+  const trp = trpProcess(originalBytes, nowMs, trpState, TRP_CONFIG);
+
+  // PCM-XIX: perceptual quality attestation (PQA)
+  const frameHash = sha256hex(Buffer.from(decodedBytes).toString("hex"));
+  const pqa = pqaAttest(
+    originalBytes, decodedBytes, width, height,
+    pqaKeyHex, prevPqaTag, frameHash, frameIndex,
+    (k, m) => hmacSha256Hex(k, m),    // your HMAC-SHA256 helper
+    (s)    => Buffer.from(s).toString("hex"),
+    DEFAULT_PQA_CONFIG,
+  );
+  prevPqaTag = pqa.pqaTag;
+
+  return {
+    // Attach to the VideoFrameAnchorV1 envelope alongside the standard L5 fields
+    trp_verdict:     trp.verdict,         // "LOSSLESS" | "QUALITY_BOUNDED" | "SCENE_CUT" | "REJECTED"
+    trp_phi:         trp.phi,             // KWW coherence value
+    trp_linf:        trp.linf,            // L∞ residual norm
+    trp_psnr_lb_db:  trp.psnrLowerBoundDb, // proved PSNR lower bound from TRP.2
+    trp_scene_cut:   trp.sceneCut,
+    pqa_verdict:     pqa.verdict,         // "PERCEPTUAL_LOSSLESS" | "QUALITY_BOUNDED_LOSSY" | "REJECTED"
+    pqa_psnr_db:     pqa.psnrDb,          // measured PSNR
+    pqa_ssim:        pqa.ssimScore,       // measured SSIM
+    pqa_tag:         pqa.pqaTag,          // HMAC tag — chain link for PQA.3
+  };
+}
+
+// ── Honest posture ────────────────────────────────────────────────────────────
+// trpState.prevFrame is set server-side. The device sends raw bytes but does NOT
+// compute the residual — the gateway does. Scene cuts (trp.sceneCut=true) must
+// trigger a new stream_id, same as g_prev_phash resets at L5.
+// pqaAttest() needs the ORIGINAL pre-compress bytes alongside the decoded bytes.
+// If the gateway only has compressed+decoded, it cannot measure PSNR — it would
+// need the device to send the original alongside compressed (or a hash thereof).
+// The 32-byte pqaKeyHex is gateway-held, never on-device. Rotate per session.`}</CodePane>
+          </div>
+
+          {/* Honest boundary */}
+          <div className="rounded border border-border/40 bg-muted/10 px-4 py-3 space-y-1.5">
+            <p className="text-xs font-mono font-bold text-foreground/80 uppercase tracking-widest">Honest scope of PCM video extensions</p>
+            <ul className="space-y-1 text-xs text-muted-foreground leading-relaxed list-disc list-inside">
+              <li>PCM-XVIII / PCM-XIX do NOT change the VIDEO_LOSSLESS_CODECS allowlist. The lossless gate (evidence family A) still requires byte-identical round-trip — unaffected by these extensions.</li>
+              <li>PCM-XVI (Quaternion VQ-VAE on S³, GP-#35) is <strong className="text-foreground/80">lossy</strong>. It is not eligible for VIDEO_LOSSLESS_CODECS regardless of TRP / PQA attestation.</li>
+              <li>TRP.2&apos;s PSNR lower bound (20·log₁₀(255/linf)) is a mathematical lower bound from the L∞ residual, not a measured PSNR from actual frame pixels — use PQA.1 for measured PSNR.</li>
+              <li>PQA.2 (SSIM continuity) is sorry-marked in Isabelle — the Lipschitz/Cauchy-Schwarz detail is a research-level algebraic claim not yet machine-verified.</li>
+              <li>Perceptual quality is codec-dependent. A 40 dB PSNR gate is appropriate for 8-bit video; HDR or high-bit-depth content requires a higher threshold agreed between gateway and verifier teams.</li>
+            </ul>
+          </div>
+        </Article>
+
+        {/* ── §11 Honest scope ──────────────────────────────────────────────── */}
+        <Article>
+          <SectionLabel n="11" title="Honest scope" />
           <div className="space-y-2 text-xs text-muted-foreground leading-relaxed">
             <p>Authored by Guardian Posse. Based on AtomBeam's published patent record and the verigate-contract/verigate-edge library specification. Not reviewed or endorsed by AtomBeam, Inc.</p>
             <p>The three abcodec.cpp portability issues are observed in the reference SDK as committed. AtomBeam's production SDK may differ. Verify against the current SDK version before applying fixes.</p>

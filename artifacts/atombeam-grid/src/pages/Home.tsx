@@ -278,12 +278,13 @@ export default function Home() {
               Investor Package · Guardian Posse, LLC
             </div>
             <h3 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
-              32 Applications Filed. 5 Live Products.<br className="hidden md:block" /> One Platform.
+              34 Applications Filed. 5 Live Products.<br className="hidden md:block" /> One Platform.
             </h3>
             <p className="text-muted-foreground max-w-2xl leading-relaxed">
-              Guardian Posse filed 32 patent applications on July 7, 2026 covering verified AI,
+              Guardian Posse filed 34 patent applications on July 7, 2026 covering verified AI,
               attestation composition, formal methods, biometric PUF evolution, adversarial drift detection,
-              geometric codebook design, Riemannian VQ-VAE, PCM wear-leveling, and regulated-industry automation —
+              geometric codebook design, Riemannian VQ-VAE, PCM wear-leveling, multimedia video attestation,
+              and regulated-industry automation —
               each backed by a live, production-tested implementation.
               Five products are in active deployment today across nuclear decommissioning,
               legal AI, engineering automation, talent intelligence, and cybersecurity.
@@ -359,7 +360,7 @@ export default function Home() {
               ))}
             </div>
             <p className="text-xs font-mono text-muted-foreground/88 leading-relaxed">
-              32 non-provisional utility applications filed 2026-07-07 (#01–#28, #34–#37). #29–#33 are in preparation.
+              34 non-provisional utility applications filed 2026-07-07 (#01–#28, #34–#39). #29–#33 are in preparation.
               "Patent Pending" status displayed only after USPTO filing receipt is confirmed.
               #28 Attestation Composition Algebra is the synthesis capstone — composing and generalizing #01–#27 into a single
               re-derivable trust score with a no-laundering severity floor. Arithmetic core machine-checked by SMT (Z3).

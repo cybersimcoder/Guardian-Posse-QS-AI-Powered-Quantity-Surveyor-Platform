@@ -1,7 +1,7 @@
 /**
  * NeurPac + VeriGate — How It Works
  *
- * Presentation-ready explainer: PCM-I through PCM-X innovations,
+ * Presentation-ready explainer: PCM-I through PCM-XIX innovations,
  * live CRTA chain ticker, SDK local install guide, and link to the
  * full NeurPac telemetry testbed. Guardian Posse dark theme.
  */
@@ -230,6 +230,32 @@ const PCM_INNOVATIONS = [
       "In a balanced binary k-d tree of depth D, root-level cells accumulate 2^(D−1) times more writes than leaves. APWR exploits the (ℤ/2ℤ)^(D−1) automorphism group (swap left/right subtrees at any internal node without breaking the geometric partition) to rotate writes toward cool cells. Algorithm: sweep internal nodes from root to depth D−2; swap subtrees where max(W_L, W_R)/min > θ. Convergence bound: O(2^(D−1)) epochs to uniform write distribution. Compatible with WearOracle (PCM-I): APWR eliminates structural skew; WearOracle handles residual per-cell variance.",
     math: "Aut(kdTree_D) ≅ (ℤ/2ℤ)^(D−1); swap(L,R) when max(W_L,W_R)/min(W_L,W_R) ≥ θ",
     patent: "GP-#36 (filed 2026-07-07)",
+  },
+  {
+    id: "PCM-XVIII",
+    label: "Temporal Residual PCM",
+    color: "text-orange-400",
+    border: "border-orange-500/30",
+    bg: "bg-orange-500/10",
+    icon: <Activity className="w-4 h-4" />,
+    tagline: "KWW-gated inter-frame residual codec for multimedia video",
+    detail:
+      "TRP extends NeurPac PCM from telemetry frames to video by operating on inter-frame residuals. TRP.1 (proved): KWW coherence φ_t = exp(−(Δt/τ)^β) is strictly monotone-decreasing — when φ_t < θ_scene a scene cut is declared and state resets. TRP.2 (proved): ‖r‖_∞ ≤ ε implies PSNR ≥ 20·log₁₀(255/ε) — the lossy bound carries a provable PSNR floor. TRP.3: lossless mode requires zero residual; WearOracle (PCM-I) tracks hot residual patterns before perceptual drift. Compatible with VeriGate L5 gateway: trpProcess() runs server-side alongside codewordTag().",
+    math: "φ_t = exp(−(Δt/τ)^β); ‖r‖_∞ ≤ ε ⟹ PSNR ≥ 20·log₁₀(255/ε)",
+    patent: "GP-#38 (filed 2026-07-07)",
+  },
+  {
+    id: "PCM-XIX",
+    label: "Perceptual Quality Attestation",
+    color: "text-teal-400",
+    border: "border-teal-500/30",
+    bg: "bg-teal-500/10",
+    icon: <Shield className="w-4 h-4" />,
+    tagline: "PSNR + block-SSIM bound in the CRTA chain — perceptual lossless certificate",
+    detail:
+      "PQA cryptographically binds perceptual quality metrics into a CRTA-compatible chain tag. PQA.1 (proved): PSNR ≥ T_dB → linf ≤ ε(T) — the PSNR gate is strictly stronger than the TRP.2 L∞ gate for matching ε. PQA.2: simplified 8×8 block-SSIM with Wang et al. constants; Lipschitz-continuous in pixel values (sorry-marked; research-level). PQA.3: HMAC quality-chain — {prevTag, psnrInt×100, ssimInt×10000, frameHash, seq} in HMAC material eliminates float serialisation variance. Extends VeriGate evidence family A from binary lossless/lossy to a continuous PERCEPTUAL_LOSSLESS | QUALITY_BOUNDED_LOSSY | REJECTED scale.",
+    math: "pqaTag = HMAC(k, {prevTag, psnrInt, ssimInt, frameHash, seq}); PSNR≥40dB∧SSIM≥0.97 → PERCEPTUAL_LOSSLESS",
+    patent: "GP-#39 (filed 2026-07-07)",
   },
 ];
 
@@ -548,7 +574,7 @@ const receipt = await verifyPayload(envelope, { key: SHARED_KEY });
     code: `# Clone the monorepo, then:
 pnpm install
 
-# Start the full NeurPac telemetry testbed (live PCM-I–X, CRTA chain, VeriGate gate)
+# Start the full NeurPac telemetry testbed (live PCM-I–XIX, CRTA chain, VeriGate gate)
 pnpm --filter @workspace/atombeam-grid run dev
 
 # Open in browser → /neurpac-telemetry
@@ -714,9 +740,9 @@ export default function NeurPacHowItWorks() {
         {/* ── §2 PCM Innovations ────────────────────────────────────────────── */}
         <section className="mb-16">
           <SectionHead
-            label="§2 — PCM-I through PCM-X"
-            title="Ten innovations — click any to expand"
-            sub="PCM-I–VIII are individual innovations. PCM-IX and PCM-X are composition theorems proved in Isabelle/HOL — they combine earlier innovations into stronger guarantees."
+            label="§2 — PCM-I through PCM-XIX"
+            title="Nineteen innovations — click any to expand"
+            sub="PCM-I–VIII are individual innovations. PCM-IX and PCM-X are composition theorems proved in Isabelle/HOL. PCM-XV–XIX extend PCM into video compression and perceptual quality attestation."
           />
 
           {/* Badge grid — clickable */}
@@ -966,7 +992,7 @@ export default function NeurPacHowItWorks() {
           <SectionHead
             label="§5 — Roadmap"
             title="Four new innovations — Isabelle written"
-            sub="Each item closes a gap in the current PCM-I–XII system. Theorems are source-level claims; promotion to the honesty gate requires Isabelle build + 0-sorry confirmation."
+            sub="Each item closes a gap in the current PCM-I–XIX system. Theorems are source-level claims; promotion to the honesty gate requires Isabelle build + 0-sorry confirmation."
           />
 
           <div className="grid md:grid-cols-2 gap-4">
@@ -1169,7 +1195,7 @@ export default function NeurPacHowItWorks() {
             </h3>
             <p className="text-sm text-muted-foreground/80 leading-relaxed max-w-lg">
               Four live mission profiles — Link 16, UAS ISR, C2, Sensor Fusion —
-              all running PCM-I through PCM-X simultaneously. Real-time wear
+              all running PCM-I through PCM-XIX simultaneously. Real-time wear
               heatmap, KWW gate gauge, evolution events, and VeriGate attestation
               receipts per frame.
             </p>

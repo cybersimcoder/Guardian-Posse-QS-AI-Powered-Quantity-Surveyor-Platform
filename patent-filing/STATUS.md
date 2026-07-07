@@ -74,13 +74,15 @@ All four are backed by live production implementations in this monorepo.
 | 35 | Quaternion VQ-VAE on S³ (QVQ, PCM-XVI) — geodesic quantisation, Fréchet mean codebook update (dominant eigenvector of scatter matrix), vMF entropy regulariser, Exp-map STE | submitted | Live: quaternionVqVae.ts in lib/neurpac-pcm; frechetMeanQuaternion used in GeodesicTileNetwork |
 | 36 | Automorphism-Preserving Write Rotation (APWR, PCM-XVII) — k-d tree wear-leveling via (ℤ/2ℤ)^(D−1) subtree swaps; O(2^(D−1)) convergence bound | submitted | Live: apwr.ts in lib/neurpac-pcm; ApwrWearLevelTable drives PCM maintenance |
 | 37 | Rotor CRTA — extends CRTA (#01) to bind geometric state R_n ∈ G_k^+ (unit quaternion) into every HMAC link; closes rotation-invariant-codec replay gap; protocol "rotor-crta-f32le-v1" | submitted | Live: rotorCrta.ts in lib/verigate-contract; rotorCrtaTag in NeurPac C2 encode path; formal/LeapB/RotorCRTA_Properties.thy |
+| 38 | Temporal Residual PCM (TRP, PCM-XVIII) — KWW-gated inter-frame residual codec for multimedia video; L∞-bounded lossy gate with proved PSNR lower bound; scene-cut detection via KWW coherence; lossless-mode zero-residual gate + WearOracle integration | submitted | Live: temporalResidualPcm.ts in lib/neurpac-pcm; formal/LeapB/TemporalResidualPCM_Properties.thy |
+| 39 | Perceptual Quality Attestation (PQA, PCM-XIX) — PSNR + simplified block-SSIM cryptographically bound in CRTA chain tag; extends VeriGate evidence family A from binary lossless/lossy to PERCEPTUAL_LOSSLESS | QUALITY_BOUNDED_LOSSY | REJECTED; psnrInt×100 + ssimInt×10000 integer encoding in HMAC material | submitted | Live: perceptualQualityAttestation.ts in lib/neurpac-pcm; formal/LeapB/PerceptualQualityAttestation_Properties.thy |
 
 ---
 
 ## Public marker sync
 
 Each artifact's `patent.ts` drives the badge label:
-All 32 inventions (#01–#28, #34–#37) are currently at stage `submitted`. ← **we are here**
+All 34 inventions (#01–#28, #34–#39) are currently at stage `submitted`. ← **we are here**
 - `preparing`  → "Patent application in preparation"   (pre-filing)
 - `submitted`  → "Patent application filed 2026-07-07" (filed; receipt pending) ← current for #01–#28
 - `pending`    → "Patent Pending" (+ App. No. once assigned)  (receipt confirmed)
@@ -98,8 +100,8 @@ Files to update when USPTO filing receipts arrive:
 - [ ] Receive USPTO filing receipts for #01–#28.
 - [ ] Set `stage: "pending"` and `appNumber` in each `patent.ts` once receipt is confirmed.
 - [ ] File #29–#33 once inventions are mature.
-- [ ] Receive USPTO filing receipts for #34–#37.
-- [ ] Set `stage: "pending"` and `appNumber` in `artifacts/atombeam-grid/src/lib/patent.ts` (PATENT_34–PATENT_37) once receipts confirmed.
+- [ ] Receive USPTO filing receipts for #34–#39.
+- [ ] Set `stage: "pending"` and `appNumber` in `artifacts/atombeam-grid/src/lib/patent.ts` (PATENT_34–PATENT_39) once receipts confirmed.
 - [ ] Confirm PCT strategy with counsel if international coverage is desired.
 
 ---

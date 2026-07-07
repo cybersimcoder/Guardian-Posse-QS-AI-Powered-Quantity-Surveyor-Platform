@@ -110,6 +110,27 @@ export const PATENT_36: PatentStatus = { stage: "submitted", filingDate: "2026-0
  */
 export const PATENT_37: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
 
+/**
+ * Invention #38: Temporal Residual PCM (TRP, PCM-XVIII)
+ * Extends NeurPac PCM to multimedia video inter-frame residuals. Three claims:
+ * KWW-gated scene-cut detection (TRP.1), L∞-bounded lossy residual gate with
+ * proved PSNR lower bound (TRP.2), lossless mode zero-residual gate (TRP.3).
+ * Live: temporalResidualPcm.ts in lib/neurpac-pcm; wired into VeriGate gateway.
+ * Filed 2026-07-07.
+ */
+export const PATENT_38: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
+
+/**
+ * Invention #39: Perceptual Quality Attestation (PQA, PCM-XIX)
+ * Cryptographically binds PSNR + simplified block-SSIM into a CRTA chain tag.
+ * Extends VeriGate evidence family A from binary lossless/lossy to a continuous
+ * quality scale. Three claims: PSNR-gated CRTA tag (PQA.1), simplified SSIM
+ * continuity (PQA.2), HMAC quality-chain monotone attestation (PQA.3).
+ * Live: perceptualQualityAttestation.ts in lib/neurpac-pcm.
+ * Filed 2026-07-07.
+ */
+export const PATENT_39: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 

@@ -82,6 +82,37 @@ export {
 } from "./apwr.js";
 export type { ApwrConfig, ApwrSwapEvent, ApwrStats } from "./apwr.js";
 
+// PCM-XVIII: Temporal Residual PCM — Invention #38
+export {
+  trpProcess,
+  trpCoherence,
+  computeResidual,
+  linfNorm,
+  createTrpState,
+} from "./temporalResidualPcm.js";
+export type {
+  TrpConfig,
+  TrpVerdict,
+  TrpFrameResult,
+  TrpState,
+} from "./temporalResidualPcm.js";
+export { DEFAULT_TRP_CONFIG } from "./temporalResidualPcm.js";
+
+// PCM-XIX: Perceptual Quality Attestation — Invention #39
+export {
+  pqaAttest,
+  pqaGate,
+  computePqaTag,
+  computePsnr,
+  computeSimplifiedSsim,
+} from "./perceptualQualityAttestation.js";
+export type {
+  PqaConfig,
+  PqaVerdict,
+  PqaResult,
+} from "./perceptualQualityAttestation.js";
+export { DEFAULT_PQA_CONFIG } from "./perceptualQualityAttestation.js";
+
 // PCM card hardware interface + surrogate
 export { PCMSurrogateCard, kwwDecay, hammingDistance, hammingWeight } from "./pcm-card.js";
 export type { PCMGeometricCard } from "./pcm-card.js";
