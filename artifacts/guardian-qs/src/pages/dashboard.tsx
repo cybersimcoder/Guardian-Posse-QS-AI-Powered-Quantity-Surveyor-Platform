@@ -410,20 +410,38 @@ export default function Dashboard() {
           ))}
         </div>
 
-        {/* VeriGate audit chain link */}
-        <a
-          href="/atombeam-grid/verigate-first-use-case"
-          className="flex items-center gap-3 p-3 rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors"
-        >
-          <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
-            <Zap className="w-4 h-4 text-primary" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-xs font-bold text-foreground">VeriGate Nuclear Testbed — Gap A &amp; Gap B</div>
-            <div className="text-[10px] text-muted-foreground/60 font-mono">Session continuity proofs · cross-stream MARSSIM co-location · tamper-evident audit chain</div>
-          </div>
-          <ExternalLink className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0" />
-        </a>
+        {/* VeriGate audit chain links */}
+        <div className="grid sm:grid-cols-2 gap-2">
+          <a
+            href="/atombeam-grid/nuclear-telemetry"
+            className="flex items-center gap-3 p-3 rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors"
+          >
+            <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+              <Zap className="w-4 h-4 text-primary" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <div className="text-xs font-bold text-foreground">VeriGate Live Chain Feed</div>
+                <span className="text-[8px] font-mono font-bold px-1 py-0.5 rounded bg-primary/20 text-primary uppercase tracking-wide">Live</span>
+              </div>
+              <div className="text-[10px] text-muted-foreground/60 font-mono">Real anchor endpoint · FSS bundle export · Gap A/B chain</div>
+            </div>
+            <ExternalLink className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0" />
+          </a>
+          <a
+            href="/atombeam-grid/verigate-first-use-case"
+            className="flex items-center gap-3 p-3 rounded-xl border border-border bg-muted/5 hover:bg-muted/10 transition-colors"
+          >
+            <div className="w-8 h-8 rounded-lg bg-muted/10 border border-border flex items-center justify-center shrink-0">
+              <Shield className="w-4 h-4 text-muted-foreground/60" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-xs font-bold text-foreground">VeriGate Nuclear Testbed</div>
+              <div className="text-[10px] text-muted-foreground/60 font-mono">Session continuity proofs · MARSSIM co-location · Gap A &amp; B</div>
+            </div>
+            <ExternalLink className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0" />
+          </a>
+        </div>
       </CollapsibleSection>
 
       {/* Discipline Quick Start — collapsed by default to keep the post-login

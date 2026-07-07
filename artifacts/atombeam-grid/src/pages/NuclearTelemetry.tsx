@@ -10,6 +10,7 @@
  */
 import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
+import { API_BASE } from "@/lib/api";
 import { motion, AnimatePresence } from "framer-motion";
 import { Header } from "@/components/Header";
 import { sha256hex } from "@workspace/verigate-contract";
@@ -494,6 +495,30 @@ function SectionHead({ label, title, sub }: { label:string; title:string; sub?:s
 export default function NuclearTelemetry() {
   const [latestReading, setLatestReading] = useState<SurveyReading | null>(null);
 
+  // ── Real API chain state ──────────────────────────────────────────────────
+  const [realChain, setRealChain]     = useState<Record<string, unknown> | null>(null);
+  const [realAnchors, setRealAnchors] = useState<any[]>([]);
+  const [realError, setRealError]     = useState<string | null>(null);
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const [chainRes, anchorsRes] = await Promise.all([
+          fetch(`${API_BASE}verigate/nuclear/chain`),
+          fetch(`${API_BASE}verigate/nuclear/anchors?limit=6`),
+        ]);
+        if (chainRes.ok)   setRealChain(await chainRes.json());
+        if (anchorsRes.ok) setRealAnchors((await anchorsRes.json()).anchors ?? []);
+        setRealError(null);
+      } catch (e: any) {
+        setRealError(e.message ?? "API unreachable");
+      }
+    };
+    load();
+    const iv = setInterval(load, 15_000);
+    return () => clearInterval(iv);
+  }, []);
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
@@ -713,6 +738,118 @@ export default function NuclearTelemetry() {
                 </div>
               ))}
             </div>
+          </section>
+
+          {/* ── §4.5 Real API — Live Chain State ────────────────────────── */}
+          <section className="mb-12">
+            <SectionHead
+              label="GP-NEURPAC-TEL-001 · Live"
+              title="Real VeriGate Anchor Chain"
+              sub="Polling GET /api/verigate/nuclear/chain + /anchors every 15 s — real data, not simulated"
+            />
+
+            {realError ? (
+              <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/5 px-5 py-4 text-[11px] font-mono text-yellow-400 flex items-start gap-3">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold mb-1">API unreachable from this browser context</p>
+                  <p className="text-yellow-300/60">{realError}</p>
+                  <p className="text-yellow-300/50 mt-1 text-[10px]">
+                    This is expected in the Replit screenshot proxy — the chain API is live on the API server.
+                    Open Guardian QS → MARSSIM project → VeriGate Chain tab to write real anchors.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {/* Chain state bar */}
+                <div className="rounded-xl border border-primary/25 bg-primary/5 px-5 py-4 space-y-3 font-mono">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Shield className="w-4 h-4 text-primary" />
+                    <span className="text-[10px] font-bold text-primary uppercase tracking-widest">
+                      Chain State — Live
+                    </span>
+                    <span className="text-[9px] text-muted-foreground/40 ml-auto">15 s refresh</span>
+                  </div>
+
+                  {realChain ? (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px]">
+                      {[
+                        { label: "Session Idx",      value: String(realChain.sessionIdx ?? 0) },
+                        { label: "Frame Idx",         value: String(realChain.frameIdx ?? 0) },
+                        { label: "Last Boundary",     value: String(realChain.lastBoundaryFrame ?? "—") },
+                        { label: "Updated",           value: realChain.updatedAt ? new Date(realChain.updatedAt as string).toLocaleTimeString() : "—" },
+                      ].map(s => (
+                        <div key={s.label} className="bg-muted/10 rounded-lg px-3 py-2">
+                          <p className="text-muted-foreground/40 text-[9px] uppercase tracking-widest mb-0.5">{s.label}</p>
+                          <p className="text-foreground font-bold">{s.value}</p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2 text-[11px] text-muted-foreground/40 animate-pulse">
+                      <Cpu className="w-3.5 h-3.5" /> Awaiting chain response…
+                    </div>
+                  )}
+
+                  {realChain?.chainHead && (
+                    <div className="bg-black/20 rounded px-3 py-1.5 text-[9px] font-mono">
+                      <span className="text-muted-foreground/40 mr-2">chainHead:</span>
+                      <span className="text-primary/70 break-all">{realChain.chainHead as string}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Recent real anchors */}
+                {realAnchors.length > 0 && (
+                  <div className="rounded-xl border border-border overflow-hidden">
+                    <div className="bg-muted/10 border-b border-border px-4 py-2 font-mono text-[9px] uppercase tracking-widest text-muted-foreground/50">
+                      Recent Real Anchors
+                    </div>
+                    <table className="w-full text-[9px] font-mono">
+                      <tbody>
+                        {realAnchors.map((a: any, i: number) => (
+                          <tr key={i} className="border-b border-border/50 hover:bg-muted/5 transition-colors">
+                            <td className="px-3 py-1.5 w-20">
+                              <span className={`px-1.5 py-0.5 rounded text-[8px] border font-bold ${
+                                a.record_type === "reading"     ? "text-cyan-400 border-cyan-500/30 bg-cyan-500/10"     :
+                                a.record_type === "boundary"    ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10" :
+                                a.record_type === "calibration" ? "text-yellow-400 border-yellow-500/30 bg-yellow-500/10"  :
+                                                                  "text-violet-400 border-violet-500/30 bg-violet-500/10"
+                              }`}>{a.record_type}</span>
+                            </td>
+                            <td className="px-3 py-1.5 text-foreground/70">{a.tool ?? a.record_type}</td>
+                            <td className="px-3 py-1.5 text-primary/70">frame {a.frame_idx}</td>
+                            <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">
+                              {a.frame_hash?.slice(0, 12)}…
+                            </td>
+                            <td className="px-3 py-1.5 text-muted-foreground/30">
+                              {new Date(a.created_at).toLocaleTimeString()}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {realChain && realAnchors.length === 0 && (
+                  <div className="text-[10px] font-mono text-muted-foreground/40 text-center py-3">
+                    No anchors yet — open Guardian QS → MARSSIM project → VeriGate Chain tab to write the first anchor.
+                  </div>
+                )}
+
+                {/* Link to Guardian QS to write real anchors */}
+                <a
+                  href="/guardian-qs/projects"
+                  className="flex items-center gap-3 px-4 py-3 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors text-xs font-mono font-bold text-primary"
+                >
+                  <GitBranch className="w-4 h-4" />
+                  Open Guardian QS → MARSSIM → VeriGate Chain tab to anchor real survey readings
+                  <ExternalLink className="w-3 h-3 ml-auto" />
+                </a>
+              </div>
+            )}
           </section>
 
           {/* ── §5 Honesty posture ──────────────────────────────────────── */}

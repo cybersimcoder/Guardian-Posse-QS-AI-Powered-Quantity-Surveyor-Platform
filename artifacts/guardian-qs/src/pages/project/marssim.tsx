@@ -11,6 +11,7 @@ import {
   ClipboardList, CircleDot, Pencil, ShieldAlert, Loader2, Trash2,
 } from "lucide-react";
 import { RegContextPanel } from "@/components/RegContextPanel";
+import { VeriGateChainTab } from "@/components/VeriGateChainTab";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -858,6 +859,7 @@ export default function MarssimSurvey() {
             { value: "regmap", label: "Regulation Map", icon: Scale },
             { value: "surveyplan", label: "Survey Plan & Cost", icon: ClipboardList },
             { value: "feed", label: "Data Atom Feed", icon: Activity },
+            { value: "verigate", label: "VeriGate Chain", icon: Shield },
           ].map(t => (
             <TabsTrigger key={t.value} value={t.value} className="text-xs data-[state=active]:bg-orange-500/20 data-[state=active]:text-orange-400 flex items-center gap-1.5">
               <t.icon className="w-3.5 h-3.5" /> {t.label}
@@ -2246,6 +2248,11 @@ export default function MarssimSurvey() {
               </div>
             );
           })()}
+        </TabsContent>
+
+        {/* ── TAB 8: VeriGate Audit Chain ────────────────────────────────── */}
+        <TabsContent value="verigate" className="space-y-4 mt-4">
+          <VeriGateChainTab projectId={projectId} />
         </TabsContent>
 
       </Tabs>

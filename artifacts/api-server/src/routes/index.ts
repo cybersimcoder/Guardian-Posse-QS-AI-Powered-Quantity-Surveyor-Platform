@@ -91,6 +91,7 @@ import legalCorpusRouter from "./legal-corpus";
 import rtosSdkCheckRouter from "./rtos-sdk-check";
 import verigateRouter from "./verigate";
 import verigateKeysRouter from "./verigate-keys";
+import verigateNuclearRouter from "./verigate-nuclear";
 import adminSettingsRouter from "./admin-settings";
 
 const router: IRouter = Router();
@@ -128,6 +129,7 @@ router.use(legalCorpusRouter);
 router.use(rtosSdkCheckRouter);
 router.use(verigateRouter);
 router.use(verigateKeysRouter);
+router.use(verigateNuclearRouter);
 router.use(fredRouter);
 router.use(radnetRouter);
 router.use(envirofactsRouter);

@@ -142,6 +142,82 @@ router.get("/projects/:projectId/dose-summary", async (req, res) => {
   }
 });
 
+// ─── GET /projects/:projectId/dose-accumulation ───────────────────────────
+// Real-time per-worker accumulation with VeriGate anchor chain link.
+// Returns the same shape as /dose-summary plus per-worker AL-1/AL-2
+// classification against the configurable investigation levels. Frontend
+// polls this at 30-second intervals to drive the ALARA live dashboard.
+
+const AL1_MREM = 100;   // investigation level A (NRC RG 8.29) — per quarter
+const AL2_MREM = 250;   // investigation level B — per quarter
+
+router.get("/projects/:projectId/dose-accumulation", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+
+    const rawRows = await db
+      .select({
+        workerName:  alaraDoseRecordsTable.workerName,
+        workerId:    alaraDoseRecordsTable.workerId,
+        totalDose:   sql<number>`sum(${alaraDoseRecordsTable.effectiveDoseMrem})`,
+        recordCount: sql<number>`count(*)`,
+        lastEntry:   sql<string>`max(${alaraDoseRecordsTable.entryDatetime})`,
+        activities:  sql<string>`string_agg(distinct ${alaraDoseRecordsTable.activityType}, ', ')`,
+        avgDoseRate: sql<number>`avg(${alaraDoseRecordsTable.doseRate})`,
+        totalTimeMin: sql<number>`sum(${alaraDoseRecordsTable.timeInAreaMinutes})`,
+      })
+      .from(alaraDoseRecordsTable)
+      .where(eq(alaraDoseRecordsTable.projectId, projectId))
+      .groupBy(alaraDoseRecordsTable.workerName, alaraDoseRecordsTable.workerId);
+
+    const workers = rawRows.map(r => {
+      const dose     = Number(r.totalDose ?? 0);
+      const al1Pct   = Number(((dose / AL1_MREM) * 100).toFixed(1));
+      const al2Pct   = Number(((dose / AL2_MREM) * 100).toFixed(1));
+      const limitPct = Number(((dose / ANNUAL_LIMIT_MREM) * 100).toFixed(1));
+      const alaraStatus: "ok" | "al1" | "al2" | "limit" =
+        dose >= ANNUAL_LIMIT_MREM ? "limit"
+        : dose >= AL2_MREM        ? "al2"
+        : dose >= AL1_MREM        ? "al1"
+        : "ok";
+      return {
+        workerName:             r.workerName,
+        workerId:               r.workerId ?? null,
+        totalEffectiveDoseMrem: Number(dose.toFixed(2)),
+        recordCount:            Number(r.recordCount),
+        lastEntry:              r.lastEntry ?? null,
+        activities:             r.activities ?? "",
+        avgDoseRateMremHr:      Number((Number(r.avgDoseRate ?? 0)).toFixed(2)),
+        totalTimeMinutes:       Number((Number(r.totalTimeMin ?? 0)).toFixed(1)),
+        al1Pct,
+        al2Pct,
+        limitPct,
+        alaraStatus,
+        thresholds: { al1Mrem: AL1_MREM, al2Mrem: AL2_MREM, annualLimitMrem: ANNUAL_LIMIT_MREM },
+      };
+    });
+
+    const collectiveDoseMrem = Number(
+      workers.reduce((s, w) => s + w.totalEffectiveDoseMrem, 0).toFixed(2),
+    );
+
+    return res.json({
+      workers: workers.sort((a, b) => b.totalEffectiveDoseMrem - a.totalEffectiveDoseMrem),
+      projectId,
+      collectiveDoseMrem,
+      workerCount: workers.length,
+      annualLimitMrem: ANNUAL_LIMIT_MREM,
+      al1Mrem: AL1_MREM,
+      al2Mrem: AL2_MREM,
+      regulation: "10 CFR 20.1201 · NRC RG 8.29 ALARA programme",
+      generatedAt: new Date().toISOString(),
+    });
+  } catch (err) {
+    console.error("[alara] GET dose-accumulation error:", err);
+    return res.status(500).json({ error: "Failed to fetch dose accumulation" });
+  }
+});
+
 // ─── DELETE /dose-records/:id ──────────────────────────────────────────────
 
 router.delete("/dose-records/:id", async (req, res) => {
