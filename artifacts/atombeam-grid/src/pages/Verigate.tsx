@@ -949,6 +949,72 @@ export default function Verigate() {
               CRTA keyed-authentication principle applied to the video time axis.
             </li>
           </ol>
+          {/* ── Linac / Optical Lab use case ────────────────────────── */}
+          <p>
+            <strong className="text-sky-100">
+              Application: radiographic linear accelerator (linac) optical
+              laboratory — HD camera frame integrity.
+            </strong>{" "}
+            High-energy linac systems used in industrial nondestructive
+            examination (NDE) — inspection of nuclear reactor pressure vessels,
+            aerospace castings, pipeline sections, and cargo screening — capture
+            lossless HD video from a flat-panel detector or scintillator camera.{" "}
+            <strong className="text-sky-100">
+              Every pixel matters: a single lossy re-encode can erase or mask a
+              defect
+            </strong>{" "}
+            that a regulatory-compliant NDE report must surface. VeriGate's
+            five-family chain-of-custody is the integrity layer for this
+            capture path:
+          </p>
+          <ul className="list-disc pl-5 space-y-1.5 text-sky-100/80">
+            <li>
+              <strong className="text-sky-100">Family A (codec allowlist)</strong>{" "}
+              — hard-rejects any lossy codec at the frame-grabber boundary.
+              Only <code className="text-sky-200">raw</code>,{" "}
+              <code className="text-sky-200">lossless-h264</code>,{" "}
+              <code className="text-sky-200">lossless-h265</code>,{" "}
+              or <code className="text-sky-200">png-sequence</code> are accepted
+              for a radiographic capture session.
+            </li>
+            <li>
+              <strong className="text-sky-100">Family C (temporal pHash chain)</strong>{" "}
+              — consecutive-frame Hamming gate catches any substituted or
+              spliced frame before it reaches the NDE workstation.
+            </li>
+            <li>
+              <strong className="text-sky-100">Family B (GOP Merkle root)</strong>{" "}
+              — proves no scan frames were dropped from the group-of-pictures
+              buffer between capture and archive.
+            </li>
+            <li>
+              <strong className="text-sky-100">Family D (frame sequence gap)</strong>{" "}
+              — any gap ≥ 1 in the frame index hard-rejects; a re-played prior
+              frame is equally caught. The scan session is gap-free or it does
+              not pass.
+            </li>
+            <li>
+              <strong className="text-sky-100">Family E (CRTA iterative chain)</strong>{" "}
+              — each frame tag binds stream ID, frame index, timestamp, sha256,
+              pHash, and the previous tag under HMAC-SHA256. A splice or
+              reorder at any point in the capture session invalidates every
+              downstream tag — detected at the decode boundary, not at audit
+              time.
+            </li>
+          </ul>
+          <p className="text-sky-100/70 text-sm border-l-2 border-sky-500/40 pl-4 mt-2">
+            <strong className="text-sky-100">Compaction note.</strong> The
+            lossless radiographic frames themselves are{" "}
+            <em>not</em> compacted — bit-exact is non-negotiable for NDE
+            defect analysis. AtomBeam compaction applies to the{" "}
+            <em>positioning and control telemetry</em> streams: linac gantry
+            geometry, flat-panel acquisition parameters, kV/mA control data,
+            and inspection-procedure metadata. These structured streams achieve
+            5–7× reduction; the image pipeline is untouched. Patents #01
+            (CRTA) and #02 (VeriGate edge attestation) cover the frame-integrity
+            layer.
+          </p>
+
           <div className="grid gap-2 pt-2">
             <Provision tone="built">
               <strong>
