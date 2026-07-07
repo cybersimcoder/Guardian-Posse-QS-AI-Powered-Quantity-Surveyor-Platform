@@ -36,7 +36,7 @@ export function Hero() {
               href="#markets"
               className="px-8 py-4 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all text-center uppercase tracking-wide text-sm shadow-[0_0_30px_rgba(0,229,255,0.2)] hover:shadow-[0_0_45px_rgba(0,229,255,0.35)]"
             >
-              See Named Accounts
+              See Live Demos
             </a>
             <a
               href="#calculator"
@@ -54,13 +54,13 @@ export function Hero() {
 
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono uppercase tracking-widest text-muted-foreground">
             <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 bg-primary" /> Deterministic — no model on the hot path
+              <span className="h-1.5 w-1.5 bg-primary" /> PCM-I–XII live · sub-ms CRTA gate
             </span>
             <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 bg-primary" /> Tamper-evident receipts
+              <span className="h-1.5 w-1.5 bg-primary" /> 5-family frame integrity · tamper-evident receipts
             </span>
             <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 bg-primary" /> Proven math, honest scope
+              <span className="h-1.5 w-1.5 bg-primary" /> Isabelle/HOL proved · honest scope
             </span>
           </div>
         </div>
