@@ -151,6 +151,93 @@ export default function Home() {
       <Markets />
       <LiveProductCta />
       <VerigateSolution />
+
+      {/* ── Nuclear Decommissioning — Primary Vertical callout ───────────── */}
+      <section className="py-14 border-t border-border relative overflow-hidden bg-gradient-to-br from-primary/5 to-transparent">
+        <div className="absolute inset-0 bg-grid opacity-10 pointer-events-none" />
+        <div className="container mx-auto px-6 max-w-5xl relative z-10">
+          <div className="flex flex-wrap items-center gap-3 mb-5">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/40 bg-primary/10 text-primary text-[10px] font-mono uppercase tracking-widest font-bold">
+              Primary Vertical
+            </span>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/50">
+              MARSSIM · 10 CFR 50/61 · NRC · GP-NEURPAC-UC-001
+            </span>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-10 items-start">
+            <div>
+              <h2 className="font-serif text-3xl md:text-4xl font-bold tracking-tight mb-4 text-foreground leading-tight">
+                Nuclear Decommissioning
+                <br />
+                <span className="text-primary">The First Production Testbed</span>
+              </h2>
+              <p className="text-base text-muted-foreground leading-relaxed mb-6">
+                Radiation sensors degrade on a known curve, their data is legally required to
+                be tamper-evident under 10 CFR Part 50, and MARSSIM Class 1 surveys demand
+                simultaneous multi-sensor co-location proof. This is the vertical where
+                every VeriGate property — session continuity, cross-stream alignment,
+                wear-keyed evolution — is production-meaningful, not theoretical.
+              </p>
+
+              <div className="space-y-3 mb-6">
+                {[
+                  { label: "Gap A — Session Continuity", sub: "Reboot events don't break the audit chain. sha256 boundary records bind sessions across power-loss events.", color: "border-violet-500/40 text-violet-300" },
+                  { label: "Gap B — Cross-Stream Alignment", sub: "Gamma + neutron + thermal co-location proved cryptographically. One bundle hash, not three timestamps.", color: "border-rose-500/40 text-rose-300" },
+                  { label: "PCM-I–XII Wear Oracle", sub: "12 composition innovations map directly to real sensor lifecycle: dose rate, thermal stress, write-cycle count.", color: "border-primary/40 text-primary" },
+                ].map((item) => (
+                  <div key={item.label} className={`flex items-start gap-3 pl-3 border-l-2 ${item.color.split(' ')[0]}`}>
+                    <div>
+                      <p className={`text-xs font-bold ${item.color.split(' ')[1]} uppercase tracking-widest`}>{item.label}</p>
+                      <p className="text-[11px] text-muted-foreground/70 leading-relaxed mt-0.5">{item.sub}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href="/atombeam-grid/verigate-first-use-case"
+                  className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 rounded font-bold text-sm hover:bg-primary/90 transition-colors uppercase tracking-widest font-mono"
+                >
+                  VeriGate Testbed
+                </a>
+                <a
+                  href="/kojie-tools/#nuclear-vertical"
+                  className="inline-flex items-center gap-2 border border-border px-5 py-2.5 rounded font-bold text-sm text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors uppercase tracking-widest font-mono"
+                >
+                  40+ Nuclear Tools →
+                </a>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {[
+                { stage: "01 — Survey Plan",       tools: "MARSSIM WRS · Sample Size · Scan Planner · Contamination Mapper",   color: "border-cyan-500/30 text-cyan-400" },
+                { stage: "02 — Dose Assessment",   tools: "ALARA Dose Budget · MDA/MDC · Dose Rate & Stay Time · DAC Calc",   color: "border-yellow-500/30 text-yellow-400" },
+                { stage: "03 — Characterization",  tools: "DCGL Calc · Waste Class · NuDat Lookup · Volumetric Activation",   color: "border-orange-500/30 text-orange-400" },
+                { stage: "04 — D&D Execution",     tools: "Cutting & Segmentation · Laser Decon · Lead-on-Pipe · Cask Heat",  color: "border-rose-500/30 text-rose-400" },
+                { stage: "05 — Close-out",         tools: "Transport Index · Pu Shipment Map · Decom Cost · 50.59 Screener",  color: "border-violet-500/30 text-violet-400" },
+              ].map((row) => (
+                <div key={row.stage} className={`rounded-lg border ${row.color.split(' ')[0]} bg-muted/5 px-4 py-3 flex gap-3 items-start`}>
+                  <span className={`text-[9px] font-mono font-bold ${row.color.split(' ')[1]} uppercase tracking-widest shrink-0 mt-0.5 w-20`}>{row.stage}</span>
+                  <span className="text-[10px] text-muted-foreground/70 leading-relaxed">{row.tools}</span>
+                </div>
+              ))}
+
+              <div className="rounded-lg border border-border bg-muted/5 px-4 py-3 mt-1">
+                <p className="text-[9px] font-mono uppercase tracking-widest text-primary/60 mb-1">GP-NEURPAC-UC-001 · Honesty posture</p>
+                <p className="text-[10px] text-muted-foreground/60 leading-relaxed">
+                  Gap A &amp; Gap B are formally proved in Isabelle/HOL (0 sorry). Demo runs on
+                  surrogate PCM silicon (build host, not on-target). NRC certification is a separate
+                  process — these are mathematical proof claims, not regulatory approval.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <Explainer />
       <SDAProof />
       <ProofMetrics />

@@ -314,6 +314,118 @@ export default function Dashboard() {
         </div>
       )}
 
+      {/* ── Nuclear Decommissioning — Primary Vertical ─────────────────────── */}
+      <CollapsibleSection
+        storageKey="dashboard.section.nuclear-decom"
+        titleNode={
+          <div className="flex items-center gap-3">
+            <div className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+              <Atom className="w-4 h-4 text-primary" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-xl font-display font-bold text-foreground">Nuclear Decommissioning</h2>
+                <span className="text-[9px] font-mono uppercase tracking-widest border border-primary/40 bg-primary/10 text-primary px-2 py-0.5 rounded-full">Primary Vertical</span>
+              </div>
+            </div>
+          </div>
+        }
+        subtitleNode={<p className="text-xs text-muted-foreground mt-0.5 font-mono">MARSSIM · 10 CFR 50/61 · NRC · DOE O 461.1C — full decommissioning workflow suite</p>}
+        rightSlot={(
+          <a
+            href={`${KOJIE_BASE}/#nuclear-vertical`}
+            className="text-xs text-primary hover:underline font-mono flex items-center gap-1"
+            onClick={(e) => e.stopPropagation()}
+          >
+            All nuclear tools <ExternalLink className="w-3 h-3" />
+          </a>
+        )}
+      >
+        {/* Stage workflow */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-2 mb-4">
+          {[
+            {
+              stage: "01", label: "Survey Plan", color: "text-cyan-400", border: "border-cyan-500/30", bg: "bg-cyan-500/5",
+              tools: ["MARSSIM WRS / Sign Test", "Sample Size Calc", "Scan Grid Planner", "Contamination Mapper"],
+              slugs: ["wrs-calculator", "sample-size-calculator", "scan-planner", "contamination-mapper"],
+            },
+            {
+              stage: "02", label: "Dose Assessment", color: "text-yellow-400", border: "border-yellow-500/30", bg: "bg-yellow-500/5",
+              tools: ["ALARA Dose Budget", "MDA / MDC Calc", "Dose Rate & Stay Time", "Air Sample Calc"],
+              slugs: ["alara-dose-budget", "mda-calculator", "dose-rate-stay-time", "air-sample-calculator"],
+            },
+            {
+              stage: "03", label: "Characterization", color: "text-orange-400", border: "border-orange-500/30", bg: "bg-orange-500/5",
+              tools: ["DCGL Calculator", "Waste Classification", "NuDat Nuclear Data", "Volumetric Activation"],
+              slugs: ["dcgl-calculator", "waste-classification", "nudat-lookup", "volumetric-activation-estimator"],
+            },
+            {
+              stage: "04", label: "D&D Execution", color: "text-rose-400", border: "border-rose-500/30", bg: "bg-rose-500/5",
+              tools: ["Cutting & Segmentation", "Laser Decon Feasibility", "Lead-on-Pipe Shielding", "Cask Decay Heat"],
+              slugs: ["cutting-segmentation-selector", "laser-decon-feasibility", "lead-on-pipe-calculator", "cask-decay-heat-thermal"],
+            },
+            {
+              stage: "05", label: "Close-out", color: "text-violet-400", border: "border-violet-500/30", bg: "bg-violet-500/5",
+              tools: ["Transport Index Calc", "Decom Cost Estimate", "50.59 Change Screener", "Groundwater Dose"],
+              slugs: ["transport-index-calculator", "decom-cost-estimate", "cfr-5059-screener", "groundwater-dose-model"],
+            },
+          ].map((s) => (
+            <div key={s.stage} className={`rounded-xl border ${s.border} ${s.bg} p-3 flex flex-col gap-2`}>
+              <div className="flex items-center gap-1.5 mb-1">
+                <span className={`text-[8px] font-mono font-bold ${s.color} border border-current/30 rounded px-1 py-0.5`}>{s.stage}</span>
+                <span className={`text-[9px] font-bold ${s.color} uppercase tracking-widest`}>{s.label}</span>
+              </div>
+              <div className="space-y-1">
+                {s.tools.map((t, i) => (
+                  <a
+                    key={t}
+                    href={`${KOJIE_BASE}/${s.slugs[i]}`}
+                    className="block text-[9px] text-muted-foreground/60 hover:text-foreground transition-colors"
+                  >
+                    › {t}
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Project-level modules */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+          {[
+            { label: "PSDAR Builder",       href: "/psdar-builder",         desc: "Post-Shutdown Decom. Activity Report — full NRC submittal package", color: "text-primary", bg: "bg-primary/5", border: "border-primary/30" },
+            { label: "MARSSIM Survey",      href: "/projects",              desc: "AI-assisted final status survey in a live project workspace", color: "text-cyan-400", bg: "bg-cyan-500/5", border: "border-cyan-500/30" },
+            { label: "ALARA Dashboard",     href: "/projects",              desc: "Per-task collective dose budgeting, AL-1/AL-2 trigger alerts", color: "text-yellow-400", bg: "bg-yellow-500/5", border: "border-yellow-500/30" },
+            { label: "NRC Compliance",      href: "/nrc-compliance-review", desc: "10 CFR 50 App. B · 10 CFR 61 · RG 8.29 compliance review", color: "text-orange-400", bg: "bg-orange-500/5", border: "border-orange-500/30" },
+          ].map((m) => (
+            <Link
+              key={m.label}
+              href={m.href}
+              className={`group p-3 rounded-xl border ${m.border} ${m.bg} hover:opacity-90 transition-opacity flex flex-col gap-1.5`}
+            >
+              <span className={`text-[10px] font-bold font-mono ${m.color} uppercase tracking-wide`}>{m.label}</span>
+              <span className="text-[9px] text-muted-foreground/60 leading-snug">{m.desc}</span>
+              <span className={`text-[9px] font-mono mt-auto ${m.color} opacity-50 group-hover:opacity-100 transition-opacity`}>Open →</span>
+            </Link>
+          ))}
+        </div>
+
+        {/* VeriGate audit chain link */}
+        <a
+          href="/atombeam-grid/verigate-first-use-case"
+          className="flex items-center gap-3 p-3 rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors"
+        >
+          <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+            <Zap className="w-4 h-4 text-primary" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-xs font-bold text-foreground">VeriGate Nuclear Testbed — Gap A &amp; Gap B</div>
+            <div className="text-[10px] text-muted-foreground/60 font-mono">Session continuity proofs · cross-stream MARSSIM co-location · tamper-evident audit chain</div>
+          </div>
+          <ExternalLink className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0" />
+        </a>
+      </CollapsibleSection>
+
       {/* Discipline Quick Start — collapsed by default to keep the post-login
           view focused on Active Projects. Operators who want to jump into a
           calculator catalog can expand; the preference is persisted in

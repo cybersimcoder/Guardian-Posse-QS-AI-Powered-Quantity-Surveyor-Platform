@@ -1074,6 +1074,133 @@ export default function Home() {
           ))}
         </section>
 
+        {/* ── Nuclear Decommissioning — Primary Vertical ───────────────────── */}
+        <section id="nuclear-vertical" className="space-y-6 scroll-mt-20">
+          <div className="flex flex-wrap items-center gap-3 mb-1">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/40 bg-primary/10 text-primary text-[10px] font-mono uppercase tracking-widest font-bold">
+              <Atom className="w-3 h-3" /> Primary Vertical
+            </span>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/50">
+              MARSSIM · 10 CFR 50/61 · NRC · DOE O 461.1C · GP-NEURPAC-UC-001
+            </span>
+          </div>
+
+          <div className="rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/5 to-transparent p-6 sm:p-8">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold text-foreground mb-2">
+              Nuclear Decommissioning — The Complete Compliance Stack
+            </h2>
+            <p className="text-muted-foreground leading-relaxed max-w-3xl mb-8">
+              Forty-plus tools built on a single nuclear ontology — isotopes, instruments, regulations, and survey
+              units all resolve through one typed model. From first MARSSIM survey plan to final cost estimate,
+              every calculation is regulation-grounded and auditable. This is the vertical where verified AI
+              is not optional: tamper-evident audit chains and cryptographic co-location proofs are built in.
+            </p>
+
+            {/* Workflow stages */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-8">
+              {[
+                {
+                  stage: "01", label: "Survey Plan", color: "text-cyan-400", border: "border-cyan-500/30", bg: "bg-cyan-500/5",
+                  tools: [
+                    { label: "MARSSIM WRS / Sign Test", slug: "wrs-calculator" },
+                    { label: "Sample Size Calculator", slug: "sample-size-calculator" },
+                    { label: "Scan Grid Planner",       slug: "scan-planner" },
+                    { label: "Contamination Mapper",    slug: "contamination-mapper" },
+                    { label: "Hot Spot Evaluator",      slug: "hotspot-evaluator" },
+                  ],
+                },
+                {
+                  stage: "02", label: "Dose Assessment", color: "text-yellow-400", border: "border-yellow-500/30", bg: "bg-yellow-500/5",
+                  tools: [
+                    { label: "ALARA Dose Budget",       slug: "alara-dose-budget" },
+                    { label: "MDA / MDC Calculator",    slug: "mda-calculator" },
+                    { label: "Dose Rate & Stay Time",   slug: "dose-rate-stay-time" },
+                    { label: "Air Sample Calculator",   slug: "air-sample-calculator" },
+                    { label: "DAC Calculator",          slug: "dac-calculator" },
+                  ],
+                },
+                {
+                  stage: "03", label: "Characterization", color: "text-orange-400", border: "border-orange-500/30", bg: "bg-orange-500/5",
+                  tools: [
+                    { label: "DCGL Calculator",          slug: "dcgl-calculator" },
+                    { label: "Waste Classification",     slug: "waste-classification" },
+                    { label: "NuDat Nuclear Data",       slug: "nudat-lookup" },
+                    { label: "Volumetric Activation",    slug: "volumetric-activation-estimator" },
+                    { label: "Decay Class Demotion",     slug: "decay-class-demotion" },
+                  ],
+                },
+                {
+                  stage: "04", label: "D&D Execution", color: "text-rose-400", border: "border-rose-500/30", bg: "bg-rose-500/5",
+                  tools: [
+                    { label: "Cutting & Segmentation",   slug: "cutting-segmentation-selector" },
+                    { label: "Laser Decon Feasibility",  slug: "laser-decon-feasibility" },
+                    { label: "Lead-on-Pipe Shielding",   slug: "lead-on-pipe-calculator" },
+                    { label: "TRU Drum H₂ Radiolysis",   slug: "tru-drum-h2-radiolysis" },
+                    { label: "Cask Decay Heat",          slug: "cask-decay-heat-thermal" },
+                  ],
+                },
+                {
+                  stage: "05", label: "Transport & Close-out", color: "text-violet-400", border: "border-violet-500/30", bg: "bg-violet-500/5",
+                  tools: [
+                    { label: "Transport Index Calc",     slug: "transport-index-calculator" },
+                    { label: "Pu Shipment Reg Map",      slug: "plutonium-shipment-regulatory-map" },
+                    { label: "Decom Cost Estimate",      slug: "decom-cost-estimate" },
+                    { label: "50.59 Change Screener",    slug: "cfr-5059-screener" },
+                    { label: "Groundwater Dose Model",   slug: "groundwater-dose-model" },
+                  ],
+                },
+              ].map((stage) => (
+                <div key={stage.stage} className={`rounded-xl border ${stage.border} ${stage.bg} p-4 flex flex-col gap-2`}>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className={`text-[9px] font-mono font-bold ${stage.color} border border-current/30 rounded px-1.5 py-0.5`}>
+                      {stage.stage}
+                    </span>
+                    <span className={`text-[10px] font-bold ${stage.color} uppercase tracking-widest`}>{stage.label}</span>
+                  </div>
+                  <div className="space-y-1.5 flex-1">
+                    {stage.tools.map((t) => (
+                      <button
+                        key={t.slug}
+                        onClick={() => nav(t.slug)}
+                        className="w-full text-left text-[10px] text-muted-foreground/70 hover:text-foreground transition-colors flex items-center gap-1.5 group"
+                      >
+                        <span className={`${stage.color} opacity-40 group-hover:opacity-100 transition-opacity text-[8px]`}>›</span>
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Cross-platform CTA row */}
+            <div className="flex flex-wrap gap-3 pt-4 border-t border-border/30">
+              <a
+                href="/atombeam-grid/verigate-first-use-case"
+                className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-primary/90 transition-colors"
+              >
+                <Radiation className="w-4 h-4" />
+                VeriGate Nuclear Testbed — Gap A &amp; Gap B
+                <ChevronRight className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href="/guardian-qs/"
+                className="inline-flex items-center gap-2 border border-border px-5 py-2.5 rounded-xl font-bold text-sm text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
+              >
+                Guardian QS — PSDAR &amp; Project Controls
+                <ChevronRight className="w-3.5 h-3.5" />
+              </a>
+              <button
+                onClick={() => nav("regulations-library")}
+                className="inline-flex items-center gap-2 border border-border px-5 py-2.5 rounded-xl font-bold text-sm text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
+              >
+                <BookOpen className="w-4 h-4" />
+                NRC Regulations Library
+              </button>
+            </div>
+          </div>
+        </section>
+
         {/* ── 3-Domain Category Showcase ───────────────────────────────────── */}
         <section className="space-y-8">
           <div className="text-center space-y-3">
