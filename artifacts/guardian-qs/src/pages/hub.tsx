@@ -107,14 +107,14 @@ const PRODUCTS: Product[] = [
   },
   {
     title: "Guardian Posse VeriGate",
-    tagline: "Compact the grid — 4× more telemetry",
+    tagline: "Live frame integrity · PCM codec · 4× telemetry",
     description:
-      "Transmit 4× more grid telemetry on the same backhaul. AtomBeam silicon-grade ML data compaction with VeriGate edge verification — for substations, DERs, and constrained backhauls.",
+      "AtomBeam NeurPac PCM-I–XII pipeline running live: GCQ codebook compaction, APWR wear-aware rotation, TRP temporal residual prediction. VeriGate 5-family frame integrity gate — CRTA chain, GOP Merkle, pHash temporal chain, codec allowlist, sequence gap — proven sub-millisecond on the same server. Linac Optical Lab demonstrates bit-exact HD radiographic frame custody. Cross-node swarm consensus, Rules of Engagement, and Leap A mission seeding all live.",
     href: "/atombeam-grid/",
     icon: Radio,
     accent: "text-sky-400 border-sky-400/30 hover:border-sky-400",
     badge: "Sibling",
-    bullets: ["ML compaction", "Utility OT", "Backhaul efficiency"],
+    bullets: ["PCM-I–XII live", "5-family VeriGate gate", "NDE / C2 / grid"],
   },
   {
     title: "Verified Legal AI",
