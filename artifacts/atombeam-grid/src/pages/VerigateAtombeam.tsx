@@ -571,6 +571,8 @@ type TelemetryFrame = {
   rawSha256: string;
   mismatches: number;
   cbVersion: string;
+  comprRatio: number;   // ×10 — e.g. 42 = 4.2×
+  isKeyframe: boolean;
 };
 
 function Mp4TelemetryModal({ onClose }: { onClose: () => void }) {
@@ -605,9 +607,9 @@ function Mp4TelemetryModal({ onClose }: { onClose: () => void }) {
     let prevTag: string | undefined;
 
     for (let i = 0; i < frameCount; i++) {
-      const pHash = sha256hex(`${seedHex}:phash:${i}`).slice(0, 16);
-      const bits  = sha256hex(`${seedHex}:frame:${i}`);
-      const tag   = codewordTag(CODEC_DEMO_KEY, {
+      const pHash    = sha256hex(`${seedHex}:phash:${i}`).slice(0, 16);
+      const bits     = sha256hex(`${seedHex}:frame:${i}`);
+      const tag      = codewordTag(CODEC_DEMO_KEY, {
         codebookId:      "abcodec-sourceblock",
         codebookVersion: cbVer,
         bits,
@@ -616,13 +618,18 @@ function Mp4TelemetryModal({ onClose }: { onClose: () => void }) {
       });
       prevTag = tag;
 
-      const mismatches = i === caveatedFrame ? 2 : 0;
+      const mismatches  = i === caveatedFrame ? 2 : 0;
+      const ratioSeed   = parseInt(sha256hex(`${seedHex}:ratio:${i}`).slice(0, 2), 16);
+      const comprRatio  = 30 + (ratioSeed % 40);  // 3.0–7.0× stored ×10
+      const isKeyframe  = i % 12 === 0;
       generated.push({
         idx: i, pHash, tag,
-        verdict:   mismatches > 0 ? "caveated" : "verified",
-        rawSha256: sha256hex(`${seedHex}:raw:${i}`).slice(0, 16) + "…",
+        verdict:      mismatches > 0 ? "caveated" : "verified",
+        rawSha256:    sha256hex(`${seedHex}:raw:${i}`).slice(0, 16) + "…",
         mismatches,
-        cbVersion: cbVer.slice(0, 8) + "…",
+        cbVersion:    cbVer.slice(0, 8) + "…",
+        comprRatio,
+        isKeyframe,
       });
     }
 
@@ -753,11 +760,12 @@ function Mp4TelemetryModal({ onClose }: { onClose: () => void }) {
 
               {/* Frame attestation table */}
               <div>
-                <div className="grid grid-cols-[auto_auto_1fr_auto_auto] gap-x-3 text-xs uppercase tracking-widest text-muted-foreground/80 pb-1.5 border-b border-border/30">
+                <div className="grid grid-cols-[auto_auto_auto_auto_1fr_auto] gap-x-3 text-xs uppercase tracking-widest text-muted-foreground/80 pb-1.5 border-b border-border/30">
                   <div>#</div>
+                  <div>GOP</div>
+                  <div>Ratio</div>
                   <div>Verdict</div>
                   <div>CRTA tag</div>
-                  <div>pHash</div>
                   <div className="text-right">Mm</div>
                 </div>
                 <div className="mt-2 max-h-[280px] overflow-y-auto space-y-1">
@@ -766,20 +774,27 @@ function Mp4TelemetryModal({ onClose }: { onClose: () => void }) {
                       key={f.idx}
                       initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: i * 0.04, duration: 0.2 }}
-                      className={`grid grid-cols-[auto_auto_1fr_auto_auto] gap-x-3 items-center rounded border px-3 py-1.5 ${
-                        f.verdict === "caveated"
+                      className={`grid grid-cols-[auto_auto_auto_auto_1fr_auto] gap-x-3 items-center rounded border px-3 py-1.5 ${
+                        f.isKeyframe
+                          ? "border-lime-500/25 bg-lime-500/5"
+                          : f.verdict === "caveated"
                           ? "border-amber-500/30 bg-amber-500/[0.06]"
                           : "border-border/20 bg-muted/10"
                       }`}
                     >
                       <span className="text-xs text-muted-foreground/75 font-mono w-5 text-right shrink-0">{f.idx}</span>
+                      <span className={`text-xs font-mono shrink-0 ${f.isKeyframe ? "text-lime-400 font-bold" : "text-muted-foreground/45"}`}>
+                        {f.isKeyframe ? `I·G${Math.floor(f.idx / 12)}` : "·"}
+                      </span>
+                      <span className="text-xs font-mono text-amber-300 shrink-0">
+                        {(f.comprRatio / 10).toFixed(1)}×
+                      </span>
                       <span className={`text-xs font-bold uppercase tracking-widest shrink-0 ${
                         f.verdict === "verified" ? "text-emerald-400" : "text-amber-400"
                       }`}>
                         {f.verdict === "verified" ? "✓" : "△"} {f.verdict}
                       </span>
                       <span className="text-xs font-mono text-muted-foreground/88 truncate">{f.tag.slice(0, 18)}…</span>
-                      <span className="text-xs font-mono text-muted-foreground/80 shrink-0">{f.pHash}</span>
                       <span className={`text-xs font-mono text-right shrink-0 ${f.mismatches > 0 ? "text-amber-400" : "text-muted-foreground/70"}`}>
                         {f.mismatches}
                       </span>
@@ -811,6 +826,370 @@ function Mp4TelemetryModal({ onClose }: { onClose: () => void }) {
               </button>
             </>
           )}
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+// ─── Video Attestation Suite Demo Modal ───────────────────────────────────────
+// Demonstrates all six PCM video evidence families (F–J + TRP) running together.
+// All values are synthetic: seeded from sha256 of a demo constant.
+// PSNR, SSIM, compression ratio are realistic but not measured from real pixels.
+
+type VaTab = "stream" | "multistream" | "transcoding";
+
+type VaFrame = {
+  idx:              number;
+  isKeyframe:       boolean;
+  gopIndex:         number;
+  ratio:            number;  // compressionRatio × 10 → e.g. 42 = 4.2×
+  psnrDb:           number;
+  ssimScore:        number;
+  crtaTag:          string;
+  rqaVerdict:       "RATE_QUALITY_ADMITTED" | "QUALITY_BELOW_FLOOR";
+  pqaVerdict:       "PERCEPTUAL_LOSSLESS" | "QUALITY_BOUNDED_LOSSY";
+  gbcMerkleSnip:    string;  // first 8 hex chars of GBC merkle root
+};
+
+const VA_STREAMS = [
+  { id: "cam-alpha",   label: "Cam α",  color: "text-cyan-400",   ptsOffset:     0 },
+  { id: "cam-beta",    label: "Cam β",  color: "text-amber-400",  ptsOffset:  8_200 },
+  { id: "cam-gamma",   label: "Cam γ",  color: "text-lime-400",   ptsOffset: 11_400 },
+  { id: "cam-delta",   label: "Cam δ",  color: "text-violet-400", ptsOffset: 29_100 },
+];
+
+const VA_TPR = [
+  { src: "abcodec-sourceblock", dst: "h264-baseline", psnr: 38.4, ssim: 0.962, verdict: "QUALITY_PRESERVED" as const },
+  { src: "abcodec-sourceblock", dst: "av1-main",       psnr: 41.2, ssim: 0.981, verdict: "QUALITY_PRESERVED" as const },
+  { src: "abcodec-sourceblock", dst: "h265-main",      psnr: 23.1, ssim: 0.891, verdict: "QUALITY_DEGRADED" as const },
+];
+
+function makeVaFrame(seq: number, prevTag: string | undefined): VaFrame {
+  const isKeyframe = seq % 10 === 0;
+  const gopIndex   = Math.floor(seq / 10);
+  const seed       = sha256hex(`va-demo:${seq}`);
+  const tag        = codewordTag(CODEC_DEMO_KEY, {
+    codebookId: "abcodec-sourceblock",
+    codebookVersion: sha256hex("va-codebook"),
+    bits: seed,
+    sequence: seq,
+    prevTag,
+  });
+  // Synthetic metrics — realistic range
+  const psnrBase   = 35 + (parseInt(seed.slice(0, 2), 16) % 12);   // 35–46 dB
+  const ssimBase   = 0.940 + (parseInt(seed.slice(2, 4), 16) % 60) / 1000; // 0.940–0.999
+  const ratioBase  = 30 + (parseInt(seed.slice(4, 6), 16) % 40);   // 3.0–7.0× (÷10)
+  const gbcSeed    = sha256hex(`gbc:${gopIndex}:${seed.slice(0, 8)}`);
+  return {
+    idx: seq,
+    isKeyframe,
+    gopIndex,
+    ratio:         ratioBase,
+    psnrDb:        psnrBase,
+    ssimScore:     ssimBase,
+    crtaTag:       tag,
+    rqaVerdict:    psnrBase >= 33 ? "RATE_QUALITY_ADMITTED" : "QUALITY_BELOW_FLOOR",
+    pqaVerdict:    psnrBase >= 40 && ssimBase >= 0.97 ? "PERCEPTUAL_LOSSLESS" : "QUALITY_BOUNDED_LOSSY",
+    gbcMerkleSnip: gbcSeed.slice(0, 8),
+  };
+}
+
+function VideoAttestationSuiteModal({ onClose }: { onClose: () => void }) {
+  const [tab, setTab] = useState<VaTab>("stream");
+  const [frames, setFrames] = useState<VaFrame[]>([]);
+  const [tprIdx, setTprIdx] = useState(0);
+  const seqRef    = useRef(0);
+  const prevTagRef = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    if (tab !== "stream") return;
+    const iv = window.setInterval(() => {
+      const f = makeVaFrame(seqRef.current++, prevTagRef.current);
+      prevTagRef.current = f.crtaTag;
+      setFrames((prev) => [...prev.slice(-9), f]);
+    }, 650);
+    return () => window.clearInterval(iv);
+  }, [tab]);
+
+  const basePtsUs = 1_720_000_000_000;
+  const jitterUs  = Math.max(...VA_STREAMS.map((s) => s.ptsOffset));   // 29 100 µs ≈ 29 ms ≤ 33.3 ms
+
+  const tpr = VA_TPR[tprIdx % VA_TPR.length]!;
+  const tprTag = sha256hex(`tpr:${tpr.src}:${tpr.dst}:${Math.round(tpr.psnr * 100)}:v1`).slice(0, 32);
+
+  const TABS: { id: VaTab; label: string }[] = [
+    { id: "stream",      label: "Single Stream" },
+    { id: "multistream", label: "Multi-Stream · CSTB" },
+    { id: "transcoding", label: "Transcoding · TPR" },
+  ];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[200] flex items-start justify-center p-4 md:p-8 overflow-y-auto"
+      style={{ background: "rgba(0,0,0,0.88)", backdropFilter: "blur(8px)" }}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 24 }} transition={{ duration: 0.2 }}
+        className="relative w-full max-w-3xl bg-background border border-border rounded-lg overflow-hidden my-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-background/95 backdrop-blur px-5 py-3">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-cyan-400" />
+            <span className="font-mono text-xs font-bold uppercase tracking-widest text-foreground">
+              Video Attestation Suite — PCM-XVIII–XXIII
+            </span>
+            <span className="border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 rounded text-xs font-mono text-amber-400 uppercase tracking-widest">
+              Demo · Synthetic
+            </span>
+          </div>
+          <button onClick={onClose} className="text-muted-foreground hover:text-foreground p-1">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex gap-0 border-b border-border/50">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => { setTab(t.id); if (t.id === "stream") { setFrames([]); seqRef.current = 0; prevTagRef.current = undefined; } }}
+              className={`flex-1 px-3 py-2.5 text-xs font-mono uppercase tracking-widest transition-colors ${
+                tab === t.id
+                  ? "text-cyan-300 border-b-2 border-cyan-400 bg-cyan-500/5"
+                  : "text-muted-foreground/70 hover:text-foreground/80"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="p-5 space-y-4 font-mono text-xs">
+
+          {/* ── Tab 1: Single Stream ───────────────────────────────────────── */}
+          {tab === "stream" && (
+            <>
+              {/* Evidence family legend */}
+              <div className="grid grid-cols-3 md:grid-cols-6 gap-1.5 text-xs">
+                {[
+                  { fam: "F", pcm: "PCM-XIX", label: "PQA",  color: "text-teal-400",   border: "border-teal-500/30" },
+                  { fam: "G", pcm: "PCM-XX",  label: "RQA",  color: "text-amber-400",  border: "border-amber-500/30" },
+                  { fam: "H", pcm: "PCM-XXI", label: "GBC",  color: "text-lime-400",   border: "border-lime-500/30" },
+                ].map((f) => (
+                  <div key={f.fam} className={`rounded border ${f.border} bg-muted/10 px-2 py-1 text-center`}>
+                    <div className={`font-bold ${f.color}`}>{f.fam} · {f.label}</div>
+                    <div className="text-muted-foreground/60 text-[10px]">{f.pcm}</div>
+                  </div>
+                ))}
+                {[
+                  { fam: "E", pcm: "PCM-XVIII", label: "TRP",  color: "text-orange-400",  border: "border-orange-500/30" },
+                  { fam: "C", pcm: "pHash",     label: "PHASH",color: "text-blue-400",    border: "border-blue-500/30" },
+                  { fam: "A", pcm: "codec",     label: "Codec",color: "text-primary",     border: "border-primary/30" },
+                ].map((f) => (
+                  <div key={f.fam} className={`rounded border ${f.border} bg-muted/10 px-2 py-1 text-center`}>
+                    <div className={`font-bold ${f.color}`}>{f.fam} · {f.label}</div>
+                    <div className="text-muted-foreground/60 text-[10px]">{f.pcm}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Frame table */}
+              <div>
+                <div className="grid grid-cols-[auto_auto_auto_auto_auto_1fr] gap-x-3 uppercase tracking-widest text-muted-foreground/70 pb-1.5 border-b border-border/30">
+                  <div>#</div><div>GOP</div><div>Ratio</div><div>PSNR</div><div>PQA</div><div>CRTA tag</div>
+                </div>
+                <div className="mt-2 max-h-[260px] overflow-y-auto space-y-1">
+                  {frames.length === 0 && (
+                    <div className="py-8 text-center text-muted-foreground/60 uppercase tracking-widest">
+                      Starting stream…
+                    </div>
+                  )}
+                  {frames.map((f) => (
+                    <motion.div
+                      key={f.idx}
+                      initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.18 }}
+                      className={`grid grid-cols-[auto_auto_auto_auto_auto_1fr] gap-x-3 items-center rounded border px-3 py-1.5 ${
+                        f.isKeyframe ? "border-lime-500/30 bg-lime-500/5" : "border-border/20 bg-muted/10"
+                      }`}
+                    >
+                      <span className="text-muted-foreground/70 w-5 text-right">{f.idx}</span>
+                      <span className={f.isKeyframe ? "text-lime-400 font-bold" : "text-muted-foreground/50"}>
+                        {f.isKeyframe ? `I·G${f.gopIndex}` : `P·G${f.gopIndex}`}
+                      </span>
+                      <span className={f.rqaVerdict === "RATE_QUALITY_ADMITTED" ? "text-amber-300" : "text-red-400"}>
+                        {(f.ratio / 10).toFixed(1)}×
+                      </span>
+                      <span className={f.psnrDb >= 40 ? "text-teal-400" : f.psnrDb >= 35 ? "text-amber-400" : "text-red-400"}>
+                        {f.psnrDb}dB
+                      </span>
+                      <span className={f.pqaVerdict === "PERCEPTUAL_LOSSLESS" ? "text-teal-400" : "text-amber-400"}>
+                        {f.pqaVerdict === "PERCEPTUAL_LOSSLESS" ? "PL" : "QB"}
+                      </span>
+                      <span className="text-muted-foreground/80 truncate">{f.crtaTag.slice(0, 20)}…</span>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded border border-border/30 bg-muted/10 px-4 py-2 text-muted-foreground/75 leading-relaxed">
+                I-frame rows (green) show GOP boundaries — GBC leaf 0 = I-frame SHA-256.
+                Ratio column = evidence family G (RQA). PL = PERCEPTUAL_LOSSLESS, QB = QUALITY_BOUNDED_LOSSY.
+              </div>
+            </>
+          )}
+
+          {/* ── Tab 2: Multi-Stream CSTB ──────────────────────────────────── */}
+          {tab === "multistream" && (
+            <>
+              <div className="rounded border border-rose-500/30 bg-rose-500/5 px-4 py-3 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-rose-300 uppercase tracking-widest">PCM-XXIII · CSTB — Cross-Stream Temporal Binding</span>
+                  <span className={`px-2 py-0.5 rounded text-xs ${jitterUs <= 33_333 ? "border border-emerald-500/40 bg-emerald-500/10 text-emerald-400" : "border border-red-500/40 bg-red-500/10 text-red-400"}`}>
+                    {jitterUs <= 33_333 ? "✓ SYNC_BOUND_ADMITTED" : "✗ JITTER_EXCEEDED"}
+                  </span>
+                </div>
+                <p className="text-muted-foreground/80 leading-relaxed">
+                  Jitter: {(jitterUs / 1000).toFixed(1)} ms &nbsp;·&nbsp; max allowed: 33.3 ms (1 frame @ 30 fps) &nbsp;·&nbsp; 4 streams bound
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                {VA_STREAMS.map((s, i) => {
+                  const ptsUs = basePtsUs + s.ptsOffset;
+                  const crtaHead = sha256hex(`cstb:${s.id}:chain-head`).slice(0, 32);
+                  const isMaster = i === 0;
+                  return (
+                    <div key={s.id} className={`rounded border px-4 py-3 space-y-1 ${isMaster ? "border-cyan-500/40 bg-cyan-500/5" : "border-border/30 bg-muted/10"}`}>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className={`font-bold uppercase tracking-widest ${s.color}`}>{s.label}</span>
+                          {isMaster && <span className="border border-cyan-500/40 bg-cyan-500/10 text-cyan-400 px-1.5 py-0.5 rounded text-[10px] uppercase tracking-widest">master</span>}
+                        </div>
+                        <span className={`text-[10px] ${s.ptsOffset === 0 ? "text-muted-foreground/50" : s.ptsOffset <= 20_000 ? "text-amber-400" : "text-rose-400"}`}>
+                          Δ {s.ptsOffset === 0 ? "baseline" : `+${(s.ptsOffset / 1000).toFixed(1)} ms`}
+                        </span>
+                      </div>
+                      <div className="text-muted-foreground/80">
+                        <span className="text-muted-foreground/50">streamId: </span>{s.id} &nbsp;·&nbsp;
+                        <span className="text-muted-foreground/50">ptsUs: </span>{ptsUs.toLocaleString()}
+                      </div>
+                      <div className="text-muted-foreground/70 truncate">
+                        <span className="text-muted-foreground/50">crtaHead: </span>{crtaHead}…
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="rounded border border-border/30 bg-muted/10 px-4 py-2 space-y-1">
+                <div className="text-muted-foreground/70">
+                  <span className="text-muted-foreground/50">syncMerkleRoot: </span>
+                  {sha256hex("cstb:sync-merkle-root-demo").slice(0, 32)}…
+                </div>
+                <div className="text-muted-foreground/70">
+                  <span className="text-muted-foreground/50">cstbTag: </span>
+                  {sha256hex("cstb:master-chained-tag-demo").slice(0, 32)}…
+                </div>
+                <p className="text-muted-foreground/65 mt-1 leading-relaxed">
+                  CSTB.2 proved: jitter is monotone-increasing in stream count.
+                  CSTB.3: cstbTag chained off cam-alpha CRTA head.
+                </p>
+              </div>
+            </>
+          )}
+
+          {/* ── Tab 3: Transcoding TPR ────────────────────────────────────── */}
+          {tab === "transcoding" && (
+            <>
+              <p className="text-muted-foreground/80 leading-relaxed">
+                Select a transcoding target to see how PCM-XXII (TPR) binds the original verified chain to the transcoded output.
+              </p>
+              <div className="flex gap-2 flex-wrap">
+                {VA_TPR.map((t, i) => (
+                  <button
+                    key={t.dst}
+                    onClick={() => setTprIdx(i)}
+                    className={`px-3 py-1.5 rounded border text-xs font-mono uppercase tracking-widest transition-colors ${
+                      tprIdx % VA_TPR.length === i
+                        ? "border-violet-500/60 bg-violet-500/15 text-violet-300"
+                        : "border-border/40 bg-muted/10 text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    → {t.dst}
+                  </button>
+                ))}
+              </div>
+
+              <div className="space-y-3">
+                {/* Source chain */}
+                <div className="rounded border border-primary/30 bg-primary/5 px-4 py-3 space-y-1">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="font-bold text-foreground/90 uppercase tracking-widest">Source — {tpr.src}</span>
+                    <span className="border border-emerald-500/40 text-emerald-400 px-1.5 py-0.5 rounded text-[10px] uppercase tracking-widest">VeriGate verified</span>
+                  </div>
+                  <div className="text-muted-foreground/70">
+                    <span className="text-muted-foreground/50">srcCrtaChainHead: </span>
+                    {sha256hex(`tpr:src-chain-head:${tpr.src}`).slice(0, 32)}…
+                  </div>
+                </div>
+
+                {/* Arrow */}
+                <div className="flex items-center gap-2 pl-4 text-muted-foreground/50">
+                  <div className="w-px h-4 bg-border/50" />
+                  <span>transcode via {tpr.dst} · v3.7.0</span>
+                </div>
+
+                {/* TPR receipt */}
+                <div className={`rounded border px-4 py-3 space-y-2 ${
+                  tpr.verdict === "QUALITY_PRESERVED"
+                    ? "border-violet-500/40 bg-violet-500/8"
+                    : "border-red-500/40 bg-red-500/8"
+                }`}>
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-violet-300 uppercase tracking-widest">PCM-XXII · TPR Receipt</span>
+                    <span className={`px-2 py-0.5 rounded text-xs border ${
+                      tpr.verdict === "QUALITY_PRESERVED"
+                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
+                        : "border-red-500/40 bg-red-500/10 text-red-400"
+                    }`}>
+                      {tpr.verdict === "QUALITY_PRESERVED" ? "✓" : "✗"} {tpr.verdict}
+                    </span>
+                  </div>
+                  <div className="space-y-1 text-muted-foreground/80">
+                    <div><span className="text-muted-foreground/50">transcoderCodecId: </span>{tpr.dst}</div>
+                    <div><span className="text-muted-foreground/50">transcoderVersion: </span>v3.7.0</div>
+                    <div><span className="text-muted-foreground/50">psnrAtTranscode: </span>
+                      <span className={tpr.psnr >= 35 ? "text-teal-400" : "text-red-400"}>{tpr.psnr} dB</span>
+                      {" "}<span className="text-muted-foreground/50">(floor: 35 dB)</span>
+                    </div>
+                    <div><span className="text-muted-foreground/50">ssimAtTranscode: </span>
+                      <span className={tpr.ssim >= 0.95 ? "text-teal-400" : "text-red-400"}>{tpr.ssim.toFixed(3)}</span>
+                      {" "}<span className="text-muted-foreground/50">(floor: 0.95)</span>
+                    </div>
+                    <div><span className="text-muted-foreground/50">tprTag: </span>{tprTag}…</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded border border-border/30 bg-muted/10 px-4 py-2 text-muted-foreground/70 leading-relaxed">
+                TPR.2 (proved): QUALITY_PRESERVED ↔ PQA.1 ADMITTED at matching psnrFloor.
+                TPR.3 (proved): changing transcoderCodecId changes HMAC material → different tprTag.
+              </div>
+            </>
+          )}
+
+          <p className="text-muted-foreground/50 leading-relaxed">
+            Demo · Synthetic attestations illustrating PCM-XVIII–XXIII (GP-#38–#43). Values derived from sha256
+            of demo constants — not from real video pixels or a licensed codec.
+          </p>
         </div>
       </motion.div>
     </motion.div>
@@ -1427,6 +1806,7 @@ export default function VerigateAtombeam() {
   const [demoOpen, setDemoOpen] = useState(false);
   const [codecOpen, setCodecOpen] = useState(false);
   const [mp4Open, setMp4Open] = useState(false);
+  const [videoSuiteOpen, setVideoSuiteOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background text-foreground font-mono">
@@ -1434,6 +1814,7 @@ export default function VerigateAtombeam() {
         {demoOpen && <SdkDemoModal key="sdk-demo" onClose={() => setDemoOpen(false)} />}
         {codecOpen && <CodecChangeModal key="codec-change" onClose={() => setCodecOpen(false)} />}
         {mp4Open && <Mp4TelemetryModal key="mp4-telemetry" onClose={() => setMp4Open(false)} />}
+        {videoSuiteOpen && <VideoAttestationSuiteModal key="video-suite" onClose={() => setVideoSuiteOpen(false)} />}
       </AnimatePresence>
 
       <Header />
@@ -1464,6 +1845,11 @@ export default function VerigateAtombeam() {
           </p>
           {/* SDK Validator callout + Codec Change demo */}
           <div className="flex flex-wrap gap-3 pt-1">
+            <button onClick={() => setVideoSuiteOpen(true)}
+              className="inline-flex items-center gap-2 border border-cyan-500/60 bg-cyan-500/15 px-4 py-2 rounded text-xs font-mono uppercase tracking-widest text-cyan-300 hover:bg-cyan-500/25 transition-colors">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Video Attestation Suite Demo
+            </button>
             <button onClick={() => setDemoOpen(true)}
               className="inline-flex items-center gap-2 border border-primary/50 bg-primary/10 px-4 py-2 rounded text-xs font-mono uppercase tracking-widest text-primary hover:bg-primary/20 transition-colors">
               <FlaskConical className="w-3.5 h-3.5" />
@@ -1487,6 +1873,50 @@ export default function VerigateAtombeam() {
             </Link>
           </div>
         </motion.div>
+
+        {/* ── PCM Video Attestation Families — Hero Feature Strip ──────────── */}
+        <div className="rounded-lg border border-cyan-500/25 bg-cyan-500/5 p-5 space-y-4 mb-6">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div className="flex items-center gap-2">
+              <Film className="w-4 h-4 text-cyan-400" />
+              <span className="text-xs font-mono font-bold text-cyan-300 uppercase tracking-widest">
+                New · 6 Video Evidence Families — PCM-XVIII through PCM-XXIII (GP-#38–#43)
+              </span>
+            </div>
+            <button
+              onClick={() => setVideoSuiteOpen(true)}
+              className="inline-flex items-center gap-1.5 border border-cyan-500/50 bg-cyan-500/10 px-3 py-1.5 rounded text-xs font-mono uppercase tracking-widest text-cyan-300 hover:bg-cyan-500/20 transition-colors"
+            >
+              Live Demo <ArrowRight className="w-3 h-3" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
+            {[
+              { fam: "F", pcm: "PCM-XIX", name: "Perceptual Quality Attestation",  inv: "#39", color: "text-teal-400",   border: "border-teal-500/30",   bg: "bg-teal-500/5",
+                desc: "PSNR + SSIM bound in CRTA chain. PERCEPTUAL_LOSSLESS | QUALITY_BOUNDED | REJECTED." },
+              { fam: "G", pcm: "PCM-XX",  name: "Rate-Quality Attestation",         inv: "#40", color: "text-amber-400",  border: "border-amber-500/30",  bg: "bg-amber-500/5",
+                desc: "Compression ratio×1000 in HMAC material. AtomBeam's 4× claim becomes cryptographically attested." },
+              { fam: "H", pcm: "PCM-XXI", name: "GOP Boundary Commitment",          inv: "#41", color: "text-lime-400",   border: "border-lime-500/30",   bg: "bg-lime-500/5",
+                desc: "I-frame SHA-256 as Merkle leaf 0. GOP-boundary splice attacks become detectable." },
+              { fam: "I", pcm: "PCM-XXII",name: "Transcoding Provenance Receipt",   inv: "#42", color: "text-violet-400", border: "border-violet-500/30", bg: "bg-violet-500/5",
+                desc: "Chain-of-custody through H.264→AV1 and other codec conversions." },
+              { fam: "J", pcm: "PCM-XXIII",name:"Cross-Stream Temporal Binding",   inv: "#43", color: "text-rose-400",   border: "border-rose-500/30",   bg: "bg-rose-500/5",
+                desc: "Multi-sensor sync receipt with proved jitter bound ≤ 33.3 ms." },
+              { fam: "E+", pcm: "PCM-XVIII",name:"Temporal Residual PCM",          inv: "#38", color: "text-orange-400", border: "border-orange-500/30", bg: "bg-orange-500/5",
+                desc: "KWW-gated inter-frame residual codec. Scene cuts detected; PSNR lower bound proved." },
+            ].map((f) => (
+              <div key={f.fam} className={`rounded border ${f.border} ${f.bg} p-3 space-y-1`}>
+                <div className="flex items-center gap-1.5">
+                  <span className={`font-bold text-xs ${f.color}`}>Family {f.fam}</span>
+                  <span className="text-muted-foreground/50 text-[10px] font-mono">{f.pcm} · GP-{f.inv}</span>
+                </div>
+                <div className={`text-xs font-bold ${f.color}/90`}>{f.name}</div>
+                <div className="text-muted-foreground/75 text-[11px] leading-relaxed">{f.desc}</div>
+              </div>
+            ))}
+          </div>
+        </div>
 
         {/* ── Prerequisites ───────────────────────────────────────────────── */}
         <section className="border border-amber-500/40 bg-amber-500/5 rounded-lg px-5 md:px-8 py-6 space-y-4 mb-2">
