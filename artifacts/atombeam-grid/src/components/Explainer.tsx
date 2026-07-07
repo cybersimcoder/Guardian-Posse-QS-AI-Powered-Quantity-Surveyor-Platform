@@ -26,9 +26,9 @@ export function Explainer() {
 
             <div className="space-y-6 mt-12">
               {[
-                { icon: Cpu, title: "Silicon IP or Software", desc: "Runs in ~1 ms on low-end microcontrollers; embeddable directly in SoC (silicon IP licensed for new designs)." },
-                { icon: Zap, title: "Stateless Per-Packet Execution", desc: "No cross-packet state — a dropped packet does not corrupt subsequent decodes. No session handshake." },
-                { icon: Network, title: "Bit-Exact Reconstruction", desc: "Lossless by default. Mismatch codewords (US 11,687,241 B2) cover anything the codebook hasn't seen before." },
+                { icon: Cpu, title: "Silicon IP or Software", desc: "Runs in ~1 ms on low-end microcontrollers; embeddable directly in SoC (silicon IP licensed for new designs). PCM-I–XII pipeline — GCQ, APWR, TRP — runs on the same host today." },
+                { icon: Zap, title: "Stateless Per-Packet Execution", desc: "No cross-packet state — a dropped packet does not corrupt subsequent decodes. No session handshake. VeriGate's CRTA chain closes independently at each session boundary." },
+                { icon: Network, title: "Bit-Exact Reconstruction + Receipted", desc: "Lossless by default. Mismatch codewords (US 11,687,241 B2) cover anything the codebook hasn't seen before. Every decoded frame leaves a tamper-evident attestation receipt." },
               ].map((feature, i) => (
                 <div key={i} className="flex gap-4">
                   <div className="shrink-0 mt-1">

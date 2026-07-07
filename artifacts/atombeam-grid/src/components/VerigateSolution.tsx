@@ -87,11 +87,14 @@ export function VerigateSolution() {
             We make &ldquo;refuse bad data&rdquo; provable.
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
-            Compaction moves more telemetry over the links you already have.{' '}
+            PCM-I–XII compaction moves more telemetry over the links you already have — GCQ
+            codebook quantization, APWR wear-aware rotation, TRP temporal residual prediction,
+            all running live.{' '}
             <strong className="text-foreground">VeriGate</strong> is how that telemetry stays
-            trustworthy: a deterministic gate that checks decoded autonomy data — telemetry,
-            images, and lossless video frames — at the edge, and refuses to pass anything it
-            cannot stand behind, with a receipt the core independently re-derives.
+            trustworthy: a deterministic five-family gate that checks decoded autonomy data —
+            telemetry, images, and lossless video frames — sub-millisecond at the edge, refusing
+            to pass anything it cannot stand behind, with a receipt the core independently
+            re-derives.
           </p>
         </div>
 
