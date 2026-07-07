@@ -2,7 +2,7 @@
 
 ## Current plan: filed as non-provisional utility applications (DIY, pro se)
 
-The portfolio tracks **28 inventions (#01–#28)**. **All 28 were filed 2026-07-07** as
+The portfolio tracks **38 inventions (#01–#28, #34–#43)**. **All 38 were filed 2026-07-07** as
 non-provisional utility applications, pro se. Every filing is backed by a live,
 production-tested implementation in this monorepo.
 
@@ -63,10 +63,10 @@ Stage values: `idea` → `disclosure-ready` → `attorney-review` → `preparing
 
 ---
 
-## New filings: #34–#37 (2026-07-07)
+## New filings: #34–#43 (2026-07-07)
 
-Four new inventions invented and implemented on the same filing date as #01–#28.
-All four are backed by live production implementations in this monorepo.
+Ten new inventions invented and implemented on the same filing date as #01–#28.
+All ten are backed by live production implementations in this monorepo.
 
 | # | Invention | Stage | Notes |
 |---|-----------|-------|-------|
@@ -76,6 +76,10 @@ All four are backed by live production implementations in this monorepo.
 | 37 | Rotor CRTA — extends CRTA (#01) to bind geometric state R_n ∈ G_k^+ (unit quaternion) into every HMAC link; closes rotation-invariant-codec replay gap; protocol "rotor-crta-f32le-v1" | submitted | Live: rotorCrta.ts in lib/verigate-contract; rotorCrtaTag in NeurPac C2 encode path; formal/LeapB/RotorCRTA_Properties.thy |
 | 38 | Temporal Residual PCM (TRP, PCM-XVIII) — KWW-gated inter-frame residual codec for multimedia video; L∞-bounded lossy gate with proved PSNR lower bound; scene-cut detection via KWW coherence; lossless-mode zero-residual gate + WearOracle integration | submitted | Live: temporalResidualPcm.ts in lib/neurpac-pcm; formal/LeapB/TemporalResidualPCM_Properties.thy |
 | 39 | Perceptual Quality Attestation (PQA, PCM-XIX) — PSNR + simplified block-SSIM cryptographically bound in CRTA chain tag; extends VeriGate evidence family A from binary lossless/lossy to PERCEPTUAL_LOSSLESS | QUALITY_BOUNDED_LOSSY | REJECTED; psnrInt×100 + ssimInt×10000 integer encoding in HMAC material | submitted | Live: perceptualQualityAttestation.ts in lib/neurpac-pcm; formal/LeapB/PerceptualQualityAttestation_Properties.thy |
+| 40 | Rate-Quality Attestation (RQA, PCM-XX) — compression ratio committed in CRTA chain as ratioInt = round(rawBytes/compressedBytes × 1000); antitone PSNR floor schedule proved (RQA.2); three-verdict evidence family G | submitted | Live: rateQualityAttestation.ts in lib/neurpac-pcm; formal/LeapB/RateQualityAttestation_Properties.thy |
+| 41 | GOP Boundary Commitment (GBC, PCM-XXI) — SHA-256(rawIFrameBytes) as mandatory Merkle leaf[0] in every GOP Merkle tree; closes splice-attack gap; strict gopIndex ordering enforced; GBC.1/2/3 proved | submitted | Live: gopBoundaryCommitment.ts in lib/neurpac-pcm; formal/LeapB/GOPBoundaryCommitment_Properties.thy |
+| 42 | Transcoding Provenance Receipt (TPR, PCM-XXII) — cryptographic receipt binding srcCrtaChainHead + transcoderCodecId + version + quality metrics through codec conversion; two-level chain-of-custody; TPR.1/2/3 proved | submitted | Live: transcodingProvenanceReceipt.ts in lib/neurpac-pcm; formal/LeapB/TranscodingProvenanceReceipt_Properties.thy |
+| 43 | Cross-Stream Temporal Binding (CSTB, PCM-XXIII) — sync Merkle root over sorted {streamId‖ptsUs‖crtaChainHead} for N streams; monotone jitter bound proved (CSTB.2); CSTB tag chained off master; four-verdict evidence family J | submitted | Live: crossStreamTemporalBinding.ts in lib/neurpac-pcm; formal/LeapB/CrossStreamTemporalBinding_Properties.thy |
 
 ---
 
