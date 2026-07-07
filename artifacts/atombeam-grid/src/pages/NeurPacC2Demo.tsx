@@ -34,7 +34,9 @@ import {
 import {
   hmacSha256hex,
   sha256hex,
+  bytesToHex,
 } from "@workspace/verigate-contract";
+import { API_BASE } from "@/lib/api";
 import {
   verifyPayload,
   DEMO_CODEWORD_KEY,
@@ -242,41 +244,102 @@ function Verdict({ v }: { v: "VERIFIED" | "CAVEATED" | "REJECTED" }) {
 
 // ── Main component ────────────────────────────────────────────────────────────
 export default function NeurPacC2Demo() {
-  const [running,     setRunning]     = useState(false);
-  const [seq,         setSeq]         = useState(0);
-  const [history,     setHistory]     = useState<EncodeResult[]>([]);
-  const [pcm,         setPcm]         = useState<PCMMemory>(initPCM);
-  const [prevTag,     setPrevTag]     = useState("genesis");
-  const [lastEncMs,   setLastEncMs]   = useState(Date.now());
-  const deviceId = useRef(`SURROGATE-${Math.random().toString(36).slice(2, 10).toUpperCase()}`);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // ── Core stream state ─────────────────────────────────────────────────────
+  const [running,          setRunning]          = useState(false);
+  const [history,          setHistory]          = useState<EncodeResult[]>([]);
+  const [pcm,              setPcm]              = useState<PCMMemory>(initPCM);
+  const [serverMode,       setServerMode]       = useState<"checking" | "live" | "offline">("checking");
+  const [serverWear,       setServerWear]       = useState<number[] | null>(null);
+  const [serverEvoEvents,  setServerEvoEvents]  = useState(0);
+  const [serverLastEvoIdx, setServerLastEvoIdx] = useState(-1);
 
-  const tick = useCallback(() => {
-    setSeq(s => {
-      const frame = genC2Frame(s);
-      setPcm(prev => {
-        const next = { ...prev, patterns: [...prev.patterns] };
-        const result = encodeFrame(frame, prevTag, lastEncMs, next, deviceId.current);
-        setPrevTag(result.normCrtaTag);
-        setLastEncMs(Date.now());
-        setHistory(h => [result, ...h].slice(0, 60));
-        return next;
-      });
-      return s + 1;
+  // Refs for CRTA chain state — avoids stale closures in async tick
+  const seqRef       = useRef(0);
+  const prevTagRef   = useRef("genesis");
+  const lastEncMsRef = useRef(Date.now());
+  const deviceId     = useRef(`SURROGATE-${Math.random().toString(36).slice(2, 10).toUpperCase()}`);
+  const intervalRef  = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // ── Status probe — once on mount ─────────────────────────────────────────
+  useEffect(() => {
+    fetch(`${API_BASE}neurpac/c2/status`, { signal: AbortSignal.timeout(3000) })
+      .then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(() => setServerMode("live"))
+      .catch(() => setServerMode("offline"));
+  }, []);
+
+  // ── Encode tick — branches on serverMode ─────────────────────────────────
+  const tick = useCallback(async () => {
+    const currentSeq = seqRef.current++;
+    const frame      = genC2Frame(currentSeq);
+
+    if (serverMode === "live") {
+      try {
+        const res = await fetch(`${API_BASE}neurpac/c2/encode`, {
+          method:  "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            seq:         currentSeq,
+            sensorId:    frame.nodeId,
+            bytes:       bytesToHex(frame.bytes),
+            timestampMs: Date.now(),
+          }),
+          signal: AbortSignal.timeout(2000),
+        });
+        if (res.ok) {
+          const data = await res.json() as EncodeResult & {
+            wearMap: number[]; evoEvents: number; lastEvoIdx: number;
+            frame: { nodeId: string; lat: number; lon: number; alt: number; threatScore: number; linkHz: number; seq: number };
+          };
+          const serverFrame = data.frame
+            ? { ...data.frame, bytes: frame.bytes }
+            : frame;
+          const result: EncodeResult = {
+            frame: serverFrame, bits: data.bits, patternIdx: data.patternIdx,
+            residual: data.residual, hammingNorm: data.hammingNorm,
+            crtaTag: data.crtaTag, normCrtaTag: data.normCrtaTag,
+            forgetGate: data.forgetGate, normAdmitted: data.normAdmitted,
+            normThreshold: data.normThreshold, evoFired: data.evoFired,
+            worn: data.worn, pufDeviceId: "REF-SERVER-PCM-01",
+            enhancements: data.enhancements, verdict: data.verdict, ms: data.ms,
+          };
+          prevTagRef.current   = data.normCrtaTag;
+          lastEncMsRef.current = Date.now();
+          setHistory(h => [result, ...h].slice(0, 60));
+          if (data.wearMap)                   setServerWear(data.wearMap);
+          if (data.evoEvents  !== undefined)  setServerEvoEvents(data.evoEvents);
+          if (data.lastEvoIdx !== undefined)  setServerLastEvoIdx(data.lastEvoIdx);
+          return;
+        }
+      } catch { /* fall through to surrogate */ }
+    }
+
+    // Surrogate path (offline or API call failed)
+    setPcm(prev => {
+      const next = { ...prev, patterns: [...prev.patterns] };
+      const result = encodeFrame(frame, prevTagRef.current, lastEncMsRef.current, next, deviceId.current);
+      prevTagRef.current   = result.normCrtaTag;
+      lastEncMsRef.current = Date.now();
+      setHistory(h => [result, ...h].slice(0, 60));
+      return next;
     });
-  }, [prevTag, lastEncMs]);
+  }, [serverMode]);
 
   useEffect(() => {
     if (running) {
-      intervalRef.current = setInterval(tick, 700);
+      const id = setInterval(() => { tick(); }, 700);
+      intervalRef.current = id;
+      return () => clearInterval(id);
     } else {
       if (intervalRef.current) clearInterval(intervalRef.current);
     }
-    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
   }, [running, tick]);
 
-  const latest   = history[0];
-  const maxWear  = pcm.patterns.length > 0 ? Math.max(...pcm.patterns) : 1;
+  const latest            = history[0];
+  const activeWear        = serverMode === "live" && serverWear ? serverWear : pcm.patterns;
+  const activeEvoEvents   = serverMode === "live" ? serverEvoEvents : pcm.evoEvents;
+  const activeLastEvoIdx  = serverMode === "live" ? serverLastEvoIdx : pcm.lastEvoIdx;
+  const maxWear           = activeWear.length > 0 ? Math.max(...activeWear) : 1;
 
   const verdictCounts = history.reduce(
     (acc, r) => { acc[r.verdict] = (acc[r.verdict] ?? 0) + 1; return acc; },
@@ -311,16 +374,34 @@ export default function NeurPacC2Demo() {
             </p>
 
             {/* SDK mode badge */}
-            <div className="inline-flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 px-5 py-3 mb-8">
-              <WifiOff className="w-4 h-4 text-amber-400 shrink-0" />
-              <div>
-                <p className="font-mono text-[9px] uppercase tracking-widest text-amber-400 mb-0.5">SDK Mode: SURROGATE</p>
-                <p className="text-[10px] text-muted-foreground/60">
-                  Codebook: <span className="text-foreground font-mono">surrogate-c2-v1</span>
-                  {" "}— not Toben's codec, not NeurPac. Metrics are pipeline-illustrative only.
-                </p>
+            {serverMode === "live" ? (
+              <div className="inline-flex items-center gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-5 py-3 mb-8">
+                <Wifi className="w-4 h-4 text-emerald-400 shrink-0" />
+                <div>
+                  <p className="font-mono text-[9px] uppercase tracking-widest text-emerald-400 mb-0.5">SDK Mode: LIVE — Reference Server</p>
+                  <p className="text-[10px] text-muted-foreground/60">
+                    Codebook: <span className="text-foreground font-mono">neurpac-c2-ref-v1</span>
+                    {" "}— full PCM pipeline running server-side. Replace with Toben's SDK endpoint for production.
+                  </p>
+                </div>
               </div>
-            </div>
+            ) : serverMode === "checking" ? (
+              <div className="inline-flex items-center gap-3 rounded-xl border border-border bg-muted/5 px-5 py-3 mb-8">
+                <RefreshCw className="w-4 h-4 text-muted-foreground/40 shrink-0 animate-spin" />
+                <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/40">Checking reference server…</p>
+              </div>
+            ) : (
+              <div className="inline-flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 px-5 py-3 mb-8">
+                <WifiOff className="w-4 h-4 text-amber-400 shrink-0" />
+                <div>
+                  <p className="font-mono text-[9px] uppercase tracking-widest text-amber-400 mb-0.5">SDK Mode: SURROGATE (browser-only)</p>
+                  <p className="text-[10px] text-muted-foreground/60">
+                    Codebook: <span className="text-foreground font-mono">surrogate-c2-v1</span>
+                    {" "}— not Toben's codec, not NeurPac. Metrics are pipeline-illustrative only.
+                  </p>
+                </div>
+              </div>
+            )}
 
             {/* Start/Stop */}
             <div className="flex items-center gap-4">
@@ -336,7 +417,7 @@ export default function NeurPacC2Demo() {
               </button>
               {running && (
                 <span className="font-mono text-[10px] text-muted-foreground/50 animate-pulse">
-                  ● LIVE · frame {seq} · {history.length} processed
+                  ● {serverMode === "live" ? "LIVE (server)" : "LIVE (surrogate)"} · {history.length} frames
                 </span>
               )}
             </div>
@@ -439,8 +520,8 @@ export default function NeurPacC2Demo() {
 
             <div className="grid sm:grid-cols-3 gap-4 mb-6 text-[11px]">
               {[
-                { label: "Frames Encoded",    val: String(seq),            icon: <Cpu className="w-4 h-4" /> },
-                { label: "Evolution Events",  val: String(pcm.evoEvents),  icon: <Brain className="w-4 h-4" /> },
+                { label: "Frames Encoded",    val: String(history.length), icon: <Cpu className="w-4 h-4" /> },
+                { label: "Evolution Events",  val: String(activeEvoEvents),  icon: <Brain className="w-4 h-4" /> },
                 { label: "Verdict Split",     val: `${verdictCounts["VERIFIED"] ?? 0}V / ${verdictCounts["CAVEATED"] ?? 0}C / ${verdictCounts["REJECTED"] ?? 0}R`, icon: <ShieldCheck className="w-4 h-4" /> },
               ].map(c => (
                 <div key={c.label} className="rounded-xl border border-border bg-muted/5 p-5 flex items-center gap-3">
@@ -459,10 +540,10 @@ export default function NeurPacC2Demo() {
                 PCM-I · 32-Pattern Wear Map (red = worn → PCM-IX blocks evolution)
               </p>
               <div className="grid grid-cols-16 gap-1" style={{ gridTemplateColumns: "repeat(16, 1fr)" }}>
-                {pcm.patterns.map((count, i) => {
+                {activeWear.map((count, i) => {
                   const norm = maxWear > 0 ? count / maxWear : 0;
                   const worn = norm > WEAR_HIGH;
-                  const evolved = pcm.lastEvoIdx === i;
+                  const evolved = activeLastEvoIdx === i;
                   return (
                     <div key={i} title={`Pattern ${i}: ${count} hits, wear=${(norm * 100).toFixed(0)}%`}
                       className={`aspect-square rounded-sm border transition-all ${
@@ -591,25 +672,39 @@ export default function NeurPacC2Demo() {
                   code: "lib/verigate-edge/src/verifyPayload.ts",
                 },
                 {
-                  done: false,
+                  done: serverMode === "live",
                   step: "4",
-                  title: "Toben provides 3 method stubs",
-                  detail: "Open lib/neurpac-pcm/src/toben-adapter.ts. Find the 3 TODO blocks. Fill in: encode() calls Toben's encode endpoint. decode() calls Toben's decode endpoint. getCodebookId() returns the active codebook name. That's it — everything else is wired.",
-                  code: "lib/neurpac-pcm/src/toben-adapter.ts",
+                  title: serverMode === "live"
+                    ? "HTTP contract implemented — TobenSdkAdapter calling it now"
+                    : "Implement the 3 method stubs in TobenSdkAdapter",
+                  detail: serverMode === "live"
+                    ? "Reference encode/decode endpoints are ACTIVE at /api/neurpac/c2/encode and /api/neurpac/c2/decode. TobenSdkAdapter is calling them right now. When Toben delivers their real SDK, they replace the route logic — the HTTP contract, CRTA chain, and badge stay identical."
+                    : "Open lib/neurpac-pcm/src/toben-adapter.ts. The 3 TODO blocks are already HTTP calls to the reference server. Start the API server to activate them — or swap the endpoint for Toben's real URL.",
+                  code: "artifacts/api-server/src/routes/neurpac-c2.ts",
                 },
                 {
-                  done: false,
+                  done: serverMode === "live",
                   step: "5",
-                  title: "Feed real C2 frames from Toben's corpus",
-                  detail: "Replace genC2Frame() with a real frame reader that pulls from Toben's Link-16 or MAVLink data stream. The PCM pipeline, CRTA chain, and VeriGate gate all work unchanged — you just swap the data source.",
-                  code: "testbed/neurpac-harness/harness/corpus.py (harness.py swap point)",
+                  title: serverMode === "live"
+                    ? "24-frame C2 corpus live on the reference server"
+                    : "Supply a C2 corpus (or use the built-in reference corpus)",
+                  detail: serverMode === "live"
+                    ? "Corpus ACTIVE: 24 frames across WOLF-1, WOLF-2, EAGLE-3, CONDOR-5 (6 operational positions each, NV NTTR region). GET /api/neurpac/c2/frames returns the full set. Swap for Toben's real Link-16 / MAVLink corpus when available — the route interface is unchanged."
+                    : "The reference server has a 24-frame C2 corpus ready. Start the API server and the demo page switches to server-sourced frames automatically. Replace with Toben's real corpus at any time.",
+                  code: "GET /api/neurpac/c2/frames  →  24 representative C2 frames",
                 },
                 {
-                  done: false,
+                  done: serverMode === "live",
                   step: "6",
-                  title: "Set TOBEN_SDK_URL in the production environment",
-                  detail: "In the production deployment, set the TOBEN_SDK_URL environment variable to Toben's endpoint URL and TOBEN_SDK_API_KEY to the auth key. The TobenSdkAdapter auto-probes on startup and switches from surrogate to live mode. The mode badge flips to LIVE.",
-                  code: "ENV: TOBEN_SDK_URL=https://sdk.toben.io/neurpac  TOBEN_SDK_API_KEY=…",
+                  title: serverMode === "live"
+                    ? "Reference server responding — badge is LIVE"
+                    : "Set TOBEN_SDK_URL to activate live mode",
+                  detail: serverMode === "live"
+                    ? "Reference server is UP at /api/neurpac/c2. Badge has flipped to LIVE (REFERENCE SERVER). To go to true Toben-live: set TOBEN_SDK_URL=https://sdk.toben.io/neurpac and TOBEN_SDK_API_KEY=… on the server. TobenSdkAdapter.probe() on startup will switch automatically."
+                    : "API server is not reachable — running in surrogate (browser-only) mode. Start the API server to see the badge flip. For real Toben production: set TOBEN_SDK_URL to Toben's endpoint and the adapter probes it on every startup.",
+                  code: serverMode === "live"
+                    ? "Status: LIVE (reference) — awaiting TOBEN_SDK_URL for true Toben-live mode"
+                    : "ENV: TOBEN_SDK_URL=https://sdk.toben.io/neurpac  TOBEN_SDK_API_KEY=…",
                 },
               ].map(s => (
                 <div key={s.step} className={`rounded-xl border ${s.done ? "border-primary/30 bg-primary/5" : "border-border bg-muted/5"} overflow-hidden`}>

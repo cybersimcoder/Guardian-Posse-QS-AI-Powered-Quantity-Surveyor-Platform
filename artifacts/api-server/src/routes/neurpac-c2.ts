@@ -1,0 +1,376 @@
+/**
+ * NeurPac C2 — Reference Toben Endpoint
+ *
+ * This route implements the exact HTTP contract that Toben's SDK must satisfy
+ * (see lib/neurpac-pcm/src/toben-adapter.ts — the TODO blocks).  It uses the
+ * PCM surrogate codec so the full pipeline — wear oracle, phase coherence,
+ * evolution engine, CRTA chain, norm binding, PUF key — runs end-to-end with
+ * zero external dependencies.
+ *
+ * HONESTY NOTE:
+ *   This is a REFERENCE IMPLEMENTATION, not Toben's codec.
+ *   The codebookId returned is "neurpac-c2-ref-v1" (not "toben-c2-*").
+ *   When Toben delivers their real encoder, they replace this route's
+ *   encode/decode logic.  Everything downstream — CRTA chain, VeriGate gate,
+ *   PCM wear instrumentation — stays identical.
+ *
+ * PUBLIC endpoints (no auth — the C2 demo page calls these anonymously):
+ *
+ *   GET  /neurpac/c2/health           — probe endpoint; TobenSdkAdapter.probe() hits this
+ *   GET  /neurpac/c2/status           — mode + corpus info
+ *   GET  /neurpac/c2/frames           — full C2 corpus (24 representative frames)
+ *   GET  /neurpac/c2/frames/next      — single frame by ?seq= (wraps around corpus)
+ *   POST /neurpac/c2/encode           — encode a source block; full PCM result
+ *   POST /neurpac/c2/decode           — decode a codeword; reconstructed frame
+ */
+
+import { Router, type Request, type Response } from "express";
+import { createHash, createHmac } from "node:crypto";
+
+const router = Router();
+
+// ── Crypto helpers (Node-side mirror of verigate-contract browser helpers) ───
+
+function sha256hex(s: string): string {
+  return createHash("sha256").update(s, "utf8").digest("hex");
+}
+
+function sha256hexBuf(b: Buffer): string {
+  return createHash("sha256").update(b).digest("hex");
+}
+
+function hmacSha256hex(keyHex: string, msgHex: string): string {
+  const key = Buffer.from(keyHex.length % 2 === 0 ? keyHex : "0" + keyHex, "hex");
+  const msg = Buffer.from(msgHex.length % 2 === 0 ? msgHex : "0" + msgHex, "hex");
+  return createHmac("sha256", key).update(msg).digest("hex");
+}
+
+function strToHex(s: string): string {
+  return Buffer.from(s, "utf8").toString("hex");
+}
+
+function bytesToHex(b: Uint8Array): string {
+  return Buffer.from(b).toString("hex");
+}
+
+// ── PCM simulation constants ──────────────────────────────────────────────────
+
+const CODEBOOK_SIZE     = 32;
+const KWW_TAU_MS        = 400;
+const KWW_BETA          = 0.75;
+const EVO_THRESHOLD     = 0.30;
+const WEAR_HIGH         = 0.85;
+const CODEBOOK_ID       = "neurpac-c2-ref-v1";
+const CODEBOOK_VERSION  = 1;
+// Demo PUF device identifier for this reference server instance
+const DEVICE_ID         = "REF-SERVER-PCM-01";
+
+function kww(dtMs: number): number {
+  return Math.exp(-Math.pow(dtMs / KWW_TAU_MS, KWW_BETA));
+}
+
+function hammingW(b: Buffer): number {
+  let w = 0;
+  for (const byte of b) { let x = byte; while (x) { w += x & 1; x >>>= 1; } }
+  return w;
+}
+
+// ── In-memory server-side PCM state (resets on process restart) ───────────────
+
+const serverPcm = {
+  patterns:     new Array<number>(CODEBOOK_SIZE).fill(0),
+  evoEvents:    0,
+  lastEvoIdx:   -1,
+  lastEncodeMs: Date.now(),
+};
+
+// Derive PUF key for this device (same HMAC-chain as browser surrogate)
+function derivePUFKey(deviceId: string): string {
+  const h1 = hmacSha256hex(strToHex("pcm-puf"), strToHex(deviceId));
+  return hmacSha256hex(strToHex(deviceId), h1);
+}
+
+const PUF_KEY = derivePUFKey(DEVICE_ID);
+
+// ── C2 corpus — 24 representative frames ─────────────────────────────────────
+// Four nodes × 6 operational positions each.
+// lat/lon: NV Test & Training Range region (public airspace, unclassified).
+// Threat scores, link rates, altitudes: representative C2 telemetry ranges.
+
+export type C2FrameRecord = {
+  nodeId: string; lat: number; lon: number; alt: number;
+  threatScore: number; linkHz: number; seq: number;
+};
+
+const C2_CORPUS: C2FrameRecord[] = [
+  // WOLF-1 — low-alt ground relay node
+  { nodeId: "WOLF-1",   lat: 36.5123, lon: -116.2341, alt: 1243, threatScore: 0.12, linkHz: 10, seq:  0 },
+  { nodeId: "WOLF-1",   lat: 36.5188, lon: -116.2290, alt: 1261, threatScore: 0.14, linkHz: 10, seq:  1 },
+  { nodeId: "WOLF-1",   lat: 36.5241, lon: -116.2228, alt: 1278, threatScore: 0.18, linkHz: 10, seq:  2 },
+  { nodeId: "WOLF-1",   lat: 36.5302, lon: -116.2175, alt: 1292, threatScore: 0.22, linkHz: 15, seq:  3 },
+  { nodeId: "WOLF-1",   lat: 36.5358, lon: -116.2120, alt: 1305, threatScore: 0.19, linkHz: 15, seq:  4 },
+  { nodeId: "WOLF-1",   lat: 36.5411, lon: -116.2063, alt: 1311, threatScore: 0.15, linkHz: 10, seq:  5 },
+  // WOLF-2 — ground relay, south flank
+  { nodeId: "WOLF-2",   lat: 36.4887, lon: -116.2560, alt: 1190, threatScore: 0.21, linkHz: 10, seq:  6 },
+  { nodeId: "WOLF-2",   lat: 36.4923, lon: -116.2488, alt: 1205, threatScore: 0.31, linkHz: 10, seq:  7 },
+  { nodeId: "WOLF-2",   lat: 36.4961, lon: -116.2415, alt: 1218, threatScore: 0.38, linkHz: 10, seq:  8 },
+  { nodeId: "WOLF-2",   lat: 36.5002, lon: -116.2341, alt: 1231, threatScore: 0.44, linkHz: 15, seq:  9 },
+  { nodeId: "WOLF-2",   lat: 36.5038, lon: -116.2268, alt: 1242, threatScore: 0.49, linkHz: 15, seq: 10 },
+  { nodeId: "WOLF-2",   lat: 36.5074, lon: -116.2195, alt: 1255, threatScore: 0.41, linkHz: 10, seq: 11 },
+  // EAGLE-3 — mid-alt ISR / C2 relay
+  { nodeId: "EAGLE-3",  lat: 36.5567, lon: -116.1987, alt: 2140, threatScore: 0.33, linkHz: 20, seq: 12 },
+  { nodeId: "EAGLE-3",  lat: 36.5621, lon: -116.1904, alt: 2178, threatScore: 0.38, linkHz: 20, seq: 13 },
+  { nodeId: "EAGLE-3",  lat: 36.5678, lon: -116.1820, alt: 2215, threatScore: 0.42, linkHz: 20, seq: 14 },
+  { nodeId: "EAGLE-3",  lat: 36.5734, lon: -116.1736, alt: 2189, threatScore: 0.47, linkHz: 25, seq: 15 },
+  { nodeId: "EAGLE-3",  lat: 36.5789, lon: -116.1653, alt: 2163, threatScore: 0.39, linkHz: 25, seq: 16 },
+  { nodeId: "EAGLE-3",  lat: 36.5843, lon: -116.1571, alt: 2138, threatScore: 0.35, linkHz: 20, seq: 17 },
+  // CONDOR-5 — high-alt persistent ISR
+  { nodeId: "CONDOR-5", lat: 36.6102, lon: -116.1340, alt: 4450, threatScore: 0.55, linkHz: 15, seq: 18 },
+  { nodeId: "CONDOR-5", lat: 36.6189, lon: -116.1220, alt: 4488, threatScore: 0.61, linkHz: 15, seq: 19 },
+  { nodeId: "CONDOR-5", lat: 36.6274, lon: -116.1100, alt: 4521, threatScore: 0.68, linkHz: 15, seq: 20 },
+  { nodeId: "CONDOR-5", lat: 36.6358, lon: -116.0981, alt: 4557, threatScore: 0.72, linkHz: 20, seq: 21 },
+  { nodeId: "CONDOR-5", lat: 36.6441, lon: -116.0862, alt: 4543, threatScore: 0.65, linkHz: 20, seq: 22 },
+  { nodeId: "CONDOR-5", lat: 36.6522, lon: -116.0744, alt: 4528, threatScore: 0.58, linkHz: 15, seq: 23 },
+];
+
+// ── PCM encode (server-side surrogate) ───────────────────────────────────────
+
+type C2EncodeResult = {
+  bits:          string;
+  codebookId:    string;
+  version:       number;
+  sequence:      number;
+  crtaTag:       string;
+  normCrtaTag:   string;
+  hammingNorm:   number;
+  patternIdx:    number;
+  residual:      number;
+  forgetGate:    number;
+  normAdmitted:  boolean;
+  normThreshold: number;
+  evoFired:      boolean;
+  worn:          boolean;
+  enhancements:  string[];
+  verdict:       "VERIFIED" | "CAVEATED" | "REJECTED";
+  ms:            number;
+  wearMap:       number[];
+  evoEvents:     number;
+  lastEvoIdx:    number;
+  frame:         C2FrameRecord;
+  prevCrtaTag:   string;
+};
+
+// Rolling CRTA chain state (single global chain for the demo — not concurrent-safe,
+// acceptable for a single-demo-stream use-case)
+let prevNormCrtaTag = "genesis";
+
+function pcmEncode(frame: C2FrameRecord, incomingBytes?: Buffer): C2EncodeResult {
+  const t0 = process.hrtime.bigint();
+  const enhancements: string[] = [];
+
+  // Build 16-byte source block from frame (mirrors browser genC2Frame encoding)
+  const sourceBytes = incomingBytes ?? (() => {
+    const b = Buffer.alloc(16);
+    b.writeFloatLE(frame.lat,         0);
+    b.writeFloatLE(frame.lon,         4);
+    b.writeFloatLE(frame.alt,         8);
+    b.writeFloatLE(frame.threatScore, 12);
+    return b;
+  })();
+
+  // PCM-II: KWW phase coherence
+  const dtMs = Date.now() - serverPcm.lastEncodeMs;
+  const fg   = kww(dtMs);
+  enhancements.push(`PCM-II:phase-coherence(f=${fg.toFixed(3)})`);
+
+  // Hamming norm
+  const hw = hammingW(sourceBytes);
+
+  // PCM-X: temporal norm gate
+  const thetaMax    = 56;
+  const threshold   = thetaMax * kww(dtMs);
+  const normAdmit   = hw <= threshold;
+  enhancements.push(`PCM-X:temporal-norm-gate(θ=${threshold.toFixed(1)},${normAdmit ? "ADMITTED" : "REJECTED"})`);
+
+  // k-d nearest-neighbour (surrogate)
+  const patternIdx = (hw + frame.seq) % CODEBOOK_SIZE;
+  const residual   = ((hw ^ (frame.seq & 0x1F)) / CODEBOOK_SIZE);
+
+  // PCM-I: increment wear
+  serverPcm.patterns[patternIdx]++;
+  const maxWear  = Math.max(...serverPcm.patterns);
+  const normWear = maxWear > 0 ? serverPcm.patterns[patternIdx] / maxWear : 0;
+  const worn     = normWear > WEAR_HIGH;
+  enhancements.push(`PCM-I:wear-oracle(n=${serverPcm.patterns[patternIdx]},worn=${worn})`);
+
+  // PCM-V+IX: evolution engine
+  let evoFired = false;
+  if (residual > EVO_THRESHOLD && !worn) {
+    serverPcm.evoEvents++;
+    serverPcm.lastEvoIdx = patternIdx;
+    evoFired = true;
+    enhancements.push(`PCM-V+IX:evolution-committed(pattern=${patternIdx})`);
+  }
+
+  const bits = (patternIdx & 0x1F).toString(16).padStart(2, "0");
+
+  // PCM-VI: norm binding
+  const material = JSON.stringify({
+    codebookId: CODEBOOK_ID, bits, seq: frame.seq,
+    normH: hw, prev: prevNormCrtaTag,
+  });
+  enhancements.push(`PCM-VI:norm-binding(||B||=${hw})`);
+
+  // PCM-IV: PUF-keyed CRTA tag (full chain)
+  const normCrtaTag = hmacSha256hex(PUF_KEY, strToHex(material));
+  enhancements.push(`PCM-IV:puf-key(device=${DEVICE_ID})`);
+
+  // Standard CRTA tag (for client-side VeriGate recheck)
+  const crtaMaterial = [CODEBOOK_ID, bits, String(frame.seq)].join(":");
+  const crtaTag = sha256hex(crtaMaterial);
+
+  // Simple verdict
+  const verdict: "VERIFIED" | "CAVEATED" | "REJECTED" =
+    !normAdmit ? "REJECTED" :
+    worn       ? "CAVEATED" : "VERIFIED";
+
+  // Advance chain
+  prevNormCrtaTag = normCrtaTag;
+  serverPcm.lastEncodeMs = Date.now();
+
+  const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+
+  return {
+    bits, codebookId: CODEBOOK_ID, version: CODEBOOK_VERSION,
+    sequence: frame.seq, crtaTag, normCrtaTag,
+    hammingNorm: hw, patternIdx, residual,
+    forgetGate: fg, normAdmitted: normAdmit, normThreshold: threshold,
+    evoFired, worn, enhancements, verdict, ms,
+    wearMap:    [...serverPcm.patterns],
+    evoEvents:  serverPcm.evoEvents,
+    lastEvoIdx: serverPcm.lastEvoIdx,
+    frame,
+    prevCrtaTag: prevNormCrtaTag,
+  };
+}
+
+// ── Routes ────────────────────────────────────────────────────────────────────
+
+/**
+ * GET /neurpac/c2/health
+ * Probe endpoint — TobenSdkAdapter.probe() calls this.
+ * Must return 200 OK for the adapter to switch to live mode.
+ */
+router.get("/neurpac/c2/health", (_req: Request, res: Response) => {
+  res.json({
+    ok:          true,
+    mode:        "reference",
+    codebookId:  CODEBOOK_ID,
+    version:     CODEBOOK_VERSION,
+    buildAt:     new Date().toISOString(),
+    note:        "Reference implementation. Replace encode/decode with Toben's SDK for production.",
+  });
+});
+
+/**
+ * GET /neurpac/c2/status
+ * Full status for the C2 demo page badge.
+ */
+router.get("/neurpac/c2/status", (_req: Request, res: Response) => {
+  const tobenUrlConfigured = Boolean(process.env["TOBEN_SDK_URL"]);
+  res.json({
+    mode:                "reference",
+    codebookId:          CODEBOOK_ID,
+    codebookVersion:     CODEBOOK_VERSION,
+    corpusSize:          C2_CORPUS.length,
+    framesProcessed:     serverPcm.patterns.reduce((a, b) => a + b, 0),
+    evolutionEvents:     serverPcm.evoEvents,
+    tobenSdkUrlSet:      tobenUrlConfigured,
+    deviceId:            DEVICE_ID,
+    note:                tobenUrlConfigured
+      ? "TOBEN_SDK_URL is set — replace this route's encode/decode with the real Toben adapter."
+      : "Running reference surrogate. Set TOBEN_SDK_URL to activate live Toben mode.",
+    buildAt:             new Date().toISOString(),
+  });
+});
+
+/**
+ * GET /neurpac/c2/frames
+ * Full C2 corpus.
+ */
+router.get("/neurpac/c2/frames", (_req: Request, res: Response) => {
+  res.json({ frames: C2_CORPUS, count: C2_CORPUS.length });
+});
+
+/**
+ * GET /neurpac/c2/frames/next?seq=N
+ * Single frame from the corpus by sequence number (wraps around).
+ */
+router.get("/neurpac/c2/frames/next", (req: Request, res: Response) => {
+  const seq = parseInt(String(req.query["seq"] ?? "0"), 10) || 0;
+  const frame = C2_CORPUS[seq % C2_CORPUS.length];
+  res.json({ frame: { ...frame, seq } });
+});
+
+/**
+ * POST /neurpac/c2/encode
+ *
+ * Implements the Toben encode contract.
+ * Request:  { seq: number; sensorId?: string; bytes?: string (hex) }
+ * Response: C2EncodeResult (see type above)
+ *
+ * When bytes is provided (from TobenSdkAdapter.encode), it is used as the
+ * source block.  Otherwise the frame from the corpus at seq is used.
+ *
+ * TODO (Toben): replace the pcmEncode() call with a call to your real encoder.
+ * Everything else — the request/response shape, the CRTA chain, the verdict —
+ * stays exactly as-is.
+ */
+router.post("/neurpac/c2/encode", (req: Request, res: Response) => {
+  const { seq = 0, sensorId, bytes: bytesHex } = req.body as {
+    seq?: number; sensorId?: string; bytes?: string;
+  };
+
+  // Resolve source frame from corpus (wrap around) and merge sensorId if given
+  const corpusFrame = { ...C2_CORPUS[seq % C2_CORPUS.length], seq };
+  if (sensorId) corpusFrame.nodeId = sensorId;
+
+  // Optional caller-supplied source bytes (from TobenSdkAdapter.encode)
+  const incomingBytes = bytesHex ? Buffer.from(bytesHex, "hex") : undefined;
+
+  const result = pcmEncode(corpusFrame, incomingBytes);
+  res.json(result);
+});
+
+/**
+ * POST /neurpac/c2/decode
+ *
+ * Implements the Toben decode contract.
+ * Request:  { bits, codebookId, version, sequence, crtaTag }
+ * Response: { bytes (hex), sensorId, timestampMs, frame }
+ *
+ * TODO (Toben): replace the lookup below with a call to your real decoder.
+ */
+router.post("/neurpac/c2/decode", (req: Request, res: Response) => {
+  const { bits, sequence = 0 } = req.body as {
+    bits?: string; codebookId?: string; version?: number;
+    sequence?: number; crtaTag?: string;
+  };
+
+  const idx          = parseInt(bits ?? "0", 16) % C2_CORPUS.length;
+  const frame        = { ...C2_CORPUS[idx], seq: sequence };
+  const b            = Buffer.alloc(16);
+  b.writeFloatLE(frame.lat,         0);
+  b.writeFloatLE(frame.lon,         4);
+  b.writeFloatLE(frame.alt,         8);
+  b.writeFloatLE(frame.threatScore, 12);
+
+  res.json({
+    bytes:       b.toString("hex"),
+    sensorId:    frame.nodeId,
+    timestampMs: Date.now(),
+    frame,
+  });
+});
+
+export default router;

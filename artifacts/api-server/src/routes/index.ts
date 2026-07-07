@@ -92,6 +92,7 @@ import rtosSdkCheckRouter from "./rtos-sdk-check";
 import verigateRouter from "./verigate";
 import verigateKeysRouter from "./verigate-keys";
 import verigateNuclearRouter from "./verigate-nuclear";
+import neurpacC2Router from "./neurpac-c2";
 import adminSettingsRouter from "./admin-settings";
 
 const router: IRouter = Router();
@@ -130,6 +131,7 @@ router.use(rtosSdkCheckRouter);
 router.use(verigateRouter);
 router.use(verigateKeysRouter);
 router.use(verigateNuclearRouter);
+router.use(neurpacC2Router);
 router.use(fredRouter);
 router.use(radnetRouter);
 router.use(envirofactsRouter);

@@ -36,6 +36,7 @@
  *   The mode badge ("LIVE / SURROGATE") must always be visible in the UI.
  */
 
+import { bytesToHex } from "@workspace/verigate-contract";
 import type { NeurPacSdkMinimal, NeurPacSourceBlock, NeurPacCodeword } from "./types.js";
 
 // ---------------------------------------------------------------------------
@@ -243,55 +244,94 @@ export class TobenSdkAdapter implements NeurPacSdkMinimal {
   // ── Live mode helpers ────────────────────────────────────────────────────
 
   private async _liveEncode(block: NeurPacSourceBlock): Promise<NeurPacCodeword> {
-    // ── TODO (Toben): implement encode endpoint ──────────────────────────
-    // This is the one place to call Toben's SDK.  The request/response shape
-    // below is a proposed contract — Toben may need to adjust it.
-    //
-    // const resp = await fetch(`${this._endpoint}/encode`, {
-    //   method: "POST",
-    //   headers: { "Content-Type": "application/json", "Authorization": `Bearer ${this._apiKey}` },
-    //   body: JSON.stringify({
-    //     bytes:       bytesToHex(block.bytes),
-    //     sensorId:    block.sensorId,
-    //     timestampMs: block.timestampMs,
-    //   }),
-    // });
-    // const json = await resp.json();
-    // return {
-    //   bits:            json.bits,
-    //   codebookId:      json.codebookId,
-    //   version:         json.codebookVersion,
-    //   sequence:        json.sequence,
-    //   crtaTag:         json.crtaTag,
-    // };
-    //
-    // Until Toben provides the endpoint, fall through to surrogate:
-    console.warn("[TobenSdkAdapter] Live encode called but endpoint not yet implemented — using surrogate");
-    return this._surrogateEncode(block);
+    const ac = new AbortController();
+    const t  = setTimeout(() => ac.abort(), this._timeoutMs);
+    try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (this._apiKey) headers["Authorization"] = `Bearer ${this._apiKey}`;
+
+      const resp = await fetch(`${this._endpoint}/encode`, {
+        method:  "POST",
+        headers,
+        signal:  ac.signal,
+        body: JSON.stringify({
+          bytes:       bytesToHex(block.bytes),
+          sensorId:    block.sensorId,
+          timestampMs: block.timestampMs,
+          seq:         this._surrogateSeq,
+        }),
+      });
+      clearTimeout(t);
+
+      if (!resp.ok) {
+        console.warn(`[TobenSdkAdapter] encode HTTP ${resp.status} — falling back to surrogate`);
+        return this._surrogateEncode(block);
+      }
+
+      // TODO (Toben): if your response field names differ from the contract
+      // below, adjust the mapping here:
+      const json = await resp.json() as {
+        bits: string; codebookId: string; version: number;
+        sequence: number; crtaTag: string;
+      };
+      return {
+        bits:       json.bits,
+        codebookId: json.codebookId,
+        version:    json.version,
+        sequence:   json.sequence,
+        crtaTag:    json.crtaTag,
+      };
+    } catch (err: unknown) {
+      clearTimeout(t);
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`[TobenSdkAdapter] encode error (${msg}) — falling back to surrogate`);
+      return this._surrogateEncode(block);
+    }
   }
 
   private async _liveDecode(codeword: NeurPacCodeword): Promise<NeurPacSourceBlock> {
-    // ── TODO (Toben): implement decode endpoint ──────────────────────────
-    // const resp = await fetch(`${this._endpoint}/decode`, {
-    //   method: "POST",
-    //   headers: { "Content-Type": "application/json", "Authorization": `Bearer ${this._apiKey}` },
-    //   body: JSON.stringify({
-    //     bits:            codeword.bits,
-    //     codebookId:      codeword.codebookId,
-    //     version:         codeword.version,
-    //     sequence:        codeword.sequence,
-    //     crtaTag:         codeword.crtaTag,
-    //   }),
-    // });
-    // const json = await resp.json();
-    // return {
-    //   bytes:       hexToBytes(json.bytes),
-    //   sensorId:    json.sensorId,
-    //   timestampMs: json.timestampMs,
-    // };
-    //
-    console.warn("[TobenSdkAdapter] Live decode called but endpoint not yet implemented — using surrogate");
-    return this._surrogateDecode(codeword);
+    const ac = new AbortController();
+    const t  = setTimeout(() => ac.abort(), this._timeoutMs);
+    try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (this._apiKey) headers["Authorization"] = `Bearer ${this._apiKey}`;
+
+      const resp = await fetch(`${this._endpoint}/decode`, {
+        method:  "POST",
+        headers,
+        signal:  ac.signal,
+        body: JSON.stringify({
+          bits:       codeword.bits,
+          codebookId: codeword.codebookId,
+          version:    codeword.version,
+          sequence:   codeword.sequence,
+          crtaTag:    codeword.crtaTag,
+        }),
+      });
+      clearTimeout(t);
+
+      if (!resp.ok) {
+        console.warn(`[TobenSdkAdapter] decode HTTP ${resp.status} — falling back to surrogate`);
+        return this._surrogateDecode(codeword);
+      }
+
+      // TODO (Toben): if your response field names differ from the contract
+      // below, adjust the mapping here:
+      const json = await resp.json() as {
+        bytes: string; sensorId: string; timestampMs: number;
+      };
+      const hexStr = json.bytes ?? "";
+      const bytes  = new Uint8Array(hexStr.length / 2);
+      for (let i = 0; i < bytes.length; i++) {
+        bytes[i] = parseInt(hexStr.slice(i * 2, i * 2 + 2), 16);
+      }
+      return { bytes, sensorId: json.sensorId, timestampMs: json.timestampMs };
+    } catch (err: unknown) {
+      clearTimeout(t);
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`[TobenSdkAdapter] decode error (${msg}) — falling back to surrogate`);
+      return this._surrogateDecode(codeword);
+    }
   }
 
   // ── Surrogate helpers ────────────────────────────────────────────────────
