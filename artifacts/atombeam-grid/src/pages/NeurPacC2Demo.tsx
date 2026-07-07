@@ -49,7 +49,9 @@ const BASE = import.meta.env.BASE_URL;
 const CODEBOOK_SIZE   = 32;
 // τ=2000 ms calibrated for 700 ms demo stream rate:
 // kww(700, τ=2000) ≈ 0.646 → threshold = 96 × 0.646 ≈ 62 → hw ≤ 62 ADMITTED → VERIFIED
-const KWW_TAU_MS      = 2000;
+// τ=10 000 ms: threshold ≈ 85 at the 700 ms demo stream rate; only drops below
+// typical NORM (55–65) for inter-frame gaps > ~5 s. Matches server calibration.
+const KWW_TAU_MS      = 10_000;
 const KWW_BETA        = 0.75;
 const EVO_THRESHOLD   = 0.30;  // PCM-V: trigger evolution above 30% residual
 const WEAR_HIGH       = 0.85;  // PCM-IX: exhaust threshold

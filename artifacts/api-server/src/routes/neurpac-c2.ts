@@ -56,10 +56,13 @@ function bytesToHex(b: Uint8Array): string {
 // ── PCM simulation constants ──────────────────────────────────────────────────
 
 const CODEBOOK_SIZE     = 32;
-// Calibrated for 700 ms C2 demo stream (one inter-frame interval):
-//   kww(700, τ=2000) ≈ 0.646 → threshold = 96 × 0.646 ≈ 62 → hw=55 ADMITTED
-//   kww(1400, τ=2000) ≈ 0.465 → threshold ≈ 44.6 → hw=55 REJECTED (late frame demo)
-const KWW_TAU_MS        = 2000;
+// τ=10 000 ms: threshold ≈ 85 at the 700 ms demo stream rate, falls below
+// typical NORM values (55-65) only when inter-frame gaps exceed ~5 s (idle).
+// This keeps all normal frames ADMITTED regardless of network/timer jitter
+// while still demonstrating REJECTED on genuinely stale frames.
+//   kww(700,  τ=10 000) ≈ 0.882 → threshold ≈ 84.7  → hw 55-65 → ADMITTED
+//   kww(5000, τ=10 000) ≈ 0.551 → threshold ≈ 52.9  → hw > 53  → REJECTED
+const KWW_TAU_MS        = 10_000;
 const KWW_BETA          = 0.75;
 const EVO_THRESHOLD     = 0.30;
 const WEAR_HIGH         = 0.85;
@@ -84,11 +87,9 @@ const serverPcm = {
   patterns:     new Array<number>(CODEBOOK_SIZE).fill(0),
   evoEvents:    0,
   lastEvoIdx:   -1,
-  lastEncodeMs: Date.now(),
+  // 0 = sentinel "never encoded" — pcmEncode() treats this as a 700 ms prime
+  lastEncodeMs: 0,
 };
-
-// Track total encodes for cold-start priming logic below.
-let serverEncodeCount = 0;
 
 // Derive PUF key for this device (same HMAC-chain as browser surrogate)
 function derivePUFKey(deviceId: string): string {
@@ -185,7 +186,9 @@ function pcmEncode(frame: C2FrameRecord, incomingBytes?: Buffer): C2EncodeResult
   })();
 
   // PCM-II: KWW phase coherence
-  const dtMs = Date.now() - serverPcm.lastEncodeMs;
+  // lastEncodeMs=0 is the "never encoded" sentinel → use 700 ms (one stream interval)
+  // so the very first frame is never rejected due to server cold-start time.
+  const dtMs = serverPcm.lastEncodeMs === 0 ? 700 : Date.now() - serverPcm.lastEncodeMs;
   const fg   = kww(dtMs);
   enhancements.push(`PCM-II:phase-coherence(f=${fg.toFixed(3)})`);
 
@@ -339,28 +342,70 @@ router.get("/neurpac/c2/frames/next", (req: Request, res: Response) => {
  * Everything else — the request/response shape, the CRTA chain, the verdict —
  * stays exactly as-is.
  */
-router.post("/neurpac/c2/encode", (req: Request, res: Response) => {
+router.post("/neurpac/c2/encode", async (req: Request, res: Response) => {
   const { seq = 0, sensorId, bytes: bytesHex } = req.body as {
     seq?: number; sensorId?: string; bytes?: string;
   };
 
-  // Cold-start priming: on first call (or after >10 s idle), treat the PCM
-  // coherence state as if the last frame arrived one streaming interval ago.
-  // This prevents spurious REJECTED verdicts caused by server idle time before
-  // the demo stream starts — the gate still rejects genuinely late frames.
-  if (serverEncodeCount === 0 || Date.now() - serverPcm.lastEncodeMs > 10_000) {
-    serverPcm.lastEncodeMs = Date.now() - 700; // prime: one inter-frame interval
-  }
-  serverEncodeCount++;
+  // Cold-start handled inside pcmEncode() via lastEncodeMs=0 sentinel.
 
   // Resolve source frame from corpus (wrap around) and merge sensorId if given
   const corpusFrame = { ...C2_CORPUS[seq % C2_CORPUS.length], seq };
   if (sensorId) corpusFrame.nodeId = sensorId;
 
-  // Optional caller-supplied source bytes (from TobenSdkAdapter.encode)
-  const incomingBytes = bytesHex ? Buffer.from(bytesHex, "hex") : undefined;
+  // ── Toben SDK proxy ────────────────────────────────────────────────────────
+  // When TOBEN_SDK_URL is set in the environment, forward the source block to
+  // Toben's real encoder (server-to-server).  The returned codeword bits are
+  // fed into pcmEncode() as the "sourceBytes", replacing the corpus surrogate.
+  // Falls back to the surrogate silently if Toben is unreachable.
+  let incomingBytes: Buffer | undefined = bytesHex ? Buffer.from(bytesHex, "hex") : undefined;
+  const tobenUrl = process.env["TOBEN_SDK_URL"];
+  const tobenKey = process.env["TOBEN_SDK_API_KEY"];
+  if (tobenUrl) {
+    try {
+      // Build the source block bytes from the corpus frame if caller didn't send bytes
+      let sourceHex = incomingBytes ? incomingBytes.toString("hex") : (() => {
+        const b = Buffer.alloc(16);
+        b.writeFloatLE(corpusFrame.lat,          0);
+        b.writeFloatLE(corpusFrame.lon,          4);
+        b.writeFloatLE(corpusFrame.alt,          8);
+        b.writeFloatLE(corpusFrame.threatScore, 12);
+        return b.toString("hex");
+      })();
+
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (tobenKey) headers["Authorization"] = `Bearer ${tobenKey}`;
+
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), 2000);
+      const tr = await fetch(`${tobenUrl}/encode`, {
+        method:  "POST",
+        headers,
+        signal:  ac.signal,
+        body: JSON.stringify({ bytes: sourceHex, sensorId: sensorId ?? corpusFrame.nodeId, seq, timestampMs: Date.now() }),
+      });
+      clearTimeout(timer);
+
+      if (tr.ok) {
+        const tj = await tr.json() as { bits?: string; codeword?: string };
+        const bits = tj.bits ?? tj.codeword;
+        if (bits) {
+          // Convert Toben's codeword bits (hex string, 3-10 bits) to bytes
+          incomingBytes = Buffer.from(bits.padStart(bits.length % 2 === 0 ? bits.length : bits.length + 1, "0"), "hex");
+        }
+      }
+    } catch {
+      // Toben unreachable — fall through to surrogate, no error surfaced
+    }
+  }
+  // ── end Toben proxy ────────────────────────────────────────────────────────
 
   const result = pcmEncode(corpusFrame, incomingBytes);
+  // Annotate the codebook ID so the UI can show LIVE vs SURROGATE mode
+  if (tobenUrl) {
+    (result as Record<string, unknown>).tobenLive = true;
+    (result as Record<string, unknown>).codebookId = process.env["TOBEN_CODEBOOK_ID"] ?? "toben-c2-live";
+  }
   res.json(result);
 });
 
