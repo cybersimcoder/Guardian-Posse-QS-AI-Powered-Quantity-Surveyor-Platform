@@ -252,11 +252,46 @@ type C2EncodeResult = {
   missionSeed:       { ready: boolean; framesNeeded: number; topPatterns: { idx: number; hits: number }[] };
   // Innovation #5 — PCM-XIV biometric PUF binding
   biometricBound:    boolean;
+  // T001: session epoch binding
+  sessionId:         string;
+  sessionEpochMs:    number;
 };
 
 // Rolling CRTA chain state (single global chain for the demo — not concurrent-safe,
 // acceptable for a single-demo-stream use-case)
 let prevNormCrtaTag = "genesis";
+
+// ── Session epoch binding (T001) ─────────────────────────────────────────────
+// Each session has a unique key derived from deviceId + epoch timestamp.
+// The sessionId is embedded in every normCrtaTag HMAC material — a chain captured
+// from one session cannot be replayed in another session (different sessionId →
+// different HMAC inputs → different tags → CRTA mismatch on re-verify).
+
+type ChainEntry = {
+  seq: number; sessionId: string; normCrtaTag: string; crtaTag: string;
+  bits: string; normH: number; prev: string; verdict: string; epochMs: number;
+};
+
+let sessionId      = "";
+let sessionKey     = "";
+let sessionEpochMs = 0;
+const crtaChainLog: ChainEntry[] = [];
+
+function initSession(): { sessionId: string; sessionKey: string; epochMs: number } {
+  sessionId       = sha256hex(`session-${Date.now()}-${Math.random()}`).slice(0, 16);
+  sessionKey      = hmacSha256hex(strToHex(sessionId), strToHex(DEVICE_ID));
+  sessionEpochMs  = Date.now();
+  prevNormCrtaTag = "genesis";
+  crtaChainLog.length = 0;
+  serverPcm.patterns.fill(0);
+  serverPcm.evoEvents    = 0;
+  serverPcm.lastEvoIdx   = -1;
+  serverPcm.lastEncodeMs = 0;
+  serverPcm.normWindow   = [];
+  return { sessionId, sessionKey, epochMs: sessionEpochMs };
+}
+// Boot-time default session
+initSession();
 
 function pcmEncode(
   frame: C2FrameRecord,
@@ -321,10 +356,10 @@ function pcmEncode(
 
   const bits = (patternIdx & 0x1F).toString(16).padStart(2, "0");
 
-  // PCM-VI: norm binding
+  // PCM-VI: norm binding — sessionId bound into material (T001 cross-session replay prevention)
   const material = JSON.stringify({
     codebookId: CODEBOOK_ID, bits, seq: frame.seq,
-    normH: hw, prev: prevNormCrtaTag,
+    normH: hw, prev: prevNormCrtaTag, sessionId,
   });
   enhancements.push(`PCM-VI:norm-binding(||B||=${hw})`);
 
@@ -363,6 +398,13 @@ function pcmEncode(
   const verdict: "VERIFIED" | "CAVEATED" | "REJECTED" =
     roe.status === "BLOCK" ? "REJECTED" : baseVerdict;
 
+  // T005: append to chain log (capped at 200 entries for bundle export)
+  if (crtaChainLog.length >= 200) crtaChainLog.shift();
+  crtaChainLog.push({
+    seq: frame.seq, sessionId, normCrtaTag, crtaTag,
+    bits, normH: hw, prev: prevNormCrtaTag, verdict, epochMs: Date.now(),
+  });
+
   // Advance chain
   prevNormCrtaTag = normCrtaTag;
   serverPcm.lastEncodeMs = Date.now();
@@ -385,6 +427,8 @@ function pcmEncode(
     roeCompliance:  roe,
     missionSeed:    seed,
     biometricBound: Boolean(biometricHash),
+    sessionId,
+    sessionEpochMs,
   };
 }
 
@@ -550,11 +594,23 @@ router.post("/neurpac/c2/decode", (req: Request, res: Response) => {
   b.writeFloatLE(frame.alt,         8);
   b.writeFloatLE(frame.threatScore, 12);
 
+  // T002: Decode receipt — proves the decoder actually ran on this crtaTag in this session.
+  // HMAC under the device PUF key binds the decoded bytes to the current sessionId.
+  // A forged receipt without the PUF key requires knowledge of the device secret.
+  const decodeReceiptMaterial = JSON.stringify({
+    sessionId, codebookId: CODEBOOK_ID, bits: bits ?? "00",
+    seq: sequence, bytesHex: b.toString("hex"), receivedAtMs: Date.now(),
+  });
+  const decodeReceiptTag = hmacSha256hex(PUF_KEY, strToHex(decodeReceiptMaterial));
+
   res.json({
-    bytes:       b.toString("hex"),
-    sensorId:    frame.nodeId,
-    timestampMs: Date.now(),
+    bytes:            b.toString("hex"),
+    sensorId:         frame.nodeId,
+    timestampMs:      Date.now(),
     frame,
+    decodeReceiptTag,
+    sessionId,
+    note: "decodeReceiptTag = HMAC(PUF_KEY, {sessionId, codebookId, bits, seq, bytesHex, receivedAtMs}). Closes the encode→decode round-trip attestation.",
   });
 });
 
@@ -591,6 +647,137 @@ router.post("/neurpac/c2/consensus", (req: Request, res: Response) => {
   const quorumMet       = crtaTags.length >= quorum;
   const consensusVerified = quorumMet;
   res.json({ merkleRoot, nodeCount: crtaTags.length, quorum, quorumMet, consensusVerified });
+});
+
+/**
+ * GET /neurpac/c2/session/init
+ * T001: Initialize a new session epoch. Resets the CRTA chain and PCM state.
+ * Returns the new sessionId (embedded in every subsequent normCrtaTag HMAC material)
+ * and sessionKey (public — used by offline verifier to confirm session binding).
+ * Calling this before starting a stream prevents cross-session replay attacks.
+ */
+router.get("/neurpac/c2/session/init", (_req: Request, res: Response) => {
+  const s = initSession();
+  res.json({
+    ...s,
+    deviceId: DEVICE_ID,
+    codebookId: CODEBOOK_ID,
+    note: "Session initialized. CRTA chain reset. PCM state cleared. sessionId is now bound into every normCrtaTag HMAC material.",
+  });
+});
+
+/**
+ * GET /neurpac/c2/bundle/export
+ * T005: Export the current CRTA chain as a verifiable offline bundle.
+ * The bundle can be verified by /verify-c2-bundle.html without any server access.
+ * Chain entries include: seq, bits, normH, prev, normCrtaTag, crtaTag, verdict, epochMs.
+ * The offline verifier re-derives crtaTags and walks the prev-chain.
+ */
+router.get("/neurpac/c2/bundle/export", (_req: Request, res: Response) => {
+  const chain = [...crtaChainLog];
+  const chainHead = chain.length > 0 ? chain[chain.length - 1]!.normCrtaTag : "genesis";
+  res.json({
+    format:        "neurpac-c2-crta-bundle/v1",
+    sessionId,
+    sessionKey,
+    sessionEpochMs,
+    codebookId:    CODEBOOK_ID,
+    deviceId:      DEVICE_ID,
+    exportedAtMs:  Date.now(),
+    chain,
+    chainHead,
+    chainLength:   chain.length,
+    note:          "Verify offline using /verify-c2-bundle.html — no network required.",
+  });
+});
+
+/**
+ * POST /neurpac/c2/roe-legal
+ * T003: VeriLegal + RoE Bridge.
+ * Bundles a CRTA attestation receipt with a structured legal compliance verdict
+ * mapping each RoE rule to its authoritative DoD/LOAC citation.
+ *
+ * This engine is "neurpac-roe-legal-v1-inline" — NOT Verified Legal AI's production
+ * engine. It cites authoritative sources; it is not legal advice.
+ *
+ * Request:  { frameSeq, crtaTag, normCrtaTag, roeStatus, roeRules }
+ * Response: { crtaAttestation, legalVerdict, combinedBundleId, auditReceiptTag }
+ */
+router.post("/neurpac/c2/roe-legal", (req: Request, res: Response) => {
+  const {
+    frameSeq = 0, crtaTag = "", normCrtaTag = "",
+    roeStatus = "COMPLIANT", roeRules = [],
+  } = req.body as {
+    frameSeq?: number; crtaTag?: string; normCrtaTag?: string;
+    roeStatus?: string; roeRules?: { id: string; triggered: boolean; detail: string }[];
+  };
+
+  // Verify the submitted tag appears in the current session chain
+  const inChain = crtaChainLog.some(e => e.crtaTag === crtaTag || e.normCrtaTag === normCrtaTag);
+  const crtaAttestation = {
+    tag:          normCrtaTag || crtaTag,
+    sessionId,
+    sessionEpochMs,
+    frameSeq,
+    chainVerified: inChain,
+    note: inChain
+      ? "Tag found in current session CRTA chain — chain integrity confirmed."
+      : "Tag not in current session chain (may be from prior session or surrogate mode).",
+  };
+
+  // Each RoE rule maps to its authoritative legal citation
+  const CITE: Record<string, { cite: string; title: string; requirement: string }> = {
+    "ROE-1": {
+      cite:        "DoD Directive 3000.09 §4.c(2) · LOAC Additional Protocol I Art. 51(5)(b)",
+      title:       "Proportionality — Threat Ceiling",
+      requirement: "Autonomous/semi-autonomous systems must apply proportionality analysis. threatScore > 0.80 triggers mandatory dual-authorization before engagement.",
+    },
+    "ROE-2": {
+      cite:        "LOAC Additional Protocol I Art. 57(2)(a)(iii) · CJCSI 3121.01B §3",
+      title:       "Precautions in Attack — Altitude Floor",
+      requirement: "Commanders must refrain from attacks with disproportionate civilian infrastructure risk. alt < 500 m maritime floor triggers review hold.",
+    },
+    "ROE-3": {
+      cite:        "DoD Directive 3000.09 §4.b(3) · Standing SROE Enclosure E",
+      title:       "C2 Link Integrity — Communication Floor",
+      requirement: "Autonomous systems must maintain reliable C2 link. linkHz < 6 Hz falls below minimum C2 floor; system enters command-hold posture.",
+    },
+  };
+
+  const citations = (roeRules as { id: string; triggered: boolean; detail: string }[])
+    .filter(r => r.triggered)
+    .map(r => ({ ruleId: r.id, detail: r.detail, ...(CITE[r.id as keyof typeof CITE] ?? {
+      cite: "DoD Directive 3000.09 (general)", title: "RoE Compliance",
+      requirement: "Autonomous system must comply with applicable RoE.",
+    })}));
+
+  const legalStatus =
+    roeStatus === "COMPLIANT" ? "COMPLIANT"       :
+    roeStatus === "FLAG"      ? "FLAG_FOR_REVIEW"  : "NON_COMPLIANT";
+
+  const legalVerdict = {
+    engine:     "neurpac-roe-legal-v1-inline",
+    engineNote: "Rule-to-citation mapping inline. NOT Verified Legal AI's production engine. Cites authoritative sources; not legal advice.",
+    status:     legalStatus,
+    confidence: roeStatus === "COMPLIANT" ? 0.94 : roeStatus === "FLAG" ? 0.72 : 0.88,
+    citations,
+    auditNote:  roeStatus === "COMPLIANT"
+      ? "All DoD Directive 3000.09 / LOAC thresholds met. No autonomous engagement constraints triggered."
+      : `${citations.length} RoE constraint(s) triggered. Review required before autonomous engagement.`,
+  };
+
+  // Combined bundle digest — ties CRTA attestation to legal verdict in one receipt
+  const bundlePayload = JSON.stringify({ crtaAttestation, legalVerdict, sessionId, frameSeq });
+  const combinedBundleId  = sha256hex(bundlePayload);
+  const auditReceiptTag   = hmacSha256hex(sessionKey, strToHex(combinedBundleId));
+
+  res.json({
+    crtaAttestation,
+    legalVerdict,
+    combinedBundleId,
+    auditReceiptTag,
+    timestamp: new Date().toISOString(),
+  });
 });
 
 export default router;

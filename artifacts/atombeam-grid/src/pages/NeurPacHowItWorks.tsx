@@ -988,6 +988,34 @@ export default function NeurPacHowItWorks() {
                 summary:
                   "Stream bundle envelope proves N chains were temporally co-located. Max timestamp spread ≤ 2δ when all streams fall within δ of a common anchor.",
               },
+              {
+                id: "PCM-XIII",
+                label: "Adversarial NORM Drift Detection",
+                color: "text-orange-400",
+                border: "border-orange-500/30",
+                bg: "bg-orange-500/5",
+                gap: "Innovation #30",
+                status: "Isabelle written",
+                statusColor: "text-emerald-400",
+                theorems: ["NormDriftBound", "GateSound_half", "adv_walk_slope"],
+                file: "NeurPac/DriftDetection_Properties.thy",
+                summary:
+                  "Proves the OLS slope gate detects any adversarial walk injecting ≥ 0.5 NORM units/frame. The benign-stream slope bound is algebraic; the adversarial walk bound is exact.",
+              },
+              {
+                id: "PCM-XIV",
+                label: "Biometric-Bound PUF Evolution",
+                color: "text-fuchsia-400",
+                border: "border-fuchsia-500/30",
+                bg: "bg-fuchsia-500/5",
+                gap: "Innovation #29",
+                status: "Isabelle written",
+                statusColor: "text-emerald-400",
+                theorems: ["BiometricPUFComposition", "StolenDeviceResistance", "TwoFactorBinding", "TwoFactorRequired"],
+                file: "NeurPac/BiometricBinding_Properties.thy",
+                summary:
+                  "Proves activePUFKey = HMAC(biomHash, basePUFKey) is a PRF of (deviceId, biomHash) under the HMAC-PRF assumption. A stolen device without the operator's biometric hash cannot produce a valid CRTA tag.",
+              },
             ].map((item) => (
               <div
                 key={item.id}

@@ -30,7 +30,7 @@ import {
   Cpu, Radio, ShieldCheck, AlertTriangle, CheckCircle2,
   Circle, ChevronRight, Activity, Zap, GitBranch, RefreshCw,
   ExternalLink, Wifi, WifiOff, MemoryStick, Brain,
-  Fingerprint, TrendingUp, Users, Scale, Keyboard,
+  Fingerprint, TrendingUp, Users, Scale, Keyboard, Download, Lock, FileCheck,
 } from "lucide-react";
 import {
   hmacSha256hex,
@@ -148,6 +148,11 @@ type EncodeResult = {
   roeCompliance?:  { status: "COMPLIANT" | "FLAG" | "BLOCK"; rules: RoERule[] };
   missionSeed?:    { ready: boolean; framesNeeded: number; topPatterns: { idx: number; hits: number }[] };
   biometricBound?: boolean;
+  // T001: session epoch binding
+  sessionId?:      string;
+  sessionEpochMs?: number;
+  // T002: decode receipt
+  decodeReceipt?:  string;
 };
 
 function encodeFrame(
@@ -297,6 +302,18 @@ export default function NeurPacC2Demo() {
   const bioLastKeyMs  = useRef(0);
   const bioHashRef    = useRef("");  // readable inside async tick()
 
+  // ── T001: Session epoch binding state ─────────────────────────────────────
+  const [sessionId,    setSessionId]    = useState("");
+  const [sessionEpochMs, setSessionEpochMs] = useState(0);
+  // T002: decode receipt for last frame
+  const [decodeReceipt, setDecodeReceipt] = useState("");
+  // T003: VeriLegal RoE bridge receipt
+  const [roeLegal, setRoeLegal] = useState<{
+    status: string; combinedBundleId: string; auditReceiptTag: string; timestamp: string;
+    citations: { ruleId: string; cite: string; title: string }[];
+  } | null>(null);
+  const [roeLegalLoading, setRoeLegalLoading] = useState(false);
+
   // ── Refs for CRTA chain state — avoids stale closures in async tick ───────
   const seqRef       = useRef(0);
   const prevTagRef   = useRef("genesis");
@@ -385,6 +402,19 @@ export default function NeurPacC2Demo() {
           if (data.wearMap)                   setServerWear(data.wearMap);
           if (data.evoEvents  !== undefined)  setServerEvoEvents(data.evoEvents);
           if (data.lastEvoIdx !== undefined)  setServerLastEvoIdx(data.lastEvoIdx);
+          // T001: map session epoch from server response
+          if (data.sessionId)               setSessionId(data.sessionId);
+          if (data.sessionEpochMs)          setSessionEpochMs(data.sessionEpochMs);
+          // T002: fire decode for receipt — non-blocking, best-effort
+          fetch(`${API_BASE}neurpac/c2/decode`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ bits: data.bits, codebookId: data.codebookId,
+              version: data.version, sequence: data.sequence, crtaTag: data.crtaTag }),
+            signal: AbortSignal.timeout(1500),
+          }).then(r => r.ok ? r.json() : null)
+            .then(d => { if (d?.decodeReceiptTag) setDecodeReceipt(d.decodeReceiptTag); })
+            .catch(() => {});
           return;
         }
       } catch { /* fall through to surrogate */ }
@@ -506,7 +536,20 @@ export default function NeurPacC2Demo() {
             {/* Start/Stop */}
             <div className="flex items-center gap-4">
               <button
-                onClick={() => setRunning(r => !r)}
+                onClick={async () => {
+                  // T001: init session epoch on stream start (server-side, no-op if offline)
+                  if (!running && serverMode === "live") {
+                    try {
+                      const r = await fetch(`${API_BASE}neurpac/c2/session/init`, { signal: AbortSignal.timeout(2000) });
+                      if (r.ok) {
+                        const d = await r.json() as { sessionId?: string; epochMs?: number };
+                        if (d.sessionId)  setSessionId(d.sessionId);
+                        if (d.epochMs)    setSessionEpochMs(d.epochMs);
+                      }
+                    } catch { /* proceed anyway — surrogate handles session locally */ }
+                  }
+                  setRunning(r => !r);
+                }}
                 className={`inline-flex items-center gap-2 px-6 py-3 rounded-lg border font-bold text-sm transition-colors ${
                   running
                     ? "border-red-500/40 bg-red-500/10 text-red-400 hover:bg-red-500/20"
@@ -668,9 +711,31 @@ export default function NeurPacC2Demo() {
 
           {/* ── §3 CRTA chain ─────────────────────────────────────────────── */}
           <section className="mb-16">
-            <SH n="3" label="CRTA chain — Codeword Round-Trip Attestation"
+            <SH n="3" label="CRTA chain — Session-Bound Round-Trip Attestation"
               title="Live Tag Chain"
-              sub="Each frame's CRTA tag binds: codebook ID + codeword bits + sequence + Hamming norm + prevTag. Any break = REJECTED. Patent #01." />
+              sub="Each frame's normCrtaTag binds: codebook ID + bits + seq + Hamming norm + prevTag + sessionId. Cross-session replay breaks the chain. Encode receipt + Decode receipt = full round-trip proof. Patent #01." />
+
+            {/* T001: Session binding strip */}
+            {sessionId ? (
+              <div className="flex flex-wrap items-center gap-3 mb-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-2.5 text-[9px] font-mono">
+                <Lock className="w-3 h-3 text-primary/70 shrink-0" />
+                <span className="text-primary/70 uppercase tracking-widest">Session Epoch Bound</span>
+                <span className="text-foreground/60">ID: <span className="text-primary/80">{sessionId}</span></span>
+                {sessionEpochMs > 0 && (
+                  <span className="text-muted-foreground/50">
+                    since {new Date(sessionEpochMs).toISOString().slice(11, 23)}Z
+                  </span>
+                )}
+                <span className="ml-auto text-muted-foreground/40 text-[8px] uppercase tracking-widest">
+                  sessionId embedded in every normCrtaTag HMAC material — replay = tag mismatch
+                </span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 mb-3 text-[9px] font-mono text-muted-foreground/30">
+                <Lock className="w-3 h-3 shrink-0" />
+                <span>Session epoch not yet bound — start stream to initialize</span>
+              </div>
+            )}
 
             <div className="rounded-xl border border-border overflow-hidden font-mono text-[9px]">
               <div className="grid grid-cols-[3rem_5rem_4rem_4rem_1fr_5rem] bg-muted/10 border-b border-border px-4 py-2 text-[8px] uppercase tracking-widest text-muted-foreground/40">
@@ -691,6 +756,45 @@ export default function NeurPacC2Demo() {
               ))}
               {history.length === 0 && (
                 <div className="px-4 py-6 text-center text-muted-foreground/30">— start stream to populate chain —</div>
+              )}
+            </div>
+
+            {/* T002: Decode receipt strip + T005: Download bundle */}
+            <div className="mt-3 flex flex-wrap gap-3 items-start">
+              {decodeReceipt ? (
+                <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-[9px] font-mono">
+                  <FileCheck className="w-3 h-3 text-emerald-400 shrink-0" />
+                  <span className="text-emerald-400/70 uppercase tracking-widest mr-1">Decode Receipt</span>
+                  <span className="text-emerald-300/70">{decodeReceipt.slice(0, 24)}…</span>
+                  <span className="text-muted-foreground/40 text-[8px]">HMAC(PUF_KEY, decoded+sessionId)</span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 text-[9px] font-mono text-muted-foreground/30">
+                  <FileCheck className="w-3 h-3 shrink-0" />
+                  <span>Decode receipt pending — fires automatically after each encode</span>
+                </div>
+              )}
+              {serverMode === "live" && history.length > 0 && (
+                <button
+                  onClick={async () => {
+                    try {
+                      const r = await fetch(`${API_BASE}neurpac/c2/bundle/export`, { signal: AbortSignal.timeout(3000) });
+                      if (r.ok) {
+                        const blob = await r.blob();
+                        const url  = URL.createObjectURL(blob);
+                        const a    = document.createElement("a");
+                        a.href     = url;
+                        a.download = `neurpac-c2-bundle-${sessionId || "session"}-${Date.now()}.json`;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                      }
+                    } catch { /* silent */ }
+                  }}
+                  className="inline-flex items-center gap-1.5 text-[9px] font-mono border border-border bg-muted/5 hover:bg-muted/10 text-foreground/60 hover:text-foreground/80 rounded-lg px-3 py-2 transition-colors"
+                >
+                  <Download className="w-3 h-3 shrink-0" />
+                  Download Bundle ({history.length} frames)
+                </button>
               )}
             </div>
           </section>
@@ -1089,6 +1193,165 @@ export default function NeurPacC2Demo() {
                 })() : (
                   <p className="text-[9px] text-muted-foreground/30 italic">Start stream to track seeding progress.</p>
                 )}
+              </div>
+            </div>
+
+            {/* T003: VeriLegal + RoE Bridge ─────────────────────────────── */}
+            {latest?.roeCompliance && (
+              <div className="mt-6 rounded-xl border border-border bg-muted/5 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                  <div className="flex items-center gap-2 text-primary/70">
+                    <Scale className="w-4 h-4" />
+                    <span className="font-bold text-foreground text-sm">VeriLegal + RoE Bridge</span>
+                    <span className="font-mono text-[8px] border border-border/50 text-muted-foreground/40 rounded px-1.5 py-0.5 uppercase tracking-widest">
+                      neurpac-roe-legal-v1-inline
+                    </span>
+                  </div>
+                  <button
+                    onClick={async () => {
+                      if (!latest?.roeCompliance || roeLegalLoading) return;
+                      setRoeLegalLoading(true);
+                      try {
+                        const r = await fetch(`${API_BASE}neurpac/c2/roe-legal`, {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            frameSeq:    latest.frame.seq,
+                            crtaTag:     latest.crtaTag,
+                            normCrtaTag: latest.normCrtaTag,
+                            roeStatus:   latest.roeCompliance.status,
+                            roeRules:    latest.roeCompliance.rules,
+                          }),
+                          signal: AbortSignal.timeout(3000),
+                        });
+                        if (r.ok) setRoeLegal(await r.json());
+                      } catch { /* silent */ }
+                      setRoeLegalLoading(false);
+                    }}
+                    disabled={roeLegalLoading}
+                    className="inline-flex items-center gap-1.5 text-[9px] font-mono border border-border bg-muted/5 hover:bg-muted/10 text-foreground/60 rounded-lg px-3 py-1.5 transition-colors disabled:opacity-50"
+                  >
+                    {roeLegalLoading
+                      ? <RefreshCw className="w-3 h-3 animate-spin" />
+                      : <ShieldCheck className="w-3 h-3" />}
+                    Get Legal Receipt
+                  </button>
+                </div>
+                <p className="text-[9px] text-muted-foreground/50 mb-3">
+                  Maps each triggered RoE rule to its authoritative DoD / LOAC citation and produces an HMAC audit receipt.
+                  Not legal advice. Cites DoD Directive 3000.09, Additional Protocol I Art. 51(5)(b), CJCSI 3121.01B.
+                </p>
+                {roeLegal ? (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 mb-2 flex-wrap">
+                      <span className={`font-mono text-[9px] font-bold border rounded px-2 py-0.5 ${
+                        roeLegal.status === "COMPLIANT"       ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400" :
+                        roeLegal.status === "FLAG_FOR_REVIEW" ? "border-amber-500/30 bg-amber-500/10 text-amber-400"   :
+                        "border-red-500/30 bg-red-500/10 text-red-400"
+                      }`}>{roeLegal.status}</span>
+                      <span className="text-[8px] font-mono text-muted-foreground/40">
+                        bundleId: {roeLegal.combinedBundleId?.slice(0, 16)}…
+                      </span>
+                    </div>
+                    {roeLegal.citations?.length > 0
+                      ? roeLegal.citations.map(c => (
+                          <div key={c.ruleId} className="rounded border border-amber-500/15 bg-amber-500/5 px-3 py-2 text-[9px]">
+                            <p className="font-bold text-amber-300/80 mb-0.5">{c.ruleId}: {c.title}</p>
+                            <p className="text-muted-foreground/50 font-mono">{c.cite}</p>
+                          </div>
+                        ))
+                      : <p className="text-[9px] text-emerald-400/60 italic">
+                          No RoE constraints triggered — all DoD 3000.09 / LOAC thresholds met.
+                        </p>
+                    }
+                    <div className="flex items-center gap-2 mt-2 text-[8px] font-mono text-muted-foreground/30">
+                      <Lock className="w-2.5 h-2.5 shrink-0" />
+                      audit: {roeLegal.auditReceiptTag?.slice(0, 24)}… · {roeLegal.timestamp}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-[9px] text-muted-foreground/30 italic">
+                    Click "Get Legal Receipt" to run the DoD 3000.09 / LOAC citation mapping on the latest frame.
+                  </p>
+                )}
+              </div>
+            )}
+          </section>
+
+          {/* ── §10 Offline C2 CRTA Verifier ───────────────────────────────── */}
+          <section className="mb-16">
+            <SH n="10" label="Offline Verifier — no server required"
+              title="Download & Verify the Full CRTA Chain Offline"
+              sub="Export the session as a JSON bundle. Re-verify session binding, chain continuity, genesis sentinel, and crtaTag derivation in a standalone HTML page — no network, no cookies, works air-gapped." />
+
+            <div className="grid sm:grid-cols-2 gap-5">
+              <div className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col gap-4">
+                <div className="flex items-center gap-2 text-primary/70">
+                  <Download className="w-4 h-4" />
+                  <span className="font-bold text-foreground text-sm">Step 1 — Download Bundle</span>
+                </div>
+                <p className="text-[10px] text-muted-foreground/60 leading-relaxed">
+                  Run the C2 stream, then export the full CRTA chain as a JSON bundle.
+                  The bundle includes every chain entry with session metadata, bits, norms, and verdicts.
+                </p>
+                {serverMode === "live" && history.length > 0 ? (
+                  <button
+                    onClick={async () => {
+                      try {
+                        const r = await fetch(`${API_BASE}neurpac/c2/bundle/export`, { signal: AbortSignal.timeout(3000) });
+                        if (r.ok) {
+                          const blob = await r.blob();
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement("a");
+                          a.href = url;
+                          a.download = `neurpac-c2-bundle-${sessionId || "session"}-${Date.now()}.json`;
+                          a.click();
+                          URL.revokeObjectURL(url);
+                        }
+                      } catch { /* silent */ }
+                    }}
+                    className="inline-flex items-center gap-2 text-[10px] font-mono border border-primary/30 bg-primary/5 hover:bg-primary/10 text-primary/80 rounded-lg px-4 py-2.5 transition-colors w-fit"
+                  >
+                    <Download className="w-3 h-3 shrink-0" />
+                    Download C2 Bundle ({history.length} frames)
+                  </button>
+                ) : (
+                  <p className="text-[9px] text-muted-foreground/30 italic">
+                    {serverMode !== "live" ? "Bundle export requires server mode." : "Start stream to populate chain."}
+                  </p>
+                )}
+                <div className="text-[9px] font-mono text-muted-foreground/40 space-y-0.5 mt-auto">
+                  <p>Format: neurpac-c2-crta-bundle/v1</p>
+                  <p>Endpoint: GET /neurpac/c2/bundle/export</p>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col gap-4">
+                <div className="flex items-center gap-2 text-primary/70">
+                  <FileCheck className="w-4 h-4" />
+                  <span className="font-bold text-foreground text-sm">Step 2 — Open Offline Verifier</span>
+                </div>
+                <p className="text-[10px] text-muted-foreground/60 leading-relaxed">
+                  Drop the bundle into the standalone verifier.
+                  It re-walks the entire chain in your browser — zero server calls, zero trust required.
+                  Suitable for air-gapped environments.
+                </p>
+                <div className="text-[9px] font-mono text-muted-foreground/50 space-y-1">
+                  <p className="text-emerald-400/60">✓ Format: neurpac-c2-crta-bundle/v1</p>
+                  <p className="text-emerald-400/60">✓ Genesis sentinel (first prev === "genesis")</p>
+                  <p className="text-emerald-400/60">✓ Chain continuity (prev → normCrtaTag)</p>
+                  <p className="text-emerald-400/60">✓ Session binding (single sessionId)</p>
+                  <p className="text-emerald-400/60">✓ crtaTag re-derivation (SHA-256, no PUF key)</p>
+                </div>
+                <a
+                  href={`${BASE}verify-c2-bundle.html`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-[10px] font-mono border border-border bg-muted/5 hover:bg-muted/10 text-foreground/60 hover:text-foreground/80 rounded-lg px-4 py-2.5 transition-colors w-fit"
+                >
+                  <ExternalLink className="w-3 h-3 shrink-0" />
+                  Open Offline Verifier →
+                </a>
               </div>
             </div>
           </section>

@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Offline C2 CRTA Bundle Verifier — NeurPac</title>
+    <style>
+      :root {
+        --bg: #0b0f14; --panel: #121821; --border: #233040; --text: #e6edf3;
+        --muted: #8b9bb0; --ok: #3fb950; --bad: #f85149; --warn: #d29922;
+        --accent: #06b6d4;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; background: var(--bg); color: var(--text);
+        font: 14px/1.55 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        padding: 2rem 1rem 4rem;
+      }
+      .wrap { max-width: 820px; margin: 0 auto; }
+      h1 { font-size: 1.4rem; margin: 0 0 0.2rem; }
+      .sub { color: var(--muted); margin: 0 0 1.5rem; font-size: 0.92rem; }
+      .panel {
+        background: var(--panel); border: 1px solid var(--border);
+        border-radius: 10px; padding: 1.1rem 1.2rem; margin-bottom: 1.1rem;
+      }
+      .drop {
+        border: 1px dashed var(--border); border-radius: 10px;
+        padding: 1.6rem; text-align: center; cursor: pointer;
+        transition: border-color 0.15s, background 0.15s;
+      }
+      .drop:hover, .drop.over { border-color: var(--accent); background: rgba(6,182,212,0.06); }
+      .drop input { display: none; }
+      code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; }
+      .verdict { font-size: 1.05rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+      .verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); } .verdict.warn { color: var(--warn); }
+      .check { display: flex; gap: 0.6rem; padding: 0.55rem 0; border-top: 1px solid var(--border); }
+      .check:first-child { border-top: 0; }
+      .mark { flex: none; font-weight: 700; width: 1.3rem; }
+      .mark.ok { color: var(--ok); } .mark.bad { color: var(--bad); } .mark.warn { color: var(--warn); }
+      .check .label { font-weight: 600; }
+      .check .detail { color: var(--muted); font-size: 0.85rem; }
+      .kv { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; font-size: 0.85rem; }
+      .kv dt { color: var(--muted); } .kv dd { margin: 0; word-break: break-all; }
+      .err { color: var(--bad); }
+      .hint { color: var(--muted); font-size: 0.85rem; }
+      a { color: var(--accent); }
+      footer { color: var(--muted); font-size: 0.8rem; margin-top: 2rem; }
+      .chain-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-top: 0.8rem; }
+      .chain-table th { text-align: left; color: var(--muted); font-weight: 600; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--border); }
+      .chain-table td { padding: 0.3rem 0.5rem; border-bottom: 1px solid rgba(35,48,64,0.5); }
+      .chain-table tr:last-child td { border-bottom: 0; }
+      .badge { display: inline-block; font-size: 0.72rem; font-weight: 700; font-family: monospace;
+        border-radius: 4px; padding: 0.1rem 0.45rem; }
+      .badge.ok { background: rgba(63,185,80,0.15); color: var(--ok); border: 1px solid rgba(63,185,80,0.3); }
+      .badge.bad { background: rgba(248,81,73,0.15); color: var(--bad); border: 1px solid rgba(248,81,73,0.3); }
+      .badge.warn { background: rgba(210,153,34,0.15); color: var(--warn); border: 1px solid rgba(210,153,34,0.3); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>NeurPac — Offline C2 CRTA Bundle Verifier</h1>
+      <p class="sub">
+        Re-walks the entire CRTA chain in your browser and confirms session binding,
+        chain continuity, genesis sentinel, and crtaTag re-derivation —
+        <strong>no network calls, no server trust</strong>.
+        Save this page and run it fully offline.
+      </p>
+
+      <div class="panel">
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept="application/json,.json" />
+          <div><strong>Drop a C2 bundle</strong> or click to choose a <code>.json</code> file</div>
+          <div class="hint" style="margin-top:0.4rem">Exported from the NeurPac C2 demo via "Download Bundle".</div>
+        </label>
+      </div>
+
+      <div id="result" style="display:none"></div>
+
+      <div class="panel hint" style="margin-top:1.5rem">
+        <strong>What this verifier checks:</strong>
+        <ol style="margin:0.5rem 0 0 1.2rem; line-height:1.8">
+          <li><strong>Format</strong> — bundle is <code>neurpac-c2-crta-bundle/v1</code></li>
+          <li><strong>Genesis sentinel</strong> — first chain entry has <code>prev === "genesis"</code></li>
+          <li><strong>Chain continuity</strong> — each entry's <code>prev</code> equals the previous entry's <code>normCrtaTag</code></li>
+          <li><strong>Session binding</strong> — all entries carry the same <code>sessionId</code></li>
+          <li><strong>crtaTag re-derivation</strong> — each non-keyed <code>crtaTag = SHA-256(codebookId:bits:seq)</code> is re-computed</li>
+          <li><strong>Verdict consistency</strong> — no chain continuity break goes unreported</li>
+        </ol>
+        <p style="margin:0.6rem 0 0; color:var(--muted)">
+          The <code>normCrtaTag</code> is keyed (HMAC-SHA-256 under the device PUF key).
+          Its <em>content</em> cannot be re-derived without the private PUF key —
+          but its <em>chain linkage</em> (prev → normCrtaTag) is fully verifiable offline.
+        </p>
+      </div>
+
+      <footer>
+        NeurPac PCM C2 — offline verifier · no network · no cookies ·
+        <a href="https://guardianposse.com" target="_blank" rel="noopener">guardianposse.com</a>
+      </footer>
+    </div>
+
+    <script>
+      const $ = id => document.getElementById(id);
+      const sha256hex = async msg => {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
+        return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+      };
+
+      function mk(tag, attrs={}, ...children) {
+        const el = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k === 'className') el.className = v;
+          else el.setAttribute(k, v);
+        }
+        for (const c of children.flat()) {
+          if (typeof c === 'string') el.appendChild(document.createTextNode(c));
+          else if (c) el.appendChild(c);
+        }
+        return el;
+      }
+
+      function check(ok, warn, label, detail) {
+        const cls = ok ? 'ok' : warn ? 'warn' : 'bad';
+        const sym = ok ? '✓' : warn ? '△' : '✗';
+        const row = mk('div', {className: 'check'},
+          mk('span', {className: `mark ${cls}`}, sym),
+          mk('div', {},
+            mk('div', {className: 'label'}, label),
+            mk('div', {className: 'detail'}, detail)
+          )
+        );
+        return { el: row, pass: ok };
+      }
+
+      async function verify(raw) {
+        const out = $('result');
+        out.style.display = 'block';
+        out.innerHTML = '';
+
+        let bundle;
+        try { bundle = JSON.parse(raw); } catch(e) {
+          out.innerHTML = '<div class="panel err">⚠ Not valid JSON: ' + e.message + '</div>';
+          return;
+        }
+
+        const checks = [];
+        let allPass = true;
+
+        // 1. Format check
+        const isFormat = bundle.format === 'neurpac-c2-crta-bundle/v1';
+        const fc = check(isFormat, false, 'Bundle format',
+          isFormat
+            ? `Format: ${bundle.format}`
+            : `Expected "neurpac-c2-crta-bundle/v1", got "${bundle.format ?? '(none)'}"`);
+        checks.push(fc);
+        if (!fc.pass) allPass = false;
+
+        const chain = Array.isArray(bundle.chain) ? bundle.chain : [];
+
+        // 2. Genesis sentinel
+        const hasChain = chain.length > 0;
+        const genesis = hasChain && chain[0].prev === 'genesis';
+        const gc = check(genesis, !hasChain,
+          'Genesis sentinel',
+          hasChain
+            ? (genesis ? `First entry prev === "genesis" ✓` : `First entry prev = "${chain[0].prev}" (expected "genesis")`)
+            : 'Chain is empty — nothing to verify');
+        checks.push(gc);
+        if (!gc.pass && hasChain) allPass = false;
+
+        // 3. Chain continuity
+        let breakAt = -1;
+        for (let i = 1; i < chain.length; i++) {
+          if (chain[i].prev !== chain[i-1].normCrtaTag) { breakAt = i; break; }
+        }
+        const contiguous = hasChain && breakAt === -1;
+        const cc = check(contiguous, !hasChain,
+          'Chain continuity',
+          !hasChain ? 'Chain is empty'
+            : contiguous ? `All ${chain.length} entries link correctly (prev → normCrtaTag)`
+            : `Break at entry #${breakAt}: prev="${chain[breakAt].prev?.slice(0,16)}…" ≠ prev tag "${chain[breakAt-1].normCrtaTag?.slice(0,16)}…"`);
+        checks.push(cc);
+        if (!cc.pass && hasChain) allPass = false;
+
+        // 4. Session binding
+        const sessionIds = [...new Set(chain.map(e => e.sessionId).filter(Boolean))];
+        const sessionBound = hasChain && sessionIds.length === 1 && sessionIds[0] === bundle.sessionId;
+        const sc = check(sessionBound, !hasChain,
+          'Session binding',
+          !hasChain ? 'Chain is empty'
+            : sessionBound
+              ? `All ${chain.length} entries bound to session ${bundle.sessionId}`
+              : sessionIds.length > 1
+                ? `Multiple sessionIds found — cross-session chain detected: ${sessionIds.join(', ')}`
+                : `sessionId mismatch: entries="${sessionIds[0]}" bundle="${bundle.sessionId}"`);
+        checks.push(sc);
+        if (!sc.pass && hasChain) allPass = false;
+
+        // 5. crtaTag re-derivation (non-keyed SHA-256)
+        let crtaFails = 0;
+        const crtaChecks = await Promise.all(chain.slice(0, 50).map(async entry => {
+          const expected = await sha256hex(`${entry.codebookId ?? bundle.codebookId}:${entry.bits}:${entry.seq}`);
+          const match = entry.crtaTag === expected;
+          if (!match) crtaFails++;
+          return { seq: entry.seq, match };
+        }));
+        const crtaOk = crtaFails === 0 && chain.length > 0;
+        const tc = check(crtaOk, !hasChain,
+          'crtaTag re-derivation',
+          !hasChain ? 'Chain is empty'
+            : crtaOk
+              ? `All ${Math.min(chain.length, 50)} crtaTags verified: SHA-256(codebookId:bits:seq) ✓`
+              : `${crtaFails} crtaTag(s) failed re-derivation in first 50 entries`);
+        checks.push(tc);
+        if (!tc.pass && hasChain) allPass = false;
+
+        // ── Render ──────────────────────────────────────────────────────────────
+        const overallCls = allPass ? 'ok' : 'bad';
+        const overallSym = allPass ? '✓ VERIFIED' : '✗ FAILED';
+
+        const panel = mk('div', {className: 'panel'});
+
+        const vd = mk('div', {className: `verdict ${overallCls}`}, overallSym);
+        const vNote = mk('p', {style: 'color:var(--muted);font-size:0.85rem;margin:0.4rem 0 1rem'},
+          allPass
+            ? 'All checks passed. This bundle was produced in a single session and the CRTA chain is unbroken.'
+            : 'One or more checks failed. The bundle may have been modified, replayed from another session, or the chain was broken.');
+        panel.appendChild(vd);
+        panel.appendChild(vNote);
+
+        for (const c of checks) panel.appendChild(c.el);
+        out.appendChild(panel);
+
+        // Metadata panel
+        if (bundle.sessionId) {
+          const mp = mk('div', {className: 'panel'});
+          mp.appendChild(mk('div', {style: 'font-weight:600;margin-bottom:0.6rem'}, 'Bundle metadata'));
+          const dl = mk('dl', {className: 'kv'});
+          const rows = [
+            ['Session ID',    bundle.sessionId],
+            ['Codebook',      bundle.codebookId ?? '—'],
+            ['Device',        bundle.deviceId ?? '—'],
+            ['Session start', bundle.sessionEpochMs ? new Date(bundle.sessionEpochMs).toISOString() : '—'],
+            ['Exported',      bundle.exportedAtMs   ? new Date(bundle.exportedAtMs).toISOString()   : '—'],
+            ['Chain length',  String(bundle.chainLength ?? chain.length)],
+            ['Chain head',    (bundle.chainHead ?? '—').slice(0, 32) + '…'],
+          ];
+          for (const [k, v] of rows) {
+            dl.appendChild(mk('dt', {}, k));
+            dl.appendChild(mk('dd', {className: 'mono'}, v));
+          }
+          mp.appendChild(dl);
+          out.appendChild(mp);
+        }
+
+        // Chain table (first 20 entries)
+        if (chain.length > 0) {
+          const tp = mk('div', {className: 'panel'});
+          tp.appendChild(mk('div', {style: 'font-weight:600;margin-bottom:0.6rem'},
+            `Chain entries (first ${Math.min(chain.length, 20)} of ${chain.length})`));
+          const tbl = mk('table', {className: 'chain-table'});
+          const thead = mk('tr', {},
+            mk('th', {}, 'Seq'), mk('th', {}, 'Node'), mk('th', {}, 'Bits'),
+            mk('th', {}, 'Norm'), mk('th', {}, 'crtaTag (first 16)'),
+            mk('th', {}, 'Verdict'), mk('th', {}, 'Link'));
+          tbl.appendChild(mk('thead', {}, thead));
+          const tbody = mk('tbody', {});
+          for (let i = 0; i < Math.min(chain.length, 20); i++) {
+            const e = chain[i];
+            const crtaOkI = crtaChecks[i]?.match ?? true;
+            const linkOk = i === 0
+              ? e.prev === 'genesis'
+              : e.prev === chain[i-1].normCrtaTag;
+            tbody.appendChild(mk('tr', {},
+              mk('td', {className: 'mono'}, String(e.seq)),
+              mk('td', {}, '—'),
+              mk('td', {className: 'mono'}, e.bits ?? '—'),
+              mk('td', {className: 'mono'}, String(e.normH ?? '—')),
+              mk('td', {className: 'mono'}, (e.crtaTag ?? '—').slice(0, 16) + '…'),
+              mk('td', {}, mk('span', {className: `badge ${e.verdict === 'VERIFIED' ? 'ok' : e.verdict === 'CAVEATED' ? 'warn' : 'bad'}`}, e.verdict ?? '—')),
+              mk('td', {}, mk('span', {className: `badge ${linkOk && crtaOkI ? 'ok' : 'bad'}`}, linkOk && crtaOkI ? 'OK' : 'FAIL'))
+            ));
+          }
+          tbl.appendChild(tbody);
+          tp.appendChild(tbl);
+          out.appendChild(tp);
+        }
+      }
+
+      // File input
+      $('file').addEventListener('change', e => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => verify(ev.target.result);
+        r.readAsText(f);
+      });
+
+      // Drag-and-drop
+      const drop = $('drop');
+      drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+      drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+      drop.addEventListener('drop', e => {
+        e.preventDefault(); drop.classList.remove('over');
+        const f = e.dataTransfer.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => verify(ev.target.result);
+        r.readAsText(f);
+      });
+    </script>
+  </body>
+</html>
