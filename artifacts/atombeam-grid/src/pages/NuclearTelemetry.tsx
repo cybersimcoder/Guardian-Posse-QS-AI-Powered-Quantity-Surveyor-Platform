@@ -190,7 +190,7 @@ function SurveyIngestionFeed({ onReading }: { onReading: (r: SurveyReading) => v
         <div>tool</div><div>location</div><div>measurement</div><div>verdict</div>
       </div>
 
-      <div className="min-h-[280px]">
+      <div className="h-[280px] overflow-hidden">
         <AnimatePresence initial={false}>
           {readings.map(r => (
             <motion.div
