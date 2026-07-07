@@ -165,7 +165,7 @@ export default function Home() {
             </span>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-10 items-start">
+          <div className="grid md:grid-cols-2 gap-10 items-start mb-10">
             <div>
               <h2 className="font-serif text-3xl md:text-4xl font-bold tracking-tight mb-4 text-foreground leading-tight">
                 Nuclear Decommissioning
@@ -239,6 +239,70 @@ export default function Home() {
                   process — these are mathematical proof claims, not regulatory approval.
                 </p>
               </div>
+            </div>
+          </div>
+
+          {/* ── Live Testbed Grid ───────────────────────────────────────────── */}
+          <div className="border-t border-border/60 pt-8">
+            <div className="flex items-center gap-3 mb-5">
+              <span className="flex h-2 w-2 rounded-full bg-primary animate-pulse" />
+              <span className="text-xs font-mono uppercase tracking-widest text-primary">Live Testbeds — running now on this server</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                {
+                  href: "/atombeam-grid/nuclear-telemetry",
+                  label: "01 · Nuclear Telemetry",
+                  title: "MARSSIM Radiation Sensor Stream",
+                  desc: "Gamma + neutron + thermal sensors streaming live. Cross-stream bundle hash proved per tick — Gap B running in production.",
+                  tags: ["Gap B · live", "10 CFR 50", "MARSSIM"],
+                  accent: "border-cyan-500/40 hover:border-cyan-400/60",
+                  tagColor: "text-cyan-300 border-cyan-500/30 bg-cyan-500/5",
+                },
+                {
+                  href: "/atombeam-grid/verigate-first-use-case",
+                  label: "02 · VeriGate First Use Case",
+                  title: "Gap A + Gap B Proof Demo",
+                  desc: "Session boundary records close across simulated power-loss. Isabelle/HOL-proved continuity and co-location properties rendered live.",
+                  tags: ["Isabelle proved", "Gap A · Gap B", "0 sorry"],
+                  accent: "border-violet-500/40 hover:border-violet-400/60",
+                  tagColor: "text-violet-300 border-violet-500/30 bg-violet-500/5",
+                },
+                {
+                  href: "/atombeam-grid/neurpac-c2",
+                  label: "03 · NeurPac C2 Demo",
+                  title: "Command & Control Pipeline",
+                  desc: "Live PCM-I–XII codec pipeline with Hamming sparkline, CRTA verification table, and cross-node swarm consensus — RoE and Leap A mission seeding active.",
+                  tags: ["PCM-I–XII live", "CRTA chain", "RoE · Leap A"],
+                  accent: "border-rose-500/40 hover:border-rose-400/60",
+                  tagColor: "text-rose-300 border-rose-500/30 bg-rose-500/5",
+                },
+                {
+                  href: "/atombeam-grid/linac",
+                  label: "04 · Linac Optical Lab",
+                  title: "HD Radiographic Frame Custody",
+                  desc: "Bit-exact HD radiographic frames gated through the 5-family VeriGate check — pHash temporal chain, GOP Merkle, codec allowlist, sequence gap, CRTA iterative tag.",
+                  tags: ["5-family gate", "pHash chain", "Lossless HD"],
+                  accent: "border-amber-500/40 hover:border-amber-400/60",
+                  tagColor: "text-amber-300 border-amber-500/30 bg-amber-500/5",
+                },
+              ].map((tb) => (
+                <a
+                  key={tb.href}
+                  href={tb.href}
+                  className={`group block rounded-xl border bg-card/60 p-5 transition-all hover:bg-card hover:shadow-[0_0_24px_-8px_rgba(0,229,255,0.25)] ${tb.accent}`}
+                >
+                  <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">{tb.label}</div>
+                  <h3 className="font-bold text-foreground text-sm leading-snug mb-2 group-hover:text-primary transition-colors">{tb.title}</h3>
+                  <p className="text-xs text-muted-foreground/85 leading-relaxed mb-3">{tb.desc}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {tb.tags.map((tag) => (
+                      <span key={tag} className={`text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded border ${tb.tagColor}`}>{tag}</span>
+                    ))}
+                  </div>
+                </a>
+              ))}
             </div>
           </div>
         </div>
