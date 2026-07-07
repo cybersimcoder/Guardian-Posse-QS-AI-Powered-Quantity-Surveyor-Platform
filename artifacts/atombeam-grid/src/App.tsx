@@ -18,6 +18,7 @@ import LivePipeline from "@/pages/LivePipeline";
 import VerigateIntegration from "@/pages/VerigateIntegration";
 import VerigateAtombeam from "@/pages/VerigateAtombeam";
 import NeurPacTelemetry from "@/pages/NeurPacTelemetry";
+import NeurPacHowItWorks from "@/pages/NeurPacHowItWorks";
 import Maritime from "@/pages/Maritime";
 import AccreditationMatrix from "@/pages/AccreditationMatrix";
 import ReceiptLedger from "@/pages/ReceiptLedger";
@@ -40,6 +41,7 @@ function Router() {
       <Route path="/verigate-integration" component={VerigateIntegration} />
       <Route path="/verigate-atombeam" component={VerigateAtombeam} />
       <Route path="/neurpac-telemetry" component={NeurPacTelemetry} />
+      <Route path="/neurpac-how-it-works" component={NeurPacHowItWorks} />
       <Route path="/maritime" component={Maritime} />
       <Route path="/accreditation" component={AccreditationMatrix} />
       <Route path="/pipeline" component={LivePipeline} />
