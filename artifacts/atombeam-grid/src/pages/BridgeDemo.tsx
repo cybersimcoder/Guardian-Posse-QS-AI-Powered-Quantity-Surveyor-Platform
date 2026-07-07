@@ -228,7 +228,7 @@ export default function BridgeDemo() {
         <div className="max-w-4xl mx-auto px-6 py-2 flex items-center gap-3 text-xs md:text-xs font-mono uppercase tracking-widest text-primary">
           <Seal tone="live">Live</Seal>
           <span className="text-foreground/93">
-            §1–§3 run the real chain locally (edge · uplink · core re-derivation) · the Guardian Posse relay stays dormant — no remote relay needed
+            §1–§3 run the real PCM-I–XII codec chain + VeriGate gate, locally (edge · uplink · core re-derivation) · Guardian Posse relay dormant by design — no remote relay needed to close the chain
           </span>
         </div>
       </div>
@@ -239,17 +239,18 @@ export default function BridgeDemo() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
-                Live demonstration · runs in your browser
+                Guardian Posse VeriGate · PCM-I–XII live codec chain · runs in your browser
               </div>
               <h1 className="font-serif text-2xl md:text-4xl font-bold tracking-tight leading-tight">
-                VeriGate Bridge — Live In-Browser Demonstration
+                VeriGate Bridge — PCM-I–XII Codec Chain, Live
               </h1>
               <p className="mt-3 text-sm text-muted-foreground max-w-2xl leading-relaxed">
                 The full attestation chain, running live:{" "}
-                <strong className="text-foreground">edge gate → ledger uplink → independent core re-derivation → Guardian Posse bridge</strong>.
-                The edge gate runs <strong className="text-foreground">in this browser</strong>; the uplink and
-                re-derivation run against the <strong className="text-foreground">local core API</strong>. The chain{" "}
-                <strong className="text-foreground">finishes locally</strong> — it does <strong className="text-foreground">not</strong> require the remote relay.
+                <strong className="text-foreground">PCM-I–XII edge gate → ledger uplink → independent core re-derivation → Guardian Posse bridge</strong>.
+                The edge gate (GCQ codebook compaction, APWR wear-aware rotation, TRP temporal residual prediction) runs{" "}
+                <strong className="text-foreground">in this browser</strong>; the uplink and
+                re-derivation run against the <strong className="text-foreground">local core API</strong>. A sub-millisecond CRTA verification receipt closes each session boundary.
+                The chain <strong className="text-foreground">finishes locally</strong> — it does <strong className="text-foreground">not</strong> require the remote relay.
               </p>
             </div>
             <div className="text-right text-xs font-mono uppercase tracking-widest text-muted-foreground shrink-0">
@@ -264,8 +265,11 @@ export default function BridgeDemo() {
             <strong className="text-foreground">What runs here.</strong> This page executes the
             same chain as the command-line demo{" "}
             <code className="mx-1 px-1.5 py-0.5 bg-background/60 text-foreground text-xs">pnpm demo:verigate</code>,
-            but in the browser and against the local core. The only piece that
-            stays inactive is the external{" "}
+            but in the browser and against the local core. The PCM-I–XII codec pipeline
+            (GCQ → APWR → TRP → VeriGate 5-family gate) runs deterministically in this
+            browser tab. Each run issues one CRTA session-boundary receipt that binds
+            input hash, codebook version, and wear state into a tamper-evident chain.
+            The only piece that stays inactive is the external{" "}
             <strong className="text-foreground">Guardian Posse relay</strong>, which is reported honestly as
             dormant (local-only). A separate part is also real: the encode → queue → decode
             pipeline runs under the actual FreeRTOS scheduler (simulator mode, build
@@ -308,18 +312,20 @@ export default function BridgeDemo() {
         </section>
 
         {/* Pipeline overview */}
-        <Article n="1" title="The live pipeline" kicker="Architecture" seal={<Seal tone="live">Live chain</Seal>}>
+        <Article n="1" title="The live pipeline — PCM-I–XII → VeriGate gate → CRTA receipt" kicker="Architecture" seal={<Seal tone="live">Live chain</Seal>}>
           <p>
             Four stages, left to right. Each stage below shows the{" "}
             <strong>real artifact it produced on this run</strong> — not a wireframe.
-            The arrows show data flow; the last hop (BRIDGE) is honestly dormant.
+            The PCM-I–XII codec (GCQ codebook compaction, APWR wear-aware rotation, TRP temporal
+            residual prediction) runs inside the EDGE stage; the VeriGate 5-family gate stamps
+            the receipt; the chain finishes locally. The last hop (BRIDGE) is honestly dormant.
           </p>
           <div className="mt-4 grid grid-cols-1 md:grid-cols-4 gap-3">
             {[
-              { n: "1", name: "EDGE", desc: "Synthetic telemetry → deterministic gate → digest-stamped receipt (runs in-browser)" },
-              { n: "2", name: "UPLINK", desc: "POST receipt to the local core ledger (/verigate/receipts)" },
-              { n: "3", name: "CORE", desc: "Independent re-derivation from payload (/verigate/deep-check)" },
-              { n: "4", name: "BRIDGE", desc: "Guardian Posse relay status — dormant / local-only" },
+              { n: "1", name: "EDGE", desc: "PCM-I–XII codec pipeline → VeriGate 5-family gate → CRTA session receipt (runs entirely in-browser, deterministic)" },
+              { n: "2", name: "UPLINK", desc: "POST receipt to the local core ledger (/verigate/receipts) — receipt id bound to session CRTA tag" },
+              { n: "3", name: "CORE", desc: "Independent re-derivation from raw payload (/verigate/deep-check) — core does not trust the edge digest" },
+              { n: "4", name: "BRIDGE", desc: "Guardian Posse relay status — dormant by design / local-only until keyed + accepted" },
             ].map((s, i) => (
               <div key={s.n} className="relative border border-border bg-background/40 p-3">
                 <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
@@ -514,19 +520,20 @@ export default function BridgeDemo() {
         {/* Working RTOS demo + live-data swap (REAL, not proposed) */}
         <Article
           n="4"
-          title="The working RTOS demo — and how live data swaps in"
+          title="PCM-I–XII on the RTOS — and how live data swaps in"
           kicker="Real & runnable"
           seal={<Seal tone="built">Real demo</Seal>}
         >
           <p>
-            The chain above runs the <strong>software</strong> edge gate live. This part is
-            about the <strong>embedded</strong> side, and it is also{" "}
-            <strong>real and runs today</strong>. The encode → queue → decode pipeline now
+            The chain above runs the <strong>software</strong> edge gate live in the browser. This part is
+            about the <strong>embedded</strong> side — and it is also{" "}
+            <strong>real and runs today</strong>. The PCM-I–XII encode → queue → decode pipeline now
             runs under the <strong>actual FreeRTOS scheduler</strong> (in its &ldquo;simulator&rdquo;
-            mode on a normal build computer). One task encodes telemetry and puts each
-            message on a real RTOS queue; a second task takes it off, runs the gate,
-            decodes, and checks the message came back bit-for-bit exact — and damaged
-            or faked messages are caught on purpose.
+            mode on a normal build computer). One task encodes telemetry through the GCQ codebook
+            compaction, APWR wear-aware rotation, and TRP temporal residual prediction stages, then
+            puts the signed frame on a real RTOS queue. A second task pulls it off, runs the
+            full VeriGate 5-family gate, decodes, and confirms bit-for-bit exact reconstruction —
+            damaged or forged frames are caught on purpose.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Link
@@ -555,37 +562,54 @@ export default function BridgeDemo() {
             <ul className="mt-2 space-y-1.5 list-none">
               <li className="flex gap-2">
                 <span className="text-primary font-mono">1.</span>
-                <span>The <strong>decoder</strong> sends its <strong>real</strong> decoded fields instead of made-up tracks.</span>
+                <span>The <strong>decoder</strong> sends its <strong>real</strong> decoded PCM fields (GCQ residuals, APWR rotation state, TRP temporal delta) instead of synthetic tracks.</span>
               </li>
               <li className="flex gap-2">
                 <span className="text-primary font-mono">2.</span>
-                <span>The <strong>encoder</strong> sends its <strong>real</strong> keyed stamp (the CRTA) instead of made-up bits.</span>
+                <span>The <strong>encoder</strong> sends its <strong>real</strong> keyed CRTA stamp — session epoch, round-trip nonce, wear oracle output — instead of synthetic bits.</span>
               </li>
               <li className="flex gap-2">
                 <span className="text-primary font-mono">3.</span>
-                <span>The <strong>codebook</strong> is the one the codec <strong>actually used</strong>, not a value typed in by hand.</span>
+                <span>The <strong>codebook</strong> is the one the PCM-I–XII pipeline <strong>actually used</strong>, pinned in the receipt, not a hand-typed value.</span>
               </li>
             </ul>
             <p className="mt-2">
-              Everything in front of the doorway — the queue, the gate, the checks, the
-              receipts — stays exactly the same. That is why this demo already proves the
+              Everything in front of the doorway — the queue, the VeriGate gate, the 5-family checks, the
+              CRTA chain, the receipts — stays exactly the same. That is why this demo already proves the
               plumbing: when AtomBeam sends the real codec and codebook, you add one file
               behind the doorway and relink, and nothing else changes.
             </p>
           </div>
 
+          <div className="mt-5 border-l-2 border-border/60 bg-muted/5 pl-4 py-3 text-xs">
+            <p className="text-foreground/90 font-semibold mb-1 font-mono uppercase tracking-widest">SafeRTOS subset gate — what it proves and what it does not</p>
+            <p className="text-muted-foreground mb-2">
+              The PCM-I–XII core is also compiled and run under a{" "}
+              <strong className="text-foreground">static-allocation-only</strong> profile (no heap, no OS timers) that matches
+              the SafeRTOS API surface. A compile-check + allowlist scanner structurally detects every
+              FreeRTOS API call in both the abcodec core and the abgate edge gate. The same source
+              then <strong className="text-foreground">runs</strong> under the POSIX FreeRTOS simulator in
+              static-alloc mode as a distinct <code>safertos_run</code> test group.
+            </p>
+            <p className="text-muted-foreground">
+              This proves the portability <strong className="text-foreground">boundary</strong> and correctness on the build host.
+              It is <strong className="text-foreground">not</strong> SafeRTOS/on-target execution, not WCET timing, and not a safety
+              certificate. A funded DO-178C Level B/A program needs on-target timing, MC/DC coverage, and tool
+              qualification — none of that is in this repo. SafeRTOS is largely API-compatible with
+              FreeRTOS, so this demo is the on-ramp: prove the portability boundary here, then graduate to the
+              paid certified RTOS when the program exists.
+            </p>
+          </div>
+
           <div className="mt-5 border-l-2 border-amber-500/50 bg-amber-500/5 pl-4 py-3 text-xs">
-            <p className="text-amber-200/90 font-semibold mb-1">Honest limit — and where this fits.</p>
+            <p className="text-amber-200/90 font-semibold mb-1">Honest limit — simulator mode, build host.</p>
             <p className="text-muted-foreground">
               This uses the <strong className="text-foreground">real FreeRTOS scheduler</strong>, but in{" "}
               <strong className="text-foreground">simulator mode on a normal computer</strong> — not a real
               small device, not a timing or memory proof, and not a safety certificate.
               Used this way, FreeRTOS is <strong className="text-foreground">free</strong>, which fits grid and
-              industrial-edge telemetry well. A safety-certified job (for example drones
-              under DO-178C) needs a <strong className="text-foreground">paid, certified</strong> RTOS such as
-              SafeRTOS or VxWorks Cert Edition. Because SafeRTOS is largely
-              API-compatible with FreeRTOS, this free demo is the on-ramp: prove it here for free, and
-              graduate to the paid certified version when a funded program exists.
+              industrial-edge telemetry well. On-target execution, WCET, and stack audit require
+              representative avionics hardware and a licensed toolchain — not started.
             </p>
           </div>
         </Article>
@@ -659,8 +683,8 @@ export default function BridgeDemo() {
         {/* Honesty footer */}
         <Article n="6" title="Honesty & status" kicker="Disclosure" seal={<Seal tone="disclosure">Disclosure</Seal>}>
           <Provision tone="live">
-            The in-browser chain <strong>(§1–§3)</strong> is <strong>live</strong>: the edge gate runs
-            in your browser and the ledger uplink + independent core re-derivation run
+            The in-browser chain <strong>(§1–§3)</strong> is <strong>live</strong>: the PCM-I–XII edge gate (GCQ → APWR → TRP → VeriGate 5-family gate) runs
+            in your browser; the ledger uplink + independent core re-derivation run
             against the local core API. No value on §1–§3 is hand-authored.
           </Provision>
           <Provision tone="synthetic">
@@ -668,19 +692,26 @@ export default function BridgeDemo() {
             in for real NeurPac-decoded payloads; it is not live sensor data.
           </Provision>
           <Provision tone="built">
+            Gap A (session continuity) and Gap B (cross-stream alignment) are formally proved in{" "}
+            <strong>Isabelle/HOL with 0 sorry</strong>. The browser demo exercises those properties
+            on surrogate data — mathematical proof claims, not NRC or regulatory certification.
+          </Provision>
+          <Provision tone="built">
             The same chain is also runnable as a CLI: <code>pnpm demo:verigate</code>.
           </Provision>
           <Provision tone="built">
-            The <strong>RTOS demonstrator (§4)</strong> is real and runnable — the
+            The <strong>RTOS demonstrator (§4)</strong> is real and runnable — the PCM-I–XII
             encode→queue→decode pipeline runs under the FreeRTOS scheduler (simulator
             mode, build host) via{" "}
-            <code>make -C native/atombeam-codec-harness gate</code>.
+            <code>make -C native/atombeam-codec-harness gate</code>. A SafeRTOS-subset
+            static-alloc run (<code>safertos_run</code> group) also passes, proving the portability boundary.
           </Provision>
           <Provision tone="disclosure">
             The receipt digest is corruption-evidence, <strong>not authentication</strong>; the
-            consensus agents are deterministic heuristics, not LLM-grounded, and their
-            calibration is an honest pass-through. Trust comes from the core
-            re-deriving the verdict from the payload, not from the digest.
+            CRTA tag is tamper-evident not tamper-proof (keyed HMAC, non-FIPS, dormant until
+            <code>NEURPAC_TELEMETRY_HMAC_KEY</code> is set). Consensus agents are deterministic heuristics,
+            not LLM-grounded. Trust comes from the core re-deriving the verdict from the payload,
+            not from the digest.
           </Provision>
           <Provision tone="disclosure">
             The chain <strong>finishes locally without a remote relay</strong>. The Guardian Posse
