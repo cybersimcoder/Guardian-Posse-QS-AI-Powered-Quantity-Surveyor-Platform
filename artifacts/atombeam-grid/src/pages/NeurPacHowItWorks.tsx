@@ -192,6 +192,45 @@ const PCM_INNOVATIONS = [
     math: "τ_eff(w) = τ_base · max(0, 1 − ŵ_j/θ_high)",
     patent: "GP-#12 (filed 2026-07-07)",
   },
+  {
+    id: "PCM-XV",
+    label: "Geometric Centroid Quantization",
+    color: "text-violet-400",
+    border: "border-violet-500/30",
+    bg: "bg-violet-500/10",
+    icon: <Cpu className="w-4 h-4" />,
+    tagline: "Lattice-constrained LBG codebook design on {0,1}ⁿ",
+    detail:
+      "GCQ replaces the Euclidean centroid step in LBG with the bitwise majority vote — the unique point in {0,1}ⁿ minimising total Hamming distance in a cluster. Theorem GCQ.1 (Isabelle-proved): bitwiseMajorityCentroid = argmin_{c ∈ {0,1}ⁿ} Σ d_H(x,c). Theorem GCQ.2: LBG distortion is non-increasing at every iteration. Theorem GCQ.3: fixed points are local optima. Global optimality is NP-hard (k-means reduction) — multiple restarts give practical quality. The lattice constraint is the novel surface over standard LBG.",
+    math: "c* = bitwiseMajority(V_j) = argmin_{c ∈ {0,1}ⁿ} Σ_{x ∈ V_j} d_H(x, c)",
+    patent: "GP-#34 (filed 2026-07-07)",
+  },
+  {
+    id: "PCM-XVI",
+    label: "Quaternion VQ-VAE on S³",
+    color: "text-sky-400",
+    border: "border-sky-500/30",
+    bg: "bg-sky-500/10",
+    icon: <Layers className="w-4 h-4" />,
+    tagline: "Riemannian VQ-VAE on the unit quaternion manifold",
+    detail:
+      "Three novel constructions lift VQ-VAE (US12199643B1) to S³: (1) Geodesic quantisation z_q = argmin d_geo(z_e, c_j) where d_geo = arccos|a·b| handles quaternion double cover. (2) Fréchet mean codebook update: dominant eigenvector of 4×4 scatter matrix Σ_j = Σ_i q_i qᵢᵀ — closed-form O(n) per entry. (3) vMF entropy regulariser: p_j ∝ exp(−κ·d_geo²) encourages uniform codebook utilisation. Exp-map STE: g_ste = (I − z_e z_eᵀ)·g_q projects gradients onto the tangent space T_{z_e}(S³).",
+    math: "d_geo(a,b)=arccos(|a·b|); c_j ← eigvec_max(Σ_i q_i q_iᵀ); p_j ∝ exp(−κ d_geo²)",
+    patent: "GP-#35 (filed 2026-07-07)",
+  },
+  {
+    id: "PCM-XVII",
+    label: "Automorphism-Preserving Write Rotation",
+    color: "text-rose-400",
+    border: "border-rose-500/30",
+    bg: "bg-rose-500/10",
+    icon: <Shield className="w-4 h-4" />,
+    tagline: "k-d tree PCM wear-leveling via (ℤ/2ℤ)^(D−1) automorphisms",
+    detail:
+      "In a balanced binary k-d tree of depth D, root-level cells accumulate 2^(D−1) times more writes than leaves. APWR exploits the (ℤ/2ℤ)^(D−1) automorphism group (swap left/right subtrees at any internal node without breaking the geometric partition) to rotate writes toward cool cells. Algorithm: sweep internal nodes from root to depth D−2; swap subtrees where max(W_L, W_R)/min > θ. Convergence bound: O(2^(D−1)) epochs to uniform write distribution. Compatible with WearOracle (PCM-I): APWR eliminates structural skew; WearOracle handles residual per-cell variance.",
+    math: "Aut(kdTree_D) ≅ (ℤ/2ℤ)^(D−1); swap(L,R) when max(W_L,W_R)/min(W_L,W_R) ≥ θ",
+    patent: "GP-#36 (filed 2026-07-07)",
+  },
 ];
 
 // ─── Live CRTA ticker ─────────────────────────────────────────────────────────

@@ -255,11 +255,16 @@ type C2EncodeResult = {
   // T001: session epoch binding
   sessionId:         string;
   sessionEpochMs:    number;
+  // Invention #37 — Rotor CRTA: geometric state binding on S³
+  rotorCrtaTag:      string;
+  rotorHex:          string;
+  rotorNullGuardFired: boolean;
 };
 
 // Rolling CRTA chain state (single global chain for the demo — not concurrent-safe,
 // acceptable for a single-demo-stream use-case)
-let prevNormCrtaTag = "genesis";
+let prevNormCrtaTag    = "genesis";
+let prevRotorCrtaTag   = "genesis";
 
 // ── Session epoch binding (T001) ─────────────────────────────────────────────
 // Each session has a unique key derived from deviceId + epoch timestamp.
@@ -281,7 +286,8 @@ function initSession(): { sessionId: string; sessionKey: string; epochMs: number
   sessionId       = sha256hex(`session-${Date.now()}-${Math.random()}`).slice(0, 16);
   sessionKey      = hmacSha256hex(strToHex(sessionId), strToHex(DEVICE_ID));
   sessionEpochMs  = Date.now();
-  prevNormCrtaTag = "genesis";
+  prevNormCrtaTag  = "genesis";
+  prevRotorCrtaTag = "genesis";
   crtaChainLog.length = 0;
   serverPcm.patterns.fill(0);
   serverPcm.evoEvents    = 0;
@@ -377,6 +383,39 @@ function pcmEncode(
   const crtaMaterial = [CODEBOOK_ID, bits, String(frame.seq)].join(":");
   const crtaTag = sha256hex(crtaMaterial);
 
+  // Invention #37 — Rotor CRTA: bind geometric state into the CRTA chain.
+  // Derive a synthetic rotor from the sourceblock bytes: treat the 4 float32
+  // components (lat, lon, alt, threatScore) as raw quaternion components,
+  // normalize to unit length to place them on S³.
+  // In a live humanoid stream these would be real joint-rotation quaternions.
+  const rotorF32 = [
+    sourceBytes.readFloatLE(0),
+    sourceBytes.readFloatLE(4),
+    sourceBytes.readFloatLE(8),
+    sourceBytes.readFloatLE(12),
+  ] as [number, number, number, number];
+  const rotorNorm = Math.sqrt(rotorF32.reduce((a, v) => a + v * v, 0)) || 1;
+  const rotorComponents: [number, number, number, number] = [
+    rotorF32[0] / rotorNorm, rotorF32[1] / rotorNorm,
+    rotorF32[2] / rotorNorm, rotorF32[3] / rotorNorm,
+  ];
+  const rotorBuf = Buffer.alloc(16);
+  rotorComponents.forEach((v, i) => rotorBuf.writeFloatLE(v, i * 4));
+  const rotorHex = rotorBuf.toString("hex");
+  const sourceHashForRotor = sha256hexBuf(sourceBytes);
+  // Null-rotor guard: [1,0,0,0] is reserved (RotorCRTA.3)
+  const isNullRotor = rotorComponents[0] > 0.9999 && Math.abs(rotorComponents[1]) < 1e-4
+    && Math.abs(rotorComponents[2]) < 1e-4 && Math.abs(rotorComponents[3]) < 1e-4;
+  const rotorCrtaMaterial = JSON.stringify({
+    prevTag: prevRotorCrtaTag,
+    rotorHex: isNullRotor ? "null-rotor-sentinel" : rotorHex,
+    sequence: frame.seq,
+    sourceHash: sourceHashForRotor,
+  });
+  const rotorCrtaTagValue = isNullRotor
+    ? "null-rotor-chain-not-started"
+    : hmacSha256hex(sessionKey, strToHex(rotorCrtaMaterial));
+
   // Innovation #2 — PCM-XIII: adversarial drift detection
   serverPcm.normWindow = [...serverPcm.normWindow, hw].slice(-20);
   const driftScore = normDriftSlope(serverPcm.normWindow);
@@ -405,8 +444,9 @@ function pcmEncode(
     bits, normH: hw, prev: prevNormCrtaTag, verdict, epochMs: Date.now(),
   });
 
-  // Advance chain
-  prevNormCrtaTag = normCrtaTag;
+  // Advance chains
+  prevNormCrtaTag  = normCrtaTag;
+  if (!isNullRotor) prevRotorCrtaTag = rotorCrtaTagValue;
   serverPcm.lastEncodeMs = Date.now();
 
   const ms = Number(process.hrtime.bigint() - t0) / 1e6;
@@ -414,6 +454,7 @@ function pcmEncode(
   return {
     bits, codebookId: CODEBOOK_ID, version: CODEBOOK_VERSION,
     sequence: frame.seq, crtaTag, normCrtaTag,
+    rotorCrtaTag: rotorCrtaTagValue, rotorHex, rotorNullGuardFired: isNullRotor,
     hammingNorm: hw, patternIdx, residual,
     forgetGate: fg, normAdmitted: normAdmit, normThreshold: threshold,
     evoFired, worn, enhancements, verdict, ms,

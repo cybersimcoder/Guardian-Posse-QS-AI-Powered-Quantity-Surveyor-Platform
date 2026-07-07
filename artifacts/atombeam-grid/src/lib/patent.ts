@@ -69,6 +69,47 @@ export const PATENT_06: PatentStatus = { stage: "submitted", filingDate: "2026-0
  */
 export const PATENT_28: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
 
+/**
+ * Invention #34 — Geometric Centroid Quantization (GCQ).
+ * Lattice-constrained LBG codebook design for {0,1}^n (G_k^(1) lattice).
+ * Bitwise majority centroid minimises total Hamming distance (GCQ.1, proved).
+ * Live production backing: gcq() / GcqCodebook in lib/neurpac-pcm.
+ * Filed 2026-07-07.
+ */
+export const PATENT_34: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
+
+/**
+ * Invention #35 — Quaternion VQ-VAE on S³.
+ * Three novel constructions: geodesic quantisation, Fréchet mean codebook update
+ * (dominant eigenvector of scatter matrix), vMF entropy regulariser, Exp-map STE.
+ * Live production backing: QVQCodebook in lib/neurpac-pcm; tile centroids trained
+ * via frechetMeanQuaternion in GeodesicTileNetwork.
+ * Filed 2026-07-07.
+ */
+export const PATENT_35: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
+
+/**
+ * Invention #36 — Automorphism-Preserving Write Rotation (APWR).
+ * PCM wear-leveling for geometric k-d tree addressing: exploits the
+ * (ℤ/2ℤ)^(D−1) automorphism group to rotate writes toward cool cells.
+ * Live production backing: ApwrWearLevelTable in lib/neurpac-pcm;
+ * wired into PCM maintenance cycle.
+ * Filed 2026-07-07.
+ */
+export const PATENT_36: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
+
+/**
+ * Invention #37 — Rotor CRTA.
+ * Extends CRTA (#01) to bind geometric state R_n ∈ G_k^+ (unit quaternion)
+ * independently into every HMAC tag link — closes a replay gap specific to
+ * humanoid sensorimotor streams where the codec is rotation-invariant at the
+ * byte level. Protocol: "rotor-crta-f32le-v1".
+ * Live production backing: rotorCrtaTag / rotorCrtaVerify in lib/verigate-contract;
+ * wired into NeurPac C2 telemetry.
+ * Filed 2026-07-07.
+ */
+export const PATENT_37: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 

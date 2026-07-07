@@ -45,6 +45,43 @@ export {
   TemporalNormGate,
 } from "./innovations.js";
 
+// PCM-XV: Geometric Centroid Quantization — Invention #34
+export {
+  gcq,
+  gcqBestOfN,
+  gcqClusterStats,
+  bitwiseMajorityCentroid,
+  totalDistortion,
+} from "./gcq.js";
+export type { GcqConfig, GcqResult, GcqClusterStats } from "./gcq.js";
+
+// PCM-XVI: Quaternion VQ-VAE on S³ — Invention #35
+export {
+  QVQCodebook,
+  qNormalize,
+  qDot,
+  geodesicDist,
+  tangentProjector,
+  frechetMeanQuaternion,
+} from "./quaternionVqVae.js";
+export type {
+  Quaternion,
+  QvqConfig,
+  QvqQuantizeResult,
+  QvqFitResult,
+  QvqLossComponents,
+} from "./quaternionVqVae.js";
+
+// PCM-XVII: Automorphism-Preserving Write Rotation — Invention #36
+export {
+  ApwrWearLevelTable,
+  heapDepth,
+  leftChild,
+  rightChild,
+  subtreeIndices,
+} from "./apwr.js";
+export type { ApwrConfig, ApwrSwapEvent, ApwrStats } from "./apwr.js";
+
 // PCM card hardware interface + surrogate
 export { PCMSurrogateCard, kwwDecay, hammingDistance, hammingWeight } from "./pcm-card.js";
 export type { PCMGeometricCard } from "./pcm-card.js";
