@@ -741,22 +741,24 @@ export default function NeurPacC2Demo() {
               <div className="grid grid-cols-[3rem_5rem_4rem_4rem_1fr_5rem] bg-muted/10 border-b border-border px-4 py-2 text-xs uppercase tracking-widest text-muted-foreground/75">
                 <span>Seq</span><span>Node</span><span>Bits</span><span>Norm</span><span>CRTA Tag (first 20)</span><span>Verdict</span>
               </div>
-              {history.slice(0, 10).map(r => (
-                <div key={r.frame.seq}
-                  className="grid grid-cols-[3rem_5rem_4rem_4rem_1fr_5rem] px-4 py-2 border-b border-border/40 hover:bg-muted/5 items-center">
-                  <span className="text-muted-foreground/80">{r.frame.seq}</span>
-                  <span className="text-foreground/93">{r.frame.nodeId}</span>
-                  <span className="text-primary/92">{r.bits}</span>
-                  <span className="text-muted-foreground/85">{r.hammingNorm}</span>
-                  <span className="text-muted-foreground/80 truncate pr-2">{r.normCrtaTag.slice(0, 20)}…</span>
-                  <span>
-                    <Verdict v={r.verdict} />
-                  </span>
-                </div>
-              ))}
-              {history.length === 0 && (
-                <div className="px-4 py-6 text-center text-muted-foreground/70">— start stream to populate chain —</div>
-              )}
+              <div className="h-[240px] overflow-y-auto">
+                {history.slice(0, 10).map(r => (
+                  <div key={r.frame.seq}
+                    className="grid grid-cols-[3rem_5rem_4rem_4rem_1fr_5rem] px-4 py-2 border-b border-border/40 hover:bg-muted/5 items-center">
+                    <span className="text-muted-foreground/80">{r.frame.seq}</span>
+                    <span className="text-foreground/93">{r.frame.nodeId}</span>
+                    <span className="text-primary/92">{r.bits}</span>
+                    <span className="text-muted-foreground/85">{r.hammingNorm}</span>
+                    <span className="text-muted-foreground/80 truncate pr-2">{r.normCrtaTag.slice(0, 20)}…</span>
+                    <span>
+                      <Verdict v={r.verdict} />
+                    </span>
+                  </div>
+                ))}
+                {history.length === 0 && (
+                  <div className="h-full flex items-center justify-center text-muted-foreground/70">— start stream to populate chain —</div>
+                )}
+              </div>
             </div>
 
             {/* T002: Decode receipt strip + T005: Download bundle */}
@@ -1052,22 +1054,25 @@ export default function NeurPacC2Demo() {
               </div>
             </div>
 
-            {/* NORM history sparkline */}
-            {history.length >= 3 && (
-              <div className="rounded-xl border border-border bg-muted/5 p-5">
-                <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/75 mb-3">Hamming NORM history (last 20 frames)</p>
-                <div className="flex items-end gap-0.5 h-12">
-                  {history.slice(0, 20).reverse().map((r, i) => {
-                    const frac = Math.min(r.hammingNorm / 96, 1);
-                    return (
-                      <div key={i} className="flex-1 rounded-sm transition-all duration-300"
-                        style={{ height: `${Math.max(4, frac * 100)}%`,
-                          background: r.normDriftAlert ? "hsl(0 60% 50%/0.6)" : "hsl(var(--primary)/0.5)" }} />
-                    );
-                  })}
-                </div>
+            {/* NORM history sparkline — always rendered so layout never shifts */}
+            <div className="rounded-xl border border-border bg-muted/5 p-5">
+              <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/75 mb-3">Hamming NORM history (last 20 frames)</p>
+              <div className="flex items-end gap-0.5 h-12">
+                {history.length === 0
+                  ? Array.from({ length: 20 }).map((_, i) => (
+                      <div key={i} className="flex-1 rounded-sm bg-border/20" style={{ height: "4%" }} />
+                    ))
+                  : history.slice(0, 20).reverse().map((r, i) => {
+                      const frac = Math.min(r.hammingNorm / 96, 1);
+                      return (
+                        <div key={i} className="flex-1 rounded-sm transition-all duration-300"
+                          style={{ height: `${Math.max(4, frac * 100)}%`,
+                            background: r.normDriftAlert ? "hsl(0 60% 50%/0.6)" : "hsl(var(--primary)/0.5)" }} />
+                      );
+                    })
+                }
               </div>
-            )}
+            </div>
           </section>
 
           {/* ── §9 Innovation Dashboard — #1 Consensus + #3 RoE + #4 Seed ── */}
@@ -1079,7 +1084,7 @@ export default function NeurPacC2Demo() {
             <div className="grid sm:grid-cols-3 gap-6">
 
               {/* Innovation #1: Swarm CRTA Consensus */}
-              <div className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col gap-4">
+              <div className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col gap-4 min-h-[240px]">
                 <div className="flex items-center gap-2 text-primary/92">
                   <Users className="w-4 h-4" />
                   <span className="font-bold text-foreground text-sm">Swarm Consensus</span>
@@ -1117,7 +1122,7 @@ export default function NeurPacC2Demo() {
               </div>
 
               {/* Innovation #3: RoE Compliance */}
-              <div className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col gap-4">
+              <div className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col gap-4 min-h-[240px]">
                 <div className="flex items-center gap-2 text-primary/92">
                   <Scale className="w-4 h-4" />
                   <span className="font-bold text-foreground text-sm">Rules of Engagement</span>
@@ -1150,7 +1155,7 @@ export default function NeurPacC2Demo() {
               </div>
 
               {/* Innovation #4: Leap A — Mission Codebook Seeding */}
-              <div className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col gap-4">
+              <div className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col gap-4 min-h-[240px]">
                 <div className="flex items-center gap-2 text-primary/92">
                   <Brain className="w-4 h-4" />
                   <span className="font-bold text-foreground text-sm">Leap A — Mission Seed</span>
