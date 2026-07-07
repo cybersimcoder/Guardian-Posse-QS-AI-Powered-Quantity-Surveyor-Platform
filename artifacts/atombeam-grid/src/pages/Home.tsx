@@ -278,11 +278,12 @@ export default function Home() {
               Investor Package · Guardian Posse, LLC
             </div>
             <h3 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
-              28 Inventions in Preparation. 5 Live Products.<br className="hidden md:block" /> One Platform.
+              33 Inventions in Preparation. 5 Live Products.<br className="hidden md:block" /> One Platform.
             </h3>
             <p className="text-muted-foreground max-w-2xl leading-relaxed">
-              Guardian Posse is preparing 28 patent applications covering verified AI,
-              attestation composition, formal methods, and regulated-industry automation.
+              Guardian Posse is preparing 33 patent applications covering verified AI,
+              attestation composition, formal methods, biometric PUF evolution, adversarial drift detection,
+              and regulated-industry automation.
               Five products are in active deployment today across nuclear decommissioning,
               legal AI, engineering automation, talent intelligence, and cybersecurity.
             </p>
@@ -291,7 +292,7 @@ export default function Home() {
           {/* Stat row */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
             {[
-              { n: '28',   l: 'Inventions in preparation', sub: 'Patent applications in preparation', icon: FileText },
+              { n: '33',   l: 'Inventions in preparation', sub: 'Patent applications in preparation', icon: FileText },
               { n: '5',    l: 'Live products',          sub: 'Shipping to paying customers',     icon: Zap },
               { n: '263',  l: 'Free calculators',       sub: 'Regulated engineering tools',      icon: Cpu },
               { n: '12',   l: 'AI agents per query',    sub: 'Multi-agent verified consensus',   icon: ShieldCheck },
@@ -357,7 +358,7 @@ export default function Home() {
               ))}
             </div>
             <p className="text-[10px] font-mono text-muted-foreground/70 leading-relaxed">
-              All 28 applications filed June 22, 2026. "Patent Pending" status displayed only after USPTO filing receipt is received. 
+              33 patent applications in preparation (#01–#33). "Patent Pending" status displayed only after USPTO filing receipt is received. 
               #28 Attestation Composition Algebra is the synthesis capstone — composing and generalizing #01–#27 into a single 
               re-derivable trust score with a no-laundering severity floor. Arithmetic core machine-checked by SMT (Z3).
             </p>

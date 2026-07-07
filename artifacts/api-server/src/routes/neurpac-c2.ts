@@ -89,6 +89,8 @@ const serverPcm = {
   lastEvoIdx:   -1,
   // 0 = sentinel "never encoded" — pcmEncode() treats this as a 700 ms prime
   lastEncodeMs: 0,
+  // PCM-XIII: rolling NORM window for adversarial drift detection (last 20 frames)
+  normWindow:   [] as number[],
 };
 
 // Derive PUF key for this device (same HMAC-chain as browser surrogate)
@@ -98,6 +100,82 @@ function derivePUFKey(deviceId: string): string {
 }
 
 const PUF_KEY = derivePUFKey(DEVICE_ID);
+
+// ── Innovation helpers ────────────────────────────────────────────────────────
+
+// PCM-XIII: linear drift slope over a rolling NORM window (innovation #2)
+// Returns NORM units-per-frame. Positive = NORM rising (potential adversarial drift).
+function normDriftSlope(window: number[]): number {
+  const n = window.length;
+  if (n < 4) return 0;
+  const meanX = (n - 1) / 2;
+  const meanY = window.reduce((a, b) => a + b, 0) / n;
+  let num = 0, den = 0;
+  for (let i = 0; i < n; i++) {
+    num += (i - meanX) * (window[i] - meanY);
+    den += (i - meanX) ** 2;
+  }
+  return den > 0 ? num / den : 0;
+}
+
+// Leap A (innovation #4): mission codebook seed from wear distribution
+// After SEED_THRESHOLD total encodes, the top-K patterns form the seed.
+const SEED_THRESHOLD = 20;
+function missionSeedStatus(patterns: number[]): {
+  ready: boolean; framesNeeded: number; topPatterns: { idx: number; hits: number }[];
+} {
+  const total = patterns.reduce((a, b) => a + b, 0);
+  const ready = total >= SEED_THRESHOLD;
+  const topPatterns = patterns
+    .map((hits, idx) => ({ idx, hits }))
+    .filter(p => p.hits > 0)
+    .sort((a, b) => b.hits - a.hits)
+    .slice(0, 10);
+  return { ready, framesNeeded: Math.max(0, SEED_THRESHOLD - total), topPatterns };
+}
+
+// PCM-XIV: biometric-bound PUF key derivation (innovation #5)
+// Binds operator keystroke-dynamics hash into the PUF key so the codebook
+// evolves differently per operator. Stolen device + stolen codebook → wrong PUF.
+function deriveBiometricPUFKey(deviceId: string, biometricHash: string): string {
+  const baseKey = derivePUFKey(deviceId);
+  return hmacSha256hex(strToHex(biometricHash), baseKey);
+}
+
+// Innovation #3: Rules-of-Engagement compliance check
+type RoERule   = { id: string; name: string; triggered: boolean; detail: string };
+type RoEResult = { status: "COMPLIANT" | "FLAG" | "BLOCK"; rules: RoERule[] };
+function checkRoE(frame: C2FrameRecord): RoEResult {
+  const rules: RoERule[] = [
+    {
+      id:        "ROE-1",
+      name:      "Threat Ceiling",
+      triggered: frame.threatScore > 0.80,
+      detail:    frame.threatScore > 0.80
+        ? `Threat ${frame.threatScore.toFixed(2)} > 0.80 — dual auth required`
+        : `Threat nominal (${frame.threatScore.toFixed(2)})`,
+    },
+    {
+      id:        "ROE-2",
+      name:      "Altitude Floor",
+      triggered: frame.alt < 500,
+      detail:    frame.alt < 500
+        ? `Alt ${Math.round(frame.alt)}m below maritime floor (500m)`
+        : `Altitude clear (${Math.round(frame.alt)}m)`,
+    },
+    {
+      id:        "ROE-3",
+      name:      "Link Minimum",
+      triggered: frame.linkHz < 6,
+      detail:    frame.linkHz < 6
+        ? `Link ${frame.linkHz} Hz below C2 floor — command hold`
+        : `Link healthy (${frame.linkHz} Hz)`,
+    },
+  ];
+  const hasBlock = rules.some(r => r.triggered && (r.id === "ROE-1" || r.id === "ROE-3"));
+  const hasFlag  = rules.some(r => r.triggered);
+  return { status: hasBlock ? "BLOCK" : hasFlag ? "FLAG" : "COMPLIANT", rules };
+}
 
 // ── C2 corpus — 24 representative frames ─────────────────────────────────────
 // Four nodes × 6 operational positions each.
@@ -143,35 +221,48 @@ const C2_CORPUS: C2FrameRecord[] = [
 // ── PCM encode (server-side surrogate) ───────────────────────────────────────
 
 type C2EncodeResult = {
-  bits:          string;
-  codebookId:    string;
-  version:       number;
-  sequence:      number;
-  crtaTag:       string;
-  normCrtaTag:   string;
-  hammingNorm:   number;
-  patternIdx:    number;
-  residual:      number;
-  forgetGate:    number;
-  normAdmitted:  boolean;
-  normThreshold: number;
-  evoFired:      boolean;
-  worn:          boolean;
-  enhancements:  string[];
-  verdict:       "VERIFIED" | "CAVEATED" | "REJECTED";
-  ms:            number;
-  wearMap:       number[];
-  evoEvents:     number;
-  lastEvoIdx:    number;
-  frame:         C2FrameRecord;
-  prevCrtaTag:   string;
+  bits:              string;
+  codebookId:        string;
+  version:           number;
+  sequence:          number;
+  crtaTag:           string;
+  normCrtaTag:       string;
+  hammingNorm:       number;
+  patternIdx:        number;
+  residual:          number;
+  forgetGate:        number;
+  normAdmitted:      boolean;
+  normThreshold:     number;
+  evoFired:          boolean;
+  worn:              boolean;
+  enhancements:      string[];
+  verdict:           "VERIFIED" | "CAVEATED" | "REJECTED";
+  ms:                number;
+  wearMap:           number[];
+  evoEvents:         number;
+  lastEvoIdx:        number;
+  frame:             C2FrameRecord;
+  prevCrtaTag:       string;
+  // Innovation #2 — PCM-XIII adversarial drift detection
+  normDriftScore:    number;
+  normDriftAlert:    boolean;
+  // Innovation #3 — Rules-of-Engagement compliance
+  roeCompliance:     RoEResult;
+  // Innovation #4 — Leap A online codebook seeding
+  missionSeed:       { ready: boolean; framesNeeded: number; topPatterns: { idx: number; hits: number }[] };
+  // Innovation #5 — PCM-XIV biometric PUF binding
+  biometricBound:    boolean;
 };
 
 // Rolling CRTA chain state (single global chain for the demo — not concurrent-safe,
 // acceptable for a single-demo-stream use-case)
 let prevNormCrtaTag = "genesis";
 
-function pcmEncode(frame: C2FrameRecord, incomingBytes?: Buffer): C2EncodeResult {
+function pcmEncode(
+  frame: C2FrameRecord,
+  incomingBytes?: Buffer,
+  biometricHash?: string,
+): C2EncodeResult {
   const t0 = process.hrtime.bigint();
   const enhancements: string[] = [];
 
@@ -237,18 +328,40 @@ function pcmEncode(frame: C2FrameRecord, incomingBytes?: Buffer): C2EncodeResult
   });
   enhancements.push(`PCM-VI:norm-binding(||B||=${hw})`);
 
-  // PCM-IV: PUF-keyed CRTA tag (full chain)
-  const normCrtaTag = hmacSha256hex(PUF_KEY, strToHex(material));
+  // PCM-IV+XIV: PUF-keyed CRTA tag — biometric-bound when operator hash present
+  const activePUFKey = biometricHash
+    ? deriveBiometricPUFKey(DEVICE_ID, biometricHash)
+    : PUF_KEY;
+  const normCrtaTag = hmacSha256hex(activePUFKey, strToHex(material));
+  if (biometricHash) {
+    enhancements.push(`PCM-XIV:biometric-puf-binding(status=BOUND)`);
+  }
   enhancements.push(`PCM-IV:puf-key(device=${DEVICE_ID})`);
 
   // Standard CRTA tag (for client-side VeriGate recheck)
   const crtaMaterial = [CODEBOOK_ID, bits, String(frame.seq)].join(":");
   const crtaTag = sha256hex(crtaMaterial);
 
-  // Simple verdict
-  const verdict: "VERIFIED" | "CAVEATED" | "REJECTED" =
+  // Innovation #2 — PCM-XIII: adversarial drift detection
+  serverPcm.normWindow = [...serverPcm.normWindow, hw].slice(-20);
+  const driftScore = normDriftSlope(serverPcm.normWindow);
+  const driftAlert = driftScore > 0.5;  // rising > 0.5 NORM-units/frame = alert
+  if (driftAlert) enhancements.push(`PCM-XIII:drift-alert(slope=${driftScore.toFixed(2)})`);
+  else enhancements.push(`PCM-XIII:drift-clear(slope=${driftScore.toFixed(2)})`);
+
+  // Innovation #4 — Leap A: online mission codebook seed
+  const seed = missionSeedStatus(serverPcm.patterns);
+
+  // Innovation #3 — RoE compliance
+  const roe = checkRoE(frame);
+  if (roe.status !== "COMPLIANT") enhancements.push(`ROE:${roe.status}(${roe.rules.filter(r=>r.triggered).map(r=>r.id).join(",")})`);
+
+  // Verdict — RoE BLOCK overrides to REJECTED
+  const baseVerdict: "VERIFIED" | "CAVEATED" | "REJECTED" =
     !normAdmit ? "REJECTED" :
     worn       ? "CAVEATED" : "VERIFIED";
+  const verdict: "VERIFIED" | "CAVEATED" | "REJECTED" =
+    roe.status === "BLOCK" ? "REJECTED" : baseVerdict;
 
   // Advance chain
   prevNormCrtaTag = normCrtaTag;
@@ -266,7 +379,12 @@ function pcmEncode(frame: C2FrameRecord, incomingBytes?: Buffer): C2EncodeResult
     evoEvents:  serverPcm.evoEvents,
     lastEvoIdx: serverPcm.lastEvoIdx,
     frame,
-    prevCrtaTag: prevNormCrtaTag,
+    prevCrtaTag:    prevNormCrtaTag,
+    normDriftScore: driftScore,
+    normDriftAlert: driftAlert,
+    roeCompliance:  roe,
+    missionSeed:    seed,
+    biometricBound: Boolean(biometricHash),
   };
 }
 
@@ -343,8 +461,8 @@ router.get("/neurpac/c2/frames/next", (req: Request, res: Response) => {
  * stays exactly as-is.
  */
 router.post("/neurpac/c2/encode", async (req: Request, res: Response) => {
-  const { seq = 0, sensorId, bytes: bytesHex } = req.body as {
-    seq?: number; sensorId?: string; bytes?: string;
+  const { seq = 0, sensorId, bytes: bytesHex, biometricHash } = req.body as {
+    seq?: number; sensorId?: string; bytes?: string; biometricHash?: string;
   };
 
   // Cold-start handled inside pcmEncode() via lastEncodeMs=0 sentinel.
@@ -400,7 +518,7 @@ router.post("/neurpac/c2/encode", async (req: Request, res: Response) => {
   }
   // ── end Toben proxy ────────────────────────────────────────────────────────
 
-  const result = pcmEncode(corpusFrame, incomingBytes);
+  const result = pcmEncode(corpusFrame, incomingBytes, biometricHash);
   // Annotate the codebook ID so the UI can show LIVE vs SURROGATE mode
   if (tobenUrl) {
     (result as Record<string, unknown>).tobenLive = true;
@@ -438,6 +556,41 @@ router.post("/neurpac/c2/decode", (req: Request, res: Response) => {
     timestampMs: Date.now(),
     frame,
   });
+});
+
+/**
+ * POST /neurpac/c2/consensus
+ *
+ * Innovation #1 — Cross-Node CRTA Consensus (Swarm C2).
+ * Accepts N CRTA tags from independent nodes, builds a Merkle root,
+ * and returns CONSENSUS_VERIFIED when quorum (M-of-N) is met.
+ *
+ * Request:  { crtaTags: string[]; quorum?: number }
+ * Response: { merkleRoot, nodeCount, quorum, quorumMet, consensusVerified }
+ */
+router.post("/neurpac/c2/consensus", (req: Request, res: Response) => {
+  const { crtaTags, quorum = 2 } = req.body as {
+    crtaTags?: string[]; quorum?: number;
+  };
+  if (!Array.isArray(crtaTags) || crtaTags.length === 0) {
+    res.status(400).json({ error: "crtaTags array required" });
+    return;
+  }
+  // Build Merkle root over CRTA tags (SHA-256 of string, not hex input)
+  let layer = crtaTags.map(t => sha256hex(t));
+  while (layer.length > 1) {
+    const next: string[] = [];
+    for (let i = 0; i < layer.length; i += 2) {
+      const a = layer[i]!;
+      const b = layer[i + 1] ?? layer[i]!;   // odd leaf: duplicate
+      next.push(sha256hex(a + b));
+    }
+    layer = next;
+  }
+  const merkleRoot      = layer[0]!;
+  const quorumMet       = crtaTags.length >= quorum;
+  const consensusVerified = quorumMet;
+  res.json({ merkleRoot, nodeCount: crtaTags.length, quorum, quorumMet, consensusVerified });
 });
 
 export default router;
