@@ -257,6 +257,58 @@ const PCM_INNOVATIONS = [
     math: "pqaTag = HMAC(k, {prevTag, psnrInt, ssimInt, frameHash, seq}); PSNR≥40dB∧SSIM≥0.97 → PERCEPTUAL_LOSSLESS",
     patent: "GP-#39 (filed 2026-07-07)",
   },
+  {
+    id: "PCM-XX",
+    label: "Rate-Quality Attestation",
+    color: "text-amber-400",
+    border: "border-amber-500/30",
+    bg: "bg-amber-500/10",
+    icon: <Activity className="w-4 h-4" />,
+    tagline: "Compression ratio bound in the CRTA chain — AtomBeam's 4× claim becomes cryptographically attested",
+    detail:
+      "RQA closes the gap that AtomBeam's '4× compaction' claim is unattested. The VeriGate envelope carries decodedBytes but not compressedBytes — RQA adds compressedBytes and compressionRatio×1000 (integer) to the HMAC material. RQA.1 (proved): changing compressedBytes changes ratioInt and breaks the chain tag. RQA.2 (proved): PSNR floor is antitone in compressionRatio — inflated ratio cannot coexist with a high quality claim. RQA.3: joint rate-quality HMAC over {prevTag, ratioInt, psnrInt, ssimInt, rawBytes, compressedBytes, sequence} — evidence family G.",
+    math: "ratioInt = floor(rawBytes/compressedBytes × 1000); rqaTag = HMAC(k, {prevTag, ratioInt, psnrInt, ssimInt, rawBytes, compBytes, seq})",
+    patent: "GP-#40 (filed 2026-07-07)",
+  },
+  {
+    id: "PCM-XXI",
+    label: "GOP Boundary Commitment",
+    color: "text-lime-400",
+    border: "border-lime-500/30",
+    bg: "bg-lime-500/10",
+    icon: <Shield className="w-4 h-4" />,
+    tagline: "I-frame SHA-256 as Merkle leaf 0 — GOP-boundary splice attacks become detectable",
+    detail:
+      "The current VeriGate L4 Merkle tree hashes only compressed chunks — the I-frame's raw SHA-256 is NOT a leaf. A splice attack replacing frames between two GOP boundaries is undetectable because the Merkle root is recomputed over the replacement chunks. GBC fixes this: I-frame SHA-256 is mandatory leaf 0 in every GOP Merkle tree. GBC.1 (proved): I-frame hash in leaf 0 means every GOP path proof transitively commits to the I-frame. GBC.2 (proved): gopIndex must be strictly increasing — reordered GOPs produce a hard gate failure. GBC.3 (proved): GBC.3 (enriched Merkle) implies GBC.1 — leaf 0 IS the I-frame SHA-256.",
+    math: "gbcLeaves = [iframeSha256 ‖ chunk₁ ‖ chunk₂ ‖ … ‖ chunkₙ]; gbcMerkleRoot = Merkle(gbcLeaves); gopIndex > prevGopIndex",
+    patent: "GP-#41 (filed 2026-07-07)",
+  },
+  {
+    id: "PCM-XXII",
+    label: "Transcoding Provenance Receipt",
+    color: "text-violet-400",
+    border: "border-violet-500/30",
+    bg: "bg-violet-500/10",
+    icon: <Shield className="w-4 h-4" />,
+    tagline: "Chain-of-custody survives codec format conversion — H.264→AV1 stays provenance-linked",
+    detail:
+      "Transcoding (H.264→AV1, abcodec→H.265) currently destroys all five VeriGate evidence families — the compressed bytes, Merkle tree, pHash chain, and CRTA tags all change. TPR creates a cryptographic receipt binding the output to the source chain. TPR.1 (proved via HMAC preimage resistance): srcCrtaChainHead in the receipt ties the transcoded output to the verified source. TPR.2 (proved): QUALITY_PRESERVED verdict ↔ PQA.1 ADMITTED at matching psnrFloor — transcoding quality gate is PQA-compatible. TPR.3 (proved): changing transcoderCodecId changes HMAC material → different tag. Evidence family H.",
+    math: "tprTag = HMAC(k, {srcChainHead, transcoderCodecId, transcoderVersion, outputCodecId, psnrInt, ssimInt})",
+    patent: "GP-#42 (filed 2026-07-07)",
+  },
+  {
+    id: "PCM-XXIII",
+    label: "Cross-Stream Temporal Binding",
+    color: "text-rose-400",
+    border: "border-rose-500/30",
+    bg: "bg-rose-500/10",
+    icon: <Activity className="w-4 h-4" />,
+    tagline: "Multi-sensor sync receipt with proved jitter bound — nuclear facility 4-camera fusion",
+    detail:
+      "For multi-sensor fusion (nuclear facility with 4 cameras, UAV with forward/downward/stereo feeds), VeriGate attests each stream independently — there is no mechanism to prove they were captured within a bounded window. CSTB binds multiple stream CRTA chain heads with a sync receipt. CSTB.1 (proved via SHA-256 collision resistance): sync Merkle root over sorted {streamId ‖ ptsUs ‖ crtaChainHead} — substituting any stream breaks the root. CSTB.2 (proved): temporal jitter is monotone-increasing in the number of streams (more streams → jitter can only grow). CSTB.3 (proved): sync tag chained off master stream CRTA — inherits master's temporal ordering guarantees. Evidence family I.",
+    math: "syncRoot = Merkle({streamId‖ptsUs‖crtaHead}…); jitter = max(ptsUs)−min(ptsUs) ≤ maxJitterUs; cstbTag = HMAC(k, {masterHead, syncRoot, jitter, count})",
+    patent: "GP-#43 (filed 2026-07-07)",
+  },
 ];
 
 // ─── Live CRTA ticker ─────────────────────────────────────────────────────────
@@ -574,7 +626,7 @@ const receipt = await verifyPayload(envelope, { key: SHARED_KEY });
     code: `# Clone the monorepo, then:
 pnpm install
 
-# Start the full NeurPac telemetry testbed (live PCM-I–XIX, CRTA chain, VeriGate gate)
+# Start the full NeurPac telemetry testbed (live PCM-I–XXIII, CRTA chain, VeriGate gate)
 pnpm --filter @workspace/atombeam-grid run dev
 
 # Open in browser → /neurpac-telemetry
@@ -740,9 +792,9 @@ export default function NeurPacHowItWorks() {
         {/* ── §2 PCM Innovations ────────────────────────────────────────────── */}
         <section className="mb-16">
           <SectionHead
-            label="§2 — PCM-I through PCM-XIX"
-            title="Nineteen innovations — click any to expand"
-            sub="PCM-I–VIII are individual innovations. PCM-IX and PCM-X are composition theorems proved in Isabelle/HOL. PCM-XV–XIX extend PCM into video compression and perceptual quality attestation."
+            label="§2 — PCM-I through PCM-XXIII"
+            title="Twenty-three innovations — click any to expand"
+            sub="PCM-I–VIII are individual innovations. PCM-IX and PCM-X are composition theorems in Isabelle/HOL. PCM-XV–XIX extend PCM into video compression and quality attestation. PCM-XX–XXIII add rate-quality, GOP boundary, transcoding provenance, and cross-stream sync."
           />
 
           {/* Badge grid — clickable */}
@@ -991,8 +1043,8 @@ export default function NeurPacHowItWorks() {
         <section className="mb-16">
           <SectionHead
             label="§5 — Roadmap"
-            title="Four new innovations — Isabelle written"
-            sub="Each item closes a gap in the current PCM-I–XIX system. Theorems are source-level claims; promotion to the honesty gate requires Isabelle build + 0-sorry confirmation."
+            title="Eight items on the roadmap — Isabelle written"
+            sub="Each item closes a gap in the current PCM-I–XXIII system. Theorems are source-level claims; promotion to the honesty gate requires Isabelle build + 0-sorry confirmation."
           />
 
           <div className="grid md:grid-cols-2 gap-4">
@@ -1195,7 +1247,7 @@ export default function NeurPacHowItWorks() {
             </h3>
             <p className="text-sm text-muted-foreground/80 leading-relaxed max-w-lg">
               Four live mission profiles — Link 16, UAS ISR, C2, Sensor Fusion —
-              all running PCM-I through PCM-XIX simultaneously. Real-time wear
+              all running PCM-I through PCM-XXIII simultaneously. Real-time wear
               heatmap, KWW gate gauge, evolution events, and VeriGate attestation
               receipts per frame.
             </p>

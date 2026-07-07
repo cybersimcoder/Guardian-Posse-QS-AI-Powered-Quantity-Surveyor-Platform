@@ -131,6 +131,56 @@ export const PATENT_38: PatentStatus = { stage: "submitted", filingDate: "2026-0
  */
 export const PATENT_39: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
 
+/**
+ * Invention #40: Rate-Quality Attestation (RQA, PCM-XX)
+ * Cryptographically binds the compression ratio alongside PSNR quality metrics
+ * in the CRTA chain. Closes the gap that AtomBeam's "4× compaction" claim is
+ * currently unattested — the VeriGate envelope carries decodedBytes but not
+ * compressedBytes. Three claims: ratio commitment (RQA.1), rate-distortion
+ * ordering antitone proof (RQA.2), joint rate-quality chain tag (RQA.3).
+ * Evidence family G — rate-quality commitment.
+ * Live: rateQualityAttestation.ts in lib/neurpac-pcm.
+ * Filed 2026-07-07.
+ */
+export const PATENT_40: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
+
+/**
+ * Invention #41: GOP Boundary Commitment (GBC, PCM-XXI)
+ * Enriches the VeriGate L4 GOP Merkle tree by making the I-frame's raw SHA-256
+ * the mandatory first leaf (index 0). The current Merkle tree hashes only
+ * compressed chunks — a splice attack at a GOP boundary is undetectable.
+ * Three claims: I-frame commitment (GBC.1), GOP sequence strict monotonicity
+ * (GBC.2), enriched Merkle root implies GBC.1 (GBC.3).
+ * Live: gopBoundaryCommitment.ts in lib/neurpac-pcm.
+ * Filed 2026-07-07.
+ */
+export const PATENT_41: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
+
+/**
+ * Invention #42: Transcoding Provenance Receipt (TPR, PCM-XXII)
+ * Creates chain-of-custody through codec format conversion (H.264→AV1, etc.).
+ * Transcoding currently invalidates all five VeriGate evidence families.
+ * Three claims: source chain binding (TPR.1), quality preservation bound
+ * (TPR.2 — equivalent to PQA.1 at matching threshold), transcoder identity
+ * binding (TPR.3). Evidence family H — transcoding provenance.
+ * Live: transcodingProvenanceReceipt.ts in lib/neurpac-pcm.
+ * Filed 2026-07-07.
+ */
+export const PATENT_42: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
+
+/**
+ * Invention #43: Cross-Stream Temporal Binding (CSTB, PCM-XXIII)
+ * Binds multiple concurrent stream CRTA chain heads with a cryptographic sync
+ * receipt and a proved temporal jitter bound. For multi-sensor fusion (nuclear
+ * facility, UAV multi-feed), proves streams were captured within a bounded
+ * time window. Three claims: sync Merkle commitment (CSTB.1), jitter bound
+ * monotone-increasing in stream count (CSTB.2), master chain inheritance (CSTB.3).
+ * Evidence family I — cross-stream temporal binding.
+ * Live: crossStreamTemporalBinding.ts in lib/neurpac-pcm.
+ * Filed 2026-07-07.
+ */
+export const PATENT_43: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 

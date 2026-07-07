@@ -82,7 +82,7 @@ All four are backed by live production implementations in this monorepo.
 ## Public marker sync
 
 Each artifact's `patent.ts` drives the badge label:
-All 34 inventions (#01–#28, #34–#39) are currently at stage `submitted`. ← **we are here**
+All 38 inventions (#01–#28, #34–#43) are currently at stage `submitted`. ← **we are here**
 - `preparing`  → "Patent application in preparation"   (pre-filing)
 - `submitted`  → "Patent application filed 2026-07-07" (filed; receipt pending) ← current for #01–#28
 - `pending`    → "Patent Pending" (+ App. No. once assigned)  (receipt confirmed)
@@ -100,8 +100,8 @@ Files to update when USPTO filing receipts arrive:
 - [ ] Receive USPTO filing receipts for #01–#28.
 - [ ] Set `stage: "pending"` and `appNumber` in each `patent.ts` once receipt is confirmed.
 - [ ] File #29–#33 once inventions are mature.
-- [ ] Receive USPTO filing receipts for #34–#39.
-- [ ] Set `stage: "pending"` and `appNumber` in `artifacts/atombeam-grid/src/lib/patent.ts` (PATENT_34–PATENT_39) once receipts confirmed.
+- [ ] Receive USPTO filing receipts for #34–#43.
+- [ ] Set `stage: "pending"` and `appNumber` in `artifacts/atombeam-grid/src/lib/patent.ts` (PATENT_34–PATENT_43) once receipts confirmed.
 - [ ] Confirm PCT strategy with counsel if international coverage is desired.
 
 ---

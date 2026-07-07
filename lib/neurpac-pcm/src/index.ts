@@ -165,3 +165,43 @@ export { DEFAULT_PCM_CONFIG } from "./types.js";
 // Toben SDK adapter — the swap point for real codebooks
 export { TobenSdkAdapter, createTobenC2Adapter } from "./toben-adapter.js";
 export type { TobenAdapterConfig, TobenConnectionStatus } from "./toben-adapter.js";
+
+// PCM-XX: Rate-Quality Attestation (RQA, GP-#40)
+export {
+  computeCompressionRatio,
+  psnrFloor,
+  rqaGate,
+  computeRqaTag,
+  rqaAttest,
+  DEFAULT_RQA_CONFIG,
+} from "./rateQualityAttestation.js";
+export type { RqaConfig, RqaVerdict, RqaResult } from "./rateQualityAttestation.js";
+
+// PCM-XXI: GOP Boundary Commitment (GBC, GP-#41)
+export {
+  createGbcState,
+  buildGbcMerkle,
+  gbcSequenceGate,
+  gbcProcess,
+} from "./gopBoundaryCommitment.js";
+export type { GbcState, GbcVerdict, GbcResult } from "./gopBoundaryCommitment.js";
+
+// PCM-XXII: Transcoding Provenance Receipt (TPR, GP-#42)
+export {
+  tprQualityGate,
+  computeTprTag,
+  buildTpr,
+  verifyTpr,
+  DEFAULT_TPR_CONFIG,
+} from "./transcodingProvenanceReceipt.js";
+export type { TprConfig, TprVerdict, TprReceipt } from "./transcodingProvenanceReceipt.js";
+
+// PCM-XXIII: Cross-Stream Temporal Binding (CSTB, GP-#43)
+export {
+  buildSyncMerkle,
+  computeJitter,
+  computeCstbTag,
+  bindStreams,
+  DEFAULT_CSTB_CONFIG,
+} from "./crossStreamTemporalBinding.js";
+export type { CstbConfig, CstbStreamEntry, CstbVerdict, CstbReceipt } from "./crossStreamTemporalBinding.js";

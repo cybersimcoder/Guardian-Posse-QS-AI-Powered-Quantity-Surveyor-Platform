@@ -2060,14 +2060,38 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
 
         {/* ── §10 PCM NeurPac Video Extensions ─────────────────────────────── */}
         <Article>
-          <SectionLabel n="10" title="PCM NeurPac Video Extensions — Lossless & Perceptual Attestation" />
+          <SectionLabel n="10" title="PCM NeurPac Video Extensions — Six New Evidence Families" />
           <p className="text-sm text-muted-foreground leading-relaxed">
             The L0–L5 ladder above is the <strong className="text-foreground/90">byte-identical lossless path</strong>.
-            Two new Guardian Posse inventions (GP-#38 / PCM-XVIII and GP-#39 / PCM-XIX) extend the
-            ladder with a <strong className="text-foreground/90">lossy-path attestation tier</strong> that issues
-            cryptographically-bound perceptual quality certificates alongside the standard CRTA chain.
-            These run at the <em>gateway</em> — not on the FreeRTOS device.
+            Six Guardian Posse inventions (GP-#38 through GP-#43, PCM-XVIII–XXIII) add new evidence
+            families covering perceptual quality, compression efficiency, GOP boundary integrity,
+            transcoding chain-of-custody, and multi-stream sync.
+            All six run at the <em>gateway</em> — not on the FreeRTOS device.
           </p>
+
+          {/* ── Evidence family summary table ───────────────────────────────── */}
+          <div className="rounded border border-border/40 bg-muted/5 px-4 py-3 mb-2">
+            <p className="text-xs font-mono font-bold text-foreground/70 uppercase tracking-widest mb-2">New evidence families (GP-#38–#43)</p>
+            <div className="grid grid-cols-3 gap-x-4 gap-y-1.5 text-xs font-mono">
+              <span className="text-muted-foreground/70">Family</span>
+              <span className="text-muted-foreground/70">PCM</span>
+              <span className="text-muted-foreground/70">What it proves</span>
+              {[
+                ["F", "PCM-XIX", "Perceptual quality scale — PSNR + SSIM in CRTA chain"],
+                ["G", "PCM-XX",  "Rate-quality commitment — compression ratio + quality bound"],
+                ["H", "PCM-XXI", "GOP boundary — I-frame SHA-256 as Merkle leaf 0"],
+                ["I", "PCM-XXII","Transcoding provenance — chain-of-custody through codec conversion"],
+                ["J", "PCM-XXIII","Cross-stream sync — multi-sensor jitter bound ≤ 33.3 ms"],
+              ].map(([fam, pcm, desc]) => (
+                <>
+                  <span key={`${fam}-fam`} className="text-cyan-400/90 font-bold">{fam}</span>
+                  <span key={`${fam}-pcm`} className="text-amber-300/80">{pcm}</span>
+                  <span key={`${fam}-desc`} className="text-muted-foreground/80">{desc}</span>
+                </>
+              ))}
+            </div>
+          </div>
+
           <div className="grid md:grid-cols-2 gap-3">
             <div className="rounded border border-orange-500/30 bg-orange-500/8 p-4 space-y-2">
               <div className="flex items-center gap-2">
@@ -2103,8 +2127,77 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
             </div>
           </div>
 
+          {/* PCM-XX through PCM-XXIII cards */}
+          <div className="grid md:grid-cols-2 gap-3 mt-3">
+            <div className="rounded border border-amber-500/30 bg-amber-500/8 p-4 space-y-2">
+              <div className="flex items-center gap-2">
+                <Activity className="w-4 h-4 text-amber-400" />
+                <span className="text-xs font-bold text-amber-300 uppercase tracking-widest">PCM-XX — Rate-Quality Attestation (GP-#40)</span>
+              </div>
+              <p className="text-xs text-amber-200/80 leading-relaxed">
+                Closes the gap that AtomBeam&apos;s &quot;4× compaction&quot; is unattested. Adds
+                compressedBytes + compressionRatio×1000 to HMAC material. Three proved claims: ratio
+                commitment (RQA.1), PSNR floor antitone in ratio (RQA.2), joint rate-quality chain tag (RQA.3).
+              </p>
+              <div className="mt-2 space-y-1 text-xs font-mono text-amber-300/80">
+                <p>ratio ≥ min ∧ PSNR ≥ floor(ratio)  →  RATE_QUALITY_ADMITTED</p>
+                <p>ratio out of range               →  RATIO_OUT_OF_RANGE</p>
+                <p>PSNR {"<"} floor(ratio)               →  QUALITY_BELOW_FLOOR</p>
+              </div>
+            </div>
+            <div className="rounded border border-lime-500/30 bg-lime-500/8 p-4 space-y-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-lime-400" />
+                <span className="text-xs font-bold text-lime-300 uppercase tracking-widest">PCM-XXI — GOP Boundary Commitment (GP-#41)</span>
+              </div>
+              <p className="text-xs text-lime-200/80 leading-relaxed">
+                Enriches the L4 Merkle tree: I-frame SHA-256 is mandatory leaf 0. Proved: splice at GOP
+                boundary changes leaf 0 → Merkle root breaks. GOP sequence strictly monotone — reorder
+                is a hard failure (GBC.2). GBC.3 implies GBC.1.
+              </p>
+              <div className="mt-2 space-y-1 text-xs font-mono text-lime-300/80">
+                <p>gbcLeaves = [iframeSha256 ‖ chunk₁ ‖ … ‖ chunkₙ]</p>
+                <p>gopIndex {">"} prevGopIndex   →  GOP_COMMITTED</p>
+                <p>gopIndex ≤ prevGopIndex   →  SEQUENCE_VIOLATED</p>
+              </div>
+            </div>
+            <div className="rounded border border-violet-500/30 bg-violet-500/8 p-4 space-y-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-violet-400" />
+                <span className="text-xs font-bold text-violet-300 uppercase tracking-widest">PCM-XXII — Transcoding Provenance Receipt (GP-#42)</span>
+              </div>
+              <p className="text-xs text-violet-200/80 leading-relaxed">
+                Chain-of-custody through codec format conversion. Transcoding destroys all five families —
+                the TPR receipt binds the output to the source chain head. QUALITY_PRESERVED ↔ PQA.1
+                ADMITTED at matching threshold (TPR.2, proved). Transcoder identity in HMAC material (TPR.3).
+              </p>
+              <div className="mt-2 space-y-1 text-xs font-mono text-violet-300/80">
+                <p>psnr ≥ 35 dB ∧ ssim ≥ 0.95  →  QUALITY_PRESERVED</p>
+                <p>psnr {"<"} floor ∨ ssim {"<"} floor  →  QUALITY_DEGRADED</p>
+                <p>srcChainHead missing         →  SOURCE_CHAIN_MISSING</p>
+              </div>
+            </div>
+            <div className="rounded border border-rose-500/30 bg-rose-500/8 p-4 space-y-2">
+              <div className="flex items-center gap-2">
+                <Activity className="w-4 h-4 text-rose-400" />
+                <span className="text-xs font-bold text-rose-300 uppercase tracking-widest">PCM-XXIII — Cross-Stream Temporal Binding (GP-#43)</span>
+              </div>
+              <p className="text-xs text-rose-200/80 leading-relaxed">
+                Multi-sensor fusion sync receipt. Binds N stream CRTA chain heads with a Merkle root +
+                jitter bound. Proved: jitter is monotone-increasing in stream count (CSTB.2). Sync tag
+                chained off master stream CRTA — inherits temporal ordering (CSTB.3). Default: ≤ 33.3 ms
+                (1 frame at 30 fps).
+              </p>
+              <div className="mt-2 space-y-1 text-xs font-mono text-rose-300/80">
+                <p>jitter ≤ maxJitterUs        →  SYNC_BOUND_ADMITTED</p>
+                <p>jitter {">"} maxJitterUs        →  JITTER_EXCEEDED</p>
+                <p>{"<"} 2 streams               →  TOO_FEW_STREAMS</p>
+              </div>
+            </div>
+          </div>
+
           {/* Gateway integration code */}
-          <div className="space-y-1">
+          <div className="space-y-1 mt-4">
             <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/80 mb-2">
               Gateway integration — add after L5 codewordTag() call
             </p>
