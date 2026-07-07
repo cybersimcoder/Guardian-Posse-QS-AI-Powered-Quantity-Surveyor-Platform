@@ -204,7 +204,7 @@ export default function Hub() {
         <div className="relative mx-auto max-w-6xl px-6 py-20 sm:py-28 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-4 py-1.5 text-sm text-primary mb-6">
             <Sparkles className="h-3.5 w-3.5" />
-            Verified AI Systems · Multi-Agent Consensus
+            Verified AI Systems · PCM-I–XII · VeriGate · Multi-Agent Consensus
           </div>
           <img
             src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
@@ -215,7 +215,7 @@ export default function Hub() {
             Guardian Posse<span className="text-primary">™</span>
           </h1>
           <p className="mt-3 text-sm sm:text-base font-semibold text-foreground/80 tracking-wide">
-            Nuclear Cybersecurity &amp; Data Center Operations
+            Nuclear Cybersecurity · VeriGate Frame Integrity · Data Center Operations
           </p>
           <div className="mt-4 inline-flex items-center gap-2.5 text-xs sm:text-sm font-mono uppercase tracking-widest text-muted-foreground">
             <span className="font-bold text-foreground">
@@ -230,9 +230,10 @@ export default function Hub() {
             </a>
           </div>
           <p className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            We catch AI hallucinations using multi-agent verification.
-            Four products serving nuclear decommissioning, engineering, recruiting,
-            and industrial automation — all built on a verified-AI stack by{" "}
+            Every claim independently re-derived. Every frame cryptographically receipted.
+            Verified AI math gates, the PCM-I–XII live codec chain, and the VeriGate
+            5-family frame integrity gate — serving nuclear decommissioning, engineering,
+            recruiting, and operational-edge telemetry — all by{" "}
             <span className="text-foreground font-medium">Guardian Posse, LLC</span>.
           </p>
 
@@ -243,15 +244,15 @@ export default function Hub() {
             </span>
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-4 w-4 text-primary" />
-              178 standards indexed
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-primary" />
               MARSSIM / NUREG-1575
             </span>
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-4 w-4 text-primary" />
-              4-agent AI consensus
+              PCM-I–XII live codec chain
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-4 w-4 text-primary" />
+              VeriGate · CRTA · Isabelle proved
             </span>
           </div>
         </div>
@@ -263,8 +264,8 @@ export default function Hub() {
           <h2 className="text-2xl sm:text-3xl font-semibold text-foreground">
             Choose your workspace
           </h2>
-          <p className="mt-3 text-muted-foreground">
-            Four independent products. One verified-AI foundation.
+          <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
+            Nuclear tools, VeriGate frame integrity, legal AI, talent sourcing, automation engineering — each product independently receipted. One verified-AI foundation.
           </p>
         </div>
 
@@ -341,7 +342,8 @@ export default function Hub() {
               <h3 className="mt-5 text-lg font-semibold text-foreground">We own it</h3>
               <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
                 Guardian QS, Kojie Tools, AutoSpec, Talent Scout, and the
-                Energration grid work are all owned and operated by Guardian Posse, LLC —
+                Guardian Posse VeriGate PCM-I–XII codec + frame integrity work are all
+                owned and operated by Guardian Posse, LLC —
                 one company, one accountable team, one verification discipline behind
                 every product.
               </p>
@@ -574,8 +576,9 @@ export default function Hub() {
             </h2>
             <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
               Talk through your MARSSIM project, Guardian QS rollout, AutoSpec
-              calculators, or Talent Scout pilot. Pick any open slot — no forms,
-              no sales pitch.
+              calculators, Talent Scout pilot, or a Guardian Posse VeriGate integration —
+              PCM-I–XII codec, frame integrity gate, or NeurPac C2 demo.
+              Pick any open slot — no forms, no sales pitch.
             </p>
           </div>
           <CalendlyInline />
