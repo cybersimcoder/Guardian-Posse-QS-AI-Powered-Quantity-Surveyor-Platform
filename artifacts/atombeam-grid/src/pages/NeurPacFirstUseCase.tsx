@@ -143,7 +143,7 @@ function SessionBoundaryTicker() {
         <div>gap-free</div>
       </div>
 
-      <div className="min-h-[200px]">
+      <div className="h-[200px] overflow-hidden">
         {events.length === 0 ? (
           <div className="h-[200px] flex items-center justify-center text-xs text-muted-foreground/70 uppercase tracking-widest">
             Awaiting first reboot boundary…
@@ -268,7 +268,7 @@ function CrossStreamTicker() {
         </span>
       </div>
 
-      <div className="min-h-[280px]">
+      <div className="h-[280px] overflow-hidden">
         {bundles.length === 0 ? (
           <div className="h-[280px] flex items-center justify-center text-xs text-muted-foreground/70 uppercase tracking-widest">
             Awaiting first bundle…

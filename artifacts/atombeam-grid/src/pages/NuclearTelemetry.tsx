@@ -301,7 +301,7 @@ function VeriGateChainPanel({ latestReading }: { latestReading: SurveyReading | 
         ))}
       </div>
 
-      <div className="min-h-[200px]">
+      <div className="h-[200px] overflow-hidden">
         <AnimatePresence initial={false}>
           {frames.map(f => (
             <motion.div
@@ -406,7 +406,7 @@ function MarssimBundleTicker() {
         <span className="text-xs text-rose-400/40">δ={DELTA_MS}ms · ~1 bundle / 7.5s</span>
       </div>
 
-      <div className="min-h-[320px]">
+      <div className="h-[320px] overflow-hidden">
         {bundles.length === 0 ? (
           <div className="h-[320px] flex items-center justify-center text-xs text-muted-foreground/68 uppercase tracking-widest">
             Awaiting first co-location bundle…
