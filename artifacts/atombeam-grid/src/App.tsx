@@ -22,6 +22,7 @@ import NeurPacHowItWorks from "@/pages/NeurPacHowItWorks";
 import Maritime from "@/pages/Maritime";
 import AccreditationMatrix from "@/pages/AccreditationMatrix";
 import ReceiptLedger from "@/pages/ReceiptLedger";
+import NeurPacFirstUseCase from "@/pages/NeurPacFirstUseCase";
 
 const queryClient = new QueryClient();
 
@@ -53,6 +54,7 @@ function Router() {
       <Route path="/drones" component={Drones} />
       <Route path="/team" component={TeamMatrix} />
       <Route path="/receipts" component={ReceiptLedger} />
+      <Route path="/verigate-first-use-case" component={NeurPacFirstUseCase} />
       <Route component={NotFound} />
     </Switch>
     </>
