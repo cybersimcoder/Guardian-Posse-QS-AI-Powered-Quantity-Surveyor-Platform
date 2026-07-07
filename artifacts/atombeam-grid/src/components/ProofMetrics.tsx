@@ -160,13 +160,13 @@ export function ProofMetrics() {
               >
                 <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                 <div className="flex items-center justify-between mb-4">
-                  <div className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+                  <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
                     {m.label}
                   </div>
-                  <Icon className="w-4 h-4 text-primary/70" />
+                  <Icon className="w-4 h-4 text-primary/92" />
                 </div>
                 <MetricValue metric={m} active={inView} />
-                <div className="text-[11px] font-mono text-muted-foreground mt-3 leading-relaxed">
+                <div className="text-xs font-mono text-muted-foreground mt-3 leading-relaxed">
                   {m.sub}
                 </div>
               </motion.div>
@@ -178,7 +178,7 @@ export function ProofMetrics() {
             className="border border-primary/30 bg-primary/[0.04] rounded-xl p-6 flex flex-col justify-between"
           >
             <div>
-              <div className="text-[11px] font-mono uppercase tracking-widest text-primary mb-3">
+              <div className="text-xs font-mono uppercase tracking-widest text-primary mb-3">
                 Raw → Assured throughput
               </div>
               <p className="text-sm text-foreground/90 leading-relaxed">
@@ -196,12 +196,12 @@ export function ProofMetrics() {
           </motion.div>
         </motion.div>
 
-        <p className="mt-8 text-[11px] font-mono text-muted-foreground leading-relaxed max-w-4xl">
+        <p className="mt-8 text-xs font-mono text-muted-foreground leading-relaxed max-w-4xl">
           Throughput, latency, and patent figures are AtomBeam-reported — from 100%-lossless SDA
           testing, an L3Harris Link&nbsp;16 / JREAP packet capture, and remote-edge telemetry —
           and have not yet been independently re-measured by the team; independent re-measurement
           under instrumented, adversarial conditions is the first phase of the proposed DARPA DSO
-          program. The edge verification gate is a <span className="text-foreground/80">prototype</span>{' '}
+          program. The edge verification gate is a <span className="text-foreground/93">prototype</span>{' '}
           measured on synthetic telemetry and commodity hardware — a measured-on-host figure, not a
           fielded &lt;1&nbsp;ms real-time guarantee; keyed codeword round-trip attestation (CRTA) is
           built and runs end-to-end on synthetic codewords with a co-located demo key — real per-link

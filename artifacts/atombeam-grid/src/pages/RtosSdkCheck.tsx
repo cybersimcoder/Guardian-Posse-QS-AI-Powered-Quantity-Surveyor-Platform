@@ -318,7 +318,7 @@ function VeriGateConnectPanel() {
       {!pkg && (
         <div className="flex flex-col gap-4 max-w-lg">
           <div className="flex flex-col gap-1">
-            <label className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+            <label className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
               Your email
             </label>
             <input
@@ -330,7 +330,7 @@ function VeriGateConnectPanel() {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+            <label className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
               Device / project label
             </label>
             <input
@@ -363,7 +363,7 @@ function VeriGateConnectPanel() {
 
           {/* Key ID + secret */}
           <div className="flex flex-col gap-2">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+            <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
               Key ID (public)
             </p>
             <div className="flex items-center gap-2">
@@ -372,7 +372,7 @@ function VeriGateConnectPanel() {
               </code>
               <button
                 onClick={() => copy(pkg.keyId, "keyId")}
-                className="border border-border px-3 py-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
+                className="border border-border px-3 py-2 text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
               >
                 {copied === "keyId" ? "Copied" : "Copy"}
               </button>
@@ -380,7 +380,7 @@ function VeriGateConnectPanel() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-amber-300">
+            <p className="font-mono text-xs uppercase tracking-widest text-amber-300">
               Secret — shown once, never stored
             </p>
             <div className="flex items-center gap-2">
@@ -389,7 +389,7 @@ function VeriGateConnectPanel() {
               </code>
               <button
                 onClick={() => copy(pkg.secret, "secret")}
-                className="border border-amber-500/40 px-3 py-2 text-[10px] font-mono uppercase tracking-widest text-amber-300 hover:text-amber-100 transition-colors whitespace-nowrap"
+                className="border border-amber-500/40 px-3 py-2 text-xs font-mono uppercase tracking-widest text-amber-300 hover:text-amber-100 transition-colors whitespace-nowrap"
               >
                 {copied === "secret" ? "Copied" : "Copy"}
               </button>
@@ -398,7 +398,7 @@ function VeriGateConnectPanel() {
 
           {/* C header download */}
           <div className="flex flex-col gap-2">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+            <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
               C header — embed in your RTOS build
             </p>
             <button
@@ -411,16 +411,16 @@ function VeriGateConnectPanel() {
 
           {/* curl verify */}
           <div className="flex flex-col gap-2">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+            <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
               Curl — test authenticated receipt ingest
             </p>
             <div className="flex items-start gap-2">
-              <pre className="flex-1 bg-background border border-border px-3 py-2 text-[11px] text-foreground font-mono whitespace-pre-wrap break-all overflow-x-auto">
+              <pre className="flex-1 bg-background border border-border px-3 py-2 text-xs text-foreground font-mono whitespace-pre-wrap break-all overflow-x-auto">
                 {pkg.curlExample}
               </pre>
               <button
                 onClick={() => copy(pkg.curlExample, "curl")}
-                className="border border-border px-3 py-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap mt-0"
+                className="border border-border px-3 py-2 text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap mt-0"
               >
                 {copied === "curl" ? "Copied" : "Copy"}
               </button>
@@ -563,7 +563,7 @@ export default function RtosSdkCheck() {
       <section className="pt-32 pb-12 border-b border-border relative overflow-hidden">
         <div className="absolute inset-0 bg-grid opacity-10" />
         <div className="container mx-auto px-6 max-w-5xl relative z-10">
-          <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-widest text-muted-foreground mb-6">
+          <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-widest text-muted-foreground mb-6">
             <span className="font-bold text-foreground">Guardian Posse™</span>
             <span>×</span>
             <span>Ark-Tos Cybersecurity</span>
@@ -705,16 +705,16 @@ export default function RtosSdkCheck() {
                   {status === "loading" ? "Analyzing…" : "Run analysis"}
                 </button>
               </div>
-              <div className="max-h-40 overflow-auto font-mono text-[11px] text-muted-foreground/80 space-y-0.5">
+              <div className="max-h-40 overflow-auto font-mono text-xs text-muted-foreground/80 space-y-0.5">
                 {files.map((f) => (
                   <div key={f.path} className="truncate">
                     {f.path}{" "}
-                    <span className="text-muted-foreground/50">({(f.bytes / 1000).toFixed(1)} KB)</span>
+                    <span className="text-muted-foreground/80">({(f.bytes / 1000).toFixed(1)} KB)</span>
                   </div>
                 ))}
               </div>
               {skippedNames.length > 0 && (
-                <p className="mt-3 text-[11px] text-muted-foreground/60">
+                <p className="mt-3 text-xs text-muted-foreground/85">
                   Skipped {skippedNames.length} non-source / over-limit file
                   {skippedNames.length === 1 ? "" : "s"}.
                 </p>
@@ -743,7 +743,7 @@ export default function RtosSdkCheck() {
             <div className="rounded border border-primary/30 bg-primary/5 p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-mono uppercase tracking-widest text-primary mb-0.5">
+                  <p className="text-xs font-mono uppercase tracking-widest text-primary mb-0.5">
                     Admin Export — Restricted
                   </p>
                   <p className="text-xs text-muted-foreground">
@@ -832,7 +832,7 @@ function ScanSummary({ scan, disclaimer }: { scan: ScanResult; disclaimer: strin
         ].map(({ val, label, cls }) => (
           <div key={label} className="bg-background px-4 py-4">
             <div className={`text-2xl font-bold ${cls}`}>{val}</div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">{label}</div>
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">{label}</div>
           </div>
         ))}
       </div>
@@ -868,7 +868,7 @@ function RtosProfilePanel({ profile }: { profile: RtosProfile }) {
       <div className="grid md:grid-cols-2 gap-4 mb-4">
         {/* Primary RTOS */}
         <div className="border border-border bg-background/40 p-4">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-2">Primary RTOS detected</p>
+          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-2">Primary RTOS detected</p>
           {profile.primaryRtosName ? (
             <p className="text-lg font-bold text-foreground">{profile.primaryRtosName}</p>
           ) : (
@@ -883,7 +883,7 @@ function RtosProfilePanel({ profile }: { profile: RtosProfile }) {
 
         {/* Porting complexity */}
         <div className="border border-border bg-background/40 p-4">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-2">Estimated porting effort</p>
+          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-2">Estimated porting effort</p>
           <span className={`inline-flex items-center rounded px-2.5 py-1 text-sm font-bold border ${cx.cls}`}>
             {cx.label}
           </span>
@@ -894,7 +894,7 @@ function RtosProfilePanel({ profile }: { profile: RtosProfile }) {
       {/* MCU hints */}
       {profile.targetHints.length > 0 && (
         <div className="border border-border bg-background/40 p-4 mb-4">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-2">MCU / architecture hints</p>
+          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-2">MCU / architecture hints</p>
           <div className="flex flex-wrap gap-2">
             {profile.targetHints.map((h) => (
               <span key={h} className="font-mono text-xs rounded border border-primary/30 bg-primary/5 px-2 py-1 text-primary/90">
@@ -908,7 +908,7 @@ function RtosProfilePanel({ profile }: { profile: RtosProfile }) {
       {/* Config files */}
       {profile.configFiles.length > 0 && (
         <div className="border border-border bg-background/40 p-4 mb-4">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-2">
+          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-2">
             Port configuration files detected ({profile.configFiles.length})
           </p>
           <ul className="text-sm text-muted-foreground space-y-1">
@@ -989,18 +989,18 @@ function FindingsList({ scan }: { scan: ScanResult }) {
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <span className="font-bold text-foreground">{f.label}</span>
                     <span
-                      className={`shrink-0 inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest ${m.cls}`}
+                      className={`shrink-0 inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-mono uppercase tracking-widest ${m.cls}`}
                     >
                       <span className={`h-1.5 w-1.5 rounded-full ${m.dot}`} />
                       {m.label}
                     </span>
                     {(f as any).isAbsence && (
-                      <span className="shrink-0 inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest bg-amber-950/60 text-amber-300 border border-amber-700/40">
+                      <span className="shrink-0 inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-mono uppercase tracking-widest bg-amber-950/60 text-amber-300 border border-amber-700/40">
                         ↯ requirement missing
                       </span>
                     )}
                   </div>
-                  <div className="font-mono text-[11px] text-muted-foreground/70">
+                  <div className="font-mono text-xs text-muted-foreground/88">
                     {(f as any).isAbsence ? (
                       <span className="text-amber-400/70">SDK-wide — pattern not found in any file</span>
                     ) : (
@@ -1013,7 +1013,7 @@ function FindingsList({ scan }: { scan: ScanResult }) {
                     </pre>
                   )}
                 </div>
-                <span className="text-xs text-muted-foreground/60 shrink-0 mt-1">
+                <span className="text-xs text-muted-foreground/85 shrink-0 mt-1">
                   {open ? "▲ collapse" : "▼ details"}
                 </span>
               </button>
@@ -1023,17 +1023,17 @@ function FindingsList({ scan }: { scan: ScanResult }) {
                 <div className="px-4 pb-4 flex flex-col gap-4 border-t border-border/40 pt-4">
                   {/* Why */}
                   <div>
-                    <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/60 mb-1">Why this is flagged</p>
+                    <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground/85 mb-1">Why this is flagged</p>
                     <p className="text-sm text-muted-foreground leading-relaxed">{f.why}</p>
                   </div>
                   {/* How to fix */}
                   <div>
-                    <p className="font-mono text-[10px] uppercase tracking-widest text-primary/70 mb-1">How to fix</p>
+                    <p className="font-mono text-xs uppercase tracking-widest text-primary/92 mb-1">How to fix</p>
                     <p className="text-sm text-foreground/90 leading-relaxed">{f.fix}</p>
                   </div>
                   {/* Category + patent tags */}
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[10px] rounded border border-border bg-card/60 px-2 py-0.5 text-muted-foreground">
+                    <span className="font-mono text-xs rounded border border-border bg-card/60 px-2 py-0.5 text-muted-foreground">
                       category: {f.category}
                     </span>
                     {(f as any).patents?.map((p: string) => (
@@ -1042,7 +1042,7 @@ function FindingsList({ scan }: { scan: ScanResult }) {
                         href={`https://patents.google.com/patent/${p}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-mono text-[10px] rounded border border-primary/30 bg-primary/10 px-2 py-0.5 text-primary/80 hover:bg-primary/20 transition-colors"
+                        className="font-mono text-xs rounded border border-primary/30 bg-primary/10 px-2 py-0.5 text-primary/80 hover:bg-primary/20 transition-colors"
                       >
                         {p}
                       </a>
@@ -1066,7 +1066,7 @@ function DoneWellPanel({ positiveFindings }: { positiveFindings: string[] }) {
         What&apos;s done correctly
       </h2>
       <p className="text-xs text-muted-foreground mb-4 max-w-3xl">
-        <span className="font-mono uppercase tracking-widest text-[10px] text-emerald-300/80 mr-1.5">
+        <span className="font-mono uppercase tracking-widest text-xs text-emerald-300/80 mr-1.5">
           AI advisory · grounded in scan data
         </span>
         These are areas the scan data supports as already RTOS-friendly or clean. Positive
@@ -1095,7 +1095,7 @@ function DesignImprovementsPanel({ improvements }: { improvements: DesignImprove
         Design-level improvements
       </h2>
       <p className="text-xs text-muted-foreground mb-4 max-w-3xl">
-        <span className="font-mono uppercase tracking-widest text-[10px] text-amber-300/80 mr-1.5">
+        <span className="font-mono uppercase tracking-widest text-xs text-amber-300/80 mr-1.5">
           AI advisory · architectural
         </span>
         These are not line-level fixes but design-pattern changes that address the root causes of
@@ -1107,17 +1107,17 @@ function DesignImprovementsPanel({ improvements }: { improvements: DesignImprove
             <p className="font-bold text-foreground mb-2">{imp.title}</p>
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-widest text-red-400/70 mb-1">Problem</p>
+                <p className="font-mono text-xs uppercase tracking-widest text-red-400/70 mb-1">Problem</p>
                 <p className="text-sm text-muted-foreground leading-relaxed">{imp.problem}</p>
               </div>
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-widest text-primary/70 mb-1">Recommendation</p>
+                <p className="font-mono text-xs uppercase tracking-widest text-primary/92 mb-1">Recommendation</p>
                 <p className="text-sm text-foreground/90 leading-relaxed">{imp.recommendation}</p>
               </div>
             </div>
             {imp.cmmcBenefit && (
               <div className="mt-3 pt-3 border-t border-border/40">
-                <p className="font-mono text-[10px] uppercase tracking-widest text-sky-400/70 mb-1">CMMC benefit</p>
+                <p className="font-mono text-xs uppercase tracking-widest text-sky-400/70 mb-1">CMMC benefit</p>
                 <p className="text-sm text-muted-foreground">{imp.cmmcBenefit}</p>
               </div>
             )}
@@ -1162,7 +1162,7 @@ function CmmcPanel({
 
       {cmmcGuidance && (
         <div className="mb-5 border-l-2 border-sky-500/50 bg-sky-500/5 pl-4 py-3 max-w-3xl">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-sky-300/80 mb-1">
+          <p className="font-mono text-xs uppercase tracking-widest text-sky-300/80 mb-1">
             AI advisory · CMMC posture guidance
           </p>
           <p className="text-sm text-muted-foreground leading-relaxed">{cmmcGuidance}</p>
@@ -1171,7 +1171,7 @@ function CmmcPanel({
 
       {triggered.length > 0 && (
         <>
-          <p className="font-mono text-[10px] uppercase tracking-widest text-amber-300/80 mb-3">
+          <p className="font-mono text-xs uppercase tracking-widest text-amber-300/80 mb-3">
             Controls with signal from findings ({triggered.length})
           </p>
           <div className="flex flex-col gap-2 mb-6">
@@ -1192,30 +1192,30 @@ function CmmcPanel({
                       <div className="flex flex-wrap items-center gap-2 mb-1">
                         <span className="font-mono text-xs font-bold text-primary">{ctrl.cmmc}</span>
                         <span className="text-xs text-muted-foreground">{ctrl.familyName}</span>
-                        <span className="shrink-0 inline-flex items-center rounded px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest border border-amber-500/40 bg-amber-500/10 text-amber-300">
+                        <span className="shrink-0 inline-flex items-center rounded px-2 py-0.5 text-xs font-mono uppercase tracking-widest border border-amber-500/40 bg-amber-500/10 text-amber-300">
                           {ctrl.flagged} finding{ctrl.flagged === 1 ? "" : "s"}
                         </span>
                       </div>
                       <p className="font-bold text-foreground">{ctrl.title}</p>
                     </div>
-                    <span className="text-xs text-muted-foreground/60 shrink-0 mt-1">
+                    <span className="text-xs text-muted-foreground/85 shrink-0 mt-1">
                       {open ? "▲" : "▼"}
                     </span>
                   </button>
                   {open && (
                     <div className="px-4 pb-4 border-t border-border/40 pt-4 grid md:grid-cols-2 gap-4">
                       <div>
-                        <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/60 mb-1">Control description</p>
+                        <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground/85 mb-1">Control description</p>
                         <p className="text-sm text-muted-foreground leading-relaxed">{ctrl.description}</p>
-                        <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/60 mt-3 mb-1">Why it matters for RTOS</p>
+                        <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground/85 mt-3 mb-1">Why it matters for RTOS</p>
                         <p className="text-sm text-muted-foreground leading-relaxed">{ctrl.rtosRelevance}</p>
                       </div>
                       <div>
-                        <p className="font-mono text-[10px] uppercase tracking-widest text-primary/70 mb-1">Improvement action</p>
+                        <p className="font-mono text-xs uppercase tracking-widest text-primary/92 mb-1">Improvement action</p>
                         <p className="text-sm text-foreground/90 leading-relaxed">{ctrl.improvement}</p>
                         <div className="mt-3 flex flex-wrap gap-1.5">
                           {ctrl.scanCategories.map((c) => (
-                            <span key={c} className="font-mono text-[10px] rounded border border-border bg-card/60 px-2 py-0.5 text-muted-foreground">
+                            <span key={c} className="font-mono text-xs rounded border border-border bg-card/60 px-2 py-0.5 text-muted-foreground">
                               {c}
                             </span>
                           ))}
@@ -1232,7 +1232,7 @@ function CmmcPanel({
 
       {clean.length > 0 && (
         <>
-          <p className="font-mono text-[10px] uppercase tracking-widest text-emerald-300/80 mb-3">
+          <p className="font-mono text-xs uppercase tracking-widest text-emerald-300/80 mb-3">
             Controls with no signal from findings ({clean.length})
           </p>
           <div className="grid md:grid-cols-2 gap-2">
@@ -1245,7 +1245,7 @@ function CmmcPanel({
                   <span className="font-mono text-xs font-bold text-emerald-400">{ctrl.cmmc}</span>
                   <span className="text-xs text-muted-foreground">{ctrl.title}</span>
                 </div>
-                <p className="text-[11px] text-muted-foreground/60 mt-1">
+                <p className="text-xs text-muted-foreground/85 mt-1">
                   No findings in related scan categories.
                 </p>
               </div>
@@ -1265,7 +1265,7 @@ function GuidancePanel({ guidance, note }: { guidance: Guidance | null; note: st
         Advisory remediation plan — step-by-step with code fixes
       </h2>
       <p className="text-xs text-muted-foreground mb-5 max-w-3xl">
-        <span className="font-mono uppercase tracking-widest text-[10px] text-amber-300/80 mr-1.5">
+        <span className="font-mono uppercase tracking-widest text-xs text-amber-300/80 mr-1.5">
           AI-generated · advisory
         </span>
         {note}
@@ -1286,7 +1286,7 @@ function GuidancePanel({ guidance, note }: { guidance: Guidance | null; note: st
           {/* Remediation steps with before/after code */}
           {Array.isArray(guidance.steps) && guidance.steps.length > 0 && (
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-3">
+              <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-3">
                 Prioritized remediation steps (blockers first)
               </p>
               <ol className="flex flex-col gap-3">
@@ -1297,7 +1297,7 @@ function GuidancePanel({ guidance, note }: { guidance: Guidance | null; note: st
                     data-testid={`guidance-step-${i}`}
                   >
                     <div className="flex gap-4">
-                      <div className="font-mono text-sm text-muted-foreground/60 pt-0.5 shrink-0">
+                      <div className="font-mono text-sm text-muted-foreground/85 pt-0.5 shrink-0">
                         {String(s.order ?? i + 1).padStart(2, "0")}
                       </div>
                       <div className="min-w-0 flex-1">
@@ -1309,7 +1309,7 @@ function GuidancePanel({ guidance, note }: { guidance: Guidance | null; note: st
                         )}
                         {s.action && (
                           <p className="mt-1.5 text-sm text-foreground/90 leading-relaxed">
-                            <span className="font-mono uppercase tracking-widest text-[10px] text-primary/80 mr-1.5">
+                            <span className="font-mono uppercase tracking-widest text-xs text-primary/80 mr-1.5">
                               Action
                             </span>
                             {s.action}
@@ -1321,7 +1321,7 @@ function GuidancePanel({ guidance, note }: { guidance: Guidance | null; note: st
                           <div className="mt-3 grid md:grid-cols-2 gap-3">
                             {s.beforeCode && (
                               <div>
-                                <p className="font-mono text-[10px] uppercase tracking-widest text-red-400/70 mb-1">
+                                <p className="font-mono text-xs uppercase tracking-widest text-red-400/70 mb-1">
                                   ✗ Problematic code
                                 </p>
                                 <pre className="overflow-x-auto rounded bg-red-950/40 border border-red-500/20 px-3 py-2.5 font-mono text-xs text-red-200/90 whitespace-pre-wrap">
@@ -1331,7 +1331,7 @@ function GuidancePanel({ guidance, note }: { guidance: Guidance | null; note: st
                             )}
                             {s.afterCode && (
                               <div>
-                                <p className="font-mono text-[10px] uppercase tracking-widest text-emerald-400/70 mb-1">
+                                <p className="font-mono text-xs uppercase tracking-widest text-emerald-400/70 mb-1">
                                   ✓ RTOS-safe replacement
                                 </p>
                                 <pre className="overflow-x-auto rounded bg-emerald-950/40 border border-emerald-500/20 px-3 py-2.5 font-mono text-xs text-emerald-200/90 whitespace-pre-wrap">
@@ -1347,7 +1347,7 @@ function GuidancePanel({ guidance, note }: { guidance: Guidance | null; note: st
                             {s.addresses.map((a) => (
                               <span
                                 key={a}
-                                className="font-mono text-[10px] rounded border border-border bg-card/60 px-2 py-0.5 text-muted-foreground"
+                                className="font-mono text-xs rounded border border-border bg-card/60 px-2 py-0.5 text-muted-foreground"
                               >
                                 {a}
                               </span>
@@ -1365,7 +1365,7 @@ function GuidancePanel({ guidance, note }: { guidance: Guidance | null; note: st
           {/* RTOS port notes */}
           {guidance.rtosPortNotes && (
             <div className="border-l-2 border-primary/50 bg-primary/5 pl-4 py-3 max-w-3xl">
-              <p className="font-mono uppercase tracking-widest text-[10px] text-foreground/70 mb-1">
+              <p className="font-mono uppercase tracking-widest text-xs text-foreground/90 mb-1">
                 RTOS port configuration notes
               </p>
               <p className="text-sm text-muted-foreground leading-relaxed">
@@ -1377,7 +1377,7 @@ function GuidancePanel({ guidance, note }: { guidance: Guidance | null; note: st
           {/* Validation gate */}
           {guidance.validationGate && (
             <div className="border-l-2 border-amber-500/50 bg-amber-500/5 pl-4 py-3 max-w-3xl">
-              <p className="font-mono uppercase tracking-widest text-[10px] text-foreground/70 mb-1">
+              <p className="font-mono uppercase tracking-widest text-xs text-foreground/90 mb-1">
                 Validation gate before any compatibility claim
               </p>
               <p className="text-sm text-muted-foreground leading-relaxed">
@@ -1420,17 +1420,17 @@ function RequirementsPanel({ requirements }: { requirements: Requirements }) {
                   <span className="font-bold text-foreground">{d.title}</span>
                   <span className="ml-2 text-sm text-muted-foreground">({d.plainTitle})</span>
                 </div>
-                <span className={`shrink-0 inline-flex items-center gap-1.5 rounded px-2 py-1 text-[10px] font-mono uppercase tracking-widest ${m.cls}`}>
+                <span className={`shrink-0 inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs font-mono uppercase tracking-widest ${m.cls}`}>
                   {m.label}
                   {d.flagged > 0 && <span className="opacity-80">· {d.flagged} flagged</span>}
                 </span>
               </div>
               <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{d.meaning}</p>
-              <p className="mt-1.5 text-sm text-foreground/80 leading-relaxed">
-                <span className="font-mono uppercase tracking-widest text-[10px] text-primary/80 mr-1.5">This scan</span>
+              <p className="mt-1.5 text-sm text-foreground/93 leading-relaxed">
+                <span className="font-mono uppercase tracking-widest text-xs text-primary/80 mr-1.5">This scan</span>
                 {d.coverageNote}
               </p>
-              <p className="mt-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/50">{d.sowBasis}</p>
+              <p className="mt-1.5 font-mono text-xs uppercase tracking-widest text-muted-foreground/80">{d.sowBasis}</p>
             </div>
           );
         })}
@@ -1463,14 +1463,14 @@ function RegulationsPanel({ regulations }: { regulations: Regulations }) {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-foreground">{r.short}</span>
                       {r.flagged > 0 && (
-                        <span className="shrink-0 inline-flex items-center rounded px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest border border-amber-500/40 bg-amber-500/10 text-amber-300">
+                        <span className="shrink-0 inline-flex items-center rounded px-2 py-0.5 text-xs font-mono uppercase tracking-widest border border-amber-500/40 bg-amber-500/10 text-amber-300">
                           {r.flagged} touches
                         </span>
                       )}
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground/80">{r.full}</p>
                     <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-                      <span className="font-mono uppercase tracking-widest text-[10px] text-primary/80 mr-1.5">Applies</span>
+                      <span className="font-mono uppercase tracking-widest text-xs text-primary/80 mr-1.5">Applies</span>
                       {r.appliesTo}
                     </p>
                     <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{r.note}</p>
@@ -1493,7 +1493,7 @@ function PathForwardPanel({ path }: { path: PathForward }) {
         Your path forward
       </h2>
       <p className="text-xs text-muted-foreground mb-4 max-w-3xl">
-        <span className="font-mono uppercase tracking-widest text-[10px] text-sky-300/80 mr-1.5">
+        <span className="font-mono uppercase tracking-widest text-xs text-sky-300/80 mr-1.5">
           Plain language
         </span>
         {path.note}
@@ -1517,7 +1517,7 @@ function PathForwardPanel({ path }: { path: PathForward }) {
       <ol className="flex flex-col gap-2">
         {path.steps.map((s) => (
           <li key={s.n} className="border border-border bg-background/40 p-5 flex gap-4" data-testid={`path-step-${s.n}`}>
-            <div className="font-mono text-sm text-primary/70 pt-0.5">{String(s.n).padStart(2, "0")}</div>
+            <div className="font-mono text-sm text-primary/92 pt-0.5">{String(s.n).padStart(2, "0")}</div>
             <div className="min-w-0 flex-1">
               <div className="font-bold text-foreground">{s.title}</div>
               <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{s.detail}</p>

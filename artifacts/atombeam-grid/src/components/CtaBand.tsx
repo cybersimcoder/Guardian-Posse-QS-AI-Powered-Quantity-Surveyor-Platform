@@ -170,7 +170,7 @@ function ContactModal({
               <Icon className="w-4 h-4 text-primary" />
             </div>
             <div>
-              <div className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-0.5">
+              <div className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground mb-0.5">
                 Energration Engineering
               </div>
               <h2 className="font-bold text-foreground text-base leading-tight">
@@ -233,7 +233,7 @@ function ContactModal({
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
+                    <label className="block text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1">
                       Name
                     </label>
                     <input
@@ -241,11 +241,11 @@ function ContactModal({
                       value={form.name}
                       onChange={(e) => set('name', e.target.value)}
                       placeholder="Jane Smith"
-                      className="w-full bg-background border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary/60 transition-colors"
+                      className="w-full bg-background border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/80 focus:outline-none focus:border-primary/60 transition-colors"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
+                    <label className="block text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1">
                       Company
                     </label>
                     <input
@@ -253,13 +253,13 @@ function ContactModal({
                       value={form.company}
                       onChange={(e) => set('company', e.target.value)}
                       placeholder="Acme Grid Co."
-                      className="w-full bg-background border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary/60 transition-colors"
+                      className="w-full bg-background border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/80 focus:outline-none focus:border-primary/60 transition-colors"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
+                  <label className="block text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1">
                     Email <span className="text-primary">*</span>
                   </label>
                   <input
@@ -268,12 +268,12 @@ function ContactModal({
                     value={form.email}
                     onChange={(e) => set('email', e.target.value)}
                     placeholder="jane@company.com"
-                    className="w-full bg-background border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary/60 transition-colors"
+                    className="w-full bg-background border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/80 focus:outline-none focus:border-primary/60 transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
+                  <label className="block text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1">
                     {intent === 'demo' && 'What would you like to see?'}
                     {intent === 'spec' && 'Anything specific you need covered?'}
                     {intent === 'pilot' && 'Tell us about your edge infrastructure'}
@@ -287,7 +287,7 @@ function ContactModal({
                         ? 'Link technology, number of nodes, bandwidth constraints...'
                         : 'Optional — any context helps us prepare.'
                     }
-                    className="w-full bg-background border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary/60 transition-colors resize-none"
+                    className="w-full bg-background border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/80 focus:outline-none focus:border-primary/60 transition-colors resize-none"
                   />
                 </div>
               </div>
@@ -300,7 +300,7 @@ function ContactModal({
               )}
 
               <div className="flex items-center justify-between gap-3 mt-4 pt-4 border-t border-border">
-                <p className="text-[10px] text-muted-foreground/70 font-mono">
+                <p className="text-xs text-muted-foreground/88 font-mono">
                   No spam. No commitment.
                 </p>
                 <button

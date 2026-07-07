@@ -225,9 +225,9 @@ export default function BridgeDemo() {
 
       {/* Persistent live-status banner */}
       <div className="sticky top-20 z-40 border-y border-primary/40 bg-primary/10 backdrop-blur-sm">
-        <div className="max-w-4xl mx-auto px-6 py-2 flex items-center gap-3 text-[11px] md:text-xs font-mono uppercase tracking-widest text-primary">
+        <div className="max-w-4xl mx-auto px-6 py-2 flex items-center gap-3 text-xs md:text-xs font-mono uppercase tracking-widest text-primary">
           <Seal tone="live">Live</Seal>
-          <span className="text-foreground/80">
+          <span className="text-foreground/93">
             §1–§3 run the real chain locally (edge · uplink · core re-derivation) · the Guardian Posse relay stays dormant — no remote relay needed
           </span>
         </div>
@@ -238,7 +238,7 @@ export default function BridgeDemo() {
         <section className="border border-border bg-card/40 p-6 md:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
+              <div className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
                 Live demonstration · runs in your browser
               </div>
               <h1 className="font-serif text-2xl md:text-4xl font-bold tracking-tight leading-tight">
@@ -285,7 +285,7 @@ export default function BridgeDemo() {
               {status === "running" ? "Running the chain…" : "↻ Re-run the chain"}
             </button>
             <span
-              className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground"
+              className="font-mono text-xs uppercase tracking-widest text-muted-foreground"
               data-testid="text-run-status"
             >
               {status === "running"
@@ -322,7 +322,7 @@ export default function BridgeDemo() {
               { n: "4", name: "BRIDGE", desc: "Guardian Posse relay status — dormant / local-only" },
             ].map((s, i) => (
               <div key={s.n} className="relative border border-border bg-background/40 p-3">
-                <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
                   Stage {s.n}
                 </div>
                 <div className="font-mono font-bold text-primary mt-0.5">{s.name}</div>
@@ -384,7 +384,7 @@ export default function BridgeDemo() {
                   <div className="flex flex-wrap items-center gap-3 text-xs">
                     <Metric label="ledger" value={`ok = ${featured.uplink.ok}`} />
                     <Metric label="receipt id" value={featured.uplink.receiptId} />
-                    <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-amber-500/80 text-background">
+                    <span className="inline-flex items-center px-2 py-0.5 text-xs font-bold uppercase tracking-widest bg-amber-500/80 text-background">
                       {featured.uplink.relayed ? "relayed" : "stored locally"}
                     </span>
                   </div>
@@ -422,7 +422,7 @@ export default function BridgeDemo() {
                       ))}
                     </div>
                     {featured.core.notes && (
-                      <p className="mt-3 text-[11px] italic text-muted-foreground">{featured.core.notes}</p>
+                      <p className="mt-3 text-xs italic text-muted-foreground">{featured.core.notes}</p>
                     )}
                   </>
                 )}
@@ -433,12 +433,12 @@ export default function BridgeDemo() {
                 <div className="flex flex-wrap items-center gap-3 text-xs">
                   <Metric label="platform" value={relay?.platform ?? "gpcybersecurity.com"} />
                   {relayError ? (
-                    <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-red-500/80 text-background">
+                    <span className="inline-flex items-center px-2 py-0.5 text-xs font-bold uppercase tracking-widest bg-red-500/80 text-background">
                       status unreachable
                     </span>
                   ) : (
                     <span
-                      className="inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-amber-500/80 text-background"
+                      className="inline-flex items-center px-2 py-0.5 text-xs font-bold uppercase tracking-widest bg-amber-500/80 text-background"
                       data-testid="text-bridge-status"
                     >
                       {relay?.registered ? "live" : "dormant · local-only"}
@@ -483,11 +483,11 @@ export default function BridgeDemo() {
                 <div key={r.kind} className="border border-border bg-background/40 p-3" data-testid={`card-scenario-${r.kind}`}>
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-sm text-foreground">{r.label}</span>
-                    <span className={`inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest border ${VERDICT_STYLE[r.edge.verdict]}`}>
+                    <span className={`inline-flex items-center px-2 py-0.5 text-xs font-bold uppercase tracking-widest border ${VERDICT_STYLE[r.edge.verdict]}`}>
                       {r.edge.verdict}
                     </span>
                   </div>
-                  <div className="mt-1 text-[11px] font-mono text-muted-foreground">
+                  <div className="mt-1 text-xs font-mono text-muted-foreground">
                     conf {r.edge.confidence} · {r.edge.latencyMicros} µs · {r.edge.checksPassed}/{r.edge.checksTotal} checks
                     {r.core && (
                       <>
@@ -542,7 +542,7 @@ export default function BridgeDemo() {
           </div>
 
           <div className="mt-5 border-l-2 border-primary/40 pl-4">
-            <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-1">
+            <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-1">
               The one doorway — how we plug in live data
             </div>
             <p>
@@ -611,7 +611,7 @@ export default function BridgeDemo() {
                 data-testid="link-download-whitepaper"
                 className="block"
               >
-                <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
                   VG-BRIDGE-WP · rev. A
                 </div>
                 <div className="mt-1 font-mono font-bold text-primary group-hover:underline">
@@ -626,13 +626,13 @@ export default function BridgeDemo() {
                 href="/atombeam-grid/bridge/VeriGate-Bridge-Integration-Whitepaper.md"
                 download
                 data-testid="link-download-whitepaper-md"
-                className="mt-2 inline-block font-mono text-[10px] text-muted-foreground hover:text-foreground underline"
+                className="mt-2 inline-block font-mono text-xs text-muted-foreground hover:text-foreground underline"
               >
                 or get the Markdown source
               </a>
             </div>
             <div className="block border border-border bg-background/40 p-4">
-              <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
                 Freestanding edge gate · implemented & wired
               </div>
               <div className="mt-1 font-mono font-bold text-foreground">
@@ -722,7 +722,7 @@ const SEAL_STYLE: Record<SealTone, string> = {
 
 function Seal({ tone, children }: { tone: SealTone; children: ReactNode }) {
   return (
-    <span className={`inline-flex shrink-0 items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest ${SEAL_STYLE[tone]}`}>
+    <span className={`inline-flex shrink-0 items-center px-2 py-0.5 text-xs font-bold uppercase tracking-widest ${SEAL_STYLE[tone]}`}>
       {children}
     </span>
   );
@@ -731,7 +731,7 @@ function Seal({ tone, children }: { tone: SealTone; children: ReactNode }) {
 function Provision({ tone, children }: { tone: SealTone; children: ReactNode }) {
   return (
     <div className="flex items-start gap-2 text-muted-foreground">
-      <span className={`mt-0.5 inline-flex shrink-0 items-center px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest ${SEAL_STYLE[tone]}`}>
+      <span className={`mt-0.5 inline-flex shrink-0 items-center px-1.5 py-0.5 text-xs font-bold uppercase tracking-widest ${SEAL_STYLE[tone]}`}>
         {tone}
       </span>
       <span>{children}</span>
@@ -759,7 +759,7 @@ function Article({
         <div>
           <div className="flex items-center gap-2 mb-1">
             {kicker && (
-              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+              <span className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
                 {kicker}
               </span>
             )}
@@ -780,7 +780,7 @@ function Article({
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-[10px] uppercase tracking-widest text-muted-foreground">{label}</div>
+      <div className="text-xs uppercase tracking-widest text-muted-foreground">{label}</div>
       <div className="font-mono font-medium text-sm">{value}</div>
     </div>
   );
@@ -800,7 +800,7 @@ function StageCard({
   return (
     <div className="mt-4 border border-border bg-background/40 p-4">
       <div className="flex items-baseline gap-2 mb-3">
-        <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Stage {step}</span>
+        <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Stage {step}</span>
         <span className="font-mono font-bold text-primary">{name}</span>
         <span className="text-xs text-muted-foreground">— {subtitle}</span>
       </div>

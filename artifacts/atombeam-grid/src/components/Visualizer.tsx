@@ -230,7 +230,7 @@ export function Visualizer() {
 
         <div className="mb-8">
           <div className="inline-flex items-center gap-2 mb-4 px-3 py-1 rounded-full border border-amber-500/30 bg-amber-500/10">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-amber-300">
+            <span className="text-xs font-mono uppercase tracking-widest text-amber-300">
               Synthetic · illustrative
             </span>
           </div>
@@ -241,7 +241,7 @@ export function Visualizer() {
             data actually takes.
           </p>
           <p className="text-xs text-muted-foreground/80 max-w-3xl leading-relaxed">
-            Payload content and values are <strong className="text-foreground/80">synthetic</strong> —
+            Payload content and values are <strong className="text-foreground/93">synthetic</strong> —
             illustrative telemetry, not measurements from a live reactor or facility. The
             compaction below is a genuinely computed greedy pattern → codeword substitution
             (same technique as the reference codec in <code>native/atombeam-codec-harness</code>),
@@ -303,7 +303,7 @@ export function Visualizer() {
 
             <div className="h-[340px] shrink-0 border border-border/40 rounded-lg p-4 md:p-6 relative overflow-hidden bg-black/40 flex flex-col">
 
-              <div className="grid grid-cols-2 gap-4 mb-4 font-mono text-[10px] text-muted-foreground uppercase tracking-wider shrink-0">
+              <div className="grid grid-cols-2 gap-4 mb-4 font-mono text-xs text-muted-foreground uppercase tracking-wider shrink-0">
                 <div>Raw payload (as received)</div>
                 <div className="text-primary">AtomBeam-compacted stream</div>
               </div>
@@ -320,17 +320,17 @@ export function Visualizer() {
                       className="grid grid-cols-2 gap-4 border-b border-border/20 pb-2"
                     >
                       <div className="min-w-0">
-                        <div className="text-[11px] font-mono text-foreground/70 truncate">{f.raw}</div>
-                        <div className="text-[10px] font-mono text-muted-foreground mt-0.5">{f.rawBytes}B</div>
+                        <div className="text-xs font-mono text-foreground/90 truncate">{f.raw}</div>
+                        <div className="text-xs font-mono text-muted-foreground mt-0.5">{f.rawBytes}B</div>
                       </div>
                       <div className="min-w-0">
-                        <div className="text-[11px] font-mono text-primary truncate">{f.compacted}</div>
+                        <div className="text-xs font-mono text-primary truncate">{f.compacted}</div>
                         <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                          <span className="text-[10px] font-mono text-primary/80">{f.compactedBytes}B</span>
-                          <span className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-border/50 text-muted-foreground">
+                          <span className="text-xs font-mono text-primary/80">{f.compactedBytes}B</span>
+                          <span className="text-xs font-mono px-1.5 py-0.5 rounded border border-border/50 text-muted-foreground">
                             CRTA {fmtTag(f.tag)}
                           </span>
-                          <span className={`text-[9px] font-mono ${f.roundtripOk ? 'text-primary/80' : 'text-red-400'}`}>
+                          <span className={`text-xs font-mono ${f.roundtripOk ? 'text-primary/80' : 'text-red-400'}`}>
                             {f.roundtripOk ? '✓ bit-exact' : '✗ mismatch'}
                           </span>
                         </div>
@@ -339,7 +339,7 @@ export function Visualizer() {
                   ))}
                 </AnimatePresence>
                 {frames.length === 0 && (
-                  <div className="text-xs font-mono text-muted-foreground/60 py-8 text-center">
+                  <div className="text-xs font-mono text-muted-foreground/85 py-8 text-center">
                     Waiting for the first frame…
                   </div>
                 )}

@@ -660,7 +660,7 @@ export const STAGE_META: Record<Stage, { label: string; color: string; bg: strin
   },
   na: {
     label: "N/A",
-    color: "text-muted-foreground/50",
+    color: "text-muted-foreground/80",
     bg: "bg-muted/10",
     border: "border-border/30",
   },

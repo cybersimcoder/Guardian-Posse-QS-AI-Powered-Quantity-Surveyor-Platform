@@ -30,7 +30,7 @@ function CellBadge({ stage }: { stage: Stage }) {
   const m = STAGE_META[stage];
   return (
     <span
-      className={`inline-block text-[9px] font-mono uppercase tracking-widest px-1.5 py-0.5 rounded border ${m.color} ${m.bg} ${m.border}`}
+      className={`inline-block text-xs font-mono uppercase tracking-widest px-1.5 py-0.5 rounded border ${m.color} ${m.bg} ${m.border}`}
     >
       {m.label}
     </span>
@@ -53,11 +53,11 @@ function CellDetail({ focused, onClose }: { focused: FocusedCell; onClose: () =>
           <X className="w-4 h-4" />
         </button>
         <div className="flex items-center gap-2 mb-1">
-          <span className={`text-[10px] font-mono uppercase tracking-widest ${DOMAIN_COLOR[focused.reg.domain]}`}>
+          <span className={`text-xs font-mono uppercase tracking-widest ${DOMAIN_COLOR[focused.reg.domain]}`}>
             {focused.reg.domain}
           </span>
-          <span className="text-muted-foreground/40">·</span>
-          <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+          <span className="text-muted-foreground/75">·</span>
+          <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
             {focused.platform.name}
           </span>
         </div>
@@ -68,30 +68,30 @@ function CellDetail({ focused, onClose }: { focused: FocusedCell; onClose: () =>
         </div>
         <div className="space-y-3 text-sm">
           <div>
-            <div className={`text-[10px] font-mono uppercase tracking-widest mb-1 ${m.color}`}>
+            <div className={`text-xs font-mono uppercase tracking-widest mb-1 ${m.color}`}>
               Regulation requires
             </div>
             <p className="text-muted-foreground leading-relaxed text-xs">{focused.reg.requirement}</p>
           </div>
           <div>
-            <div className={`text-[10px] font-mono uppercase tracking-widest mb-1 ${m.color}`}>
+            <div className={`text-xs font-mono uppercase tracking-widest mb-1 ${m.color}`}>
               Evidence in hand
             </div>
-            <p className="text-foreground/80 leading-relaxed text-xs">{focused.cell.evidence}</p>
+            <p className="text-foreground/93 leading-relaxed text-xs">{focused.cell.evidence}</p>
           </div>
           {focused.cell.gap && (
             <div>
-              <div className="text-[10px] font-mono uppercase tracking-widest mb-1 text-amber-400">
+              <div className="text-xs font-mono uppercase tracking-widest mb-1 text-amber-400">
                 Gap to close
               </div>
               <p className="text-amber-300/80 leading-relaxed text-xs">{focused.cell.gap}</p>
             </div>
           )}
           <div className="pt-2 border-t border-border">
-            <div className="text-[10px] font-mono uppercase tracking-widest mb-1 text-muted-foreground">
+            <div className="text-xs font-mono uppercase tracking-widest mb-1 text-muted-foreground">
               Platform cert basis (vendor-reported)
             </div>
-            <p className="text-muted-foreground/70 leading-relaxed text-xs">{focused.platform.certBasis}</p>
+            <p className="text-muted-foreground/88 leading-relaxed text-xs">{focused.platform.certBasis}</p>
           </div>
         </div>
       </div>
@@ -109,8 +109,8 @@ function PlatformCard({ p }: { p: PlatformSpec }) {
         <span className="font-medium text-sm">{p.name}</span>
         <CellBadge stage={p.posture} />
       </div>
-      <div className="text-[10px] text-muted-foreground mb-1">{p.vendor}</div>
-      <div className="text-[10px] text-muted-foreground/70 leading-snug">{p.postureNote}</div>
+      <div className="text-xs text-muted-foreground mb-1">{p.vendor}</div>
+      <div className="text-xs text-muted-foreground/88 leading-snug">{p.postureNote}</div>
     </div>
   );
 }
@@ -136,7 +136,7 @@ function SdkCodeBlock() {
       </button>
 
       {expanded && (
-        <pre className="p-4 text-[11px] font-mono leading-relaxed overflow-x-auto bg-background text-foreground/90">
+        <pre className="p-4 text-xs font-mono leading-relaxed overflow-x-auto bg-background text-foreground/90">
           <code>{`// Customer with existing HSM-backed CRTA — VeriGate does NOT overwrite it
 import { verifyWithCustomerSdk } from "@workspace/verigate-sdk-kit";
 
@@ -194,7 +194,7 @@ console.log(result.timing.totalMicros);  // VeriGate hot-path latency`}</code>
         </pre>
       )}
 
-      <div className="px-4 py-3 bg-muted/20 border-t border-border grid grid-cols-1 md:grid-cols-3 gap-3 text-[10px] font-mono">
+      <div className="px-4 py-3 bg-muted/20 border-t border-border grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-mono">
         {[
           { label: "BYO codebook", note: "Any id/version registered; hard check passes" },
           { label: "BYO CRTA", note: "Your verifyTag() runs alongside VeriGate — not replaced" },
@@ -226,7 +226,7 @@ function IntegrityScaffoldPanel() {
       </div>
       <div className="grid md:grid-cols-2 gap-0 divide-y md:divide-y-0 md:divide-x divide-border">
         <div className="p-4 space-y-3">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">
+          <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">
             What the scaffold establishes
           </div>
           {[
@@ -239,21 +239,21 @@ function IntegrityScaffoldPanel() {
             { ok: false, label: "DO-178C Level A tool qual.", note: "Formal program: MC/DC, compiler qual., DER, independent test" },
           ].map((item) => (
             <div key={item.label} className="flex items-start gap-2 text-xs">
-              <span className={`font-mono mt-0.5 shrink-0 ${item.ok ? "text-primary" : "text-muted-foreground/50"}`}>
+              <span className={`font-mono mt-0.5 shrink-0 ${item.ok ? "text-primary" : "text-muted-foreground/80"}`}>
                 {item.ok ? "✓" : "✗"}
               </span>
               <div>
-                <span className={item.ok ? "text-foreground" : "text-muted-foreground/60"}>{item.label}</span>
-                <div className="text-[10px] text-muted-foreground/60">{item.note}</div>
+                <span className={item.ok ? "text-foreground" : "text-muted-foreground/85"}>{item.label}</span>
+                <div className="text-xs text-muted-foreground/85">{item.note}</div>
               </div>
             </div>
           ))}
         </div>
         <div className="p-4">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+          <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
             Scaffold files
           </div>
-          <div className="space-y-1 font-mono text-[10px]">
+          <div className="space-y-1 font-mono text-xs">
             {[
               { f: "native/integrity-178c-harness/include/INTEGRITY_types.h", note: "Type stubs (Value, Error, Task, Object, …)" },
               { f: "native/integrity-178c-harness/include/INTEGRITY.h", note: "Kernel API stubs (RunningTask, WaitForAnyEvent, IOWrite, …)" },
@@ -263,12 +263,12 @@ function IntegrityScaffoldPanel() {
             ].map((item) => (
               <div key={item.f} className="flex flex-col border-b border-border/30 pb-1 mb-1">
                 <span className="text-primary/80 break-all">{item.f}</span>
-                <span className="text-muted-foreground/60">{item.note}</span>
+                <span className="text-muted-foreground/85">{item.note}</span>
               </div>
             ))}
           </div>
           <div className="mt-3 pt-3 border-t border-border/30">
-            <div className="text-[10px] text-muted-foreground/70 leading-snug">
+            <div className="text-xs text-muted-foreground/88 leading-snug">
               <strong className="text-amber-300">Posture:</strong> INTEGRITY-178C is the{" "}
               <strong>target RTOS</strong> for DO-178C Level A maritime. The scaffold establishes
               the integration boundary. Closing remaining gaps requires a GHS toolchain license
@@ -278,7 +278,7 @@ function IntegrityScaffoldPanel() {
         </div>
       </div>
       <div className="px-4 py-2 bg-muted/20 border-t border-border">
-        <code className="text-[10px] font-mono text-muted-foreground">
+        <code className="text-xs font-mono text-muted-foreground">
           cd native/integrity-178c-harness && make structural{" "}
           <span className="text-primary ml-2"># GCC + stubs — no GHS required</span>
         </code>
@@ -319,7 +319,7 @@ export default function AccreditationMatrix() {
         <div className="border border-border rounded-xl p-6 md:p-10 bg-card/30 relative overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top-left,hsl(187,100%,42%,0.05),transparent_60%)] pointer-events-none" />
           <div className="relative z-10">
-            <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-primary mb-2">
+            <div className="text-xs font-mono uppercase tracking-[0.3em] text-primary mb-2">
               AtomBeam × Guardian Posse · Accreditation Evidence
             </div>
             <h1 className="text-3xl md:text-4xl font-bold mb-3 leading-tight">
@@ -336,12 +336,12 @@ export default function AccreditationMatrix() {
               {Object.entries(STAGE_META).map(([stage, m]) => (
                 <span
                   key={stage}
-                  className={`text-[10px] font-mono px-2 py-1 rounded border ${m.color} ${m.bg} ${m.border}`}
+                  className={`text-xs font-mono px-2 py-1 rounded border ${m.color} ${m.bg} ${m.border}`}
                 >
                   {m.label}
                 </span>
               ))}
-              <span className="text-[10px] font-mono text-muted-foreground/60 px-2 py-1">
+              <span className="text-xs font-mono text-muted-foreground/85 px-2 py-1">
                 — click any cell for evidence + gaps
               </span>
             </div>
@@ -350,7 +350,7 @@ export default function AccreditationMatrix() {
 
         {/* platform summary strip */}
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary mb-1">
+          <div className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-1">
             Platform Posture
           </div>
           <h2 className="text-xl font-bold mb-4">RTOS / OS — AtomBeam Evidence Status</h2>
@@ -363,7 +363,7 @@ export default function AccreditationMatrix() {
 
         {/* matrix */}
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary mb-1">
+          <div className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-1">
             Accreditation Evidence Matrix
           </div>
           <h2 className="text-xl font-bold mb-2">Regulation × Platform — click for detail</h2>
@@ -375,7 +375,7 @@ export default function AccreditationMatrix() {
           {/* domain filter legend */}
           <div className="flex flex-wrap gap-3 mb-4">
             {(["maritime","defense","safety","cyber","management"] as const).map((d) => (
-              <span key={d} className={`text-[10px] font-mono uppercase tracking-wide ${DOMAIN_COLOR[d]}`}>
+              <span key={d} className={`text-xs font-mono uppercase tracking-wide ${DOMAIN_COLOR[d]}`}>
                 ● {d}
               </span>
             ))}
@@ -385,13 +385,13 @@ export default function AccreditationMatrix() {
             <table className="w-full min-w-[700px] text-xs font-mono border-collapse">
               <thead>
                 <tr className="bg-muted/30">
-                  <th className="text-left px-4 py-2.5 border-b border-r border-border text-muted-foreground uppercase tracking-widest text-[10px] w-44">
+                  <th className="text-left px-4 py-2.5 border-b border-r border-border text-muted-foreground uppercase tracking-widest text-xs w-44">
                     Regulation
                   </th>
                   {PLATFORMS.map((p) => (
-                    <th key={p.id} className="text-center px-3 py-2.5 border-b border-r border-border text-[10px] uppercase tracking-widest last:border-r-0">
-                      <div className="text-foreground/80">{p.name}</div>
-                      <div className="text-muted-foreground/60 text-[9px] font-normal normal-case">{p.vendor.split(" ")[0]}</div>
+                    <th key={p.id} className="text-center px-3 py-2.5 border-b border-r border-border text-xs uppercase tracking-widest last:border-r-0">
+                      <div className="text-foreground/93">{p.name}</div>
+                      <div className="text-muted-foreground/85 text-xs font-normal normal-case">{p.vendor.split(" ")[0]}</div>
                     </th>
                   ))}
                 </tr>
@@ -409,11 +409,11 @@ export default function AccreditationMatrix() {
                           <div className="flex items-center gap-1.5">
                             {isExpanded
                               ? <ChevronDown className="w-3 h-3 text-primary shrink-0" />
-                              : <ChevronRight className="w-3 h-3 text-muted-foreground/50 shrink-0" />
+                              : <ChevronRight className="w-3 h-3 text-muted-foreground/80 shrink-0" />
                             }
                             <div>
                               <div className="font-medium text-foreground/90">{reg.shortName}</div>
-                              <div className={`text-[9px] uppercase ${DOMAIN_COLOR[reg.domain]}`}>{reg.domain}</div>
+                              <div className={`text-xs uppercase ${DOMAIN_COLOR[reg.domain]}`}>{reg.domain}</div>
                             </div>
                           </div>
                         </td>
@@ -421,7 +421,7 @@ export default function AccreditationMatrix() {
                           const cell = MATRIX[reg.id]?.[p.id];
                           if (!cell) return (
                             <td key={p.id} className="text-center px-3 py-2.5 border-r border-border/40 last:border-r-0">
-                              <span className="text-muted-foreground/30">—</span>
+                              <span className="text-muted-foreground/70">—</span>
                             </td>
                           );
                           const m = STAGE_META[cell.stage];
@@ -432,7 +432,7 @@ export default function AccreditationMatrix() {
                                   e.stopPropagation();
                                   setFocused({ reg, platform: p, cell });
                                 }}
-                                className={`px-2 py-0.5 rounded border text-[9px] uppercase tracking-wide transition-all hover:opacity-100 opacity-90 ${m.color} ${m.bg} ${m.border} hover:scale-105`}
+                                className={`px-2 py-0.5 rounded border text-xs uppercase tracking-wide transition-all hover:opacity-100 opacity-90 ${m.color} ${m.bg} ${m.border} hover:scale-105`}
                               >
                                 {m.label}
                               </button>
@@ -443,9 +443,9 @@ export default function AccreditationMatrix() {
                       {isExpanded && (
                         <tr className="border-b border-border bg-muted/10">
                           <td colSpan={PLATFORMS.length + 1} className="px-6 py-3">
-                            <div className="text-[10px] text-muted-foreground leading-relaxed">
-                              <span className="text-foreground/70 font-medium">{reg.fullName}</span>
-                              <span className="mx-2 text-muted-foreground/40">—</span>
+                            <div className="text-xs text-muted-foreground leading-relaxed">
+                              <span className="text-foreground/90 font-medium">{reg.fullName}</span>
+                              <span className="mx-2 text-muted-foreground/75">—</span>
                               {reg.requirement}
                             </div>
                           </td>
@@ -461,7 +461,7 @@ export default function AccreditationMatrix() {
 
         {/* customer SDK */}
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary mb-1">
+          <div className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-1">
             Customer Integration
           </div>
           <h2 className="text-xl font-bold mb-2">BYO Codebook + BYO CRTA</h2>
@@ -476,7 +476,7 @@ export default function AccreditationMatrix() {
 
         {/* INTEGRITY scaffold */}
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary mb-1">
+          <div className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-1">
             DO-178C Level A Path
           </div>
           <h2 className="text-xl font-bold mb-2">INTEGRITY-178C Harness Scaffold</h2>
@@ -520,7 +520,7 @@ export default function AccreditationMatrix() {
           </div>
         </div>
 
-        <div className="text-[10px] font-mono text-muted-foreground/60 leading-relaxed pb-4 border-t border-border/30 pt-4">
+        <div className="text-xs font-mono text-muted-foreground/85 leading-relaxed pb-4 border-t border-border/30 pt-4">
           <strong className="text-muted-foreground/80">Honesty contract.</strong>{" "}
           "Evidenced" = AtomBeam has build or test artefacts in this repository.
           "Partial" = evidence exists with documented gaps.

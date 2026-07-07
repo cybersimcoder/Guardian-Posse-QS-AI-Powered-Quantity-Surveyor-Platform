@@ -6,7 +6,7 @@ export function RungBadge({ rung }: { rung: Rung }) {
   const m = RUNGS[rung];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest ${m.badge}`}
+      className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-xs font-mono uppercase tracking-widest ${m.badge}`}
       data-testid={`rung-badge-${m.key}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${m.dot}`} />

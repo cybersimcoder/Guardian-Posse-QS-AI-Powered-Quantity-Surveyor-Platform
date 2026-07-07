@@ -39,7 +39,7 @@ function RtosGateSection() {
     <section className="py-12 border-t border-border relative overflow-hidden">
       <div className="absolute inset-0 bg-grid opacity-10" />
       <div className="container mx-auto px-6 max-w-5xl relative z-10">
-        <div className="inline-flex items-center gap-2 mb-6 px-3 py-1.5 rounded-full border border-border bg-background/50 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+        <div className="inline-flex items-center gap-2 mb-6 px-3 py-1.5 rounded-full border border-border bg-background/50 text-xs font-mono uppercase tracking-widest text-muted-foreground">
           <span className="h-1.5 w-1.5 rounded-full bg-primary" />
           Edge Gate · RTOS Portability
         </div>
@@ -57,19 +57,19 @@ function RtosGateSection() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border border border-border mb-5">
           <div className="bg-background px-4 py-5 text-center">
             <div className="text-3xl font-bold text-primary">{totals.passed}/{totals.total}</div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Gate checks pass</div>
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">Gate checks pass</div>
           </div>
           <div className="bg-background px-4 py-5 text-center">
             <div className="text-3xl font-bold text-foreground uppercase">{GATE_REPORT.overall}</div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">make gate</div>
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">make gate</div>
           </div>
           <div className="bg-background px-4 py-5 text-center">
             <div className="text-3xl font-bold text-foreground">2</div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Correctness + portability</div>
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">Correctness + portability</div>
           </div>
           <div className="bg-background px-4 py-5 text-center">
             <div className="text-3xl font-bold text-foreground">{RTOS_TARGETS.length}</div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">RTOS targets surveyed</div>
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">RTOS targets surveyed</div>
           </div>
         </div>
 
@@ -157,10 +157,10 @@ export default function Home() {
         <div className="absolute inset-0 bg-grid opacity-10 pointer-events-none" />
         <div className="container mx-auto px-6 max-w-5xl relative z-10">
           <div className="flex flex-wrap items-center gap-3 mb-5">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/40 bg-primary/10 text-primary text-[10px] font-mono uppercase tracking-widest font-bold">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/40 bg-primary/10 text-primary text-xs font-mono uppercase tracking-widest font-bold">
               Primary Vertical
             </span>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/50">
+            <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground/80">
               MARSSIM · 10 CFR 50/61 · NRC · GP-NEURPAC-UC-001
             </span>
           </div>
@@ -189,7 +189,7 @@ export default function Home() {
                   <div key={item.label} className={`flex items-start gap-3 pl-3 border-l-2 ${item.color.split(' ')[0]}`}>
                     <div>
                       <p className={`text-xs font-bold ${item.color.split(' ')[1]} uppercase tracking-widest`}>{item.label}</p>
-                      <p className="text-[11px] text-muted-foreground/70 leading-relaxed mt-0.5">{item.sub}</p>
+                      <p className="text-xs text-muted-foreground/88 leading-relaxed mt-0.5">{item.sub}</p>
                     </div>
                   </div>
                 ))}
@@ -226,14 +226,14 @@ export default function Home() {
                 { stage: "05 — Close-out",         tools: "Transport Index · Pu Shipment Map · Decom Cost · 50.59 Screener",  color: "border-violet-500/30 text-violet-400" },
               ].map((row) => (
                 <div key={row.stage} className={`rounded-lg border ${row.color.split(' ')[0]} bg-muted/5 px-4 py-3 flex gap-3 items-start`}>
-                  <span className={`text-[9px] font-mono font-bold ${row.color.split(' ')[1]} uppercase tracking-widest shrink-0 mt-0.5 w-20`}>{row.stage}</span>
-                  <span className="text-[10px] text-muted-foreground/70 leading-relaxed">{row.tools}</span>
+                  <span className={`text-xs font-mono font-bold ${row.color.split(' ')[1]} uppercase tracking-widest shrink-0 mt-0.5 w-20`}>{row.stage}</span>
+                  <span className="text-xs text-muted-foreground/88 leading-relaxed">{row.tools}</span>
                 </div>
               ))}
 
               <div className="rounded-lg border border-border bg-muted/5 px-4 py-3 mt-1">
-                <p className="text-[9px] font-mono uppercase tracking-widest text-primary/60 mb-1">GP-NEURPAC-UC-001 · Honesty posture</p>
-                <p className="text-[10px] text-muted-foreground/60 leading-relaxed">
+                <p className="text-xs font-mono uppercase tracking-widest text-primary/88 mb-1">GP-NEURPAC-UC-001 · Honesty posture</p>
+                <p className="text-xs text-muted-foreground/85 leading-relaxed">
                   Gap A &amp; Gap B are formally proved in Isabelle/HOL (0 sorry). Demo runs on
                   surrogate PCM silicon (build host, not on-target). NRC certification is a separate
                   process — these are mathematical proof claims, not regulatory approval.
@@ -274,7 +274,7 @@ export default function Home() {
 
           {/* Header */}
           <div className="mb-7">
-            <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-3">
+            <div className="text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground mb-3">
               Investor Package · Guardian Posse, LLC
             </div>
             <h3 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
@@ -300,15 +300,15 @@ export default function Home() {
               <div key={l} className="border border-border bg-background rounded-xl p-5 text-center">
                 <Icon className="w-4 h-4 text-primary mx-auto mb-2" />
                 <div className="font-mono text-2xl text-primary font-bold leading-none mb-1">{n}</div>
-                <div className="text-[10px] font-mono uppercase tracking-widest text-foreground font-semibold leading-tight mb-1">{l}</div>
-                <div className="text-[10px] text-muted-foreground leading-tight">{sub}</div>
+                <div className="text-xs font-mono uppercase tracking-widest text-foreground font-semibold leading-tight mb-1">{l}</div>
+                <div className="text-xs text-muted-foreground leading-tight">{sub}</div>
               </div>
             ))}
           </div>
 
           {/* Product lines */}
           <div className="mb-5">
-            <div className="text-[9px] font-mono uppercase tracking-widest text-primary mb-4">Active product lines</div>
+            <div className="text-xs font-mono uppercase tracking-widest text-primary mb-4">Active product lines</div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {[
                 { icon: ShieldCheck, name: 'Guardian QS',        role: 'Nuclear D&D platform',         desc: 'MARSSIM-compliant decommissioning calculators, CMII Vault, project controls, and verified AI output — all sha256-chained.' },
@@ -323,7 +323,7 @@ export default function Home() {
                   </div>
                   <div>
                     <div className="font-bold text-foreground text-sm">{p.name}</div>
-                    <div className="text-[10px] font-mono uppercase tracking-widest text-primary mb-1.5">{p.role}</div>
+                    <div className="text-xs font-mono uppercase tracking-widest text-primary mb-1.5">{p.role}</div>
                     <p className="text-muted-foreground text-xs leading-relaxed">{p.desc}</p>
                   </div>
                 </div>
@@ -339,7 +339,7 @@ export default function Home() {
               </div>
               <div>
                 <div className="font-bold text-foreground">IP Portfolio — 28 Filed Inventions</div>
-                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">All filed June 2026 · awaiting USPTO filing receipts</div>
+                <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">All filed June 2026 · awaiting USPTO filing receipts</div>
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-4">
@@ -352,12 +352,12 @@ export default function Home() {
                 { group: 'Sensor & Signal Processing',      ids: '#17 Guard Quality Self-Audit · #19–#21 ELS 3D Cylinder / Resonance / Convergence · #22 Hebrew Transliteration' },
               ].map((g) => (
                 <div key={g.group} className="border border-border/60 rounded-lg p-3">
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-primary mb-1 font-semibold">{g.group}</div>
-                  <div className="text-[11px] text-muted-foreground leading-relaxed font-mono">{g.ids}</div>
+                  <div className="text-xs font-mono uppercase tracking-widest text-primary mb-1 font-semibold">{g.group}</div>
+                  <div className="text-xs text-muted-foreground leading-relaxed font-mono">{g.ids}</div>
                 </div>
               ))}
             </div>
-            <p className="text-[10px] font-mono text-muted-foreground/70 leading-relaxed">
+            <p className="text-xs font-mono text-muted-foreground/88 leading-relaxed">
               33 patent applications in preparation (#01–#33). "Patent Pending" status displayed only after USPTO filing receipt is received. 
               #28 Attestation Composition Algebra is the synthesis capstone — composing and generalizing #01–#27 into a single 
               re-derivable trust score with a no-laundering severity floor. Arithmetic core machine-checked by SMT (Z3).
@@ -372,7 +372,7 @@ export default function Home() {
               </div>
               <div>
                 <div className="font-bold text-foreground">Team Execution Depth</div>
-                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Résumé-backed · basis-verified · not self-reported</div>
+                <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Résumé-backed · basis-verified · not self-reported</div>
               </div>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -384,8 +384,8 @@ export default function Home() {
               ].map(({ v, l, sub }) => (
                 <div key={l} className="border border-border/60 rounded-lg p-3 text-center">
                   <div className="font-mono text-lg text-primary font-bold leading-none mb-1">{v}</div>
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-foreground font-semibold leading-tight mb-1">{l}</div>
-                  <div className="text-[10px] text-muted-foreground leading-tight">{sub}</div>
+                  <div className="text-xs font-mono uppercase tracking-widest text-foreground font-semibold leading-tight mb-1">{l}</div>
+                  <div className="text-xs text-muted-foreground leading-tight">{sub}</div>
                 </div>
               ))}
             </div>
@@ -397,7 +397,7 @@ export default function Home() {
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <TrendingUp className="w-4 h-4 text-primary" />
-                  <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-primary font-semibold">
+                  <div className="text-xs font-mono uppercase tracking-[0.25em] text-primary font-semibold">
                     Valuation Summary 2026
                   </div>
                 </div>
@@ -447,7 +447,7 @@ export default function Home() {
             {/* OTP gate — shown when no admin token */}
             {!adminToken && (
               <div className="border border-border bg-card/60 rounded-lg p-5">
-                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+                <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
                   Admin verification — investor document access
                 </div>
 
@@ -511,7 +511,7 @@ export default function Home() {
             )}
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-4 text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest">
+          <div className="mt-4 flex flex-wrap gap-4 text-xs font-mono text-muted-foreground/85 uppercase tracking-widest">
             <span className="flex items-center gap-1.5"><FileText className="w-3 h-3" /> guardian-posse-valuation-2026.html</span>
             <span>·</span>
             <span>Self-prepared · Not a prospectus or audit</span>

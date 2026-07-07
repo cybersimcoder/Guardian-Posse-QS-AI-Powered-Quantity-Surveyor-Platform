@@ -47,12 +47,12 @@ function IncomingCard({ member }: { member: IncomingMember }) {
       className="border-2 border-dashed border-border bg-card/40"
       data-testid={`incoming-${member.id}`}
     >
-      <div className="flex items-center justify-between gap-3 border-b border-dashed border-border px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+      <div className="flex items-center justify-between gap-3 border-b border-dashed border-border px-5 py-2 text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
         <span>Guardian Posse × Energration Team · Capability Dossier</span>
         <span className="text-amber-300/90">Joining soon</span>
       </div>
       <div className="flex items-center gap-5 px-5 md:px-10 py-7">
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center border-2 border-dashed border-primary/40 bg-primary/5 font-mono text-2xl font-bold text-primary/70">
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center border-2 border-dashed border-primary/40 bg-primary/5 font-mono text-2xl font-bold text-primary/92">
           {initials(member.name)}
         </div>
         <div>
@@ -85,7 +85,7 @@ function LevelBadge({ level }: { level: Level }) {
   const m = LEVELS[level];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest ${m.badge}`}
+      className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-xs font-mono uppercase tracking-widest ${m.badge}`}
       data-testid={`level-badge-${m.key}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${m.dot}`} />
@@ -101,7 +101,7 @@ function MemberDossier({ member }: { member: TeamMember }) {
   return (
     <section className="border-2 border-border bg-card" data-testid={`member-${member.id}`}>
       {/* Identity bar */}
-      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
         <span>Guardian Posse × Energration Team · Capability Dossier</span>
         <span className={member.basis === "resume" ? "text-emerald-300/90" : "text-amber-300/90"}>
           {member.basis === "resume"
@@ -120,7 +120,7 @@ function MemberDossier({ member }: { member: TeamMember }) {
               {member.initials ?? initials(member.name)}
             </div>
             <div>
-              <div className="text-[10px] font-mono uppercase tracking-[0.35em] text-primary mb-1.5">
+              <div className="text-xs font-mono uppercase tracking-[0.35em] text-primary mb-1.5">
                 {member.role}
               </div>
               <h2 className="text-2xl md:text-3xl font-bold tracking-tight leading-tight">
@@ -129,7 +129,7 @@ function MemberDossier({ member }: { member: TeamMember }) {
               <p className="text-muted-foreground text-sm mt-2 max-w-xl leading-relaxed">
                 {member.tagline}
               </p>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-xs font-mono uppercase tracking-widest text-muted-foreground">
                 {member.location && <span>{member.location}</span>}
                 {member.clearance && (
                   <span className="text-emerald-300/90">{member.clearance}</span>
@@ -154,13 +154,13 @@ function MemberDossier({ member }: { member: TeamMember }) {
           <div className="grid grid-cols-3 gap-px bg-border border border-border shrink-0">
             <div className="bg-card px-4 py-3 text-center">
               <div className="font-mono text-xl font-bold text-primary">{avg.toFixed(1)}</div>
-              <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
                 Avg level
               </div>
             </div>
             <div className="bg-card px-4 py-3 text-center">
               <div className="font-mono text-xl font-bold text-foreground">{capCount}</div>
-              <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
                 Capabilities
               </div>
             </div>
@@ -168,21 +168,21 @@ function MemberDossier({ member }: { member: TeamMember }) {
               <div className="font-mono text-xl font-bold text-foreground">
                 {member.certifications.length}
               </div>
-              <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
                 Certs
               </div>
             </div>
           </div>
         </div>
 
-        <p className="text-sm text-foreground/80 leading-relaxed mt-6 max-w-3xl border-l-2 border-primary/40 pl-4">
+        <p className="text-sm text-foreground/93 leading-relaxed mt-6 max-w-3xl border-l-2 border-primary/40 pl-4">
           {member.summary}
         </p>
       </div>
 
       {/* Signature achievements */}
       <div className="border-t border-border px-5 md:px-10 py-6">
-        <h3 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
+        <h3 className="text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
           Signature Achievements
         </h3>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-px bg-border border border-border">
@@ -199,7 +199,7 @@ function MemberDossier({ member }: { member: TeamMember }) {
 
       {/* Capability matrix */}
       <div className="border-t border-border px-5 md:px-10 py-6">
-        <h3 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
+        <h3 className="text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
           Capability Matrix
         </h3>
         <div className="space-y-6">
@@ -237,7 +237,7 @@ function MemberDossier({ member }: { member: TeamMember }) {
       {/* Certifications + Core skills */}
       <div className="border-t border-border grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border">
         <div className="px-5 md:px-10 py-6">
-          <h3 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
+          <h3 className="text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
             Certifications
           </h3>
           {member.certifications.length > 0 ? (
@@ -257,20 +257,20 @@ function MemberDossier({ member }: { member: TeamMember }) {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted-foreground/70 italic">
+            <p className="text-sm text-muted-foreground/88 italic">
               None on file — record pending.
             </p>
           )}
         </div>
         <div className="px-5 md:px-10 py-6">
-          <h3 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
+          <h3 className="text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
             Core Skills
           </h3>
           <div className="flex flex-wrap gap-2">
             {member.coreSkills.map((s) => (
               <span
                 key={s}
-                className="text-[11px] font-mono uppercase tracking-wider border border-border bg-background/50 px-2.5 py-1 text-muted-foreground"
+                className="text-xs font-mono uppercase tracking-wider border border-border bg-background/50 px-2.5 py-1 text-muted-foreground"
               >
                 {s}
               </span>
@@ -282,7 +282,7 @@ function MemberDossier({ member }: { member: TeamMember }) {
       {/* Education + Recognition */}
       <div className="border-t border-border grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border">
         <div className="px-5 md:px-10 py-6">
-          <h3 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
+          <h3 className="text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
             Education
           </h3>
           {member.education.length > 0 ? (
@@ -293,20 +293,20 @@ function MemberDossier({ member }: { member: TeamMember }) {
                   {e.field && (
                     <div className="text-xs text-muted-foreground mt-0.5">{e.field}</div>
                   )}
-                  <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground/80 mt-1">
+                  <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground/80 mt-1">
                     {e.institution}
                   </div>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted-foreground/70 italic">
+            <p className="text-sm text-muted-foreground/88 italic">
               Not yet on file — record pending.
             </p>
           )}
         </div>
         <div className="px-5 md:px-10 py-6">
-          <h3 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
+          <h3 className="text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">
             Recognition
           </h3>
           {member.recognition.length > 0 ? (
@@ -319,7 +319,7 @@ function MemberDossier({ member }: { member: TeamMember }) {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted-foreground/70 italic">
+            <p className="text-sm text-muted-foreground/88 italic">
               Not yet on file — record pending.
             </p>
           )}
@@ -356,12 +356,12 @@ export default function TeamMatrix() {
       <main className="container mx-auto px-4 md:px-8 py-10 max-w-4xl">
         {/* Masthead */}
         <article className="border-2 border-border bg-card">
-          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
             <span>Energration · Delivery Infrastructure</span>
             <span className="text-amber-300/90">Team Capability Matrix</span>
           </div>
           <div className="px-5 md:px-10 py-8 text-center">
-            <div className="text-[10px] font-mono uppercase tracking-[0.35em] text-primary mb-4">
+            <div className="text-xs font-mono uppercase tracking-[0.35em] text-primary mb-4">
               People · Capabilities · Evidence
             </div>
             <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
@@ -380,7 +380,7 @@ export default function TeamMatrix() {
               { k: "Members", v: `${TEAM.length}` },
             ].map((m) => (
               <div key={m.k} className="px-3 py-3">
-                <dt className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+                <dt className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
                   {m.k}
                 </dt>
                 <dd className="font-mono text-sm font-semibold mt-0.5">{m.v}</dd>
@@ -395,7 +395,7 @@ export default function TeamMatrix() {
             type="button"
             onClick={downloadDossier}
             data-testid="button-download-dossier"
-            className="inline-flex items-center gap-2 border border-primary/60 bg-primary/10 px-4 py-2 text-[11px] font-mono uppercase tracking-[0.2em] text-primary transition-colors hover:bg-primary/20"
+            className="inline-flex items-center gap-2 border border-primary/60 bg-primary/10 px-4 py-2 text-xs font-mono uppercase tracking-[0.2em] text-primary transition-colors hover:bg-primary/20"
           >
             ↓ Download document (PDF)
           </button>
@@ -404,7 +404,7 @@ export default function TeamMatrix() {
         {/* Legend */}
         <div className="mt-6 border border-border bg-card px-5 py-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
+            <span className="text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground">
               Proficiency scale
             </span>
             <div className="flex flex-wrap items-center gap-4">
@@ -440,7 +440,7 @@ export default function TeamMatrix() {
         {/* Incoming members */}
         {INCOMING.length > 0 && (
           <div className="mt-10">
-            <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-3">
+            <div className="text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground mb-3">
               Joining the roster
             </div>
             <div className="space-y-6">
@@ -453,7 +453,7 @@ export default function TeamMatrix() {
 
         {/* Roadmap note */}
         <div className="mt-10 border border-dashed border-border bg-card/50 px-5 py-6 text-center">
-          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-2">
+          <div className="text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground mb-2">
             More of the team, coming
           </div>
           <p className="text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">

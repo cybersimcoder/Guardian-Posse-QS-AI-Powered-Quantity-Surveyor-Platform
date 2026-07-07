@@ -330,7 +330,7 @@ export default function LivePipeline() {
             </div>
           </div>
           <div className="flex items-center gap-3 flex-shrink-0">
-            <span className="hidden md:block text-[10px] text-muted-foreground uppercase tracking-widest">
+            <span className="hidden md:block text-xs text-muted-foreground uppercase tracking-widest">
               AtomBeam × Energration · VxWorks RTOS
             </span>
           </div>
@@ -341,7 +341,7 @@ export default function LivePipeline() {
 
         {/* ── Pipeline architecture diagram ── */}
         <div className="border border-border rounded-lg p-5">
-          <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-4">
+          <div className="text-xs uppercase tracking-widest text-muted-foreground mb-4">
             Live data pipeline · ARTOS / VxWorks embedded telemetry verification
           </div>
           <div className="flex flex-wrap items-center gap-0">
@@ -376,7 +376,7 @@ export default function LivePipeline() {
           </div>
           {(relayStat.ok > 0 || relayStat.failed > 0) && (
             <div
-              className="mt-3 pt-3 border-t border-border text-[10px] uppercase tracking-widest text-muted-foreground"
+              className="mt-3 pt-3 border-t border-border text-xs uppercase tracking-widest text-muted-foreground"
               data-testid="text-relay-status"
             >
               ledger relay —{" "}
@@ -409,7 +409,7 @@ export default function LivePipeline() {
           </button>
 
           <div className="flex items-center gap-2">
-            <label className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            <label className="text-xs uppercase tracking-widest text-muted-foreground">
               Mode
             </label>
             <select
@@ -426,12 +426,12 @@ export default function LivePipeline() {
           </div>
 
           <div className="flex items-center gap-2">
-            <label className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            <label className="text-xs uppercase tracking-widest text-muted-foreground">
               CRTA Chain
             </label>
             <button
               onClick={() => setChainEnabled((c) => !c)}
-              className={`px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-widest border transition-all ${
+              className={`px-2.5 py-1 rounded text-xs font-bold uppercase tracking-widest border transition-all ${
                 chainEnabled
                   ? "bg-primary/15 text-primary border-primary/30"
                   : "bg-background text-muted-foreground border-border"
@@ -442,7 +442,7 @@ export default function LivePipeline() {
           </div>
 
           <div className="flex items-center gap-2">
-            <label className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            <label className="text-xs uppercase tracking-widest text-muted-foreground">
               Rate
             </label>
             <select
@@ -466,7 +466,7 @@ export default function LivePipeline() {
 
           <button
             onClick={handleReset}
-            className="text-[10px] uppercase tracking-widest text-muted-foreground border border-border rounded px-2.5 py-1 hover:text-foreground hover:border-foreground/30 transition-colors"
+            className="text-xs uppercase tracking-widest text-muted-foreground border border-border rounded px-2.5 py-1 hover:text-foreground hover:border-foreground/30 transition-colors"
           >
             Reset
           </button>
@@ -482,7 +482,7 @@ export default function LivePipeline() {
                 <div className="text-xs font-bold uppercase tracking-widest text-foreground">
                   CRTA Chain Ledger
                 </div>
-                <div className="text-[10px] text-muted-foreground mt-0.5 font-mono">
+                <div className="text-xs text-muted-foreground mt-0.5 font-mono">
                   tag_N = HMAC(k, &#123;id, ver, bits, seq
                   {chainEnabled ? ", prevTag_{N−1}" : ""}&#125;)
                 </div>
@@ -505,45 +505,45 @@ export default function LivePipeline() {
                       <span
                         className={`flex-shrink-0 w-1.5 h-1.5 rounded-full ${VERDICT_DOT[f.verdict]}`}
                       />
-                      <span className="text-[10px] text-muted-foreground tabular-nums">
+                      <span className="text-xs text-muted-foreground tabular-nums">
                         seq={String(f.seq).padStart(4, "0")}
                       </span>
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         {fmtTime(f.timestamp)}
                       </span>
                       <div className="flex-1" />
                       <span
-                        className={`text-[10px] uppercase tracking-widest px-1.5 py-0.5 rounded border font-bold ${VERDICT_PILL[f.verdict]}`}
+                        className={`text-xs uppercase tracking-widest px-1.5 py-0.5 rounded border font-bold ${VERDICT_PILL[f.verdict]}`}
                       >
                         {f.verdict} {f.confidence}
                       </span>
                     </div>
                     {/* Chain tags */}
-                    <div className="grid grid-cols-2 gap-x-3 text-[9px]">
+                    <div className="grid grid-cols-2 gap-x-3 text-xs">
                       <div>
-                        <span className="text-muted-foreground/50">tag  </span>
-                        <span className="text-foreground/70 font-mono">
+                        <span className="text-muted-foreground/80">tag  </span>
+                        <span className="text-foreground/90 font-mono">
                           {fmtTag(f.chainTag)}
                         </span>
                       </div>
                       {f.prevTag ? (
                         <div>
-                          <span className="text-muted-foreground/50">prev </span>
+                          <span className="text-muted-foreground/80">prev </span>
                           <span
-                            className={`font-mono ${f.codewordPassed ? "text-foreground/70" : "text-red-400"}`}
+                            className={`font-mono ${f.codewordPassed ? "text-foreground/90" : "text-red-400"}`}
                           >
                             {fmtTag(f.prevTag)}
                           </span>
                         </div>
                       ) : (
-                        <div className="text-muted-foreground/30">
+                        <div className="text-muted-foreground/70">
                           {chainEnabled ? "genesis" : "no chain"}
                         </div>
                       )}
                     </div>
                     {/* Attack alert */}
                     {!f.codewordPassed && (
-                      <div className="mt-1 text-[9px] text-red-400 uppercase tracking-widest font-bold">
+                      <div className="mt-1 text-xs text-red-400 uppercase tracking-widest font-bold">
                         ⚠{" "}
                         {f.mode === "chain_break"
                           ? "replay detected — chain link broken"
@@ -563,7 +563,7 @@ export default function LivePipeline() {
                 <div className="text-xs font-bold uppercase tracking-widest text-foreground">
                   Attestation Receipt Stream
                 </div>
-                <div className="text-[10px] text-muted-foreground mt-0.5">
+                <div className="text-xs text-muted-foreground mt-0.5">
                   SHA-256 attested · provedProperties · OPM assertions
                 </div>
               </div>
@@ -584,11 +584,11 @@ export default function LivePipeline() {
                       <span
                         className={`flex-shrink-0 w-1.5 h-1.5 rounded-full ${VERDICT_DOT[f.verdict]}`}
                       />
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         {fmtTime(f.timestamp)}
                       </span>
                       <span
-                        className={`text-[10px] uppercase tracking-widest px-1.5 py-0.5 rounded border font-bold ${VERDICT_PILL[f.verdict]}`}
+                        className={`text-xs uppercase tracking-widest px-1.5 py-0.5 rounded border font-bold ${VERDICT_PILL[f.verdict]}`}
                       >
                         {f.verdict}
                       </span>
@@ -596,11 +596,11 @@ export default function LivePipeline() {
                         {f.confidence}
                       </span>
                       <div className="flex-1" />
-                      <span className="text-[9px] text-muted-foreground tabular-nums">
+                      <span className="text-xs text-muted-foreground tabular-nums">
                         {f.checksPassed}/{f.checksTotal} ✓
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 text-[9px] text-muted-foreground">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <span
                         className={`${ATTACK_CFG[f.mode].color} font-bold`}
                       >
@@ -615,7 +615,7 @@ export default function LivePipeline() {
                         digest {f.digestValid ? "✓" : "✗"}
                       </span>
                       <span>·</span>
-                      <span className="text-muted-foreground/50 truncate font-mono">
+                      <span className="text-muted-foreground/80 truncate font-mono">
                         {f.receipt.receiptId.slice(0, 22)}
                       </span>
                     </div>
@@ -633,7 +633,7 @@ export default function LivePipeline() {
               <div className="text-xs font-bold uppercase tracking-widest text-foreground">
                 Adversarial-Verifier Priority Table
               </div>
-              <div className="text-[10px] text-muted-foreground mt-0.5">
+              <div className="text-xs text-muted-foreground mt-0.5">
                 Isabelle/HOL{" "}
                 <span className="font-mono">vts_dual_symmetry</span> ·
                 highest-lift failing check = adversary's optimal target ·{" "}
@@ -671,21 +671,21 @@ export default function LivePipeline() {
                         {s.checkId}
                       </span>
                       {!s.passed && i === 0 && (
-                        <span className="text-[9px] text-red-400 uppercase tracking-widest border border-red-400/30 bg-red-500/5 rounded px-1 py-0.5">
+                        <span className="text-xs text-red-400 uppercase tracking-widest border border-red-400/30 bg-red-500/5 rounded px-1 py-0.5">
                           adversarial dual
                         </span>
                       )}
                       {!s.passed && i === 0 && (
-                        <span className="text-[9px] text-amber-400 uppercase tracking-widest border border-amber-400/30 bg-amber-500/5 rounded px-1 py-0.5">
+                        <span className="text-xs text-amber-400 uppercase tracking-widest border border-amber-400/30 bg-amber-500/5 rounded px-1 py-0.5">
                           highest repair priority
                         </span>
                       )}
                     </div>
-                    <div className="text-[9px] text-muted-foreground mt-1 leading-relaxed break-words">
+                    <div className="text-xs text-muted-foreground mt-1 leading-relaxed break-words">
                       {s.detail.slice(0, 160)}
                       {s.detail.length > 160 ? "…" : ""}
                     </div>
-                    <div className="text-[9px] text-muted-foreground/60 mt-0.5">
+                    <div className="text-xs text-muted-foreground/85 mt-0.5">
                       weight {s.weight.toFixed(1)} · share{" "}
                       {(s.weightShare * 100).toFixed(1)}% of total evidence
                     </div>
@@ -696,11 +696,11 @@ export default function LivePipeline() {
                         <div className="text-base font-bold text-red-300 tabular-nums">
                           {s.sensitivityValue.toFixed(1)}×
                         </div>
-                        <div className="text-[9px] text-muted-foreground">
+                        <div className="text-xs text-muted-foreground">
                           lift factor
                         </div>
                         {s.recoveredConfidence !== undefined && (
-                          <div className="text-[9px] text-primary font-bold">
+                          <div className="text-xs text-primary font-bold">
                             → {s.recoveredConfidence} conf
                           </div>
                         )}
@@ -710,7 +710,7 @@ export default function LivePipeline() {
                         <div className="text-base font-bold text-foreground tabular-nums">
                           {s.sensitivityValue.toFixed(2)}
                         </div>
-                        <div className="text-[9px] text-muted-foreground">
+                        <div className="text-xs text-muted-foreground">
                           ∂conf/∂margin
                         </div>
                       </>
@@ -728,7 +728,7 @@ export default function LivePipeline() {
         {/* ── Platform branding footer ── */}
         <div className="border border-border rounded-lg p-5 grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">
+            <div className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
               Guardian Posse™ VeriGate
             </div>
             <p className="text-xs text-foreground leading-relaxed">
@@ -740,7 +740,7 @@ export default function LivePipeline() {
             </p>
           </div>
           <div>
-            <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">
+            <div className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
               AtomBeam × Energration
             </div>
             <p className="text-xs text-foreground leading-relaxed">
@@ -890,16 +890,16 @@ function Mp4FrameDemo() {
   return (
     <div className="border border-border rounded-lg overflow-hidden">
       <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between">
-        <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+        <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
           Video Frame Upload — Lossless Real-Time Demonstration
         </span>
-        <span className="text-[10px] font-mono text-muted-foreground/60">
+        <span className="text-xs font-mono text-muted-foreground/85">
           pHash · Hamming distance · per-frame gate
         </span>
       </div>
 
       <div className="p-4 space-y-4">
-        <p className="text-[10px] font-mono text-muted-foreground/70 leading-relaxed">
+        <p className="text-xs font-mono text-muted-foreground/88 leading-relaxed">
           Upload an MP4 to demonstrate VeriGate's frame-level integrity model. The browser extracts up to 20 evenly-spaced
           frames, computes an 8×8 perceptual hash (pHash) per frame, and measures Hamming distance between consecutive frames.
           Hamming 0–10 = <span className="text-primary">verified</span> (lossless content continuity), 11–20 = <span className="text-amber-400">anomaly</span> (motion spike or
@@ -918,10 +918,10 @@ function Mp4FrameDemo() {
             />
           </label>
           {fileName && (
-            <span className="text-[10px] font-mono text-muted-foreground">{fileName}</span>
+            <span className="text-xs font-mono text-muted-foreground">{fileName}</span>
           )}
           {status === "loading" && (
-            <span className="text-[10px] font-mono text-amber-400 animate-pulse">Extracting frames…</span>
+            <span className="text-xs font-mono text-amber-400 animate-pulse">Extracting frames…</span>
           )}
         </div>
 
@@ -931,7 +931,7 @@ function Mp4FrameDemo() {
 
         {frames.length > 0 && (
           <div className="overflow-x-auto">
-            <table className="w-full text-[10px] font-mono border-collapse">
+            <table className="w-full text-xs font-mono border-collapse">
               <thead>
                 <tr className="border-b border-border text-muted-foreground uppercase tracking-widest">
                   <th className="text-left pb-1.5 pr-3">#</th>
@@ -944,7 +944,7 @@ function Mp4FrameDemo() {
               <tbody>
                 {frames.map((f) => (
                   <tr key={f.idx} className={`border-b border-border/30 ${f.idx % 2 === 0 ? "bg-muted/10" : ""}`}>
-                    <td className="py-0.5 pr-3 text-muted-foreground/50">{f.idx + 1}</td>
+                    <td className="py-0.5 pr-3 text-muted-foreground/80">{f.idx + 1}</td>
                     <td className="py-0.5 pr-3 text-right text-muted-foreground">{f.timestampS.toFixed(2)}</td>
                     <td className="py-0.5 pr-3 text-center text-primary/80">
                       <code>{f.pixelHash}</code>
@@ -959,7 +959,7 @@ function Mp4FrameDemo() {
                 ))}
               </tbody>
             </table>
-            <p className="text-[10px] font-mono text-muted-foreground/50 mt-2">
+            <p className="text-xs font-mono text-muted-foreground/80 mt-2">
               {frames.filter(f => f.verdict === "verified").length} verified ·{" "}
               {frames.filter(f => f.verdict === "anomaly").length} anomaly ·{" "}
               {frames.filter(f => f.verdict === "scene-cut").length} scene-cut
@@ -995,14 +995,14 @@ function NodeBox({
       }`}
     >
       <div
-        className={`text-[9px] uppercase tracking-widest mb-0.5 ${
+        className={`text-xs uppercase tracking-widest mb-0.5 ${
           highlight ? "text-primary" : "text-muted-foreground"
         }`}
       >
         {label}
       </div>
       <div className="text-xs font-bold text-foreground">{title}</div>
-      <div className="text-[9px] text-muted-foreground">{sub}</div>
+      <div className="text-xs text-muted-foreground">{sub}</div>
     </div>
   );
 }
@@ -1019,7 +1019,7 @@ function Arrow({
   return (
     <div className="flex-shrink-0 flex flex-col items-center px-1.5 min-w-[70px]">
       <div
-        className={`text-[9px] uppercase tracking-widest mb-0.5 ${
+        className={`text-xs uppercase tracking-widest mb-0.5 ${
           highlight ? "text-primary" : "text-muted-foreground"
         }`}
       >
@@ -1035,9 +1035,9 @@ function Arrow({
             highlight ? "bg-primary/60" : "bg-border"
           }`}
         />
-        <span className="text-[10px]">▶</span>
+        <span className="text-xs">▶</span>
       </div>
-      <div className="text-[9px] text-muted-foreground/60">{sub}</div>
+      <div className="text-xs text-muted-foreground/85">{sub}</div>
     </div>
   );
 }
@@ -1058,7 +1058,7 @@ function Stat({
       >
         {value}
       </div>
-      <div className="text-[9px] text-muted-foreground uppercase tracking-widest">
+      <div className="text-xs text-muted-foreground uppercase tracking-widest">
         {label}
       </div>
     </div>

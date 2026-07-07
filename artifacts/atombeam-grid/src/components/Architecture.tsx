@@ -33,7 +33,7 @@ export function Architecture() {
 
                 <div className="border border-primary bg-primary/10 text-primary p-3 rounded font-bold text-sm relative z-10 shadow-[0_0_15px_rgba(0,229,255,0.15)]">
                   AtomBeam SDK / Chip
-                  <div className="text-[10px] font-mono opacity-80 mt-1 uppercase font-normal">Compaction Layer</div>
+                  <div className="text-xs font-mono opacity-80 mt-1 uppercase font-normal">Compaction Layer</div>
                 </div>
               </div>
             </div>
@@ -44,7 +44,7 @@ export function Architecture() {
 
               <div className="bg-background border border-border/50 px-4 py-2 rounded-full relative z-10 text-xs font-mono uppercase tracking-widest text-muted-foreground text-center max-w-[220px]">
                 Existing Transport<br/>
-                <span className="opacity-50 text-[10px] normal-case">{vertical.transportProtocols}</span>
+                <span className="opacity-50 text-xs normal-case">{vertical.transportProtocols}</span>
               </div>
 
               <motion.div
@@ -61,7 +61,7 @@ export function Architecture() {
 
                 <div className="border border-primary bg-primary/10 text-primary p-3 rounded font-bold text-sm mb-6 relative z-10 shadow-[0_0_15px_rgba(0,229,255,0.15)]">
                   AtomBeam Library
-                  <div className="text-[10px] font-mono opacity-80 mt-1 uppercase font-normal">Decompaction Layer</div>
+                  <div className="text-xs font-mono opacity-80 mt-1 uppercase font-normal">Decompaction Layer</div>
                 </div>
 
                 <div className="space-y-2 text-sm">

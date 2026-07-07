@@ -251,7 +251,7 @@ function LiveCrtaTicker() {
   }, []);
 
   return (
-    <div className="rounded-lg border border-border overflow-hidden font-mono text-[11px]">
+    <div className="rounded-lg border border-border overflow-hidden font-mono text-xs">
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-border bg-muted/30">
         <div className="flex items-center gap-2">
           <motion.div
@@ -259,16 +259,16 @@ function LiveCrtaTicker() {
             transition={{ duration: 1.4, repeat: Infinity }}
             className="w-2 h-2 rounded-full bg-emerald-400"
           />
-          <span className="uppercase tracking-widest text-[10px] text-muted-foreground">
+          <span className="uppercase tracking-widest text-xs text-muted-foreground">
             Live CRTA Chain — NeurPac Codec Frames
           </span>
         </div>
-        <span className="text-[10px] text-muted-foreground/50">
+        <span className="text-xs text-muted-foreground/80">
           demo key · non-secret
         </span>
       </div>
 
-      <div className="grid grid-cols-[auto_auto_1fr_auto_auto] gap-x-3 px-4 py-1.5 text-[9px] uppercase tracking-widest text-muted-foreground/40 border-b border-border/30">
+      <div className="grid grid-cols-[auto_auto_1fr_auto_auto] gap-x-3 px-4 py-1.5 text-xs uppercase tracking-widest text-muted-foreground/75 border-b border-border/30">
         <div>#</div>
         <div>PCM</div>
         <div>CRTA tag</div>
@@ -290,20 +290,20 @@ function LiveCrtaTicker() {
                   : ""
               }`}
             >
-              <span className="text-[9px] text-muted-foreground/30 w-5 text-right shrink-0">
+              <span className="text-xs text-muted-foreground/70 w-5 text-right shrink-0">
                 {f.seq}
               </span>
-              <span className="text-[9px] font-bold text-primary/70 shrink-0 w-14">
+              <span className="text-xs font-bold text-primary/92 shrink-0 w-14">
                 {f.innovation}
               </span>
-              <span className="text-[9px] text-muted-foreground/60 truncate">
+              <span className="text-xs text-muted-foreground/85 truncate">
                 {f.tag.slice(0, 24)}…
               </span>
-              <span className="text-[9px] text-muted-foreground/40 shrink-0">
+              <span className="text-xs text-muted-foreground/75 shrink-0">
                 {f.bits}
               </span>
               <span
-                className={`text-[9px] font-bold text-right shrink-0 ${
+                className={`text-xs font-bold text-right shrink-0 ${
                   f.verdict === "verified" ? "text-emerald-400" : "text-amber-400"
                 }`}
               >
@@ -352,7 +352,7 @@ function LiveEvolutionTicker() {
   }, []);
 
   return (
-    <div className="rounded-lg border border-cyan-500/30 overflow-hidden font-mono text-[11px]">
+    <div className="rounded-lg border border-cyan-500/30 overflow-hidden font-mono text-xs">
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-cyan-500/20 bg-cyan-500/5">
         <div className="flex items-center gap-2">
           <motion.div
@@ -360,16 +360,16 @@ function LiveEvolutionTicker() {
             transition={{ duration: 2.8, repeat: Infinity }}
             className="w-2 h-2 rounded-full bg-cyan-400"
           />
-          <span className="uppercase tracking-widest text-[10px] text-muted-foreground">
+          <span className="uppercase tracking-widest text-xs text-muted-foreground">
             PCM-XI · Evolution Chain — PUF-Keyed Events
           </span>
         </div>
-        <span className="text-[10px] text-cyan-400/50">
+        <span className="text-xs text-cyan-400/50">
           device-local key · ~1 event / 3.4 s
         </span>
       </div>
 
-      <div className="grid grid-cols-[auto_auto_auto_1fr] gap-x-3 px-4 py-1.5 text-[9px] uppercase tracking-widest text-muted-foreground/40 border-b border-border/30">
+      <div className="grid grid-cols-[auto_auto_auto_1fr] gap-x-3 px-4 py-1.5 text-xs uppercase tracking-widest text-muted-foreground/75 border-b border-border/30">
         <div>#</div>
         <div>pat</div>
         <div>residual</div>
@@ -378,7 +378,7 @@ function LiveEvolutionTicker() {
 
       <div className="h-[160px] overflow-y-auto">
         {events.length === 0 ? (
-          <div className="h-full flex items-center justify-center text-[10px] text-muted-foreground/30 uppercase tracking-widest">
+          <div className="h-full flex items-center justify-center text-xs text-muted-foreground/70 uppercase tracking-widest">
             Awaiting residual spike…
           </div>
         ) : (
@@ -391,16 +391,16 @@ function LiveEvolutionTicker() {
                 transition={{ duration: 0.5 }}
                 className="grid grid-cols-[auto_auto_auto_1fr] gap-x-3 items-center px-4 py-1.5 border-b border-border/10"
               >
-                <span className="text-[9px] text-muted-foreground/30 w-4 text-right shrink-0">
+                <span className="text-xs text-muted-foreground/70 w-4 text-right shrink-0">
                   {ev.seq}
                 </span>
-                <span className="text-[9px] font-bold text-cyan-300 shrink-0 w-12">
+                <span className="text-xs font-bold text-cyan-300 shrink-0 w-12">
                   pat[{ev.patIdx}]
                 </span>
-                <span className="text-[9px] text-amber-400/70 shrink-0 w-12">
+                <span className="text-xs text-amber-400/70 shrink-0 w-12">
                   {(ev.residual * 100).toFixed(1)}%
                 </span>
-                <span className="text-[9px] text-muted-foreground/60 truncate">
+                <span className="text-xs text-muted-foreground/85 truncate">
                   {ev.evoTag.slice(0, 32)}…
                 </span>
               </motion.div>
@@ -530,7 +530,7 @@ function SectionHead({
 }) {
   return (
     <div className="space-y-2 mb-8">
-      <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-primary/60">
+      <p className="text-xs font-mono uppercase tracking-[0.3em] text-primary/88">
         {label}
       </p>
       <h2 className="font-serif text-2xl md:text-3xl font-bold tracking-tight text-foreground">
@@ -547,7 +547,7 @@ function SectionHead({
 
 function CodePane({ children }: { children: string }) {
   return (
-    <pre className="rounded border border-border/50 bg-black/40 px-4 py-3 text-[11px] font-mono text-muted-foreground leading-relaxed overflow-x-auto whitespace-pre">
+    <pre className="rounded border border-border/50 bg-black/40 px-4 py-3 text-xs font-mono text-muted-foreground leading-relaxed overflow-x-auto whitespace-pre">
       {children}
     </pre>
   );
@@ -555,7 +555,7 @@ function CodePane({ children }: { children: string }) {
 
 function Provision({ children }: { children: React.ReactNode }) {
   return (
-    <span className="border border-border/60 bg-muted/20 px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+    <span className="border border-border/60 bg-muted/20 px-2 py-0.5 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground">
       {children}
     </span>
   );
@@ -580,12 +580,12 @@ export default function NeurPacHowItWorks() {
           transition={{ duration: 0.4 }}
           className="py-10 space-y-4"
         >
-          <div className="flex flex-wrap gap-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+          <div className="flex flex-wrap gap-2 text-xs font-mono uppercase tracking-widest text-muted-foreground">
             <Provision>GP-NEURPAC-HIW-001</Provision>
             <Provision>Presentation Reference</Provision>
             <Provision>Honest posture</Provision>
           </div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.25em] text-primary/70">
+          <p className="text-xs font-mono uppercase tracking-[0.25em] text-primary/92">
             A Guardian Posse™ Verified AI Systems Product · NeurPac × VeriGate
           </p>
           <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
@@ -653,7 +653,7 @@ export default function NeurPacHowItWorks() {
                   <p className={`text-xs font-bold uppercase tracking-widest ${step.color}`}>
                     {step.label}
                   </p>
-                  <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
+                  <p className="text-xs text-muted-foreground/80 leading-relaxed">
                     {step.body}
                   </p>
                 </div>
@@ -662,10 +662,10 @@ export default function NeurPacHowItWorks() {
           </div>
 
           {/* Flow connector */}
-          <div className="flex items-center justify-center gap-3 mt-6 flex-wrap text-[10px] font-mono uppercase tracking-widest text-muted-foreground/40">
+          <div className="flex items-center justify-center gap-3 mt-6 flex-wrap text-xs font-mono uppercase tracking-widest text-muted-foreground/75">
             {["PCM Silicon", "NeurPac Codec", "CRTA Tag", "VeriGate Gate", "Audit Chain"].map((s, i, arr) => (
               <div key={s} className="flex items-center gap-3">
-                <span className="text-muted-foreground/60">{s}</span>
+                <span className="text-muted-foreground/85">{s}</span>
                 {i < arr.length - 1 && <ChevronRight className="w-3 h-3 shrink-0" />}
               </div>
             ))}
@@ -688,7 +688,7 @@ export default function NeurPacHowItWorks() {
                 onClick={() =>
                   setActiveInnovation((cur) => (cur === p.id ? null : p.id))
                 }
-                className={`text-[11px] font-mono px-3 py-1.5 rounded border transition-colors ${p.color} ${p.border} ${
+                className={`text-xs font-mono px-3 py-1.5 rounded border transition-colors ${p.color} ${p.border} ${
                   activeInnovation === p.id
                     ? p.bg + " ring-1 ring-current"
                     : "bg-transparent hover:" + p.bg
@@ -723,11 +723,11 @@ export default function NeurPacHowItWorks() {
                         — {active.tagline}
                       </span>
                     </div>
-                    <span className="ml-auto text-[9px] text-muted-foreground/40 font-mono border border-border/40 px-2 py-0.5 rounded">
+                    <span className="ml-auto text-xs text-muted-foreground/75 font-mono border border-border/40 px-2 py-0.5 rounded">
                       {active.patent}
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
+                  <p className="text-xs text-muted-foreground/80 leading-relaxed">
                     {active.detail}
                   </p>
                   <div className="rounded border border-border/30 bg-black/30 px-3 py-2">
@@ -737,7 +737,7 @@ export default function NeurPacHowItWorks() {
                   </div>
                   {(active.id === "PCM-IX" || active.id === "PCM-X" ||
                     active.id === "PCM-XI" || active.id === "PCM-XII") && (
-                    <p className="text-[10px] text-muted-foreground/50 leading-relaxed border-l-2 border-border/40 pl-3">
+                    <p className="text-xs text-muted-foreground/80 leading-relaxed border-l-2 border-border/40 pl-3">
                       Composition theorem. Source-level proof in Isabelle/HOL.
                       PCM-IX and PCM-X are honesty-gated (committed to CI).
                       PCM-XI and PCM-XII proofs are written and structurally complete —
@@ -753,45 +753,45 @@ export default function NeurPacHowItWorks() {
 
           {/* Composition diagram */}
           <div className="rounded-lg border border-border bg-muted/5 px-5 py-4 space-y-3">
-            <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+            <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
               Composition theorems
             </p>
             <div className="grid md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <p className="text-[11px] font-bold text-orange-400">
+                <p className="text-xs font-bold text-orange-400">
                   PCM-IX = I × V (Wear-Gated Evolution)
                 </p>
-                <p className="text-[10px] text-muted-foreground/70 leading-relaxed">
+                <p className="text-xs text-muted-foreground/88 leading-relaxed">
                   Wear Oracle gates Evolution Engine. Wear-hot cells
                   cannot be elected as new centroids.
                   <code className="text-orange-300 ml-1">
                     h_j = max(0, 1 − n̂_j/θ_high)
                   </code>
                 </p>
-                <p className="text-[9px] text-muted-foreground/40 font-mono">
+                <p className="text-xs text-muted-foreground/75 font-mono">
                   Isabelle: pcm_ix_wear_gate
                 </p>
               </div>
               <div className="space-y-1.5">
-                <p className="text-[11px] font-bold text-teal-400">
+                <p className="text-xs font-bold text-teal-400">
                   PCM-X = II × VI (Temporal Norm Gate)
                 </p>
-                <p className="text-[10px] text-muted-foreground/70 leading-relaxed">
+                <p className="text-xs text-muted-foreground/88 leading-relaxed">
                   Phase Coherence gate scales the Norm Binding admission
                   threshold. Longer idle → stricter budget.
                   <code className="text-teal-300 ml-1">
                     θ(Δt) = θ_max · KWW(Δt)
                   </code>
                 </p>
-                <p className="text-[9px] text-muted-foreground/40 font-mono">
+                <p className="text-xs text-muted-foreground/75 font-mono">
                   Isabelle: pcm_x_threshold_antitone
                 </p>
               </div>
               <div className="space-y-1.5">
-                <p className="text-[11px] font-bold text-cyan-400">
+                <p className="text-xs font-bold text-cyan-400">
                   PCM-XI = IV × V (PUF-Keyed Evolution)
                 </p>
-                <p className="text-[10px] text-muted-foreground/70 leading-relaxed">
+                <p className="text-xs text-muted-foreground/88 leading-relaxed">
                   PUF Key authorises each Evolution event. Only the originating
                   silicon can produce a valid evolution tag — codebook drift is
                   device-non-repudiable.
@@ -799,22 +799,22 @@ export default function NeurPacHowItWorks() {
                     h_j &gt; 0 ↔ w_j &lt; θ
                   </code>
                 </p>
-                <p className="text-[9px] text-muted-foreground/40 font-mono">
+                <p className="text-xs text-muted-foreground/75 font-mono">
                   Isabelle: pcm_xi_eligible_iff_subthreshold · pcm_xi_evo_chain_sequential
                 </p>
               </div>
               <div className="space-y-1.5">
-                <p className="text-[11px] font-bold text-lime-400">
+                <p className="text-xs font-bold text-lime-400">
                   PCM-XII = I × II (Wear-Coherent Phase Gate)
                 </p>
-                <p className="text-[10px] text-muted-foreground/70 leading-relaxed">
+                <p className="text-xs text-muted-foreground/88 leading-relaxed">
                   Wear Oracle shortens the KWW coherence window for stressed
                   cells. Higher wear → tighter phase gate → KWW gate value decreases.
                   <code className="text-lime-300 ml-1">
                     τ_eff = τ_base · max(0, 1 − ŵ_j/θ)
                   </code>
                 </p>
-                <p className="text-[9px] text-muted-foreground/40 font-mono">
+                <p className="text-xs text-muted-foreground/75 font-mono">
                   Isabelle: pcm_xii_tau_eff_antitone · pcm_xii_gate_tightens
                 </p>
               </div>
@@ -835,10 +835,10 @@ export default function NeurPacHowItWorks() {
           <div className="mt-4 flex items-start gap-2.5 rounded border border-primary/20 bg-primary/5 px-4 py-3">
             <Terminal className="w-4 h-4 text-primary shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <p className="text-[10px] font-bold text-primary uppercase tracking-widest">
+              <p className="text-xs font-bold text-primary uppercase tracking-widest">
                 What you're seeing
               </p>
-              <p className="text-[10px] text-muted-foreground/80 leading-relaxed">
+              <p className="text-xs text-muted-foreground/80 leading-relaxed">
                 Each row is a frame from the NeurPac codec pipeline. The PCM
                 column shows which innovation is exercised. The CRTA tag is a real{" "}
                 <code className="text-primary/80">codewordTag()</code> call —
@@ -855,7 +855,7 @@ export default function NeurPacHowItWorks() {
               PCM-XI — Evolution chain (PUF-keyed, device-local)
             </p>
             <LiveEvolutionTicker />
-            <div className="mt-3 text-[10px] text-muted-foreground/60 border-l-2 border-cyan-500/30 pl-3 leading-relaxed">
+            <div className="mt-3 text-xs text-muted-foreground/85 border-l-2 border-cyan-500/30 pl-3 leading-relaxed">
               Unlike CRTA frame tags (shared gateway key), each row is a codebook
               evolution event tagged under the device-local PUF key.
               Only the PCM silicon with the correct fabrication variance can
@@ -897,23 +897,23 @@ export default function NeurPacHowItWorks() {
 
           {/* Dependency summary */}
           <div className="mt-8 rounded-lg border border-border bg-muted/5 px-5 py-4 space-y-3">
-            <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+            <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
               Key dependencies
             </p>
-            <div className="grid md:grid-cols-3 gap-3 text-[11px] font-mono">
+            <div className="grid md:grid-cols-3 gap-3 text-xs font-mono">
               {[
                 { pkg: "@workspace/verigate-contract", role: "Pure TS SDK — CRTA, schemas, sha256hex, canonicalize", color: "text-primary" },
                 { pkg: "@workspace/verigate-edge",     role: "verifyPayload(), DEMO_CODEWORD_KEY, edge gate logic",  color: "text-violet-400" },
-                { pkg: "recharts + framer-motion",     role: "Telemetry charts + animated frame UI (testbed only)",  color: "text-muted-foreground/70" },
+                { pkg: "recharts + framer-motion",     role: "Telemetry charts + animated frame UI (testbed only)",  color: "text-muted-foreground/88" },
               ].map((d) => (
                 <div
                   key={d.pkg}
                   className="rounded border border-border/40 bg-muted/10 px-3 py-2 space-y-1"
                 >
-                  <code className={`text-[10px] font-bold ${d.color}`}>
+                  <code className={`text-xs font-bold ${d.color}`}>
                     {d.pkg}
                   </code>
-                  <p className="text-[10px] text-muted-foreground/60 leading-relaxed">
+                  <p className="text-xs text-muted-foreground/85 leading-relaxed">
                     {d.role}
                   </p>
                 </div>
@@ -1029,24 +1029,24 @@ export default function NeurPacHowItWorks() {
                     <span className="text-xs font-bold text-foreground">{item.label}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className={`text-[9px] font-mono ${item.statusColor} uppercase tracking-widest`}>
+                    <span className={`text-xs font-mono ${item.statusColor} uppercase tracking-widest`}>
                       ✓ {item.status}
                     </span>
-                    <span className="text-[9px] font-mono text-muted-foreground/40 border border-border/40 px-1.5 py-0.5 rounded">
+                    <span className="text-xs font-mono text-muted-foreground/75 border border-border/40 px-1.5 py-0.5 rounded">
                       {item.gap}
                     </span>
                   </div>
                 </div>
-                <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
+                <p className="text-xs text-muted-foreground/80 leading-relaxed">
                   {item.summary}
                 </p>
                 <div className="space-y-1">
                   {item.theorems.map((t) => (
-                    <p key={t} className="text-[9px] font-mono text-muted-foreground/40">
+                    <p key={t} className="text-xs font-mono text-muted-foreground/75">
                       ├ {t}
                     </p>
                   ))}
-                  <p className="text-[9px] font-mono text-muted-foreground/30">
+                  <p className="text-xs font-mono text-muted-foreground/70">
                     └ {item.file}
                   </p>
                 </div>
@@ -1054,7 +1054,7 @@ export default function NeurPacHowItWorks() {
             ))}
           </div>
 
-          <div className="mt-4 rounded border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-[10px] text-muted-foreground/70 leading-relaxed">
+          <div className="mt-4 rounded border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-xs text-muted-foreground/88 leading-relaxed">
             <span className="text-amber-300 font-bold">Source-level status:</span>{" "}
             Isabelle is not installed in this environment (deploy image size limit).
             These are source-level proofs — structurally complete, no <code>sorry</code>/
@@ -1069,10 +1069,10 @@ export default function NeurPacHowItWorks() {
         {/* ── §6 Honesty posture ────────────────────────────────────────────── */}
         <section className="mb-16">
           <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-5 py-5 space-y-3">
-            <p className="text-[10px] font-mono uppercase tracking-widest text-amber-300 font-bold">
+            <p className="text-xs font-mono uppercase tracking-widest text-amber-300 font-bold">
               Honest posture — what this is and is not
             </p>
-            <div className="grid md:grid-cols-2 gap-4 text-[11px] text-muted-foreground/80 leading-relaxed">
+            <div className="grid md:grid-cols-2 gap-4 text-xs text-muted-foreground/80 leading-relaxed">
               {[
                 {
                   title: "What it IS",
@@ -1102,7 +1102,7 @@ export default function NeurPacHowItWorks() {
                 },
               ].map((col) => (
                 <div key={col.title} className="space-y-2">
-                  <p className={`text-[10px] font-bold uppercase tracking-widest ${col.checkColor}`}>
+                  <p className={`text-xs font-bold uppercase tracking-widest ${col.checkColor}`}>
                     {col.title}
                   </p>
                   <ul className="space-y-1">
@@ -1122,7 +1122,7 @@ export default function NeurPacHowItWorks() {
         {/* ── CTA band ──────────────────────────────────────────────────────── */}
         <section>
           <div className="rounded-lg border border-primary/30 bg-primary/5 px-6 py-6 space-y-4">
-            <p className="text-[10px] font-mono uppercase tracking-widest text-primary/60">
+            <p className="text-xs font-mono uppercase tracking-widest text-primary/88">
               Ready to go deeper?
             </p>
             <h3 className="font-serif text-xl font-bold text-foreground">

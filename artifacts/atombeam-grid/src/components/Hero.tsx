@@ -27,7 +27,7 @@ export function Hero() {
           </p>
 
           <div className="mb-10">
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">Switch Vertical</div>
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">Switch Vertical</div>
             <VerticalSwitcher compact />
           </div>
 
@@ -52,7 +52,7 @@ export function Hero() {
             </a>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono uppercase tracking-widest text-muted-foreground">
             <span className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 bg-primary" /> Deterministic — no model on the hot path
             </span>

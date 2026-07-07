@@ -59,14 +59,14 @@ export function Header() {
               <span className="font-bold text-lg leading-none tracking-tight">
                 Guardian Posse<span className="text-primary">™</span>
               </span>
-              <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-mono">
+              <span className="text-xs text-muted-foreground uppercase tracking-widest font-mono">
                 Verified AI Systems
               </span>
             </div>
             <div className="h-8 w-px bg-border transform rotate-12" />
             <div className="flex flex-col">
               <EnergrationWordmark className="text-lg" />
-              <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-mono">
+              <span className="text-xs text-muted-foreground uppercase tracking-widest font-mono">
                 Delivery Centers
               </span>
             </div>
@@ -75,7 +75,7 @@ export function Header() {
               <span className="font-bold text-lg leading-none tracking-tight text-primary">
                 AtomBeam
               </span>
-              <span className="text-[10px] text-primary/70 uppercase tracking-widest font-mono">
+              <span className="text-xs text-primary/92 uppercase tracking-widest font-mono">
                 Data Compaction
               </span>
             </div>
@@ -117,7 +117,7 @@ export function Header() {
                     transition={{ duration: 0.15 }}
                     className="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-52 border border-border bg-background/95 backdrop-blur-sm rounded shadow-[0_8px_32px_-8px_rgba(0,0,0,0.8)] z-50 overflow-hidden"
                   >
-                    <div className="px-3 pt-2.5 pb-1 text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground/60 border-b border-border/60">
+                    <div className="px-3 pt-2.5 pb-1 text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground/85 border-b border-border/60">
                       VeriGate — edge gate
                     </div>
                     <div className="py-1">

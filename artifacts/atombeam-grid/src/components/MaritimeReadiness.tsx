@@ -201,7 +201,7 @@ export function MaritimeReadiness() {
           {(Object.keys(TIER) as Tier[]).map((t) => (
             <span
               key={t}
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-[11px] font-mono uppercase tracking-widest ${TIER[t].chip}`}
+              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-mono uppercase tracking-widest ${TIER[t].chip}`}
             >
               <CircleDot className={`w-3 h-3 ${TIER[t].dot}`} /> {TIER[t].label}
             </span>
@@ -223,12 +223,12 @@ export function MaritimeReadiness() {
                 <div className="flex items-center justify-between mb-5">
                   <div className="inline-flex items-center gap-2 text-foreground">
                     <Icon className="w-5 h-5 text-primary" />
-                    <span className="text-[11px] font-mono uppercase tracking-widest text-foreground/70">
+                    <span className="text-xs font-mono uppercase tracking-widest text-foreground/90">
                       {a.tag}
                     </span>
                   </div>
                   <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-mono uppercase tracking-widest ${TIER[a.tier].chip}`}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-mono uppercase tracking-widest ${TIER[a.tier].chip}`}
                   >
                     <CircleDot className={`w-2.5 h-2.5 ${TIER[a.tier].dot}`} />
                     {TIER[a.tier].label}
@@ -242,7 +242,7 @@ export function MaritimeReadiness() {
                     {a.seals.map((s) => (
                       <span
                         key={s}
-                        className={`inline-flex items-center px-2 py-0.5 rounded border text-[9px] font-mono uppercase tracking-widest ${SEAL[s].cls}`}
+                        className={`inline-flex items-center px-2 py-0.5 rounded border text-xs font-mono uppercase tracking-widest ${SEAL[s].cls}`}
                       >
                         {SEAL[s].label}
                       </span>
@@ -254,14 +254,14 @@ export function MaritimeReadiness() {
 
                 {a.panel && (
                   <div className="mb-5 border border-border/60 rounded-lg divide-y divide-border/60">
-                    <div className="px-3 py-2 text-[11px] font-mono uppercase tracking-widest text-foreground/70">
+                    <div className="px-3 py-2 text-xs font-mono uppercase tracking-widest text-foreground/90">
                       {a.panel.title}
                     </div>
                     {a.panel.rows.map((r) => (
                       <div key={r.k} className="px-3 py-2 flex items-start justify-between gap-3">
                         <span className="text-sm text-foreground leading-snug">{r.k}</span>
                         <span
-                          className={`text-[11px] font-mono text-right leading-snug shrink-0 max-w-[55%] ${
+                          className={`text-xs font-mono text-right leading-snug shrink-0 max-w-[55%] ${
                             a.panel!.tone === 'synthetic' ? 'text-amber-300' : 'text-sky-300'
                           }`}
                         >
@@ -273,10 +273,10 @@ export function MaritimeReadiness() {
                 )}
 
                 <div className="mt-auto pt-4 border-t border-border/60">
-                  <div className="text-[11px] font-mono uppercase tracking-widest text-foreground/70 mb-2">
+                  <div className="text-xs font-mono uppercase tracking-widest text-foreground/90 mb-2">
                     Honest boundary
                   </div>
-                  <p className="text-sm text-foreground/80 leading-relaxed">{a.honest}</p>
+                  <p className="text-sm text-foreground/93 leading-relaxed">{a.honest}</p>
                 </div>
               </motion.div>
             );
@@ -307,7 +307,7 @@ export function MaritimeReadiness() {
           </a>
         </div>
 
-        <p className="mt-4 text-xs font-mono text-foreground/70 leading-relaxed max-w-4xl">
+        <p className="mt-4 text-xs font-mono text-foreground/90 leading-relaxed max-w-4xl">
           Program names (NIWC Pacific / Atlantic, NMT, SubHDR, CANES, NIEF, PMW 160) denote
           alignment targets, not endorsements or in-place integrations. Throughput figures
           are AtomBeam-disclosed; maritime-terminal compatibility is not represented as

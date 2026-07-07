@@ -33,9 +33,9 @@ function Stage({
       }`}
     >
       <div className="flex items-center gap-2">
-        <Icon className={`w-4 h-4 ${highlight ? 'text-primary' : 'text-foreground/80'}`} />
+        <Icon className={`w-4 h-4 ${highlight ? 'text-primary' : 'text-foreground/93'}`} />
         <span
-          className={`text-[11px] font-mono uppercase tracking-widest ${
+          className={`text-xs font-mono uppercase tracking-widest ${
             highlight ? 'text-primary' : 'text-muted-foreground'
           }`}
         >
@@ -51,10 +51,10 @@ function Stage({
         {chips.map((c) => (
           <span
             key={c}
-            className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
+            className={`text-xs font-mono px-2 py-0.5 rounded border ${
               highlight
                 ? 'border-primary/40 text-primary bg-primary/5'
-                : 'border-border text-foreground/80 bg-background/40'
+                : 'border-border text-foreground/93 bg-background/40'
             }`}
           >
             {c}
@@ -70,7 +70,7 @@ function Arrow({ label }: { label?: string }) {
     <div className="flex flex-col items-center justify-center gap-1 px-2 shrink-0">
       <ArrowRight className="w-5 h-5 text-primary" />
       {label && (
-        <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground">
+        <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
           {label}
         </span>
       )}
@@ -85,7 +85,7 @@ export function DCPipeline() {
       <div className="container mx-auto px-6 max-w-7xl relative z-10">
         <div className="mb-16 max-w-3xl">
           <div className="inline-flex items-center gap-2 mb-4 px-3 py-1 rounded-full border border-primary/30 bg-primary/5">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-primary">
+            <span className="text-xs font-mono uppercase tracking-widest text-primary">
               Data Center Strategy
             </span>
           </div>

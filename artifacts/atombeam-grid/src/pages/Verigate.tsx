@@ -223,7 +223,7 @@ function ImageAnchorPanel({
 
   return (
     <div className="mt-3 border border-border/60 bg-muted/20 p-3 rounded-sm">
-      <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
+      <div className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
         ISR image anchor (C → A → B)
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs font-mono">
@@ -316,7 +316,7 @@ function VideoFramePanel({
 
   return (
     <div className="mt-3 border border-border/60 bg-muted/20 p-3 rounded-sm">
-      <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
+      <div className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
         Lossless video chain-of-custody (A · C · B · D · E)
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs font-mono">
@@ -333,7 +333,7 @@ function VideoFramePanel({
           <span className="text-muted-foreground">frame </span>
           #{String(v["frame_index"])} · GOP {String(v["gop_index"])}
           {v["is_keyframe"] === true && (
-            <span className="text-primary/70"> · keyframe</span>
+            <span className="text-primary/92"> · keyframe</span>
           )}
         </div>
         <div>
@@ -533,7 +533,7 @@ export default function Verigate() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
         >
-          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
             <span>Guardian Posse, LLC · Verified AI Systems</span>
             <motion.span
               className="text-amber-300/90"
@@ -546,7 +546,7 @@ export default function Verigate() {
 
           <div className="px-5 md:px-10 py-8 text-center">
             <motion.div
-              className="text-[10px] font-mono uppercase tracking-[0.35em] text-primary mb-4"
+              className="text-xs font-mono uppercase tracking-[0.35em] text-primary mb-4"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2, duration: 0.4 }}
@@ -594,7 +594,7 @@ export default function Verigate() {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.65 + i * 0.07, duration: 0.35 }}
               >
-                <dt className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+                <dt className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
                   {m.k}
                 </dt>
                 <dd className="font-mono text-sm font-semibold mt-0.5">
@@ -613,7 +613,7 @@ export default function Verigate() {
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 0.45, ease: "easeOut" }}
         >
-          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-3">
+          <div className="text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground mb-3">
             Recitals
           </div>
           <div className="border-l-2 border-border pl-4 space-y-3 text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground">
@@ -650,7 +650,7 @@ export default function Verigate() {
         {/* ── Field Toolkit download ───────────────────────────────── */}
         <div className="border border-primary/40 bg-primary/5 px-5 py-4 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="text-[9px] font-mono uppercase tracking-[0.2em] text-primary/70 mb-0.5">
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-primary/92 mb-0.5">
               Field Toolkit · VG-HOW-001 · Rev. A
             </div>
             <div className="font-serif text-base font-bold text-foreground leading-tight">
@@ -725,8 +725,8 @@ export default function Verigate() {
             <strong className="text-amber-200">CRTA tag (§5) is keyed</strong>{" "}
             — HMAC-SHA256 over the codeword–codebook binding — and the
             production key-provisioning pattern (
-            <code className="text-amber-100 text-[11px]">CRTA_KEY_ID</code> +{" "}
-            <code className="text-amber-100 text-[11px]">CRTA_KEY</code>,
+            <code className="text-amber-100 text-xs">CRTA_KEY_ID</code> +{" "}
+            <code className="text-amber-100 text-xs">CRTA_KEY</code>,
             out-of-band) is already documented in the Integration Testbed
             onboarding package (VG-INTEG-001). The{" "}
             <strong className="text-amber-200">receipt digest</strong> is still
@@ -815,8 +815,8 @@ export default function Verigate() {
               is <strong>built</strong> — HMAC-SHA256 over the codeword–codebook
               binding, recomputed at decode. The production key-provisioning
               pattern (
-              <code className="font-mono text-[10px]">CRTA_KEY_ID</code> +{" "}
-              <code className="font-mono text-[10px]">CRTA_KEY</code>, out of
+              <code className="font-mono text-xs">CRTA_KEY_ID</code> +{" "}
+              <code className="font-mono text-xs">CRTA_KEY</code>, out of
               band) is documented in the{" "}
               <Link
                 href="/verigate-integration"
@@ -1091,11 +1091,11 @@ export default function Verigate() {
           <p>
             <strong className="text-sky-100">What is in the onboarding package.</strong>{" "}
             The production key-provisioning pattern is already documented:{" "}
-            <code className="text-sky-100 text-[11px]">CRTA_KEY_ID</code> (a
+            <code className="text-sky-100 text-xs">CRTA_KEY_ID</code> (a
             shared key identifier, e.g.{" "}
-            <code className="text-sky-100 text-[11px]">prod-link16-2026</code>)
+            <code className="text-sky-100 text-xs">prod-link16-2026</code>)
             and{" "}
-            <code className="text-sky-100 text-[11px]">CRTA_KEY</code> (64-hex
+            <code className="text-sky-100 text-xs">CRTA_KEY</code> (64-hex
             HMAC-SHA256 key, provisioned out of band, never committed to source)
             are specified in{" "}
             <Link
@@ -1186,7 +1186,7 @@ export default function Verigate() {
               </Link>{" "}
               — a self-assessment of the codebase, not a certification.
             </p>
-            <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-emerald-200/80 mb-2">
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-emerald-200/80 mb-2">
               Schedule A — mock-run artifacts (synthetic · surrogate codec)
             </div>
             <div className="flex flex-wrap gap-2">
@@ -1198,7 +1198,7 @@ export default function Verigate() {
                   className="inline-flex items-center gap-1.5 border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 text-xs font-medium text-emerald-100 transition-colors"
                   data-testid={`link-artifact-${a.file}`}
                 >
-                  <span className="font-mono text-[10px] text-emerald-300">
+                  <span className="font-mono text-xs text-emerald-300">
                     {a.kind}
                   </span>
                   {a.label}
@@ -1325,7 +1325,7 @@ export default function Verigate() {
 
           {/* ISR Image Verification — C → A → B */}
           <div className="mt-4 pt-4 border-t border-border/50">
-            <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
               ISR image verification — pHash binding (C) · content anchor (A) ·
               Merkle streaming (B)
             </div>
@@ -1346,20 +1346,20 @@ export default function Verigate() {
 
           {/* Lossless Video Chain-of-Custody — A · C · B · D · E */}
           <div className="mt-4 pt-4 border-t border-border/50">
-            <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-1">
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground mb-1">
               Lossless video chain-of-custody — codec (A) · pHash temporal
               chain (C) · GOP Merkle (B) · sequence (D) · CRTA frame chain (E)
             </div>
             <div className="mb-3 space-y-1">
-              <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground">
+              <p className="text-xs font-mono uppercase tracking-[0.15em] text-muted-foreground">
                 VeriGate-applicable inventions — all applications in preparation
               </p>
               <ul className="text-xs text-muted-foreground space-y-0.5">
-                <li><span className="text-foreground/60">#01</span> — CRTA: Codeword Round-Trip Attestation + iterative frame chain binding</li>
-                <li><span className="text-foreground/60">#02</span> — VeriGate edge attestation + Trust Score (VTS) per-frame confidence</li>
-                <li><span className="text-foreground/60">#05</span> — OPM: Outvoting-Prevention Monitor — runtime formal property assertion</li>
-                <li><span className="text-foreground/60">#06</span> — Adversarial-Verifier Duality + VTS sensitivity analysis</li>
-                <li><span className="text-foreground/60">#28</span> — Attestation Composition Algebra ("Trust Monoid") — no-laundering severity floor · ⊕ associative-commutative composition over content-addressed receipts</li>
+                <li><span className="text-foreground/88">#01</span> — CRTA: Codeword Round-Trip Attestation + iterative frame chain binding</li>
+                <li><span className="text-foreground/88">#02</span> — VeriGate edge attestation + Trust Score (VTS) per-frame confidence</li>
+                <li><span className="text-foreground/88">#05</span> — OPM: Outvoting-Prevention Monitor — runtime formal property assertion</li>
+                <li><span className="text-foreground/88">#06</span> — Adversarial-Verifier Duality + VTS sensitivity analysis</li>
+                <li><span className="text-foreground/88">#28</span> — Attestation Composition Algebra ("Trust Monoid") — no-laundering severity floor · ⊕ associative-commutative composition over content-addressed receipts</li>
               </ul>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -1452,7 +1452,7 @@ export default function Verigate() {
                     <ul className="my-3 space-y-1 text-xs">
                       {failed.map((c) => (
                         <li key={c.checkId} className="text-muted-foreground">
-                          <span className="font-mono text-[10px] text-muted-foreground/70 mr-1">
+                          <span className="font-mono text-xs text-muted-foreground/88 mr-1">
                             T{tierOf(c.checkId)}
                           </span>
                           <span
@@ -1528,10 +1528,10 @@ export default function Verigate() {
             </span>
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+                <span className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
                   Exhibit — continuous CRTA stream
                 </span>
-                <span className="inline-flex shrink-0 items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-emerald-500/80 text-background">
+                <span className="inline-flex shrink-0 items-center px-2 py-0.5 text-xs font-bold uppercase tracking-widest bg-emerald-500/80 text-background">
                   Built
                 </span>
               </div>
@@ -1566,13 +1566,13 @@ export default function Verigate() {
                   animate={{ opacity: [1, 0.3, 1] }}
                   transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
                 />
-                <span className="text-[10px] font-mono uppercase tracking-widest text-primary">
+                <span className="text-xs font-mono uppercase tracking-widest text-primary">
                   Live · CRTA pipeline
                 </span>
               </div>
               <Link
                 href="/pipeline"
-                className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+                className="text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
               >
                 Open full screen ↗
               </Link>
@@ -1595,7 +1595,7 @@ export default function Verigate() {
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 0.45, ease: "easeOut" }}
         >
-          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary mb-3">
+          <div className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-3">
             Attestation &amp; revision
           </div>
           <p className="text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground max-w-3xl">
@@ -1653,7 +1653,7 @@ const SEAL_STYLE: Record<SealTone, string> = {
 function Seal({ tone, children }: { tone: SealTone; children: ReactNode }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest ${SEAL_STYLE[tone]}`}
+      className={`inline-flex shrink-0 items-center px-2 py-0.5 text-xs font-bold uppercase tracking-widest ${SEAL_STYLE[tone]}`}
     >
       {children}
     </span>
@@ -1670,7 +1670,7 @@ function Provision({
   return (
     <div className="flex items-start gap-2 text-muted-foreground">
       <span
-        className={`mt-0.5 inline-flex shrink-0 items-center px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest ${SEAL_STYLE[tone]}`}
+        className={`mt-0.5 inline-flex shrink-0 items-center px-1.5 py-0.5 text-xs font-bold uppercase tracking-widest ${SEAL_STYLE[tone]}`}
       >
         {tone}
       </span>
@@ -1711,7 +1711,7 @@ function Article({
         <div>
           <div className="flex items-center gap-2 mb-1">
             {kicker && (
-              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+              <span className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
                 {kicker}
               </span>
             )}
@@ -1734,7 +1734,7 @@ function Article({
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
+      <div className="text-xs uppercase tracking-widest text-muted-foreground">
         {label}
       </div>
       <div className="font-mono font-medium">{value}</div>
@@ -1752,7 +1752,7 @@ function TierBar({
   const t0 = checks.filter((c) => tierOf(c.checkId) === 0).length;
   const t1 = checks.filter((c) => tierOf(c.checkId) === 1).length;
   return (
-    <div className="border border-border/60 bg-background/40 px-3 py-2 text-[11px] font-mono flex flex-wrap items-center gap-x-4 gap-y-1">
+    <div className="border border-border/60 bg-background/40 px-3 py-2 text-xs font-mono flex flex-wrap items-center gap-x-4 gap-y-1">
       <span className="uppercase tracking-widest text-muted-foreground">
         Fast path
       </span>
@@ -1818,7 +1818,7 @@ function DeepPanel({
         ))}
       </div>
       {deep.notes && (
-        <p className="mt-3 text-[11px] italic text-muted-foreground">
+        <p className="mt-3 text-xs italic text-muted-foreground">
           {deep.notes}
         </p>
       )}

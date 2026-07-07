@@ -81,7 +81,7 @@ export function PatentPortfolio() {
             ].map((s) => (
               <div key={s.l} className="border border-border bg-card/50 rounded-lg p-4 text-center">
                 <div className="font-mono text-2xl text-primary font-bold leading-none mb-2">{s.n}</div>
-                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground leading-tight">{s.l}</div>
+                <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground leading-tight">{s.l}</div>
               </div>
             ))}
           </div>
@@ -128,11 +128,11 @@ export function PatentPortfolio() {
                         <div className="col-span-12 md:col-span-6 text-sm text-foreground leading-snug">
                           {p.title}
                         </div>
-                        <div className="col-span-8 md:col-span-2 text-[11px] font-mono text-muted-foreground uppercase tracking-wider">
+                        <div className="col-span-8 md:col-span-2 text-xs font-mono text-muted-foreground uppercase tracking-wider">
                           {p.granted}
                         </div>
                         <div className="col-span-4 md:col-span-1" />
-                        <div className="col-span-12 md:col-start-4 md:col-span-9 text-[11px] text-muted-foreground -mt-1">
+                        <div className="col-span-12 md:col-start-4 md:col-span-9 text-xs text-muted-foreground -mt-1">
                           {p.gist}
                         </div>
                       </a>
@@ -144,7 +144,7 @@ export function PatentPortfolio() {
           ))}
         </div>
 
-        <p className="mt-8 text-[11px] font-mono text-muted-foreground leading-relaxed max-w-3xl">
+        <p className="mt-8 text-xs font-mono text-muted-foreground leading-relaxed max-w-3xl">
           Patent numbers above are public USPTO records. Click any row to open the full
           specification on Google Patents — including claims, drawings, and file wrapper
           links — for legal or technical review.

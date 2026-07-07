@@ -174,19 +174,19 @@ function SurveyIngestionFeed({ onReading }: { onReading: (r: SurveyReading) => v
   };
 
   return (
-    <div className="rounded-lg border border-primary/30 overflow-hidden font-mono text-[11px]">
+    <div className="rounded-lg border border-primary/30 overflow-hidden font-mono text-xs">
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-primary/20 bg-primary/5">
         <div className="flex items-center gap-2">
           <motion.div animate={{ opacity:[1,0.3,1] }} transition={{ duration:2.4, repeat:Infinity }}
             className="w-2 h-2 rounded-full bg-primary" />
-          <span className="uppercase tracking-widest text-[10px] text-muted-foreground">
+          <span className="uppercase tracking-widest text-xs text-muted-foreground">
             Survey Reading Ingestion · 5 tools → VeriGate
           </span>
         </div>
-        <span className="text-[10px] text-primary/40">~1 reading / 2.8 s</span>
+        <span className="text-xs text-primary/80">~1 reading / 2.8 s</span>
       </div>
 
-      <div className="grid grid-cols-[auto_auto_1fr_auto] gap-x-3 px-4 py-1.5 text-[9px] uppercase tracking-widest text-muted-foreground/30 border-b border-border/20">
+      <div className="grid grid-cols-[auto_auto_1fr_auto] gap-x-3 px-4 py-1.5 text-xs uppercase tracking-widest text-muted-foreground/70 border-b border-border/20">
         <div>tool</div><div>location</div><div>measurement</div><div>verdict</div>
       </div>
 
@@ -201,20 +201,20 @@ function SurveyIngestionFeed({ onReading }: { onReading: (r: SurveyReading) => v
               className="border-b border-border/10 last:border-0 px-4 py-2.5"
             >
               <div className="grid grid-cols-[auto_auto_1fr_auto] gap-x-3 items-start">
-                <span className={`${TOOL_COLORS[r.tool]} text-[9px] font-bold w-28 shrink-0 leading-snug`}>
+                <span className={`${TOOL_COLORS[r.tool]} text-xs font-bold w-28 shrink-0 leading-snug`}>
                   {r.tool}
                 </span>
-                <span className="text-[9px] text-muted-foreground/50 w-20 shrink-0 leading-snug">
-                  {r.room}<br/><span className="text-muted-foreground/30">Grid {r.grid}</span>
+                <span className="text-xs text-muted-foreground/80 w-20 shrink-0 leading-snug">
+                  {r.room}<br/><span className="text-muted-foreground/70">Grid {r.grid}</span>
                 </span>
-                <span className="text-[9px] text-muted-foreground/65 leading-snug break-words">
+                <span className="text-xs text-muted-foreground/85 leading-snug break-words">
                   {r.label}
                 </span>
-                <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${verdictStyle[r.verdict]}`}>
+                <span className={`text-xs font-bold px-1.5 py-0.5 rounded border shrink-0 ${verdictStyle[r.verdict]}`}>
                   {r.verdict}
                 </span>
               </div>
-              <div className="mt-1 text-[8px] text-muted-foreground/25 leading-tight">
+              <div className="mt-1 text-xs text-muted-foreground/68 leading-tight">
                 {r.regulation} · {r.hash.slice(0,24)}…
               </div>
             </motion.div>
@@ -275,16 +275,16 @@ function VeriGateChainPanel({ latestReading }: { latestReading: SurveyReading | 
   const { sessionIdx, frameIdx } = stateRef.current;
 
   return (
-    <div className="rounded-lg border border-emerald-500/30 overflow-hidden font-mono text-[11px]">
+    <div className="rounded-lg border border-emerald-500/30 overflow-hidden font-mono text-xs">
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-emerald-500/20 bg-emerald-500/5">
         <div className="flex items-center gap-2">
           <motion.div animate={{ opacity:[1,0.3,1] }} transition={{ duration:1.8, repeat:Infinity }}
             className="w-2 h-2 rounded-full bg-emerald-400" />
-          <span className="uppercase tracking-widest text-[10px] text-muted-foreground">
+          <span className="uppercase tracking-widest text-xs text-muted-foreground">
             VeriGate · CRTA Chain — Session S-{String(sessionIdx).padStart(3,"0")}
           </span>
         </div>
-        <span className="text-[10px] text-emerald-400/50">{frameIdx} frames</span>
+        <span className="text-xs text-emerald-400/50">{frameIdx} frames</span>
       </div>
 
       {/* Chain stats */}
@@ -295,8 +295,8 @@ function VeriGateChainPanel({ latestReading }: { latestReading: SurveyReading | 
           { label: "Chain head", val: frames[0] ? frames[0].frameHash.slice(0,10) + "…" : "—" },
         ].map(s => (
           <div key={s.label} className="px-4 py-2 bg-background/30">
-            <div className="text-[8px] uppercase tracking-widest text-muted-foreground/40">{s.label}</div>
-            <div className="text-[11px] font-bold text-emerald-400 mt-0.5">{s.val || "—"}</div>
+            <div className="text-xs uppercase tracking-widest text-muted-foreground/75">{s.label}</div>
+            <div className="text-xs font-bold text-emerald-400 mt-0.5">{s.val || "—"}</div>
           </div>
         ))}
       </div>
@@ -312,11 +312,11 @@ function VeriGateChainPanel({ latestReading }: { latestReading: SurveyReading | 
               className="border-b border-border/10 last:border-0 px-4 py-2"
             >
               <div className="flex items-center gap-3">
-                <span className="text-[9px] font-bold text-emerald-400/70 w-12 shrink-0">
+                <span className="text-xs font-bold text-emerald-400/70 w-12 shrink-0">
                   F-{String(f.frameIdx).padStart(4,"0")}
                 </span>
-                <span className="text-[9px] text-muted-foreground/40 shrink-0 w-24">{f.tool.slice(0,12)}</span>
-                <span className="text-[9px] text-muted-foreground/60 truncate">
+                <span className="text-xs text-muted-foreground/75 shrink-0 w-24">{f.tool.slice(0,12)}</span>
+                <span className="text-xs text-muted-foreground/85 truncate">
                   {f.prevHash.slice(0,14)}… → {f.frameHash.slice(0,14)}…
                 </span>
               </div>
@@ -324,13 +324,13 @@ function VeriGateChainPanel({ latestReading }: { latestReading: SurveyReading | 
           ))}
         </AnimatePresence>
         {frames.length === 0 && (
-          <div className="h-[200px] flex items-center justify-center text-[10px] text-muted-foreground/25 uppercase tracking-widest">
+          <div className="h-[200px] flex items-center justify-center text-xs text-muted-foreground/68 uppercase tracking-widest">
             Awaiting first survey reading…
           </div>
         )}
       </div>
 
-      <div className="px-4 py-2 border-t border-border/20 bg-muted/5 text-[9px] text-muted-foreground/35 font-mono space-y-0.5">
+      <div className="px-4 py-2 border-t border-border/20 bg-muted/5 text-xs text-muted-foreground/72 font-mono space-y-0.5">
         <div>frameHash = sha256(prevHash ‖ readingHash ‖ sessionIdx ‖ frameIdx)</div>
         <div className="text-emerald-400/35">Every survey result tamper-evident · gap-free across reboots (Gap A)</div>
       </div>
@@ -394,21 +394,21 @@ function MarssimBundleTicker() {
   }, []);
 
   return (
-    <div className="rounded-lg border border-rose-500/30 overflow-hidden font-mono text-[11px]">
+    <div className="rounded-lg border border-rose-500/30 overflow-hidden font-mono text-xs">
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-rose-500/20 bg-rose-500/5">
         <div className="flex items-center gap-2">
           <motion.div animate={{ opacity:[1,0.3,1] }} transition={{ duration:3.1, repeat:Infinity }}
             className="w-2 h-2 rounded-full bg-rose-400" />
-          <span className="uppercase tracking-widest text-[10px] text-muted-foreground">
+          <span className="uppercase tracking-widest text-xs text-muted-foreground">
             Gap B · MARSSIM Co-location Bundle · 3-sensor grid point
           </span>
         </div>
-        <span className="text-[10px] text-rose-400/40">δ={DELTA_MS}ms · ~1 bundle / 7.5s</span>
+        <span className="text-xs text-rose-400/40">δ={DELTA_MS}ms · ~1 bundle / 7.5s</span>
       </div>
 
       <div className="min-h-[320px]">
         {bundles.length === 0 ? (
-          <div className="h-[320px] flex items-center justify-center text-[10px] text-muted-foreground/25 uppercase tracking-widest">
+          <div className="h-[320px] flex items-center justify-center text-xs text-muted-foreground/68 uppercase tracking-widest">
             Awaiting first co-location bundle…
           </div>
         ) : (
@@ -423,27 +423,27 @@ function MarssimBundleTicker() {
               >
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
-                    <span className="text-[9px] text-muted-foreground/50">
+                    <span className="text-xs text-muted-foreground/80">
                       Bundle #{String(b.bundleIdx).padStart(4,"0")}
                     </span>
-                    <span className="text-[9px] font-bold text-foreground">{b.room} · Grid {b.grid}</span>
+                    <span className="text-xs font-bold text-foreground">{b.room} · Grid {b.grid}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded border ${
+                    <span className={`text-xs font-bold px-1.5 py-0.5 rounded border ${
                       b.withinWindow
                         ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
                         : "text-red-400 border-red-500/30 bg-red-500/10"
                     }`}>
                       {b.withinWindow ? `≤2δ ✓` : `>2δ ✗`}
                     </span>
-                    <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded border ${
+                    <span className={`text-xs font-bold px-1.5 py-0.5 rounded border ${
                       b.passedDCGL
                         ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
                         : "text-red-400 border-red-500/30 bg-red-500/10"
                     }`}>
                       DCGL {b.passedDCGL ? "PASS" : "FAIL"}
                     </span>
-                    <span className="text-[9px] text-muted-foreground/35">
+                    <span className="text-xs text-muted-foreground/72">
                       spread {b.spread.toFixed(1)}ms
                     </span>
                   </div>
@@ -451,18 +451,18 @@ function MarssimBundleTicker() {
 
                 <div className="grid gap-1.5">
                   {b.streams.map(s => (
-                    <div key={s.id} className="flex items-center gap-3 text-[9px]">
+                    <div key={s.id} className="flex items-center gap-3 text-xs">
                       <span className={`${s.color} w-14 font-bold shrink-0`}>{s.id}</span>
-                      <span className="text-muted-foreground/60 w-24 shrink-0">{s.reading}</span>
-                      <span className="text-muted-foreground/35 w-14 shrink-0">
+                      <span className="text-muted-foreground/85 w-24 shrink-0">{s.reading}</span>
+                      <span className="text-muted-foreground/72 w-14 shrink-0">
                         {s.delta >= 0 ? "+" : ""}{s.delta.toFixed(1)}ms
                       </span>
-                      <span className="text-muted-foreground/40 truncate">{s.hash.slice(0,20)}…</span>
+                      <span className="text-muted-foreground/75 truncate">{s.hash.slice(0,20)}…</span>
                     </div>
                   ))}
                 </div>
 
-                <div className="text-[8px] text-muted-foreground/25 truncate">
+                <div className="text-xs text-muted-foreground/68 truncate">
                   bundleHash: {b.bundleHash.slice(0,40)}…
                 </div>
               </motion.div>
@@ -471,7 +471,7 @@ function MarssimBundleTicker() {
         )}
       </div>
 
-      <div className="px-4 py-2 border-t border-border/20 bg-muted/5 text-[9px] text-muted-foreground/35 font-mono space-y-0.5">
+      <div className="px-4 py-2 border-t border-border/20 bg-muted/5 text-xs text-muted-foreground/72 font-mono space-y-0.5">
         <div>bundleHash = sha256(γHash ‖ nHash ‖ doseHash) · spread ≤ 2δ proves MARSSIM Class 1 co-location</div>
         <div className="text-rose-400/35">Isabelle: bundle_window_spread · bundle_sync_pairwise (CrossStream_Properties.thy)</div>
       </div>
@@ -484,7 +484,7 @@ function MarssimBundleTicker() {
 function SectionHead({ label, title, sub }: { label:string; title:string; sub?:string }) {
   return (
     <div className="space-y-2 mb-8">
-      <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-primary/60">{label}</p>
+      <p className="text-xs font-mono uppercase tracking-[0.3em] text-primary/88">{label}</p>
       <h2 className="font-serif text-2xl md:text-3xl font-bold tracking-tight">{title}</h2>
       {sub && <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">{sub}</p>}
     </div>
@@ -529,13 +529,13 @@ export default function NuclearTelemetry() {
           {/* ── Hero ────────────────────────────────────────────────────── */}
           <div className="mb-16">
             <div className="flex flex-wrap items-center gap-2 mb-4">
-              <span className="text-[9px] font-mono uppercase tracking-[0.3em] text-primary/60 border border-primary/30 px-2 py-1 rounded">
+              <span className="text-xs font-mono uppercase tracking-[0.3em] text-primary/88 border border-primary/30 px-2 py-1 rounded">
                 GP-NEURPAC-TEL-001
               </span>
-              <span className="text-[9px] font-mono uppercase tracking-[0.3em] text-emerald-400/60 border border-emerald-500/30 px-2 py-1 rounded">
+              <span className="text-xs font-mono uppercase tracking-[0.3em] text-emerald-400/60 border border-emerald-500/30 px-2 py-1 rounded">
                 MARSSIM · ALARA · VeriGate
               </span>
-              <span className="text-[9px] font-mono uppercase tracking-[0.3em] text-rose-400/60 border border-rose-500/30 px-2 py-1 rounded">
+              <span className="text-xs font-mono uppercase tracking-[0.3em] text-rose-400/60 border border-rose-500/30 px-2 py-1 rounded">
                 Gap A + Gap B live
               </span>
             </div>
@@ -582,13 +582,13 @@ export default function NuclearTelemetry() {
             />
             <div className="grid md:grid-cols-2 gap-6">
               <div>
-                <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-3">
+                <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/75 mb-3">
                   Ingestion feed — 5 tools
                 </p>
                 <SurveyIngestionFeed onReading={setLatestReading} />
               </div>
               <div>
-                <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-3">
+                <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/75 mb-3">
                   VeriGate chain — CRTA frames
                 </p>
                 <VeriGateChainPanel latestReading={latestReading} />
@@ -640,10 +640,10 @@ export default function NuclearTelemetry() {
                 <div key={s.step} className={`rounded-lg border ${s.color.split(" ")[1]} bg-muted/5 px-4 py-4 space-y-2`}>
                   <div className="flex items-center gap-2">
                     <span className={`${s.color.split(" ")[0]}`}>{s.icon}</span>
-                    <span className={`text-[9px] font-mono font-bold ${s.color.split(" ")[0]} border border-current/30 rounded px-1.5 py-0.5`}>{s.step}</span>
+                    <span className={`text-xs font-mono font-bold ${s.color.split(" ")[0]} border border-current/30 rounded px-1.5 py-0.5`}>{s.step}</span>
                   </div>
-                  <p className={`text-[10px] font-bold uppercase tracking-widest ${s.color.split(" ")[0]}`}>{s.label}</p>
-                  <p className="text-[10px] text-muted-foreground/70 leading-relaxed">{s.body}</p>
+                  <p className={`text-xs font-bold uppercase tracking-widest ${s.color.split(" ")[0]}`}>{s.label}</p>
+                  <p className="text-xs text-muted-foreground/88 leading-relaxed">{s.body}</p>
                 </div>
               ))}
             </div>
@@ -660,13 +660,13 @@ export default function NuclearTelemetry() {
                 <a key={tool} href={TOOL_SLUGS[tool]}
                   className="group flex items-start gap-3 rounded-lg border border-border bg-muted/5 px-4 py-3 hover:bg-muted/10 transition-colors">
                   <div>
-                    <p className={`text-[10px] font-bold uppercase tracking-widest ${TOOL_COLORS[tool]}`}>{tool}</p>
-                    <p className="text-[9px] text-muted-foreground/60 leading-relaxed mt-1">{desc}</p>
-                    <p className={`text-[9px] font-mono mt-2 ${TOOL_COLORS[tool]} opacity-50 group-hover:opacity-100 transition-opacity`}>
+                    <p className={`text-xs font-bold uppercase tracking-widest ${TOOL_COLORS[tool]}`}>{tool}</p>
+                    <p className="text-xs text-muted-foreground/85 leading-relaxed mt-1">{desc}</p>
+                    <p className={`text-xs font-mono mt-2 ${TOOL_COLORS[tool]} opacity-50 group-hover:opacity-100 transition-opacity`}>
                       Open tool →
                     </p>
                   </div>
-                  <ExternalLink className="w-3 h-3 text-muted-foreground/30 shrink-0 mt-0.5" />
+                  <ExternalLink className="w-3 h-3 text-muted-foreground/70 shrink-0 mt-0.5" />
                 </a>
               ))}
             </div>
@@ -730,8 +730,8 @@ export default function NuclearTelemetry() {
                   </div>
                   <ul className="space-y-1.5">
                     {card.items.map(item => (
-                      <li key={item} className="flex items-start gap-2 text-[11px] text-muted-foreground/75 leading-relaxed">
-                        <span className="text-muted-foreground/40 shrink-0 mt-0.5 text-[10px]">›</span>
+                      <li key={item} className="flex items-start gap-2 text-xs text-muted-foreground/92 leading-relaxed">
+                        <span className="text-muted-foreground/75 shrink-0 mt-0.5 text-xs">›</span>
                         {item}
                       </li>
                     ))}
@@ -750,12 +750,12 @@ export default function NuclearTelemetry() {
             />
 
             {realError ? (
-              <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/5 px-5 py-4 text-[11px] font-mono text-yellow-400 flex items-start gap-3">
+              <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/5 px-5 py-4 text-xs font-mono text-yellow-400 flex items-start gap-3">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <div>
                   <p className="font-bold mb-1">API unreachable from this browser context</p>
                   <p className="text-yellow-300/60">{realError}</p>
-                  <p className="text-yellow-300/50 mt-1 text-[10px]">
+                  <p className="text-yellow-300/50 mt-1 text-xs">
                     This is expected in the Replit screenshot proxy — the chain API is live on the API server.
                     Open Guardian QS → MARSSIM project → VeriGate Chain tab to write real anchors.
                   </p>
@@ -767,14 +767,14 @@ export default function NuclearTelemetry() {
                 <div className="rounded-xl border border-primary/25 bg-primary/5 px-5 py-4 space-y-3 font-mono">
                   <div className="flex items-center gap-2 flex-wrap">
                     <Shield className="w-4 h-4 text-primary" />
-                    <span className="text-[10px] font-bold text-primary uppercase tracking-widest">
+                    <span className="text-xs font-bold text-primary uppercase tracking-widest">
                       Chain State — Live
                     </span>
-                    <span className="text-[9px] text-muted-foreground/40 ml-auto">15 s refresh</span>
+                    <span className="text-xs text-muted-foreground/75 ml-auto">15 s refresh</span>
                   </div>
 
                   {realChain ? (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px]">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                       {[
                         { label: "Session Idx",      value: String(realChain.sessionIdx ?? 0) },
                         { label: "Frame Idx",         value: String(realChain.frameIdx ?? 0) },
@@ -782,21 +782,21 @@ export default function NuclearTelemetry() {
                         { label: "Updated",           value: realChain.updatedAt ? new Date(realChain.updatedAt as string).toLocaleTimeString() : "—" },
                       ].map(s => (
                         <div key={s.label} className="bg-muted/10 rounded-lg px-3 py-2">
-                          <p className="text-muted-foreground/40 text-[9px] uppercase tracking-widest mb-0.5">{s.label}</p>
+                          <p className="text-muted-foreground/75 text-xs uppercase tracking-widest mb-0.5">{s.label}</p>
                           <p className="text-foreground font-bold">{s.value}</p>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <div className="flex items-center gap-2 text-[11px] text-muted-foreground/40 animate-pulse">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground/75 animate-pulse">
                       <Cpu className="w-3.5 h-3.5" /> Awaiting chain response…
                     </div>
                   )}
 
                   {realChain?.chainHead && (
-                    <div className="bg-black/20 rounded px-3 py-1.5 text-[9px] font-mono">
-                      <span className="text-muted-foreground/40 mr-2">chainHead:</span>
-                      <span className="text-primary/70 break-all">{realChain.chainHead as string}</span>
+                    <div className="bg-black/20 rounded px-3 py-1.5 text-xs font-mono">
+                      <span className="text-muted-foreground/75 mr-2">chainHead:</span>
+                      <span className="text-primary/92 break-all">{realChain.chainHead as string}</span>
                     </div>
                   )}
                 </div>
@@ -804,27 +804,27 @@ export default function NuclearTelemetry() {
                 {/* Recent real anchors */}
                 {realAnchors.length > 0 && (
                   <div className="rounded-xl border border-border overflow-hidden">
-                    <div className="bg-muted/10 border-b border-border px-4 py-2 font-mono text-[9px] uppercase tracking-widest text-muted-foreground/50">
+                    <div className="bg-muted/10 border-b border-border px-4 py-2 font-mono text-xs uppercase tracking-widest text-muted-foreground/80">
                       Recent Real Anchors
                     </div>
-                    <table className="w-full text-[9px] font-mono">
+                    <table className="w-full text-xs font-mono">
                       <tbody>
                         {realAnchors.map((a: any, i: number) => (
                           <tr key={i} className="border-b border-border/50 hover:bg-muted/5 transition-colors">
                             <td className="px-3 py-1.5 w-20">
-                              <span className={`px-1.5 py-0.5 rounded text-[8px] border font-bold ${
+                              <span className={`px-1.5 py-0.5 rounded text-xs border font-bold ${
                                 a.record_type === "reading"     ? "text-cyan-400 border-cyan-500/30 bg-cyan-500/10"     :
                                 a.record_type === "boundary"    ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10" :
                                 a.record_type === "calibration" ? "text-yellow-400 border-yellow-500/30 bg-yellow-500/10"  :
                                                                   "text-violet-400 border-violet-500/30 bg-violet-500/10"
                               }`}>{a.record_type}</span>
                             </td>
-                            <td className="px-3 py-1.5 text-foreground/70">{a.tool ?? a.record_type}</td>
-                            <td className="px-3 py-1.5 text-primary/70">frame {a.frame_idx}</td>
-                            <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">
+                            <td className="px-3 py-1.5 text-foreground/90">{a.tool ?? a.record_type}</td>
+                            <td className="px-3 py-1.5 text-primary/92">frame {a.frame_idx}</td>
+                            <td className="px-3 py-1.5 text-muted-foreground/75 hidden sm:table-cell">
                               {a.frame_hash?.slice(0, 12)}…
                             </td>
-                            <td className="px-3 py-1.5 text-muted-foreground/30">
+                            <td className="px-3 py-1.5 text-muted-foreground/70">
                               {new Date(a.created_at).toLocaleTimeString()}
                             </td>
                           </tr>
@@ -835,7 +835,7 @@ export default function NuclearTelemetry() {
                 )}
 
                 {realChain && realAnchors.length === 0 && (
-                  <div className="text-[10px] font-mono text-muted-foreground/40 text-center py-3">
+                  <div className="text-xs font-mono text-muted-foreground/75 text-center py-3">
                     No anchors yet — open Guardian QS → MARSSIM project → VeriGate Chain tab to write the first anchor.
                   </div>
                 )}
@@ -856,10 +856,10 @@ export default function NuclearTelemetry() {
           {/* ── §5 Honesty posture ──────────────────────────────────────── */}
           <section className="mb-16">
             <div className="rounded-lg border border-border bg-muted/5 px-6 py-5">
-              <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-4">
+              <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/80 mb-4">
                 Honest posture — what this is and is not
               </p>
-              <div className="grid md:grid-cols-2 gap-4 text-[11px] text-muted-foreground/80 leading-relaxed">
+              <div className="grid md:grid-cols-2 gap-4 text-xs text-muted-foreground/80 leading-relaxed">
                 {[
                   { title:"What it IS", mark:"✓", col:"text-emerald-400", items:[
                     "Real sha256 computations from @workspace/verigate-contract in every ticker",
@@ -868,7 +868,7 @@ export default function NuclearTelemetry() {
                     "The kojie-tools nuclear calculators are production code running real regulations",
                     "Guardian QS MARSSIM project module stores and manages real survey data",
                   ]},
-                  { title:"What it IS NOT", mark:"—", col:"text-muted-foreground/40", items:[
+                  { title:"What it IS NOT", mark:"—", col:"text-muted-foreground/75", items:[
                     "Live data from real instruments — readings are simulated surrogates",
                     "A certified NRC measurement system — proofs are mathematical, not regulatory approval",
                     "On-target hardware — all tickers run on build host (not RTOS or field device)",
@@ -896,7 +896,7 @@ export default function NuclearTelemetry() {
           <div className="rounded-lg border border-primary/30 bg-primary/5 px-6 py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <p className="text-sm font-bold text-foreground mb-1">Run a real MARSSIM WRS test</p>
-              <p className="text-[11px] text-muted-foreground/70 max-w-lg">
+              <p className="text-xs text-muted-foreground/88 max-w-lg">
                 Open the WRS calculator in kojie-tools, enter your survey data, and get a
                 regulation-grounded result that VeriGate can anchor and chain.
               </p>
@@ -918,9 +918,9 @@ export default function NuclearTelemetry() {
           {/* ── Linac cross-link ────────────────────────────────────────── */}
           <div className="mt-8 rounded-xl border border-border hover:border-primary/30 bg-muted/5 hover:bg-primary/5 transition-colors p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div className="flex-1 min-w-0">
-              <p className="text-[9px] font-mono uppercase tracking-widest text-primary/50 mb-1">Adjacent vertical</p>
+              <p className="text-xs font-mono uppercase tracking-widest text-primary/83 mb-1">Adjacent vertical</p>
               <p className="text-sm font-bold text-foreground mb-1">Radiographic Linac & Optical Lab</p>
-              <p className="text-[11px] text-muted-foreground/60 leading-relaxed max-w-lg">
+              <p className="text-xs text-muted-foreground/85 leading-relaxed max-w-lg">
                 Nuclear pressure-vessel NDE uses HD radiographic cameras on linac-based inspection
                 rigs. The same VeriGate five-family chain-of-custody that anchors survey telemetry
                 here also proves every lossless frame from flat-panel capture to NDE workstation —

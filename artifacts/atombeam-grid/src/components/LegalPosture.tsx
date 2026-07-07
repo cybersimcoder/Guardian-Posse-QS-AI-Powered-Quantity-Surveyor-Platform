@@ -271,7 +271,7 @@ export function LegalPosture() {
             <div className="inline-flex items-center gap-2 text-primary font-mono text-xs uppercase tracking-widest">
               <Scale className="w-4 h-4" /> Guardian Posse, LLC · Verified AI Systems
             </div>
-            <div className="font-mono text-[11px] uppercase tracking-widest text-amber-300">
+            <div className="font-mono text-xs uppercase tracking-widest text-amber-300">
               Unclassified // Methodology Demonstration
             </div>
           </div>
@@ -319,7 +319,7 @@ export function LegalPosture() {
               { l: 'Model', v: SNAPSHOT.model },
             ].map((m) => (
               <div key={m.l} className="bg-card/60 px-4 py-3">
-                <div className="text-[10px] uppercase tracking-widest text-foreground/60 mb-1">{m.l}</div>
+                <div className="text-xs uppercase tracking-widest text-foreground/88 mb-1">{m.l}</div>
                 <div className="text-sm text-foreground leading-snug">{m.v}</div>
               </div>
             ))}
@@ -335,7 +335,7 @@ export function LegalPosture() {
             transition={{ duration: 0.5 }}
             className="lg:col-span-7 border border-border bg-card/40 rounded-xl p-6 backdrop-blur-sm"
           >
-            <div className="text-[11px] font-mono uppercase tracking-widest text-foreground/70 mb-3">
+            <div className="text-xs font-mono uppercase tracking-widest text-foreground/90 mb-3">
               Recitals
             </div>
             <p className="text-base text-foreground/85 leading-relaxed">
@@ -357,7 +357,7 @@ export function LegalPosture() {
             transition={{ duration: 0.5, delay: 0.08 }}
             className="lg:col-span-5 border border-border bg-card/40 rounded-xl p-6 backdrop-blur-sm"
           >
-            <div className="text-[11px] font-mono uppercase tracking-widest text-foreground/70 mb-3">
+            <div className="text-xs font-mono uppercase tracking-widest text-foreground/90 mb-3">
               Verdict vocabulary
             </div>
             <div className="space-y-2.5">
@@ -367,7 +367,7 @@ export function LegalPosture() {
                 return (
                   <div key={v} className="flex items-start gap-2.5">
                     <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${V.dot}`} />
-                    <span className="text-sm text-foreground/80 leading-snug">
+                    <span className="text-sm text-foreground/93 leading-snug">
                       <span className="text-foreground font-semibold">{V.label}</span> —{' '}
                       {ConfidenceCopy(v)}
                     </span>
@@ -386,10 +386,10 @@ export function LegalPosture() {
           transition={{ duration: 0.5 }}
           className="mt-6 border border-border bg-card/40 rounded-xl p-6 backdrop-blur-sm"
         >
-          <div className="text-[11px] font-mono uppercase tracking-widest text-foreground/70 mb-1">
+          <div className="text-xs font-mono uppercase tracking-widest text-foreground/90 mb-1">
             Method executed · draft → four-agent audit → deterministic reconciliation
           </div>
-          <div className="text-[11px] text-foreground/55 mb-4 normal-case tracking-normal font-sans">
+          <div className="text-xs text-foreground/55 mb-4 normal-case tracking-normal font-sans">
             These four agents actually audited each question below. Note: runs were ungrounded
             (no knowledgebase passages), and the audit flagged and removed authorities the
             drafting model fabricated — the per-article agent panels show what each found.
@@ -402,10 +402,10 @@ export function LegalPosture() {
               { k: 'Provenance & Confidence', v: 'Assemble the audit trail; prefer abstention over a confident guess when support is thin.' },
             ].map((a, i) => (
               <div key={a.k} className="bg-card/60 px-4 py-4">
-                <div className="font-mono text-[11px] text-violet-300 mb-1.5">
+                <div className="font-mono text-xs text-violet-300 mb-1.5">
                   {String(i + 1).padStart(2, '0')} · {a.k}
                 </div>
-                <div className="text-sm text-foreground/80 leading-snug">{a.v}</div>
+                <div className="text-sm text-foreground/93 leading-snug">{a.v}</div>
               </div>
             ))}
           </div>
@@ -438,19 +438,19 @@ export function LegalPosture() {
                       <h3 className="text-xl md:text-2xl font-bold font-serif leading-tight">
                         {app.title}
                       </h3>
-                      <div className="text-[11px] font-mono uppercase tracking-widest text-foreground/60 mt-1">
+                      <div className="text-xs font-mono uppercase tracking-widest text-foreground/88 mt-1">
                         {app.kicker}
                       </div>
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-1.5">
                     <span
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-mono uppercase tracking-widest ${V.cls}`}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-mono uppercase tracking-widest ${V.cls}`}
                     >
                       <Icon className={`w-3.5 h-3.5 ${V.dot}`} />
                       {V.label}
                     </span>
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-foreground/50">
+                    <span className="text-xs font-mono uppercase tracking-widest text-foreground/85">
                       General question of law
                     </span>
                   </div>
@@ -458,7 +458,7 @@ export function LegalPosture() {
 
                 <div className="border-l-2 border-border pl-5 md:pl-6">
                   {/* Question put to the engine */}
-                  <div className="text-[11px] font-mono uppercase tracking-widest text-foreground/55 mb-2">
+                  <div className="text-xs font-mono uppercase tracking-widest text-foreground/55 mb-2">
                     Question put to the live engine
                   </div>
                   <p className="text-sm text-foreground/75 italic leading-relaxed mb-4">
@@ -466,14 +466,14 @@ export function LegalPosture() {
                   </p>
 
                   {/* Engine's verified answer */}
-                  <div className="text-[11px] font-mono uppercase tracking-widest text-foreground/55 mb-2">
+                  <div className="text-xs font-mono uppercase tracking-widest text-foreground/55 mb-2">
                     Engine's verified answer · {run.confidenceLabel} · raw {run.rawConfidence}% → calibrated {run.confidence}%
                   </div>
                   <p className="text-base text-foreground/85 leading-relaxed">{run.verifiedAnswer}</p>
 
                   {/* Agent audit panel */}
                   <div className="mt-5 border border-border/60 rounded-lg divide-y divide-border/60">
-                    <div className="px-4 py-2 text-[10px] font-mono uppercase tracking-widest text-foreground/60">
+                    <div className="px-4 py-2 text-xs font-mono uppercase tracking-widest text-foreground/88">
                       Agent audit · what each verifier found
                     </div>
                     {run.agents.map((ag) => {
@@ -483,12 +483,12 @@ export function LegalPosture() {
                           <div className="flex items-center justify-between gap-3 mb-1.5">
                             <span className="text-sm font-semibold text-foreground">{ag.name}</span>
                             <span
-                              className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-mono uppercase tracking-widest ${S.cls}`}
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full border text-xs font-mono uppercase tracking-widest ${S.cls}`}
                             >
                               {S.label}
                             </span>
                           </div>
-                          <p className="text-xs text-foreground/70 leading-snug">{ag.summary}</p>
+                          <p className="text-xs text-foreground/90 leading-snug">{ag.summary}</p>
                         </div>
                       );
                     })}
@@ -497,13 +497,13 @@ export function LegalPosture() {
                   {/* Citations (model-identified, ungrounded) */}
                   {run.citations.length > 0 && (
                     <div className="mt-4 border border-border/60 rounded-lg divide-y divide-border/60">
-                      <div className="px-4 py-2 text-[10px] font-mono uppercase tracking-widest text-foreground/60">
+                      <div className="px-4 py-2 text-xs font-mono uppercase tracking-widest text-foreground/88">
                         Authorities the engine kept · model-identified, not grounded to the corpus
                       </div>
                       {run.citations.map((c) => (
                         <div key={c.authority} className="px-4 py-2.5 flex items-start justify-between gap-3">
                           <span className="font-mono text-xs text-primary shrink-0">{c.authority}</span>
-                          <span className="text-xs text-foreground/70 text-right leading-snug">
+                          <span className="text-xs text-foreground/90 text-right leading-snug">
                             {c.type} · {c.treatment}
                             {c.pinpoint ? ` · ${c.pinpoint}` : ''}
                           </span>
@@ -518,8 +518,8 @@ export function LegalPosture() {
                       {run.caveats.map((cav, ci) => (
                         <div key={ci} className="flex items-start gap-2.5">
                           <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-amber-400/80" />
-                          <p className="text-sm text-foreground/70 leading-relaxed">
-                            <span className="font-mono uppercase tracking-widest text-[10px] text-foreground/55 mr-1.5">
+                          <p className="text-sm text-foreground/90 leading-relaxed">
+                            <span className="font-mono uppercase tracking-widest text-xs text-foreground/55 mr-1.5">
                               Engine caveat ·
                             </span>
                             {cav}
@@ -531,13 +531,13 @@ export function LegalPosture() {
 
                   {/* Application to this offering — AUTHORED */}
                   <div className="mt-5 rounded-lg border border-primary/20 bg-primary/[0.04] p-4">
-                    <div className="text-[10px] font-mono uppercase tracking-widest text-primary/80 mb-2">
+                    <div className="text-xs font-mono uppercase tracking-widest text-primary/80 mb-2">
                       Application to this offering · authored mapping (not engine output)
                     </div>
-                    <p className="text-sm text-foreground/80 leading-relaxed">{app.body}</p>
+                    <p className="text-sm text-foreground/93 leading-relaxed">{app.body}</p>
                     {app.authorities && (
                       <div className="mt-3 border border-border/60 rounded-lg divide-y divide-border/60 bg-card/40">
-                        <div className="px-4 py-2 text-[10px] font-mono uppercase tracking-widest text-foreground/60">
+                        <div className="px-4 py-2 text-xs font-mono uppercase tracking-widest text-foreground/88">
                           Cited authorities · public USPTO records
                         </div>
                         {app.authorities.map((au) => (
@@ -552,7 +552,7 @@ export function LegalPosture() {
                               {au.id}
                               <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-70 transition-opacity" />
                             </span>
-                            <span className="text-xs text-foreground/70 text-right leading-snug">
+                            <span className="text-xs text-foreground/90 text-right leading-snug">
                               {au.note}
                             </span>
                           </a>
@@ -563,11 +563,11 @@ export function LegalPosture() {
 
                   {/* Audit trail footer */}
                   <div className="mt-5 pt-4 border-t border-border/60">
-                    <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-foreground/55 mb-2">
-                      <Fingerprint className="w-3.5 h-3.5 text-foreground/50" />
+                    <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-foreground/55 mb-2">
+                      <Fingerprint className="w-3.5 h-3.5 text-foreground/85" />
                       Audit trail · independently verifiable
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 font-mono text-[11px] text-foreground/60">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 font-mono text-xs text-foreground/88">
                       <div className="flex justify-between gap-2"><span className="text-foreground/45">Run id</span><span className="text-foreground/75">{run.audit.runId}</span></div>
                       <div className="flex justify-between gap-2"><span className="text-foreground/45">Latency</span><span className="text-foreground/75">{(run.audit.latencyMs / 1000).toFixed(1)}s</span></div>
                       <div className="flex justify-between gap-2"><span className="text-foreground/45">Input hash</span><span className="text-foreground/75">{shortHash(run.audit.inputHash)}</span></div>
@@ -575,7 +575,7 @@ export function LegalPosture() {
                       <div className="flex justify-between gap-2"><span className="text-foreground/45">Confidence</span><span className="text-foreground/75">raw {run.rawConfidence}% → cal {run.confidence}%</span></div>
                       <div className="flex justify-between gap-2"><span className="text-foreground/45">Grounding</span><span className="text-foreground/75">{run.grounding.used ? `${run.grounding.passageCount} passages` : 'ungrounded'}</span></div>
                     </div>
-                    <div className="text-[10px] text-foreground/45 mt-2 leading-snug">
+                    <div className="text-xs text-foreground/45 mt-2 leading-snug">
                       Calibrated via {run.calibration.basis}. Calibration may raise or lower the raw
                       score; verdict reflects agent flags, not confidence alone.
                     </div>
@@ -603,13 +603,13 @@ export function LegalPosture() {
                   <h3 className="text-xl md:text-2xl font-bold font-serif leading-tight">
                     {DISCLOSURE.title}
                   </h3>
-                  <div className="text-[11px] font-mono uppercase tracking-widest text-foreground/60 mt-1">
+                  <div className="text-xs font-mono uppercase tracking-widest text-foreground/88 mt-1">
                     {DISCLOSURE.kicker}
                   </div>
                 </div>
               </div>
               <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-mono uppercase tracking-widest ${VERDICT.disclosure.cls}`}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-mono uppercase tracking-widest ${VERDICT.disclosure.cls}`}
               >
                 <Info className={`w-3.5 h-3.5 ${VERDICT.disclosure.dot}`} />
                 {VERDICT.disclosure.label}
@@ -634,7 +634,7 @@ export function LegalPosture() {
               <ShieldCheck className="w-5 h-5 text-primary" />
               <span className="font-mono text-xs uppercase tracking-widest">Attestation</span>
             </div>
-            <p className="text-sm text-foreground/80 leading-relaxed">
+            <p className="text-sm text-foreground/93 leading-relaxed">
               The verdicts in §1–§4 are the engine's actual output, reported as returned —
               including where its own agents flagged and discarded authorities the drafting
               model fabricated. No certification, partnership, customer, or performance number
@@ -642,7 +642,7 @@ export function LegalPosture() {
               The engine answered general questions of law; the application of each to this
               offering, and §5, are authored. This is not legal advice.
             </p>
-            <div className="mt-4 font-mono text-[11px] text-foreground/60">
+            <div className="mt-4 font-mono text-xs text-foreground/88">
               — Guardian Posse, LLC · GP-ABG-LEGAL-01 · Rev. B · engine v{SNAPSHOT.engineVersion} · {issuedLabel}
             </div>
           </div>

@@ -117,7 +117,7 @@ export function Calculator() {
                     }`}
                   >
                     <span>{n.name}</span>
-                    <span className={`font-mono ${networkId === n.id ? 'text-primary' : 'text-foreground/80'}`}>
+                    <span className={`font-mono ${networkId === n.id ? 'text-primary' : 'text-foreground/93'}`}>
                       {n.displayRate ?? `$${n.costPerMB.toFixed(2)}/MB`}
                     </span>
                   </button>
@@ -140,7 +140,7 @@ export function Calculator() {
                   <div className="p-8">
                     <div className="text-sm text-muted-foreground font-mono mb-2 uppercase tracking-wide">Raw Bandwidth</div>
                     <div className="text-3xl font-mono mb-1" data-testid="raw-bandwidth">{formatData(results.totalMbRaw)}</div>
-                    <div className="text-sm text-foreground/80 font-mono">{formatCurrency(results.costRaw)} / mo</div>
+                    <div className="text-sm text-foreground/93 font-mono">{formatCurrency(results.costRaw)} / mo</div>
                   </div>
                   <div className="p-8 bg-primary/5">
                     <div className="text-sm text-primary font-mono mb-2 uppercase tracking-wide">Compacted (NeurPac)</div>

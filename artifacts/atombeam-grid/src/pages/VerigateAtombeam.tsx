@@ -161,7 +161,7 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
             <span className="font-mono text-xs font-bold uppercase tracking-widest text-foreground">
               Video Codec Change — Live Demo
             </span>
-            <span className="inline-flex items-center gap-1 border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 rounded text-[9px] font-mono uppercase tracking-widest text-amber-300">
+            <span className="inline-flex items-center gap-1 border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 rounded text-xs font-mono uppercase tracking-widest text-amber-300">
               Synthetic · Illustrative
             </span>
           </div>
@@ -170,12 +170,12 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
-        <div className="p-5 space-y-5 font-mono text-[11px]">
+        <div className="p-5 space-y-5 font-mono text-xs">
           {/* Honest note */}
-          <p className="text-[10px] text-muted-foreground/70 leading-relaxed border-l-2 border-border pl-3">
-            Demonstrates <strong className="text-foreground/80">US11422978B2</strong> (codebook auto-retraining) +{" "}
-            <strong className="text-foreground/80">US20250291485A1</strong> (binary tree versioning) +{" "}
-            <strong className="text-foreground/80">US11687241B2</strong> (mismatch codeword detection) using the
+          <p className="text-xs text-muted-foreground/88 leading-relaxed border-l-2 border-border pl-3">
+            Demonstrates <strong className="text-foreground/93">US11422978B2</strong> (codebook auto-retraining) +{" "}
+            <strong className="text-foreground/93">US20250291485A1</strong> (binary tree versioning) +{" "}
+            <strong className="text-foreground/93">US11687241B2</strong> (mismatch codeword detection) using the
             same greedy pattern-substitution codec as the Live Telemetry Visualizer.
             Not the licensed AtomBeam NeurPac production codec. CRTA tags use a co-located demo key.
           </p>
@@ -186,21 +186,21 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
               <div className={`text-xs font-bold font-mono ${retrained ? 'text-primary' : 'text-foreground'}`}>
                 {short(cbVersion)}
               </div>
-              <div className="text-[9px] text-muted-foreground uppercase tracking-widest mt-0.5">codebook_version</div>
+              <div className="text-xs text-muted-foreground uppercase tracking-widest mt-0.5">codebook_version</div>
             </div>
             <div className={`rounded border px-3 py-2 text-center transition-colors ${retrained ? 'border-primary/40 bg-primary/10' : 'border-border/50 bg-muted/20'}`}>
               <div className={`text-xs font-bold ${retrained ? 'text-primary' : 'text-muted-foreground'}`}>
                 {retrained ? 'v1.1 weights' : 'v1.0 weights'}
               </div>
-              <div className="text-[9px] text-muted-foreground uppercase tracking-widest mt-0.5">weights_tag</div>
+              <div className="text-xs text-muted-foreground uppercase tracking-widest mt-0.5">weights_tag</div>
             </div>
             <div className="flex items-center justify-center">
               <button
                 onClick={triggerRetrain}
                 disabled={retraining || retrained}
-                className={`w-full px-3 py-1.5 rounded border text-[10px] uppercase tracking-widest font-bold transition-colors ${
+                className={`w-full px-3 py-1.5 rounded border text-xs uppercase tracking-widest font-bold transition-colors ${
                   retraining ? 'border-amber-500/40 bg-amber-500/10 text-amber-300 cursor-wait'
-                  : retrained ? 'border-border/30 bg-muted/10 text-muted-foreground/40 cursor-not-allowed'
+                  : retrained ? 'border-border/30 bg-muted/10 text-muted-foreground/75 cursor-not-allowed'
                   : 'border-primary/50 bg-primary/10 text-primary hover:bg-primary/20 cursor-pointer'
                 }`}
               >
@@ -217,11 +217,11 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
                 exit={{ opacity: 0, height: 0 }} className="overflow-hidden"
               >
                 <div className="rounded border border-primary/40 bg-primary/10 px-4 py-3 space-y-1.5">
-                  <div className="text-primary font-bold uppercase tracking-widest text-[10px]">
+                  <div className="text-primary font-bold uppercase tracking-widest text-xs">
                     ↑ Codebook version changed — first frame of new CRTA chain
                   </div>
-                  <p className="text-[10px] text-muted-foreground/80 leading-relaxed">
-                    <strong className="text-foreground/80">US11422978B2:</strong>{" "}
+                  <p className="text-xs text-muted-foreground/80 leading-relaxed">
+                    <strong className="text-foreground/93">US11422978B2:</strong>{" "}
                     <code className="text-violet-300">g_version_dirty=true</code> propagated under{" "}
                     <code className="text-violet-300">xSemaphoreTake(g_frame_mutex)</code>. New{" "}
                     <code className="text-violet-300">codebookVersion</code> appears in AbRtosAttestation.
@@ -236,7 +236,7 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
 
           {/* Live frame stream */}
           <div>
-            <div className="grid grid-cols-[auto_1fr_auto_auto_auto] gap-x-3 text-[9px] uppercase tracking-widest text-muted-foreground/50 pb-1.5 border-b border-border/30">
+            <div className="grid grid-cols-[auto_1fr_auto_auto_auto] gap-x-3 text-xs uppercase tracking-widest text-muted-foreground/80 pb-1.5 border-b border-border/30">
               <div>#</div>
               <div>Codebook version</div>
               <div>Bytes</div>
@@ -258,30 +258,30 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
                         : 'border-border/20 bg-muted/10'
                     }`}
                   >
-                    <span className="text-[9px] text-muted-foreground/40 font-mono w-5 text-right shrink-0">{f.id}</span>
+                    <span className="text-xs text-muted-foreground/75 font-mono w-5 text-right shrink-0">{f.id}</span>
                     <div className="min-w-0">
-                      <div className={`text-[10px] font-mono truncate ${f.isVersionChange ? 'text-primary font-bold' : 'text-muted-foreground'}`}>
-                        {f.isVersionChange && <span className="text-[8px] mr-1 text-primary">NEW→</span>}
+                      <div className={`text-xs font-mono truncate ${f.isVersionChange ? 'text-primary font-bold' : 'text-muted-foreground'}`}>
+                        {f.isVersionChange && <span className="text-xs mr-1 text-primary">NEW→</span>}
                         {f.cbVersion.slice(0, 12)}…
                       </div>
                       {f.mismatches > 0 && (
-                        <div className="text-[9px] text-amber-300/80 mt-0.5">
+                        <div className="text-xs text-amber-300/80 mt-0.5">
                           mismatch_count={f.mismatches} · US11687241B2
                         </div>
                       )}
                     </div>
-                    <span className="text-[9px] text-muted-foreground/60 shrink-0 font-mono">
+                    <span className="text-xs text-muted-foreground/85 shrink-0 font-mono">
                       {f.rawBytes}→<span className="text-primary">{f.compactedBytes}</span>B
                     </span>
-                    <span className="text-[9px] text-muted-foreground/40 font-mono shrink-0">{fmtTag(f.tag)}</span>
-                    <span className={`text-[9px] shrink-0 ${f.roundtripOk ? 'text-primary/70' : 'text-red-400'}`}>
+                    <span className="text-xs text-muted-foreground/75 font-mono shrink-0">{fmtTag(f.tag)}</span>
+                    <span className={`text-xs shrink-0 ${f.roundtripOk ? 'text-primary/92' : 'text-red-400'}`}>
                       {f.roundtripOk ? '✓' : '✗'}
                     </span>
                   </motion.div>
                 ))}
               </AnimatePresence>
               {frames.length === 0 && (
-                <div className="text-center text-muted-foreground/40 py-8 text-[10px]">
+                <div className="text-center text-muted-foreground/75 py-8 text-xs">
                   Waiting for first frame…
                 </div>
               )}
@@ -289,8 +289,8 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
           </div>
 
           {/* Legend */}
-          <div className="flex flex-wrap gap-2 text-[9px] text-muted-foreground/50 uppercase tracking-widest border-t border-border/30 pt-3">
-            <span className="border border-primary/30 bg-primary/5 px-2 py-0.5 rounded text-primary/70">
+          <div className="flex flex-wrap gap-2 text-xs text-muted-foreground/80 uppercase tracking-widest border-t border-border/30 pt-3">
+            <span className="border border-primary/30 bg-primary/5 px-2 py-0.5 rounded text-primary/92">
               New codebook version
             </span>
             <span className="border border-amber-500/20 bg-amber-500/5 px-2 py-0.5 rounded text-amber-300/70">
@@ -406,7 +406,7 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
               <span className="font-mono text-xs font-bold uppercase tracking-widest text-foreground">
                 SDK Validator — Preview Output
               </span>
-              <span className="font-mono text-[10px] text-muted-foreground/60 uppercase tracking-widest">
+              <span className="font-mono text-xs text-muted-foreground/85 uppercase tracking-widest">
                 AtomBeam abcodec v2.4.1
               </span>
             </div>
@@ -415,7 +415,7 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
             </button>
           </div>
 
-          <div className="p-5 space-y-5 font-mono text-[11px]">
+          <div className="p-5 space-y-5 font-mono text-xs">
             {/* Scan summary */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {[
@@ -426,14 +426,14 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
               ].map(s => (
                 <div key={s.label} className="rounded border border-border/50 bg-muted/20 px-3 py-2 text-center">
                   <div className="text-xs font-bold text-foreground">{s.value}</div>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-widest mt-0.5">{s.label}</div>
+                  <div className="text-xs text-muted-foreground uppercase tracking-widest mt-0.5">{s.label}</div>
                 </div>
               ))}
             </div>
 
             {/* RTOS profile */}
             <div className="rounded border border-violet-500/30 bg-violet-900/10 px-4 py-3 space-y-1">
-              <div className="flex items-center gap-2 text-violet-300 font-bold uppercase tracking-widest text-[10px]">
+              <div className="flex items-center gap-2 text-violet-300 font-bold uppercase tracking-widest text-xs">
                 <Cpu className="w-3.5 h-3.5" /> RTOS Profile
               </div>
               <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-violet-200/80">
@@ -446,13 +446,13 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
 
             {/* Finding counts */}
             <div className="flex flex-wrap gap-2">
-              <span className="border border-red-500/40 bg-red-500/10 text-red-300 px-3 py-1 rounded text-[10px] uppercase tracking-widest font-bold">
+              <span className="border border-red-500/40 bg-red-500/10 text-red-300 px-3 py-1 rounded text-xs uppercase tracking-widest font-bold">
                 3 Blockers
               </span>
-              <span className="border border-amber-500/40 bg-amber-500/10 text-amber-300 px-3 py-1 rounded text-[10px] uppercase tracking-widest font-bold">
+              <span className="border border-amber-500/40 bg-amber-500/10 text-amber-300 px-3 py-1 rounded text-xs uppercase tracking-widest font-bold">
                 2 Concerns
               </span>
-              <span className="border border-sky-500/40 bg-sky-500/10 text-sky-300 px-3 py-1 rounded text-[10px] uppercase tracking-widest">
+              <span className="border border-sky-500/40 bg-sky-500/10 text-sky-300 px-3 py-1 rounded text-xs uppercase tracking-widest">
                 1 Note
               </span>
             </div>
@@ -469,8 +469,8 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
                       onClick={() => setExpanded(isOpen ? null : i)}
                     >
                       <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${meta.dot}`} />
-                      <span className="font-bold uppercase tracking-widest text-[10px] shrink-0">{meta.label}</span>
-                      <span className="text-muted-foreground text-[10px] shrink-0">{f.file}:{f.line}</span>
+                      <span className="font-bold uppercase tracking-widest text-xs shrink-0">{meta.label}</span>
+                      <span className="text-muted-foreground text-xs shrink-0">{f.file}:{f.line}</span>
                       <span className="text-foreground flex-1 text-left">{f.label}</span>
                       <ChevronRight className={`w-3 h-3 shrink-0 transition-transform ${isOpen ? "rotate-90" : ""}`} />
                     </button>
@@ -483,9 +483,9 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
                           className="overflow-hidden"
                         >
                           <div className="border-t border-white/10 px-3 py-3 space-y-2">
-                            <pre className="text-[10px] bg-black/40 rounded px-3 py-2 overflow-x-auto text-muted-foreground whitespace-pre">{f.snippet}</pre>
-                            <p className="text-[10px] text-muted-foreground leading-relaxed"><strong className="text-foreground">Why: </strong>{f.why}</p>
-                            <p className="text-[10px] text-emerald-300 leading-relaxed"><strong>Fix: </strong>{f.fix}</p>
+                            <pre className="text-xs bg-black/40 rounded px-3 py-2 overflow-x-auto text-muted-foreground whitespace-pre">{f.snippet}</pre>
+                            <p className="text-xs text-muted-foreground leading-relaxed"><strong className="text-foreground">Why: </strong>{f.why}</p>
+                            <p className="text-xs text-emerald-300 leading-relaxed"><strong>Fix: </strong>{f.fix}</p>
                           </div>
                         </motion.div>
                       )}
@@ -497,7 +497,7 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
 
             {/* CMMC mapping */}
             <div className="rounded border border-border/50 bg-muted/10 px-4 py-3 space-y-1.5">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">CMMC Controls Affected</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">CMMC Controls Affected</p>
               {[
                 { id: "CM.L2-3.4.1", title: "Configuration settings for security capabilities", finding: "Blockers 1–3" },
                 { id: "SI.L1-3.14.1", title: "Identify, report, and correct information flaws",    finding: "Blockers 1–3" },
@@ -506,15 +506,15 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
                 <div key={c.id} className="flex items-start gap-2">
                   <span className="text-primary font-bold shrink-0">{c.id}</span>
                   <span className="text-muted-foreground">{c.title}</span>
-                  <span className="ml-auto text-muted-foreground/50 shrink-0">{c.finding}</span>
+                  <span className="ml-auto text-muted-foreground/80 shrink-0">{c.finding}</span>
                 </div>
               ))}
             </div>
 
             {/* Path forward */}
             <div className="rounded border border-primary/20 bg-primary/5 px-4 py-3 space-y-1.5">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-primary">AI-Generated Path Forward</p>
-              <p className="text-[10px] text-muted-foreground">Advisory only — not a certification. Each step maps to specific findings.</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-primary">AI-Generated Path Forward</p>
+              <p className="text-xs text-muted-foreground">Advisory only — not a certification. Each step maps to specific findings.</p>
               {[
                 { n: 1, time: "30 min", text: "Replace malloc() with static float g_model_weights_buf[AB_MAX_MODEL_WEIGHTS]" },
                 { n: 2, time: "15 min", text: "Remove printf() from compress path — add ABCODEC_LOG() macro gated by ABCODEC_DEBUG" },
@@ -525,7 +525,7 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
                 <div key={s.n} className="flex items-start gap-2">
                   <span className="text-primary font-bold shrink-0">{s.n}.</span>
                   <span className="text-muted-foreground flex-1">{s.text}</span>
-                  <span className="text-muted-foreground/40 shrink-0 whitespace-nowrap">{s.time}</span>
+                  <span className="text-muted-foreground/75 shrink-0 whitespace-nowrap">{s.time}</span>
                 </div>
               ))}
             </div>
@@ -541,7 +541,7 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
                 Close Preview
               </button>
             </div>
-            <p className="text-[9px] text-muted-foreground/40 leading-relaxed">
+            <p className="text-xs text-muted-foreground/75 leading-relaxed">
               This preview is based on analysis of the AtomBeam abcodec v2.4.1 reference SDK.
               Your production SDK may differ. Upload your actual source for a live scan.
             </p>
@@ -665,7 +665,7 @@ function Mp4TelemetryModal({ onClose }: { onClose: () => void }) {
             <span className="font-mono text-xs font-bold uppercase tracking-widest text-foreground">
               MP4 Telemetry — VeriGate Analysis
             </span>
-            <span className="inline-flex items-center gap-1 border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 rounded text-[9px] font-mono uppercase tracking-widest text-emerald-400">
+            <span className="inline-flex items-center gap-1 border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 rounded text-xs font-mono uppercase tracking-widest text-emerald-400">
               <ShieldCheck className="w-2.5 h-2.5" /> SOC II · Regulation ON
             </span>
           </div>
@@ -674,21 +674,21 @@ function Mp4TelemetryModal({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
-        <div className="p-5 space-y-5 font-mono text-[11px]">
+        <div className="p-5 space-y-5 font-mono text-xs">
           {/* Always-on regulation notice */}
           <div className="rounded border border-primary/30 bg-primary/5 px-4 py-3 flex items-start gap-2.5">
             <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
             <div className="space-y-1.5">
-              <p className="text-[10px] font-bold text-primary uppercase tracking-widest">
+              <p className="text-xs font-bold text-primary uppercase tracking-widest">
                 Regulatory compliance always enabled — no toggle
               </p>
-              <p className="text-[10px] text-muted-foreground/80 leading-relaxed">
+              <p className="text-xs text-muted-foreground/80 leading-relaxed">
                 Every uploaded video runs under SOC II TSC controls. CRTA chain, codec allowlist,
                 schema validation, and mismatch detection are non-optional per the governing regulation.
               </p>
               <div className="flex flex-wrap gap-1.5 pt-0.5">
                 {TELEMETRY_SOC2.map((c) => (
-                  <span key={c.criteria} className="border border-primary/40 bg-primary/10 text-primary px-2 py-0.5 rounded text-[9px] uppercase tracking-widest">
+                  <span key={c.criteria} className="border border-primary/40 bg-primary/10 text-primary px-2 py-0.5 rounded text-xs uppercase tracking-widest">
                     {c.criteria} · {c.label}
                   </span>
                 ))}
@@ -709,9 +709,9 @@ function Mp4TelemetryModal({ onClose }: { onClose: () => void }) {
                   : "border-border/50 bg-muted/10 hover:border-primary/50 hover:bg-muted/20"
               }`}
             >
-              <UploadCloud className="w-9 h-9 text-muted-foreground/40 mx-auto mb-3" />
-              <p className="text-sm font-bold text-foreground/70 mb-1">Drop an MP4 here or click to browse</p>
-              <p className="text-[10px] text-muted-foreground/50 uppercase tracking-widest">
+              <UploadCloud className="w-9 h-9 text-muted-foreground/75 mx-auto mb-3" />
+              <p className="text-sm font-bold text-foreground/90 mb-1">Drop an MP4 here or click to browse</p>
+              <p className="text-xs text-muted-foreground/80 uppercase tracking-widest">
                 .mp4 · CRTA chain + SOC II telemetry derived from file content
               </p>
               <input ref={inputRef} type="file" accept=".mp4,video/mp4" className="hidden" onChange={handleInput} />
@@ -726,7 +726,7 @@ function Mp4TelemetryModal({ onClose }: { onClose: () => void }) {
                 transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}
                 className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full"
               />
-              <p className="text-[10px] text-muted-foreground uppercase tracking-widest">
+              <p className="text-xs text-muted-foreground uppercase tracking-widest">
                 Deriving attestations from {fileName}…
               </p>
             </div>
@@ -746,14 +746,14 @@ function Mp4TelemetryModal({ onClose }: { onClose: () => void }) {
                 ].map((s) => (
                   <div key={s.label} className="rounded border border-border/50 bg-muted/20 px-3 py-2 text-center">
                     <div className="text-xs font-bold text-foreground">{s.value}</div>
-                    <div className="text-[9px] text-muted-foreground uppercase tracking-widest mt-0.5">{s.label}</div>
+                    <div className="text-xs text-muted-foreground uppercase tracking-widest mt-0.5">{s.label}</div>
                   </div>
                 ))}
               </div>
 
               {/* Frame attestation table */}
               <div>
-                <div className="grid grid-cols-[auto_auto_1fr_auto_auto] gap-x-3 text-[9px] uppercase tracking-widest text-muted-foreground/50 pb-1.5 border-b border-border/30">
+                <div className="grid grid-cols-[auto_auto_1fr_auto_auto] gap-x-3 text-xs uppercase tracking-widest text-muted-foreground/80 pb-1.5 border-b border-border/30">
                   <div>#</div>
                   <div>Verdict</div>
                   <div>CRTA tag</div>
@@ -772,15 +772,15 @@ function Mp4TelemetryModal({ onClose }: { onClose: () => void }) {
                           : "border-border/20 bg-muted/10"
                       }`}
                     >
-                      <span className="text-[9px] text-muted-foreground/40 font-mono w-5 text-right shrink-0">{f.idx}</span>
-                      <span className={`text-[9px] font-bold uppercase tracking-widest shrink-0 ${
+                      <span className="text-xs text-muted-foreground/75 font-mono w-5 text-right shrink-0">{f.idx}</span>
+                      <span className={`text-xs font-bold uppercase tracking-widest shrink-0 ${
                         f.verdict === "verified" ? "text-emerald-400" : "text-amber-400"
                       }`}>
                         {f.verdict === "verified" ? "✓" : "△"} {f.verdict}
                       </span>
-                      <span className="text-[9px] font-mono text-muted-foreground/70 truncate">{f.tag.slice(0, 18)}…</span>
-                      <span className="text-[9px] font-mono text-muted-foreground/50 shrink-0">{f.pHash}</span>
-                      <span className={`text-[9px] font-mono text-right shrink-0 ${f.mismatches > 0 ? "text-amber-400" : "text-muted-foreground/30"}`}>
+                      <span className="text-xs font-mono text-muted-foreground/88 truncate">{f.tag.slice(0, 18)}…</span>
+                      <span className="text-xs font-mono text-muted-foreground/80 shrink-0">{f.pHash}</span>
+                      <span className={`text-xs font-mono text-right shrink-0 ${f.mismatches > 0 ? "text-amber-400" : "text-muted-foreground/70"}`}>
                         {f.mismatches}
                       </span>
                     </motion.div>
@@ -790,14 +790,14 @@ function Mp4TelemetryModal({ onClose }: { onClose: () => void }) {
 
               {/* SOC II evidence summary */}
               <div className="rounded border border-border/40 bg-muted/10 px-4 py-3 space-y-1.5">
-                <p className="text-[10px] font-bold text-foreground/60 uppercase tracking-widest">SOC II Evidence Package</p>
-                <p className="text-[10px] text-muted-foreground/70 leading-relaxed">
+                <p className="text-xs font-bold text-foreground/88 uppercase tracking-widest">SOC II Evidence Package</p>
+                <p className="text-xs text-muted-foreground/88 leading-relaxed">
                   {frames.length} frames analyzed · CRTA chain established · PI1.2 confirmed ·{" "}
                   {caveatedCount > 0
                     ? `${caveatedCount} frame(s) flagged CAVEATED — mismatch codewords during distribution shift is expected per US11687241B2 and is not a rejection`
                     : "All frames VERIFIED — no anomalies detected"}
                 </p>
-                <p className="text-[9px] text-muted-foreground/40 font-mono leading-relaxed">
+                <p className="text-xs text-muted-foreground/75 font-mono leading-relaxed">
                   Attestations derived from file content hash. Real deployment uses per-frame AbRtosAttestation from the RTOS edge node.
                 </p>
               </div>
@@ -805,7 +805,7 @@ function Mp4TelemetryModal({ onClose }: { onClose: () => void }) {
               {/* Try another */}
               <button
                 onClick={() => { setPhase("idle"); setFrames([]); setFileName(""); setFileSize(0); }}
-                className="w-full text-[10px] text-muted-foreground/60 hover:text-foreground transition-colors uppercase tracking-widest border border-border/40 px-3 py-1.5 rounded"
+                className="w-full text-xs text-muted-foreground/85 hover:text-foreground transition-colors uppercase tracking-widest border border-border/40 px-3 py-1.5 rounded"
               >
                 ↑ Upload another file
               </button>
@@ -1378,21 +1378,21 @@ function Article({ children }: { children: ReactNode }) {
 function SectionLabel({ n, title }: { n: string; title: string }) {
   return (
     <div className="flex items-baseline gap-3 mb-3">
-      <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">§{n}</span>
+      <span className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">§{n}</span>
       <h2 className="font-mono text-sm font-bold uppercase tracking-widest text-foreground">{title}</h2>
     </div>
   );
 }
 function CodePane({ children }: { children: string }) {
   return (
-    <pre className="text-[11px] leading-relaxed font-mono bg-muted/40 border border-border rounded p-4 overflow-x-auto whitespace-pre text-muted-foreground">
+    <pre className="text-xs leading-relaxed font-mono bg-muted/40 border border-border rounded p-4 overflow-x-auto whitespace-pre text-muted-foreground">
       {children}
     </pre>
   );
 }
 function Provision({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest text-primary">
+    <span className="inline-flex items-center gap-1.5 rounded border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-mono uppercase tracking-widest text-primary">
       {children}
     </span>
   );
@@ -1401,7 +1401,7 @@ function HonestBox({ children }: { children: ReactNode }) {
   return (
     <div className="flex gap-2 rounded border border-amber-500/30 bg-amber-500/10 p-3">
       <AlertTriangle className="w-3.5 h-3.5 text-amber-400 mt-0.5 shrink-0" />
-      <p className="text-[11px] font-mono text-amber-300 leading-relaxed">{children}</p>
+      <p className="text-xs font-mono text-amber-300 leading-relaxed">{children}</p>
     </div>
   );
 }
@@ -1409,7 +1409,7 @@ function InfoBox({ children }: { children: ReactNode }) {
   return (
     <div className="flex gap-2 rounded border border-sky-500/30 bg-sky-500/10 p-3">
       <Info className="w-3.5 h-3.5 text-sky-400 mt-0.5 shrink-0" />
-      <p className="text-[11px] font-mono text-sky-300 leading-relaxed">{children}</p>
+      <p className="text-xs font-mono text-sky-300 leading-relaxed">{children}</p>
     </div>
   );
 }
@@ -1417,7 +1417,7 @@ function RtosBox({ children }: { children: ReactNode }) {
   return (
     <div className="flex gap-2 rounded border border-violet-500/30 bg-violet-500/10 p-3">
       <Cpu className="w-3.5 h-3.5 text-violet-400 mt-0.5 shrink-0" />
-      <p className="text-[11px] font-mono text-violet-300 leading-relaxed">{children}</p>
+      <p className="text-xs font-mono text-violet-300 leading-relaxed">{children}</p>
     </div>
   );
 }
@@ -1442,12 +1442,12 @@ export default function VerigateAtombeam() {
         {/* ── masthead ────────────────────────────────────────────────────── */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
           className="py-10 space-y-4">
-          <div className="flex flex-wrap gap-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+          <div className="flex flex-wrap gap-2 text-xs font-mono uppercase tracking-widest text-muted-foreground">
             <Provision>GP-VERIGATE-AB-001</Provision>
             <Provision>Roadmap · Not a certification</Provision>
             <Provision>Honest posture</Provision>
           </div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.25em] text-primary/70">
+          <p className="text-xs font-mono uppercase tracking-[0.25em] text-primary/92">
             A Guardian Posse™ Verified AI Systems Product · AtomBeam × VeriGate
           </p>
           <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
@@ -1496,7 +1496,7 @@ export default function VerigateAtombeam() {
               Prerequisites — before writing any code
             </h2>
           </div>
-          <p className="text-[11px] text-amber-200/80 leading-relaxed">
+          <p className="text-xs text-amber-200/80 leading-relaxed">
             Four things must be in place. Skipping any one causes hard rejections or silent incorrect behaviour with no diagnostic output.
           </p>
           <div className="space-y-3">
@@ -1532,8 +1532,8 @@ Rebuild and redeploy the verifier after this change.`,
               <div key={i} className="flex gap-3 rounded border border-amber-500/20 bg-amber-900/20 px-4 py-3">
                 {item.icon}
                 <div className="space-y-1">
-                  <p className="text-[11px] font-bold text-amber-200 uppercase tracking-widest">{item.title}</p>
-                  <pre className="text-[10px] font-mono text-amber-300/80 leading-relaxed whitespace-pre-wrap">{item.body}</pre>
+                  <p className="text-xs font-bold text-amber-200 uppercase tracking-widest">{item.title}</p>
+                  <pre className="text-xs font-mono text-amber-300/80 leading-relaxed whitespace-pre-wrap">{item.body}</pre>
                 </div>
               </div>
             ))}
@@ -1553,7 +1553,7 @@ Rebuild and redeploy the verifier after this change.`,
                 <Cpu className="w-4 h-4 text-violet-400" />
                 <span className="text-xs font-bold text-violet-300 uppercase tracking-widest">FreeRTOS Device (C)</span>
               </div>
-              <ul className="space-y-1.5 text-[11px] font-mono text-violet-200/80">
+              <ul className="space-y-1.5 text-xs font-mono text-violet-200/80">
                 {[
                   "abcodec_compress() / abcodec_decompress()",
                   "SHA-256 of raw bytes (mbedTLS/wolfSSL/abgate)",
@@ -1571,7 +1571,7 @@ Rebuild and redeploy the verifier after this change.`,
                 <Server className="w-4 h-4 text-primary" />
                 <span className="text-xs font-bold text-primary uppercase tracking-widest">Gateway (TypeScript)</span>
               </div>
-              <ul className="space-y-1.5 text-[11px] font-mono text-primary/80">
+              <ul className="space-y-1.5 text-xs font-mono text-primary/80">
                 {[
                   "Build PayloadEnvelope from AbRtosAttestation",
                   "codewordTag(sharedKeyHex, input) — HMAC-SHA256",
@@ -1581,7 +1581,7 @@ Rebuild and redeploy the verifier after this change.`,
                   "Build VideoFrameAnchorV1, attach anchor + tag",
                   "Call verifyPayload() → AttestationReceipt",
                   "Store receipts / route to VeriGate",
-                ].map(s => <li key={s} className="flex gap-1.5"><span className="text-primary/50">→</span>{s}</li>)}
+                ].map(s => <li key={s} className="flex gap-1.5"><span className="text-primary/83">→</span>{s}</li>)}
               </ul>
             </div>
           </div>
@@ -1618,12 +1618,12 @@ typedef struct {
             The two ineligible patents have design-level reconstruction error — no FreeRTOS integration layer changes this.
           </p>
           <div className="overflow-x-auto">
-            <table className="w-full text-[11px] font-mono border border-border rounded">
+            <table className="w-full text-xs font-mono border border-border rounded">
               <thead>
                 <tr className="border-b border-border bg-muted/30">
-                  <th className="text-left px-3 py-2 text-[10px] uppercase tracking-widest text-muted-foreground">Patent</th>
-                  <th className="text-left px-3 py-2 text-[10px] uppercase tracking-widest text-muted-foreground">Title</th>
-                  <th className="text-center px-3 py-2 text-[10px] uppercase tracking-widest text-muted-foreground">Eligible</th>
+                  <th className="text-left px-3 py-2 text-xs uppercase tracking-widest text-muted-foreground">Patent</th>
+                  <th className="text-left px-3 py-2 text-xs uppercase tracking-widest text-muted-foreground">Title</th>
+                  <th className="text-center px-3 py-2 text-xs uppercase tracking-widest text-muted-foreground">Eligible</th>
                 </tr>
               </thead>
               <tbody>
@@ -1659,12 +1659,12 @@ typedef struct {
                 transition={{ delay: i * 0.04 }} className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <a href={`https://patents.google.com/patent/${p.id}`} target="_blank" rel="noreferrer"
-                    className="text-[11px] font-mono font-bold text-primary border border-primary/30 bg-primary/5 px-2 py-0.5 rounded hover:text-primary/80 uppercase tracking-widest">
+                    className="text-xs font-mono font-bold text-primary border border-primary/30 bg-primary/5 px-2 py-0.5 rounded hover:text-primary/80 uppercase tracking-widest">
                     {p.id}
                   </a>
-                  <span className="text-[11px] text-muted-foreground">{PATENTS.find(x => x.id === p.id)?.title}</span>
+                  <span className="text-xs text-muted-foreground">{PATENTS.find(x => x.id === p.id)?.title}</span>
                 </div>
-                <p className="text-[11px] text-sky-300/90 font-mono leading-relaxed">{p.claim}</p>
+                <p className="text-xs text-sky-300/90 font-mono leading-relaxed">{p.claim}</p>
                 <CodePane>{p.code}</CodePane>
               </motion.div>
             ))}
@@ -1683,13 +1683,13 @@ typedef struct {
               { family: "E — CRTA temporal frame chain", stage: "L5", detail: "Gateway calls codewordTag(sharedKey, input) using canonicalize(). Device sends raw input fields only — never holds the key." },
             ].map((row) => (
               <div key={row.family} className="flex gap-3 items-start rounded border border-border/50 bg-muted/20 px-4 py-3">
-                <Circle className="w-4 h-4 text-muted-foreground/40 mt-0.5 shrink-0" />
+                <Circle className="w-4 h-4 text-muted-foreground/75 mt-0.5 shrink-0" />
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
                     <p className="text-xs font-bold text-foreground uppercase tracking-widest">{row.family}</p>
-                    <span className="text-[9px] border border-primary/30 text-primary px-1.5 py-0.5 rounded font-mono uppercase tracking-widest">{row.stage}</span>
+                    <span className="text-xs border border-primary/30 text-primary px-1.5 py-0.5 rounded font-mono uppercase tracking-widest">{row.stage}</span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground">{row.detail}</p>
+                  <p className="text-xs text-muted-foreground">{row.detail}</p>
                 </div>
               </div>
             ))}
@@ -1716,8 +1716,8 @@ typedef struct {
                 </div>
                 <div className="ml-12 space-y-3">
                   <p className="text-[12px] text-muted-foreground leading-relaxed">{rung.what}</p>
-                  <div className="flex flex-wrap gap-2 text-[10px] font-mono">
-                    <span className="border border-border/60 px-2 py-0.5 rounded text-muted-foreground/60 uppercase tracking-widest">{rung.gate}</span>
+                  <div className="flex flex-wrap gap-2 text-xs font-mono">
+                    <span className="border border-border/60 px-2 py-0.5 rounded text-muted-foreground/85 uppercase tracking-widest">{rung.gate}</span>
                     {rung.patents.map((id) => (
                       <a key={id} href={`https://patents.google.com/patent/${id}`} target="_blank" rel="noreferrer"
                         className="border border-primary/20 bg-primary/5 px-2 py-0.5 rounded text-primary hover:text-primary/80 uppercase tracking-widest">{id}</a>
@@ -1728,7 +1728,7 @@ typedef struct {
                   <HonestBox>{rung.honest}</HonestBox>
                   {rung.rtosImpact && <RtosBox><strong>FreeRTOS impact: </strong>{rung.rtosImpact}</RtosBox>}
                   {i < LADDER.length - 1 && (
-                    <div className="flex items-center gap-2 pt-1 text-[10px] text-muted-foreground/40 font-mono uppercase tracking-widest">
+                    <div className="flex items-center gap-2 pt-1 text-xs text-muted-foreground/75 font-mono uppercase tracking-widest">
                       <ArrowRight className="w-3 h-3" />
                       Next: {LADDER[i + 1].stage} — {LADDER[i + 1].title.split("—")[0].trim()}
                     </div>
@@ -1872,15 +1872,15 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
               { stage: "ALL", rtos: false, check: "Run 'corrupted' scenario → must reject on sha256_anchor. If it verifies, sha256 is being computed post-compression." },
             ].map((item, i) => (
               <div key={i} className="flex gap-2 items-start rounded border border-border/40 bg-muted/10 px-4 py-2.5">
-                <span className="text-[9px] border border-primary/30 text-primary px-1.5 py-0.5 rounded font-mono uppercase tracking-widest shrink-0 mt-0.5 min-w-[2.5rem] text-center">
+                <span className="text-xs border border-primary/30 text-primary px-1.5 py-0.5 rounded font-mono uppercase tracking-widest shrink-0 mt-0.5 min-w-[2.5rem] text-center">
                   {item.stage}
                 </span>
                 {item.rtos && <Cpu className="w-3.5 h-3.5 text-violet-400 shrink-0 mt-0.5" />}
-                <p className="text-[11px] font-mono text-muted-foreground leading-relaxed">{item.check}</p>
+                <p className="text-xs font-mono text-muted-foreground leading-relaxed">{item.check}</p>
               </div>
             ))}
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground/50 pt-2">
+          <p className="text-xs font-mono text-muted-foreground/80 pt-2">
             <Cpu className="w-3 h-3 text-violet-400 inline mr-1" />= FreeRTOS device (C) · unmarked = gateway or build host
           </p>
         </Article>
@@ -1888,7 +1888,7 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
         {/* ── §9 LynxOS-178 & SafeRTOS — Route Forward ─────────────────────── */}
         <Article>
           <SectionLabel n="9" title="LynxOS-178 & SafeRTOS — route forward for avionics and industrial verticals" />
-          <p className="text-[11px] text-muted-foreground leading-relaxed mb-5">
+          <p className="text-xs text-muted-foreground leading-relaxed mb-5">
             These two RTOS targets represent the highest-assurance paths for AtomBeam codec deployment in
             defense avionics and IEC 61508 industrial/nuclear verticals. Each card shows where the evidence
             stands today and the ordered steps to close the gap — always mapped to the governing regulation.
@@ -1900,25 +1900,25 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
             <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 border-b border-border/40 bg-muted/10">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="inline-flex items-center gap-1 border border-zinc-500/40 bg-zinc-500/10 px-2 py-0.5 rounded text-[9px] font-mono uppercase tracking-widest text-zinc-300">
+                  <span className="inline-flex items-center gap-1 border border-zinc-500/40 bg-zinc-500/10 px-2 py-0.5 rounded text-xs font-mono uppercase tracking-widest text-zinc-300">
                     Conditional — on demand
                   </span>
-                  <span className="inline-flex items-center gap-1 border border-primary/40 bg-primary/10 px-2 py-0.5 rounded text-[9px] font-mono uppercase tracking-widest text-primary">
+                  <span className="inline-flex items-center gap-1 border border-primary/40 bg-primary/10 px-2 py-0.5 rounded text-xs font-mono uppercase tracking-widest text-primary">
                     Vendor-certified configurations
                   </span>
                 </div>
                 <h3 className="font-mono text-sm font-bold text-foreground tracking-tight">LynxOS-178 · Lynx Software Technologies</h3>
-                <p className="text-[10px] text-muted-foreground mt-0.5">DO-178C DAL A · POSIX conformance · FACE Technical Standard</p>
+                <p className="text-xs text-muted-foreground mt-0.5">DO-178C DAL A · POSIX conformance · FACE Technical Standard</p>
               </div>
               <div className="text-right shrink-0">
-                <div className="text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest">Target verticals</div>
-                <div className="text-[11px] font-mono text-foreground/80">Defense avionics · UAV · NAVAIR programs</div>
+                <div className="text-xs font-mono text-muted-foreground/85 uppercase tracking-widest">Target verticals</div>
+                <div className="text-xs font-mono text-foreground/93">Defense avionics · UAV · NAVAIR programs</div>
               </div>
             </div>
 
             {/* regulation → requirement strip */}
             <div className="px-5 py-3 border-b border-border/30 bg-muted/5">
-              <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-2">Governing regulations mapped to requirements</p>
+              <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/80 mb-2">Governing regulations mapped to requirements</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
                 {[
                   { reg: "DO-178C DAL A", req: "MC/DC coverage of ALL code branches · qualified compiler + tools · full requirements traceability · independent test team · DER involvement" },
@@ -1927,8 +1927,8 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
                   { reg: "MIL-STD-882E", req: "Software Hazard Analysis (SWHA) · hazard mitigations traced to codec + gate source code · residual risk acceptance by program office" },
                 ].map((r) => (
                   <div key={r.reg} className="rounded border border-border/30 bg-background/50 px-3 py-2">
-                    <div className="text-[9px] font-mono font-bold text-primary uppercase tracking-widest mb-0.5">{r.reg}</div>
-                    <div className="text-[10px] text-muted-foreground leading-relaxed">{r.req}</div>
+                    <div className="text-xs font-mono font-bold text-primary uppercase tracking-widest mb-0.5">{r.reg}</div>
+                    <div className="text-xs text-muted-foreground leading-relaxed">{r.req}</div>
                   </div>
                 ))}
               </div>
@@ -1936,7 +1936,7 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
 
             {/* path forward steps */}
             <div className="px-5 py-4 space-y-2">
-              <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-3">Ordered path forward — activated by customer program mandate</p>
+              <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/80 mb-3">Ordered path forward — activated by customer program mandate</p>
               {[
                 { gate: "Trigger", status: "gap", text: "Customer program identifies LynxOS-178 as the mandated RTOS → this path activates. Without a program mandate, LynxOS-178 is out-of-scope by default." },
                 { gate: "Step 1",  status: "target", text: "Structural compile check under LynxOS-178 port headers — mirrors the INTEGRITY-178C scaffold already in this repo. Confirms portability boundary holds." },
@@ -1946,11 +1946,11 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
                 { gate: "Step 5",  status: "target", text: "DoD RMF ATO package leveraging LynxOS-178 Common Criteria and DO-178C evidence. VeriGate CRTA chain receipts map to SI-7 (software integrity) control." },
               ].map((s) => (
                 <div key={s.gate} className="flex gap-3 items-start rounded border border-border/30 bg-muted/10 px-3 py-2.5">
-                  <span className={`text-[9px] font-mono uppercase tracking-widest shrink-0 px-1.5 py-0.5 rounded border min-w-[3.5rem] text-center mt-0.5 ${
+                  <span className={`text-xs font-mono uppercase tracking-widest shrink-0 px-1.5 py-0.5 rounded border min-w-[3.5rem] text-center mt-0.5 ${
                     s.status === 'gap' ? 'border-red-500/40 bg-red-500/10 text-red-300'
                     : 'border-zinc-500/40 bg-zinc-500/10 text-zinc-300'
                   }`}>{s.gate}</span>
-                  <p className="text-[11px] font-mono text-muted-foreground leading-relaxed">{s.text}</p>
+                  <p className="text-xs font-mono text-muted-foreground leading-relaxed">{s.text}</p>
                 </div>
               ))}
             </div>
@@ -1960,36 +1960,36 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
           <div className="rounded-lg border border-primary/50 bg-muted/5 overflow-hidden ring-1 ring-primary/20">
             {/* recommended banner */}
             <div className="flex items-center gap-2 px-5 py-2 bg-primary/10 border-b border-primary/30">
-              <span className="text-[9px] font-mono uppercase tracking-widest text-primary font-bold">★ Recommended for VeriGate + Relay + SOC II</span>
-              <span className="text-[9px] font-mono text-muted-foreground/60">— correct RTOS for law-firm cybersecurity compliance deployments</span>
+              <span className="text-xs font-mono uppercase tracking-widest text-primary font-bold">★ Recommended for VeriGate + Relay + SOC II</span>
+              <span className="text-xs font-mono text-muted-foreground/85">— correct RTOS for law-firm cybersecurity compliance deployments</span>
             </div>
             {/* header */}
             <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 border-b border-border/40 bg-muted/10">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="inline-flex items-center gap-1 border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 rounded text-[9px] font-mono uppercase tracking-widest text-sky-300">
+                  <span className="inline-flex items-center gap-1 border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 rounded text-xs font-mono uppercase tracking-widest text-sky-300">
                     Precondition met — partial evidence
                   </span>
-                  <span className="inline-flex items-center gap-1 border border-primary/40 bg-primary/10 px-2 py-0.5 rounded text-[9px] font-mono uppercase tracking-widest text-primary">
+                  <span className="inline-flex items-center gap-1 border border-primary/40 bg-primary/10 px-2 py-0.5 rounded text-xs font-mono uppercase tracking-widest text-primary">
                     Kernel SIL 3 certified
                   </span>
-                  <span className="inline-flex items-center gap-1 border border-violet-500/40 bg-violet-500/10 px-2 py-0.5 rounded text-[9px] font-mono uppercase tracking-widest text-violet-300">
+                  <span className="inline-flex items-center gap-1 border border-violet-500/40 bg-violet-500/10 px-2 py-0.5 rounded text-xs font-mono uppercase tracking-widest text-violet-300">
                     SOC II PI1 evidence chain
                   </span>
                 </div>
                 <h3 className="font-mono text-sm font-bold text-foreground tracking-tight">SafeRTOS · WITTENSTEIN High Integrity Systems (WHIS)</h3>
-                <p className="text-[10px] text-muted-foreground mt-0.5">IEC 61508 SIL 3 certified kernel · derived from FreeRTOS · formally verified · static allocation only</p>
+                <p className="text-xs text-muted-foreground mt-0.5">IEC 61508 SIL 3 certified kernel · derived from FreeRTOS · formally verified · static allocation only</p>
               </div>
               <div className="text-right shrink-0">
-                <div className="text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest">Target verticals</div>
-                <div className="text-[11px] font-mono text-foreground/80">Industrial · Nuclear sensors · Maritime MCU nodes</div>
-                <div className="text-[10px] font-mono text-primary mt-0.5">Legal / SOC II deployments</div>
+                <div className="text-xs font-mono text-muted-foreground/85 uppercase tracking-widest">Target verticals</div>
+                <div className="text-xs font-mono text-foreground/93">Industrial · Nuclear sensors · Maritime MCU nodes</div>
+                <div className="text-xs font-mono text-primary mt-0.5">Legal / SOC II deployments</div>
               </div>
             </div>
 
             {/* regulation → requirement strip */}
             <div className="px-5 py-3 border-b border-border/30 bg-muted/5">
-              <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-2">Governing regulations mapped to requirements</p>
+              <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/80 mb-2">Governing regulations mapped to requirements</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
                 {[
                   { reg: "IEC 61508 SIL 3", req: "PFD ≤ 10⁻⁴ for safety function · application layer FMEA/FMEDA · decision coverage (DC) of codec + gate paths · no dynamic allocation at runtime" },
@@ -1998,8 +1998,8 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
                   { reg: "ISO 26262 ASIL B/C", req: "Automotive functional safety · application SW safety goal traceability · hardware–software interface (HSI) specification · SOTIF scope exclusion documented" },
                 ].map((r) => (
                   <div key={r.reg} className="rounded border border-border/30 bg-background/50 px-3 py-2">
-                    <div className="text-[9px] font-mono font-bold text-primary uppercase tracking-widest mb-0.5">{r.reg}</div>
-                    <div className="text-[10px] text-muted-foreground leading-relaxed">{r.req}</div>
+                    <div className="text-xs font-mono font-bold text-primary uppercase tracking-widest mb-0.5">{r.reg}</div>
+                    <div className="text-xs text-muted-foreground leading-relaxed">{r.req}</div>
                   </div>
                 ))}
               </div>
@@ -2007,7 +2007,7 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
 
             {/* evidence today + path forward */}
             <div className="px-5 py-4 space-y-2">
-              <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-3">Evidence today → ordered path forward</p>
+              <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/80 mb-3">Evidence today → ordered path forward</p>
               {[
                 { gate: "Today ✓", status: "evidenced", text: "FreeRTOS POSIX simulator layer proven — same codec source, real FreeRTOS V11.1.0 scheduler, real queue, AtomBeam codec + VeriGate gate in the loop. Portability + functional proof on build host." },
                 { gate: "Today ✓", status: "evidenced", text: "SafeRTOS-subset gate passes — structural compile check confirms no heap allocation, no blocking libc calls, symbol allowlist clean. Same source compiles against SafeRTOS port headers." },
@@ -2017,19 +2017,19 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
                 { gate: "Gate",    status: "target", text: "WHIS SafeRTOS certification kit engagement → IEC 61508 SIL 3 application-level claim. SafeRTOS kernel SIL 3 certificate covers the kernel; AtomBeam codec layer requires its own application assessment." },
               ].map((s, i) => (
                 <div key={i} className="flex gap-3 items-start rounded border border-border/30 bg-muted/10 px-3 py-2.5">
-                  <span className={`text-[9px] font-mono uppercase tracking-widest shrink-0 px-1.5 py-0.5 rounded border min-w-[3.5rem] text-center mt-0.5 ${
+                  <span className={`text-xs font-mono uppercase tracking-widest shrink-0 px-1.5 py-0.5 rounded border min-w-[3.5rem] text-center mt-0.5 ${
                     s.status === 'evidenced' ? 'border-primary/40 bg-primary/10 text-primary'
                     : 'border-sky-500/40 bg-sky-500/10 text-sky-300'
                   }`}>{s.gate}</span>
-                  <p className="text-[11px] font-mono text-muted-foreground leading-relaxed">{s.text}</p>
+                  <p className="text-xs font-mono text-muted-foreground leading-relaxed">{s.text}</p>
                 </div>
               ))}
             </div>
 
             {/* honesty note */}
             <div className="px-5 pb-4">
-              <p className="text-[10px] font-mono text-muted-foreground/50 border-t border-border/30 pt-3 leading-relaxed">
-                <strong className="text-foreground/60">Honest posture:</strong>{" "}
+              <p className="text-xs font-mono text-muted-foreground/80 border-t border-border/30 pt-3 leading-relaxed">
+                <strong className="text-foreground/88">Honest posture:</strong>{" "}
                 SafeRTOS kernel certification (WHIS IEC 61508 SIL 3) covers the kernel only — not AtomBeam's application layer.
                 The codec + VeriGate gate layer requires a separate application-level safety assessment before any SIL 3 claim can be made.
                 "Today ✓" steps are build-host evidence only; MCU-target behavior, timing, and interrupt handling will differ.
@@ -2041,7 +2041,7 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
         {/* ── §10 Honest scope ──────────────────────────────────────────────── */}
         <Article>
           <SectionLabel n="10" title="Honest scope" />
-          <div className="space-y-2 text-[11px] text-muted-foreground leading-relaxed">
+          <div className="space-y-2 text-xs text-muted-foreground leading-relaxed">
             <p>Authored by Guardian Posse. Based on AtomBeam's published patent record and the verigate-contract/verigate-edge library specification. Not reviewed or endorsed by AtomBeam, Inc.</p>
             <p>The three abcodec.cpp portability issues are observed in the reference SDK as committed. AtomBeam's production SDK may differ. Verify against the current SDK version before applying fixes.</p>
             <p>The FreeRTOS POSIX simulator (V11.1.0, pthreads) runs on the build host — not on-target. Timing, FP behaviour, and interrupt handling all differ from real hardware.</p>
@@ -2050,7 +2050,7 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
         </Article>
 
         <footer className="border-t border-border/50 px-5 md:px-10 py-8 text-center">
-          <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/50">
+          <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/80">
             GP-VERIGATE-AB-001 · Guardian Posse™ × AtomBeam ·{" "}
             <Link href="/verigate" className="hover:text-muted-foreground transition-colors">VeriGate Spec</Link>{" "}·{" "}
             <Link href="/verigate-integration" className="hover:text-muted-foreground transition-colors">Integration Testbed</Link>{" "}·{" "}

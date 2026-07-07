@@ -156,7 +156,7 @@ export function VerigateSolution() {
                 </div>
                 <div>
                   <div className="font-bold text-foreground text-sm">{ef.label}</div>
-                  <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-sky-300/80">
+                  <div className="text-xs font-mono uppercase tracking-[0.2em] text-sky-300/80">
                     Evidence layers {ef.layers}
                   </div>
                 </div>
@@ -182,7 +182,7 @@ export function VerigateSolution() {
                 <Cpu className="w-5 h-5 text-sky-300" />
               </div>
               <div>
-                <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-sky-300/90 mb-1">
+                <div className="text-xs font-mono uppercase tracking-[0.25em] text-sky-300/90 mb-1">
                   Built · keyed authentication · synthetic
                 </div>
                 <div className="font-bold text-foreground">
@@ -218,7 +218,7 @@ export function VerigateSolution() {
 
         {/* Patent binding strip */}
         <div className="border border-border/60 bg-card/50 rounded-xl p-5 mb-8">
-          <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+          <div className="text-xs font-mono uppercase tracking-[0.2em] text-primary mb-3">
             Filed patent bindings — 33 applications · July 2026
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono text-muted-foreground">
@@ -256,10 +256,10 @@ export function VerigateSolution() {
         </div>
 
         <p className="text-xs font-mono text-muted-foreground/80 leading-relaxed mt-8 max-w-3xl flex items-start gap-2">
-          <Lock className="w-3.5 h-3.5 mt-0.5 shrink-0 text-muted-foreground/60" />
+          <Lock className="w-3.5 h-3.5 mt-0.5 shrink-0 text-muted-foreground/85" />
           <span>
             All telemetry and media shown is{' '}
-            <strong className="text-foreground/80">synthetic</strong> through a surrogate codec;
+            <strong className="text-foreground/93">synthetic</strong> through a surrogate codec;
             figures validate the measurement harness, not NeurPac performance or any fielded
             deployment. The keyed codeword tag (CRTA) authenticates the codeword↔codebook binding,
             but the receipt digest itself stays non-keyed (tamper-evidence, not authentication).

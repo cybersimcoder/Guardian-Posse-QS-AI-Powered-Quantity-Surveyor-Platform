@@ -229,7 +229,7 @@ function SignalWaveform({
 }) {
   if (history.length < 2)
     return (
-      <div className="flex items-center justify-center h-full text-xs font-mono text-muted-foreground/40">
+      <div className="flex items-center justify-center h-full text-xs font-mono text-muted-foreground/75">
         Waiting for first frame…
       </div>
     );
@@ -254,7 +254,7 @@ function SignalWaveform({
 
   return (
     <div className="flex flex-col gap-1 h-full">
-      <div className="flex items-center gap-4 text-[10px] font-mono shrink-0">
+      <div className="flex items-center gap-4 text-xs font-mono shrink-0">
         <span className="flex items-center gap-1.5">
           <span className="w-3 h-0.5 bg-primary inline-block rounded" />
           <span className="text-muted-foreground">{sig1Label}</span>
@@ -347,16 +347,16 @@ function PlatformPanel({ history, profile }: { history: HistoryFrame[]; profile:
   return (
     <div className="border border-border rounded-lg overflow-hidden">
       <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between flex-wrap gap-2">
-        <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+        <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
           Maritime Platform Compatibility Assessment
         </span>
-        <span className="text-[10px] font-mono text-primary/80">{profile.subtitle}</span>
+        <span className="text-xs font-mono text-primary/80">{profile.subtitle}</span>
       </div>
 
       <div className="grid md:grid-cols-2 gap-0 divide-y md:divide-y-0 md:divide-x divide-border">
         {/* Platform table */}
         <div className="p-4">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+          <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
             RTOS / Platform
           </div>
           <div className="space-y-2">
@@ -364,9 +364,9 @@ function PlatformPanel({ history, profile }: { history: HistoryFrame[]; profile:
               <div key={p.name} className={`border rounded px-3 py-2 ${statusStyle[p.status]}`}>
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <span className="font-medium text-xs">{p.name}</span>
-                  <span className="text-[10px] font-mono">{statusLabel[p.status]}</span>
+                  <span className="text-xs font-mono">{statusLabel[p.status]}</span>
                 </div>
-                <div className="text-[10px] opacity-70 mt-0.5">{p.vendor} — {p.note}</div>
+                <div className="text-xs opacity-70 mt-0.5">{p.vendor} — {p.note}</div>
               </div>
             ))}
           </div>
@@ -374,7 +374,7 @@ function PlatformPanel({ history, profile }: { history: HistoryFrame[]; profile:
 
         {/* Live readiness metrics */}
         <div className="p-4 space-y-3">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+          <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
             Live Telemetry Readiness
           </div>
 
@@ -414,12 +414,12 @@ function PlatformPanel({ history, profile }: { history: HistoryFrame[]; profile:
           ].map((m) => (
             <div key={m.label} className="space-y-1">
               <div className="flex items-baseline justify-between">
-                <span className="text-[10px] font-mono text-muted-foreground">{m.label}</span>
+                <span className="text-xs font-mono text-muted-foreground">{m.label}</span>
                 <div className="flex items-baseline gap-1.5">
                   <span className={`text-sm font-mono font-bold ${m.good ? "text-primary" : "text-amber-300"}`}>
                     {m.value}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">{m.budget}</span>
+                  <span className="text-xs text-muted-foreground">{m.budget}</span>
                 </div>
               </div>
               <div className="h-1 bg-muted/40 rounded overflow-hidden">
@@ -428,7 +428,7 @@ function PlatformPanel({ history, profile }: { history: HistoryFrame[]; profile:
                   style={{ width: `${Math.min(100, m.bar)}%` }}
                 />
               </div>
-              <div className="text-[10px] text-muted-foreground/60">{m.note}</div>
+              <div className="text-xs text-muted-foreground/85">{m.note}</div>
             </div>
           ))}
         </div>
@@ -444,9 +444,9 @@ function CompactionTooltip({ active, payload, label }: { active?: boolean; paylo
   const cmp = payload.find((p) => p.name === "compactedBytes")?.value ?? 0;
   const saved = raw > 0 ? ((1 - cmp / raw) * 100).toFixed(1) : "0.0";
   return (
-    <div className="text-[10px] font-mono bg-card border border-border rounded px-2 py-1.5 space-y-0.5">
+    <div className="text-xs font-mono bg-card border border-border rounded px-2 py-1.5 space-y-0.5">
       <div className="text-muted-foreground">Frame #{label}</div>
-      <div className="text-foreground/70">Raw: {raw}B</div>
+      <div className="text-foreground/90">Raw: {raw}B</div>
       <div className="text-primary">Compact: {cmp}B</div>
       <div className="text-primary font-bold">Saved: {saved}%</div>
     </div>
@@ -593,7 +593,7 @@ export default function Maritime() {
         <div className="border border-border rounded-xl p-6 md:p-10 bg-card/30 relative overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom-left,hsl(187,100%,42%,0.06),transparent_65%)] pointer-events-none" />
           <div className="relative z-10">
-            <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-primary mb-2">
+            <div className="text-xs font-mono uppercase tracking-[0.3em] text-primary mb-2">
               AtomBeam × Guardian Posse · Maritime Edge
             </div>
             <h1 className="text-3xl md:text-5xl font-bold mb-3 leading-tight">
@@ -617,9 +617,9 @@ export default function Maritime() {
                 return (
                   <div key={s.label} className="border border-border/50 rounded-lg p-3 bg-background/60">
                     <Icon className="w-4 h-4 text-primary mb-1.5" />
-                    <div className="text-[10px] font-mono uppercase tracking-wide text-muted-foreground mb-0.5">{s.label}</div>
+                    <div className="text-xs font-mono uppercase tracking-wide text-muted-foreground mb-0.5">{s.label}</div>
                     <div className="text-lg font-bold text-foreground">{s.val}</div>
-                    <div className="text-[10px] text-muted-foreground/70 mt-0.5 leading-snug">{s.note}</div>
+                    <div className="text-xs text-muted-foreground/88 mt-0.5 leading-snug">{s.note}</div>
                   </div>
                 );
               })}
@@ -631,7 +631,7 @@ export default function Maritime() {
         <div>
           <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
             <div>
-              <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary mb-1">
+              <div className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-1">
                 Live Maritime Telemetry Monitor
               </div>
               <h2 className="text-xl font-bold">NeurPac Compaction + VeriGate Gate · Per Frame</h2>
@@ -660,7 +660,7 @@ export default function Maritime() {
                 }`}
               >
                 <div className="font-bold">{p.name}</div>
-                <div className="text-[10px] mt-0.5 opacity-70">{p.freqHz} Hz</div>
+                <div className="text-xs mt-0.5 opacity-70">{p.freqHz} Hz</div>
               </button>
             ))}
           </div>
@@ -675,7 +675,7 @@ export default function Maritime() {
               { label: "Last Verdict", val: lastFrame?.verdict ?? "—", accent: lastFrame?.verdict === "verified" },
             ].map((s) => (
               <div key={s.label} className="border border-border rounded-lg p-3 bg-card/50">
-                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wide mb-1">{s.label}</div>
+                <div className="text-xs font-mono text-muted-foreground uppercase tracking-wide mb-1">{s.label}</div>
                 <div className={`text-xl font-mono font-bold ${s.accent ? "text-primary" : "text-amber-300"}`}>{s.val}</div>
               </div>
             ))}
@@ -684,7 +684,7 @@ export default function Maritime() {
           {/* Signal + compaction charts */}
           <div className="grid md:grid-cols-2 gap-4 mb-4">
             <div className="border border-border rounded-lg p-4 bg-card/30">
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
                 Live Signal — {profile.sig1.label} + {profile.sig2.label}
               </div>
               <div style={{ height: 120 }}>
@@ -700,10 +700,10 @@ export default function Maritime() {
 
             <div className="border border-border rounded-lg p-4 bg-card/30">
               <div className="flex items-center justify-between mb-3">
-                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
                   Compaction — Raw vs NeurPac Maritime
                 </div>
-                <div className="flex items-center gap-3 text-[10px] font-mono">
+                <div className="flex items-center gap-3 text-xs font-mono">
                   <span className="flex items-center gap-1"><span className="w-2.5 h-0.5 bg-white/20 inline-block" />Raw</span>
                   <span className="flex items-center gap-1 text-primary"><span className="w-2.5 h-0.5 bg-primary inline-block" />Compacted</span>
                 </div>
@@ -724,7 +724,7 @@ export default function Maritime() {
           {/* VTS + latency charts */}
           <div className="grid md:grid-cols-2 gap-4 mb-4">
             <div className="border border-border rounded-lg p-4 bg-card/30">
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
                 VeriGate Trust Score (VTS) — Per Frame
               </div>
               <ResponsiveContainer width="100%" height={110}>
@@ -738,14 +738,14 @@ export default function Maritime() {
                   <Line type="monotone" dataKey="confidence" stroke="#00e5ff" strokeWidth={1.5} dot={false} isAnimationActive={false} />
                 </LineChart>
               </ResponsiveContainer>
-              <div className="flex gap-4 mt-1 text-[10px] font-mono text-muted-foreground">
+              <div className="flex gap-4 mt-1 text-xs font-mono text-muted-foreground">
                 <span className="text-primary">── 80% IACS E27 signal threshold</span>
                 <span className="text-amber-400">── 50% caveat</span>
               </div>
             </div>
 
             <div className="border border-border rounded-lg p-4 bg-card/30">
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
                 Gate Latency (µs) — Per Frame
               </div>
               <ResponsiveContainer width="100%" height={110}>
@@ -758,7 +758,7 @@ export default function Maritime() {
                   <Line type="monotone" dataKey="latency" stroke="#a78bfa" strokeWidth={1.5} dot={false} isAnimationActive={false} />
                 </LineChart>
               </ResponsiveContainer>
-              <div className="text-[10px] font-mono text-amber-400 mt-1">── 1ms gate budget reference</div>
+              <div className="text-xs font-mono text-amber-400 mt-1">── 1ms gate budget reference</div>
             </div>
           </div>
 
@@ -768,35 +768,35 @@ export default function Maritime() {
           {/* Frame log */}
           <div className="border border-border rounded-lg overflow-hidden mt-4">
             <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between flex-wrap gap-2">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+              <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
                 Frame Log — Last {Math.min(history.length, 8)} of {history.length}
               </span>
-              <div className="flex items-center gap-3 text-[10px] font-mono text-muted-foreground">
+              <div className="flex items-center gap-3 text-xs font-mono text-muted-foreground">
                 <span>Schema: <span className="text-primary">{profile.schemaId}</span></span>
                 <span>Codebook: <span className="text-primary">{profile.codebookId} v{profile.codebookVersion}</span></span>
               </div>
             </div>
-            <div className="grid grid-cols-[60px_90px_70px_60px_70px_70px_80px_1fr] text-[10px] font-mono uppercase tracking-widest text-muted-foreground bg-muted/20 px-4 py-1.5 border-b border-border gap-2">
+            <div className="grid grid-cols-[60px_90px_70px_60px_70px_70px_80px_1fr] text-xs font-mono uppercase tracking-widest text-muted-foreground bg-muted/20 px-4 py-1.5 border-b border-border gap-2">
               <span>#</span><span>Verdict</span><span>Conf.</span><span>Raw B</span><span>Cmp B</span><span>Ratio</span><span>µs</span><span>CRTA</span>
             </div>
             {history.length === 0 ? (
-              <div className="px-4 py-6 text-center text-xs font-mono text-muted-foreground/50">
+              <div className="px-4 py-6 text-center text-xs font-mono text-muted-foreground/80">
                 Waiting for first frame…
               </div>
             ) : (
               history.slice(-8).reverse().map((f, i) => (
                 <div
                   key={f.seq}
-                  className={`grid grid-cols-[60px_90px_70px_60px_70px_70px_80px_1fr] px-4 py-1.5 gap-2 text-[11px] font-mono items-center border-b border-border/30 ${i % 2 === 0 ? "bg-background" : "bg-muted/10"}`}
+                  className={`grid grid-cols-[60px_90px_70px_60px_70px_70px_80px_1fr] px-4 py-1.5 gap-2 text-xs font-mono items-center border-b border-border/30 ${i % 2 === 0 ? "bg-background" : "bg-muted/10"}`}
                 >
                   <span className="text-muted-foreground">{f.seq}</span>
-                  <span className="rounded px-1.5 py-0.5 border text-[10px] uppercase tracking-wide w-fit" style={{ color: VERDICT_COLOR[f.verdict], borderColor: VERDICT_COLOR[f.verdict] + "40", background: VERDICT_COLOR[f.verdict] + "15" }}>{f.verdict}</span>
+                  <span className="rounded px-1.5 py-0.5 border text-xs uppercase tracking-wide w-fit" style={{ color: VERDICT_COLOR[f.verdict], borderColor: VERDICT_COLOR[f.verdict] + "40", background: VERDICT_COLOR[f.verdict] + "15" }}>{f.verdict}</span>
                   <span className={f.confidence >= 80 ? "text-primary" : "text-amber-300"}>{f.confidence}%</span>
-                  <span className="text-foreground/60">{f.rawBytes}B</span>
+                  <span className="text-foreground/88">{f.rawBytes}B</span>
                   <span className="text-primary">{f.compactedBytes}B</span>
                   <span className="text-primary/80">{f.ratio.toFixed(2)}×</span>
                   <span className={f.latencyMicros <= 1000 ? "text-primary" : "text-amber-300"}>{f.latencyMicros}µs</span>
-                  <span className={`text-[10px] ${f.crtaOk ? "text-primary/70" : "text-red-400"}`}>
+                  <span className={`text-xs ${f.crtaOk ? "text-primary/92" : "text-red-400"}`}>
                     {f.crtaOk ? "✓ chain ok" : "✗ chain fail"}{!f.digestValid && <span className="text-red-400 ml-1">digest!</span>}
                   </span>
                 </div>
@@ -807,7 +807,7 @@ export default function Maritime() {
 
         {/* ── C4ISR positioning ────────────────────────────────────────────── */}
         <div id="c4isr" className="scroll-mt-20">
-          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary mb-1">
+          <div className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-1">
             Naval C4ISR Positioning
           </div>
           <h2 className="text-xl font-bold mb-6">
@@ -818,7 +818,7 @@ export default function Maritime() {
 
         {/* ── compliance posture ───────────────────────────────────────────── */}
         <div id="compliance" className="scroll-mt-20">
-          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary mb-1">
+          <div className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-1">
             Maritime Standards Posture
           </div>
           <h2 className="text-xl font-bold mb-6">
@@ -856,7 +856,7 @@ export default function Maritime() {
         </div>
 
         {/* footer note */}
-        <div className="text-[10px] font-mono text-muted-foreground/60 leading-relaxed pb-4 border-t border-border/30 pt-4">
+        <div className="text-xs font-mono text-muted-foreground/85 leading-relaxed pb-4 border-t border-border/30 pt-4">
           <strong className="text-muted-foreground/80">Synthetic · Illustrative.</strong>{" "}
           Telemetry values generated in-browser from maritime-profile generators — not live sensor data. Compaction
           is genuine greedy pattern-substitution (same technique as{" "}

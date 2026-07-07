@@ -37,7 +37,7 @@ export function SDAProof() {
               >
                 Model the grid equivalent <ArrowUpRight className="w-4 h-4" />
               </a>
-              <span className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+              <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
                 Source: SDA contract expansion announcement, 2024
               </span>
             </div>
@@ -45,7 +45,7 @@ export function SDAProof() {
 
           <div className="lg:col-span-6">
             <div className="border border-border bg-card/40 rounded-xl p-6 md:p-8 backdrop-blur-sm">
-              <div className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground mb-5 flex items-center gap-2">
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-5 flex items-center gap-2">
                 <Radio className="w-3.5 h-3.5" /> Link-16 Throughput · Before / After NeurPac
               </div>
 
@@ -75,27 +75,27 @@ export function SDAProof() {
                       }
                     />
                   </div>
-                  <div className="text-[11px] font-mono text-muted-foreground mt-2">{row.note}</div>
+                  <div className="text-xs font-mono text-muted-foreground mt-2">{row.note}</div>
                 </div>
               ))}
 
               <div className="mt-6 pt-6 border-t border-border/60 grid grid-cols-3 gap-4 text-center">
                 <div>
                   <div className="font-mono text-2xl text-primary font-bold">7 – 9×</div>
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Link 16 multiplier</div>
+                  <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">Link 16 multiplier</div>
                 </div>
                 <div>
                   <div className="font-mono text-2xl text-primary font-bold">Lossless</div>
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Bit-exact reconstruction</div>
+                  <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">Bit-exact reconstruction</div>
                 </div>
                 <div>
                   <div className="font-mono text-2xl text-primary font-bold">Expanded</div>
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">SDA contract follow-on</div>
+                  <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">SDA contract follow-on</div>
                 </div>
               </div>
             </div>
 
-            <p className="mt-4 text-[11px] font-mono text-muted-foreground leading-relaxed">
+            <p className="mt-4 text-xs font-mono text-muted-foreground leading-relaxed">
               Link-16 figures are AtomBeam-disclosed range. Grid-vertical performance is benchmarked
               per payload profile during the Energration pilot — see ROI calculator for your own
               meter / IED / SCADA payload size.

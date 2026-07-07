@@ -51,7 +51,7 @@ const FAMILIES: Family[] = [
     name: "Awareness & Training",
     controls: 3,
     status: "notStarted",
-    built: <span className="text-muted-foreground/60">—</span>,
+    built: <span className="text-muted-foreground/85">—</span>,
     gap: (
       <>
         Security-awareness and role-based training are organizational; no program
@@ -137,7 +137,7 @@ const FAMILIES: Family[] = [
     name: "Incident Response",
     controls: 3,
     status: "notStarted",
-    built: <span className="text-muted-foreground/60">—</span>,
+    built: <span className="text-muted-foreground/85">—</span>,
     gap: (
       <>
         Incident-response plan, testing, and reporting channels are
@@ -151,7 +151,7 @@ const FAMILIES: Family[] = [
     name: "Maintenance",
     controls: 6,
     status: "notStarted",
-    built: <span className="text-muted-foreground/60">—</span>,
+    built: <span className="text-muted-foreground/85">—</span>,
     gap: (
       <>
         Maintenance controls (tools, personnel, remote maintenance) are
@@ -165,7 +165,7 @@ const FAMILIES: Family[] = [
     name: "Media Protection",
     controls: 9,
     status: "notStarted",
-    built: <span className="text-muted-foreground/60">—</span>,
+    built: <span className="text-muted-foreground/85">—</span>,
     gap: (
       <>
         Media marking, handling, sanitization, and transport are organizational.
@@ -180,7 +180,7 @@ const FAMILIES: Family[] = [
     name: "Personnel Security",
     controls: 2,
     status: "notStarted",
-    built: <span className="text-muted-foreground/60">—</span>,
+    built: <span className="text-muted-foreground/85">—</span>,
     gap: (
       <>
         Personnel screening and transfer/termination procedures are
@@ -445,14 +445,14 @@ export default function CmmcReadiness() {
       <main className="container mx-auto px-4 md:px-8 py-10 max-w-4xl">
         {/* Masthead */}
         <article className="border-2 border-border bg-card">
-          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
             <span>Guardian Posse, LLC · Verified AI Systems</span>
             <span className="text-amber-300/90">
               Unclassified // Self-Assessed Readiness
             </span>
           </div>
           <div className="px-5 md:px-10 py-8 text-center">
-            <div className="text-[10px] font-mono uppercase tracking-[0.35em] text-primary mb-4">
+            <div className="text-xs font-mono uppercase tracking-[0.35em] text-primary mb-4">
               NIST SP 800-171 rev. 2 · CMMC 2.0 Level 2
             </div>
             <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
@@ -474,7 +474,7 @@ export default function CmmcReadiness() {
               { k: "Basis", v: `${TOTAL_CONTROLS} practices` },
             ].map((m) => (
               <div key={m.k} className="px-3 py-3">
-                <dt className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+                <dt className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
                   {m.k}
                 </dt>
                 <dd className="font-mono text-sm font-semibold mt-0.5">{m.v}</dd>
@@ -526,7 +526,7 @@ export default function CmmcReadiness() {
               <div className="font-mono text-2xl font-bold text-foreground">
                 {CMMC_RUNG_COUNTS[r]}
               </div>
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">
                 {RUNGS[r].key} · {RUNGS[r].label}
               </div>
             </div>
@@ -542,7 +542,7 @@ export default function CmmcReadiness() {
         </p>
 
         {/* Legend — the shared readiness ladder */}
-        <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+        <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-mono uppercase tracking-widest text-muted-foreground">
           {RUNG_ORDER.map((r) => (
             <span key={r} className="flex items-center gap-2">
               <span className={`h-2 w-2 rounded-full ${RUNGS[r].dot}`} />
@@ -560,7 +560,7 @@ export default function CmmcReadiness() {
 
         {/* Offline-test security posture */}
         <section className="mt-10 border border-primary/30 bg-primary/[0.04]">
-          <div className="flex items-center justify-between gap-3 border-b border-primary/20 px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em]">
+          <div className="flex items-center justify-between gap-3 border-b border-primary/20 px-5 py-2 text-xs font-mono uppercase tracking-[0.2em]">
             <span className="text-primary/90">
               Distinctive posture — offline software test
             </span>
@@ -596,13 +596,13 @@ export default function CmmcReadiness() {
                     {p.detail}
                   </p>
                   <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                    <span className="text-[9px] font-mono uppercase tracking-widest text-primary/70 mr-1">
+                    <span className="text-xs font-mono uppercase tracking-widest text-primary/92 mr-1">
                       Supports
                     </span>
                     {p.supports.map((s) => (
                       <span
                         key={s}
-                        className="inline-flex items-center border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px] font-mono font-semibold tracking-wide text-primary"
+                        className="inline-flex items-center border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-xs font-mono font-semibold tracking-wide text-primary"
                       >
                         {s}
                       </span>
@@ -627,7 +627,7 @@ export default function CmmcReadiness() {
 
         {/* Partner relay */}
         <section className="mt-10 border border-emerald-500/30 bg-emerald-500/[0.04]">
-          <div className="flex items-center justify-between gap-3 border-b border-emerald-500/20 px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em]">
+          <div className="flex items-center justify-between gap-3 border-b border-emerald-500/20 px-5 py-2 text-xs font-mono uppercase tracking-[0.2em]">
             <span className="text-emerald-300/90">
               Closing the gap — partner platform
             </span>
@@ -661,7 +661,7 @@ export default function CmmcReadiness() {
               Guardian Posse&rsquo;s ingest endpoint is configured and confirmed.
             </p>
 
-            <div className="mt-5 text-[10px] font-mono uppercase tracking-widest text-emerald-300/70 mb-2">
+            <div className="mt-5 text-xs font-mono uppercase tracking-widest text-emerald-300/70 mb-2">
               What the partner platform claims to provide
             </div>
             <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground">
@@ -704,7 +704,7 @@ export default function CmmcReadiness() {
 
         {/* Attestation */}
         <section className="mt-10 border-2 border-border bg-card px-5 md:px-8 py-6">
-          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary mb-3">
+          <div className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-3">
             Attestation &amp; revision
           </div>
           <p className="text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground max-w-3xl">
@@ -756,7 +756,7 @@ function FamilyRow({ family }: { family: Family }) {
             <h2 className="font-serif text-lg md:text-xl font-bold tracking-tight leading-tight text-foreground">
               {family.code} — {family.name}
             </h2>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
               {family.controls} practices
             </div>
           </div>
@@ -768,13 +768,13 @@ function FamilyRow({ family }: { family: Family }) {
       </div>
       <div className="grid md:grid-cols-2 gap-x-6 gap-y-3 md:pl-8">
         <div className="text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-emerald-300/80 mb-1">
+          <div className="text-xs font-mono uppercase tracking-widest text-emerald-300/80 mb-1">
             In the codebase
           </div>
           {family.built}
         </div>
         <div className="text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-amber-300/80 mb-1">
+          <div className="text-xs font-mono uppercase tracking-widest text-amber-300/80 mb-1">
             Still required
           </div>
           {family.gap}

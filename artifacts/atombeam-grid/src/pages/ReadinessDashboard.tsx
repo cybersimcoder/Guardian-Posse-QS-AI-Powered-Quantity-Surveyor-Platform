@@ -171,7 +171,7 @@ function RelayPulse() {
         <h2 className="font-serif text-2xl font-bold tracking-tight">
           Guardian Posse relay · live pulse
         </h2>
-        <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+        <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
           polls every 30 s · matches relay heartbeat
         </span>
       </div>
@@ -179,11 +179,11 @@ function RelayPulse() {
         The relay runs continuously on the api-server and checks in with{" "}
         <strong className="text-foreground">guardianposse.com</strong> every 30 seconds,
         advertising the{" "}
-        <code className="font-mono text-[11px] bg-primary/10 border border-primary/20 rounded px-1 text-primary">
+        <code className="font-mono text-xs bg-primary/10 border border-primary/20 rounded px-1 text-primary">
           verigate_attestation
         </code>{" "}
         capability. When{" "}
-        <code className="font-mono text-[11px] text-muted-foreground">GP_RELAY_ID</code> is
+        <code className="font-mono text-xs text-muted-foreground">GP_RELAY_ID</code> is
         provisioned, VeriGate receipts from edge nodes route through this relay and are
         counted here — transitioning the test path from synthetic to live telemetry.
       </p>
@@ -215,16 +215,16 @@ function RelayPulse() {
                 {online ? "RELAY ACTIVE" : "RELAY OFFLINE"}
               </span>
               {registered ? (
-                <span className="inline-flex items-center gap-1 rounded-sm border border-primary/40 bg-primary/10 text-primary px-2 py-0.5 text-[10px] font-mono">
+                <span className="inline-flex items-center gap-1 rounded-sm border border-primary/40 bg-primary/10 text-primary px-2 py-0.5 text-xs font-mono">
                   ✓ registered
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-sm border border-amber-500/40 bg-amber-500/10 text-amber-300 px-2 py-0.5 text-[10px] font-mono">
+                <span className="inline-flex items-center gap-1 rounded-sm border border-amber-500/40 bg-amber-500/10 text-amber-300 px-2 py-0.5 text-xs font-mono">
                   local-only mode
                 </span>
               )}
             </div>
-            <span className="font-mono text-[10px] text-muted-foreground">
+            <span className="font-mono text-xs text-muted-foreground">
               {status.relay_id ? `relay_id: ${status.relay_id}` : "relay_id: unprovisioned"}
             </span>
           </div>
@@ -238,7 +238,7 @@ function RelayPulse() {
               { k: "Uptime", v: fmt_uptime(status.uptime_s) },
             ].map(({ k, v }) => (
               <div key={k} className="px-3 py-3">
-                <div className="text-[9px] font-mono uppercase tracking-[0.18em] text-muted-foreground">{k}</div>
+                <div className="text-xs font-mono uppercase tracking-[0.18em] text-muted-foreground">{k}</div>
                 <div className={`font-mono text-lg font-bold mt-0.5 ${
                   k === "Evidence pushed" && status.evidence_pushed > 0
                     ? "text-primary"
@@ -250,14 +250,14 @@ function RelayPulse() {
 
           {/* Capabilities */}
           <div className="border-t border-border px-4 py-3">
-            <div className="text-[9px] font-mono uppercase tracking-[0.18em] text-muted-foreground mb-2">
+            <div className="text-xs font-mono uppercase tracking-[0.18em] text-muted-foreground mb-2">
               Advertised capabilities
             </div>
             <div className="flex flex-wrap gap-1.5">
               {status.capabilities_active.map((cap) => (
                 <span
                   key={cap}
-                  className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[10px] font-mono ${
+                  className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-xs font-mono ${
                     cap === "verigate_attestation"
                       ? "border-primary/50 bg-primary/10 text-primary font-semibold"
                       : "border-border bg-card/60 text-muted-foreground"
@@ -300,7 +300,7 @@ function RelayPulse() {
             </div>
 
             {fireResult && (
-              <div className={`mt-2 rounded-sm border px-3 py-2 font-mono text-[10px] ${
+              <div className={`mt-2 rounded-sm border px-3 py-2 font-mono text-xs ${
                 fireResult.ok
                   ? "border-primary/30 bg-primary/5 text-primary"
                   : "border-red-500/30 bg-red-500/5 text-red-400"
@@ -331,8 +331,8 @@ function RelayPulse() {
               <>
                 <strong className="text-foreground">Local-only mode.</strong> The relay is running and
                 advertising capabilities, but{" "}
-                <code className="font-mono text-[10px]">GP_RELAY_ID</code> /{" "}
-                <code className="font-mono text-[10px]">CROSS_PLATFORM_SSO_SECRET</code> are not
+                <code className="font-mono text-xs">GP_RELAY_ID</code> /{" "}
+                <code className="font-mono text-xs">CROSS_PLATFORM_SSO_SECRET</code> are not
                 provisioned in this environment — heartbeats are suppressed. Provision these in the
                 production deployment to enable live receipt routing and evidence counting.
               </>
@@ -420,13 +420,13 @@ function ToolsetSection() {
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <span className="font-semibold">{t.name}</span>
-              <code className="font-mono text-[11px] text-primary/90 bg-primary/5 border border-primary/20 rounded px-2 py-0.5">
+              <code className="font-mono text-xs text-primary/90 bg-primary/5 border border-primary/20 rounded px-2 py-0.5">
                 {t.run}
               </code>
             </div>
             <p className="mt-2 text-sm text-muted-foreground">{t.does}</p>
             <p className="mt-1.5 text-xs text-muted-foreground/90">
-              <span className="font-mono uppercase tracking-widest text-[10px] text-foreground/70 mr-1.5">
+              <span className="font-mono uppercase tracking-widest text-xs text-foreground/90 mr-1.5">
                 Proves
               </span>
               {t.proves}
@@ -460,7 +460,7 @@ function ToolsetSection() {
         </div>
         <p className="mt-3 text-xs text-muted-foreground/90 max-w-3xl">
           Self-asserted and family-level — generated from the same model this page
-          renders by re-running <code className="font-mono text-[11px]">gen:oscal</code>,
+          renders by re-running <code className="font-mono text-xs">gen:oscal</code>,
           so it mirrors the on-screen posture as of its last generation (regenerate
           after any model change to keep them aligned). It is not a System Security
           Plan, not per-practice, and not validated by NIST oscal-cli in this
@@ -477,7 +477,7 @@ function ArtifactChip({ id }: { id: string }) {
   const sm = ARTIFACT_STATUS_META[a.status];
   const inner = (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-[10px] ${sm.badge}`}
+      className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-xs ${sm.badge}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${sm.dot}`} />
       {a.title}
@@ -514,7 +514,7 @@ function ItemRow({ item }: { item: ReadinessItem }) {
       <p className="mt-2 text-sm text-muted-foreground">{item.note}</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
+          <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
             Evidenced by
           </div>
           {item.evidencedBy.length ? (
@@ -524,13 +524,13 @@ function ItemRow({ item }: { item: ReadinessItem }) {
               ))}
             </div>
           ) : (
-            <span className="text-xs text-muted-foreground/60">
+            <span className="text-xs text-muted-foreground/85">
               — no published evidence yet
             </span>
           )}
         </div>
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
+          <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
             To reach next rung
           </div>
           {item.nextRungNeeds.length ? (
@@ -540,7 +540,7 @@ function ItemRow({ item }: { item: ReadinessItem }) {
               ))}
             </div>
           ) : (
-            <span className="text-xs text-muted-foreground/60">— top rung</span>
+            <span className="text-xs text-muted-foreground/85">— top rung</span>
           )}
         </div>
       </div>
@@ -576,15 +576,15 @@ function SectorSection() {
       <p className="mt-1 text-sm text-muted-foreground max-w-3xl">
         Derived from the live deterministic compliance map. These describe how
         AtomBeam sits relative to standards that govern each sector — not a
-        compliance claim. <span className="text-foreground/80">Evidenced</span>{" "}
-        maps to L2, <span className="text-foreground/80">governs</span> to L1,
-        and <span className="text-foreground/80">gated</span> stays at L0 until a
+        compliance claim. <span className="text-foreground/93">Evidenced</span>{" "}
+        maps to L2, <span className="text-foreground/93">governs</span> to L1,
+        and <span className="text-foreground/93">gated</span> stays at L0 until a
         separate written validation exists.
       </p>
       <div className="mt-4 grid gap-5">
         {COMPLIANCE_MAP.map((sector) => (
           <div key={sector.id}>
-            <div className="text-[11px] font-mono uppercase tracking-widest text-primary mb-2">
+            <div className="text-xs font-mono uppercase tracking-widest text-primary mb-2">
               {sector.label}
             </div>
             <div className="grid gap-2">
@@ -655,14 +655,14 @@ export default function ReadinessDashboard() {
       <main className="container mx-auto px-4 md:px-8 py-10 max-w-4xl">
         {/* Masthead */}
         <article className="border-2 border-border bg-card">
-          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
             <span>Guardian Posse, LLC · Verified AI Systems</span>
             <span className="text-amber-300/90">
               Unclassified // Start-at-Minimum Posture
             </span>
           </div>
           <div className="px-5 md:px-10 py-8 text-center">
-            <div className="text-[10px] font-mono uppercase tracking-[0.35em] text-primary mb-4">
+            <div className="text-xs font-mono uppercase tracking-[0.35em] text-primary mb-4">
               Unified Readiness · earned, not asserted
             </div>
             <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
@@ -687,7 +687,7 @@ export default function ReadinessDashboard() {
               },
             ].map((m) => (
               <div key={m.k} className="px-3 py-3">
-                <dt className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+                <dt className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
                   {m.k}
                 </dt>
                 <dd className="font-mono text-sm font-semibold mt-0.5">{m.v}</dd>
@@ -747,7 +747,7 @@ export default function ReadinessDashboard() {
             .filter((g) => g.list.length > 0)
             .map((g) => (
               <div key={g.title} className="mt-5">
-                <div className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground mb-2">
+                <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">
                   {g.title} · {g.list.length}
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
@@ -773,7 +773,7 @@ export default function ReadinessDashboard() {
                             )}
                           </span>
                           <span
-                            className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest ${sm.badge}`}
+                            className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-xs font-mono uppercase tracking-widest ${sm.badge}`}
                           >
                             <span className={`h-1.5 w-1.5 rounded-full ${sm.dot}`} />
                             {sm.label}
@@ -782,7 +782,7 @@ export default function ReadinessDashboard() {
                         <p className="mt-1.5 text-xs text-muted-foreground">
                           {a.note}
                         </p>
-                        <div className="mt-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70">
+                        <div className="mt-2 text-xs font-mono uppercase tracking-widest text-muted-foreground/88">
                           {ARTIFACT_KIND_META[a.kind].label}
                         </div>
                       </div>
@@ -796,7 +796,7 @@ export default function ReadinessDashboard() {
         {/* Honesty footer */}
         <section className="mt-12 border-t border-border pt-6">
           <p className="text-xs text-muted-foreground italic max-w-3xl">
-            <strong className="text-foreground/80">Honesty note.</strong> This is
+            <strong className="text-foreground/93">Honesty note.</strong> This is
             a self-assessed <strong>readiness baseline</strong>, not an assertion
             of compliance or certification. Rungs are earned only from a real
             code nexus (L2) or a published, re-derivable artifact (L3); L4 is
@@ -808,7 +808,7 @@ export default function ReadinessDashboard() {
       </main>
 
       <footer className="border-t border-border">
-        <div className="container mx-auto px-4 md:px-8 py-6 text-[10px] font-mono uppercase tracking-widest text-muted-foreground flex flex-wrap items-center justify-between gap-2">
+        <div className="container mx-auto px-4 md:px-8 py-6 text-xs font-mono uppercase tracking-widest text-muted-foreground flex flex-wrap items-center justify-between gap-2">
           <span>Guardian Posse™, LLC</span>
           <span>Readiness Dashboard · READY-MAP-001</span>
         </div>

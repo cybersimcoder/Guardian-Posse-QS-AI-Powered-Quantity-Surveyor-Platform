@@ -16,25 +16,25 @@ function MethodStepRow({ step }: { step: (typeof METHOD)[number] }) {
       </div>
       <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
         <div className="sm:col-span-2">
-          <dt className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
+          <dt className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1">
             Grounded in
           </dt>
           <dd className="text-muted-foreground leading-relaxed">{step.basis}</dd>
         </div>
         <div>
-          <dt className="text-[10px] font-mono uppercase tracking-widest text-primary/80 mb-1">
+          <dt className="text-xs font-mono uppercase tracking-widest text-primary/80 mb-1">
             Produces
           </dt>
           <dd className="text-muted-foreground leading-relaxed">{step.produces}</dd>
         </div>
         <div>
-          <dt className="text-[10px] font-mono uppercase tracking-widest text-amber-300/80 mb-1">
+          <dt className="text-xs font-mono uppercase tracking-widest text-amber-300/80 mb-1">
             Pass gate
           </dt>
           <dd className="text-muted-foreground leading-relaxed">{step.gate}</dd>
         </div>
         <div className="sm:col-span-2 border-t border-border/40 pt-3">
-          <dt className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
+          <dt className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1">
             Duplicatable because
           </dt>
           <dd className="text-muted-foreground leading-relaxed">{step.reusable}</dd>
@@ -50,11 +50,11 @@ function ProjectionCard({ p }: { p: (typeof PROJECTIONS)[number] }) {
     <div className="border border-border bg-background/40 p-5 flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <span className="font-mono text-xs text-muted-foreground/70 mr-2">{p.step}</span>
+          <span className="font-mono text-xs text-muted-foreground/88 mr-2">{p.step}</span>
           <span className="font-bold text-foreground">{p.action}</span>
         </div>
         <span
-          className={`shrink-0 inline-flex items-center gap-1.5 rounded px-2 py-1 text-[10px] font-mono uppercase tracking-widest ${m.badge}`}
+          className={`shrink-0 inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs font-mono uppercase tracking-widest ${m.badge}`}
         >
           <span className={`h-1.5 w-1.5 rounded-full ${m.dot}`} />
           {m.label}
@@ -63,13 +63,13 @@ function ProjectionCard({ p }: { p: (typeof PROJECTIONS)[number] }) {
 
       <div className="grid sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-primary/80 mb-1">
+          <div className="text-xs font-mono uppercase tracking-widest text-primary/80 mb-1">
             Projected movement
           </div>
           <p className="text-muted-foreground leading-relaxed">{p.movesTo}</p>
         </div>
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
+          <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1">
             Expected artifact
           </div>
           <p className="text-muted-foreground leading-relaxed">{p.evidence}</p>
@@ -77,14 +77,14 @@ function ProjectionCard({ p }: { p: (typeof PROJECTIONS)[number] }) {
       </div>
 
       <div className="border-t border-border/40 pt-3 text-sm">
-        <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
+        <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1">
           Why this projection
         </div>
         <p className="text-muted-foreground leading-relaxed">{p.rationale}</p>
       </div>
 
       <div className="text-sm">
-        <div className="text-[10px] font-mono uppercase tracking-widest text-amber-300/80 mb-1">
+        <div className="text-xs font-mono uppercase tracking-widest text-amber-300/80 mb-1">
           Gated by
         </div>
         <ul className="space-y-1">
@@ -121,7 +121,7 @@ export function ValidationMethod() {
 
         {/* Derived context, so the projections stay honest to the data */}
         <div className="mb-5 border-l-2 border-primary/40 bg-primary/5 pl-4 py-3 max-w-3xl text-sm text-muted-foreground leading-relaxed">
-          <span className="font-mono uppercase tracking-widest text-[10px] text-foreground/70 mr-2">
+          <span className="font-mono uppercase tracking-widest text-xs text-foreground/90 mr-2">
             Current context
           </span>
           {ctx.summary}
@@ -136,7 +136,7 @@ export function ValidationMethod() {
             return (
               <div key={l} className="border border-border bg-background/40 p-3">
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded px-2 py-1 text-[10px] font-mono uppercase tracking-widest ${m.badge}`}
+                  className={`inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs font-mono uppercase tracking-widest ${m.badge}`}
                 >
                   <span className={`h-1.5 w-1.5 rounded-full ${m.dot}`} />
                   {m.label}

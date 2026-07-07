@@ -42,7 +42,7 @@ export function SecurityBenefit() {
             <div className="absolute inset-0 bg-gradient-to-r from-background to-transparent z-10" />
             <div className="border border-border bg-background/50 rounded-lg p-8 font-mono text-sm overflow-hidden h-[400px] flex flex-col">
               <div className="text-muted-foreground mb-4 border-b border-border pb-2">Intercepted Payload Analysis</div>
-              <div className="flex-1 opacity-50 break-all text-[10px] leading-tight text-primary/70">
+              <div className="flex-1 opacity-50 break-all text-xs leading-tight text-primary/92">
                 {Array.from({ length: 40 }).map((_, i) => (
                   <span key={i}>
                     {Math.random().toString(36).substring(2, 15)} 

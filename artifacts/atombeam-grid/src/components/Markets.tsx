@@ -36,7 +36,7 @@ export function Markets() {
                 <p className="text-muted-foreground text-sm mb-6 leading-relaxed">{v.accent}</p>
 
                 <div className="mb-6">
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">Where We Plug In</div>
+                  <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">Where We Plug In</div>
                   <ul className="flex flex-wrap gap-2">
                     {v.industries.map(label => (
                       <li
@@ -53,8 +53,8 @@ export function Markets() {
                   {v.industrySnapshot.map((s) => (
                     <div key={s.label} className="rounded-md border border-border bg-background/60 p-3">
                       <div className="text-lg font-mono text-primary leading-tight">{s.value}</div>
-                      <div className="text-[10px] text-muted-foreground uppercase tracking-wider mt-1 leading-tight">{s.label}</div>
-                      {s.note && <div className="text-[9px] text-muted-foreground/70 mt-1 italic">{s.note}</div>}
+                      <div className="text-xs text-muted-foreground uppercase tracking-wider mt-1 leading-tight">{s.label}</div>
+                      {s.note && <div className="text-xs text-muted-foreground/88 mt-1 italic">{s.note}</div>}
                     </div>
                   ))}
                 </div>

@@ -165,7 +165,7 @@ function Article({ children }: { children: ReactNode }) {
 function SectionLabel({ n, title }: { n: string; title: string }) {
   return (
     <div className="flex items-baseline gap-3 mb-3">
-      <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+      <span className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
         §{n}
       </span>
       <h2 className="font-mono text-sm font-bold uppercase tracking-widest text-foreground">
@@ -177,7 +177,7 @@ function SectionLabel({ n, title }: { n: string; title: string }) {
 
 function CodePane({ children }: { children: string }) {
   return (
-    <pre className="text-[11px] leading-relaxed font-mono bg-muted/40 border border-border rounded p-4 overflow-x-auto whitespace-pre text-muted-foreground">
+    <pre className="text-xs leading-relaxed font-mono bg-muted/40 border border-border rounded p-4 overflow-x-auto whitespace-pre text-muted-foreground">
       {children}
     </pre>
   );
@@ -185,12 +185,12 @@ function CodePane({ children }: { children: string }) {
 
 function ModeChip({ mode }: { mode: "surrogate" | "production" }) {
   return mode === "surrogate" ? (
-    <span className="inline-flex items-center gap-1.5 rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest text-amber-300">
+    <span className="inline-flex items-center gap-1.5 rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs font-mono uppercase tracking-widest text-amber-300">
       <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
       Surrogate codec
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1.5 rounded border border-primary/40 bg-primary/10 px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest text-primary">
+    <span className="inline-flex items-center gap-1.5 rounded border border-primary/40 bg-primary/10 px-2 py-0.5 text-xs font-mono uppercase tracking-widest text-primary">
       <span className="w-1.5 h-1.5 rounded-full bg-primary" />
       AtomBeam SDK
     </span>
@@ -510,12 +510,12 @@ function SdkDownloadPanel() {
         <div className="space-y-2 mt-2">
           {SDK_FILES.map((f) => (
             <div key={f.name} className="border border-border/50 rounded p-3 bg-muted/10">
-              <div className="font-mono text-[11px] text-primary">{f.name}</div>
-              <div className="text-[10px] text-muted-foreground mt-0.5">{f.desc}</div>
-              <div className="text-[9px] text-muted-foreground/50 mt-0.5">{f.size}</div>
+              <div className="font-mono text-xs text-primary">{f.name}</div>
+              <div className="text-xs text-muted-foreground mt-0.5">{f.desc}</div>
+              <div className="text-xs text-muted-foreground/80 mt-0.5">{f.size}</div>
             </div>
           ))}
-          <p className="text-[10px] font-mono text-muted-foreground/60">
+          <p className="text-xs font-mono text-muted-foreground/85">
             Source lives in <code className="bg-muted/40 px-0.5 rounded">lib/</code> and{" "}
             <code className="bg-muted/40 px-0.5 rounded">artifacts/atombeam-grid/src/data/</code>.
             For the full SDK handoff package, contact Guardian Posse at gpcybersecurity.com.
@@ -576,7 +576,7 @@ function PatentRegistryPanel() {
       </p>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-[10px] font-mono border-collapse">
+        <table className="w-full text-xs font-mono border-collapse">
           <thead>
             <tr className="border-b border-border text-muted-foreground uppercase tracking-widest">
               <th className="text-left pb-1.5 pr-3">#</th>
@@ -588,11 +588,11 @@ function PatentRegistryPanel() {
           <tbody>
             {GP_PATENTS.map((p, idx) => (
               <tr key={p.num} className={`border-b border-border/30 ${idx % 2 === 0 ? "bg-muted/10" : ""}`}>
-                <td className="py-1 pr-3 text-muted-foreground/60 font-bold">{String(p.num).padStart(2, "0")}</td>
-                <td className="py-1 pr-3 text-foreground/80 max-w-[280px]">{p.title}</td>
-                <td className="py-1 pr-3 text-muted-foreground/60 whitespace-nowrap">{p.domain}</td>
+                <td className="py-1 pr-3 text-muted-foreground/85 font-bold">{String(p.num).padStart(2, "0")}</td>
+                <td className="py-1 pr-3 text-foreground/93 max-w-[280px]">{p.title}</td>
+                <td className="py-1 pr-3 text-muted-foreground/85 whitespace-nowrap">{p.domain}</td>
                 <td className="py-1">
-                  <span className={`px-1.5 py-0.5 rounded border text-[9px] font-bold ${STAGE_STYLE[p.stage]}`}>
+                  <span className={`px-1.5 py-0.5 rounded border text-xs font-bold ${STAGE_STYLE[p.stage]}`}>
                     {patentLabel(p)}
                   </span>
                 </td>
@@ -602,8 +602,8 @@ function PatentRegistryPanel() {
         </table>
       </div>
 
-      <div className="bg-muted/10 border border-border/50 rounded p-3 font-mono text-[10px] text-muted-foreground">
-        <div className="text-foreground/60 mb-1">{"// Code that parses and labels each patent:"}</div>
+      <div className="bg-muted/10 border border-border/50 rounded p-3 font-mono text-xs text-muted-foreground">
+        <div className="text-foreground/88 mb-1">{"// Code that parses and labels each patent:"}</div>
         <div><span className="text-primary">function</span> <span className="text-sky-400">patentLabel</span>(e: PatentEntry): string {"{"}</div>
         <div className="pl-4"><span className="text-primary">switch</span> (e.stage) {"{"}</div>
         <div className="pl-8"><span className="text-primary">case</span> <span className="text-amber-400">"granted"</span>: <span className="text-primary">return</span> e.patentNumber ? `U.S. Patent No. ${"${e.patentNumber}"}` : <span className="text-amber-400">"Patented"</span>;</div>
@@ -657,12 +657,12 @@ function IsabelleVTSPanel() {
         machine-proved sorry-free.
       </p>
 
-      <div className="bg-muted/20 border border-border rounded p-4 font-mono text-[11px] space-y-2">
-        <div className="text-foreground/70 text-xs mb-2 font-bold uppercase tracking-widest">VTS Formula (Isabelle Theorem vts_combiner)</div>
+      <div className="bg-muted/20 border border-border rounded p-4 font-mono text-xs space-y-2">
+        <div className="text-foreground/90 text-xs mb-2 font-bold uppercase tracking-widest">VTS Formula (Isabelle Theorem vts_combiner)</div>
         <div className="text-center text-base text-primary py-1">
           T = exp( Σ wᵢ · ln rᵢ  /  Σ wᵢ )
         </div>
-        <div className="text-muted-foreground/60 text-[9px] text-center">
+        <div className="text-muted-foreground/85 text-xs text-center">
           Weighted geometric mean of per-check reliabilities rᵢ ∈ [ε, 1], weights wᵢ &gt; 0
         </div>
       </div>
@@ -692,23 +692,23 @@ function IsabelleVTSPanel() {
           },
         ].map(({ prop, stmt, proof, color, detail }) => (
           <div key={prop} className="border border-border/50 rounded p-3 bg-muted/10 space-y-1.5">
-            <div className={`text-[10px] font-mono font-bold uppercase tracking-widest ${color}`}>{prop}</div>
-            <div className="text-[11px] font-mono text-foreground/80">{stmt}</div>
-            <div className="text-[9px] text-muted-foreground/60">Isabelle theorem: {proof}</div>
-            <div className="text-[10px] text-muted-foreground leading-relaxed">{detail}</div>
+            <div className={`text-xs font-mono font-bold uppercase tracking-widest ${color}`}>{prop}</div>
+            <div className="text-xs font-mono text-foreground/93">{stmt}</div>
+            <div className="text-xs text-muted-foreground/85">Isabelle theorem: {proof}</div>
+            <div className="text-xs text-muted-foreground leading-relaxed">{detail}</div>
           </div>
         ))}
       </div>
 
       <div className="border border-border rounded p-4 space-y-3">
-        <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+        <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
           Live Calculator — adjust reliabilities to see T (P3 quorum in action)
         </div>
         <div className="space-y-2">
           {checks.map((c, i) => (
             <div key={c.label} className="flex items-center gap-3">
-              <span className="text-[10px] font-mono text-muted-foreground w-36 shrink-0">{c.label}</span>
-              <span className="text-[9px] font-mono text-muted-foreground/50 w-8 shrink-0">w={c.weight}</span>
+              <span className="text-xs font-mono text-muted-foreground w-36 shrink-0">{c.label}</span>
+              <span className="text-xs font-mono text-muted-foreground/80 w-8 shrink-0">w={c.weight}</span>
               <input
                 type="range"
                 min={0.01}
@@ -718,19 +718,19 @@ function IsabelleVTSPanel() {
                 onChange={e => setReliability(i, parseFloat(e.target.value))}
                 className="flex-1 accent-primary"
               />
-              <span className={`text-[10px] font-mono w-10 text-right ${c.reliability < 0.5 ? "text-red-400" : c.reliability < 0.90 ? "text-amber-400" : "text-primary"}`}>
+              <span className={`text-xs font-mono w-10 text-right ${c.reliability < 0.5 ? "text-red-400" : c.reliability < 0.90 ? "text-amber-400" : "text-primary"}`}>
                 {c.reliability.toFixed(2)}
               </span>
             </div>
           ))}
         </div>
         <div className="flex items-center gap-4 pt-1 border-t border-border/40">
-          <span className="text-[10px] font-mono text-muted-foreground">VTS =</span>
+          <span className="text-xs font-mono text-muted-foreground">VTS =</span>
           <span className="text-2xl font-bold tabular-nums text-primary">{(vts * 100).toFixed(1)}%</span>
           <span className={`text-sm font-bold uppercase tracking-widest ${verdictStyle}`}>{verdict}</span>
           <button
             onClick={() => setChecks(VTS_CHECKS_DEFAULT.map(c => ({ ...c })))}
-            className="ml-auto text-[10px] font-mono text-muted-foreground hover:text-foreground transition-colors"
+            className="ml-auto text-xs font-mono text-muted-foreground hover:text-foreground transition-colors"
           >
             reset
           </button>
@@ -740,12 +740,12 @@ function IsabelleVTSPanel() {
       <div>
         <button
           onClick={() => setShowProof(o => !o)}
-          className="text-[10px] font-mono text-muted-foreground/70 hover:text-foreground transition-colors"
+          className="text-xs font-mono text-muted-foreground/88 hover:text-foreground transition-colors"
         >
           {showProof ? "▲ Hide Isabelle theorem sketch" : "▼ Show Isabelle theorem sketch (P3 severity gate)"}
         </button>
         {showProof && (
-          <pre className="mt-2 text-[9px] font-mono text-muted-foreground/70 bg-muted/20 border border-border/40 rounded p-3 overflow-x-auto leading-relaxed">{`(* VTS_Properties.thy — excerpt, no sorry *)
+          <pre className="mt-2 text-xs font-mono text-muted-foreground/88 bg-muted/20 border border-border/40 rounded p-3 overflow-x-auto leading-relaxed">{`(* VTS_Properties.thy — excerpt, no sorry *)
 
 (* P3: one hard failure with weight wⱼ forces T ≤ ε^(wⱼ/Σwᵢ) *)
 theorem vts_severity_gate:
@@ -767,7 +767,7 @@ by (simp add: vts_score_def wln_sum_def sum_weights_def
         )}
       </div>
 
-      <p className="text-[10px] font-mono text-muted-foreground/60">
+      <p className="text-xs font-mono text-muted-foreground/85">
         Honesty scope: P1–P3 fully discharged in Isabelle (0 sorrys). Isabelle kernel removed from
         deployment image (8 GiB size limit); proofs remain machine-checkable via{" "}
         <code className="bg-muted/40 px-0.5 rounded">isabelle build -d formal VeriGate_Trust</code>.
@@ -815,7 +815,7 @@ export default function VerigateIntegration() {
           transition={{ duration: 0.5, ease: "easeOut" }}
         >
           {/* letterhead */}
-          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
             <span>Guardian Posse, LLC · VeriGate Integration Testbed</span>
             <motion.span
               className="text-amber-300/90"
@@ -828,7 +828,7 @@ export default function VerigateIntegration() {
 
           {/* title block */}
           <div className="px-5 md:px-10 py-8 text-center">
-            <div className="text-[10px] font-mono uppercase tracking-[0.35em] text-primary mb-4">
+            <div className="text-xs font-mono uppercase tracking-[0.35em] text-primary mb-4">
               AtomBeam × VeriGate · Production Adapter
             </div>
             <h1 className="font-serif text-3xl md:text-4xl font-bold tracking-tight leading-[1.05] mb-3">
@@ -844,14 +844,14 @@ export default function VerigateIntegration() {
             {/* SOC II compliance badge row */}
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               {["SOC II Type II", "AICPA TSC", "Processing Integrity PI1", "CC6 · CC7 · CC9"].map((b) => (
-                <span key={b} className="inline-flex items-center border border-primary/40 bg-primary/10 px-2.5 py-0.5 rounded text-[9px] font-mono uppercase tracking-widest text-primary">
+                <span key={b} className="inline-flex items-center border border-primary/40 bg-primary/10 px-2.5 py-0.5 rounded text-xs font-mono uppercase tracking-widest text-primary">
                   {b}
                 </span>
               ))}
             </div>
 
             {/* metadata row */}
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
               <span>Doc: VG-INTEG-001</span>
               <span className="text-border">·</span>
               <span>Issued: {issued}</span>
@@ -869,13 +869,13 @@ export default function VerigateIntegration() {
             {/* RTOS recommendation callout */}
             <div className="rounded border border-primary/40 bg-primary/5 px-5 py-4 space-y-2 mb-5">
               <div className="flex flex-wrap items-center gap-2 mb-1">
-                <span className="text-[9px] font-mono uppercase tracking-widest border border-primary/40 bg-primary/10 text-primary px-2 py-0.5 rounded">Recommended RTOS</span>
-                <span className="text-[9px] font-mono uppercase tracking-widest border border-primary/40 bg-primary/10 text-primary px-2 py-0.5 rounded">VeriGate + Relay + SOC II</span>
+                <span className="text-xs font-mono uppercase tracking-widest border border-primary/40 bg-primary/10 text-primary px-2 py-0.5 rounded">Recommended RTOS</span>
+                <span className="text-xs font-mono uppercase tracking-widest border border-primary/40 bg-primary/10 text-primary px-2 py-0.5 rounded">VeriGate + Relay + SOC II</span>
               </div>
               <p className="text-sm font-medium text-foreground">SafeRTOS (WITTENSTEIN WHIS) — for edge MCU nodes feeding the relay</p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] text-muted-foreground leading-relaxed">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-muted-foreground leading-relaxed">
                 <div>
-                  <p className="font-bold text-foreground/80 mb-1">Why SafeRTOS for this stack</p>
+                  <p className="font-bold text-foreground/93 mb-1">Why SafeRTOS for this stack</p>
                   <ul className="space-y-1 list-none">
                     {[
                       "IEC 61508 SIL 3 certified kernel (WHIS) — defensible in a legal audit context",
@@ -886,7 +886,7 @@ export default function VerigateIntegration() {
                   </ul>
                 </div>
                 <div>
-                  <p className="font-bold text-foreground/80 mb-1">SOC II audit boundary</p>
+                  <p className="font-bold text-foreground/93 mb-1">SOC II audit boundary</p>
                   <ul className="space-y-1 list-none">
                     {[
                       "The relay is the SOC II scoped system — not the RTOS itself",
@@ -901,17 +901,17 @@ export default function VerigateIntegration() {
 
             {/* SOC II architecture narrative */}
             <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-              The compliance chain runs: <strong className="text-foreground/80">SafeRTOS edge MCU</strong> produces a CRTA-tagged
-              AtomBeam-compressed frame → <strong className="text-foreground/80">VeriGate edge gate</strong> issues a
+              The compliance chain runs: <strong className="text-foreground/93">SafeRTOS edge MCU</strong> produces a CRTA-tagged
+              AtomBeam-compressed frame → <strong className="text-foreground/93">VeriGate edge gate</strong> issues a
               digest-stamped <code className="font-mono text-xs bg-muted/60 px-1 rounded">AttestationReceipt</code> →{" "}
-              <strong className="text-foreground/80">Guardian Posse relay</strong> logs the receipt and surfaces it
+              <strong className="text-foreground/93">Guardian Posse relay</strong> logs the receipt and surfaces it
               to the SOC II auditor as Processing Integrity (PI1) evidence. The six smoke-test scenarios below
               are the primary testbed criteria — each one validates a specific AICPA Trust Service Criterion.
             </p>
 
             {/* SOC II TSC scenario grid */}
             <div className="space-y-0 border border-border rounded overflow-hidden">
-              <div className="grid grid-cols-[120px_90px_1fr] text-[10px] font-mono uppercase tracking-widest text-muted-foreground bg-muted/40 px-3 py-1.5">
+              <div className="grid grid-cols-[120px_90px_1fr] text-xs font-mono uppercase tracking-widest text-muted-foreground bg-muted/40 px-3 py-1.5">
                 <span>Scenario</span>
                 <span>Verdict</span>
                 <span>SOC II TSC Controls Validated</span>
@@ -922,27 +922,27 @@ export default function VerigateIntegration() {
                 return (
                   <div key={s} className={`grid grid-cols-[120px_90px_1fr] px-3 py-2.5 gap-3 ${i % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
                     <div>
-                      <div className="text-[10px] font-mono font-bold text-foreground/80">{meta.label}</div>
+                      <div className="text-xs font-mono font-bold text-foreground/93">{meta.label}</div>
                     </div>
                     <div>
-                      <span className={`inline-flex text-[9px] font-mono uppercase tracking-widest border px-1.5 py-0.5 rounded ${VERDICT_STYLE[meta.expected]}`}>
+                      <span className={`inline-flex text-xs font-mono uppercase tracking-widest border px-1.5 py-0.5 rounded ${VERDICT_STYLE[meta.expected]}`}>
                         {meta.expected}
                       </span>
                     </div>
                     <div className="space-y-1">
                       <div className="flex flex-wrap gap-1">
                         {tsc.criteria.map((c) => (
-                          <span key={c} className="text-[9px] font-mono border border-primary/30 bg-primary/5 text-primary px-1.5 py-0.5 rounded">{c}</span>
+                          <span key={c} className="text-xs font-mono border border-primary/30 bg-primary/5 text-primary px-1.5 py-0.5 rounded">{c}</span>
                         ))}
                       </div>
-                      <p className="text-[10px] text-muted-foreground leading-relaxed">{tsc.rationale}</p>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{tsc.rationale}</p>
                     </div>
                   </div>
                 );
               })}
             </div>
 
-            <p className="text-[10px] font-mono text-muted-foreground/50 pt-3 leading-relaxed">
+            <p className="text-xs font-mono text-muted-foreground/80 pt-3 leading-relaxed">
               All 6 scenarios must produce their expected verdict for the relay's SOC II audit package to be
               valid. A single scenario failure invalidates the Processing Integrity claim for that deployment.
               CC = Common Criteria (Security), PI = Processing Integrity, under AICPA TSC 2017.
@@ -966,7 +966,7 @@ export default function VerigateIntegration() {
 
             {/* ASCII architecture diagram */}
             <div className="rounded border border-border bg-muted/30 p-4 overflow-x-auto">
-              <pre className="text-[11px] font-mono leading-relaxed text-muted-foreground whitespace-pre">{`
+              <pre className="text-xs font-mono leading-relaxed text-muted-foreground whitespace-pre">{`
   ┌──────────────────────────────────────────────────────────────────────────┐
   │  TRANSMIT SIDE (RPi 4 — encoder node)                                    │
   │                                                                           │
@@ -1001,21 +1001,21 @@ export default function VerigateIntegration() {
 
             {/* patent reference table */}
             <div className="mt-4 space-y-0 border border-border rounded overflow-hidden">
-              <div className="grid grid-cols-[140px_1fr] text-[10px] font-mono uppercase tracking-widest text-muted-foreground bg-muted/40 px-3 py-1.5">
+              <div className="grid grid-cols-[140px_1fr] text-xs font-mono uppercase tracking-widest text-muted-foreground bg-muted/40 px-3 py-1.5">
                 <span>Patent</span>
                 <span>Layer</span>
               </div>
               {PATENT_REFS.map((p, i) => (
                 <div
                   key={p.id}
-                  className={`grid grid-cols-[140px_1fr] px-3 py-2 text-[11px] font-mono gap-3 ${
+                  className={`grid grid-cols-[140px_1fr] px-3 py-2 text-xs font-mono gap-3 ${
                     i % 2 === 0 ? "bg-background" : "bg-muted/20"
                   }`}
                 >
                   <span className="text-primary/80 truncate">{p.id}</span>
                   <div>
-                    <div className="text-foreground/80">{p.layer}</div>
-                    <div className="text-muted-foreground text-[10px] leading-tight mt-0.5">
+                    <div className="text-foreground/93">{p.layer}</div>
+                    <div className="text-muted-foreground text-xs leading-tight mt-0.5">
                       {p.title}
                     </div>
                   </div>
@@ -1046,27 +1046,27 @@ export default function VerigateIntegration() {
             </p>
 
             <div className="space-y-3">
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
                 NeurPacEncoder — transmit side
               </div>
               <CodePane>{ENCODER_IFACE}</CodePane>
 
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
                 NeurPacDecoder — receive side
               </div>
               <CodePane>{DECODER_IFACE}</CodePane>
 
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
                 CodebookProvider — codebook lifecycle
               </div>
               <CodePane>{CODEBOOK_IFACE}</CodePane>
 
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
                 NeurPacSdk — top-level handle AtomBeam provides
               </div>
               <CodePane>{SDK_IFACE}</CodePane>
 
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
                 Adapter call — sole conversion point into the gate
               </div>
               <CodePane>{ADAPTER_FN}</CodePane>
@@ -1130,7 +1130,7 @@ export default function VerigateIntegration() {
                 className="mt-4 space-y-3"
               >
                 {/* summary badges */}
-                <div className="flex flex-wrap gap-2 text-[10px] font-mono">
+                <div className="flex flex-wrap gap-2 text-xs font-mono">
                   <span
                     className={`rounded border px-2 py-0.5 ${allPass ? "border-primary/40 bg-primary/10 text-primary" : "border-red-500/40 bg-red-500/10 text-red-300"}`}
                   >
@@ -1149,7 +1149,7 @@ export default function VerigateIntegration() {
 
                 {/* results table */}
                 <div className="border border-border rounded overflow-hidden">
-                  <div className="grid grid-cols-[160px_100px_80px_80px_80px] text-[10px] font-mono uppercase tracking-widest text-muted-foreground bg-muted/40 px-3 py-1.5 gap-2">
+                  <div className="grid grid-cols-[160px_100px_80px_80px_80px] text-xs font-mono uppercase tracking-widest text-muted-foreground bg-muted/40 px-3 py-1.5 gap-2">
                     <span>Scenario</span>
                     <span>Verdict</span>
                     <span>Conf.</span>
@@ -1161,7 +1161,7 @@ export default function VerigateIntegration() {
                     return (
                       <div
                         key={row.scenario}
-                        className={`grid grid-cols-[160px_100px_80px_80px_80px] px-3 py-2 gap-2 text-[11px] font-mono items-center ${
+                        className={`grid grid-cols-[160px_100px_80px_80px_80px] px-3 py-2 gap-2 text-xs font-mono items-center ${
                           i % 2 === 0 ? "bg-background" : "bg-muted/20"
                         }`}
                       >
@@ -1169,7 +1169,7 @@ export default function VerigateIntegration() {
                           <div className="text-foreground/90 truncate">
                             {meta.label}
                           </div>
-                          <div className="text-muted-foreground text-[10px] truncate">
+                          <div className="text-muted-foreground text-xs truncate">
                             {row.pass ? (
                               <span className="text-primary">✓ match</span>
                             ) : (
@@ -1178,11 +1178,11 @@ export default function VerigateIntegration() {
                           </div>
                         </div>
                         <span
-                          className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] uppercase tracking-wide ${VERDICT_STYLE[row.receipt.verdict]}`}
+                          className={`inline-flex items-center rounded border px-1.5 py-0.5 text-xs uppercase tracking-wide ${VERDICT_STYLE[row.receipt.verdict]}`}
                         >
                           {row.receipt.verdict}
                         </span>
-                        <span className="text-foreground/70">
+                        <span className="text-foreground/90">
                           {row.receipt.confidence}%
                         </span>
                         <span
@@ -1213,9 +1213,9 @@ export default function VerigateIntegration() {
                   {smokeRows.map((row) => (
                     <div
                       key={`${row.scenario}-intent`}
-                      className="text-[10px] font-mono text-muted-foreground"
+                      className="text-xs font-mono text-muted-foreground"
                     >
-                      <span className="text-foreground/50 mr-2">
+                      <span className="text-foreground/85 mr-2">
                         {SCENARIO_META[row.scenario].label}:
                       </span>
                       {SCENARIO_META[row.scenario].intent}
@@ -1239,7 +1239,7 @@ export default function VerigateIntegration() {
 
             <div className="space-y-4">
               <div>
-                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
+                <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
                   Encoder node — docker-compose.encoder.yml (RPi 4, transmit
                   side)
                 </div>
@@ -1247,7 +1247,7 @@ export default function VerigateIntegration() {
               </div>
 
               <div>
-                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
+                <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
                   Decoder + Edge gate — docker-compose.edge.yml (RPi 4, receive
                   side)
                 </div>
@@ -1255,7 +1255,7 @@ export default function VerigateIntegration() {
               </div>
 
               <div>
-                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
+                <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
                   Smoke test script — runs all 6 scenarios against a live edge
                   node
                 </div>
@@ -1265,7 +1265,7 @@ export default function VerigateIntegration() {
 
             {/* deployment topology note */}
             <div className="mt-3 rounded border border-border bg-muted/20 px-4 py-3 text-xs text-muted-foreground space-y-1">
-              <div className="font-mono font-bold uppercase tracking-widest text-foreground/70 mb-2">
+              <div className="font-mono font-bold uppercase tracking-widest text-foreground/90 mb-2">
                 Environment variables
               </div>
               {[
@@ -1291,10 +1291,10 @@ export default function VerigateIntegration() {
                 ],
               ].map(([k, v]) => (
                 <div key={k} className="grid grid-cols-[160px_1fr] gap-2">
-                  <code className="font-mono text-primary/80 text-[10px]">
+                  <code className="font-mono text-primary/80 text-xs">
                     {k}
                   </code>
-                  <span className="text-[11px]">{v}</span>
+                  <span className="text-xs">{v}</span>
                 </div>
               ))}
             </div>
@@ -1316,7 +1316,7 @@ export default function VerigateIntegration() {
                   key={item.step}
                   className="flex gap-4 border border-border/50 rounded px-4 py-3 bg-muted/10"
                 >
-                  <div className="font-mono text-[11px] text-primary/60 shrink-0 pt-0.5">
+                  <div className="font-mono text-xs text-primary/88 shrink-0 pt-0.5">
                     {item.step}
                   </div>
                   <div className="space-y-0.5">
@@ -1344,15 +1344,15 @@ export default function VerigateIntegration() {
           {/* ── attestation block ──────────────────────────────────── */}
           <div className="border-t border-border px-5 md:px-10 py-5 bg-muted/10">
             <div className="flex flex-wrap items-start justify-between gap-6">
-              <div className="space-y-1 text-[10px] font-mono text-muted-foreground">
-                <div className="font-bold uppercase tracking-widest text-foreground/70">
+              <div className="space-y-1 text-xs font-mono text-muted-foreground">
+                <div className="font-bold uppercase tracking-widest text-foreground/90">
                   Guardian Posse, LLC
                 </div>
                 <div>Service-Disabled Veteran-Owned Small Business</div>
                 <div>VG-INTEG-001 · VeriGate Integration Testbed · Rev A</div>
                 <div>Surrogate codec active — awaiting AtomBeam SDK handoff</div>
               </div>
-              <div className="text-right space-y-1 text-[10px] font-mono text-muted-foreground">
+              <div className="text-right space-y-1 text-xs font-mono text-muted-foreground">
                 <div>
                   Gate:{" "}
                   <span className="text-primary">verigate-edge · vts v2</span>
@@ -1368,7 +1368,7 @@ export default function VerigateIntegration() {
                 <div className="mt-2">
                   <Link
                     href="/verigate"
-                    className="text-primary/70 hover:text-primary transition-colors underline underline-offset-2"
+                    className="text-primary/92 hover:text-primary transition-colors underline underline-offset-2"
                   >
                     ← VeriGate Spec Page
                   </Link>

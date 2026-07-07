@@ -79,7 +79,7 @@ export function Comparison() {
                 <div className="col-span-3 text-center flex flex-col items-center justify-center bg-primary/5 rounded-lg py-3 border border-primary/20 relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/5 to-transparent translate-x-[-100%] animate-[shimmer_3s_infinite]" />
                   <div className="text-sm font-bold text-primary mb-1">{row.atombeam.value}</div>
-                  <div className="text-xs text-primary/70 font-mono">{row.atombeam.detail}</div>
+                  <div className="text-xs text-primary/92 font-mono">{row.atombeam.detail}</div>
                 </div>
               </motion.div>
             ))}

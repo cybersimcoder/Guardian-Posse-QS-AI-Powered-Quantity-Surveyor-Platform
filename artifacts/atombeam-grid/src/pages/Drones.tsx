@@ -467,7 +467,7 @@ function TelemetryMonitor() {
           <button
             key={p.id}
             onClick={() => setProfile(p)}
-            className={`flex-1 px-3 py-2.5 font-mono text-[10px] uppercase tracking-widest transition-colors ${
+            className={`flex-1 px-3 py-2.5 font-mono text-xs uppercase tracking-widest transition-colors ${
               profile.id === p.id
                 ? "bg-primary/10 text-primary border-b border-primary"
                 : "text-muted-foreground hover:text-foreground"
@@ -487,7 +487,7 @@ function TelemetryMonitor() {
             <div className={`text-xl font-bold font-mono uppercase ${verdictColor}`}>
               {latest ? latest.verdict : "—"}
             </div>
-            <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mt-1">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">
               VeriGate verdict
             </div>
           </div>
@@ -495,7 +495,7 @@ function TelemetryMonitor() {
             <div className="text-xl font-bold text-primary">
               {latest ? `${(latest.ratio).toFixed(2)}×` : "—"}
             </div>
-            <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mt-1">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">
               NeurPac ratio
             </div>
           </div>
@@ -503,7 +503,7 @@ function TelemetryMonitor() {
             <div className="text-xl font-bold text-foreground">
               {latest ? `${Math.round(latest.confidence * 100)}%` : "—"}
             </div>
-            <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mt-1">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">
               Confidence
             </div>
           </div>
@@ -511,7 +511,7 @@ function TelemetryMonitor() {
             <div className="text-xl font-bold text-sky-300">
               {latest ? `${latest.latencyMicros} µs` : "—"}
             </div>
-            <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mt-1">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">
               Gate latency
             </div>
           </div>
@@ -520,7 +520,7 @@ function TelemetryMonitor() {
         {/* Charts */}
         <div className="grid md:grid-cols-2 gap-4">
           <div>
-            <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-2">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">
               {profile.sig1Label} — last 20 frames
             </div>
             <ResponsiveContainer width="100%" height={100}>
@@ -550,7 +550,7 @@ function TelemetryMonitor() {
           </div>
 
           <div>
-            <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-2">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">
               NeurPac compaction ratio — last 20 frames
             </div>
             <ResponsiveContainer width="100%" height={100}>
@@ -588,13 +588,13 @@ function TelemetryMonitor() {
           <div>
             <button
               onClick={() => setExpanded((e) => !e)}
-              className="flex items-center gap-1.5 text-[9px] font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors mb-2"
+              className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors mb-2"
             >
               {expanded ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
               Latest frame — seq {latest.seq} &middot; {latest.rawBytes} B raw &rarr; {latest.compactedBytes} B compacted
             </button>
             {expanded && (
-              <div className="bg-black/40 border border-border p-3 text-[10px] font-mono text-primary/80 leading-relaxed overflow-x-auto">
+              <div className="bg-black/40 border border-border p-3 text-xs font-mono text-primary/80 leading-relaxed overflow-x-auto">
                 <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-left">
                   <span className="text-muted-foreground">codebook</span>
                   <span>{profile.codebookId} v{profile.codebookVersion}</span>
@@ -626,7 +626,7 @@ function TelemetryMonitor() {
           </div>
         )}
 
-        <p className="text-[9px] font-mono text-muted-foreground/60 leading-relaxed">
+        <p className="text-xs font-mono text-muted-foreground/85 leading-relaxed">
           Telemetry is synthetic. Frames run through the real <code>verifyPayload()</code> gate with
           the DEMO_CODEWORD_KEY (non-FIPS HMAC-SHA256). Receipt digest is re-verified in the browser.
           Nothing here constitutes an airborne build, certification evidence, or a Design Assurance Level.
@@ -646,7 +646,7 @@ export function Drones() {
           <a href={`${BASE}`} className="font-bold text-foreground text-sm tracking-wide flex items-center gap-2">
             <span className="text-primary font-mono">←</span> AtomBeam
           </a>
-          <div className="flex items-center gap-5 text-[11px] font-mono uppercase tracking-widest">
+          <div className="flex items-center gap-5 text-xs font-mono uppercase tracking-widest">
             <a href={`${BASE}maritime`} className="text-muted-foreground hover:text-foreground transition-colors">Maritime</a>
             <a href={`${BASE}accreditation`} className="text-muted-foreground hover:text-foreground transition-colors">Accreditation</a>
             <a href={`${BASE}rtos`} className="text-muted-foreground hover:text-foreground transition-colors">RTOS Gate</a>
@@ -695,19 +695,19 @@ export function Drones() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-border border border-border text-center max-w-2xl">
           <div className="bg-background px-4 py-4">
             <div className="text-2xl font-bold text-primary">{counts.proven}</div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">
               Proven on host
             </div>
           </div>
           <div className="bg-background px-4 py-4">
             <div className="text-2xl font-bold text-sky-300">{counts.scaffolded}</div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">
               Scaffolded
             </div>
           </div>
           <div className="bg-background px-4 py-4">
             <div className="text-2xl font-bold text-amber-300">{counts["not-started"]}</div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">
               Honestly ahead
             </div>
           </div>
@@ -715,7 +715,7 @@ export function Drones() {
             <div className="text-2xl font-bold text-foreground">
               {totals.total - totals.failed}/{totals.total}
             </div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">
               Gate checks pass
             </div>
           </div>
@@ -759,7 +759,7 @@ export function Drones() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline gap-3 mb-1 flex-wrap">
                     <span className="font-medium text-foreground text-sm">{item.label}</span>
-                    <span className={`font-mono text-[9px] uppercase tracking-widest ${SCAFFOLD_TEXT[item.status]}`}>
+                    <span className={`font-mono text-xs uppercase tracking-widest ${SCAFFOLD_TEXT[item.status]}`}>
                       {SCAFFOLD_LABEL[item.status]}
                     </span>
                   </div>
@@ -772,7 +772,7 @@ export function Drones() {
             {(["proven", "scaffolded", "ahead"] as ScaffoldItem["status"][]).map((s) => (
               <div key={s} className="flex items-center gap-2">
                 <span className={`w-2 h-2 rounded-full ${SCAFFOLD_DOT[s]}`} />
-                <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
+                <span className="text-xs font-mono text-muted-foreground uppercase tracking-widest">
                   {SCAFFOLD_LABEL[s]}
                 </span>
               </div>
@@ -801,21 +801,21 @@ export function Drones() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="font-bold text-foreground text-sm">{cell.reg}</div>
-                    <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
+                    <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
                       {cell.authority}
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 flex-shrink-0 mt-0.5">
                     <span className={`w-2 h-2 rounded-full ${STAGE_DOT[cell.stage]}`} />
-                    <span className={`text-[9px] font-mono uppercase tracking-widest ${STAGE_TEXT[cell.stage]}`}>
+                    <span className={`text-xs font-mono uppercase tracking-widest ${STAGE_TEXT[cell.stage]}`}>
                       {STAGE_LABEL[cell.stage]}
                     </span>
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed flex-1">{cell.evidence}</p>
                 <div className="border-t border-border pt-3">
-                  <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Gap to close</div>
-                  <p className="text-xs text-muted-foreground/70 leading-relaxed">{cell.gap}</p>
+                  <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1">Gap to close</div>
+                  <p className="text-xs text-muted-foreground/88 leading-relaxed">{cell.gap}</p>
                 </div>
               </div>
             ))}

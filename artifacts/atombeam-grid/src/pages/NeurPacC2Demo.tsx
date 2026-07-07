@@ -261,11 +261,11 @@ function SH({ n, label, title, sub }: { n: string; label: string; title: string;
   return (
     <div className="mb-8">
       <div className="flex items-center gap-3 mb-3">
-        <span className="font-mono text-[9px] uppercase tracking-widest text-primary/50 border border-primary/20 rounded px-2 py-0.5">§{n}</span>
-        <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/40">{label}</span>
+        <span className="font-mono text-xs uppercase tracking-widest text-primary/83 border border-primary/20 rounded px-2 py-0.5">§{n}</span>
+        <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground/75">{label}</span>
       </div>
       <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">{title}</h2>
-      <p className="text-sm text-muted-foreground/70 max-w-2xl">{sub}</p>
+      <p className="text-sm text-muted-foreground/88 max-w-2xl">{sub}</p>
     </div>
   );
 }
@@ -277,7 +277,7 @@ function Verdict({ v }: { v: "VERIFIED" | "CAVEATED" | "REJECTED" }) {
     REJECTED:  { cls: "border-red-500/30 bg-red-500/10 text-red-400",         icon: <AlertTriangle className="w-3 h-3" /> },
   }[v];
   return (
-    <span className={`inline-flex items-center gap-1 border rounded px-2 py-0.5 font-mono text-[9px] font-bold ${cfg.cls}`}>
+    <span className={`inline-flex items-center gap-1 border rounded px-2 py-0.5 font-mono text-xs font-bold ${cfg.cls}`}>
       {cfg.icon}{v}
     </span>
   );
@@ -462,7 +462,7 @@ export default function NeurPacC2Demo() {
           <div className="mb-14">
             <div className="flex flex-wrap items-center gap-2 mb-5">
               {["NeurPac × TobenLink", "C2 · Command & Control", "Persistent Cognitive Memory"].map(t => (
-                <span key={t} className="font-mono text-[9px] uppercase tracking-widest border rounded px-2 py-0.5"
+                <span key={t} className="font-mono text-xs uppercase tracking-widest border rounded px-2 py-0.5"
                   style={{ borderColor: "hsl(var(--primary)/0.3)", color: "hsl(var(--primary)/0.7)" }}>{t}</span>
               ))}
             </div>
@@ -495,9 +495,9 @@ export default function NeurPacC2Demo() {
                     <CheckCircle2 className="w-3.5 h-3.5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-mono text-[8px] uppercase tracking-widest mb-0.5 text-emerald-400">{m.label}</p>
-                    <p className="text-[11px] font-bold text-foreground">{m.spec} — <span className="text-emerald-300">{m.val}</span></p>
-                    <p className="text-[9px] text-muted-foreground/50 leading-snug mt-0.5">{m.note}</p>
+                    <p className="font-mono text-xs uppercase tracking-widest mb-0.5 text-emerald-400">{m.label}</p>
+                    <p className="text-xs font-bold text-foreground">{m.spec} — <span className="text-emerald-300">{m.val}</span></p>
+                    <p className="text-xs text-muted-foreground/80 leading-snug mt-0.5">{m.note}</p>
                   </div>
                 </div>
               ))}
@@ -508,8 +508,8 @@ export default function NeurPacC2Demo() {
               <div className="inline-flex items-center gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-5 py-3 mb-8">
                 <Wifi className="w-4 h-4 text-emerald-400 shrink-0" />
                 <div>
-                  <p className="font-mono text-[9px] uppercase tracking-widest text-emerald-400 mb-0.5">Pipeline: LIVE — Production Server</p>
-                  <p className="text-[10px] text-muted-foreground/60">
+                  <p className="font-mono text-xs uppercase tracking-widest text-emerald-400 mb-0.5">Pipeline: LIVE — Production Server</p>
+                  <p className="text-xs text-muted-foreground/85">
                     Codebook: <span className="text-foreground font-mono">neurpac-c2-ref-v1</span>
                     {" "}— PCM-I through XII running server-side, CRTA-verified every frame.
                   </p>
@@ -517,15 +517,15 @@ export default function NeurPacC2Demo() {
               </div>
             ) : serverMode === "checking" ? (
               <div className="inline-flex items-center gap-3 rounded-xl border border-border bg-muted/5 px-5 py-3 mb-8">
-                <RefreshCw className="w-4 h-4 text-muted-foreground/40 shrink-0 animate-spin" />
-                <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/40">Connecting to pipeline server…</p>
+                <RefreshCw className="w-4 h-4 text-muted-foreground/75 shrink-0 animate-spin" />
+                <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground/75">Connecting to pipeline server…</p>
               </div>
             ) : (
               <div className="inline-flex items-center gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-5 py-3 mb-8">
                 <Wifi className="w-4 h-4 text-emerald-400 shrink-0" />
                 <div>
-                  <p className="font-mono text-[9px] uppercase tracking-widest text-emerald-400 mb-0.5">Pipeline: LIVE — Browser PCM Engine</p>
-                  <p className="text-[10px] text-muted-foreground/60">
+                  <p className="font-mono text-xs uppercase tracking-widest text-emerald-400 mb-0.5">Pipeline: LIVE — Browser PCM Engine</p>
+                  <p className="text-xs text-muted-foreground/85">
                     Codebook: <span className="text-foreground font-mono">neurpac-c2-ref-v1</span>
                     {" "}— full PCM pipeline running in-browser, CRTA-verified every frame.
                   </p>
@@ -559,7 +559,7 @@ export default function NeurPacC2Demo() {
                 {running ? <><RefreshCw className="w-4 h-4 animate-spin" /> Stop Stream</> : <><Radio className="w-4 h-4" /> Start C2 Stream</>}
               </button>
               {running && (
-                <span className="font-mono text-[10px] text-muted-foreground/50 animate-pulse">
+                <span className="font-mono text-xs text-muted-foreground/80 animate-pulse">
                   ● {serverMode === "live" ? "LIVE (server)" : "LIVE (surrogate)"} · {history.length} frames
                 </span>
               )}
@@ -573,7 +573,7 @@ export default function NeurPacC2Demo() {
               sub="Each C2 telemetry frame runs through the complete 12-innovation PCM stack. Click Start above." />
 
             {!latest ? (
-              <div className="rounded-xl border border-border bg-muted/5 p-10 text-center text-muted-foreground/30 font-mono text-[11px]">
+              <div className="rounded-xl border border-border bg-muted/5 p-10 text-center text-muted-foreground/70 font-mono text-xs">
                 — press Start to begin —
               </div>
             ) : (
@@ -584,8 +584,8 @@ export default function NeurPacC2Demo() {
                 >
                   {/* Source block */}
                   <div className="rounded-xl border border-border bg-muted/5 p-5">
-                    <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/40 mb-3">Source Block</p>
-                    <div className="space-y-1.5 text-[11px] font-mono">
+                    <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground/75 mb-3">Source Block</p>
+                    <div className="space-y-1.5 text-xs font-mono">
                       {[
                         ["Node",    latest.frame.nodeId],
                         ["Lat",     latest.frame.lat.toFixed(4) + "°"],
@@ -596,7 +596,7 @@ export default function NeurPacC2Demo() {
                         ["Seq",     String(latest.frame.seq)],
                       ].map(([k, v]) => (
                         <div key={k} className="flex justify-between">
-                          <span className="text-muted-foreground/50">{k}</span>
+                          <span className="text-muted-foreground/80">{k}</span>
                           <span className="text-foreground">{v}</span>
                         </div>
                       ))}
@@ -606,8 +606,8 @@ export default function NeurPacC2Demo() {
                   {/* Codeword + verdict */}
                   <div className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col justify-between">
                     <div>
-                      <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/40 mb-3">Codeword + Verdict</p>
-                      <div className="space-y-1.5 text-[11px] font-mono mb-4">
+                      <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground/75 mb-3">Codeword + Verdict</p>
+                      <div className="space-y-1.5 text-xs font-mono mb-4">
                         {[
                           ["Bits",       latest.bits],
                           ["Codebook",   CODEBOOK_ID],
@@ -618,7 +618,7 @@ export default function NeurPacC2Demo() {
                           ["Latency",    latest.ms.toFixed(1) + " ms"],
                         ].map(([k, v]) => (
                           <div key={k} className="flex justify-between">
-                            <span className="text-muted-foreground/50">{k}</span>
+                            <span className="text-muted-foreground/80">{k}</span>
                             <span className="text-foreground">{v}</span>
                           </div>
                         ))}
@@ -626,12 +626,12 @@ export default function NeurPacC2Demo() {
                       <div className="flex items-center gap-3 flex-wrap">
                         <Verdict v={latest.verdict} />
                         {latest.evoFired && (
-                          <span className="font-mono text-[9px] border border-primary/30 bg-primary/5 rounded px-2 py-0.5 text-primary/70">
+                          <span className="font-mono text-xs border border-primary/30 bg-primary/5 rounded px-2 py-0.5 text-primary/92">
                             PCM-V EVOLVED
                           </span>
                         )}
                         {latest.worn && (
-                          <span className="font-mono text-[9px] border border-amber-500/30 bg-amber-500/5 rounded px-2 py-0.5 text-amber-400">
+                          <span className="font-mono text-xs border border-amber-500/30 bg-amber-500/5 rounded px-2 py-0.5 text-amber-400">
                             PCM-IX WORN
                           </span>
                         )}
@@ -641,10 +641,10 @@ export default function NeurPacC2Demo() {
 
                   {/* Active innovations */}
                   <div className="sm:col-span-2 rounded-xl border border-border bg-muted/5 p-5">
-                    <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/40 mb-3">PCM Innovations Active This Frame</p>
+                    <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground/75 mb-3">PCM Innovations Active This Frame</p>
                     <div className="flex flex-wrap gap-1.5">
                       {latest.enhancements.map((e, i) => (
-                        <span key={i} className="font-mono text-[8px] border border-primary/20 bg-primary/5 rounded px-2 py-0.5 text-primary/70">
+                        <span key={i} className="font-mono text-xs border border-primary/20 bg-primary/5 rounded px-2 py-0.5 text-primary/92">
                           {e}
                         </span>
                       ))}
@@ -661,7 +661,7 @@ export default function NeurPacC2Demo() {
               title="Codebook Memory Health"
               sub="PCM-I (Wear Oracle) tracks how often each pattern fires. Overused patterns are barred from evolution (PCM-IX). PCM-V handles the fresh ones." />
 
-            <div className="grid sm:grid-cols-3 gap-4 mb-6 text-[11px]">
+            <div className="grid sm:grid-cols-3 gap-4 mb-6 text-xs">
               {[
                 { label: "Frames Encoded",    val: String(history.length), icon: <Cpu className="w-4 h-4" /> },
                 { label: "Evolution Events",  val: String(activeEvoEvents),  icon: <Brain className="w-4 h-4" /> },
@@ -671,7 +671,7 @@ export default function NeurPacC2Demo() {
                   <div className="text-primary">{c.icon}</div>
                   <div>
                     <p className="text-2xl font-bold text-foreground">{c.val}</p>
-                    <p className="text-muted-foreground/50 text-[10px]">{c.label}</p>
+                    <p className="text-muted-foreground/80 text-xs">{c.label}</p>
                   </div>
                 </div>
               ))}
@@ -679,7 +679,7 @@ export default function NeurPacC2Demo() {
 
             {/* Pattern wear grid */}
             <div className="rounded-xl border border-border bg-muted/5 p-5">
-              <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/40 mb-4">
+              <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground/75 mb-4">
                 PCM-I · 32-Pattern Wear Map (red = worn → PCM-IX blocks evolution)
               </p>
               <div className="grid grid-cols-16 gap-1" style={{ gridTemplateColumns: "repeat(16, 1fr)" }}>
@@ -700,7 +700,7 @@ export default function NeurPacC2Demo() {
                   );
                 })}
               </div>
-              <div className="flex gap-4 mt-3 text-[9px] font-mono text-muted-foreground/40">
+              <div className="flex gap-4 mt-3 text-xs font-mono text-muted-foreground/75">
                 <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-primary/40 border border-primary inline-block" /> last evolved</span>
                 <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-red-500/30 border border-red-500/40 inline-block" /> worn (PCM-IX blocks)</span>
                 <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-amber-500/20 border border-amber-500/30 inline-block" /> moderate use</span>
@@ -717,59 +717,59 @@ export default function NeurPacC2Demo() {
 
             {/* T001: Session binding strip */}
             {sessionId ? (
-              <div className="flex flex-wrap items-center gap-3 mb-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-2.5 text-[9px] font-mono">
-                <Lock className="w-3 h-3 text-primary/70 shrink-0" />
-                <span className="text-primary/70 uppercase tracking-widest">Session Epoch Bound</span>
-                <span className="text-foreground/60">ID: <span className="text-primary/80">{sessionId}</span></span>
+              <div className="flex flex-wrap items-center gap-3 mb-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-2.5 text-xs font-mono">
+                <Lock className="w-3 h-3 text-primary/92 shrink-0" />
+                <span className="text-primary/92 uppercase tracking-widest">Session Epoch Bound</span>
+                <span className="text-foreground/88">ID: <span className="text-primary/80">{sessionId}</span></span>
                 {sessionEpochMs > 0 && (
-                  <span className="text-muted-foreground/50">
+                  <span className="text-muted-foreground/80">
                     since {new Date(sessionEpochMs).toISOString().slice(11, 23)}Z
                   </span>
                 )}
-                <span className="ml-auto text-muted-foreground/40 text-[8px] uppercase tracking-widest">
+                <span className="ml-auto text-muted-foreground/75 text-xs uppercase tracking-widest">
                   sessionId embedded in every normCrtaTag HMAC material — replay = tag mismatch
                 </span>
               </div>
             ) : (
-              <div className="flex items-center gap-2 mb-3 text-[9px] font-mono text-muted-foreground/30">
+              <div className="flex items-center gap-2 mb-3 text-xs font-mono text-muted-foreground/70">
                 <Lock className="w-3 h-3 shrink-0" />
                 <span>Session epoch not yet bound — start stream to initialize</span>
               </div>
             )}
 
-            <div className="rounded-xl border border-border overflow-hidden font-mono text-[9px]">
-              <div className="grid grid-cols-[3rem_5rem_4rem_4rem_1fr_5rem] bg-muted/10 border-b border-border px-4 py-2 text-[8px] uppercase tracking-widest text-muted-foreground/40">
+            <div className="rounded-xl border border-border overflow-hidden font-mono text-xs">
+              <div className="grid grid-cols-[3rem_5rem_4rem_4rem_1fr_5rem] bg-muted/10 border-b border-border px-4 py-2 text-xs uppercase tracking-widest text-muted-foreground/75">
                 <span>Seq</span><span>Node</span><span>Bits</span><span>Norm</span><span>CRTA Tag (first 20)</span><span>Verdict</span>
               </div>
               {history.slice(0, 10).map(r => (
                 <div key={r.frame.seq}
                   className="grid grid-cols-[3rem_5rem_4rem_4rem_1fr_5rem] px-4 py-2 border-b border-border/40 hover:bg-muted/5 items-center">
-                  <span className="text-muted-foreground/50">{r.frame.seq}</span>
-                  <span className="text-foreground/80">{r.frame.nodeId}</span>
-                  <span className="text-primary/70">{r.bits}</span>
-                  <span className="text-muted-foreground/60">{r.hammingNorm}</span>
-                  <span className="text-muted-foreground/50 truncate pr-2">{r.normCrtaTag.slice(0, 20)}…</span>
+                  <span className="text-muted-foreground/80">{r.frame.seq}</span>
+                  <span className="text-foreground/93">{r.frame.nodeId}</span>
+                  <span className="text-primary/92">{r.bits}</span>
+                  <span className="text-muted-foreground/85">{r.hammingNorm}</span>
+                  <span className="text-muted-foreground/80 truncate pr-2">{r.normCrtaTag.slice(0, 20)}…</span>
                   <span>
                     <Verdict v={r.verdict} />
                   </span>
                 </div>
               ))}
               {history.length === 0 && (
-                <div className="px-4 py-6 text-center text-muted-foreground/30">— start stream to populate chain —</div>
+                <div className="px-4 py-6 text-center text-muted-foreground/70">— start stream to populate chain —</div>
               )}
             </div>
 
             {/* T002: Decode receipt strip + T005: Download bundle */}
             <div className="mt-3 flex flex-wrap gap-3 items-start">
               {decodeReceipt ? (
-                <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-[9px] font-mono">
+                <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-xs font-mono">
                   <FileCheck className="w-3 h-3 text-emerald-400 shrink-0" />
                   <span className="text-emerald-400/70 uppercase tracking-widest mr-1">Decode Receipt</span>
                   <span className="text-emerald-300/70">{decodeReceipt.slice(0, 24)}…</span>
-                  <span className="text-muted-foreground/40 text-[8px]">HMAC(PUF_KEY, decoded+sessionId)</span>
+                  <span className="text-muted-foreground/75 text-xs">HMAC(PUF_KEY, decoded+sessionId)</span>
                 </div>
               ) : (
-                <div className="flex items-center gap-2 text-[9px] font-mono text-muted-foreground/30">
+                <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground/70">
                   <FileCheck className="w-3 h-3 shrink-0" />
                   <span>Decode receipt pending — fires automatically after each encode</span>
                 </div>
@@ -790,7 +790,7 @@ export default function NeurPacC2Demo() {
                       }
                     } catch { /* silent */ }
                   }}
-                  className="inline-flex items-center gap-1.5 text-[9px] font-mono border border-border bg-muted/5 hover:bg-muted/10 text-foreground/60 hover:text-foreground/80 rounded-lg px-3 py-2 transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-mono border border-border bg-muted/5 hover:bg-muted/10 text-foreground/88 hover:text-foreground/93 rounded-lg px-3 py-2 transition-colors"
                 >
                   <Download className="w-3 h-3 shrink-0" />
                   Download Bundle ({history.length} frames)
@@ -805,7 +805,7 @@ export default function NeurPacC2Demo() {
               title="What the Machine Remembers — and Why It Matters"
               sub="The same hardware (Phase-Change Memory cells) enables the behavioral property: Persistent Cognitive Memory." />
 
-            <div className="grid sm:grid-cols-2 gap-5 text-[11px]">
+            <div className="grid sm:grid-cols-2 gap-5 text-xs">
               {[
                 {
                   icon: <MemoryStick className="w-4 h-4" />,
@@ -840,7 +840,7 @@ export default function NeurPacC2Demo() {
               ].map(c => (
                 <div key={c.title} className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col gap-3">
                   <div className="flex items-center gap-2 text-primary">{c.icon}<span className="font-bold text-foreground text-sm">{c.title}</span></div>
-                  <p className="text-muted-foreground/70 leading-relaxed">{c.body}</p>
+                  <p className="text-muted-foreground/88 leading-relaxed">{c.body}</p>
                 </div>
               ))}
             </div>
@@ -913,18 +913,18 @@ export default function NeurPacC2Demo() {
               ].map(s => (
                 <div key={s.step} className={`rounded-xl border ${s.done ? "border-primary/30 bg-primary/5" : "border-border bg-muted/5"} overflow-hidden`}>
                   <div className="flex items-start gap-4 p-5">
-                    <div className={`shrink-0 w-8 h-8 rounded-full border flex items-center justify-center font-mono text-[10px] font-bold mt-0.5 ${s.done ? "border-primary bg-primary/20 text-primary" : "border-muted-foreground/20 text-muted-foreground/30"}`}>
+                    <div className={`shrink-0 w-8 h-8 rounded-full border flex items-center justify-center font-mono text-xs font-bold mt-0.5 ${s.done ? "border-primary bg-primary/20 text-primary" : "border-muted-foreground/20 text-muted-foreground/70"}`}>
                       {s.done ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/40">Step {s.step}</span>
-                        {s.done && <span className="font-mono text-[8px] border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 rounded px-1.5 py-0.5">DONE</span>}
-                        {!s.done && <span className="font-mono text-[8px] border border-amber-500/30 bg-amber-500/10 text-amber-400 rounded px-1.5 py-0.5">NEEDS TOBEN</span>}
+                        <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground/75">Step {s.step}</span>
+                        {s.done && <span className="font-mono text-xs border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 rounded px-1.5 py-0.5">DONE</span>}
+                        {!s.done && <span className="font-mono text-xs border border-amber-500/30 bg-amber-500/10 text-amber-400 rounded px-1.5 py-0.5">NEEDS TOBEN</span>}
                       </div>
                       <p className="text-sm font-bold text-foreground mb-1">{s.title}</p>
-                      <p className="text-[11px] text-muted-foreground/60 leading-relaxed mb-2">{s.detail}</p>
-                      <code className="text-[9px] text-primary/50 font-mono">{s.code}</code>
+                      <p className="text-xs text-muted-foreground/85 leading-relaxed mb-2">{s.detail}</p>
+                      <code className="text-xs text-primary/83 font-mono">{s.code}</code>
                     </div>
                   </div>
                 </div>
@@ -942,18 +942,18 @@ export default function NeurPacC2Demo() {
               {/* Typing challenge */}
               <div className="rounded-xl border border-border bg-muted/5 p-6 flex flex-col gap-4">
                 <div className="flex items-center gap-2">
-                  <Keyboard className="w-4 h-4 text-primary/70" />
-                  <p className="text-[10px] font-mono uppercase tracking-widest text-primary/50">Biometric Key Capture</p>
+                  <Keyboard className="w-4 h-4 text-primary/92" />
+                  <p className="text-xs font-mono uppercase tracking-widest text-primary/83">Biometric Key Capture</p>
                 </div>
                 <textarea
-                  className="w-full bg-background/50 border border-border rounded-lg p-3 text-sm text-foreground font-mono resize-none focus:outline-none focus:border-primary/40 placeholder:text-muted-foreground/20"
+                  className="w-full bg-background/50 border border-border rounded-lg p-3 text-sm text-foreground font-mono resize-none focus:outline-none focus:border-primary/40 placeholder:text-muted-foreground/65"
                   rows={4}
                   placeholder="Type anything here — your keystroke rhythm trains the PUF key..."
                   onKeyDown={handleBioKey}
                 />
                 <div className="flex items-center gap-3">
                   <div className="flex-1">
-                    <div className="flex justify-between text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">
+                    <div className="flex justify-between text-xs font-mono uppercase tracking-widest text-muted-foreground/75 mb-1.5">
                       <span>Consistency</span>
                       <span>{Math.round(bioConsistency * 100)}%</span>
                     </div>
@@ -962,10 +962,10 @@ export default function NeurPacC2Demo() {
                         style={{ width: `${bioConsistency * 100}%`, background: bioConsistency >= 0.5 ? "hsl(var(--primary))" : "hsl(var(--muted-foreground)/0.4)" }} />
                     </div>
                   </div>
-                  <span className={`shrink-0 font-mono text-[8px] border rounded px-2 py-0.5 ${
+                  <span className={`shrink-0 font-mono text-xs border rounded px-2 py-0.5 ${
                     bioStatus === "bound"     ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400" :
                     bioStatus === "capturing" ? "border-amber-500/30  bg-amber-500/10  text-amber-400"   :
-                    "border-border text-muted-foreground/30"
+                    "border-border text-muted-foreground/70"
                   }`}>{bioStatus === "bound" ? "BOUND" : bioStatus === "capturing" ? "CAPTURING" : "IDLE"}</span>
                 </div>
               </div>
@@ -973,25 +973,25 @@ export default function NeurPacC2Demo() {
               {/* Binding status */}
               <div className="rounded-xl border border-border bg-muted/5 p-6 flex flex-col gap-4">
                 <div className="flex items-center gap-2">
-                  <Fingerprint className="w-4 h-4 text-primary/70" />
-                  <p className="text-[10px] font-mono uppercase tracking-widest text-primary/50">PUF Key Status</p>
+                  <Fingerprint className="w-4 h-4 text-primary/92" />
+                  <p className="text-xs font-mono uppercase tracking-widest text-primary/83">PUF Key Status</p>
                 </div>
-                <div className="space-y-2.5 text-[11px]">
+                <div className="space-y-2.5 text-xs">
                   {[
                     { label: "Intervals captured", val: `${bioIntervals.length} / 10 min` },
-                    { label: "Biometric key",       val: bioHash ? <span className="text-primary/70 font-mono text-[9px]">{bioHash}</span> : <span className="text-muted-foreground/30">—</span> },
-                    { label: "PUF binding",          val: <span className={bioStatus === "bound" ? "text-emerald-400" : "text-muted-foreground/30"}>{bioStatus === "bound" ? "BIOMETRIC-KEYED" : "DEVICE-ONLY"}</span> },
-                    { label: "Active in stream",     val: <span className={bioStatus === "bound" && running ? "text-emerald-400" : "text-muted-foreground/30"}>{bioStatus === "bound" && running ? "YES — live" : "NO"}</span> },
-                    { label: "Last frame bound",     val: <span className={latest?.biometricBound ? "text-emerald-400" : "text-muted-foreground/30"}>{latest?.biometricBound ? "YES" : "NO"}</span> },
+                    { label: "Biometric key",       val: bioHash ? <span className="text-primary/92 font-mono text-xs">{bioHash}</span> : <span className="text-muted-foreground/70">—</span> },
+                    { label: "PUF binding",          val: <span className={bioStatus === "bound" ? "text-emerald-400" : "text-muted-foreground/70"}>{bioStatus === "bound" ? "BIOMETRIC-KEYED" : "DEVICE-ONLY"}</span> },
+                    { label: "Active in stream",     val: <span className={bioStatus === "bound" && running ? "text-emerald-400" : "text-muted-foreground/70"}>{bioStatus === "bound" && running ? "YES — live" : "NO"}</span> },
+                    { label: "Last frame bound",     val: <span className={latest?.biometricBound ? "text-emerald-400" : "text-muted-foreground/70"}>{latest?.biometricBound ? "YES" : "NO"}</span> },
                   ].map(row => (
                     <div key={row.label} className="flex justify-between items-center border-b border-border/30 pb-2 last:border-0 last:pb-0">
-                      <span className="text-muted-foreground/50">{row.label}</span>
+                      <span className="text-muted-foreground/80">{row.label}</span>
                       <span className="font-mono">{row.val}</span>
                     </div>
                   ))}
                 </div>
                 {bioStatus === "bound" && (
-                  <p className="text-[10px] text-muted-foreground/50 leading-relaxed border border-primary/10 rounded-lg p-3 bg-primary/5">
+                  <p className="text-xs text-muted-foreground/80 leading-relaxed border border-primary/10 rounded-lg p-3 bg-primary/5">
                     Each C2 frame is now CRTA-tagged with your biometric-derived PUF key. An adversary who captures the chain cannot replay it without your exact typing rhythm.
                   </p>
                 )}
@@ -999,7 +999,7 @@ export default function NeurPacC2Demo() {
             </div>
 
             {/* How it works explainer */}
-            <div className="rounded-xl border border-border/40 bg-muted/5 p-5 text-[11px] text-muted-foreground/60 leading-relaxed">
+            <div className="rounded-xl border border-border/40 bg-muted/5 p-5 text-xs text-muted-foreground/85 leading-relaxed">
               <span className="text-foreground font-bold">How it works: </span>
               The browser measures inter-key intervals (IKI) from your typing. After 10+ keystrokes with ≥50% consistency,
               IKIs are normalized to 10 ms bins and hashed into a 16-byte biometric key. That key is HMAC-bound into
@@ -1016,19 +1016,19 @@ export default function NeurPacC2Demo() {
 
             <div className="grid sm:grid-cols-3 gap-4 mb-6">
               <div className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col gap-2">
-                <div className="flex items-center gap-2 text-primary/70">
+                <div className="flex items-center gap-2 text-primary/92">
                   <TrendingUp className="w-4 h-4" />
-                  <span className="text-[10px] font-mono uppercase tracking-widest">Drift Score</span>
+                  <span className="text-xs font-mono uppercase tracking-widest">Drift Score</span>
                 </div>
                 <p className="text-3xl font-bold font-mono text-foreground">
                   {latest?.normDriftScore !== undefined ? latest.normDriftScore.toFixed(3) : "—"}
                 </p>
-                <p className="text-[9px] text-muted-foreground/40">NORM-units per frame (linear slope, last 20)</p>
+                <p className="text-xs text-muted-foreground/75">NORM-units per frame (linear slope, last 20)</p>
               </div>
               <div className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col gap-2">
-                <div className="flex items-center gap-2 text-primary/70">
+                <div className="flex items-center gap-2 text-primary/92">
                   <Activity className="w-4 h-4" />
-                  <span className="text-[10px] font-mono uppercase tracking-widest">Alert Status</span>
+                  <span className="text-xs font-mono uppercase tracking-widest">Alert Status</span>
                 </div>
                 <span className={`inline-flex items-center gap-1.5 font-mono text-sm font-bold ${
                   latest?.normDriftAlert ? "text-red-400" : "text-emerald-400"
@@ -1038,24 +1038,24 @@ export default function NeurPacC2Demo() {
                     : <><CheckCircle2 className="w-4 h-4" />CLEAN</>
                   }
                 </span>
-                <p className="text-[9px] text-muted-foreground/40">Alert fires when slope &gt; 0.5 NORM/frame</p>
+                <p className="text-xs text-muted-foreground/75">Alert fires when slope &gt; 0.5 NORM/frame</p>
               </div>
               <div className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col gap-2">
-                <div className="flex items-center gap-2 text-primary/70">
+                <div className="flex items-center gap-2 text-primary/92">
                   <MemoryStick className="w-4 h-4" />
-                  <span className="text-[10px] font-mono uppercase tracking-widest">Window Size</span>
+                  <span className="text-xs font-mono uppercase tracking-widest">Window Size</span>
                 </div>
                 <p className="text-3xl font-bold font-mono text-foreground">
                   {Math.min(history.length, 20)} / 20
                 </p>
-                <p className="text-[9px] text-muted-foreground/40">frames in rolling NORM window</p>
+                <p className="text-xs text-muted-foreground/75">frames in rolling NORM window</p>
               </div>
             </div>
 
             {/* NORM history sparkline */}
             {history.length >= 3 && (
               <div className="rounded-xl border border-border bg-muted/5 p-5">
-                <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-3">Hamming NORM history (last 20 frames)</p>
+                <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/75 mb-3">Hamming NORM history (last 20 frames)</p>
                 <div className="flex items-end gap-0.5 h-12">
                   {history.slice(0, 20).reverse().map((r, i) => {
                     const frac = Math.min(r.hammingNorm / 96, 1);
@@ -1080,82 +1080,82 @@ export default function NeurPacC2Demo() {
 
               {/* Innovation #1: Swarm CRTA Consensus */}
               <div className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col gap-4">
-                <div className="flex items-center gap-2 text-primary/70">
+                <div className="flex items-center gap-2 text-primary/92">
                   <Users className="w-4 h-4" />
                   <span className="font-bold text-foreground text-sm">Swarm Consensus</span>
                 </div>
-                <p className="text-[10px] text-muted-foreground/60 leading-relaxed">
+                <p className="text-xs text-muted-foreground/85 leading-relaxed">
                   Last 4 frames' CRTA tags form a Merkle root. Autonomy command only emits when M-of-N nodes VERIFIED.
                 </p>
                 {history.length >= 4 ? (() => {
                   const tags = history.slice(0, 4).map(r => r.normCrtaTag);
                   const allVerified = history.slice(0, 4).every(r => r.verdict === "VERIFIED");
                   return (
-                    <div className="space-y-2 text-[10px]">
+                    <div className="space-y-2 text-xs">
                       <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground/50">Nodes in window</span>
+                        <span className="text-muted-foreground/80">Nodes in window</span>
                         <span className="font-mono">{tags.length}</span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground/50">Quorum (2-of-4)</span>
+                        <span className="text-muted-foreground/80">Quorum (2-of-4)</span>
                         <span className={`font-mono ${allVerified ? "text-emerald-400" : "text-amber-400"}`}>
                           {allVerified ? "MET" : "PARTIAL"}
                         </span>
                       </div>
                       <div className="flex justify-between items-center border-t border-border/30 pt-2 mt-1">
-                        <span className="text-muted-foreground/50">Consensus</span>
-                        <span className={`font-mono font-bold text-[9px] ${allVerified ? "text-emerald-400" : "text-amber-400"}`}>
+                        <span className="text-muted-foreground/80">Consensus</span>
+                        <span className={`font-mono font-bold text-xs ${allVerified ? "text-emerald-400" : "text-amber-400"}`}>
                           {allVerified ? "VERIFIED" : "PENDING"}
                         </span>
                       </div>
                     </div>
                   );
                 })() : (
-                  <p className="text-[9px] text-muted-foreground/30 italic">Start stream for 4+ frames to see consensus.</p>
+                  <p className="text-xs text-muted-foreground/70 italic">Start stream for 4+ frames to see consensus.</p>
                 )}
-                <p className="text-[9px] text-muted-foreground/30 mt-auto">API: POST /neurpac/c2/consensus · Patent basis: #28</p>
+                <p className="text-xs text-muted-foreground/70 mt-auto">API: POST /neurpac/c2/consensus · Patent basis: #28</p>
               </div>
 
               {/* Innovation #3: RoE Compliance */}
               <div className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col gap-4">
-                <div className="flex items-center gap-2 text-primary/70">
+                <div className="flex items-center gap-2 text-primary/92">
                   <Scale className="w-4 h-4" />
                   <span className="font-bold text-foreground text-sm">Rules of Engagement</span>
                 </div>
-                <p className="text-[10px] text-muted-foreground/60 leading-relaxed">
+                <p className="text-xs text-muted-foreground/85 leading-relaxed">
                   3 real-time RoE checks run after each CRTA verification. BLOCK overrides verdict to REJECTED.
                 </p>
                 {latest?.roeCompliance ? (
                   <div className="space-y-2">
                     <div className="flex justify-between items-center mb-1">
-                      <span className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40">Status</span>
-                      <span className={`font-mono text-[9px] font-bold border rounded px-2 py-0.5 ${
+                      <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground/75">Status</span>
+                      <span className={`font-mono text-xs font-bold border rounded px-2 py-0.5 ${
                         latest.roeCompliance.status === "COMPLIANT" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400" :
                         latest.roeCompliance.status === "FLAG"      ? "border-amber-500/30  bg-amber-500/10  text-amber-400"   :
                         "border-red-500/30 bg-red-500/10 text-red-400"
                       }`}>{latest.roeCompliance.status}</span>
                     </div>
                     {latest.roeCompliance.rules.map(rule => (
-                      <div key={rule.id} className="flex items-start gap-2 text-[9px]">
+                      <div key={rule.id} className="flex items-start gap-2 text-xs">
                         <span className={`mt-0.5 shrink-0 ${rule.triggered ? "text-amber-400" : "text-emerald-400/60"}`}>
                           {rule.triggered ? "▲" : "✓"}
                         </span>
-                        <span className={rule.triggered ? "text-amber-300/80" : "text-muted-foreground/40"}>{rule.detail}</span>
+                        <span className={rule.triggered ? "text-amber-300/80" : "text-muted-foreground/75"}>{rule.detail}</span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-[9px] text-muted-foreground/30 italic">Start stream to see RoE checks.</p>
+                  <p className="text-xs text-muted-foreground/70 italic">Start stream to see RoE checks.</p>
                 )}
               </div>
 
               {/* Innovation #4: Leap A — Mission Codebook Seeding */}
               <div className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col gap-4">
-                <div className="flex items-center gap-2 text-primary/70">
+                <div className="flex items-center gap-2 text-primary/92">
                   <Brain className="w-4 h-4" />
                   <span className="font-bold text-foreground text-sm">Leap A — Mission Seed</span>
                 </div>
-                <p className="text-[10px] text-muted-foreground/60 leading-relaxed">
+                <p className="text-xs text-muted-foreground/85 leading-relaxed">
                   After 20 frames the wear oracle's pattern distribution seeds a mission-specific sub-codebook — zero offline training required.
                 </p>
                 {latest?.missionSeed ? (() => {
@@ -1163,7 +1163,7 @@ export default function NeurPacC2Demo() {
                   return (
                     <div className="space-y-3">
                       <div>
-                        <div className="flex justify-between text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">
+                        <div className="flex justify-between text-xs font-mono uppercase tracking-widest text-muted-foreground/75 mb-1.5">
                           <span>Seeding progress</span>
                           <span>{ready ? "READY" : `${20 - framesNeeded}/20`}</span>
                         </div>
@@ -1175,23 +1175,23 @@ export default function NeurPacC2Demo() {
                       </div>
                       {ready && topPatterns.length > 0 && (
                         <div>
-                          <p className="text-[9px] font-mono text-muted-foreground/40 mb-1">Top patterns seeded</p>
+                          <p className="text-xs font-mono text-muted-foreground/75 mb-1">Top patterns seeded</p>
                           <div className="flex flex-wrap gap-1">
                             {topPatterns.slice(0, 5).map(p => (
-                              <span key={p.idx} className="text-[8px] font-mono border border-primary/20 bg-primary/5 text-primary/60 rounded px-1.5 py-0.5">
+                              <span key={p.idx} className="text-xs font-mono border border-primary/20 bg-primary/5 text-primary/88 rounded px-1.5 py-0.5">
                                 P{p.idx.toString(16).padStart(2,"0")}:{p.hits}
                               </span>
                             ))}
                           </div>
                         </div>
                       )}
-                      <span className={`font-mono text-[8px] border rounded px-2 py-0.5 w-fit ${ready ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400" : "border-amber-500/30 bg-amber-500/10 text-amber-400"}`}>
+                      <span className={`font-mono text-xs border rounded px-2 py-0.5 w-fit ${ready ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400" : "border-amber-500/30 bg-amber-500/10 text-amber-400"}`}>
                         {ready ? "SEED READY" : `${framesNeeded} frames remaining`}
                       </span>
                     </div>
                   );
                 })() : (
-                  <p className="text-[9px] text-muted-foreground/30 italic">Start stream to track seeding progress.</p>
+                  <p className="text-xs text-muted-foreground/70 italic">Start stream to track seeding progress.</p>
                 )}
               </div>
             </div>
@@ -1200,10 +1200,10 @@ export default function NeurPacC2Demo() {
             {latest?.roeCompliance && (
               <div className="mt-6 rounded-xl border border-border bg-muted/5 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                  <div className="flex items-center gap-2 text-primary/70">
+                  <div className="flex items-center gap-2 text-primary/92">
                     <Scale className="w-4 h-4" />
                     <span className="font-bold text-foreground text-sm">VeriLegal + RoE Bridge</span>
-                    <span className="font-mono text-[8px] border border-border/50 text-muted-foreground/40 rounded px-1.5 py-0.5 uppercase tracking-widest">
+                    <span className="font-mono text-xs border border-border/50 text-muted-foreground/75 rounded px-1.5 py-0.5 uppercase tracking-widest">
                       neurpac-roe-legal-v1-inline
                     </span>
                   </div>
@@ -1229,7 +1229,7 @@ export default function NeurPacC2Demo() {
                       setRoeLegalLoading(false);
                     }}
                     disabled={roeLegalLoading}
-                    className="inline-flex items-center gap-1.5 text-[9px] font-mono border border-border bg-muted/5 hover:bg-muted/10 text-foreground/60 rounded-lg px-3 py-1.5 transition-colors disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 text-xs font-mono border border-border bg-muted/5 hover:bg-muted/10 text-foreground/88 rounded-lg px-3 py-1.5 transition-colors disabled:opacity-50"
                   >
                     {roeLegalLoading
                       ? <RefreshCw className="w-3 h-3 animate-spin" />
@@ -1237,40 +1237,40 @@ export default function NeurPacC2Demo() {
                     Get Legal Receipt
                   </button>
                 </div>
-                <p className="text-[9px] text-muted-foreground/50 mb-3">
+                <p className="text-xs text-muted-foreground/80 mb-3">
                   Maps each triggered RoE rule to its authoritative DoD / LOAC citation and produces an HMAC audit receipt.
                   Not legal advice. Cites DoD Directive 3000.09, Additional Protocol I Art. 51(5)(b), CJCSI 3121.01B.
                 </p>
                 {roeLegal ? (
                   <div className="space-y-2">
                     <div className="flex items-center gap-2 mb-2 flex-wrap">
-                      <span className={`font-mono text-[9px] font-bold border rounded px-2 py-0.5 ${
+                      <span className={`font-mono text-xs font-bold border rounded px-2 py-0.5 ${
                         roeLegal.status === "COMPLIANT"       ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400" :
                         roeLegal.status === "FLAG_FOR_REVIEW" ? "border-amber-500/30 bg-amber-500/10 text-amber-400"   :
                         "border-red-500/30 bg-red-500/10 text-red-400"
                       }`}>{roeLegal.status}</span>
-                      <span className="text-[8px] font-mono text-muted-foreground/40">
+                      <span className="text-xs font-mono text-muted-foreground/75">
                         bundleId: {roeLegal.combinedBundleId?.slice(0, 16)}…
                       </span>
                     </div>
                     {roeLegal.citations?.length > 0
                       ? roeLegal.citations.map(c => (
-                          <div key={c.ruleId} className="rounded border border-amber-500/15 bg-amber-500/5 px-3 py-2 text-[9px]">
+                          <div key={c.ruleId} className="rounded border border-amber-500/15 bg-amber-500/5 px-3 py-2 text-xs">
                             <p className="font-bold text-amber-300/80 mb-0.5">{c.ruleId}: {c.title}</p>
-                            <p className="text-muted-foreground/50 font-mono">{c.cite}</p>
+                            <p className="text-muted-foreground/80 font-mono">{c.cite}</p>
                           </div>
                         ))
-                      : <p className="text-[9px] text-emerald-400/60 italic">
+                      : <p className="text-xs text-emerald-400/60 italic">
                           No RoE constraints triggered — all DoD 3000.09 / LOAC thresholds met.
                         </p>
                     }
-                    <div className="flex items-center gap-2 mt-2 text-[8px] font-mono text-muted-foreground/30">
+                    <div className="flex items-center gap-2 mt-2 text-xs font-mono text-muted-foreground/70">
                       <Lock className="w-2.5 h-2.5 shrink-0" />
                       audit: {roeLegal.auditReceiptTag?.slice(0, 24)}… · {roeLegal.timestamp}
                     </div>
                   </div>
                 ) : (
-                  <p className="text-[9px] text-muted-foreground/30 italic">
+                  <p className="text-xs text-muted-foreground/70 italic">
                     Click "Get Legal Receipt" to run the DoD 3000.09 / LOAC citation mapping on the latest frame.
                   </p>
                 )}
@@ -1286,11 +1286,11 @@ export default function NeurPacC2Demo() {
 
             <div className="grid sm:grid-cols-2 gap-5">
               <div className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col gap-4">
-                <div className="flex items-center gap-2 text-primary/70">
+                <div className="flex items-center gap-2 text-primary/92">
                   <Download className="w-4 h-4" />
                   <span className="font-bold text-foreground text-sm">Step 1 — Download Bundle</span>
                 </div>
-                <p className="text-[10px] text-muted-foreground/60 leading-relaxed">
+                <p className="text-xs text-muted-foreground/85 leading-relaxed">
                   Run the C2 stream, then export the full CRTA chain as a JSON bundle.
                   The bundle includes every chain entry with session metadata, bits, norms, and verdicts.
                 </p>
@@ -1310,33 +1310,33 @@ export default function NeurPacC2Demo() {
                         }
                       } catch { /* silent */ }
                     }}
-                    className="inline-flex items-center gap-2 text-[10px] font-mono border border-primary/30 bg-primary/5 hover:bg-primary/10 text-primary/80 rounded-lg px-4 py-2.5 transition-colors w-fit"
+                    className="inline-flex items-center gap-2 text-xs font-mono border border-primary/30 bg-primary/5 hover:bg-primary/10 text-primary/80 rounded-lg px-4 py-2.5 transition-colors w-fit"
                   >
                     <Download className="w-3 h-3 shrink-0" />
                     Download C2 Bundle ({history.length} frames)
                   </button>
                 ) : (
-                  <p className="text-[9px] text-muted-foreground/30 italic">
+                  <p className="text-xs text-muted-foreground/70 italic">
                     {serverMode !== "live" ? "Bundle export requires server mode." : "Start stream to populate chain."}
                   </p>
                 )}
-                <div className="text-[9px] font-mono text-muted-foreground/40 space-y-0.5 mt-auto">
+                <div className="text-xs font-mono text-muted-foreground/75 space-y-0.5 mt-auto">
                   <p>Format: neurpac-c2-crta-bundle/v1</p>
                   <p>Endpoint: GET /neurpac/c2/bundle/export</p>
                 </div>
               </div>
 
               <div className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col gap-4">
-                <div className="flex items-center gap-2 text-primary/70">
+                <div className="flex items-center gap-2 text-primary/92">
                   <FileCheck className="w-4 h-4" />
                   <span className="font-bold text-foreground text-sm">Step 2 — Open Offline Verifier</span>
                 </div>
-                <p className="text-[10px] text-muted-foreground/60 leading-relaxed">
+                <p className="text-xs text-muted-foreground/85 leading-relaxed">
                   Drop the bundle into the standalone verifier.
                   It re-walks the entire chain in your browser — zero server calls, zero trust required.
                   Suitable for air-gapped environments.
                 </p>
-                <div className="text-[9px] font-mono text-muted-foreground/50 space-y-1">
+                <div className="text-xs font-mono text-muted-foreground/80 space-y-1">
                   <p className="text-emerald-400/60">✓ Format: neurpac-c2-crta-bundle/v1</p>
                   <p className="text-emerald-400/60">✓ Genesis sentinel (first prev === "genesis")</p>
                   <p className="text-emerald-400/60">✓ Chain continuity (prev → normCrtaTag)</p>
@@ -1347,7 +1347,7 @@ export default function NeurPacC2Demo() {
                   href={`${BASE}verify-c2-bundle.html`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-[10px] font-mono border border-border bg-muted/5 hover:bg-muted/10 text-foreground/60 hover:text-foreground/80 rounded-lg px-4 py-2.5 transition-colors w-fit"
+                  className="inline-flex items-center gap-2 text-xs font-mono border border-border bg-muted/5 hover:bg-muted/10 text-foreground/88 hover:text-foreground/93 rounded-lg px-4 py-2.5 transition-colors w-fit"
                 >
                   <ExternalLink className="w-3 h-3 shrink-0" />
                   Open Offline Verifier →
@@ -1371,8 +1371,8 @@ export default function NeurPacC2Demo() {
                 <a key={l.href} href={l.href}
                   className="rounded-xl border border-border hover:border-primary/30 bg-muted/5 hover:bg-primary/5 transition-colors p-5 flex flex-col gap-3">
                   <div className="flex items-center gap-2 text-primary">{l.icon}<span className="font-bold text-foreground text-sm">{l.title}</span></div>
-                  <p className="text-muted-foreground/60 text-[11px] leading-relaxed">{l.desc}</p>
-                  <div className="flex items-center gap-1 text-[9px] font-mono text-primary/50 mt-auto">OPEN <ExternalLink className="w-2.5 h-2.5" /></div>
+                  <p className="text-muted-foreground/85 text-xs leading-relaxed">{l.desc}</p>
+                  <div className="flex items-center gap-1 text-xs font-mono text-primary/83 mt-auto">OPEN <ExternalLink className="w-2.5 h-2.5" /></div>
                 </a>
               ))}
             </div>

@@ -85,7 +85,7 @@ export function LatencyPath() {
           <div className="text-xs font-mono text-primary uppercase tracking-widest">
             The Sub-1ms Path
           </div>
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-primary/30 bg-primary/10 text-primary text-[10px] font-mono uppercase tracking-widest shrink-0">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-mono uppercase tracking-widest shrink-0">
             AtomBeam-disclosed · low-end MCU
           </span>
         </div>
@@ -97,7 +97,7 @@ export function LatencyPath() {
         {/* Live latency readout */}
         <div className="flex items-end justify-between mb-6">
           <div>
-            <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-1">
+            <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-1">
               Elapsed budget
             </div>
             <div className="font-mono font-bold leading-none tabular-nums">
@@ -106,7 +106,7 @@ export function LatencyPath() {
             </div>
           </div>
           <div className="text-right">
-            <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-1">
+            <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-1">
               Round-trip budget
             </div>
             <div className="font-mono text-2xl font-bold text-foreground tabular-nums">
@@ -123,7 +123,7 @@ export function LatencyPath() {
           />
           {/* 1ms ceiling marker is the full bar; total never exceeds ~0.70ms */}
         </div>
-        <div className="flex justify-between text-[10px] font-mono text-muted-foreground/70 mb-7">
+        <div className="flex justify-between text-xs font-mono text-muted-foreground/88 mb-7">
           <span>0 ms</span>
           <span>1 ms ceiling</span>
         </div>
@@ -151,15 +151,15 @@ export function LatencyPath() {
               scale,
             }}
           >
-            <span className="text-[9px] leading-none px-0.5 text-center">
+            <span className="text-xs leading-none px-0.5 text-center">
               {progress < THRESHOLDS[1] ? '200b' : progress < THRESHOLDS[3] ? '7b' : '200b'}
             </span>
           </motion.div>
           {/* labels */}
-          <div className="absolute -bottom-1 left-0 text-[10px] font-mono text-muted-foreground -translate-x-1 translate-y-full">
+          <div className="absolute -bottom-1 left-0 text-xs font-mono text-muted-foreground -translate-x-1 translate-y-full">
             SOURCE
           </div>
-          <div className="absolute -bottom-1 right-0 text-[10px] font-mono text-primary translate-x-1 translate-y-full text-right">
+          <div className="absolute -bottom-1 right-0 text-xs font-mono text-primary translate-x-1 translate-y-full text-right">
             RESTORED
           </div>
         </div>
@@ -185,11 +185,11 @@ export function LatencyPath() {
                   className={`w-4 h-4 mx-auto mb-1 ${active || done ? 'text-primary' : 'text-muted-foreground'}`}
                 />
                 <div
-                  className={`text-[9px] font-medium leading-tight mb-0.5 ${active ? 'text-foreground' : 'text-muted-foreground'}`}
+                  className={`text-xs font-medium leading-tight mb-0.5 ${active ? 'text-foreground' : 'text-muted-foreground'}`}
                 >
                   {st.label}
                 </div>
-                <div className="text-[9px] font-mono text-muted-foreground/70 tabular-nums">
+                <div className="text-xs font-mono text-muted-foreground/88 tabular-nums">
                   {st.ms.toFixed(2)}ms
                 </div>
               </div>
@@ -197,7 +197,7 @@ export function LatencyPath() {
           })}
         </div>
 
-        <p className="text-[10px] text-muted-foreground/70 leading-relaxed mt-4 font-mono">
+        <p className="text-xs text-muted-foreground/88 leading-relaxed mt-4 font-mono">
           Illustrative breakdown of AtomBeam's disclosed ~1&nbsp;ms figure on low-end MCUs — not a
           per-stage benchmark by this team. Stateless per packet: a dropped packet never corrupts the
           next decode.

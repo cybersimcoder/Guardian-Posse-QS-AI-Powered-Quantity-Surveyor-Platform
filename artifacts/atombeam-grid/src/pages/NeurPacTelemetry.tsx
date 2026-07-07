@@ -127,25 +127,25 @@ function PCMGeometricPanel({
     <div className="border border-border rounded-lg overflow-hidden">
       {/* ── Header ── */}
       <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between gap-4 flex-wrap">
-        <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+        <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
           PCM Geometric Math Card — Innovation Testbed
         </span>
-        <div className="flex items-center gap-2 text-[10px] font-mono">
-          <span className="text-muted-foreground/60">Device</span>
+        <div className="flex items-center gap-2 text-xs font-mono">
+          <span className="text-muted-foreground/85">Device</span>
           <span className="text-primary/80 tracking-wide">{snap.deviceId}</span>
         </div>
       </div>
 
       {/* ── Innovation badge strip ── */}
       <div className="px-4 py-3 border-b border-border bg-muted/10">
-        <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">
+        <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">
           Active Innovations
         </div>
         <div className="flex flex-wrap gap-1.5">
           {INNOVATION_BADGES.map(b => (
             <span
               key={b.id}
-              className={`text-[10px] font-mono px-2 py-0.5 rounded border ${b.color} ${b.border} ${b.bg}`}
+              className={`text-xs font-mono px-2 py-0.5 rounded border ${b.color} ${b.border} ${b.bg}`}
             >
               <span className="font-bold">{b.id}</span>
               <span className="opacity-70 ml-1">{b.label}</span>
@@ -159,14 +159,14 @@ function PCMGeometricPanel({
 
         {/* Left: PCM-II Phase Coherence */}
         <div className="p-4 space-y-3">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+          <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
             PCM-II · Phase Coherence (KWW Forget Gate)
           </div>
 
           {/* Gate gauge */}
           <div className="space-y-1">
             <div className="flex items-baseline justify-between">
-              <span className="text-[10px] font-mono text-muted-foreground">
+              <span className="text-xs font-mono text-muted-foreground">
                 f = exp(-(Δt/τ)^β)  τ={KWW_TAU_MS}ms  β={KWW_BETA}
               </span>
               <span className="text-lg font-mono font-bold text-primary">
@@ -183,7 +183,7 @@ function PCMGeometricPanel({
                 }}
               />
             </div>
-            <div className="text-[10px] text-muted-foreground/60">
+            <div className="text-xs text-muted-foreground/85">
               Gate controls phase-weighted input to the NeurPac encoder.
               Near 1.0 = high retention; near 0.0 = recent data only.
             </div>
@@ -191,18 +191,18 @@ function PCMGeometricPanel({
 
           {/* PCM-IV PUF key fingerprint */}
           <div className="border border-border/40 rounded px-3 py-2 bg-muted/10 space-y-1">
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
               PCM-IV · PUF Derived Key (fingerprint)
             </div>
             <div className="flex items-center gap-2">
               <code className="text-xs font-mono text-violet-400 tracking-wide">
                 {snap.pufKeyFingerprint}…
               </code>
-              <span className="text-[10px] text-muted-foreground/60">
+              <span className="text-xs text-muted-foreground/85">
                 fabrication-variance CRTA seed
               </span>
             </div>
-            <div className="text-[10px] text-muted-foreground/60">
+            <div className="text-xs text-muted-foreground/85">
               HMAC-chain: HMAC(deviceId, helperData). Re-derived each session.
               Non-extractable from interface — silicon custody in hardware.
             </div>
@@ -210,15 +210,15 @@ function PCMGeometricPanel({
 
           {/* PCM-VI norm-binding CRTA tag */}
           <div className="border border-border/40 rounded px-3 py-2 bg-muted/10 space-y-1">
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
               PCM-VI · Last Norm-Bound CRTA Tag
             </div>
-            <code className="text-[10px] font-mono text-primary/80 break-all leading-relaxed">
+            <code className="text-xs font-mono text-primary/80 break-all leading-relaxed">
               {snap.lastNormCRTATag
                 ? snap.lastNormCRTATag.slice(0, 40) + "…"
                 : "—"}
             </code>
-            <div className="text-[10px] text-muted-foreground/60">
+            <div className="text-xs text-muted-foreground/85">
               HMAC(PUF-key, &#123;codebookId, bits, seq, ‖B‖_H, prevTag&#125;) — Closes cross-block replay gap.
             </div>
           </div>
@@ -226,7 +226,7 @@ function PCMGeometricPanel({
 
         {/* Right: PCM-VI Norm Binding chart + PCM-V Evolution */}
         <div className="p-4 space-y-3">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+          <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
             PCM-VI · Norm Binding — ‖B‖_H (Hamming Weight) per Frame
           </div>
 
@@ -251,7 +251,7 @@ function PCMGeometricPanel({
             </AreaChart>
           </ResponsiveContainer>
 
-          <div className="text-[10px] text-muted-foreground/60">
+          <div className="text-xs text-muted-foreground/85">
             Each frame's Hamming weight is embedded in the CRTA material — a
             tampered or replayed sourceblock with a different bit density cannot
             reproduce the tag without the PUF key.
@@ -260,31 +260,31 @@ function PCMGeometricPanel({
           {/* PCM-V Evolution Events */}
           <div className="border border-border/40 rounded overflow-hidden">
             <div className="px-3 py-1.5 border-b border-border/40 bg-muted/20 flex items-center justify-between">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+              <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
                 PCM-V · Evolution Engine — Recent Trigger Events
               </span>
-              <span className="text-[10px] font-mono text-rose-400">
+              <span className="text-xs font-mono text-rose-400">
                 {snap.evolutionEvents.length} total
               </span>
             </div>
             {snap.evolutionEvents.length === 0 ? (
-              <div className="px-3 py-2 text-[10px] font-mono text-muted-foreground/50">
+              <div className="px-3 py-2 text-xs font-mono text-muted-foreground/80">
                 No evolution triggered — all frames within residual threshold.
               </div>
             ) : (
               snap.evolutionEvents.slice(-4).reverse().map((ev, i) => (
                 <div
                   key={ev.seq}
-                  className={`px-3 py-1.5 flex items-center gap-3 text-[10px] font-mono ${i % 2 === 0 ? "bg-background" : "bg-muted/10"}`}
+                  className={`px-3 py-1.5 flex items-center gap-3 text-xs font-mono ${i % 2 === 0 ? "bg-background" : "bg-muted/10"}`}
                 >
-                  <span className="text-muted-foreground/60">#{ev.seq}</span>
+                  <span className="text-muted-foreground/85">#{ev.seq}</span>
                   <span className="text-rose-400/80">
                     pattern[{ev.patternIdx}]
                   </span>
                   <span className="text-muted-foreground">
                     residual {(ev.residualFraction * 100).toFixed(1)}%
                   </span>
-                  <span className="ml-auto text-rose-300/60 text-[9px]">
+                  <span className="ml-auto text-rose-300/60 text-xs">
                     RETRAIN
                   </span>
                 </div>
@@ -297,10 +297,10 @@ function PCMGeometricPanel({
       {/* ── PCM-I Wear Heatmap ── */}
       <div className="border-t border-border p-4">
         <div className="flex items-center justify-between mb-3">
-          <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+          <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
             PCM-I · Wear Oracle — Phase-Change Cell Fatigue Heatmap ({PCM_PATTERNS} patterns)
           </span>
-          <span className="text-[10px] font-mono text-muted-foreground/60">
+          <span className="text-xs font-mono text-muted-foreground/85">
             {totalCycles.toLocaleString()} total accesses · mean {(totalCycles / PCM_PATTERNS).toFixed(1)}
           </span>
         </div>
@@ -326,16 +326,16 @@ function PCMGeometricPanel({
                   border: isHot ? "1px solid rgba(248,113,113,0.4)" : "1px solid rgba(255,255,255,0.05)",
                 }}
               >
-                <span className="text-[8px] font-mono opacity-60">{i}</span>
+                <span className="text-xs font-mono opacity-60">{i}</span>
                 {/* Tooltip-on-hover for count */}
-                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-1.5 py-0.5 bg-card border border-border rounded text-[9px] font-mono text-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10 pointer-events-none">
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-1.5 py-0.5 bg-card border border-border rounded text-xs font-mono text-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10 pointer-events-none">
                   {count}×
                 </div>
               </div>
             );
           })}
         </div>
-        <div className="flex items-center gap-4 mt-2 text-[10px] font-mono text-muted-foreground/60">
+        <div className="flex items-center gap-4 mt-2 text-xs font-mono text-muted-foreground/85">
           <span className="flex items-center gap-1">
             <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ background: "rgba(0,229,255,0.35)" }} />
             Low wear
@@ -353,37 +353,37 @@ function PCMGeometricPanel({
 
       {/* ── Footer: PCM-III, VII, VIII, IX, X, XI, XII notes ── */}
       <div className="border-t border-border px-4 py-2.5 bg-muted/10 grid md:grid-cols-3 gap-3">
-        <div className="text-[10px] font-mono text-muted-foreground/70">
+        <div className="text-xs font-mono text-muted-foreground/88">
           <span className="text-emerald-400 font-bold">PCM-III</span> Dual-Port Isolation —
           Read/write ports physically isolated at silicon. Enforced by hardware,
           no API surface (attestation implicit in card presence).
         </div>
-        <div className="text-[10px] font-mono text-muted-foreground/70">
+        <div className="text-xs font-mono text-muted-foreground/88">
           <span className="text-sky-400 font-bold">PCM-VII</span> Analog Codec —
           MLC resistance interpolation between codebook bracket patterns.
           α ∈ [0, 1] quantized to L=32 levels. Extends US11232076B2.
         </div>
-        <div className="text-[10px] font-mono text-muted-foreground/70">
+        <div className="text-xs font-mono text-muted-foreground/88">
           <span className="text-fuchsia-400 font-bold">PCM-VIII</span> Geodesic Voronoi Tiles —
           Quaternion S³ routing partitions codebook across 24 humanoid
           joints. Extends US12375101B1 to intra-robot kinematic chains.
         </div>
-        <div className="text-[10px] font-mono text-muted-foreground/70">
+        <div className="text-xs font-mono text-muted-foreground/88">
           <span className="text-orange-400 font-bold">PCM-IX</span> Wear-Gated Evolution (I×V) —
           h_j = max(0, 1 − n̂_j/θ_high). Patterns with n̂_j &gt; θ_high
           excluded from centroid election. Proved: pcm_ix_wear_gate (Isabelle).
         </div>
-        <div className="text-[10px] font-mono text-muted-foreground/70">
+        <div className="text-xs font-mono text-muted-foreground/88">
           <span className="text-teal-400 font-bold">PCM-X</span> Temporal Norm Gate (II×VI) —
           θ(Δt) = θ_max · KWW(Δt/τ; β). Monotone ↓ in Δt: longer idle →
           stricter norm budget. Proved: pcm_x_threshold_antitone (Isabelle).
         </div>
-        <div className="text-[10px] font-mono text-muted-foreground/70">
+        <div className="text-xs font-mono text-muted-foreground/88">
           <span className="text-cyan-400 font-bold">PCM-XI</span> PUF-Keyed Evolution (IV×V) —
           evo_tag = HMAC(k_PUF, patIdx‖H(Φ)‖seq‖prevEvo). Device-local key:
           non-repudiable codebook changes. Proved: pcm_xi_evo_chain_sequential.
         </div>
-        <div className="text-[10px] font-mono text-muted-foreground/70">
+        <div className="text-xs font-mono text-muted-foreground/88">
           <span className="text-lime-400 font-bold">PCM-XII</span> Wear-Coherent Phase (I×II) —
           τ_eff = τ_base · max(0, 1 − ŵ_j/θ). Stressed cells get tighter
           KWW window. Proved: pcm_xii_tau_eff_antitone · pcm_xii_gate_tightens.
@@ -570,7 +570,7 @@ function SignalWaveform({
 }) {
   if (history.length < 2)
     return (
-      <div className="flex items-center justify-center h-full text-xs font-mono text-muted-foreground/50">
+      <div className="flex items-center justify-center h-full text-xs font-mono text-muted-foreground/80">
         Waiting for signal…
       </div>
     );
@@ -600,7 +600,7 @@ function SignalWaveform({
 
   return (
     <div className="flex flex-col gap-1 h-full">
-      <div className="flex items-center gap-4 text-[10px] font-mono shrink-0">
+      <div className="flex items-center gap-4 text-xs font-mono shrink-0">
         <span className="flex items-center gap-1.5">
           <span className="w-3 h-0.5 bg-primary inline-block" />
           <span className="text-muted-foreground">{sig1Label}</span>
@@ -722,8 +722,8 @@ function FreeRtosPanel({
 
   const tierStyle = {
     future:
-      "border-border/40 bg-muted/10 text-muted-foreground/50",
-    next: "border-primary/30 bg-primary/5 text-primary/70",
+      "border-border/40 bg-muted/10 text-muted-foreground/80",
+    next: "border-primary/30 bg-primary/5 text-primary/92",
     proven:
       "border-primary/60 bg-primary/10 text-primary",
     current:
@@ -733,10 +733,10 @@ function FreeRtosPanel({
   return (
     <div className="border border-border rounded-lg overflow-hidden">
       <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between">
-        <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+        <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
           FreeRTOS → SafeRTOS Upgrade Assessment
         </span>
-        <span className="text-[10px] font-mono text-amber-300/80">
+        <span className="text-xs font-mono text-amber-300/80">
           {profile.subtitle}
         </span>
       </div>
@@ -744,7 +744,7 @@ function FreeRtosPanel({
       <div className="grid md:grid-cols-2 gap-0 divide-y md:divide-y-0 md:divide-x divide-border">
         {/* Left: upgrade ladder */}
         <div className="p-4 space-y-2">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+          <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
             Upgrade Ladder
           </div>
           {TIERS.map((tier, i) => (
@@ -773,7 +773,7 @@ function FreeRtosPanel({
               </div>
               <div className={`text-xs rounded px-2 py-1 border flex-1 ${tierStyle[tier.state]}`}>
                 <div className="font-medium">{tier.label}</div>
-                <div className="text-[10px] opacity-80 mt-0.5">{tier.note}</div>
+                <div className="text-xs opacity-80 mt-0.5">{tier.note}</div>
               </div>
             </div>
           ))}
@@ -781,7 +781,7 @@ function FreeRtosPanel({
 
         {/* Right: live telemetry metrics mapped to readiness */}
         <div className="p-4 space-y-3">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+          <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
             Live Telemetry Readiness Signal
           </div>
 
@@ -821,7 +821,7 @@ function FreeRtosPanel({
           ].map((m) => (
             <div key={m.label} className="space-y-1">
               <div className="flex items-baseline justify-between">
-                <span className="text-[10px] font-mono text-muted-foreground">
+                <span className="text-xs font-mono text-muted-foreground">
                   {m.label}
                 </span>
                 <div className="flex items-baseline gap-1.5">
@@ -830,7 +830,7 @@ function FreeRtosPanel({
                   >
                     {m.value}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {m.budget}
                   </span>
                 </div>
@@ -841,7 +841,7 @@ function FreeRtosPanel({
                   style={{ width: `${m.bar}%` }}
                 />
               </div>
-              <div className="text-[10px] text-muted-foreground/60">{m.note}</div>
+              <div className="text-xs text-muted-foreground/85">{m.note}</div>
             </div>
           ))}
         </div>
@@ -865,9 +865,9 @@ function CompactionTooltip({
   const cmp = payload.find((p) => p.name === "compactedBytes")?.value ?? 0;
   const saved = raw > 0 ? ((1 - cmp / raw) * 100).toFixed(1) : "0.0";
   return (
-    <div className="text-[10px] font-mono bg-card border border-border rounded px-2 py-1.5 space-y-0.5">
+    <div className="text-xs font-mono bg-card border border-border rounded px-2 py-1.5 space-y-0.5">
       <div className="text-muted-foreground">Frame #{label}</div>
-      <div className="text-foreground/70">Raw: {raw}B</div>
+      <div className="text-foreground/90">Raw: {raw}B</div>
       <div className="text-primary">Compact: {cmp}B</div>
       <div className="text-primary font-bold">Saved: {saved}%</div>
     </div>
@@ -892,17 +892,17 @@ function CodebookBrowser({ profile }: { profile: MissionProfile }) {
         onClick={() => setOpen(o => !o)}
         className="w-full px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between hover:bg-muted/50 transition-colors"
       >
-        <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+        <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
           NeurPac Codebook · Lookup Table Browser
           <span className="ml-2 text-primary">{rows.length} entries · {totalSaved}B peak savings/frame</span>
-          <span className="ml-2 text-muted-foreground/60">· active: {profile.codebookId}</span>
+          <span className="ml-2 text-muted-foreground/85">· active: {profile.codebookId}</span>
         </span>
-        <span className="text-[10px] font-mono text-muted-foreground">{open ? "▲ collapse" : "▼ expand"}</span>
+        <span className="text-xs font-mono text-muted-foreground">{open ? "▲ collapse" : "▼ expand"}</span>
       </button>
 
       {open && (
         <div className="p-4">
-          <p className="text-[10px] font-mono text-muted-foreground/70 mb-3 leading-relaxed">
+          <p className="text-xs font-mono text-muted-foreground/88 mb-3 leading-relaxed">
             Illustrative greedy pattern-substitution codebook. Each JSON field pattern is
             replaced by a 2-byte token (<code className="bg-muted/40 px-0.5 rounded">~X</code>).
             Longer patterns are applied first (sorted by length desc) to avoid partial overlaps.
@@ -911,7 +911,7 @@ function CodebookBrowser({ profile }: { profile: MissionProfile }) {
             behaviour codebook per US11700013B2.
           </p>
           <div className="overflow-x-auto">
-            <table className="w-full text-[10px] font-mono border-collapse">
+            <table className="w-full text-xs font-mono border-collapse">
               <thead>
                 <tr className="border-b border-border text-muted-foreground uppercase tracking-widest">
                   <th className="text-left pb-1.5 pr-4">#</th>
@@ -925,8 +925,8 @@ function CodebookBrowser({ profile }: { profile: MissionProfile }) {
               <tbody>
                 {rows.map((r, i) => (
                   <tr key={r.token} className={`border-b border-border/40 ${i % 2 === 0 ? "bg-muted/10" : ""}`}>
-                    <td className="py-1 pr-4 text-muted-foreground/50">{i + 1}</td>
-                    <td className="py-1 pr-4 text-foreground/80 whitespace-nowrap">
+                    <td className="py-1 pr-4 text-muted-foreground/80">{i + 1}</td>
+                    <td className="py-1 pr-4 text-foreground/93 whitespace-nowrap">
                       <code>{r.pattern}</code>
                     </td>
                     <td className="py-1 pr-4 text-center text-primary font-bold">
@@ -943,14 +943,14 @@ function CodebookBrowser({ profile }: { profile: MissionProfile }) {
                 ))}
               </tbody>
               <tfoot>
-                <tr className="border-t-2 border-border text-muted-foreground/70">
+                <tr className="border-t-2 border-border text-muted-foreground/88">
                   <td colSpan={5} className="pt-2 text-right pr-4">Peak savings if all patterns fire once:</td>
                   <td className="pt-2 text-right text-emerald-400 font-bold">{totalSaved}B</td>
                 </tr>
               </tfoot>
             </table>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground/50 mt-3">
+          <p className="text-xs font-mono text-muted-foreground/80 mt-3">
             Real NeurPac compression ratio depends on field distribution across sourceblocks.
             Production codebook entries are learned (not hand-written) and vary per mission profile.
             Swap in the AtomBeam SDK via <code className="bg-muted/40 px-0.5 rounded">atombeamAdapter.ts</code> to use the licensed codebook.
@@ -1225,7 +1225,7 @@ export default function NeurPacTelemetry() {
         {/* ── page title ──────────────────────────────────────────────────── */}
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-primary mb-1">
+            <div className="text-xs font-mono uppercase tracking-[0.3em] text-primary mb-1">
               AtomBeam × VeriGate · Telemetry Monitor
             </div>
             <h1 className="text-2xl font-bold tracking-tight">
@@ -1264,7 +1264,7 @@ export default function NeurPacTelemetry() {
               }`}
             >
               <div className="font-bold">{p.name}</div>
-              <div className="text-[10px] mt-0.5 opacity-70">{p.freqHz} Hz</div>
+              <div className="text-xs mt-0.5 opacity-70">{p.freqHz} Hz</div>
             </button>
           ))}
         </div>
@@ -1287,7 +1287,7 @@ export default function NeurPacTelemetry() {
               key={s.label}
               className="border border-border rounded-lg p-3 bg-card/50"
             >
-              <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wide mb-1">
+              <div className="text-xs font-mono text-muted-foreground uppercase tracking-wide mb-1">
                 {s.label}
               </div>
               <div
@@ -1295,7 +1295,7 @@ export default function NeurPacTelemetry() {
               >
                 {s.val}
               </div>
-              <div className="text-[10px] text-muted-foreground mt-0.5">
+              <div className="text-xs text-muted-foreground mt-0.5">
                 {s.sub}
               </div>
             </div>
@@ -1306,7 +1306,7 @@ export default function NeurPacTelemetry() {
         <div className="grid md:grid-cols-2 gap-4">
           {/* Signal waveform */}
           <div className="border border-border rounded-lg p-4 bg-card/30">
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
               Live Signal — {profile.sig1.label} + {profile.sig2.label}
             </div>
             <div style={{ height: 120 }}>
@@ -1325,10 +1325,10 @@ export default function NeurPacTelemetry() {
           {/* Compaction area chart */}
           <div className="border border-border rounded-lg p-4 bg-card/30">
             <div className="flex items-center justify-between mb-3">
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
                 Compaction — Raw vs NeurPac Compressed
               </div>
-              <div className="flex items-center gap-3 text-[10px] font-mono">
+              <div className="flex items-center gap-3 text-xs font-mono">
                 <span className="flex items-center gap-1">
                   <span className="w-2.5 h-0.5 bg-white/20 inline-block" />
                   Raw
@@ -1372,7 +1372,7 @@ export default function NeurPacTelemetry() {
         <div className="grid md:grid-cols-2 gap-4">
           {/* Confidence chart */}
           <div className="border border-border rounded-lg p-4 bg-card/30">
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
               VeriGate Trust Score (VTS) — Per Frame
             </div>
             <ResponsiveContainer width="100%" height={110}>
@@ -1401,7 +1401,7 @@ export default function NeurPacTelemetry() {
                 />
               </LineChart>
             </ResponsiveContainer>
-            <div className="flex gap-4 mt-1 text-[10px] font-mono text-muted-foreground">
+            <div className="flex gap-4 mt-1 text-xs font-mono text-muted-foreground">
               <span className="text-primary">── 80% clean threshold</span>
               <span className="text-amber-400">── 50% caveat threshold</span>
             </div>
@@ -1409,7 +1409,7 @@ export default function NeurPacTelemetry() {
 
           {/* Latency chart */}
           <div className="border border-border rounded-lg p-4 bg-card/30">
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
               Gate Hot-Path Latency (µs) — Per Frame
             </div>
             <ResponsiveContainer width="100%" height={110}>
@@ -1437,9 +1437,9 @@ export default function NeurPacTelemetry() {
                 />
               </LineChart>
             </ResponsiveContainer>
-            <div className="text-[10px] font-mono text-muted-foreground mt-1">
+            <div className="text-xs font-mono text-muted-foreground mt-1">
               <span className="text-amber-400">── 1000µs rebuild budget</span>
-              <span className="ml-4 text-muted-foreground/60">
+              <span className="ml-4 text-muted-foreground/85">
                 Deterministic synchronous gate — no I/O, no allocation
               </span>
             </div>
@@ -1458,10 +1458,10 @@ export default function NeurPacTelemetry() {
         {/* ── Frame log ───────────────────────────────────────────────────── */}
         <div className="border border-border rounded-lg overflow-hidden">
           <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+            <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
               Frame Log — Last {Math.min(history.length, 8)} of {history.length} frames
             </span>
-            <div className="flex items-center gap-3 text-[10px] font-mono text-muted-foreground">
+            <div className="flex items-center gap-3 text-xs font-mono text-muted-foreground">
               <span>
                 Schema:{" "}
                 <span className="text-primary">{profile.schemaId}</span>
@@ -1474,7 +1474,7 @@ export default function NeurPacTelemetry() {
               </span>
             </div>
           </div>
-          <div className="grid grid-cols-[60px_90px_70px_60px_70px_70px_80px_1fr] text-[10px] font-mono uppercase tracking-widest text-muted-foreground bg-muted/20 px-4 py-1.5 border-b border-border gap-2">
+          <div className="grid grid-cols-[60px_90px_70px_60px_70px_70px_80px_1fr] text-xs font-mono uppercase tracking-widest text-muted-foreground bg-muted/20 px-4 py-1.5 border-b border-border gap-2">
             <span>#</span>
             <span>Verdict</span>
             <span>Conf.</span>
@@ -1485,7 +1485,7 @@ export default function NeurPacTelemetry() {
             <span>CRTA</span>
           </div>
           {history.length === 0 ? (
-            <div className="px-4 py-6 text-center text-xs font-mono text-muted-foreground/50">
+            <div className="px-4 py-6 text-center text-xs font-mono text-muted-foreground/80">
               Waiting for first frame…
             </div>
           ) : (
@@ -1495,13 +1495,13 @@ export default function NeurPacTelemetry() {
               .map((f, i) => (
                 <div
                   key={f.seq}
-                  className={`grid grid-cols-[60px_90px_70px_60px_70px_70px_80px_1fr] px-4 py-1.5 gap-2 text-[11px] font-mono items-center border-b border-border/30 ${
+                  className={`grid grid-cols-[60px_90px_70px_60px_70px_70px_80px_1fr] px-4 py-1.5 gap-2 text-xs font-mono items-center border-b border-border/30 ${
                     i % 2 === 0 ? "bg-background" : "bg-muted/10"
                   }`}
                 >
                   <span className="text-muted-foreground">{f.seq}</span>
                   <span
-                    className="rounded px-1.5 py-0.5 border text-[10px] uppercase tracking-wide w-fit"
+                    className="rounded px-1.5 py-0.5 border text-xs uppercase tracking-wide w-fit"
                     style={{
                       color: VERDICT_COLOR[f.verdict],
                       borderColor: VERDICT_COLOR[f.verdict] + "40",
@@ -1515,7 +1515,7 @@ export default function NeurPacTelemetry() {
                   >
                     {f.confidence}%
                   </span>
-                  <span className="text-foreground/60">{f.rawBytes}B</span>
+                  <span className="text-foreground/88">{f.rawBytes}B</span>
                   <span className="text-primary">{f.compactedBytes}B</span>
                   <span className="text-primary/80">{f.ratio.toFixed(2)}×</span>
                   <span
@@ -1526,7 +1526,7 @@ export default function NeurPacTelemetry() {
                     {f.latencyMicros}µs
                   </span>
                   <span
-                    className={`text-[10px] ${f.crtaOk ? "text-primary/70" : "text-red-400"}`}
+                    className={`text-xs ${f.crtaOk ? "text-primary/92" : "text-red-400"}`}
                   >
                     {f.crtaOk ? "✓ chain ok" : "✗ chain fail"}{" "}
                     {!f.digestValid && (
@@ -1539,7 +1539,7 @@ export default function NeurPacTelemetry() {
         </div>
 
         {/* ── footer note ─────────────────────────────────────────────────── */}
-        <div className="text-[10px] font-mono text-muted-foreground/60 leading-relaxed pb-4 border-t border-border/30 pt-4">
+        <div className="text-xs font-mono text-muted-foreground/85 leading-relaxed pb-4 border-t border-border/30 pt-4">
           <span className="font-bold text-muted-foreground/80">
             Synthetic · Illustrative.
           </span>{" "}

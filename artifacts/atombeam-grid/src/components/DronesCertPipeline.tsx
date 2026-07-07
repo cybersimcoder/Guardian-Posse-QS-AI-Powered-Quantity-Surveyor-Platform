@@ -18,14 +18,14 @@ function StageRow({ stage }: { stage: (typeof PIPELINE)[number] }) {
   const m = PIPELINE_STATUS_META[stage.status];
   return (
     <li className="border border-border bg-background/40 p-5 flex gap-4">
-      <div className="font-mono text-sm text-muted-foreground/60 pt-0.5">
+      <div className="font-mono text-sm text-muted-foreground/85 pt-0.5">
         {String(stage.n).padStart(2, "0")}
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-bold text-foreground">{stage.title}</span>
           <span
-            className={`shrink-0 inline-flex items-center gap-1.5 rounded px-2 py-1 text-[10px] font-mono uppercase tracking-widest ${m.badge}`}
+            className={`shrink-0 inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs font-mono uppercase tracking-widest ${m.badge}`}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${m.dot}`} />
             {m.label}
@@ -53,12 +53,12 @@ function FrameworkCard({ fw }: { fw: CertFramework }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="font-bold text-foreground">{fw.short}</div>
-          <div className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+          <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
             {fw.authority}
           </div>
         </div>
         <span
-          className={`shrink-0 inline-flex items-center gap-1.5 rounded px-2 py-1 text-[10px] font-mono uppercase tracking-widest ${posture.badge}`}
+          className={`shrink-0 inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs font-mono uppercase tracking-widest ${posture.badge}`}
         >
           <span className={`h-1.5 w-1.5 rounded-full ${posture.dot}`} />
           {posture.label}
@@ -67,20 +67,20 @@ function FrameworkCard({ fw }: { fw: CertFramework }) {
 
       <p className="text-xs text-muted-foreground leading-relaxed">{fw.governs}</p>
 
-      <div className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+      <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
         Owner:{" "}
-        <span className="text-foreground/80 normal-case tracking-normal">{owner.label}</span>
+        <span className="text-foreground/93 normal-case tracking-normal">{owner.label}</span>
       </div>
 
       {fw.haveToday.length > 0 && (
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-primary/80 mb-1.5">
+          <div className="text-xs font-mono uppercase tracking-widest text-primary/80 mb-1.5">
             Have today (re-derivable)
           </div>
           <ul className="space-y-1">
             {fw.haveToday.map((h) => (
               <li key={h} className="text-xs text-muted-foreground flex gap-2">
-                <span className="text-primary/60">✓</span>
+                <span className="text-primary/88">✓</span>
                 <span>{h}</span>
               </li>
             ))}
@@ -89,7 +89,7 @@ function FrameworkCard({ fw }: { fw: CertFramework }) {
       )}
 
       <div>
-        <div className="text-[10px] font-mono uppercase tracking-widest text-amber-300/80 mb-1.5">
+        <div className="text-xs font-mono uppercase tracking-widest text-amber-300/80 mb-1.5">
           Needed to advance
         </div>
         <ul className="space-y-1">
@@ -130,35 +130,35 @@ export function DronesCertPipeline() {
       <div className="border border-amber-500/40 bg-amber-500/[0.04] rounded-none">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/30 px-5 py-3">
           <span className="font-bold text-foreground">{tier.label}</span>
-          <span className="shrink-0 inline-flex items-center gap-1.5 rounded px-2 py-1 text-[10px] font-mono uppercase tracking-widest border-amber-500/40 bg-amber-500/10 text-amber-300">
+          <span className="shrink-0 inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs font-mono uppercase tracking-widest border-amber-500/40 bg-amber-500/10 text-amber-300">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
             {tier.status}
           </span>
         </div>
         <div className="px-5 py-4 flex flex-col gap-4 text-sm">
           <p className="text-muted-foreground leading-relaxed">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-foreground/70 mr-2">
+            <span className="text-xs font-mono uppercase tracking-widest text-foreground/90 mr-2">
               Target
             </span>
             {tier.targetRegimes}
           </p>
           <p className="text-muted-foreground leading-relaxed">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-foreground/70 mr-2">
+            <span className="text-xs font-mono uppercase tracking-widest text-foreground/90 mr-2">
               Today
             </span>
             {tier.todayScope}
           </p>
           <div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-primary/80 mb-1.5">
+            <div className="text-xs font-mono uppercase tracking-widest text-primary/80 mb-1.5">
               Precondition met (re-derivable)
             </div>
             <p className="text-muted-foreground leading-relaxed flex gap-2">
-              <span className="text-primary/60">✓</span>
+              <span className="text-primary/88">✓</span>
               <span>{tier.metPrecondition}</span>
             </p>
           </div>
           <div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-amber-300/80 mb-1.5">
+            <div className="text-xs font-mono uppercase tracking-widest text-amber-300/80 mb-1.5">
               What it is not
             </div>
             <ul className="space-y-1">
@@ -189,19 +189,19 @@ export function DronesCertPipeline() {
         <div className="mb-6 grid grid-cols-3 gap-px bg-border border border-border text-center max-w-md">
           <div className="bg-background px-3 py-3">
             <div className="text-xl font-bold text-primary">{counts.proven}</div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">
               Proven
             </div>
           </div>
           <div className="bg-background px-3 py-3">
             <div className="text-xl font-bold text-sky-300">{counts.scaffolded}</div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">
               Scaffolded
             </div>
           </div>
           <div className="bg-background px-3 py-3">
             <div className="text-xl font-bold text-amber-300">{counts["not-started"]}</div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">
+            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">
               Ahead
             </div>
           </div>
@@ -226,7 +226,7 @@ export function DronesCertPipeline() {
             return (
               <div key={p} className="border border-border bg-background/40 p-3">
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded px-2 py-1 text-[10px] font-mono uppercase tracking-widest ${m.badge}`}
+                  className={`inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs font-mono uppercase tracking-widest ${m.badge}`}
                 >
                   <span className={`h-1.5 w-1.5 rounded-full ${m.dot}`} />
                   {m.label}

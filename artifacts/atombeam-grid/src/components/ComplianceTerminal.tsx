@@ -55,7 +55,7 @@ export function ComplianceTerminal() {
               <span className="w-3 h-3 rounded-full bg-amber-500/60" />
               <span className="w-3 h-3 rounded-full bg-primary/60" />
             </div>
-            <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted-foreground">
               <Terminal className="w-3.5 h-3.5" />
               kojie@compliance — ask
             </div>
@@ -129,12 +129,12 @@ export function ComplianceTerminal() {
                             <div className="font-bold text-foreground text-sm leading-tight">
                               {std.name}
                             </div>
-                            <div className="text-[11px] text-muted-foreground mt-0.5">
+                            <div className="text-xs text-muted-foreground mt-0.5">
                               {std.citation}
                             </div>
                           </div>
                           <span
-                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] uppercase tracking-widest ${meta.badge}`}
+                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs uppercase tracking-widest ${meta.badge}`}
                           >
                             <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
                             {meta.label}
@@ -144,16 +144,16 @@ export function ComplianceTerminal() {
                           <RungBadge rung={rung} />
                         </div>
                         <p className="text-xs text-muted-foreground leading-relaxed mb-1.5">
-                          <span className="text-foreground/70">Governs:</span> {std.scope}
+                          <span className="text-foreground/90">Governs:</span> {std.scope}
                         </p>
                         <p className="text-xs text-muted-foreground leading-relaxed">
-                          <span className="text-foreground/70">AtomBeam:</span> {std.posture}
+                          <span className="text-foreground/90">AtomBeam:</span> {std.posture}
                         </p>
                         {std.bridge && (
                           <a
                             href={std.bridge.href}
                             data-testid={`bridge-${std.id}`}
-                            className="inline-flex items-center gap-1 mt-3 text-[11px] uppercase tracking-wide text-primary hover:underline decoration-primary/40 underline-offset-4"
+                            className="inline-flex items-center gap-1 mt-3 text-xs uppercase tracking-wide text-primary hover:underline decoration-primary/40 underline-offset-4"
                           >
                             {std.bridge.label}
                             <ArrowUpRight className="w-3 h-3" />
@@ -172,7 +172,7 @@ export function ComplianceTerminal() {
                   >
                     <div className="flex items-center gap-2 mb-1.5">
                       <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
-                      <span className="text-[10px] uppercase tracking-widest text-primary">
+                      <span className="text-xs uppercase tracking-widest text-primary">
                         Evidence bridge · not a standard
                       </span>
                     </div>
@@ -185,7 +185,7 @@ export function ComplianceTerminal() {
                     <a
                       href={sector.evidence.bridge.href}
                       data-testid="bridge-evidence"
-                      className="inline-flex items-center gap-1 mt-3 text-[11px] uppercase tracking-wide text-primary hover:underline decoration-primary/40 underline-offset-4"
+                      className="inline-flex items-center gap-1 mt-3 text-xs uppercase tracking-wide text-primary hover:underline decoration-primary/40 underline-offset-4"
                     >
                       {sector.evidence.bridge.label}
                       <ArrowUpRight className="w-3 h-3" />
@@ -196,7 +196,7 @@ export function ComplianceTerminal() {
             </AnimatePresence>
 
             {/* Legend */}
-            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[10px] uppercase tracking-widest text-muted-foreground border-t border-border pt-4">
+            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs uppercase tracking-widest text-muted-foreground border-t border-border pt-4">
               {ORDER.map((r) => (
                 <span key={r} className="flex items-center gap-2">
                   <span className={`h-2 w-2 rounded-full ${RELEVANCE_META[r].dot}`} />
@@ -204,7 +204,7 @@ export function ComplianceTerminal() {
                 </span>
               ))}
             </div>
-            <div className="mt-3 text-[10px] uppercase tracking-widest text-muted-foreground/80">
+            <div className="mt-3 text-xs uppercase tracking-widest text-muted-foreground/80">
               Readiness ladder · evidenced → L2 · governs → L1 · gated → L0
             </div>
           </div>
@@ -212,14 +212,14 @@ export function ComplianceTerminal() {
 
         {/* Honesty footer */}
         <p className="text-xs font-mono text-muted-foreground/80 leading-relaxed mt-8 max-w-3xl flex items-start gap-2">
-          <Lock className="w-3.5 h-3.5 mt-0.5 shrink-0 text-muted-foreground/60" />
+          <Lock className="w-3.5 h-3.5 mt-0.5 shrink-0 text-muted-foreground/85" />
           <span>
-            This terminal is a <strong className="text-foreground/80">fixed lookup</strong>, not an
-            AI answer and not a legal opinion. <strong className="text-foreground/80">Governs this
+            This terminal is a <strong className="text-foreground/93">fixed lookup</strong>, not an
+            AI answer and not a legal opinion. <strong className="text-foreground/93">Governs this
             sector</strong> means the standard applies to your system — compaction is one component
-            inside it. <strong className="text-foreground/80">AtomBeam posture evidences</strong>{' '}
+            inside it. <strong className="text-foreground/93">AtomBeam posture evidences</strong>{' '}
             means a self-assessed map or a built mechanism supplies supporting evidence, never a
-            certification. <strong className="text-foreground/80">Separate validation required</strong>{' '}
+            certification. <strong className="text-foreground/93">Separate validation required</strong>{' '}
             marks flight-critical, RTOS-certified, FIPS, or safety claims AtomBeam does not make
             without written validation per deployment.
           </span>

@@ -79,15 +79,15 @@ function SH({ n, label, title, sub }: { n: string; label: string; title: string;
   return (
     <div className="mb-8">
       <div className="flex items-center gap-3 mb-3">
-        <span className="font-mono text-[9px] uppercase tracking-widest text-primary/50 border border-primary/20 rounded px-2 py-0.5">
+        <span className="font-mono text-xs uppercase tracking-widest text-primary/83 border border-primary/20 rounded px-2 py-0.5">
           §{n}
         </span>
-        <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/40">
+        <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground/75">
           {label}
         </span>
       </div>
       <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">{title}</h2>
-      <p className="text-sm text-muted-foreground/70 max-w-2xl">{sub}</p>
+      <p className="text-sm text-muted-foreground/88 max-w-2xl">{sub}</p>
     </div>
   );
 }
@@ -100,13 +100,13 @@ function Family({ id, label, ok, detail }: { id: string; label: string; ok: bool
   return (
     <div className={`rounded-lg border px-3 py-2.5 ${color}`}>
       <div className="flex items-center gap-2 mb-1">
-        <span className="font-mono text-[9px] uppercase tracking-widest opacity-60">{id}</span>
+        <span className="font-mono text-xs uppercase tracking-widest opacity-60">{id}</span>
         {ok !== null && (ok
           ? <ShieldCheck className="w-3 h-3 ml-auto" />
           : <XCircle     className="w-3 h-3 ml-auto" />)}
       </div>
-      <p className="text-[10px] font-bold">{label}</p>
-      <p className="text-[9px] opacity-60 mt-0.5">{detail}</p>
+      <p className="text-xs font-bold">{label}</p>
+      <p className="text-xs opacity-60 mt-0.5">{detail}</p>
     </div>
   );
 }
@@ -204,7 +204,7 @@ export default function LinacOpticalLab() {
           <div className="mb-16">
             <div className="flex flex-wrap items-center gap-2 mb-6">
               {["GP-NEURPAC-LINAC-001", "LOSSLESS · VERIGATE · NDE/NDT", "SYNTHETIC EVIDENCE"].map(t => (
-                <span key={t} className="font-mono text-[9px] uppercase tracking-widest border rounded px-2 py-0.5"
+                <span key={t} className="font-mono text-xs uppercase tracking-widest border rounded px-2 py-0.5"
                   style={{ borderColor: "hsl(var(--primary)/0.3)", color: "hsl(var(--primary)/0.7)" }}>{t}</span>
               ))}
             </div>
@@ -228,7 +228,7 @@ export default function LinacOpticalLab() {
                 <Shield className="w-4 h-4" /> VeriGate Spec §4
               </a>
               <a href={`${BASE}nuclear-telemetry`}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border text-foreground/70 text-sm hover:border-primary/30 transition-colors">
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border text-foreground/90 text-sm hover:border-primary/30 transition-colors">
                 Nuclear Telemetry <ChevronRight className="w-3 h-3" />
               </a>
             </div>
@@ -244,11 +244,11 @@ export default function LinacOpticalLab() {
               <div className="flex flex-wrap items-center gap-4 mb-5">
                 <div className="flex items-center gap-2">
                   <Camera className="w-4 h-4 text-primary" />
-                  <span className="text-[10px] text-muted-foreground/50 uppercase tracking-widest">Session</span>
-                  <span className="text-[10px] text-primary">{sessionId}</span>
+                  <span className="text-xs text-muted-foreground/80 uppercase tracking-widest">Session</span>
+                  <span className="text-xs text-primary">{sessionId}</span>
                 </div>
-                <div className="flex items-center gap-4 ml-auto text-[10px]">
-                  <span className="text-muted-foreground/50">Frames: <span className="text-foreground">{frameCount}</span></span>
+                <div className="flex items-center gap-4 ml-auto text-xs">
+                  <span className="text-muted-foreground/80">Frames: <span className="text-foreground">{frameCount}</span></span>
                   <span className="text-emerald-400">PASS: {frameCount - rejected - caveated}</span>
                   <span className="text-amber-400">CAVEAT: {caveated}</span>
                   <span className="text-red-400">REJECT: {rejected}</span>
@@ -258,31 +258,31 @@ export default function LinacOpticalLab() {
               <button
                 onClick={startCapture}
                 disabled={running}
-                className="mb-5 px-4 py-2 rounded-lg border text-[11px] font-bold uppercase tracking-widest transition-colors disabled:opacity-40"
+                className="mb-5 px-4 py-2 rounded-lg border text-xs font-bold uppercase tracking-widest transition-colors disabled:opacity-40"
                 style={{ borderColor: "hsl(var(--primary)/0.4)", color: "hsl(var(--primary))", background: "hsl(var(--primary)/0.08)" }}>
                 {running ? "Capturing…" : frameCount > 0 ? "Run Again" : "Start Capture Session"}
               </button>
 
               {/* Frame table */}
               <div className="rounded-lg border border-border overflow-hidden">
-                <div className="grid grid-cols-[2rem_5rem_4rem_3rem_3rem_5.5rem_1fr] text-[8px] font-mono uppercase tracking-widest text-muted-foreground/40 bg-muted/10 px-3 py-1.5 border-b border-border">
+                <div className="grid grid-cols-[2rem_5rem_4rem_3rem_3rem_5.5rem_1fr] text-xs font-mono uppercase tracking-widest text-muted-foreground/75 bg-muted/10 px-3 py-1.5 border-b border-border">
                   <span>#</span><span>Codec</span><span>kV</span><span>mA</span><span>Ham</span><span>pHash</span><span>Verdict</span>
                 </div>
                 <AnimatePresence initial={false}>
                   {frames.map((f) => (
                     <motion.div key={f.idx}
                       initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
-                      className={`grid grid-cols-[2rem_5rem_4rem_3rem_3rem_5.5rem_1fr] text-[9px] font-mono px-3 py-1.5 border-b border-border/40 hover:bg-muted/5 ${
+                      className={`grid grid-cols-[2rem_5rem_4rem_3rem_3rem_5.5rem_1fr] text-xs font-mono px-3 py-1.5 border-b border-border/40 hover:bg-muted/5 ${
                         f.verdict === "REJECTED" ? "bg-red-500/5" : f.verdict === "CAVEATED" ? "bg-amber-500/5" : ""
                       }`}>
-                      <span className="text-muted-foreground/40">{f.idx}</span>
-                      <span className="text-primary/70 truncate">{f.codec}</span>
-                      <span className="text-foreground/70">{f.kV}</span>
-                      <span className="text-foreground/60">{f.mA.toFixed(2)}</span>
-                      <span className={f.hamming === null ? "text-muted-foreground/30" : f.hamming > 45 ? "text-red-400" : f.hamming > 25 ? "text-amber-400" : "text-emerald-400"}>
+                      <span className="text-muted-foreground/75">{f.idx}</span>
+                      <span className="text-primary/92 truncate">{f.codec}</span>
+                      <span className="text-foreground/90">{f.kV}</span>
+                      <span className="text-foreground/88">{f.mA.toFixed(2)}</span>
+                      <span className={f.hamming === null ? "text-muted-foreground/70" : f.hamming > 45 ? "text-red-400" : f.hamming > 25 ? "text-amber-400" : "text-emerald-400"}>
                         {f.hamming === null ? "—" : f.hamming}
                       </span>
-                      <span className="text-primary/50 truncate">{f.pHashHex.slice(0, 8)}…</span>
+                      <span className="text-primary/83 truncate">{f.pHashHex.slice(0, 8)}…</span>
                       <span className={f.verdict === "VERIFIED" ? "text-emerald-400 font-bold" : f.verdict === "CAVEATED" ? "text-amber-400 font-bold" : "text-red-400 font-bold"}>
                         {f.verdict}
                       </span>
@@ -290,7 +290,7 @@ export default function LinacOpticalLab() {
                   ))}
                 </AnimatePresence>
                 {frames.length === 0 && (
-                  <div className="text-center py-6 text-[10px] text-muted-foreground/30 font-mono">
+                  <div className="text-center py-6 text-xs text-muted-foreground/70 font-mono">
                     — press Start to begin a 30-frame synthetic capture session —
                   </div>
                 )}
@@ -298,7 +298,7 @@ export default function LinacOpticalLab() {
             </div>
 
             {/* Evidence family grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px]">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
               <Family id="A" label="Codec Allowlist" ok={frameCount > 0 ? true : null}
                 detail={`raw · lossless-h264 · lossless-h265 · png-sequence`} />
               <Family id="C" label="pHash Chain" ok={frameCount > 0 ? rejected === 0 : null}
@@ -311,7 +311,7 @@ export default function LinacOpticalLab() {
                 detail="HMAC-SHA256 binds stream · frame · ts · sha256 · prevTag" />
             </div>
 
-            <div className="mt-4 p-3 rounded-lg border border-amber-500/20 bg-amber-500/5 text-[10px] font-mono text-amber-300/70 flex items-start gap-2">
+            <div className="mt-4 p-3 rounded-lg border border-amber-500/20 bg-amber-500/5 text-xs font-mono text-amber-300/70 flex items-start gap-2">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-400" />
               All frames are synthetic — no real radiographic pixel data is processed here. The gate logic (codec allowlist, pHash chain, Merkle, sequence, CRTA) is the same code used in the VeriGate edge integration. No NRC certification, ASME qualification, or production deployment is implied.
             </div>
@@ -364,12 +364,12 @@ export default function LinacOpticalLab() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-3 mb-1.5 flex-wrap">
                         <h3 className="text-sm font-bold text-foreground">{f.title}</h3>
-                        <span className="font-mono text-[9px] border rounded px-1.5 py-0.5 text-primary/60 border-primary/20">
+                        <span className="font-mono text-xs border rounded px-1.5 py-0.5 text-primary/88 border-primary/20">
                           Patent {f.patent} (preparing)
                         </span>
                       </div>
-                      <p className="text-[11px] text-muted-foreground/70 leading-relaxed mb-2">{f.body}</p>
-                      <div className="flex items-center gap-1.5 text-[9px] font-mono text-amber-400/70">
+                      <p className="text-xs text-muted-foreground/88 leading-relaxed mb-2">{f.body}</p>
+                      <div className="flex items-center gap-1.5 text-xs font-mono text-amber-400/70">
                         <ShieldCheck className="w-3 h-3" />
                         Closes: {f.closes}
                       </div>
@@ -387,7 +387,7 @@ export default function LinacOpticalLab() {
               sub="Lossless radiographic frames are never compacted. AtomBeam compaction targets the positioning, gantry-control, and inspection-metadata streams that surround every scan session." />
 
             <div className="rounded-xl border border-primary/20 bg-primary/5 p-6 mb-6">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6 text-[11px] font-mono">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6 text-xs font-mono">
                 {[
                   { label: "Devices", value: String(devices) },
                   { label: "Payload (B)", value: String(compPayload) },
@@ -395,7 +395,7 @@ export default function LinacOpticalLab() {
                   { label: "Ratio", value: `${compRatio}×` },
                 ].map(s => (
                   <div key={s.label} className="bg-muted/10 rounded-lg px-3 py-2">
-                    <p className="text-muted-foreground/40 text-[9px] uppercase tracking-widest mb-0.5">{s.label}</p>
+                    <p className="text-muted-foreground/75 text-xs uppercase tracking-widest mb-0.5">{s.label}</p>
                     <p className="text-foreground font-bold">{s.value}</p>
                   </div>
                 ))}
@@ -403,40 +403,40 @@ export default function LinacOpticalLab() {
 
               <div className="flex flex-wrap gap-6 mb-4 text-sm font-mono">
                 <div>
-                  <p className="text-muted-foreground/40 text-[9px] uppercase tracking-widest mb-0.5">Raw telemetry</p>
+                  <p className="text-muted-foreground/75 text-xs uppercase tracking-widest mb-0.5">Raw telemetry</p>
                   <p className="text-foreground font-bold">{rawMBperSec.toFixed(3)} MB/s</p>
                 </div>
                 <div>
-                  <p className="text-muted-foreground/40 text-[9px] uppercase tracking-widest mb-0.5">After compaction</p>
+                  <p className="text-muted-foreground/75 text-xs uppercase tracking-widest mb-0.5">After compaction</p>
                   <p className="text-primary font-bold">{compMBperSec.toFixed(3)} MB/s</p>
                 </div>
                 <div>
-                  <p className="text-muted-foreground/40 text-[9px] uppercase tracking-widest mb-0.5">Saved</p>
+                  <p className="text-muted-foreground/75 text-xs uppercase tracking-widest mb-0.5">Saved</p>
                   <p className="text-emerald-400 font-bold">{savedPct}% · {savedMBperSec.toFixed(3)} MB/s</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <label className="space-y-1 text-[10px]">
-                  <span className="text-muted-foreground/50 font-mono uppercase tracking-widest">Devices</span>
+                <label className="space-y-1 text-xs">
+                  <span className="text-muted-foreground/80 font-mono uppercase tracking-widest">Devices</span>
                   <input type="range" min={1} max={16} step={1} value={devices}
                     onChange={e => setDevices(+e.target.value)}
                     className="w-full accent-[hsl(var(--primary))]" />
                 </label>
-                <label className="space-y-1 text-[10px]">
-                  <span className="text-muted-foreground/50 font-mono uppercase tracking-widest">Payload (B)</span>
+                <label className="space-y-1 text-xs">
+                  <span className="text-muted-foreground/80 font-mono uppercase tracking-widest">Payload (B)</span>
                   <input type="range" min={64} max={1024} step={32} value={compPayload}
                     onChange={e => setCompPayload(+e.target.value)}
                     className="w-full accent-[hsl(var(--primary))]" />
                 </label>
-                <label className="space-y-1 text-[10px]">
-                  <span className="text-muted-foreground/50 font-mono uppercase tracking-widest">Rate (Hz)</span>
+                <label className="space-y-1 text-xs">
+                  <span className="text-muted-foreground/80 font-mono uppercase tracking-widest">Rate (Hz)</span>
                   <input type="range" min={1} max={30} step={1} value={compFreq}
                     onChange={e => setCompFreq(+e.target.value)}
                     className="w-full accent-[hsl(var(--primary))]" />
                 </label>
-                <label className="space-y-1 text-[10px]">
-                  <span className="text-muted-foreground/50 font-mono uppercase tracking-widest">Ratio</span>
+                <label className="space-y-1 text-xs">
+                  <span className="text-muted-foreground/80 font-mono uppercase tracking-widest">Ratio</span>
                   <input type="range" min={2} max={10} step={0.5} value={compRatio}
                     onChange={e => setCompRatio(+e.target.value)}
                     className="w-full accent-[hsl(var(--primary))]" />
@@ -444,7 +444,7 @@ export default function LinacOpticalLab() {
               </div>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-4 text-[11px]">
+            <div className="grid sm:grid-cols-2 gap-4 text-xs">
               {[
                 { label: "Linac Positioning Telemetry", desc: "Gantry geometry, orientation, scan-path parameters — 6.5× est.", compacted: true },
                 { label: "Flat-Panel Detector Control", desc: "kV/mA acquisition params, calibration metadata — 5.5× est.", compacted: true },
@@ -457,7 +457,7 @@ export default function LinacOpticalLab() {
                     : <Shield className="w-4 h-4 shrink-0 mt-0.5 text-zinc-400" />}
                   <div>
                     <p className={`font-bold mb-0.5 ${s.compacted ? "text-foreground" : "text-zinc-400"}`}>{s.label}</p>
-                    <p className="text-muted-foreground/60">{s.desc}</p>
+                    <p className="text-muted-foreground/85">{s.desc}</p>
                   </div>
                 </div>
               ))}
@@ -471,7 +471,7 @@ export default function LinacOpticalLab() {
               sub="Every evidence family maps to a specific inspection-data-integrity requirement. The family is the mechanism; the standard is the obligation it satisfies." />
 
             <div className="rounded-xl border border-border overflow-hidden font-mono">
-              <div className="grid grid-cols-[2.5rem_10rem_1fr_1fr] text-[8px] uppercase tracking-widest text-muted-foreground/40 bg-muted/10 px-4 py-2 border-b border-border">
+              <div className="grid grid-cols-[2.5rem_10rem_1fr_1fr] text-xs uppercase tracking-widest text-muted-foreground/75 bg-muted/10 px-4 py-2 border-b border-border">
                 <span>Fam.</span><span>Standard / §</span><span>Requirement</span><span>How VeriGate satisfies it</span>
               </div>
               {[
@@ -542,16 +542,16 @@ export default function LinacOpticalLab() {
                   how: "All 5 families together provide a portable, re-derivable proof bundle — any qualified examiner can verify the session without trusting the device.",
                 },
               ].map((row, i) => (
-                <div key={i} className={`grid grid-cols-[2.5rem_10rem_1fr_1fr] text-[9px] px-4 py-3 border-b border-border/40 hover:bg-muted/5 ${i % 2 === 0 ? "" : "bg-muted/2"}`}>
-                  <span className={`font-bold ${row.id.includes("–") ? "text-primary/60" : "text-primary"}`}>{row.id}</span>
-                  <span className="text-primary/60 pr-3 leading-relaxed">{row.std}</span>
-                  <span className="text-muted-foreground/60 pr-3 leading-relaxed">{row.req}</span>
-                  <span className="text-foreground/70 leading-relaxed">{row.how}</span>
+                <div key={i} className={`grid grid-cols-[2.5rem_10rem_1fr_1fr] text-xs px-4 py-3 border-b border-border/40 hover:bg-muted/5 ${i % 2 === 0 ? "" : "bg-muted/2"}`}>
+                  <span className={`font-bold ${row.id.includes("–") ? "text-primary/88" : "text-primary"}`}>{row.id}</span>
+                  <span className="text-primary/88 pr-3 leading-relaxed">{row.std}</span>
+                  <span className="text-muted-foreground/85 pr-3 leading-relaxed">{row.req}</span>
+                  <span className="text-foreground/90 leading-relaxed">{row.how}</span>
                 </div>
               ))}
             </div>
 
-            <p className="mt-3 text-[9px] font-mono text-muted-foreground/30 text-center">
+            <p className="mt-3 text-xs font-mono text-muted-foreground/70 text-center">
               No NRC certification, ASME qualification, or C3PAO assessment. This mapping is a precondition analysis — what the controls ARE designed to satisfy, not a certification claim.
             </p>
           </section>
@@ -562,7 +562,7 @@ export default function LinacOpticalLab() {
               title="What This Page Claims — and What It Does Not"
               sub="Strict-honesty contract for every statement on this page." />
 
-            <div className="space-y-3 font-mono text-[11px]">
+            <div className="space-y-3 font-mono text-xs">
               {[
                 { ok: true,  claim: "VeriGate 5-family frame integrity logic runs on real code against synthetic frames." },
                 { ok: true,  claim: "Compaction estimates are mathematical; based on illustrative positioning-telemetry payloads." },
@@ -575,7 +575,7 @@ export default function LinacOpticalLab() {
                   {c.ok
                     ? <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-primary" />
                     : <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />}
-                  <span className={c.ok ? "text-foreground/80" : "text-amber-300/80"}>{c.claim}</span>
+                  <span className={c.ok ? "text-foreground/93" : "text-amber-300/80"}>{c.claim}</span>
                 </div>
               ))}
             </div>
@@ -596,8 +596,8 @@ export default function LinacOpticalLab() {
                 <a key={l.href} href={l.href}
                   className="rounded-xl border border-border hover:border-primary/30 bg-muted/5 hover:bg-primary/5 transition-colors p-5 flex flex-col gap-3">
                   <div className="flex items-center gap-2 text-primary">{l.icon}<span className="font-bold text-foreground text-sm">{l.title}</span></div>
-                  <p className="text-muted-foreground/60 text-[11px] leading-relaxed">{l.desc}</p>
-                  <div className="flex items-center gap-1 text-[9px] font-mono text-primary/50 mt-auto">
+                  <p className="text-muted-foreground/85 text-xs leading-relaxed">{l.desc}</p>
+                  <div className="flex items-center gap-1 text-xs font-mono text-primary/83 mt-auto">
                     OPEN <ExternalLink className="w-2.5 h-2.5" />
                   </div>
                 </a>

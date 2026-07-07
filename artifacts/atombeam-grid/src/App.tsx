@@ -81,7 +81,7 @@ function App() {
                 <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
                 <div className="leading-tight text-left">
                   <div className="text-xs font-bold tracking-wider text-foreground">SDVOSB</div>
-                  <div className="text-[10px] text-muted-foreground tracking-wide">Service-Disabled Veteran-Owned Small Business &middot; Guardian Posse, LLC</div>
+                  <div className="text-xs text-muted-foreground tracking-wide">Service-Disabled Veteran-Owned Small Business &middot; Guardian Posse, LLC</div>
                 </div>
               </div>
             </div>

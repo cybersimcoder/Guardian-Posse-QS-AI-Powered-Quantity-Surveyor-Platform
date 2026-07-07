@@ -69,7 +69,7 @@ export function DCReadinessCalculator() {
       <div className="container mx-auto px-6 max-w-6xl">
         <div className="mb-16">
           <div className="inline-flex items-center gap-2 mb-4 px-3 py-1 rounded-full border border-primary/30 bg-primary/5">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-primary">
+            <span className="text-xs font-mono uppercase tracking-widest text-primary">
               Readiness Layer
             </span>
           </div>
@@ -99,7 +99,7 @@ export function DCReadinessCalculator() {
                   >
                     <div>{p.name}</div>
                     <div
-                      className={`text-[10px] font-mono mt-1 ${
+                      className={`text-xs font-mono mt-1 ${
                         profileId === p.id ? 'text-primary/80' : 'text-muted-foreground'
                       }`}
                     >
@@ -108,7 +108,7 @@ export function DCReadinessCalculator() {
                   </button>
                 ))}
               </div>
-              <div className="bg-card border border-border/50 rounded p-3 grid grid-cols-4 gap-2 text-[10px] font-mono">
+              <div className="bg-card border border-border/50 rounded p-3 grid grid-cols-4 gap-2 text-xs font-mono">
                 {[
                   ['Syslog', profile.syslog],
                   ['SNMP', profile.snmp],
@@ -186,7 +186,7 @@ export function DCReadinessCalculator() {
                       Appliance Pairs
                     </div>
                     <div className="text-3xl font-mono text-primary">{results.pairsNeeded}</div>
-                    <div className="text-xs text-foreground/70 font-mono mt-1">
+                    <div className="text-xs text-foreground/90 font-mono mt-1">
                       {results.pairsNeeded * 2} units · {results.includeTOR ? '+ TOR switch' : 'direct uplink'}
                     </div>
                   </div>
@@ -201,7 +201,7 @@ export function DCReadinessCalculator() {
                     >
                       {results.rackU}U
                     </div>
-                    <div className="text-xs text-foreground/70 font-mono mt-1">
+                    <div className="text-xs text-foreground/90 font-mono mt-1">
                       vs {rackBudget}U budget {results.fitsRack ? '✓' : '✗ exceeds'}
                     </div>
                   </div>
@@ -213,7 +213,7 @@ export function DCReadinessCalculator() {
                       Steady-state Power
                     </div>
                     <div className="text-3xl font-mono text-foreground">{results.kW.toFixed(2)} kW</div>
-                    <div className="text-xs text-foreground/70 font-mono mt-1">
+                    <div className="text-xs text-foreground/90 font-mono mt-1">
                       single-phase 208V acceptable
                     </div>
                   </div>
@@ -237,7 +237,7 @@ export function DCReadinessCalculator() {
                       Fiber Ports
                     </div>
                     <div className="text-3xl font-mono text-foreground">{results.fiberPorts}</div>
-                    <div className="text-xs text-foreground/70 font-mono mt-1">
+                    <div className="text-xs text-foreground/90 font-mono mt-1">
                       LC duplex · upstream + downstream
                     </div>
                   </div>
@@ -248,7 +248,7 @@ export function DCReadinessCalculator() {
                     <div className="text-3xl font-mono text-foreground">
                       {results.rawGbps.toFixed(2)} → <span className="text-primary">{results.compactedGbps.toFixed(2)}</span> Gb/s
                     </div>
-                    <div className="text-xs text-foreground/70 font-mono mt-1">
+                    <div className="text-xs text-foreground/90 font-mono mt-1">
                       {(((results.rawGbps - results.compactedGbps) / results.rawGbps) * 100).toFixed(0)}% off the WAN
                     </div>
                   </div>
@@ -269,7 +269,7 @@ export function DCReadinessCalculator() {
                           : 'border-amber-400/30 bg-amber-400/5'
                       }`}
                     >
-                      <div className="text-muted-foreground uppercase tracking-widest text-[10px]">
+                      <div className="text-muted-foreground uppercase tracking-widest text-xs">
                         {row.q}
                       </div>
                       <div

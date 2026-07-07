@@ -34,11 +34,11 @@ function SH({ n, label, title, sub }: { n: string; label: string; title: string;
   return (
     <div className="mb-8">
       <div className="flex items-center gap-3 mb-3">
-        <span className="font-mono text-[9px] uppercase tracking-widest text-primary/50 border border-primary/20 rounded px-2 py-0.5">§{n}</span>
-        <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/40">{label}</span>
+        <span className="font-mono text-xs uppercase tracking-widest text-primary/83 border border-primary/20 rounded px-2 py-0.5">§{n}</span>
+        <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground/75">{label}</span>
       </div>
       <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">{title}</h2>
-      <p className="text-sm text-muted-foreground/70 max-w-2xl">{sub}</p>
+      <p className="text-sm text-muted-foreground/88 max-w-2xl">{sub}</p>
     </div>
   );
 }
@@ -66,17 +66,17 @@ function ControlCard({ icon, family, title, regs, summary, details, codeNexus }:
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <span className="font-mono text-[9px] uppercase tracking-widest text-primary/50">{family}</span>
+            <span className="font-mono text-xs uppercase tracking-widest text-primary/83">{family}</span>
             {regs.map(r => (
-              <span key={r} className="font-mono text-[8px] border border-primary/20 rounded px-1.5 py-0.5 text-primary/60">{r}</span>
+              <span key={r} className="font-mono text-xs border border-primary/20 rounded px-1.5 py-0.5 text-primary/88">{r}</span>
             ))}
           </div>
           <p className="text-sm font-bold text-foreground">{title}</p>
-          <p className="text-[11px] text-muted-foreground/60 mt-0.5 leading-relaxed">{summary}</p>
+          <p className="text-xs text-muted-foreground/85 mt-0.5 leading-relaxed">{summary}</p>
         </div>
         {open
-          ? <ChevronDown className="w-4 h-4 text-primary/50 shrink-0 mt-1.5" />
-          : <ChevronRight className="w-4 h-4 text-muted-foreground/30 shrink-0 mt-1.5" />}
+          ? <ChevronDown className="w-4 h-4 text-primary/83 shrink-0 mt-1.5" />
+          : <ChevronRight className="w-4 h-4 text-muted-foreground/70 shrink-0 mt-1.5" />}
       </button>
       <AnimatePresence initial={false}>
         {open && (
@@ -90,13 +90,13 @@ function ControlCard({ icon, family, title, regs, summary, details, codeNexus }:
             <div className="px-5 pb-5 pt-1 border-t border-border/40 space-y-3">
               <ul className="space-y-1.5">
                 {details.map((d, i) => (
-                  <li key={i} className="flex items-start gap-2 text-[11px] text-muted-foreground/70">
-                    <ShieldCheck className="w-3 h-3 shrink-0 mt-0.5 text-primary/50" />
+                  <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground/88">
+                    <ShieldCheck className="w-3 h-3 shrink-0 mt-0.5 text-primary/83" />
                     {d}
                   </li>
                 ))}
               </ul>
-              <div className="rounded-lg border border-primary/10 bg-primary/5 px-3 py-2 text-[10px] font-mono text-primary/60">
+              <div className="rounded-lg border border-primary/10 bg-primary/5 px-3 py-2 text-xs font-mono text-primary/88">
                 Code nexus: {codeNexus}
               </div>
             </div>
@@ -249,7 +249,7 @@ export default function SecurityPostureBriefing() {
           <div className="mb-16">
             <div className="flex flex-wrap items-center gap-2 mb-6">
               {["AT.L2-3.2.1 AWARENESS ACTIVITY", "CMMC L2 · NIST SP 800-50", "OPERATOR ONBOARDING"].map(t => (
-                <span key={t} className="font-mono text-[9px] uppercase tracking-widest border rounded px-2 py-0.5"
+                <span key={t} className="font-mono text-xs uppercase tracking-widest border rounded px-2 py-0.5"
                   style={{ borderColor: "hsl(var(--primary)/0.3)", color: "hsl(var(--primary)/0.7)" }}>{t}</span>
               ))}
             </div>
@@ -268,7 +268,7 @@ export default function SecurityPostureBriefing() {
             </p>
 
             {/* Honest posture note */}
-            <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-4 py-3 flex items-start gap-3 text-[11px] font-mono text-amber-300/70 mb-8">
+            <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-4 py-3 flex items-start gap-3 text-xs font-mono text-amber-300/70 mb-8">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
               <span>
                 This page is the L1 scoping artifact for the AT family. A formal training plan
@@ -296,7 +296,7 @@ export default function SecurityPostureBriefing() {
               title="What Operators Must Know About the Threat Landscape"
               sub="CMMC 3.2.2 requires personnel to recognize threats from contractor activities, social engineering, and supply-chain compromise." />
 
-            <div className="grid sm:grid-cols-2 gap-4 text-[11px]">
+            <div className="grid sm:grid-cols-2 gap-4 text-xs">
               {[
                 {
                   threat: "Supply-Chain CVE",
@@ -336,12 +336,12 @@ export default function SecurityPostureBriefing() {
                 },
               ].map(t => (
                 <div key={t.threat} className="rounded-xl border border-border bg-muted/5 p-4">
-                  <p className="text-[9px] font-mono uppercase tracking-widest text-primary/50 mb-1">{t.reg}</p>
+                  <p className="text-xs font-mono uppercase tracking-widest text-primary/83 mb-1">{t.reg}</p>
                   <p className="font-bold text-foreground mb-1">{t.threat}</p>
-                  <p className="text-muted-foreground/50 mb-2 text-[10px] italic">{t.indicator}</p>
+                  <p className="text-muted-foreground/80 mb-2 text-xs italic">{t.indicator}</p>
                   <div className="flex items-start gap-1.5">
                     <ChevronRight className="w-3 h-3 text-primary shrink-0 mt-0.5" />
-                    <p className="text-muted-foreground/70">{t.action}</p>
+                    <p className="text-muted-foreground/88">{t.action}</p>
                   </div>
                 </div>
               ))}
@@ -354,14 +354,14 @@ export default function SecurityPostureBriefing() {
               title="What Regulation This Briefing Satisfies"
               sub="Explicit mapping of this page to each applicable standard." />
 
-            <div className="rounded-xl border border-border overflow-hidden font-mono text-[10px]">
-              <div className="grid grid-cols-[8rem_1fr] border-b border-border bg-muted/10 px-4 py-2 text-[9px] uppercase tracking-widest text-muted-foreground/40">
+            <div className="rounded-xl border border-border overflow-hidden font-mono text-xs">
+              <div className="grid grid-cols-[8rem_1fr] border-b border-border bg-muted/10 px-4 py-2 text-xs uppercase tracking-widest text-muted-foreground/75">
                 <span>Reference</span><span>Scope</span>
               </div>
               {REG_SCOPE.map(r => (
                 <div key={r.ref} className="grid grid-cols-[8rem_1fr] px-4 py-3 border-b border-border/40 hover:bg-muted/5">
-                  <span className="text-primary/70 font-bold pr-3">{r.ref}</span>
-                  <span className="text-muted-foreground/60 leading-relaxed">{r.scope}</span>
+                  <span className="text-primary/92 font-bold pr-3">{r.ref}</span>
+                  <span className="text-muted-foreground/85 leading-relaxed">{r.scope}</span>
                 </div>
               ))}
             </div>
@@ -375,8 +375,8 @@ export default function SecurityPostureBriefing() {
 
             {!acknowledged ? (
               <div className="rounded-xl border border-primary/30 bg-primary/5 p-6 text-center">
-                <BookOpen className="w-8 h-8 text-primary/50 mx-auto mb-4" />
-                <p className="text-sm text-muted-foreground/70 mb-6 max-w-md mx-auto">
+                <BookOpen className="w-8 h-8 text-primary/83 mx-auto mb-4" />
+                <p className="text-sm text-muted-foreground/88 mb-6 max-w-md mx-auto">
                   I have read and understood the security controls, threat indicators, and
                   response actions described in this briefing. I understand my responsibility
                   to report security incidents per the IR plan.
@@ -397,7 +397,7 @@ export default function SecurityPostureBriefing() {
               >
                 <ShieldCheck className="w-8 h-8 text-emerald-400 mx-auto mb-3" />
                 <p className="text-emerald-400 font-bold text-sm mb-1">Briefing acknowledged</p>
-                <p className="text-[10px] text-muted-foreground/50 font-mono">
+                <p className="text-xs text-muted-foreground/80 font-mono">
                   {new Date().toISOString()} — browser session only, not persisted to server (AT L1 artifact)
                 </p>
               </motion.div>
@@ -419,8 +419,8 @@ export default function SecurityPostureBriefing() {
                 <a key={l.href} href={l.href}
                   className="rounded-xl border border-border hover:border-primary/30 bg-muted/5 hover:bg-primary/5 transition-colors p-5 flex flex-col gap-3">
                   <div className="flex items-center gap-2 text-primary">{l.icon}<span className="font-bold text-foreground text-sm">{l.title}</span></div>
-                  <p className="text-muted-foreground/60 text-[11px] leading-relaxed">{l.desc}</p>
-                  <div className="flex items-center gap-1 text-[9px] font-mono text-primary/50 mt-auto">
+                  <p className="text-muted-foreground/85 text-xs leading-relaxed">{l.desc}</p>
+                  <div className="flex items-center gap-1 text-xs font-mono text-primary/83 mt-auto">
                     OPEN <ExternalLink className="w-2.5 h-2.5" />
                   </div>
                 </a>

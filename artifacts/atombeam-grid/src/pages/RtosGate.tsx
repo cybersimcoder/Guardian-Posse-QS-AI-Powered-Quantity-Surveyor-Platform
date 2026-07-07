@@ -100,7 +100,7 @@ function CheckRow({ check }: { check: GateCheck }) {
   return (
     <div className="flex items-start gap-3 py-2 border-b border-border/40 last:border-0">
       <span
-        className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+        className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
           check.ok
             ? "bg-primary/15 text-primary"
             : "bg-red-500/15 text-red-300"
@@ -125,7 +125,7 @@ function GateColumn({ group }: { group: GateGroup }) {
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <div>
           <div className="text-sm font-bold">{group.title}</div>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+          <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
             {group.kind === "static"
               ? "Static analysis"
               : group.kind === "runtime-sim"
@@ -134,7 +134,7 @@ function GateColumn({ group }: { group: GateGroup }) {
           </div>
         </div>
         <span
-          className={`shrink-0 rounded px-2 py-1 text-[10px] font-mono uppercase tracking-widest ${
+          className={`shrink-0 rounded px-2 py-1 text-xs font-mono uppercase tracking-widest ${
             clean
               ? "border border-primary/40 bg-primary/10 text-primary"
               : "border border-red-500/40 bg-red-500/10 text-red-300"
@@ -160,27 +160,27 @@ function TargetCard({ target }: { target: RtosTarget }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="font-bold text-foreground">{target.name}</div>
-          <div className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+          <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
             {target.vendor} · {target.license}
           </div>
         </div>
-        <span className={`shrink-0 rounded px-2 py-1 text-[10px] font-mono uppercase tracking-widest flex items-center gap-1.5 ${ab.badge}`}>
+        <span className={`shrink-0 rounded px-2 py-1 text-xs font-mono uppercase tracking-widest flex items-center gap-1.5 ${ab.badge}`}>
           <span className={`h-1.5 w-1.5 rounded-full ${ab.dot}`} />
           {ab.label}
         </span>
       </div>
 
       <div>
-        <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
+        <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
           Target&rsquo;s own posture
         </div>
-        <span className={`inline-block rounded px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest ${cert.badge}`}>
+        <span className={`inline-block rounded px-2 py-0.5 text-xs font-mono uppercase tracking-widest ${cert.badge}`}>
           {cert.label}
         </span>
         <ul className="mt-2 space-y-1">
           {target.standards.map((s) => (
             <li key={s} className="text-xs text-muted-foreground flex gap-2">
-              <span className="text-primary/60">·</span>
+              <span className="text-primary/88">·</span>
               <span>{s}</span>
             </li>
           ))}
@@ -203,7 +203,7 @@ export default function RtosGate() {
       <section className="pt-32 pb-12 border-b border-border relative overflow-hidden">
         <div className="absolute inset-0 bg-grid opacity-10" />
         <div className="container mx-auto px-6 max-w-5xl relative z-10">
-          <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-widest text-muted-foreground mb-6">
+          <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-widest text-muted-foreground mb-6">
             <span className="font-bold text-foreground">AtomBeam</span>
             <span>×</span>
             <span>Energration</span>
@@ -222,19 +222,19 @@ export default function RtosGate() {
           <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-px bg-border border border-border text-center">
             <div className="bg-background px-4 py-4">
               <div className="text-2xl font-bold text-primary">{totals.passed}/{totals.total}</div>
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Gate checks</div>
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">Gate checks</div>
             </div>
             <div className="bg-background px-4 py-4">
               <div className="text-2xl font-bold text-foreground uppercase">{GATE_REPORT.overall}</div>
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Overall</div>
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">Overall</div>
             </div>
             <div className="bg-background px-4 py-4">
               <div className="text-2xl font-bold text-foreground">4</div>
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Gate families: correctness · portability · FreeRTOS demo · SafeRTOS subset</div>
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">Gate families: correctness · portability · FreeRTOS demo · SafeRTOS subset</div>
             </div>
             <div className="bg-background px-4 py-4">
               <div className="text-2xl font-bold text-foreground">{RTOS_TARGETS.length}</div>
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">Targets surveyed</div>
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">Targets surveyed</div>
             </div>
           </div>
         </div>
@@ -372,7 +372,7 @@ export default function RtosGate() {
             </p>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[11px] font-mono text-muted-foreground">
+          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-xs font-mono text-muted-foreground">
             <span>tool: {GATE_REPORT.tool}</span>
             <span>generated: {GATE_REPORT.generatedAt}</span>
             <span>host: {GATE_REPORT.host.system}/{GATE_REPORT.host.machine}</span>
@@ -380,7 +380,7 @@ export default function RtosGate() {
           </div>
 
           <div className="mt-4 border-l-2 border-primary/40 bg-primary/5 pl-4 py-3 max-w-3xl text-sm text-muted-foreground">
-            <span className="font-mono uppercase tracking-widest text-[10px] text-foreground/70 mr-2">
+            <span className="font-mono uppercase tracking-widest text-xs text-foreground/90 mr-2">
               Run it yourself
             </span>
             Clone the repo and run{" "}
@@ -421,7 +421,7 @@ export default function RtosGate() {
               const m = ATOMBEAM_STATUS_META[s];
               return (
                 <div key={s} className="border border-border bg-background/40 p-3">
-                  <span className={`inline-flex items-center gap-1.5 rounded px-2 py-1 text-[10px] font-mono uppercase tracking-widest ${m.badge}`}>
+                  <span className={`inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs font-mono uppercase tracking-widest ${m.badge}`}>
                     <span className={`h-1.5 w-1.5 rounded-full ${m.dot}`} />
                     {m.label}
                   </span>
@@ -483,14 +483,14 @@ export default function RtosGate() {
                   key={r.step}
                   className="border border-border bg-background/40 p-5 flex gap-4"
                 >
-                  <div className="font-mono text-sm text-muted-foreground/60 pt-0.5">
+                  <div className="font-mono text-sm text-muted-foreground/85 pt-0.5">
                     {String(i + 1).padStart(2, "0")}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-foreground">{r.step}</span>
                       <span
-                        className={`shrink-0 inline-flex items-center gap-1.5 rounded px-2 py-1 text-[10px] font-mono uppercase tracking-widest ${m.badge}`}
+                        className={`shrink-0 inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs font-mono uppercase tracking-widest ${m.badge}`}
                       >
                         <span className={`h-1.5 w-1.5 rounded-full ${m.dot}`} />
                         {m.label}

@@ -58,20 +58,20 @@ function ReceiptRow({ r, expanded, onToggle }: {
         className="w-full text-left px-4 py-3 hover:bg-card/60 transition-colors"
       >
         <div className="flex flex-wrap items-center gap-2">
-          <span className={`inline-flex rounded-sm border px-2 py-0.5 text-[10px] font-mono font-semibold ${VERDICT_STYLE[r.verdict] ?? "border-border text-muted-foreground"}`}>
+          <span className={`inline-flex rounded-sm border px-2 py-0.5 text-xs font-mono font-semibold ${VERDICT_STYLE[r.verdict] ?? "border-border text-muted-foreground"}`}>
             {r.verdict}
           </span>
           <span className="font-mono text-xs text-foreground">{r.receiptId.slice(0, 28)}…</span>
           <span className="font-mono text-xs text-muted-foreground ml-auto">{fmt_ago(r.issuedAt)}</span>
-          <span className="font-mono text-[10px] text-muted-foreground">{r.confidence}%</span>
-          <span className="text-muted-foreground text-[10px]">{expanded ? "▲" : "▼"}</span>
+          <span className="font-mono text-xs text-muted-foreground">{r.confidence}%</span>
+          <span className="text-muted-foreground text-xs">{expanded ? "▲" : "▼"}</span>
         </div>
       </button>
 
       {expanded && (
         <div className="px-4 pb-4 space-y-3">
           {/* Key fields */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1.5 font-mono text-[11px]">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1.5 font-mono text-xs">
             {[
               ["contractVersion", r.contractVersion],
               ["codebookVersion", r.codebookVersion],
@@ -91,7 +91,7 @@ function ReceiptRow({ r, expanded, onToggle }: {
 
           {/* Checks */}
           <div>
-            <div className="text-[9px] font-mono uppercase tracking-[0.16em] text-muted-foreground mb-1.5">
+            <div className="text-xs font-mono uppercase tracking-[0.16em] text-muted-foreground mb-1.5">
               checks run ({r.checksRun.length} total · {passed.length} pass · {failed.length} fail)
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -99,7 +99,7 @@ function ReceiptRow({ r, expanded, onToggle }: {
                 <span
                   key={c.checkId}
                   title={c.detail ?? c.checkId}
-                  className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[10px] font-mono ${
+                  className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-xs font-mono ${
                     c.passed
                       ? "border-primary/30 bg-primary/5 text-primary"
                       : c.severity === "soft"
@@ -166,7 +166,7 @@ export default function ReceiptLedger() {
       <header className="border-b border-border bg-card/40 px-6 py-4">
         <div className="container mx-auto flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-0.5">
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground mb-0.5">
               Guardian Posse · VeriGate
             </div>
             <h1 className="font-serif text-2xl font-bold tracking-tight">
@@ -202,7 +202,7 @@ export default function ReceiptLedger() {
               { k: "Rejected",  v: String(verdictCounts["rejected"]  ?? 0), cls: "text-red-400" },
             ].map(({ k, v, cls }) => (
               <div key={k} className="px-4 py-3 text-center">
-                <div className="text-[9px] font-mono uppercase tracking-[0.18em] text-muted-foreground">{k}</div>
+                <div className="text-xs font-mono uppercase tracking-[0.18em] text-muted-foreground">{k}</div>
                 <div className={`font-mono text-xl font-bold mt-0.5 ${cls ?? "text-foreground"}`}>{v}</div>
               </div>
             ))}
@@ -213,8 +213,8 @@ export default function ReceiptLedger() {
         <p className="text-xs text-muted-foreground max-w-3xl">
           Every row is a receipt accepted through the ingest pipeline: schema-validated,
           digest-verified (SHA-256 over canonicalized body), freshness-gated (±10 min), and
-          persisted to the <code className="font-mono text-[10px]">verigate_receipts</code> table.
-          Rows with <code className="font-mono text-[10px]">relay_status: relayed</code> were
+          persisted to the <code className="font-mono text-xs">verigate_receipts</code> table.
+          Rows with <code className="font-mono text-xs">relay_status: relayed</code> were
           forwarded to Guardian Posse. All other rows are local ledger entries.
         </p>
 
@@ -222,20 +222,20 @@ export default function ReceiptLedger() {
         <div className="border border-border bg-card/40">
           {/* Toolbar */}
           <div className="flex items-center justify-between px-4 py-2.5 border-b border-border">
-            <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
+            <span className="font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">
               {loading ? "Loading…" : `${receipts.length} receipt${receipts.length !== 1 ? "s" : ""}`}
             </span>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => load(limit)}
-                className="text-[10px] font-mono text-muted-foreground hover:text-foreground transition-colors border border-border px-2 py-1"
+                className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors border border-border px-2 py-1"
               >
                 ↻ refresh
               </button>
               {receipts.length >= limit && (
                 <button
                   onClick={() => setLimit(n => n + 50)}
-                  className="text-[10px] font-mono text-muted-foreground hover:text-foreground transition-colors border border-border px-2 py-1"
+                  className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors border border-border px-2 py-1"
                 >
                   load more
                 </button>
@@ -277,7 +277,7 @@ export default function ReceiptLedger() {
         {/* Field Toolkit download */}
         <div className="border border-primary/40 bg-primary/5 px-5 py-4 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="text-[9px] font-mono uppercase tracking-[0.2em] text-primary/70 mb-0.5">
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-primary/92 mb-0.5">
               Field Toolkit · VG-HOW-001 · Rev. A
             </div>
             <div className="font-semibold text-foreground text-sm">
@@ -301,12 +301,12 @@ export default function ReceiptLedger() {
 
         {/* Security notes */}
         <div className="border border-border bg-card/40 px-4 py-4 text-xs text-muted-foreground space-y-1.5">
-          <div className="text-[9px] font-mono uppercase tracking-[0.18em] text-foreground mb-2">
+          <div className="text-xs font-mono uppercase tracking-[0.18em] text-foreground mb-2">
             Pipeline integrity notes
           </div>
           <p>
             <strong className="text-foreground">Digest</strong> — SHA-256 over sorted-key canonicalized
-            receipt body (all fields except <code className="font-mono text-[10px]">digest</code> itself).
+            receipt body (all fields except <code className="font-mono text-xs">digest</code> itself).
             Proves integrity in transit; non-keyed, tamper-evident not tamper-proof.
           </p>
           <p>
@@ -317,11 +317,11 @@ export default function ReceiptLedger() {
           <p>
             <strong className="text-foreground">Freshness window</strong> — receipts older than 10 min
             or more than 2 min in the future are rejected before persistence. Prevents replay
-            attacks within the window; idempotent re-ingest via <code className="font-mono text-[10px]">receiptId</code> primary key.
+            attacks within the window; idempotent re-ingest via <code className="font-mono text-xs">receiptId</code> primary key.
           </p>
           <p>
             <strong className="text-foreground">Device keys</strong> — bearer tokens
-            (<code className="font-mono text-[10px]">vgs_…</code>) bind a receipt to a registered
+            (<code className="font-mono text-xs">vgs_…</code>) bind a receipt to a registered
             edge node. Anonymous receipts are accepted but unattributed.
           </p>
         </div>
