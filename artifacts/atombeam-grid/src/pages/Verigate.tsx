@@ -1620,7 +1620,7 @@ export default function Verigate() {
                 Guardian Posse, LLC
               </div>
               <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
-                Verified AI Systems · Guardian Posse™ × Energration × AtomBeam
+                Guardian Posse VeriGate™ × AtomBeam
               </div>
             </div>
             <div className="text-right text-xs font-mono uppercase tracking-widest text-muted-foreground">

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { Menu, X, ChevronDown } from 'lucide-react';
-import { EnergrationWordmark } from '@/components/EnergrationWordmark';
 
 const VERIGATE_LINKS = [
   { label: '▶ Live Pipeline',      href: '/pipeline',                    primary: true },
@@ -59,15 +58,8 @@ export function Header() {
               <span className="font-bold text-lg leading-none tracking-tight">
                 Guardian Posse<span className="text-primary">™</span>
               </span>
-              <span className="text-xs text-muted-foreground uppercase tracking-widest font-mono">
-                Verified AI Systems
-              </span>
-            </div>
-            <div className="h-8 w-px bg-border transform rotate-12" />
-            <div className="flex flex-col">
-              <EnergrationWordmark className="text-lg" />
-              <span className="text-xs text-muted-foreground uppercase tracking-widest font-mono">
-                Delivery Centers
+              <span className="text-xs text-primary uppercase tracking-widest font-mono">
+                VeriGate
               </span>
             </div>
             <div className="h-8 w-px bg-border transform rotate-12" />
@@ -166,12 +158,10 @@ export function Header() {
               Team
             </Link>
             <a
-              href="https://energration.com/contact"
-              target="_blank"
-              rel="noreferrer"
+              href="https://kojie.works/atombeam-grid/#contact"
               className="text-foreground hover:text-primary transition-colors border border-border px-4 py-2 rounded whitespace-nowrap"
             >
-              Contact Energration
+              Contact
             </a>
           </nav>
 
@@ -195,11 +185,12 @@ export function Header() {
           >
             <div className="container mx-auto px-6 h-20 flex items-center justify-between border-b border-border/50 shrink-0">
               <div className="flex items-center gap-3">
-                <span className="font-bold text-lg leading-none tracking-tight">
-                  Guardian Posse<span className="text-primary">™</span>
-                </span>
-                <span className="text-muted-foreground">×</span>
-                <EnergrationWordmark className="text-lg" showTM={false} />
+                <div className="flex flex-col">
+                  <span className="font-bold text-lg leading-none tracking-tight">
+                    Guardian Posse<span className="text-primary">™</span>
+                  </span>
+                  <span className="text-xs text-primary uppercase tracking-widest font-mono">VeriGate</span>
+                </div>
                 <span className="text-primary">×</span>
                 <span className="font-bold text-lg leading-none tracking-tight text-primary">
                   AtomBeam
@@ -247,13 +238,11 @@ export function Header() {
               <Link href="/bridge" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Bridge</Link>
               <Link href="/team" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Team</Link>
               <a
-                href="https://energration.com/contact"
-                target="_blank"
-                rel="noreferrer"
+                href="https://kojie.works/atombeam-grid/#contact"
                 onClick={() => setMobileMenuOpen(false)}
                 className="text-primary hover:text-primary/80 transition-colors border border-primary px-8 py-4 rounded mt-2"
               >
-                Contact Energration
+                Contact
               </a>
             </nav>
           </motion.div>
