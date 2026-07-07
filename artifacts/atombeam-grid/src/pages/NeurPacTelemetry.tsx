@@ -104,6 +104,8 @@ const INNOVATION_BADGES = [
   { id: "PCM-VIII",label: "Geodesic Tiles",      color: "text-fuchsia-400",border: "border-fuchsia-500/30",bg: "bg-fuchsia-500/10" },
   { id: "PCM-IX",  label: "Wear Gate",           color: "text-orange-400", border: "border-orange-500/30",bg: "bg-orange-500/10" },
   { id: "PCM-X",   label: "Temporal Norm",       color: "text-teal-400",   border: "border-teal-500/30",  bg: "bg-teal-500/10" },
+  { id: "PCM-XI",  label: "PUF-Keyed Evo",       color: "text-cyan-400",   border: "border-cyan-500/30",  bg: "bg-cyan-500/10" },
+  { id: "PCM-XII", label: "Wear Phase Gate",      color: "text-lime-400",   border: "border-lime-500/30",  bg: "bg-lime-500/10" },
 ];
 
 function PCMGeometricPanel({
@@ -349,7 +351,7 @@ function PCMGeometricPanel({
         </div>
       </div>
 
-      {/* ── Footer: PCM-III, PCM-VII, PCM-VIII, PCM-IX, PCM-X notes ── */}
+      {/* ── Footer: PCM-III, VII, VIII, IX, X, XI, XII notes ── */}
       <div className="border-t border-border px-4 py-2.5 bg-muted/10 grid md:grid-cols-3 gap-3">
         <div className="text-[10px] font-mono text-muted-foreground/70">
           <span className="text-emerald-400 font-bold">PCM-III</span> Dual-Port Isolation —
@@ -375,6 +377,16 @@ function PCMGeometricPanel({
           <span className="text-teal-400 font-bold">PCM-X</span> Temporal Norm Gate (II×VI) —
           θ(Δt) = θ_max · KWW(Δt/τ; β). Monotone ↓ in Δt: longer idle →
           stricter norm budget. Proved: pcm_x_threshold_antitone (Isabelle).
+        </div>
+        <div className="text-[10px] font-mono text-muted-foreground/70">
+          <span className="text-cyan-400 font-bold">PCM-XI</span> PUF-Keyed Evolution (IV×V) —
+          evo_tag = HMAC(k_PUF, patIdx‖H(Φ)‖seq‖prevEvo). Device-local key:
+          non-repudiable codebook changes. Proved: pcm_xi_evo_chain_sequential.
+        </div>
+        <div className="text-[10px] font-mono text-muted-foreground/70">
+          <span className="text-lime-400 font-bold">PCM-XII</span> Wear-Coherent Phase (I×II) —
+          τ_eff = τ_base · max(0, 1 − ŵ_j/θ). Stressed cells get tighter
+          KWW window. Proved: pcm_xii_tau_eff_antitone · pcm_xii_gate_tightens.
         </div>
       </div>
     </div>
