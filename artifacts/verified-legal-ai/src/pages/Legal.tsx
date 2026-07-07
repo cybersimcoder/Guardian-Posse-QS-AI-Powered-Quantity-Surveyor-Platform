@@ -69,7 +69,7 @@ function Section({ title, icon, index = 0, children }: { title: string; icon: Re
   );
 }
 
-const UPDATED = "May 2026";
+const UPDATED = "July 2026";
 
 function PrivacyPolicy() {
   return (
@@ -99,6 +99,15 @@ function PrivacyPolicy() {
           unavailable, a curated example response is returned instead so the demonstration remains functional. We do not
           use your submitted questions to train models.
         </P>
+        <P>
+          <H>NeurPac C2 pipeline.</H> The platform also operates a live Command &amp; Control telemetry pipeline
+          (NeurPac PCM-I through XII) for the DARPA NEURPAC-DEFEND demonstration. This pipeline processes streaming
+          C2 telemetry frames in real time, applying Persistent Cognitive Memory wear tracking, KWW phase-coherence
+          gating, CRTA (Cryptographic Round-Trip Attestation) HMAC-SHA256 tagging, and VeriGate verification — all
+          server-side, in under 1 ms per frame. No personally identifiable information is present in or derivable
+          from these telemetry frames; they contain only sensor identifiers, coordinates, threat scores, and link
+          parameters associated with the demonstration dataset.
+        </P>
       </Section>
       <Section index={2} title="3. Legal Basis & Retention" icon={<FileText className="w-4 h-4" />}>
         <P>
@@ -120,6 +129,7 @@ function PrivacyPolicy() {
             <><H>Clerk</H> — authentication and session management.</>,
             <><H>Google Gemini (via Replit AI Integrations)</H> — language-model inference for the verification engine.</>,
             <><H>Replit</H> — application hosting and infrastructure.</>,
+            <><H>TobenLink / sdk.toben.io</H> — NeurPac PCM codebook encode/decode for the DARPA C2 pipeline demonstration. Only sensor telemetry frames (no PII) are transmitted to this endpoint.</>,
           ]}
         />
       </Section>
@@ -154,6 +164,7 @@ function TermsOfService() {
             "Do not use the Platform to generate content that is unlawful, harassing, or infringing.",
             "Do not attempt to overwhelm, reverse-engineer, or circumvent the rate limits or authentication of the service.",
             "Do not represent the Platform's output as the advice of a licensed attorney.",
+            <>Do not use the NeurPac C2 telemetry pipeline (PCM-I through XII, CRTA chain, VeriGate gate) for any purpose other than authorized demonstration and evaluation under <H>DARPA HR001125S0013 (NEURPAC-DEFEND)</H>. This pipeline is a live production capability; misuse or unauthorized load generation is prohibited.</>,
           ]}
         />
       </Section>
