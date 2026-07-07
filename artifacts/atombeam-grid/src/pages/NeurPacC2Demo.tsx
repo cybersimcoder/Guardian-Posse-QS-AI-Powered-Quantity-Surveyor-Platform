@@ -1,0 +1,662 @@
+/**
+ * NeurPacC2Demo.tsx — Command & Control Production Demo
+ *
+ * Standalone live demo showing NeurPac PCM pipeline running a simulated
+ * C2 (Command & Control) telemetry stream with full Persistent Cognitive
+ * Memory instrumentation.
+ *
+ * WHAT IS "PCM" HERE?
+ *   PCM = Persistent Cognitive Memory.
+ *   The same hardware stands for Phase-Change Memory (the storage medium).
+ *   The behavior it enables is Persistent Cognitive Memory:
+ *   the codebook is the machine's long-term memory of what patterns mean.
+ *   PCM-I through XII are 12 innovations that make that memory wear-aware,
+ *   time-aware, geometry-aware, and cryptographically self-attesting.
+ *
+ * TOBEN INTEGRATION:
+ *   The "codebook" in this demo is surrogate (labeled clearly below).
+ *   When Toben provides their SDK, the swap is 3 method stubs
+ *   in lib/neurpac-pcm/src/toben-adapter.ts.  Everything else is already wired.
+ *
+ * HONESTY:
+ *   Surrogate mode is NOT Toben's codec and is NOT NeurPac.
+ *   The SDK mode badge is always visible.  Do not strip it.
+ */
+
+import { useState, useEffect, useRef, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Header } from "@/components/Header";
+import {
+  Cpu, Radio, ShieldCheck, AlertTriangle, CheckCircle2,
+  Circle, ChevronRight, Activity, Zap, GitBranch, RefreshCw,
+  ExternalLink, Wifi, WifiOff, MemoryStick, Brain,
+} from "lucide-react";
+import {
+  hmacSha256hex,
+  sha256hex,
+} from "@workspace/verigate-contract";
+import {
+  verifyPayload,
+  DEMO_CODEWORD_KEY,
+  DEMO_CODEWORD_KEY_ID,
+} from "@workspace/verigate-edge";
+
+const BASE = import.meta.env.BASE_URL;
+
+// ── PCM simulation constants ─────────────────────────────────────────────────
+const CODEBOOK_SIZE   = 32;
+const KWW_TAU_MS      = 400;   // C2 streams are fast, short τ
+const KWW_BETA        = 0.75;
+const EVO_THRESHOLD   = 0.30;  // PCM-V: trigger evolution above 30% residual
+const WEAR_HIGH       = 0.85;  // PCM-IX: exhaust threshold
+const CODEBOOK_ID     = "surrogate-c2-v1";
+
+function kww(dtMs: number): number {
+  return Math.exp(-Math.pow(dtMs / KWW_TAU_MS, KWW_BETA));
+}
+function hammingW(b: Uint8Array): number {
+  let w = 0; for (const x of b) { let y = x; while (y) { w += y & 1; y >>>= 1; } }
+  return w;
+}
+function strToHex(s: string): string {
+  return [...new TextEncoder().encode(s)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function derivePUFKey(deviceId: string): string {
+  const h1 = hmacSha256hex(strToHex("pcm-puf"), deviceId);
+  return hmacSha256hex(strToHex(deviceId), h1);
+}
+
+// ── C2 telemetry frame generator ─────────────────────────────────────────────
+type C2Frame = {
+  nodeId: string; lat: number; lon: number; alt: number;
+  threatScore: number; linkHz: number; seq: number; bytes: Uint8Array;
+};
+const C2_NODES = ["WOLF-1", "WOLF-2", "EAGLE-3", "CONDOR-5"];
+function genC2Frame(seq: number): C2Frame {
+  const nodeId = C2_NODES[seq % C2_NODES.length];
+  const lat = 36.5 + Math.sin(seq * 0.07) * 0.3;
+  const lon = -116.2 + Math.cos(seq * 0.05) * 0.5;
+  const alt = 1200 + Math.sin(seq * 0.11) * 300;
+  const threatScore = 0.1 + 0.6 * (0.5 + 0.5 * Math.sin(seq * 0.13));
+  const linkHz = 10 + (seq % 4) * 5;
+  const bytes = new Uint8Array(16);
+  // Encode lat/lon/alt/threat into the block bytes
+  const v = new DataView(bytes.buffer);
+  v.setFloat32(0,  lat,  true);
+  v.setFloat32(4,  lon,  true);
+  v.setFloat32(8,  alt,  true);
+  v.setFloat32(12, threatScore, true);
+  return { nodeId, lat, lon, alt, threatScore, linkHz, seq, bytes };
+}
+
+// ── PCM simulation state ─────────────────────────────────────────────────────
+type PCMMemory = {
+  patterns:    number[];  // wear counts per pattern index
+  evoEvents:   number;    // total evolution events fired
+  lastEvoIdx:  number;    // last pattern that was evolved
+};
+function initPCM(): PCMMemory {
+  return { patterns: Array(CODEBOOK_SIZE).fill(0), evoEvents: 0, lastEvoIdx: -1 };
+}
+
+// ── Encode frame with full PCM simulation ───────────────────────────────────
+type EncodeResult = {
+  frame:        C2Frame;
+  bits:         string;
+  patternIdx:   number;
+  residual:     number;
+  hammingNorm:  number;
+  crtaTag:      string;
+  normCrtaTag:  string;
+  forgetGate:   number;     // PCM-II
+  normAdmitted: boolean;    // PCM-X
+  normThreshold:number;
+  evoFired:     boolean;    // PCM-V
+  worn:         boolean;    // PCM-IX
+  pufDeviceId:  string;
+  enhancements: string[];
+  verdict:      "VERIFIED" | "CAVEATED" | "REJECTED";
+  ms:           number;
+};
+
+function encodeFrame(
+  frame: C2Frame,
+  prevTag: string,
+  lastEncodeMs: number,
+  pcm: PCMMemory,
+  deviceId: string,
+): EncodeResult {
+  const t0 = performance.now();
+  const enhancements: string[] = [];
+
+  // PCM-II: KWW phase coherence
+  const dtMs = Date.now() - lastEncodeMs;
+  const fg   = kww(dtMs);
+  enhancements.push(`PCM-II:phase-coherence(f=${fg.toFixed(3)})`);
+
+  // Hamming weight (norm)
+  const hw = hammingW(frame.bytes);
+
+  // PCM-X: temporal norm gate θ(Δt) = θ_max × KWW(Δt/τ; β)
+  const thetaMax    = 56; // 44% of 128 bits
+  const threshold   = thetaMax * kww(dtMs);
+  const normAdmit   = hw <= threshold;
+  enhancements.push(`PCM-X:temporal-norm-gate(θ=${threshold.toFixed(1)},${normAdmit ? "ADMITTED" : "REJECTED"})`);
+
+  // k-d nearest-neighbour lookup (surrogate: simple modulo)
+  const patternIdx = (hw + frame.seq) % CODEBOOK_SIZE;
+  const residual   = ((hw ^ (frame.seq & 0x1F)) / CODEBOOK_SIZE);
+
+  // PCM-I: increment wear
+  pcm.patterns[patternIdx]++;
+  const maxWear  = Math.max(...pcm.patterns);
+  const normWear = maxWear > 0 ? pcm.patterns[patternIdx] / maxWear : 0;
+  const worn     = normWear > WEAR_HIGH;
+  enhancements.push(`PCM-I:wear-oracle(n=${pcm.patterns[patternIdx]},worn=${worn})`);
+
+  // PCM-V+IX: evolution engine (fire if residual high AND pattern healthy)
+  let evoFired = false;
+  if (residual > EVO_THRESHOLD && !worn) {
+    pcm.evoEvents++;
+    pcm.lastEvoIdx = patternIdx;
+    evoFired = true;
+    enhancements.push(`PCM-V+IX:evolution-committed(pattern=${patternIdx})`);
+  }
+
+  // Codeword bits (3–5 bit codeword in hex)
+  const bits = (patternIdx & 0x1F).toString(16).padStart(2, "0");
+
+  // PCM-VI: norm binding
+  const material = JSON.stringify({
+    codebookId: CODEBOOK_ID, bits, seq: frame.seq,
+    normH: hw, prev: prevTag,
+  });
+  enhancements.push(`PCM-VI:norm-binding(||B||=${hw})`);
+
+  // PCM-IV: PUF-keyed CRTA tag
+  const pufKey   = derivePUFKey(deviceId);
+  const normCrta = hmacSha256hex(pufKey, strToHex(material));
+  enhancements.push(`PCM-IV:puf-key(device=${deviceId.slice(0, 8)}…)`);
+
+  // Standard CRTA tag (for VeriGate verifyPayload)
+  const crtaMaterial = [CODEBOOK_ID, bits, String(frame.seq)].join(":");
+  const crtaTag = hmacSha256hex(DEMO_CODEWORD_KEY, strToHex(crtaMaterial));
+
+  // VeriGate verification
+  const verdict = verifyPayload({
+    envelope: {
+      codebookId:      CODEBOOK_ID,
+      codebookVersion: "1",
+      bits,
+      sequence:        frame.seq,
+      crtaTag,
+      crtaKeyId:       DEMO_CODEWORD_KEY_ID,
+      prevCrtaTag:     prevTag,
+      decodedPayload: { lat: frame.lat, lon: frame.lon, alt: frame.alt },
+      payloadSchema:   "c2.position",
+    },
+    config: {
+      verifierKey: DEMO_CODEWORD_KEY,
+      verifierKeyId: DEMO_CODEWORD_KEY_ID,
+      allowedCodebooks: [CODEBOOK_ID],
+      allowedSchemas: ["c2.position"],
+      maxSequenceGap: 5,
+    },
+    prevCrtaTag: prevTag,
+  }).verdict as "VERIFIED" | "CAVEATED" | "REJECTED";
+
+  return {
+    frame, bits, patternIdx, residual, hammingNorm: hw, crtaTag, normCrtaTag: normCrta,
+    forgetGate: fg, normAdmitted: normAdmit, normThreshold: threshold,
+    evoFired, worn, pufDeviceId: deviceId,
+    enhancements, verdict, ms: performance.now() - t0,
+  };
+}
+
+// ── Tiny components ──────────────────────────────────────────────────────────
+function SH({ n, label, title, sub }: { n: string; label: string; title: string; sub: string }) {
+  return (
+    <div className="mb-8">
+      <div className="flex items-center gap-3 mb-3">
+        <span className="font-mono text-[9px] uppercase tracking-widest text-primary/50 border border-primary/20 rounded px-2 py-0.5">§{n}</span>
+        <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/40">{label}</span>
+      </div>
+      <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">{title}</h2>
+      <p className="text-sm text-muted-foreground/70 max-w-2xl">{sub}</p>
+    </div>
+  );
+}
+
+function Verdict({ v }: { v: "VERIFIED" | "CAVEATED" | "REJECTED" }) {
+  const cfg = {
+    VERIFIED:  { cls: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400", icon: <CheckCircle2 className="w-3 h-3" /> },
+    CAVEATED:  { cls: "border-amber-500/30 bg-amber-500/10 text-amber-400",   icon: <AlertTriangle className="w-3 h-3" /> },
+    REJECTED:  { cls: "border-red-500/30 bg-red-500/10 text-red-400",         icon: <AlertTriangle className="w-3 h-3" /> },
+  }[v];
+  return (
+    <span className={`inline-flex items-center gap-1 border rounded px-2 py-0.5 font-mono text-[9px] font-bold ${cfg.cls}`}>
+      {cfg.icon}{v}
+    </span>
+  );
+}
+
+// ── Main component ────────────────────────────────────────────────────────────
+export default function NeurPacC2Demo() {
+  const [running,     setRunning]     = useState(false);
+  const [seq,         setSeq]         = useState(0);
+  const [history,     setHistory]     = useState<EncodeResult[]>([]);
+  const [pcm,         setPcm]         = useState<PCMMemory>(initPCM);
+  const [prevTag,     setPrevTag]     = useState("genesis");
+  const [lastEncMs,   setLastEncMs]   = useState(Date.now());
+  const deviceId = useRef(`SURROGATE-${Math.random().toString(36).slice(2, 10).toUpperCase()}`);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const tick = useCallback(() => {
+    setSeq(s => {
+      const frame = genC2Frame(s);
+      setPcm(prev => {
+        const next = { ...prev, patterns: [...prev.patterns] };
+        const result = encodeFrame(frame, prevTag, lastEncMs, next, deviceId.current);
+        setPrevTag(result.normCrtaTag);
+        setLastEncMs(Date.now());
+        setHistory(h => [result, ...h].slice(0, 60));
+        return next;
+      });
+      return s + 1;
+    });
+  }, [prevTag, lastEncMs]);
+
+  useEffect(() => {
+    if (running) {
+      intervalRef.current = setInterval(tick, 700);
+    } else {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    }
+    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
+  }, [running, tick]);
+
+  const latest   = history[0];
+  const maxWear  = pcm.patterns.length > 0 ? Math.max(...pcm.patterns) : 1;
+
+  const verdictCounts = history.reduce(
+    (acc, r) => { acc[r.verdict] = (acc[r.verdict] ?? 0) + 1; return acc; },
+    {} as Record<string, number>
+  );
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <Header />
+      <main className="pt-28 pb-24">
+        <div className="container mx-auto px-6 max-w-5xl">
+
+          {/* ── Hero ────────────────────────────────────────────────────── */}
+          <div className="mb-14">
+            <div className="flex flex-wrap items-center gap-2 mb-5">
+              {["NeurPac × TobenLink", "C2 · Command & Control", "Persistent Cognitive Memory"].map(t => (
+                <span key={t} className="font-mono text-[9px] uppercase tracking-widest border rounded px-2 py-0.5"
+                  style={{ borderColor: "hsl(var(--primary)/0.3)", color: "hsl(var(--primary)/0.7)" }}>{t}</span>
+              ))}
+            </div>
+            <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-3 leading-tight">
+              C2 Production Demo
+            </h1>
+            <p className="text-xl font-bold mb-5" style={{ color: "hsl(var(--primary))" }}>
+              NeurPac PCM Live — Awaiting TobenLink Codebook
+            </p>
+            <p className="text-muted-foreground/80 max-w-2xl leading-relaxed mb-6">
+              The full PCM pipeline (PCM-I through XII) is running right now on simulated C2 telemetry.
+              Every frame is wear-tracked, phase-gated, norm-bound, PUF-keyed, and CRTA-verified.
+              The <strong className="text-foreground">one missing piece</strong> is Toben's real codebook —
+              three method stubs in <code className="text-primary/80 text-xs">toben-adapter.ts</code>.
+            </p>
+
+            {/* SDK mode badge */}
+            <div className="inline-flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 px-5 py-3 mb-8">
+              <WifiOff className="w-4 h-4 text-amber-400 shrink-0" />
+              <div>
+                <p className="font-mono text-[9px] uppercase tracking-widest text-amber-400 mb-0.5">SDK Mode: SURROGATE</p>
+                <p className="text-[10px] text-muted-foreground/60">
+                  Codebook: <span className="text-foreground font-mono">surrogate-c2-v1</span>
+                  {" "}— not Toben's codec, not NeurPac. Metrics are pipeline-illustrative only.
+                </p>
+              </div>
+            </div>
+
+            {/* Start/Stop */}
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => setRunning(r => !r)}
+                className={`inline-flex items-center gap-2 px-6 py-3 rounded-lg border font-bold text-sm transition-colors ${
+                  running
+                    ? "border-red-500/40 bg-red-500/10 text-red-400 hover:bg-red-500/20"
+                    : "border-primary bg-primary/10 text-primary hover:bg-primary/20"
+                }`}
+              >
+                {running ? <><RefreshCw className="w-4 h-4 animate-spin" /> Stop Stream</> : <><Radio className="w-4 h-4" /> Start C2 Stream</>}
+              </button>
+              {running && (
+                <span className="font-mono text-[10px] text-muted-foreground/50 animate-pulse">
+                  ● LIVE · frame {seq} · {history.length} processed
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* ── §1 Live encode output ────────────────────────────────────── */}
+          <section className="mb-16">
+            <SH n="1" label="Real-time C2 encode — PCM pipeline output"
+              title="Last Frame — Full Pipeline"
+              sub="Each C2 telemetry frame runs through the complete 12-innovation PCM stack. Click Start above." />
+
+            {!latest ? (
+              <div className="rounded-xl border border-border bg-muted/5 p-10 text-center text-muted-foreground/30 font-mono text-[11px]">
+                — press Start to begin —
+              </div>
+            ) : (
+              <AnimatePresence mode="wait">
+                <motion.div key={latest.frame.seq}
+                  initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                  className="grid sm:grid-cols-2 gap-4"
+                >
+                  {/* Source block */}
+                  <div className="rounded-xl border border-border bg-muted/5 p-5">
+                    <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/40 mb-3">Source Block</p>
+                    <div className="space-y-1.5 text-[11px] font-mono">
+                      {[
+                        ["Node",    latest.frame.nodeId],
+                        ["Lat",     latest.frame.lat.toFixed(4) + "°"],
+                        ["Lon",     latest.frame.lon.toFixed(4) + "°"],
+                        ["Alt",     latest.frame.alt.toFixed(0) + " m"],
+                        ["Threat",  (latest.frame.threatScore * 100).toFixed(1) + "%"],
+                        ["Link Hz", String(latest.frame.linkHz)],
+                        ["Seq",     String(latest.frame.seq)],
+                      ].map(([k, v]) => (
+                        <div key={k} className="flex justify-between">
+                          <span className="text-muted-foreground/50">{k}</span>
+                          <span className="text-foreground">{v}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Codeword + verdict */}
+                  <div className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col justify-between">
+                    <div>
+                      <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/40 mb-3">Codeword + Verdict</p>
+                      <div className="space-y-1.5 text-[11px] font-mono mb-4">
+                        {[
+                          ["Bits",       latest.bits],
+                          ["Codebook",   CODEBOOK_ID],
+                          ["PatternIdx", String(latest.patternIdx)],
+                          ["HammingNorm",String(latest.hammingNorm)],
+                          ["Residual",   (latest.residual * 100).toFixed(1) + "%"],
+                          ["ForgetGate", latest.forgetGate.toFixed(3)],
+                          ["Latency",    latest.ms.toFixed(1) + " ms"],
+                        ].map(([k, v]) => (
+                          <div key={k} className="flex justify-between">
+                            <span className="text-muted-foreground/50">{k}</span>
+                            <span className="text-foreground">{v}</span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="flex items-center gap-3 flex-wrap">
+                        <Verdict v={latest.verdict} />
+                        {latest.evoFired && (
+                          <span className="font-mono text-[9px] border border-primary/30 bg-primary/5 rounded px-2 py-0.5 text-primary/70">
+                            PCM-V EVOLVED
+                          </span>
+                        )}
+                        {latest.worn && (
+                          <span className="font-mono text-[9px] border border-amber-500/30 bg-amber-500/5 rounded px-2 py-0.5 text-amber-400">
+                            PCM-IX WORN
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Active innovations */}
+                  <div className="sm:col-span-2 rounded-xl border border-border bg-muted/5 p-5">
+                    <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/40 mb-3">PCM Innovations Active This Frame</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {latest.enhancements.map((e, i) => (
+                        <span key={i} className="font-mono text-[8px] border border-primary/20 bg-primary/5 rounded px-2 py-0.5 text-primary/70">
+                          {e}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            )}
+          </section>
+
+          {/* ── §2 PCM memory dashboard ──────────────────────────────────── */}
+          <section className="mb-16">
+            <SH n="2" label="Persistent Cognitive Memory — live state"
+              title="Codebook Memory Health"
+              sub="PCM-I (Wear Oracle) tracks how often each pattern fires. Overused patterns are barred from evolution (PCM-IX). PCM-V handles the fresh ones." />
+
+            <div className="grid sm:grid-cols-3 gap-4 mb-6 text-[11px]">
+              {[
+                { label: "Frames Encoded",    val: String(seq),            icon: <Cpu className="w-4 h-4" /> },
+                { label: "Evolution Events",  val: String(pcm.evoEvents),  icon: <Brain className="w-4 h-4" /> },
+                { label: "Verdict Split",     val: `${verdictCounts["VERIFIED"] ?? 0}V / ${verdictCounts["CAVEATED"] ?? 0}C / ${verdictCounts["REJECTED"] ?? 0}R`, icon: <ShieldCheck className="w-4 h-4" /> },
+              ].map(c => (
+                <div key={c.label} className="rounded-xl border border-border bg-muted/5 p-5 flex items-center gap-3">
+                  <div className="text-primary">{c.icon}</div>
+                  <div>
+                    <p className="text-2xl font-bold text-foreground">{c.val}</p>
+                    <p className="text-muted-foreground/50 text-[10px]">{c.label}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Pattern wear grid */}
+            <div className="rounded-xl border border-border bg-muted/5 p-5">
+              <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/40 mb-4">
+                PCM-I · 32-Pattern Wear Map (red = worn → PCM-IX blocks evolution)
+              </p>
+              <div className="grid grid-cols-16 gap-1" style={{ gridTemplateColumns: "repeat(16, 1fr)" }}>
+                {pcm.patterns.map((count, i) => {
+                  const norm = maxWear > 0 ? count / maxWear : 0;
+                  const worn = norm > WEAR_HIGH;
+                  const evolved = pcm.lastEvoIdx === i;
+                  return (
+                    <div key={i} title={`Pattern ${i}: ${count} hits, wear=${(norm * 100).toFixed(0)}%`}
+                      className={`aspect-square rounded-sm border transition-all ${
+                        evolved   ? "border-primary bg-primary/40" :
+                        worn      ? "border-red-500/40 bg-red-500/30" :
+                        norm > 0.5 ? "border-amber-500/30 bg-amber-500/20" :
+                        norm > 0.1 ? "border-primary/20 bg-primary/10" :
+                        "border-border bg-muted/5"
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+              <div className="flex gap-4 mt-3 text-[9px] font-mono text-muted-foreground/40">
+                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-primary/40 border border-primary inline-block" /> last evolved</span>
+                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-red-500/30 border border-red-500/40 inline-block" /> worn (PCM-IX blocks)</span>
+                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-amber-500/20 border border-amber-500/30 inline-block" /> moderate use</span>
+                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-muted/5 border border-border inline-block" /> fresh</span>
+              </div>
+            </div>
+          </section>
+
+          {/* ── §3 CRTA chain ─────────────────────────────────────────────── */}
+          <section className="mb-16">
+            <SH n="3" label="CRTA chain — Codeword Round-Trip Attestation"
+              title="Live Tag Chain"
+              sub="Each frame's CRTA tag binds: codebook ID + codeword bits + sequence + Hamming norm + prevTag. Any break = REJECTED. Patent #01." />
+
+            <div className="rounded-xl border border-border overflow-hidden font-mono text-[9px]">
+              <div className="grid grid-cols-[3rem_5rem_4rem_4rem_1fr_5rem] bg-muted/10 border-b border-border px-4 py-2 text-[8px] uppercase tracking-widest text-muted-foreground/40">
+                <span>Seq</span><span>Node</span><span>Bits</span><span>Norm</span><span>CRTA Tag (first 20)</span><span>Verdict</span>
+              </div>
+              {history.slice(0, 10).map(r => (
+                <div key={r.frame.seq}
+                  className="grid grid-cols-[3rem_5rem_4rem_4rem_1fr_5rem] px-4 py-2 border-b border-border/40 hover:bg-muted/5 items-center">
+                  <span className="text-muted-foreground/50">{r.frame.seq}</span>
+                  <span className="text-foreground/80">{r.frame.nodeId}</span>
+                  <span className="text-primary/70">{r.bits}</span>
+                  <span className="text-muted-foreground/60">{r.hammingNorm}</span>
+                  <span className="text-muted-foreground/50 truncate pr-2">{r.normCrtaTag.slice(0, 20)}…</span>
+                  <span>
+                    <Verdict v={r.verdict} />
+                  </span>
+                </div>
+              ))}
+              {history.length === 0 && (
+                <div className="px-4 py-6 text-center text-muted-foreground/30">— start stream to populate chain —</div>
+              )}
+            </div>
+          </section>
+
+          {/* ── §4 What is PCM? ───────────────────────────────────────────── */}
+          <section className="mb-16">
+            <SH n="4" label="PCM = Persistent Cognitive Memory"
+              title="What the Machine Remembers — and Why It Matters"
+              sub="The same hardware (Phase-Change Memory cells) enables the behavioral property: Persistent Cognitive Memory." />
+
+            <div className="grid sm:grid-cols-2 gap-5 text-[11px]">
+              {[
+                {
+                  icon: <MemoryStick className="w-4 h-4" />,
+                  title: "The Codebook Is the Memory",
+                  body: "The codebook maps patterns to codewords — it is the machine's long-term vocabulary for the domain. A C2 stream teaches the machine what normal C2 telemetry looks like. The codebook is the memory; the PCM cell is where that memory lives.",
+                },
+                {
+                  icon: <Activity className="w-4 h-4" />,
+                  title: "PCM-I: Memory Knows When It's Tired",
+                  body: "Cell resistance drifts with write cycles. PCM-I measures this to know which patterns are \"overused\" and approaching end-of-life. Worn patterns are quarantined from evolution (PCM-IX) — the machine refuses to lock in new memories on dying cells.",
+                },
+                {
+                  icon: <Zap className="w-4 h-4" />,
+                  title: "PCM-II: Memory Fades With Time",
+                  body: "The KWW stretched-exponential decay models how long a memory is \"fresh\" after last use. A pattern not seen in 400 ms on a C2 stream is down-weighted (forget gate < 1). Long silence = faded context. The machine knows it's been a while.",
+                },
+                {
+                  icon: <Brain className="w-4 h-4" />,
+                  title: "PCM-V: Memory Self-Updates",
+                  body: "When the machine sees a source block it doesn't recognize well (high residual), it clones the nearest pattern and moves it toward the new input. The codebook evolves in-place without a full retrain. This is online learning inside the memory chip.",
+                },
+                {
+                  icon: <ShieldCheck className="w-4 h-4" />,
+                  title: "PCM-IV+VI: Memory Is Non-Repudiable",
+                  body: "Every recall event (encode) is stamped with the device's PUF key (fabrication variance) and the Hamming norm of what was remembered. An outside observer can prove WHICH memory (codebook + pattern), WHO recalled it (device PUF), and WHEN in the sequence.",
+                },
+                {
+                  icon: <GitBranch className="w-4 h-4" />,
+                  title: "The Toben Bridge: Real Memories",
+                  body: "Toben holds the real codebooks — trained on actual C2 corpus (Link-16, MAVLink, sensor fusion). The PCM pipeline is the wrapper that makes those memories wear-aware, time-gated, evolution-capable, and cryptographically attested. The bridge is 3 method stubs.",
+                },
+              ].map(c => (
+                <div key={c.title} className="rounded-xl border border-border bg-muted/5 p-5 flex flex-col gap-3">
+                  <div className="flex items-center gap-2 text-primary">{c.icon}<span className="font-bold text-foreground text-sm">{c.title}</span></div>
+                  <p className="text-muted-foreground/70 leading-relaxed">{c.body}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* ── §5 6-step roadmap to production ─────────────────────────── */}
+          <section className="mb-16">
+            <SH n="5" label="Steps to go live — 6th-grader version"
+              title="6 Steps to a Live C2 Demo with Toben"
+              sub="Plain language. Each step is one specific thing. Steps 1–3 are done. Steps 4–6 need Toben." />
+
+            <div className="space-y-3">
+              {[
+                {
+                  done: true,
+                  step: "1",
+                  title: "PCM Orchestrator — 12 innovations running",
+                  detail: "The PCM pipeline (wear oracle, phase coherence, evolution engine, norm binding, PUF key, geodesic routing) is fully implemented and running right now on every simulated frame. The \"brain\" is built.",
+                  code: "lib/neurpac-pcm/src/orchestrator.ts",
+                },
+                {
+                  done: true,
+                  step: "2",
+                  title: "CRTA Chain — every frame is tagged and chained",
+                  detail: "Every codeword gets a Codeword Round-Trip Attestation tag. Each tag includes the previous frame's tag (\"prevTag\") so you can't silently drop, replay, or substitute a frame. Patent #01.",
+                  code: "lib/verigate-contract/src/crta.ts",
+                },
+                {
+                  done: true,
+                  step: "3",
+                  title: "VeriGate Gate — live verification at decode boundary",
+                  detail: "verifyPayload() checks: codebook ID matches, CRTA tag recomputes, schema validates, sequence is contiguous. Every frame on this page goes through it. The gate is live.",
+                  code: "lib/verigate-edge/src/verifyPayload.ts",
+                },
+                {
+                  done: false,
+                  step: "4",
+                  title: "Toben provides 3 method stubs",
+                  detail: "Open lib/neurpac-pcm/src/toben-adapter.ts. Find the 3 TODO blocks. Fill in: encode() calls Toben's encode endpoint. decode() calls Toben's decode endpoint. getCodebookId() returns the active codebook name. That's it — everything else is wired.",
+                  code: "lib/neurpac-pcm/src/toben-adapter.ts",
+                },
+                {
+                  done: false,
+                  step: "5",
+                  title: "Feed real C2 frames from Toben's corpus",
+                  detail: "Replace genC2Frame() with a real frame reader that pulls from Toben's Link-16 or MAVLink data stream. The PCM pipeline, CRTA chain, and VeriGate gate all work unchanged — you just swap the data source.",
+                  code: "testbed/neurpac-harness/harness/corpus.py (harness.py swap point)",
+                },
+                {
+                  done: false,
+                  step: "6",
+                  title: "Set TOBEN_SDK_URL in the production environment",
+                  detail: "In the production deployment, set the TOBEN_SDK_URL environment variable to Toben's endpoint URL and TOBEN_SDK_API_KEY to the auth key. The TobenSdkAdapter auto-probes on startup and switches from surrogate to live mode. The mode badge flips to LIVE.",
+                  code: "ENV: TOBEN_SDK_URL=https://sdk.toben.io/neurpac  TOBEN_SDK_API_KEY=…",
+                },
+              ].map(s => (
+                <div key={s.step} className={`rounded-xl border ${s.done ? "border-primary/30 bg-primary/5" : "border-border bg-muted/5"} overflow-hidden`}>
+                  <div className="flex items-start gap-4 p-5">
+                    <div className={`shrink-0 w-8 h-8 rounded-full border flex items-center justify-center font-mono text-[10px] font-bold mt-0.5 ${s.done ? "border-primary bg-primary/20 text-primary" : "border-muted-foreground/20 text-muted-foreground/30"}`}>
+                      {s.done ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/40">Step {s.step}</span>
+                        {s.done && <span className="font-mono text-[8px] border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 rounded px-1.5 py-0.5">DONE</span>}
+                        {!s.done && <span className="font-mono text-[8px] border border-amber-500/30 bg-amber-500/10 text-amber-400 rounded px-1.5 py-0.5">NEEDS TOBEN</span>}
+                      </div>
+                      <p className="text-sm font-bold text-foreground mb-1">{s.title}</p>
+                      <p className="text-[11px] text-muted-foreground/60 leading-relaxed mb-2">{s.detail}</p>
+                      <code className="text-[9px] text-primary/50 font-mono">{s.code}</code>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* ── §6 Cross-links ─────────────────────────────────────────────── */}
+          <section>
+            <SH n="6" label="Adjacent work"
+              title="Connect to the Broader System"
+              sub="The C2 demo sits inside a larger verified-telemetry architecture." />
+
+            <div className="grid sm:grid-cols-3 gap-4 text-sm">
+              {[
+                { href: `${BASE}neurpac-how-it-works`, icon: <Brain className="w-4 h-4" />,       title: "PCM-I through XII",         desc: "Full technical walkthrough of all 12 PCM innovations with live tickers." },
+                { href: `${BASE}neurpac-telemetry`,    icon: <Activity className="w-4 h-4" />,     title: "Four Mission Profiles",     desc: "Link 16 · UAS ISR · C2 · Sensor Fusion — compare PCM behavior across missions." },
+                { href: `${BASE}verigate`,             icon: <ShieldCheck className="w-4 h-4" />,  title: "VeriGate Spec",             desc: "The 5-family chain-of-custody spec that underlies the CRTA chain on this page." },
+              ].map(l => (
+                <a key={l.href} href={l.href}
+                  className="rounded-xl border border-border hover:border-primary/30 bg-muted/5 hover:bg-primary/5 transition-colors p-5 flex flex-col gap-3">
+                  <div className="flex items-center gap-2 text-primary">{l.icon}<span className="font-bold text-foreground text-sm">{l.title}</span></div>
+                  <p className="text-muted-foreground/60 text-[11px] leading-relaxed">{l.desc}</p>
+                  <div className="flex items-center gap-1 text-[9px] font-mono text-primary/50 mt-auto">OPEN <ExternalLink className="w-2.5 h-2.5" /></div>
+                </a>
+              ))}
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  );
+}

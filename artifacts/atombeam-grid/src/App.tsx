@@ -26,6 +26,7 @@ import NeurPacFirstUseCase from "@/pages/NeurPacFirstUseCase";
 import NuclearTelemetry from "@/pages/NuclearTelemetry";
 import LinacOpticalLab from "@/pages/LinacOpticalLab";
 import SecurityPostureBriefing from "@/pages/SecurityPostureBriefing";
+import NeurPacC2Demo from "@/pages/NeurPacC2Demo";
 
 const queryClient = new QueryClient();
 
@@ -61,6 +62,7 @@ function Router() {
       <Route path="/nuclear-telemetry" component={NuclearTelemetry} />
       <Route path="/linac" component={LinacOpticalLab} />
       <Route path="/security-briefing" component={SecurityPostureBriefing} />
+      <Route path="/neurpac-c2" component={NeurPacC2Demo} />
       <Route component={NotFound} />
     </Switch>
     </>

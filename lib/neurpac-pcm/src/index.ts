@@ -93,3 +93,7 @@ export type {
 } from "./types.js";
 
 export { DEFAULT_PCM_CONFIG } from "./types.js";
+
+// Toben SDK adapter — the swap point for real codebooks
+export { TobenSdkAdapter, createTobenC2Adapter } from "./toben-adapter.js";
+export type { TobenAdapterConfig, TobenConnectionStatus } from "./toben-adapter.js";
