@@ -106,10 +106,10 @@ const PRODUCTS: Product[] = [
     bullets: ["KAIROS agentic AI", "Court-qualified cyber", "AI workflow automation"],
   },
   {
-    title: "AtomBeam × Energration",
+    title: "Guardian Posse VeriGate",
     tagline: "Compact the grid — 4× more telemetry",
     description:
-      "Transmit 4× more grid telemetry on the same backhaul. AtomBeam silicon-grade ML data compaction, delivered into utility OT networks by Energration — for substations, DERs, and constrained backhauls.",
+      "Transmit 4× more grid telemetry on the same backhaul. AtomBeam silicon-grade ML data compaction with VeriGate edge verification — for substations, DERs, and constrained backhauls.",
     href: "/atombeam-grid/",
     icon: Radio,
     accent: "text-sky-400 border-sky-400/30 hover:border-sky-400",
