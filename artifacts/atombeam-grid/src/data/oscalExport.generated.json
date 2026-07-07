@@ -2,9 +2,9 @@
   "model": "component-definition",
   "oscalVersion": "1.1.2",
   "docVersion": "2026.06.07",
-  "generatedAt": "2026-07-05T23:47:43Z",
+  "generatedAt": "2026-07-07T08:30:22Z",
   "familyCount": 14,
-  "evidenceLinkCount": 10,
+  "evidenceLinkCount": 15,
   "href": "/atombeam-grid/oscal/atombeam-cmmc-oscal.json",
-  "bytes": 28947
+  "bytes": 32633
 }

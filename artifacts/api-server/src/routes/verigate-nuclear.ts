@@ -150,7 +150,7 @@ function rateLimited(ip: string): boolean {
   return b.count > RATE_MAX;
 }
 
-function clientIp(req: Parameters<typeof router.post>[1]): string {
+function clientIp(req: import("express").Request): string {
   return (
     ((req.headers["x-forwarded-for"] as string) ?? "").split(",")[0].trim() ||
     (req as any).socket?.remoteAddress ||
@@ -476,7 +476,15 @@ router.get("/verigate/nuclear/fss-bundle/:surveyId", async (req, res) => {
     const surveyId = Number(req.params.surveyId);
     if (isNaN(surveyId)) return res.status(400).json({ error: "invalid surveyId" });
 
-    const { rows } = await pool.query(
+    type FssRow = {
+      id: number; record_type: string; survey_unit_id: number | null;
+      room: string | null; grid: string | null; tool: string | null;
+      instrument: string | null; result_json: unknown; reading_hash: string | null;
+      frame_hash: string | null; session_idx: number | null; frame_idx: number | null;
+      regulation: string | null; verdict: string | null;
+      sealed_by: string | null; created_at: string;
+    };
+    const { rows } = await pool.query<FssRow>(
       `SELECT id, record_type, survey_unit_id, room, grid, tool, instrument,
               result_json, reading_hash, frame_hash, session_idx, frame_idx,
               regulation, verdict, sealed_by, created_at
@@ -487,7 +495,7 @@ router.get("/verigate/nuclear/fss-bundle/:surveyId", async (req, res) => {
     );
 
     // Group by survey_unit_id
-    const unitMap = new Map<number | null, typeof rows>();
+    const unitMap = new Map<number | null, FssRow[]>();
     for (const r of rows) {
       const key = r.survey_unit_id ?? 0;
       if (!unitMap.has(key)) unitMap.set(key, []);

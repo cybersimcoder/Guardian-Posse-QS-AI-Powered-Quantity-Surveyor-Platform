@@ -32,6 +32,7 @@ import {
 
 // ─── constants ──────────────────────────────────────────────────────────────
 
+const BASE = import.meta.env.BASE_URL;
 const HOT_ROOMS  = ["2013 Cell", "Rm 3017", "Rm 2007", "Rm 1004", "Rm 2019"];
 const GRID_ROWS  = "ABCDEFGHIJ".split("");
 const GRID_COLS  = ["a","b","c","d","e","f"];
@@ -912,6 +913,25 @@ export default function NuclearTelemetry() {
                 <ChevronRight className="w-3 h-3" />
               </a>
             </div>
+          </div>
+
+          {/* ── Linac cross-link ────────────────────────────────────────── */}
+          <div className="mt-8 rounded-xl border border-border hover:border-primary/30 bg-muted/5 hover:bg-primary/5 transition-colors p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="flex-1 min-w-0">
+              <p className="text-[9px] font-mono uppercase tracking-widest text-primary/50 mb-1">Adjacent vertical</p>
+              <p className="text-sm font-bold text-foreground mb-1">Radiographic Linac & Optical Lab</p>
+              <p className="text-[11px] text-muted-foreground/60 leading-relaxed max-w-lg">
+                Nuclear pressure-vessel NDE uses HD radiographic cameras on linac-based inspection
+                rigs. The same VeriGate five-family chain-of-custody that anchors survey telemetry
+                here also proves every lossless frame from flat-panel capture to NDE workstation —
+                without touching pixel data.
+              </p>
+            </div>
+            <a href={`${BASE}linac`}
+              className="shrink-0 inline-flex items-center gap-2 border border-primary/30 bg-primary/10 px-4 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-primary hover:bg-primary/20 transition-colors font-bold whitespace-nowrap">
+              <ExternalLink className="w-3.5 h-3.5" />
+              Linac Frame Integrity
+            </a>
           </div>
 
         </div>

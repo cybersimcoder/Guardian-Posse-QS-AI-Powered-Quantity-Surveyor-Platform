@@ -516,10 +516,10 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     code: "PS",
     name: "Personnel Security",
     weight: 2,
-    rung: 0,
-    evidencedBy: [],
+    rung: 1,
+    evidencedBy: ["doc-assessor-packet"],
     nextRungNeeds: ["doc-personnel-security"],
-    note: "Organizational — no HR screening or termination program in place. Partial scope boundary: Clerk auth gates every system-access session (PS.L2-3.9.1 'authorize access' side only); actual personnel screening and transfer/termination procedures are operator-owned and not yet scoped.",
+    note: "Scoped (L1): the draft personnel-security procedures document (in the assessor packet) defines the screening and transfer/termination boundary. Code nexus: Clerk auth gates every system-access session — implementing the 'authorize access to organizational systems' side of PS.L2-3.9.1. Actual HR screening program and transfer/termination procedures are operator-owned — preventing the family from reaching L2.",
   },
   {
     id: "cmmc-pe",
