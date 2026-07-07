@@ -351,12 +351,12 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
   const globalNavGroups: NavGroup[] = [
     {
       // Schedules are the primary source-of-truth document for every project.
-      // Keep these three tools surfaced above everything else.
-      label: "Schedules & Programs",
+      // Keep these tools surfaced above everything else in the outer menu.
+      label: "Schedules & Intelligence",
       color: "emerald",
       items: [
+        { name: "Upload Schedule",         path: "/schedule-snapshot", icon: FileSpreadsheet },
         { name: "Program Dashboard",       path: "/program",           icon: Briefcase },
-        { name: "Schedule Snapshot",       path: "/schedule-snapshot", icon: CalendarCheck },
         { name: "Site Intelligence Brief", path: "/site-intelligence", icon: Brain },
       ],
     },
@@ -364,14 +364,13 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       label: "Platform",
       color: "default",
       items: [
-        { name: "How It Works",   path: "/intelligence", icon: Sparkles },
-        { name: "All Projects",   path: "/dashboard",   icon: LayoutDashboard },
-        { name: "Field Mode",     path: "/field-mode",  icon: Hammer },
-        { name: "AI Console (Spark)", path: "/ai-console", icon: Cpu },
-        { name: "Download for Windows", path: "/downloads", icon: Download },
-        { name: "System Reports", path: "/reports",     icon: FileText },
-        { name: "Project Calendar", path: "/calendar",  icon: CalendarDays },
-        { name: "Command Log",    path: "/command-log", icon: NotebookPen },
+        { name: "How It Works",         path: "/intelligence", icon: Sparkles },
+        { name: "Field Mode",           path: "/field-mode",   icon: Hammer },
+        { name: "AI Console (Spark)",   path: "/ai-console",   icon: Cpu },
+        { name: "Download for Windows", path: "/downloads",    icon: Download },
+        { name: "System Reports",       path: "/reports",      icon: FileText },
+        { name: "Project Calendar",     path: "/calendar",     icon: CalendarDays },
+        { name: "Command Log",          path: "/command-log",  icon: NotebookPen },
       ],
     },
     {
@@ -554,6 +553,31 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 py-2 space-y-6">
+
+        {/* ── Pinned: All Projects ──────────────────────────────────────── */}
+        <div className="pt-1">
+          <Link
+            href="/dashboard"
+            className={cn(
+              "flex items-center gap-3 px-4 py-3 rounded-xl border text-sm font-semibold transition-all duration-200 group",
+              location === "/dashboard"
+                ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                : "bg-emerald-500/8 border-emerald-500/20 text-emerald-300/90 hover:bg-emerald-500/15 hover:border-emerald-500/40 hover:text-emerald-300"
+            )}
+          >
+            <LayoutDashboard className={cn(
+              "w-4 h-4 shrink-0",
+              location === "/dashboard" ? "text-emerald-400" : "text-emerald-400/70 group-hover:text-emerald-400"
+            )} />
+            <div className="flex-1 min-w-0">
+              <div>All Projects</div>
+              <div className="text-xs font-normal text-emerald-400/60 group-hover:text-emerald-400/80 mt-0.5">
+                Start here — create or open a project
+              </div>
+            </div>
+            <ChevronRight className="w-3.5 h-3.5 text-emerald-400/50 group-hover:text-emerald-400/80 shrink-0" />
+          </Link>
+        </div>
 
         {/* Project Nav — grouped */}
         {projectId && projectNavGroups.map((group) => {
