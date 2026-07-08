@@ -99,3 +99,4 @@
 - [Nav dropdown fixed positioning](nav-dropdown-fixed-positioning.md) — anchor floating dropdowns to navRef.getBoundingClientRect().bottom (not a hardcoded px), else they render on top of a wrapped second nav row.
 - [Web font @import causes delayed nav reflow (CLS)](webfont-css-import-cls.md) — a CSS `@import` for fonts adds a multi-hop fetch chain vs an index.html `<link>`, delaying font-swap by seconds and visibly shifting nav bars using that font.
 - [Growing live-frame list shifts page layout](live-frame-list-growth-shift.md) — interval list capped by slice(0,N) still grows the page for N ticks if its box uses min-h instead of fixed h; fix container to final size up front.
+- [NeurPac C2 demo verifyPayload API drift](neurpac-c2-verifypayload-api-drift.md) — stale ad-hoc {envelope,config} call shape vs. real verifyPayload(env,cfg)→{receipt,timing}; forged verdicts client-side until typed and fixed.

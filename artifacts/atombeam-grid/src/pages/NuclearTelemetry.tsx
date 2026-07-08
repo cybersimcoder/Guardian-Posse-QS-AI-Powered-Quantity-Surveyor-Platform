@@ -793,10 +793,10 @@ export default function NuclearTelemetry() {
                     </div>
                   )}
 
-                  {realChain?.chainHead && (
+                  {typeof realChain?.chainHead === "string" && realChain.chainHead && (
                     <div className="bg-black/20 rounded px-3 py-1.5 text-xs font-mono">
                       <span className="text-muted-foreground/75 mr-2">chainHead:</span>
-                      <span className="text-primary/92 break-all">{realChain.chainHead as string}</span>
+                      <span className="text-primary/92 break-all">{realChain.chainHead}</span>
                     </div>
                   )}
                 </div>

@@ -42,7 +42,10 @@ import {
   verifyPayload,
   DEMO_CODEWORD_KEY,
   DEMO_CODEWORD_KEY_ID,
+  DEFAULT_VTS,
+  type VerifierConfig,
 } from "@workspace/verigate-edge";
+import type { PayloadEnvelope } from "@workspace/verigate-contract";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -56,7 +59,31 @@ const KWW_TAU_MS      = 10_000;
 const KWW_BETA        = 0.75;
 const EVO_THRESHOLD   = 0.30;  // PCM-V: trigger evolution above 30% residual
 const WEAR_HIGH       = 0.85;  // PCM-IX: exhaust threshold
-const CODEBOOK_ID     = "surrogate-c2-v1";
+const CODEBOOK_ID       = "surrogate-c2-v1";
+const CODEBOOK_VERSION  = "1";
+const C2_SCHEMA_ID      = "c2.position";
+
+// VeriGate edge-verifier config for this demo's synthetic C2 position stream.
+// Mirrors the shape of DEFAULT_CONFIG (registry.ts) but scoped to CODEBOOK_ID /
+// C2_SCHEMA_ID, which are not part of the shared demo registry.
+const C2_VERIFIER_CONFIG: VerifierConfig = {
+  codebooks: {
+    [CODEBOOK_ID]: { versions: [CODEBOOK_VERSION] },
+  },
+  schemas: {
+    [C2_SCHEMA_ID]: {
+      requiredFields: ["lat", "lon", "alt"],
+      fields: {
+        lat: { type: "number", min: -90, max: 90 },
+        lon: { type: "number", min: -180, max: 180 },
+        alt: { type: "number", min: -500, max: 30000 },
+      },
+    },
+  },
+  codewordKeys: { [DEMO_CODEWORD_KEY_ID]: DEMO_CODEWORD_KEY },
+  vts: DEFAULT_VTS,
+  fastPathBudgetMicros: 1000,
+};
 
 function kww(dtMs: number): number {
   return Math.exp(-Math.pow(dtMs / KWW_TAU_MS, KWW_BETA));
@@ -226,27 +253,26 @@ function encodeFrame(
   const crtaTag = hmacSha256hex(DEMO_CODEWORD_KEY, strToHex(crtaMaterial));
 
   // VeriGate verification
-  const verdict = verifyPayload({
-    envelope: {
-      codebookId:      CODEBOOK_ID,
-      codebookVersion: "1",
+  const envelope: PayloadEnvelope = {
+    payloadId: `${CODEBOOK_ID}-${frame.seq}`,
+    codebook: {
+      id: CODEBOOK_ID,
+      version: CODEBOOK_VERSION,
+      sourceNode: deviceId,
+    },
+    schemaId: C2_SCHEMA_ID,
+    decodedAt: new Date().toISOString(),
+    data: { lat: frame.lat, lon: frame.lon, alt: frame.alt },
+    codeword: {
+      keyId: DEMO_CODEWORD_KEY_ID,
       bits,
-      sequence:        frame.seq,
-      crtaTag,
-      crtaKeyId:       DEMO_CODEWORD_KEY_ID,
-      prevCrtaTag:     prevTag,
-      decodedPayload: { lat: frame.lat, lon: frame.lon, alt: frame.alt },
-      payloadSchema:   "c2.position",
+      sequence: frame.seq,
+      tag: crtaTag,
+      prevTag,
     },
-    config: {
-      verifierKey: DEMO_CODEWORD_KEY,
-      verifierKeyId: DEMO_CODEWORD_KEY_ID,
-      allowedCodebooks: [CODEBOOK_ID],
-      allowedSchemas: ["c2.position"],
-      maxSequenceGap: 5,
-    },
-    prevCrtaTag: prevTag,
-  }).verdict as "VERIFIED" | "CAVEATED" | "REJECTED";
+  };
+  const verdict = verifyPayload(envelope, C2_VERIFIER_CONFIG).receipt.verdict.toUpperCase() as
+    "VERIFIED" | "CAVEATED" | "REJECTED";
 
   return {
     frame, bits, patternIdx, residual, hammingNorm: hw, crtaTag, normCrtaTag: normCrta,
@@ -378,6 +404,8 @@ export default function NeurPacC2Demo() {
           const data = await res.json() as EncodeResult & {
             wearMap: number[]; evoEvents: number; lastEvoIdx: number;
             frame: { nodeId: string; lat: number; lon: number; alt: number; threatScore: number; linkHz: number; seq: number };
+            // Server-only fields (see api-server neurpac-c2.ts encodeFrame return)
+            codebookId: string; version: number; sequence: number;
           };
           const serverFrame = data.frame
             ? { ...data.frame, bytes: frame.bytes }
@@ -436,9 +464,9 @@ export default function NeurPacC2Demo() {
       const id = setInterval(() => { tick(); }, 700);
       intervalRef.current = id;
       return () => clearInterval(id);
-    } else {
-      if (intervalRef.current) clearInterval(intervalRef.current);
     }
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    return undefined;
   }, [running, tick]);
 
   const latest            = history[0];

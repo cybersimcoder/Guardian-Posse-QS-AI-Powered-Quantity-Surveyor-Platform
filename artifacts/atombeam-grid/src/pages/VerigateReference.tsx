@@ -45,6 +45,7 @@ const SEV = {
   hard: "text-red-300 border-red-500/40 bg-red-500/8",
   soft: "text-amber-300 border-amber-500/40 bg-amber-500/8",
   info: "text-muted-foreground border-border/40 bg-muted/10",
+  "hard/soft": "text-amber-300 border-red-500/40 bg-amber-500/8",
 } as const;
 
 const VERDICT_STYLE = {
@@ -95,13 +96,13 @@ function SectionHead({
 
 // ─── Severity pill ──────────────────────────────────────────────────────────
 
-function SevPill({ sev }: { sev: "hard" | "soft" | "info" }) {
+function SevPill({ sev }: { sev: "hard" | "soft" | "info" | "hard/soft" }) {
   return (
     <span
       className={`inline-flex items-center gap-1 border rounded px-1.5 py-0.5 text-xs font-mono uppercase tracking-widest ${SEV[sev]}`}
     >
-      {sev === "hard" && <XCircle className="w-3 h-3" />}
-      {sev === "soft" && <AlertTriangle className="w-3 h-3" />}
+      {(sev === "hard" || sev === "hard/soft") && <XCircle className="w-3 h-3" />}
+      {(sev === "soft" || sev === "hard/soft") && <AlertTriangle className="w-3 h-3" />}
       {sev === "info" && <Info className="w-3 h-3" />}
       {sev}
     </span>

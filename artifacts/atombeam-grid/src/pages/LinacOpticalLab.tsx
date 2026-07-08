@@ -76,7 +76,7 @@ function surrogatePhash(idx: number, seed: string): bigint {
   const SCENE_SIZE = 10;
   const scene = Math.floor(idx / SCENE_SIZE);
   const sceneKey = `${seed}:scene:${scene}`;
-  const base = BigInt("0x" + sha256hex(new TextEncoder().encode(sceneKey)).slice(0, 16));
+  const base = BigInt("0x" + sha256hex(sceneKey).slice(0, 16));
   // Per-frame variation: 0–4 random bit-flips
   let h = base;
   const flips = Math.floor(Math.random() * 5);
@@ -103,7 +103,7 @@ function merkleRoot(hashes: string[]): string {
     const next: string[] = [];
     for (let i = 0; i < level.length; i += 2) {
       const pair = level[i] + (level[i + 1] ?? level[i]);
-      next.push(sha256hex(new TextEncoder().encode(pair)).slice(0, 16));
+      next.push(sha256hex(pair).slice(0, 16));
     }
     level = next;
   }
@@ -115,7 +115,7 @@ function merkleRoot(hashes: string[]): string {
 // Production uses HMAC-SHA256 with a real shared key; the iterative structure is identical.
 function crtaChainTag(key: string, idx: number, pts: number, frameHash: string, prevTag: string): string {
   return sha256hex(
-    new TextEncoder().encode(`${key}|${idx}|${pts}|${frameHash.slice(0, 16)}|${prevTag}`)
+    `${key}|${idx}|${pts}|${frameHash.slice(0, 16)}|${prevTag}`
   ).slice(0, 16);
 }
 
@@ -195,7 +195,7 @@ export default function LinacOpticalLab() {
 
   // Session ID: stable across re-renders
   const [sessionId] = useState(() =>
-    sha256hex(new TextEncoder().encode(String(Date.now()))).slice(0, 8)
+    sha256hex(String(Date.now())).slice(0, 8)
   );
 
   // Mutable refs — not reactive; updated per-frame inside the interval
@@ -222,7 +222,7 @@ export default function LinacOpticalLab() {
     const payloadStr = JSON.stringify({
       sessionId, frame_index: idx, codec, kV, mA_avg: +mA.toFixed(3), pts_us: pts,
     });
-    const frameHash = sha256hex(new TextEncoder().encode(payloadStr));
+    const frameHash = sha256hex(payloadStr);
 
     // ── Surrogate pHash ──
     // Frame 25 is injected anomalous (Hamming > 45 guaranteed)
@@ -343,9 +343,7 @@ export default function LinacOpticalLab() {
     prevKVRef.current     = null;
     prevMARef.current     = null;
     wearRef.current       = [0, 0, 0, 0, 0, 0, 0, 0];
-    sessionKeyRef.current = sha256hex(
-      new TextEncoder().encode(`${sessionId}:crta-key`)
-    ).slice(0, 16);
+    sessionKeyRef.current = sha256hex(`${sessionId}:crta-key`).slice(0, 16);
     setFrames([]);
     setTotalCount(0);
     setRejected(0);
