@@ -205,3 +205,20 @@ export {
   DEFAULT_CSTB_CONFIG,
 } from "./crossStreamTemporalBinding.js";
 export type { CstbConfig, CstbStreamEntry, CstbVerdict, CstbReceipt } from "./crossStreamTemporalBinding.js";
+
+// PCM-XXIV: Wear-Rotation Coherence Gate (WRCG, GP-#44)
+export { wornIndexSet, gateApwrEpoch } from "./wearRotationCoherenceGate.js";
+export type { WrcgDecision, WrcgVeto, WrcgGateResult } from "./wearRotationCoherenceGate.js";
+
+// PCM-XXV: Quantization Provenance Binding (QPB, GP-#46, evidence family J)
+export {
+  QuantizationProvenanceChain,
+  verifyQpbChain,
+  QPB_GENESIS_TAG,
+} from "./quantizationProvenanceBinding.js";
+export type {
+  QpbVerdict,
+  QpbBinding,
+  QpbReceipt,
+  QpbConfig,
+} from "./quantizationProvenanceBinding.js";

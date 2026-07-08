@@ -181,6 +181,42 @@ export const PATENT_42: PatentStatus = { stage: "submitted", filingDate: "2026-0
  */
 export const PATENT_43: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
 
+/**
+ * Invention #44: Wear-Rotation Coherence Gate (WRCG, PCM-XXIV)
+ * Cross-checks APWR's (#36) write-count-driven swap schedule against
+ * WearOracle's (PCM-I) physical wear classification before a swap is applied.
+ * Two claims: veto soundness (WRCG.1), non-interference on the safe subset
+ * (WRCG.2). Closes a previously un-composed gap between two independently
+ * proved primitives.
+ * Live: wearRotationCoherenceGate.ts in lib/neurpac-pcm.
+ * Conceived 2026-07-08 — not yet filed.
+ */
+export const PATENT_44: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #45: Audit Head-Anchor Checkpoint (AHAC)
+ * External, off-chain checkpoint of a hash-chained audit stream's head MAC
+ * and record count, closing the tail-truncation blind spot an internal-only
+ * hash chain cannot see. Three claims: truncation detection (AHAC.1),
+ * rewrite detection (AHAC.2), intact-iff-neither-fault (AHAC.3).
+ * Live: audit-anchor.ts in artifacts/api-server (pre-existing implementation;
+ * this filing documents and formalizes it).
+ * Conceived 2026-07-08 — not yet filed.
+ */
+export const PATENT_45: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #46: Quantization Provenance Binding (QPB, PCM-XXV)
+ * Dedicated cryptographic chain over codebook-version binding events,
+ * independent of the per-symbol CRTA chain, detecting codebook version
+ * rollback that the existing codebookId-only per-symbol tag cannot see.
+ * Two claims: chain integrity via HMAC preimage resistance (QPB.1), rollback
+ * classification soundness (QPB.2). Creates VeriGate evidence family J.
+ * Live: quantizationProvenanceBinding.ts in lib/neurpac-pcm.
+ * Conceived 2026-07-08 — not yet filed.
+ */
+export const PATENT_46: PatentStatus = { stage: "preparing" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 

@@ -2,18 +2,19 @@
 
 ## Current plan: filed as non-provisional utility applications (DIY, pro se)
 
-The portfolio tracks **38 inventions (#01–#28, #34–#43)**. **All 38 were filed 2026-07-07** as
-non-provisional utility applications, pro se. Every filing is backed by a live,
-production-tested implementation in this monorepo.
+The portfolio tracks **41 inventions (#01–#28, #34–#46)**. **38 were filed 2026-07-07** as
+non-provisional utility applications, pro se; **#29–#33 and #44–#46 remain at stage
+`preparing`**, not yet filed. Every filing is backed by a live, production-tested
+implementation in this monorepo.
 
-Public sites display **"Patent application filed 2026-07-07"** for all inventions until
-a USPTO filing receipt is confirmed. Once the receipt arrives, set Stage to `pending` and
-record the application number in the relevant `artifacts/*/src/lib/patent.ts` — at that
+Public sites display **"Patent application filed 2026-07-07"** for the 38 filed inventions
+until a USPTO filing receipt is confirmed. Once the receipt arrives, set Stage to `pending`
+and record the application number in the relevant `artifacts/*/src/lib/patent.ts` — at that
 point the live sites will lawfully display **"Patent Pending"**.
 
 **Filing packets live in `applications/NN-*.md`; the DIY guidance lives in `filing-kit/`.**
 
-**#29–#33 are at stage `preparing` — not yet filed.**
+**#29–#33 and #44–#46 are at stage `preparing` — not yet filed.**
 
 | # | Invention | Stage | Type | App. No. | Filing date | Notes |
 |---|-----------|-------|------|----------|-------------|-------|
@@ -79,16 +80,20 @@ All ten are backed by live production implementations in this monorepo.
 | 40 | Rate-Quality Attestation (RQA, PCM-XX) — compression ratio committed in CRTA chain as ratioInt = round(rawBytes/compressedBytes × 1000); antitone PSNR floor schedule proved (RQA.2); three-verdict evidence family G | submitted | Live: rateQualityAttestation.ts in lib/neurpac-pcm; formal/LeapB/RateQualityAttestation_Properties.thy |
 | 41 | GOP Boundary Commitment (GBC, PCM-XXI) — SHA-256(rawIFrameBytes) as mandatory Merkle leaf[0] in every GOP Merkle tree; closes splice-attack gap; strict gopIndex ordering enforced; GBC.1/2/3 proved | submitted | Live: gopBoundaryCommitment.ts in lib/neurpac-pcm; formal/LeapB/GOPBoundaryCommitment_Properties.thy |
 | 42 | Transcoding Provenance Receipt (TPR, PCM-XXII) — cryptographic receipt binding srcCrtaChainHead + transcoderCodecId + version + quality metrics through codec conversion; two-level chain-of-custody; TPR.1/2/3 proved | submitted | Live: transcodingProvenanceReceipt.ts in lib/neurpac-pcm; formal/LeapB/TranscodingProvenanceReceipt_Properties.thy |
-| 43 | Cross-Stream Temporal Binding (CSTB, PCM-XXIII) — sync Merkle root over sorted {streamId‖ptsUs‖crtaChainHead} for N streams; monotone jitter bound proved (CSTB.2); CSTB tag chained off master; four-verdict evidence family J | submitted | Live: crossStreamTemporalBinding.ts in lib/neurpac-pcm; formal/LeapB/CrossStreamTemporalBinding_Properties.thy |
+| 43 | Cross-Stream Temporal Binding (CSTB, PCM-XXIII) — sync Merkle root over sorted {streamId‖ptsUs‖crtaChainHead} for N streams; monotone jitter bound proved (CSTB.2); CSTB tag chained off master; four-verdict evidence family I | submitted | Live: crossStreamTemporalBinding.ts in lib/neurpac-pcm; formal/LeapB/CrossStreamTemporalBinding_Properties.thy |
+| 44 | Wear-Rotation Coherence Gate (WRCG, PCM-XXIV) — cross-checks APWR's (#36) write-count-driven swap schedule against WearOracle's (PCM-I) physical wear classification; vetoes a swap whose write-heavier slot is worn; WRCG.1/2/3 proved | preparing | Live: wearRotationCoherenceGate.ts in lib/neurpac-pcm; formal/LeapB/WearRotationCoherenceGate_Properties.thy |
+| 45 | Audit Head-Anchor Checkpoint (AHAC) — external off-chain checkpoint of a hash-chained audit stream's head MAC + record count; closes the tail-truncation blind spot an internal-only chain cannot see; AHAC.1/2/3 proved | preparing | Live (pre-existing code, newly formalized): audit-anchor.ts in artifacts/api-server; formal/LeapB/AuditHeadAnchorCheckpoint_Properties.thy |
+| 46 | Quantization Provenance Binding (QPB, PCM-XXV) — dedicated HMAC chain over codebook-version binding events, independent of the per-symbol CRTA chain; detects codebook version rollback; QPB.1/2 proved; evidence family J | preparing | Live: quantizationProvenanceBinding.ts in lib/neurpac-pcm; formal/LeapB/QuantizationProvenanceBinding_Properties.thy |
 
 ---
 
 ## Public marker sync
 
 Each artifact's `patent.ts` drives the badge label:
-All 38 inventions (#01–#28, #34–#43) are currently at stage `submitted`. ← **we are here**
-- `preparing`  → "Patent application in preparation"   (pre-filing)
-- `submitted`  → "Patent application filed 2026-07-07" (filed; receipt pending) ← current for #01–#28
+38 inventions (#01–#28, #34–#43) are at stage `submitted`; #29–#33 and #44–#46 are at stage
+`preparing`. ← **we are here**
+- `preparing`  → "Patent application in preparation"   (pre-filing) ← current for #29–#33, #44–#46
+- `submitted`  → "Patent application filed 2026-07-07" (filed; receipt pending) ← current for #01–#28, #34–#43
 - `pending`    → "Patent Pending" (+ App. No. once assigned)  (receipt confirmed)
 - `granted`    → "U.S. Patent No. …"
 
@@ -106,6 +111,8 @@ Files to update when USPTO filing receipts arrive:
 - [ ] File #29–#33 once inventions are mature.
 - [ ] Receive USPTO filing receipts for #34–#43.
 - [ ] Set `stage: "pending"` and `appNumber` in `artifacts/atombeam-grid/src/lib/patent.ts` (PATENT_34–PATENT_43) once receipts confirmed.
+- [ ] File #44–#46 (WRCG, AHAC, QPB) once ready — see `applications/44-*.md`, `45-*.md`, `46-*.md`.
+- [ ] Set `stage: "submitted"` and `filingDate` for PATENT_44–PATENT_46 in `artifacts/atombeam-grid/src/lib/patent.ts` once filed.
 - [ ] Confirm PCT strategy with counsel if international coverage is desired.
 
 ---
