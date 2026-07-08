@@ -30,7 +30,8 @@
 //     validated cryptographic module. This evidences/supports AU-3.3, it does
 //     not by itself satisfy it for a CUI enclave.
 
-import { createHmac, timingSafeEqual, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { currentKeyIdentity, signPayload, verifyPayload } from "./auditKeyAuthority.js";
 
 export const AUDIT_INTEGRITY_ALG = "HMAC-SHA256" as const;
 const MAC_RE = /^[0-9a-f]{64}$/;
@@ -90,12 +91,6 @@ interface BoundEnvelope {
   prevMac?: string;
 }
 
-function resolveKey(explicitKey?: string): { key: string | null; keyId: string } {
-  const key = explicitKey ?? process.env.AUDIT_SIGNING_KEY ?? null;
-  const keyId = process.env.AUDIT_SIGNING_KEY_ID ?? "env";
-  return { key, keyId };
-}
-
 /** Stable JSON: sort object keys so the MAC is invariant to key order. */
 function canonicalJson(value: unknown): string {
   return JSON.stringify(sortKeys(value));
@@ -147,10 +142,8 @@ function canonicalPayload(rec: SignableAuditRecord, bound: BoundEnvelope): Recor
   };
 }
 
-function computeMac(rec: SignableAuditRecord, key: string, bound: BoundEnvelope): string {
-  return createHmac("sha256", key)
-    .update(canonicalJson(canonicalPayload(rec, bound)), "utf8")
-    .digest("hex");
+function serializedPayload(rec: SignableAuditRecord, bound: BoundEnvelope): string {
+  return canonicalJson(canonicalPayload(rec, bound));
 }
 
 /** Test/seam hook so callers can pin the nonce/timestamp for deterministic output. */
@@ -169,32 +162,42 @@ export interface SignOptions {
  * Produce the integrity envelope for a record. When no key is configured the
  * envelope honestly records that the row is unsigned rather than faking a tag.
  */
-export function signAuditRecord(
+export async function signAuditRecord(
   rec: SignableAuditRecord,
   explicitKey?: string,
   opts: SignOptions = {},
-): AuditIntegrity {
-  const { key, keyId } = resolveKey(explicitKey);
-  if (!key) {
+): Promise<AuditIntegrity> {
+  const identity = await currentKeyIdentity(explicitKey);
+  if (identity.unavailable) {
+    return {
+      alg: "none",
+      keyId: identity.keyId,
+      mac: null,
+      keyed: false,
+      reason: `${identity.unavailable} — record written without authenticated origin`,
+    };
+  }
+  const { keyId } = identity;
+  const nonce = opts.nonce ?? randomUUID();
+  const signedAt = opts.signedAt ?? new Date().toISOString();
+  const bound: BoundEnvelope = { keyId, nonce, signedAt };
+  if (opts.prevMac !== undefined) bound.prevMac = opts.prevMac;
+  const outcome = await signPayload(serializedPayload(rec, bound), explicitKey);
+  if (!outcome.ok || !outcome.mac) {
     return {
       alg: "none",
       keyId,
       mac: null,
       keyed: false,
-      reason: "AUDIT_SIGNING_KEY not configured — record written without authenticated origin",
+      reason: `${outcome.reason ?? "signing failed"} — record written without authenticated origin`,
     };
   }
-  const nonce = opts.nonce ?? randomUUID();
-  const signedAt = opts.signedAt ?? new Date().toISOString();
-  const bound: BoundEnvelope = { keyId, nonce, signedAt };
-  if (opts.prevMac !== undefined) bound.prevMac = opts.prevMac;
-  const mac = computeMac(rec, key, bound);
   const env: AuditIntegrity = {
     alg: AUDIT_INTEGRITY_ALG,
     keyId,
     nonce,
     signedAt,
-    mac,
+    mac: outcome.mac,
     keyed: true,
   };
   if (opts.prevMac !== undefined) env.prevMac = opts.prevMac;
@@ -207,11 +210,11 @@ export function signAuditRecord(
  * required identity fields) so tampering the envelope cannot produce a false
  * "authentic" result. Returns an explicit, honest result for every case.
  */
-export function verifyAuditRecord(
+export async function verifyAuditRecord(
   rec: SignableAuditRecord,
   integrity: AuditIntegrity | null | undefined,
   explicitKey?: string,
-): AuditVerifyResult {
+): Promise<AuditVerifyResult> {
   if (!integrity || integrity.keyed === false || !integrity.mac) {
     return {
       keyed: false,
@@ -225,27 +228,20 @@ export function verifyAuditRecord(
   if (!MAC_RE.test(integrity.mac) || !integrity.nonce || !integrity.signedAt) {
     return { keyed: true, valid: false, reason: "malformed integrity envelope" };
   }
-  const { key } = resolveKey(explicitKey);
-  if (!key) {
-    return {
-      keyed: true,
-      valid: false,
-      reason: "AUDIT_SIGNING_KEY not configured — cannot verify a keyed record",
-    };
-  }
   const bound: BoundEnvelope = {
     keyId: integrity.keyId,
     nonce: integrity.nonce,
     signedAt: integrity.signedAt,
   };
   if (integrity.prevMac !== undefined) bound.prevMac = integrity.prevMac;
-  const expected = Buffer.from(computeMac(rec, key, bound), "hex");
-  const stored = Buffer.from(integrity.mac, "hex");
-  const valid = expected.length === stored.length && timingSafeEqual(expected, stored);
+  const outcome = await verifyPayload(serializedPayload(rec, bound), integrity.keyId, integrity.mac, explicitKey);
+  if (!outcome.ok && outcome.reason) {
+    return { keyed: true, valid: false, reason: `cannot verify — ${outcome.reason}` };
+  }
   return {
     keyed: true,
-    valid,
-    reason: valid ? "authenticated" : "MAC mismatch — record altered or signed with a different key",
+    valid: outcome.ok,
+    reason: outcome.ok ? "authenticated" : "MAC mismatch — record altered or signed with a different key",
   };
 }
 
@@ -284,7 +280,7 @@ export interface ChainVerification {
  *
  * @param entries records in ascending chain order (oldest first).
  */
-export function verifyAuditChain(entries: ChainedAuditEntry[]): ChainVerification {
+export async function verifyAuditChain(entries: ChainedAuditEntry[]): Promise<ChainVerification> {
   if (entries.length === 0) {
     return { valid: true, count: 0, brokenAt: -1, reason: "empty chain" };
   }
@@ -318,7 +314,7 @@ export function verifyAuditChain(entries: ChainedAuditEntry[]): ChainVerificatio
             : `entry ${i} prevMac does not match entry ${i - 1} mac — reorder, splice, or deletion`,
       };
     }
-    const link = verifyAuditRecord(record, integrity);
+    const link = await verifyAuditRecord(record, integrity);
     if (!link.valid) {
       return {
         valid: false,

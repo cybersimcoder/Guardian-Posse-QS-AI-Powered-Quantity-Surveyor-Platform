@@ -83,7 +83,7 @@ export async function appendChainedAudit(
         ...(input.metadata ?? {}),
         chain: { stream: input.stream, schemaVersion: 1 },
       };
-      const integrity = signAuditRecord(
+      const integrity = await signAuditRecord(
         {
           eventType: input.eventType,
           userEmail: input.userEmail ?? null,
@@ -288,7 +288,7 @@ export async function loadAndVerifyChain(
       break;
     }
   }
-  const base = applyTruncationHonesty(verifyAuditChain(entries), truncated);
+  const base = applyTruncationHonesty(await verifyAuditChain(entries), truncated);
   return {
     ...base,
     ids: entries.map((e) => e.id),

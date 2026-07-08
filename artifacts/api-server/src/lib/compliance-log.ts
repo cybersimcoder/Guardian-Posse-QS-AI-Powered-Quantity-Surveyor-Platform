@@ -143,7 +143,7 @@ export async function logComplianceEvent(ev: ComplianceEvent): Promise<number | 
     // the envelope records the unsigned state explicitly rather than implying
     // authenticity. Kept inside the try so a serialization fault can never
     // escape and break the user's action over a log write.
-    const integrity = signAuditRecord({
+    const integrity = await signAuditRecord({
       eventType: ev.type,
       userEmail,
       ipAddress: ip,

@@ -9,6 +9,8 @@ import {
   type SignableAuditRecord,
 } from "../lib/audit-integrity.js";
 import { loadAndVerifyChain } from "../lib/audit-chain.js";
+import { auditKeyAuthorityStatus } from "../lib/auditKeyAuthority.js";
+import { auditKeyRingStatus } from "../lib/auditKeyRing.js";
 
 const router = Router();
 
@@ -73,6 +75,16 @@ router.get("/admin/audit", async (req, res) => {
     .limit(1000);
 
   res.json(logs);
+});
+
+router.get("/admin/audit/key-authority", async (req, res) => {
+  const adminKey = req.headers["x-admin-key"] as string | undefined;
+  if (!ADMIN_KEY || adminKey !== ADMIN_KEY) return res.status(403).json({ error: "Forbidden" });
+
+  res.json({
+    authority: auditKeyAuthorityStatus(),
+    localKeyRing: auditKeyRingStatus(),
+  });
 });
 
 router.get("/admin/audit/security", async (req, res) => {
@@ -149,7 +161,7 @@ router.get("/admin/audit/:id/verify", async (req, res) => {
     statusCode: row.statusCode,
     metadata,
   };
-  const verification = verifyAuditRecord(signable, integrity);
+  const verification = await verifyAuditRecord(signable, integrity);
 
   res.json({ id, eventType: row.eventType, integrity, verification });
 });

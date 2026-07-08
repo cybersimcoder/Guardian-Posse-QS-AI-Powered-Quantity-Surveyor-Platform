@@ -362,7 +362,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "FIPS-140-validated crypto + out-of-band keys",
     kind: "machine",
     status: "missing",
-    note: "Replace demo/non-validated HMAC with a validated module and real keys.",
+    note: "Local key rotation is now wired (out-of-band key ring, verify-only historical keys) and an opt-in AWS KMS authority exists for the audit MAC — but the default/active path is still Node's non-validated HMAC. The AWS KMS path is dormant (config-gated, off by default) and, even when enabled, only covers the audit log's authenticated origin, not the codebase's other crypto uses — so this chip stays missing until a validated module is the deployed default.",
   },
   {
     id: "mfa-evidence",

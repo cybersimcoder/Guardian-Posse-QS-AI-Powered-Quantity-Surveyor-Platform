@@ -34,3 +34,27 @@ the loud-but-non-breaking handler, never break the user's action.
 **How to apply:** any future audit/ledger integrity work, or any readiness-map
 claim about audit authenticity, must respect these scope limits and the
 dormant-until-keyed posture.
+
+## Key authority — local rotation + optional cloud HSM
+
+Signing/verifying is behind a pluggable `AUDIT_KEY_AUTHORITY` seam
+(`local` default | `aws-kms` opt-in), not baked directly into the HMAC helper.
+
+- **Local rotation:** a verify-only key ring (`AUDIT_SIGNING_KEY_RING`, JSON
+  array of retired `{keyId,key}`) lets `AUDIT_SIGNING_KEY`/`_KEY_ID` rotate
+  without stranding historical records — signing always uses only the current
+  key; the ring is verify-only. Rotation procedure: move the outgoing pair
+  into the ring, then set new current key/id.
+- **Cloud HSM path (AWS KMS GenerateMac/VerifyMac, HMAC_SHA_256):** the only
+  path in this codebase where `cmvpValidated: true` is an honest claim — and
+  only per-call, when live and configured (`AUDIT_KMS_KEY_ID`). SDK is
+  lazy-imported so it's never pulled in unless selected.
+- **Why a pluggable seam, not a hard swap:** AWS KMS means network egress on
+  every audit write — a real trade against the enclave's zero-egress
+  air-gapped default. It must be an explicit opt-in per deployment, never
+  auto-selected, and a failed/unconfigured KMS call must fail closed
+  (unsigned, reason attached) — never silently fall back to local, since that
+  would silently downgrade the record's security posture.
+- Local rotation alone does NOT satisfy the "FIPS-140-validated crypto" chip
+  (atombeam-grid readiness `fips-crypto`) — it stays "missing" until a
+  validated module is the *deployed default*, not just an available option.
