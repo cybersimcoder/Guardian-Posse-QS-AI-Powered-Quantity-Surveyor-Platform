@@ -31,6 +31,7 @@ import {
   Circle, ChevronRight, Activity, Zap, GitBranch, RefreshCw,
   ExternalLink, Wifi, WifiOff, MemoryStick, Brain,
   Fingerprint, TrendingUp, Users, Scale, Keyboard, Download, Lock, FileCheck,
+  HelpCircle,
 } from "lucide-react";
 import {
   hmacSha256hex,
@@ -38,6 +39,14 @@ import {
   bytesToHex,
 } from "@workspace/verigate-contract";
 import { API_BASE } from "@/lib/api";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import {
   verifyPayload,
   DEMO_CODEWORD_KEY,
@@ -562,7 +571,61 @@ export default function NeurPacC2Demo() {
             )}
 
             {/* Start/Stop */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 flex-wrap">
+              <Dialog>
+                <DialogTrigger asChild>
+                  <button
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs font-mono uppercase tracking-widest text-muted-foreground/85 hover:border-primary/50 hover:text-primary transition-colors"
+                    data-testid="button-what-to-expect-c2"
+                  >
+                    <HelpCircle className="w-3.5 h-3.5" />
+                    What to Expect
+                  </button>
+                </DialogTrigger>
+                <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle>What Starting This Stream Shows You</DialogTitle>
+                    <DialogDescription asChild>
+                      <div className="text-sm text-foreground/90 space-y-3 pt-2 leading-relaxed">
+                        <p>
+                          Clicking Start opens a synthetic C2 telemetry stream and runs every frame
+                          through the full PCM-I through XII pipeline — either on the production server
+                          (if reachable) or in-browser as a surrogate. Both paths run the same PCM math;
+                          neither is a fabricated animation.
+                        </p>
+                        <ul className="list-disc pl-5 space-y-1.5">
+                          <li>
+                            <span className="font-semibold text-foreground">Source block</span> — a
+                            synthetic node position, threat score, and link frequency, generated fresh
+                            per frame.
+                          </li>
+                          <li>
+                            <span className="font-semibold text-foreground">Codeword + verdict</span> —
+                            the real compacted bits, pattern index, Hamming norm, KWW forget-gate value,
+                            and measured encode latency for that frame.
+                          </li>
+                          <li>
+                            <span className="font-semibold text-foreground">CRTA chain</span> — each
+                            frame's codeword tag is HMAC-chained to the previous one; a verdict of
+                            REJECTED means the chain or gate genuinely failed, not a UI state.
+                          </li>
+                          <li>
+                            <span className="font-semibold text-foreground">Evolution events</span> — when
+                            a pattern's residual crosses threshold, PCM-V retrains that codebook slot
+                            live, and the frame is flagged "PCM-V EVOLVED".
+                          </li>
+                        </ul>
+                        <p className="text-muted-foreground/85">
+                          The codebook is a labeled surrogate — not Toben's SDK and not a fielded NeurPac
+                          deployment — but the PCM gate, chain, and forget-function math is the same
+                          production implementation in{" "}
+                          <code className="bg-muted/40 px-1 rounded">@workspace/neurpac-pcm</code>.
+                        </p>
+                      </div>
+                    </DialogDescription>
+                  </DialogHeader>
+                </DialogContent>
+              </Dialog>
               <button
                 onClick={async () => {
                   // T001: init session epoch on stream start (server-side, no-op if offline)

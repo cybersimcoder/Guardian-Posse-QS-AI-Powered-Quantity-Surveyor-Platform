@@ -471,6 +471,9 @@ importers:
       '@workspace/brand-tokens':
         specifier: workspace:*
         version: link:../../lib/brand-tokens
+      '@workspace/neurpac-pcm':
+        specifier: workspace:*
+        version: link:../../lib/neurpac-pcm
       '@workspace/verigate-contract':
         specifier: workspace:*
         version: link:../../lib/verigate-contract

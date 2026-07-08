@@ -92,15 +92,16 @@ All ten are backed by live production implementations in this monorepo.
 | 52 | Geodesic Port-Bound Tile Attestation (GPBTA, PCM-XXIX) — classifies GeodesicTileNetwork's (PCM-VIII) tiles as pure-A/pure-B/mixed against DualPortIsolation's (PCM-III) index split; vetoes any routed access to a mixed tile or a port-mismatched pure tile; GPBTA.1/2/3 proved | preparing | Live: geodesicPortBoundTileAttestation.ts in lib/neurpac-pcm; formal/LeapB/GeodesicPortBoundTileAttestation_Properties.thy |
 | 53 | PUF Entropy-Gated Key Admission (PEGKA, PCM-XXX) — gates PUFKeyManager's (PCM-IV) computed-but-never-read `minEntropy` field against a caller floor before a derived key is used as HMAC material; floor re-check without re-derivation; PEGKA.1/2 proved | preparing | Live: pufEntropyGatedKeyAdmission.ts in lib/neurpac-pcm; formal/LeapB/PufEntropyGatedKeyAdmission_Properties.thy |
 | 54 | Geodesic-Gated Evolution Veto (GGEV, PCM-XXXI) — classifies EvolutionEngine's (PCM-V) candidate `patternIndex` as orphan/owned-single/owned-multi against GeodesicTileNetwork's (PCM-VIII) tile subsets; vetoes orphan and owned-multi candidates before commit; GGEV.1/2/3 proved | preparing | Live: geodesicGatedEvolutionVeto.ts in lib/neurpac-pcm; formal/LeapB/GeodesicGatedEvolutionVeto_Properties.thy |
+| 55 | PCM Compliance Evidence Binding (PCEB, PCM-XXXII) — classifies a compliance evidence claim (standard + controlId + relevance + optional evidenceArtifactHash) into valid/missing-evidence/unauthorized-evidence, and only emits an HMAC-chained receipt for a valid claim; closes the gap between the hand-authored `complianceMap.ts` catalog and the portfolio's own CRTA-style evidence artifacts; PCEB.1/2 proved | preparing | Live: pcmComplianceEvidenceBinding.ts in lib/neurpac-pcm; formal/LeapB/PcmComplianceEvidenceBinding_Properties.thy |
 
 ---
 
 ## Public marker sync
 
 Each artifact's `patent.ts` drives the badge label:
-38 inventions (#01–#28, #34–#43) are at stage `submitted`; #29–#33 and #44–#54 are at stage
+38 inventions (#01–#28, #34–#43) are at stage `submitted`; #29–#33 and #44–#55 are at stage
 `preparing`. ← **we are here**
-- `preparing`  → "Patent application in preparation"   (pre-filing) ← current for #29–#33, #44–#54
+- `preparing`  → "Patent application in preparation"   (pre-filing) ← current for #29–#33, #44–#55
 - `submitted`  → "Patent application filed 2026-07-07" (filed; receipt pending) ← current for #01–#28, #34–#43
 - `pending`    → "Patent Pending" (+ App. No. once assigned)  (receipt confirmed)
 - `granted`    → "U.S. Patent No. …"
@@ -127,6 +128,8 @@ Files to update when USPTO filing receipts arrive:
 - [ ] Set `stage: "submitted"` and `filingDate` for PATENT_51–PATENT_52 in `artifacts/atombeam-grid/src/lib/patent.ts` once filed.
 - [ ] File #53–#54 (PEGKA, GGEV) once ready — see `applications/53-*.md`, `54-*.md`.
 - [ ] Set `stage: "submitted"` and `filingDate` for PATENT_53–PATENT_54 in `artifacts/atombeam-grid/src/lib/patent.ts` once filed.
+- [ ] File #55 (PCEB) once ready — see `applications/55-*.md`.
+- [ ] Set `stage: "submitted"` and `filingDate` for PATENT_55 in `artifacts/atombeam-grid/src/lib/patent.ts` once filed.
 - [ ] Confirm PCT strategy with counsel if international coverage is desired.
 
 ---

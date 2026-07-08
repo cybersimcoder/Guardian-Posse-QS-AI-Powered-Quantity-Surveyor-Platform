@@ -278,3 +278,19 @@ export type {
   GgevGateResult,
   GgevBatchResult,
 } from "./geodesicGatedEvolutionVeto.js";
+
+// PCM-XXXII: PCM Compliance Evidence Binding (PCEB, GP-#55)
+export {
+  classifyClaim,
+  ComplianceEvidenceChain,
+  verifyPcebChain,
+  PCEB_GENESIS_TAG,
+} from "./pcmComplianceEvidenceBinding.js";
+export type {
+  ComplianceRelevance,
+  PcebClassification,
+  ComplianceEvidenceClaim,
+  PcebReceipt,
+  PcebBindResult,
+  PcebConfig,
+} from "./pcmComplianceEvidenceBinding.js";

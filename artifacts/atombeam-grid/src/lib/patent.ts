@@ -319,6 +319,20 @@ export const PATENT_53: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_54: PatentStatus = { stage: "preparing" };
 
+/**
+ * Invention #55: PCM Compliance Evidence Binding (PCEB, PCM-XXXII)
+ * Classifies a compliance evidence claim (standard + controlId +
+ * relevance + optional evidenceArtifactHash) into valid, missing-evidence,
+ * or unauthorized-evidence, and only ever emits a hash-chained receipt
+ * (HMAC-SHA256, CRTA-style) for a valid claim — an "evidenced" row with no
+ * real artifact, or a "governs"/"gated" row with one attached, is rejected
+ * before any tag is computed. Two claims: classification soundness
+ * (PCEB.1), binding soundness (PCEB.2).
+ * Live: pcmComplianceEvidenceBinding.ts in lib/neurpac-pcm.
+ * Conceived 2026-07-08 — not yet filed.
+ */
+export const PATENT_55: PatentStatus = { stage: "preparing" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 
