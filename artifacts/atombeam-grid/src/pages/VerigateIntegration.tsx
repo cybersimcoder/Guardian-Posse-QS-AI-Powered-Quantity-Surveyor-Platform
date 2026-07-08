@@ -430,8 +430,13 @@ const SDK_FILES = [
   },
   {
     name: "@workspace/neurpac-pcm/src/innovations.ts",
-    desc: "All 8 PCM innovations: WearOracle, PhaseCoherence, DualPort, PUFKey, EvolutionEngine, NormBinder, AnalogCodec, GeodesicTile.",
+    desc: "PCM-I through X: WearOracle, PhaseCoherence, DualPortIsolation, PUFKeyManager, EvolutionEngine, NormBinder, AnalogCodec, GeodesicTileNetwork, WearGatedEvolution, TemporalNormGate — the hardware-enforced wear, KWW forget-gate, and PUF-keyed primitives every codeword is bound through before it reaches the gate.",
     size: "~14 KB",
+  },
+  {
+    name: "@workspace/neurpac-pcm/src/pcmComplianceEvidenceBinding.ts",
+    desc: "PCM-XXXII / PCEB — classifies each PCM claim against SOC 2 / CMMC / NIST AI RMF evidence families and CRTA-chains the resulting evidence receipt. Backs §0's SOC II TSC mapping with a machine-checkable claim, not prose.",
+    size: "~9 KB",
   },
 ];
 
@@ -553,6 +558,7 @@ const GP_PATENTS: PatentEntry[] = [
   { num: 5,  title: "Orbital Phase Modulator (OPM) Trust Attestation — runtime formal property assertion", stage: "submitted", filingDate: "2026-07-07", domain: "VeriGate" },
   { num: 6,  title: "Adversarial Duality Formal Bound — adversarial-verifier duality + VTS sensitivity analysis", stage: "submitted", filingDate: "2026-07-07", domain: "VeriGate" },
   { num: 28, title: "Attestation Composition Algebra (Trust Monoid) — ⊕ no-laundering severity floor over content-addressed receipts", stage: "submitted", filingDate: "2026-07-07", domain: "VeriGate" },
+  { num: 55, title: "PCM Compliance Evidence Binding (PCEB) — CRTA-chained SOC 2 / CMMC / NIST AI RMF claim evidence", stage: "preparing", domain: "NeurPac PCM" },
 ];
 
 const STAGE_STYLE: Record<PatentStage, string> = {
@@ -565,15 +571,17 @@ const STAGE_STYLE: Record<PatentStage, string> = {
 function PatentRegistryPanel() {
   return (
     <Article>
-      <SectionLabel n="28" title="VeriGate Patent Applications — Filed 2026-07-07" />
+      <SectionLabel n="28" title="VeriGate + PCM Patent Applications" />
       <p className="text-sm text-muted-foreground leading-relaxed">
-        The five inventions below are the Guardian Posse patent applications directly applicable to
-        VeriGate. Each entry carries a{" "}
+        The six inventions below are the Guardian Posse patent applications directly applicable to
+        this integration — the VeriGate edge gate and the PCM compliance-evidence layer feeding it.
+        Each entry carries a{" "}
         <code className="bg-muted/40 px-1 rounded text-xs">PatentStage</code> driven by{" "}
-        <code className="bg-muted/40 px-1 rounded text-xs">patent.ts</code>. All five were filed
-        pro se on 2026-07-07 as non-provisional utility applications — each backed by a
-        live, production-tested implementation in this codebase.
-        "Patent Pending" will appear once USPTO filing receipts are confirmed.
+        <code className="bg-muted/40 px-1 rounded text-xs">patent.ts</code>. The five VeriGate
+        inventions were filed pro se on 2026-07-07 as non-provisional utility applications —
+        each backed by a live, production-tested implementation in this codebase. PCEB (#55) is
+        in preparation, not yet filed. "Patent Pending" will appear once USPTO filing receipts
+        are confirmed for any entry.
       </p>
 
       <div className="overflow-x-auto">
@@ -836,10 +844,13 @@ export default function VerigateIntegration() {
               NeurPac Integration Testbed
             </h1>
             <p className="text-sm text-muted-foreground max-w-2xl mx-auto">
-              Cybersecurity compliance is the primary testbed criterion.
-              Every smoke-test scenario maps to AICPA SOC II Trust Service
-              Criteria, making the 6-scenario suite the core of the relay's
-              SOC II Type II audit evidence package for law-firm deployments.
+              Cybersecurity compliance is the primary testbed criterion. Every codeword crossing
+              this boundary is hardware-enforced through wear-tracked, KWW-decayed, PUF-keyed
+              PCM primitives and CRTA-attested before the gate ever sees it — so the six
+              smoke-test scenarios below are not a UI demo of trust, they are non-repudiable
+              evidence of it. Each scenario maps to an AICPA SOC II Trust Service Criterion,
+              making this suite the core of the relay's SOC II Type II audit evidence package
+              for law-firm deployments.
             </p>
 
             {/* SOC II compliance badge row */}
