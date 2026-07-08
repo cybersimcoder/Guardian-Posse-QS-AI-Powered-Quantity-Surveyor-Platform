@@ -86,31 +86,53 @@ function requireClerkAuth(req: any, res: any, next: any) {
   next();
 }
 
-async function getUserEmail(userId: string): Promise<string | null> {
+interface ClerkIdentity {
+  email: string | null;
+  /** True when the Clerk user has TOTP or backup codes enrolled (either counts). */
+  mfaEnabled: boolean;
+}
+
+async function getClerkIdentity(userId: string): Promise<ClerkIdentity | null> {
   try {
     const user = await clerkClient.users.getUser(userId);
     const primaryId = user.primaryEmailAddressId;
     const primary = user.emailAddresses.find((e) => e.id === primaryId) ?? user.emailAddresses[0];
     const email = primary?.emailAddress;
-    return typeof email === "string" ? email : null;
+    return {
+      email: typeof email === "string" ? email : null,
+      mfaEnabled: user.twoFactorEnabled === true,
+    };
   } catch {
     return null;
   }
 }
 
 // Admin gate (replay + ledger inspection): copies the legal-corpus pattern —
-// signed-in user's email must be on the shared allowlist (@workspace/admin-emails).
+// signed-in user's email must be on the shared allowlist (@workspace/admin-emails)
+// AND the account must have MFA (TOTP or backup codes) enrolled in Clerk. This is
+// the real, evidenced enforcement behind the "mfa-evidence" readiness artifact —
+// see artifacts/atombeam-grid/src/data/readiness.ts. It checks Clerk's own
+// `twoFactorEnabled` flag on every request (source of truth is Clerk, not a
+// cached claim), so disabling MFA in a user's account immediately locks out
+// admin access on the next request.
 async function requireClerkAdmin(req: any, res: any, next: any) {
   const userId = getUserId(req);
   if (!userId) {
     return res.status(401).json({ error: "Authentication required. Please sign in." });
   }
-  const email = await getUserEmail(userId);
-  if (!isAdminEmail(email)) {
+  const identity = await getClerkIdentity(userId);
+  if (!identity || !isAdminEmail(identity.email)) {
     return res.status(403).json({ error: "Admin access required." });
   }
+  if (!identity.mfaEnabled) {
+    return res.status(403).json({
+      error:
+        "MFA required for admin access. Enable two-factor authentication (authenticator app or backup codes) in your account, then retry.",
+      code: "mfa_required",
+    });
+  }
   req.clerkUserId = userId;
-  req.clerkUserEmail = email;
+  req.clerkUserEmail = identity.email;
   next();
 }
 

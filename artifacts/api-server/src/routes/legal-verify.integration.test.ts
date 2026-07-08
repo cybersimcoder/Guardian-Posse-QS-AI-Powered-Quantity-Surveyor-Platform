@@ -43,9 +43,10 @@ const h = vi.hoisted(() => {
   // Mutable Clerk identity the @clerk/express stub reads from. Tests flip these
   // to exercise the auth gates: null userId → unauthenticated; a non-allowlisted
   // email → signed-in non-admin; an allowlisted email → admin.
-  const authState: { userId: string | null; email: string | null } = {
+  const authState: { userId: string | null; email: string | null; mfaEnabled: boolean } = {
     userId: "test-user-http",
     email: "kojie@kojie.works", // present in lib/admin-emails
+    mfaEnabled: true, // Clerk's twoFactorEnabled flag; admin gate now requires this
   };
   let passages: unknown[] = [];
 
@@ -164,6 +165,7 @@ vi.mock("@clerk/express", () => ({
       getUser: async () => ({
         primaryEmailAddressId: "eid_1",
         emailAddresses: [{ id: "eid_1", emailAddress: h.authState.email }],
+        twoFactorEnabled: h.authState.mfaEnabled,
       }),
     },
   },
@@ -290,10 +292,11 @@ describe.skipIf(!HAS_DB)("legal-verify route layer (HTTP)", () => {
     state.listRunsMode = "real";
     h.setPassages(FIXTURE_PASSAGES);
     verifyResponseQueue.length = 0;
-    // Reset to a signed-in allowlisted admin so the happy-path tests pass; the
-    // auth-boundary suite overrides this per test.
+    // Reset to a signed-in allowlisted admin with MFA enrolled so the happy-path
+    // tests pass; the auth-boundary suite overrides this per test.
     h.authState.userId = "test-user-http";
     h.authState.email = ADMIN_EMAIL;
+    h.authState.mfaEnabled = true;
   });
 
   afterAll(async () => {
@@ -745,6 +748,21 @@ describe.skipIf(!HAS_DB)("legal-verify route layer (HTTP)", () => {
         expect(res.status).toBe(200);
         const body = await readJson(res);
         expect(Array.isArray(body.runs)).toBe(true);
+      });
+    });
+
+    // mfa-evidence (readiness.ts): the admin gate also requires Clerk's own
+    // twoFactorEnabled flag, checked live on every request — not just an
+    // allowlisted email. An allowlisted admin who has NOT enrolled MFA (TOTP or
+    // backup codes) must still be rejected with a distinguishable 403.
+    it("GET /runs returns 403 with code=mfa_required for an allowlisted admin without MFA enrolled", async () => {
+      h.authState.mfaEnabled = false;
+      await withServer(async (base) => {
+        const res = await fetch(`${base}/api/legal-verify/runs`);
+        expect(res.status).toBe(403);
+        const body = await readJson(res);
+        expect(body.code).toBe("mfa_required");
+        expect(typeof body.error).toBe("string");
       });
     });
 

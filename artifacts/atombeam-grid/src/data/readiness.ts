@@ -368,8 +368,8 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     id: "mfa-evidence",
     title: "Evidenced MFA for privileged access",
     kind: "machine",
-    status: "missing",
-    note: "Enforce and evidence MFA on administrative / privileged paths.",
+    status: "published",
+    note: "requireClerkAdmin (Verified Legal AI admin surface) now checks Clerk's live twoFactorEnabled flag on every request, in addition to the email allowlist — an allowlisted admin without TOTP/backup codes enrolled gets a distinguishable 403 (code: mfa_required). Vitest integration coverage asserts the reject path. Scope: this one Clerk-gated admin surface, not every privileged path in the monorepo (the JWT- and x-admin-key-gated admin routes elsewhere do not yet carry an MFA check).",
   },
   {
     id: "validation-c3pao",
@@ -473,9 +473,9 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     name: "Identification & Authentication",
     weight: 11,
     rung: 2,
-    evidencedBy: [],
-    nextRungNeeds: ["mfa-evidence", "doc-auth-policy"],
-    note: "Code nexus: Clerk identities, JWT signing, constant-time API-key. MFA not yet evidenced; no authenticator policy.",
+    evidencedBy: ["mfa-evidence"],
+    nextRungNeeds: ["doc-auth-policy"],
+    note: "Code nexus: Clerk identities, JWT signing, constant-time API-key. MFA is now evidenced on the Verified Legal AI admin surface (requireClerkAdmin checks Clerk's live twoFactorEnabled flag, vitest-covered) — but that's one privileged path, not every admin route in the monorepo, and there is still no written authenticator policy. Staying at L2 until the policy doc exists and MFA coverage is broader.",
   },
   {
     id: "cmmc-ir",
