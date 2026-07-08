@@ -2,8 +2,8 @@
 
 ## Current plan: filed as non-provisional utility applications (DIY, pro se)
 
-The portfolio tracks **47 inventions (#01–#28, #34–#52)**. **38 were filed 2026-07-07** as
-non-provisional utility applications, pro se; **#29–#33 and #44–#52 remain at stage
+The portfolio tracks **49 inventions (#01–#28, #34–#54)**. **38 were filed 2026-07-07** as
+non-provisional utility applications, pro se; **#29–#33 and #44–#54 remain at stage
 `preparing`**, not yet filed. Every filing is backed by a live, production-tested
 implementation in this monorepo.
 
@@ -14,7 +14,7 @@ point the live sites will lawfully display **"Patent Pending"**.
 
 **Filing packets live in `applications/NN-*.md`; the DIY guidance lives in `filing-kit/`.**
 
-**#29–#33 and #44–#52 are at stage `preparing` — not yet filed.**
+**#29–#33 and #44–#54 are at stage `preparing` — not yet filed.**
 
 | # | Invention | Stage | Type | App. No. | Filing date | Notes |
 |---|-----------|-------|------|----------|-------------|-------|
@@ -90,15 +90,17 @@ All ten are backed by live production implementations in this monorepo.
 | 50 | Triple Retention-Wear Coherence Gate (TRWCG, PCM-XXVII) — generalizes WRCG (#44) with a second, independent veto: heavier slot's Phase Coherence (PCM-II) forgetGateValue below a calibrated retention floor; strictly subsumes WRCG when retention is safe; TRWCG.1/2/3 proved | preparing | Live: tripleRetentionWearCoherenceGate.ts in lib/neurpac-pcm; formal/LeapB/TripleRetentionWearCoherenceGate_Properties.thy |
 | 51 | Analog-Digital Norm Bridge (ADNB, PCM-XXVIII) — optional, non-invasive extension of NormBinder's (PCM-VI) CRTA material with a deterministic bounded rung derived from AnalogCodec's (PCM-VII) quantized interpolation coordinate; byte-identical to the unmodified builder when no analog companion is supplied; ADNB.1/2 proved | preparing | Live: analogDigitalNormBridge.ts in lib/neurpac-pcm; formal/LeapB/AnalogDigitalNormBridge_Properties.thy |
 | 52 | Geodesic Port-Bound Tile Attestation (GPBTA, PCM-XXIX) — classifies GeodesicTileNetwork's (PCM-VIII) tiles as pure-A/pure-B/mixed against DualPortIsolation's (PCM-III) index split; vetoes any routed access to a mixed tile or a port-mismatched pure tile; GPBTA.1/2/3 proved | preparing | Live: geodesicPortBoundTileAttestation.ts in lib/neurpac-pcm; formal/LeapB/GeodesicPortBoundTileAttestation_Properties.thy |
+| 53 | PUF Entropy-Gated Key Admission (PEGKA, PCM-XXX) — gates PUFKeyManager's (PCM-IV) computed-but-never-read `minEntropy` field against a caller floor before a derived key is used as HMAC material; floor re-check without re-derivation; PEGKA.1/2 proved | preparing | Live: pufEntropyGatedKeyAdmission.ts in lib/neurpac-pcm; formal/LeapB/PufEntropyGatedKeyAdmission_Properties.thy |
+| 54 | Geodesic-Gated Evolution Veto (GGEV, PCM-XXXI) — classifies EvolutionEngine's (PCM-V) candidate `patternIndex` as orphan/owned-single/owned-multi against GeodesicTileNetwork's (PCM-VIII) tile subsets; vetoes orphan and owned-multi candidates before commit; GGEV.1/2/3 proved | preparing | Live: geodesicGatedEvolutionVeto.ts in lib/neurpac-pcm; formal/LeapB/GeodesicGatedEvolutionVeto_Properties.thy |
 
 ---
 
 ## Public marker sync
 
 Each artifact's `patent.ts` drives the badge label:
-38 inventions (#01–#28, #34–#43) are at stage `submitted`; #29–#33 and #44–#52 are at stage
+38 inventions (#01–#28, #34–#43) are at stage `submitted`; #29–#33 and #44–#54 are at stage
 `preparing`. ← **we are here**
-- `preparing`  → "Patent application in preparation"   (pre-filing) ← current for #29–#33, #44–#52
+- `preparing`  → "Patent application in preparation"   (pre-filing) ← current for #29–#33, #44–#54
 - `submitted`  → "Patent application filed 2026-07-07" (filed; receipt pending) ← current for #01–#28, #34–#43
 - `pending`    → "Patent Pending" (+ App. No. once assigned)  (receipt confirmed)
 - `granted`    → "U.S. Patent No. …"
@@ -123,6 +125,8 @@ Files to update when USPTO filing receipts arrive:
 - [ ] Set `stage: "submitted"` and `filingDate` for PATENT_47–PATENT_50 in `artifacts/atombeam-grid/src/lib/patent.ts` once filed.
 - [ ] File #51–#52 (ADNB, GPBTA) once ready — see `applications/51-*.md`, `52-*.md`.
 - [ ] Set `stage: "submitted"` and `filingDate` for PATENT_51–PATENT_52 in `artifacts/atombeam-grid/src/lib/patent.ts` once filed.
+- [ ] File #53–#54 (PEGKA, GGEV) once ready — see `applications/53-*.md`, `54-*.md`.
+- [ ] Set `stage: "submitted"` and `filingDate` for PATENT_53–PATENT_54 in `artifacts/atombeam-grid/src/lib/patent.ts` once filed.
 - [ ] Confirm PCT strategy with counsel if international coverage is desired.
 
 ---

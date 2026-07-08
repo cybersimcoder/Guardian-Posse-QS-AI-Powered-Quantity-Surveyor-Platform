@@ -256,3 +256,25 @@ export type {
   GpbtaDecision,
   GpbtaGateResult,
 } from "./geodesicPortBoundTileAttestation.js";
+
+// PCM-XXX: PUF Entropy-Gated Key Admission (PEGKA, GP-#53)
+export {
+  admitKey,
+  admittedAtFloor,
+  buildPegkaMaterial,
+  PEGKA_DEFAULT_FLOOR_BITS,
+} from "./pufEntropyGatedKeyAdmission.js";
+export type { PegkaAdmission } from "./pufEntropyGatedKeyAdmission.js";
+
+// PCM-XXXI: Geodesic-Gated Evolution Veto (GGEV, GP-#54)
+export {
+  classifyPatternOwnership,
+  gateEvolutionCandidate,
+  gateEvolutionCandidates,
+} from "./geodesicGatedEvolutionVeto.js";
+export type {
+  PatternOwnership,
+  GgevDecision,
+  GgevGateResult,
+  GgevBatchResult,
+} from "./geodesicGatedEvolutionVeto.js";

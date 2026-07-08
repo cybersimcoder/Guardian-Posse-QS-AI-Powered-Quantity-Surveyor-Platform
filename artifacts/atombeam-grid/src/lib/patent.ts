@@ -294,6 +294,31 @@ export const PATENT_51: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_52: PatentStatus = { stage: "preparing" };
 
+/**
+ * Invention #53: PUF Entropy-Gated Key Admission (PEGKA, PCM-XXX)
+ * Gates PUFKeyManager's (PCM-IV) computed-but-never-read `minEntropy`
+ * field against a caller-supplied floor before a derived key is used as
+ * HMAC material; supports re-evaluating admission at a different floor
+ * without re-deriving the key. Two claims: admission soundness (PEGKA.1),
+ * floor anti-tone monotonicity (PEGKA.2).
+ * Live: pufEntropyGatedKeyAdmission.ts in lib/neurpac-pcm.
+ * Conceived 2026-07-08 — not yet filed.
+ */
+export const PATENT_53: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #54: Geodesic-Gated Evolution Veto (GGEV, PCM-XXXI)
+ * Classifies EvolutionEngine's (PCM-V) pending candidate `patternIndex`
+ * as orphan, owned-single, or owned-multi against GeodesicTileNetwork's
+ * (PCM-VIII) tile index subsets, and vetoes orphan or owned-multi
+ * candidates before commit. Three claims: classification exhaustiveness
+ * (GGEV.1), unsafe-ownership veto soundness (GGEV.2), non-interference on
+ * unambiguous ownership (GGEV.3).
+ * Live: geodesicGatedEvolutionVeto.ts in lib/neurpac-pcm.
+ * Conceived 2026-07-08 — not yet filed.
+ */
+export const PATENT_54: PatentStatus = { stage: "preparing" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 

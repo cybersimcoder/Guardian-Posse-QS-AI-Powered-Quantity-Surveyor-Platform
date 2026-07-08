@@ -424,8 +424,8 @@ export default function Home() {
               ))}
             </div>
             <p className="text-xs font-mono text-muted-foreground/88 leading-relaxed">
-              38 non-provisional utility applications filed 2026-07-07 (#01–#28, #34–#43). #29–#33 and #44–#52 are in preparation
-              (portfolio now spans #01–#28, #34–#52 — 47 inventions total, 38 filed).
+              38 non-provisional utility applications filed 2026-07-07 (#01–#28, #34–#43). #29–#33 and #44–#54 are in preparation
+              (portfolio now spans #01–#28, #34–#54 — 49 inventions total, 38 filed).
               "Patent Pending" status displayed only after USPTO filing receipt is confirmed.
               #28 Attestation Composition Algebra is the synthesis capstone — composing and generalizing #01–#27 into a single
               re-derivable trust score with a no-laundering severity floor. Arithmetic core machine-checked by SMT (Z3).
