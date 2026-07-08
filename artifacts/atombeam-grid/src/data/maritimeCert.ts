@@ -1,13 +1,17 @@
 // maritimeCert.ts — Maritime edge vertical: RTOS/embedded portability + standards posture.
 //
 // STRICT-HONESTY CONTRACT (read before editing):
-//  - AtomBeam has performed NO maritime RTOS / embedded build, run, or measurement.
-//    The feasibility gate is open. Nothing here may read as "type-approved",
-//    "RTOS-certified", "accredited", or "safety-certified" for any maritime platform.
-//  - Unlike the drones vertical, there are NO committed maritime toolchain templates
-//    in this repo. The maritime path therefore has NO "scaffolded" stage — only the
-//    shared host-side boundary is proven; everything maritime-specific is honestly
-//    still ahead. Do not invent maritime SDK kits.
+//  - AtomBeam has performed NO maritime board build, run, or measurement on real
+//    shipboard/USV/UUV/tactical-terminal hardware. The feasibility gate is open.
+//    Nothing here may read as "type-approved", "RTOS-certified", "accredited", or
+//    "safety-certified" for any maritime platform.
+//  - A committed embedded-Linux integration harness now exists at
+//    native/maritime-linux-harness (real glibc pthread ingest/codec threads over a
+//    static ring buffer, round-tripping synthetic AIS frames on the build host).
+//    That is a genuine "scaffolded" precondition, not an on-target build. The
+//    naval-grade RTOS path (VxWorks or INTEGRITY) remains gated on a licensed
+//    toolchain, exactly as in the drones vertical — do not invent a VxWorks/
+//    INTEGRITY maritime kit that does not exist in this repo.
 //  - Each standard below is described by ITS OWN requirements, paired with AtomBeam's
 //    honest earned posture, the explicit gap, and who owns it. A precondition is real
 //    engineering a regime credits — never compliance, type approval, a SIL, or an ATO.
@@ -68,9 +72,11 @@ export interface MaritimeFramework {
 export const MARITIME_PIPELINE_INTRO =
   "The path from SDK to a maritime-edge deployment, stage by stage. The first two stages " +
   "are the same ones every vertical shares and are re-derivable on the build host today. " +
-  "Unlike the drones vertical, there are no committed maritime toolchain templates yet, so " +
-  "the maritime integration onward is honestly still ahead — AtomBeam has performed no " +
-  "maritime build, run, or measurement.";
+  "A real embedded-Linux integration harness is now committed and re-derivable on the build " +
+  "host as well — the naval-grade RTOS path (VxWorks/INTEGRITY) remains gated on a licensed " +
+  "toolchain exactly as in the drones vertical, and the on-target build and accreditation " +
+  "evidence stages are honestly still ahead — AtomBeam has performed no maritime board build, " +
+  "run, or measurement.";
 
 export const MARITIME_PIPELINE: PipelineStage[] = [
   {
@@ -90,14 +96,15 @@ export const MARITIME_PIPELINE: PipelineStage[] = [
   {
     n: 3,
     title: "Maritime RTOS / embedded-edge integration layer",
-    status: "not-started",
-    body: "A maritime port would target a naval-grade RTOS (e.g., VxWorks or INTEGRITY) or embedded Linux on shipboard, unmanned-maritime (USV/UUV), or tactical-terminal nodes, reusing the same freestanding core through a thin integration layer. There are no committed maritime templates in this repo (unlike the drones VxWorks kit), and no integration has been built.",
+    status: "scaffolded",
+    body: "A committed embedded-Linux integration harness now exists at native/maritime-linux-harness: an ingest thread standing in for the shipboard AIS/NMEA-0183 receiver hands synthetic AIS position-report frames to a codec thread over a static, no-allocation ring buffer, using real glibc pthread APIs — not a stub kernel, since embedded Linux is not a closed toolchain. It compiles and round-trips correctly on the build host today. The naval-grade RTOS path (VxWorks or INTEGRITY) that a certified shipboard combat-system or avionics-adjacent deployment would instead require remains gated on a licensed toolchain, exactly as in the drones vertical — no VxWorks/INTEGRITY build for maritime has been started.",
+    evidence: { label: "native/maritime-linux-harness", href: "rtos" },
   },
   {
     n: 4,
     title: "On-target build & conformance on the maritime platform",
     status: "not-started",
-    body: "Build with the platform toolchain against the chosen RTOS/Linux configuration, then exercise the codec from the platform scheduler under a conformance harness. The feasibility gate is open; no maritime build has been performed.",
+    body: "Build with the platform toolchain against the chosen RTOS/Linux configuration on the actual shipboard board/BSP, replace the synthetic AIS ingest with the real AIS/NMEA-0183 receiver driver, then exercise the codec from the platform scheduler under a conformance harness with WCET and footprint measurement. The feasibility gate is open; no maritime board build has been performed.",
   },
   {
     n: 5,
@@ -147,6 +154,7 @@ export const MARITIME_FRAMEWORKS: MaritimeFramework[] = [
       "Freestanding portable core: no heap, no OS/libc dependency (allowlist symbol + header proof).",
       "Deterministic round-trip + known-answer correctness gate, re-derivable on the build host.",
       "Reproducible machine-checked gate report (make gate).",
+      "A real embedded-Linux ingest/codec integration harness (native/maritime-linux-harness), re-derivable on the build host.",
     ],
     needed: [
       "A shipboard system-category assignment for the codec's role.",
@@ -209,6 +217,7 @@ export const MARITIME_FRAMEWORKS: MaritimeFramework[] = [
     haveToday: [
       "Freestanding no-heap core aligned with safety coding rules (no exceptions/RTTI).",
       "Determinism gate + bounded-output proof on the build host.",
+      "A real embedded-Linux integration harness with a static, no-allocation ring buffer (native/maritime-linux-harness).",
     ],
     needed: [
       "A SIL assignment and systematic-capability evidence (only if the function is safety-related).",
@@ -243,12 +252,14 @@ export const MARITIME_FRAMEWORKS: MaritimeFramework[] = [
 ];
 
 export const MARITIME_BOUNDARY =
-  "AtomBeam has performed no maritime RTOS / embedded build, run, or measurement (feasibility gate " +
-  "open). There are no committed maritime toolchain templates yet — the maritime path is honestly " +
-  "earlier than the drones vertical. Nothing here is type-approved, RTOS-certified, accredited, or " +
-  "safety-certified. Standards and program names denote alignment targets, not endorsements or " +
-  "in-place integrations. On-target build, classification-society type approval, IMO/operator SMS " +
-  "adoption, and Navy accreditation proceed under separate written validation with the relevant owner.";
+  "AtomBeam has performed no maritime board build, run, or measurement (feasibility gate open). " +
+  "A committed embedded-Linux integration harness now exists and is re-derivable on the build " +
+  "host; the naval-grade RTOS path (VxWorks/INTEGRITY) remains gated on a licensed toolchain, " +
+  "exactly as in the drones vertical — no VxWorks/INTEGRITY build for maritime has been started. " +
+  "Nothing here is type-approved, RTOS-certified, accredited, or safety-certified. Standards and " +
+  "program names denote alignment targets, not endorsements or in-place integrations. On-target " +
+  "board build, classification-society type approval, IMO/operator SMS adoption, and Navy " +
+  "accreditation proceed under separate written validation with the relevant owner.";
 
 export function maritimePipelineCounts(): Record<PipelineStatus, number> {
   const counts: Record<PipelineStatus, number> = {
