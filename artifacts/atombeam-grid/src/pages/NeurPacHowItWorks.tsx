@@ -578,13 +578,18 @@ const ARCH_STEPS = [
 
 const SDK_STEPS = [
   {
-    title: "1. Install the contract SDK",
+    title: "1. Get the contract SDK",
     lang: "bash",
-    code: `# pnpm monorepo (recommended)
-pnpm add @workspace/verigate-contract
+    code: `# Not published to npm yet — it's a workspace-internal
+# pnpm package (@workspace/verigate-contract), source-only.
+#
+# Clone the monorepo and use it in place:
+git clone <this-repo>
+cd <this-repo> && pnpm install
 
-# npm / standalone project
-npm install @guardian-posse/verigate-contract`,
+# Then import it like any other workspace package —
+# resolves via pnpm's workspace protocol, no registry install:
+#   import { codewordTag, sha256hex } from "@workspace/verigate-contract";`,
   },
   {
     title: "2. Generate a CRTA tag",
@@ -998,7 +1003,7 @@ export default function NeurPacHowItWorks() {
           <SectionHead
             label="§4 — Local SDK install"
             title="Run it on your machine in four steps"
-            sub="The verigate-contract package is pure TypeScript with no Node.js dependencies — runs in any browser or server runtime."
+            sub="The verigate-contract package is pure TypeScript with no Node.js dependencies — runs in any browser or server runtime. It is source-only today: not published to npm, so it's pulled by cloning the monorepo, not by a registry install."
           />
 
           <div className="space-y-6">
@@ -1015,7 +1020,7 @@ export default function NeurPacHowItWorks() {
           {/* Dependency summary */}
           <div className="mt-8 rounded-lg border border-border bg-muted/5 px-5 py-4 space-y-3">
             <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-              Key dependencies
+              Key dependencies — workspace-internal, not yet on npm
             </p>
             <div className="grid md:grid-cols-3 gap-3 text-xs font-mono">
               {[
