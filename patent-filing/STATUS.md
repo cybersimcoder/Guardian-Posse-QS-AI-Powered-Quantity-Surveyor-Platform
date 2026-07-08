@@ -71,7 +71,7 @@ All ten are backed by live production implementations in this monorepo.
 
 | # | Invention | Stage | Notes |
 |---|-----------|-------|-------|
-| 34 | Geometric Centroid Quantization (GCQ, PCM-XV) — lattice-constrained LBG on {0,1}ⁿ; bitwise majority centroid minimises total Hamming distance (GCQ.1 proved in Isabelle) | submitted | Live: gcq.ts in lib/neurpac-pcm; formal/LeapB/GCQ_Properties.thy |
+| 34 | Geometric Centroid Quantization (GCQ, PCM-XV) — lattice-constrained LBG on {0,1}ⁿ; bitwise majority centroid minimises total Hamming distance; LBG iteration is distortion-nonincreasing; fixed points are locally optimal under their own partition (GCQ.1/.2/.3 proved, sorry-free, in Isabelle — source-audited, pending independent kernel machine-check) | submitted | Live: gcq.ts in lib/neurpac-pcm; formal/LeapB/GCQ_Properties.thy |
 | 35 | Quaternion VQ-VAE on S³ (QVQ, PCM-XVI) — geodesic quantisation, Fréchet mean codebook update (dominant eigenvector of scatter matrix), vMF entropy regulariser, Exp-map STE | submitted | Live: quaternionVqVae.ts in lib/neurpac-pcm; frechetMeanQuaternion used in GeodesicTileNetwork |
 | 36 | Automorphism-Preserving Write Rotation (APWR, PCM-XVII) — k-d tree wear-leveling via (ℤ/2ℤ)^(D−1) subtree swaps; O(2^(D−1)) convergence bound | submitted | Live: apwr.ts in lib/neurpac-pcm; ApwrWearLevelTable drives PCM maintenance |
 | 37 | Rotor CRTA — extends CRTA (#01) to bind geometric state R_n ∈ G_k^+ (unit quaternion) into every HMAC link; closes rotation-invariant-codec replay gap; protocol "rotor-crta-f32le-v1" | submitted | Live: rotorCrta.ts in lib/verigate-contract; rotorCrtaTag in NeurPac C2 encode path; formal/LeapB/RotorCRTA_Properties.thy |

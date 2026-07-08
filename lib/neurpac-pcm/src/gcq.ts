@@ -146,10 +146,16 @@ export function totalDistortion(trainingData: Uint8Array[], codebook: Uint8Array
  *   Combining: D_{t+1} ≤ D_t. □
  *
  * Theorem GCQ.3 (Fixed-point local optimality): At convergence, no single-entry
- * centroid replacement in {0,1}^n can decrease D.
+ * centroid replacement in {0,1}^n can decrease D **measured against the fixed
+ * point's own partition** (assignment held fixed — the standard Lloyd/LBG
+ * "coordinate-wise stationarity" statement).
  * Proof sketch: At a fixed point c_j = bitwiseMajority(V_j) for all j; GCQ.1
- * guarantees c_j minimises D restricted to cluster V_j; no unilateral change
- * to any c_j can decrease D. □
+ * guarantees c_j minimises Sum_{x in V_j} d_H(x, c) over all c in {0,1}^n; so
+ * replacing any single c_j while holding V_j fixed cannot decrease that term. □
+ * (Scope note: this does not claim that a replacement combined with a FULL
+ * re-optimised nearest-neighbour reassignment can never decrease the true,
+ * re-assigned total distortion — that is a different, open question. See the
+ * "HONEST SCOPE" note in formal/LeapB/GCQ_Properties.thy.)
  */
 export function gcq(
   trainingData: Uint8Array[],

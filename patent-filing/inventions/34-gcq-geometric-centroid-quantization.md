@@ -78,7 +78,12 @@ codebook version so drift is detectable. Not claimed: LBG / k-means in the abstr
 Hamming distance, bitwise operations, or SHA-256.
 
 ## Honesty / scope note
-GCQ.1 is formally proved in `formal/LeapB/GCQ_Properties.thy` (Isabelle/HOL, no sorrys).
-Isabelle is absent from the deployment image (size constraint); the proof is source-level
-and pending independent kernel confirmation. The claim rests on the concrete system,
-not the mathematical property alone.
+GCQ.1 (majority centroid optimality), GCQ.2 (LBG iteration is distortion-nonincreasing), and
+GCQ.3 (fixed points are locally optimal under their own partition) are all formally proved in
+`formal/LeapB/GCQ_Properties.thy` (Isabelle/HOL, no sorrys). Isabelle is absent from the
+deployment image (size constraint); the proofs are source-level and pending independent
+kernel confirmation. GCQ.3 is scoped honestly: it shows no single-codeword replacement can
+help while the fixed point's own cluster assignment is held fixed (the standard Lloyd/LBG
+stationarity result) — it does not claim that a replacement combined with a full re-optimised
+reassignment can never lower true distortion, which is a separate, open question. The claim
+rests on the concrete system, not the mathematical property alone.
