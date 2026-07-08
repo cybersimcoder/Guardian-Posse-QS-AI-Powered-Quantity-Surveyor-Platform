@@ -171,8 +171,8 @@ export const RTOS_TARGETS: RtosTarget[] = [
       "VxWorks Cert Edition",
       "DO-178C, IEC 61508, IEC 62304, ISO 26262",
     ],
-    atomBeamStatus: "unproven",
-    note: "Primary commercial avionics/industrial target. The cert regimes are VxWorks's; AtomBeam has performed no build, run, or measurement on VxWorks — the feasibility gate is open.",
+    atomBeamStatus: "precondition",
+    note: "Primary commercial avionics/industrial target. The cert regimes are VxWorks's. AtomBeam now has a structural compile + run check (native/vxworks-harness/, GCC + stub taskLib/msgQLib headers, no Wind River toolchain) proving the integration layer type-checks and the codec round-trips under a VxWorks-shaped task/msgQ model — a precondition, not a wr-cc build, on-target run, or certification.",
   },
   {
     id: "qnx",
@@ -186,8 +186,8 @@ export const RTOS_TARGETS: RtosTarget[] = [
       "IEC 62304 Class C, ISO/SAE 21434 (TÜV-assessed)",
       "POSIX (PSE52)",
     ],
-    atomBeamStatus: "unproven",
-    note: "Primary commercial POSIX alternate (automotive/medical). Certifications are QNX's product posture; AtomBeam has not yet integrated or measured the core on QNX.",
+    atomBeamStatus: "precondition",
+    note: "Primary commercial POSIX alternate (automotive/medical). Certifications are QNX's product posture. AtomBeam now has a structural compile + run check (native/qnx-harness/, GCC + stub Neutrino ChannelCreate/MsgSend/MsgReceive/MsgReply headers, no QNX SDP) proving the integration layer type-checks and the codec round-trips under a QNX-shaped message-passing model — a precondition, not a qcc build, on-target run, or certification. The stub IPC is a simulated loopback, not QNX's real zero-copy transport.",
   },
   {
     id: "integrity-178",

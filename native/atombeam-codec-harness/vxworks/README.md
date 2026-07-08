@@ -58,3 +58,19 @@ Steps 3–5 are outside what this repo establishes today.
 | `rtp/Makefile` | RTP (real-time process) build profile template — same core, user-space. |
 | `include/abcodec_vxworks.h` | Thin integration header: a task-entry wrapper sketch over the freestanding C++ API. No OS calls are added to the core. |
 | `PORT_NOTES.md` | The honest constraint list a VxWorks port must satisfy. |
+
+## A structural compile check now exists (build-host, GCC only)
+
+`../../vxworks-harness/` (sibling to this directory's parent) adds what the
+INTEGRITY-178C port already had: a **structural compile + run check** using
+stub `vxWorks.h`/`taskLib.h`/`msgQLib.h` headers modelled on the public
+VxWorks 7 API, compiled with hosted GCC (`make structural` there). This is a
+step beyond what this directory alone proves — it type-checks the
+integration layer (task spawn + message-queue hand-off) against the real
+kernel API shape, on the build host, with no Wind River toolchain installed.
+
+It is still **not** a `wr-cc` compile, not on-target execution, and not a
+certification. The `dkm/`/`rtp/` templates in this directory remain the only
+path to a real VxWorks image, and they still fail loudly without a licensed
+`WIND_BASE`. See `../../vxworks-harness/PORT_NOTES.md` for the full evidence
+boundary of the new structural check.

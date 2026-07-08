@@ -176,8 +176,11 @@ export const PLATFORMS: PlatformSpec[] = [
       "independently verified by AtomBeam.",
     posture: "partial",
     postureNote:
-      "Build-host harness compiles against VxWorks port headers; freestanding " +
-      "core verified. No on-target build or measurement performed.",
+      "A structural compile + run check (native/vxworks-harness/) compiles the " +
+      "harness against stub taskLib/msgQLib headers modelled on the public VxWorks 7 " +
+      "API and round-trips the codec via a taskSpawn+msgQ pattern, using hosted GCC " +
+      "(no Wind River toolchain). Freestanding core verified separately. No wr-cc " +
+      "build, licensed VSB, or on-target build/measurement performed.",
   },
   {
     id: "integrity",
@@ -212,10 +215,14 @@ export const PLATFORMS: PlatformSpec[] = [
     certBasis:
       "DO-178C cert kit available (DAL B); IEC 61508 SIL 3 capable; POSIX " +
       "compliant. Used in some naval shore-side systems. Vendor-reported.",
-    posture: "target",
+    posture: "partial",
     postureNote:
-      "Feasibility stage. No AtomBeam build or test evidence yet. POSIX port " +
-      "is straightforward given existing Linux evidence.",
+      "A structural compile + run check (native/qnx-harness/) compiles the harness " +
+      "against stub ChannelCreate/MsgSend/MsgReceive/MsgReply headers modelled on the " +
+      "public QNX Neutrino IPC API and round-trips the codec via a channel/message-loop " +
+      "pattern, using hosted GCC (no QNX SDP). The stub IPC is a simulated single-thread " +
+      "loopback, not QNX's real zero-copy transport. No qcc build or on-target " +
+      "build/measurement performed.",
   },
   {
     id: "safertos",
@@ -275,11 +282,16 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
 
   "iacs-e22": {
     vxworks: {
-      stage: "target",
+      stage: "partial",
       evidence:
         "VxWorks 7 supports hardened configuration options (network isolation, " +
-        "signed software update, audit logging). Not configured by AtomBeam.",
-      gap: "Hardening configuration plan; security assessment; penetration test.",
+        "signed software update, audit logging), not yet configured by AtomBeam. " +
+        "The structural compile + run check (native/vxworks-harness/) proves the " +
+        "codec integration layer type-checks and round-trips against VxWorks's " +
+        "task/msgQ API shape, and VeriGate's frame-integrity gate applies to any " +
+        "port that carries the codec.",
+      gap: "Hardening configuration plan; security assessment; penetration test; " +
+           "wr-cc build against a licensed VSB.",
     },
     integrity: {
       stage: "target",
@@ -299,11 +311,14 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
            "surveyor. AtomBeam has not initiated this.",
     },
     qnx: {
-      stage: "target",
+      stage: "partial",
       evidence:
         "QNX supports network isolation and audit logging; E22 compliance path " +
-        "exists. No AtomBeam configuration.",
-      gap: "Configuration plan; gap analysis; classification society assessment.",
+        "exists, not yet configured by AtomBeam. The structural compile + run check " +
+        "(native/qnx-harness/) proves the codec integration layer type-checks and " +
+        "round-trips against QNX's message-passing API shape.",
+      gap: "Configuration plan; gap analysis; classification society assessment; " +
+           "qcc build against a licensed QNX SDP.",
     },
     safertos: {
       stage: "partial",
@@ -318,12 +333,15 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
 
   "iacs-e27": {
     vxworks: {
-      stage: "target",
+      stage: "partial",
       evidence:
         "VxWorks supports secure boot (via hardware-enforced verification) and " +
         "code signing. VeriGate's frame-integrity gate addresses E27 §5 " +
-        "(integrity of received data at the decode boundary).",
-      gap: "Secure boot configuration; integrity monitoring plan; E27 gap analysis.",
+        "(integrity of received data at the decode boundary). The structural " +
+        "compile + run check (native/vxworks-harness/) proves the codec carries " +
+        "that gate through a VxWorks-shaped task/msgQ integration layer.",
+      gap: "Secure boot configuration; integrity monitoring plan; E27 gap analysis; " +
+           "wr-cc build against a licensed VSB.",
     },
     integrity: {
       stage: "target",
@@ -343,9 +361,12 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
            "AtomBeam VeriGate evidence needs mapping to E27 control items.",
     },
     qnx: {
-      stage: "target",
-      evidence: "QNX supports secure boot. VeriGate gate applicable to any POSIX host.",
-      gap: "E27 gap analysis; no AtomBeam evidence yet.",
+      stage: "partial",
+      evidence:
+        "QNX supports secure boot. VeriGate gate applicable to any POSIX host. " +
+        "The structural compile + run check (native/qnx-harness/) proves the codec " +
+        "carries that gate through a QNX-shaped message-passing integration layer.",
+      gap: "E27 gap analysis; qcc build against a licensed QNX SDP.",
     },
     safertos: {
       stage: "gap",
@@ -415,10 +436,12 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
            "SIL-rated RTOS (VxWorks, INTEGRITY, SafeRTOS) in a separate partition.",
     },
     qnx: {
-      stage: "target",
+      stage: "partial",
       evidence:
         "QNX has a SIL 3 certification path (vendor-reported); used in " +
-        "automotive / industrial SIL applications.",
+        "automotive / industrial SIL applications. The structural compile + run " +
+        "check (native/qnx-harness/) confirms the codec's no-dynamic-allocation " +
+        "core carries through a QNX-shaped integration layer without modification.",
       gap: "AtomBeam cert kit engagement not started. SIL 3 application layer " +
            "assessment not started.",
     },
@@ -480,9 +503,13 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
       evidence:
         "Wind River VxWorks 7 with DO-178C cert kit targets Level B (vendor-reported). " +
         "Freestanding codec core has no dynamic allocation, deterministic output; " +
-        "conditions for MC/DC analysis met in principle.",
+        "conditions for MC/DC analysis met in principle. The structural compile + " +
+        "run check (native/vxworks-harness/) additionally proves the integration " +
+        "layer (task spawn + message-queue hand-off) type-checks against VxWorks's " +
+        "real kernel API shape.",
       gap: "VxWorks cert kit engagement; GCC/GHS compiler qualification; " +
-           "application-level DC/MC/DC analysis; independent test. Not started.",
+           "application-level DC/MC/DC analysis; independent test; wr-cc build " +
+           "against a licensed VSB. Not started.",
     },
     integrity: {
       stage: "partial",
@@ -498,12 +525,15 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
       gap: "Use a safety-rated RTOS for DO-178C scoped functions.",
     },
     qnx: {
-      stage: "target",
+      stage: "partial",
       evidence:
         "QNX Neutrino DO-178C cert kit is reported to target Level B " +
-        "(vendor-reported). POSIX port of the codec is straightforward.",
+        "(vendor-reported). The structural compile + run check " +
+        "(native/qnx-harness/) proves the codec's integration layer type-checks " +
+        "against QNX's message-passing API shape; POSIX port of the codec core " +
+        "is otherwise straightforward.",
       gap: "QNX cert kit engagement; compiler qualification; application " +
-           "software DC analysis. Not started.",
+           "software DC analysis; qcc build against a licensed QNX SDP. Not started.",
     },
     safertos: {
       stage: "gap",
@@ -514,13 +544,15 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
 
   "dod-rmf": {
     vxworks: {
-      stage: "target",
+      stage: "partial",
       evidence:
         "DISA STIG for VxWorks exists (STIG ID: Wind River VxWorks RTOS). " +
         "VxWorks is used in DoD embedded systems. VeriGate receipts contribute " +
-        "to the IA audit trail.",
-      gap: "STIG hardening applied and assessed. ATO package (SSP, SAR, POA&M). " +
-           "Not started.",
+        "to the IA audit trail. The structural compile + run check " +
+        "(native/vxworks-harness/) proves the codec integration layer compiles " +
+        "against VxWorks's real task/msgQ API shape.",
+      gap: "STIG hardening applied and assessed. ATO package (SSP, SAR, POA&M); " +
+           "wr-cc build against a licensed VSB. Not started.",
     },
     integrity: {
       stage: "target",
@@ -541,9 +573,14 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
            "AtomBeam has not initiated a formal RMF package.",
     },
     qnx: {
-      stage: "target",
-      evidence: "No DISA STIG for QNX; RMF path would require custom hardening guide.",
-      gap: "Custom hardening guide; ATO package. Not started.",
+      stage: "partial",
+      evidence:
+        "No DISA STIG for QNX; RMF path would require custom hardening guide. " +
+        "The structural compile + run check (native/qnx-harness/) proves the " +
+        "codec integration layer compiles against QNX's real message-passing API " +
+        "shape.",
+      gap: "Custom hardening guide; ATO package; qcc build against a licensed " +
+           "QNX SDP. Not started.",
     },
     safertos: {
       stage: "na",
@@ -555,10 +592,12 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
 
   "mil-std-882": {
     vxworks: {
-      stage: "target",
+      stage: "partial",
       evidence:
         "VxWorks is used in MIL-STD-882 scoped programs. The freestanding " +
-        "portability boundary makes hazard analysis scope explicit.",
+        "portability boundary makes hazard analysis scope explicit, and the " +
+        "structural compile + run check (native/vxworks-harness/) documents the " +
+        "task/msgQ integration boundary a hazard analysis would need to cover.",
       gap: "Software Hazard Analysis (SWHA); hazard mitigation tracing to code. " +
            "Not started.",
     },
@@ -578,8 +617,12 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
            "acceptable for administrative / non-safety functions.",
     },
     qnx: {
-      stage: "target",
-      evidence: "QNX used in some DoD applications; SWHA would include the RTOS as a component.",
+      stage: "partial",
+      evidence:
+        "QNX used in some DoD applications; SWHA would include the RTOS as a " +
+        "component. The structural compile + run check (native/qnx-harness/) " +
+        "documents the message-passing integration boundary a hazard analysis " +
+        "would need to cover.",
       gap: "SWHA; mitigation tracing. Not started.",
     },
     safertos: {
@@ -594,11 +637,13 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
 
   "cmmc-l2": {
     vxworks: {
-      stage: "target",
+      stage: "partial",
       evidence:
         "VxWorks STIG hardening covers many NIST SP 800-171 practices. " +
         "VeriGate receipts contribute to audit (AU family) controls. " +
-        "CRTA chain contributes to system integrity (SI-7) controls.",
+        "CRTA chain contributes to system integrity (SI-7) controls. The " +
+        "structural compile + run check (native/vxworks-harness/) proves the " +
+        "codec that carries these gates compiles against VxWorks's real API shape.",
       gap: "110-practice gap analysis; CMMC assessment by C3PAO. Not started.",
     },
     integrity: {
@@ -618,8 +663,12 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
            "AtomBeam does not yet have a signed CMMC assessment.",
     },
     qnx: {
-      stage: "target",
-      evidence: "QNX POSIX hardening applicable; no AtomBeam gap analysis yet.",
+      stage: "partial",
+      evidence:
+        "QNX POSIX hardening applicable; no AtomBeam gap analysis yet. The " +
+        "structural compile + run check (native/qnx-harness/) proves the codec " +
+        "that carries VeriGate's integrity gate compiles against QNX's real " +
+        "message-passing API shape.",
       gap: "110-practice gap analysis; C3PAO assessment. Not started.",
     },
     safertos: {

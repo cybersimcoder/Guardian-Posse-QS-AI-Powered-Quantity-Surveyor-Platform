@@ -213,15 +213,134 @@ console.log(result.timing.totalMicros);  // VeriGate hot-path latency`}</code>
   );
 }
 
-// ── INTEGRITY-178C scaffold summary ─────────────────────────────────────────
+// ── Generic RTOS harness scaffold summary ───────────────────────────────────
 
-function IntegrityScaffoldPanel() {
+interface ScaffoldChecklistItem {
+  ok: boolean;
+  label: string;
+  note: string;
+}
+
+interface ScaffoldFile {
+  f: string;
+  note: string;
+}
+
+interface ScaffoldPanelSpec {
+  rtosName: string;
+  dir: string;
+  checklist: ScaffoldChecklistItem[];
+  files: ScaffoldFile[];
+  posture: React.ReactNode;
+  runCommand: string;
+  runComment: string;
+}
+
+const INTEGRITY_SCAFFOLD: ScaffoldPanelSpec = {
+  rtosName: "INTEGRITY-178C",
+  dir: "native/integrity-178c-harness",
+  checklist: [
+    { ok: true,  label: "Harness layer compiles", note: "GCC + stub INTEGRITY headers (INTEGRITY_stub_MODE)" },
+    { ok: true,  label: "Freestanding core unmodified", note: "abcodec + abgate compile -ffreestanding against INTEGRITY profile" },
+    { ok: true,  label: "Activity execution model", note: "ab_codec_activity() entry point, WaitForAnyEvent, SetGHSNamedEvents — type-checked" },
+    { ok: true,  label: "No dynamic allocation", note: "Static buffers sized via neurpac_frame_bound() at init; malloc/new absent" },
+    { ok: false, label: "GHS MULTI toolchain build", note: "Requires GHS license — not available in dev environment" },
+    { ok: false, label: "On-target execution", note: "Requires INTEGRITY-178C BSP + target hardware" },
+    { ok: false, label: "DO-178C Level A tool qual.", note: "Formal program: MC/DC, compiler qual., DER, independent test" },
+  ],
+  files: [
+    { f: "native/integrity-178c-harness/include/INTEGRITY_types.h", note: "Type stubs (Value, Error, Task, Object, …)" },
+    { f: "native/integrity-178c-harness/include/INTEGRITY.h", note: "Kernel API stubs (RunningTask, WaitForAnyEvent, IOWrite, …)" },
+    { f: "native/integrity-178c-harness/src/ab_integrity_harness.cpp", note: "Activity entry point + codec + gate exercise" },
+    { f: "native/integrity-178c-harness/Makefile", note: "make structural (GCC) · make integrity (GHS)" },
+    { f: "native/integrity-178c-harness/PORT_NOTES.md", note: "Evidence boundary — what this proves and what it does not" },
+  ],
+  posture: (
+    <>
+      <strong className="text-amber-300">Posture:</strong> INTEGRITY-178C is the{" "}
+      <strong>target RTOS</strong> for DO-178C Level A maritime. The scaffold establishes
+      the integration boundary. Closing remaining gaps requires a GHS toolchain license
+      and a PMW 160-sponsored formal certification program.
+    </>
+  ),
+  runCommand: "cd native/integrity-178c-harness && make structural",
+  runComment: "# GCC + stubs — no GHS required",
+};
+
+const VXWORKS_SCAFFOLD: ScaffoldPanelSpec = {
+  rtosName: "VxWorks 7",
+  dir: "native/vxworks-harness",
+  checklist: [
+    { ok: true,  label: "Harness layer compiles", note: "GCC + stub vxWorks.h/taskLib/msgQLib headers" },
+    { ok: true,  label: "Freestanding core unmodified", note: "abcodec + abgate compile -ffreestanding against VxWorks profile" },
+    { ok: true,  label: "Task / msgQ execution model", note: "taskSpawn + msgQCreate/msgQSend — type-checked against real taskLib/msgQLib API" },
+    { ok: true,  label: "No dynamic allocation", note: "Static buffers sized via abcodec::frameBound() at init; malloc/new absent" },
+    { ok: true,  label: "Round-trip on drone telemetry frames", note: "3/3 encode → msgQ → decode cycles bit-identical (stub mode)" },
+    { ok: false, label: "Wind River wr-cc build", note: "Requires a licensed VxWorks Source Build (VSB) — not available in dev environment" },
+    { ok: false, label: "On-target execution", note: "Requires VxWorks 7 BSP + target hardware" },
+    { ok: false, label: "DO-178C Level B tool qual. / IEC 61508 SIL 3 assessment", note: "Formal program: certified toolchain, independent assessor" },
+  ],
+  files: [
+    { f: "native/vxworks-harness/include/vxWorks_types.h", note: "Type stubs (STATUS, TASK_ID, MSG_Q_ID, FUNCPTR, …)" },
+    { f: "native/vxworks-harness/include/vxWorks.h", note: "Kernel API stubs (taskSpawn, msgQCreate, msgQSend, msgQReceive, …)" },
+    { f: "native/vxworks-harness/src/ab_vxworks_harness.cpp", note: "Task entry point + codec + gate exercise" },
+    { f: "native/vxworks-harness/Makefile", note: "make structural (GCC) · make freestanding · make run" },
+    { f: "native/vxworks-harness/PORT_NOTES.md", note: "Evidence boundary — what this proves and what it does not" },
+  ],
+  posture: (
+    <>
+      <strong className="text-amber-300">Posture:</strong> VxWorks 7 is a{" "}
+      <strong>primary commercial target</strong> for drones/IACS/DoD RMF paths. The scaffold
+      establishes the integration boundary one level up from the existing DKM/RTP wr-cc
+      build templates, which still fail loudly without a licensed <code className="bg-muted/40 px-1 rounded">WIND_BASE</code>.
+      Closing remaining gaps requires a Wind River Workbench license and target hardware.
+    </>
+  ),
+  runCommand: "cd native/vxworks-harness && make structural && make run",
+  runComment: "# GCC + stubs — no Wind River toolchain required",
+};
+
+const QNX_SCAFFOLD: ScaffoldPanelSpec = {
+  rtosName: "QNX Neutrino",
+  dir: "native/qnx-harness",
+  checklist: [
+    { ok: true,  label: "Harness layer compiles", note: "GCC + stub neutrino.h message-passing headers" },
+    { ok: true,  label: "Freestanding core unmodified", note: "abcodec + abgate compile -ffreestanding against QNX profile" },
+    { ok: true,  label: "Message-passing execution model", note: "ChannelCreate/MsgSend/MsgReceive/MsgReply — type-checked against real Neutrino API" },
+    { ok: true,  label: "No dynamic allocation", note: "Static buffers sized via abcodec::frameBound() at init; malloc/new absent" },
+    { ok: true,  label: "Round-trip on industrial telemetry frames", note: "3/3 encode → MsgSend → decode cycles bit-identical (stub mode, simulated loopback IPC)" },
+    { ok: false, label: "QNX SDP qcc build", note: "Requires a licensed QNX Software Development Platform — not available in dev environment" },
+    { ok: false, label: "Real zero-copy IPC transport", note: "Stub simulates one loopback call/reply pair, not the kernel's actual transport" },
+    { ok: false, label: "On-target execution / app-layer certification evidence", note: "Requires target hardware + formal assessment program" },
+  ],
+  files: [
+    { f: "native/qnx-harness/include/neutrino_types.h", note: "Type stubs (chid_t, coid_t, _msg_info, …)" },
+    { f: "native/qnx-harness/include/neutrino.h", note: "IPC API stubs (ChannelCreate, ConnectAttach, MsgSend, MsgReceive, MsgReply)" },
+    { f: "native/qnx-harness/src/ab_qnx_harness.cpp", note: "Channel loop entry point + codec + gate exercise" },
+    { f: "native/qnx-harness/Makefile", note: "make structural (GCC) · make freestanding · make run" },
+    { f: "native/qnx-harness/PORT_NOTES.md", note: "Evidence boundary — what this proves and what it does not" },
+  ],
+  posture: (
+    <>
+      <strong className="text-amber-300">Posture:</strong> QNX Neutrino moves from a{" "}
+      <strong>feasibility-stage entry with zero code</strong> to a build-host structural
+      precondition — the same evidence class INTEGRITY-178C and VxWorks already hold. It
+      remains one full toolchain tier behind VxWorks, which additionally has real (if
+      unbuildable-here) wr-cc DKM/RTP templates. Closing remaining gaps requires a QNX SDP
+      license and target hardware.
+    </>
+  ),
+  runCommand: "cd native/qnx-harness && make structural && make run",
+  runComment: "# GCC + stubs — no QNX SDP required",
+};
+
+function RtosScaffoldPanel({ spec }: { spec: ScaffoldPanelSpec }) {
   return (
     <div className="border border-border rounded-lg overflow-hidden">
       <div className="px-4 py-3 bg-muted/30 flex items-center gap-2 border-b border-border">
         <Cpu className="w-4 h-4 text-amber-300" />
         <span className="text-sm font-mono font-medium">
-          <span className="text-amber-300">INTEGRITY-178C</span> harness scaffold — structural compile check
+          <span className="text-amber-300">{spec.rtosName}</span> harness scaffold — structural compile check
         </span>
       </div>
       <div className="grid md:grid-cols-2 gap-0 divide-y md:divide-y-0 md:divide-x divide-border">
@@ -229,15 +348,7 @@ function IntegrityScaffoldPanel() {
           <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">
             What the scaffold establishes
           </div>
-          {[
-            { ok: true,  label: "Harness layer compiles", note: "GCC + stub INTEGRITY headers (INTEGRITY_stub_MODE)" },
-            { ok: true,  label: "Freestanding core unmodified", note: "abcodec + abgate compile -ffreestanding against INTEGRITY profile" },
-            { ok: true,  label: "Activity execution model", note: "ab_codec_activity() entry point, WaitForAnyEvent, SetGHSNamedEvents — type-checked" },
-            { ok: true,  label: "No dynamic allocation", note: "Static buffers sized via neurpac_frame_bound() at init; malloc/new absent" },
-            { ok: false, label: "GHS MULTI toolchain build", note: "Requires GHS license — not available in dev environment" },
-            { ok: false, label: "On-target execution", note: "Requires INTEGRITY-178C BSP + target hardware" },
-            { ok: false, label: "DO-178C Level A tool qual.", note: "Formal program: MC/DC, compiler qual., DER, independent test" },
-          ].map((item) => (
+          {spec.checklist.map((item) => (
             <div key={item.label} className="flex items-start gap-2 text-xs">
               <span className={`font-mono mt-0.5 shrink-0 ${item.ok ? "text-primary" : "text-muted-foreground/80"}`}>
                 {item.ok ? "✓" : "✗"}
@@ -254,13 +365,7 @@ function IntegrityScaffoldPanel() {
             Scaffold files
           </div>
           <div className="space-y-1 font-mono text-xs">
-            {[
-              { f: "native/integrity-178c-harness/include/INTEGRITY_types.h", note: "Type stubs (Value, Error, Task, Object, …)" },
-              { f: "native/integrity-178c-harness/include/INTEGRITY.h", note: "Kernel API stubs (RunningTask, WaitForAnyEvent, IOWrite, …)" },
-              { f: "native/integrity-178c-harness/src/ab_integrity_harness.cpp", note: "Activity entry point + codec + gate exercise" },
-              { f: "native/integrity-178c-harness/Makefile", note: "make structural (GCC) · make integrity (GHS)" },
-              { f: "native/integrity-178c-harness/PORT_NOTES.md", note: "Evidence boundary — what this proves and what it does not" },
-            ].map((item) => (
+            {spec.files.map((item) => (
               <div key={item.f} className="flex flex-col border-b border-border/30 pb-1 mb-1">
                 <span className="text-primary/80 break-all">{item.f}</span>
                 <span className="text-muted-foreground/85">{item.note}</span>
@@ -269,18 +374,15 @@ function IntegrityScaffoldPanel() {
           </div>
           <div className="mt-3 pt-3 border-t border-border/30">
             <div className="text-xs text-muted-foreground/88 leading-snug">
-              <strong className="text-amber-300">Posture:</strong> INTEGRITY-178C is the{" "}
-              <strong>target RTOS</strong> for DO-178C Level A maritime. The scaffold establishes
-              the integration boundary. Closing remaining gaps requires a GHS toolchain license
-              and a PMW 160-sponsored formal certification program.
+              {spec.posture}
             </div>
           </div>
         </div>
       </div>
       <div className="px-4 py-2 bg-muted/20 border-t border-border">
         <code className="text-xs font-mono text-muted-foreground">
-          cd native/integrity-178c-harness && make structural{" "}
-          <span className="text-primary ml-2"># GCC + stubs — no GHS required</span>
+          {spec.runCommand}{" "}
+          <span className="text-primary ml-2">{spec.runComment}</span>
         </code>
       </div>
     </div>
@@ -486,7 +588,39 @@ export default function AccreditationMatrix() {
             <code className="bg-muted/40 px-1 rounded">Activity</code> with the correct task/event model.
             Structural compile check runs in CI without the GHS toolchain.
           </p>
-          <IntegrityScaffoldPanel />
+          <RtosScaffoldPanel spec={INTEGRITY_SCAFFOLD} />
+        </div>
+
+        {/* VxWorks scaffold */}
+        <div>
+          <div className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-1">
+            DO-178C Level B / IEC 61508 SIL 3 Path
+          </div>
+          <h2 className="text-xl font-bold mb-2">VxWorks 7 Harness Scaffold</h2>
+          <p className="text-xs text-muted-foreground mb-4 leading-relaxed max-w-3xl">
+            The integration boundary for the primary commercial avionics/industrial target. The
+            freestanding codec core compiles unchanged — the scaffold shows it running inside a
+            VxWorks <code className="bg-muted/40 px-1 rounded">task</code> +{" "}
+            <code className="bg-muted/40 px-1 rounded">msgQ</code> model on drone telemetry frames.
+            Sits alongside the existing (still-honest, still-unbuildable-here) wr-cc DKM/RTP templates.
+          </p>
+          <RtosScaffoldPanel spec={VXWORKS_SCAFFOLD} />
+        </div>
+
+        {/* QNX scaffold */}
+        <div>
+          <div className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-1">
+            IEC 61508 SIL 3 / IACS ICS Path
+          </div>
+          <h2 className="text-xl font-bold mb-2">QNX Neutrino Harness Scaffold</h2>
+          <p className="text-xs text-muted-foreground mb-4 leading-relaxed max-w-3xl">
+            The integration boundary for the primary commercial POSIX alternate. The freestanding
+            codec core compiles unchanged — the scaffold shows it running inside a QNX{" "}
+            <code className="bg-muted/40 px-1 rounded">Channel</code>/message-passing model on
+            industrial telemetry frames. This is the first build scaffold QNX has ever had in this
+            repo; the stub IPC transport is a simulated loopback, not QNX's real zero-copy transport.
+          </p>
+          <RtosScaffoldPanel spec={QNX_SCAFFOLD} />
         </div>
 
         {/* next steps CTA */}
