@@ -2,8 +2,8 @@
 
 ## Current plan: filed as non-provisional utility applications (DIY, pro se)
 
-The portfolio tracks **45 inventions (#01–#28, #34–#50)**. **38 were filed 2026-07-07** as
-non-provisional utility applications, pro se; **#29–#33 and #44–#50 remain at stage
+The portfolio tracks **47 inventions (#01–#28, #34–#52)**. **38 were filed 2026-07-07** as
+non-provisional utility applications, pro se; **#29–#33 and #44–#52 remain at stage
 `preparing`**, not yet filed. Every filing is backed by a live, production-tested
 implementation in this monorepo.
 
@@ -14,7 +14,7 @@ point the live sites will lawfully display **"Patent Pending"**.
 
 **Filing packets live in `applications/NN-*.md`; the DIY guidance lives in `filing-kit/`.**
 
-**#29–#33 and #44–#50 are at stage `preparing` — not yet filed.**
+**#29–#33 and #44–#52 are at stage `preparing` — not yet filed.**
 
 | # | Invention | Stage | Type | App. No. | Filing date | Notes |
 |---|-----------|-------|------|----------|-------------|-------|
@@ -88,15 +88,17 @@ All ten are backed by live production implementations in this monorepo.
 | 48 | PUF-Keyed Port Isolation (PKPI, PCM-XXVI) — HMAC domain-separated per-port sub-keys (keyA/keyB) derived from PUFKeyManager's (PCM-IV) single root key; a genuine tag for one port never verifies against the other port's claim; PKPI.1/2 proved | preparing | Live: pufKeyedPortIsolation.ts in lib/neurpac-pcm; formal/LeapB/PufKeyedPortIsolation_Properties.thy |
 | 49 | AIS Identity-Transition Binding (AITB) — extends CRTA (#01), sibling to Rotor CRTA (#37); binds (mmsi, navStatus) directly into the HMAC tag alongside payloadHash, closing an identity-substitution gap invisible to standard CRTA; AITB.1/2/3 proved | preparing | Live: aisIdentityTransitionBinding.ts in lib/verigate-contract; formal/LeapB/AisIdentityTransitionBinding_Properties.thy |
 | 50 | Triple Retention-Wear Coherence Gate (TRWCG, PCM-XXVII) — generalizes WRCG (#44) with a second, independent veto: heavier slot's Phase Coherence (PCM-II) forgetGateValue below a calibrated retention floor; strictly subsumes WRCG when retention is safe; TRWCG.1/2/3 proved | preparing | Live: tripleRetentionWearCoherenceGate.ts in lib/neurpac-pcm; formal/LeapB/TripleRetentionWearCoherenceGate_Properties.thy |
+| 51 | Analog-Digital Norm Bridge (ADNB, PCM-XXVIII) — optional, non-invasive extension of NormBinder's (PCM-VI) CRTA material with a deterministic bounded rung derived from AnalogCodec's (PCM-VII) quantized interpolation coordinate; byte-identical to the unmodified builder when no analog companion is supplied; ADNB.1/2 proved | preparing | Live: analogDigitalNormBridge.ts in lib/neurpac-pcm; formal/LeapB/AnalogDigitalNormBridge_Properties.thy |
+| 52 | Geodesic Port-Bound Tile Attestation (GPBTA, PCM-XXIX) — classifies GeodesicTileNetwork's (PCM-VIII) tiles as pure-A/pure-B/mixed against DualPortIsolation's (PCM-III) index split; vetoes any routed access to a mixed tile or a port-mismatched pure tile; GPBTA.1/2/3 proved | preparing | Live: geodesicPortBoundTileAttestation.ts in lib/neurpac-pcm; formal/LeapB/GeodesicPortBoundTileAttestation_Properties.thy |
 
 ---
 
 ## Public marker sync
 
 Each artifact's `patent.ts` drives the badge label:
-38 inventions (#01–#28, #34–#43) are at stage `submitted`; #29–#33 and #44–#50 are at stage
+38 inventions (#01–#28, #34–#43) are at stage `submitted`; #29–#33 and #44–#52 are at stage
 `preparing`. ← **we are here**
-- `preparing`  → "Patent application in preparation"   (pre-filing) ← current for #29–#33, #44–#50
+- `preparing`  → "Patent application in preparation"   (pre-filing) ← current for #29–#33, #44–#52
 - `submitted`  → "Patent application filed 2026-07-07" (filed; receipt pending) ← current for #01–#28, #34–#43
 - `pending`    → "Patent Pending" (+ App. No. once assigned)  (receipt confirmed)
 - `granted`    → "U.S. Patent No. …"
@@ -119,6 +121,8 @@ Files to update when USPTO filing receipts arrive:
 - [ ] Set `stage: "submitted"` and `filingDate` for PATENT_44–PATENT_46 in `artifacts/atombeam-grid/src/lib/patent.ts` once filed.
 - [ ] File #47–#50 (RBSA, PKPI, AITB, TRWCG) once ready — see `applications/47-*.md`, `48-*.md`, `49-*.md`, `50-*.md`.
 - [ ] Set `stage: "submitted"` and `filingDate` for PATENT_47–PATENT_50 in `artifacts/atombeam-grid/src/lib/patent.ts` once filed.
+- [ ] File #51–#52 (ADNB, GPBTA) once ready — see `applications/51-*.md`, `52-*.md`.
+- [ ] Set `stage: "submitted"` and `filingDate` for PATENT_51–PATENT_52 in `artifacts/atombeam-grid/src/lib/patent.ts` once filed.
 - [ ] Confirm PCT strategy with counsel if international coverage is desired.
 
 ---

@@ -222,3 +222,37 @@ export type {
   QpbReceipt,
   QpbConfig,
 } from "./quantizationProvenanceBinding.js";
+
+// PCM-XXVI: PUF-Keyed Port Isolation (PKPI, GP-#48)
+export { derivePortKey, pkpiTag, pkpiVerify } from "./pufKeyedPortIsolation.js";
+export type { PkpiPort, PkpiTagInput } from "./pufKeyedPortIsolation.js";
+
+// PCM-XXVII: Triple Retention-Wear Coherence Gate (TRWCG, GP-#50)
+export { trwcgGate } from "./tripleRetentionWearCoherenceGate.js";
+export type { TrwcgDecision, TrwcgInput, TrwcgResult } from "./tripleRetentionWearCoherenceGate.js";
+
+// PCM-XXVIII: Analog-Digital Norm Bridge (ADNB, GP-#51)
+export {
+  levelIndex,
+  computeAdnbBinding,
+  quantizationStepBound,
+  withinQuantizationBound,
+  buildAdnbMaterial,
+  computeAdnbTag,
+  verifyAdnbTag,
+} from "./analogDigitalNormBridge.js";
+export type { AdnbBinding } from "./analogDigitalNormBridge.js";
+
+// PCM-XXIX: Geodesic Port-Bound Tile Attestation (GPBTA, GP-#52)
+export {
+  GPBTA_PORT_SPLIT,
+  portSplitIndex,
+  classifyTilePort,
+  gateTileRoute,
+} from "./geodesicPortBoundTileAttestation.js";
+export type {
+  TilePortClass,
+  GpbtaMode,
+  GpbtaDecision,
+  GpbtaGateResult,
+} from "./geodesicPortBoundTileAttestation.js";

@@ -78,3 +78,12 @@ generalizing #01–#27. **Portfolio is now 28** (grew 22 → 26 → 27 → 28). 
 - `artifacts/atombeam-grid/src/pages/Home.tsx`: the portfolio-count prose paragraph near the
   patent badge grid (e.g. "38 filed ... #29–#33 and #44–#46 in preparation ... 41 inventions
   total") is a **separate hardcoded surface** from STATUS.md/patent.ts and silently drifts too.
+- `lib/neurpac-pcm/src/index.ts` barrel exports are a lockstep surface too and can silently miss a
+  group (found PCM-XXVI PKPI #48 and PCM-XXVII TRWCG #50 missing on a later pass) — after adding a
+  PCM-* module, grep the barrel for its export block, don't assume it was wired when the invention
+  docs were written.
+- Portfolio now 47 (#01–#28, #34–#52). #51 ADNB and #52 GPBTA follow the "unpaired primitive" gap
+  pattern also seen in #48/#50: find a PCM-* primitive with zero crypto/topology binding to a
+  sibling primitive (e.g. PCM-VII AnalogCodec had no CRTA binding; PCM-VIII GeodesicTileNetwork had
+  no port-split awareness) and add a thin, provably-bounded bridge/gate between them — cheap to
+  find more of this family by auditing PCM-I..PCM-XXIX pairwise for "never referenced together".

@@ -270,6 +270,30 @@ export const PATENT_49: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_50: PatentStatus = { stage: "preparing" };
 
+/**
+ * Invention #51: Analog-Digital Norm Bridge (ADNB, PCM-XXVIII)
+ * Optional, non-invasive extension of NormBinder's (PCM-VI) CRTA material
+ * builder with a deterministic, provably bounded discrete rung derived from
+ * AnalogCodec's (PCM-VII) quantized interpolation coordinate; byte-identical
+ * to the unmodified builder's output when no analog companion is supplied.
+ * Two claims: level boundedness (ADNB.1), quantization step bound (ADNB.2).
+ * Live: analogDigitalNormBridge.ts in lib/neurpac-pcm.
+ * Conceived 2026-07-08 — not yet filed.
+ */
+export const PATENT_51: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #52: Geodesic Port-Bound Tile Attestation (GPBTA, PCM-XXIX)
+ * Classifies GeodesicTileNetwork's (PCM-VIII) joint tiles as pure-A,
+ * pure-B, or mixed against DualPortIsolation's (PCM-III) index-range split,
+ * and vetoes any routed access to a mixed tile or a port-mismatched pure
+ * tile. Three claims: classification soundness (GPBTA.1), mixed-tile veto
+ * soundness (GPBTA.2), non-interference on matching pure tiles (GPBTA.3).
+ * Live: geodesicPortBoundTileAttestation.ts in lib/neurpac-pcm.
+ * Conceived 2026-07-08 — not yet filed.
+ */
+export const PATENT_52: PatentStatus = { stage: "preparing" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 
