@@ -2,8 +2,8 @@
 
 ## Current plan: filed as non-provisional utility applications (DIY, pro se)
 
-The portfolio tracks **41 inventions (#01–#28, #34–#46)**. **38 were filed 2026-07-07** as
-non-provisional utility applications, pro se; **#29–#33 and #44–#46 remain at stage
+The portfolio tracks **45 inventions (#01–#28, #34–#50)**. **38 were filed 2026-07-07** as
+non-provisional utility applications, pro se; **#29–#33 and #44–#50 remain at stage
 `preparing`**, not yet filed. Every filing is backed by a live, production-tested
 implementation in this monorepo.
 
@@ -14,7 +14,7 @@ point the live sites will lawfully display **"Patent Pending"**.
 
 **Filing packets live in `applications/NN-*.md`; the DIY guidance lives in `filing-kit/`.**
 
-**#29–#33 and #44–#46 are at stage `preparing` — not yet filed.**
+**#29–#33 and #44–#50 are at stage `preparing` — not yet filed.**
 
 | # | Invention | Stage | Type | App. No. | Filing date | Notes |
 |---|-----------|-------|------|----------|-------------|-------|
@@ -84,15 +84,19 @@ All ten are backed by live production implementations in this monorepo.
 | 44 | Wear-Rotation Coherence Gate (WRCG, PCM-XXIV) — cross-checks APWR's (#36) write-count-driven swap schedule against WearOracle's (PCM-I) physical wear classification; vetoes a swap whose write-heavier slot is worn; WRCG.1/2/3 proved | preparing | Live: wearRotationCoherenceGate.ts in lib/neurpac-pcm; formal/LeapB/WearRotationCoherenceGate_Properties.thy |
 | 45 | Audit Head-Anchor Checkpoint (AHAC) — external off-chain checkpoint of a hash-chained audit stream's head MAC + record count; closes the tail-truncation blind spot an internal-only chain cannot see; AHAC.1/2/3 proved | preparing | Live (pre-existing code, newly formalized): audit-anchor.ts in artifacts/api-server; formal/LeapB/AuditHeadAnchorCheckpoint_Properties.thy |
 | 46 | Quantization Provenance Binding (QPB, PCM-XXV) — dedicated HMAC chain over codebook-version binding events, independent of the per-symbol CRTA chain; detects codebook version rollback; QPB.1/2 proved; evidence family J | preparing | Live: quantizationProvenanceBinding.ts in lib/neurpac-pcm; formal/LeapB/QuantizationProvenanceBinding_Properties.thy |
+| 47 | Ring-Buffer Sequence Attestation (RBSA) — binds a producer's total write count and a consumer's total read count plus fixed capacity into every CRTA-style hand-off tag; verifier classifies fresh/stale-overwritten/sequence-fault without ring-buffer internal state; RBSA.1/2/3 proved | preparing | Live: ringBufferSequenceAttestation.ts in lib/verigate-contract; formal/LeapB/RingBufferSequenceAttestation_Properties.thy |
+| 48 | PUF-Keyed Port Isolation (PKPI, PCM-XXVI) — HMAC domain-separated per-port sub-keys (keyA/keyB) derived from PUFKeyManager's (PCM-IV) single root key; a genuine tag for one port never verifies against the other port's claim; PKPI.1/2 proved | preparing | Live: pufKeyedPortIsolation.ts in lib/neurpac-pcm; formal/LeapB/PufKeyedPortIsolation_Properties.thy |
+| 49 | AIS Identity-Transition Binding (AITB) — extends CRTA (#01), sibling to Rotor CRTA (#37); binds (mmsi, navStatus) directly into the HMAC tag alongside payloadHash, closing an identity-substitution gap invisible to standard CRTA; AITB.1/2/3 proved | preparing | Live: aisIdentityTransitionBinding.ts in lib/verigate-contract; formal/LeapB/AisIdentityTransitionBinding_Properties.thy |
+| 50 | Triple Retention-Wear Coherence Gate (TRWCG, PCM-XXVII) — generalizes WRCG (#44) with a second, independent veto: heavier slot's Phase Coherence (PCM-II) forgetGateValue below a calibrated retention floor; strictly subsumes WRCG when retention is safe; TRWCG.1/2/3 proved | preparing | Live: tripleRetentionWearCoherenceGate.ts in lib/neurpac-pcm; formal/LeapB/TripleRetentionWearCoherenceGate_Properties.thy |
 
 ---
 
 ## Public marker sync
 
 Each artifact's `patent.ts` drives the badge label:
-38 inventions (#01–#28, #34–#43) are at stage `submitted`; #29–#33 and #44–#46 are at stage
+38 inventions (#01–#28, #34–#43) are at stage `submitted`; #29–#33 and #44–#50 are at stage
 `preparing`. ← **we are here**
-- `preparing`  → "Patent application in preparation"   (pre-filing) ← current for #29–#33, #44–#46
+- `preparing`  → "Patent application in preparation"   (pre-filing) ← current for #29–#33, #44–#50
 - `submitted`  → "Patent application filed 2026-07-07" (filed; receipt pending) ← current for #01–#28, #34–#43
 - `pending`    → "Patent Pending" (+ App. No. once assigned)  (receipt confirmed)
 - `granted`    → "U.S. Patent No. …"
@@ -113,6 +117,8 @@ Files to update when USPTO filing receipts arrive:
 - [ ] Set `stage: "pending"` and `appNumber` in `artifacts/atombeam-grid/src/lib/patent.ts` (PATENT_34–PATENT_43) once receipts confirmed.
 - [ ] File #44–#46 (WRCG, AHAC, QPB) once ready — see `applications/44-*.md`, `45-*.md`, `46-*.md`.
 - [ ] Set `stage: "submitted"` and `filingDate` for PATENT_44–PATENT_46 in `artifacts/atombeam-grid/src/lib/patent.ts` once filed.
+- [ ] File #47–#50 (RBSA, PKPI, AITB, TRWCG) once ready — see `applications/47-*.md`, `48-*.md`, `49-*.md`, `50-*.md`.
+- [ ] Set `stage: "submitted"` and `filingDate` for PATENT_47–PATENT_50 in `artifacts/atombeam-grid/src/lib/patent.ts` once filed.
 - [ ] Confirm PCT strategy with counsel if international coverage is desired.
 
 ---

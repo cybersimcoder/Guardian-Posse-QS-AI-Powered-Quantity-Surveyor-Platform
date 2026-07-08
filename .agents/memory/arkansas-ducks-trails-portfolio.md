@@ -72,5 +72,9 @@ generalizing #01–#27. **Portfolio is now 28** (grew 22 → 26 → 27 → 28). 
   then `node scripts/gen-diligence-pdf.mjs` from the atombeam-grid root and verify via pdftotext.
   Note: ranges appear as Unicode en-dash `\u2013` in the source strings; grep with `.` between
   numbers, not a literal hyphen.
-- `patent.ts` files are **NOT** touched — live "Patent Pending" badges only on USPTO receipt
-  (see `patent-marker-honesty.md`).
+- `patent.ts` files: adding new `PATENT_NN` consts at `stage: "preparing"` for a new group IS
+  expected (mirrors #44–#46 precedent) — the "don't touch" rule only means never set
+  `stage: "pending"` / live "Patent Pending" pre-receipt (see `patent-marker-honesty.md`).
+- `artifacts/atombeam-grid/src/pages/Home.tsx`: the portfolio-count prose paragraph near the
+  patent badge grid (e.g. "38 filed ... #29–#33 and #44–#46 in preparation ... 41 inventions
+  total") is a **separate hardcoded surface** from STATUS.md/patent.ts and silently drifts too.

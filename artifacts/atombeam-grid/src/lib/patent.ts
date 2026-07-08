@@ -217,6 +217,59 @@ export const PATENT_45: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_46: PatentStatus = { stage: "preparing" };
 
+/**
+ * Invention #47: Ring-Buffer Sequence Attestation (RBSA)
+ * Binds a producer's total write count and a consumer's total read count,
+ * plus fixed ring capacity, into every CRTA-style hand-off tag, letting a
+ * verifier classify a slot read as fresh, stale-overwritten, or a
+ * sequence-fault without any visibility into the ring buffer's internal
+ * state. Three claims: fault classification soundness (RBSA.1), freshness
+ * completeness (RBSA.2), tag distinctness across distinct (writeSeq,
+ * readSeq) pairs (RBSA.3).
+ * Live: ringBufferSequenceAttestation.ts in lib/verigate-contract.
+ * Conceived 2026-07-08 — not yet filed.
+ */
+export const PATENT_47: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #48: PUF-Keyed Port Isolation (PKPI, PCM-XXVI)
+ * HMAC domain-separated per-port sub-keys (keyA/keyB) derived from
+ * PUFKeyManager's (PCM-IV) single root key via a fixed context string,
+ * ensuring a genuine authentication tag computed for one port never
+ * verifies against another port's claim. Two claims: sub-key derivation
+ * distinctness (PKPI.1), cross-port verification rejection (PKPI.2).
+ * Live: pufKeyedPortIsolation.ts in lib/neurpac-pcm.
+ * Conceived 2026-07-08 — not yet filed.
+ */
+export const PATENT_48: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #49: AIS Identity-Transition Binding (AITB)
+ * Extends CRTA (#01), sibling construction to Rotor CRTA (#37); binds a
+ * source-identity field and a status field carried outside an encoded
+ * payload (e.g. AIS mmsi + navigational status) directly into the HMAC
+ * chain tag alongside the payload content hash, closing a
+ * substitution gap invisible to a payload-only authentication tag. Two
+ * claims: identity-state binding (AITB.1), payload-only-scheme gap
+ * closure (AITB.2).
+ * Live: aisIdentityTransitionBinding.ts in lib/verigate-contract.
+ * Conceived 2026-07-08 — not yet filed.
+ */
+export const PATENT_49: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #50: Triple Retention-Wear Coherence Gate (TRWCG, PCM-XXVII)
+ * Generalizes WRCG (#44) with a second, independent veto condition: the
+ * write-heavier slot's Phase Coherence (PCM-II) forgetGateValue falling
+ * below a calibrated retention floor, evaluated after the existing wear
+ * check. Three claims: retention veto soundness (TRWCG.1), strict
+ * subsumption of WRCG whenever retention is safe (TRWCG.2), joint
+ * exhaustiveness of the two veto conditions (TRWCG.3).
+ * Live: tripleRetentionWearCoherenceGate.ts in lib/neurpac-pcm.
+ * Conceived 2026-07-08 — not yet filed.
+ */
+export const PATENT_50: PatentStatus = { stage: "preparing" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 

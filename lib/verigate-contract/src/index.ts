@@ -18,5 +18,22 @@ export {
   type RotorCrtaTagInput,
 } from "./rotorCrta.js";
 export { lcraTag, DEMO_LCRA_KEY, DEMO_LCRA_KEY_ID, type LcraTagInput, type LcraAttestation } from "./lcra.js";
+export {
+  rbsaGate,
+  rbsaTag,
+  rbsaVerify,
+  type RbsaCursorInput,
+  type RbsaTagInput,
+  type RbsaVerdict,
+  type RbsaGateResult,
+} from "./ringBufferSequenceAttestation.js";
+export {
+  aitbTag,
+  aitbVerify,
+  buildAitbInput,
+  NULL_MMSI,
+  AITB_PROTOCOL,
+  type AitbTagInput,
+} from "./aisIdentityTransitionBinding.js";
 export { hashInput, digestReceipt, verifyReceiptDigest } from "./hash.js";
 export * from "./schemas.js";
