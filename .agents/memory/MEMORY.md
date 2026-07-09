@@ -1,3 +1,4 @@
+- [Guardian-qs calculator print pattern](guardian-qs-calc-print-pattern.md) — shared lib/print-report.ts openPrintReport() helper for admin-printable calc panels; admin gating is via existing ADMIN_EMAILS, not a new UI restriction.
 - [MARSAME photo-to-inventory AI bridge](marsame-photo-inventory-bridge.md) — single-model list extraction (not 4-agent consensus) staged for human confirm before entering the survey plan.
 - [MARSSIM page internal DCGL_W self-consistency](marssim-dcgl-two-conventions.md) — page mixes site-specific (18k/350k, 1.8×) vs generic Atom Feed (5k/15k, 3×) DCGL_W conventions; check which applies before "fixing" a number.
 - [RTOS Compliance vertical report](rtos-vertical-report.md) — /rtos-compliance re-projects rtosTargets.ts by vertical (Maritime/DoD-Federal/FreeRTOS); never a second status ledger, cite target ids exactly.

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Truck, Wrench, Armchair, CircleDot, Package, Plus, Trash2,
   ClipboardList, FileCheck, AlertTriangle, Info, Download, Scale,
-  Camera, Bot, Loader2, CheckCircle2, XCircle, Drill, Beaker,
+  Camera, Bot, Loader2, CheckCircle2, XCircle, Drill, Beaker, Printer,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { openPrintReport } from "@/lib/print-report";
 
 const API_BASE = getApiBase();
 
@@ -368,6 +369,34 @@ export default function MarsameEquipmentPlanner({ projectId, initialPhotoId }: {
     return counts;
   }, [coreSamples]);
 
+  function handlePrintCoreLog() {
+    const rowsHtml = coreSamples.map(s => `
+      <tr>
+        <td>${s.boreholeId}</td>
+        <td style="text-align:right${s.depthFt > MAX_RATED_DEPTH_FT ? ';color:#b45309;font-weight:bold' : ''}">${s.depthFt}</td>
+        <td>${s.sampleId}</td>
+        <td>${s.isotopes.join(", ")}</td>
+        <td>${s.notes || "—"}</td>
+      </tr>`).join("");
+    const labHtml = CORE_ISOTOPES.filter(iso => coreIsotopeCounts.has(iso.id)).map(iso => `
+      <tr><td>${iso.label}</td><td style="text-align:right">${coreIsotopeCounts.get(iso.id)}</td></tr>`).join("");
+    openPrintReport("Borehole / Deep Core Log", `
+      <div class="grid">
+        <div class="stat"><div class="label">Samples Logged</div><div class="value">${coreSamples.length}</div></div>
+        <div class="stat"><div class="label">Boreholes</div><div class="value">${coreBoreholeIds.length}</div></div>
+        <div class="stat"><div class="label">Sampler Rated Depth</div><div class="value">${MAX_RATED_DEPTH_FT} ft</div></div>
+        <div class="stat"><div class="label">Over-Depth Samples</div><div class="value ${coreOverDepth.length > 0 ? "warn" : "pass"}">${coreOverDepth.length}</div></div>
+      </div>
+      <h2>Core Sample Log</h2>
+      <table><thead><tr><th>Borehole</th><th style="text-align:right">Depth (ft)</th><th>Sample ID</th><th>Isotope Panel</th><th>Notes</th></tr></thead>
+      <tbody>${rowsHtml || `<tr><td colspan="5">No samples logged.</td></tr>`}</tbody></table>
+      ${coreOverDepth.length > 0 ? `<p class="warn">⚠ ${coreOverDepth.length} sample(s) logged beyond the sampler's rated ${MAX_RATED_DEPTH_FT} ft reach: ${coreOverDepth.map(s => s.sampleId).join(", ")}. Confirm actual equipment used before submitting to the lab.</p>` : ""}
+      <h2>Lab Request Summary (Chain-of-Custody Planning Aid)</h2>
+      <table><thead><tr><th>Isotope</th><th style="text-align:right">Samples</th></tr></thead>
+      <tbody>${labHtml || `<tr><td colspan="2">No isotopes selected.</td></tr>`}</tbody></table>
+    `);
+  }
+
   const rows = useMemo(() => cart.map(item => {
     const meta = CATEGORIZATION_META[item.categorization];
     const accessibleAreaEach = item.areaCm2 * (1 - item.inaccessibleFraction);
@@ -387,6 +416,31 @@ export default function MarsameEquipmentPlanner({ projectId, initialPhotoId }: {
   }), { scanAreaM2: 0, smears: 0, items: 0 }), [rows]);
 
   const volumetricFlags = rows.filter(r => r.item.volumetricConcern && r.item.categorization !== "non_impacted");
+
+  function handlePrintInventory() {
+    const rowsHtml = rows.map(({ item, meta, scanAreaCm2, smearCount }) => `
+      <tr>
+        <td>${item.label}</td>
+        <td>${item.material || "—"}</td>
+        <td>${meta.label.split(" (")[0]}</td>
+        <td style="text-align:right">${item.qty}</td>
+        <td style="text-align:right">${meta.scanFraction === 0 ? "—" : `${(meta.scanFraction * 100).toFixed(0)}% · ${(scanAreaCm2 / 10_000).toFixed(1)} m²`}</td>
+        <td style="text-align:right">${smearCount || "—"}</td>
+      </tr>`).join("");
+    openPrintReport("MARSAME Release Survey Plan — Items", `
+      <div class="grid">
+        <div class="stat"><div class="label">Line Items</div><div class="value">${cart.length}</div></div>
+        <div class="stat"><div class="label">Total Units</div><div class="value">${totals.items}</div></div>
+        <div class="stat"><div class="label">Total Scan Area</div><div class="value">${totals.scanAreaM2.toFixed(1)} m²</div></div>
+        <div class="stat"><div class="label">Total Smears Req'd</div><div class="value">${totals.smears}</div></div>
+      </div>
+      <h2>Release Survey Plan — Items (NUREG-1575 Supp. 1 / MARSAME)</h2>
+      <table><thead><tr><th>Item</th><th>Material</th><th>Categorization</th><th style="text-align:right">Qty</th><th style="text-align:right">Scan Coverage</th><th style="text-align:right">Smears Req'd</th></tr></thead>
+      <tbody>${rowsHtml || `<tr><td colspan="6">No items in plan.</td></tr>`}</tbody></table>
+      ${volumetricFlags.length > 0 ? `<p class="warn">⚠ ${volumetricFlags.length} item(s) flagged for porous/volumetric material — surface smear alone may under-detect absorbed contamination: ${volumetricFlags.map(r => r.item.label).join(", ")}. See NUREG-1575 Supp. 1 App. B.</p>` : ""}
+      <p style="font-size:9px;color:#666">Planning aid, not a certified release determination — final categorization and DCGL derivation must be reviewed by the site RSO/HP.</p>
+    `);
+  }
 
   return (
     <div className="space-y-5">
@@ -587,7 +641,12 @@ export default function MarsameEquipmentPlanner({ projectId, initialPhotoId }: {
             <p className="text-sm font-bold text-foreground">Release Survey Plan — Items</p>
             <Badge className="text-[9px] bg-cyan-500/10 text-cyan-400 border-cyan-500/20">NUREG-1575 Supp. 1 (MARSAME)</Badge>
           </div>
-          <span className="text-[10px] font-mono text-muted-foreground">{cart.length} line{cart.length !== 1 ? "s" : ""} · {totals.items} unit{totals.items !== 1 ? "s" : ""}</span>
+          <div className="flex items-center gap-3">
+            <span className="text-[10px] font-mono text-muted-foreground">{cart.length} line{cart.length !== 1 ? "s" : ""} · {totals.items} unit{totals.items !== 1 ? "s" : ""}</span>
+            <Button size="sm" variant="outline" onClick={handlePrintInventory} className="h-7 gap-1.5 text-[10px]">
+              <Printer className="w-3 h-3" /> Print
+            </Button>
+          </div>
         </div>
 
         {cart.length === 0 ? (
@@ -767,9 +826,14 @@ export default function MarsameEquipmentPlanner({ projectId, initialPhotoId }: {
                 <Beaker className="w-4 h-4 text-cyan-400" />
                 <p className="text-sm font-bold text-foreground">Core Sample Log</p>
               </div>
-              <span className="text-[10px] font-mono text-muted-foreground">
-                {coreSamples.length} sample{coreSamples.length !== 1 ? "s" : ""} · {coreBoreholeIds.length} borehole{coreBoreholeIds.length !== 1 ? "s" : ""}
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="text-[10px] font-mono text-muted-foreground">
+                  {coreSamples.length} sample{coreSamples.length !== 1 ? "s" : ""} · {coreBoreholeIds.length} borehole{coreBoreholeIds.length !== 1 ? "s" : ""}
+                </span>
+                <Button size="sm" variant="outline" onClick={handlePrintCoreLog} className="h-7 gap-1.5 text-[10px]">
+                  <Printer className="w-3 h-3" /> Print
+                </Button>
+              </div>
             </div>
 
             {coreSamples.length === 0 ? (

@@ -8,7 +8,7 @@ import {
   Eye, Database, FileText, MapPin, Hash, User, Calendar, Gauge,
   Thermometer, Microscope, TrendingUp, DollarSign, FileCheck,
   Scale, UploadCloud, Calculator, CheckSquare, ExternalLink,
-  ClipboardList, CircleDot, Pencil, ShieldAlert, Loader2, Trash2, Mountain,
+  ClipboardList, CircleDot, Pencil, ShieldAlert, Loader2, Trash2, Mountain, Printer,
 } from "lucide-react";
 import { RegContextPanel } from "@/components/RegContextPanel";
 import { VeriGateChainTab } from "@/components/VeriGateChainTab";
@@ -24,6 +24,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
 import { AiAssistModal } from "@/components/AiAssistModal";
 import { exportMarsSimStatusPDF } from "@/lib/export-reports";
+import { openPrintReport } from "@/lib/print-report";
 import NCRAlertPanel from "@/components/NCRAlertPanel";
 import SampleCountValidator from "@/components/SampleCountValidator";
 import MarsameEquipmentPlanner from "@/components/marsame/MarsameEquipmentPlanner";
@@ -331,6 +332,64 @@ export default function MarssimSurvey() {
       return r.ok ? r.json() : [];
     },
   });
+
+  function handlePrintRegulationMap() {
+    const classes = [
+      { cls: "Class 1", clsKey: "1", minWipes: 20, minSamples: 7, test: "WRS Test", iso: "C-14", dcglW: 18000 },
+      { cls: "Class 2", clsKey: "2", minWipes: 8, minSamples: 5, test: "Sign Test", iso: "C-14", dcglW: 18000 },
+      { cls: "Class 3", clsKey: "3", minWipes: 4, minSamples: 4, test: "Sign Test", iso: "C-14", dcglW: 18000 },
+    ];
+    const rowsHtml = classes.map(c => {
+      const clsScans = scans.filter(s => s.surveyClass === c.clsKey);
+      const clsSmears = smears.filter(s => s.surveyClass === c.clsKey);
+      const emcAlerts = [
+        ...clsScans.filter((s: any) => s.elevated === true),
+        ...clsSmears.filter((s: any) => (s.c14Dpm ?? 0) > 32400 || (s.h3Dpm ?? 0) > 630000),
+      ].length;
+      return `<tr>
+        <td>${c.cls}</td><td>${c.test}</td>
+        <td style="text-align:right" class="${clsScans.length >= c.minSamples ? "pass" : "warn"}">${clsScans.length} / ${c.minSamples}</td>
+        <td style="text-align:right" class="${clsSmears.length >= c.minWipes ? "pass" : "warn"}">${clsSmears.length} / ${c.minWipes}</td>
+        <td style="text-align:right" class="${emcAlerts === 0 ? "pass" : "fail"}">${emcAlerts === 0 ? "None" : `${emcAlerts} NCR req'd`}</td>
+        <td style="text-align:right">${c.dcglW.toLocaleString()} dpm/100cm²</td>
+      </tr>`;
+    }).join("");
+    const emcExceed = hotZones.filter(h => h.dcglStatus.startsWith("EXCEEDS DCGL_EMC")).length;
+    openPrintReport("MARSSIM Regulation Mapping Matrix", `
+      <div class="grid">
+        <div class="stat"><div class="label">Total Scans</div><div class="value">${scans.length}</div></div>
+        <div class="stat"><div class="label">Total Wipes</div><div class="value">${smears.length}</div></div>
+        <div class="stat"><div class="label">Hot Zone Entries</div><div class="value">${hotZones.length}</div></div>
+        <div class="stat"><div class="label">EMC Exceedances</div><div class="value ${emcExceed > 0 ? "fail" : "pass"}">${emcExceed}</div></div>
+      </div>
+      <h2>Live Compliance Status by Class</h2>
+      <table><thead><tr><th>Class</th><th>Statistical Test</th><th style="text-align:right">Scans</th><th style="text-align:right">Wipes (LSC)</th><th style="text-align:right">EMC Alerts</th><th style="text-align:right">DCGL_W (C-14)</th></tr></thead>
+      <tbody>${rowsHtml}</tbody></table>
+      <p style="font-size:9px;color:#666">NUREG-1575 Ch. 9 — Class 1 requires WRS Test (n≥7); Class 2/3 use Sign Test. Per-class minimums shown are NUREG-1575 defaults; confirm against the project's approved DQO/QAPP.</p>
+    `);
+  }
+
+  function handlePrintHotZones() {
+    const rowsHtml = hotZones.map(h => `
+      <tr>
+        <td>${h.building} · ${h.room} (${h.floor})</td>
+        <td>${h.grid}</td>
+        <td style="text-align:right">${h.netCpm.toLocaleString()} cpm</td>
+        <td style="text-align:right">${h.smearC14.toLocaleString()} / ${h.smearH3.toLocaleString()} dpm</td>
+        <td class="${h.dcglStatus?.startsWith("EXCEEDS") ? "fail" : "pass"}">${h.dcglStatus ?? "—"}</td>
+      </tr>`).join("");
+    const emcExceed = hotZones.filter(h => h.dcglStatus.startsWith("EXCEEDS DCGL_EMC")).length;
+    openPrintReport("MARSSIM Sheet 3 — Hot Zone Records", `
+      <div class="grid">
+        <div class="stat"><div class="label">Hot Zone Entries</div><div class="value">${hotZones.length}</div></div>
+        <div class="stat"><div class="label">DCGL_EMC Exceedances</div><div class="value ${emcExceed > 0 ? "fail" : "pass"}">${emcExceed}</div></div>
+      </div>
+      <h2>Hot Zone Log</h2>
+      <table><thead><tr><th>Location / Grid</th><th>Grid Ref</th><th style="text-align:right">Net cpm</th><th style="text-align:right">C-14 / H-3 (dpm)</th><th>DCGL Status</th></tr></thead>
+      <tbody>${rowsHtml || `<tr><td colspan="5">No hot zone entries logged.</td></tr>`}</tbody></table>
+      <p style="font-size:9px;color:#666">NUREG-1575 §5.5.2 Hot Zone Grid Requirements. EXCEEDS DCGL_EMC entries require area-weighted averaging review and NCR documentation.</p>
+    `);
+  }
 
   const createScanMutation = useMutation({
     mutationFn: async (payload: Omit<ScanEntry, "id">) => {
@@ -1380,6 +1439,9 @@ export default function MarssimSurvey() {
               <p className="text-sm font-bold text-foreground">Sheet 3 — Hot Zone Records</p>
               <p className="text-[10px] text-muted-foreground mt-0.5">Elevated areas consolidated from Sheets 1 & 2. NUREG-1575 §5.5.2 grid compliance. Adjacent rooms tracked for Class 1 extension.</p>
             </div>
+            <Button size="sm" variant="outline" onClick={handlePrintHotZones} className="gap-1.5 text-xs">
+              <Printer className="w-3 h-3" /> Print
+            </Button>
           </div>
 
           {/* NUREG compliance note */}
@@ -1474,6 +1536,9 @@ export default function MarssimSurvey() {
               <Scale className="w-4 h-4 text-primary" />
               <p className="text-sm font-bold text-foreground">Live Compliance Status</p>
               <span className="text-[10px] font-mono text-muted-foreground ml-auto">Auto-calculated from current survey data</span>
+              <Button size="sm" variant="outline" onClick={handlePrintRegulationMap} className="gap-1.5 text-xs h-7">
+                <Printer className="w-3 h-3" /> Print
+              </Button>
             </div>
 
             {/* Per-class sample count status */}
@@ -2262,17 +2327,39 @@ export default function MarssimSurvey() {
                         ? (sorted[n / 2 - 1] + sorted[n / 2]) / 2
                         : sorted[Math.floor(n / 2)];
                       const medFrac = (median / DCGL_W * 100).toFixed(1);
+                      const handlePrintSignTest = () => openPrintReport("MARSSIM NUREG-1575 §8 Sign Test", `
+                        <div class="grid">
+                          <div class="stat"><div class="label">n (total)</div><div class="value">${n}</div></div>
+                          <div class="stat"><div class="label">k (exceed DCGL_W)</div><div class="value ${k === 0 ? "pass" : "warn"}">${k}</div></div>
+                          <div class="stat"><div class="label">Z statistic</div><div class="value">${Z !== null ? Z.toFixed(3) : "N/A"}</div></div>
+                          <div class="stat"><div class="label">z_crit (α=0.05)</div><div class="value">1.645</div></div>
+                        </div>
+                        <h2>Result</h2>
+                        <table><tbody>
+                          <tr><td>Median of dataset</td><td>${n > 0 ? `${median.toLocaleString()} dpm/100cm² (${medFrac}% of DCGL_W)` : "—"}</td></tr>
+                          <tr><td>Outcome</td><td class="${pass === null ? "" : pass ? "pass" : "fail"}">${pass === null ? "N/A — no data" : pass ? "PASS — Z < 1.645, survey unit below DCGL_W" : "FAIL — Z ≥ 1.645, DCGL_W exceeded, NCR required"}</td></tr>
+                        </tbody></table>
+                        ${insufficientData ? `<p class="warn">⚠ n=${n} &lt; 7 — indicative only; Class 1 requires n≥7.</p>` : ""}
+                        <p style="font-size:9px;color:#666">H₀: median(survey) ≤ DCGL_W. Reject H₀ (fail) when Z ≥ 1.645. Sign test used because no separate reference area dataset is available; MARSSIM §8.3 permits Sign Test when reference area cannot be established.</p>
+                        <h2>Dataset (dpm/100cm²)</h2>
+                        <p>${ds.map(v => v.toLocaleString()).join(", ") || "—"}</p>
+                      `);
                       return (
                         <div className={`mt-3 pt-3 border-t border-cyan-500/20 space-y-3`}>
                           <div className="flex items-center justify-between">
                             <p className="text-[9px] font-mono font-bold text-cyan-400 uppercase tracking-wider">
                               NUREG-1575 §8 Sign Test — α = 0.05 (no reference area)
                             </p>
-                            {insufficientData && (
-                              <span className="text-[8px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">
-                                ⚠ n={n} &lt; 7 — indicative only (Class 1 requires n≥7)
-                              </span>
-                            )}
+                            <div className="flex items-center gap-2">
+                              {insufficientData && (
+                                <span className="text-[8px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                                  ⚠ n={n} &lt; 7 — indicative only (Class 1 requires n≥7)
+                                </span>
+                              )}
+                              <Button size="sm" variant="outline" onClick={handlePrintSignTest} className="h-6 gap-1 text-[9px] px-2">
+                                <Printer className="w-2.5 h-2.5" /> Print
+                              </Button>
+                            </div>
                           </div>
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                             {[
