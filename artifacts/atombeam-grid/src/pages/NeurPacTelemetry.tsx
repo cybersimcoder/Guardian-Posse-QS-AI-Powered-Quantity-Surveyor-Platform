@@ -363,7 +363,7 @@ function PCMGeometricPanel({
             <AreaChart data={normChartData} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
               <XAxis dataKey="seq" tick={{ fontSize: 9, fill: "#6b7280", fontFamily: "monospace" }} />
-              <YAxis tick={{ fontSize: 9, fill: "#6b7280", fontFamily: "monospace" }} />
+              <YAxis width={28} domain={[0, 180]} tick={{ fontSize: 9, fill: "#6b7280", fontFamily: "monospace" }} />
               <Tooltip
                 formatter={(v: number) => [`${v} bits`, "‖B‖_H"]}
                 contentStyle={{ background: "#0f1729", border: "1px solid #334155", fontSize: 10, fontFamily: "monospace" }}
@@ -396,29 +396,31 @@ function PCMGeometricPanel({
                 {snap.evolutionEvents.length} total
               </span>
             </div>
-            {snap.evolutionEvents.length === 0 ? (
-              <div className="px-3 py-2 text-xs font-mono text-muted-foreground/80">
-                No evolution triggered — all frames within residual threshold.
-              </div>
-            ) : (
-              snap.evolutionEvents.slice(-4).reverse().map((ev, i) => (
-                <div
-                  key={ev.seq}
-                  className={`px-3 py-1.5 flex items-center gap-3 text-xs font-mono ${i % 2 === 0 ? "bg-background" : "bg-muted/10"}`}
-                >
-                  <span className="text-muted-foreground/85">#{ev.seq}</span>
-                  <span className="text-rose-400/80">
-                    pattern[{ev.patternIdx}]
-                  </span>
-                  <span className="text-muted-foreground">
-                    residual {(ev.residualFraction * 100).toFixed(1)}%
-                  </span>
-                  <span className="ml-auto text-rose-300/60 text-xs">
-                    RETRAIN
-                  </span>
+            <div className="min-h-[136px]">
+              {snap.evolutionEvents.length === 0 ? (
+                <div className="px-3 py-2 text-xs font-mono text-muted-foreground/80">
+                  No evolution triggered — all frames within residual threshold.
                 </div>
-              ))
-            )}
+              ) : (
+                snap.evolutionEvents.slice(-4).reverse().map((ev, i) => (
+                  <div
+                    key={ev.seq}
+                    className={`px-3 py-1.5 flex items-center gap-3 text-xs font-mono ${i % 2 === 0 ? "bg-background" : "bg-muted/10"}`}
+                  >
+                    <span className="text-muted-foreground/85">#{ev.seq}</span>
+                    <span className="text-rose-400/80">
+                      pattern[{ev.patternIdx}]
+                    </span>
+                    <span className="text-muted-foreground">
+                      residual {(ev.residualFraction * 100).toFixed(1)}%
+                    </span>
+                    <span className="ml-auto text-rose-300/60 text-xs">
+                      RETRAIN
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
         </div>
       </div>

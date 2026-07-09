@@ -26,6 +26,7 @@ import { AiAssistModal } from "@/components/AiAssistModal";
 import { exportMarsSimStatusPDF } from "@/lib/export-reports";
 import NCRAlertPanel from "@/components/NCRAlertPanel";
 import SampleCountValidator from "@/components/SampleCountValidator";
+import MarsameEquipmentPlanner from "@/components/marsame/MarsameEquipmentPlanner";
 
 import { getApiBase, apiHeaders } from "@/lib/api";
 const API_BASE = getApiBase();
@@ -811,13 +812,13 @@ export default function MarssimSurvey() {
         </div>
         <div className="flex gap-1.5">
           <button
-            onClick={() => setPropertyType("structure")}
+            onClick={() => { setPropertyType("structure"); if (activeTab === "marsame") setActiveTab("overview"); }}
             className={`px-3 py-1.5 rounded-lg border text-[11px] font-mono font-bold transition-all ${propertyType === "structure" ? "border-orange-500 bg-orange-500/10 text-orange-400" : "border-border text-muted-foreground hover:border-border/80"}`}
           >
             <Building2 className="w-3 h-3 inline mr-1" /> Land / Structures — MARSSIM
           </button>
           <button
-            onClick={() => setPropertyType("equipment")}
+            onClick={() => { setPropertyType("equipment"); setActiveTab("marsame"); }}
             className={`px-3 py-1.5 rounded-lg border text-[11px] font-mono font-bold transition-all ${propertyType === "equipment" ? "border-cyan-500 bg-cyan-500/10 text-cyan-400" : "border-border text-muted-foreground hover:border-border/80"}`}
           >
             <ClipboardList className="w-3 h-3 inline mr-1" /> Equipment / Materials — MARSAME
@@ -881,9 +882,13 @@ export default function MarssimSurvey() {
         <TabsList className="bg-card border border-border w-full justify-start gap-1 p-1 h-auto flex-wrap">
           {[
             { value: "overview", label: "Overview & Intelligence", icon: TrendingUp },
-            { value: "scan", label: "Sheet 1 · Direct Scan / Frisk", icon: Gauge },
-            { value: "smears", label: "Sheet 2 · Smears & Swipes", icon: Microscope },
-            { value: "hotzones", label: "Sheet 3 · Hot Zones", icon: Radiation },
+            ...(propertyType === "structure" ? [
+              { value: "scan", label: "Sheet 1 · Direct Scan / Frisk", icon: Gauge },
+              { value: "smears", label: "Sheet 2 · Smears & Swipes", icon: Microscope },
+              { value: "hotzones", label: "Sheet 3 · Hot Zones", icon: Radiation },
+            ] : [
+              { value: "marsame", label: "Equipment / Materials Release Planner", icon: ClipboardList },
+            ]),
             { value: "regmap", label: "Regulation Map", icon: Scale },
             { value: "surveyplan", label: "Survey Plan & Cost", icon: ClipboardList },
             { value: "feed", label: "Data Atom Feed", icon: Activity },
@@ -1159,6 +1164,11 @@ export default function MarssimSurvey() {
               ))}
             </div>
           </div>
+        </TabsContent>
+
+        {/* ── TAB: Equipment / Materials Release Planner (MARSAME) ────────── */}
+        <TabsContent value="marsame" className="space-y-4 mt-4">
+          <MarsameEquipmentPlanner />
         </TabsContent>
 
         {/* ── TAB 2: Direct Scan / Time Frisk ─────────────────────────────── */}
