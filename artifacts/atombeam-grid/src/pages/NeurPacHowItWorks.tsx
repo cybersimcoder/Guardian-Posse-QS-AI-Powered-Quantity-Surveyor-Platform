@@ -871,6 +871,19 @@ export default function NeurPacHowItWorks() {
   const [activeInnovation, setActiveInnovation] = useState<string | null>(null);
   const active = PCM_INNOVATIONS.find((p) => p.id === activeInnovation);
 
+  useEffect(() => {
+    const hash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+    if (!hash) return;
+    if (PCM_INNOVATIONS.some((p) => p.id === hash)) {
+      setActiveInnovation(hash);
+      requestAnimationFrame(() => {
+        document
+          .getElementById("pcm-innovations")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }, []);
+
   return (
     <div className="min-h-screen bg-background text-foreground font-mono">
       <Header />
@@ -977,7 +990,7 @@ export default function NeurPacHowItWorks() {
         </section>
 
         {/* ── §2 PCM Innovations ────────────────────────────────────────────── */}
-        <section className="mb-16">
+        <section id="pcm-innovations" className="mb-16">
           <SectionHead
             label="§2 — PCM-I through PCM-XXXVII"
             title="Thirty-seven innovations — click any to expand"

@@ -179,6 +179,26 @@ export default function QuantumReadiness() {
             run against this specific deployment's configuration to produce
             a signed inventory or a dated, org-adopted migration plan.
           </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <a
+              href="/neurpac-how-it-works#PCM-XXXVI"
+              className="inline-flex items-center gap-1.5 border border-border px-3 py-1.5 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground hover:border-primary/60 transition-colors"
+            >
+              PLPC (PCM-XXXVI) — How It Works ↗
+            </a>
+            <a
+              href="/neurpac-how-it-works#PCM-XXXVII"
+              className="inline-flex items-center gap-1.5 border border-border px-3 py-1.5 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground hover:border-primary/60 transition-colors"
+            >
+              LWQP (PCM-XXXVII) — How It Works ↗
+            </a>
+            <a
+              href="/neurpac-testbed"
+              className="inline-flex items-center gap-1.5 border border-border px-3 py-1.5 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground hover:border-primary/60 transition-colors"
+            >
+              Run the PCM Testbed ↗
+            </a>
+          </div>
         </section>
 
         <section className="mt-10 border-2 border-border bg-card px-5 md:px-8 py-6">
