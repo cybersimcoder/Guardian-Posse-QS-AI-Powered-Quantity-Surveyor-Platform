@@ -1847,6 +1847,9 @@ importers:
 
   lib/neurpac-pcm:
     dependencies:
+      '@noble/post-quantum':
+        specifier: ^0.6.1
+        version: 0.6.1
       '@workspace/verigate-contract':
         specifier: workspace:*
         version: link:../verigate-contract

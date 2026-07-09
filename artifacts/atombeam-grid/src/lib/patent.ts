@@ -333,6 +333,26 @@ export const PATENT_54: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_55: PatentStatus = { stage: "preparing" };
 
+/**
+ * Invention #56: PQC LLM Provenance Chain (PLPC, PCM-XXXIII)
+ * Composes this portfolio's hash-chained receipt pattern (QPB #46, PCEB
+ * #55) with the ML-DSA-65 (FIPS 204) signature primitive landed in
+ * api-server's pqcCrypto.ts — but as the CHAIN-BINDING primitive itself,
+ * not an optional add-on alongside an HMAC tag. Every other evidence chain
+ * in this portfolio is HMAC/SHA-256 keyed: verifying and forging a link are
+ * the same capability (the shared key). PLPC's chain link authenticity
+ * instead rests on an asymmetric ML-DSA-65 signature — verifying a link
+ * needs only the signer's PUBLIC key; forging one requires forging the
+ * signature, a lattice problem with no known efficient quantum attack.
+ * Scoped to LLM/AI-generated output provenance — {modelId, promptHash,
+ * outputHash, generatedAtMs} — a domain no prior PCM invention addressed.
+ * Two claims: chain integrity (PLPC.1), asymmetric verification (PLPC.2).
+ * Live: pqcLlmProvenanceChain.ts in lib/neurpac-pcm.
+ * Conceived 2026-07-09 — not yet filed. No formal (Isabelle/Z3) proof
+ * written yet; PLPC.1/PLPC.2 are tested TypeScript properties only.
+ */
+export const PATENT_56: PatentStatus = { stage: "preparing" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 

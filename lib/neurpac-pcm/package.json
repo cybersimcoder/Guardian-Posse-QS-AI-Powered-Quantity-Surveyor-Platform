@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@noble/post-quantum": "^0.6.1",
     "@workspace/verigate-contract": "workspace:*",
     "@workspace/verigate-edge": "workspace:*"
   },

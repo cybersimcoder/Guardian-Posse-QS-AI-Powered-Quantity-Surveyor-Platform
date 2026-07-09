@@ -294,3 +294,19 @@ export type {
   PcebBindResult,
   PcebConfig,
 } from "./pcmComplianceEvidenceBinding.js";
+
+// PCM-XXXIII: PQC LLM Provenance Chain (PLPC, GP-#56)
+export {
+  PLPC_ALG,
+  PLPC_GENESIS_TAG,
+  buildPlpcMaterial,
+  signPlpcReceipt,
+  verifyPlpcReceipt,
+  verifyPlpcChain,
+} from "./pqcLlmProvenanceChain.js";
+export type {
+  PlpcEntry,
+  PlpcReceipt,
+  PlpcVerifyVerdict,
+  PlpcVerifyResult,
+} from "./pqcLlmProvenanceChain.js";
