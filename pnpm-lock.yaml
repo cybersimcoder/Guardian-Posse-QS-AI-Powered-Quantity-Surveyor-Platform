@@ -357,6 +357,9 @@ importers:
       '@hookform/resolvers':
         specifier: ^3.10.0
         version: 3.10.0(react-hook-form@7.71.2(react@19.1.0))
+      '@noble/post-quantum':
+        specifier: ^0.6.1
+        version: 0.6.1
       '@radix-ui/react-accordion':
         specifier: ^1.2.4
         version: 1.2.12(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
@@ -1928,6 +1931,13 @@ importers:
         version: 4.21.0
 
   scripts:
+    dependencies:
+      '@noble/post-quantum':
+        specifier: ^0.6.1
+        version: 0.6.1
+      '@workspace/neurpac-pcm':
+        specifier: workspace:*
+        version: link:../lib/neurpac-pcm
     devDependencies:
       '@types/node':
         specifier: 'catalog:'

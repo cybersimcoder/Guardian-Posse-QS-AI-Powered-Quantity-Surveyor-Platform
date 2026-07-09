@@ -30,6 +30,7 @@ import NeurPacC2Demo from "@/pages/NeurPacC2Demo";
 import VerigateReference from "@/pages/VerigateReference";
 import NeurPacTestbed from "@/pages/NeurPacTestbed";
 import QuantumReadiness from "@/pages/QuantumReadiness";
+import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 
 const queryClient = new QueryClient();
 
@@ -69,6 +70,7 @@ function Router() {
       <Route path="/verigate-reference" component={VerigateReference} />
       <Route path="/neurpac-testbed" component={NeurPacTestbed} />
       <Route path="/quantum-readiness" component={QuantumReadiness} />
+      <Route path="/lwqp-checkpoint" component={LwqpCheckpointVerifier} />
       <Route component={NotFound} />
     </Switch>
     </>

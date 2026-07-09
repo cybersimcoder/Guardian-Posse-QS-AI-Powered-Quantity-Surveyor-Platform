@@ -57,6 +57,7 @@
     "@workspace/api-client-react": "workspace:*",
     "@workspace/brand-tokens": "workspace:*",
     "@workspace/neurpac-pcm": "workspace:*",
+    "@noble/post-quantum": "^0.6.1",
     "@workspace/verigate-contract": "workspace:*",
     "@workspace/verigate-edge": "workspace:*",
     "class-variance-authority": "catalog:",

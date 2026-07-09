@@ -148,7 +148,7 @@ export function buildPlpcMaterial(entry: PlpcEntry, prevPlpcTag: string): string
 }
 
 async function sha256Hex(bytes: Uint8Array): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", bytes as BufferSource);
+  const digest = await crypto.subtle.digest("SHA-256", bytes.slice().buffer);
   return toHex(new Uint8Array(digest));
 }
 

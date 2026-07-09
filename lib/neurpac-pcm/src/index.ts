@@ -322,6 +322,9 @@ export {
   signLwqpReceipt,
   verifyLwqpReceipt,
   verifyLwqpChain,
+  binarizeFloatBlocks,
+  dequantizeBlock,
+  quantizeCheckpointTensor,
 } from "./llmWeightQuantizationProvenance.js";
 export type {
   LwqpVerdict,
@@ -329,4 +332,19 @@ export type {
   LwqpReceipt,
   LwqpVerifyVerdict,
   LwqpVerifyResult,
+  BinarizeConfig,
+  BinarizeResult,
+  QuantizeTensorResult,
 } from "./llmWeightQuantizationProvenance.js";
+
+// Real safetensors checkpoint reader — production input for LWQP
+export {
+  parseSafetensorsHeader,
+  readSafetensorsTensor,
+  listSafetensorsTensors,
+} from "./safetensors.js";
+export type {
+  SafetensorsDtype,
+  SafetensorsTensorMeta,
+  SafetensorsFile,
+} from "./safetensors.js";
