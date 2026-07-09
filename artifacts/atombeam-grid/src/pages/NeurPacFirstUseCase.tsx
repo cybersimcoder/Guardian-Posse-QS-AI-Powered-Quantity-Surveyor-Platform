@@ -9,6 +9,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Header } from "@/components/Header";
+import { RelayPulse } from "@/components/RelayPulse";
 import { sha256hex, hmacSha256hex } from "@workspace/verigate-contract";
 import {
   ArrowRight,
@@ -25,6 +26,8 @@ import {
   AlertTriangle,
   ChevronRight,
   Database,
+  Droplets,
+  Users,
 } from "lucide-react";
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
@@ -618,10 +621,71 @@ export default function NeurPacFirstUseCase() {
             </div>
           </section>
 
-          {/* ── §4 Platform connections ───────────────────────────────────── */}
+          {/* ── §4 Live telemetry ──────────────────────────────────────────── */}
           <section className="mb-16">
             <SectionHead
-              label="§4 — Platform connections"
+              label="§4 — Live telemetry"
+              title="Two feeds — one genuinely live, one a real regulated pathway"
+              sub="Gap A and Gap B above run demo ticker data on this page. These two panels are different: the relay pulse below polls the actual Guardian Posse relay process running on this deployment, and the well-sensor pathway links out to a real, cited regulatory calculator rather than simulating readings."
+            />
+
+            <div className="mb-10">
+              <RelayPulse title="Guardian Posse relay · live pulse" compact={false} />
+            </div>
+
+            <div className="rounded-lg border border-cyan-500/30 bg-cyan-500/5 px-6 py-5">
+              <div className="flex items-start gap-3 mb-3">
+                <Droplets className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-sm font-bold text-foreground">
+                    Well sensor / groundwater monitoring pathway
+                  </p>
+                  <p className="text-xs font-mono text-cyan-400/70 uppercase tracking-widest">
+                    kojie-tools — Groundwater Dose Model
+                  </p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground/85 leading-relaxed mb-4 max-w-2xl">
+                Decommissioning sites monitor groundwater migration through onsite wells as a
+                residual-radioactivity release pathway. The nuclear platform includes a real
+                RESRAD-ONSITE–aligned groundwater dose calculator that a licensee would run
+                against monitoring-well nuclide concentrations — this is a genuine regulatory
+                tool with cited standards, not a decorative widget.
+              </p>
+              <div className="flex flex-wrap gap-1.5 mb-4">
+                {[
+                  "10 CFR 20.1402 — 25 mrem/yr TEDE",
+                  "NUREG-1757 Vol. 2 App. F — groundwater DCGL",
+                  "40 CFR Part 141 — SDWA MCL / 4 mrem/yr beta",
+                ].map((t) => (
+                  <span
+                    key={t}
+                    className="text-xs font-mono text-cyan-400/80 border border-cyan-500/20 px-1.5 py-0.5 rounded"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+              <a
+                href="/kojie-tools"
+                className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-cyan-400 hover:text-cyan-300 transition-colors"
+              >
+                Open the Groundwater Dose Model
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+              <p className="text-xs text-muted-foreground/70 mt-3 border-l-2 border-cyan-500/20 pl-3 leading-relaxed">
+                Honesty note: this page does not stream live monitoring-well readings — a
+                licensee enters actual sample concentrations into the calculator. What is real
+                here is the regulatory math (DCGL derivation, dose pathway model) and the
+                citations, not a simulated sensor feed.
+              </p>
+            </div>
+          </section>
+
+          {/* ── §5 Platform connections ───────────────────────────────────── */}
+          <section className="mb-16">
+            <SectionHead
+              label="§5 — Platform connections"
               title="The full stack — where each piece lives"
               sub="Gap A and Gap B are proved in formal mathematics. These links take you to the platforms where the production wiring runs."
             />
@@ -751,7 +815,7 @@ export default function NeurPacFirstUseCase() {
           {/* ── §5 What you get ───────────────────────────────────────────── */}
           <section className="mb-16">
             <SectionHead
-              label="§5 — Output"
+              label="§6 — Output"
               title="What the complete stack produces"
               sub="Each output artifact is independently verifiable. No trusted intermediary required."
             />
@@ -828,11 +892,11 @@ export default function NeurPacFirstUseCase() {
             </div>
           </section>
 
-          {/* ── §6 Honesty posture ───────────────────────────────────────── */}
+          {/* ── §7 Honesty posture ───────────────────────────────────────── */}
           <section className="mb-16">
             <div className="rounded-lg border border-border bg-muted/5 px-6 py-5">
               <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/80 mb-4">
-                Honest posture — what this is and is not
+                §7 — Honest posture — what this is and is not
               </p>
               <div className="grid md:grid-cols-2 gap-4 text-xs text-muted-foreground/80 leading-relaxed">
                 {[
@@ -844,6 +908,8 @@ export default function NeurPacFirstUseCase() {
                       "SessionBoundary_Properties.thy and CrossStream_Properties.thy: 0 sorry",
                       "GP relay wired, dormant until CROSS_PLATFORM_SSO_SECRET is set",
                       "Nuclear decommissioning platform (kojie-tools) is production code",
+                      "Relay pulse panel above polls the real /relay/api/status endpoint — genuinely live, not scripted",
+                      "Groundwater dose calculator cites real 10 CFR / NUREG / 40 CFR standards",
                     ],
                     check: "✓",
                     checkColor: "text-emerald-400",
@@ -856,6 +922,7 @@ export default function NeurPacFirstUseCase() {
                       "Isabelle honesty-gated — Gap A/B proofs not yet in CI gate (promote after build)",
                       "GP relay live — gpcybersecurity.com Fleet API returns 403 until configured",
                       "An NRC-approved measurement system — the formal proofs are mathematical claims, not certification",
+                      "A live monitoring-well feed — sample concentrations are entered by a licensee, not streamed",
                     ],
                     check: "—",
                     checkColor: "text-muted-foreground/75",
@@ -878,6 +945,17 @@ export default function NeurPacFirstUseCase() {
               </div>
             </div>
           </section>
+
+          {/* ── Built by note ────────────────────────────────────────────── */}
+          <div className="rounded-lg border border-border bg-muted/5 px-6 py-4 mb-6 flex items-start gap-3">
+            <Users className="w-4 h-4 text-muted-foreground/70 shrink-0 mt-0.5" />
+            <p className="text-xs text-muted-foreground/75 leading-relaxed">
+              This demo page is built and maintained collaboratively — the Guardian Posse team
+              working alongside AI coding agents, the same way the rest of this codebase gets
+              built. The proofs, tickers, and honesty notes above are held to the same standard
+              regardless of who wrote the line: claim only what is actually true and shown.
+            </p>
+          </div>
 
           {/* ── CTA band ─────────────────────────────────────────────────── */}
           <div className="rounded-lg border border-primary/30 bg-primary/5 px-6 py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
