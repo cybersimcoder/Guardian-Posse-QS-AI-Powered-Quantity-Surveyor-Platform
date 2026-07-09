@@ -272,6 +272,28 @@ export default function RtosGate() {
               <p className="text-amber-200/90 font-semibold mb-1">What this proves — and what it does not.</p>
               <p>{GATE_REPORT.disclaimer}</p>
             </div>
+            <div className="border-l-2 border-red-500/50 bg-red-500/5 pl-4 py-3 text-sm">
+              <p className="text-red-200/90 font-semibold mb-1">
+                Cryptographic algorithm choice is out of scope for this gate.
+              </p>
+              <p>
+                This harness proves portability and codec correctness — it does not select,
+                validate, or migrate any cryptographic primitive. The reference codec&rsquo;s
+                integrity check here is CRC-32 / SHA-256 / HMAC-SHA256, unrelated to the
+                asymmetric-crypto migration <strong className="text-foreground">Executive
+                Order&nbsp;14144</strong> and <strong className="text-foreground">NSM-10</strong>{" "}
+                direct (RSA/ECDSA&nbsp;→ FIPS&nbsp;203/204/205). No RTOS target below has been
+                assessed against, or updated for, that migration. See{" "}
+                <a
+                  href={`${BASE}quantum-readiness`}
+                  className="underline hover:text-foreground"
+                >
+                  Quantum Readiness
+                </a>{" "}
+                for this codebase&rsquo;s honest PQC posture — which today lives entirely in the
+                audit chain (api-server), not in this RTOS pipeline.
+              </p>
+            </div>
           </div>
         </article>
 

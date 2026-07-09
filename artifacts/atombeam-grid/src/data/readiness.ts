@@ -389,6 +389,14 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     note: "Maps EO 14144 / NSM-10 / NIST IR 8547 onto this codebase's actual crypto and PQC tooling — an honest posture, not a compliance claim.",
   },
   {
+    id: "page-rtos-gate",
+    title: "RTOS Portability & Target-Compliance Specification",
+    kind: "page",
+    status: "published",
+    href: "/atombeam-grid/rtos",
+    note: "Build-host portability + codec-correctness gate; now explicitly cross-links that cryptographic algorithm choice (and the EO 14144 / NSM-10 migration) is out of its scope.",
+  },
+  {
     id: "page-pqc-inventory",
     title: "PQC Cryptographic Inventory (Kojie Tools)",
     kind: "page",
@@ -770,6 +778,17 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     evidencedBy: ["page-quantum-readiness"],
     nextRungNeeds: ["doc-pqc-migration-plan"],
     note: "Scoped (L1): this readiness page maps EO 14144 and NSM-10 requirements onto the codebase's actual crypto and inventory/roadmap tooling. It states a posture, not a compliance determination — no OMB-style agency transition plan, milestone dates, or executive sign-off exist yet.",
+  },
+  {
+    id: "quantum-rtos-gap",
+    domain: "quantum",
+    code: "PQC-RTOS",
+    name: "RTOS pipeline PQC posture",
+    weight: 1,
+    rung: 0,
+    evidencedBy: ["page-rtos-gate", "page-quantum-readiness"],
+    nextRungNeeds: ["doc-pqc-migration-plan"],
+    note: "Not started (L0): the RTOS portability + codec-correctness gate is scoped to build-host portability and functional correctness (CRC-32/SHA-256/HMAC-SHA256 integrity checks); it does not select, validate, or migrate any asymmetric cryptographic primitive, and no RTOS target has been assessed against EO 14144 / NSM-10. The gate page now cross-links this gap explicitly rather than staying silent on it.",
   },
 ];
 
