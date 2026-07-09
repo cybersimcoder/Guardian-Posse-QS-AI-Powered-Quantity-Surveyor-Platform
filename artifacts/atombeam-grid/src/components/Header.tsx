@@ -14,6 +14,7 @@ const VERIGATE_LINKS = [
   { label: 'NeurPac Telemetry',    href: '/neurpac-telemetry',           primary: false },
   { label: 'AtomBeam',             href: '/verigate-atombeam',           primary: false },
   { label: 'Integration Testbed',  href: '/verigate-integration',        primary: false },
+  { label: 'RTOS Compliance',      href: '/rtos-compliance',             primary: false },
   { label: 'SDK Validator',        href: '/rtos-sdk',                    primary: false },
   { label: 'Readiness Map',        href: '/cmmc',                        primary: false },
   { label: 'Quantum Readiness',    href: '/quantum-readiness',           primary: false },
