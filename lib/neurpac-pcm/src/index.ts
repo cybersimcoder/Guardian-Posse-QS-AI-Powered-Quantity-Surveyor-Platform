@@ -348,3 +348,18 @@ export type {
   SafetensorsTensorMeta,
   SafetensorsFile,
 } from "./safetensors.js";
+
+// LWQP integration layer — one-call SDK surface for third-party consumers
+export {
+  generateLwqpKeypair,
+  bytesToHex,
+  hexToBytes,
+  inspectCheckpoint,
+  verifySafetensorsCheckpoint,
+  verifyLwqpReceiptHex,
+} from "./lwqpIntegration.js";
+export type {
+  LwqpKeypair,
+  CheckpointCheckpointOptions,
+  CheckpointCheckReport,
+} from "./lwqpIntegration.js";

@@ -13,16 +13,12 @@
  */
 import { useCallback, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
 import {
   parseSafetensorsHeader,
-  readSafetensorsTensor,
   listSafetensorsTensors,
-  quantizeCheckpointTensor,
-  verifyLwqpReceipt,
-  LWQP_GENESIS_TAG,
+  verifySafetensorsCheckpoint,
   type SafetensorsFile,
-  type QuantizeTensorResult,
+  type CheckpointCheckReport,
 } from "@workspace/neurpac-pcm";
 import { Header } from "../components/Header";
 
@@ -37,17 +33,15 @@ export default function LwqpCheckpointVerifier() {
   const [valuesPerBlock, setValuesPerBlock] = useState(8);
   const [bitsPerValue, setBitsPerValue] = useState(8);
   const [codebookSize, setCodebookSize] = useState(16);
-  const [distortionBound, setDistortionBound] = useState(1_000_000);
+  const [distortionBound, setDistortionBound] = useState<number | undefined>(undefined);
   const [parseError, setParseError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
   const [runError, setRunError] = useState<string | null>(null);
-  const [result, setResult] = useState<QuantizeTensorResult | null>(null);
-  const [verifyVerdict, setVerifyVerdict] = useState<string | null>(null);
+  const [report, setReport] = useState<CheckpointCheckReport | null>(null);
 
   const onFilePicked = useCallback(async (file: File) => {
     setParseError(null);
-    setResult(null);
-    setVerifyVerdict(null);
+    setReport(null);
     setFileName(file.name);
     try {
       const buf = new Uint8Array(await file.arrayBuffer());
@@ -67,25 +61,19 @@ export default function LwqpCheckpointVerifier() {
     if (!parsedFile || !selectedTensor) return;
     setRunning(true);
     setRunError(null);
-    setResult(null);
-    setVerifyVerdict(null);
+    setReport(null);
     try {
-      const { values } = readSafetensorsTensor(parsedFile, selectedTensor);
-      const { publicKey, secretKey } = ml_dsa65.keygen();
-      const r = await quantizeCheckpointTensor(
-        values,
-        { valuesPerBlock, bitsPerValue },
-        { codebookSize, maxIterations: 200 },
+      const buf = parsedFile.bytes;
+      const r = await verifySafetensorsCheckpoint(buf, {
+        tensorName: selectedTensor,
+        valuesPerBlock,
+        bitsPerValue,
+        codebookSize,
         distortionBound,
-        fileName ?? "uploaded-checkpoint",
-        selectedTensor,
-        LWQP_GENESIS_TAG,
-        secretKey,
-        publicKey,
-      );
-      setResult(r);
-      const v = await verifyLwqpReceipt(r.receipt);
-      setVerifyVerdict(`${v.verdict} (valid=${v.valid})`);
+        modelId: fileName ?? "uploaded-checkpoint",
+        layerId: selectedTensor,
+      });
+      setReport(r);
     } catch (err) {
       setRunError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -184,9 +172,13 @@ export default function LwqpCheckpointVerifier() {
                   className="w-full rounded border border-border bg-background px-2 py-1.5 text-sm" />
               </div>
               <div>
-                <div className="text-xs text-muted-foreground mb-1">Distortion bound</div>
-                <input type="number" min={1} value={distortionBound}
-                  onChange={(e) => setDistortionBound(Math.max(1, Number(e.target.value) || 1))}
+                <div className="text-xs text-muted-foreground mb-1">Distortion bound (blank = auto)</div>
+                <input type="number" min={1} value={distortionBound ?? ""}
+                  placeholder="auto"
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setDistortionBound(v === "" ? undefined : Math.max(1, Number(v) || 1));
+                  }}
                   className="w-full rounded border border-border bg-background px-2 py-1.5 text-sm" />
               </div>
             </div>
@@ -202,30 +194,37 @@ export default function LwqpCheckpointVerifier() {
           </div>
         )}
 
-        {result && (
+        {report && (
           <div className="mt-6 rounded-lg border border-primary/40 bg-primary/5 p-6">
             <div className="text-sm font-mono uppercase tracking-widest text-primary mb-4">
               Result — real quantization + signed receipt
             </div>
             <dl className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-              <Row label="Blocks quantized" value={result.numBlocks.toLocaleString()} />
-              <Row label="Trailing values dropped" value={result.droppedTrailingValues.toLocaleString()} />
-              <Row label="Codebook size" value={result.codebookSize.toString()} />
-              <Row label="Final Hamming distortion" value={result.finalDistortion.toLocaleString()} />
-              <Row label="Mean abs reconstruction error (sampled)" value={result.meanAbsReconstructionError.toFixed(6)} />
-              <Row label="Value range used" value={`[${result.range.min.toFixed(4)}, ${result.range.max.toFixed(4)}]`} />
-              <Row label="Verdict" value={result.receipt.entry.verdict} highlight={result.receipt.entry.verdict === "DISTORTION_ACCEPTABLE"} />
-              <Row label="Self-verification" value={verifyVerdict ?? "…"} highlight={verifyVerdict?.includes("VALID (valid=true)")} />
+              <Row label="Tensor" value={report.tensorName} />
+              <Row label="Blocks quantized" value={report.result.numBlocks.toLocaleString()} />
+              <Row label="Trailing values dropped" value={report.result.droppedTrailingValues.toLocaleString()} />
+              <Row label="Codebook size" value={report.result.codebookSize.toString()} />
+              <Row label="Final Hamming distortion" value={report.result.finalDistortion.toLocaleString()} />
+              <Row label="Mean abs reconstruction error (sampled)" value={report.result.meanAbsReconstructionError.toFixed(6)} />
+              <Row label="Value range used" value={`[${report.result.range.min.toFixed(4)}, ${report.result.range.max.toFixed(4)}]`} />
+              <Row label="Verdict" value={report.result.receipt.entry.verdict} highlight={report.result.receipt.entry.verdict === "DISTORTION_ACCEPTABLE"} />
+              <Row label="Self-verification" value={`${report.selfVerify.verdict} (valid=${report.selfVerify.valid})`} highlight={report.selfVerify.valid} />
             </dl>
             <div className="mt-4">
               <div className="text-xs text-muted-foreground mb-1">LWQP tag (sha256 of signed material)</div>
               <div className="font-mono text-xs break-all text-foreground/90 bg-background/60 rounded px-3 py-2">
-                {result.receipt.lwqpTag}
+                {report.result.receipt.lwqpTag}
+              </div>
+            </div>
+            <div className="mt-4">
+              <div className="text-xs text-muted-foreground mb-1">Public key (hand this to downstream verifiers)</div>
+              <div className="font-mono text-xs break-all text-foreground/90 bg-background/60 rounded px-3 py-2">
+                {report.publicKeyHex}
               </div>
             </div>
             <button
               onClick={() => {
-                const blob = new Blob([JSON.stringify(result.receipt, null, 2)], { type: "application/json" });
+                const blob = new Blob([JSON.stringify(report.result.receipt, null, 2)], { type: "application/json" });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement("a");
                 a.href = url;
@@ -245,14 +244,25 @@ export default function LwqpCheckpointVerifier() {
             CLI equivalent (same pipeline, no browser needed)
           </div>
           <pre className="overflow-x-auto text-xs bg-background/60 rounded p-3">
-{`pnpm --filter @workspace/scripts run lwqp:verify -- \\
-  --file model.safetensors --list
+{`pnpm --filter @workspace/scripts run lwqp:verify -- --file model.safetensors --list
 
 pnpm --filter @workspace/scripts run lwqp:verify -- \\
   --file model.safetensors --tensor <tensor-name> \\
   --values-per-block 8 --bits-per-value 8 \\
-  --codebook-size 16 --distortion-bound 1000000 \\
-  --out receipt.json`}
+  --codebook-size 16 --out receipt.json
+
+pnpm --filter @workspace/scripts run lwqp:verify -- \\
+  --verify-only --receipt receipt.json`}
+          </pre>
+          <div className="mt-3 text-xs">
+            SDK equivalent (one call, no CLI, no file I/O — for embedding LWQP
+            directly in your own build/CI pipeline):
+          </div>
+          <pre className="overflow-x-auto text-xs bg-background/60 rounded p-3 mt-2">
+{`import { verifySafetensorsCheckpoint } from "@workspace/neurpac-pcm";
+
+const report = await verifySafetensorsCheckpoint(fileBytes);
+report.result.receipt.entry.verdict; // DISTORTION_ACCEPTABLE | DISTORTION_EXCEEDS_BOUND`}
           </pre>
         </div>
       </main>
