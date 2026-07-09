@@ -227,6 +227,9 @@ importers:
       '@workspace/db':
         specifier: workspace:*
         version: link:../../lib/db
+      '@workspace/neurpac-pcm':
+        specifier: workspace:*
+        version: link:../../lib/neurpac-pcm
       '@workspace/verifier-signing':
         specifier: workspace:*
         version: link:../../lib/verifier-signing
@@ -916,6 +919,9 @@ importers:
       '@workspace/kojie-tools':
         specifier: workspace:*
         version: link:../kojie-tools
+      '@workspace/neurpac-pcm':
+        specifier: workspace:*
+        version: link:../../lib/neurpac-pcm
       '@workspace/object-storage-web':
         specifier: workspace:*
         version: link:../../lib/object-storage-web
@@ -1208,6 +1214,9 @@ importers:
       '@workspace/brand-tokens':
         specifier: workspace:*
         version: link:../../lib/brand-tokens
+      '@workspace/neurpac-pcm':
+        specifier: workspace:*
+        version: link:../../lib/neurpac-pcm
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1
@@ -1292,6 +1301,9 @@ importers:
       '@workspace/i18n':
         specifier: workspace:*
         version: link:../../lib/i18n
+      '@workspace/neurpac-pcm':
+        specifier: workspace:*
+        version: link:../../lib/neurpac-pcm
       html-to-image:
         specifier: ^1.11.13
         version: 1.11.13

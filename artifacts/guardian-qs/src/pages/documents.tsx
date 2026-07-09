@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { flagAndRedact } from "@workspace/neurpac-pcm";
 import {
   Upload, FileText, CheckCircle2, AlertTriangle, ChevronDown, ChevronUp,
   Database, Eye, Shield, TrendingUp, Activity, GitBranch, Calendar,
@@ -1279,6 +1280,7 @@ export default function Documents() {
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<Array<{ filename: string; data: any; isXer: boolean; entryId?: string }>>([]);
   const [error, setError] = useState<string | null>(null);
+  const [piiWarnings, setPiiWarnings] = useState<Array<{ filename: string; count: number }>>([]);
   const [knowledgeBank, setKnowledgeBank] = useState<KnowledgeBank | null>(loadLocalKnowledge);
   const [activeEntryId, setActiveEntryId] = useState<string | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -1330,14 +1332,29 @@ export default function Documents() {
   const processFiles = useCallback(async (files: File[]) => {
     setLoading(true);
     setError(null);
+    setPiiWarnings([]);
 
     const newResults: typeof results = [];
+    const newPiiWarnings: Array<{ filename: string; count: number }> = [];
     let bankEntries: KnowledgeEntry[] = knowledgeBank?.entries ?? [];
 
     for (const file of files) {
       try {
         const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
         const isXer = ext === "xer";
+
+        // Informational-only scan: plain-text files (schedule notes, log dumps)
+        // are checked for likely PII/CUI before upload. The full file still
+        // uploads unredacted — the parser needs complete content to extract
+        // context (client name, address, findings) — this just surfaces the
+        // scan result so the team knows what left the browser (DCRA, GP-#58).
+        if (ext === "txt" || ext === "md") {
+          try {
+            const textPreview = await file.text();
+            const { totalFlagged } = flagAndRedact(textPreview);
+            if (totalFlagged > 0) newPiiWarnings.push({ filename: file.name, count: totalFlagged });
+          } catch { /* preview scan is best-effort only */ }
+        }
 
         if (isXer) {
           const content = await file.text();
@@ -1401,6 +1418,8 @@ export default function Documents() {
         setError(`Error parsing ${file.name}: ${e?.message ?? "Unknown error"}`);
       }
     }
+
+    if (newPiiWarnings.length > 0) setPiiWarnings(newPiiWarnings);
 
     if (newResults.length > 0) {
       setResults(prev => [...newResults, ...prev]);
@@ -1516,6 +1535,20 @@ export default function Documents() {
             <p className="text-xs text-muted-foreground mt-0.5">{error}</p>
           </div>
           <Button variant="ghost" size="sm" onClick={() => setError(null)}><X className="w-4 h-4" /></Button>
+        </div>
+      )}
+
+      {/* PII/CUI preview scan notice (informational only — DCRA, GP-#58) */}
+      {piiWarnings.length > 0 && (
+        <div className="flex items-start gap-3 p-4 rounded-xl bg-amber-500/10 border border-amber-500/20">
+          <Shield className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <p className="text-sm text-amber-600 dark:text-amber-400 font-medium">Possible PII/CUI detected in uploaded text</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {piiWarnings.map(w => `${w.filename} (${w.count} pattern${w.count === 1 ? "" : "s"})`).join(", ")} — a browser-side scan flagged likely sensitive patterns before upload. The full file was still sent for parsing; review before sharing this doc further.
+            </p>
+          </div>
+          <Button variant="ghost" size="sm" onClick={() => setPiiWarnings([])}><X className="w-4 h-4" /></Button>
         </div>
       )}
 

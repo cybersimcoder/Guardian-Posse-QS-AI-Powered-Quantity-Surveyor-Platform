@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { flagAndRedact, type DcraFlag } from "@workspace/neurpac-pcm";
 import { Link } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -1398,6 +1399,15 @@ function ResumeIntelCard({ sequenceId, roleTitle }: { sequenceId: number; roleTi
     onError: (e) => toast({ title: "Upload failed", description: (e as Error).message, variant: "destructive" }),
   });
 
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [pendingFlags, setPendingFlags] = useState<DcraFlag[] | null>(null);
+
+  function proceedUpload(f: File) {
+    uploadMut.mutate(f);
+    setPendingFile(null);
+    setPendingFlags(null);
+  }
+
   function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     e.target.value = "";
@@ -1406,7 +1416,26 @@ function ResumeIntelCard({ sequenceId, roleTitle }: { sequenceId: number; roleTi
       toast({ title: "Too large", description: "Max 50 MB.", variant: "destructive" });
       return;
     }
-    uploadMut.mutate(f);
+    const isPlainText = /\.(txt|md)$/i.test(f.name);
+    if (!isPlainText) {
+      // PDF/DOCX text extraction happens server-side (pdf-parse) — no client-readable
+      // text to scan here, so this preview only covers plaintext uploads (DCRA, GP-#58).
+      proceedUpload(f);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = typeof reader.result === "string" ? reader.result : "";
+      const { flags, totalFlagged } = flagAndRedact(text);
+      if (totalFlagged === 0) {
+        proceedUpload(f);
+        return;
+      }
+      setPendingFile(f);
+      setPendingFlags(flags);
+    };
+    reader.onerror = () => proceedUpload(f);
+    reader.readAsText(f);
   }
 
   return (
@@ -1455,6 +1484,31 @@ function ResumeIntelCard({ sequenceId, roleTitle }: { sequenceId: number; roleTi
           <ResumeDetail resume={active} roleTitle={roleTitle} />
         )}
       </div>
+
+      <Dialog open={!!pendingFile} onOpenChange={(open) => { if (!open) { setPendingFile(null); setPendingFlags(null); } }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Possible PII/CUI detected in this file</DialogTitle>
+            <DialogDescription>
+              A quick in-browser scan (DCRA, GP-#58) found patterns that look like personal or sensitive data before
+              this file is sent for parsing. This is an informational, regex-based first pass — not a certified DLP
+              scan — and it does not change what gets uploaded; the full resume text is still needed server-side to
+              extract and score the candidate.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-wrap gap-1.5 py-2">
+            {pendingFlags?.map((f) => (
+              <span key={f.category} className="text-xs px-2 py-1 rounded-full border bg-muted text-muted-foreground">
+                {f.category.replace(/_/g, " ")} × {f.count}
+              </span>
+            ))}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setPendingFile(null); setPendingFlags(null); }}>Cancel</Button>
+            <Button onClick={() => pendingFile && proceedUpload(pendingFile)}>Upload anyway</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

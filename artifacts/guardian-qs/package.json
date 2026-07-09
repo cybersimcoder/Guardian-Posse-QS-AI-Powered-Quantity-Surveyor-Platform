@@ -55,6 +55,7 @@
     "@workspace/eslint-config": "workspace:*",
     "@workspace/i18n": "workspace:*",
     "@workspace/kojie-tools": "workspace:*",
+    "@workspace/neurpac-pcm": "workspace:*",
     "@workspace/object-storage-web": "workspace:*",
     "@zazuko/env": "^3.0.1",
     "class-variance-authority": "catalog:",

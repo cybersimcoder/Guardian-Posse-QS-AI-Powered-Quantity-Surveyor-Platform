@@ -10,9 +10,10 @@
  * The math is unchanged — this is purely an AI assist. Analyst confirms.
  */
 import { useState } from "react";
-import { Atom, Sparkles, AlertTriangle, ChevronDown, ChevronUp, XCircle, Beaker, Lightbulb } from "lucide-react";
+import { Atom, Sparkles, AlertTriangle, ChevronDown, ChevronUp, XCircle, Beaker, Lightbulb, ShieldCheck } from "lucide-react";
 import { safeFetchJson } from "@/lib/aiFetch";
 import { useIsLocalAiMode } from "@/lib/aiConfig";
+import { flagAndRedact } from "@workspace/neurpac-pcm";
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
 const API_BASE = import.meta.env.PROD ? "" : BASE.replace("/kojie-tools", "/api-server");
@@ -59,6 +60,7 @@ export default function IsotopeIdAssist({ peaks, sampleContext }: Props) {
   const [loading, setLoading] = useState(false);
   const [error,   setError]   = useState<string | null>(null);
   const [open,    setOpen]    = useState(true);
+  const [redactedCount, setRedactedCount] = useState(0);
   const isLocalAiMode = useIsLocalAiMode(`${API_BASE}/api`);
 
   const validPeaks = peaks.filter(p => p.energyKev > 0 && Number.isFinite(p.energyKev));
@@ -68,12 +70,17 @@ export default function IsotopeIdAssist({ peaks, sampleContext }: Props) {
     setLoading(true);
     setError(null);
     try {
+      // sampleContext is freeform text (container ID, geometry notes, etc.) —
+      // flag-and-redact likely PII/CUI before it leaves the browser (DCRA, GP-#58).
+      // Peak energies/counts are structured spectral data, not scanned.
+      const { redactedText, totalFlagged } = sampleContext ? flagAndRedact(sampleContext) : { redactedText: sampleContext, totalFlagged: 0 };
+      setRedactedCount(totalFlagged);
       const data = await safeFetchJson<AssistResult>(
         `${API_BASE}/api/nda-isotope-id`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ peaks: validPeaks, sampleContext }),
+          body: JSON.stringify({ peaks: validPeaks, sampleContext: redactedText }),
         },
       );
       setResult(data);
@@ -152,6 +159,12 @@ export default function IsotopeIdAssist({ peaks, sampleContext }: Props) {
 
           {result && (
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              {redactedCount > 0 && (
+                <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "#6ee7b7" }}>
+                  <ShieldCheck style={{ width: 14, height: 14, flexShrink: 0 }} />
+                  <span>Sample context was scanned before sending — {redactedCount} likely PII/CUI pattern{redactedCount === 1 ? "" : "s"} redacted (DCRA, GP-#58, regex-based first pass).</span>
+                </div>
+              )}
               {/* Candidate list */}
               {result.candidates.length === 0
                 ? <p style={{ margin: 0, fontSize: 13, color: muted }}>No high-confidence candidates returned.</p>

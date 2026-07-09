@@ -29,6 +29,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { geminiText } from "../lib/webSearch.js";
+import { flagAndRedact, type DcraFlag } from "@workspace/neurpac-pcm";
 
 // Patterns documented in academic + industry prompt-injection corpora
 // (Greshake et al. 2023 "Not what you've signed up for"; OWASP LLM01).
@@ -69,6 +70,10 @@ export interface SanitizeReport {
   hits: string[];
   /** Cleaned text — invisible chars removed, matches replaced with `[redacted]`. */
   cleaned: string;
+  /** PII/CUI patterns found by the DCRA scan (GP-#58), before injection
+      stripping. Reported for audit; the corresponding text is already
+      removed from `cleaned`. Empty if none found. */
+  piiFlags?: DcraFlag[];
 }
 
 // Sanitize a single resume FIELD (name, title, company, skill, etc).
@@ -126,12 +131,26 @@ export function sanitizeForLlm(input: unknown, maxLen = 8000): SanitizeReport {
       s = s.replace(p, "[redacted-injection]");
     }
   }
+  // DCRA layer (GP-#58): strip likely PII/CUI (SSNs, EINs, emails, DOBs,
+  // case numbers, explicit CUI markers, etc.) before any text reaches the
+  // LLM. This is a separate concern from injection defense above — an
+  // otherwise benign resume/doc can still leak sensitive identifiers into
+  // a downstream prompt/log, so we scan+redact regardless of `flagged`.
+  let piiFlags: DcraFlag[] | undefined;
+  if (s) {
+    const dcra = flagAndRedact(s);
+    if (dcra.flags.length > 0) {
+      piiFlags = dcra.flags;
+      hits.push(...dcra.flags.map(f => `pii:${f.category}(${f.count})`));
+      s = dcra.redactedText;
+    }
+  }
   if (s.length > maxLen) {
     hits.push(`truncated:${beforeLen}->${maxLen}`);
     s = s.slice(0, maxLen);
   }
   // Dedup the hit codes for the report.
-  return { flagged: hits.length > 0, hits: Array.from(new Set(hits)), cleaned: s };
+  return { flagged: hits.length > 0, hits: Array.from(new Set(hits)), cleaned: s, piiFlags };
 }
 
 export type SafetyVerdict = "safe" | "suspicious" | "blocked";
@@ -157,14 +176,18 @@ export interface SafetyAssessment {
 export async function assessResumeSafety(extractedText: string): Promise<SafetyAssessment> {
   // 1. Always run the deterministic layer first.
   const heur = sanitizeForLlm(extractedText, 16000);
-  if (heur.flagged) {
+  // Only INJECTION hits are grounds for a hard block — a resume containing
+  // PII/CUI (SSN, DOB, etc., flagged+redacted by the DCRA layer above) is
+  // normal candidate data, not an attack, and must not fail the candidate.
+  const injectionHits = heur.hits.filter(h => !h.startsWith("pii:"));
+  if (injectionHits.length > 0) {
     // Heuristic hits are a hard block — we know these patterns have no
     // legitimate place in a resume.
     return {
       verdict: "blocked",
-      reason: `Pattern match: ${heur.hits.slice(0, 3).join(", ")}`,
+      reason: `Pattern match: ${injectionHits.slice(0, 3).join(", ")}`,
       source: "heuristic",
-      heuristicHits: heur.hits,
+      heuristicHits: injectionHits,
     };
   }
   // 2. LLM second-line — cheap, capped 64 token reply.

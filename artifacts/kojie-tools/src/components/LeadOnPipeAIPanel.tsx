@@ -7,9 +7,10 @@
  * and concrete next steps. Math is unchanged; this is a second opinion.
  */
 import { useState } from "react";
-import { Sparkles, ChevronUp, ChevronDown, Wrench, AlertTriangle, XCircle, CheckCircle2, ArrowRight } from "lucide-react";
+import { Sparkles, ChevronUp, ChevronDown, Wrench, AlertTriangle, XCircle, CheckCircle2, ArrowRight, ShieldCheck } from "lucide-react";
 import { safeFetchJson } from "@/lib/aiFetch";
 import { useIsLocalAiMode } from "@/lib/aiConfig";
+import { flagAndRedact } from "@workspace/neurpac-pcm";
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
 const API_BASE = import.meta.env.PROD ? "" : BASE.replace("/kojie-tools", "/api-server");
@@ -51,17 +52,23 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
   const [loading, setLoading] = useState(false);
   const [error,   setError]   = useState<string | null>(null);
   const [open,    setOpen]    = useState(true);
+  const [redactedCount, setRedactedCount] = useState(0);
   const isLocalAiMode = useIsLocalAiMode(`${API_BASE}/api`);
 
   async function run() {
     setLoading(true); setError(null);
     try {
+      // Field notes are freeform text (DCRA, GP-#58) — flag-and-redact any
+      // likely PII/CUI before it leaves the browser toward the AI provider.
+      // Deterministic inputs/results are structured numbers, not scanned.
+      const { redactedText, totalFlagged } = context ? flagAndRedact(context) : { redactedText: context, totalFlagged: 0 };
+      setRedactedCount(totalFlagged);
       const data = await safeFetchJson<Record<string, unknown>>(
         `${API_BASE}/api/lead-on-pipe-ai`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mode, inputs, results, context }),
+          body: JSON.stringify({ mode, inputs, results, context: redactedText }),
         },
       );
       // Defensive: validate response shape before rendering — server
@@ -155,6 +162,12 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
 
           {result && (
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              {redactedCount > 0 && (
+                <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "#6ee7b7" }}>
+                  <ShieldCheck style={{ width: 14, height: 14, flexShrink: 0 }} />
+                  <span>Field notes were scanned before sending — {redactedCount} likely PII/CUI pattern{redactedCount === 1 ? "" : "s"} redacted (DCRA, GP-#58, regex-based first pass).</span>
+                </div>
+              )}
               <p style={{ margin: 0, fontSize: 13.5, color: mutedHi, lineHeight: 1.65, borderLeft: `2px solid ${headerColor}55`, paddingLeft: 12, fontStyle: "italic" }}>
                 {result.summary}
               </p>
