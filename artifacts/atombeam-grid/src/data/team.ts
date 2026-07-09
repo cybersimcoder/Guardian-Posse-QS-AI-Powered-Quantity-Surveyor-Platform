@@ -424,11 +424,12 @@ const travis: TeamMember = {
   name: "Travis A. Taylor",
   role: "Vice President & CIO/CISO, Guardian Posse, LLC",
   tagline:
-    "Vice President and Chief Information & Chief Information Security Officer for Guardian Posse, LLC — a cybersecurity and IT leader pairing an 18-year management career with a 20-year military veteran track record across risk, accreditation, and secure operations.",
+    "Vice President and Chief Information & Chief Information Security Officer for Guardian Posse, LLC — a cybersecurity and IT leader pairing an 18-year management career with a 20-year military veteran track record across risk, accreditation, and secure operations. 26 years in the business.",
   location: "Vilonia, AR",
   clearance: "Active TS · TS/SCI capable",
   personnelReliability: "DoD Nuclear Personnel Reliability Program (PRP)",
   basis: "resume",
+  yearsExperience: 26,
   yearsManagement: 18,
   yearsMilitary: 20,
   summary:
