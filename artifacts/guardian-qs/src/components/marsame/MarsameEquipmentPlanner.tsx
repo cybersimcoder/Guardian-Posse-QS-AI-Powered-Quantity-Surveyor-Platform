@@ -2,13 +2,15 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Truck, Wrench, Armchair, CircleDot, Package, Plus, Trash2,
   ClipboardList, FileCheck, AlertTriangle, Info, Download, Scale,
-  Camera, Bot, Loader2, CheckCircle2, XCircle,
+  Camera, Bot, Loader2, CheckCircle2, XCircle, Drill, Beaker,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getApiBase, apiHeaders } from "@/lib/api";
 
 const API_BASE = getApiBase();
@@ -117,6 +119,44 @@ const CATEGORIZATION_META: Record<Categorization, { label: string; color: string
 
 const GRID_SPACING_CM2 = 10_000; // 1 smear per ~1 m^2 of accessible area, MARSAME judgmental default
 
+// ── Deep core / borehole isotope lab panel ──────────────────────────────────
+// Common actinide/fission-product analytes requested from a lab for a deep
+// tubular core sampler (direct-push or auger, sampling at any depth down to
+// the equipment's rated reach). This is a lab-request checklist, not a field
+// screening tool — none of these isotopes are field-detectable and all
+// require radiochemical separation + alpha spec, LSC, or ICP-MS at the lab.
+// Full site isotope ontology lives in the Isotopes of Concern list on the
+// Land/Soil Survey Planner tab and kojie-tools ontology — this is a working
+// subset for borehole lab requests, not the complete list.
+interface CoreIsotope {
+  id: string;
+  label: string;
+  category: "Uranium" | "Transuranic" | "Fission/Activation Product" | "Thorium Series";
+}
+
+const CORE_ISOTOPES: CoreIsotope[] = [
+  { id: "U-234", label: "Uranium-234 (U-234)", category: "Uranium" },
+  { id: "U-235", label: "Uranium-235 (U-235)", category: "Uranium" },
+  { id: "U-238", label: "Uranium-238 (U-238)", category: "Uranium" },
+  { id: "Tc-99", label: "Technetium-99 (Tc-99)", category: "Fission/Activation Product" },
+  { id: "Am-241", label: "Americium-241 (Am-241)", category: "Transuranic" },
+  { id: "Pu-238", label: "Plutonium-238 (Pu-238)", category: "Transuranic" },
+  { id: "Pu-239", label: "Plutonium-239 (Pu-239)", category: "Transuranic" },
+  { id: "Pu-240", label: "Plutonium-240 (Pu-240)", category: "Transuranic" },
+  { id: "Th-232", label: "Thorium-232 (Th-232)", category: "Thorium Series" },
+];
+
+const MAX_RATED_DEPTH_FT = 16; // rated reach of the tubular deep-core sampler
+
+interface CoreSample {
+  id: string;
+  boreholeId: string;
+  depthFt: number;
+  sampleId: string;
+  isotopes: string[];
+  notes: string;
+}
+
 interface CartItem {
   id: string;
   templateKey: TemplateKey;
@@ -167,6 +207,14 @@ export default function MarsameEquipmentPlanner({ projectId, initialPhotoId }: {
   const [pendingArea, setPendingArea] = useState<number | "">("");
   const [pendingQty, setPendingQty] = useState(1);
   const [pendingCategorization, setPendingCategorization] = useState<Categorization>("impacted_class1");
+
+  // Borehole / deep core sample log state
+  const [coreSamples, setCoreSamples] = useState<CoreSample[]>([]);
+  const [pendingBoreholeId, setPendingBoreholeId] = useState("BH-1");
+  const [pendingDepthFt, setPendingDepthFt] = useState<number | "">(0);
+  const [pendingSampleId, setPendingSampleId] = useState("");
+  const [pendingIsotopes, setPendingIsotopes] = useState<Set<string>>(new Set(["U-238", "Tc-99", "Am-241", "Pu-239", "Th-232"]));
+  const [pendingCoreNotes, setPendingCoreNotes] = useState("");
 
   // AI photo → inventory bridge state
   const [projectPhotos, setProjectPhotos] = useState<ProjectPhoto[]>([]);
@@ -283,6 +331,43 @@ export default function MarsameEquipmentPlanner({ projectId, initialPhotoId }: {
     setCart(prev => prev.filter(i => i.id !== id));
   }
 
+  function toggleIsotope(id: string) {
+    setPendingIsotopes(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  }
+
+  function addCoreSample() {
+    if (pendingDepthFt === "" || pendingIsotopes.size === 0) return;
+    const sample: CoreSample = {
+      id: `core-${nextId++}`,
+      boreholeId: pendingBoreholeId.trim() || "BH-1",
+      depthFt: Number(pendingDepthFt),
+      sampleId: pendingSampleId.trim() || `${pendingBoreholeId.trim() || "BH-1"}-${Number(pendingDepthFt)}FT`,
+      isotopes: Array.from(pendingIsotopes),
+      notes: pendingCoreNotes.trim(),
+    };
+    setCoreSamples(prev => [...prev, sample].sort((a, b) =>
+      a.boreholeId === b.boreholeId ? a.depthFt - b.depthFt : a.boreholeId.localeCompare(b.boreholeId)
+    ));
+    setPendingSampleId("");
+    setPendingCoreNotes("");
+  }
+
+  function removeCoreSample(id: string) {
+    setCoreSamples(prev => prev.filter(s => s.id !== id));
+  }
+
+  const coreBoreholeIds = useMemo(() => Array.from(new Set(coreSamples.map(s => s.boreholeId))), [coreSamples]);
+  const coreOverDepth = coreSamples.filter(s => s.depthFt > MAX_RATED_DEPTH_FT);
+  const coreIsotopeCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    coreSamples.forEach(s => s.isotopes.forEach(iso => counts.set(iso, (counts.get(iso) ?? 0) + 1)));
+    return counts;
+  }, [coreSamples]);
+
   const rows = useMemo(() => cart.map(item => {
     const meta = CATEGORIZATION_META[item.categorization];
     const accessibleAreaEach = item.areaCm2 * (1 - item.inaccessibleFraction);
@@ -317,6 +402,18 @@ export default function MarsameEquipmentPlanner({ projectId, initialPhotoId }: {
           contamination cannot be ruled out by surface smear alone.
         </p>
       </div>
+
+      <Tabs defaultValue="inventory">
+        <TabsList className="bg-background/50 border border-border">
+          <TabsTrigger value="inventory" className="text-xs flex items-center gap-1.5">
+            <ClipboardList className="w-3.5 h-3.5" /> Equipment / Materials Inventory
+          </TabsTrigger>
+          <TabsTrigger value="corelog" className="text-xs flex items-center gap-1.5">
+            <Drill className="w-3.5 h-3.5" /> Borehole / Deep Core Log
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="inventory" className="space-y-5 mt-4">
 
       {/* AI photo → inventory bridge */}
       {projectId && (
@@ -591,6 +688,169 @@ export default function MarsameEquipmentPlanner({ projectId, initialPhotoId }: {
           </Button>
         </div>
       )}
+        </TabsContent>
+
+        <TabsContent value="corelog" className="space-y-5 mt-4">
+          {/* Honesty banner */}
+          <div className="rounded-xl border border-cyan-500/30 bg-cyan-500/5 px-4 py-3 flex items-start gap-2">
+            <Info className="w-4 h-4 text-cyan-400 mt-0.5 shrink-0" />
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <span className="text-cyan-400 font-bold">Sample log &amp; lab-request planner, not a lab result.</span>{" "}
+              For a tubular deep-core sampler rated to {MAX_RATED_DEPTH_FT} ft, sampling at any depth along the
+              core. This tool only logs where samples were pulled from and what isotope panel to request — actual
+              activity concentrations come back from the analytical lab (radiochemical separation + alpha spectrometry,
+              LSC, or ICP-MS as applicable per isotope). None of these isotopes are field-detectable in soil/core matrix.
+            </p>
+          </div>
+
+          {/* Sample entry form */}
+          <div className="bg-card border border-border rounded-xl p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Drill className="w-4 h-4 text-cyan-400" />
+              <p className="text-sm font-bold text-foreground">Log a Core Sample</p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <div>
+                <Label className="text-[10px] font-mono text-muted-foreground uppercase">Borehole / Location ID</Label>
+                <Input value={pendingBoreholeId} onChange={e => setPendingBoreholeId(e.target.value)} placeholder="BH-1" className="bg-background/50 text-xs h-9 font-mono" />
+              </div>
+              <div>
+                <Label className="text-[10px] font-mono text-muted-foreground uppercase">Depth (ft below grade)</Label>
+                <Input type="number" min={0} max={MAX_RATED_DEPTH_FT} step="0.5" value={pendingDepthFt}
+                  onChange={e => setPendingDepthFt(e.target.value === "" ? "" : Number(e.target.value))}
+                  className="bg-background/50 text-xs h-9 font-mono" />
+              </div>
+              <div>
+                <Label className="text-[10px] font-mono text-muted-foreground uppercase">Sample ID (optional)</Label>
+                <Input value={pendingSampleId} onChange={e => setPendingSampleId(e.target.value)}
+                  placeholder={`${pendingBoreholeId.trim() || "BH-1"}-${pendingDepthFt === "" ? "0" : pendingDepthFt}FT`}
+                  className="bg-background/50 text-xs h-9 font-mono" />
+              </div>
+              <div>
+                <Label className="text-[10px] font-mono text-muted-foreground uppercase">Field Notes (optional)</Label>
+                <Input value={pendingCoreNotes} onChange={e => setPendingCoreNotes(e.target.value)} placeholder="Soil type, moisture, staining…" className="bg-background/50 text-xs h-9" />
+              </div>
+            </div>
+
+            {pendingDepthFt !== "" && Number(pendingDepthFt) > MAX_RATED_DEPTH_FT && (
+              <p className="text-[10px] text-orange-400 mt-2 flex items-center gap-1">
+                <AlertTriangle className="w-3 h-3" /> Depth exceeds the sampler's rated {MAX_RATED_DEPTH_FT} ft reach — verify equipment capability before pulling this sample.
+              </p>
+            )}
+
+            <div className="mt-3">
+              <Label className="text-[10px] font-mono text-muted-foreground uppercase">Isotope Panel to Request From Lab</Label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 mt-1.5">
+                {CORE_ISOTOPES.map(iso => (
+                  <label key={iso.id} className="flex items-center gap-2 text-xs bg-background/40 rounded-lg px-2.5 py-2 border border-border/50 cursor-pointer">
+                    <Checkbox checked={pendingIsotopes.has(iso.id)} onCheckedChange={() => toggleIsotope(iso.id)} />
+                    <span className="text-foreground font-mono">{iso.label}</span>
+                  </label>
+                ))}
+              </div>
+              <p className="text-[9px] text-muted-foreground mt-1.5">
+                This is a working subset (uranium, technetium, americium, plutonium, thorium isotopes) for deep-core
+                lab requests — the full site isotope ontology is on the Land/Soil Survey Planner tab.
+              </p>
+            </div>
+
+            <Button size="sm" onClick={addCoreSample} disabled={pendingDepthFt === "" || pendingIsotopes.size === 0}
+              className="mt-3 bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 hover:bg-cyan-500/30 text-xs h-8">
+              <Plus className="w-3.5 h-3.5 mr-1" /> Log Sample
+            </Button>
+          </div>
+
+          {/* Sample log table */}
+          <div className="bg-card border border-border rounded-xl p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Beaker className="w-4 h-4 text-cyan-400" />
+                <p className="text-sm font-bold text-foreground">Core Sample Log</p>
+              </div>
+              <span className="text-[10px] font-mono text-muted-foreground">
+                {coreSamples.length} sample{coreSamples.length !== 1 ? "s" : ""} · {coreBoreholeIds.length} borehole{coreBoreholeIds.length !== 1 ? "s" : ""}
+              </span>
+            </div>
+
+            {coreSamples.length === 0 ? (
+              <div className="text-center py-8 text-xs text-muted-foreground font-mono">
+                No samples logged yet — log the first pull above to start building the lab chain-of-custody request.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-[10px] font-mono">
+                  <thead>
+                    <tr className="border-b border-border">
+                      <th className="text-left py-1.5 text-muted-foreground font-medium">Borehole</th>
+                      <th className="text-right py-1.5 text-muted-foreground font-medium">Depth (ft)</th>
+                      <th className="text-left py-1.5 text-muted-foreground font-medium">Sample ID</th>
+                      <th className="text-left py-1.5 text-muted-foreground font-medium">Isotope Panel</th>
+                      <th className="text-left py-1.5 text-muted-foreground font-medium">Notes</th>
+                      <th className="text-right py-1.5 text-muted-foreground font-medium"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {coreSamples.map(s => (
+                      <tr key={s.id} className={`border-b border-border/30 align-top ${s.depthFt > MAX_RATED_DEPTH_FT ? "bg-orange-500/5" : ""}`}>
+                        <td className="py-2 text-foreground">{s.boreholeId}</td>
+                        <td className={`py-2 text-right ${s.depthFt > MAX_RATED_DEPTH_FT ? "text-orange-400 font-bold" : "text-foreground"}`}>{s.depthFt}</td>
+                        <td className="py-2 text-muted-foreground">{s.sampleId}</td>
+                        <td className="py-2">
+                          <div className="flex flex-wrap gap-1">
+                            {s.isotopes.map(iso => (
+                              <Badge key={iso} className="text-[9px] bg-cyan-500/10 text-cyan-400 border-cyan-500/20">{iso}</Badge>
+                            ))}
+                          </div>
+                        </td>
+                        <td className="py-2 text-muted-foreground">{s.notes || "—"}</td>
+                        <td className="py-2 text-right">
+                          <button onClick={() => removeCoreSample(s.id)} className="text-muted-foreground hover:text-red-400">
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {coreOverDepth.length > 0 && (
+              <div className="mt-3 pt-3 border-t border-border/50 flex items-start gap-2">
+                <AlertTriangle className="w-3.5 h-3.5 text-orange-400 mt-0.5 shrink-0" />
+                <p className="text-[10px] text-orange-300/90 leading-relaxed">
+                  {coreOverDepth.length} sample{coreOverDepth.length !== 1 ? "s" : ""} logged beyond the sampler's
+                  rated {MAX_RATED_DEPTH_FT} ft reach ({coreOverDepth.map(s => s.sampleId).join(", ")}) — confirm the
+                  actual equipment used for these pulls before submitting to the lab.
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Lab request summary */}
+          {coreSamples.length > 0 && (
+            <div className="bg-card border border-border rounded-xl p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <FileCheck className="w-4 h-4 text-cyan-400" />
+                <p className="text-sm font-bold text-foreground">Lab Request Summary</p>
+                <Badge className="text-[9px] bg-cyan-500/10 text-cyan-400 border-cyan-500/20">Chain-of-custody planning aid</Badge>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {CORE_ISOTOPES.filter(iso => coreIsotopeCounts.has(iso.id)).map(iso => (
+                  <div key={iso.id} className="flex items-center justify-between bg-background/40 rounded-lg px-3 py-2 text-xs">
+                    <span className="text-foreground font-mono">{iso.label}</span>
+                    <span className="text-cyan-400 font-mono">{coreIsotopeCounts.get(iso.id)} sample{coreIsotopeCounts.get(iso.id) !== 1 ? "s" : ""}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-[10px] text-muted-foreground mt-3">
+                Send this panel breakdown to the analytical lab alongside a completed chain-of-custody form for each
+                sample ID above — include sample date/time, sampler name, and preservation method per the site QAPP.
+              </p>
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
