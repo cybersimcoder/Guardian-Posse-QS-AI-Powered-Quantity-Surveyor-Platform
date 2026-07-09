@@ -310,3 +310,22 @@ export type {
   PlpcVerifyVerdict,
   PlpcVerifyResult,
 } from "./pqcLlmProvenanceChain.js";
+
+// PCM-XXXIV: LLM Weight Quantization Provenance (LWQP, GP-#57)
+export {
+  LWQP_GENESIS_TAG,
+  hashCodebook,
+  gateDistortion,
+  buildLwqpMaterial,
+  quantizeAndBind,
+  signLwqpReceipt,
+  verifyLwqpReceipt,
+  verifyLwqpChain,
+} from "./llmWeightQuantizationProvenance.js";
+export type {
+  LwqpVerdict,
+  LwqpEntry,
+  LwqpReceipt,
+  LwqpVerifyVerdict,
+  LwqpVerifyResult,
+} from "./llmWeightQuantizationProvenance.js";

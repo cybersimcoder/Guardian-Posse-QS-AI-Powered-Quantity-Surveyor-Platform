@@ -425,6 +425,13 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     status: "published",
     note: "A new composition (Invention #56, not yet filed): a hash-chained receipt log for LLM/AI-generated output provenance — {modelId, promptHash, outputHash} — whose chain-link authenticity rests on an ML-DSA-65 signature rather than a shared HMAC key, so verifying a link needs only a public key while forging one requires forging the signature. Test-covered in TypeScript; no formal (Isabelle/Z3) proof yet, and prompt/output hashes are caller-asserted, not independently re-derived from any real model call.",
   },
+  {
+    id: "machine-llm-weight-quantization-provenance",
+    title: "LLM Weight Quantization Provenance (LWQP, PCM-XXXIV)",
+    kind: "machine",
+    status: "published",
+    note: "A new composition (Invention #57, not yet filed): binds provenance to the real overlap between this codebase's PCM codebook math (GCQ, Invention #34) and LLM weight/KV-cache quantization — both reduce vectors to a small codebook with a distortion bound. LWQP runs real GCQ quantization, hashes the codebook, gates the distortion against a declared bound, and signs+chains the receipt with the same ML-DSA-65 primitive as PLPC above. Test-covered in TypeScript; no formal proof yet. Not integrated with any real LLM inference/training framework — modelId/layerId are caller-asserted labels, not verified against a model registry.",
+  },
 ];
 
 export type Domain = "cmmc" | "enclave" | "quantum";
@@ -743,7 +750,11 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     name: "Asymmetric / TLS migration (ML-KEM, ML-DSA)",
     weight: 1,
     rung: 2,
-    evidencedBy: ["machine-pqc-hybrid-signer", "machine-pqc-llm-provenance-chain"],
+    evidencedBy: [
+      "machine-pqc-hybrid-signer",
+      "machine-pqc-llm-provenance-chain",
+      "machine-llm-weight-quantization-provenance",
+    ],
     nextRungNeeds: ["doc-pqc-migration-plan"],
     note: "Code nexus (L2): real ML-KEM-768 (FIPS 203) key encapsulation and ML-DSA-65 (FIPS 204) signature primitives are implemented and test-covered, and ML-DSA-65 is wired into the audit-integrity chain as an additive, opt-in hybrid signature — dormant until keys are configured, never replacing the primary HMAC tag. Clerk-issued JWTs still use classical RSA/ECDSA (Shor-vulnerable), and TLS termination is still inherited from the hosting provider, outside this codebase's control. No org-adopted migration plan or FIPS-140 validation exists yet, so this stops short of \"implemented.\"",
   },

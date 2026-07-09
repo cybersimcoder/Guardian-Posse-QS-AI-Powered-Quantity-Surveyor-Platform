@@ -353,6 +353,31 @@ export const PATENT_55: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_56: PatentStatus = { stage: "preparing" };
 
+/**
+ * Invention #57: LLM Weight Quantization Provenance (LWQP, PCM-XXXIV)
+ * The genuine PCM↔LLM overlap: GCQ (#34) is a vector-quantization codebook
+ * algorithm — the same problem shape as LLM weight/KV-cache quantization
+ * (codebook + distortion bound). LWQP binds provenance to that overlap: it
+ * runs REAL GCQ quantization, hashes the resulting codebook, gates the
+ * distortion against a caller-declared bound (DISTORTION_ACCEPTABLE vs
+ * DISTORTION_EXCEEDS_BOUND), and signs+chains the receipt with the same
+ * ML-DSA-65 chain-link primitive PLPC (#56) introduced — so a downstream
+ * consumer of a quantized model artifact can verify which codebook produced
+ * it and that its distortion stayed within an approved bound, without a
+ * shared secret. Closes a real supply-chain gap: an unsigned quantized
+ * checkpoint's provenance and error bound are otherwise unverifiable.
+ * Two claims: chain integrity (LWQP.1), distortion-gate soundness (LWQP.2).
+ * Live: llmWeightQuantizationProvenance.ts in lib/neurpac-pcm.
+ * Conceived 2026-07-09 — not yet filed. No formal (Isabelle/Z3) proof
+ * written yet; LWQP.1/LWQP.2 are tested TypeScript properties only.
+ * SCOPE: binds provenance for GCQ's Hamming-lattice codebook over caller-
+ * supplied training vectors — not an integration with any real LLM
+ * inference/training framework (no PyTorch/safetensors reader exists).
+ * modelId/layerId are caller-asserted labels, not verified against a
+ * model registry.
+ */
+export const PATENT_57: PatentStatus = { stage: "preparing" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 
