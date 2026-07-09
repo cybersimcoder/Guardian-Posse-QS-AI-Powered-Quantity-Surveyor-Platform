@@ -1,0 +1,96 @@
+/**
+ * Drawing spec — Patent 50: Triple Retention-Wear Coherence Gate (TRWCG, PCM-XXVII).
+ * Figures match applications/50-trwcg-triple-retention-wear-coherence-gate.md (3 sheets).
+ */
+export default {
+  slug: "50-trwcg-triple-retention-wear-coherence-gate",
+  title:
+    "COMPUTER-IMPLEMENTED SYSTEM AND METHOD FOR DUAL-VETO COHERENCE GATING COMBINING PHYSICAL WEAR CLASSIFICATION AND PHASE-COHERENCE RETENTION SCORING PRIOR TO CODEBOOK SWAP",
+  inventor: "Inventor: James Michael Collins",
+  docket: "GP-NP-50",
+  figures: [
+    // FIG. 1 — TRWCG system block diagram
+    {
+      n: 1,
+      nodes: [
+        { id: "sched", x: 50, y: 7,  w: 44, h: 11, shape: "rect", size: 7.5,
+          text: "APWR SWAP SCHEDULE (#36)\n{slotA, slotB, heavier}" },
+        { id: "wear",  x: 22, y: 28, w: 38, h: 11, shape: "rect", size: 7.5,
+          text: "WEAR CLASSIFIER (PCM-I)\nwornSet (physical clones)" },
+        { id: "ret",   x: 78, y: 28, w: 38, h: 11, shape: "rect", size: 7.5,
+          text: "PHASE COHERENCE (PCM-II)\nforgetGateValue per slot" },
+        { id: "gate",  x: 50, y: 50, w: 54, h: 13, shape: "rect", bold: true, size: 7.5,
+          text: "TRWCG DUAL-VETO GATE\nVeto-1: heavier \u2208 wornSet ?\nVeto-2: forgetGate(heavier) < floor ?" },
+        { id: "veto",  x: 24, y: 74, w: 30, h: 11, shape: "rect", size: 7.5,
+          text: "VETO\n(deferred; no swap)" },
+        { id: "allow", x: 76, y: 74, w: 30, h: 11, shape: "rect", bold: true, size: 7.5,
+          text: "ALLOW\n(swap applied)" },
+        { id: "retry", x: 24, y: 92, w: 30, h: 7,  shape: "rect", size: 7,
+          text: "RETRY next epoch" },
+      ],
+      edges: [
+        { from: "sched", to: "wear" },
+        { from: "sched", to: "ret" },
+        { from: "sched", to: "gate" },
+        { from: "wear",  to: "gate" },
+        { from: "ret",   to: "gate" },
+        { from: "gate",  to: "veto",  label: "either veto" },
+        { from: "gate",  to: "allow", label: "both pass" },
+        { from: "veto",  to: "retry" },
+      ],
+    },
+    // FIG. 2 — four-quadrant decision table (2 binary vetoes)
+    {
+      n: 2,
+      draw: [
+        { op: "text", x: 5, y: 3, w: 90, align: "center", size: 9, bold: true,
+          text: "TRWCG decision table: Veto-1 (wear) \u00D7 Veto-2 (retention)" },
+        { op: "text", x: 35, y: 15, w: 25, align: "center", size: 8, bold: true,
+          text: "Retention OK\n(forget \u2265 floor)" },
+        { op: "text", x: 63, y: 15, w: 25, align: "center", size: 8, bold: true,
+          text: "Retention LOW\n(forget < floor)" },
+        { op: "text", x: 5,  y: 27, w: 26, align: "center", size: 8, bold: true,
+          text: "Heavier NOT\nworn" },
+        { op: "text", x: 5,  y: 60, w: 26, align: "center", size: 8, bold: true,
+          text: "Heavier\nWORN" },
+        { op: "rect", x: 35, y: 22, w: 25, h: 17, size: 7.5, bold: true,
+          text: "ALLOW\n(both pass)" },
+        { op: "rect", x: 63, y: 22, w: 25, h: 17, size: 7.5,
+          text: "VETO\n(retention low)" },
+        { op: "rect", x: 35, y: 55, w: 25, h: 17, size: 7.5,
+          text: "VETO\n(worn)" },
+        { op: "rect", x: 63, y: 55, w: 25, h: 17, size: 7.5,
+          text: "VETO\n(both)" },
+        { op: "text", x: 5, y: 80, w: 90, align: "center", size: 8, bold: true,
+          text: "TRWCG.1 (wear veto soundness): heavier \u2208 wornSet \u21D2 gate = VETO." },
+        { op: "text", x: 5, y: 89, w: 90, align: "center", size: 8, bold: true,
+          text: "TRWCG.2 (retention veto soundness): forgetGate(heavier) < floor \u21D2 gate = VETO." },
+        { op: "text", x: 5, y: 98, w: 90, align: "center", size: 7, ital: true,
+          text: "TRWCG strictly subsumes WRCG (#44): TRWCG vetoes \u2287 WRCG vetoes." },
+      ],
+    },
+    // FIG. 3 — subsumption proof diagram
+    {
+      n: 3,
+      draw: [
+        { op: "text", x: 5, y: 3, w: 90, align: "center", size: 9, bold: true,
+          text: "TRWCG subsumption of WRCG (#44)" },
+        { op: "rect", x: 10, y: 16, w: 36, h: 22, size: 7.5,
+          text: "WRCG (#44)\nSingle veto:\nheavier \u2208 wornSet\n\u21D2 VETO.\nOtherwise ALLOW." },
+        { op: "rect", x: 54, y: 16, w: 36, h: 22, size: 7.5, bold: true,
+          text: "TRWCG (#50)\nDual veto:\nheavier \u2208 wornSet\n  OR\nforgetGate < floor\n\u21D2 VETO." },
+        { op: "arrow", x1: 46, y1: 27, x2: 54, y2: 27 },
+        { op: "text", x: 5, y: 47, w: 90, align: "center", size: 8, bold: true,
+          text: "TRWCG.3 (subsumption): WRCG veto condition \u21D2 TRWCG veto condition." },
+        { op: "text", x: 5, y: 57, w: 90, align: "center", size: 8, bold: true,
+          text: "Proof: if heavier \u2208 wornSet then Veto-1 fires in TRWCG \u21D2 TRWCG = VETO." },
+        { op: "text", x: 5, y: 67, w: 90, align: "center", size: 8, bold: true,
+          text: "Additional TRWCG vetoes (retention only) are strict extensions not covered by WRCG." },
+        { op: "text", x: 5, y: 79, w: 90, align: "center", size: 8, bold: true,
+          text: "TRWCG = ALLOW \u21D2 WRCG = ALLOW (converse direction)." },
+        { op: "text", x: 5, y: 90, w: 90, align: "center", size: 7, ital: true,
+          text: "TRWCG.1/2/3: formal/LeapB/TripleRetentionWearCoherenceGate_Properties.thy (Isabelle/HOL, no sorrys)." },
+      ],
+    },
+  ],
+};

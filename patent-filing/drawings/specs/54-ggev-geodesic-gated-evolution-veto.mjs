@@ -1,0 +1,95 @@
+/**
+ * Drawing spec — Patent 54: Geodesic-Gated Evolution Veto (GGEV, PCM-XXXI).
+ * Figures match applications/54-ggev-geodesic-gated-evolution-veto.md (3 sheets).
+ */
+export default {
+  slug: "54-ggev-geodesic-gated-evolution-veto",
+  title:
+    "COMPUTER-IMPLEMENTED SYSTEM AND METHOD FOR VETO-GATING EVOLUTION ENGINE CANDIDATE PATTERN INDICES AGAINST GEODESIC TILE NETWORK OWNERSHIP CLASSIFICATION PRIOR TO COMMIT",
+  inventor: "Inventor: James Michael Collins",
+  docket: "GP-NP-54",
+  figures: [
+    // FIG. 1 — GGEV system block diagram
+    {
+      n: 1,
+      nodes: [
+        { id: "evo",   x: 26, y: 8,  w: 44, h: 11, shape: "rect", size: 7.5,
+          text: "EVOLUTION ENGINE (PCM-V)\ncandidate patternIndex" },
+        { id: "gtn",   x: 74, y: 8,  w: 44, h: 11, shape: "rect", size: 7.5,
+          text: "GEODESIC TILE NETWORK (PCM-VIII)\ntile subsets: owned-single, owned-multi, orphan" },
+        { id: "class", x: 50, y: 30, w: 52, h: 12, shape: "rect", bold: true, size: 7.5,
+          text: "GGEV CLASSIFIER\nclassify patternIndex ownership" },
+        { id: "orph",  x: 14, y: 52, w: 24, h: 10, shape: "rect", size: 7.5,
+          text: "ORPHAN\n(no tile owns it)" },
+        { id: "sing",  x: 50, y: 52, w: 24, h: 10, shape: "rect", bold: true, size: 7.5,
+          text: "OWNED-SINGLE\n(one tile)" },
+        { id: "mult",  x: 86, y: 52, w: 26, h: 10, shape: "rect", size: 7.5,
+          text: "OWNED-MULTI\n(multiple tiles)" },
+        { id: "veto",  x: 50, y: 72, w: 26, h: 10, shape: "rect", bold: true, size: 7,
+          text: "VETO\n(no commit)" },
+        { id: "allow", x: 50, y: 88, w: 26, h: 10, shape: "rect", bold: true, size: 7.5,
+          text: "ALLOW\n(commit to owned tile)" },
+      ],
+      edges: [
+        { from: "evo",   to: "class" },
+        { from: "gtn",   to: "class" },
+        { from: "class", to: "orph",  label: "orphan" },
+        { from: "class", to: "sing",  label: "single" },
+        { from: "class", to: "mult",  label: "multi" },
+        { from: "orph",  to: "veto" },
+        { from: "mult",  to: "veto" },
+        { from: "sing",  to: "allow" },
+      ],
+    },
+    // FIG. 2 — three-class ownership taxonomy
+    {
+      n: 2,
+      draw: [
+        { op: "text", x: 5, y: 3, w: 90, align: "center", size: 9, bold: true,
+          text: "GGEV ownership classification for candidate patternIndex" },
+        { op: "rect", x: 5,  y: 14, w: 24, h: 20, size: 7.5,
+          text: "ORPHAN\npatternIndex is\nnot an element\nof any tile\nsubset.\nGGEV.1:\n\u21D2 VETO." },
+        { op: "rect", x: 36, y: 14, w: 28, h: 20, size: 7.5, bold: true,
+          text: "OWNED-SINGLE\npatternIndex is\nan element of\nexactly one tile\nsubset.\nGGEV.2:\n\u21D2 ALLOW." },
+        { op: "rect", x: 71, y: 14, w: 24, h: 20, size: 7.5,
+          text: "OWNED-MULTI\npatternIndex is\nan element of\ntwo or more\ntile subsets.\nGGEV.3:\n\u21D2 VETO." },
+        { op: "text", x: 5, y: 43, w: 90, align: "center", size: 8, bold: true,
+          text: "GGEV.1 (orphan veto): patternIndex \u2209 \u22C3 tileSubsets \u21D2 gate = VETO." },
+        { op: "text", x: 5, y: 52, w: 90, align: "center", size: 8, bold: true,
+          text: "GGEV.2 (single allow): |\u007BT | patternIndex \u2208 T.subset\u007D| = 1 \u21D2 gate = ALLOW." },
+        { op: "text", x: 5, y: 61, w: 90, align: "center", size: 8, bold: true,
+          text: "GGEV.3 (multi veto): |\u007BT | patternIndex \u2208 T.subset\u007D| > 1 \u21D2 gate = VETO." },
+        { op: "text", x: 5, y: 73, w: 90, align: "center", size: 8, bold: true,
+          text: "Multi-ownership veto prevents an evolution candidate from being committed" },
+        { op: "text", x: 5, y: 82, w: 90, align: "center", size: 8, bold: true,
+          text: "to an ambiguous tile, which would break the geodesic network\u2019s invariant." },
+        { op: "text", x: 5, y: 93, w: 90, align: "center", size: 7, ital: true,
+          text: "GGEV.1/2/3: formal/LeapB/GeodesicGatedEvolutionVeto_Properties.thy (Isabelle/HOL, no sorrys)." },
+      ],
+    },
+    // FIG. 3 — worked example commit sequence
+    {
+      n: 3,
+      draw: [
+        { op: "text", x: 5, y: 3, w: 90, align: "center", size: 9, bold: true,
+          text: "Worked example: evolution commit sequence (tile subsets A={0,1,2}, B={3,4,5})" },
+        { op: "rect", x: 5,  y: 15, w: 24, h: 17, size: 7,
+          text: "candidate p=1\n\u2208 A only\nowned-single\n\u2192 ALLOW\ncommit to A" },
+        { op: "rect", x: 35, y: 15, w: 24, h: 17, size: 7,
+          text: "candidate p=6\n\u2209 A or B\norphan\n\u2192 VETO\nno commit" },
+        { op: "rect", x: 65, y: 15, w: 24, h: 17, size: 7,
+          text: "candidate p=5\n\u2208 B only\nowned-single\n\u2192 ALLOW\ncommit to B" },
+        { op: "text", x: 5, y: 42, w: 90, align: "center", size: 8, bold: true,
+          text: "If a future tile overlap created B\u2032={3,4,5,1}, then p=1 would become" },
+        { op: "text", x: 5, y: 51, w: 90, align: "center", size: 8, bold: true,
+          text: "owned-multi (\u2208 A and B\u2032) \u21D2 GGEV.3 fires \u21D2 VETO." },
+        { op: "text", x: 5, y: 63, w: 90, align: "center", size: 8, bold: true,
+          text: "GGEV re-classifies on every commit attempt using the live tile snapshot;" },
+        { op: "text", x: 5, y: 72, w: 90, align: "center", size: 8, bold: true,
+          text: "a prior ALLOW does not cache the classification for future commits." },
+        { op: "text", x: 5, y: 93, w: 90, align: "center", size: 7, ital: true,
+          text: "GGEV.1/2/3: formal/LeapB/GeodesicGatedEvolutionVeto_Properties.thy (Isabelle/HOL, no sorrys)." },
+      ],
+    },
+  ],
+};
