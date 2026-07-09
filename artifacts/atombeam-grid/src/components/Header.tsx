@@ -108,7 +108,7 @@ export function Header() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-52 border border-border bg-background/95 backdrop-blur-sm rounded shadow-[0_8px_32px_-8px_rgba(0,0,0,0.8)] z-50 overflow-hidden"
+                    className="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-52 border border-border bg-background/95 backdrop-blur-sm rounded shadow-[0_8px_32px_-8px_rgba(0,0,0,0.8)] z-50 overflow-y-auto max-h-[80vh]"
                   >
                     <div className="px-3 pt-2.5 pb-1 text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground/85 border-b border-border/60">
                       VeriGate — edge gate
