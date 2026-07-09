@@ -579,6 +579,53 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
           </Link>
         </div>
 
+        {/* ── Pinned: Start here — MARSSIM & MARSAME quick access ──────────
+            Always visible regardless of which page/project is active, so
+            these two survey tools are reachable from anywhere in the app. */}
+        <div>
+          <h2 className="text-[10px] font-mono font-bold uppercase tracking-widest mb-2 px-2 flex items-center gap-1.5 text-orange-400/80">
+            <span className="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0" />
+            Start here
+          </h2>
+          <nav className="space-y-0.5">
+            <Link
+              href={projectId ? `/projects/${projectId}/marssim` : "/dashboard"}
+              title={projectId ? "MARSSIM Final Status Survey" : "Open or create a project to start a MARSSIM survey"}
+              className={cn(
+                "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
+                projectId && location === `/projects/${projectId}/marssim`
+                  ? "bg-orange-500/10 text-orange-300 border border-orange-500/20"
+                  : "text-orange-300/80 hover:bg-orange-500/10 hover:text-orange-200"
+              )}
+            >
+              <Shield className="w-4 h-4 shrink-0 text-orange-400/60 group-hover:text-orange-300" />
+              <div className="flex-1 min-w-0">
+                <div>MARSSIM Surveys</div>
+                {!projectId && (
+                  <div className="text-[11px] font-normal text-orange-400/50 group-hover:text-orange-400/70 mt-0.5">
+                    Pick a project first
+                  </div>
+                )}
+              </div>
+            </Link>
+            <Link
+              href={projectId ? `/projects/${projectId}/marssim?tab=marsame` : "/dashboard"}
+              title={projectId ? "MARSAME Equipment / Materials Release Planner" : "Open or create a project to start a MARSAME plan"}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group text-orange-300/80 hover:bg-orange-500/10 hover:text-orange-200"
+            >
+              <ClipboardList className="w-4 h-4 shrink-0 text-orange-400/60 group-hover:text-orange-300" />
+              <div className="flex-1 min-w-0">
+                <div>MARSAME Planner</div>
+                {!projectId && (
+                  <div className="text-[11px] font-normal text-orange-400/50 group-hover:text-orange-400/70 mt-0.5">
+                    Pick a project first
+                  </div>
+                )}
+              </div>
+            </Link>
+          </nav>
+        </div>
+
         {/* Project Nav — grouped */}
         {projectId && projectNavGroups.map((group) => {
           const s = GROUP_STYLES[group.color ?? "default"];
