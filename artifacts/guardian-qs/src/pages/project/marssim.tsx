@@ -1483,19 +1483,19 @@ export default function MarssimSurvey() {
                   cls: "Class 1", clsKey: "1", color: "red",
                   minWipes: 20, minSamples: 7, test: "WRS Test",
                   testRef: "NUREG-1575 Ch. 9",
-                  dcglW: 5000, dcglEmc: 15000, iso: "C-14",
+                  dcglW: 18000, dcglEmc: 32400, iso: "C-14",
                 },
                 {
                   cls: "Class 2", clsKey: "2", color: "orange",
                   minWipes: 8, minSamples: 5, test: "Sign Test",
                   testRef: "NUREG-1575 Ch. 9",
-                  dcglW: 5000, dcglEmc: 15000, iso: "C-14",
+                  dcglW: 18000, dcglEmc: 32400, iso: "C-14",
                 },
                 {
                   cls: "Class 3", clsKey: "3", color: "blue",
                   minWipes: 4, minSamples: 4, test: "Sign Test",
                   testRef: "NUREG-1575 Ch. 9",
-                  dcglW: 5000, dcglEmc: 15000, iso: "C-14",
+                  dcglW: 18000, dcglEmc: 32400, iso: "C-14",
                 },
               ] as const).map(c => {
                 const clsScans  = scans.filter(s => s.surveyClass === c.clsKey);
@@ -2250,7 +2250,7 @@ export default function MarssimSurvey() {
                     {showWrsPanel && (() => {
                       const ds: number[] = summary.wrsDataset ?? [];
                       const n = ds.length;
-                      const DCGL_W = 5000;
+                      const DCGL_W = 18000;
                       const k = ds.filter((v: number) => v > DCGL_W).length;
                       // Normal approximation: Z = (2k − n) / √n  (one-tailed, α=0.05, z_crit=1.645)
                       const Z = n > 0 ? (2 * k - n) / Math.sqrt(n) : null;
@@ -2846,7 +2846,7 @@ export default function MarssimSurvey() {
                     {(drillItem.smearC14 ?? 0) > 0 && (() => {
                       const frac = (drillItem.smearC14 ?? 0) / 18000;
                       const pct  = Math.min(100, frac * 100);
-                      const col  = frac >= 3.0 ? "bg-red-600" : frac >= 1.0 ? "bg-red-400" : frac >= 0.5 ? "bg-amber-400" : "bg-green-400";
+                      const col  = frac >= 1.8 ? "bg-red-600" : frac >= 1.0 ? "bg-red-400" : frac >= 0.5 ? "bg-amber-400" : "bg-green-400";
                       return (
                         <div className="p-2.5 rounded-lg bg-background border border-border">
                           <div className="flex justify-between items-center mb-1">
@@ -2856,8 +2856,8 @@ export default function MarssimSurvey() {
                           <div className="w-full bg-background border border-border rounded h-2.5 overflow-hidden">
                             <div className={`h-full ${col} rounded transition-all`} style={{ width: `${pct}%` }} />
                           </div>
-                          <p className={`text-[9px] mt-1 font-bold ${frac >= 3.0 ? "text-red-500" : frac >= 1.0 ? "text-red-400" : frac >= 0.5 ? "text-amber-400" : "text-green-400"}`}>
-                            {frac >= 3.0 ? "⚠ EXCEEDS DCGL_EMC (15,000)" : frac >= 1.0 ? "⚠ EXCEEDS DCGL_W" : frac >= 0.5 ? "↑ APPROACHING DCGL_W" : "✓ BELOW DCGL_W"}
+                          <p className={`text-[9px] mt-1 font-bold ${frac >= 1.8 ? "text-red-500" : frac >= 1.0 ? "text-red-400" : frac >= 0.5 ? "text-amber-400" : "text-green-400"}`}>
+                            {frac >= 1.8 ? "⚠ EXCEEDS DCGL_EMC (32,400)" : frac >= 1.0 ? "⚠ EXCEEDS DCGL_W" : frac >= 0.5 ? "↑ APPROACHING DCGL_W" : "✓ BELOW DCGL_W"}
                           </p>
                         </div>
                       );
@@ -2865,7 +2865,7 @@ export default function MarssimSurvey() {
                     {(drillItem.smearH3 ?? 0) > 0 && (() => {
                       const frac = (drillItem.smearH3 ?? 0) / 350000;
                       const pct  = Math.min(100, frac * 100);
-                      const col  = frac >= 3.0 ? "bg-red-600" : frac >= 1.0 ? "bg-red-400" : frac >= 0.5 ? "bg-amber-400" : "bg-green-400";
+                      const col  = frac >= 1.8 ? "bg-red-600" : frac >= 1.0 ? "bg-red-400" : frac >= 0.5 ? "bg-amber-400" : "bg-green-400";
                       return (
                         <div className="p-2.5 rounded-lg bg-background border border-border">
                           <div className="flex justify-between items-center mb-1">
@@ -2875,8 +2875,8 @@ export default function MarssimSurvey() {
                           <div className="w-full bg-background border border-border rounded h-2.5 overflow-hidden">
                             <div className={`h-full ${col} rounded transition-all`} style={{ width: `${pct}%` }} />
                           </div>
-                          <p className={`text-[9px] mt-1 font-bold ${frac >= 3.0 ? "text-red-500" : frac >= 1.0 ? "text-red-400" : frac >= 0.5 ? "text-amber-400" : "text-green-400"}`}>
-                            {frac >= 3.0 ? "⚠ EXCEEDS DCGL_EMC (45,000) · LSC only" : frac >= 1.0 ? "⚠ EXCEEDS DCGL_W · LSC only" : frac >= 0.5 ? "↑ APPROACHING DCGL_W · LSC only" : "✓ BELOW DCGL_W · LSC only"}
+                          <p className={`text-[9px] mt-1 font-bold ${frac >= 1.8 ? "text-red-500" : frac >= 1.0 ? "text-red-400" : frac >= 0.5 ? "text-amber-400" : "text-green-400"}`}>
+                            {frac >= 1.8 ? "⚠ EXCEEDS DCGL_EMC (630,000) · LSC only" : frac >= 1.0 ? "⚠ EXCEEDS DCGL_W · LSC only" : frac >= 0.5 ? "↑ APPROACHING DCGL_W · LSC only" : "✓ BELOW DCGL_W · LSC only"}
                           </p>
                         </div>
                       );
