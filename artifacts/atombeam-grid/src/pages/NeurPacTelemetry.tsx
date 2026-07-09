@@ -1506,6 +1506,33 @@ export default function NeurPacTelemetry() {
               </button>
             ))}
           </div>
+          {profile.id === "well" && (
+            <div className="mt-3 border border-primary/25 bg-primary/[0.04] rounded-lg px-4 py-3">
+              <div className="text-xs font-mono uppercase tracking-widest text-primary/80 mb-1.5">
+                Why This Profile Exists
+              </div>
+              <p className="text-xs text-muted-foreground/85 leading-relaxed">
+                Nuclear decommissioning sites run groundwater monitoring wells continuously —
+                pressure and flow instrumentation tracking hydraulic head and contaminant
+                migration (see{" "}
+                <a
+                  href="/kojie-tools/groundwater-dose-model"
+                  className="text-primary/80 hover:underline"
+                >
+                  groundwater dose modeling
+                </a>{" "}
+                on Kojie Tools). That's a real, high-duty-cycle telemetry stream a compaction/attestation
+                pipeline like this is architecturally suited to. This profile proves the same
+                codec + CRTA chain + VeriGate gate that runs Link 16/UAS/C2/Fusion above also
+                runs cleanly on well-shaped pressure/flow JSON — nothing about the pipeline
+                changed to accommodate it.{" "}
+                <span className="text-foreground/90 font-semibold">
+                  It is still synthetic data, in-browser, not a live wellhead feed
+                </span>
+                : an architecture-fit demonstration, not a deployment.
+              </p>
+            </div>
+          )}
         </div>
 
         {/* ── stats strip ─────────────────────────────────────────────────── */}
