@@ -16,6 +16,7 @@ const VERIGATE_LINKS = [
   { label: 'Integration Testbed',  href: '/verigate-integration',        primary: false },
   { label: 'SDK Validator',        href: '/rtos-sdk',                    primary: false },
   { label: 'Readiness Map',        href: '/cmmc',                        primary: false },
+  { label: 'Quantum Readiness',    href: '/quantum-readiness',           primary: false },
   { label: 'Security Briefing',    href: '/security-briefing',           primary: false },
   { label: 'VeriGate Spec',        href: '/verigate',                    primary: false },
 ];

@@ -725,6 +725,7 @@ export default function ReadinessDashboard() {
         <RelayPulse />
         <DomainSection domain="cmmc" />
         <DomainSection domain="enclave" />
+        <DomainSection domain="quantum" />
         <SectorSection />
         <ToolsetSection />
 

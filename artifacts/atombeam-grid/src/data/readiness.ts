@@ -378,9 +378,42 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     status: "missing",
     note: "Third-party confirmation — the only path to any L4 (Validated) rung.",
   },
+
+  // ---- PQC transition (EO 14144 / NSM-10) -------------------------------------
+  {
+    id: "page-quantum-readiness",
+    title: "Quantum Readiness — PQC transition posture",
+    kind: "page",
+    status: "published",
+    href: "/atombeam-grid/quantum-readiness",
+    note: "Maps EO 14144 / NSM-10 / NIST IR 8547 onto this codebase's actual crypto and PQC tooling — an honest posture, not a compliance claim.",
+  },
+  {
+    id: "page-pqc-inventory",
+    title: "PQC Cryptographic Inventory (Kojie Tools)",
+    kind: "page",
+    status: "published",
+    href: "/kojie-tools/pqc-inventory",
+    note: "Maps deployed algorithms (RSA, ECDSA, AES, HMAC-SHA256) to Shor/Grover attack surface. A sibling artifact's tool, not yet run against this specific codebase's deployed configuration.",
+  },
+  {
+    id: "page-pqc-roadmap",
+    title: "PQC Migration Roadmap generator (Kojie Tools)",
+    kind: "page",
+    status: "published",
+    href: "/kojie-tools/pqc-migration-roadmap",
+    note: "Generates wave-sequenced migration plans against CNSA 2.0's 2030/2033 deadlines and NIST IR 8547. A sibling artifact's generator; no dated, org-adopted plan for this codebase exists yet.",
+  },
+  {
+    id: "doc-pqc-migration-plan",
+    title: "PQC Migration Plan — org-adopted",
+    kind: "document",
+    status: "missing",
+    note: "A dated, signed-off migration plan for THIS codebase's crypto (audit HMAC, Clerk auth, any future TLS/KEX): target algorithms, hybrid rollout order, key-rotation cutover, and CNSA 2.0 milestone dates. [ORG] decision pending — not started.",
+  },
 ];
 
-export type Domain = "cmmc" | "enclave";
+export type Domain = "cmmc" | "enclave" | "quantum";
 
 export const DOMAIN_META: Record<
   Domain,
@@ -395,6 +428,11 @@ export const DOMAIN_META: Record<
     label: "Verification enclave · offline-test security posture",
     blurb:
       "Cross-cutting properties of how verification runs — deterministic, no network, re-derivable. These are AtomBeam's genuinely earned strengths.",
+  },
+  quantum: {
+    label: "Post-Quantum Cryptography (PQC) transition · EO 14144 / NSM-10 / NIST IR 8547",
+    blurb:
+      "Migration posture toward NIST FIPS 203/204/205 (ML-KEM / ML-DSA / SLH-DSA) under EO 14144 (Jan 2025) and NSM-10. Cryptographic-inventory and roadmap tooling are real; algorithm migration itself has not happened — see /quantum-readiness for the full honest breakdown.",
   },
 };
 
@@ -647,6 +685,64 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     rung: 2,
     evidencedBy: [],
     nextRungNeeds: ["doc-media-protection"],
+    note: "The test path carries synthetic stand-ins, never CUI.",
+  },
+
+  // ---- Post-Quantum Cryptography (PQC) transition — EO 14144 / NSM-10 -------
+  {
+    id: "quantum-inventory",
+    domain: "quantum",
+    code: "PQC-INV",
+    name: "Cryptographic inventory (CBOM)",
+    weight: 1,
+    rung: 2,
+    evidencedBy: ["page-pqc-inventory"],
+    nextRungNeeds: ["doc-pqc-migration-plan"],
+    note: "Code nexus: Kojie Tools' PQC Inventory maps deployed algorithms (RSA, ECDSA, AES, HMAC-SHA256) to Shor/Grover attack surface — a real cryptographic bill-of-materials tool, not yet run and published as a signed inventory of THIS monorepo's actual deployment.",
+  },
+  {
+    id: "quantum-roadmap",
+    domain: "quantum",
+    code: "PQC-ROAD",
+    name: "Migration roadmap (CNSA 2.0 timeline)",
+    weight: 1,
+    rung: 2,
+    evidencedBy: ["page-pqc-roadmap"],
+    nextRungNeeds: ["doc-pqc-migration-plan"],
+    note: "Code nexus: Kojie Tools' PQC Migration Roadmap generates wave-sequenced plans against the CNSA 2.0 2030/2033 deadlines and NIST IR 8547. A generator exists; no org-adopted, dated migration plan for this codebase has been produced from it yet.",
+  },
+  {
+    id: "quantum-symmetric",
+    domain: "quantum",
+    code: "PQC-SYM",
+    name: "Symmetric-primitive posture (HMAC/hash chains)",
+    weight: 1,
+    rung: 1,
+    evidencedBy: [],
+    nextRungNeeds: ["doc-pqc-migration-plan", "fips-crypto"],
+    note: "Scoped (L1): NeurPac's CRTA/audit chains use HMAC-SHA256 — a symmetric primitive not broken by Shor's algorithm; Grover's algorithm only halves its effective search work, so a 256-bit key still clears NIST's post-quantum security bar. However CNSA 2.0 specifically recommends SHA-384/512 over SHA-256, and the key material is a non-FIPS-validated demo key today — so this stays scoped, not implemented, until hash strength and FIPS validation land together.",
+  },
+  {
+    id: "quantum-asymmetric",
+    domain: "quantum",
+    code: "PQC-ASYM",
+    name: "Asymmetric / TLS migration (ML-KEM, ML-DSA)",
+    weight: 1,
+    rung: 0,
+    evidencedBy: [],
+    nextRungNeeds: ["doc-pqc-migration-plan"],
+    note: "Not started (L0): no ML-KEM (FIPS 203) key exchange or ML-DSA / SLH-DSA (FIPS 204/205) signatures are deployed anywhere in this codebase. Clerk-issued JWTs use classical RSA/ECDSA (Shor-vulnerable), and TLS termination is inherited from the hosting provider, outside this codebase's control. \"Harvest now, decrypt later\" risk applies to any long-lived secret transiting these paths today.",
+  },
+  {
+    id: "quantum-governance",
+    domain: "quantum",
+    code: "PQC-GOV",
+    name: "EO 14144 / NSM-10 governance mapping",
+    weight: 1,
+    rung: 1,
+    evidencedBy: ["page-quantum-readiness"],
+    nextRungNeeds: ["doc-pqc-migration-plan"],
+    note: "Scoped (L1): this readiness page maps EO 14144 and NSM-10 requirements onto the codebase's actual crypto and inventory/roadmap tooling. It states a posture, not a compliance determination — no OMB-style agency transition plan, milestone dates, or executive sign-off exist yet.",
     note: "The test path carries synthetic stand-ins, never CUI.",
   },
 ];
