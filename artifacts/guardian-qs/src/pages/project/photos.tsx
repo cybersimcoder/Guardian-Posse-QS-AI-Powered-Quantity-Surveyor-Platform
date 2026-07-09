@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useRoute } from "wouter";
-import { Upload, Image as ImageIcon, CheckCircle, Search, Filter, Layers, Zap, X, Bot, AlertTriangle, Eye, Maximize2, GitMerge, GitCompare, Camera, RefreshCw, Building2, Clock, MapPin, Wifi, ExternalLink } from "lucide-react";
+import { Upload, Image as ImageIcon, CheckCircle, Search, Filter, Layers, Zap, X, Bot, AlertTriangle, Eye, Maximize2, GitMerge, GitCompare, Camera, RefreshCw, Building2, Clock, MapPin, Wifi, ExternalLink, ClipboardList } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -635,13 +635,25 @@ export default function ProjectPhotos() {
               <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-3 flex flex-col justify-end">
                 <p className="font-bold text-xs text-white">{photo.building}</p>
                 <p className="text-xs text-muted-foreground">{photo.wing}</p>
-                <div className="flex gap-1 mt-1">
+                <div className="flex gap-1 mt-1 flex-wrap">
                   <Button size="sm" variant="ghost" className="h-6 px-2 text-xs text-white hover:bg-white/10">
                     <Eye className="w-3 h-3 mr-1" /> View
                   </Button>
                   <Button size="sm" variant="ghost" className="h-6 px-2 text-xs text-white hover:bg-white/10">
                     <Zap className="w-3 h-3 mr-1" /> Analyze
                   </Button>
+                  {photo.id > 0 && (
+                    <Button
+                      size="sm" variant="ghost"
+                      className="h-6 px-2 text-xs text-cyan-400 hover:bg-cyan-500/10"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        window.location.href = `/projects/${projectId}/marssim?tab=marsame&photoId=${photo.id}`;
+                      }}
+                    >
+                      <ClipboardList className="w-3 h-3 mr-1" /> MARSAME Inventory
+                    </Button>
+                  )}
                 </div>
               </div>
               <div className="absolute top-2 right-2 flex flex-col gap-1 items-end">

@@ -1,13 +1,17 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Truck, Wrench, Armchair, CircleDot, Package, Plus, Trash2,
   ClipboardList, FileCheck, AlertTriangle, Info, Download, Scale,
+  Camera, Bot, Loader2, CheckCircle2, XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { getApiBase, apiHeaders } from "@/lib/api";
+
+const API_BASE = getApiBase();
 
 // ── MARSAME item template catalog ───────────────────────────────────────────
 // Templates provide a realistic starting surface-area / accessibility estimate
@@ -128,7 +132,34 @@ interface CartItem {
 
 let nextId = 1;
 
-export default function MarsameEquipmentPlanner() {
+// ── AI photo → inventory bridge types ───────────────────────────────────────
+interface ProjectPhoto {
+  id: number;
+  url: string;
+  filename?: string;
+  building?: string;
+  wing?: string;
+}
+
+interface AiInventoryItem {
+  label: string;
+  templateKeyGuess: TemplateKey | null;
+  qty: number;
+  material: string;
+  estLengthCm: number | null;
+  estWidthCm: number | null;
+  estHeightCm: number | null;
+  confidence: number;
+  note: string;
+}
+
+interface StagedItem extends AiInventoryItem {
+  stagedId: string;
+  categorization: Categorization;
+  dismissed: boolean;
+}
+
+export default function MarsameEquipmentPlanner({ projectId, initialPhotoId }: { projectId?: number; initialPhotoId?: number | null } = {}) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [pendingTemplate, setPendingTemplate] = useState<TemplateKey>("bulldozer");
   const [pendingLabel, setPendingLabel] = useState("");
@@ -136,6 +167,94 @@ export default function MarsameEquipmentPlanner() {
   const [pendingArea, setPendingArea] = useState<number | "">("");
   const [pendingQty, setPendingQty] = useState(1);
   const [pendingCategorization, setPendingCategorization] = useState<Categorization>("impacted_class1");
+
+  // AI photo → inventory bridge state
+  const [projectPhotos, setProjectPhotos] = useState<ProjectPhoto[]>([]);
+  const [selectedPhotoId, setSelectedPhotoId] = useState<number | null>(null);
+  const [extracting, setExtracting] = useState(false);
+  const [extractError, setExtractError] = useState<string | null>(null);
+  const [extractMeta, setExtractMeta] = useState<{ agentUsed: string; confidence: number; flags: string[] } | null>(null);
+  const [stagedItems, setStagedItems] = useState<StagedItem[]>([]);
+
+  useEffect(() => {
+    if (!projectId) return;
+    fetch(`${API_BASE}/api/projects/${projectId}/photos`, { headers: apiHeaders() })
+      .then(r => (r.ok ? r.json() : []))
+      .then((data: any[]) => {
+        const photos: ProjectPhoto[] = (Array.isArray(data) ? data : []).map(p => ({
+          id: p.id, url: p.url ?? p.fileUrl ?? p.objectPath, filename: p.filename, building: p.building, wing: p.wing,
+        })).filter(p => p.url);
+        setProjectPhotos(photos);
+        if (initialPhotoId && photos.some(p => p.id === initialPhotoId)) {
+          setSelectedPhotoId(initialPhotoId);
+        } else if (photos.length > 0) {
+          setSelectedPhotoId(photos[0].id);
+        }
+      })
+      .catch(() => setProjectPhotos([]));
+  }, [projectId, initialPhotoId]);
+
+  async function runExtraction() {
+    if (!selectedPhotoId) return;
+    setExtracting(true);
+    setExtractError(null);
+    setExtractMeta(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/photos/${selectedPhotoId}/extract-inventory`, {
+        method: "POST",
+        headers: apiHeaders(),
+      });
+      if (!res.ok) throw new Error(`Extraction request failed (${res.status})`);
+      const result = await res.json();
+      if (!result.items || result.items.length === 0) {
+        setExtractError(result.agentUsed?.includes("failed") || result.agentUsed?.includes("no API key")
+          ? `AI extraction unavailable (${result.agentUsed}).`
+          : "No MARSAME-relevant items detected in this photo.");
+      }
+      setExtractMeta({ agentUsed: result.agentUsed, confidence: result.confidence, flags: result.flags ?? [] });
+      const staged: StagedItem[] = (result.items ?? []).map((it: AiInventoryItem) => ({
+        ...it,
+        stagedId: `ai-${nextId++}`,
+        categorization: "impacted_class1",
+        dismissed: false,
+      }));
+      setStagedItems(staged);
+    } catch (err: any) {
+      setExtractError(err?.message ?? "Extraction failed.");
+    } finally {
+      setExtracting(false);
+    }
+  }
+
+  function confirmStagedItem(stagedId: string) {
+    const staged = stagedItems.find(s => s.stagedId === stagedId);
+    if (!staged) return;
+    const key = staged.templateKeyGuess ?? "custom";
+    const tpl = ITEM_TEMPLATES.find(t => t.key === key) ?? ITEM_TEMPLATES.find(t => t.key === "custom")!;
+    // Prefer AI-estimated dimensions (converted to a footprint-style area) when present;
+    // otherwise fall back to the template's planning-estimate surface area.
+    const area = staged.estLengthCm && staged.estWidthCm
+      ? 2 * (staged.estLengthCm * staged.estWidthCm + (staged.estHeightCm ?? staged.estLengthCm) * (staged.estLengthCm + staged.estWidthCm))
+      : tpl.estAreaCm2;
+    const item: CartItem = {
+      id: `item-${nextId++}`,
+      templateKey: key,
+      label: staged.label,
+      material: staged.material && staged.material !== "unknown" ? staged.material : tpl.defaultMaterial,
+      qty: Math.max(1, staged.qty),
+      areaCm2: Math.round(area),
+      inaccessibleFraction: tpl.inaccessibleFraction,
+      volumetricConcern: tpl.volumetricConcern,
+      categorization: staged.categorization,
+      note: `${tpl.note} [AI-detected from photo, confidence ${(staged.confidence * 100).toFixed(0)}%${staged.note ? " — " + staged.note : ""}]`,
+    };
+    setCart(prev => [...prev, item]);
+    setStagedItems(prev => prev.filter(s => s.stagedId !== stagedId));
+  }
+
+  function dismissStagedItem(stagedId: string) {
+    setStagedItems(prev => prev.filter(s => s.stagedId !== stagedId));
+  }
 
   const template = ITEM_TEMPLATES.find(t => t.key === pendingTemplate)!;
 
@@ -198,6 +317,106 @@ export default function MarsameEquipmentPlanner() {
           contamination cannot be ruled out by surface smear alone.
         </p>
       </div>
+
+      {/* AI photo → inventory bridge */}
+      {projectId && (
+        <div className="bg-card border border-border rounded-xl p-4">
+          <div className="flex items-center gap-2 mb-1">
+            <Camera className="w-4 h-4 text-cyan-400" />
+            <p className="text-sm font-bold text-foreground">Generate Inventory From Photo</p>
+            <Badge className="text-[9px] bg-cyan-500/10 text-cyan-400 border-cyan-500/20">Single-model AI, unverified</Badge>
+          </div>
+          <p className="text-[10px] text-muted-foreground mb-3">
+            Pick a project photo — the AI will identify equipment/materials and estimate quantities and dimensions.
+            Nothing is added to the plan automatically; review each detected item below before confirming.
+          </p>
+
+          {projectPhotos.length === 0 ? (
+            <p className="text-[11px] text-muted-foreground font-mono">No photos found for this project yet — upload photos in the Photos tab first.</p>
+          ) : (
+            <div className="flex flex-col md:flex-row gap-3 items-start md:items-end">
+              <div className="flex-1 w-full">
+                <Label className="text-[10px] font-mono text-muted-foreground uppercase">Project Photo</Label>
+                <Select value={selectedPhotoId != null ? String(selectedPhotoId) : undefined} onValueChange={v => setSelectedPhotoId(Number(v))}>
+                  <SelectTrigger className="bg-background/50 text-xs h-9"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {projectPhotos.map(p => (
+                      <SelectItem key={p.id} value={String(p.id)}>
+                        {p.filename || `Photo #${p.id}`}{p.building ? ` — ${p.building}${p.wing ? "/" + p.wing : ""}` : ""}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              {selectedPhotoId != null && (
+                <img
+                  src={projectPhotos.find(p => p.id === selectedPhotoId)?.url}
+                  alt="Selected"
+                  className="w-16 h-16 rounded-lg object-cover border border-border shrink-0"
+                  onError={e => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
+                />
+              )}
+              <Button size="sm" onClick={runExtraction} disabled={extracting || !selectedPhotoId}
+                className="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 hover:bg-cyan-500/30 text-xs h-9 shrink-0">
+                {extracting ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Bot className="w-3.5 h-3.5 mr-1" />}
+                {extracting ? "Analyzing…" : "Extract Inventory"}
+              </Button>
+            </div>
+          )}
+
+          {extractError && (
+            <p className="text-[10px] text-orange-400 mt-2 flex items-center gap-1"><AlertTriangle className="w-3 h-3" /> {extractError}</p>
+          )}
+
+          {extractMeta && (
+            <p className="text-[9px] text-muted-foreground font-mono mt-2">
+              Model: {extractMeta.agentUsed} · Overall confidence: {(extractMeta.confidence * 100).toFixed(0)}%
+              {extractMeta.flags.length > 0 && ` · ${extractMeta.flags.join("; ")}`}
+            </p>
+          )}
+
+          {stagedItems.length > 0 && (
+            <div className="mt-4 space-y-2">
+              <p className="text-[10px] font-mono uppercase text-muted-foreground">Detected items — review before adding</p>
+              {stagedItems.map(s => (
+                <div key={s.stagedId} className="border border-cyan-500/20 bg-cyan-500/5 rounded-lg p-3 flex flex-col md:flex-row md:items-center gap-2">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-bold text-foreground">
+                      {s.label} <span className="text-muted-foreground font-normal">× {s.qty}</span>
+                      <Badge className="ml-2 text-[9px] bg-background/60 text-cyan-400 border-cyan-500/20">
+                        {(s.confidence * 100).toFixed(0)}% confidence
+                      </Badge>
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">
+                      Material: {s.material || "unknown"}
+                      {(s.estLengthCm || s.estWidthCm || s.estHeightCm) &&
+                        ` · Est. dims: ${s.estLengthCm ?? "?"}×${s.estWidthCm ?? "?"}×${s.estHeightCm ?? "?"} cm`}
+                      {s.templateKeyGuess ? ` · Template match: ${ITEM_TEMPLATES.find(t => t.key === s.templateKeyGuess)?.label}` : " · No template match — will import as Custom"}
+                    </p>
+                    {s.note && <p className="text-[10px] text-muted-foreground/80 italic mt-0.5">{s.note}</p>}
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Select value={s.categorization} onValueChange={v => setStagedItems(prev => prev.map(x => x.stagedId === s.stagedId ? { ...x, categorization: v as Categorization } : x))}>
+                      <SelectTrigger className="bg-background/50 text-[10px] h-8 w-40"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {(Object.entries(CATEGORIZATION_META) as [Categorization, typeof CATEGORIZATION_META[Categorization]][]).map(([k, m]) => (
+                          <SelectItem key={k} value={k} className="text-[10px]">{m.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <button onClick={() => confirmStagedItem(s.stagedId)} title="Confirm and add to plan" className="text-green-400 hover:text-green-300">
+                      <CheckCircle2 className="w-5 h-5" />
+                    </button>
+                    <button onClick={() => dismissStagedItem(s.stagedId)} title="Dismiss" className="text-muted-foreground hover:text-red-400">
+                      <XCircle className="w-5 h-5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Item builder */}
       <div className="bg-card border border-border rounded-xl p-4">

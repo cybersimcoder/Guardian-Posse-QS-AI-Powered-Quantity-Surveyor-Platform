@@ -532,6 +532,141 @@ Return a JSON object with these fields (arrays empty if nothing found):
 }
 No markdown fences. Pure JSON only.`;
 
+// ── MARSAME equipment/materials inventory extraction ─────────────────────────
+// Single-model extraction (NOT the 4-agent consensus above — a list of items
+// with varying counts/dimensions has no meaningful median across providers).
+// Every item is honestly marked "AI-detected, unverified" until a human
+// reviews and confirms it in the Equipment Planner — this endpoint never
+// writes directly into a release survey plan.
+export interface InventoryItem {
+  label:            string;
+  templateKeyGuess: string | null;
+  qty:              number;
+  material:         string;
+  estLengthCm:      number | null;
+  estWidthCm:       number | null;
+  estHeightCm:      number | null;
+  confidence:       number;
+  note:             string;
+}
+
+export interface InventoryExtractionResult {
+  items:      InventoryItem[];
+  agentUsed:  string;
+  confidence: number;
+  flags:      string[];
+}
+
+const MARSAME_TEMPLATE_KEYS = [
+  "bulldozer", "excavator", "forklift", "pickup_truck", "tire",
+  "hand_tool", "table_4x6", "drum_55gal", "duct_segment", "scrap_metal", "custom",
+];
+
+function buildInventoryPrompt(facilityCtx?: string): string {
+  const ctx = facilityCtx?.trim() || NUCLEAR_CONTEXT;
+  return `${ctx}
+You are an inventory extraction specialist supporting a MARSAME (NUREG-1575 Supplement 1) equipment/materials
+release survey. Identify every distinct piece of equipment, tool, container, or material visible in this photo
+that would need to go through a radiological release survey (heavy equipment, vehicles, tires, hand tools,
+tables/furniture, drums/containers, duct/pipe segments, scrap metal, or other discrete items).
+
+For each DISTINCT item type you can actually see, report:
+- label: short descriptive name (e.g. "55-gal steel drum", "hand tools in tray")
+- templateKeyGuess: your best match from this exact list, or null if none fit: ${MARSAME_TEMPLATE_KEYS.join(", ")}
+- qty: how many of this exact item you can count in the photo (be conservative — do not guess if occluded)
+- material: visible material (e.g. "steel", "rubber", "wood laminate") — "unknown" if not visually determinable
+- estLengthCm / estWidthCm / estHeightCm: rough dimension estimate in cm using visible scale references
+  (standard door ≈ 210cm tall, cinder block ≈ 20cm, pallet ≈ 122x102cm, 55-gal drum ≈ 88cm tall x 58cm dia).
+  Use null for any dimension you cannot estimate — never fabricate a number you can't visually justify.
+- confidence: 0.0-1.0 your honest confidence in this item's count AND dimensions
+- note: anything relevant to survey planning (e.g. "underside not visible", "partially behind other equipment")
+
+Do not invent items you cannot see. Do not merge different item types into one entry. If the photo shows no
+MARSAME-relevant equipment/materials, return an empty items array.
+
+Respond with a JSON object only — no prose, no markdown fences:
+{"items": [{"label": "", "templateKeyGuess": null, "qty": 1, "material": "", "estLengthCm": null, "estWidthCm": null, "estHeightCm": null, "confidence": 0.0, "note": ""}], "confidence": 0.0, "flags": ["<any overall caveats>"]}`;
+}
+
+export async function extractInventoryFromPhoto(imageUrl: string, facilityCtx?: string): Promise<InventoryExtractionResult> {
+  const system = buildInventoryPrompt(facilityCtx);
+  const useXai = Boolean(XAI_KEY);
+  const base   = useXai ? XAI_BASE : OPENAI_BASE;
+  const key    = useXai ? XAI_KEY  : OPENAI_KEY;
+  const model  = useXai ? "grok-2-vision-1212" : OPENAI_MODEL;
+  const label  = useXai ? "Grok-2 Vision" : (openaiEndpoint.isLocal ? "Local Vision Model" : "GPT-5 Vision");
+  const timeoutMs = useXai ? TIMEOUT_MS : getOpenaiTimeoutMs();
+
+  const empty: InventoryExtractionResult = {
+    items: [], agentUsed: label + " [failed]", confidence: 0,
+    flags: ["Inventory extraction failed — no items returned. Build the item list manually."],
+  };
+
+  if (!key) {
+    return { ...empty, agentUsed: label + " [no API key]" };
+  }
+
+  try {
+    const { data, mimeType } = imageUrl.startsWith("data:")
+      ? parseDataUrl(imageUrl)
+      : await toBase64DataUrl(imageUrl);
+
+    const res = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify(normalizeOpenAIChatBody({
+        model,
+        max_tokens: 1600,
+        messages: [
+          { role: "system", content: system },
+          {
+            role: "user",
+            content: [
+              { type: "image_url", image_url: { url: `data:${mimeType};base64,${data}`, detail: "high" } },
+              { type: "text", text: "Extract the MARSAME-relevant equipment/materials inventory from this photo now." },
+            ],
+          },
+        ],
+      })),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+
+    if (!res.ok) {
+      console.warn(`[VisionEngine] InventoryExtraction HTTP ${res.status}: ${await res.text().catch(() => "")}`);
+      return empty;
+    }
+
+    const data2 = await res.json() as any;
+    const raw   = data2?.choices?.[0]?.message?.content ?? "";
+    const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+    const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) return empty;
+
+    const parsed = JSON.parse(jsonMatch[0]) as { items?: any[]; confidence?: number; flags?: string[] };
+    const items: InventoryItem[] = (Array.isArray(parsed.items) ? parsed.items : []).map((it) => ({
+      label:            String(it.label ?? "Unlabeled item").slice(0, 120),
+      templateKeyGuess: MARSAME_TEMPLATE_KEYS.includes(it.templateKeyGuess) ? it.templateKeyGuess : null,
+      qty:              Math.max(1, Math.round(Number(it.qty) || 1)),
+      material:         String(it.material ?? "unknown").slice(0, 80),
+      estLengthCm:      typeof it.estLengthCm === "number" ? it.estLengthCm : null,
+      estWidthCm:       typeof it.estWidthCm === "number" ? it.estWidthCm : null,
+      estHeightCm:      typeof it.estHeightCm === "number" ? it.estHeightCm : null,
+      confidence:       Math.min(1, Math.max(0, Number(it.confidence) || 0.5)),
+      note:             String(it.note ?? "").slice(0, 200),
+    }));
+
+    return {
+      items,
+      agentUsed:  label,
+      confidence: Math.min(1, Math.max(0, Number(parsed.confidence) || 0.5)),
+      flags:      Array.isArray(parsed.flags) ? parsed.flags : [],
+    };
+  } catch (err) {
+    console.warn("[VisionEngine] InventoryExtraction failed:", err);
+    return empty;
+  }
+}
+
 export async function extractPanoOcr(imageUrl: string, facilityCtx?: string): Promise<PanoOcrResult> {
   const panoOcrSystem = `${facilityCtx?.trim() || NUCLEAR_CONTEXT}\n${PANO_OCR_BASE}`;
   const useXai = Boolean(XAI_KEY);

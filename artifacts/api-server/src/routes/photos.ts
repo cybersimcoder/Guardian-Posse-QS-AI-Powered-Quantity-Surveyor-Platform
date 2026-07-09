@@ -3,7 +3,7 @@ import { db } from "@workspace/db";
 import { photosTable, stitchJobsTable, siteBriefTable } from "@workspace/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { randomUUID } from "crypto";
-import { extractPanoOcr, analyzeImageWithTriad } from "../lib/visionAnalysis.js";
+import { extractPanoOcr, analyzeImageWithTriad, extractInventoryFromPhoto } from "../lib/visionAnalysis.js";
 import { analyzeTiled, analyzePanoramaTiled, compareQuantities } from "../lib/visionTiling.js";
 import { normalizeOpenAIChatBody } from "../lib/openaiCompat.js";
 import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint, resolveLocalTimeoutMs } from "../lib/localAiConfig.js";
@@ -429,6 +429,47 @@ router.post("/photos/:id/ocr", async (req, res) => {
   } catch (err: any) {
     console.error("[OCR] Error:", err);
     return res.status(500).json({ error: "ocr_failed", message: err?.message ?? "OCR failed" });
+  }
+});
+
+// ── MARSAME equipment/materials inventory extraction from an existing photo ───
+router.post("/photos/:id/extract-inventory", async (req, res) => {
+  try {
+    const photoId = Number(req.params.id);
+    const [photo] = await db.select().from(photosTable).where(eq(photosTable.id, photoId)).limit(1);
+    if (!photo) return res.status(404).json({ error: "Photo not found" });
+
+    const imageUrl = photo.fileUrl || photo.objectPath;
+    if (!imageUrl) return res.status(400).json({ error: "Photo has no image URL" });
+
+    const resolvedUrl = imageUrl.startsWith("/api/storage")
+      ? `http://localhost:8080${imageUrl}`
+      : imageUrl;
+
+    const facilityCtx = await buildFacilityCtx();
+    const result = await extractInventoryFromPhoto(resolvedUrl, facilityCtx);
+    return res.json({ photoId, ...result });
+  } catch (err: any) {
+    console.error("[InventoryExtraction] Error:", err);
+    return res.status(500).json({ error: "inventory_extraction_failed", message: err?.message ?? "Inventory extraction failed" });
+  }
+});
+
+// ── Inline base64 inventory extraction — send a photo directly, no DB row ────
+router.post("/photos/extract-inventory-inline", async (req, res) => {
+  try {
+    const { imageBase64, mimeType } = req.body as { imageBase64: string; mimeType?: string };
+    if (!imageBase64) return res.status(400).json({ error: "imageBase64 is required" });
+
+    const mime = mimeType ?? "image/jpeg";
+    const dataUrl = imageBase64.startsWith("data:") ? imageBase64 : `data:${mime};base64,${imageBase64}`;
+
+    const facilityCtx = await buildFacilityCtx();
+    const result = await extractInventoryFromPhoto(dataUrl, facilityCtx);
+    return res.json(result);
+  } catch (err: any) {
+    console.error("[InventoryExtraction inline] Error:", err);
+    return res.status(500).json({ error: "inventory_extraction_failed", message: err?.message ?? "Inventory extraction failed" });
   }
 });
 

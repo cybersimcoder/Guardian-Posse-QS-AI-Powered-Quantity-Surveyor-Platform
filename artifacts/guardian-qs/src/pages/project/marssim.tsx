@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRoute } from "wouter";
+import { useRoute, useSearch } from "wouter";
 import {
   Radiation, Activity, CheckCircle, AlertTriangle, BookOpen,
   Plus, Bot, BarChart2, FlaskConical, Shield, Clock, Building2,
@@ -404,6 +404,20 @@ export default function MarssimSurvey() {
   const [activeTab, setActiveTab] = useState("overview");
   const [showAiAssist, setShowAiAssist] = useState(false);
   const [propertyType, setPropertyType] = useState<"structure" | "equipment" | "land">("structure");
+
+  // Deep-link support: /projects/:id/marssim?tab=marsame&photoId=123 (from Photos bridge)
+  const search = useSearch();
+  const [bridgedPhotoId, setBridgedPhotoId] = useState<number | null>(null);
+  useEffect(() => {
+    const qp = new URLSearchParams(search);
+    const tab = qp.get("tab");
+    const photoId = qp.get("photoId");
+    if (tab === "marsame") {
+      setPropertyType("equipment");
+      setActiveTab("marsame");
+    }
+    if (photoId) setBridgedPhotoId(Number(photoId));
+  }, [search]);
 
   // Report download modal state
   const [showHistoryModal, setShowHistoryModal] = useState(false);
@@ -1179,7 +1193,7 @@ export default function MarssimSurvey() {
 
         {/* ── TAB: Equipment / Materials Release Planner (MARSAME) ────────── */}
         <TabsContent value="marsame" className="space-y-4 mt-4">
-          <MarsameEquipmentPlanner />
+          <MarsameEquipmentPlanner projectId={projectId} initialPhotoId={bridgedPhotoId} />
         </TabsContent>
 
         {/* ── TAB: Land / Soil Contamination Survey Planner ────────────────── */}
