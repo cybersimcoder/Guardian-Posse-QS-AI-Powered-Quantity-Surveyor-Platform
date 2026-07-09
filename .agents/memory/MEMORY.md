@@ -1,3 +1,4 @@
+- [DARPA NeurPac proposal evidence](darpa-neurpac-proposal-evidence.md) — cybersecurity/regulatory mapping, >90% compaction claim, and GP proofs/patents added as evidence sections; keep Section 11 gap paragraph in lockstep.
 - [PCM Integration Testbed](pcm-integration-testbed.md) — atombeam-grid /neurpac-testbed: 32 PCM cards, 3 formal-property checks each, browser-safe runner + UI dashboard; XI/XII=composition, XIII/XIV=scaffolded inline.
 - [Dual PCM numbering tracks](pcm-numbering-two-tracks.md) — patent.ts PATENT_N sequence and pcmTestbed.ts's separate roman-numeral+GP-NP-N sequence can silently collide; grep BOTH files for the next free numeral/patent# before minting a new PCM invention.
 - [AtomBeam VxWorks + QNX structural harnesses](atombeam-vxworks-qnx-harnesses.md) — real compiling harnesses moved both RTOSes target/feasibility→partial on accreditation matrix; QNX IPC is simulated loopback not real transport.

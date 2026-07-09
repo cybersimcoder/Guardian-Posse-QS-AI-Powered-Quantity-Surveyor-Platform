@@ -93,6 +93,20 @@ Design and demonstrate a **multi-agent consensus** verification gate at the head
 
 **Integration:** A contested-RF emulation testbed (configurable loss, jitter, jamming windows) carrying a representative defense workload (Link 16-class telemetry and/or UAS mission/ISR streams) exercises all three leaps end-to-end, instrumented for throughput, fidelity, security, and assurance simultaneously.
 
+### 4.5 Cybersecurity coverage mapped to regulatory frameworks
+
+Assurance claims in this proposal are not free-floating — Guardian Posse maintains a hand-curated, deterministic compliance map (no LLM, no inference) that pins each cybersecurity control claim to a specific standard and states, per claim, whether the posture **governs** (the customer's system must comply and NeurPac/kojie.works is a component inside it), is **evidenced** (Guardian Posse's own mechanism produces supporting evidence, never a certification), or is **gated** (applies only to certified/flight-critical paths not claimed without separate written validation). This is the same honesty discipline used across the Guardian Posse product line and is directly reusable as the program's compliance-traceability artifact:
+
+| Regulatory framework | Relevant leap | Present posture (self-assessed, not certified) |
+|---|---|---|
+| **CMMC 2.0 Level 2** / **NIST SP 800-171** (CUI handling, access control, audit) | Leap C (verification gate), CRTA | *Evidenced* — attestation receipts, keyed HMAC audit-origin binding (Section 4.2), and the readiness ladder used on adjacent Guardian Posse programs give a self-assessed control-family mapping; no CMMC assessment has been performed. |
+| **NIST SP 800-53 / FIPS 140-3** (cryptographic module validation) | Leap B (indistinguishability), CRTA keying | *Gated* — the CRTA tag construction is HMAC-SHA256, verified against RFC 4231 known-answer vectors; this is a keyed-tag primitive, not a FIPS-140-3-validated cryptographic module, and is not claimed as one. |
+| **NIST AI Risk Management Framework** | Leap C (multi-agent verification) | *Evidenced* — the deterministic-reconciliation-layer pattern (no agent, including the AI, can override the assurance logic) is the same governance pattern Guardian Posse documents against the NIST AI RMF for its verified-AI legal product; re-grounded here onto telemetry integrity rather than document grounding. |
+| **DoD Zero Trust reference architecture** | Leap A (per-node codebook state), Leap C (per-payload attestation) | *Evidenced* — every decoded payload carries an independent, content-addressable attestation rather than a one-time link-level trust decision, consistent with continuous per-transaction verification rather than perimeter trust. |
+| **FedRAMP** | Reference deployment (Section 4.3), if hosted headend/GCS services are cloud-delivered | *Governs, not yet pursued* — flagged as an access/programmatic gap (Section 11) if any headend component is cloud-hosted rather than on-prem GCS equipment. |
+
+This mapping is a **compliance-traceability aid, not a certification substitute**: no item above claims CMMC, FedRAMP, or FIPS-140-3 certification. It exists so a program reviewer can see, per control family, exactly which claim is backed by a runtime mechanism (keyed tag, attestation receipt, deterministic reconciliation) versus which remains a self-assessment — and it gives the program a ready-made traceability matrix to update as Leap C matures from prototype to fielded gate.
+
 ### 4.3 Reference integration — drone-network encoder/decoder deployment (Guardian Posse as integrator)
 
 To make the three leaps concrete — and reviewable by a subject-matter expert — we anchor the program in a single, detailed reference deployment: installing a NeurPac **encoder** and **decoder** across a tactical **UAS (drone) network**, with the kojie.works verification gate inline at the decode point. This subsection is written as a standalone integration artifact a UAS-datalink/autonomy SME can review.
@@ -148,7 +162,7 @@ Section 6 metrics. Midterm: self-forming codebook converges on a novel distribut
 
 | # | Objective | Baseline | Program target (revolutionary leap) | Go/No-Go gate |
 |---|---|---|---|---|
-| M1 | Effective throughput on **contested/degraded** RF emulation, bit-exact | ~4× typical; up to 12.6× in favorable clean-link SDA scenarios | **≥ 8×** under ≥10% loss + jamming windows | ≥6× by midterm |
+| M1 | Effective throughput on **contested/degraded** RF emulation, bit-exact | ~4× typical; up to 12.6× (92.1% reduction — already **> 90%**) in favorable, high-redundancy clean-link SDA scenarios | **≥ 8×**, with **≥ 90% reduction sustained** on the highest-redundancy payload classes (repetitive telemetry/health frames), under ≥10% loss + jamming windows | ≥6× by midterm; ≥90%-reduction operating point identified and reproduced under loss by midterm |
 | M2 | **Self-forming** codebook adaptation to a novel payload distribution, no headend retrain | static, offline-trained | Converge within a bounded packet budget; **≤15%** residual-reduction penalty vs. oracle static codebook | Convergence demonstrated under ≥10% loss |
 | M3 | **Formal security**: attacker distinguishing advantage with partial codebook compromise | empirical "looks like noise" | Proven indistinguishability bound; pass NIST-class randomness battery | Proof sketch + battery pass at midterm |
 | M4 | **Verification gate**: adversarial mismatch/injection detection | none | **≥ 99%** detection, **< 1%** false-positive, **< 1 ms** added latency | ≥95% detection at midterm |
@@ -207,6 +221,9 @@ All quantitative NeurPac results in this Abstract — ~4× typical reduction, th
 - *Formal indistinguishability bound (Leap B):* security is presently an empirical "looks like noise" claim; **no formal proof exists**, and quantum-resistance is asserted from the absence of algebraic structure rather than proven. TRL 2–3.
 - *Verification gate (Leap C):* the proposed provider is **Guardian Posse, LLC (kojie.works)**, contributing an **operational** multi-agent verification platform — a real de-risking versus a green-field build. The platform's original application grounds in a **document/text corpus** at human timescales. **Since this Abstract's first draft, a working prototype now implements both Leap C deltas** on synthetic telemetry: (1) the consensus is **re-grounded** from citations onto *decoded-telemetry integrity* — codebook id/version, schema, value-range, decode-size drift, and **cross-field protocol/physics consistency** (soft-caveat or hard-reject rules) — with the core independently **re-deriving the verdict from the payload** rather than trusting the edge receipt; and (2) the **latency tiering** is built — a deterministic edge fast path with an **explicit microsecond budget and per-payload within-budget reporting**, plus a deferred multi-agent core consensus off the hot path. **What remains unproven** (the Leap C research): the operating point on **fielded** Link 16/UAS telemetry and target MCU/SoC hardware — today's edge fast path is **measured sub-millisecond on commodity hardware against a synthetic stream**, a measured-on-host target and *not* a fielded <1 ms real-time guarantee; the prototype's consensus agents are **deterministic heuristics**, not an LLM-grounded multi-agent panel at scale; calibration is an honest pass-through; the receipt digest is a **non-keyed** checksum (tamper-evidence, not authentication); and the **keyed CRTA codeword round-trip** is **now prototyped** — `checkCodewordRoundtrip` is built and RFC 4231-verified — but still requires encoder-side tag emission and field key-management (Section 11). Independent re-measurement under instrumented, adversarial conditions is Program Months 1–4.
 
+**Cybersecurity/regulatory mapping and proof/patent evidence are self-assessed, not certifying.**
+The regulatory mapping (Section 4.5) and the formal-proofs/patent-portfolio evidence (Appendix B) are Guardian Posse's own, already-built artifacts — real, machine-checked, and filed where stated — but none of it substitutes for the independent verification this program performs. Specifically: no CMMC/FedRAMP/FIPS-140-3 assessment has been performed (Section 4.5 marks each item *evidenced* or *gated*, never *certified*); the Leap B/C Isabelle theories still carry 4 total open `sorry` items marking the unproved research frontier (Appendix B.1); and the 36-invention patent portfolio (15 USPTO-submitted, 20 in preparation) evidences Guardian Posse's R&D velocity on adjacent primitives, not a completed Leap A/B/C proof or a NeurPac core-algorithm patent position (that estate is AtomBeam's, Appendix A).
+
 **Sourcing / staffing gaps.**
 - *Leap C provider* is proposed as **Guardian Posse, LLC (kojie.works)** via subcontract, adapting its existing verification platform; final teaming and statement of work to be confirmed.
 - *Integration lead* is proposed as **Guardian Posse, LLC** for the drone-network reference deployment (Section 4.3) in addition to the Leap C gate; division of labor with Energration/AtomBeam, final teaming, and statement of work to be confirmed.
@@ -243,6 +260,41 @@ All quantitative NeurPac results in this Abstract — ~4× typical reduction, th
 - **Patents (representative):** US 11,232,076 B2; US 11,700,013 B2; US 12,407,364 B2; US 12,566,548 B2; US 11,687,241 B2; US 12,199,643 B1. Estate: ~70 issued U.S. / 110+ pending.
 
 *Substantiation status for all Appendix A figures is tracked in Section 11 (Gaps).*
+
+---
+
+## Appendix B — Formal Proofs, Runtime Enforcement & Patent Portfolio as Program Substantiation
+
+*This appendix answers the reviewer question "what evidence exists today, beyond assertions?" It draws only on artifacts Guardian Posse has already built, machine-checked, or filed — none of it is a claim about NeurPac's core codebook algorithm (that evidence is Appendix A, partner-reported).*
+
+**B.1 — Machine-checked proofs (Isabelle/HOL 2024, `formal/`).**
+A standing Isabelle session (`isabelle build -D formal/`) formalizes exactly the properties the BAA metrics require a *proof* for, not an assertion:
+
+| Property proved | Theory | Status |
+|---|---|---|
+| VeriGate Trust Score is bounded, monotone, and severity-gated (a single hard-failing check cannot be outvoted by any number of passing checks — the "outvoting-prevention" property underlying M4) | `formal/VeriGate/VTS_Properties.thy` | **Sorry-free** — every proof step is discharged. |
+| Codebook lossless round-trip (`decode(encode(p)) = p` for any in-domain payload) | `formal/LeapB/NeurPac_Codebook.thy` | Sorry-free structural lemma supporting M1's bit-exactness claim. |
+| Indistinguishability game + security-reduction skeleton (M3) | `formal/LeapB/NeurPac_IndistGame.thy`, `NeurPac_SecurityReduction.thy` | Game and bound structure complete; **3 open `sorry` items mark the exact research frontier** the program would fund — stated, not hidden. |
+| Distributed codebook convergence channel model (M2) | `formal/LeapA/NeurPac_LossModel.thy`, `NeurPac_Convergence.thy` | Channel model + geometric convergence bound complete; **1 open `sorry`** on the field-adaptation delta. |
+
+Every theorem is registered in a machine-readable manifest (`formal/compliance-manifest.json`) that binds each proved property to (a) the DARPA metric it substantiates, (b) the specific runtime check family that enforces it in the shipped verification code (e.g., `vts_severity_gate` → `lib/verigate-edge/src/opm.ts`'s Outvoting-Prevention Monitor), and (c) whether enforcement is a structural guarantee or an explicit runtime clamp. This is the same discipline the program would apply to Leap B/C deliverables: **a proof is not "done" until it is wired to a runtime check**, and the manifest makes that wiring auditable rather than asserted. An independent arithmetic-core check of the underlying trust-composition monoid is additionally machine-checked by SMT (Z3) as a second, differently-tooled cross-check of the same algebraic properties.
+
+**B.2 — Patent portfolio as evidence of executed, not aspirational, R&D.**
+Guardian Posse's own applied-cryptography and verification research — the same team proposed for Leap C and the integration role — has filed **36 tracked inventions**, of which **15 have been submitted to the USPTO (filed 2026-07-07)** and 20 remain in internal preparation (none are claimed as granted). This is offered as evidence of *research velocity and reduction-to-practice discipline* on directly relevant primitives, not as prior art for NeurPac's core codebook (Appendix A, AtomBeam's independent, much larger estate of ~70 issued/110+ pending). Filings most directly relevant to this program's Leap B/C claims:
+
+| Filing | Relevance to this program |
+|---|---|
+| Codeword Round-Trip Attestation (CRTA) + chain binding | Directly implements the Section 4.2 CRTA construction now prototyped (`checkCodewordRoundtrip`, RFC 4231-verified). |
+| Rotor CRTA (extends CRTA to bind quaternion/geometric state) | A sibling construction showing the CRTA pattern generalizes beyond flat codewords — relevant to Leap A's swarm-state binding. |
+| Outvoting-Prevention Monitor / formal-monitor pattern | The runtime enforcement referenced in B.1's manifest; the mechanism that keeps Leap C's deterministic reconciliation layer from being overridden by any single agent. |
+| Assurance-case (GSN/SACM) binding to a bundle root | A pattern for folding per-run formal-proof evidence into an auditable assurance case — a candidate template for the program's own final-exam evidence package. |
+| Attestation composition algebra | Formalizes how multiple independent attestations (CRTA, VTS, audit-origin HMAC) compose into one receipt without silently laundering a failure — relevant to Leap C's multi-check consensus. |
+| Verified-AI confidence certification (Platt-calibrated confidence + calibration proof) | The calibration methodology Leap C's confidence score would need to graduate from an honest pass-through (today) to a certified score. |
+
+**B.3 — "Reports": existing generation pipelines the program can reuse, not build from scratch.**
+Guardian Posse already operates two machine-generated reporting pipelines against exactly this kind of proof/compliance evidence, both re-run-on-change (not hand-edited) and both applicable as templates for DARPA program deliverables: (1) an **OSCAL-format compliance export** that mirrors a readiness/control-family model into the NIST-standard machine-readable format auditors and government reviewers consume, self-asserted at the family level and explicitly never promoted past what the underlying model supports; and (2) a **whitepaper-to-PDF pipeline** that renders long-form technical/compliance narrative into a distributable, byte-faithful document from the same source of truth as the live pages. Adapting either pipeline to emit a DARPA-specific "Proof & Compliance Status Report" per programmatic milestone — proved theorems, open `sorry` items, runtime-enforcement wiring, and go/no-go metric status in one machine-generated document — is a low-risk, mostly-plumbing task, not new research, and is proposed as an in-kind program-management deliverable (Section 7) rather than a funded research line.
+
+*Honesty note: nothing in this appendix substitutes for the independent re-measurement the program performs in Months 1–4 (Section 11). It documents that Guardian Posse's proposed verification-gate and integration role are backed by machine-checked proofs (with open research items honestly marked), filed IP, and reusable reporting tooling — not that any BAA metric is already met.*
 
 ---
 
