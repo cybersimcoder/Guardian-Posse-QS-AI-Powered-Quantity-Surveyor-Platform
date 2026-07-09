@@ -2,9 +2,10 @@
  * NeurPac Telemetry Monitor — AtomBeam × VeriGate
  *
  * Real NeurPac-profile telemetry: compaction codec, CRTA chain tagging, and
- * live VeriGate gate per frame. Four mission profiles (Link 16, UAS ISR, C2,
- * Sensor Fusion) running against the registered schemas. FreeRTOS → SafeRTOS
- * upgrade assessment panel shows where the telemetry currently stands.
+ * live VeriGate gate per frame. Five mission profiles (Link 16, UAS ISR, C2,
+ * Sensor Fusion, Groundwater Well) running against the registered schemas.
+ * FreeRTOS → SafeRTOS upgrade assessment panel shows where the telemetry
+ * currently stands.
  */
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { Link } from "wouter";
@@ -543,6 +544,13 @@ const NP_CODEBOOK = [
   { p: '"ISR"', c: "~P" },
   { p: '"STRIKE"', c: "~Q" },
   { p: ',"sourceNode":"', c: "~R" },
+  { p: '{"wellId":"GW-', c: "~S" },
+  { p: '","pressurePsi":', c: "~T" },
+  { p: ',"flowGpm":', c: "~U" },
+  { p: ',"waterLevelFt":', c: "~V" },
+  { p: ',"valveState":"', c: "~W" },
+  { p: '"ALARM"', c: "~X" },
+  { p: '"THROTTLED"', c: "~Y" },
 ].sort((a, b) => b.p.length - a.p.length);
 
 function compact(raw: string): string {
@@ -558,7 +566,7 @@ function expand(c: string): string {
 const byteLen = (s: string) => new TextEncoder().encode(s).length;
 
 // ── Mission profiles ──────────────────────────────────────────────────────────
-type MissionId = "link16" | "uas" | "c2" | "fusion";
+type MissionId = "link16" | "uas" | "c2" | "fusion" | "well";
 
 interface MissionProfile {
   id: MissionId;
@@ -648,6 +656,32 @@ const PROFILES: MissionProfile[] = [
       headingDeg: Math.round(Math.abs(jit(180, 170, seq, 0.05))),
       speedMps: Math.round(jit(220, 40, seq, 0.13)),
     }),
+  },
+  {
+    id: "well",
+    name: "Groundwater Well Telemetry",
+    subtitle: "Monitoring-well pressure/flow · 1 Hz · FreeRTOS wellhead node",
+    schemaId: "well.telemetry",
+    codebookId: "nrp-well-gw",
+    freqHz: 1,
+    sig1: { key: "pressurePsi", label: "Pressure", unit: "psi" },
+    sig2: { key: "flowGpm", label: "Flow", unit: "gpm" },
+    gen: (seq) => {
+      const alarm = seq % 97 === 0; // rare transient spike
+      const throttled = !alarm && seq % 41 === 0;
+      return {
+        wellId: `GW-${String(1 + (seq % 6)).padStart(2, "0")}`,
+        pressurePsi: Number(
+          (alarm ? 62 + Math.sin(seq * 0.4) * 6 : jit(28, 2.5, seq, 0.05)).toFixed(2),
+        ),
+        flowGpm: Number(
+          (throttled ? jit(1.5, 0.4, seq, 0.07) : jit(11, 1.2, seq, 0.05)).toFixed(2),
+        ),
+        waterLevelFt: Number(jit(142, 0.8, seq, 0.02).toFixed(2)),
+        valveState: throttled ? "THROTTLED" : "NOMINAL",
+        wellStatus: alarm ? "ALARM" : "NOMINAL",
+      };
+    },
   },
 ];
 
@@ -1366,7 +1400,7 @@ export default function NeurPacTelemetry() {
               function before it is admitted; a broken chain link or an
               out-of-tolerance gate value fails the frame, it does not just log
               a warning. FreeRTOS encoder nodes, VeriGate edge gate at the
-              decode boundary, four mission profiles below.
+              decode boundary, five mission profiles below.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -1393,7 +1427,7 @@ export default function NeurPacTelemetry() {
                       <ul className="list-disc pl-5 space-y-1.5">
                         <li>
                           <span className="font-semibold text-foreground">Frame generation</span> — each
-                          mission profile (Link 16, UAS ISR, C2, Sensor Fusion) synthesizes plausible
+                          mission profile (Link 16, UAS ISR, C2, Sensor Fusion, Groundwater Well) synthesizes plausible
                           telemetry at a fixed rate.
                         </li>
                         <li>
