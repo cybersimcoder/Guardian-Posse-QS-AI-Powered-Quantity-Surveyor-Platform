@@ -1,5 +1,5 @@
 /**
- * PQC LLM Provenance Chain (PLPC) — Invention #56, PCM-XXXIII
+ * PQC LLM Provenance Chain (PLPC) — Invention #56, PCM-XXXVI
  *
  * Composes two EXISTING, independently implemented primitives that have
  * never been combined:

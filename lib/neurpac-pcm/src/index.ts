@@ -295,7 +295,7 @@ export type {
   PcebConfig,
 } from "./pcmComplianceEvidenceBinding.js";
 
-// PCM-XXXIII: PQC LLM Provenance Chain (PLPC, GP-#56)
+// PCM-XXXVI: PQC LLM Provenance Chain (PLPC, GP-#56)
 export {
   PLPC_ALG,
   PLPC_GENESIS_TAG,
@@ -311,7 +311,7 @@ export type {
   PlpcVerifyResult,
 } from "./pqcLlmProvenanceChain.js";
 
-// PCM-XXXIV: LLM Weight Quantization Provenance (LWQP, GP-#57)
+// PCM-XXXVII: LLM Weight Quantization Provenance (LWQP, GP-#57)
 export {
   LWQP_GENESIS_TAG,
   hashCodebook,

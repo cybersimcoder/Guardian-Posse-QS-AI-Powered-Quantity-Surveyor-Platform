@@ -1,4 +1,5 @@
 - [PCM Integration Testbed](pcm-integration-testbed.md) — atombeam-grid /neurpac-testbed: 32 PCM cards, 3 formal-property checks each, browser-safe runner + UI dashboard; XI/XII=composition, XIII/XIV=scaffolded inline.
+- [Dual PCM numbering tracks](pcm-numbering-two-tracks.md) — patent.ts PATENT_N sequence and pcmTestbed.ts's separate roman-numeral+GP-NP-N sequence can silently collide; grep BOTH files for the next free numeral/patent# before minting a new PCM invention.
 - [AtomBeam VxWorks + QNX structural harnesses](atombeam-vxworks-qnx-harnesses.md) — real compiling harnesses moved both RTOSes target/feasibility→partial on accreditation matrix; QNX IPC is simulated loopback not real transport.
 - [Maritime embedded-Linux harness honesty tier](maritime-linux-harness-honesty.md) — open toolchain (Linux/POSIX) earns a real pthread run = "scaffolded"; licensed/closed RTOS (VxWorks/INTEGRITY) stays a stub = "not-started" until licensed.
 - [Clerk live MFA admin gate](clerk-mfa-admin-gate.md) — user.twoFactorEnabled checked live per-request; repo has 3 separate admin gates, only legal-verify's requireClerkAdmin is MFA-wired — scope evidence claims accordingly.

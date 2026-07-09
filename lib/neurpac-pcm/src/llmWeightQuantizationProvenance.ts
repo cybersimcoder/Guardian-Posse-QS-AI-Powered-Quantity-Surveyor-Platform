@@ -1,5 +1,5 @@
 /**
- * LLM Weight Quantization Provenance (LWQP) — Invention #57, PCM-XXXIV
+ * LLM Weight Quantization Provenance (LWQP) — Invention #57, PCM-XXXVII
  *
  * WHERE PCM ACTUALLY OVERLAPS LLMs (not metaphor — same algorithm class):
  *

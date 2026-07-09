@@ -334,7 +334,7 @@ export const PATENT_54: PatentStatus = { stage: "preparing" };
 export const PATENT_55: PatentStatus = { stage: "preparing" };
 
 /**
- * Invention #56: PQC LLM Provenance Chain (PLPC, PCM-XXXIII)
+ * Invention #56: PQC LLM Provenance Chain (PLPC, PCM-XXXVI)
  * Composes this portfolio's hash-chained receipt pattern (QPB #46, PCEB
  * #55) with the ML-DSA-65 (FIPS 204) signature primitive landed in
  * api-server's pqcCrypto.ts — but as the CHAIN-BINDING primitive itself,
@@ -354,7 +354,7 @@ export const PATENT_55: PatentStatus = { stage: "preparing" };
 export const PATENT_56: PatentStatus = { stage: "preparing" };
 
 /**
- * Invention #57: LLM Weight Quantization Provenance (LWQP, PCM-XXXIV)
+ * Invention #57: LLM Weight Quantization Provenance (LWQP, PCM-XXXVII)
  * The genuine PCM↔LLM overlap: GCQ (#34) is a vector-quantization codebook
  * algorithm — the same problem shape as LLM weight/KV-cache quantization
  * (codebook + distortion bound). LWQP binds provenance to that overlap: it

@@ -420,14 +420,14 @@ export const ARTIFACTS: ReadinessArtifact[] = [
   },
   {
     id: "machine-pqc-llm-provenance-chain",
-    title: "PQC LLM Provenance Chain (PLPC, PCM-XXXIII)",
+    title: "PQC LLM Provenance Chain (PLPC, PCM-XXXVI)",
     kind: "machine",
     status: "published",
     note: "A new composition (Invention #56, not yet filed): a hash-chained receipt log for LLM/AI-generated output provenance — {modelId, promptHash, outputHash} — whose chain-link authenticity rests on an ML-DSA-65 signature rather than a shared HMAC key, so verifying a link needs only a public key while forging one requires forging the signature. Test-covered in TypeScript; no formal (Isabelle/Z3) proof yet, and prompt/output hashes are caller-asserted, not independently re-derived from any real model call.",
   },
   {
     id: "machine-llm-weight-quantization-provenance",
-    title: "LLM Weight Quantization Provenance (LWQP, PCM-XXXIV)",
+    title: "LLM Weight Quantization Provenance (LWQP, PCM-XXXVII)",
     kind: "machine",
     status: "published",
     note: "A new composition (Invention #57, not yet filed): binds provenance to the real overlap between this codebase's PCM codebook math (GCQ, Invention #34) and LLM weight/KV-cache quantization — both reduce vectors to a small codebook with a distortion bound. LWQP runs real GCQ quantization, hashes the codebook, gates the distortion against a declared bound, and signs+chains the receipt with the same ML-DSA-65 primitive as PLPC above. Test-covered in TypeScript; no formal proof yet. Not integrated with any real LLM inference/training framework — modelId/layerId are caller-asserted labels, not verified against a model registry.",
