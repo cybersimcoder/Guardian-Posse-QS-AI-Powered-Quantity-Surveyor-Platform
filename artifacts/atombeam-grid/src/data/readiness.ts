@@ -411,6 +411,13 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     status: "missing",
     note: "A dated, signed-off migration plan for THIS codebase's crypto (audit HMAC, Clerk auth, any future TLS/KEX): target algorithms, hybrid rollout order, key-rotation cutover, and CNSA 2.0 milestone dates. [ORG] decision pending — not started.",
   },
+  {
+    id: "machine-pqc-hybrid-signer",
+    title: "ML-KEM-768 / ML-DSA-65 primitives + audit hybrid overlay",
+    kind: "machine",
+    status: "published",
+    note: "Real FIPS 203/204 primitives (ML-KEM-768 key encapsulation, ML-DSA-65 signatures) via @noble/post-quantum, with a passing round-trip test suite. Wired into the audit-integrity chain as an ADDITIVE, opt-in ML-DSA-65 signature alongside the existing HMAC-SHA256 tag — dormant until AUDIT_PQC_SECRET_KEY/AUDIT_PQC_PUBLIC_KEY are configured, never replacing the primary tag. Not a FIPS-140-validated module, not yet wired into TLS/session auth (Clerk still classical RSA/ECDSA).",
+  },
 ];
 
 export type Domain = "cmmc" | "enclave" | "quantum";
@@ -728,10 +735,10 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     code: "PQC-ASYM",
     name: "Asymmetric / TLS migration (ML-KEM, ML-DSA)",
     weight: 1,
-    rung: 0,
-    evidencedBy: [],
+    rung: 2,
+    evidencedBy: ["machine-pqc-hybrid-signer"],
     nextRungNeeds: ["doc-pqc-migration-plan"],
-    note: "Not started (L0): no ML-KEM (FIPS 203) key exchange or ML-DSA / SLH-DSA (FIPS 204/205) signatures are deployed anywhere in this codebase. Clerk-issued JWTs use classical RSA/ECDSA (Shor-vulnerable), and TLS termination is inherited from the hosting provider, outside this codebase's control. \"Harvest now, decrypt later\" risk applies to any long-lived secret transiting these paths today.",
+    note: "Code nexus (L2): real ML-KEM-768 (FIPS 203) key encapsulation and ML-DSA-65 (FIPS 204) signature primitives are implemented and test-covered, and ML-DSA-65 is wired into the audit-integrity chain as an additive, opt-in hybrid signature — dormant until keys are configured, never replacing the primary HMAC tag. Clerk-issued JWTs still use classical RSA/ECDSA (Shor-vulnerable), and TLS termination is still inherited from the hosting provider, outside this codebase's control. No org-adopted migration plan or FIPS-140 validation exists yet, so this stops short of \"implemented.\"",
   },
   {
     id: "quantum-governance",
@@ -743,7 +750,6 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     evidencedBy: ["page-quantum-readiness"],
     nextRungNeeds: ["doc-pqc-migration-plan"],
     note: "Scoped (L1): this readiness page maps EO 14144 and NSM-10 requirements onto the codebase's actual crypto and inventory/roadmap tooling. It states a posture, not a compliance determination — no OMB-style agency transition plan, milestone dates, or executive sign-off exist yet.",
-    note: "The test path carries synthetic stand-ins, never CUI.",
   },
 ];
 

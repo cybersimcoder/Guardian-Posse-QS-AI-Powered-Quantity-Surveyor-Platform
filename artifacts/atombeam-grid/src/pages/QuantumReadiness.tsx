@@ -106,12 +106,17 @@ export default function QuantumReadiness() {
 
         <p className="mt-5 border-l-2 border-red-500/50 bg-red-500/5 px-4 py-3 text-sm leading-relaxed text-red-100/90 [&_strong]:text-red-200 max-w-2xl">
           <strong>We are not claiming compliance.</strong> No PQC algorithm
-          (ML-KEM, ML-DSA, or SLH-DSA) is deployed anywhere in this codebase
-          today. What exists is real: a cryptographic-inventory tool, a
-          migration-roadmap generator, and symmetric primitives that are
-          already resistant to Shor's algorithm. That is a starting posture,
-          not an EO 14144 transition, and it is presented below at the
-          honest rung it has earned — never higher.
+          protects live traffic or session authentication anywhere in this
+          codebase today — Clerk-issued JWTs still use classical RSA/ECDSA.
+          What exists is real: real FIPS 203/204 ML-KEM-768 and ML-DSA-65
+          primitives (test-covered, via the audited{" "}
+          <code className="text-xs">@noble/post-quantum</code> library),
+          wired as an additive, opt-in hybrid signature into the audit
+          chain; a cryptographic-inventory tool; a migration-roadmap
+          generator; and symmetric primitives already resistant to Shor's
+          algorithm. That is real code, not a deployed transition, and it
+          is presented below at the honest rung it has earned — never
+          higher.
         </p>
 
         <section className="mt-12">

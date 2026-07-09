@@ -32,6 +32,7 @@
 
 import { randomUUID } from "node:crypto";
 import { currentKeyIdentity, signPayload, verifyPayload } from "./auditKeyAuthority.js";
+import { AUDIT_PQC_ALG, pqcOverlayIdentity, signPqcOverlay, verifyPqcOverlay } from "./auditPqcOverlay.js";
 
 export const AUDIT_INTEGRITY_ALG = "HMAC-SHA256" as const;
 const MAC_RE = /^[0-9a-f]{64}$/;
@@ -58,6 +59,17 @@ export interface AuditIntegrity {
   keyed: boolean;
   /** Why a record is unsigned (only present when keyed === false). */
   reason?: string;
+  /**
+   * Independent post-quantum (ML-DSA-65 / FIPS 204) signature over the SAME
+   * canonical payload as the HMAC above. Additive and optional — present only
+   * when the overlay is configured at sign time (see auditPqcOverlay.ts).
+   * Absence is honest (no overlay configured), never faked.
+   */
+  pqc?: {
+    alg: typeof AUDIT_PQC_ALG;
+    keyId: string;
+    sig: string;
+  };
 }
 
 /** Anchor bound as `prevMac` for the first record of a chained stream. */
@@ -80,6 +92,13 @@ export interface AuditVerifyResult {
   keyed: boolean;
   valid: boolean;
   reason: string;
+  /**
+   * Independent result of the additive ML-DSA-65 overlay, if the record
+   * carries one. Undefined when the record has no `pqc` field (overlay was
+   * not configured at sign time) — never fabricated. This never gates the
+   * primary `valid` result above; it is reported alongside it.
+   */
+  pqc?: { present: boolean; valid: boolean; reason: string };
 }
 
 /** Envelope identity fields bound into the MAC alongside record content. */
@@ -201,7 +220,33 @@ export async function signAuditRecord(
     keyed: true,
   };
   if (opts.prevMac !== undefined) env.prevMac = opts.prevMac;
+  // Additive PQC overlay — signs the exact same canonical payload as the HMAC
+  // above. Dormant unless AUDIT_PQC_SECRET_KEY is configured; absence of the
+  // `pqc` field on a record is honest (no overlay configured), never faked.
+  const pqcOutcome = signPqcOverlay(serializedPayload(rec, bound));
+  if (pqcOutcome.ok && pqcOutcome.sig) {
+    const pqcIdentity = pqcOverlayIdentity();
+    env.pqc = { alg: AUDIT_PQC_ALG, keyId: pqcIdentity.keyId, sig: pqcOutcome.sig };
+  }
   return env;
+}
+
+/**
+ * Independently check the additive `pqc` overlay field, if present. Never
+ * throws, never gates the caller's primary HMAC result — purely reported
+ * alongside it.
+ */
+function verifyPqcField(
+  rec: SignableAuditRecord,
+  bound: BoundEnvelope,
+  integrity: AuditIntegrity,
+): { present: boolean; valid: boolean; reason: string } | undefined {
+  if (!integrity.pqc) return undefined;
+  if (integrity.pqc.alg !== AUDIT_PQC_ALG) {
+    return { present: true, valid: false, reason: `unexpected pqc algorithm "${integrity.pqc.alg}"` };
+  }
+  const outcome = verifyPqcOverlay(serializedPayload(rec, bound), integrity.pqc.sig);
+  return { present: true, valid: outcome.ok, reason: outcome.ok ? "authenticated (ML-DSA-65)" : outcome.reason ?? "invalid" };
 }
 
 /**
@@ -235,13 +280,15 @@ export async function verifyAuditRecord(
   };
   if (integrity.prevMac !== undefined) bound.prevMac = integrity.prevMac;
   const outcome = await verifyPayload(serializedPayload(rec, bound), integrity.keyId, integrity.mac, explicitKey);
+  const pqc = verifyPqcField(rec, bound, integrity);
   if (!outcome.ok && outcome.reason) {
-    return { keyed: true, valid: false, reason: `cannot verify — ${outcome.reason}` };
+    return { keyed: true, valid: false, reason: `cannot verify — ${outcome.reason}`, pqc };
   }
   return {
     keyed: true,
     valid: outcome.ok,
     reason: outcome.ok ? "authenticated" : "MAC mismatch — record altered or signed with a different key",
+    pqc,
   };
 }
 

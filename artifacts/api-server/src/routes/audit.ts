@@ -11,6 +11,7 @@ import {
 import { loadAndVerifyChain } from "../lib/audit-chain.js";
 import { auditKeyAuthorityStatus } from "../lib/auditKeyAuthority.js";
 import { auditKeyRingStatus } from "../lib/auditKeyRing.js";
+import { auditPqcOverlayStatus } from "../lib/auditPqcOverlay.js";
 
 const router = Router();
 
@@ -84,6 +85,7 @@ router.get("/admin/audit/key-authority", async (req, res) => {
   res.json({
     authority: auditKeyAuthorityStatus(),
     localKeyRing: auditKeyRingStatus(),
+    pqcOverlay: auditPqcOverlayStatus(),
   });
 });
 

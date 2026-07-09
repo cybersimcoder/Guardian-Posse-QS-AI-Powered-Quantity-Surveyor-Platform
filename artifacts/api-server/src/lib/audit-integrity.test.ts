@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterEach } from "vitest";
 import {
   signAuditRecord,
   verifyAuditRecord,
@@ -6,6 +6,7 @@ import {
   type SignableAuditRecord,
 } from "./audit-integrity.js";
 import { parseKeyRing } from "./auditKeyRing.js";
+import { sigGenerateKeyPair, toHex } from "./pqcCrypto.js";
 
 const KEY = "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff";
 // Pin the envelope identity so the MAC is reproducible across calls.
@@ -235,5 +236,57 @@ describe("audit-integrity — local key-ring rotation", () => {
     else process.env.AUDIT_SIGNING_KEY_ID = prevKeyId;
     if (prevRing === undefined) delete process.env.AUDIT_SIGNING_KEY_RING;
     else process.env.AUDIT_SIGNING_KEY_RING = prevRing;
+  });
+});
+
+describe("audit-integrity — additive ML-DSA-65 (post-quantum) overlay", () => {
+  const PQC_ENV_KEYS = ["AUDIT_PQC_SECRET_KEY", "AUDIT_PQC_PUBLIC_KEY", "AUDIT_PQC_KEY_ID"] as const;
+  const snap = Object.fromEntries(PQC_ENV_KEYS.map((k) => [k, process.env[k]]));
+  afterEach(() => {
+    for (const k of PQC_ENV_KEYS) {
+      if (snap[k] === undefined) delete process.env[k];
+      else process.env[k] = snap[k];
+    }
+  });
+
+  it("carries no pqc field when the overlay is not configured", async () => {
+    for (const k of PQC_ENV_KEYS) delete process.env[k];
+    const integrity = await signAuditRecord(record(), KEY, ENV);
+    expect(integrity.pqc).toBeUndefined();
+    const result = await verifyAuditRecord(record(), integrity, KEY);
+    expect(result.valid).toBe(true);
+    expect(result.pqc).toBeUndefined();
+  });
+
+  it("signs and verifies an independent ML-DSA-65 signature when configured", async () => {
+    const { publicKey, secretKey } = sigGenerateKeyPair();
+    process.env.AUDIT_PQC_SECRET_KEY = toHex(secretKey);
+    process.env.AUDIT_PQC_PUBLIC_KEY = toHex(publicKey);
+    process.env.AUDIT_PQC_KEY_ID = "test-pqc-key";
+
+    const integrity = await signAuditRecord(record(), KEY, ENV);
+    expect(integrity.pqc).toBeDefined();
+    expect(integrity.pqc!.alg).toBe("ML-DSA-65");
+    expect(integrity.pqc!.keyId).toBe("test-pqc-key");
+
+    const result = await verifyAuditRecord(record(), integrity, KEY);
+    expect(result.valid).toBe(true);
+    expect(result.pqc).toEqual({ present: true, valid: true, reason: "authenticated (ML-DSA-65)" });
+  });
+
+  it("flags a tampered pqc signature independently of the primary HMAC result", async () => {
+    const { publicKey, secretKey } = sigGenerateKeyPair();
+    process.env.AUDIT_PQC_SECRET_KEY = toHex(secretKey);
+    process.env.AUDIT_PQC_PUBLIC_KEY = toHex(publicKey);
+
+    const integrity = await signAuditRecord(record(), KEY, ENV);
+    const tampered = { ...integrity, pqc: { ...integrity.pqc!, sig: integrity.pqc!.sig.replace(/^./, (c) => (c === "0" ? "1" : "0")) } };
+
+    const result = await verifyAuditRecord(record(), tampered, KEY);
+    // Primary HMAC is untouched and still authenticates.
+    expect(result.valid).toBe(true);
+    // The independent overlay honestly reports its own failure.
+    expect(result.pqc?.present).toBe(true);
+    expect(result.pqc?.valid).toBe(false);
   });
 });
