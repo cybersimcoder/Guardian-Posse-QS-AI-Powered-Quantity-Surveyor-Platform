@@ -28,6 +28,7 @@ import LinacOpticalLab from "@/pages/LinacOpticalLab";
 import SecurityPostureBriefing from "@/pages/SecurityPostureBriefing";
 import NeurPacC2Demo from "@/pages/NeurPacC2Demo";
 import VerigateReference from "@/pages/VerigateReference";
+import NeurPacTestbed from "@/pages/NeurPacTestbed";
 
 const queryClient = new QueryClient();
 
@@ -65,6 +66,7 @@ function Router() {
       <Route path="/security-briefing" component={SecurityPostureBriefing} />
       <Route path="/neurpac-c2" component={NeurPacC2Demo} />
       <Route path="/verigate-reference" component={VerigateReference} />
+      <Route path="/neurpac-testbed" component={NeurPacTestbed} />
       <Route component={NotFound} />
     </Switch>
     </>

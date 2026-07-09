@@ -6,6 +6,7 @@ import { Menu, X, ChevronDown } from 'lucide-react';
 const VERIGATE_LINKS = [
   { label: '▶ Live Pipeline',      href: '/pipeline',                    primary: true },
   { label: '▶ C2 Demo',           href: '/neurpac-c2',                  primary: true },
+  { label: '▶ PCM Testbed',       href: '/neurpac-testbed',             primary: true },
   { label: 'First Use Case',       href: '/verigate-first-use-case',     primary: false },
   { label: 'Nuclear Telemetry',    href: '/nuclear-telemetry',           primary: false },
   { label: 'Optical Lab / Linac',  href: '/linac',                       primary: false },
