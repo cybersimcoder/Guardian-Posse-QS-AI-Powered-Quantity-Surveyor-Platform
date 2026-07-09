@@ -8,7 +8,7 @@ import {
   Eye, Database, FileText, MapPin, Hash, User, Calendar, Gauge,
   Thermometer, Microscope, TrendingUp, DollarSign, FileCheck,
   Scale, UploadCloud, Calculator, CheckSquare, ExternalLink,
-  ClipboardList, CircleDot, Pencil, ShieldAlert, Loader2, Trash2,
+  ClipboardList, CircleDot, Pencil, ShieldAlert, Loader2, Trash2, Mountain,
 } from "lucide-react";
 import { RegContextPanel } from "@/components/RegContextPanel";
 import { VeriGateChainTab } from "@/components/VeriGateChainTab";
@@ -27,6 +27,7 @@ import { exportMarsSimStatusPDF } from "@/lib/export-reports";
 import NCRAlertPanel from "@/components/NCRAlertPanel";
 import SampleCountValidator from "@/components/SampleCountValidator";
 import MarsameEquipmentPlanner from "@/components/marsame/MarsameEquipmentPlanner";
+import LandSoilSurveyPlanner from "@/components/marsame/LandSoilSurveyPlanner";
 
 import { getApiBase, apiHeaders } from "@/lib/api";
 const API_BASE = getApiBase();
@@ -402,7 +403,7 @@ export default function MarssimSurvey() {
 
   const [activeTab, setActiveTab] = useState("overview");
   const [showAiAssist, setShowAiAssist] = useState(false);
-  const [propertyType, setPropertyType] = useState<"structure" | "equipment">("structure");
+  const [propertyType, setPropertyType] = useState<"structure" | "equipment" | "land">("structure");
 
   // Report download modal state
   const [showHistoryModal, setShowHistoryModal] = useState(false);
@@ -793,7 +794,7 @@ export default function MarssimSurvey() {
               <BookOpen className="w-3 h-3 mr-1" /> NUREG-1757
             </Badge>
             <Badge className="bg-cyan-500/10 text-cyan-400 border-cyan-500/20 text-[10px]">
-              <BookOpen className="w-3 h-3 mr-1" /> {propertyType === "structure" ? "NUREG-1575" : "NUREG-1575 Supp. 1 (MARSAME)"}
+              <BookOpen className="w-3 h-3 mr-1" /> {propertyType === "structure" ? "NUREG-1575" : propertyType === "land" ? "NUREG-1575 · DOE-STD-5400.5" : "NUREG-1575 Supp. 1 (MARSAME)"}
             </Badge>
           </div>
         </div>
@@ -810,12 +811,18 @@ export default function MarssimSurvey() {
           <Scale className="w-3.5 h-3.5 text-primary" />
           <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Property Type Governs Requirements:</p>
         </div>
-        <div className="flex gap-1.5">
+        <div className="flex gap-1.5 flex-wrap">
           <button
-            onClick={() => { setPropertyType("structure"); if (activeTab === "marsame") setActiveTab("overview"); }}
+            onClick={() => { setPropertyType("structure"); if (activeTab === "marsame" || activeTab === "landsoil") setActiveTab("overview"); }}
             className={`px-3 py-1.5 rounded-lg border text-[11px] font-mono font-bold transition-all ${propertyType === "structure" ? "border-orange-500 bg-orange-500/10 text-orange-400" : "border-border text-muted-foreground hover:border-border/80"}`}
           >
-            <Building2 className="w-3 h-3 inline mr-1" /> Land / Structures — MARSSIM
+            <Building2 className="w-3 h-3 inline mr-1" /> Buildings / Structures — MARSSIM
+          </button>
+          <button
+            onClick={() => { setPropertyType("land"); setActiveTab("landsoil"); }}
+            className={`px-3 py-1.5 rounded-lg border text-[11px] font-mono font-bold transition-all ${propertyType === "land" ? "border-green-500 bg-green-500/10 text-green-400" : "border-border text-muted-foreground hover:border-border/80"}`}
+          >
+            <Mountain className="w-3 h-3 inline mr-1" /> Land / Soil — Volumetric
           </button>
           <button
             onClick={() => { setPropertyType("equipment"); setActiveTab("marsame"); }}
@@ -826,7 +833,9 @@ export default function MarssimSurvey() {
         </div>
         <p className="text-[10px] text-muted-foreground sm:ml-auto">
           {propertyType === "structure"
-            ? "NUREG-1575 governs surveys of land, buildings, and fixed surfaces."
+            ? "NUREG-1575 governs surveys of buildings and fixed surfaces."
+            : propertyType === "land"
+            ? "Soil/volumetric contamination — sample density per NUREG-1575, isotope limits per DOE-STD-5400.5 where published; otherwise site-specific dose modeling required."
             : "NUREG-1575 Supplement 1 (MARSAME) governs release of equipment, tools, and materials — see regulations below."}
         </p>
       </div>
@@ -886,6 +895,8 @@ export default function MarssimSurvey() {
               { value: "scan", label: "Sheet 1 · Direct Scan / Frisk", icon: Gauge },
               { value: "smears", label: "Sheet 2 · Smears & Swipes", icon: Microscope },
               { value: "hotzones", label: "Sheet 3 · Hot Zones", icon: Radiation },
+            ] : propertyType === "land" ? [
+              { value: "landsoil", label: "Land / Soil Survey Planner", icon: Mountain },
             ] : [
               { value: "marsame", label: "Equipment / Materials Release Planner", icon: ClipboardList },
             ]),
@@ -1169,6 +1180,11 @@ export default function MarssimSurvey() {
         {/* ── TAB: Equipment / Materials Release Planner (MARSAME) ────────── */}
         <TabsContent value="marsame" className="space-y-4 mt-4">
           <MarsameEquipmentPlanner />
+        </TabsContent>
+
+        {/* ── TAB: Land / Soil Contamination Survey Planner ────────────────── */}
+        <TabsContent value="landsoil" className="space-y-4 mt-4">
+          <LandSoilSurveyPlanner />
         </TabsContent>
 
         {/* ── TAB 2: Direct Scan / Time Frisk ─────────────────────────────── */}
