@@ -401,6 +401,7 @@ export default function MarssimSurvey() {
 
   const [activeTab, setActiveTab] = useState("overview");
   const [showAiAssist, setShowAiAssist] = useState(false);
+  const [propertyType, setPropertyType] = useState<"structure" | "equipment">("structure");
 
   // Report download modal state
   const [showHistoryModal, setShowHistoryModal] = useState(false);
@@ -791,7 +792,7 @@ export default function MarssimSurvey() {
               <BookOpen className="w-3 h-3 mr-1" /> NUREG-1757
             </Badge>
             <Badge className="bg-cyan-500/10 text-cyan-400 border-cyan-500/20 text-[10px]">
-              <BookOpen className="w-3 h-3 mr-1" /> NUREG-1575
+              <BookOpen className="w-3 h-3 mr-1" /> {propertyType === "structure" ? "NUREG-1575" : "NUREG-1575 Supp. 1 (MARSAME)"}
             </Badge>
           </div>
         </div>
@@ -800,6 +801,33 @@ export default function MarssimSurvey() {
             <Bot className="w-3.5 h-3.5 mr-1" /> AI Guide
           </Button>
         </div>
+      </div>
+
+      {/* ── Property Type — regulation governs which module applies ────────── */}
+      <div className="rounded-xl border border-border/60 bg-card/40 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="flex items-center gap-2 shrink-0">
+          <Scale className="w-3.5 h-3.5 text-primary" />
+          <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Property Type Governs Requirements:</p>
+        </div>
+        <div className="flex gap-1.5">
+          <button
+            onClick={() => setPropertyType("structure")}
+            className={`px-3 py-1.5 rounded-lg border text-[11px] font-mono font-bold transition-all ${propertyType === "structure" ? "border-orange-500 bg-orange-500/10 text-orange-400" : "border-border text-muted-foreground hover:border-border/80"}`}
+          >
+            <Building2 className="w-3 h-3 inline mr-1" /> Land / Structures — MARSSIM
+          </button>
+          <button
+            onClick={() => setPropertyType("equipment")}
+            className={`px-3 py-1.5 rounded-lg border text-[11px] font-mono font-bold transition-all ${propertyType === "equipment" ? "border-cyan-500 bg-cyan-500/10 text-cyan-400" : "border-border text-muted-foreground hover:border-border/80"}`}
+          >
+            <ClipboardList className="w-3 h-3 inline mr-1" /> Equipment / Materials — MARSAME
+          </button>
+        </div>
+        <p className="text-[10px] text-muted-foreground sm:ml-auto">
+          {propertyType === "structure"
+            ? "NUREG-1575 governs surveys of land, buildings, and fixed surfaces."
+            : "NUREG-1575 Supplement 1 (MARSAME) governs release of equipment, tools, and materials — see regulations below."}
+        </p>
       </div>
 
       {/* ── Stats bar ──────────────────────────────────────────────────────── */}
@@ -819,10 +847,10 @@ export default function MarssimSurvey() {
         ))}
       </div>
 
-      {/* Regulatory Context — MARSSIM survey backdrop */}
+      {/* Regulatory Context — governed by selected property type */}
       <RegContextPanel
-        pageContext="marssim"
-        title="MARSSIM Survey — Applicable Regulations"
+        pageContext={propertyType === "structure" ? "marssim" : "marsame"}
+        title={propertyType === "structure" ? "MARSSIM Survey — Applicable Regulations" : "MARSAME — Applicable Regulations (Equipment & Materials)"}
       />
 
       {/* ── Kojie Tools Quick Calcs ───────────────────────────────────────── */}

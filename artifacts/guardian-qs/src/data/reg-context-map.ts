@@ -24,6 +24,7 @@ export type PageContext =
   | "photos"
   | "documents"
   | "marssim"
+  | "marsame"
   | "alara"
   | "air-sample"
   | "measurements"
@@ -238,6 +239,68 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "covered",
       platformNote: "MARSSIM module tracks scan readings against these thresholds in addition to DCGL_W.",
       askQ: "How do NRC Regulatory Guide 1.86 limits relate to MARSSIM FSS criteria and when do they apply?",
+    },
+  ],
+
+  // ── MARSAME — Equipment & Materials Property Type ─────────────────────────
+  marsame: [
+    {
+      citation: "NUREG-1575 Supp. 1 Ch. 1",
+      title: "MARSAME Scope — Equipment & Materials",
+      keyRequirement: "MARSAME (Multi-Agency Radiation Survey and Assessment of Materials and Equipment) is the companion to MARSSIM. It applies to the release of equipment, tools, scrap metal, and other property — not land, structures, or surfaces, which remain governed by MARSSIM.",
+      coverage: "gap",
+      platformNote: "Guardian QS survey units are modeled as rooms/structures (MARSSIM). No distinct equipment/materials property-type object exists yet — a scanned tool or crated component cannot currently be tracked through its own MARSAME lifecycle.",
+      askQ: "What is the scope of MARSAME (NUREG-1575 Supplement 1) and how does it differ from MARSSIM?",
+    },
+    {
+      citation: "MARSAME Ch. 2",
+      title: "Impacted vs. Non-Impacted Property",
+      keyRequirement: "Property must first be classified impacted (reasonable potential for residual radioactivity from licensed operations) or non-impacted before any release survey is designed.",
+      coverage: "gap",
+      platformNote: "Auto-classify engine only evaluates rooms (Class 1/2/3 by adjacency to hot cells). No impacted/non-impacted determination logic exists for discrete equipment or material lots.",
+      askQ: "What criteria does MARSAME Chapter 2 use to classify property as impacted or non-impacted?",
+    },
+    {
+      citation: "MARSAME Ch. 4 — Classification",
+      title: "Class 1 / 2 / 3 Property Groups",
+      keyRequirement: "Impacted property is classified Class 1, 2, or 3 based on likelihood and magnitude of residual contamination, mirroring MARSSIM survey-unit classification but applied to items or item populations rather than area.",
+      coverage: "gap",
+      platformNote: "No property-group classification workflow exists. MARSSIM Class 1/2/3 logic in this module is scoped to rooms, not equipment lots.",
+      askQ: "How does MARSAME Chapter 4 classify equipment and materials into Class 1, 2, or 3 property groups?",
+    },
+    {
+      citation: "MARSAME Ch. 5 — Survey Design",
+      title: "Population Surveys for Item Groups",
+      keyRequirement: "For groups of similar items (e.g. a lot of tools), MARSAME permits a statistical population survey design rather than surveying every individual item, provided the population is well-defined and homogeneous.",
+      coverage: "gap",
+      platformNote: "No item-population survey unit or sampling-plan generator exists. This module tracks individual scan/smear entries against fixed rooms only.",
+      askQ: "When can a statistical population survey be used for equipment and materials under MARSAME Chapter 5?",
+    },
+    {
+      citation: "MARSAME Ch. 6 — Surface & Volumetric Activity",
+      title: "Surface vs. Volumetric Contamination",
+      keyRequirement: "Equipment and materials must be evaluated for both surface (removable/fixed, dpm/100 cm²) and, where applicable, volumetric (activated or embedded) activity — unlike MARSSIM, which is primarily surface-focused for structures.",
+      coverage: "partial",
+      platformNote: "Direct scan and smear entries already record dpm/100 cm² beta-gamma and alpha values usable for equipment surface readings. Volumetric/activation assessment for bulk metal or components is not modeled.",
+      askQ: "What is the difference between surface and volumetric activity assessment under MARSAME Chapter 6?",
+    },
+    {
+      citation: "MARSAME Ch. 8 — Statistical Release Tests",
+      title: "WRS / Sign Test Applied to Property",
+      keyRequirement: "MARSAME uses the same nonparametric statistical tests as MARSSIM (Wilcoxon Rank Sum for Class 1, Sign Test for Class 2/3) to compare property survey results against the applicable DCGL.",
+      coverage: "partial",
+      platformNote: "The WRS and Sign Test calculators are statistically generic and can be run against equipment/material measurement sets today, but the platform does not yet label or store those runs as MARSAME property releases.",
+      askQ: "How are the Wilcoxon Rank Sum and Sign Test applied to equipment and materials releases under MARSAME Chapter 8?",
+      toolLink: { label: "WRS Calculator", href: "/kojie-tools/wrs-calculator" },
+    },
+    {
+      citation: "10 CFR 20.1402 / NRC RG 1.86",
+      title: "Unrestricted Release of Property",
+      keyRequirement: "Equipment and materials released for unrestricted use must meet the same ≤25 mrem/yr TEDE criterion (10 CFR 20.1402) and, where used, NRC RG 1.86 surface contamination limits (≤5,000 dpm/100 cm² beta-gamma total, ≤500 dpm/100 cm² alpha removable).",
+      coverage: "covered",
+      platformNote: "DCGL Calculator and RG 1.86 threshold checks already apply the correct numeric limits regardless of whether the item being measured is a structure surface or a piece of equipment.",
+      askQ: "Do the 10 CFR 20.1402 dose criterion and NRC RG 1.86 surface limits apply the same way to equipment as to structures?",
+      toolLink: { label: "DCGL Calculator", href: "/kojie-tools/dcgl-calculator" },
     },
   ],
 
