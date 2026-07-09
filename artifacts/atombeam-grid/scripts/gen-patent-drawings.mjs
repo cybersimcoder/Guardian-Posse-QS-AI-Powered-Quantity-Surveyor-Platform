@@ -48,7 +48,7 @@ const SIGHT = {
   w: PAGE_W - M.left - M.right,
   h: PAGE_H - M.top - M.bottom,
 };
-const FIG_LABEL_H = 30; // reserved at the bottom of the sight for "FIG. N"
+const FIG_LABEL_H = 50; // reserved at the bottom of the sight for "FIG. N" + caption
 const AREA = { x: SIGHT.x, y: SIGHT.y, w: SIGHT.w, h: SIGHT.h - FIG_LABEL_H };
 
 const BLACK = "#000000";
@@ -149,7 +149,16 @@ function drawNode(doc, n) {
   const x = cx - w / 2;
   const y = cy - h / 2;
   const shape = n.shape || "rect";
-  doc.save().lineWidth(n.lw || 1.1).strokeColor(BLACK);
+  // Primary inventive element: draw outer double-border first (3 pt gap)
+  if (n.primary) {
+    doc.save().lineWidth(1.0).strokeColor(BLACK);
+    if (shape === "rect" || shape === "roundrect")
+      doc.rect(x - 4, y - 4, w + 8, h + 8).stroke();
+    doc.restore();
+  }
+  // Bold nodes use a heavier stroke so the inventive element stands out clearly
+  const lw = n.bold ? 2.5 : (n.lw || 1.1);
+  doc.save().lineWidth(lw).strokeColor(BLACK);
   if (shape === "rect") doc.rect(x, y, w, h).stroke();
   else if (shape === "roundrect") doc.roundedRect(x, y, w, h, 6).stroke();
   else if (shape === "diamond")
@@ -288,26 +297,41 @@ function drawOp(doc, op) {
 }
 
 function renderFigure(doc, spec, fig, index, total) {
-  // identifying header inside the top margin (allowed by 37 CFR 1.84(c))
+  // ── Header (inside top margin — 37 CFR 1.84(c)) ──────────────────────────
+  // Row 1: inventor · docket  |  Sheet N of M
   doc.font(FONT).fontSize(clampPt(8)).fillColor(BLACK);
-  doc.text(`${spec.inventor || "Inventor: James Michael Collins"}  ·  ${spec.docket || ""}`.trim(), M.left, 30, {
-    width: SIGHT.w * 0.66,
-    align: "left",
-  });
-  doc.text(`Sheet ${index + 1} of ${total}`, M.left, 30, { width: SIGHT.w, align: "right" });
+  doc.text(
+    `${spec.inventor || "Inventor: James Michael Collins"}  ·  ${spec.docket || ""}`.trim(),
+    M.left, 28, { width: SIGHT.w * 0.66, align: "left" }
+  );
+  doc.text(`Sheet ${index + 1} of ${total}`, M.left, 28, { width: SIGHT.w, align: "right" });
 
+  // Row 2: patent short title (helps auditor identify the packet on every sheet)
+  if (spec.shortTitle) {
+    const st = spec.shortTitle.length > 90
+      ? spec.shortTitle.slice(0, 87) + "…"
+      : spec.shortTitle;
+    doc.font(BOLD).fontSize(clampPt(9)).fillColor(BLACK);
+    doc.text(st, M.left, 42, { width: SIGHT.w, align: "center" });
+  }
+
+  // ── Figure content ────────────────────────────────────────────────────────
   const byId = {};
   for (const n of fig.nodes || []) byId[n.id] = n;
   for (const e of fig.edges || []) drawEdge(doc, byId, e);
   for (const n of fig.nodes || []) drawNode(doc, n);
   for (const op of fig.draw || []) drawOp(doc, op);
 
-  // "FIG. N" label centered below the figure area
-  doc
-    .font(BOLD)
-    .fontSize(13)
-    .fillColor(BLACK)
-    .text(`FIG. ${fig.n}`, SIGHT.x, AREA.y + AREA.h + 8, { width: AREA.w, align: "center" });
+  // ── Footer: "FIG. N" + optional figure caption ───────────────────────────
+  const figLabelY = AREA.y + AREA.h + 8;
+  doc.font(BOLD).fontSize(13).fillColor(BLACK)
+     .text(`FIG. ${fig.n}`, SIGHT.x, figLabelY, { width: AREA.w, align: "center" });
+
+  // Figure caption (short description of what this sheet proves/shows)
+  if (fig.caption) {
+    doc.font(FONT).fontSize(clampPt(9)).fillColor(BLACK)
+       .text(fig.caption, SIGHT.x, figLabelY + 18, { width: AREA.w, align: "center" });
+  }
 }
 
 function renderSpec(spec) {
