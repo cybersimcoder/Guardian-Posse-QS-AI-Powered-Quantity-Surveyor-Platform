@@ -465,6 +465,47 @@ export const PATENT_57: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_58: PatentStatus = { stage: "preparing" };
 
+/**
+ * Invention #59: Local Cryptographic Safety Suite (LCSS, PCM-XXXIX)
+ * A local-only encrypt / hash / sign-and-verify composition for content a
+ * caller wants protected at rest before it is written to disk, a database,
+ * or handed to a local model — using Node's built-in AES-256-GCM (symmetric,
+ * authenticated) and Ed25519 (signing) primitives, composed (not
+ * reimplemented) behind one honesty-scoped API. `sealLocal`/`openLocal`
+ * chain the two: ciphertext is signed (not plaintext), so a holder of only
+ * the public key can verify authenticity and tamper-evidence before ever
+ * attempting to decrypt. No network call exists anywhere in the module —
+ * key material, ciphertext, and plaintext never leave the caller's process.
+ * Built to give products like an inbox/document store (e.g. Talent Scout's
+ * email pipeline) a local-safety option: encrypt stored message bodies at
+ * rest, hash for integrity, sign so tampering or impersonation is a hard
+ * decrypt-time failure rather than a silent corruption.
+ * Two claims: sign-before-decrypt envelope ordering (LCSS.1 — a forged or
+ * substituted signature is rejected before any decryption attempt is
+ * made, so an attacker cannot use decryption as an oracle), authenticated
+ * round-trip integrity (LCSS.2 — GCM tag + independent plaintext hash both
+ * must match, or decryption hard-fails).
+ * Live: localCryptographicSafetySuite.ts in lib/neurpac-pcm (18 passing
+ * tests covering round-trip, tamper/forgery rejection, wrong-key rejection,
+ * AAD binding).
+ * Conceived 2026-07-09 — not yet filed. No formal (Isabelle/Z3) proof
+ * written; LCSS.1/LCSS.2 are tested TypeScript properties only.
+ * SCOPE (honest): this composes AES-256-GCM and Ed25519 exactly as
+ * `node:crypto` (OpenSSL) implements them — it does NOT reimplement or
+ * strengthen the underlying primitives, and is NOT a FIPS-140-3-validated
+ * cryptographic module. It is NOT an email protocol and does not implement
+ * S/MIME, PGP, or any interoperable secure-mail standard — content sealed
+ * here is only openable by code importing this same module with the same
+ * passphrase/key, not by an arbitrary mail client. Passphrase secrecy and
+ * key custody are entirely the caller's responsibility; this module derives
+ * a symmetric key from a caller-supplied passphrase but generates, stores,
+ * or manages no secret on its own. GCM authentication detects tampering of
+ * the exact ciphertext/AAD it was computed over; it is not a standalone
+ * replay-prevention mechanism (pair with a sequence/nonce field, as the
+ * CRTA modules do for codewords, if replay matters to the caller).
+ */
+export const PATENT_59: PatentStatus = { stage: "preparing" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 

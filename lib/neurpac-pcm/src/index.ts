@@ -399,3 +399,22 @@ export type {
   LegalDocumentPipelineInput,
   LegalDocumentPipelineResult,
 } from "./legalDocumentPipelineIntegration.js";
+
+// PCM-XXXIX: Local Cryptographic Safety Suite (LCSS, GP-#59)
+export {
+  deriveLocalKey,
+  encryptLocal,
+  decryptLocal,
+  hashLocal,
+  generateLocalSigningKeypair,
+  signLocal,
+  verifyLocal,
+  sealLocal,
+  openLocal,
+} from "./localCryptographicSafetySuite.js";
+export type {
+  LocalKeyMaterial,
+  LocalEncryptedPayload,
+  LocalSigningKeypair,
+  LocalSafetyEnvelope,
+} from "./localCryptographicSafetySuite.js";
