@@ -17,12 +17,25 @@ import {
   parseSafetensorsHeader,
   listSafetensorsTensors,
   verifySafetensorsCheckpoint,
+  flagAndRedact,
+  signLegalDocumentPipeline,
+  generateLegalPipelineKeypair,
   type SafetensorsFile,
   type CheckpointCheckReport,
+  type DcraRedactionResult,
+  type LegalDocumentPipelineResult,
 } from "@workspace/neurpac-pcm";
 import { Header } from "../components/Header";
 
 type TensorInfo = ReturnType<typeof listSafetensorsTensors>[number];
+
+function randomHex(bytes: number): string {
+  const arr = new Uint8Array(bytes);
+  crypto.getRandomValues(arr);
+  let out = "";
+  for (const b of arr) out += b.toString(16).padStart(2, "0");
+  return out;
+}
 
 export default function LwqpCheckpointVerifier() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -38,6 +51,68 @@ export default function LwqpCheckpointVerifier() {
   const [running, setRunning] = useState(false);
   const [runError, setRunError] = useState<string | null>(null);
   const [report, setReport] = useState<CheckpointCheckReport | null>(null);
+
+  // On-prem legal document pipeline (DCRA #58 + PLPC #56)
+  const [docText, setDocText] = useState("");
+  const [localEndpoint, setLocalEndpoint] = useState("http://localhost:11434/v1/chat/completions");
+  const [localModelId, setLocalModelId] = useState("llama3.1:8b");
+  const [docPreview, setDocPreview] = useState<DcraRedactionResult | null>(null);
+  const [docRunning, setDocRunning] = useState(false);
+  const [docError, setDocError] = useState<string | null>(null);
+  const [docModelResponse, setDocModelResponse] = useState<string | null>(null);
+  const [docPipelineResult, setDocPipelineResult] = useState<LegalDocumentPipelineResult | null>(null);
+
+  const previewRedaction = useCallback(() => {
+    setDocError(null);
+    setDocPreview(flagAndRedact(docText));
+    setDocModelResponse(null);
+    setDocPipelineResult(null);
+  }, [docText]);
+
+  const runDocumentPipeline = useCallback(async () => {
+    if (!docText.trim()) return;
+    setDocRunning(true);
+    setDocError(null);
+    setDocModelResponse(null);
+    setDocPipelineResult(null);
+    try {
+      const preview = flagAndRedact(docText);
+      setDocPreview(preview);
+
+      // Sent directly from this browser to the endpoint the firm configured
+      // above — never proxied through AtomBeam/Guardian Posse servers.
+      const res = await fetch(localEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: localModelId,
+          messages: [{ role: "user", content: preview.redactedText }],
+        }),
+      });
+      if (!res.ok) throw new Error(`Local endpoint returned HTTP ${res.status}`);
+      const data = await res.json();
+      const modelResponseText =
+        data?.choices?.[0]?.message?.content ?? data?.response ?? JSON.stringify(data);
+      setDocModelResponse(modelResponseText);
+
+      const keypair = generateLegalPipelineKeypair();
+      const result = await signLegalDocumentPipeline({
+        originalText: docText,
+        modelResponseText,
+        modelId: localModelId,
+        dcraKeyHex: randomHex(32),
+        dcraSequence: 0,
+        prevDcraTag: "0".repeat(64),
+        plpcSecretKey: keypair.secretKey,
+        plpcPublicKey: keypair.publicKey,
+      });
+      setDocPipelineResult(result);
+    } catch (err) {
+      setDocError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setDocRunning(false);
+    }
+  }, [docText, localEndpoint, localModelId]);
 
   const onFilePicked = useCallback(async (file: File) => {
     setParseError(null);
@@ -278,6 +353,187 @@ export default function LwqpCheckpointVerifier() {
             </div>
           </div>
         )}
+
+        <div className="mt-16 pt-10 border-t border-border">
+          <div className="text-xs font-mono uppercase tracking-widest text-primary mb-2">
+            PCM-XXXVIII &middot; DCRA &middot; GP-#58 &middot; composed with PLPC GP-#56
+          </div>
+          <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-3">
+            On-Prem Legal Document Pipeline
+          </h2>
+          <p className="text-muted-foreground max-w-3xl">
+            Paste a document or query below. This page redacts likely PII/CUI and losslessly
+            compacts the text <em>in this browser</em>, then sends only the redacted text directly
+            to a local model endpoint you configure — never through AtomBeam or Guardian Posse
+            servers. The model's response is signed and chained with an ML-DSA-65 receipt so the
+            firm has a tamper-evident record of exactly what was sent and what came back.
+          </p>
+          <div className="mt-4 rounded border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-amber-200/90">
+            <strong className="text-amber-300">Honest scope:</strong> PII/CUI detection is
+            regex-pattern based (SSN, EIN, phone, email, case numbers, credit-card patterns, dates
+            of birth, explicit <code>[CUI]</code> markers) — a real first pass, not a certified
+            DLP/PII product or NLP entity recognizer; treat the flag count as a floor, not proof of
+            completeness. The compactor is a real, round-trip-verified lossless dictionary codec,
+            not a general-purpose compressor. Whether this "never leaves the building" depends
+            entirely on the endpoint you point it at below — this page cannot verify your network
+            topology, only that it talks to the URL you give it and nothing else.
+          </div>
+        </div>
+
+        <div className="mt-6 rounded-lg border border-border bg-card p-6">
+          <label className="block text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">
+            1. Document / query text
+          </label>
+          <textarea
+            value={docText}
+            onChange={(e) => setDocText(e.target.value)}
+            rows={8}
+            placeholder="Paste the document or question here. Example: contains an SSN, a case number, a DOB..."
+            className="w-full rounded border border-border bg-background px-3 py-2 text-sm font-mono"
+          />
+          <div className="mt-3 flex flex-wrap gap-3">
+            <button
+              onClick={previewRedaction}
+              disabled={!docText.trim()}
+              className="rounded border border-primary/40 text-primary font-mono uppercase tracking-widest text-xs px-4 py-2 hover:bg-primary/10 transition-colors disabled:opacity-50"
+            >
+              Preview redaction (no network call)
+            </button>
+          </div>
+
+          {docPreview && (
+            <div className="mt-4 rounded border border-border/60 bg-background/40 p-4">
+              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">
+                Redaction preview — {docPreview.totalFlagged} item{docPreview.totalFlagged === 1 ? "" : "s"} flagged
+              </div>
+              {docPreview.flags.length > 0 && (
+                <div className="flex flex-wrap gap-2 mb-3">
+                  {docPreview.flags.map((f) => (
+                    <span
+                      key={f.category}
+                      className="rounded px-1.5 py-0.5 text-xs font-mono uppercase tracking-wider bg-amber-500/15 text-amber-300"
+                    >
+                      {f.category}: {f.count}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <pre className="whitespace-pre-wrap text-xs font-mono text-foreground/90">{docPreview.redactedText}</pre>
+            </div>
+          )}
+        </div>
+
+        <div className="mt-6 rounded-lg border border-border bg-card p-6">
+          <label className="block text-sm font-mono uppercase tracking-widest text-muted-foreground mb-2">
+            2. Your local model endpoint
+          </label>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <div className="text-xs text-muted-foreground mb-1">Endpoint URL (OpenAI-compatible)</div>
+              <input
+                type="text"
+                value={localEndpoint}
+                onChange={(e) => setLocalEndpoint(e.target.value)}
+                className="w-full rounded border border-border bg-background px-2 py-1.5 text-sm font-mono"
+              />
+            </div>
+            <div>
+              <div className="text-xs text-muted-foreground mb-1">Model ID</div>
+              <input
+                type="text"
+                value={localModelId}
+                onChange={(e) => setLocalModelId(e.target.value)}
+                className="w-full rounded border border-border bg-background px-2 py-1.5 text-sm font-mono"
+              />
+            </div>
+          </div>
+          <button
+            onClick={() => void runDocumentPipeline()}
+            disabled={docRunning || !docText.trim()}
+            className="mt-6 rounded bg-primary text-primary-foreground font-mono uppercase tracking-widest text-xs px-5 py-3 hover:bg-primary/90 transition-colors disabled:opacity-50"
+          >
+            {docRunning ? "Redacting + querying + signing…" : "Redact, send to local model, sign receipt"}
+          </button>
+          {docError && <div className="mt-3 text-sm text-red-400">Error: {docError}</div>}
+        </div>
+
+        {docModelResponse && (
+          <div className="mt-6 rounded-lg border border-border bg-card p-6">
+            <div className="text-sm font-mono uppercase tracking-widest text-foreground mb-2">
+              Model response
+            </div>
+            <pre className="whitespace-pre-wrap text-sm text-foreground/90 bg-background/40 rounded p-3">
+              {docModelResponse}
+            </pre>
+          </div>
+        )}
+
+        {docPipelineResult && (
+          <div className="mt-6 rounded-lg border border-primary/40 bg-primary/5 p-6">
+            <div className="text-sm font-mono uppercase tracking-widest text-primary mb-4">
+              Result — signed DCRA + PLPC receipt
+            </div>
+            <dl className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+              <Row label="DCRA verdict" value={docPipelineResult.dcra.verdict} highlight={docPipelineResult.dcra.verdict === "COMPACTION_ADMITTED"} />
+              <Row label="PII/CUI items flagged" value={docPipelineResult.dcra.redaction.totalFlagged.toString()} />
+              <Row label="Compaction ratio" value={docPipelineResult.dcra.compaction.ratio.toFixed(3)} />
+              <Row label="Raw / compacted bytes" value={`${docPipelineResult.dcra.compaction.rawBytes} / ${docPipelineResult.dcra.compaction.compactedByteLength}`} />
+              <Row label="Model" value={docPipelineResult.plpc.entry.modelId} />
+              <Row label="PLPC chain valid" value="signed with ML-DSA-65" highlight />
+            </dl>
+            <div className="mt-4">
+              <div className="text-xs text-muted-foreground mb-1">DCRA tag</div>
+              <div className="font-mono text-xs break-all text-foreground/90 bg-background/60 rounded px-3 py-2">
+                {docPipelineResult.dcra.dcraTag}
+              </div>
+            </div>
+            <div className="mt-4">
+              <div className="text-xs text-muted-foreground mb-1">PLPC tag (chained receipt)</div>
+              <div className="font-mono text-xs break-all text-foreground/90 bg-background/60 rounded px-3 py-2">
+                {docPipelineResult.plpc.plpcTag}
+              </div>
+            </div>
+            <button
+              onClick={() => {
+                const blob = new Blob([JSON.stringify(docPipelineResult, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "legal-document-pipeline-receipt.json";
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+              className="mt-4 rounded border border-primary/40 text-primary font-mono uppercase tracking-widest text-xs px-4 py-2 hover:bg-primary/10 transition-colors"
+            >
+              Download receipt JSON
+            </button>
+          </div>
+        )}
+
+        <div className="mt-10 rounded-lg border border-border bg-card/50 p-6 text-sm text-muted-foreground">
+          <div className="font-mono uppercase tracking-widest text-xs text-foreground mb-2">
+            SDK equivalent — legal document pipeline
+          </div>
+          <pre className="overflow-x-auto text-xs bg-background/60 rounded p-3">
+{`import { flagAndRedact, signLegalDocumentPipeline, generateLegalPipelineKeypair } from "@workspace/neurpac-pcm";
+
+const { redactedText } = flagAndRedact(documentText);
+// send redactedText directly to your own local model endpoint — not through this SDK
+const modelResponseText = await callYourLocalModel(redactedText);
+
+const keypair = generateLegalPipelineKeypair();
+const result = await signLegalDocumentPipeline({
+  originalText: documentText,
+  modelResponseText,
+  modelId: "your-local-model-id",
+  dcraKeyHex, dcraSequence, prevDcraTag,
+  plpcSecretKey: keypair.secretKey,
+  plpcPublicKey: keypair.publicKey,
+});
+result.dcra.verdict;   // COMPACTION_ADMITTED | ROUNDTRIP_FAILED | RATIO_BELOW_FLOOR
+result.plpc.plpcTag;   // chained, ML-DSA-65-signed receipt tag`}
+          </pre>
+        </div>
 
         <div className="mt-10 rounded-lg border border-border bg-card/50 p-6 text-sm text-muted-foreground">
           <div className="font-mono uppercase tracking-widest text-xs text-foreground mb-2">

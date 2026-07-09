@@ -370,3 +370,32 @@ export {
   summarizeLwqpComplianceEvidence,
 } from "./lwqpComplianceEvidence.js";
 export type { EvidenceStatus, LwqpEvidenceItem } from "./lwqpComplianceEvidence.js";
+
+// PCM-XXXVIII: Document Compaction & Redaction Attestation (DCRA, GP-#58)
+export {
+  flagAndRedact,
+  compactText,
+  decompactText,
+  computeDcraTag,
+  dcraAttest,
+  DEFAULT_DCRA_CONFIG,
+} from "./documentCompactionRedactionAttestation.js";
+export type {
+  DcraCategory,
+  DcraFlag,
+  DcraRedactionResult,
+  DcraCompactionResult,
+  DcraVerdict,
+  DcraConfig,
+  DcraResult,
+} from "./documentCompactionRedactionAttestation.js";
+
+// On-prem legal document pipeline — DCRA + PLPC composed into one SDK call
+export {
+  signLegalDocumentPipeline,
+  generateLegalPipelineKeypair,
+} from "./legalDocumentPipelineIntegration.js";
+export type {
+  LegalDocumentPipelineInput,
+  LegalDocumentPipelineResult,
+} from "./legalDocumentPipelineIntegration.js";

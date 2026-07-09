@@ -352,8 +352,19 @@ export const COMPLIANCE_MAP: Sector[] = [
         citation: "ABA Model Rule 1.6",
         scope: "Duty to protect client information sent to third-party AI tools.",
         posture:
-          "No query content is retained beyond a hashed audit record. Client-identifying information must not be included without the firm's own data-handling agreement with the model provider.",
-        relevance: "governs",
+          "No query content is retained beyond a hashed audit record. Client-identifying information must not be included without the firm's own data-handling agreement with the model provider. For firms running a local model, DCRA (Invention #58) redacts likely PII/CUI in-browser before anything is sent, and the redacted prompt is sent directly to the firm's own configured endpoint rather than through any AtomBeam/Guardian Posse server.",
+        relevance: "evidenced",
+        bridge: { label: "Open On-Prem Document Pipeline", href: "/atombeam-grid/lwqp-checkpoint" },
+      },
+      {
+        id: "cui-nist-800-171",
+        name: "NIST SP 800-171 (CUI handling)",
+        citation: "NIST SP 800-171 Rev. 2/3 — Protecting CUI",
+        scope: "Controls for identifying and limiting exposure of Controlled Unclassified Information in nonfederal systems.",
+        posture:
+          "The on-prem document pipeline's DCRA layer (Invention #58) runs a real, regex-pattern PII/CUI scan — including explicit [CUI] markers — before any text leaves redaction, and binds the flag count into a chain tag so a firm can prove the scan ran. This is a real first-pass control, not a certified DLP product and not itself an 800-171 assessment; it will miss anything that doesn't match a listed pattern.",
+        relevance: "gated",
+        bridge: { label: "Open On-Prem Document Pipeline", href: "/atombeam-grid/lwqp-checkpoint" },
       },
       {
         id: "aba-3-3",

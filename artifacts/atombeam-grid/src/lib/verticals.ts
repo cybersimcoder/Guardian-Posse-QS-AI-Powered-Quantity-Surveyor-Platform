@@ -73,6 +73,13 @@ export type Vertical = {
     cta: string;
     processUrl?: string;
   };
+  // Optional pointer to a shipping backend capability that proves this vertical (distinct from liveProduct's product-level demo).
+  onPremPipeline?: {
+    name: string;
+    url: string;
+    tagline: string;
+    cta: string;
+  };
   // Public-facing extensions
   industries: string[];
   edgeDevices: string[];
@@ -407,9 +414,16 @@ export const VERTICALS: Vertical[] = [
       cta: 'Open Verified Legal AI',
       tagline: 'This vertical is not just positioning — it ships. Verified Legal AI gates every answer behind multi-agent re-derivation, with auditable ingestion integrity (content hashing, citation detection, quality scoring) and a public, documented verification process. The same discipline behind VeriGate, available for licensing and integration.',
     },
+    onPremPipeline: {
+      name: 'On-Prem Legal Document Pipeline',
+      url: '/atombeam-grid/lwqp-checkpoint',
+      cta: 'Open On-Prem Document Pipeline',
+      tagline: 'For firms running their own local LLM: a document is redacted for likely PII/CUI and losslessly compacted in-browser (DCRA, GP-#58), sent directly from the browser to the firm\u2019s own local model endpoint — never proxied through AtomBeam or Guardian Posse servers — and the model\u2019s response is signed into a chained, ML-DSA-65 receipt (composed with PLPC, GP-#56). A concrete, running backend proof point for "no privileged data leaves the building," not just a positioning claim.',
+    },
     cautions: [
       'Positioning is backend / non-customer-facing only until benchmarks validate.',
       'No claims about legal outcomes or privileged-workflow optimization without validation.',
+      'On-prem document pipeline PII/CUI detection is regex-based (a real first pass, not a certified DLP product); whether data "never leaves the building" depends on the firm pointing it at its own local endpoint.',
     ],
     industries: ['AmLaw 100 Firms', 'eDiscovery Platforms', 'Legal Tech Vendors', 'Cross-Border Practices'],
     edgeDevices: ['Office Gateway', 'Discovery Appliance', 'Compute Node'],

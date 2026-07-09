@@ -429,6 +429,42 @@ export const PATENT_56: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_57: PatentStatus = { stage: "preparing" };
 
+/**
+ * Invention #58: Document Compaction & Redaction Attestation (DCRA, PCM-XXXVIII)
+ * Extends LWQP's (#57) provenance pattern from LLM weights to LLM inputs: a
+ * document about to be handed to a local model is (1) scanned with a real,
+ * regex-pattern PII/CUI detector (SSN, EIN, phone, email, case numbers,
+ * credit-card patterns, dates of birth, explicit [CUI] markers), (2)
+ * losslessly compacted with a real adaptive dictionary-substitution codec
+ * (round-trip verified on every call, never merely asserted), and (3) both
+ * facts — flag count and compaction ratio — are bound into a CRTA-style
+ * chain tag BEFORE the (possibly redacted) text is sent anywhere. Composed
+ * with PLPC (#56) in a new integration layer
+ * (legalDocumentPipelineIntegration.ts): the redacted prompt sent to a
+ * caller-configured local model and that model's response are hashed and
+ * signed into a chained ML-DSA-65 receipt, giving a firm a tamper-evident
+ * record of exactly what left redaction and what came back.
+ * Two claims: redaction-completeness commitment (DCRA.1), compaction-ratio
+ * commitment (DCRA.2).
+ * Live: documentCompactionRedactionAttestation.ts + legalDocumentPipelineIntegration.ts
+ * in lib/neurpac-pcm; wired into the "On-Prem Legal Document Pipeline"
+ * section of /lwqp-checkpoint.
+ * Conceived 2026-07-09 — not yet filed. No formal (Isabelle/Z3) proof
+ * written yet; DCRA.1/DCRA.2 are tested TypeScript properties only.
+ * SCOPE (honest): PII/CUI detection is regex-pattern based — a real,
+ * working first pass, NOT a certified DLP/PII product and NOT an
+ * NLP-based entity recognizer; its flag count is a floor, not proof of
+ * completeness, and it will miss anything that doesn't match a listed
+ * pattern. The compactor is a real, working dictionary-substitution codec
+ * portable to the browser — NOT a general-purpose codec (DEFLATE/zstd)
+ * replacement; ratios on already-dense legal prose are modest. This
+ * invention does not itself transmit anything anywhere and cannot verify
+ * a caller's network topology — whether redacted text "never leaves the
+ * building" depends entirely on which endpoint the caller's own code
+ * sends it to next.
+ */
+export const PATENT_58: PatentStatus = { stage: "preparing" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 
