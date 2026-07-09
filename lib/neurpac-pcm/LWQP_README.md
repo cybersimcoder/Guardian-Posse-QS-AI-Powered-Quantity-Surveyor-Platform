@@ -73,6 +73,41 @@ pnpm --filter @workspace/scripts run lwqp:verify -- \
 pnpm --filter @workspace/scripts run lwqp:verify -- --verify-only --receipt receipt.json
 ```
 
+## Compliance evidence (self-asserted, not a certification)
+
+Every `verifySafetensorsCheckpoint` report includes `complianceEvidence` — a
+pure mapping of the resulting receipt's fields to clauses in real, named
+public standards: SLSA v1.0 provenance, NIST AI RMF 1.0, NIST SP 800-218A
+(SSDF), and ISO/IEC 42001:2023. It's built from the receipt alone (no
+network calls, no external data) and uses a 4-state honesty vocabulary —
+`evidenced`, `partial`, `requires-human`, `not-applicable` — so it never
+claims more than the receipt actually proves. No accredited body has
+evaluated this mapping; treat it as documentation, not a certification.
+
+```ts
+import { buildLwqpComplianceEvidence, summarizeLwqpComplianceEvidence } from "@workspace/neurpac-pcm";
+
+const report = await verifySafetensorsCheckpoint(fileBytes);
+report.complianceEvidence;   // LwqpEvidenceItem[] — framework, clauseId, status, evidence
+report.complianceSummary;    // { evidenced, partial, "requires-human", "not-applicable" } counts
+
+// Or re-derive independently from any already-verified receipt:
+const evidence = buildLwqpComplianceEvidence(receipt);
+summarizeLwqpComplianceEvidence(evidence);
+```
+
+CLI: pass `--compliance` to print the evidence and bundle it alongside the
+receipt when `--out` is set. `--verify-only` reads either the raw receipt or
+this bundle shape (via `.receipt`) transparently.
+
+```bash
+pnpm --filter @workspace/scripts run lwqp:verify -- \
+  --file model.safetensors --tensor <name> --compliance --out receipt.json
+```
+
+The browser page (`/lwqp-checkpoint`) renders the same evidence list with
+status-colored badges directly under the receipt results.
+
 ## Scope (honest)
 
 - Reads the **safetensors container format only** — not PyTorch pickle

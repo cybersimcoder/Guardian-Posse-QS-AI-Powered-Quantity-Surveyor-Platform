@@ -52,10 +52,14 @@ async function main() {
       console.error("Usage: --verify-only --receipt <receipt.json>");
       process.exit(1);
     }
-    const receipt: LwqpReceipt = JSON.parse(readFileSync(receiptPath, "utf8"));
+    const parsed = JSON.parse(readFileSync(receiptPath, "utf8"));
+    const receipt: LwqpReceipt = parsed.receipt ?? parsed;
     const verify = await verifyLwqpReceiptHex(receipt);
     console.log(`Verdict: ${verify.verdict} (valid=${verify.valid})`);
     console.log(`Entry: ${JSON.stringify(receipt.entry, null, 2)}`);
+    if (parsed.complianceSummary) {
+      console.log(`Compliance summary (from bundle, not re-derived): ${JSON.stringify(parsed.complianceSummary)}`);
+    }
     if (!verify.valid) process.exitCode = 1;
     return;
   }
@@ -100,10 +104,22 @@ async function main() {
   console.log(`Elapsed: ${elapsedMs}ms`);
   console.log(`\nSelf-verification: ${selfVerify.verdict} (valid=${selfVerify.valid})`);
 
+  if (hasFlag("compliance", argv)) {
+    console.log(`\nCompliance evidence (self-asserted mapping, not a certification):`);
+    for (const item of report.complianceEvidence) {
+      console.log(`  [${item.status.toUpperCase()}] ${item.framework} — ${item.clauseId}`);
+      console.log(`    ${item.evidence}`);
+    }
+    console.log(`\nSummary: ${JSON.stringify(report.complianceSummary)}`);
+  }
+
   const outPath = arg("out", argv);
   if (outPath) {
-    writeFileSync(outPath, JSON.stringify(result.receipt, null, 2));
-    console.log(`\nReceipt written to ${outPath}`);
+    const bundle = hasFlag("compliance", argv)
+      ? { receipt: result.receipt, complianceEvidence: report.complianceEvidence, complianceSummary: report.complianceSummary }
+      : result.receipt;
+    writeFileSync(outPath, JSON.stringify(bundle, null, 2));
+    console.log(`\nReceipt written to ${outPath}${hasFlag("compliance", argv) ? " (with compliance evidence bundle — verify-only expects the raw receipt at .receipt if this shape is used)" : ""}`);
     console.log(`(Secret key was generated in-memory and NOT saved — pass --model-id/--layer-id consistently and keep your own keypair via generateLwqpKeypair() if you need to re-sign or chain future receipts.)`);
   }
 

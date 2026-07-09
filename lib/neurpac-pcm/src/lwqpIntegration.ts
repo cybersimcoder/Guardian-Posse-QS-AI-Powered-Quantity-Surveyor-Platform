@@ -38,6 +38,12 @@ import {
   type LwqpReceipt,
   type LwqpVerifyResult,
 } from "./llmWeightQuantizationProvenance.js";
+import {
+  buildLwqpComplianceEvidence,
+  summarizeLwqpComplianceEvidence,
+  type LwqpEvidenceItem,
+  type EvidenceStatus,
+} from "./lwqpComplianceEvidence.js";
 
 export interface LwqpKeypair {
   secretKey: Uint8Array;
@@ -95,6 +101,8 @@ export interface CheckpointCheckReport {
   secretKeyHex: string;
   result: QuantizeTensorResult;
   selfVerify: LwqpVerifyResult;
+  complianceEvidence: LwqpEvidenceItem[];
+  complianceSummary: Record<EvidenceStatus, number>;
 }
 
 /** List every tensor in a parsed (or raw-bytes) safetensors file — the "what can I quantize" step. */
@@ -162,6 +170,8 @@ export async function verifySafetensorsCheckpoint(
   );
 
   const selfVerify = await verifyLwqpReceipt(result.receipt);
+  const complianceEvidence = buildLwqpComplianceEvidence(result.receipt);
+  const complianceSummary = summarizeLwqpComplianceEvidence(complianceEvidence);
 
   return {
     tensorName,
@@ -169,6 +179,8 @@ export async function verifySafetensorsCheckpoint(
     secretKeyHex: bytesToHex(keypair.secretKey),
     result,
     selfVerify,
+    complianceEvidence,
+    complianceSummary,
   };
 }
 

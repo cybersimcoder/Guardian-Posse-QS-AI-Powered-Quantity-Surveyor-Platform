@@ -239,6 +239,46 @@ export default function LwqpCheckpointVerifier() {
           </div>
         )}
 
+        {report && (
+          <div className="mt-6 rounded-lg border border-border bg-card p-6">
+            <div className="text-sm font-mono uppercase tracking-widest text-foreground mb-1">
+              Compliance evidence
+            </div>
+            <p className="text-xs text-muted-foreground mb-4">
+              Self-asserted mapping of this receipt's fields to named public standards —
+              not a certification and not evaluated by any accredited body. Summary:{" "}
+              {Object.entries(report.complianceSummary)
+                .map(([status, count]) => `${count} ${status}`)
+                .join(", ")}.
+            </p>
+            <div className="space-y-3">
+              {report.complianceEvidence.map((item, i) => (
+                <div key={i} className="rounded border border-border/60 bg-background/40 p-3">
+                  <div className="flex items-center gap-2 text-xs font-mono">
+                    <span
+                      className={
+                        "rounded px-1.5 py-0.5 uppercase tracking-wider " +
+                        (item.status === "evidenced"
+                          ? "bg-emerald-500/15 text-emerald-400"
+                          : item.status === "partial"
+                          ? "bg-amber-500/15 text-amber-300"
+                          : item.status === "requires-human"
+                          ? "bg-sky-500/15 text-sky-300"
+                          : "bg-muted text-muted-foreground")
+                      }
+                    >
+                      {item.status}
+                    </span>
+                    <span className="text-foreground">{item.framework}</span>
+                    <span className="text-muted-foreground">— {item.clauseId}</span>
+                  </div>
+                  <div className="mt-1.5 text-sm text-muted-foreground">{item.evidence}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="mt-10 rounded-lg border border-border bg-card/50 p-6 text-sm text-muted-foreground">
           <div className="font-mono uppercase tracking-widest text-xs text-foreground mb-2">
             CLI equivalent (same pipeline, no browser needed)

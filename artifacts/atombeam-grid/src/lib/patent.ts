@@ -411,11 +411,21 @@ export const PATENT_56: PatentStatus = { stage: "preparing" };
  * Live: llmWeightQuantizationProvenance.ts in lib/neurpac-pcm.
  * Conceived 2026-07-09 — not yet filed. No formal (Isabelle/Z3) proof
  * written yet; LWQP.1/LWQP.2 are tested TypeScript properties only.
- * SCOPE: binds provenance for GCQ's Hamming-lattice codebook over caller-
- * supplied training vectors — not an integration with any real LLM
- * inference/training framework (no PyTorch/safetensors reader exists).
- * modelId/layerId are caller-asserted labels, not verified against a
- * model registry.
+ * SCOPE: parses REAL safetensors container files (a real from-scratch
+ * reader — header JSON + tensor byte-offset table, F32/F16/BF16), extracts
+ * an actual tensor's float values, and binds provenance for GCQ's
+ * Hamming-lattice codebook over those real values — not PyTorch pickle
+ * .bin/.pt files (unsupported by design; would require an unpickler this
+ * repo doesn't ship), and not a replacement for production INT4/AWQ/GPTQ
+ * quantizers (this is a real but different uniform binary-pattern scheme).
+ * Shipped as a one-call SDK (verifySafetensorsCheckpoint in lib/neurpac-pcm),
+ * a production CLI (lwqp:verify — list/quantize/verify-only), and a browser
+ * page (/lwqp-checkpoint) that all run the identical pipeline. Also ships
+ * self-asserted compliance-evidence mapping (buildLwqpComplianceEvidence)
+ * against SLSA v1.0 provenance, NIST AI RMF 1.0, NIST SP 800-218A SSDF, and
+ * ISO/IEC 42001:2023 clauses — a documentation aid, not a certification;
+ * no accredited body has evaluated it. modelId/layerId are caller-asserted
+ * labels, not verified against a model registry.
  */
 export const PATENT_57: PatentStatus = { stage: "preparing" };
 

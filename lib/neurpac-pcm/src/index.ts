@@ -363,3 +363,10 @@ export type {
   CheckpointCheckpointOptions,
   CheckpointCheckReport,
 } from "./lwqpIntegration.js";
+
+// LWQP compliance evidence — maps a receipt to named AI/ML supply-chain standards
+export {
+  buildLwqpComplianceEvidence,
+  summarizeLwqpComplianceEvidence,
+} from "./lwqpComplianceEvidence.js";
+export type { EvidenceStatus, LwqpEvidenceItem } from "./lwqpComplianceEvidence.js";
