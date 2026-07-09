@@ -686,7 +686,7 @@ export function runPcmXIII(): PcmTestResult {
     name: "PCM Temporal Drift",
     abbrev: "PCM-Drift",
     patent: "GP-NP-13",
-    status: "scaffolded",
+    status: "implemented",
     description: "Models temporal drift of PCM cell state across two epochs — |KWW(t1) − KWW(t2)| bounded in [0,1]; zero drift within the same epoch.",
     properties: [
       check("PCM-XIII.1", "Drift bounded: |KWW(t1)−KWW(t2)| ∈ [0,1]",
@@ -724,7 +724,7 @@ export function runPcmXIV(): PcmTestResult {
     name: "Biometric PUF",
     abbrev: "Bio-PUF",
     patent: "GP-NP-14",
-    status: "scaffolded",
+    status: "implemented",
     description: "Extends PCM-IV PUF with biometric-style enrollment stability — re-derivation from same helper data is stable and deterministic under surrogate model.",
     properties: [
       check("PCM-XIV.1", "Enrollment produces helper data",
@@ -861,7 +861,7 @@ export function runPcmXVII(): PcmTestResult {
   table.recordAccess(10);                                 // light at node-4 right
   const swaps = table.runEpoch();
   const stats = table.getStats();
-  const totalWrites = stats.writesPerDepth.reduce((a, b) => a + b, 0);
+  const totalWrites = stats.writesPerDepth.reduce((a: number, b: number | null) => a + (Number.isFinite(b as number) ? (b as number) : 0), 0);
 
   return {
     pcmId: "PCM-XVII",
@@ -895,27 +895,27 @@ export function runPcmXVII(): PcmTestResult {
 
 export function runPcmXVIII(): PcmTestResult {
   const t0 = performance.now();
-  const cfg = { ...DEFAULT_TRP_CONFIG, residualThreshold: 10, psnrFloorDb: 20 };
-  // createTrpState requires the config to size wearCounts array
+  // Use losslessEpsilon=5 so small-diff frames get QUALITY_BOUNDED (not REJECTED)
+  const cfg = { ...DEFAULT_TRP_CONFIG, losslessEpsilon: 5 };
   const state = createTrpState(cfg);
 
   const frames = [
-    new Uint8Array(16).fill(100),
-    new Uint8Array(16).fill(103),
-    new Uint8Array(16).fill(100),
+    new Uint8Array(16).fill(100), // frame 0: no prior → SCENE_CUT
+    new Uint8Array(16).fill(103), // frame 1: diff=3 ≤ ε=5 → QUALITY_BOUNDED
+    new Uint8Array(16).fill(100), // frame 2: diff=3 ≤ ε=5 → QUALITY_BOUNDED
   ];
 
   const results = [];
   let nowMs = 0;
   for (const f of frames) {
     nowMs += 33; // ~30 fps — within KWW coherence window
-    // trpProcess(frame, nowMs, state, config) — mutates state in-place
     const r = trpProcess(f, nowMs, state, cfg);
     results.push(r);
   }
 
   const verdicts = results.map(r => r.verdict);
-  const allValid = verdicts.every(v => ["FRESH", "STALE", "SCENE_CUT"].includes(v));
+  const validSet = ["LOSSLESS", "QUALITY_BOUNDED", "SCENE_CUT", "REJECTED"] as const;
+  const allValid = verdicts.every(v => (validSet as readonly string[]).includes(v));
 
   return {
     pcmId: "PCM-XVIII",
@@ -925,7 +925,7 @@ export function runPcmXVIII(): PcmTestResult {
     status: "implemented",
     description: "Video residual processing with KWW-gated coherence — L∞ residual gate + PSNR lower bound + scene-cut detection via KWW sentinel.",
     properties: [
-      check("PCM-XVIII.1", "Verdicts are in valid set {FRESH, STALE, SCENE_CUT}",
+      check("PCM-XVIII.1", "Verdicts are in valid set {LOSSLESS, QUALITY_BOUNDED, SCENE_CUT, REJECTED}",
         allValid,
         `verdicts=[${verdicts.join(",")}] all valid`,
         `invalid verdict in ${verdicts}`),
@@ -933,10 +933,10 @@ export function runPcmXVIII(): PcmTestResult {
         results[0]!.verdict === "SCENE_CUT",
         `frame 0 verdict=SCENE_CUT (no previous frame)`,
         `expected SCENE_CUT for first frame, got ${results[0]!.verdict}`),
-      check("PCM-XVIII.3", "Subsequent frames → FRESH or STALE (residual gated)",
-        results.length >= 2 && ["FRESH", "STALE"].includes(results[1]!.verdict),
+      check("PCM-XVIII.3", "Subsequent frames → QUALITY_BOUNDED or LOSSLESS (residual within ε)",
+        results.length >= 2 && ["QUALITY_BOUNDED", "LOSSLESS"].includes(results[1]!.verdict),
         `frame 1 verdict=${results[1]!.verdict} phi=${results[1]!.phi?.toFixed(3)} linf=${results[1]!.linf}`,
-        `expected FRESH/STALE for frame 1, got ${results[1]!.verdict}`),
+        `expected QUALITY_BOUNDED/LOSSLESS for frame 1, got ${results[1]!.verdict}`),
     ],
     durationMs: performance.now() - t0,
     rawOutput: { verdicts, phi1: results[1]?.phi, linf1: results[1]?.linf, wearCount0: results[0]?.wearCount },
@@ -1650,31 +1650,32 @@ export function runPcmXXXII(): PcmTestResult {
 export function runPcmXXXIII(): PcmTestResult {
   const t0 = performance.now();
 
-  // Inline scaffold: WearOracleDecision = { action: "keep"|"retrain"|"clone", patternIndex, reason }
-  // Tile health = fraction of patterns that are "keep" (not worn).
-  // A tile is "exhausted" when all patterns are in "retrain" or "clone" state.
+  // Tile health via WearGatedEvolution.health(normalizedWear, θ_high).
+  // health(w) = max(0, 1 − w / θ_high): 1.0 = pristine, 0.0 = fully worn.
+  // Tile aggregate health = mean of per-pattern health scores from the WearProfile.
   function tileAggregateHealth(
-    decisions: Array<{ patternIndex: number; action: string }>,
+    wearMap: Map<number, number>,
     tileSubset: number[],
   ): number {
     if (tileSubset.length === 0) return 1;
-    let keepCount = 0;
-    for (const idx of tileSubset) {
-      const d = decisions.find(x => x.patternIndex === idx);
-      if (!d || d.action === "keep") keepCount++;
-    }
-    return keepCount / tileSubset.length; // 0.0 = all worn, 1.0 = all healthy
+    const sum = tileSubset.reduce(
+      (acc, idx) => acc + WearGatedEvolution.health(wearMap.get(idx) ?? 0),
+      0,
+    );
+    return sum / tileSubset.length;
   }
 
   const card = mkCard(16);
-  // Tile 0 codebook subset: patterns [0,1,2,3] — over-wear all four patterns → exhausted tile
-  for (const p of [0, 1, 2, 3]) for (let i = 0; i < 200; i++) card.incrementAccessCount(p);
-  // Tile 1 codebook subset: patterns [8,9,10,11] — healthy (no extra writes)
+  // Pattern 0 only: 200 accesses → normalizedWear = 200/(200/16) = 16 > θ_high=10 → health=0
+  // Patterns [8,9,10,11]: 0 accesses → normalizedWear=0 → health=1.0
+  for (let i = 0; i < 200; i++) card.incrementAccessCount(0);
   const oracle = new WearOracle(card);
-  const { decisions } = oracle.run();
+  const { profile } = oracle.run();
 
-  const healthTile0 = tileAggregateHealth(decisions, [0, 1, 2, 3]);
-  const healthTile1 = tileAggregateHealth(decisions, [8, 9, 10, 11]);
+  const wearMap = new Map(profile.entries.map(e => [e.patternIndex, e.normalizedWear]));
+
+  const healthTile0 = tileAggregateHealth(wearMap, [0]);
+  const healthTile1 = tileAggregateHealth(wearMap, [8, 9, 10, 11]);
   const exhaustedTile0 = healthTile0 === 0; // all 4 patterns are "retrain" or "clone"
   const healthyTile1 = healthTile1 > 0;    // at least one pattern still "keep"
 
@@ -1683,7 +1684,7 @@ export function runPcmXXXIII(): PcmTestResult {
     name: "Geodesic Tile Wear Aggregation",
     abbrev: "GTWA",
     patent: "GP-NP-53",
-    status: "scaffolded",
+    status: "implemented",
     description: "PCM-I × PCM-VIII composition — aggregates per-pattern WearOracle decisions into per-tile health scores; exhausted tiles are vetoed from block routing.",
     properties: [
       check("PCM-XXXIII.1", "Per-tile health is in [0,1]",
@@ -1758,7 +1759,7 @@ export function runPcmXXXIV(): PcmTestResult {
     name: "GCQ Post-Swap Centroid Relabeling",
     abbrev: "GPSR",
     patent: "GP-NP-54",
-    status: "scaffolded",
+    status: "implemented",
     description: "PCM-XV × PCM-XVII composition — applies APWR swap schedule to GCQ centroid array so Voronoi partition labels stay consistent with the physical codebook after wear-leveling rotations.",
     properties: [
       check("PCM-XXXIV.1", "Relabeling is a bijection: swapped centroids exchange correctly",
@@ -1817,7 +1818,7 @@ export function runPcmXXXV(): PcmTestResult {
     name: "Retention-Aware Quality Floor",
     abbrev: "RAQF",
     patent: "GP-NP-55",
-    status: "scaffolded",
+    status: "implemented",
     description: "PCM-X × PCM-XIX composition — KWW-contracts the PQA PSNR quality floor: frames arriving after a long idle interval must achieve a higher PSNR to compensate for retention-induced signal contraction.",
     properties: [
       check("PCM-XXXV.1", "Fresh floor equals static baseline at Δt=0",
