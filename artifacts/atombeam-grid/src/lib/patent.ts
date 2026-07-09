@@ -70,6 +70,47 @@ export const PATENT_06: PatentStatus = { stage: "submitted", filingDate: "2026-0
 export const PATENT_28: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
 
 /**
+ * Invention #29 — Biometric-Bound PUF Key Derivation (PCM-XIV).
+ * IKI-derived biometric hash gated into PUF key derivation: k_bio = HMAC(biomHash, basePUFKey).
+ * Live production backing: NeurPac C2 demo (/neurpac-c2), §9 dashboard.
+ * In preparation — not yet filed.
+ */
+export const PATENT_29: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #30 — Adversarial NORM Drift Detection (PCM-XIII).
+ * Rolling 20-frame NORM slope; alert when slope > 0.5 NORM/frame.
+ * Live production backing: NeurPac C2 demo (/neurpac-c2), §9 dashboard.
+ * In preparation — not yet filed.
+ */
+export const PATENT_30: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #31 — Cross-Node Swarm CRTA Consensus.
+ * Multi-node agreement over CRTA-chained receipts across a device swarm.
+ * Live production backing: NeurPac C2 demo (/neurpac-c2), §9 dashboard, "Swarm Consensus" panel.
+ * In preparation — not yet filed.
+ */
+export const PATENT_31: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #32 — Rules-of-Engagement (RoE) Compliance Gate.
+ * Real-time DoD 3000.09 / LOAC rule checks run after each CRTA verification;
+ * a BLOCK-tier rule overrides the verdict to REJECTED.
+ * Live production backing: NeurPac C2 demo (/neurpac-c2), §9 dashboard, "RoE Compliance" panel.
+ * In preparation — not yet filed.
+ */
+export const PATENT_32: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #33 — Leap A Mission Codebook Seeding.
+ * Online per-mission codebook seed applied before streaming begins.
+ * Live production backing: NeurPac C2 demo (/neurpac-c2), §9 dashboard, "Leap A — Mission Seed" panel.
+ * In preparation — not yet filed.
+ */
+export const PATENT_33: PatentStatus = { stage: "preparing" };
+
+/**
  * Invention #34 — Geometric Centroid Quantization (GCQ).
  * Lattice-constrained LBG codebook design for {0,1}^n (G_k^(1) lattice).
  * Bitwise majority centroid minimises total Hamming distance (GCQ.1, proved).
