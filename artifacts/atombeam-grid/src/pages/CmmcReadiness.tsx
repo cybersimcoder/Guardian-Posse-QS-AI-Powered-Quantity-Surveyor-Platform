@@ -9,6 +9,8 @@ import {
   RUNG_ORDER,
 } from "@/data/readiness";
 
+const DOD_ITEMS = itemsByDomain("dod");
+
 type Status = "partial" | "notStarted" | "inherited";
 
 interface Family {
@@ -621,6 +623,57 @@ export default function CmmcReadiness() {
               800-171 for real CUI still requires a defined enclave,
               FIPS-validated crypto with out-of-band keys, an SSP/POA&amp;M, and a
               C3PAO assessment.
+            </p>
+          </div>
+        </section>
+
+        {/* Federal contract / DoD obligations */}
+        <section className="mt-10 border border-border bg-card">
+          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-xs font-mono uppercase tracking-[0.2em]">
+            <span className="text-foreground/90">
+              Federal contract / DoD obligations
+            </span>
+            <span className="inline-flex items-center border border-zinc-500/40 bg-zinc-500/10 px-2 py-0.5 text-zinc-300">
+              Contractual — not a code posture
+            </span>
+          </div>
+          <div className="px-5 md:px-8 py-6">
+            <p className="text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground">
+              CMMC/800-171 above is the <strong>technical control posture</strong>.
+              A real DoD contract adds obligations that sit on top of it and are{" "}
+              <strong>not satisfied by application code</strong> — each starts at
+              its honest earned rung below.
+            </p>
+            <div className="mt-5 grid sm:grid-cols-2 gap-px bg-border border border-border">
+              {DOD_ITEMS.map((it) => (
+                <div key={it.id} className="bg-card px-4 py-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-serif text-base font-bold tracking-tight text-foreground">
+                      {it.code}
+                    </span>
+                    <RungBadge rung={it.rung} />
+                  </div>
+                  <div className="mt-0.5 text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                    {it.name}
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {it.note}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-5 border-l-2 border-amber-500/50 bg-amber-500/5 px-4 py-3 text-xs leading-relaxed text-amber-100/80 [&_strong]:text-amber-200">
+              <strong>Honesty note.</strong> None of these four items has a code
+              nexus by definition — DFARS is a contract clause, SPRS is a
+              submission, ITAR/EAR is an export-control determination, and
+              FedRAMP is a hosting-provider authorization. This site cannot earn
+              any of them past L1 on its own; each needs an actual contract,
+              submission, counsel determination, or hosting decision from the
+              organization. See the{" "}
+              <Link href="/readiness" className="underline">
+                Unified Readiness Dashboard
+              </Link>{" "}
+              for the full breakdown and draft artifacts.
             </p>
           </div>
         </section>

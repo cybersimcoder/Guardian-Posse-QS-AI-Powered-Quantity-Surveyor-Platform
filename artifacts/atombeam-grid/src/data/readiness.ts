@@ -379,6 +379,40 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     note: "Third-party confirmation — the only path to any L4 (Validated) rung.",
   },
 
+  // ---- Federal contract / DoD-specific obligations ---------------------------
+  {
+    id: "doc-dfars-clause-map",
+    title: "DFARS clause applicability map — draft",
+    kind: "document",
+    status: "draft",
+    href: "/atombeam-grid/packets/AtomBeam_DFARS_ClauseMap_DRAFT.docx",
+    note: "DRAFT .docx: maps 252.204-7012 (Safeguarding CDI), -7019/-7020 (NIST SP 800-171 DoD Assessment Requirements), and -7021 (CMMC) to this codebase's control posture. No actual contract carries these clauses yet — [ORG]/contracts-owned; not adopted.",
+  },
+  {
+    id: "doc-sprs-score",
+    title: "SPRS Basic Assessment score submission — draft",
+    kind: "document",
+    status: "draft",
+    href: "/atombeam-grid/packets/AtomBeam_SPRS_BasicAssessment_DRAFT.docx",
+    note: "DRAFT .docx: a numeric 800-171 self-assessment (max 110, deductions per unmet practice) computed from THIS model's per-practice gaps, ready to post to SPRS. Not yet submitted to the Supplier Performance Risk System — no live SPRS score exists for this organization.",
+  },
+  {
+    id: "doc-itar-ear-scope",
+    title: "ITAR/EAR export-control scoping memo — draft",
+    kind: "document",
+    status: "draft",
+    href: "/atombeam-grid/packets/AtomBeam_ITAR_EAR_ScopingMemo_DRAFT.docx",
+    note: "DRAFT .docx: a jurisdiction/classification worksheet (USML vs. CCL vs. EAR99) for the codebase, PCM patent disclosures, and any nuclear/defense-sector deliverable. No formal commodity jurisdiction or classification determination has been requested from DDTC/BIS — [ORG]/export-counsel owned; not started.",
+  },
+  {
+    id: "doc-fedramp-inheritance",
+    title: "FedRAMP inheritance / hosting-boundary memo — draft",
+    kind: "document",
+    status: "draft",
+    href: "/atombeam-grid/packets/AtomBeam_FedRAMP_InheritanceMemo_DRAFT.docx",
+    note: "DRAFT .docx: documents whether the deployment host carries a FedRAMP authorization to inherit, or whether this is a non-FedRAMP commercial host inappropriate for a federal system boundary. The current hosting provider has not been confirmed as FedRAMP-authorized — [ORG] decision pending on hosting for any CUI-bearing deployment.",
+  },
+
   // ---- PQC transition (EO 14144 / NSM-10) -------------------------------------
   {
     id: "page-quantum-readiness",
@@ -444,7 +478,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
   },
 ];
 
-export type Domain = "cmmc" | "enclave" | "quantum";
+export type Domain = "cmmc" | "enclave" | "quantum" | "dod";
 
 export const DOMAIN_META: Record<
   Domain,
@@ -464,6 +498,11 @@ export const DOMAIN_META: Record<
     label: "Post-Quantum Cryptography (PQC) transition · EO 14144 / NSM-10 / NIST IR 8547",
     blurb:
       "Migration posture toward NIST FIPS 203/204/205 (ML-KEM / ML-DSA / SLH-DSA) under EO 14144 (Jan 2025) and NSM-10. Cryptographic-inventory and roadmap tooling are real; algorithm migration itself has not happened — see /quantum-readiness for the full honest breakdown.",
+  },
+  dod: {
+    label: "Federal contract / DoD obligations · DFARS, ITAR/EAR, SPRS, FedRAMP",
+    blurb:
+      "Contractual and export-control obligations that sit ON TOP OF the CMMC/800-171 technical posture above — none of these is a code nexus; each is scoped and drafted here, and stays at L0/L1 until a contract, submission, or determination actually exists.",
   },
 };
 
@@ -649,6 +688,52 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     evidencedBy: ["machine-testbed", "machine-hashchain"],
     nextRungNeeds: ["doc-flaw-remediation", "validation-c3pao"],
     note: "Most mature: deterministic VeriGate gate + tamper-evident log + reproducible testbed. No AV / patch SLA / continuous monitoring.",
+  },
+
+  // ---- Federal contract / DoD obligations ------------------------------------
+  {
+    id: "dod-dfars",
+    domain: "dod",
+    code: "DFARS",
+    name: "DFARS 252.204-7012 / -7019 / -7020 / -7021",
+    weight: 1,
+    rung: 1,
+    evidencedBy: ["page-readiness-map"],
+    nextRungNeeds: ["doc-dfars-clause-map"],
+    note: "Scoped (L1): the CMMC/800-171 control map above already speaks to -7012's underlying safeguarding requirement, and the draft clause-applicability map defines the boundary between what the codebase evidences and what a signed contract would obligate. No DoD contract currently flows these clauses down to this organization, no NIST SP 800-171 DoD Assessment (-7019/-7020) has been submitted, and no CMMC certification (-7021) exists — so this stays scoped, not implemented.",
+  },
+  {
+    id: "dod-sprs",
+    domain: "dod",
+    code: "SPRS",
+    name: "Supplier Performance Risk System score",
+    weight: 1,
+    rung: 0,
+    evidencedBy: [],
+    nextRungNeeds: ["doc-sprs-score"],
+    note: "Not started (L0): the Control-Family Readiness Map above is explicitly NOT an SPRS score (see the honesty note on /cmmc) — it's scored at the family level, SPRS requires a numeric 110-point deduction score per practice. No score has been computed against the full 110 practices or posted to SPRS. Draft artifact tracked; org submission (a procurement.gov / PIEE login) has not occurred.",
+  },
+  {
+    id: "dod-itar-ear",
+    domain: "dod",
+    code: "ITAR/EAR",
+    name: "Export control (ITAR / EAR) scoping",
+    weight: 1,
+    rung: 0,
+    evidencedBy: [],
+    nextRungNeeds: ["doc-itar-ear-scope"],
+    note: "Not started (L0): the codebase, its PCM patent disclosures, and the nuclear-decommissioning vertical have not been screened against the USML (ITAR, 22 CFR 120-130) or the CCL/EAR99 (15 CFR 730-774). No commodity jurisdiction (CJ) request has been filed with DDTC, and no export classification (ECCN) determination has been requested from BIS. Deep-learning/codec math and general nuclear-decommissioning project-management tooling are plausibly EAR99/public-domain, but that is an assumption, not a determination — treat as unscoped until export counsel signs off.",
+  },
+  {
+    id: "dod-fedramp",
+    domain: "dod",
+    code: "FedRAMP",
+    name: "FedRAMP inheritance / hosting boundary",
+    weight: 1,
+    rung: 0,
+    evidencedBy: [],
+    nextRungNeeds: ["doc-fedramp-inheritance"],
+    note: "Not started (L0): FedRAMP governs the CLOUD SERVICE OFFERING a federal system runs on, not the application code — so nothing in this codebase can earn this rung directly. The current deployment host's FedRAMP authorization status has not been confirmed, and PE (Physical Protection, above) already flags that inheritance is asserted, not documented. Any future CUI-bearing or FedRAMP-boundary deployment needs a hosting decision (a FedRAMP Moderate/High authorized cloud, or a GovCloud region) before this can move off L0.",
   },
 
   // ---- Enclave / offline-test posture ---------------------------------------
