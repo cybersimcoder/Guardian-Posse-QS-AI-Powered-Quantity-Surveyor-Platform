@@ -1,7 +1,7 @@
 /**
  * NeurPac + VeriGate — How It Works
  *
- * Presentation-ready explainer: PCM-I through PCM-XIX innovations,
+ * Presentation-ready explainer: PCM-I through PCM-XXXVII innovations,
  * live CRTA chain ticker, SDK local install guide, and link to the
  * full NeurPac telemetry testbed. Guardian Posse dark theme.
  */
@@ -308,6 +308,188 @@ const PCM_INNOVATIONS = [
       "For multi-sensor fusion (nuclear facility with 4 cameras, UAV with forward/downward/stereo feeds), VeriGate attests each stream independently — there is no mechanism to prove they were captured within a bounded window. CSTB binds multiple stream CRTA chain heads with a sync receipt. CSTB.1 (proved via SHA-256 collision resistance): sync Merkle root over sorted {streamId ‖ ptsUs ‖ crtaChainHead} — substituting any stream breaks the root. CSTB.2 (proved): temporal jitter is monotone-increasing in the number of streams (more streams → jitter can only grow). CSTB.3 (proved): sync tag chained off master stream CRTA — inherits master's temporal ordering guarantees. Evidence family I.",
     math: "syncRoot = Merkle({streamId‖ptsUs‖crtaHead}…); jitter = max(ptsUs)−min(ptsUs) ≤ maxJitterUs; cstbTag = HMAC(k, {masterHead, syncRoot, jitter, count})",
     patent: "GP-#43 (filed 2026-07-07)",
+  },
+  {
+    id: "PCM-XXIV",
+    label: "Wear-Rotation Coherence Gate",
+    color: "text-amber-400",
+    border: "border-amber-500/30",
+    bg: "bg-amber-500/10",
+    icon: <Activity className="w-4 h-4" />,
+    tagline: "Vetoes a wear-leveling swap that's physically unsafe — WRCG (I × XVII)",
+    detail:
+      "APWR's write-count-driven swap schedule and WearOracle's physical wear classification were previously independent — a swap could be scheduled by write-count heuristics into a physically over-worn slot. WRCG cross-checks every proposed swap against WearOracle before it's applied. Two claims: veto soundness (WRCG.1), non-interference on the safe subset (WRCG.2).",
+    math: "veto ⟺ health(target) = 0; safe swap unaffected when health(target) > 0",
+    patent: "GP-#44 (preparing)",
+  },
+  {
+    id: "PCM-XXV",
+    label: "Quantization Provenance Binding",
+    color: "text-primary",
+    border: "border-primary/30",
+    bg: "bg-primary/10",
+    icon: <Lock className="w-4 h-4" />,
+    tagline: "Dedicated hash chain over codebook-version events — detects rollback",
+    detail:
+      "The per-symbol CRTA tag carries a codebookId, but nothing chains codebook-version transitions themselves — a rollback to a stale codebook version is invisible to the per-symbol tag alone. QPB runs an independent HMAC chain over binding events, closing that blind spot. Two claims: chain integrity via HMAC preimage resistance (QPB.1), rollback classification soundness (QPB.2). Creates VeriGate evidence family J.",
+    math: "qpbTag_n = HMAC(k, {codebookId, version, prevQpbTag_(n-1)})",
+    patent: "GP-#46 (preparing)",
+  },
+  {
+    id: "PCM-XXVI",
+    label: "PUF-Keyed Port Isolation",
+    color: "text-emerald-400",
+    border: "border-emerald-500/30",
+    bg: "bg-emerald-500/10",
+    icon: <Shield className="w-4 h-4" />,
+    tagline: "Domain-separated per-port sub-keys — a Port-A tag can't verify on Port-B",
+    detail:
+      "Dual-Port Isolation is enforced in silicon, but the CRTA key material derived from PUFKeyManager was shared across both ports. PKPI derives distinct sub-keys per port from the single root key via a fixed context string, so a genuine authentication tag for one port never verifies against the other. Two claims: sub-key derivation distinctness (PKPI.1), cross-port verification rejection (PKPI.2).",
+    math: "keyA = HMAC(k_PUF, \"portA\"); keyB = HMAC(k_PUF, \"portB\")",
+    patent: "GP-#48 (preparing)",
+  },
+  {
+    id: "PCM-XXVII",
+    label: "Triple Retention-Wear Coherence Gate",
+    color: "text-violet-400",
+    border: "border-violet-500/30",
+    bg: "bg-violet-500/10",
+    icon: <Layers className="w-4 h-4" />,
+    tagline: "WRCG plus a second, independent retention-floor veto",
+    detail:
+      "Generalizes WRCG (#44) with a second veto condition: the write-heavier slot's Phase Coherence forgetGateValue falling below a calibrated retention floor. Three claims: retention veto soundness (TRWCG.1), strict subsumption of WRCG whenever retention is safe (TRWCG.2), joint exhaustiveness of the two veto conditions (TRWCG.3).",
+    math: "veto ⟺ health(target)=0 ∨ forgetGate(target) < retentionFloor",
+    patent: "GP-#50 (preparing)",
+  },
+  {
+    id: "PCM-XXVIII",
+    label: "Analog-Digital Norm Bridge",
+    color: "text-rose-400",
+    border: "border-rose-500/30",
+    bg: "bg-rose-500/10",
+    icon: <Zap className="w-4 h-4" />,
+    tagline: "Optional analog-companion rung folded into the CRTA norm material",
+    detail:
+      "Non-invasive extension of NormBinder's CRTA material builder with a deterministic, provably bounded discrete rung derived from AnalogCodec's quantized interpolation coordinate — byte-identical to the unmodified builder's output when no analog companion is supplied. Two claims: level boundedness (ADNB.1), quantization step bound (ADNB.2).",
+    math: "rung = round(coord · (2^bits − 1)); |rung_a − rung_b| ≤ 1 ⟺ |coord_a − coord_b| ≤ step",
+    patent: "GP-#51 (preparing)",
+  },
+  {
+    id: "PCM-XXIX",
+    label: "Geodesic Port-Bound Tile Attestation",
+    color: "text-sky-400",
+    border: "border-sky-500/30",
+    bg: "bg-sky-500/10",
+    icon: <Cpu className="w-4 h-4" />,
+    tagline: "Vetoes routed access to a port-mismatched or mixed geodesic tile",
+    detail:
+      "Classifies GeodesicTileNetwork's joint tiles as pure-A, pure-B, or mixed against Dual-Port Isolation's index-range split, and vetoes any routed access to a mixed tile or a port-mismatched pure tile. Three claims: classification soundness (GPBTA.1), mixed-tile veto soundness (GPBTA.2), non-interference on matching pure tiles (GPBTA.3).",
+    math: "class(tile) ∈ {pureA, pureB, mixed}; veto ⟺ class = mixed ∨ class ≠ requestingPort",
+    patent: "GP-#52 (preparing)",
+  },
+  {
+    id: "PCM-XXX",
+    label: "PUF Entropy-Gated Key Admission",
+    color: "text-orange-400",
+    border: "border-orange-500/30",
+    bg: "bg-orange-500/10",
+    icon: <Lock className="w-4 h-4" />,
+    tagline: "Gates a derived key's use on a caller-supplied entropy floor",
+    detail:
+      "PUFKeyManager already computes a minEntropy field but never reads it. PEGKA gates that field against a caller-supplied floor before a derived key is used as HMAC material — and supports re-evaluating admission at a different floor without re-deriving the key. Two claims: admission soundness (PEGKA.1), floor anti-tone monotonicity (PEGKA.2).",
+    math: "admit(k, floor) ⟺ minEntropy(k) ≥ floor; floor₁ < floor₂ ⟹ admit(k,floor₂) ⟹ admit(k,floor₁)",
+    patent: "GP-#53 (preparing)",
+  },
+  {
+    id: "PCM-XXXI",
+    label: "Geodesic-Gated Evolution Veto",
+    color: "text-cyan-400",
+    border: "border-cyan-500/30",
+    bg: "bg-cyan-500/10",
+    icon: <Layers className="w-4 h-4" />,
+    tagline: "Vetoes an evolution commit whose tile ownership is ambiguous",
+    detail:
+      "Classifies EvolutionEngine's pending candidate patternIndex as orphan, owned-single, or owned-multi against GeodesicTileNetwork's tile index subsets, and vetoes orphan or owned-multi candidates before commit. Three claims: classification exhaustiveness (GGEV.1), unsafe-ownership veto soundness (GGEV.2), non-interference on unambiguous ownership (GGEV.3).",
+    math: "class(idx) ∈ {orphan, owned-single, owned-multi}; commit ⟺ class = owned-single",
+    patent: "GP-#54 (preparing)",
+  },
+  {
+    id: "PCM-XXXII",
+    label: "PCM Compliance Evidence Binding",
+    color: "text-fuchsia-400",
+    border: "border-fuchsia-500/30",
+    bg: "bg-fuchsia-500/10",
+    icon: <Shield className="w-4 h-4" />,
+    tagline: "Only a genuinely-evidenced compliance claim ever gets a signed receipt",
+    detail:
+      "Classifies a compliance evidence claim (standard + controlId + relevance + optional evidenceArtifactHash) into valid, missing-evidence, or unauthorized-evidence — an \"evidenced\" row with no real artifact, or a \"governs\"/\"gated\" row with one attached, is rejected before any tag is computed. Two claims: classification soundness (PCEB.1), binding soundness (PCEB.2).",
+    math: "pcebTag = HMAC(k, {standard, controlId, relevance, artifactHash, prevPcebTag}) — computed only if valid",
+    patent: "GP-#55 (preparing)",
+  },
+  {
+    id: "PCM-XXXIII",
+    label: "Geodesic Tile Wear Aggregation",
+    color: "text-lime-400",
+    border: "border-lime-500/30",
+    bg: "bg-lime-500/10",
+    icon: <Activity className="w-4 h-4" />,
+    tagline: "Aggregates per-pattern wear into per-tile health — vetoes exhausted tiles",
+    detail:
+      "WearOracle classifies per-pattern wear and GeodesicTileNetwork routes blocks to tiles — but nothing checked whether a tile's entire codebook subset was collectively worn out. GTWA aggregates per-pattern health scores into a per-tile health score and vetoes routing to exhausted tiles.",
+    math: "health(tile) = mean({health(p) : p ∈ tileSubset}); veto ⟺ health(tile) = 0",
+    patent: "GP-NP-53",
+  },
+  {
+    id: "PCM-XXXIV",
+    label: "GCQ Post-Swap Centroid Relabeling",
+    color: "text-indigo-400",
+    border: "border-indigo-500/30",
+    bg: "bg-indigo-500/10",
+    icon: <Layers className="w-4 h-4" />,
+    tagline: "Keeps GCQ's centroid labels consistent after an APWR wear-leveling swap",
+    detail:
+      "APWR swaps reindex codebook entries by physically exchanging their positions, but GCQ's centroid-cluster mapping is keyed by pattern index and doesn't follow the swap schedule. GPSR applies the swap schedule to the centroid array to keep the Voronoi partition geometrically consistent with the physical codebook.",
+    math: "centroids' = applySwaps(centroids, {(a,b)}); centroids'[a]=centroids[b], centroids'[b]=centroids[a]",
+    patent: "GP-NP-54",
+  },
+  {
+    id: "PCM-XXXV",
+    label: "Retention-Aware Quality Floor",
+    color: "text-teal-400",
+    border: "border-teal-500/30",
+    bg: "bg-teal-500/10",
+    icon: <Zap className="w-4 h-4" />,
+    tagline: "Tightens PQA's PSNR floor for frames arriving after a long idle interval",
+    detail:
+      "PQA uses a static PSNR floor, but PCM-X shows information fidelity contracts with idle time (KWW decay). A frame arriving after a long idle interval has decayed signal energy — RAQF requires it to clear a HIGHER PSNR floor, proportional to how much the KWW gate has contracted.",
+    math: "floorEff = floorStatic + tighteningDb · (1 − exp(−(Δt/τ)^β))",
+    patent: "GP-NP-55",
+  },
+  {
+    id: "PCM-XXXVI",
+    label: "PQC LLM Provenance Chain",
+    color: "text-pink-400",
+    border: "border-pink-500/30",
+    bg: "bg-pink-500/10",
+    icon: <Lock className="w-4 h-4" />,
+    tagline: "Post-quantum, asymmetrically-signed chain over LLM output provenance",
+    detail:
+      "Every other evidence chain in this portfolio is HMAC/SHA-256 keyed — verifying and forging a link are the same capability (the shared key). PLPC's chain-link authenticity instead rests on an ML-DSA-65 (FIPS 204) signature: verifying a link needs only the signer's PUBLIC key; forging one requires breaking a lattice problem with no known efficient quantum attack. Scoped to LLM/AI-generated output provenance — {modelId, promptHash, outputHash, generatedAtMs}. Two claims: chain integrity (PLPC.1), asymmetric verification (PLPC.2).",
+    math: "sig = MLDSA65.sign(sk, {modelId, promptHash, outputHash, prevPlpcTag}); verify with pk only",
+    patent: "GP-#56 (preparing) — no formal Isabelle/Z3 proof yet, TS-tested only",
+  },
+  {
+    id: "PCM-XXXVII",
+    label: "LLM Weight Quantization Provenance",
+    color: "text-yellow-400",
+    border: "border-yellow-500/30",
+    bg: "bg-yellow-500/10",
+    icon: <Cpu className="w-4 h-4" />,
+    tagline: "The genuine PCM↔LLM overlap — real GCQ codebook signed + distortion-gated",
+    detail:
+      "GCQ is a vector-quantization codebook algorithm — the same problem shape as LLM weight/KV-cache quantization (codebook + distortion bound). LWQP runs REAL GCQ quantization, hashes the resulting codebook, gates the distortion against a caller-declared bound, and signs+chains the receipt with PLPC's ML-DSA-65 primitive — so a downstream consumer of a quantized checkpoint can verify which codebook produced it and that its distortion stayed within an approved bound, without a shared secret. SCOPE: binds provenance for GCQ's own codebook over caller-supplied vectors — not an integration with any real PyTorch/safetensors pipeline; modelId/layerId are caller-asserted labels. Two claims: chain integrity (LWQP.1), distortion-gate soundness (LWQP.2).",
+    math: "sig = MLDSA65.sign(sk, {codebookHash, distortion, bound, verdict, prevLwqpTag})",
+    patent: "GP-#57 (preparing) — no formal Isabelle/Z3 proof yet, TS-tested only",
   },
 ];
 
@@ -631,7 +813,7 @@ const receipt = await verifyPayload(envelope, { key: SHARED_KEY });
     code: `# Clone the monorepo, then:
 pnpm install
 
-# Start the full NeurPac telemetry testbed (live PCM-I–XXIII, CRTA chain, VeriGate gate)
+# Start the full NeurPac telemetry testbed (live PCM-I–XXXVII, CRTA chain, VeriGate gate)
 pnpm --filter @workspace/atombeam-grid run dev
 
 # Open in browser → /neurpac-telemetry
@@ -715,7 +897,7 @@ export default function NeurPacHowItWorks() {
             <span className="text-primary">How It Works</span>
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-            Ten interlocking innovations take sensor telemetry from raw
+            Thirty-seven interlocking innovations take sensor telemetry from raw
             phase-change silicon through NeurPac compression, CRTA chain tagging,
             and VeriGate gate verification. This page maps the full signal path
             with the mathematics, shows the system running live, and gives you the
@@ -797,9 +979,9 @@ export default function NeurPacHowItWorks() {
         {/* ── §2 PCM Innovations ────────────────────────────────────────────── */}
         <section className="mb-16">
           <SectionHead
-            label="§2 — PCM-I through PCM-XXIII"
-            title="Twenty-three innovations — click any to expand"
-            sub="PCM-I–VIII are individual innovations. PCM-IX and PCM-X are composition theorems in Isabelle/HOL. PCM-XV–XIX extend PCM into video compression and quality attestation. PCM-XX–XXIII add rate-quality, GOP boundary, transcoding provenance, and cross-stream sync."
+            label="§2 — PCM-I through PCM-XXXVII"
+            title="Thirty-seven innovations — click any to expand"
+            sub="PCM-I–VIII are individual innovations. PCM-IX and PCM-X are composition theorems in Isabelle/HOL. PCM-XV–XIX extend PCM into video compression and quality attestation. PCM-XX–XXIII add rate-quality, GOP boundary, transcoding provenance, and cross-stream sync. PCM-XXIV–XXXV close composition gaps between prior primitives (wear-rotation, quantization provenance, port isolation, tile attestation). PCM-XXXVI–XXXVII (PLPC, LWQP) bring post-quantum, asymmetrically-signed provenance chains — including the genuine PCM↔LLM-quantization overlap."
           />
 
           {/* Badge grid — clickable */}
@@ -1048,8 +1230,8 @@ export default function NeurPacHowItWorks() {
         <section className="mb-16">
           <SectionHead
             label="§5 — Roadmap"
-            title="Eight items on the roadmap — Isabelle written"
-            sub="Each item closes a gap in the current PCM-I–XXIII system. Theorems are source-level claims; promotion to the honesty gate requires Isabelle build + 0-sorry confirmation."
+            title="Roadmap items with Isabelle proofs written"
+            sub="Each item closes a gap in the current PCM-I–XXXVII system. Theorems are source-level claims; promotion to the honesty gate requires Isabelle build + 0-sorry confirmation."
           />
 
           <div className="grid md:grid-cols-2 gap-4">

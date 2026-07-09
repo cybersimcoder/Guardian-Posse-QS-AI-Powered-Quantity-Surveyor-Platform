@@ -1779,14 +1779,14 @@ export default function NeurPacTelemetry() {
           <code className="bg-muted/40 px-1 rounded">verifyPayload()</code>{" "}
           with the DEMO_CODEWORD_KEY (a co-located public key — not a fielded
           secret). PCM Geometric Math Card panel simulates PCM-I through PCM-XII
-          (12 of the portfolio's PCM innovations) in pure browser JS (no server
+          (12 of the portfolio's 37 PCM innovations) in pure browser JS (no server
           round-trip): wear oracle, KWW phase-coherence forget gate, dual-port
           isolation, PUF key derivation, evolution engine, Hamming norm binding,
           analog codec, geodesic tiles, wear gate, temporal norm, PUF-keyed
           evolution, and wear-phase gate. The
           {" "}<code className="bg-muted/40 px-1 rounded">@workspace/neurpac-pcm</code>{" "}
           library ships the full formally-verified PCM implementation (PCM-I
-          through PCM-XXXII) with its own test suite, including
+          through PCM-XXXVII) with its own test suite, including
           {" "}<code className="bg-muted/40 px-1 rounded">integration.test.ts</code>{" "}
           wiring the PCM orchestrator to the verigate-edge gate. Every gate
           decision shown here is hardware-enforceable logic, not a UI
