@@ -307,10 +307,12 @@ router.get("/verigate/receipts", async (req, res) => {
 });
 
 router.get("/verigate/relay-status", (_req, res) => {
-  // "live" must mean we actually hold a usable session (id AND key) — the same
-  // condition submitEvidence() gates on — so the reported mode can never claim
-  // live while the evidence path is in fact dormant.
-  const live = !!(relayState.relayId && relayState.relayApiKey);
+  // "live" must mean we actually hold a usable session (id AND a credential
+  // usable for authenticated result/checkin calls) — the same condition
+  // register()/submitResult() gate on (jwtSecret from static config or api_key
+  // from dynamic registration) — so the reported mode can never claim live
+  // while the evidence path is in fact dormant.
+  const live = !!(relayState.relayId && (relayState.jwtSecret || relayState.relayApiKey));
   res.json({
     platform:           "gpcybersecurity.com",
     endpoint:           "proposed: /local-agent/api/relay/evidence",

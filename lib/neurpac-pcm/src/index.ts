@@ -400,21 +400,9 @@ export type {
   LegalDocumentPipelineResult,
 } from "./legalDocumentPipelineIntegration.js";
 
-// PCM-XXXIX: Local Cryptographic Safety Suite (LCSS, GP-#59)
-export {
-  deriveLocalKey,
-  encryptLocal,
-  decryptLocal,
-  hashLocal,
-  generateLocalSigningKeypair,
-  signLocal,
-  verifyLocal,
-  sealLocal,
-  openLocal,
-} from "./localCryptographicSafetySuite.js";
-export type {
-  LocalKeyMaterial,
-  LocalEncryptedPayload,
-  LocalSigningKeypair,
-  LocalSafetyEnvelope,
-} from "./localCryptographicSafetySuite.js";
+// NOTE: PCM-XXXIX (Local Cryptographic Safety Suite, GP-#59) is intentionally
+// NOT exported from this barrel. It uses node:crypto's Ed25519/AES-GCM APIs
+// directly, which are not browser-shimmed — bundling it into this file breaks
+// every browser client that imports from "@workspace/neurpac-pcm" (Vite
+// externalizes node:crypto and the module throws at runtime on first use).
+// Server-only code should import it from "@workspace/neurpac-pcm/server".
