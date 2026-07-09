@@ -1,8 +1,8 @@
 /**
  * NeurPac PCM Integration Testbed
  *
- * Interactive dashboard + automated formal-property test harness for all 32
- * PCM innovations (PCM-I through PCM-XXXII). Runs browser-safe in Vite with
+ * Interactive dashboard + automated formal-property test harness for all 37
+ * PCM innovations (PCM-I through PCM-XXXVII). Runs browser-safe in Vite with
  * no server dependency.
  */
 
@@ -314,19 +314,19 @@ function ScoreBar({ results, ran }: ScoreBarProps) {
 // Main page
 // ---------------------------------------------------------------------------
 
-const PCM_LABELS = Array.from({ length: 32 }, (_, i) => {
+const PCM_LABELS = Array.from({ length: 37 }, (_, i) => {
   const labels = [
     "PCM-I", "PCM-II", "PCM-III", "PCM-IV", "PCM-V", "PCM-VI", "PCM-VII", "PCM-VIII",
     "PCM-IX", "PCM-X", "PCM-XI", "PCM-XII", "PCM-XIII", "PCM-XIV", "PCM-XV", "PCM-XVI",
     "PCM-XVII", "PCM-XVIII", "PCM-XIX", "PCM-XX", "PCM-XXI", "PCM-XXII", "PCM-XXIII",
     "PCM-XXIV", "PCM-XXV", "PCM-XXVI", "PCM-XXVII", "PCM-XXVIII", "PCM-XXIX", "PCM-XXX",
-    "PCM-XXXI", "PCM-XXXII",
+    "PCM-XXXI", "PCM-XXXII", "PCM-XXXIII", "PCM-XXXIV", "PCM-XXXV", "PCM-XXXVI", "PCM-XXXVII",
   ];
   return labels[i]!;
 });
 
 export default function NeurPacTestbed() {
-  const [results, setResults] = useState<(PcmTestResult | null)[]>(() => Array(32).fill(null));
+  const [results, setResults] = useState<(PcmTestResult | null)[]>(() => Array(37).fill(null));
   const [running, setRunning] = useState(false);
   const [runningIdx, setRunningIdx] = useState<number | null>(null);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
@@ -341,12 +341,12 @@ export default function NeurPacTestbed() {
     abortRef.current = false;
     setRunning(true);
     setRan(false);
-    setResults(Array(32).fill(null));
+    setResults(Array(37).fill(null));
     setSelectedIdx(null);
 
     // Run each PCM with a small yield between them so the UI updates
     const { PCM_RUNNERS } = await import("../lib/pcmTestbed");
-    const newResults: (PcmTestResult | null)[] = Array(32).fill(null);
+    const newResults: (PcmTestResult | null)[] = Array(37).fill(null);
 
     for (let i = 0; i < PCM_RUNNERS.length; i++) {
       if (abortRef.current) break;
@@ -354,7 +354,7 @@ export default function NeurPacTestbed() {
       // Yield to allow React to paint the running indicator
       await new Promise(r => setTimeout(r, 0));
       try {
-        newResults[i] = PCM_RUNNERS[i]!();
+        newResults[i] = await PCM_RUNNERS[i]!();
       } catch (e) {
         newResults[i] = {
           pcmId: PCM_LABELS[i]!,
@@ -395,10 +395,10 @@ export default function NeurPacTestbed() {
               </div>
               <h1 className="text-xl font-bold text-foreground tracking-tight">
                 PCM Integration Testbed
-                <span className="ml-2 text-sm font-normal text-primary font-mono">PCM-I — PCM-XXXV</span>
+                <span className="ml-2 text-sm font-normal text-primary font-mono">PCM-I — PCM-XXXVII</span>
               </h1>
               <p className="text-sm text-muted-foreground mt-1 max-w-lg">
-                Browser-safe formal-property harness exercising all 35 Phase-Change Memory innovations
+                Browser-safe formal-property harness exercising all 37 Phase-Change Memory innovations
                 against their Isabelle/HOL theorem specifications.
               </p>
             </div>

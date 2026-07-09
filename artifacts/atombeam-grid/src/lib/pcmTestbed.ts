@@ -72,6 +72,16 @@ import {
   classifyClaim,
   hammingWeight,
   kwwDecay,
+  // PCM-XXXVI
+  signPlpcReceipt,
+  verifyPlpcReceipt,
+  PLPC_GENESIS_TAG,
+  generatePlpcKeypair,
+  // PCM-XXXVII
+  quantizeAndBind,
+  verifyLwqpReceipt,
+  gateDistortion,
+  LWQP_GENESIS_TAG,
 } from "@workspace/neurpac-pcm";
 
 // ---------------------------------------------------------------------------
@@ -1840,10 +1850,141 @@ export function runPcmXXXV(): PcmTestResult {
 }
 
 // ---------------------------------------------------------------------------
+// PCM-XXXVI — PQC LLM Provenance Chain (PLPC)
+// ---------------------------------------------------------------------------
+
+export async function runPcmXXXVI(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const signer = generatePlpcKeypair();
+  const impostor = generatePlpcKeypair();
+
+  const entry1 = {
+    modelId: "gpt-4o",
+    promptHash: "a".repeat(64),
+    outputHash: "b".repeat(64),
+    generatedAtMs: Date.now(),
+  };
+  const receipt1 = await signPlpcReceipt(entry1, PLPC_GENESIS_TAG, signer.secretKey, signer.publicKey);
+  const verify1 = await verifyPlpcReceipt(receipt1);
+
+  const entry2 = { ...entry1, outputHash: "c".repeat(64), generatedAtMs: Date.now() + 1 };
+  const receipt2 = await signPlpcReceipt(entry2, receipt1.plpcTag, signer.secretKey, signer.publicKey);
+  const chainOk = receipt2.prevPlpcTag === receipt1.plpcTag;
+
+  // Forged: impostor's signature over the same material, checked against the real signer's claimed public key.
+  const forgedSig = await signPlpcReceipt(entry1, PLPC_GENESIS_TAG, impostor.secretKey, impostor.publicKey);
+  const forgedButClaimingSigner = { ...forgedSig, publicKeyHex: receipt1.publicKeyHex };
+  const verifyForged = await verifyPlpcReceipt(forgedButClaimingSigner);
+
+  const tampered = { ...receipt1, entry: { ...receipt1.entry, outputHash: "d".repeat(64) } };
+  const verifyTampered = await verifyPlpcReceipt(tampered);
+
+  return {
+    pcmId: "PCM-XXXVI",
+    name: "PQC LLM Provenance Chain",
+    abbrev: "PLPC",
+    patent: "GP-NP-56",
+    status: "implemented",
+    description: "ML-DSA-65-signed hash chain binding an LLM output's modelId/promptHash/outputHash to a non-repudiable signature — asymmetric verification (public key only), unlike every HMAC-keyed chain elsewhere in the portfolio.",
+    properties: [
+      check("PCM-XXXVI.1", "PLPC.1 chain integrity: valid receipt verifies VALID",
+        verify1.verdict === "VALID",
+        `receipt1 verdict=${verify1.verdict}`,
+        `expected VALID, got ${verify1.verdict}`),
+      check("PCM-XXXVI.2", "PLPC.1 chain linkage: receipt2.prevPlpcTag === receipt1.plpcTag",
+        chainOk,
+        `receipt2.prevPlpcTag matches receipt1.plpcTag`,
+        `chain link broken`),
+      check("PCM-XXXVI.3", "PLPC.2 asymmetric verification: signature under wrong secret key → SIGNATURE_INVALID",
+        verifyForged.verdict === "SIGNATURE_INVALID",
+        `forged (impostor secret key, claimed signer public key) → verdict=${verifyForged.verdict}`,
+        `expected SIGNATURE_INVALID, got ${verifyForged.verdict}`),
+      check("PCM-XXXVI.4", "PLPC.1 tamper detection: altering entry after signing → not VALID",
+        !verifyTampered.valid,
+        `tampered entry → verdict=${verifyTampered.verdict}`,
+        `tampered entry incorrectly verified as VALID`),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { plpcTag1: receipt1.plpcTag, plpcTag2: receipt2.plpcTag, verify1: verify1.verdict, verifyForged: verifyForged.verdict, verifyTampered: verifyTampered.verdict },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// PCM-XXXVII — LLM Weight Quantization Provenance (LWQP)
+// ---------------------------------------------------------------------------
+
+export async function runPcmXXXVII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const signer = generatePlpcKeypair();
+
+  // Real GCQ training data: binary vectors, tight enough codebook to keep the demo fast.
+  const dim = 16;
+  const trainingData: Uint8Array[] = Array.from({ length: 40 }, (_, i) => {
+    const v = new Uint8Array(dim);
+    for (let b = 0; b < dim; b++) v[b] = (i + b) % 2;
+    return v;
+  });
+  const gcqConfig = { codebookSize: 8, patternBits: dim, maxIterations: 10 };
+
+  const looseBound = Number.POSITIVE_INFINITY; // should be ACCEPTABLE regardless of distortion
+  const zeroBound = -1; // should EXCEED (no real distortion is negative)
+
+  const { receipt: acceptReceipt, finalDistortion } = await quantizeAndBind(
+    trainingData, gcqConfig, looseBound, "llama-3-8b", "layer.12.mlp.down_proj",
+    LWQP_GENESIS_TAG, signer.secretKey, signer.publicKey,
+  );
+  const { receipt: exceedReceipt } = await quantizeAndBind(
+    trainingData, gcqConfig, zeroBound, "llama-3-8b", "layer.12.mlp.down_proj",
+    acceptReceipt.lwqpTag, signer.secretKey, signer.publicKey,
+  );
+
+  const verifyAccept = await verifyLwqpReceipt(acceptReceipt);
+  const verifyExceed = await verifyLwqpReceipt(exceedReceipt);
+  const chainOk = exceedReceipt.prevLwqpTag === acceptReceipt.lwqpTag;
+
+  const tampered = { ...acceptReceipt, entry: { ...acceptReceipt.entry, finalDistortion: acceptReceipt.entry.finalDistortion + 999 } };
+  const verifyTampered = await verifyLwqpReceipt(tampered);
+
+  return {
+    pcmId: "PCM-XXXVII",
+    name: "LLM Weight Quantization Provenance",
+    abbrev: "LWQP",
+    patent: "GP-NP-57",
+    status: "implemented",
+    description: "Composes GCQ's real codebook + distortion computation (#34) with PLPC's ML-DSA-65 chain-signing pattern (#56): binds an LLM weight-quantization codebook's hash and distortion verdict to a non-repudiable, chained receipt.",
+    properties: [
+      check("PCM-XXXVII.1", "LWQP.1 chain integrity: accepted receipt verifies VALID",
+        verifyAccept.verdict === "VALID",
+        `acceptReceipt verdict=${verifyAccept.verdict}, finalDistortion=${finalDistortion.toFixed(3)}`,
+        `expected VALID, got ${verifyAccept.verdict}`),
+      check("PCM-XXXVII.2", "LWQP.1 chain linkage: exceedReceipt.prevLwqpTag === acceptReceipt.lwqpTag",
+        chainOk && verifyExceed.verdict === "VALID",
+        `chain linked and second receipt independently verifies`,
+        `chain link or verification broken`),
+      check("PCM-XXXVII.3", "LWQP.2 distortion-gate soundness: infinite bound → ACCEPTABLE, negative bound → EXCEEDS",
+        acceptReceipt.entry.verdict === "DISTORTION_ACCEPTABLE" && exceedReceipt.entry.verdict === "DISTORTION_EXCEEDS_BOUND",
+        `looseBound→${acceptReceipt.entry.verdict}, zeroBound→${exceedReceipt.entry.verdict}`,
+        `gate disagreed with the stated bound comparison`),
+      check("PCM-XXXVII.4", "LWQP.1 tamper detection: altering finalDistortion after signing → not VALID",
+        !verifyTampered.valid,
+        `tampered receipt verdict=${verifyTampered.verdict}`,
+        `tampered receipt incorrectly verified as VALID`),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: {
+      finalDistortion, codebookHash: acceptReceipt.entry.codebookHash,
+      acceptVerdict: acceptReceipt.entry.verdict, exceedVerdict: exceedReceipt.entry.verdict,
+      verifyAccept: verifyAccept.verdict, verifyTampered: verifyTampered.verdict,
+      gateDistortionSanity: gateDistortion(0, 0),
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Master runner
 // ---------------------------------------------------------------------------
 
-export type PcmRunner = () => PcmTestResult;
+export type PcmRunner = () => PcmTestResult | Promise<PcmTestResult>;
 
 export const PCM_RUNNERS: PcmRunner[] = [
   runPcmI, runPcmII, runPcmIII, runPcmIV, runPcmV,
@@ -1853,15 +1994,17 @@ export const PCM_RUNNERS: PcmRunner[] = [
   runPcmXXI, runPcmXXII, runPcmXXIII, runPcmXXIV, runPcmXXV,
   runPcmXXVI, runPcmXXVII, runPcmXXVIII, runPcmXXIX, runPcmXXX,
   runPcmXXXI, runPcmXXXII, runPcmXXXIII, runPcmXXXIV, runPcmXXXV,
+  runPcmXXXVI, runPcmXXXVII,
 ];
 
-export function runAllPcms(): PcmTestResult[] {
-  return PCM_RUNNERS.map(fn => {
+export async function runAllPcms(): Promise<PcmTestResult[]> {
+  const results: PcmTestResult[] = [];
+  for (const fn of PCM_RUNNERS) {
     try {
-      return fn();
+      results.push(await fn());
     } catch (e) {
       const id = fn.name.replace("runPcm", "PCM-").toUpperCase();
-      return {
+      results.push({
         pcmId: id,
         name: id,
         abbrev: id,
@@ -1871,7 +2014,8 @@ export function runAllPcms(): PcmTestResult[] {
         properties: [fail(`${id}.E`, "Runtime error", String(e))],
         durationMs: 0,
         error: String(e),
-      };
+      });
     }
-  });
+  }
+  return results;
 }

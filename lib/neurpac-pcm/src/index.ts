@@ -303,6 +303,7 @@ export {
   signPlpcReceipt,
   verifyPlpcReceipt,
   verifyPlpcChain,
+  generatePlpcKeypair,
 } from "./pqcLlmProvenanceChain.js";
 export type {
   PlpcEntry,
