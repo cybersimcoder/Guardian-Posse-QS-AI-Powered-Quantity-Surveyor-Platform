@@ -395,10 +395,10 @@ export default function NeurPacTestbed() {
               </div>
               <h1 className="text-xl font-bold text-foreground tracking-tight">
                 PCM Integration Testbed
-                <span className="ml-2 text-sm font-normal text-primary font-mono">PCM-I — PCM-XXXII</span>
+                <span className="ml-2 text-sm font-normal text-primary font-mono">PCM-I — PCM-XXXV</span>
               </h1>
               <p className="text-sm text-muted-foreground mt-1 max-w-lg">
-                Browser-safe formal-property harness exercising all 32 Phase-Change Memory innovations
+                Browser-safe formal-property harness exercising all 35 Phase-Change Memory innovations
                 against their Isabelle/HOL theorem specifications.
               </p>
             </div>
