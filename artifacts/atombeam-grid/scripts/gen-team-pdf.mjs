@@ -29,7 +29,7 @@ const ts = readFileSync(SRC, "utf8");
 const js = esbuild.transformSync(ts, { loader: "ts", format: "esm" }).code;
 const tmp = path.join(tmpdir(), `_team_${Date.now()}.mjs`);
 writeFileSync(tmp, js);
-const { TEAM, INCOMING, memberAverage, memberCapabilityCount } = await import(
+const { TEAM, ARKTOS_TEAM, INCOMING, memberAverage, memberCapabilityCount } = await import(
   "file://" + tmp
 );
 
@@ -105,7 +105,7 @@ const cols = [
   ["DOCUMENT NO.", "ENR-TCM-001"],
   ["REVISION", "rev. A"],
   ["ISSUED", "2026"],
-  ["MEMBERS", String(TEAM.length)],
+  ["MEMBERS", String(TEAM.length + (ARKTOS_TEAM ? ARKTOS_TEAM.length : 0))],
 ];
 const cw = W / cols.length;
 doc.save().roundedRect(L, metaY, W, 40, 5).lineWidth(0.75).strokeColor(LINE).stroke().restore();
@@ -160,7 +160,7 @@ function metaLine(m) {
   return bits.join("  ·  ");
 }
 
-TEAM.forEach((m, idx) => {
+function renderDossier(m, idx) {
   ensure(160);
   if (idx > 0) doc.moveDown(0.4);
   const topY = doc.y;
@@ -257,7 +257,26 @@ TEAM.forEach((m, idx) => {
   doc.moveDown(0.2);
   hr(doc.y, "#cbd5e1");
   doc.moveDown(0.4);
-});
+}
+
+TEAM.forEach((m, idx) => renderDossier(m, idx));
+
+if (ARKTOS_TEAM && ARKTOS_TEAM.length) {
+  ensure(60);
+  doc.moveDown(0.4);
+  doc.font("Helvetica-Bold").fontSize(8).fillColor(ACCENT).text("NAMED PARTNER", L, doc.y);
+  doc.moveDown(0.2);
+  doc.font("Helvetica-Bold").fontSize(16).fillColor(INK).text("Ark-Tos Cybersecurity Team", L, doc.y, { width: W });
+  doc.moveDown(0.15);
+  doc.font("Helvetica").fontSize(9).fillColor(SUB).text(
+    "A separate, named-partner team in the Guardian Posse network — KAIROS agentic AI, offensive cybersecurity and forensics, and federal strategy and capture management.",
+    L,
+    doc.y,
+    { width: W, lineGap: 1.2 },
+  );
+  doc.moveDown(0.6);
+  ARKTOS_TEAM.forEach((m, idx) => renderDossier(m, idx));
+}
 
 if (INCOMING && INCOMING.length) {
   ensure(60);

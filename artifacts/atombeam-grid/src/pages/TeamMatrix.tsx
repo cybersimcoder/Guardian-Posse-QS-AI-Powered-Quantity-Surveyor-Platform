@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import {
   TEAM,
+  ARKTOS_TEAM,
   INCOMING,
   LEVELS,
   LEVEL_ORDER,
@@ -22,7 +23,7 @@ function initials(name: string): string {
     .toUpperCase();
 }
 
-const PRINT_TITLE = "Guardian Posse Team Capability Matrix — GP-TCM-001";
+const PRINT_TITLE = "Guardian Posse × Ark-Tos Cybersecurity Team Capability Matrix — GP-TCM-001";
 
 function downloadDossier() {
   const original = document.title;
@@ -93,7 +94,7 @@ function LevelBadge({ level }: { level: Level }) {
   );
 }
 
-function MemberDossier({ member }: { member: TeamMember }) {
+function MemberDossier({ member, org = "Guardian Posse Team" }: { member: TeamMember; org?: string }) {
   const avg = memberAverage(member);
   const capCount = memberCapabilityCount(member);
 
@@ -101,7 +102,7 @@ function MemberDossier({ member }: { member: TeamMember }) {
     <section className="border-2 border-border bg-card" data-testid={`member-${member.id}`}>
       {/* Identity bar */}
       <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
-        <span>Guardian Posse Team · Capability Dossier</span>
+        <span>{org} · Capability Dossier</span>
         <span className={member.basis === "resume" ? "text-emerald-300/90" : "text-amber-300/90"}>
           {member.basis === "resume"
             ? "Résumé-backed record"
@@ -356,7 +357,7 @@ export default function TeamMatrix() {
         {/* Masthead */}
         <article className="border-2 border-border bg-card">
           <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
-            <span>Guardian Posse, LLC</span>
+            <span>Guardian Posse, LLC × Ark-Tos Cybersecurity</span>
             <span className="text-amber-300/90">Team Capability Matrix</span>
           </div>
           <div className="px-5 md:px-10 py-8 text-center">
@@ -364,7 +365,8 @@ export default function TeamMatrix() {
               People · Capabilities · Evidence
             </div>
             <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
-              Guardian Posse Team Capability Matrix
+              Guardian Posse <span className="text-muted-foreground">×</span> Ark-Tos
+              Cybersecurity Team Capability Matrix
             </h1>
             <p className="text-base md:text-lg text-foreground/90 mt-3 max-w-2xl mx-auto">
               Who does the work, what they can do, and the verifiable record behind
@@ -376,7 +378,7 @@ export default function TeamMatrix() {
               { k: "Document No.", v: "GP-TCM-001" },
               { k: "Revision", v: "rev. A" },
               { k: "Issued", v: `${issued}` },
-              { k: "Members", v: `${TEAM.length}` },
+              { k: "Members", v: `${TEAM.length + ARKTOS_TEAM.length}` },
             ].map((m) => (
               <div key={m.k} className="px-3 py-3">
                 <dt className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
@@ -435,6 +437,30 @@ export default function TeamMatrix() {
             <MemberDossier key={member.id} member={member} />
           ))}
         </div>
+
+        {/* Ark-Tos Cybersecurity team */}
+        {ARKTOS_TEAM.length > 0 && (
+          <div className="mt-14">
+            <div className="border-2 border-primary/40 bg-card px-5 py-4 mb-6">
+              <div className="text-xs font-mono uppercase tracking-[0.35em] text-primary mb-1.5">
+                Named Partner
+              </div>
+              <h2 className="text-xl md:text-2xl font-bold tracking-tight">
+                Ark-Tos Cybersecurity Team
+              </h2>
+              <p className="text-sm text-muted-foreground mt-1.5 max-w-2xl">
+                A separate, named-partner team in the Guardian Posse™ network —
+                KAIROS agentic AI, offensive cybersecurity and forensics, and federal
+                strategy and capture management.
+              </p>
+            </div>
+            <div className="space-y-10">
+              {ARKTOS_TEAM.map((member) => (
+                <MemberDossier key={member.id} member={member} org="Ark-Tos Cybersecurity Team" />
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Incoming members */}
         {INCOMING.length > 0 && (

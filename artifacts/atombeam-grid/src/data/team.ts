@@ -1576,7 +1576,12 @@ const randy: TeamMember = {
   recognition: [],
 };
 
-export const TEAM: TeamMember[] = [james, randy, chris, travis, weathersby, chrisGrauel, jeremy, greg];
+export const TEAM: TeamMember[] = [james, randy, chris, travis, jeremy, greg];
+
+/** Ark-Tos Cybersecurity — a separate, named-partner team broken out from the
+ * Guardian Posse roster above. Chris Grauel is founder & CEO; John Weathersby's
+ * listed role reflects the function he actually performs there. */
+export const ARKTOS_TEAM: TeamMember[] = [chrisGrauel, weathersby];
 
 /** A teammate who is joining but whose dossier is not yet filled in. */
 export interface IncomingMember {

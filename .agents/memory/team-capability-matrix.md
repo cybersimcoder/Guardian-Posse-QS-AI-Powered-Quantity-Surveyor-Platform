@@ -9,6 +9,18 @@ Data-driven page. Single source of truth is `src/data/team.ts` (`TEAM` array);
 `src/pages/TeamMatrix.tsx` renders every member from it. Adding a member = one
 entry in `TEAM`; the dossier, matrix, metrics, and roster all render automatically.
 
+## Named-partner sub-teams live in a separate exported array
+A named-partner org (e.g. Ark-Tos Cybersecurity) is split out into its own
+exported array (`ARKTOS_TEAM`) in `team.ts`, not left inside `TEAM`. The page
+renders it as its own section (`MemberDossier` takes an `org` prop for the
+identity-bar label) and folds its length into the "Members" stat and page
+H1/masthead title. `scripts/gen-team-pdf.mjs` is a separate MANUAL-regen
+dossier renderer (Energration-branded, `ENR-TCM-001`) that duplicates the web
+page's TEAM.forEach loop — it does NOT auto-pick-up new arrays and must be
+updated in lockstep (import the new array, add a render pass + section
+header, fold its length into the MEMBERS count) or the PDF silently drops
+those members.
+
 ## Provenance is mandatory and load-bearing for honesty
 Each `TeamMember` has a required `basis: "resume" | "self-reported"`.
 - `"resume"` → backed by a verifiable career record; dossier shows green
