@@ -82,6 +82,10 @@ import {
   verifyLwqpReceipt,
   gateDistortion,
   LWQP_GENESIS_TAG,
+  // PCM-XL
+  hacrTag,
+  verifyHacrTag,
+  isCnsa2Strength,
 } from "@workspace/neurpac-pcm";
 
 // ---------------------------------------------------------------------------
@@ -1980,6 +1984,59 @@ export async function runPcmXXXVII(): Promise<PcmTestResult> {
   };
 }
 
+export async function runPcmXL(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "74f0c8f588b69fc8a54bbf9c23b6eff6b3c8cc14b6f4ebc1dc883a9c2d131b84";
+  const msg = "crta-session=demo;seq=1";
+
+  // A message signed with today's legacy convention: bare HMAC-SHA256 hex, no prefix.
+  const legacyTag = await hacrTag(key, msg, 0).then((t) => t.split(":")[1]);
+  const legacyVerify = await verifyHacrTag(key, msg, legacyTag);
+
+  // The same message, opted into the CNSA 2.0-recommended strengths.
+  const tag384 = await hacrTag(key, msg, 1);
+  const tag512 = await hacrTag(key, msg, 2);
+  const verify384 = await verifyHacrTag(key, msg, tag384);
+  const verify512 = await verifyHacrTag(key, msg, tag512);
+
+  // Downgrade-by-relabeling attempt: take a SHA-512 tag's hex and claim it's SHA-256.
+  const [, hex512] = tag512.split(":");
+  const downgradeAttempt = await verifyHacrTag(key, msg, `0:${hex512}`);
+
+  // Tamper detection must hold at every strength, including the untagged legacy form.
+  const tamperedLegacy = await verifyHacrTag(key, msg + "!", legacyTag);
+  const tamperedStrong = await verifyHacrTag(key, msg + "!", tag512);
+
+  return {
+    pcmId: "PCM-XL",
+    name: "Hash-Agile CRTA",
+    abbrev: "HACR",
+    patent: "GP-NP-60",
+    status: "implemented",
+    description: "Adds a CNSA 2.0-aligned migration path to CRTA/audit-chain HMAC tags: existing bare HMAC-SHA256 hex tags keep verifying exactly as before (nothing breaks), while new call sites can opt into an algorithm-tagged \"algId:hex\" format for SHA-384/512. Purely additive — no chain, receipt, or verifier needs to change until it opts in.",
+    properties: [
+      check("PCM-XL.1", "HACR.1 legacy compatibility: an untagged HMAC-SHA256 hex tag verifies exactly as it does today",
+        legacyVerify,
+        `legacy bare-hex tag (no algId prefix) verified=${legacyVerify}`,
+        `legacy tag failed to verify — would break every existing CRTA/audit chain`),
+      check("PCM-XL.2", "HACR.2 no downgrade-by-relabeling: a SHA-512 payload claimed as SHA-256 must NOT verify",
+        !downgradeAttempt && verify384 && verify512,
+        `downgrade attempt rejected=${!downgradeAttempt}, SHA-384 verified=${verify384}, SHA-512 verified=${verify512}`,
+        `algId prefix did not bind the digest to its claimed algorithm`),
+      check("PCM-XL.3", "HACR.3 tamper detection preserved at every strength (legacy SHA-256 and CNSA 2.0 SHA-512 alike)",
+        !tamperedLegacy && !tamperedStrong,
+        `tampered legacy tag rejected=${!tamperedLegacy}, tampered SHA-512 tag rejected=${!tamperedStrong}`,
+        `a tampered message incorrectly verified at some strength`),
+      check("PCM-XL.4", "isCnsa2Strength correctly classifies legacy SHA-256 as sub-CNSA-2.0 and SHA-384/512 as compliant",
+        !isCnsa2Strength(legacyTag) && isCnsa2Strength(tag384) && isCnsa2Strength(tag512),
+        `legacy=false, SHA-384=${isCnsa2Strength(tag384)}, SHA-512=${isCnsa2Strength(tag512)}`,
+        `CNSA 2.0 strength classification disagreed with the tag's actual algorithm`),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { legacyTag, tag384, tag512, downgradeAttempt, legacyVerify, verify384, verify512 },
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Master runner
 // ---------------------------------------------------------------------------
@@ -1994,7 +2051,7 @@ export const PCM_RUNNERS: PcmRunner[] = [
   runPcmXXI, runPcmXXII, runPcmXXIII, runPcmXXIV, runPcmXXV,
   runPcmXXVI, runPcmXXVII, runPcmXXVIII, runPcmXXIX, runPcmXXX,
   runPcmXXXI, runPcmXXXII, runPcmXXXIII, runPcmXXXIV, runPcmXXXV,
-  runPcmXXXVI, runPcmXXXVII,
+  runPcmXXXVI, runPcmXXXVII, runPcmXL,
 ];
 
 export async function runAllPcms(): Promise<PcmTestResult[]> {

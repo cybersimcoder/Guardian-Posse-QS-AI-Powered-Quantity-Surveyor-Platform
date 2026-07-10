@@ -112,4 +112,5 @@
 - [NeurPac testbed PCEB overhaul](neurpac-testbed-pceb-overhaul.md) — compliance-mapping is a repeatable invention gap; shared "What to Expect" Dialog modal pattern across demo pages; same-artifact hash links need wouter Link not plain `<a>`.
 - [NeurPac C2 demo verifyPayload API drift](neurpac-c2-verifypayload-api-drift.md) — stale ad-hoc {envelope,config} call shape vs. real verifyPayload(env,cfg)→{receipt,timing}; forged verdicts client-side until typed and fixed.
 - [VerigateIntegration.tsx copy reconciliation](verigate-integration-copy-reconciliation.md) — SDK_FILES/GP_PATENTS hand-mirror innovations.ts/patent.ts with no import; reconcile counts/stage-mixed prose on every source change.
+- [Hash-Agile CRTA (HACR, PCM-XL, #60)](hash-agile-crta-hacr.md) — CNSA 2.0 SHA-384/512 tag-format migration primitive, additive-only; no real CRTA/audit call site switched over yet.
 - [Legal demo curated-example-only chips](legal-demo-curated-examples.md) — fixed "always caveated" complaint by curating genuinely-clean example fixtures + forceCurated determinism, never by touching deriveVerdict.

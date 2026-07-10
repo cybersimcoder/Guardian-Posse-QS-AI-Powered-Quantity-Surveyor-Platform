@@ -506,6 +506,47 @@ export const PATENT_58: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_59: PatentStatus = { stage: "preparing" };
 
+/**
+ * Invention #60: Hash-Agile CRTA (HACR, PCM-XL)
+ * An algorithm-tagged HMAC tag format for CRTA/audit-chain hashing,
+ * designed to close NIST CNSA 2.0's SHA-256 → SHA-384/512 migration gap
+ * without breaking a single existing chain. Every CRTA/audit tag produced
+ * today is a bare hex HMAC-SHA256 digest with no algorithm marker;
+ * `hacrTag`/`verifyHacrTag` add an optional `algId:hex` prefix (0=SHA-256,
+ * 1=SHA-384, 2=SHA-512) while an unprefixed tag still verifies exactly as
+ * HMAC-SHA256 always has. This is purely additive: no existing receipt,
+ * chain, or verifier has to change unless and until it opts in.
+ * Two claims beyond compatibility: algorithm binding (HACR.2 — a digest
+ * computed under one algorithm cannot be re-verified by relabeling its
+ * algId prefix; the digest itself, not just the label, is bound to the
+ * algorithm that produced it, so there is no downgrade-by-relabeling
+ * attack surface) and uniform tamper detection (HACR.3 — message or key
+ * tampering is rejected identically at every supported strength,
+ * including the legacy untagged form).
+ * Live: hashAgileCrta.ts in lib/neurpac-pcm (5 passing tests covering
+ * HACR.1–3 and CNSA 2.0 strength classification), wired into the
+ * NeurPac PCM testbed as PCM-XL. Uses Web Crypto (`crypto.subtle`), so —
+ * unlike LCSS (#59) — it is browser-safe and barrel-exported.
+ * Conceived 2026-07-10 — not yet filed. No formal (Isabelle/Z3) proof
+ * written; HACR.1–3 are tested TypeScript properties only.
+ * SCOPE (honest): this is a tag-format migration primitive, not a
+ * completed migration — no production CRTA/audit call site has been
+ * switched over yet; every real chain in this codebase still emits bare
+ * HMAC-SHA256 tags today, and HACR verifies those unchanged. It composes
+ * SHA-384/512 exactly as Web Crypto (the browser/Node's underlying TLS
+ * library) implements them; it does not reimplement or strengthen the
+ * underlying hash functions, and produced keys/tags are not
+ * FIPS-140-3-validated. HMAC-SHA-2 (even at 512 bits) is a symmetric
+ * primitive believed to already resist a large-scale quantum adversary
+ * (Grover's algorithm halves its effective security margin, not breaks
+ * it outright) — this invention is a defense-in-depth strengthening of
+ * that margin per CNSA 2.0 guidance, not a post-quantum signature or
+ * key-exchange replacement, and it says nothing about the asymmetric
+ * (Ed25519/ECDSA) primitives used elsewhere in this portfolio, which
+ * remain quantum-vulnerable and are out of scope here.
+ */
+export const PATENT_60: PatentStatus = { stage: "preparing" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 

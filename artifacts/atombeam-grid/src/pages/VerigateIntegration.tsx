@@ -23,8 +23,8 @@ import { RTOS_TARGETS } from "@/data/rtosTargets";
 // import gateTotals()/RTOS_TARGETS.length so this panel cannot drift.
 const RTOS_GATE_TOTALS = gateTotals();
 const RTOS_TARGET_COUNT = RTOS_TARGETS.length;
-const PCM_INNOVATION_COUNT = 37; // PCM-I through PCM-XXXVII, portfolio-wide (see lib/patent.ts)
-const PCM_LIB_TEST_COUNT = 157; // @workspace/neurpac-pcm vitest suite, 11 files — re-run to confirm before citing
+const PCM_INNOVATION_COUNT = 38; // PCM-I through PCM-XL, portfolio-wide (see lib/patent.ts)
+const PCM_LIB_TEST_COUNT = 180; // @workspace/neurpac-pcm vitest suite, 13 files — re-run to confirm before citing
 
 // ─── scenario meta ────────────────────────────────────────────────────────────
 const SCENARIO_META: Record<
@@ -1414,13 +1414,14 @@ export default function VerigateIntegration() {
             </div>
 
             <p className="text-xs text-muted-foreground leading-relaxed">
-              PCM figures: {PCM_INNOVATION_COUNT} distinct PCM inventions (PCM-I through PCM-XXXVII)
+              PCM figures: {PCM_INNOVATION_COUNT} distinct PCM inventions (PCM-I through PCM-XL)
               are implemented and formally tracked across the Guardian Posse patent portfolio;{" "}
               <code className="bg-muted/40 px-1 rounded text-xs">@workspace/neurpac-pcm</code> ships
               PCM-I through X as production TypeScript plus PCM-XXXII (PCEB, compliance evidence
-              binding), PCM-XXXVI (PLPC, PQC-signed LLM output provenance) and PCM-XXXVII (LWQP,
-              LLM weight-quantization provenance) — the rest of the sequence, including PCM-XXXIII
-              through PCM-XXXV, lives in the wider portfolio, not this package.
+              binding), PCM-XXXVI (PLPC, PQC-signed LLM output provenance), PCM-XXXVII (LWQP,
+              LLM weight-quantization provenance) and PCM-XL (HACR, CNSA 2.0 hash-agile CRTA
+              migration) — the rest of the sequence, including PCM-XXXIII through PCM-XXXV, lives
+              in the wider portfolio, not this package.
               RTOS figures: the {RTOS_GATE_TOTALS.total}-check gate proves the reference codec's
               portability boundary and correctness{" "}
               <strong className="text-foreground/90">on the build host only</strong> — not

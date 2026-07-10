@@ -1,7 +1,7 @@
 /**
  * NeurPac + VeriGate — How It Works
  *
- * Presentation-ready explainer: PCM-I through PCM-XXXVII innovations,
+ * Presentation-ready explainer: PCM-I through PCM-XL innovations,
  * live CRTA chain ticker, SDK local install guide, and link to the
  * full NeurPac telemetry testbed. Guardian Posse dark theme.
  */
@@ -491,6 +491,19 @@ const PCM_INNOVATIONS = [
     math: "sig = MLDSA65.sign(sk, {codebookHash, distortion, bound, verdict, prevLwqpTag})",
     patent: "GP-#57 (preparing) — no formal Isabelle/Z3 proof yet, TS-tested only",
   },
+  {
+    id: "PCM-XL",
+    label: "Hash-Agile CRTA",
+    color: "text-cyan-400",
+    border: "border-cyan-500/30",
+    bg: "bg-cyan-500/10",
+    icon: <Lock className="w-4 h-4" />,
+    tagline: "CNSA 2.0 SHA-384/512 migration path for CRTA/audit HMAC tags — additive, nothing breaks",
+    detail:
+      "Every CRTA/audit tag in this portfolio today is a bare hex HMAC-SHA256 digest with no algorithm marker. HACR adds an optional `algId:hex` prefix (0=SHA-256, 1=SHA-384, 2=SHA-512, via Web Crypto) so a caller can opt into CNSA 2.0's recommended hash strengths — while an unprefixed legacy tag still verifies exactly as HMAC-SHA256 always has. The digest itself, not just the label, is bound to its algorithm: relabeling a SHA-512 digest's prefix as SHA-256 does not make it verify (no downgrade-by-relabeling), and tamper detection holds identically at every strength. No existing chain, receipt, or verifier has to change unless and until it opts in — no production call site has switched over yet. Three claims: legacy compatibility (HACR.1), algorithm binding (HACR.2), uniform tamper detection (HACR.3).",
+    math: "tag = algId + ':' + hex(HMAC(alg[algId], key, msg)); legacy: tag = hex(HMAC(SHA256, key, msg))",
+    patent: "GP-#60 (preparing) — no formal Isabelle/Z3 proof yet, TS-tested only",
+  },
 ];
 
 // ─── Live CRTA ticker ─────────────────────────────────────────────────────────
@@ -910,7 +923,7 @@ export default function NeurPacHowItWorks() {
             <span className="text-primary">How It Works</span>
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-            Thirty-seven interlocking innovations take sensor telemetry from raw
+            Thirty-eight interlocking innovations take sensor telemetry from raw
             phase-change silicon through NeurPac compression, CRTA chain tagging,
             and VeriGate gate verification. This page maps the full signal path
             with the mathematics, shows the system running live, and gives you the
@@ -992,9 +1005,9 @@ export default function NeurPacHowItWorks() {
         {/* ── §2 PCM Innovations ────────────────────────────────────────────── */}
         <section id="pcm-innovations" className="mb-16">
           <SectionHead
-            label="§2 — PCM-I through PCM-XXXVII"
-            title="Thirty-seven innovations — click any to expand"
-            sub="PCM-I–VIII are individual innovations. PCM-IX and PCM-X are composition theorems in Isabelle/HOL. PCM-XV–XIX extend PCM into video compression and quality attestation. PCM-XX–XXIII add rate-quality, GOP boundary, transcoding provenance, and cross-stream sync. PCM-XXIV–XXXV close composition gaps between prior primitives (wear-rotation, quantization provenance, port isolation, tile attestation). PCM-XXXVI–XXXVII (PLPC, LWQP) bring post-quantum, asymmetrically-signed provenance chains — including the genuine PCM↔LLM-quantization overlap."
+            label="§2 — PCM-I through PCM-XL"
+            title="Innovations — click any to expand"
+            sub="PCM-I–VIII are individual innovations. PCM-IX and PCM-X are composition theorems in Isabelle/HOL. PCM-XV–XIX extend PCM into video compression and quality attestation. PCM-XX–XXIII add rate-quality, GOP boundary, transcoding provenance, and cross-stream sync. PCM-XXIV–XXXV close composition gaps between prior primitives (wear-rotation, quantization provenance, port isolation, tile attestation). PCM-XXXVI–XXXVII (PLPC, LWQP) bring post-quantum, asymmetrically-signed provenance chains — including the genuine PCM↔LLM-quantization overlap. PCM-XL (HACR) closes the CNSA 2.0 symmetric-hash migration gap, additively."
           />
 
           {/* Badge grid — clickable */}

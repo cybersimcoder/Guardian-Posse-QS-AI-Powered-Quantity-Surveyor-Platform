@@ -476,6 +476,14 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     href: "/neurpac-how-it-works#PCM-XXXVII",
     note: "A new composition (Invention #57, not yet filed): binds provenance to the real overlap between this codebase's PCM codebook math (GCQ, Invention #34) and LLM weight/KV-cache quantization — both reduce vectors to a small codebook with a distortion bound. LWQP runs real GCQ quantization, hashes the codebook, gates the distortion against a declared bound, and signs+chains the receipt with the same ML-DSA-65 primitive as PLPC above. Test-covered in TypeScript; no formal proof yet. Not integrated with any real LLM inference/training framework — modelId/layerId are caller-asserted labels, not verified against a model registry.",
   },
+  {
+    id: "machine-hash-agile-crta",
+    title: "Hash-Agile CRTA (HACR, PCM-XL)",
+    kind: "machine",
+    status: "published",
+    href: "/neurpac-how-it-works#PCM-XL",
+    note: "A new composition (Invention #60, not yet filed): an algorithm-tagged HMAC tag format (`algId:hex`, 0=SHA-256/1=SHA-384/2=SHA-512 via Web Crypto) that closes CNSA 2.0's SHA-256→SHA-384/512 recommendation gap. Purely additive — an unprefixed legacy tag still verifies exactly as HMAC-SHA256 always has, so no existing CRTA/audit chain breaks. Test-covered in TypeScript (5 passing tests: legacy compatibility, no downgrade-by-relabeling, uniform tamper detection, CNSA 2.0 strength classification); no formal proof yet. No production call site has switched over — every real chain in this codebase still emits bare HMAC-SHA256 tags today; this is the migration primitive, not the migration itself.",
+  },
 ];
 
 export type Domain = "cmmc" | "enclave" | "quantum" | "dod";
@@ -833,10 +841,10 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     code: "PQC-SYM",
     name: "Symmetric-primitive posture (HMAC/hash chains)",
     weight: 1,
-    rung: 1,
-    evidencedBy: [],
+    rung: 2,
+    evidencedBy: ["machine-hash-agile-crta"],
     nextRungNeeds: ["doc-pqc-migration-plan", "fips-crypto"],
-    note: "Scoped (L1): NeurPac's CRTA/audit chains use HMAC-SHA256 — a symmetric primitive not broken by Shor's algorithm; Grover's algorithm only halves its effective search work, so a 256-bit key still clears NIST's post-quantum security bar. However CNSA 2.0 specifically recommends SHA-384/512 over SHA-256, and the key material is a non-FIPS-validated demo key today — so this stays scoped, not implemented, until hash strength and FIPS validation land together.",
+    note: "Code nexus (L2): NeurPac's CRTA/audit chains use HMAC-SHA256 — a symmetric primitive not broken by Shor's algorithm; Grover's algorithm only halves its effective search work, so a 256-bit key still clears NIST's post-quantum security bar. CNSA 2.0 nonetheless recommends SHA-384/512 over SHA-256, so Hash-Agile CRTA (HACR, Invention #60) now exists as a real, test-covered, additive migration primitive: an algorithm-tagged tag format that lets a caller opt into SHA-384/512 while every existing bare-hex HMAC-SHA256 tag keeps verifying unchanged. No production chain has switched over yet, and the key material remains a non-FIPS-validated demo key — so this stops short of \"evidenced\" until a real call site adopts it and FIPS validation lands.",
   },
   {
     id: "quantum-asymmetric",

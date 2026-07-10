@@ -406,3 +406,14 @@ export type {
 // every browser client that imports from "@workspace/neurpac-pcm" (Vite
 // externalizes node:crypto and the module throws at runtime on first use).
 // Server-only code should import it from "@workspace/neurpac-pcm/server".
+
+// PCM-XL: Hash-Agile CRTA (HACR, GP-#60) — algorithm-tagged, additive-only
+// HMAC-SHA256/384/512 tag migration layer. Uses Web Crypto's `crypto.subtle`
+// (not node:crypto), so — unlike LCSS above — this IS browser-safe.
+export {
+  hacrTag,
+  verifyHacrTag,
+  isCnsa2Strength,
+  HACR_ALGORITHMS,
+} from "./hashAgileCrta.js";
+export type { HacrAlgId } from "./hashAgileCrta.js";
