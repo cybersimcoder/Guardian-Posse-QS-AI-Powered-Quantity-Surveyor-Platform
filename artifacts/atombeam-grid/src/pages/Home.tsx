@@ -603,7 +603,7 @@ export default function Home() {
 
           <h2 className="text-3xl md:text-5xl font-bold mb-6">Modernize the Grid.<br />Prove Every Frame.</h2>
           <p className="text-muted-foreground text-lg mb-7 max-w-2xl mx-auto leading-relaxed">
-            Guardian Posse's codebook compaction and edge verification gate make massive telemetry
+            AtomBeam’s codebook compaction and edge verification gate make massive telemetry
             feasible on your existing backhaul — without breaking the budget.
           </p>
           

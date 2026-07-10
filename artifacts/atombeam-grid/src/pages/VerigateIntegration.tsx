@@ -203,7 +203,7 @@ function ModeChip({ mode }: { mode: "surrogate" | "production" }) {
   ) : (
     <span className="inline-flex items-center gap-1.5 rounded border border-primary/40 bg-primary/10 px-2 py-0.5 text-xs font-mono uppercase tracking-widest text-primary">
       <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-      Guardian Posse SDK
+      AtomBeam SDK
     </span>
   );
 }
@@ -239,7 +239,7 @@ const SDK_IFACE = `export interface NeurPacSdk {
   readonly encoder:   NeurPacEncoder;
   readonly decoder:   NeurPacDecoder;
   readonly codebooks: CodebookProvider;
-  readonly version:   string;       // from Guardian Posse SDK package.json
+  readonly version:   string;       // from AtomBeam SDK package.json
   readonly mode:      "surrogate" | "production";
   healthCheck(): Promise<boolean>;
 }`;
@@ -324,7 +324,7 @@ done`;
 const CHECKLIST = [
   {
     step: "01",
-    title: "Receive Guardian Posse SDK bundle",
+    title: "Receive AtomBeam SDK bundle",
     detail:
       "Guardian Posse hands over the offline test suite: encoder binary, decoder binary, codebook files (.cb), and SDK package.",
   },
@@ -332,7 +332,7 @@ const CHECKLIST = [
     step: "02",
     title: "Implement NeurPacSdk wrapper",
     detail:
-      "Wrap Guardian Posse's native client in the NeurPacSdk interface defined in src/data/atombeamAdapter.ts. Set mode: 'production'.",
+      "Wrap AtomBeam's native client in the NeurPacSdk interface defined in src/data/atombeamAdapter.ts. Set mode: 'production'.",
   },
   {
     step: "03",
@@ -456,7 +456,7 @@ function SdkDownloadPanel() {
 
   const handleDownload = () => {
     const lines: string[] = [
-      "# Guardian Posse VeriGate SDK — File Manifest",
+      "# AtomBeam × VeriGate SDK — File Manifest",
       "# Generated: " + new Date().toISOString(),
       "# Contact: gpcybersecurity.com | guardianposse.com",
       "",
@@ -882,7 +882,7 @@ export default function VerigateIntegration() {
               <span className="text-border">·</span>
               <span>Issued: {issued}</span>
               <span className="text-border">·</span>
-              <span>Status: Testbed — Awaiting Guardian Posse SDK</span>
+              <span>Status: Testbed — Awaiting AtomBeam SDK</span>
               <span className="text-border">·</span>
               <ModeChip mode="surrogate" />
             </div>
@@ -986,7 +986,7 @@ export default function VerigateIntegration() {
                 NeurPacSdk
               </code>
               ) at the decode boundary. In surrogate mode the synthetic codec
-              drives the gate; in production mode Guardian Posse&apos;s SDK plugs in.
+              drives the gate; in production mode AtomBeam’s SDK plugs in.
               The VeriGate edge gate and all checks run identically in both modes.
             </p>
 
@@ -1088,7 +1088,7 @@ export default function VerigateIntegration() {
               <CodePane>{CODEBOOK_IFACE}</CodePane>
 
               <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                NeurPacSdk — top-level handle Guardian Posse provides
+                NeurPacSdk — top-level handle AtomBeam provides
               </div>
               <CodePane>{SDK_IFACE}</CodePane>
 
@@ -1446,7 +1446,7 @@ export default function VerigateIntegration() {
                 </div>
                 <div>Service-Disabled Veteran-Owned Small Business</div>
                 <div>VG-INTEG-001 · VeriGate Integration Testbed · Rev A</div>
-                <div>Surrogate codec active — awaiting Guardian Posse SDK handoff</div>
+                <div>Surrogate codec active — awaiting AtomBeam SDK handoff</div>
               </div>
               <div className="text-right space-y-1 text-xs font-mono text-muted-foreground">
                 <div>

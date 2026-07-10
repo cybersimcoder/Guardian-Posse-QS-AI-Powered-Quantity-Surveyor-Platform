@@ -114,3 +114,4 @@
 - [VerigateIntegration.tsx copy reconciliation](verigate-integration-copy-reconciliation.md) — SDK_FILES/GP_PATENTS hand-mirror innovations.ts/patent.ts with no import; reconcile counts/stage-mixed prose on every source change.
 - [Hash-Agile CRTA (HACR, PCM-XL, #60)](hash-agile-crta-hacr.md) — CNSA 2.0 SHA-384/512 tag-format migration primitive; audit-integrity.ts is now live on it (AUDIT_HMAC_ALG, default unchanged, per-record auto-detect).
 - [Legal demo curated-example-only chips](legal-demo-curated-examples.md) — fixed "always caveated" complaint by curating genuinely-clean example fixtures + forceCurated determinism, never by touching deriveVerdict.
+- [AtomBeam vs Guardian Posse ownership split](atombeam-gp-ownership-split.md) — NeurPac codec/SDK/codebook/compaction = AtomBeam only; Guardian Posse = VeriGate/relay/audit/compliance only; never co-attribute.

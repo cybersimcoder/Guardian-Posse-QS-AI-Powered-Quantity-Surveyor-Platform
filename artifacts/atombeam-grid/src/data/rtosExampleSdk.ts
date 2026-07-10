@@ -1,7 +1,7 @@
 /**
- * Guardian Posse SDK example files — canonical C++ source for the RTOS validator.
+ * AtomBeam SDK example files — canonical C++ source for the RTOS validator.
  *
- * These files are part of the Guardian Posse SDK. They demonstrate the ML-based
+ * These files are part of the AtomBeam SDK. They demonstrate the ML-based
  * data compaction codec (AbCodec) as it would appear in a VxWorks / FreeRTOS
  * port for grid-telemetry substations.
  *

@@ -32,7 +32,7 @@ export function Architecture() {
                 </div>
 
                 <div className="border border-primary bg-primary/10 text-primary p-3 rounded font-bold text-sm relative z-10 shadow-[0_0_15px_rgba(0,229,255,0.15)]">
-                  Guardian Posse SDK / Chip
+                  AtomBeam SDK / Chip
                   <div className="text-xs font-mono opacity-80 mt-1 uppercase font-normal">Compaction Layer</div>
                 </div>
               </div>

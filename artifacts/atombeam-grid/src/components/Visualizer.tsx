@@ -112,7 +112,7 @@ const DEVICE_PROFILES: DeviceProfile[] = [
 // ── Illustrative in-browser codec ─────────────────────────────────────────────
 // A real (not fabricated) greedy pattern-to-codeword dictionary substitution,
 // executing here in the browser — same technique as the C++ reference codec
-// (native/atombeam-codec-harness), not the licensed Guardian Posse NeurPac production
+// (native/atombeam-codec-harness), not the licensed AtomBeam NeurPac production
 // codec. Compaction below is genuinely computed from this substitution, not a
 // preset multiplier.
 
@@ -245,7 +245,7 @@ export function Visualizer() {
             illustrative telemetry, not measurements from a live reactor or facility. The
             compaction below is a genuinely computed greedy pattern → codeword substitution
             (same technique as the reference codec in <code>native/atombeam-codec-harness</code>),
-            not the licensed Guardian Posse NeurPac production codec. Each compacted frame carries a
+            not the licensed AtomBeam NeurPac production codec. Each compacted frame carries a
             CRTA integrity tag — a keyed HMAC from our own VeriGate contract library, computed
             here with a co-located demo key — illustrative of the technique, not a live enclave
             attestation.

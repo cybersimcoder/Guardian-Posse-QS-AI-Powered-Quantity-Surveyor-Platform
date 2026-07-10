@@ -17,7 +17,7 @@
  * - CRTA chain uses SHA-256 as a surrogate for HMAC-SHA256 (no real shared key exists
  *   in this browser demo; the chain logic is identical to the VeriGate edge integration).
  * - PCM codebook (GCQ) is a synthetic 8-entry (kV × mA) quantizer — not the production
- *   Guardian Posse codebook, which is proprietary.
+ *   AtomBeam codebook, which is proprietary.
  * - No NRC certification, ASME NDE qualification, or production deployment is implied.
  * - Patents #01 (CRTA), #02 (VeriGate), #34 (GCQ), #36 (APWR), #38 (TRP), #39 (PQA),
  *   #40 (RQA), #41 (GBC) filed 2026-07-07 — awaiting USPTO receipts.
@@ -399,7 +399,7 @@ export default function LinacOpticalLab() {
               inspection, aerospace weld radiography, pipeline CT — require{" "}
               <strong className="text-foreground">bit-exact lossless frames.</strong>{" "}
               VeriGate's five-family chain-of-custody proves every HD frame is gap-free, unmodified,
-              and traceable from flat-panel capture to NDE workstation. Guardian Posse's PCM codec
+              and traceable from flat-panel capture to NDE workstation. AtomBeam’s PCM codec
               (GCQ · APWR · TRP) compresses the surrounding positioning and control telemetry —
               never the pixel data itself.
             </p>
@@ -645,7 +645,7 @@ export default function LinacOpticalLab() {
               </div>
               <p className="text-xs text-muted-foreground/70 font-mono">
                 Raw cost: kV (13 bits) + mA×1000 (13 bits) = 26 bits. GCQ codeword: 3 bits (log₂8). Theoretical ratio: 8.67×.
-                Production Guardian Posse codebooks are proprietary; this is a synthetic 8-entry illustrative quantizer.
+                Production AtomBeam codebooks are proprietary; this is a synthetic 8-entry illustrative quantizer.
                 APWR (#36) tracks wear per entry and rotates to the least-used alternative when a slot exceeds {4} uses.
               </p>
             </div>
@@ -820,7 +820,7 @@ export default function LinacOpticalLab() {
                 { ok: true,  claim: "Patents #01, #02, #34, #36, #38, #39, #40, #41 filed 2026-07-07 — awaiting USPTO receipts." },
                 { ok: false, claim: "pHash is NOT a real DCT perceptual hash. Production deployments use a full DCT-based perceptual hash over decoded pixel blocks." },
                 { ok: false, claim: "CRTA uses SHA-256 as a surrogate. Production uses HMAC-SHA256 with a real shared key provisioned per link." },
-                { ok: false, claim: "GCQ codebook is synthetic (8 entries, illustrative). Production Guardian Posse codebooks are proprietary and much larger." },
+                { ok: false, claim: "GCQ codebook is synthetic (8 entries, illustrative). Production AtomBeam codebooks are proprietary and much larger." },
                 { ok: false, claim: "No NRC certification, ASME NDE qualification, or production inspection deployment is implied." },
                 { ok: false, claim: "No real radiographic pixel data is processed here — all frames are synthetic stubs." },
                 { ok: false, claim: "Compaction (GCQ/TRP) is never applied to lossless radiographic image data on any deployment." },

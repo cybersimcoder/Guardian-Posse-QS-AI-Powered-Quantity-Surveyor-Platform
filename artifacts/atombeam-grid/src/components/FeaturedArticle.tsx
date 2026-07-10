@@ -22,7 +22,7 @@ const PROBLEMS = [
   {
     icon: ShieldCheck,
     title: 'Compaction and security in one pass',
-    body: 'Guardian Posse reports that NeurPac compacts and encrypts in a single Data-as-Codewords operation. Guardian Posse™ adds a verification gate at the decode boundary so the savings never come at the cost of trust in the bytes.',
+    body: 'AtomBeam reports that its NeurPac codec compacts and encrypts in a single Data-as-Codewords operation. Guardian Posse™ adds a verification gate at the decode boundary so the savings never come at the cost of trust in the bytes.',
   },
 ];
 
@@ -60,16 +60,16 @@ export function FeaturedArticle() {
         </motion.h2>
 
         <p className="text-muted-foreground text-lg leading-relaxed max-w-3xl mb-6">
-          Guardian Posse frames the problem plainly on{' '}
+          AtomBeam frames the problem plainly on{' '}
           <a href={ATOMBEAM_URL} target="_blank" rel="noreferrer" className="text-foreground font-medium underline decoration-primary/40 underline-offset-4 hover:decoration-primary transition-colors">
             atombeamtech.com
           </a>
           : <em className="not-italic text-foreground/90">data grows, networks don’t have to.</em>{' '}
-          <span className="text-foreground/90 font-medium">NeurPac</span> “Data-as-Codewords” technology — by Guardian Posse’s
+          <span className="text-foreground/90 font-medium">NeurPac</span> “Data-as-Codewords” technology — AtomBeam’s
           own published figures — cuts roughly <span className="text-foreground/90 font-medium">75% of the data</span>,
           delivers about <span className="text-foreground/90 font-medium">4× more bandwidth</span>, and requires
           <span className="text-foreground/90 font-medium"> zero hardware changes</span>, compacting and encrypting in a
-          single real-time operation. It is the physics layer for moving more over the links that already exist.
+          single real-time operation. It is AtomBeam's physics layer for moving more over the links that already exist.
         </p>
 
         <p className="text-muted-foreground text-lg leading-relaxed max-w-3xl mb-10">
@@ -112,7 +112,7 @@ export function FeaturedArticle() {
           >
             <div>
               <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1">Explore the technology</div>
-              <div className="font-bold text-foreground">Guardian Posse — atombeamtech.com</div>
+              <div className="font-bold text-foreground">AtomBeam — atombeamtech.com</div>
             </div>
             <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
           </a>
@@ -120,7 +120,7 @@ export function FeaturedArticle() {
 
         <p className="text-xs font-mono text-muted-foreground/80 leading-relaxed mt-8 max-w-3xl">
           Note: this is a forward-looking value proposition — not a press release or formal announcement. No joint
-          statement, milestone, or commercial terms have been published yet. Guardian Posse performance figures (≈75% reduction, ≈4× bandwidth, zero hardware changes) are Guardian Posse’s own
+          statement, milestone, or commercial terms have been published yet. AtomBeam performance figures (≈75% reduction, ≈4× bandwidth, zero hardware changes) are AtomBeam’s own
           published claims; verify against your payloads before relying on them.
         </p>
       </div>

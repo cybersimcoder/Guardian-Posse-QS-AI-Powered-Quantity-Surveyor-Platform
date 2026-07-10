@@ -2,7 +2,7 @@
  * Guardian Posse™ VeriGate — CRTA Live Pipeline Demo
  *
  * Purpose: ARTOS / VxWorks embedded telemetry verification.
- * Simulates an Guardian Posse NeurPac decoder running on a VxWorks RTOS node,
+ * Simulates an AtomBeam NeurPac decoder running on a VxWorks RTOS node,
  * stamping each frame with a CRTA chain tag, and verifying it through
  * the Guardian Posse VeriGate edge gate in real time.
  */
@@ -348,7 +348,7 @@ export default function LivePipeline() {
             <NodeBox
               label="Source"
               title="VxWorks RTOS"
-              sub="NeurPac decoder · Guardian Posse codec"
+              sub="NeurPac decoder · AtomBeam codec"
               highlight={false}
             />
             <Arrow label="CRTA stamp" sub={chainEnabled ? "HMAC chain ↗" : "HMAC only"} highlight />

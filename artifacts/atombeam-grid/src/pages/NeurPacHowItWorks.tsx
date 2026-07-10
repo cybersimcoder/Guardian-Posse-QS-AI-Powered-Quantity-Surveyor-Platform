@@ -264,9 +264,9 @@ const PCM_INNOVATIONS = [
     border: "border-amber-500/30",
     bg: "bg-amber-500/10",
     icon: <Activity className="w-4 h-4" />,
-    tagline: "Compression ratio bound in the CRTA chain — Guardian Posse's 4× claim becomes cryptographically attested",
+    tagline: "Compression ratio bound in the CRTA chain — AtomBeam's 4× claim becomes cryptographically attested",
     detail:
-      "RQA closes the gap that Guardian Posse's '4× compaction' claim is unattested. The VeriGate envelope carries decodedBytes but not compressedBytes — RQA adds compressedBytes and compressionRatio×1000 (integer) to the HMAC material. RQA.1 (proved): changing compressedBytes changes ratioInt and breaks the chain tag. RQA.2 (proved): PSNR floor is antitone in compressionRatio — inflated ratio cannot coexist with a high quality claim. RQA.3: joint rate-quality HMAC over {prevTag, ratioInt, psnrInt, ssimInt, rawBytes, compressedBytes, sequence} — evidence family G.",
+      "RQA closes the gap that AtomBeam's '4× compaction' claim is unattested. The VeriGate envelope carries decodedBytes but not compressedBytes — RQA adds compressedBytes and compressionRatio×1000 (integer) to the HMAC material. RQA.1 (proved): changing compressedBytes changes ratioInt and breaks the chain tag. RQA.2 (proved): PSNR floor is antitone in compressionRatio — inflated ratio cannot coexist with a high quality claim. RQA.3: joint rate-quality HMAC over {prevTag, ratioInt, psnrInt, ssimInt, rawBytes, compressedBytes, sequence} — evidence family G.",
     math: "ratioInt = floor(rawBytes/compressedBytes × 1000); rqaTag = HMAC(k, {prevTag, ratioInt, psnrInt, ssimInt, rawBytes, compBytes, seq})",
     patent: "GP-#40 (filed 2026-07-07)",
   },
@@ -1421,7 +1421,7 @@ export default function NeurPacHowItWorks() {
                 {
                   title: "What it is NOT",
                   items: [
-                    "Not the licensed Guardian Posse NeurPac production codec",
+                    "Not the licensed AtomBeam NeurPac production codec",
                     "Not on-device / certified RTOS execution",
                     "Patents #01–#28 filed 2026-07-07 — awaiting USPTO receipts",
                     "Demo CRTA key is non-secret — protects nothing real",

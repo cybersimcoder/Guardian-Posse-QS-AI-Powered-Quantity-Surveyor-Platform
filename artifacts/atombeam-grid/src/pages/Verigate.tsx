@@ -664,7 +664,7 @@ export default function Verigate() {
               How To: VeriGate Telemetry Verification &amp; Live Data Integration
             </div>
             <div className="text-xs text-muted-foreground mt-1 max-w-xl">
-              Step-by-step: browser demo → 6-scenario smoke test → live Guardian Posse NeurPac SDK
+              Step-by-step: browser demo → 6-scenario smoke test → live AtomBeam NeurPac SDK
               swap-in → Raspberry Pi Docker deployment. Covers CRTA key provisioning, codebook
               registration, and &lt;1 ms rebuild verification.
             </div>
@@ -1019,7 +1019,7 @@ export default function Verigate() {
             <strong className="text-sky-100">Compaction note.</strong> The
             lossless radiographic frames themselves are{" "}
             <em>not</em> compacted — bit-exact is non-negotiable for NDE
-            defect analysis. Guardian Posse compaction applies to the{" "}
+            defect analysis. AtomBeam compaction applies to the{" "}
             <em>positioning and control telemetry</em> streams: linac gantry
             geometry, flat-panel acquisition parameters, kV/mA control data,
             and inspection-procedure metadata. These structured streams achieve
@@ -1147,7 +1147,7 @@ export default function Verigate() {
             with a{" "}
             <strong className="text-sky-100">co-located demo key</strong>.
             Encoder-side integration — stamping CRTA tags inside the real
-            Guardian Posse NeurPac SDK before the link (pending SDK handoff) — is the
+            AtomBeam NeurPac SDK before the link (pending SDK handoff) — is the
             remaining step. Key provisioning itself is documented and
             production-ready today.
           </p>
@@ -1218,7 +1218,7 @@ export default function Verigate() {
             trained zstd dictionary standing in for the real learned codebook.
             It makes{" "}
             <strong className="text-emerald-50">no NeurPac performance
-            claims</strong>. Swapping in the Guardian Posse SDK leaves every
+            claims</strong>. Swapping in the AtomBeam SDK leaves every
             downstream stage — metrics, drift, adversarial, report, CMMC
             mapping — unchanged.
           </p>

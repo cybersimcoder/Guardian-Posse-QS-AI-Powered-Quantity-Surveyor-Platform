@@ -48,7 +48,7 @@ const FAQS = [
   },
   {
     q: "Is the chip available now?",
-    a: "The Guardian Posse software SDK is GA today for immediate integration. The silicon IP is licensed for new embedded SoC designs, providing hardware-accelerated compaction at practically zero power cost."
+    a: "The AtomBeam software SDK is GA today for immediate integration. The silicon IP is licensed for new embedded SoC designs, providing hardware-accelerated compaction at practically zero power cost."
   },
   {
     q: "What about cybersecurity audits?",

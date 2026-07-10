@@ -284,7 +284,7 @@ export default function ReceiptLedger() {
               How To: VeriGate Telemetry Verification &amp; Live Data Integration
             </div>
             <div className="text-xs text-muted-foreground mt-0.5 max-w-xl">
-              Step-by-step guide: browser demo → 6-scenario smoke test → live Guardian Posse SDK swap-in → RPi Docker deployment.
+              Step-by-step guide: browser demo → 6-scenario smoke test → live AtomBeam SDK swap-in → RPi Docker deployment.
             </div>
           </div>
           <a

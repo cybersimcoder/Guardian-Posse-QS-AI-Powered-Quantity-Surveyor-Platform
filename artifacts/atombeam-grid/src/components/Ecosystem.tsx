@@ -4,9 +4,9 @@ import { Cpu, ShieldCheck, ScrollText, ClipboardCheck, Boxes, Bot, ArrowUpRight,
 
 const PILLARS = [
   {
-    name: 'Guardian Posse',
+    name: 'AtomBeam',
     role: 'Compaction technology',
-    body: 'NeurPac “Data-as-Codewords” moves far more telemetry over the links that already exist — software-only, lossless, with no hardware changes (Guardian Posse’s own published claims).',
+    body: 'NeurPac “Data-as-Codewords” moves far more telemetry over the links that already exist — software-only, lossless, with no hardware changes (AtomBeam’s own published claims).',
     icon: Cpu,
     href: 'https://www.atombeamtech.com/',
     hrefLabel: 'atombeamtech.com',
@@ -25,7 +25,7 @@ const RELAY = [
   {
     icon: ScrollText,
     title: 'Cybersecurity audit trails',
-    body: 'As Guardian Posse compacts and delivers, the relay is designed to record a tamper-evident trail of compaction, decode, and delivery events — so the data plane is reviewable, not a black box.',
+    body: 'As AtomBeam compacts and Guardian Posse delivers, the relay is designed to record a tamper-evident trail of compaction, decode, and delivery events — so the data plane is reviewable, not a black box.',
   },
   {
     icon: ClipboardCheck,
@@ -60,7 +60,7 @@ export function Ecosystem() {
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
             Team and technology fused into one data plane:{' '}
             <strong className="text-foreground">Guardian Posse&trade;</strong> brings the team, and{' '}
-            <strong className="text-foreground">Guardian Posse</strong> brings the compaction technology. The combination
+            <strong className="text-foreground">AtomBeam</strong> brings the compaction technology. The combination
             is the bridge — and the bridge is the innovation.
           </p>
         </div>
@@ -152,7 +152,7 @@ export function Ecosystem() {
             </div>
 
             <p className="text-muted-foreground leading-relaxed max-w-3xl mb-8">
-              The relay is how the savings stay trustworthy. It is designed to sit across the Guardian Posse data
+              The relay is how the savings stay trustworthy. It is designed to sit across the AtomBeam-compacted data
               plane and turn raw activity into an accountable record — the same multi-agent verification discipline behind
               VeriGate, applied to security and compliance instead of just the decode boundary. Today it is wired but
               dormant: receipts persist to the durable ledger, and live evidence exchange begins once a Guardian Posse™

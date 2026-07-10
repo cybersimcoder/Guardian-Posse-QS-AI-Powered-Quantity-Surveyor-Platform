@@ -118,7 +118,7 @@ export const RTOS_TARGETS: RtosTarget[] = [
   {
     id: "portable-core",
     name: "Portable C/C++ core (freestanding)",
-    vendor: "Guardian Posse reference codec",
+    vendor: "AtomBeam reference codec",
     tier: "portability-boundary",
     license: "Reference harness (this repo)",
     targetCert: "uncertified",
