@@ -132,7 +132,7 @@ export const DEMO_CODEWORD_KEY =
 export const DEFAULT_CONFIG: VerifierConfig = {
   codebooks: {
     "nrp-link16": { versions: ["1.0.0", "1.1.0"] },
-    "nrp-uas-isr": { versions: ["2.0.0"] },
+    "nrp-uas-isr": { versions: ["1.1.0", "2.0.0"] },
     "nrp-uas-isr-img": { versions: ["1.0.0"] },
     "nrp-uas-video": { versions: ["1.0.0"] },
     "nrp-well-gw": { versions: ["1.0.0", "1.1.0"] },
