@@ -3,8 +3,9 @@
  *
  * Bridges MARSSIM survey data, ALARA dose events, and contamination
  * mapper readings to the VeriGate audit chain. Every survey result
- * gets sha256-anchored, CRTA-chained, and (where co-located) bundled
- * into a Gap B MARSSIM co-location proof.
+ * gets hash-anchored (SHA-256 by default, hash-agile to CNSA 2.0
+ * SHA-384/512 — see PCM-XL/HACR), CRTA-chained, and (where co-located)
+ * bundled into a Gap B MARSSIM co-location proof.
  *
  * Guardian Posse dark theme.
  */
@@ -548,7 +549,8 @@ export default function NuclearTelemetry() {
 
             <p className="text-base text-muted-foreground leading-relaxed max-w-2xl mb-6">
               Every MARSSIM survey reading, ALARA dose event, and contamination scan gets
-              sha256-anchored and CRTA-chained the moment it leaves the calculator. Session
+              hash-anchored (SHA-256 by default, hash-agile to CNSA 2.0 SHA-384/512) and
+              CRTA-chained the moment it leaves the calculator. Session
               boundaries across reboots are provably gap-free (Gap A). Multi-sensor readings
               at the same grid point are bundled with a cryptographic co-location proof
               (Gap B). The FSS report package becomes self-verifying.
@@ -578,7 +580,7 @@ export default function NuclearTelemetry() {
             <SectionHead
               label="§1 — Live data flow"
               title="Survey readings → CRTA chain in real time"
-              sub="Five nuclear tools feed readings into VeriGate simultaneously. Each reading is sha256-anchored and added to the current session's CRTA chain within the same tick."
+              sub="Five nuclear tools feed readings into VeriGate simultaneously. Each reading is hash-anchored (SHA-256 by default, hash-agile to CNSA 2.0 SHA-384/512) and added to the current session's CRTA chain within the same tick."
             />
             <div className="grid md:grid-cols-2 gap-6">
               <div>
@@ -623,13 +625,13 @@ export default function NuclearTelemetry() {
                 },
                 {
                   step: "02", icon: <Shield className="w-4 h-4" />, color: "text-emerald-400 border-emerald-500/30",
-                  label: "sha256 Anchor",
-                  body: "sha256(tool ‖ room ‖ grid ‖ result ‖ ts) — computed at the edge before any network hop. The hash is the tamper-evident identity of this exact measurement.",
+                  label: "Hash Anchor",
+                  body: "sha256(tool ‖ room ‖ grid ‖ result ‖ ts) by default, hash-agile to CNSA 2.0 SHA-384/512 — computed at the edge before any network hop. The hash is the tamper-evident identity of this exact measurement.",
                 },
                 {
                   step: "03", icon: <GitBranch className="w-4 h-4" />, color: "text-violet-400 border-violet-500/30",
                   label: "CRTA Chain",
-                  body: "frameHash = sha256(prevHash ‖ readingHash ‖ sessionIdx ‖ frameIdx). Session boundaries are bound across reboots via Gap A boundary records.",
+                  body: "frameHash = hash(prevHash ‖ readingHash ‖ sessionIdx ‖ frameIdx), SHA-256 by default with a CNSA 2.0 SHA-384/512 upgrade path. Session boundaries are bound across reboots via Gap A boundary records.",
                 },
                 {
                   step: "04", icon: <FileText className="w-4 h-4" />, color: "text-rose-400 border-rose-500/30",
