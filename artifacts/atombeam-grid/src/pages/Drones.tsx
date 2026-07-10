@@ -500,7 +500,7 @@ function TelemetryMonitor() {
           </div>
           <div className="bg-background px-3 py-3">
             <div className="text-xl font-bold text-foreground">
-              {latest ? `${Math.round(latest.confidence * 100)}%` : "—"}
+              {latest ? `${Math.round(latest.confidence)}%` : "—"}
             </div>
             <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">
               Confidence
@@ -604,7 +604,7 @@ function TelemetryMonitor() {
                   <span className="text-muted-foreground">verdict</span>
                   <span className={verdictColor}>{latest.verdict.toUpperCase()}</span>
                   <span className="text-muted-foreground">confidence</span>
-                  <span>{(latest.confidence * 100).toFixed(1)}%</span>
+                  <span>{latest.confidence.toFixed(1)}%</span>
                   <span className="text-muted-foreground">checksRun</span>
                   <span>schema · range · drift · codeword.chain</span>
                   <span className="text-muted-foreground">CRTA chain</span>
