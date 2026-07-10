@@ -135,6 +135,7 @@ export const DEFAULT_CONFIG: VerifierConfig = {
     "nrp-uas-isr": { versions: ["2.0.0"] },
     "nrp-uas-isr-img": { versions: ["1.0.0"] },
     "nrp-uas-video": { versions: ["1.0.0"] },
+    "nrp-well-gw": { versions: ["1.0.0", "1.1.0"] },
   },
   schemas: {
     "link16.track": {
@@ -198,6 +199,36 @@ export const DEFAULT_CONFIG: VerifierConfig = {
           detail: "airborne with zero battery — impossible power state",
           if: { field: "altM", op: "gt", value: 0 },
           then: { field: "batteryPct", op: "gt", value: 0 },
+        },
+      ],
+    },
+    "well.telemetry": {
+      requiredFields: [
+        "wellId",
+        "pressurePsi",
+        "flowGpm",
+        "waterLevelFt",
+        "valveState",
+        "wellStatus",
+      ],
+      fields: {
+        wellId: { type: "string" },
+        pressurePsi: { type: "number", min: 0, max: 100 },
+        flowGpm: { type: "number", min: 0, max: 40 },
+        waterLevelFt: { type: "number", min: 0, max: 400 },
+        valveState: { type: "string" },
+        wellStatus: { type: "string" },
+        checksum: { type: "string" },
+      },
+      expectedBytes: { min: 40, max: 512 },
+      consistencyRules: [
+        {
+          id: "consistency.throttled-highflow",
+          severity: "soft",
+          detail:
+            "valve reported THROTTLED but flow is at/above nominal — inconsistent valve/flow state",
+          if: { field: "valveState", op: "eq", value: "THROTTLED" },
+          then: { field: "flowGpm", op: "lt", value: 5 },
         },
       ],
     },
