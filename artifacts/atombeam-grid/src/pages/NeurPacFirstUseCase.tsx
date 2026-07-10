@@ -667,7 +667,7 @@ export default function NeurPacFirstUseCase() {
                 ))}
               </div>
               <a
-                href="/kojie-tools"
+                href="/kojie-tools/groundwater-dose-model"
                 className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-cyan-400 hover:text-cyan-300 transition-colors"
               >
                 Open the Groundwater Dose Model
