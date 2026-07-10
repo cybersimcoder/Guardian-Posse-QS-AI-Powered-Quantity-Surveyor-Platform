@@ -261,12 +261,13 @@ export async function fetchScenarios(): Promise<SeedScenario[]> {
 export async function runVerification(
   question: string,
   jurisdiction: string,
+  forceCurated = false,
 ): Promise<VerificationResult> {
   const res = await fetch(`${API_BASE}legal-verify`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
-    body: JSON.stringify({ question, jurisdiction }),
+    body: JSON.stringify({ question, jurisdiction, forceCurated }),
   });
   if (res.status === 401) {
     throw new Error("Please sign in to run the demo.");

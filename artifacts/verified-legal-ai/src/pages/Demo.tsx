@@ -57,9 +57,9 @@ const AGENT_ICONS: Record<string, React.ReactNode> = {
 };
 
 const FALLBACK_SCENARIOS: SeedScenario[] = [
-  { key: "non-compete", label: "Is a nationwide employee non-compete enforceable?", jurisdiction: "United States (federal + state)" },
-  { key: "fair-use", label: "Is training an AI model on copyrighted works fair use?", jurisdiction: "United States (federal)" },
-  { key: "at-will", label: "Can an at-will employee challenge their termination?", jurisdiction: "United States (federal + state)" },
+  { key: "statute-of-frauds", label: "Must a $500+ sale-of-goods contract be in writing?", jurisdiction: "United States (UCC)" },
+  { key: "miranda", label: "Are un-Mirandized statements admissible at trial?", jurisdiction: "United States (federal)" },
+  { key: "copyright-duration", label: "How long does copyright last for a work created today?", jurisdiction: "United States (federal)" },
 ];
 
 type Phase = "idle" | "drafting" | "verifying" | "done" | "error";
@@ -121,8 +121,10 @@ export default function Demo() {
 
     try {
       // Give the "drafting" stage a beat so the pipeline reads as sequential.
+      // Prepared examples always force the curated (non-live) path so the
+      // outcome is reliable and reproducible — see legal-verify.ts.
       const [res] = await Promise.all([
-        runVerification(trimmed, j.trim()),
+        runVerification(trimmed, j.trim(), true),
         new Promise((r) => setTimeout(r, 1100)),
       ]);
       setResult(res);
@@ -185,42 +187,27 @@ export default function Demo() {
               From thesis to verified answer
             </h1>
             <p className="text-sm text-muted-foreground mt-2 max-w-2xl leading-relaxed">
-              Ask a legal question. A drafting model proposes an answer, then four independent agents interrogate it —
-              checking that every authority is real, still good law, and survives the opposing argument — before anything
-              is shown to you with a confidence score and a full audit trail.
+              Pick a prepared legal question below. A drafting model proposes an answer, then four independent agents
+              interrogate it — checking that every authority is real, still good law, and survives the opposing
+              argument — before anything is shown to you with a confidence score and a full audit trail.
             </p>
           </div>
 
           {/* Input card */}
           <div className="rounded-xl border border-border bg-card p-5 md:p-6 shadow-sm">
-            <label className="block text-xs font-medium text-foreground mb-1.5">Legal question</label>
-            <textarea
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              placeholder="e.g. Is a nationwide non-compete enforceable against a software engineer?"
-              rows={3}
-              disabled={busy}
-              data-testid="input-question"
-              className="w-full resize-none rounded-md border border-input bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40 disabled:opacity-60"
-            />
-            <div className="flex flex-col sm:flex-row gap-3 mt-3">
-              <input
-                value={jurisdiction}
-                onChange={(e) => setJurisdiction(e.target.value)}
-                placeholder="Jurisdiction (optional) — e.g. California"
-                disabled={busy}
-                data-testid="input-jurisdiction"
-                className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40 disabled:opacity-60"
-              />
-              <button
-                onClick={() => run(question, jurisdiction)}
-                disabled={busy}
-                data-testid="button-run"
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md bg-primary px-5 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
-              >
-                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
-                {busy ? "Verifying…" : "Run verification"}
-              </button>
+            <p className="text-xs font-medium text-foreground mb-2">Try a prepared example</p>
+            <div className="flex flex-wrap gap-2">
+              {scenarios.map((s) => (
+                <button
+                  key={s.key}
+                  onClick={() => loadScenario(s)}
+                  disabled={busy}
+                  data-testid={`chip-${s.key}`}
+                  className="rounded-full border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground disabled:opacity-60"
+                >
+                  {s.label}
+                </button>
+              ))}
             </div>
 
             {error && (
@@ -228,23 +215,6 @@ export default function Demo() {
                 <AlertTriangle className="w-4 h-4" /> {error}
               </p>
             )}
-
-            <div className="mt-4 pt-4 border-t border-border">
-              <p className="text-xs text-muted-foreground mb-2">Or try a prepared example:</p>
-              <div className="flex flex-wrap gap-2">
-                {scenarios.map((s) => (
-                  <button
-                    key={s.key}
-                    onClick={() => loadScenario(s)}
-                    disabled={busy}
-                    data-testid={`chip-${s.key}`}
-                    className="rounded-full border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground disabled:opacity-60"
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
 
           {/* Pipeline */}

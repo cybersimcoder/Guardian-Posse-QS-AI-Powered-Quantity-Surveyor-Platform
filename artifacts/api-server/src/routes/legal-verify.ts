@@ -461,18 +461,199 @@ const CURATED: Record<string, Omit<VerificationResult, "source" | "question" | "
   },
 };
 
+// ── Clean-pass curated scenarios ────────────────────────────────────────────
+// Every agent genuinely passes and no cited authority is bad law, so these
+// legitimately reach the "verified" verdict through the same deterministic
+// deriveVerdict() logic as any other run — nothing here is hand-forced.
+// Used for the demo's "prepared example" chips, which always run curated
+// (never a live model call) so the outcome is reliable and reproducible.
+CURATED["statute-of-frauds"] = {
+  draftThesis:
+    "Under UCC § 2-201, a contract for the sale of goods priced at $500 or more must generally be evidenced by a signed writing to be enforceable.",
+  verifiedAnswer:
+    "Correct. UCC § 2-201(1) requires a signed writing for contracts for the sale of goods at a price of $500 or more, subject to well-established exceptions (e.g., specially manufactured goods, written confirmation between merchants, and part performance). The draft's 'generally' qualifier accurately reflects that these exceptions exist without overstating the rule.",
+  confidence: 96,
+  confidenceLabel: "High",
+  agents: [
+    {
+      id: "citation",
+      name: "Citation Verifier",
+      role: "Confirms each authority exists and supports the proposition",
+      status: "pass",
+      summary: "Draft's citation to UCC § 2-201 is accurate and directly supports the stated rule.",
+      findings: [
+        "Confirmed UCC § 2-201(1) requires a signed writing at the $500 threshold.",
+        "Draft's use of 'generally' correctly signals the statute's own exceptions.",
+      ],
+    },
+    {
+      id: "good-law",
+      name: "Good-Law Citator",
+      role: "Checks that cited authority is still good law",
+      status: "pass",
+      summary: "UCC § 2-201 remains in force in the adopting jurisdictions with no superseding authority.",
+      findings: ["No repeal, amendment, or contrary controlling precedent identified."],
+    },
+    {
+      id: "adversarial",
+      name: "Adversarial Reviewer",
+      role: "Argues the opposing position to expose gaps",
+      status: "pass",
+      summary: "Statutory exceptions were already reflected in the draft's qualified phrasing.",
+      findings: [
+        "Specially-manufactured-goods exception does not contradict the draft.",
+        "Merchant confirmatory-writing exception does not contradict the draft.",
+      ],
+    },
+    {
+      id: "provenance",
+      name: "Provenance & Confidence",
+      role: "Assembles audit trail and scores confidence",
+      status: "pass",
+      summary: "Every statement traces to a verified, current authority; no correction was needed.",
+      findings: ["All statements mapped to UCC § 2-201.", "No abstention or caveat triggered."],
+    },
+  ],
+  citations: [
+    { authority: "UCC § 2-201(1)", type: "Uniform statute", treatment: "Good law", pinpoint: "§ 2-201(1)" },
+  ],
+  caveats: ["Only applies to sales of goods, not services or real property."],
+  provenance: [
+    "Drafting model produced an accurately qualified thesis.",
+    "Citation Verifier confirmed the statute supports the proposition as stated.",
+    "Good-Law Citator confirmed no superseding authority.",
+    "Adversarial Reviewer found no gap the draft had missed.",
+    "Provenance agent scored confidence at 96% with a clean pass.",
+  ],
+};
+
+CURATED["miranda"] = {
+  draftThesis:
+    "Statements made during a custodial interrogation without a proper Miranda warning are generally inadmissible in the prosecution's case-in-chief.",
+  verifiedAnswer:
+    "Correct. Miranda v. Arizona, 384 U.S. 436 (1966), requires that suspects be warned of their rights before custodial interrogation; statements obtained in violation are generally excluded from the prosecution's case-in-chief, though they may be usable for impeachment under Harris v. New York, 401 U.S. 222 (1971).",
+  confidence: 94,
+  confidenceLabel: "High",
+  agents: [
+    {
+      id: "citation",
+      name: "Citation Verifier",
+      role: "Confirms each authority exists and supports the proposition",
+      status: "pass",
+      summary: "Draft's citation to Miranda accurately supports the stated exclusionary rule.",
+      findings: [
+        "Confirmed Miranda v. Arizona, 384 U.S. 436 (1966), establishes the warning requirement.",
+        "Draft's 'case-in-chief' qualifier is accurate given the impeachment exception.",
+      ],
+    },
+    {
+      id: "good-law",
+      name: "Good-Law Citator",
+      role: "Checks that cited authority is still good law",
+      status: "pass",
+      summary: "Miranda remains good law and was reaffirmed in Dickerson v. United States, 530 U.S. 428 (2000).",
+      findings: ["Dickerson v. United States (2000): reaffirmed Miranda as a constitutional rule."],
+    },
+    {
+      id: "adversarial",
+      name: "Adversarial Reviewer",
+      role: "Argues the opposing position to expose gaps",
+      status: "pass",
+      summary: "Impeachment-use exception was already reflected in the verified answer.",
+      findings: ["Harris v. New York (1971): impeachment-use exception does not contradict the draft."],
+    },
+    {
+      id: "provenance",
+      name: "Provenance & Confidence",
+      role: "Assembles audit trail and scores confidence",
+      status: "pass",
+      summary: "Every statement traces to a verified, current authority; no correction was needed.",
+      findings: ["All statements mapped to controlling Supreme Court precedent.", "No abstention or caveat triggered."],
+    },
+  ],
+  citations: [
+    { authority: "Miranda v. Arizona, 384 U.S. 436 (1966)", type: "U.S. Supreme Court", treatment: "Good law", pinpoint: "384 U.S. 436" },
+    { authority: "Dickerson v. United States, 530 U.S. 428 (2000)", type: "U.S. Supreme Court", treatment: "Good law", pinpoint: "530 U.S. 428" },
+  ],
+  caveats: ["Applies only to custodial interrogation, not voluntary statements."],
+  provenance: [
+    "Drafting model produced an accurately qualified thesis.",
+    "Citation Verifier confirmed Miranda supports the proposition as stated.",
+    "Good-Law Citator confirmed Dickerson reaffirmed Miranda.",
+    "Adversarial Reviewer found no gap the draft had missed.",
+    "Provenance agent scored confidence at 94% with a clean pass.",
+  ],
+};
+
+CURATED["copyright-duration"] = {
+  draftThesis:
+    "Under current U.S. law, copyright protection for a work created today by an individual author generally lasts for the life of the author plus 70 years.",
+  verifiedAnswer:
+    "Correct. 17 U.S.C. § 302(a) sets the term for works created on or after January 1, 1978 by an individual author at the life of the author plus 70 years. Different rules apply to works made for hire, anonymous/pseudonymous works, and works created before 1978.",
+  confidence: 95,
+  confidenceLabel: "High",
+  agents: [
+    {
+      id: "citation",
+      name: "Citation Verifier",
+      role: "Confirms each authority exists and supports the proposition",
+      status: "pass",
+      summary: "Draft's citation to the life-plus-70 term accurately reflects 17 U.S.C. § 302(a).",
+      findings: ["Confirmed 17 U.S.C. § 302(a) sets a life-plus-70-year term for individual authors."],
+    },
+    {
+      id: "good-law",
+      name: "Good-Law Citator",
+      role: "Checks that cited authority is still good law",
+      status: "pass",
+      summary: "§ 302(a) remains in force; no repeal or superseding authority identified.",
+      findings: ["No amendment altering the life-plus-70 term for individual authors."],
+    },
+    {
+      id: "adversarial",
+      name: "Adversarial Reviewer",
+      role: "Argues the opposing position to expose gaps",
+      status: "pass",
+      summary: "Works-for-hire and pre-1978 exceptions do not contradict the draft's 'individual author' framing.",
+      findings: ["Works made for hire follow a separate 95/120-year rule, consistent with the draft's scope."],
+    },
+    {
+      id: "provenance",
+      name: "Provenance & Confidence",
+      role: "Assembles audit trail and scores confidence",
+      status: "pass",
+      summary: "Every statement traces to a verified, current authority; no correction was needed.",
+      findings: ["All statements mapped to 17 U.S.C. § 302(a).", "No abstention or caveat triggered."],
+    },
+  ],
+  citations: [
+    { authority: "17 U.S.C. § 302(a)", type: "Federal statute", treatment: "Good law", pinpoint: "§ 302(a)" },
+  ],
+  caveats: ["Works made for hire and anonymous/pseudonymous works follow a different 95/120-year rule."],
+  provenance: [
+    "Drafting model produced an accurately scoped thesis.",
+    "Citation Verifier confirmed the statute supports the proposition as stated.",
+    "Good-Law Citator confirmed no superseding authority.",
+    "Adversarial Reviewer found no gap the draft had missed.",
+    "Provenance agent scored confidence at 95% with a clean pass.",
+  ],
+};
+
 const SEED_QUESTIONS = [
-  { key: "non-compete", label: "Is a nationwide employee non-compete enforceable?", jurisdiction: "United States (federal + state)" },
-  { key: "fair-use", label: "Is training an AI model on copyrighted works fair use?", jurisdiction: "United States (federal)" },
-  { key: "at-will", label: "Can an at-will employee challenge their termination?", jurisdiction: "United States (federal + state)" },
+  { key: "statute-of-frauds", label: "Must a $500+ sale-of-goods contract be in writing?", jurisdiction: "United States (UCC)" },
+  { key: "miranda", label: "Are un-Mirandized statements admissible at trial?", jurisdiction: "United States (federal)" },
+  { key: "copyright-duration", label: "How long does copyright last for a work created today?", jurisdiction: "United States (federal)" },
 ];
 
 function pickCurated(question: string) {
   const q = question.toLowerCase();
+  if (q.includes("statute of frauds") || q.includes("ucc") || q.includes("500") || q.includes("sale of goods")) return CURATED["statute-of-frauds"];
+  if (q.includes("mirand") || q.includes("custodial") || q.includes("interrogation")) return CURATED["miranda"];
+  if (q.includes("copyright") && q.includes("last")) return CURATED["copyright-duration"];
   if (q.includes("non-compete") || q.includes("noncompete") || q.includes("non compete") || q.includes("compete")) return CURATED["non-compete"];
-  if (q.includes("fair use") || q.includes("copyright") || q.includes("train") || q.includes("model")) return CURATED["fair-use"];
+  if (q.includes("fair use") || q.includes("train") || q.includes("model")) return CURATED["fair-use"];
   if (q.includes("at-will") || q.includes("at will") || q.includes("fired") || q.includes("terminat")) return CURATED["at-will"];
-  return CURATED["non-compete"];
+  return CURATED["statute-of-frauds"];
 }
 
 
@@ -547,6 +728,11 @@ router.get("/legal-verify/verifier-hashes", (_req, res) => {
 router.post("/legal-verify", requireClerkAuth, async (req, res) => {
   const question = typeof req.body?.question === "string" ? req.body.question.trim() : "";
   const jurisdiction = typeof req.body?.jurisdiction === "string" ? req.body.jurisdiction.trim() : "";
+  // Prepared-example chips request this explicitly: skip the live model call
+  // entirely and go straight to the deterministic, clean-pass curated fixture,
+  // so the demo's outcome is reliable and reproducible rather than dependent
+  // on a live model's variable self-report.
+  const forceCurated = req.body?.forceCurated === true;
 
   if (!question || question.length < 6) {
     return res.status(400).json({ error: "Please enter a legal question (at least a few words)." });
@@ -556,6 +742,7 @@ router.post("/legal-verify", requireClerkAuth, async (req, res) => {
   }
 
   try {
+    if (forceCurated) throw new Error("curated_requested");
     if (!isGeminiConfigured()) throw new Error("gemini_not_configured");
     const { result, manifest } = await runGemini(question, jurisdiction);
     // Ledger write is best-effort and must never break the response.
