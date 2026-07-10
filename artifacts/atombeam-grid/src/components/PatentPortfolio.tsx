@@ -60,13 +60,13 @@ export function PatentPortfolio() {
         <div className="mb-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2 text-primary font-mono text-xs uppercase tracking-widest mb-6">
-              <FileText className="w-4 h-4" /> AtomBeam IP Estate
+              <FileText className="w-4 h-4" /> Guardian Posse IP Estate
             </div>
             <h2 className="text-3xl md:text-5xl font-bold mb-4">
               Defensible by patent,<br/>not by trade secret.
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl leading-relaxed">
-              AtomBeam's compaction technology is protected by a USPTO-issued patent estate
+              Guardian Posse's compaction technology is protected by a USPTO-issued patent estate
               spanning the codebook architecture, asymmetric security, and neural-network
               compression. Utilities and federal customers can review the prosecution history
               before integration — no black-box claims.

@@ -981,8 +981,8 @@ export default function Home() {
                 see the broader Guardian Posse portfolio without scrolling past
                 the calculator stack. Two cards side-by-side on desktop, stacked
                 on mobile. Both intentionally link OUT of the kojie-tools
-                artifact (the Cyber site is external; AtomBeam is a separate
-                sibling artifact in the same workspace).                       */}
+                artifact (the Cyber site is external; Compact the Grid is a
+                separate sibling artifact in the same workspace).              */}
             <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-4 max-w-5xl mx-auto text-left">
               {/* Guardian Posse Nuclear Cybersecurity — external sibling */}
               <a
@@ -1010,7 +1010,7 @@ export default function Home() {
                 </p>
               </a>
 
-              {/* AtomBeam × Energration — sibling artifact in this monorepo */}
+              {/* Guardian Posse Compact the Grid — sibling artifact in this monorepo */}
               <a
                 href="/atombeam-grid/"
                 className="group rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-cyan-500/10 to-transparent p-5 hover:border-cyan-500/60 hover:bg-cyan-500/15 transition-all"
@@ -1022,13 +1022,13 @@ export default function Home() {
                   <div className="flex-1 min-w-0">
                     <div className="text-[10px] font-mono uppercase tracking-widest text-cyan-400/80 mb-0.5">Sibling product</div>
                     <h3 className="text-base font-bold text-cyan-200 group-hover:text-cyan-100 transition-colors">
-                      Energration — Compact the Grid
+                      Guardian Posse — Compact the Grid
                     </h3>
                   </div>
                   <span className="text-cyan-300 text-sm shrink-0">→</span>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-                  Transmit 4× more grid telemetry on the same backhaul. Silicon-grade ML data compaction, delivered into utility networks by Energration.
+                  Transmit 4× more grid telemetry on the same backhaul. Silicon-grade ML data compaction, delivered into utility networks.
                 </p>
                 <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/70">
                   GRID TELEMETRY · BACKHAUL · ML COMPACTION · UTILITY OT

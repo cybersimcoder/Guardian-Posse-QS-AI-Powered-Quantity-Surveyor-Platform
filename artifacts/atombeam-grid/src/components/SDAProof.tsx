@@ -17,10 +17,10 @@ export function SDAProof() {
               <span className="text-gradient-volt italic font-serif">86 – 89%.</span>
             </h2>
             <p className="text-muted-foreground text-lg mb-6 leading-relaxed">
-              The U.S. Space Development Agency expanded its AtomBeam contract after the
+              The U.S. Space Development Agency expanded its Guardian Posse contract after the
               compaction layer reduced Link 16 satellite-tactical data streams by 86&nbsp;–&nbsp;89%
               — multiplying effective bandwidth by seven to nine times over the same RF link.
-              Link 16 is one of nine SDA test scenarios; across all nine, AtomBeam reports
+              Link 16 is one of nine SDA test scenarios; across all nine, Guardian Posse reports
               68.6&nbsp;–&nbsp;92.1% reduction (3.2&nbsp;–&nbsp;12.6× bandwidth).
             </p>
             <p className="text-muted-foreground leading-relaxed mb-8">
@@ -51,7 +51,7 @@ export function SDAProof() {
 
               {[
                 { label: 'Original payload', pct: 100, tone: 'muted' as const, note: 'Raw Link-16 message stream' },
-                { label: 'After AtomBeam compaction', pct: 12.5, tone: 'primary' as const, note: '≈ 87.5% reduction · 8× effective bandwidth' },
+                { label: 'After Guardian Posse compaction', pct: 12.5, tone: 'primary' as const, note: '≈ 87.5% reduction · 8× effective bandwidth' },
               ].map((row) => (
                 <div key={row.label} className="mb-6 last:mb-0">
                   <div className="flex items-baseline justify-between mb-2">
@@ -96,8 +96,8 @@ export function SDAProof() {
             </div>
 
             <p className="mt-4 text-xs font-mono text-muted-foreground leading-relaxed">
-              Link-16 figures are AtomBeam-disclosed range. Grid-vertical performance is benchmarked
-              per payload profile during the Energration pilot — see ROI calculator for your own
+              Link-16 figures are Guardian Posse-disclosed range. Grid-vertical performance is benchmarked
+              per payload profile during field pilots — see ROI calculator for your own
               meter / IED / SCADA payload size.
             </p>
           </div>

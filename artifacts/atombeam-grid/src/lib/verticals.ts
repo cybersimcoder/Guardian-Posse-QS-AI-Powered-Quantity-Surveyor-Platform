@@ -296,7 +296,7 @@ export const VERTICALS: Vertical[] = [
     benchmark: 'pending-validation',
     positioning: 'Operational telemetry, logistics, infrastructure messaging, and commercial/autonomous deployments — not direct military drone operational systems without rider. A flight-critical DO-178C + SafeRTOS tier is a stated TARGET, not a current offering: today the edge integration meets a portability PRECONDITION for it — the codec + gate RTOS usage is proven (statically) to stay inside the SafeRTOS-safe API subset — while on-target execution, WCET, and certification remain ahead.',
     cautions: [
-      'No claims of flight-critical, deterministic, or onboard avionics use without separate rider, benchmark plan, and AtomBeam written validation.',
+      'No claims of flight-critical, deterministic, or onboard avionics use without separate rider, benchmark plan, and Guardian Posse written validation.',
       'Onboard drone systems and certification-sensitive environments require a dedicated SOW.',
       'The flight-critical DO-178C + SafeRTOS tier is a target with a met portability precondition only — NOT SafeRTOS (a licensed, pre-certified kernel we cannot build against here), NOT on-target execution, NOT a WCET or timing proof, and NOT certification.',
     ],
@@ -418,7 +418,7 @@ export const VERTICALS: Vertical[] = [
       name: 'On-Prem Legal Document Pipeline',
       url: '/atombeam-grid/lwqp-checkpoint',
       cta: 'Open On-Prem Document Pipeline',
-      tagline: 'For firms running their own local LLM: a document is redacted for likely PII/CUI and losslessly compacted in-browser (DCRA, GP-#58), sent directly from the browser to the firm\u2019s own local model endpoint — never proxied through AtomBeam or Guardian Posse servers — and the model\u2019s response is signed into a chained, ML-DSA-65 receipt (composed with PLPC, GP-#56). A concrete, running backend proof point for "no privileged data leaves the building," not just a positioning claim.',
+      tagline: 'For firms running their own local LLM: a document is redacted for likely PII/CUI and losslessly compacted in-browser (DCRA, GP-#58), sent directly from the browser to the firm\u2019s own local model endpoint — never proxied through Guardian Posse or Guardian Posse servers — and the model\u2019s response is signed into a chained, ML-DSA-65 receipt (composed with PLPC, GP-#56). A concrete, running backend proof point for "no privileged data leaves the building," not just a positioning claim.',
     },
     cautions: [
       'Positioning is backend / non-customer-facing only until benchmarks validate.',
@@ -452,7 +452,7 @@ export const VERTICALS: Vertical[] = [
     calculatorTitle: 'Backhaul ROI Calculator — Optical / Linac Lab',
     calculatorSubtitle: 'Compact the positioning, control, and metadata streams — not the lossless image frames. Illustrative; benchmark validation required.',
     useCasesTitle: 'Built for Radiographic Inspection Integrity',
-    useCasesSubtitle: 'VeriGate provides frame-level chain-of-custody for every HD capture. AtomBeam compaction applies to the positioning and control telemetry streams — never the lossless image data.',
+    useCasesSubtitle: 'VeriGate provides frame-level chain-of-custody for every HD capture. Guardian Posse compaction applies to the positioning and control telemetry streams — never the lossless image data.',
     devices: [
       { id: 'linac_positioner', name: 'Linac Positioning Telemetry', payload: 320, hz: 10.0, compaction: 6.5, note: 'Geometry + orientation stream, not image data' },
       { id: 'flat_panel_ctrl', name: 'Flat-Panel Detector Control', payload: 180, hz: 5.0, compaction: 5.5, note: 'Acquisition params, calibration metadata' },
@@ -482,7 +482,7 @@ export const VERTICALS: Vertical[] = [
     ],
     exclusivity: 'open',
     benchmark: 'pending-validation',
-    positioning: 'Two-layer value proposition: (1) VeriGate lossless frame integrity — 5-family chain-of-custody per HD frame (codec allowlist, pHash chain, GOP Merkle, sequence gap, CRTA iterative chain) proving no frame was dropped, substituted, or re-encoded; (2) AtomBeam compaction on the positioning and control telemetry streams — not the image data, which is lossless by requirement. No compaction or VeriGate claims on image pixel data without per-deployment benchmark validation.',
+    positioning: 'Two-layer value proposition: (1) VeriGate lossless frame integrity — 5-family chain-of-custody per HD frame (codec allowlist, pHash chain, GOP Merkle, sequence gap, CRTA iterative chain) proving no frame was dropped, substituted, or re-encoded; (2) Guardian Posse compaction on the positioning and control telemetry streams — not the image data, which is lossless by requirement. No compaction or VeriGate claims on image pixel data without per-deployment benchmark validation.',
     cautions: [
       'Compaction applies to positioning/control/metadata telemetry streams — never to the lossless image frames themselves.',
       'VeriGate frame integrity requires per-deployment integration with the frame grabber and key provisioning inside an approved enclave.',
@@ -502,7 +502,7 @@ export const VERTICALS: Vertical[] = [
     transportProtocols: 'Facility Fiber · Air-Gapped Enclave · Secure WAN · Classified Fiber',
     deploymentStack: [
       { layer: 'Frame-Grabber VeriGate Integration', desc: 'CRTA frame chain stamped at capture time inside the acquisition pipeline — before any network hop.' },
-      { layer: 'Positioning Telemetry Compaction', desc: 'AtomBeam SDK on the positioning controller. Compact the geometry and control stream; lossless frames are never touched.' },
+      { layer: 'Positioning Telemetry Compaction', desc: 'Guardian Posse SDK on the positioning controller. Compact the geometry and control stream; lossless frames are never touched.' },
       { layer: 'Secure Enclave Codebook Store', desc: 'HMAC keys and codebooks generated and held inside an air-gapped enclave. No key material crosses the inspection boundary.' },
       { layer: 'Regulatory Evidence Package', desc: 'Per-scan VeriGate receipt bundle (5 families, full chain-of-custody) exportable as a tamper-evident audit pack for regulators.' },
     ],

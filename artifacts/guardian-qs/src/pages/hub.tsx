@@ -109,7 +109,7 @@ const PRODUCTS: Product[] = [
     title: "Guardian Posse VeriGate",
     tagline: "Live frame integrity · PCM codec · 4× telemetry",
     description:
-      "AtomBeam NeurPac PCM-I–XII pipeline running live: GCQ codebook compaction, APWR wear-aware rotation, TRP temporal residual prediction. VeriGate 5-family frame integrity gate — CRTA chain, GOP Merkle, pHash temporal chain, codec allowlist, sequence gap — proven sub-millisecond on the same server. Linac Optical Lab demonstrates bit-exact HD radiographic frame custody. Cross-node swarm consensus, Rules of Engagement, and Leap A mission seeding all live.",
+      "Guardian Posse NeurPac PCM-I–XII pipeline running live: GCQ codebook compaction, APWR wear-aware rotation, TRP temporal residual prediction. VeriGate 5-family frame integrity gate — CRTA chain, GOP Merkle, pHash temporal chain, codec allowlist, sequence gap — proven sub-millisecond on the same server. Linac Optical Lab demonstrates bit-exact HD radiographic frame custody. Cross-node swarm consensus, Rules of Engagement, and Leap A mission seeding all live.",
     href: "/atombeam-grid/",
     icon: Radio,
     accent: "text-sky-400 border-sky-400/30 hover:border-sky-400",
@@ -378,9 +378,7 @@ export default function Hub() {
               <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
                 Built side by side with{" "}
                 <a href="/partners/arktos" className="text-primary hover:underline">Ark-Tos</a>{" "}
-                for the KAIROS agentic AI architecture and AI workflow automation, and with{" "}
-                <a href="https://energration.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Energration</a>{" "}
-                for energy and grid modernization.
+                for the KAIROS agentic AI architecture and AI workflow automation.
               </p>
             </div>
           </div>
@@ -609,15 +607,6 @@ export default function Hub() {
               >
                 kojie@kojie.works
               </a>
-              {" "}· In partnership with{" "}
-              <a
-                href="https://energration.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-foreground hover:text-primary"
-              >
-                Energration
-              </a>
             </span>
           </div>
           <div className="flex items-center gap-4">
@@ -634,14 +623,6 @@ export default function Hub() {
               rel="noopener noreferrer"
             >
               Campfire Tales
-            </a>
-            <a
-              href="https://energration.com"
-              target="_blank"
-              className="hover:text-foreground"
-              rel="noopener noreferrer"
-            >
-              Energration
             </a>
           </div>
         </div>

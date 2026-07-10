@@ -99,7 +99,7 @@ export function buildRegulatoryEvidence(s: RunSummary): RegulatoryEvidenceItem[]
     requirement: "Confidentiality — protect client information sent to AI",
     status: "partial",
     evidence:
-      `Query is passed to ${s.modelId} via Energration's managed API proxy. ` +
+      `Query is passed to ${s.modelId} via Guardian Posse's managed API proxy. ` +
       `No query content is retained by this system beyond the hashed audit record ` +
       `(inputHash: ${s.inputHash.slice(0, 16)}…). ` +
       `Client-identification information must not be included in queries without ` +

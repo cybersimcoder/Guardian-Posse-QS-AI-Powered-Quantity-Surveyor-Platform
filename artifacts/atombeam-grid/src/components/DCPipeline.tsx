@@ -93,8 +93,8 @@ export function DCPipeline() {
             One package: power, cooling, fiber, <span className="text-primary">data efficiency</span>.
           </h2>
           <p className="text-muted-foreground text-lg leading-relaxed">
-            Energration designs the data-center readiness layer as a single commercial package — not
-            separate engineering silos. AtomBeam's NeurPac encode/decode pair sits in-line between
+            Guardian Posse designs the data-center readiness layer as a single commercial package — not
+            separate engineering silos. Guardian Posse's NeurPac encode/decode pair sits in-line between
             collectors and destinations, compacting structured telemetry by 4× typical without
             touching the applications above or the transport below.
           </p>

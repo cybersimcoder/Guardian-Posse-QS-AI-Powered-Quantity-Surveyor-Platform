@@ -197,7 +197,7 @@ export function ProofMetrics() {
         </motion.div>
 
         <p className="mt-8 text-xs font-mono text-muted-foreground leading-relaxed max-w-4xl">
-          Throughput, latency, and patent figures are AtomBeam-reported — from 100%-lossless SDA
+          Throughput, latency, and patent figures are Guardian Posse-reported — from 100%-lossless SDA
           testing, an L3Harris Link&nbsp;16 / JREAP packet capture, and remote-edge telemetry —
           and have not yet been independently re-measured by the team; independent re-measurement
           under instrumented, adversarial conditions is the first phase of the proposed DARPA DSO

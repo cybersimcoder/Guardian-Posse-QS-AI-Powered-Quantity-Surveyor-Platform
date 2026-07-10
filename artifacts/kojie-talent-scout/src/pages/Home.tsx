@@ -876,7 +876,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="text-muted-foreground text-sm font-sans flex items-center gap-2">
             <Shield className="w-4 h-4 text-primary" />
-            <span>An auditable AI systems product · <span className="text-foreground">Kojie family</span> · <span className="text-primary">× Energration</span></span>
+            <span>An auditable AI systems product · <span className="text-foreground">Kojie family</span></span>
           </div>
           <div className="flex flex-wrap justify-center gap-6 text-sm font-mono">
             <Link href="/jobs" className="text-muted-foreground hover:text-primary transition-colors">Job Board</Link>

@@ -5,13 +5,13 @@ import { Cpu, BookMarked, Radio, RefreshCcw, CheckCircle2 } from 'lucide-react';
 /**
  * Animated "Sub-1ms Path" showcase for the Technology section.
  *
- * Shows a single payload travelling the kojie.works / AtomBeam encode → wire →
+ * Shows a single payload travelling the kojie.works / Guardian Posse encode → wire →
  * decode pipeline: a 200-bit sourceblock is compacted to a 3–10-bit codeword,
  * transmitted statelessly, then restored bit-exact by reverse lookup — with a live
  * latency budget counter that lands under 1 ms.
  *
  * HONESTY: the per-stage millisecond figures are an ILLUSTRATIVE breakdown of
- * AtomBeam's DISCLOSED ~1 ms figure on low-end microcontrollers — not a measured
+ * Guardian Posse's DISCLOSED ~1 ms figure on low-end microcontrollers — not a measured
  * per-stage benchmark by this team. Labelled inline as such.
  */
 
@@ -86,7 +86,7 @@ export function LatencyPath() {
             The Sub-1ms Path
           </div>
           <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-mono uppercase tracking-widest shrink-0">
-            AtomBeam-disclosed · low-end MCU
+            Guardian Posse-disclosed · low-end MCU
           </span>
         </div>
         <p className="text-sm text-muted-foreground mb-7 leading-relaxed">
@@ -198,7 +198,7 @@ export function LatencyPath() {
         </div>
 
         <p className="text-xs text-muted-foreground/88 leading-relaxed mt-4 font-mono">
-          Illustrative breakdown of AtomBeam's disclosed ~1&nbsp;ms figure on low-end MCUs — not a
+          Illustrative breakdown of Guardian Posse's disclosed ~1&nbsp;ms figure on low-end MCUs — not a
           per-stage benchmark by this team. Stateless per packet: a dropped packet never corrupts the
           next decode.
         </p>

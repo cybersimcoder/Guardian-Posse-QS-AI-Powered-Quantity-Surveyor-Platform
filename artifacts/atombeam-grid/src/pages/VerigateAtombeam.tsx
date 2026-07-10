@@ -32,7 +32,7 @@ const CODEC_DEMO_KEY = "00112233445566778899aabbccddeeff00112233445566778899aabb
 // Illustrates US11422978B2 (codebook auto-retraining) + US20250291485A1
 // (binary tree versioning) + US11687241B2 (mismatch codeword detection).
 // Uses the same greedy pattern-substitution codec as the Live Telemetry
-// Visualizer — NOT the licensed AtomBeam NeurPac production codec.
+// Visualizer — NOT the licensed Guardian Posse NeurPac production codec.
 // CRTA tags use CODEC_DEMO_KEY (local constant) — illustrative of the technique only.
 
 const _CC_PATTERNS = [
@@ -177,7 +177,7 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
             <strong className="text-foreground/93">US20250291485A1</strong> (binary tree versioning) +{" "}
             <strong className="text-foreground/93">US11687241B2</strong> (mismatch codeword detection) using the
             same greedy pattern-substitution codec as the Live Telemetry Visualizer.
-            Not the licensed AtomBeam NeurPac production codec. CRTA tags use a co-located demo key.
+            Not the licensed Guardian Posse NeurPac production codec. CRTA tags use a co-located demo key.
           </p>
 
           {/* Status + retrain trigger */}
@@ -307,7 +307,7 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
 }
 
 // ─── SDK Validator Demo Modal ─────────────────────────────────────────────────
-// Realistic preview of what the SDK Validator produces when given the AtomBeam
+// Realistic preview of what the SDK Validator produces when given the Guardian Posse
 // abcodec v2.4.1 source. All findings are from actual SDK code analysis.
 
 const DEMO_FINDINGS = [
@@ -407,7 +407,7 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
                 SDK Validator — Preview Output
               </span>
               <span className="font-mono text-xs text-muted-foreground/85 uppercase tracking-widest">
-                AtomBeam abcodec v2.4.1
+                Guardian Posse abcodec v2.4.1
               </span>
             </div>
             <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors p-1">
@@ -542,7 +542,7 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
               </button>
             </div>
             <p className="text-xs text-muted-foreground/75 leading-relaxed">
-              This preview is based on analysis of the AtomBeam abcodec v2.4.1 reference SDK.
+              This preview is based on analysis of the Guardian Posse abcodec v2.4.1 reference SDK.
               Your production SDK may differ. Upload your actual source for a live scan.
             </p>
           </div>
@@ -1433,7 +1433,7 @@ const LADDER: Rung[] = [
     stage: "L0",
     title: "Current position — compaction without chain-of-custody",
     what:
-      "AtomBeam's SDK compresses telemetry 4× before transmission. The decoder reconstructs the original payload. No hash, no codec identity tag, no temporal binding travels alongside the compressed stream. A receiver cannot distinguish an authentic stream from a replayed or modified one.",
+      "Guardian Posse's SDK compresses telemetry 4× before transmission. The decoder reconstructs the original payload. No hash, no codec identity tag, no temporal binding travels alongside the compressed stream. A receiver cannot distinguish an authentic stream from a replayed or modified one.",
     gate: "None — VeriGate rejects unattested payloads before any check runs.",
     patents: ["US11232076B2", "US11700013B2"],
     honest:
@@ -1445,7 +1445,7 @@ const LADDER: Rung[] = [
     stage: "L1",
     title: "Lossless mode audit — qualify the codec path before adding anything",
     what:
-      "Determine which of AtomBeam's codec configurations produce a deterministic, byte-identical round-trip. VQ-VAE (US12199643B1) and the distributed NN encoder (US12375101B1) are ineligible — they have design-level reconstruction error. The sourceblock→codeword core (US11232076B2, US11700013B2) is the eligible path. Run with the same compiler flags as the RTOS target.",
+      "Determine which of Guardian Posse's codec configurations produce a deterministic, byte-identical round-trip. VQ-VAE (US12199643B1) and the distributed NN encoder (US12375101B1) are ineligible — they have design-level reconstruction error. The sourceblock→codeword core (US11232076B2, US11700013B2) is the eligible path. Run with the same compiler flags as the RTOS target.",
     gate: "Pre-condition. All subsequent stages are invalid if this fails.",
     patents: ["US11232076B2", "US11700013B2", "US12566548B2"],
     code: `// ── L1: Lossless audit ── runs on the BUILD HOST, not on the FreeRTOS device ──
@@ -1829,14 +1829,14 @@ export default function VerigateAtombeam() {
             <Provision>Honest posture</Provision>
           </div>
           <p className="text-xs font-mono uppercase tracking-[0.25em] text-primary/92">
-            A Guardian Posse™ Verified AI Systems Product · AtomBeam × VeriGate
+            A Guardian Posse™ Verified AI Systems Product · Guardian Posse × VeriGate
           </p>
           <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
-            AtomBeam — Route to Lossless<br />
+            Guardian Posse — Route to Lossless<br />
             <span className="text-primary">Chain-of-Custody</span>
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-            This document maps AtomBeam's published patent portfolio against the five evidence
+            This document maps Guardian Posse's published patent portfolio against the five evidence
             families VeriGate requires. It gives concrete code against the{" "}
             <strong className="text-foreground">real verigate-contract API</strong>,
             patent-matched C implementations for each eligible patent, and{" "}
@@ -1896,7 +1896,7 @@ export default function VerigateAtombeam() {
               { fam: "F", pcm: "PCM-XIX", name: "Perceptual Quality Attestation",  inv: "#39", color: "text-teal-400",   border: "border-teal-500/30",   bg: "bg-teal-500/5",
                 desc: "PSNR + SSIM bound in CRTA chain. PERCEPTUAL_LOSSLESS | QUALITY_BOUNDED | REJECTED." },
               { fam: "G", pcm: "PCM-XX",  name: "Rate-Quality Attestation",         inv: "#40", color: "text-amber-400",  border: "border-amber-500/30",  bg: "bg-amber-500/5",
-                desc: "Compression ratio×1000 in HMAC material. AtomBeam's 4× claim becomes cryptographically attested." },
+                desc: "Compression ratio×1000 in HMAC material. Guardian Posse's 4× claim becomes cryptographically attested." },
               { fam: "H", pcm: "PCM-XXI", name: "GOP Boundary Commitment",          inv: "#41", color: "text-lime-400",   border: "border-lime-500/30",   bg: "bg-lime-500/5",
                 desc: "I-frame SHA-256 as Merkle leaf 0. GOP-boundary splice attacks become detectable." },
               { fam: "I", pcm: "PCM-XXII",name: "Transcoding Provenance Receipt",   inv: "#42", color: "text-violet-400", border: "border-violet-500/30", bg: "bg-violet-500/5",
@@ -1933,7 +1933,7 @@ export default function VerigateAtombeam() {
             {[
               {
                 icon: <KeyRound className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />,
-                title: "VeriGate-side: Register AtomBeam's codec string",
+                title: "VeriGate-side: Register Guardian Posse's codec string",
                 body: `In verigate-contract/src/schemas.ts, add "abcodec-sourceblock" to VIDEO_LOSSLESS_CODECS.
 In VerifierConfig.codebooks, add: { "abcodec-sourceblock": { versions: ["*"] } }.
 Rebuild and redeploy the verifier after this change.`,
@@ -1945,7 +1945,7 @@ Rebuild and redeploy the verifier after this change.`,
               },
               {
                 icon: <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />,
-                title: "AtomBeam-side: Pick a pHash library with consistent 64-bit hex output",
+                title: "Guardian Posse-side: Pick a pHash library with consistent 64-bit hex output",
                 body: `VideoFrameAnchorV1.phash and phash_prev are 16-char hex strings (64-bit dHash) — not numbers. The C pHash library must output a uint64 with consistent byte ordering. Agree on the exact algorithm before L5 — algorithm mismatch produces valid-looking but wrong Hamming distances.`,
               },
               {
@@ -2255,7 +2255,7 @@ char* tok = strtok_r(meta_buf, ":", &save_ptr);
         {/* ── §7 Testbed verification ───────────────────────────────────────── */}
         <Article>
           <SectionLabel n="7" title="Testbed verification — how to confirm each stage passes" />
-          <CodePane>{`// Run a real AtomBeam frame through the gate:
+          <CodePane>{`// Run a real Guardian Posse frame through the gate:
 import { verifyPayload } from "@workspace/verigate-edge";
 
 const { receipt, timing } = verifyPayload(envelope);
@@ -2339,7 +2339,7 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
         <Article>
           <SectionLabel n="9" title="LynxOS-178 & SafeRTOS — route forward for avionics and industrial verticals" />
           <p className="text-xs text-muted-foreground leading-relaxed mb-5">
-            These two RTOS targets represent the highest-assurance paths for AtomBeam codec deployment in
+            These two RTOS targets represent the highest-assurance paths for Guardian Posse codec deployment in
             defense avionics and IEC 61508 industrial/nuclear verticals. Each card shows where the evidence
             stands today and the ordered steps to close the gap — always mapped to the governing regulation.
           </p>
@@ -2459,12 +2459,12 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
             <div className="px-5 py-4 space-y-2">
               <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/80 mb-3">Evidence today → ordered path forward</p>
               {[
-                { gate: "Today ✓", status: "evidenced", text: "FreeRTOS POSIX simulator layer proven — same codec source, real FreeRTOS V11.1.0 scheduler, real queue, AtomBeam codec + VeriGate gate in the loop. Portability + functional proof on build host." },
+                { gate: "Today ✓", status: "evidenced", text: "FreeRTOS POSIX simulator layer proven — same codec source, real FreeRTOS V11.1.0 scheduler, real queue, Guardian Posse codec + VeriGate gate in the loop. Portability + functional proof on build host." },
                 { gate: "Today ✓", status: "evidenced", text: "SafeRTOS-subset gate passes — structural compile check confirms no heap allocation, no blocking libc calls, symbol allowlist clean. Same source compiles against SafeRTOS port headers." },
                 { gate: "Next",    status: "target", text: "On-MCU build under SafeRTOS scheduler — target: STM32F7 (Cortex-M7) or Cortex-M4 MCU with WHIS SafeRTOS port. Validates timing, interrupt latency, and static allocation in hardware context." },
                 { gate: "Next",    status: "target", text: "WHIS SafeRTOS-ported codec layer — static-alloc, no timers, no heap, task stack pre-allocated. Encode/decode/gate cycle under real SafeRTOS task scheduler with xSemaphore protection." },
                 { gate: "Then",    status: "target", text: "IEC 61508 SIL 3 application layer FMEA/FMEDA with an independent safety assessor. Decision coverage (DC) analysis of codec + gate control flow paths. Covers codec functions + VeriGate boundary." },
-                { gate: "Gate",    status: "target", text: "WHIS SafeRTOS certification kit engagement → IEC 61508 SIL 3 application-level claim. SafeRTOS kernel SIL 3 certificate covers the kernel; AtomBeam codec layer requires its own application assessment." },
+                { gate: "Gate",    status: "target", text: "WHIS SafeRTOS certification kit engagement → IEC 61508 SIL 3 application-level claim. SafeRTOS kernel SIL 3 certificate covers the kernel; Guardian Posse codec layer requires its own application assessment." },
               ].map((s, i) => (
                 <div key={i} className="flex gap-3 items-start rounded border border-border/30 bg-muted/10 px-3 py-2.5">
                   <span className={`text-xs font-mono uppercase tracking-widest shrink-0 px-1.5 py-0.5 rounded border min-w-[3.5rem] text-center mt-0.5 ${
@@ -2480,7 +2480,7 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
             <div className="px-5 pb-4">
               <p className="text-xs font-mono text-muted-foreground/80 border-t border-border/30 pt-3 leading-relaxed">
                 <strong className="text-foreground/88">Honest posture:</strong>{" "}
-                SafeRTOS kernel certification (WHIS IEC 61508 SIL 3) covers the kernel only — not AtomBeam's application layer.
+                SafeRTOS kernel certification (WHIS IEC 61508 SIL 3) covers the kernel only — not Guardian Posse's application layer.
                 The codec + VeriGate gate layer requires a separate application-level safety assessment before any SIL 3 claim can be made.
                 "Today ✓" steps are build-host evidence only; MCU-target behavior, timing, and interrupt handling will differ.
               </p>
@@ -2565,7 +2565,7 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
                 <span className="text-xs font-bold text-amber-300 uppercase tracking-widest">PCM-XX — Rate-Quality Attestation (GP-#40)</span>
               </div>
               <p className="text-xs text-amber-200/80 leading-relaxed">
-                Closes the gap that AtomBeam&apos;s &quot;4× compaction&quot; is unattested. Adds
+                Closes the gap that Guardian Posse&apos;s &quot;4× compaction&quot; is unattested. Adds
                 compressedBytes + compressionRatio×1000 to HMAC material. Three proved claims: ratio
                 commitment (RQA.1), PSNR floor antitone in ratio (RQA.2), joint rate-quality chain tag (RQA.3).
               </p>
@@ -2715,16 +2715,16 @@ function processFramePcmNeurPac(
         <Article>
           <SectionLabel n="11" title="Honest scope" />
           <div className="space-y-2 text-xs text-muted-foreground leading-relaxed">
-            <p>Authored by Guardian Posse. Based on AtomBeam's published patent record and the verigate-contract/verigate-edge library specification. Not reviewed or endorsed by AtomBeam, Inc.</p>
-            <p>The three abcodec.cpp portability issues are observed in the reference SDK as committed. AtomBeam's production SDK may differ. Verify against the current SDK version before applying fixes.</p>
+            <p>Authored by Guardian Posse. Based on Guardian Posse's published patent record and the verigate-contract/verigate-edge library specification. Not reviewed or endorsed by Guardian Posse, Inc.</p>
+            <p>The three abcodec.cpp portability issues are observed in the reference SDK as committed. Guardian Posse's production SDK may differ. Verify against the current SDK version before applying fixes.</p>
             <p>The FreeRTOS POSIX simulator (V11.1.0, pthreads) runs on the build host — not on-target. Timing, FP behaviour, and interrupt handling all differ from real hardware.</p>
-            <p>Reaching L5 makes AtomBeam's streams eligible for a verified verdict. Not a certification, safety analysis, security audit, or legal opinion.</p>
+            <p>Reaching L5 makes Guardian Posse's streams eligible for a verified verdict. Not a certification, safety analysis, security audit, or legal opinion.</p>
           </div>
         </Article>
 
         <footer className="border-t border-border/50 px-5 md:px-10 py-8 text-center">
           <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/80">
-            GP-VERIGATE-AB-001 · Guardian Posse™ × AtomBeam ·{" "}
+            GP-VERIGATE-AB-001 · Guardian Posse™ × Guardian Posse ·{" "}
             <Link href="/verigate" className="hover:text-muted-foreground transition-colors">VeriGate Spec</Link>{" "}·{" "}
             <Link href="/verigate-integration" className="hover:text-muted-foreground transition-colors">Integration Testbed</Link>{" "}·{" "}
             <Link href="/rtos-sdk" className="hover:text-muted-foreground transition-colors">SDK Validator</Link>

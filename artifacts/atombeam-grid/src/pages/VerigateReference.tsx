@@ -844,7 +844,7 @@ export default function VerigateReference() {
 
           <p className="mt-3 text-xs text-muted-foreground/60 leading-relaxed">
             Isabelle lemmas are in <span className="text-muted-foreground/80">formal/NeurPac/</span> sessions.
-            PCM-I through PCM-VIII reference existing AtomBeam patents (separate company; not Guardian Posse IP).
+            PCM-I through PCM-VIII reference existing Guardian Posse patents (separate company; not Guardian Posse IP).
             PCM-IX through PCM-XIV are Guardian Posse™ composition innovations (#01–#02, #29–#30 preparing).
           </p>
         </section>

@@ -2,14 +2,14 @@
  * Regulatory × RTOS/Platform accreditation evidence matrix.
  *
  * STRICT-HONESTY rules applied throughout:
- * - "evidenced" = AtomBeam has actual build or runtime evidence in this repo.
+ * - "evidenced" = Guardian Posse has actual build or runtime evidence in this repo.
  * - "partial"   = some evidence exists; known gaps documented.
- * - "target"    = this is the intended goal; no AtomBeam evidence yet.
+ * - "target"    = this is the intended goal; no Guardian Posse evidence yet.
  * - "gap"       = not achievable with this platform (architecture or cert mismatch).
  * - "na"        = regulation does not apply to this platform class.
  *
  * Vendor certification claims (e.g. "INTEGRITY-178C is DO-178C Level A") are
- * vendor-reported, not independently verified by AtomBeam. They establish the
+ * vendor-reported, not independently verified by Guardian Posse. They establish the
  * platform's POTENTIAL to support the regulation, not that our software is
  * certified to that regulation.
  */
@@ -32,16 +32,16 @@ export interface PlatformSpec {
   id: string;
   name: string;
   vendor: string;
-  /** Vendor-reported certification (not independently verified by AtomBeam). */
+  /** Vendor-reported certification (not independently verified by Guardian Posse). */
   certBasis: string;
-  /** AtomBeam's current posture for this platform. */
+  /** Guardian Posse's current posture for this platform. */
   posture: Stage;
   postureNote: string;
 }
 
 export interface MatrixCell {
   stage: Stage;
-  /** What AtomBeam has in hand for this regulation × platform combination. */
+  /** What Guardian Posse has in hand for this regulation × platform combination. */
   evidence: string;
   /** What is still missing to fully satisfy the regulation on this platform. */
   gap?: string;
@@ -173,7 +173,7 @@ export const PLATFORMS: PlatformSpec[] = [
     certBasis:
       "DO-178C cert kit (DAL B standard, DAL A with Wind River Deos path); " +
       "IEC 61508 SIL 3 cert kit; DoD STIG available. Vendor-reported, not " +
-      "independently verified by AtomBeam.",
+      "independently verified by Guardian Posse.",
     posture: "partial",
     postureNote:
       "A structural compile + run check (native/vxworks-harness/) compiles the " +
@@ -189,7 +189,7 @@ export const PLATFORMS: PlatformSpec[] = [
     certBasis:
       "DO-178C Level A certified RTOS kernel (GHS certification); IEC 61508 " +
       "SIL 4 capable; EAL 6+ Common Criteria (kernel). Vendor-reported, not " +
-      "independently verified by AtomBeam.",
+      "independently verified by Guardian Posse.",
     posture: "target",
     postureNote:
       "Structural compile check scaffold added (this PR). GHS toolchain license, " +
@@ -247,7 +247,7 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
       stage: "target",
       evidence:
         "VxWorks runs on COTS hardware that can meet IEC 60945 environmental " +
-        "specs. No AtomBeam maritime bench test performed.",
+        "specs. No Guardian Posse maritime bench test performed.",
       gap: "Hardware qualification test (temp, vibration, shock, EMC) on " +
            "shipboard-class hardware. RTOS configuration for environmental robustness.",
     },
@@ -263,20 +263,20 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
       evidence:
         "CANES shipboard Linux already deployed in naval environments; hardware " +
         "qualification is the platform owner's responsibility.",
-      gap: "No AtomBeam-specific environmental test. Depends on CANES hardware " +
+      gap: "No Guardian Posse-specific environmental test. Depends on CANES hardware " +
            "qualification record.",
     },
     qnx: {
       stage: "target",
-      evidence: "QNX deployed in some maritime shore-side systems; no AtomBeam data.",
-      gap: "Same as Linux: hardware qualification, no AtomBeam bench test.",
+      evidence: "QNX deployed in some maritime shore-side systems; no Guardian Posse data.",
+      gap: "Same as Linux: hardware qualification, no Guardian Posse bench test.",
     },
     safertos: {
       stage: "target",
       evidence:
         "SafeRTOS/FreeRTOS targets MCUs which may be used in sensor-class " +
         "shipboard nodes; hardware qualification is MCU-vendor responsibility.",
-      gap: "MCU-specific environmental qualification; no AtomBeam test.",
+      gap: "MCU-specific environmental qualification; no Guardian Posse test.",
     },
   },
 
@@ -285,7 +285,7 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
       stage: "partial",
       evidence:
         "VxWorks 7 supports hardened configuration options (network isolation, " +
-        "signed software update, audit logging), not yet configured by AtomBeam. " +
+        "signed software update, audit logging), not yet configured by Guardian Posse. " +
         "The structural compile + run check (native/vxworks-harness/) proves the " +
         "codec integration layer type-checks and round-trips against VxWorks's " +
         "task/msgQ API shape, and VeriGate's frame-integrity gate applies to any " +
@@ -308,13 +308,13 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
         "covers many E22 controls. VeriGate frame-integrity gate directly addresses " +
         "E22 §6.2 (integrity of received data).",
       gap: "Formal E22 gap analysis and assessment by a classification society " +
-           "surveyor. AtomBeam has not initiated this.",
+           "surveyor. Guardian Posse has not initiated this.",
     },
     qnx: {
       stage: "partial",
       evidence:
         "QNX supports network isolation and audit logging; E22 compliance path " +
-        "exists, not yet configured by AtomBeam. The structural compile + run check " +
+        "exists, not yet configured by Guardian Posse. The structural compile + run check " +
         "(native/qnx-harness/) proves the codec integration layer type-checks and " +
         "round-trips against QNX's message-passing API shape.",
       gap: "Configuration plan; gap analysis; classification society assessment; " +
@@ -358,7 +358,7 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
         "VeriGate's CRTA chain addresses E27 §5 runtime frame-integrity. " +
         "CANES implements some E27 controls at the network layer.",
       gap: "Formal E27 gap analysis; classification society assessment. " +
-           "AtomBeam VeriGate evidence needs mapping to E27 control items.",
+           "Guardian Posse VeriGate evidence needs mapping to E27 control items.",
     },
     qnx: {
       stage: "partial",
@@ -442,7 +442,7 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
         "automotive / industrial SIL applications. The structural compile + run " +
         "check (native/qnx-harness/) confirms the codec's no-dynamic-allocation " +
         "core carries through a QNX-shaped integration layer without modification.",
-      gap: "AtomBeam cert kit engagement not started. SIL 3 application layer " +
+      gap: "Guardian Posse cert kit engagement not started. SIL 3 application layer " +
            "assessment not started.",
     },
     safertos: {
@@ -470,7 +470,7 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
       stage: "partial",
       evidence:
         "INTEGRITY-178C RTOS kernel is DO-178C Level A certified (GHS, vendor-reported). " +
-        "This is the kernel's certification — not AtomBeam's application software. " +
+        "This is the kernel's certification — not Guardian Posse's application software. " +
         "Structural compile scaffold establishes the integration boundary. " +
         "Freestanding core designed for MC/DC coverage.",
       gap: "Application software DO-178C Level A certification: MC/DC coverage " +
@@ -570,7 +570,7 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
         "controls applicable to Linux. CANES uses DoD-hardened Linux. " +
         "VeriGate gate contributes to SI-7 (software/firmware/info integrity).",
       gap: "ATO package; formal RMF assessment; accreditation decision. " +
-           "AtomBeam has not initiated a formal RMF package.",
+           "Guardian Posse has not initiated a formal RMF package.",
     },
     qnx: {
       stage: "partial",
@@ -660,12 +660,12 @@ export const MATRIX: Record<string, Record<string, MatrixCell>> = {
         "CANES uses a DoD-hardened Linux baseline. VeriGate audit trail " +
         "contributes to AU and SI control families.",
       gap: "Formal 110-practice gap assessment; C3PAO assessment; SSP. " +
-           "AtomBeam does not yet have a signed CMMC assessment.",
+           "Guardian Posse does not yet have a signed CMMC assessment.",
     },
     qnx: {
       stage: "partial",
       evidence:
-        "QNX POSIX hardening applicable; no AtomBeam gap analysis yet. The " +
+        "QNX POSIX hardening applicable; no Guardian Posse gap analysis yet. The " +
         "structural compile + run check (native/qnx-harness/) proves the codec " +
         "that carries VeriGate's integrity gate compiles against QNX's real " +
         "message-passing API shape.",

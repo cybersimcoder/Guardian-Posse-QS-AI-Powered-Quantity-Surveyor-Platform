@@ -203,7 +203,7 @@ function ModeChip({ mode }: { mode: "surrogate" | "production" }) {
   ) : (
     <span className="inline-flex items-center gap-1.5 rounded border border-primary/40 bg-primary/10 px-2 py-0.5 text-xs font-mono uppercase tracking-widest text-primary">
       <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-      AtomBeam SDK
+      Guardian Posse SDK
     </span>
   );
 }
@@ -239,7 +239,7 @@ const SDK_IFACE = `export interface NeurPacSdk {
   readonly encoder:   NeurPacEncoder;
   readonly decoder:   NeurPacDecoder;
   readonly codebooks: CodebookProvider;
-  readonly version:   string;       // from AtomBeam SDK package.json
+  readonly version:   string;       // from Guardian Posse SDK package.json
   readonly mode:      "surrogate" | "production";
   healthCheck(): Promise<boolean>;
 }`;
@@ -258,7 +258,7 @@ const COMPOSE_EDGE = `# docker-compose.edge.yml  (deploy to RPi 4 arm64)
 services:
 
   atombeam-decoder:
-    image: atombeam/neurpac-decoder:latest   # AtomBeam provides
+    image: atombeam/neurpac-decoder:latest   # Guardian Posse provides
     platform: linux/arm64
     environment:
       CODEBOOK_PATH: /codebooks/nrp-link16-1.1.0.cb
@@ -296,7 +296,7 @@ const COMPOSE_ENCODER = `# docker-compose.encoder.yml  (deploy to RPi 4 arm64 �
 services:
 
   atombeam-encoder:
-    image: atombeam/neurpac-encoder:latest   # AtomBeam provides
+    image: atombeam/neurpac-encoder:latest   # Guardian Posse provides
     platform: linux/arm64
     environment:
       CODEBOOK_PATH:   /codebooks/nrp-link16-1.1.0.cb
@@ -324,15 +324,15 @@ done`;
 const CHECKLIST = [
   {
     step: "01",
-    title: "Receive AtomBeam SDK bundle",
+    title: "Receive Guardian Posse SDK bundle",
     detail:
-      "AtomBeam hands over the offline test suite: encoder binary, decoder binary, codebook files (.cb), and SDK package.",
+      "Guardian Posse hands over the offline test suite: encoder binary, decoder binary, codebook files (.cb), and SDK package.",
   },
   {
     step: "02",
     title: "Implement NeurPacSdk wrapper",
     detail:
-      "Wrap AtomBeam's native client in the NeurPacSdk interface defined in src/data/atombeamAdapter.ts. Set mode: 'production'.",
+      "Wrap Guardian Posse's native client in the NeurPacSdk interface defined in src/data/atombeamAdapter.ts. Set mode: 'production'.",
   },
   {
     step: "03",
@@ -350,7 +350,7 @@ const CHECKLIST = [
     step: "05",
     title: "Run full offline smoke test suite",
     detail:
-      "Execute AtomBeam's offline test suite first. Then run the VeriGate smoke test (§3 on this page or smoke-test.sh against the edge node) — all 6 scenarios must match expected verdicts.",
+      "Execute Guardian Posse's offline test suite first. Then run the VeriGate smoke test (§3 on this page or smoke-test.sh against the edge node) — all 6 scenarios must match expected verdicts.",
   },
   {
     step: "06",
@@ -374,7 +374,7 @@ const CHECKLIST = [
     step: "09",
     title: "Verify codec-change telemetry continuity",
     detail:
-      "When ab_build_binary_tree_codebook() retrains (US11422978B2), codebookVersion changes in the next AbRtosAttestation. Confirm: (a) first post-retrain frame carries the new version hex; (b) VeriGate emits CAVEATED on that frame — mismatch codewords elevated during distribution shift is expected per US11687241B2 and not a rejection; (c) subsequent frames return to VERIFIED with the new version. The Video Codec Change Demo on the AtomBeam Path Forward page simulates this live event — same codebookVersion field, CRTA tag chain, and mismatch_count fields visible in the Live Pipeline telemetry stream.",
+      "When ab_build_binary_tree_codebook() retrains (US11422978B2), codebookVersion changes in the next AbRtosAttestation. Confirm: (a) first post-retrain frame carries the new version hex; (b) VeriGate emits CAVEATED on that frame — mismatch codewords elevated during distribution shift is expected per US11687241B2 and not a rejection; (c) subsequent frames return to VERIFIED with the new version. The Video Codec Change Demo on the Guardian Posse Path Forward page simulates this live event — same codebookVersion field, CRTA tag chain, and mismatch_count fields visible in the Live Pipeline telemetry stream.",
   },
   {
     step: "10",
@@ -484,7 +484,7 @@ function SdkDownloadPanel() {
       "",
       "  const { receipt, combinedVerdict } = verifyWithSdk(payloadEnvelope, cfg);",
       "",
-      "## Patent estate (AtomBeam, referenced):",
+      "## Patent estate (Guardian Posse, referenced):",
       ...PATENT_REFS.map(p => `  ${p.id}: ${p.title}`),
       "",
       "## Guardian Posse inventions (filed 2026-06-22):",
@@ -852,7 +852,7 @@ export default function VerigateIntegration() {
           {/* title block */}
           <div className="px-5 md:px-10 py-8 text-center">
             <div className="text-xs font-mono uppercase tracking-[0.35em] text-primary mb-4">
-              AtomBeam × VeriGate · Production Adapter
+              Guardian Posse × VeriGate · Production Adapter
             </div>
             <h1 className="font-serif text-3xl md:text-4xl font-bold tracking-tight leading-[1.05] mb-3">
               NeurPac Integration Testbed
@@ -882,7 +882,7 @@ export default function VerigateIntegration() {
               <span className="text-border">·</span>
               <span>Issued: {issued}</span>
               <span className="text-border">·</span>
-              <span>Status: Testbed — Awaiting AtomBeam SDK</span>
+              <span>Status: Testbed — Awaiting Guardian Posse SDK</span>
               <span className="text-border">·</span>
               <ModeChip mode="surrogate" />
             </div>
@@ -928,7 +928,7 @@ export default function VerigateIntegration() {
             {/* SOC II architecture narrative */}
             <p className="text-sm text-muted-foreground leading-relaxed mb-4">
               The compliance chain runs: <strong className="text-foreground/93">SafeRTOS edge MCU</strong> produces a CRTA-tagged
-              AtomBeam-compressed frame → <strong className="text-foreground/93">VeriGate edge gate</strong> issues a
+              Guardian Posse-compressed frame → <strong className="text-foreground/93">VeriGate edge gate</strong> issues a
               digest-stamped <code className="font-mono text-xs bg-muted/60 px-1 rounded">AttestationReceipt</code> →{" "}
               <strong className="text-foreground/93">Guardian Posse relay</strong> logs the receipt and surfaces it
               to the SOC II auditor as Processing Integrity (PI1) evidence. The six smoke-test scenarios below
@@ -986,7 +986,7 @@ export default function VerigateIntegration() {
                 NeurPacSdk
               </code>
               ) at the decode boundary. In surrogate mode the synthetic codec
-              drives the gate; in production mode AtomBeam&apos;s SDK plugs in.
+              drives the gate; in production mode Guardian Posse&apos;s SDK plugs in.
               The VeriGate edge gate and all checks run identically in both modes.
             </p>
 
@@ -1055,7 +1055,7 @@ export default function VerigateIntegration() {
             <SectionLabel n="2" title="Codec Interface Contract" />
 
             <p className="text-sm text-muted-foreground leading-relaxed">
-              AtomBeam implements{" "}
+              Guardian Posse implements{" "}
               <code className="font-mono text-xs bg-muted/60 px-1 rounded">
                 NeurPacSdk
               </code>{" "}
@@ -1088,7 +1088,7 @@ export default function VerigateIntegration() {
               <CodePane>{CODEBOOK_IFACE}</CodePane>
 
               <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                NeurPacSdk — top-level handle AtomBeam provides
+                NeurPacSdk — top-level handle Guardian Posse provides
               </div>
               <CodePane>{SDK_IFACE}</CodePane>
 
@@ -1445,7 +1445,7 @@ export default function VerigateIntegration() {
                 </div>
                 <div>Service-Disabled Veteran-Owned Small Business</div>
                 <div>VG-INTEG-001 · VeriGate Integration Testbed · Rev A</div>
-                <div>Surrogate codec active — awaiting AtomBeam SDK handoff</div>
+                <div>Surrogate codec active — awaiting Guardian Posse SDK handoff</div>
               </div>
               <div className="text-right space-y-1 text-xs font-mono text-muted-foreground">
                 <div>

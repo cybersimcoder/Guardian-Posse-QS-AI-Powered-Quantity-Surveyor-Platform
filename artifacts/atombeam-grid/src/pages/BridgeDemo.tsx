@@ -576,7 +576,7 @@ export default function BridgeDemo() {
             <p className="mt-2">
               Everything in front of the doorway — the queue, the VeriGate gate, the 5-family checks, the
               CRTA chain, the receipts — stays exactly the same. That is why this demo already proves the
-              plumbing: when AtomBeam sends the real codec and codebook, you add one file
+              plumbing: when Guardian Posse sends the real codec and codebook, you add one file
               behind the doorway and relink, and nothing else changes.
             </p>
           </div>

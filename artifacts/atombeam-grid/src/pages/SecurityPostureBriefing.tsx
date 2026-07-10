@@ -1,5 +1,5 @@
 /**
- * SecurityPostureBriefing.tsx — AtomBeam × Guardian Posse
+ * SecurityPostureBriefing.tsx — Guardian Posse × Guardian Posse
  *
  * System-specific Security Posture Briefing — the awareness activity required by
  * CMMC AT.L2-3.2.1.  This page documents every implemented control in plain language
@@ -257,7 +257,7 @@ export default function SecurityPostureBriefing() {
               Security Posture Briefing
             </h1>
             <p className="text-xl font-bold mb-6" style={{ color: "hsl(var(--primary))" }}>
-              System-Specific Awareness Activity — AtomBeam × Guardian Posse Platform
+              System-Specific Awareness Activity — Guardian Posse × Guardian Posse Platform
             </p>
             <p className="text-muted-foreground/80 max-w-2xl leading-relaxed mb-8">
               This briefing documents every implemented security control in plain language.

@@ -55,7 +55,7 @@ export function LiveProductCta() {
                 </div>
 
                 <p className="text-xs font-mono text-muted-foreground/80 leading-relaxed mt-6 max-w-3xl">
-                  {product.name} is a shipping product. AtomBeam compaction and ROI figures for this vertical remain
+                  {product.name} is a shipping product. Guardian Posse compaction and ROI figures for this vertical remain
                   mathematical estimates pending benchmark validation; vertical positioning stays backend /
                   non-customer-facing with no claims about legal outcomes. The public pages are open; running the
                   live verification demo (and the Knowledgebase / Replay views) requires a free sign-in.

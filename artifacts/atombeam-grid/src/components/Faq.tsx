@@ -27,12 +27,12 @@ const FAQS = [
     a: "Those are inside our newer NN compression family — US 12,199,643 B1 (VQ-VAE + LSTM, controllable lossy), US 12,375,101 B1 (distributed edge/cloud split), US 2025/0254024 A1 (adaptive video). For SCADA, AMI, and DER telemetry on constrained MCUs we run the lossless codebook stack. The lossy NN path is reserved for high-rate streams (substation video, vibration arrays) where bit-exact is not required."
   },
   {
-    q: "How defensible is AtomBeam's IP relative to competitors?",
+    q: "How defensible is Guardian Posse's IP relative to competitors?",
     a: "Approximately 70 issued US patents and 110+ pending applications, spanning four families: core codebook (H03M7/4062, dictionary methods), asymmetric/security codebooks, neural network compression, and full-binary-tree codebook generation (US 2025/0291485 A1). Full prosecution histories are public on USPTO — see the Patents section above."
   },
   {
     q: "Does it replace TLS or IPsec?",
-    a: "No—it complements them. AtomBeam operates inside the payload. While the output is unintelligible without the codebook (adding defense-in-depth), it is designed to be layered on top of your existing transport security."
+    a: "No—it complements them. Guardian Posse operates inside the payload. While the output is unintelligible without the codebook (adding defense-in-depth), it is designed to be layered on top of your existing transport security."
   },
   {
     q: "Is it deterministic and stateless?",
@@ -48,7 +48,7 @@ const FAQS = [
   },
   {
     q: "Is the chip available now?",
-    a: "The AtomBeam software SDK is GA today for immediate integration. The silicon IP is licensed for new embedded SoC designs, providing hardware-accelerated compaction at practically zero power cost."
+    a: "The Guardian Posse software SDK is GA today for immediate integration. The silicon IP is licensed for new embedded SoC designs, providing hardware-accelerated compaction at practically zero power cost."
   },
   {
     q: "What about cybersecurity audits?",
@@ -56,7 +56,7 @@ const FAQS = [
   },
   {
     q: "What's the typical pilot scope?",
-    a: "A typical pilot targets one specific device class (e.g., residential AMI meters) for a 30-day field trial. Energration delivery centers handle the integration, training, and deployment."
+    a: "A typical pilot targets one specific device class (e.g., residential AMI meters) for a 30-day field trial. Guardian Posse delivery centers handle the integration, training, and deployment."
   }
 ];
 

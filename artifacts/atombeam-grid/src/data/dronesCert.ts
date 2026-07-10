@@ -4,32 +4,32 @@
 //  - There is NO licensed Wind River toolchain and NO certification run in this repo.
 //    Nothing here may read as "VxWorks-built", "certified", "qualified", or "airworthy".
 //  - Each certification below is described by the REGIME's OWN requirements (what that
-//    standard demands), paired with AtomBeam's HONEST earned posture toward it for the
+//    standard demands), paired with Guardian Posse's HONEST earned posture toward it for the
 //    VxWorks drones path, the explicit gap, and WHO owns it. The codec is software:
-//    DO-254 (hardware) and CMMC (the operating org) are not AtomBeam's to satisfy.
+//    DO-254 (hardware) and CMMC (the operating org) are not Guardian Posse's to satisfy.
 //  - `posture` is earned, never asserted: it only rises above "scoped" when a real,
 //    re-derivable nexus in THIS repo would be credited by that regime. A precondition
 //    is NOT compliance and NOT any Design Assurance Level (DAL) / SIL.
 //  - Pipeline `status`: "proven" = re-derivable on the build host today; "scaffolded" =
 //    committed templates that need a licensed toolchain to build; "not-started" = ahead.
 //  - The drones vertical names VxWorks (Wind River) as the primary commercial avionics
-//    RTOS. AtomBeam has performed NO build, run, or measurement on VxWorks — consistent
+//    RTOS. Guardian Posse has performed NO build, run, or measurement on VxWorks — consistent
 //    with the "unproven / feasibility gate open" status in rtosTargets.ts.
 
 export type CertOwner =
-  | "atombeam-software" // the codec/source AtomBeam ships
+  | "atombeam-software" // the codec/source Guardian Posse ships
   | "platform-vendor" // the RTOS vendor's certified configuration (Wind River)
   | "hardware-partner" // airborne electronic hardware supplier
   | "integrator-org"; // the program/operator handling the system + data
 
 export const CERT_OWNER_META: Record<CertOwner, { label: string; blurb: string }> = {
   "atombeam-software": {
-    label: "AtomBeam software",
-    blurb: "The portable codec/source AtomBeam delivers. AtomBeam can earn evidence here.",
+    label: "Guardian Posse software",
+    blurb: "The portable codec/source Guardian Posse delivers. Guardian Posse can earn evidence here.",
   },
   "platform-vendor": {
     label: "RTOS vendor (Wind River)",
-    blurb: "Carried by the VxWorks Cert Edition configuration, not by AtomBeam.",
+    blurb: "Carried by the VxWorks Cert Edition configuration, not by Guardian Posse.",
   },
   "hardware-partner": {
     label: "Hardware partner",
@@ -44,7 +44,7 @@ export const CERT_OWNER_META: Record<CertOwner, { label: string; blurb: string }
 export type CertPosture =
   | "scoped" // applicability written down; no specific nexus yet
   | "precondition" // a real re-derivable nexus exists that this regime credits — not compliance
-  | "partner-owned" // governs a layer AtomBeam does not own; tracked, not AtomBeam's to satisfy
+  | "partner-owned" // governs a layer Guardian Posse does not own; tracked, not Guardian Posse's to satisfy
   | "not-started"; // nothing toward it yet
 
 export interface CertPostureMeta {
@@ -70,7 +70,7 @@ export const CERT_POSTURE_META: Record<CertPosture, CertPostureMeta> = {
   },
   "partner-owned": {
     label: "Partner-owned",
-    blurb: "Governs a layer AtomBeam does not own (hardware or the operating org). Tracked for completeness.",
+    blurb: "Governs a layer Guardian Posse does not own (hardware or the operating org). Tracked for completeness.",
     badge: "border-zinc-500/40 bg-zinc-500/10 text-zinc-300",
     dot: "bg-zinc-400",
   },
@@ -118,7 +118,7 @@ export interface CertFramework {
 
 export const CERT_INTRO =
   "The drones vertical targets VxWorks (Wind River) — the primary commercial avionics RTOS. " +
-  "Each certification below is described by ITS OWN requirements, paired with AtomBeam's honest " +
+  "Each certification below is described by ITS OWN requirements, paired with Guardian Posse's honest " +
   "earned posture, the explicit gap, and who owns it. A precondition is real engineering that a " +
   "regime credits; it is never compliance, a Design Assurance Level, or a safety level.";
 
@@ -186,7 +186,7 @@ export const CERT_FRAMEWORKS: CertFramework[] = [
       "Applies only if the codec is realized in custom airborne hardware (FPGA/ASIC).",
       "Owned by the airborne-hardware supplier; tracked here for completeness.",
     ],
-    note: "AtomBeam ships software that runs on the host CPU/RTOS, not custom airborne hardware. DO-254 governs the hardware, so it is honestly outside the software deliverable.",
+    note: "Guardian Posse ships software that runs on the host CPU/RTOS, not custom airborne hardware. DO-254 governs the hardware, so it is honestly outside the software deliverable.",
   },
   {
     id: "iec-61508",
@@ -354,7 +354,7 @@ export const FLIGHT_CRITICAL_TIER: FlightCriticalTier = {
 };
 
 export const DRONES_BOUNDARY =
-  "AtomBeam has performed no VxWorks build, run, or measurement (feasibility gate open). " +
+  "Guardian Posse has performed no VxWorks build, run, or measurement (feasibility gate open). " +
   "Nothing here is airworthy, RTOS-certified, or safety-certified for any vertical. The VxWorks " +
   "integration kit is a template set; on-target build, certification, DO-254 hardware assurance, " +
   "and CMMC organizational adoption proceed under separate written validation with the relevant owner.";

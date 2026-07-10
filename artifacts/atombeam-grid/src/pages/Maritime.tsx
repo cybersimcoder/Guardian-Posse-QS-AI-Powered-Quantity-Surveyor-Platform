@@ -1,5 +1,5 @@
 /**
- * Maritime Vertical — AtomBeam × Guardian Posse
+ * Maritime Vertical — Guardian Posse × Guardian Posse
  *
  * Standalone page for the maritime edge vertical. Includes a live maritime
  * telemetry monitor (AIS / VDES / Link 16 Naval / USV-UUV profiles), a
@@ -583,7 +583,7 @@ export default function Maritime() {
             <a href="#compliance" className="hover:text-foreground transition-colors whitespace-nowrap">Compliance</a>
             <Link href="/verigate" className="hover:text-foreground transition-colors whitespace-nowrap">VeriGate</Link>
             <Link href="/cmmc" className="hover:text-foreground transition-colors whitespace-nowrap">CMMC</Link>
-            <Link href="/" className="hover:text-foreground transition-colors whitespace-nowrap">← AtomBeam</Link>
+            <Link href="/" className="hover:text-foreground transition-colors whitespace-nowrap">← Guardian Posse</Link>
           </nav>
         </div>
       </header>
@@ -594,7 +594,7 @@ export default function Maritime() {
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom-left,hsl(187,100%,42%,0.06),transparent_65%)] pointer-events-none" />
           <div className="relative z-10">
             <div className="text-xs font-mono uppercase tracking-[0.3em] text-primary mb-2">
-              AtomBeam × Guardian Posse · Maritime Edge
+              Guardian Posse × Guardian Posse · Maritime Edge
             </div>
             <h1 className="text-3xl md:text-5xl font-bold mb-3 leading-tight">
               NeurPac at the{" "}
@@ -608,7 +608,7 @@ export default function Maritime() {
             </p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {[
-                { icon: Radio, label: "Link 16 compaction", val: "2×+ bandwidth", note: "AtomBeam-disclosed (vendor-reported, not independently reproduced)" },
+                { icon: Radio, label: "Link 16 compaction", val: "2×+ bandwidth", note: "Guardian Posse-disclosed (vendor-reported, not independently reproduced)" },
                 { icon: ShieldCheck, label: "VeriGate gate", val: "<1ms hot path", note: "Deterministic, synchronous; no I/O, no allocation" },
                 { icon: Network, label: "CANES path", val: "NIEF lab route", note: "Feasibility stage — requires PMW 160 sponsorship" },
                 { icon: Satellite, label: "SATCOM / NMT", val: "Payload-layer", note: "Terminal-transparent design position; no bench test on record" },

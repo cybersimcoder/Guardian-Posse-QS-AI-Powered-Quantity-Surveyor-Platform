@@ -42,7 +42,7 @@ export function ComplianceTerminal() {
             >
               Talent Scout
             </a>{' '}
-            compliance ontology — and where AtomBeam&rsquo;s posture honestly sits.
+            compliance ontology — and where Guardian Posse&rsquo;s posture honestly sits.
           </p>
         </div>
 
@@ -147,7 +147,7 @@ export function ComplianceTerminal() {
                           <span className="text-foreground/90">Governs:</span> {std.scope}
                         </p>
                         <p className="text-xs text-muted-foreground leading-relaxed">
-                          <span className="text-foreground/90">AtomBeam:</span> {std.posture}
+                          <span className="text-foreground/90">Guardian Posse:</span> {std.posture}
                         </p>
                         {std.bridge && (
                           <a
@@ -217,10 +217,10 @@ export function ComplianceTerminal() {
             This terminal is a <strong className="text-foreground/93">fixed lookup</strong>, not an
             AI answer and not a legal opinion. <strong className="text-foreground/93">Governs this
             sector</strong> means the standard applies to your system — compaction is one component
-            inside it. <strong className="text-foreground/93">AtomBeam posture evidences</strong>{' '}
+            inside it. <strong className="text-foreground/93">Guardian Posse posture evidences</strong>{' '}
             means a self-assessed map or a built mechanism supplies supporting evidence, never a
             certification. <strong className="text-foreground/93">Separate validation required</strong>{' '}
-            marks flight-critical, RTOS-certified, FIPS, or safety claims AtomBeam does not make
+            marks flight-critical, RTOS-certified, FIPS, or safety claims Guardian Posse does not make
             without written validation per deployment.
           </span>
         </p>

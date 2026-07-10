@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link } from 'wouter';
 import { Header } from '@/components/Header';
 import { API_BASE } from '@/lib/api';
-import { EnergrationWordmark } from '@/components/EnergrationWordmark';
 import { Hero } from '@/components/Hero';
 import { Explainer } from '@/components/Explainer';
 import { Visualizer } from '@/components/Visualizer';
@@ -592,24 +591,20 @@ export default function Home() {
 
       <CtaBand />
       
-      {/* Energration Co-brand Block */}
+      {/* Guardian Posse CTA Block */}
       <section className="py-12 bg-card border-t border-border relative overflow-hidden">
         <div className="absolute inset-0 bg-grid opacity-20" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl h-64 bg-primary/5 blur-[120px] pointer-events-none" />
         
         <div className="container mx-auto px-6 max-w-4xl text-center relative z-10">
-          <div className="mb-3">
-            <EnergrationWordmark className="text-5xl md:text-7xl" />
-          </div>
           <div className="text-xs md:text-sm font-mono uppercase tracking-[0.35em] mb-5" style={{ color: '#8fa1cc' }}>
-            People · Performance · Results
+            Honesty · Integrity · Results
           </div>
 
-          <h2 className="text-3xl md:text-5xl font-bold mb-6">Delivered by Energration.<br />Powered by AtomBeam.</h2>
+          <h2 className="text-3xl md:text-5xl font-bold mb-6">Modernize the Grid.<br />Prove Every Frame.</h2>
           <p className="text-muted-foreground text-lg mb-7 max-w-2xl mx-auto leading-relaxed">
-            Energration operates delivery centers on four continents with a 95% on-time, on-budget delivery record. 
-            AtomBeam provides the deep-tech foundation to make massive telemetry feasible. 
-            Together, we modernize the grid without breaking the backhaul budget.
+            Guardian Posse's codebook compaction and edge verification gate make massive telemetry
+            feasible on your existing backhaul — without breaking the budget.
           </p>
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-7 text-sm font-mono text-muted-foreground uppercase tracking-widest border-y border-border/50 py-8">
@@ -621,8 +616,7 @@ export default function Home() {
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a 
-              href="https://energration.com/contact" 
-              target="_blank" rel="noreferrer"
+              href="https://kojie.works/atombeam-grid/#contact" 
               className="inline-flex px-8 py-4 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-sm shadow-[0_0_30px_rgba(0,229,255,0.2)] hover:shadow-[0_0_40px_rgba(0,229,255,0.3)]"
             >
               Start Your Proof of Concept
@@ -654,8 +648,6 @@ export default function Home() {
           <span className="font-bold text-foreground">Guardian Posse&trade;</span>
           <span className="text-muted-foreground">×</span>
           <span className="font-bold text-foreground">Ark-Tos</span>
-          <span className="text-primary">×</span>
-          <EnergrationWordmark className="text-sm" showTM={false} />
         </div>
         <div className="opacity-90">A product in the Verified AI Systems family. &copy; {new Date().getFullYear()} Guardian Posse, LLC &middot;{' '}
           <a href="https://kojie.works" target="_blank" rel="noreferrer" className="hover:text-foreground underline decoration-muted-foreground/30 underline-offset-4 transition-colors">kojie.works</a></div>

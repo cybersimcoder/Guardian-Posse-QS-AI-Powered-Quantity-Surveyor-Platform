@@ -635,10 +635,9 @@ export default function Verigate() {
               </a>{" "}
               builds <strong>Verified AI Systems</strong> — tools where an
               independent layer re-derives every result before it is trusted.
-              <strong> Energration</strong> is the energy and grid partner.{" "}
-              <strong>AtomBeam</strong> compresses more telemetry over the
-              constrained links common at the edge. Together they form the
-              edge-data stack this gate sits in front of.
+              <strong> Guardian Posse</strong> compresses more telemetry over the
+              constrained links common at the edge, forming the edge-data
+              stack this gate sits in front of.
             </p>
             <p>
               <strong>What this document covers.</strong> VeriGate applies that
@@ -665,7 +664,7 @@ export default function Verigate() {
               How To: VeriGate Telemetry Verification &amp; Live Data Integration
             </div>
             <div className="text-xs text-muted-foreground mt-1 max-w-xl">
-              Step-by-step: browser demo → 6-scenario smoke test → live AtomBeam NeurPac SDK
+              Step-by-step: browser demo → 6-scenario smoke test → live Guardian Posse NeurPac SDK
               swap-in → Raspberry Pi Docker deployment. Covers CRTA key provisioning, codebook
               registration, and &lt;1 ms rebuild verification.
             </div>
@@ -754,7 +753,7 @@ export default function Verigate() {
             Codebook auto-retraining (US11422978B2) is handled gracefully:{" "}
             <strong className="text-amber-200">CAVEATED</strong> on the first
             drift frame, <strong className="text-amber-200">VERIFIED</strong>{" "}
-            once the new codebook converges — a live exhibit is on the AtomBeam
+            once the new codebook converges — a live exhibit is on the Guardian Posse
             Path Forward page. That same patent is the one extended by{" "}
             <strong className="text-amber-200">PCM-I (Wear Oracle)</strong> and{" "}
             <strong className="text-amber-200">PCM-V (Evolution Engine)</strong>{" "}
@@ -800,7 +799,7 @@ export default function Verigate() {
             before autonomy acts. The core independently re-derives the verdict
             from the same receipt. VeriGate is a{" "}
             <strong>standalone gate</strong>. Integration with any specific
-            edge stack — including AtomBeam&rsquo;s — is the intent, not a
+            edge stack — including Guardian Posse&rsquo;s — is the intent, not a
             current claim.
           </p>
           <div className="grid gap-2 pt-1">
@@ -1020,7 +1019,7 @@ export default function Verigate() {
             <strong className="text-sky-100">Compaction note.</strong> The
             lossless radiographic frames themselves are{" "}
             <em>not</em> compacted — bit-exact is non-negotiable for NDE
-            defect analysis. AtomBeam compaction applies to the{" "}
+            defect analysis. Guardian Posse compaction applies to the{" "}
             <em>positioning and control telemetry</em> streams: linac gantry
             geometry, flat-panel acquisition parameters, kV/mA control data,
             and inspection-procedure metadata. These structured streams achieve
@@ -1148,7 +1147,7 @@ export default function Verigate() {
             with a{" "}
             <strong className="text-sky-100">co-located demo key</strong>.
             Encoder-side integration — stamping CRTA tags inside the real
-            AtomBeam NeurPac SDK before the link (pending SDK handoff) — is the
+            Guardian Posse NeurPac SDK before the link (pending SDK handoff) — is the
             remaining step. Key provisioning itself is documented and
             production-ready today.
           </p>
@@ -1219,7 +1218,7 @@ export default function Verigate() {
             trained zstd dictionary standing in for the real learned codebook.
             It makes{" "}
             <strong className="text-emerald-50">no NeurPac performance
-            claims</strong>. Swapping in the AtomBeam SDK leaves every
+            claims</strong>. Swapping in the Guardian Posse SDK leaves every
             downstream stage — metrics, drift, adversarial, report, CMMC
             mapping — unchanged.
           </p>
@@ -1669,7 +1668,7 @@ export default function Verigate() {
                 Guardian Posse, LLC
               </div>
               <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
-                Guardian Posse VeriGate™ × AtomBeam
+                Guardian Posse VeriGate™ × Guardian Posse
               </div>
             </div>
             <div className="text-right text-xs font-mono uppercase tracking-widest text-muted-foreground">

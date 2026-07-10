@@ -2,13 +2,13 @@
 // consolidated "RTOS Compliance" page.
 //
 // STRICT-HONESTY CONTRACT (read before editing):
-//  - This file does NOT introduce new AtomBeam status claims. `atomBeamStatus`
+//  - This file does NOT introduce new Guardian Posse status claims. `atomBeamStatus`
 //    values referenced here MUST match the corresponding entry in rtosTargets.ts
 //    at all times — this is a re-projection (by vertical) of that single source
 //    of truth, not a second ledger. If rtosTargets.ts changes a status, this
 //    file's `note` fields must be re-checked for drift.
 //  - `regulations` are the regime the VERTICAL/TARGET carries — never a claim
-//    AtomBeam has cleared them. `patents` cite this portfolio's own inventions
+//    Guardian Posse has cleared them. `patents` cite this portfolio's own inventions
 //    that provide the evidence/attestation mechanism relevant to that regime
 //    (e.g. CRTA underlies every attestation; PCEB is the evidence-binding
 //    primitive; the RoE gate is DoD-specific).
@@ -61,7 +61,7 @@ export const VERTICAL_REPORTS: VerticalReport[] = [
       "Embedded Linux is the only maritime-relevant target with a real, running pthread " +
       "integration proof today (native/maritime-linux-harness — real glibc pthreads on the " +
       "build host, not stub headers). VxWorks and INTEGRITY-178 remain the naval-grade path " +
-      "for combatant-system nodes that require a certified kernel, but AtomBeam has performed " +
+      "for combatant-system nodes that require a certified kernel, but Guardian Posse has performed " +
       "no maritime-specific build, run, or measurement against either — they are carried here " +
       "as the next tier, not a current recommendation.",
     recommended: [
@@ -141,7 +141,7 @@ export const VERTICAL_REPORTS: VerticalReport[] = [
     tagline: "Avionics, ground-vehicle, and C2 nodes under DoD or federal-contract obligations",
     summary:
       "VxWorks Cert Edition is the primary commercial target — Wind River carries the broadest " +
-      "certified-configuration footprint (DO-178C, IEC 61508, IEC 62304, ISO 26262) and AtomBeam " +
+      "certified-configuration footprint (DO-178C, IEC 61508, IEC 62304, ISO 26262) and Guardian Posse " +
       "has a structural compile+run precondition against it. QNX OS for Safety is the primary " +
       "commercial alternate. INTEGRITY-178 tuMP and LynxOS-178 (DO-178C DAL A, Common Criteria " +
       "EAL 6+, FACE Technical Standard) are reserved for the highest-assurance separation-kernel " +

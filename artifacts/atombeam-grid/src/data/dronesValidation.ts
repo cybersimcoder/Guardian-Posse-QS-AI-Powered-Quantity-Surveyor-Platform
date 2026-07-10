@@ -124,14 +124,14 @@ export const LIKELIHOOD_META: Record<Likelihood, LikelihoodMeta> = {
   plausible: {
     label: "Plausible",
     blurb:
-      "Reasonable given current context but unproven; depends on resources AtomBeam can obtain (e.g. a licensed toolchain).",
+      "Reasonable given current context but unproven; depends on resources Guardian Posse can obtain (e.g. a licensed toolchain).",
     badge: "border-sky-500/40 bg-sky-500/10 text-sky-300",
     dot: "bg-sky-400",
   },
   contingent: {
     label: "Contingent",
     blurb:
-      "Depends on owners, assessors, or hardware AtomBeam does not control; cannot be projected with confidence from here.",
+      "Depends on owners, assessors, or hardware Guardian Posse does not control; cannot be projected with confidence from here.",
     badge: "border-amber-500/40 bg-amber-500/10 text-amber-300",
     dot: "bg-amber-400",
   },
@@ -201,7 +201,7 @@ export const PROJECTIONS: Projection[] = [
     evidence: "Regime-specific evidence packages with named owners.",
     likelihood: "contingent",
     rationale:
-      "Producing the data is in scope; acceptance is owned by a DER/ODA, a safety assessor, the hardware partner (DO-254), and the operating org (CMMC) — none of which AtomBeam controls.",
+      "Producing the data is in scope; acceptance is owned by a DER/ODA, a safety assessor, the hardware partner (DO-254), and the operating org (CMMC) — none of which Guardian Posse controls.",
     blockers: ["DAL/SIL assignment", "Assessor / C3PAO engagement", "Hardware-partner and operating-org adoption"],
   },
 ];

@@ -1,7 +1,7 @@
 // maritimeCert.ts — Maritime edge vertical: RTOS/embedded portability + standards posture.
 //
 // STRICT-HONESTY CONTRACT (read before editing):
-//  - AtomBeam has performed NO maritime board build, run, or measurement on real
+//  - Guardian Posse has performed NO maritime board build, run, or measurement on real
 //    shipboard/USV/UUV/tactical-terminal hardware. The feasibility gate is open.
 //    Nothing here may read as "type-approved", "RTOS-certified", "accredited", or
 //    "safety-certified" for any maritime platform.
@@ -12,7 +12,7 @@
 //    naval-grade RTOS path (VxWorks or INTEGRITY) remains gated on a licensed
 //    toolchain, exactly as in the drones vertical — do not invent a VxWorks/
 //    INTEGRITY maritime kit that does not exist in this repo.
-//  - Each standard below is described by ITS OWN requirements, paired with AtomBeam's
+//  - Each standard below is described by ITS OWN requirements, paired with Guardian Posse's
 //    honest earned posture, the explicit gap, and who owns it. A precondition is real
 //    engineering a regime credits — never compliance, type approval, a SIL, or an ATO.
 //  - The maritime C4ISR / transport posture (Link 16, SATCOM/NMT/SubHDR, CANES/NIEF,
@@ -75,7 +75,7 @@ export const MARITIME_PIPELINE_INTRO =
   "A real embedded-Linux integration harness is now committed and re-derivable on the build " +
   "host as well — the naval-grade RTOS path (VxWorks/INTEGRITY) remains gated on a licensed " +
   "toolchain exactly as in the drones vertical, and the on-target build and accreditation " +
-  "evidence stages are honestly still ahead — AtomBeam has performed no maritime board build, " +
+  "evidence stages are honestly still ahead — Guardian Posse has performed no maritime board build, " +
   "run, or measurement.";
 
 export const MARITIME_PIPELINE: PipelineStage[] = [
@@ -116,7 +116,7 @@ export const MARITIME_PIPELINE: PipelineStage[] = [
 
 export const MARITIME_CERT_INTRO =
   "The maritime vertical targets shipboard, unmanned-maritime, and tactical-terminal embedded " +
-  "nodes. Each standard below is described by ITS OWN requirements, paired with AtomBeam's honest " +
+  "nodes. Each standard below is described by ITS OWN requirements, paired with Guardian Posse's honest " +
   "earned posture, the explicit gap, and who owns it. Many maritime regimes govern the physical " +
   "equipment or the operating organization — not the codec software — so they are honestly tracked " +
   "as partner-owned. A precondition is real engineering a regime credits; it is never type approval, " +
@@ -138,7 +138,7 @@ export const MARITIME_FRAMEWORKS: MaritimeFramework[] = [
       "Applies to the shipboard equipment/enclosure the codec would run inside.",
       "Environmental & EMC type testing performed by the equipment maker.",
     ],
-    note: "AtomBeam ships software that runs on the host CPU/RTOS, not marine equipment. IEC 60945 governs the equipment, so it is honestly outside the software deliverable — tracked for completeness.",
+    note: "Guardian Posse ships software that runs on the host CPU/RTOS, not marine equipment. IEC 60945 governs the equipment, so it is honestly outside the software deliverable — tracked for completeness.",
   },
   {
     id: "iacs-e22",
@@ -200,7 +200,7 @@ export const MARITIME_FRAMEWORKS: MaritimeFramework[] = [
     haveToday: [],
     needed: [
       "Adoption of the codec's cyber posture into the operator's SMS.",
-      "Owned by the ship operator / fleet, not by AtomBeam.",
+      "Owned by the ship operator / fleet, not by Guardian Posse.",
     ],
     note: "MSC.428(98) governs the operating organization's safety management system. It is the operator's to satisfy; tracked here for completeness.",
   },
@@ -252,7 +252,7 @@ export const MARITIME_FRAMEWORKS: MaritimeFramework[] = [
 ];
 
 export const MARITIME_BOUNDARY =
-  "AtomBeam has performed no maritime board build, run, or measurement (feasibility gate open). " +
+  "Guardian Posse has performed no maritime board build, run, or measurement (feasibility gate open). " +
   "A committed embedded-Linux integration harness now exists and is re-derivable on the build " +
   "host; the naval-grade RTOS path (VxWorks/INTEGRITY) remains gated on a licensed toolchain, " +
   "exactly as in the drones vertical — no VxWorks/INTEGRITY build for maritime has been started. " +

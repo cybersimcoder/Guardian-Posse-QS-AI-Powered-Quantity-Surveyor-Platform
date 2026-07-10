@@ -438,7 +438,7 @@ export default function CmmcReadiness() {
               VeriGate Spec
             </Link>
             <Link href="/" className="hover:text-foreground transition-colors">
-              ← AtomBeam × Energration
+              ← Guardian Posse™
             </Link>
           </nav>
         </div>
@@ -778,7 +778,7 @@ export default function CmmcReadiness() {
                 Guardian Posse, LLC
               </div>
               <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
-                Guardian Posse VeriGate™ × AtomBeam
+                Guardian Posse VeriGate™ × Guardian Posse
               </div>
             </div>
             <div className="text-right text-xs font-mono uppercase tracking-widest text-muted-foreground">

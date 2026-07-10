@@ -411,7 +411,7 @@ export default function AccreditationMatrix() {
             <Link href="/cmmc" className="hover:text-foreground transition-colors whitespace-nowrap">CMMC</Link>
             <Link href="/rtos" className="hover:text-foreground transition-colors whitespace-nowrap">RTOS Gate</Link>
             <Link href="/verigate" className="hover:text-foreground transition-colors whitespace-nowrap">VeriGate</Link>
-            <Link href="/" className="hover:text-foreground transition-colors whitespace-nowrap">← AtomBeam</Link>
+            <Link href="/" className="hover:text-foreground transition-colors whitespace-nowrap">← Guardian Posse</Link>
           </nav>
         </div>
       </header>
@@ -422,7 +422,7 @@ export default function AccreditationMatrix() {
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top-left,hsl(187,100%,42%,0.05),transparent_60%)] pointer-events-none" />
           <div className="relative z-10">
             <div className="text-xs font-mono uppercase tracking-[0.3em] text-primary mb-2">
-              AtomBeam × Guardian Posse · Accreditation Evidence
+              Guardian Posse × Guardian Posse · Accreditation Evidence
             </div>
             <h1 className="text-3xl md:text-4xl font-bold mb-3 leading-tight">
               Regulatory × RTOS{" "}
@@ -430,7 +430,7 @@ export default function AccreditationMatrix() {
             </h1>
             <p className="text-sm text-muted-foreground max-w-3xl mb-6 leading-relaxed">
               Maps maritime, defense, safety, and cyber regulations to each RTOS / platform with
-              honest evidence status for every cell. Click any cell to see what AtomBeam has in
+              honest evidence status for every cell. Click any cell to see what Guardian Posse has in
               hand, what gaps remain, and what a formal certification program would need to close them.
               The VeriGate gate and CRTA chain appear in multiple regulation evidence chains.
             </p>
@@ -455,7 +455,7 @@ export default function AccreditationMatrix() {
           <div className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-1">
             Platform Posture
           </div>
-          <h2 className="text-xl font-bold mb-4">RTOS / OS — AtomBeam Evidence Status</h2>
+          <h2 className="text-xl font-bold mb-4">RTOS / OS — Guardian Posse Evidence Status</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
             {PLATFORMS.map((p) => (
               <PlatformCard key={p.id} p={p} />
@@ -470,8 +470,8 @@ export default function AccreditationMatrix() {
           </div>
           <h2 className="text-xl font-bold mb-2">Regulation × Platform — click for detail</h2>
           <p className="text-xs text-muted-foreground mb-4">
-            Vendor certification claims are vendor-reported and not independently verified by AtomBeam.
-            "Evidenced" = AtomBeam has actual build or test evidence in this repository.
+            Vendor certification claims are vendor-reported and not independently verified by Guardian Posse.
+            "Evidenced" = Guardian Posse has actual build or test evidence in this repository.
           </p>
 
           {/* domain filter legend */}
@@ -656,11 +656,11 @@ export default function AccreditationMatrix() {
 
         <div className="text-xs font-mono text-muted-foreground/85 leading-relaxed pb-4 border-t border-border/30 pt-4">
           <strong className="text-muted-foreground/80">Honesty contract.</strong>{" "}
-          "Evidenced" = AtomBeam has build or test artefacts in this repository.
+          "Evidenced" = Guardian Posse has build or test artefacts in this repository.
           "Partial" = evidence exists with documented gaps.
-          "Target" = intended goal; no AtomBeam evidence yet.
+          "Target" = intended goal; no Guardian Posse evidence yet.
           "Gap" = not achievable with this platform or not in scope.
-          Vendor certification claims are vendor-reported and not independently verified by AtomBeam.
+          Vendor certification claims are vendor-reported and not independently verified by Guardian Posse.
           Nothing in this matrix constitutes a certification, type approval, or accreditation decision.
         </div>
       </main>

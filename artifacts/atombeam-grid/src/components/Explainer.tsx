@@ -13,7 +13,7 @@ export function Explainer() {
               Standard compression algorithms (gzip, zlib) require large data blocks to find redundancies, making them useless for the small, frequent payloads of IoT and smart grid telemetry.
             </p>
             <p className="text-muted-foreground text-lg mb-6 leading-relaxed">
-              AtomBeam's USPTO-issued approach pre-trains a <em className="text-foreground/90 not-italic font-medium">codebook</em> on your
+              Guardian Posse's USPTO-issued approach pre-trains a <em className="text-foreground/90 not-italic font-medium">codebook</em> on your
               specific payload structures. At runtime the encoder replaces 64 / 128 / 200-bit
               <em className="text-foreground/90 not-italic font-medium"> sourceblocks</em> with 3 – 10-bit <em className="text-foreground/90 not-italic font-medium">codewords</em>;
               the decoder restores them by reverse lookup.

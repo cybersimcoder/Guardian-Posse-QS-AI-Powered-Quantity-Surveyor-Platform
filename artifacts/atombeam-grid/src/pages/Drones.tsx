@@ -1,5 +1,5 @@
 /**
- * Drones Vertical — AtomBeam × Guardian Posse
+ * Drones Vertical — Guardian Posse × Guardian Posse
  *
  * Standalone page for the UAS/drones edge vertical. Live UAS telemetry monitor
  * (three mission profiles all running through the real VeriGate gate), VxWorks
@@ -42,7 +42,6 @@ import {
 } from "@workspace/verigate-contract";
 import { DronesCertPipeline } from "@/components/DronesCertPipeline";
 import { ValidationMethod } from "@/components/ValidationMethod";
-import { EnergrationWordmark } from "@/components/EnergrationWordmark";
 import { gateTotals } from "@/data/rtosGateReport";
 import { pipelineCounts } from "@/data/dronesCert";
 
@@ -267,7 +266,7 @@ const DRONE_ACRED_CELLS: AcredCell[] = [
     authority: "RTCA / EUROCAE",
     stage: "target",
     evidence:
-      "VxWorks Cert Edition (vendor-reported) supports DAL A with the Wind River Deos path. AtomBeam has zero DAL-A evidence today.",
+      "VxWorks Cert Edition (vendor-reported) supports DAL A with the Wind River Deos path. Guardian Posse has zero DAL-A evidence today.",
     gap: "All DO-178C DAL A objectives. MC/DC, independence of testing, qualified tools, formal methods where required.",
   },
   {
@@ -644,7 +643,7 @@ export function Drones() {
       <nav className="fixed top-0 inset-x-0 z-40 border-b border-border bg-background/90 backdrop-blur-sm">
         <div className="container mx-auto px-6 h-14 flex items-center justify-between gap-6">
           <a href={`${BASE}`} className="font-bold text-foreground text-sm tracking-wide flex items-center gap-2">
-            <span className="text-primary font-mono">←</span> AtomBeam
+            <span className="text-primary font-mono">←</span> Guardian Posse
           </a>
           <div className="flex items-center gap-5 text-xs font-mono uppercase tracking-widest">
             <a href={`${BASE}maritime`} className="text-muted-foreground hover:text-foreground transition-colors">Maritime</a>
@@ -685,7 +684,7 @@ export function Drones() {
             is &ldquo;VxWorks-built,&rdquo; &ldquo;certified,&rdquo; &ldquo;qualified,&rdquo; or
             &ldquo;airworthy.&rdquo; The VxWorks build profiles are reviewable{" "}
             <strong className="text-foreground">templates</strong>; each certification is described by
-            that regime&rsquo;s <em>own</em> requirements, paired with AtomBeam&rsquo;s honest earned
+            that regime&rsquo;s <em>own</em> requirements, paired with Guardian Posse&rsquo;s honest earned
             posture, the explicit gap, and who owns it. A precondition is real engineering — never
             compliance, a Design Assurance Level, or a safety level.
           </p>
@@ -787,9 +786,9 @@ export function Drones() {
             Drone-relevant accreditation posture
           </h2>
           <p className="text-muted-foreground leading-relaxed max-w-3xl mb-6">
-            Five regulations every UAS program carries — mapped to VxWorks and AtomBeam&rsquo;s
+            Five regulations every UAS program carries — mapped to VxWorks and Guardian Posse&rsquo;s
             current earned posture. &ldquo;Partial&rdquo; means some evidence exists; &ldquo;Target&rdquo; means
-            the goal is identified but no AtomBeam evidence has been produced. The full
+            the goal is identified but no Guardian Posse evidence has been produced. The full
             regulation × platform matrix is on the{" "}
             <a href={`${BASE}accreditation`} className="text-primary underline underline-offset-4 decoration-primary/30 hover:decoration-primary transition-colors">
               Accreditation page
@@ -864,7 +863,7 @@ export function Drones() {
             VxWorks pipeline, certification matrix &amp; SDK kit
           </h2>
           <p className="text-muted-foreground leading-relaxed max-w-3xl mb-6">
-            The path from the proven core to a VxWorks deployment, AtomBeam&rsquo;s earned posture
+            The path from the proven core to a VxWorks deployment, Guardian Posse&rsquo;s earned posture
             toward each certification a drone program carries — DO-178C (+DO-330/331), DO-326A/356A,
             DO-254, IEC 61508, and CMMC / NIST 800-171 — and the reviewable SDK templates that
             need a licensed toolchain to build.
@@ -917,15 +916,13 @@ export function Drones() {
           <span className="font-bold text-foreground">Guardian Posse&trade;</span>
           <span className="text-muted-foreground">×</span>
           <span className="font-bold text-foreground">Ark-Tos</span>
-          <span className="text-primary">×</span>
-          <EnergrationWordmark className="text-sm" showTM={false} />
         </div>
         <div className="opacity-80 max-w-3xl px-6">
           The portability gate proves an OS-independent boundary and codec correctness on the build host
           only. It is not execution on, or certification for, VxWorks or any RTOS. The certification
           regimes named here are each program&rsquo;s own requirements, reproduced as criteria — not
-          AtomBeam claims. Vendor certification details are vendor-reported, not independently verified
-          by AtomBeam.
+          Guardian Posse claims. Vendor certification details are vendor-reported, not independently verified
+          by Guardian Posse.
         </div>
       </footer>
     </div>

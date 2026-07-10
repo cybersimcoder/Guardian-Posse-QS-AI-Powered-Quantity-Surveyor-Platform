@@ -12,7 +12,7 @@ import {
 import runsData from '../data/legalPostureRuns.json';
 
 /**
- * Legal Posture — a formal legal/spec instrument for the AtomBeam × Energration
+ * Legal Posture — a formal legal/spec instrument for the Guardian Posse™
  * offering. Articles §1–§4 are populated with REAL output from the Verified Legal
  * AI engine (live Gemini path, source "ai"): each was produced by running the
  * engine's draft → four-agent audit → deterministic reconciliation pipeline on a
@@ -22,7 +22,7 @@ import runsData from '../data/legalPostureRuns.json';
  *
  * HONESTY BOUNDARIES (load-bearing):
  *  - The engine answered GENERAL questions of law (e.g. "are issued patents public
- *    records?"). It did NOT verify AtomBeam's specific patents, programs, or
+ *    records?"). It did NOT verify Guardian Posse's specific patents, programs, or
  *    figures. The "Application to this offering" note under each article is an
  *    AUTHORED mapping, clearly labelled as such — not engine output.
  *  - Runs were ungrounded (no corpus passages); citations are model-identified
@@ -188,7 +188,7 @@ const APPLICATION: Record<number, Application> = {
       <>
         Applying the engine's answer here: bandwidth and ROI figures are{' '}
         <strong>mathematical estimates</strong> from payload profiles; throughput
-        multipliers are <strong>AtomBeam-disclosed</strong>, not independently re-derived.
+        multipliers are <strong>Guardian Posse-disclosed</strong>, not independently re-derived.
         Each figure on this site carries its own Built / Measured / Proposed / Synthetic
         seal, and none is offered as a fielded-performance warranty absent a separate
         written agreement per deployment.
@@ -221,7 +221,7 @@ const DISCLOSURE = {
       Articles §1–§4 above carry <strong>real output from the Verified Legal AI engine</strong>,
       run on general questions of law and auditable by run id and hash. This does not make
       this document the practice of law, and it is <strong>not legal advice</strong>. The
-      engine answered general legal questions — it did not adjudicate AtomBeam's specific
+      engine answered general legal questions — it did not adjudicate Guardian Posse's specific
       facts; the "Application to this offering" notes are authored. For your own
       machine-audited answer (draft → four independent agents → deterministic
       reconciliation, abstention preferred over a confident guess), run the engine itself.
@@ -339,7 +339,7 @@ export function LegalPosture() {
               Recitals
             </div>
             <p className="text-base text-foreground/85 leading-relaxed">
-              WHEREAS Guardian Posse, LLC presents the AtomBeam × Energration offering to
+              WHEREAS Guardian Posse, LLC presents the Guardian Posse™ offering to
               utilities, federal, and maritime evaluators; and WHEREAS our house posture is
               <strong> strict honesty</strong> — precise about what is built, measured,
               proposed, or synthetic; NOW THEREFORE the assertions below put the underlying

@@ -1,20 +1,12 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Link } from 'wouter';
-import { Radio, Cpu, ShieldCheck, ScrollText, ClipboardCheck, Boxes, Bot, ArrowUpRight, Scale, HeartHandshake } from 'lucide-react';
+import { Cpu, ShieldCheck, ScrollText, ClipboardCheck, Boxes, Bot, ArrowUpRight, Scale, HeartHandshake } from 'lucide-react';
 
 const PILLARS = [
   {
-    name: 'Energration',
-    role: 'Software · Eudorus · delivery',
-    body: 'Owns the customer relationship and runs Eudorus — Energration’s software and a key driver of how the technology integrates into the field and ties to the team. Our primary customer-facing layer.',
-    icon: Radio,
-    href: 'https://energration.com',
-    hrefLabel: 'energration.com',
-  },
-  {
-    name: 'AtomBeam',
+    name: 'Guardian Posse',
     role: 'Compaction technology',
-    body: 'NeurPac “Data-as-Codewords” moves far more telemetry over the links that already exist — software-only, lossless, with no hardware changes (AtomBeam’s own published claims).',
+    body: 'NeurPac “Data-as-Codewords” moves far more telemetry over the links that already exist — software-only, lossless, with no hardware changes (Guardian Posse’s own published claims).',
     icon: Cpu,
     href: 'https://www.atombeamtech.com/',
     hrefLabel: 'atombeamtech.com',
@@ -33,7 +25,7 @@ const RELAY = [
   {
     icon: ScrollText,
     title: 'Cybersecurity audit trails',
-    body: 'As AtomBeam compacts and Energration delivers, the relay is designed to record a tamper-evident trail of compaction, decode, and delivery events — so the data plane is reviewable, not a black box.',
+    body: 'As Guardian Posse compacts and delivers, the relay is designed to record a tamper-evident trail of compaction, decode, and delivery events — so the data plane is reviewable, not a black box.',
   },
   {
     icon: ClipboardCheck,
@@ -66,16 +58,15 @@ export function Ecosystem() {
           </span>
           <h2 className="text-3xl md:text-5xl font-bold mt-6 mb-5">The bridge is the team.</h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
-            Team, software, and technology fused into one data plane:{' '}
-            <strong className="text-foreground">Guardian Posse&trade;</strong> brings the team,{' '}
-            <strong className="text-foreground">Energration</strong> brings Eudorus and the field, and{' '}
-            <strong className="text-foreground">AtomBeam</strong> brings the compaction technology. The combination
+            Team and technology fused into one data plane:{' '}
+            <strong className="text-foreground">Guardian Posse&trade;</strong> brings the team, and{' '}
+            <strong className="text-foreground">Guardian Posse</strong> brings the compaction technology. The combination
             is the bridge — and the bridge is the innovation.
           </p>
         </div>
 
-        {/* Three pillars */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+        {/* Pillars */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
           {PILLARS.map((p, i) => (
             <motion.a
               key={p.name}
@@ -161,7 +152,7 @@ export function Ecosystem() {
             </div>
 
             <p className="text-muted-foreground leading-relaxed max-w-3xl mb-8">
-              The relay is how the savings stay trustworthy. It is designed to sit across the AtomBeam × Energration data
+              The relay is how the savings stay trustworthy. It is designed to sit across the Guardian Posse data
               plane and turn raw activity into an accountable record — the same multi-agent verification discipline behind
               VeriGate, applied to security and compliance instead of just the decode boundary. Today it is wired but
               dormant: receipts persist to the durable ledger, and live evidence exchange begins once a Guardian Posse™

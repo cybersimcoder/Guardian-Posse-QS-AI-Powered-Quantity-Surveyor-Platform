@@ -3,7 +3,7 @@
  *
  * This is a FIXED, hand-curated lookup — no LLM, no inference, no network. It
  * answers one honest question: "Which standards govern <sector>, and where does
- * AtomBeam × Energration's posture sit relative to them?"
+ * Guardian Posse's posture sit relative to them?"
  *
  * The standards taxonomy is BRIDGED FROM the Kojie Talent Scout recruiting
  * ontology (src/ontology in @workspace/kojie-talent-scout): the same disciplines
@@ -11,14 +11,14 @@
  * instrumentation-controls) carry the standards listed here. Bridge links are
  * root-relative to the sibling Talent Scout artifact.
  *
- * Honesty contract (this is the AtomBeam page — claims stay precise):
+ * Honesty contract (this is the Guardian Posse page — claims stay precise):
  *   - "governs"    → the standard governs systems in this sector; the customer's
  *                    system must comply. Compaction is a component inside it.
- *   - "evidenced"  → AtomBeam / VeriGate's OWN posture produces supporting
+ *   - "evidenced"  → Guardian Posse / VeriGate's OWN posture produces supporting
  *                    evidence (a self-assessed map or a built mechanism), never
  *                    a certification.
  *   - "gated"      → applies only to certified / flight-critical / safety paths
- *                    that AtomBeam explicitly does NOT claim without separate
+ *                    that Guardian Posse explicitly does NOT claim without separate
  *                    written validation per deployment.
  */
 
@@ -40,7 +40,7 @@ export interface Standard {
   citation: string;
   /** One line: what the standard governs. */
   scope: string;
-  /** AtomBeam's honest relation to it. */
+  /** Guardian Posse's honest relation to it. */
   posture: string;
   relevance: Relevance;
   /** Optional bridge to the Talent Scout ontology or a live product. */
@@ -76,7 +76,7 @@ export const RELEVANCE_META: Record<
   { label: string; badge: string; dot: string }
 > = {
   evidenced: {
-    label: "AtomBeam posture evidences",
+    label: "Guardian Posse posture evidences",
     badge: "border-primary/40 bg-primary/10 text-primary",
     dot: "bg-primary",
   },
@@ -195,7 +195,7 @@ export const COMPLIANCE_MAP: Sector[] = [
         citation: "Link-16 · MIL-STD-6016",
         scope: "Tactical data link message standard and terminal interoperability.",
         posture:
-          "Tactical-data-link terminal work is recognized in the Talent Scout ontology, but AtomBeam is not a certified Link-16 terminal. Secure operational messaging stays command-adjacent, never inside the TDL.",
+          "Tactical-data-link terminal work is recognized in the Talent Scout ontology, but Guardian Posse is not a certified Link-16 terminal. Secure operational messaging stays command-adjacent, never inside the TDL.",
         relevance: "gated",
         bridge: TS("embedded-rtos", "Embedded / RTOS"),
       },
@@ -215,7 +215,7 @@ export const COMPLIANCE_MAP: Sector[] = [
         citation: "ISO/IEC 15408 (EAL)",
         scope: "Security functional & assurance evaluation for high-assurance platforms.",
         posture:
-          "High-assurance RTOS targets carry CC evaluations (e.g. QNX at EAL 4+, INTEGRITY separation kernel at EAL 6+). AtomBeam holds no CC evaluation — it is a platform gate, not a product claim.",
+          "High-assurance RTOS targets carry CC evaluations (e.g. QNX at EAL 4+, INTEGRITY separation kernel at EAL 6+). Guardian Posse holds no CC evaluation — it is a platform gate, not a product claim.",
         relevance: "gated",
         bridge: TS("embedded-rtos", "Embedded / RTOS"),
       },
@@ -226,7 +226,7 @@ export const COMPLIANCE_MAP: Sector[] = [
     label: "Drone / UAS",
     blurb: "Fleet, mission-health, and command-adjacent telemetry for autonomous systems.",
     caution:
-      "No claims of flight-critical, deterministic, or onboard-avionics use without a separate rider, benchmark plan, and AtomBeam written validation. Compaction runs on companion compute — never inside the flight-control loop.",
+      "No claims of flight-critical, deterministic, or onboard-avionics use without a separate rider, benchmark plan, and Guardian Posse written validation. Compaction runs on companion compute — never inside the flight-control loop.",
     standards: [
       {
         id: "do-178c-254",
@@ -234,7 +234,7 @@ export const COMPLIANCE_MAP: Sector[] = [
         citation: "RTCA DO-178C / DO-254",
         scope: "Design assurance for airborne software and electronic hardware.",
         posture:
-          "Governs onboard avionics. AtomBeam operates on operational telemetry off the flight-control path; no airworthiness assurance level is claimed.",
+          "Governs onboard avionics. Guardian Posse operates on operational telemetry off the flight-control path; no airworthiness assurance level is claimed.",
         relevance: "gated",
         bridge: TS("embedded-rtos", "Embedded / RTOS"),
       },
@@ -254,7 +254,7 @@ export const COMPLIANCE_MAP: Sector[] = [
         citation: "The Open Group FACE",
         scope: "Portable, reusable avionics software components (Future Airborne Capability Environment).",
         posture:
-          "Governs FACE-conformant avionics software on certified paths (e.g. LynxOS-178 / INTEGRITY-178). AtomBeam claims no FACE conformance — it is a certification gate, not a current capability.",
+          "Governs FACE-conformant avionics software on certified paths (e.g. LynxOS-178 / INTEGRITY-178). Guardian Posse claims no FACE conformance — it is a certification gate, not a current capability.",
         relevance: "gated",
         bridge: TS("embedded-rtos", "Embedded / RTOS"),
       },
@@ -274,7 +274,7 @@ export const COMPLIANCE_MAP: Sector[] = [
         citation: "14 CFR Part 107 (FAA)",
         scope: "Operational rules for small unmanned aircraft systems.",
         posture:
-          "An operator-level rule for flying the aircraft; outside the data-transport layer AtomBeam touches.",
+          "An operator-level rule for flying the aircraft; outside the data-transport layer Guardian Posse touches.",
         relevance: "governs",
       },
     ],
@@ -302,7 +302,7 @@ export const COMPLIANCE_MAP: Sector[] = [
         citation: "FedRAMP",
         scope: "Standardized security authorization for cloud services used by U.S. federal agencies.",
         posture:
-          "Applies to the cloud you deploy into. AtomBeam is not FedRAMP-authorized and makes no such claim.",
+          "Applies to the cloud you deploy into. Guardian Posse is not FedRAMP-authorized and makes no such claim.",
         relevance: "governs",
       },
       {
@@ -321,7 +321,7 @@ export const COMPLIANCE_MAP: Sector[] = [
         citation: "IEEE Std 1003.13 (POSIX real-time profiles)",
         scope: "Real-time application portability across embedded RTOS targets (Zephyr / FreeRTOS / VxWorks / QNX).",
         posture:
-          "Per Energration's RTOS SDK engineering note (2026-06-04), feasibility stays UNPROVEN until an RTOS gate clears — target RTOS/BSP/ABI, bounded latency, and a blocking/ISR contract. A wrapper does not prove timing, memory, packaging, or ABI. 'RTOS-ready' is a conversion strategy, not a certified guarantee.",
+          "Per the RTOS SDK engineering note (2026-06-04), feasibility stays UNPROVEN until an RTOS gate clears — target RTOS/BSP/ABI, bounded latency, and a blocking/ISR contract. A wrapper does not prove timing, memory, packaging, or ABI. 'RTOS-ready' is a conversion strategy, not a certified guarantee.",
         relevance: "gated",
         bridge: TS("embedded-rtos", "Embedded / RTOS"),
       },
@@ -352,7 +352,7 @@ export const COMPLIANCE_MAP: Sector[] = [
         citation: "ABA Model Rule 1.6",
         scope: "Duty to protect client information sent to third-party AI tools.",
         posture:
-          "No query content is retained beyond a hashed audit record. Client-identifying information must not be included without the firm's own data-handling agreement with the model provider. For firms running a local model, DCRA (Invention #58) redacts likely PII/CUI in-browser before anything is sent, and the redacted prompt is sent directly to the firm's own configured endpoint rather than through any AtomBeam/Guardian Posse server.",
+          "No query content is retained beyond a hashed audit record. Client-identifying information must not be included without the firm's own data-handling agreement with the model provider. For firms running a local model, DCRA (Invention #58) redacts likely PII/CUI in-browser before anything is sent, and the redacted prompt is sent directly to the firm's own configured endpoint rather than through any Guardian Posse/Guardian Posse server.",
         relevance: "evidenced",
         bridge: { label: "Open On-Prem Document Pipeline", href: "/atombeam-grid/lwqp-checkpoint" },
       },

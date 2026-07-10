@@ -80,7 +80,7 @@ export default function LwqpCheckpointVerifier() {
       setDocPreview(preview);
 
       // Sent directly from this browser to the endpoint the firm configured
-      // above — never proxied through AtomBeam/Guardian Posse servers.
+      // above — never proxied through Guardian Posse/Guardian Posse servers.
       const res = await fetch(localEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -364,7 +364,7 @@ export default function LwqpCheckpointVerifier() {
           <p className="text-muted-foreground max-w-3xl">
             Paste a document or query below. This page redacts likely PII/CUI and losslessly
             compacts the text <em>in this browser</em>, then sends only the redacted text directly
-            to a local model endpoint you configure — never through AtomBeam or Guardian Posse
+            to a local model endpoint you configure — never through Guardian Posse or Guardian Posse
             servers. The model's response is signed and chained with an ML-DSA-65 receipt so the
             firm has a tamper-evident record of exactly what was sent and what came back.
           </p>

@@ -634,7 +634,7 @@ export default function RtosSdkCheck() {
                 Load the canonical Guardian Posse C++ SDK ({AB_SDK_FILE_COUNT} files ·{" "}
                 {(AB_SDK_TOTAL_BYTES / 1000).toFixed(1)} KB) and run the full
                 validator to generate an example compliance report. Customer SDK
-                source (e.g. AtomBeam) is uploaded directly in production.
+                source (e.g. Guardian Posse) is uploaded directly in production.
               </p>
             </div>
             <button

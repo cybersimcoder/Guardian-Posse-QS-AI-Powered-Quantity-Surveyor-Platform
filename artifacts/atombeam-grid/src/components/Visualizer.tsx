@@ -4,7 +4,7 @@ import { codewordTag, sha256hex } from '@workspace/verigate-contract';
 import { DEMO_CODEWORD_KEY } from '@workspace/verigate-edge';
 
 // ── Device profiles — nuclear plant instrumentation + data-center telemetry ──
-// (AtomBeam / Guardian Posse's two priority verticals.)
+// (Guardian Posse / Guardian Posse's two priority verticals.)
 
 type Category = 'Nuclear' | 'Data Center';
 
@@ -112,7 +112,7 @@ const DEVICE_PROFILES: DeviceProfile[] = [
 // ── Illustrative in-browser codec ─────────────────────────────────────────────
 // A real (not fabricated) greedy pattern-to-codeword dictionary substitution,
 // executing here in the browser — same technique as the C++ reference codec
-// (native/atombeam-codec-harness), not the licensed AtomBeam NeurPac production
+// (native/atombeam-codec-harness), not the licensed Guardian Posse NeurPac production
 // codec. Compaction below is genuinely computed from this substitution, not a
 // preset multiplier.
 
@@ -245,7 +245,7 @@ export function Visualizer() {
             illustrative telemetry, not measurements from a live reactor or facility. The
             compaction below is a genuinely computed greedy pattern → codeword substitution
             (same technique as the reference codec in <code>native/atombeam-codec-harness</code>),
-            not the licensed AtomBeam NeurPac production codec. Each compacted frame carries a
+            not the licensed Guardian Posse NeurPac production codec. Each compacted frame carries a
             CRTA integrity tag — a keyed HMAC from our own VeriGate contract library, computed
             here with a co-located demo key — illustrative of the technique, not a live enclave
             attestation.
@@ -305,7 +305,7 @@ export function Visualizer() {
 
               <div className="grid grid-cols-2 gap-4 mb-4 font-mono text-xs text-muted-foreground uppercase tracking-wider shrink-0">
                 <div>Raw payload (as received)</div>
-                <div className="text-primary">AtomBeam-compacted stream</div>
+                <div className="text-primary">Guardian Posse-compacted stream</div>
               </div>
 
               <div className="flex flex-col gap-2 overflow-hidden flex-1">

@@ -152,7 +152,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "RTOS SDK Engineering Note (assessor packet)",
     kind: "packet",
     status: "published",
-    note: "Re-typeset Energration note + standards cross-reference (.docx export).",
+    note: "Re-typeset RTOS SDK engineering note + standards cross-reference (.docx export).",
   },
   {
     id: "machine-testbed",
@@ -225,7 +225,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Assessment Readiness Packet — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_AssessmentReadinessPacket_DRAFT.zip",
+    href: "/atombeam-grid/packets/GuardianPosse_AssessmentReadinessPacket_DRAFT.zip",
     note: "DRAFT .zip: cover/index + SSP + POA&M + 13 policy drafts + manifest. A compilation of drafts; not adopted, not an assessment, promotes no rung.",
   },
 
@@ -235,7 +235,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "System Security Plan (SSP) — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_SSP_DRAFT.docx",
+    href: "/atombeam-grid/packets/GuardianPosse_SSP_DRAFT.docx",
     note: "DRAFT .docx generated from this model: CUI boundary, system description, per-family posture. Not yet org-adopted.",
   },
   {
@@ -243,7 +243,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Plan of Action & Milestones (POA&M) — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_POAM_DRAFT.docx",
+    href: "/atombeam-grid/packets/GuardianPosse_POAM_DRAFT.docx",
     note: "DRAFT .docx generated from this model: every open gap with responsible layer, remediation, and draft target. Owners/dates set by the org.",
   },
   {
@@ -251,7 +251,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Access Control policy + least-privilege review — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_AC_AccessControlPolicy_DRAFT.docx",
+    href: "/atombeam-grid/packets/GuardianPosse_AC_AccessControlPolicy_DRAFT.docx",
     note: "DRAFT .docx: account lifecycle, session lock/timeout, remote-access, data-flow boundaries. [ORG] decisions pending; not adopted.",
   },
   {
@@ -259,7 +259,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Configuration baseline + change control — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_CM_ConfigBaseline_DRAFT.docx",
+    href: "/atombeam-grid/packets/GuardianPosse_CM_ConfigBaseline_DRAFT.docx",
     note: "DRAFT .docx: documented baselines, least-functionality allowlist, security-impact analysis. [ORG] change-control workflow pending.",
   },
   {
@@ -267,7 +267,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Audit & Accountability policy + retention — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_AU_AuditPolicy_DRAFT.docx",
+    href: "/atombeam-grid/packets/GuardianPosse_AU_AuditPolicy_DRAFT.docx",
     note: "DRAFT .docx: review/reporting workflow, alerting on audit failure, time-sync, retention. [ORG] retention + cadence pending.",
   },
   {
@@ -275,7 +275,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Incident Response plan — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_IR_IncidentResponsePlan_DRAFT.docx",
+    href: "/atombeam-grid/packets/GuardianPosse_IR_IncidentResponsePlan_DRAFT.docx",
     note: "DRAFT .docx: handling, testing, and reporting channels for security incidents. [ORG] capability + reporting pending.",
   },
   {
@@ -283,7 +283,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Risk Assessment report + scored register — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_RA_RiskAssessment_DRAFT.docx",
+    href: "/atombeam-grid/packets/GuardianPosse_RA_RiskAssessment_DRAFT.docx",
     note: "DRAFT .docx: 2026-06-04 scan summary + open register. [ORG] scored register + periodic cadence pending.",
   },
   {
@@ -291,7 +291,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Shared-Responsibility Matrix — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_PE_SharedResponsibility_DRAFT.docx",
+    href: "/atombeam-grid/packets/GuardianPosse_PE_SharedResponsibility_DRAFT.docx",
     note: "DRAFT .docx: provider/operator/software/org split for inherited physical + infra controls. [ORG] provider attestation pending.",
   },
   {
@@ -299,7 +299,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Media Protection policy — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_MP_MediaProtectionPolicy_DRAFT.docx",
+    href: "/atombeam-grid/packets/GuardianPosse_MP_MediaProtectionPolicy_DRAFT.docx",
     note: "DRAFT .docx: media marking, handling, sanitization, transport for CUI. [ORG]-owned program pending.",
   },
   {
@@ -307,7 +307,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Security Awareness & Training plan — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_AT_AwarenessTraining_DRAFT.docx",
+    href: "/atombeam-grid/packets/GuardianPosse_AT_AwarenessTraining_DRAFT.docx",
     note: "DRAFT .docx: role-based security training program and records. [ORG]-owned program pending.",
   },
   {
@@ -315,7 +315,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Maintenance procedures — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_MA_MaintenanceProcedures_DRAFT.docx",
+    href: "/atombeam-grid/packets/GuardianPosse_MA_MaintenanceProcedures_DRAFT.docx",
     note: "DRAFT .docx: tools, personnel, and remote-maintenance controls. [ORG]/operator-owned procedures pending.",
   },
   {
@@ -323,7 +323,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Personnel Security procedures — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_PS_PersonnelSecurity_DRAFT.docx",
+    href: "/atombeam-grid/packets/GuardianPosse_PS_PersonnelSecurity_DRAFT.docx",
     note: "DRAFT .docx: screening and transfer/termination procedures. [ORG]-owned; ties to AC account lifecycle.",
   },
   {
@@ -331,7 +331,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Authenticator / MFA policy — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_IA_AuthenticatorPolicy_DRAFT.docx",
+    href: "/atombeam-grid/packets/GuardianPosse_IA_AuthenticatorPolicy_DRAFT.docx",
     note: "DRAFT .docx: authenticator and password policy; replay-resistant privileged auth. [ORG] MFA enforcement pending.",
   },
   {
@@ -339,7 +339,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Boundary protection / segmentation doc — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_SC_BoundaryProtection_DRAFT.docx",
+    href: "/atombeam-grid/packets/GuardianPosse_SC_BoundaryProtection_DRAFT.docx",
     note: "DRAFT .docx: network boundary, segmentation, session integrity. Enforcement exists in code; FIPS module is [ORG]/operator.",
   },
   {
@@ -347,7 +347,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Flaw remediation / patch SLA — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_SI_FlawRemediation_DRAFT.docx",
+    href: "/atombeam-grid/packets/GuardianPosse_SI_FlawRemediation_DRAFT.docx",
     note: "DRAFT .docx: malicious-code protection, patch SLA, monitoring/alerting. [ORG] SLA + host AV pending.",
   },
   {
@@ -385,7 +385,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "DFARS clause applicability map — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_DFARS_ClauseMap_DRAFT.docx",
+    href: "/atombeam-grid/packets/GuardianPosse_DFARS_ClauseMap_DRAFT.docx",
     note: "DRAFT .docx: maps 252.204-7012 (Safeguarding CDI), -7019/-7020 (NIST SP 800-171 DoD Assessment Requirements), and -7021 (CMMC) to this codebase's control posture. No actual contract carries these clauses yet — [ORG]/contracts-owned; not adopted.",
   },
   {
@@ -393,7 +393,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "SPRS Basic Assessment score submission — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_SPRS_BasicAssessment_DRAFT.docx",
+    href: "/atombeam-grid/packets/GuardianPosse_SPRS_BasicAssessment_DRAFT.docx",
     note: "DRAFT .docx: a numeric 800-171 self-assessment (max 110, deductions per unmet practice) computed from THIS model's per-practice gaps, ready to post to SPRS. Not yet submitted to the Supplier Performance Risk System — no live SPRS score exists for this organization.",
   },
   {
@@ -401,7 +401,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "ITAR/EAR export-control scoping memo — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_ITAR_EAR_ScopingMemo_DRAFT.docx",
+    href: "/atombeam-grid/packets/GuardianPosse_ITAR_EAR_ScopingMemo_DRAFT.docx",
     note: "DRAFT .docx: a jurisdiction/classification worksheet (USML vs. CCL vs. EAR99) for the codebase, PCM patent disclosures, and any nuclear/defense-sector deliverable. No formal commodity jurisdiction or classification determination has been requested from DDTC/BIS — [ORG]/export-counsel owned; not started.",
   },
   {
@@ -409,7 +409,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "FedRAMP inheritance / hosting-boundary memo — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/AtomBeam_FedRAMP_InheritanceMemo_DRAFT.docx",
+    href: "/atombeam-grid/packets/GuardianPosse_FedRAMP_InheritanceMemo_DRAFT.docx",
     note: "DRAFT .docx: documents whether the deployment host carries a FedRAMP authorization to inherit, or whether this is a non-FedRAMP commercial host inappropriate for a federal system boundary. The current hosting provider has not been confirmed as FedRAMP-authorized — [ORG] decision pending on hosting for any CUI-bearing deployment.",
   },
 
@@ -492,7 +492,7 @@ export const DOMAIN_META: Record<
   enclave: {
     label: "Verification enclave · offline-test security posture",
     blurb:
-      "Cross-cutting properties of how verification runs — deterministic, no network, re-derivable. These are AtomBeam's genuinely earned strengths.",
+      "Cross-cutting properties of how verification runs — deterministic, no network, re-derivable. These are Guardian Posse's genuinely earned strengths.",
   },
   quantum: {
     label: "Post-Quantum Cryptography (PQC) transition · EO 14144 / NSM-10 / NIST IR 8547",

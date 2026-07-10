@@ -12,7 +12,6 @@ const VERIGATE_LINKS = [
   { label: 'Optical Lab / Linac',  href: '/linac',                       primary: false },
   { label: 'How It Works',         href: '/neurpac-how-it-works',        primary: false },
   { label: 'NeurPac Telemetry',    href: '/neurpac-telemetry',           primary: false },
-  { label: 'AtomBeam',             href: '/verigate-atombeam',           primary: false },
   { label: 'Integration Testbed',  href: '/verigate-integration',        primary: false },
   { label: 'RTOS Compliance',      href: '/rtos-compliance',             primary: false },
   { label: 'SDK Validator',        href: '/rtos-sdk',                    primary: false },
@@ -63,15 +62,6 @@ export function Header() {
               </span>
               <span className="text-xs text-primary uppercase tracking-widest font-mono">
                 VeriGate
-              </span>
-            </div>
-            <div className="h-8 w-px bg-border transform rotate-12" />
-            <div className="flex flex-col">
-              <span className="font-bold text-lg leading-none tracking-tight text-primary">
-                AtomBeam
-              </span>
-              <span className="text-xs text-primary/92 uppercase tracking-widest font-mono">
-                Data Compaction
               </span>
             </div>
           </div>
@@ -194,10 +184,6 @@ export function Header() {
                   </span>
                   <span className="text-xs text-primary uppercase tracking-widest font-mono">VeriGate</span>
                 </div>
-                <span className="text-primary">×</span>
-                <span className="font-bold text-lg leading-none tracking-tight text-primary">
-                  AtomBeam
-                </span>
               </div>
               <button
                 className="text-foreground hover:text-primary transition-colors p-2"

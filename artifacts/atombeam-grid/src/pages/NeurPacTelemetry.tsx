@@ -1,5 +1,5 @@
 /**
- * NeurPac Telemetry Monitor — AtomBeam × VeriGate
+ * NeurPac Telemetry Monitor — Guardian Posse × VeriGate
  *
  * Real NeurPac-profile telemetry: compaction codec, CRTA chain tagging, and
  * live VeriGate gate per frame. Five mission profiles (Link 16, UAS ISR, C2,
@@ -1117,7 +1117,7 @@ function CodebookBrowser({ profile }: { profile: MissionProfile }) {
           <p className="text-xs font-mono text-muted-foreground/80 mt-3">
             Real NeurPac compression ratio depends on field distribution across sourceblocks.
             Production codebook entries are learned (not hand-written) and vary per mission profile.
-            Swap in the AtomBeam SDK via <code className="bg-muted/40 px-0.5 rounded">atombeamAdapter.ts</code> to use the licensed codebook.
+            Swap in the Guardian Posse SDK via <code className="bg-muted/40 px-0.5 rounded">atombeamAdapter.ts</code> to use the licensed codebook.
           </p>
         </div>
       )}
@@ -1379,7 +1379,7 @@ export default function NeurPacTelemetry() {
               ← VeriGate Spec
             </Link>
             <Link href="/" className="hover:text-foreground transition-colors">
-              ← AtomBeam
+              ← Guardian Posse
             </Link>
           </nav>
         </div>
@@ -1390,7 +1390,7 @@ export default function NeurPacTelemetry() {
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <div className="text-xs font-mono uppercase tracking-[0.3em] text-primary mb-1">
-              AtomBeam × VeriGate · Hardware-Enforced Telemetry Testbed
+              Guardian Posse × VeriGate · Hardware-Enforced Telemetry Testbed
             </div>
             <h1 className="text-2xl font-bold tracking-tight">
               NeurPac Telemetry Compaction & Non-Repudiable Verification
@@ -1837,7 +1837,7 @@ export default function NeurPacTelemetry() {
           <code className="bg-muted/40 px-1 rounded">
             native/atombeam-codec-harness
           </code>
-          ), not the licensed AtomBeam NeurPac production codec. VeriGate gate
+          ), not the licensed Guardian Posse NeurPac production codec. VeriGate gate
           checks and CRTA tags are real: each frame runs through{" "}
           <code className="bg-muted/40 px-1 rounded">verifyPayload()</code>{" "}
           with the DEMO_CODEWORD_KEY (a co-located public key — not a fielded

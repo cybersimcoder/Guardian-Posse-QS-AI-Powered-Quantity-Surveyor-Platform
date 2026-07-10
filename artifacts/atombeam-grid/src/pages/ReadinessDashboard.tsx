@@ -253,7 +253,7 @@ function SectorSection() {
       </h2>
       <p className="mt-1 text-sm text-muted-foreground max-w-3xl">
         Derived from the live deterministic compliance map. These describe how
-        AtomBeam sits relative to standards that govern each sector — not a
+        Guardian Posse sits relative to standards that govern each sector — not a
         compliance claim. <span className="text-foreground/93">Evidenced</span>{" "}
         maps to L2, <span className="text-foreground/93">governs</span> to L1,
         and <span className="text-foreground/93">gated</span> stays at L0 until a
@@ -324,7 +324,7 @@ export default function ReadinessDashboard() {
               VeriGate Spec
             </Link>
             <Link href="/" className="hover:text-foreground transition-colors">
-              ← AtomBeam × Energration
+              ← Guardian Posse™
             </Link>
           </nav>
         </div>

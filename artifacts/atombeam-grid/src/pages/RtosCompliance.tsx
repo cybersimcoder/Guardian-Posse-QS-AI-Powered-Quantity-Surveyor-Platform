@@ -1,5 +1,4 @@
 import { Header } from "@/components/Header";
-import { EnergrationWordmark } from "@/components/EnergrationWordmark";
 import {
   RTOS_TARGETS,
   ATOMBEAM_STATUS_META,
@@ -137,9 +136,7 @@ export default function RtosCompliance() {
         <div className="absolute inset-0 bg-grid opacity-10" />
         <div className="container mx-auto px-6 max-w-5xl relative z-10">
           <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-widest text-muted-foreground mb-6">
-            <span className="font-bold text-foreground">AtomBeam</span>
-            <span>×</span>
-            <span>Energration</span>
+            <span className="font-bold text-foreground">Guardian Posse™</span>
             <span className="text-primary">·</span>
             <span>Edge Verification Gate</span>
           </div>
@@ -182,8 +179,8 @@ export default function RtosCompliance() {
           <div className="space-y-4 text-muted-foreground leading-relaxed max-w-3xl">
             <p>
               Each vertical below lists RTOS targets <strong className="text-foreground">ranked by fit</strong>,
-              not by certification AtomBeam holds. The colored badge on each target card is{" "}
-              <strong className="text-foreground">AtomBeam&rsquo;s honest position</strong> toward
+              not by certification Guardian Posse holds. The colored badge on each target card is{" "}
+              <strong className="text-foreground">Guardian Posse&rsquo;s honest position</strong> toward
               that target today (boundary / precondition / unproven / conditional) &mdash; identical
               to the status shown on the{" "}
               <a href={`${BASE}rtos`} className="underline hover:text-foreground text-primary/90">
@@ -300,7 +297,7 @@ export default function RtosCompliance() {
               <strong className="text-foreground">Not represented:</strong> nothing in this report is
               a certification, qualification, type approval, ATO, or safety-level claim for any
               vertical. RTOS-specific regulatory regimes named above are each target&rsquo;s own
-              posture, reproduced as gate criteria &mdash; never an AtomBeam claim. Patent stages
+              posture, reproduced as gate criteria &mdash; never an Guardian Posse claim. Patent stages
               (submitted / preparing) reflect this portfolio&rsquo;s actual USPTO filing status as
               of 2026-07-09.
             </p>
@@ -336,13 +333,11 @@ export default function RtosCompliance() {
           <span className="font-bold text-foreground">Guardian Posse&trade;</span>
           <span className="text-muted-foreground">×</span>
           <span className="font-bold text-foreground">Ark-Tos</span>
-          <span className="text-primary">×</span>
-          <EnergrationWordmark className="text-sm" showTM={false} />
         </div>
         <div className="opacity-80 max-w-3xl px-6">
           This report re-projects rtosTargets.ts by vertical. It proves no on-target execution or
           certification for any RTOS; regulatory regimes named above are each target&rsquo;s own
-          posture, reproduced as gate criteria &mdash; not AtomBeam claims.
+          posture, reproduced as gate criteria &mdash; not Guardian Posse claims.
         </div>
       </footer>
     </div>

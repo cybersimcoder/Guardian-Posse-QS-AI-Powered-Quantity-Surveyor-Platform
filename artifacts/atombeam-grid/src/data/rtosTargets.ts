@@ -4,11 +4,11 @@
 //  - The harness proves a PORTABILITY BOUNDARY (OS-independent C++ core) + codec
 //    correctness on the build host. It does NOT run on, and does NOT certify for, any
 //    RTOS below. The cert regimes listed are each TARGET's OWN posture (what that RTOS
-//    carries or pursues), NOT AtomBeam's. They are reproduced as the gate criteria a
-//    deployment would have to clear — never as a claim AtomBeam has cleared them.
+//    carries or pursues), NOT Guardian Posse's. They are reproduced as the gate criteria a
+//    deployment would have to clear — never as a claim Guardian Posse has cleared them.
 //  - `targetCert` describes the RTOS product's certification posture (verified via the
 //    vendors' public material; standards posture re-verified 2026-06-07).
-//  - `atomBeamStatus` is AtomBeam's HONEST position toward that target today:
+//  - `atomBeamStatus` is Guardian Posse's HONEST position toward that target today:
 //    boundary < precondition < unproven < conditional. Nothing here is "ready",
 //    "certified", or "qualified" for any vertical absent separate written validation.
 //  - Override Rule: a named customer's required RTOS overrides this shortlist; the
@@ -100,11 +100,11 @@ export interface RtosTarget {
   vendor: string;
   tier: TargetTier;
   license: string;
-  /** The target RTOS's OWN certification posture — not AtomBeam's. */
+  /** The target RTOS's OWN certification posture — not Guardian Posse's. */
   targetCert: TargetCertStatus;
   /** Citable standards / cert regimes that THIS target carries or pursues. */
   standards: string[];
-  /** AtomBeam's honest position toward this target today. */
+  /** Guardian Posse's honest position toward this target today. */
   atomBeamStatus: AtomBeamStatus;
   /** One honest line on why this status — what is proven vs. not. */
   note: string;
@@ -118,7 +118,7 @@ export const RTOS_TARGETS: RtosTarget[] = [
   {
     id: "portable-core",
     name: "Portable C/C++ core (freestanding)",
-    vendor: "AtomBeam reference codec",
+    vendor: "Guardian Posse reference codec",
     tier: "portability-boundary",
     license: "Reference harness (this repo)",
     targetCert: "uncertified",
@@ -172,7 +172,7 @@ export const RTOS_TARGETS: RtosTarget[] = [
       "DO-178C, IEC 61508, IEC 62304, ISO 26262",
     ],
     atomBeamStatus: "precondition",
-    note: "Primary commercial avionics/industrial target. The cert regimes are VxWorks's. AtomBeam now has a structural compile + run check (native/vxworks-harness/, GCC + stub taskLib/msgQLib headers, no Wind River toolchain) proving the integration layer type-checks and the codec round-trips under a VxWorks-shaped task/msgQ model — a precondition, not a wr-cc build, on-target run, or certification.",
+    note: "Primary commercial avionics/industrial target. The cert regimes are VxWorks's. Guardian Posse now has a structural compile + run check (native/vxworks-harness/, GCC + stub taskLib/msgQLib headers, no Wind River toolchain) proving the integration layer type-checks and the codec round-trips under a VxWorks-shaped task/msgQ model — a precondition, not a wr-cc build, on-target run, or certification.",
   },
   {
     id: "qnx",
@@ -187,7 +187,7 @@ export const RTOS_TARGETS: RtosTarget[] = [
       "POSIX (PSE52)",
     ],
     atomBeamStatus: "precondition",
-    note: "Primary commercial POSIX alternate (automotive/medical). Certifications are QNX's product posture. AtomBeam now has a structural compile + run check (native/qnx-harness/, GCC + stub Neutrino ChannelCreate/MsgSend/MsgReceive/MsgReply headers, no QNX SDP) proving the integration layer type-checks and the codec round-trips under a QNX-shaped message-passing model — a precondition, not a qcc build, on-target run, or certification. The stub IPC is a simulated loopback, not QNX's real zero-copy transport.",
+    note: "Primary commercial POSIX alternate (automotive/medical). Certifications are QNX's product posture. Guardian Posse now has a structural compile + run check (native/qnx-harness/, GCC + stub Neutrino ChannelCreate/MsgSend/MsgReceive/MsgReply headers, no QNX SDP) proving the integration layer type-checks and the codec round-trips under a QNX-shaped message-passing model — a precondition, not a qcc build, on-target run, or certification. The stub IPC is a simulated loopback, not QNX's real zero-copy transport.",
   },
   {
     id: "integrity-178",

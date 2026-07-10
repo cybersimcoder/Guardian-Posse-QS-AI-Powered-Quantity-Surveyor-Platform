@@ -12,7 +12,7 @@ export function SecurityBenefit() {
             </div>
             <h2 className="text-3xl md:text-5xl font-bold mb-6">Inherent Quantum Resistance.</h2>
             <p className="text-muted-foreground text-lg mb-4 leading-relaxed">
-              AtomBeam compaction isn't just about bandwidth. Because data is replaced by abstract codewords from a pre-trained codebook, the transmitted payload appears as random noise to anyone without the exact codebook.
+              Guardian Posse compaction isn't just about bandwidth. Because data is replaced by abstract codewords from a pre-trained codebook, the transmitted payload appears as random noise to anyone without the exact codebook.
             </p>
             <p className="text-muted-foreground text-sm mb-8 leading-relaxed font-mono">
               The newer <em className="text-foreground/90 not-italic">asymmetric dual-codebook</em> architecture

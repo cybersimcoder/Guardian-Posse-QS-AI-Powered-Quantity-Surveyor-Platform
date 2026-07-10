@@ -159,7 +159,7 @@ export default function QuantumReadiness() {
               provider, outside this codebase's direct control.
             </li>
             <li>
-              The AtomBeam wire-format's "quantum readiness" claim referenced
+              The Guardian Posse wire-format's "quantum readiness" claim referenced
               elsewhere in this site is a narrower, empirical claim — the
               format has no factorable algebraic structure to attack — not a
               statement that ML-KEM/ML-DSA have been deployed.
@@ -224,7 +224,7 @@ export default function QuantumReadiness() {
                 Guardian Posse, LLC
               </div>
               <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-0.5">
-                Guardian Posse VeriGate™ × AtomBeam
+                Guardian Posse VeriGate™ × Guardian Posse
               </div>
             </div>
             <div className="text-right text-xs font-mono uppercase tracking-widest text-muted-foreground">

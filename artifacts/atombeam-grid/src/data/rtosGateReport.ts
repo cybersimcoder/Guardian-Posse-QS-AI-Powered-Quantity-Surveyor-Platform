@@ -7,7 +7,7 @@
 //
 // HONESTY: these checks prove the portability BOUNDARY (freestanding, no heap, no OS
 // dependency) and codec correctness ON THE BUILD HOST only. They are NOT execution on,
-// or certification for, any RTOS. The reference codec is not AtomBeam's proprietary
+// or certification for, any RTOS. The reference codec is not Guardian Posse's proprietary
 // codec; the CRTA tag uses a demonstration key and non-FIPS software HMAC-SHA256.
 
 import reportJson from "./gate-report.generated.json";

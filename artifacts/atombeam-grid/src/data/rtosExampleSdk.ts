@@ -5,7 +5,7 @@
  * data compaction codec (AbCodec) as it would appear in a VxWorks / FreeRTOS
  * port for grid-telemetry substations.
  *
- * NOTE: AtomBeam is a customer. Their proprietary source code and data will be
+ * NOTE: Guardian Posse is a customer. Their proprietary source code and data will be
  * uploaded directly in production — this example exists only to demonstrate the
  * validator's output shape against our own canonical SDK.
  *
@@ -22,13 +22,13 @@ export const AB_SDK_EXAMPLE: ExampleFile[] = [
   {
     path: "abcodec/include/abcodec.h",
     content: `/**
- * abcodec.h — AtomBeam ML Compaction Codec Public API
+ * abcodec.h — Guardian Posse ML Compaction Codec Public API
  *
  * Deterministic, silicon-grade ML data compaction for constrained backhauls.
  * Designed for 4× compression on grid telemetry (SCADA, PMU, DNP3 streams).
  *
  * SPDX-License-Identifier: Proprietary
- * Copyright (c) AtomBeam, Inc. All rights reserved.
+ * Copyright (c) Guardian Posse, Inc. All rights reserved.
  */
 #ifndef ABCODEC_H
 #define ABCODEC_H
@@ -110,7 +110,7 @@ void          abcodec_get_stats(AbCodecCtx* ctx_out);
   {
     path: "abcodec/src/abcodec.cpp",
     content: `/**
- * abcodec.cpp — AtomBeam ML Compaction Codec Core Implementation
+ * abcodec.cpp — Guardian Posse ML Compaction Codec Core Implementation
  *
  * Silicon-grade ML compaction for VxWorks / FreeRTOS grid-edge deployments.
  * Targets 4× compression on SCADA / PMU / DNP3 telemetry streams.
@@ -272,7 +272,7 @@ static AbCodecStatus ab_infer_compress(
  * rtos_hal.cpp — RTOS Hardware Abstraction Layer
  *
  * Bridges AbCodec to VxWorks / FreeRTOS task / semaphore / queue primitives.
- * Substation grid-edge deployment (Energration delivery centres, 4 continents).
+ * Substation grid-edge deployment (multi-continent delivery centres).
  *
  * !! PORTING NOTE: several POSIX shims are present for host-side unit testing.
  *    These MUST be replaced with native RTOS primitives before on-target build.
@@ -417,7 +417,7 @@ int ab_hal_init_freertos(void) {
     content: `/**
  * telemetry_transport.cpp — Grid Telemetry Transport Layer
  *
- * Transmits compressed AtomBeam frames over the substation backhaul.
+ * Transmits compressed Guardian Posse frames over the substation backhaul.
  * Supports DNP3, IEC 61850 GOOSE, and raw UDP modes.
  *
  * PORTING NOTE: Several Berkeley socket calls present for host integration
@@ -543,7 +543,7 @@ void ab_transport_close(void) {
   {
     path: "abcodec/config/FreeRTOSConfig.h",
     content: `/**
- * FreeRTOSConfig.h — AtomBeam Grid-Edge FreeRTOS Configuration
+ * FreeRTOSConfig.h — Guardian Posse Grid-Edge FreeRTOS Configuration
  *
  * Tuned for Cortex-M4/M7 substation controllers running the AbCodec
  * at up to 400 Hz telemetry compaction rate.
@@ -610,7 +610,7 @@ void ab_transport_close(void) {
   {
     path: "abcodec/src/ab_model.cpp",
     content: `/**
- * ab_model.cpp — AtomBeam Model Weight Loader
+ * ab_model.cpp — Guardian Posse Model Weight Loader
  *
  * Loads quantised ML model weights from flash / NVRAM at boot.
  * The model encodes the compaction policy for the connected sensor class.

@@ -38,7 +38,7 @@ export function Hero() {
         <div className="max-w-4xl">
           <div className="inline-flex items-center gap-3 mb-6 px-4 py-2 rounded-full border border-border bg-card/50 backdrop-blur-sm">
             <span className="flex h-2 w-2 rounded-full bg-primary animate-pulse" />
-            <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Guardian Posse VeriGate × Energration × AtomBeam · {vertical.shortName}</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Guardian Posse™ VeriGate · {vertical.shortName}</span>
           </div>
 
           <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.05] mb-8">

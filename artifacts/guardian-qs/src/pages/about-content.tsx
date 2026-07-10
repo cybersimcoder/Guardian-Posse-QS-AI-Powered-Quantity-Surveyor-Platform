@@ -229,7 +229,7 @@ export function AboutPage({
         </div>
         <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 16, padding: "24px 24px", marginBottom: 22 }}>
           <p style={{ fontSize: 14, color: mutedHi, lineHeight: 1.6, margin: "0 0 18px", maxWidth: 780 }}>
-            The verification primitives are standard-agnostic — math gates, constraint shapes, provenance edges, a Merkle-rooted evidence bundle, a hash-chained audit trail, and machine-checked proofs. What changes across the platform's product lines — nuclear D&amp;D, industrial automation, verified legal AI, and the AtomBeam embedded edge — is how far we have honestly earned each claim. We publish where we stand, not where we'd like to be.
+            The verification primitives are standard-agnostic — math gates, constraint shapes, provenance edges, a Merkle-rooted evidence bundle, a hash-chained audit trail, and machine-checked proofs. What changes across the platform's product lines — nuclear D&amp;D, industrial automation, verified legal AI, and the Guardian Posse embedded edge — is how far we have honestly earned each claim. We publish where we stand, not where we'd like to be.
           </p>
           <div style={{ display: "grid", gap: 10 }}>
             {ladderRows.map((r) => (

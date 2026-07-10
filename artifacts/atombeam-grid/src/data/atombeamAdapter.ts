@@ -1,12 +1,12 @@
 /**
- * AtomBeam NeurPac SDK Adapter — VeriGate Integration Contract
+ * Guardian Posse NeurPac SDK Adapter — VeriGate Integration Contract
  *
- * Defines the TypeScript interface that AtomBeam's NeurPac SDK must satisfy to
+ * Defines the TypeScript interface that Guardian Posse's NeurPac SDK must satisfy to
  * connect to the VeriGate evaluation testbed. Every interface is grounded in the
- * AtomBeam patent estate; each method carries the relevant patent annotation.
+ * Guardian Posse patent estate; each method carries the relevant patent annotation.
  *
  * Swap-in procedure (see /verigate-integration):
- *   1. AtomBeam provides the SDK bundle (encoder + decoder + codebook loader).
+ *   1. Guardian Posse provides the SDK bundle (encoder + decoder + codebook loader).
  *   2. Wrap (or directly implement) NeurPacSdk with their client.
  *   3. Pass the sdk instance to buildPayloadEnvelope() after each decode cycle.
  *   4. The returned PayloadEnvelope feeds directly into verifyPayload() — the gate
@@ -141,7 +141,7 @@ export interface NeurPacDecoder {
 
 export interface CodebookProvider {
   /**
-   * Load or refresh a specific codebook version from the AtomBeam SDK.
+   * Load or refresh a specific codebook version from the Guardian Posse SDK.
    * In production: SDK call to the codebook store / secure enclave.
    * In testbed: loads from a local .cb file mounted into the Docker container.
    */
@@ -169,15 +169,15 @@ export interface CodebookProvider {
 export type SdkMode = "surrogate" | "production";
 
 /**
- * Top-level AtomBeam NeurPac SDK interface.
+ * Top-level Guardian Posse NeurPac SDK interface.
  * Surrogate mode: backed by the VeriGate synthetic codec (makeTrack/verifyPayload).
- * Production mode: backed by the real AtomBeam SDK bundle.
+ * Production mode: backed by the real Guardian Posse SDK bundle.
  */
 export interface NeurPacSdk {
   readonly encoder: NeurPacEncoder;
   readonly decoder: NeurPacDecoder;
   readonly codebooks: CodebookProvider;
-  /** SDK version string (from AtomBeam SDK package.json). */
+  /** SDK version string (from Guardian Posse SDK package.json). */
   readonly version: string;
   readonly mode: SdkMode;
   /** Liveness check — true if encoder/decoder/codebook are operational. */

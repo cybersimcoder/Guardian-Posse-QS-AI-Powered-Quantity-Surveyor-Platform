@@ -33,7 +33,7 @@ const INTENTS: Record<
     label: 'Book a Technical Demo',
     title: 'Book a Technical Demo',
     subtitle:
-      'Talk to Energration Engineering about VeriGate and AtomBeam NeurPac data compaction for your grid modernization goals. We will reach out within one business day.',
+      'Talk to Guardian Posse Engineering about VeriGate and Guardian Posse NeurPac data compaction for your grid modernization goals. We will reach out within one business day.',
     cta: 'Request Demo',
     source: 'cta-book-demo',
     magnet: null,
@@ -45,7 +45,7 @@ const INTENTS: Record<
     label: 'Request the Spec Sheet',
     title: 'Get the Spec Sheet',
     subtitle:
-      'Receive the VeriGate technical specification (VG-SPEC-001) and the AtomBeam NeurPac compaction measurement report — delivered to your inbox and auto-downloaded now.',
+      'Receive the VeriGate technical specification (VG-SPEC-001) and the Guardian Posse NeurPac compaction measurement report — delivered to your inbox and auto-downloaded now.',
     cta: 'Send Me the Spec',
     source: 'cta-spec-sheet',
     magnet: 'verigate-spec',
@@ -57,7 +57,7 @@ const INTENTS: Record<
     label: 'Start a Pilot — 30 Days',
     title: 'Start a 30-Day Pilot',
     subtitle:
-      'Energration Engineering sets up VeriGate on your edge infrastructure. No commitment required — see what verified, compacted backhaul looks like on your actual links.',
+      'Guardian Posse Engineering sets up VeriGate on your edge infrastructure. No commitment required — see what verified, compacted backhaul looks like on your actual links.',
     cta: 'Start My Pilot',
     source: 'cta-pilot-30',
     magnet: null,
@@ -171,7 +171,7 @@ function ContactModal({
             </div>
             <div>
               <div className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground mb-0.5">
-                Energration Engineering
+                Guardian Posse Engineering
               </div>
               <h2 className="font-bold text-foreground text-base leading-tight">
                 {cfg.title}
@@ -205,7 +205,7 @@ function ContactModal({
               <p className="text-muted-foreground text-sm">
                 {intent === 'spec'
                   ? 'Your download should have started. Check your inbox shortly for the full package.'
-                  : 'Energration Engineering will be in touch within one business day.'}
+                  : 'Guardian Posse Engineering will be in touch within one business day.'}
               </p>
               {intent === 'spec' && (
                 <a
@@ -344,7 +344,7 @@ export function CtaBand() {
                 Ready to unblock your backhaul?
               </h2>
               <p className="text-muted-foreground font-mono text-sm uppercase tracking-wider">
-                Talk to Energration Engineering about your grid modernization goals.
+                Talk to Guardian Posse Engineering about your grid modernization goals.
               </p>
             </div>
 

@@ -1,5 +1,4 @@
 import { Header } from "@/components/Header";
-import { EnergrationWordmark } from "@/components/EnergrationWordmark";
 import { DronesCertPipeline } from "@/components/DronesCertPipeline";
 import { MaritimeCertPosture } from "@/components/MaritimeCertPosture";
 import {
@@ -204,9 +203,7 @@ export default function RtosGate() {
         <div className="absolute inset-0 bg-grid opacity-10" />
         <div className="container mx-auto px-6 max-w-5xl relative z-10">
           <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-widest text-muted-foreground mb-6">
-            <span className="font-bold text-foreground">AtomBeam</span>
-            <span>×</span>
-            <span>Energration</span>
+            <span className="font-bold text-foreground">Guardian Posse™</span>
             <span className="text-primary">·</span>
             <span>Edge Verification Gate</span>
           </div>
@@ -433,7 +430,7 @@ export default function RtosGate() {
           <p className="text-muted-foreground leading-relaxed max-w-3xl mb-4">
             Each target below lists <em>its own</em> certification posture — the regime that platform carries or pursues —
             reproduced as the gate criteria a deployment would have to clear. The colored status is{" "}
-            <strong className="text-foreground">AtomBeam&rsquo;s honest position</strong> toward that target today, not a
+            <strong className="text-foreground">Guardian Posse&rsquo;s honest position</strong> toward that target today, not a
             claim that any regime has been satisfied.
           </p>
 
@@ -547,7 +544,7 @@ export default function RtosGate() {
           <p className="text-muted-foreground leading-relaxed max-w-3xl mb-6">
             The drones vertical targets <strong className="text-foreground">VxWorks</strong> (Wind
             River), the primary commercial avionics RTOS. This section traces the path from SDK to a
-            VxWorks deployment and AtomBeam&rsquo;s honest, earned posture toward each certification a
+            VxWorks deployment and Guardian Posse&rsquo;s honest, earned posture toward each certification a
             drone program carries &mdash; DO-178C (+DO-330/331), DO-326A/356A, DO-254, IEC 61508, and
             CMMC / NIST 800-171. A precondition is real engineering a regime credits; it is never
             compliance, a Design Assurance Level, or a safety level.
@@ -567,7 +564,7 @@ export default function RtosGate() {
             RTOS (e.g., VxWorks or INTEGRITY) or embedded Linux applies. The same freestanding
             boundary the gate proves is the shared starting point; everything maritime-specific is
             honestly <em>earlier</em> than the drones path &mdash; there are no committed maritime
-            toolchain templates yet, and AtomBeam has performed no maritime build, run, or
+            toolchain templates yet, and Guardian Posse has performed no maritime build, run, or
             measurement. The maritime transport / C4ISR posture (Link 16, SATCOM, CANES / NIEF,
             PMW 160) is detailed separately in the{" "}
             <a
@@ -607,7 +604,7 @@ export default function RtosGate() {
             </p>
             <p>
               <strong className="text-foreground">Synthetic / reference:</strong> the reference codec is a demonstration of
-              the verification methodology — it is <em>not</em> AtomBeam&rsquo;s proprietary codec. The CRTA tag uses a
+              the verification methodology — it is <em>not</em> Guardian Posse&rsquo;s proprietary codec. The CRTA tag uses a
               demonstration HMAC key and a non-FIPS software HMAC-SHA256.
             </p>
             <p>
@@ -648,13 +645,11 @@ export default function RtosGate() {
           <span className="font-bold text-foreground">Guardian Posse&trade;</span>
           <span className="text-muted-foreground">×</span>
           <span className="font-bold text-foreground">Ark-Tos</span>
-          <span className="text-primary">×</span>
-          <EnergrationWordmark className="text-sm" showTM={false} />
         </div>
         <div className="opacity-80 max-w-3xl px-6">
           The portability gate proves an OS-independent boundary and codec correctness on the build host only. It is not
           execution on, or certification for, any RTOS. RTOS certification regimes named above are each target&rsquo;s own
-          posture, reproduced as gate criteria — not AtomBeam claims.
+          posture, reproduced as gate criteria — not Guardian Posse claims.
         </div>
       </footer>
     </div>

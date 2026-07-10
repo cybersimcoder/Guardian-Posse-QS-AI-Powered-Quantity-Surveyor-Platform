@@ -23,7 +23,7 @@ type Capability = {
 
 /**
  * Capabilities below paraphrase the de-identified résumé record for Chris
- * Grauel that already backs the Energration / AtomBeam team page
+ * Grauel that already backs the Guardian Posse team page
  * (atombeam-grid/src/data/team.ts, basis: "resume"). Client names and
  * engagement specifics are withheld by request; nothing here is sourced from
  * the confidential ARKTOS investor package, and no figures, customers, or
@@ -201,7 +201,7 @@ const TRUST_PILLARS = [
 /**
  * Red / Blue / Purple team capability. The three "colors" map directly to the
  * résumé-backed records already shown elsewhere on this page and on the
- * AtomBeam team page (team.ts, basis: "resume"): RED = offensive security &
+ * Guardian Posse team page (team.ts, basis: "resume"): RED = offensive security &
  * forensics, BLUE = incident response / forensics / compliance, PURPLE =
  * those two fused and run through agentic AI plus the Guardian Posse™ verified
  * math gates. Full class strings are literal so Tailwind's JIT picks them up.
@@ -653,8 +653,8 @@ export default function ArktosPartner() {
               <ArrowRight className="h-4 w-4" />
             </a>
             <p className="mt-3 text-xs text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Full capability matrices and résumé-backed profiles live on the AtomBeam &times;
-              Energration team page. Proficiency is a self-assessment, not a third-party
+              Full capability matrices and résumé-backed profiles live on the Guardian Posse
+              team page. Proficiency is a self-assessment, not a third-party
               certification; client names and engagement specifics are withheld by request.
             </p>
           </motion.div>

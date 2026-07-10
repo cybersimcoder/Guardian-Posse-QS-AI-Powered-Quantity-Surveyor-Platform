@@ -32,7 +32,7 @@ const TIER: Record<Tier, { label: string; dot: string; chip: string }> = {
 const SEAL = {
   measured: { label: 'Measured', cls: 'border-primary/40 text-primary bg-primary/5' },
   disclosed: {
-    label: 'AtomBeam-disclosed',
+    label: 'Guardian Posse-disclosed',
     cls: 'border-amber-300/40 text-amber-300 bg-amber-300/5',
   },
   synthetic: {
@@ -73,7 +73,7 @@ const ACTIONS: Action[] = [
       <>
         Not a cold start. A Link 16 / JREAP sample (L3Harris PCAP, 1,465 packets)
         compacted <strong>~58% (2×+ bandwidth)</strong>, and the SDA Link 16 test
-        scenario reached <strong>86–89%</strong> (AtomBeam-disclosed; SDA contract
+        scenario reached <strong>86–89%</strong> (Guardian Posse-disclosed; SDA contract
         expanded) — <em>vendor-reported, not independently reproduced</em>. Our
         harness exercises the methodology now on a{' '}
         <strong>synthetic surrogate corpus</strong> structured to resemble J-series
@@ -92,7 +92,7 @@ const ACTIONS: Action[] = [
     },
     honest: (
       <>
-        Both throughput figures are <strong>AtomBeam-reported</strong> (as cited in the
+        Both throughput figures are <strong>Guardian Posse-reported</strong> (as cited in the
         NEURPAC-DEFEND abstract; no independent government test report is presented
         here) and not yet re-measured by our team; the corpus above is{' '}
         <strong>synthetic</strong>, not real J-series traffic. A PMW 160-grade
@@ -310,7 +310,7 @@ export function MaritimeReadiness() {
         <p className="mt-4 text-xs font-mono text-foreground/90 leading-relaxed max-w-4xl">
           Program names (NIWC Pacific / Atlantic, NMT, SubHDR, CANES, NIEF, PMW 160) denote
           alignment targets, not endorsements or in-place integrations. Throughput figures
-          are AtomBeam-disclosed; maritime-terminal compatibility is not represented as
+          are Guardian Posse-disclosed; maritime-terminal compatibility is not represented as
           tested or certified absent separate written validation per deployment.
         </p>
       </div>

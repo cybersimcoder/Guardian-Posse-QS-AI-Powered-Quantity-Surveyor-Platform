@@ -175,7 +175,7 @@ export const PATENT_39: PatentStatus = { stage: "submitted", filingDate: "2026-0
 /**
  * Invention #40: Rate-Quality Attestation (RQA, PCM-XX)
  * Cryptographically binds the compression ratio alongside PSNR quality metrics
- * in the CRTA chain. Closes the gap that AtomBeam's "4× compaction" claim is
+ * in the CRTA chain. Closes the gap that Guardian Posse's "4× compaction" claim is
  * currently unattested — the VeriGate envelope carries decodedBytes but not
  * compressedBytes. Three claims: ratio commitment (RQA.1), rate-distortion
  * ordering antitone proof (RQA.2), joint rate-quality chain tag (RQA.3).

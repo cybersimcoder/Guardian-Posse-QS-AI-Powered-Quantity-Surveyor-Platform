@@ -1,5 +1,4 @@
 import { Link } from "wouter";
-import { EnergrationWordmark } from "@/components/EnergrationWordmark";
 import {
   TEAM,
   INCOMING,
@@ -23,7 +22,7 @@ function initials(name: string): string {
     .toUpperCase();
 }
 
-const PRINT_TITLE = "Guardian Posse × Energration Team Capability Matrix — ENR-TCM-001";
+const PRINT_TITLE = "Guardian Posse Team Capability Matrix — GP-TCM-001";
 
 function downloadDossier() {
   const original = document.title;
@@ -48,7 +47,7 @@ function IncomingCard({ member }: { member: IncomingMember }) {
       data-testid={`incoming-${member.id}`}
     >
       <div className="flex items-center justify-between gap-3 border-b border-dashed border-border px-5 py-2 text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
-        <span>Guardian Posse × Energration Team · Capability Dossier</span>
+        <span>Guardian Posse Team · Capability Dossier</span>
         <span className="text-amber-300/90">Joining soon</span>
       </div>
       <div className="flex items-center gap-5 px-5 md:px-10 py-7">
@@ -102,7 +101,7 @@ function MemberDossier({ member }: { member: TeamMember }) {
     <section className="border-2 border-border bg-card" data-testid={`member-${member.id}`}>
       {/* Identity bar */}
       <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
-        <span>Guardian Posse × Energration Team · Capability Dossier</span>
+        <span>Guardian Posse Team · Capability Dossier</span>
         <span className={member.basis === "resume" ? "text-emerald-300/90" : "text-amber-300/90"}>
           {member.basis === "resume"
             ? "Résumé-backed record"
@@ -347,7 +346,7 @@ export default function TeamMatrix() {
               CMMC Map
             </Link>
             <Link href="/" className="hover:text-foreground transition-colors">
-              ← AtomBeam × Energration
+              ← Guardian Posse™
             </Link>
           </nav>
         </div>
@@ -357,7 +356,7 @@ export default function TeamMatrix() {
         {/* Masthead */}
         <article className="border-2 border-border bg-card">
           <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
-            <span>Energration · Delivery Infrastructure</span>
+            <span>Guardian Posse, LLC</span>
             <span className="text-amber-300/90">Team Capability Matrix</span>
           </div>
           <div className="px-5 md:px-10 py-8 text-center">
@@ -365,7 +364,7 @@ export default function TeamMatrix() {
               People · Capabilities · Evidence
             </div>
             <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
-              Guardian Posse × Energration Team Capability Matrix
+              Guardian Posse Team Capability Matrix
             </h1>
             <p className="text-base md:text-lg text-foreground/90 mt-3 max-w-2xl mx-auto">
               Who does the work, what they can do, and the verifiable record behind
@@ -374,7 +373,7 @@ export default function TeamMatrix() {
           </div>
           <dl className="grid grid-cols-2 md:grid-cols-4 border-t border-border divide-x divide-y md:divide-y-0 divide-border text-center">
             {[
-              { k: "Document No.", v: "ENR-TCM-001" },
+              { k: "Document No.", v: "GP-TCM-001" },
               { k: "Revision", v: "rev. A" },
               { k: "Issued", v: `${issued}` },
               { k: "Members", v: `${TEAM.length}` },
@@ -457,7 +456,7 @@ export default function TeamMatrix() {
             More of the team, coming
           </div>
           <p className="text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            This matrix grows as the Energration team is added. Use{" "}
+            This matrix grows as the Guardian Posse team is added. Use{" "}
             <span className="text-foreground">Download document (PDF)</span> above
             to save the current roster as a shareable document.
           </p>
@@ -469,8 +468,6 @@ export default function TeamMatrix() {
           <span className="font-bold text-foreground">Guardian Posse&trade;</span>
           <span className="text-muted-foreground">×</span>
           <span className="font-bold text-foreground">Ark-Tos</span>
-          <span className="text-primary">×</span>
-          <EnergrationWordmark className="text-sm" showTM={false} />
         </div>
         <div className="opacity-90">
           A product in the Verified AI Systems family. &copy; {issued} Guardian

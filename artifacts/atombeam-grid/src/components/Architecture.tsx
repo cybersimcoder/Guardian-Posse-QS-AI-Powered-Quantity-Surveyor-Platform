@@ -13,7 +13,7 @@ export function Architecture() {
           </div>
           <h2 className="text-3xl md:text-5xl font-bold mb-4">Zero Protocol Changes</h2>
           <p className="text-muted-foreground text-lg max-w-2xl">
-            AtomBeam sits entirely inside the payload. Your existing transport layers remain untouched.
+            Guardian Posse sits entirely inside the payload. Your existing transport layers remain untouched.
           </p>
         </div>
 
@@ -32,7 +32,7 @@ export function Architecture() {
                 </div>
 
                 <div className="border border-primary bg-primary/10 text-primary p-3 rounded font-bold text-sm relative z-10 shadow-[0_0_15px_rgba(0,229,255,0.15)]">
-                  AtomBeam SDK / Chip
+                  Guardian Posse SDK / Chip
                   <div className="text-xs font-mono opacity-80 mt-1 uppercase font-normal">Compaction Layer</div>
                 </div>
               </div>
@@ -60,7 +60,7 @@ export function Architecture() {
                 <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-4">Headend / Cloud</div>
 
                 <div className="border border-primary bg-primary/10 text-primary p-3 rounded font-bold text-sm mb-6 relative z-10 shadow-[0_0_15px_rgba(0,229,255,0.15)]">
-                  AtomBeam Library
+                  Guardian Posse Library
                   <div className="text-xs font-mono opacity-80 mt-1 uppercase font-normal">Decompaction Layer</div>
                 </div>
 

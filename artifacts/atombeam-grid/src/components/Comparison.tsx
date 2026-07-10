@@ -53,7 +53,7 @@ export function Comparison() {
             <div className="col-span-3 pb-4"></div>
             <div className="col-span-3 text-center pb-4 border-b border-border/50 text-muted-foreground font-mono uppercase tracking-widest text-sm">gzip</div>
             <div className="col-span-3 text-center pb-4 border-b border-border/50 text-muted-foreground font-mono uppercase tracking-widest text-sm">zstd</div>
-            <div className="col-span-3 text-center pb-4 border-b-2 border-primary text-primary font-mono uppercase tracking-widest text-sm font-bold">AtomBeam</div>
+            <div className="col-span-3 text-center pb-4 border-b-2 border-primary text-primary font-mono uppercase tracking-widest text-sm font-bold">Guardian Posse</div>
             
             {COMPARISON.map((row, i) => (
               <motion.div 
