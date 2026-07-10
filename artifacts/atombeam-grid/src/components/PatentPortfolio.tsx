@@ -151,6 +151,20 @@ export function PatentPortfolio() {
           Guardian Posse. Click any row to open the full specification on Google Patents —
           including claims, drawings, and file wrapper links — for legal or technical review.
         </p>
+
+        <div className="mt-6 border border-border bg-card/40 rounded-lg p-5 max-w-3xl">
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            <strong className="text-foreground">A note on intent.</strong> We are not claiming
+            ownership of AtomBeam's patent estate, and nothing here asserts a right to practice
+            it outside the license Guardian Posse holds. This page exists to demonstrate — in
+            the open, with real code and cited prosecution history — what becomes possible when
+            proven compaction IP is paired with independent, re-derivable verification. The goal
+            is capability demonstration and public value, not circumvention: showing utilities,
+            regulators, and federal partners a working, auditable path toward more resilient
+            infrastructure for the country. We believe software built this way can meaningfully
+            improve how the nation's critical systems are protected.
+          </p>
+        </div>
       </div>
     </section>
   );
