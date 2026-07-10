@@ -70,19 +70,19 @@ export function Hero() {
               Calculate ROI
             </a>
             <a
-              href={`${import.meta.env.BASE_URL}verigate`}
+              href={`${import.meta.env.BASE_URL}neurpac-how-it-works`}
               className="px-8 py-4 text-muted-foreground hover:text-foreground font-bold transition-all text-center uppercase tracking-wide text-sm underline decoration-border underline-offset-4"
             >
-              Read the Spec
+              See the Video &amp; Telemetry PCMs
             </a>
           </div>
 
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono uppercase tracking-widest text-muted-foreground">
             <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 bg-primary" /> PCM-I–XII live · sub-ms CRTA gate
+              <span className="h-1.5 w-1.5 bg-primary" /> PCM-I–XL live · telemetry + video codec
             </span>
             <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 bg-primary" /> 5-family frame integrity · tamper-evident receipts
+              <span className="h-1.5 w-1.5 bg-primary" /> TRP/PQA video integrity · sub-ms CRTA gate
             </span>
             <span className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 bg-primary" /> Isabelle/HOL proved · honest scope
