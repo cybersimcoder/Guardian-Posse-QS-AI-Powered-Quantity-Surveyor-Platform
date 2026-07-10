@@ -29,14 +29,12 @@ costly, or under attack. A satellite link, a battlefield radio (Link 16), or an 
 factory network can only push so many bits. So you have a huge amount of data and a
 small pipe. That gap is the heart of the problem.
 
-**The partners.** Three groups work together on this.
+**The partners.** Two groups work together on this.
 
 - **AtomBeam** makes the data smaller. Its method (called NeurPac) takes big chunks of
   data and swaps them for tiny codes. A 64- to 128-bit chunk can become a 3- to 10-bit
   code. The key promise is that the data comes back out **bit-for-bit exact** — nothing
   is lost or changed. Smaller data means the small pipe can carry far more.
-- **Energration** is the delivery side. It runs the centers and the gear that put this
-  technology to work on real grids around the world.
 - **Guardian Posse / Kojie.Works** builds the checking system that proves the data can
   be trusted after it is made small and then rebuilt.
 
@@ -303,7 +301,7 @@ RTOS. It locks in the on-device shape and logic, checked on the build computer. 
 > FreeRTOS scheduler**, but in its **simulator mode on a normal build computer** — it
 > is **not** running on a real small device, **not** a timing or memory-size proof, and
 > **not** a safety certificate. Used this way, FreeRTOS is **free**, which fits grid and
-> industrial-edge telemetry (for example the Energration "Compact the Grid" work) well.
+> industrial-edge telemetry ("Compact the Grid" style work) well.
 > A **safety-certified** job — planes, or drones under DO-178C — needs a **paid,
 > certified** RTOS such as SafeRTOS or VxWorks Cert Edition; free FreeRTOS cannot carry
 > that certificate. Because **SafeRTOS is largely API-compatible with FreeRTOS**, this

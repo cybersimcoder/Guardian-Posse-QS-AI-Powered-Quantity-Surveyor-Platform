@@ -221,7 +221,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <span className="opacity-30">·</span>
             <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">GPCYBERSECURITY.COM ↗</a>
             <span className="opacity-30">·</span>
-            <span>VERIFIED AI SYSTEMS · GUARDIAN POSSE, LLC · <span className="text-primary">× ENERGRATION</span></span>
+            <span>VERIFIED AI SYSTEMS · GUARDIAN POSSE, LLC</span>
           </div>
         </div>
       </footer>

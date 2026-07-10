@@ -47,7 +47,7 @@ const doc = new PDFDocument({
   bufferPages: true,
   info: {
     Title: "VeriGate Bridge — Integration & On-Device Port White Paper (VG-BRIDGE-WP)",
-    Author: "AtomBeam × Energration · Guardian Posse / Kojie.Works",
+    Author: "AtomBeam · Guardian Posse / Kojie.Works",
     Subject: "VeriGate Bridge integration white paper",
   },
 });
@@ -250,7 +250,7 @@ while (idx < lines.length) {
       // masthead title
       if (firstH1) {
         doc.font(BOLD).fontSize(8).fillColor(ACCENT)
-          .text("ATOMBEAM × ENERGRATION · GUARDIAN POSSE / KOJIE.WORKS", L, doc.y);
+          .text("ATOMBEAM · GUARDIAN POSSE / KOJIE.WORKS", L, doc.y);
         doc.moveDown(0.5);
       }
       ensure(60);
