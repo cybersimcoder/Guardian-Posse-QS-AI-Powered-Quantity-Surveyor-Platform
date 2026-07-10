@@ -77,21 +77,43 @@ const clerkAppearance = {
   },
 };
 
+function AuthShell({ children }: { children: import("react").ReactNode }) {
+  return (
+    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 bg-background px-4 py-12 overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 opacity-[0.04]" style={{
+        backgroundImage: "linear-gradient(to right, rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.5) 1px, transparent 1px)",
+        backgroundSize: "40px 40px",
+      }} />
+      <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 blur-[140px] rounded-full" />
+
+      <a href={basePath || "/"} className="relative z-10 flex flex-col items-center gap-2 text-center" data-testid="link-auth-logo">
+        <img src={`${basePath}/guardian-posse-logo.png`} alt="Guardian Posse" className="w-12 h-12 object-contain" />
+        <span className="font-serif font-semibold text-xl tracking-tight text-foreground">Verified Legal AI</span>
+        <span className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+          <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse motion-reduce:animate-none" />
+          Guardian Posse™ · NeurPac PCM-verified
+        </span>
+      </a>
+
+      <div className="relative z-10">{children}</div>
+      <SdvosbBadge className="relative z-10" />
+    </div>
+  );
+}
+
 function SignInPage() {
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-6 bg-background px-4">
+    <AuthShell>
       <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} forceRedirectUrl={`${basePath}/demo`} />
-      <SdvosbBadge />
-    </div>
+    </AuthShell>
   );
 }
 
 function SignUpPage() {
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-6 bg-background px-4">
+    <AuthShell>
       <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} forceRedirectUrl={`${basePath}/demo`} />
-      <SdvosbBadge />
-    </div>
+    </AuthShell>
   );
 }
 

@@ -1,5 +1,28 @@
+import { useEffect, useState } from 'react';
 import { useActiveVertical } from '@/hooks/use-active-vertical';
 import { VerticalSwitcher } from '@/components/VerticalSwitcher';
+import { ChevronDown } from 'lucide-react';
+
+function ScrollCue() {
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY < 120);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <a
+      href="#markets"
+      className={`hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex-col items-center gap-1 rounded-full border border-border bg-background/90 backdrop-blur-sm px-4 py-2 shadow-lg text-muted-foreground hover:text-primary hover:border-primary/50 transition-opacity duration-300 ${visible ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+      data-testid="link-scroll-cue"
+    >
+      <span className="text-[10px] font-mono uppercase tracking-widest">Scroll for platforms</span>
+      <ChevronDown className="w-4 h-4 animate-bounce motion-reduce:animate-none" />
+    </a>
+  );
+}
 
 export function Hero() {
   const { vertical } = useActiveVertical();
@@ -8,6 +31,8 @@ export function Hero() {
       <div className="absolute inset-0 scanlines" />
       <div className="absolute inset-0 noise-overlay" />
       <div className="absolute top-1/4 -right-1/4 w-[800px] h-[800px] bg-primary/10 blur-[150px] rounded-full pointer-events-none" />
+
+      <ScrollCue />
 
       <div className="container relative z-10 mx-auto px-6 max-w-7xl pt-20 pb-12">
         <div className="max-w-4xl">
