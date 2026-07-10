@@ -60,16 +60,18 @@ export function PatentPortfolio() {
         <div className="mb-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2 text-primary font-mono text-xs uppercase tracking-widest mb-6">
-              <FileText className="w-4 h-4" /> Guardian Posse IP Estate
+              <FileText className="w-4 h-4" /> AtomBeam Patent Estate
             </div>
             <h2 className="text-3xl md:text-5xl font-bold mb-4">
               Defensible by patent,<br/>not by trade secret.
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl leading-relaxed">
-              Guardian Posse's compaction technology is protected by a USPTO-issued patent estate
-              spanning the codebook architecture, asymmetric security, and neural-network
-              compression. Utilities and federal customers can review the prosecution history
-              before integration — no black-box claims.
+              The compaction technology underlying NeurPac is licensed from{" "}
+              <strong className="text-foreground">AtomBeam</strong>, a trusted Guardian Posse
+              partner, and is protected by AtomBeam's USPTO-issued patent estate spanning the
+              codebook architecture, asymmetric security, and neural-network compression.
+              Utilities and federal customers can review the prosecution history before
+              integration — no black-box claims.
             </p>
           </div>
 
@@ -145,9 +147,9 @@ export function PatentPortfolio() {
         </div>
 
         <p className="mt-8 text-xs font-mono text-muted-foreground leading-relaxed max-w-3xl">
-          Patent numbers above are public USPTO records. Click any row to open the full
-          specification on Google Patents — including claims, drawings, and file wrapper
-          links — for legal or technical review.
+          Patent numbers above are public USPTO records owned by AtomBeam and licensed to
+          Guardian Posse. Click any row to open the full specification on Google Patents —
+          including claims, drawings, and file wrapper links — for legal or technical review.
         </p>
       </div>
     </section>
