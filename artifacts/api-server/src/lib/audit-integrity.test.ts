@@ -2,7 +2,9 @@ import { describe, it, expect, afterEach } from "vitest";
 import {
   signAuditRecord,
   verifyAuditRecord,
+  verifyAuditChain,
   AUDIT_INTEGRITY_ALG,
+  GENESIS_PREV_MAC,
   type SignableAuditRecord,
 } from "./audit-integrity.js";
 import { parseKeyRing } from "./auditKeyRing.js";
@@ -169,6 +171,85 @@ describe("audit-integrity — HMAC-SHA256 authenticated origin", () => {
     expect(result.keyed).toBe(true);
     expect(result.valid).toBe(false);
     expect(result.reason).toMatch(/cannot verify/);
+  });
+});
+
+describe("audit-integrity — hash-agile CNSA 2.0 upgrade (AUDIT_HMAC_ALG)", () => {
+  const prevAlg = process.env.AUDIT_HMAC_ALG;
+  afterEach(() => {
+    if (prevAlg === undefined) delete process.env.AUDIT_HMAC_ALG;
+    else process.env.AUDIT_HMAC_ALG = prevAlg;
+  });
+
+  it("signs at SHA-256 by default — identical wire format to before this feature existed", async () => {
+    delete process.env.AUDIT_HMAC_ALG;
+    const integrity = await signAuditRecord(record(), KEY, ENV);
+    expect(integrity.alg).toBe("HMAC-SHA256");
+    expect(integrity.mac).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("signs at CNSA 2.0 strength once an operator opts in, and still verifies", async () => {
+    process.env.AUDIT_HMAC_ALG = "sha384";
+    const integrity = await signAuditRecord(record(), KEY, ENV);
+    expect(integrity.alg).toBe("HMAC-SHA384");
+    expect(integrity.mac).toMatch(/^1:[0-9a-f]{96}$/);
+    const result = await verifyAuditRecord(record(), integrity, KEY);
+    expect(result).toEqual({ keyed: true, valid: true, reason: "authenticated" });
+  });
+
+  it("a record signed before the opt-in keeps verifying unchanged after switching to sha384", async () => {
+    delete process.env.AUDIT_HMAC_ALG;
+    const legacy = await signAuditRecord(record(), KEY, ENV);
+    expect(legacy.alg).toBe("HMAC-SHA256");
+
+    process.env.AUDIT_HMAC_ALG = "sha384";
+    const result = await verifyAuditRecord(record(), legacy, KEY);
+    expect(result).toEqual({ keyed: true, valid: true, reason: "authenticated" });
+  });
+
+  it("detects tampering identically at CNSA 2.0 strength", async () => {
+    process.env.AUDIT_HMAC_ALG = "sha512";
+    const integrity = await signAuditRecord(record(), KEY, ENV);
+    expect(integrity.alg).toBe("HMAC-SHA512");
+    const altered = record({ userEmail: "attacker@example.com" });
+    const result = await verifyAuditRecord(altered, integrity, KEY);
+    expect(result.valid).toBe(false);
+    expect(result.reason).toMatch(/MAC mismatch/);
+  });
+
+  it("a mixed-algorithm chain (legacy sha256 head, sha384 tail) verifies end to end via verifyAuditChain", async () => {
+    const prevKey = process.env.AUDIT_SIGNING_KEY;
+    const prevKeyId = process.env.AUDIT_SIGNING_KEY_ID;
+    try {
+      // verifyAuditChain calls verifyAuditRecord without an explicit key, so
+      // it resolves the signing key via env — same as production.
+      process.env.AUDIT_SIGNING_KEY = KEY;
+      process.env.AUDIT_SIGNING_KEY_ID = "env";
+
+      delete process.env.AUDIT_HMAC_ALG;
+      const rec0 = record({ eventType: "compliance:part.delete_forced" });
+      const integrity0 = await signAuditRecord(rec0, KEY, { ...ENV, prevMac: GENESIS_PREV_MAC });
+
+      process.env.AUDIT_HMAC_ALG = "sha384";
+      const rec1 = record({ eventType: "compliance:part.restore" });
+      const integrity1 = await signAuditRecord(rec1, KEY, {
+        nonce: "22222222-2222-4222-8222-222222222222",
+        signedAt: "2026-06-04T00:01:00.000Z",
+        prevMac: integrity0.mac!,
+      });
+
+      const chain = await verifyAuditChain([
+        { id: 1, record: rec0, integrity: integrity0 },
+        { id: 2, record: rec1, integrity: integrity1 },
+      ]);
+      expect(chain.valid).toBe(true);
+      expect(chain.count).toBe(2);
+    } finally {
+      if (prevKey === undefined) delete process.env.AUDIT_SIGNING_KEY;
+      else process.env.AUDIT_SIGNING_KEY = prevKey;
+      if (prevKeyId === undefined) delete process.env.AUDIT_SIGNING_KEY_ID;
+      else process.env.AUDIT_SIGNING_KEY_ID = prevKeyId;
+    }
   });
 });
 

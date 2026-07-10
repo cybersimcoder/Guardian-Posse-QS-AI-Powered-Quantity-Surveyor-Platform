@@ -35,11 +35,22 @@ import { currentKeyIdentity, signPayload, verifyPayload } from "./auditKeyAuthor
 import { AUDIT_PQC_ALG, pqcOverlayIdentity, signPqcOverlay, verifyPqcOverlay } from "./auditPqcOverlay.js";
 
 export const AUDIT_INTEGRITY_ALG = "HMAC-SHA256" as const;
-const MAC_RE = /^[0-9a-f]{64}$/;
+/**
+ * All algorithms this module will accept in a stored `alg` field. SHA-384/512
+ * are the CNSA 2.0 upgrade path (see auditKeyAuthority.ts's hash agility) —
+ * additive, opt-in via AUDIT_HMAC_ALG. A record's `alg` is set from the real
+ * outcome of signing/verifying it, never assumed, so SHA-256 records signed
+ * before an operator opts in keep verifying exactly as before.
+ */
+export const AUDIT_INTEGRITY_ALGS = ["HMAC-SHA256", "HMAC-SHA384", "HMAC-SHA512"] as const;
+type AuditHmacAlg = (typeof AUDIT_INTEGRITY_ALGS)[number];
+// Bare 64 hex = legacy SHA-256 tag (unchanged format). `1:`/`2:` prefix marks
+// a hash-agile SHA-384 (96 hex)/SHA-512 (128 hex) tag — see auditKeyAuthority.ts.
+const MAC_RE = /^(?:[0-9a-f]{64}|1:[0-9a-f]{96}|2:[0-9a-f]{128})$/;
 
 /** The integrity envelope stored inside an audit row's `metadata.integrity`. */
 export interface AuditIntegrity {
-  alg: typeof AUDIT_INTEGRITY_ALG | "none";
+  alg: AuditHmacAlg | "none";
   /** Identifies which key signed the record, so keys can be rotated. */
   keyId: string;
   /** Per-record random nonce, bound into the MAC. Absent on unsigned records. */
@@ -212,7 +223,10 @@ export async function signAuditRecord(
     };
   }
   const env: AuditIntegrity = {
-    alg: AUDIT_INTEGRITY_ALG,
+    // Record the algorithm this specific MAC was actually signed with (honest,
+    // never assumed) — SHA-256 by default, or SHA-384/512 when an operator has
+    // opted into AUDIT_HMAC_ALG for CNSA 2.0 strength.
+    alg: (outcome.algName as AuditHmacAlg | undefined) ?? AUDIT_INTEGRITY_ALG,
     keyId,
     nonce,
     signedAt,
@@ -267,7 +281,7 @@ export async function verifyAuditRecord(
       reason: integrity?.reason ?? "record carries no keyed integrity tag",
     };
   }
-  if (integrity.alg !== AUDIT_INTEGRITY_ALG) {
+  if (!(AUDIT_INTEGRITY_ALGS as readonly string[]).includes(integrity.alg)) {
     return { keyed: true, valid: false, reason: `unexpected algorithm "${integrity.alg}"` };
   }
   if (!MAC_RE.test(integrity.mac) || !integrity.nonce || !integrity.signedAt) {

@@ -7,7 +7,13 @@ import {
   auditKeyAuthorityStatus,
 } from "./auditKeyAuthority.js";
 
-const ENV_KEYS = ["AUDIT_KEY_AUTHORITY", "AUDIT_SIGNING_KEY", "AUDIT_SIGNING_KEY_ID", "AUDIT_KMS_KEY_ID"] as const;
+const ENV_KEYS = [
+  "AUDIT_KEY_AUTHORITY",
+  "AUDIT_SIGNING_KEY",
+  "AUDIT_SIGNING_KEY_ID",
+  "AUDIT_KMS_KEY_ID",
+  "AUDIT_HMAC_ALG",
+] as const;
 
 function snapshot() {
   return Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
@@ -90,6 +96,84 @@ describe("auditKeyAuthority — pluggable audit signing backend", () => {
     expect(outcome.ok).toBe(false);
     expect(outcome.cmvpValidated).toBe(false);
   }, 20_000);
+
+  it("hash agility defaults to SHA-256 (bare 64 hex, unchanged wire format)", async () => {
+    delete process.env.AUDIT_KEY_AUTHORITY;
+    delete process.env.AUDIT_HMAC_ALG;
+    process.env.AUDIT_SIGNING_KEY = "local-test-key";
+    process.env.AUDIT_SIGNING_KEY_ID = "local-1";
+    const signed = await signPayload("payload-a");
+    expect(signed.mac).toMatch(/^[0-9a-f]{64}$/);
+    expect(signed.algName).toBe("HMAC-SHA256");
+  });
+
+  it("opting into AUDIT_HMAC_ALG=sha384 signs new records at CNSA 2.0 strength", async () => {
+    delete process.env.AUDIT_KEY_AUTHORITY;
+    process.env.AUDIT_SIGNING_KEY = "local-test-key";
+    process.env.AUDIT_SIGNING_KEY_ID = "local-1";
+    process.env.AUDIT_HMAC_ALG = "sha384";
+    const signed = await signPayload("payload-a");
+    expect(signed.ok).toBe(true);
+    expect(signed.algName).toBe("HMAC-SHA384");
+    expect(signed.mac).toMatch(/^1:[0-9a-f]{96}$/);
+
+    const verified = await verifyPayload("payload-a", "local-1", signed.mac!);
+    expect(verified.ok).toBe(true);
+    expect(verified.algName).toBe("HMAC-SHA384");
+
+    const tampered = await verifyPayload("payload-b", "local-1", signed.mac!);
+    expect(tampered.ok).toBe(false);
+  });
+
+  it("opting into AUDIT_HMAC_ALG=sha512 signs new records at max CNSA 2.0 strength", async () => {
+    delete process.env.AUDIT_KEY_AUTHORITY;
+    process.env.AUDIT_SIGNING_KEY = "local-test-key";
+    process.env.AUDIT_SIGNING_KEY_ID = "local-1";
+    process.env.AUDIT_HMAC_ALG = "sha512";
+    const signed = await signPayload("payload-a");
+    expect(signed.algName).toBe("HMAC-SHA512");
+    expect(signed.mac).toMatch(/^2:[0-9a-f]{128}$/);
+    const verified = await verifyPayload("payload-a", "local-1", signed.mac!);
+    expect(verified.ok).toBe(true);
+  });
+
+  it("verifies a legacy bare SHA-256 tag unchanged after AUDIT_HMAC_ALG is switched to sha384", async () => {
+    delete process.env.AUDIT_KEY_AUTHORITY;
+    delete process.env.AUDIT_HMAC_ALG;
+    process.env.AUDIT_SIGNING_KEY = "local-test-key";
+    process.env.AUDIT_SIGNING_KEY_ID = "local-1";
+    const legacySigned = await signPayload("payload-a");
+    expect(legacySigned.mac).toMatch(/^[0-9a-f]{64}$/);
+
+    // Operator rotates the config to CNSA 2.0 strength for NEW records only.
+    process.env.AUDIT_HMAC_ALG = "sha384";
+    const verifiedOld = await verifyPayload("payload-a", "local-1", legacySigned.mac!);
+    expect(verifiedOld.ok).toBe(true);
+    expect(verifiedOld.algName).toBe("HMAC-SHA256");
+
+    const newSigned = await signPayload("payload-a");
+    expect(newSigned.mac).toMatch(/^1:[0-9a-f]{96}$/);
+    const verifiedNew = await verifyPayload("payload-a", "local-1", newSigned.mac!);
+    expect(verifiedNew.ok).toBe(true);
+    expect(verifiedNew.algName).toBe("HMAC-SHA384");
+  });
+
+  it("rejects a malformed/unrecognized mac tag rather than throwing", async () => {
+    delete process.env.AUDIT_KEY_AUTHORITY;
+    process.env.AUDIT_SIGNING_KEY = "local-test-key";
+    process.env.AUDIT_SIGNING_KEY_ID = "local-1";
+    const outcome = await verifyPayload("payload-a", "local-1", "3:deadbeef");
+    expect(outcome.ok).toBe(false);
+    expect(outcome.reason).toMatch(/malformed/);
+  });
+
+  it("status note reflects the active hash algorithm honestly", () => {
+    delete process.env.AUDIT_KEY_AUTHORITY;
+    delete process.env.AUDIT_HMAC_ALG;
+    expect(auditKeyAuthorityStatus().note).toMatch(/HMAC-SHA256/);
+    process.env.AUDIT_HMAC_ALG = "sha384";
+    expect(auditKeyAuthorityStatus().note).toMatch(/HMAC-SHA384/);
+  });
 
   it("status report never claims validation without configuration", () => {
     process.env.AUDIT_KEY_AUTHORITY = "aws-kms";

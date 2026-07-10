@@ -85,11 +85,13 @@ export function renderPostureHtml(v: PostureView): string {
       ? `<span class="badge" style="background:#8795a1">PARTIAL — SOME CHECKS SKIPPED (NOT VERIFIED)</span>`
       : `<span class="badge" style="background:#1f9d55">ALL CHECKS PASSED</span>`;
 
+  const activeAlg = (process.env.AUDIT_HMAC_ALG ?? "sha256").trim().toLowerCase();
+  const activeAlgLabel = activeAlg === "sha384" ? "HMAC-SHA384" : activeAlg === "sha512" ? "HMAC-SHA512" : "HMAC-SHA256";
   const fipsLine = c.fipsModeActive
     ? "FIPS mode ACTIVE (OpenSSL) — this is a runtime state, NOT a CMVP-validation claim."
     : c.fipsModeRequested
       ? "FIPS mode REQUESTED but INACTIVE — fail-closed policy should have refused boot."
-      : "FIPS mode OFF — HMAC-SHA256 keyed integrity is in use and is NOT FIPS 140-validated.";
+      : `FIPS mode OFF — ${activeAlgLabel} keyed integrity is in use (older records may carry a different algorithm — verification auto-detects each record's own tag) and is NOT FIPS 140-validated.`;
 
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
