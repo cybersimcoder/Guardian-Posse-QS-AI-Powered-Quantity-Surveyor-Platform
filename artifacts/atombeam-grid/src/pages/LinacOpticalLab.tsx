@@ -399,7 +399,7 @@ export default function LinacOpticalLab() {
               inspection, aerospace weld radiography, pipeline CT — require{" "}
               <strong className="text-foreground">bit-exact lossless frames.</strong>{" "}
               VeriGate's five-family chain-of-custody proves every HD frame is gap-free, unmodified,
-              and traceable from flat-panel capture to NDE workstation. AtomBeam’s PCM codec
+              and traceable from flat-panel capture to NDE workstation. Guardian Posse's PCM codec
               (GCQ · APWR · TRP) compresses the surrounding positioning and control telemetry —
               never the pixel data itself.
             </p>
