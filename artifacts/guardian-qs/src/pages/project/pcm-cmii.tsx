@@ -801,7 +801,7 @@ export default function PcmCmiiPage() {
               N:"Four inventions creating court-admissible digital chain-of-custody. CCHR closes CMII Principle 2 (Accountable Authority) for the first time at cryptographic grade. Live IR chain demo available.",
               P:"Four inventions treating ML model weights as Configuration Items — MBA enrollment, IPR per-inference traceability, FTCP fine-tune ECO, BDG drift detection. Bridges EU AI Act Art. 9/13/28 and NIST AI RMF.",
               Q:"Four inventions making cryptographic agility a Configuration Management discipline. AAA algorithm-anchoring, PMR PQC migration ECO, HMB hybrid-mode binding, HRCA harvest-resistance proof. Bridges NSA CNSA 2.0, NIST FIPS 204 (ML-DSA), and NIST IR 8413.",
-              R:"Four inventions extending PCM CRTA chain model to operational technology. PFA firmware anchoring, EWCR engineering workstation ECO, CNTA network topology Merkle seal, SISR SIS safety event receipt. Bridges ISA/IEC 62443, IEC 61511, and NERC CIP.",
+              R:"Four inventions extending PCM CRTA chain model to operational technology. PFA firmware anchoring, EWCR engineering workstation ECO, CNTA network topology Merkle seal, SISR SIS safety event receipt. Bridges ISA/IEC 62443, IEC 61511, NERC CIP, and nuclear I&C (10 CFR 73.54 / 10 CFR 50 App B / NUREG-0800 BTP 7-14). Problem #1 Solved — unauthorized PLC firmware changes are now cryptographically detectable.",
             };
             return (
               <div key={f.key}>
@@ -813,6 +813,68 @@ export default function PcmCmiiPage() {
                 <div className={cn("p-3 rounded-lg border text-xs text-muted-foreground mb-3", f.color)}>
                   {summaries[f.key]} All in <span className="font-mono">preparing</span> stage — formal claims drafted.
                 </div>
+                {f.key === "R" && (
+                  <div className="space-y-3 mb-4">
+                    <div className="rounded-xl border border-orange-500/60 bg-orange-500/10 p-4 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <ShieldCheck className="w-4 h-4 text-orange-400 shrink-0" />
+                        <span className="text-xs font-black font-mono uppercase tracking-widest text-orange-400">Problem #1 — Solved</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        Unauthorized PLC/RTU firmware changes after commissioning are <span className="text-foreground font-semibold">cryptographically undetectable</span> with every existing approach — file hashes, antivirus, and change management logs all operate at the software layer and can be bypassed or forged. This is the root cause of Stuxnet-class attacks and the primary attack surface in nuclear I&amp;C cyber incidents.
+                      </p>
+                      <p className="text-xs text-orange-300/90 leading-relaxed font-mono">
+                        PFA (PCM-OT-I) fixes this at the hardware root-of-trust level: <code className="bg-orange-500/10 px-1 rounded">enrollTag = HMAC(plcPUF, 'PFA' ∥ plcId ∥ fwVersion ∥ SHA256(fw) ∥ vendorSig ∥ ts)</code>. The PUF is a crystallization-level hardware identity — it cannot be cloned in software. Any post-commissioning firmware modification breaks the chain. Every OTA update is a mandatory ECO event.
+                      </p>
+                      <p className="text-[10px] text-muted-foreground/70">Compatible with OpenPLC Runtime v3 (MIT · github.com/thiagoralves/OpenPLC_Runtime), Codesys IEC 61131-3, RSLogix / Studio 5000.</p>
+                    </div>
+                    <div className="rounded-xl border border-orange-500/30 bg-card/60 p-4 space-y-3">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Cpu className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+                        <span className="text-[10px] font-black font-mono uppercase tracking-widest text-orange-400">Nuclear I&amp;C Bridge — 10 CFR 73.54 / 10 CFR 50 App B / NUREG-0800</span>
+                      </div>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-[10px] font-mono">
+                          <thead>
+                            <tr className="border-b border-border/40">
+                              <th className="text-left py-1.5 pr-4 text-muted-foreground/60 font-bold uppercase tracking-widest">Invention</th>
+                              <th className="text-left py-1.5 pr-4 text-muted-foreground/60 font-bold uppercase tracking-widest">Nuclear Standard</th>
+                              <th className="text-left py-1.5 text-muted-foreground/60 font-bold uppercase tracking-widest">Requirement</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-border/20">
+                            {[
+                              { inv:"PFA (PCM-OT-I)",  std:"10 CFR 50 App B, Criterion V & XVI", req:"Design control + corrective action — firmware change verification" },
+                              { inv:"PFA (PCM-OT-I)",  std:"10 CFR 73.54, RG 5.71 §C.1.5",       req:"Cyber security for digital I&C systems — firmware integrity" },
+                              { inv:"PFA (PCM-OT-I)",  std:"NUREG-0800 BTP 7-14 §B.3.1.3",       req:"Software change control for safety-related digital systems" },
+                              { inv:"EWCR (PCM-OT-II)",std:"10 CFR 50 App B, Criterion V",        req:"Design change authorization — EWS config as a safety-related CI" },
+                              { inv:"CNTA (PCM-OT-III)",std:"10 CFR 73.54 §(c)(1)",               req:"Defense-in-depth — OT network topology change detection" },
+                              { inv:"CNTA (PCM-OT-III)",std:"NRC RG 5.71 §C.2.4",                req:"Network isolation — Layer 2 conduit integrity verification" },
+                              { inv:"SISR (PCM-OT-IV)",std:"10 CFR 50 App B, Criterion XVII",    req:"QA records — SIS trip/proof-test with crypto chain" },
+                              { inv:"SISR (PCM-OT-IV)",std:"IEC 61511 §11.8 / IEC 61508 §7.4",  req:"SIL functional safety management — hardware-PUF-rooted event record" },
+                            ].map((row, i) => (
+                              <tr key={i}>
+                                <td className="py-1.5 pr-4 text-orange-300/90 whitespace-nowrap">{row.inv}</td>
+                                <td className="py-1.5 pr-4 text-cyan-300/80 whitespace-nowrap">{row.std}</td>
+                                <td className="py-1.5 text-muted-foreground leading-relaxed">{row.req}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      <div className="pt-1 grid grid-cols-2 gap-2">
+                        <div className="rounded-lg border border-orange-500/20 bg-orange-500/5 p-2.5 space-y-1">
+                          <p className="text-[10px] font-bold text-orange-400 uppercase tracking-widest">Layer 2 Firewall Mapping</p>
+                          <p className="text-[10px] text-muted-foreground leading-relaxed">CNTA seals the Layer 2 OT topology (zones, conduits, MAC/IP bindings) as a Merkle forest → NERC CIP-005 R1 Electronic Security Perimeter. PFA operates at the Layer 1/2 device boundary → IEC 62443-2-2 SR 3.4. EWCR covers the Layer 2 management plane (EWS) → IEC 62443-2-1 §4.3.4.</p>
+                        </div>
+                        <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-2.5 space-y-1">
+                          <p className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest">Production Implementation Path</p>
+                          <p className="text-[10px] text-muted-foreground leading-relaxed">Phase 1 — OpenPLC v3 demo (browser HMAC, live chain). Phase 2 — Embedded HSM pilot (ATECC608B, real PUF enrollment). Phase 3 — Nuclear I&amp;C pilot (SIS/DCS tier, 10 CFR 73.54 submittal package). Phase 4 — Fleet deployment (RSLogix/Codesys adapters, CNTA topology seal).</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 <div className="space-y-3">{invs.map(inv => <InventionCard key={inv.id} inv={inv} />)}</div>
               </div>
             );

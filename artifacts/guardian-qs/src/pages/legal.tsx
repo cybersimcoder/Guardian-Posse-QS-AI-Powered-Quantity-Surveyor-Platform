@@ -15,8 +15,8 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "regulation", label: "Reg Compliance", icon: <Radiation className="w-3.5 h-3.5" /> },
 ];
 
-const EFFECTIVE_DATE = "23 May 2026";
-const VERSION = "v4.5.1";
+const EFFECTIVE_DATE = "11 July 2026";
+const VERSION = "v4.6.0";
 const COMPANY = "Guardian Posse, LLC";
 const PLATFORM = "Kojie.works";
 
@@ -85,7 +85,7 @@ function PrivacyPolicy() {
           <Zap className="w-4 h-4 text-primary" />
           <p className="text-xs font-mono text-primary uppercase tracking-wider">TL;DR — Plain English Summary</p>
         </div>
-        <KeyPoint type="green">Site investigation photos and survey data are processed by AI agents solely to support quantity surveying and decommissioning progress documentation for the Client's licensed facility. We never sell your data or use it to train AI models.</KeyPoint>
+        <KeyPoint type="green">Site investigation photos, radiation survey data, and OT/ICS configuration management data are processed by AI agents solely to support quantity surveying, nuclear decommissioning progress documentation, and cybersecurity posture management for the Client's licensed facility. We never sell your data or use it to train AI models.</KeyPoint>
         <KeyPoint type="green">Sovereign 144 hashes are one-way cryptographic fingerprints — they verify data integrity but cannot reconstruct your original data.</KeyPoint>
         <KeyPoint type="blue">AI analysis runs across four genuinely different model families (Grok Vision, GPT-5, Gemini 2.5 Flash, Claude Sonnet) via enterprise agreements — no training on your data. A Guardian Posse relay connects this platform to gpcybersecurity.com for task orchestration; measurement results submitted to that relay are governed by the same data handling standards described here.</KeyPoint>
         <KeyPoint type="yellow">Radiation survey measurements and financial BOQ data are encrypted at rest (AES-256) and in transit (TLS 1.3). Retention is 10 years minimum per NRC decommissioning record requirements and applicable state law.</KeyPoint>
@@ -247,7 +247,7 @@ function TermsOfService() {
       </SectionBlock>
 
       <SectionBlock title="2. Platform Description & Limitations" icon={<Cpu className="w-4 h-4" />}>
-        <P>{PLATFORM} is an AI-assisted quantity surveying and nuclear decommissioning management platform. For each Client project, the Platform:</P>
+        <P>{PLATFORM} is an AI-assisted quantity surveying, nuclear decommissioning management, and OT/ICS cybersecurity assurance platform. For each Client project, the Platform:</P>
         <Ul items={[
           "Analyses site investigation photographs using 4-Agent Consensus AI (SecuritySentinel, AiOracle, DataWizard, ComplianceChief) for progress documentation",
           "Manages MARSSIM radiation survey data for the isotopes specified in the Client's project scope across the licensed facility",
@@ -256,6 +256,8 @@ function TermsOfService() {
           "Ingests Primavera P6 XER (and CSV / XLSX) schedules up to 50 MB, produces baseline-vs-current diffs, and answers natural-language schedule questions via the Schedule Intelligence module; schedule snapshots may be promoted into new projects with metadata pre-filled from the XER header",
           "Generates progress claims against the Client contract across agreed payment milestones",
           "Produces Sovereign 144 cryptographic verification hashes for decommissioning audit trail integrity",
+          "Operates a PCM Cybersecurity Bridge (30 proposed inventions across 7 families) providing configuration management assurance for OT/ICS environments — covering PLC firmware integrity (PFA, PCM-OT-I), engineering workstation change receipts (EWCR, PCM-OT-II), control network topology anchoring (CNTA, PCM-OT-III), and Safety Instrumented System receipts (SISR, PCM-OT-IV) — mapped to ISA/IEC 62443, IEC 61511, NERC CIP-005/010/013, and 10 CFR 73.54",
+          "Provides nuclear I&C cybersecurity posture documentation mapped to 10 CFR 73.54, 10 CFR 50 Appendix B (Criteria V, XVI, XVII), NRC Regulatory Guide 5.71, and NUREG-0800 BTP 7-14",
         ]} />
         <div className="bg-orange-500/5 border border-orange-500/20 rounded-lg p-4 space-y-2">
           <p className="text-xs font-bold text-orange-400 flex items-center gap-2"><AlertTriangle className="w-3.5 h-3.5" /> Critical Regulatory Limitation — Guardian QS</p>
