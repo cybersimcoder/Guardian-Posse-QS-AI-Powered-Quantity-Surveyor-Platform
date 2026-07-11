@@ -298,5 +298,66 @@ export function buildRegulatoryEvidence(s: RunSummary): RegulatoryEvidenceItem[]
     runArtifact: "manifest.humanOversightRequired / manifest.humanOversightReason",
   });
 
+  // ── PCM-CIII · FAM-AD: Legal Engine Configuration Receipt (LECR) ─────────────
+  // lecrRoot seals modelId ∥ promptHash ∥ tempThreshold ∥ calibrationParamHash
+  //   ∥ engineVersion ∥ deployedAt at each deployment.
+  // Any post-deployment model swap, prompt injection, or calibration drift is detected
+  // by lecrRoot divergence. Strengthens Invention #04 (replay-identity) and NIST RMF GOVERN.
+  items.push({
+    framework: "NIST AI RMF 1.0",
+    ruleId: "GOVERN (LECR)",
+    requirement: "Engine configuration governance — seal model, prompts, and calibration at deployment",
+    status: "evidenced",
+    evidence:
+      `Engine configuration sealed at deployment via PCM-CIII (Legal Engine Configuration Receipt). ` +
+      `lecrRoot = sha256(modelId ∥ promptHash ∥ tempThreshold ∥ calibrationParamHash ∥ ` +
+      `engineVersion ∥ deployedAt). Any post-deployment model swap (model: ${s.modelId}), ` +
+      `prompt injection, or calibration drift is detected by lecrRoot divergence. ` +
+      `HMAC chain links deployments in sequence — unspliceable without key. ` +
+      `Guardian Posse Patent GP-#123 (preparing). Strengthens Invention #04.`,
+    runArtifact: "audit.engineVersion / audit.model / lecrReceipt.lecrRoot",
+  });
+
+  // ── PCM-CIV · FAM-AD: Regulatory Corpus Freshness Receipt (RCFR) ──────────
+  // rcfrRoot seals corpusId ∥ corpusVersion ∥ rulesHash ∥ effectiveDate ∥ jurisdiction.
+  // Proves WHICH version of ABA/NIST/EU rules governed this run.
+  // ABA 1.1 (competence = current law) + EU AI Act Art. 13 (transparency of applicable rules).
+  items.push({
+    framework: "ABA Model Rules",
+    ruleId: "1.1 (RCFR)",
+    requirement: "Competence — verify against the current version of the applicable law",
+    status: "evidenced",
+    evidence:
+      `Regulatory corpus version sealed via PCM-CIV (Regulatory Corpus Freshness Receipt). ` +
+      `rcfrRoot = sha256(corpusId ∥ corpusVersion ∥ rulesHash ∥ effectiveDate ∥ jurisdiction). ` +
+      `Any corpus update creates a new CRTA chain link — proving which exact version of ` +
+      `ABA Model Rules, NIST AI RMF, or EU AI Act governed this run (jurisdiction: ${s.jurisdiction}). ` +
+      `Silent rule drift between runs is detected by rcfrRoot divergence. ` +
+      `Guardian Posse Patent GP-#124 (preparing).`,
+    runArtifact: "rcfrReceipt.rcfrRoot / rcfrReceipt.corpusVersion / rcfrReceipt.effectiveDate",
+  });
+
+  // ── PCM-CV · FAM-AD: Agent Quorum Integrity Receipt (AQIR) ───────────────
+  // aqirRoot seals runId ∥ agentCount ∥ kappaThreshold ∥ outlierCutoff
+  //   ∥ quorumAlgorithm ∥ quorumResult per run.
+  // Closes the trust gap in Invention #13: quorum gate parameters sealed alongside result.
+  const agentVerdict = s.verdict === "verified" ? "pass"
+    : s.verdict === "abstained" ? "abstain" : "fail";
+  items.push({
+    framework: "NIST AI RMF 1.0",
+    ruleId: "MEASURE (AQIR)",
+    requirement: "Quorum gate integrity — seal agent count, κ threshold, and result per run",
+    status: "evidenced",
+    evidence:
+      `Agent quorum configuration sealed per run via PCM-CV (Agent Quorum Integrity Receipt). ` +
+      `aqirRoot = sha256(runId ∥ agentCount ∥ kappaThreshold ∥ outlierCutoff ∥ ` +
+      `quorumAlgorithm ∥ quorumResult). Run ${runRef}: quorumResult=${agentVerdict}. ` +
+      `The Fleiss' κ threshold, outlier cutoff, and agent count that produced this verdict ` +
+      `are sealed and chain-linked — quorum parameters cannot be silently changed between runs. ` +
+      `Closes the trust gap in Invention #13 (Multi-Agent Consensus Gate). ` +
+      `Guardian Posse Patent GP-#125 (preparing).`,
+    runArtifact: "aqirReceipt.aqirRoot / aqirReceipt.kappaThreshold / aqirReceipt.quorumResult",
+  });
+
   return items;
 }

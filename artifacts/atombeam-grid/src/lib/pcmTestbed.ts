@@ -5474,6 +5474,132 @@ export async function runPcmC(): Promise<PcmTestResult> {
 }
 
 // ---------------------------------------------------------------------------
+// Sprint 16: Legal Engine PCM FAM-AD — Legal Compliance Chain Receipts (PCM-CIII/CIV/CV)
+// ---------------------------------------------------------------------------
+
+export async function runPcmCIII(): Promise<PcmTestResult> {
+  const { buildLecrResult, GENESIS_LECR_TAG } = await import("@workspace/neurpac-pcm");
+  const key = "test-lecr-key-".padEnd(32, "0");
+
+  const base = {
+    promptHash:           "a".repeat(64),
+    tempThreshold:        "0.1|abstain:0.5",
+    calibrationParamHash: "b".repeat(64),
+    engineVersion:        "v4.2.0",
+    deployedAt:           "2026-07-11T00:00:00.000Z",
+  };
+
+  const r1 = await buildLecrResult(key, { modelId: "gemini-2.5-flash", ...base }, GENESIS_LECR_TAG);
+  const r2 = await buildLecrResult(key, { modelId: "gemini-2.5-pro",   ...base }, GENESIS_LECR_TAG); // diff model
+  const r3 = await buildLecrResult(key, { modelId: "gemini-2.5-flash", ...base, promptHash: "c".repeat(64) }, GENESIS_LECR_TAG); // injected prompt
+  const r4 = await buildLecrResult(key, { modelId: "gemini-2.5-flash", ...base, calibrationParamHash: "d".repeat(64) }, GENESIS_LECR_TAG); // drifted calibration
+  const r5 = await buildLecrResult(key, { modelId: "gemini-2.5-flash", ...base }, r1.lecrTag); // chain from r1
+
+  const props: PcmPropResult[] = [
+    { id: "LECR.1", pass: /^[0-9a-f]{64}$/.test(r1.lecrRoot) && /^[0-9a-f]{64}$/.test(r1.lecrTag),
+      description: "LECR.1: lecrRoot and lecrTag are valid 64-char hex digests (NIST AI RMF GOVERN)" },
+    { id: "LECR.2", pass: r1.lecrRoot !== r2.lecrRoot,
+      description: "LECR.2: different modelId → different lecrRoot (post-deployment model swap detected)" },
+    { id: "LECR.3", pass: r1.lecrRoot !== r3.lecrRoot,
+      description: "LECR.3: different promptHash → different lecrRoot (prompt injection detected, FO-512)" },
+    { id: "LECR.4", pass: r1.lecrRoot !== r4.lecrRoot,
+      description: "LECR.4: different calibrationParamHash → different lecrRoot (calibration drift detected, Invention #08)" },
+    { id: "LECR.5", pass: r1.lecrTag !== r5.lecrTag,
+      description: "LECR.5: different prevLecrTag → different lecrTag (deployment chain continuity — unspliceable)" },
+  ];
+
+  return {
+    pcm: "PCM-CIII", name: "LECR", fullName: "Legal Engine Configuration Receipt",
+    family: "FAM-AD", type: "Implemented",
+    props,
+    description: "Legal Engine PCM FAM-AD: seals the Verified Legal AI engine configuration at deployment — lecrRoot = sha256(modelId ∥ promptHash ∥ tempThreshold ∥ calibrationParamHash ∥ engineVersion ∥ deployedAt). Any post-deployment model swap, prompt injection, or calibration drift detected. Strengthens Invention #04 (replay-identity) and NIST AI RMF GOVERN. GP-#123.",
+  };
+}
+
+export async function runPcmCIV(): Promise<PcmTestResult> {
+  const { buildRcfrResult, hashCorpus, GENESIS_RCFR_TAG } = await import("@workspace/neurpac-pcm");
+  const key = "test-rcfr-key-".padEnd(32, "0");
+
+  const corpus2024 = { version: "ABA-2024", rules: ["Rule 1.1 — Competence", "Rule 3.3 — Candor", "Rule 5.3 — Supervision"] };
+  const corpus2025 = { version: "ABA-2025", rules: ["Rule 1.1 — Competence (amended)", "Rule 3.3 — Candor", "Rule 5.3 — Supervision"] };
+  const rulesHash2024 = await hashCorpus(corpus2024);
+  const rulesHash2025 = await hashCorpus(corpus2025);
+
+  const base = {
+    corpusId:      "aba-model-rules",
+    corpusVersion: "2024-08-01",
+    rulesHash:     rulesHash2024,
+    effectiveDate: "2024-08-01",
+    jurisdiction:  "US-Federal",
+  };
+
+  const r1 = await buildRcfrResult(key, { ...base }, GENESIS_RCFR_TAG);
+  const r2 = await buildRcfrResult(key, { ...base, corpusId: "nist-ai-rmf-1.0" }, GENESIS_RCFR_TAG); // diff corpus
+  const r3 = await buildRcfrResult(key, { ...base, rulesHash: rulesHash2025 }, GENESIS_RCFR_TAG); // updated rules
+  const r4 = await buildRcfrResult(key, { ...base, effectiveDate: "2025-01-01" }, GENESIS_RCFR_TAG); // new effective date
+  const r5 = await buildRcfrResult(key, { ...base, jurisdiction: "EU" }, GENESIS_RCFR_TAG); // EU Act
+
+  const props: PcmPropResult[] = [
+    { id: "RCFR.1", pass: /^[0-9a-f]{64}$/.test(r1.rcfrRoot) && /^[0-9a-f]{64}$/.test(r1.rcfrTag),
+      description: "RCFR.1: rcfrRoot and rcfrTag are valid 64-char hex digests (ABA 1.1 competence chain)" },
+    { id: "RCFR.2", pass: r1.rcfrRoot !== r2.rcfrRoot,
+      description: "RCFR.2: different corpusId → different rcfrRoot (corpus identity binding — ABA vs NIST vs EU)" },
+    { id: "RCFR.3", pass: r1.rcfrRoot !== r3.rcfrRoot,
+      description: "RCFR.3: different rulesHash → different rcfrRoot (silent rule drift detected, ABA 1.1 current law)" },
+    { id: "RCFR.4", pass: r1.rcfrRoot !== r4.rcfrRoot,
+      description: "RCFR.4: different effectiveDate → different rcfrRoot (effective-date binding — which version governed the run)" },
+    { id: "RCFR.5", pass: r1.rcfrRoot !== r5.rcfrRoot,
+      description: "RCFR.5: different jurisdiction → different rcfrRoot (jurisdiction binding, EU AI Act Art. 13)" },
+  ];
+
+  return {
+    pcm: "PCM-CIV", name: "RCFR", fullName: "Regulatory Corpus Freshness Receipt",
+    family: "FAM-AD", type: "Implemented",
+    props,
+    description: "Legal Engine PCM FAM-AD: seals each regulatory corpus version — rcfrRoot = sha256(corpusId ∥ corpusVersion ∥ rulesHash ∥ effectiveDate ∥ jurisdiction). Proves which version of ABA/NIST AI RMF/EU AI Act governed each run. Silent rule drift detected by rcfrRoot divergence. ABA 1.1 (current law) + EU AI Act Art. 13. GP-#124.",
+  };
+}
+
+export async function runPcmCV(): Promise<PcmTestResult> {
+  const { buildAqirResult, GENESIS_AQIR_TAG } = await import("@workspace/neurpac-pcm");
+  const key = "test-aqir-key-".padEnd(32, "0");
+
+  const base = {
+    agentCount:      4,
+    kappaThreshold:  "0.6",
+    outlierCutoff:   "1.5",
+    quorumAlgorithm: "fleiss-kappa-outlier-rejection-v1",
+    quorumResult:    "pass" as const,
+  };
+
+  const r1 = await buildAqirResult(key, { runId: "run-alpha-001", ...base }, GENESIS_AQIR_TAG);
+  const r2 = await buildAqirResult(key, { runId: "run-beta-002",  ...base }, GENESIS_AQIR_TAG); // diff run
+  const r3 = await buildAqirResult(key, { runId: "run-alpha-001", ...base, agentCount: 3 }, GENESIS_AQIR_TAG); // fewer agents
+  const r4 = await buildAqirResult(key, { runId: "run-alpha-001", ...base, kappaThreshold: "0.4" }, GENESIS_AQIR_TAG); // lowered κ
+  const r5 = await buildAqirResult(key, { runId: "run-alpha-001", ...base, quorumResult: "abstain" }, GENESIS_AQIR_TAG); // abstained
+
+  const props: PcmPropResult[] = [
+    { id: "AQIR.1", pass: /^[0-9a-f]{64}$/.test(r1.aqirRoot) && /^[0-9a-f]{64}$/.test(r1.aqirTag),
+      description: "AQIR.1: aqirRoot and aqirTag are valid 64-char hex digests (NIST AI RMF MEASURE)" },
+    { id: "AQIR.2", pass: r1.aqirRoot !== r2.aqirRoot,
+      description: "AQIR.2: different runId → different aqirRoot (run-quorum binding — Invention #13 per-run seal)" },
+    { id: "AQIR.3", pass: r1.aqirRoot !== r3.aqirRoot,
+      description: "AQIR.3: different agentCount → different aqirRoot (agent-count tampering detected)" },
+    { id: "AQIR.4", pass: r1.aqirRoot !== r4.aqirRoot,
+      description: "AQIR.4: different kappaThreshold → different aqirRoot (κ threshold manipulation detected)" },
+    { id: "AQIR.5", pass: r1.aqirRoot !== r5.aqirRoot,
+      description: "AQIR.5: different quorumResult → different aqirRoot (verdict forgery detected, EU AI Act Art. 14)" },
+  ];
+
+  return {
+    pcm: "PCM-CV", name: "AQIR", fullName: "Agent Quorum Integrity Receipt",
+    family: "FAM-AD", type: "Implemented",
+    props,
+    description: "Legal Engine PCM FAM-AD: seals per-run quorum gate — aqirRoot = sha256(runId ∥ agentCount ∥ kappaThreshold ∥ outlierCutoff ∥ quorumAlgorithm ∥ quorumResult). Closes trust gap in Invention #13 (Multi-Agent Consensus Gate): quorum parameters sealed alongside result. Verdict forgery, κ manipulation, and agent-count tampering all detected. NIST AI RMF MEASURE + EU AI Act Art. 14. GP-#125.",
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Sprint 15: Talent Scout PCM FAM-AC — Recruiting Chain Receipts (PCM-CI, PCM-CII)
 // ---------------------------------------------------------------------------
 
@@ -5649,6 +5775,8 @@ export const PCM_RUNNERS: PcmRunner[] = [
   runPcmXCIX, runPcmC,
   // Sprint 15: Talent Scout PCM FAM-AC Recruiting Chain (PCM-CI, PCM-CII)
   runPcmCI, runPcmCII,
+  // Sprint 16: Legal Engine PCM FAM-AD Compliance Chain (PCM-CIII, PCM-CIV, PCM-CV)
+  runPcmCIII, runPcmCIV, runPcmCV,
   // Family R — OT/ICS (PCM-OT-I – OT-IV)
   runPcmOT_I, runPcmOT_II, runPcmOT_III, runPcmOT_IV,
 ];

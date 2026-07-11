@@ -605,6 +605,18 @@ export {
 } from "./qsPcmFamAB.js";
 export type { SperInput, SperResult, SsvrInput, SsvrResult } from "./qsPcmFamAB.js";
 
+// ── Sprint 16: Legal Engine PCM FAM-AD — Legal Compliance Chain Receipts (PCM-CIII/CIV/CV) ──
+export {
+  buildLecrResult,
+  buildRcfrResult,
+  buildAqirResult,
+  hashCorpus,
+  GENESIS_LECR_TAG,
+  GENESIS_RCFR_TAG,
+  GENESIS_AQIR_TAG,
+} from "./legalPcmFamAD.js";
+export type { LecrInput, LecrResult, RcfrInput, RcfrResult, AqirInput, AqirResult } from "./legalPcmFamAD.js";
+
 // ── Sprint 15: Talent Scout PCM FAM-AC — Recruiting Chain Receipts (PCM-CI/CII) ──
 export {
   buildRccrResult,

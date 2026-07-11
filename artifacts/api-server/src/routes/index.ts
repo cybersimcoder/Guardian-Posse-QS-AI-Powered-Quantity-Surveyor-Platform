@@ -155,6 +155,7 @@ import bparreceiptRouter from "./bparreceipt";
 import rcrreceiptRouter from "./rcrreceipt";
 import sperreceiptRouter from "./sperreceipt";
 import rccrreceiptRouter from "./rccrreceipt";
+import lecrreceiptRouter from "./lecrreceipt";
 
 const router: IRouter = Router();
 
@@ -391,6 +392,8 @@ protectedRouter.use("/rcr-receipt", rcrreceiptRouter);
 protectedRouter.use("/site-evidence", sperreceiptRouter);
 // Sprint 15: Talent Scout PCM FAM-AC Recruiting Chain (PCM-CI, PCM-CII)
 protectedRouter.use("/recruiting-chain", rccrreceiptRouter);
+// Sprint 16: Legal Engine PCM FAM-AD Compliance Chain (PCM-CIII, PCM-CIV, PCM-CV)
+protectedRouter.use("/legal-chain", lecrreceiptRouter);
 
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so

@@ -1415,3 +1415,77 @@ export const sirReceiptsTable = pgTable("sir_receipts", {
 export const insertSirReceiptSchema = createInsertSchema(sirReceiptsTable).omit({ id: true, createdAt: true });
 export type InsertSirReceipt = z.infer<typeof insertSirReceiptSchema>;
 export type SirReceipt = typeof sirReceiptsTable.$inferSelect;
+
+// ── PCM-CIII: Legal Engine Configuration Receipt (LECR) — FAM-AD ─────────────
+// lecrRoot = sha256(modelId ∥ promptHash ∥ tempThreshold ∥ calibrationParamHash ∥ engineVersion ∥ deployedAt)
+// lecrTag  = HMAC(key, lecrRoot ∥ issuedAt ∥ prevLecrTag)
+// Seals the engine configuration at deployment; any post-deployment model swap or prompt drift detected.
+// Strengthens Invention #04 (replay-identity) and NIST AI RMF GOVERN.
+export const lecrReceiptsTable = pgTable("lecr_receipts", {
+  id: serial("id").primaryKey(),
+  lecrSerial: integer("lecr_serial").notNull(),
+  modelId: text("model_id").notNull(),
+  promptHash: text("prompt_hash").notNull(),
+  tempThreshold: text("temp_threshold").notNull(),
+  calibrationParamHash: text("calibration_param_hash").notNull(),
+  engineVersion: text("engine_version").notNull(),
+  deployedAt: text("deployed_at").notNull(),
+  lecrRoot: text("lecr_root").notNull(),
+  lecrTag: text("lecr_tag"),
+  prevLecrTag: text("prev_lecr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertLecrReceiptSchema = createInsertSchema(lecrReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertLecrReceipt = z.infer<typeof insertLecrReceiptSchema>;
+export type LecrReceipt = typeof lecrReceiptsTable.$inferSelect;
+
+// ── PCM-CIV: Regulatory Corpus Freshness Receipt (RCFR) — FAM-AD ─────────────
+// rcfrRoot = sha256(corpusId ∥ corpusVersion ∥ rulesHash ∥ effectiveDate ∥ jurisdiction)
+// rcfrTag  = HMAC(key, rcfrRoot ∥ issuedAt ∥ prevRcfrTag)
+// Seals each regulatory corpus version; proves which ABA/NIST/EU rules governed each run.
+// ABA 1.1 (competence = current law) + EU AI Act Art. 13 (transparency of applicable rules).
+export const rcfrReceiptsTable = pgTable("rcfr_receipts", {
+  id: serial("id").primaryKey(),
+  rcfrSerial: integer("rcfr_serial").notNull(),
+  corpusId: text("corpus_id").notNull(),
+  corpusVersion: text("corpus_version").notNull(),
+  rulesHash: text("rules_hash").notNull(),
+  effectiveDate: text("effective_date").notNull(),
+  jurisdiction: text("jurisdiction").notNull(),
+  rcfrRoot: text("rcfr_root").notNull(),
+  rcfrTag: text("rcfr_tag"),
+  prevRcfrTag: text("prev_rcfr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertRcfrReceiptSchema = createInsertSchema(rcfrReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertRcfrReceipt = z.infer<typeof insertRcfrReceiptSchema>;
+export type RcfrReceipt = typeof rcfrReceiptsTable.$inferSelect;
+
+// ── PCM-CV: Agent Quorum Integrity Receipt (AQIR) — FAM-AD ───────────────────
+// aqirRoot = sha256(runId ∥ agentCount ∥ kappaThreshold ∥ outlierCutoff ∥ quorumAlgorithm ∥ quorumResult)
+// aqirTag  = HMAC(key, aqirRoot ∥ issuedAt ∥ prevAqirTag)
+// Seals the per-run quorum gate configuration (Fleiss' κ, outlier rejection, agent count).
+// Closes the trust gap in Invention #13: quorum params sealed alongside the result.
+export const aqirReceiptsTable = pgTable("aqir_receipts", {
+  id: serial("id").primaryKey(),
+  aqirSerial: integer("aqir_serial").notNull(),
+  runId: text("run_id").notNull(),
+  agentCount: integer("agent_count").notNull(),
+  kappaThreshold: text("kappa_threshold").notNull(),
+  outlierCutoff: text("outlier_cutoff").notNull(),
+  quorumAlgorithm: text("quorum_algorithm").notNull(),
+  quorumResult: text("quorum_result").notNull(),
+  aqirRoot: text("aqir_root").notNull(),
+  aqirTag: text("aqir_tag"),
+  prevAqirTag: text("prev_aqir_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertAqirReceiptSchema = createInsertSchema(aqirReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertAqirReceipt = z.infer<typeof insertAqirReceiptSchema>;
+export type AqirReceipt = typeof aqirReceiptsTable.$inferSelect;

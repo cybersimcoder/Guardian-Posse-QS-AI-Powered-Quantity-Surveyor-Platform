@@ -1161,6 +1161,34 @@ export const PATENT_116: PatentStatus = { stage: "preparing" };
 export const PATENT_117: PatentStatus = { stage: "preparing" };
 
 /**
+ * GP-#123 · PCM-CIII: Legal Engine Configuration Receipt (LECR) — Legal Engine PCM FAM-AD.
+ * Seals the engine configuration at deployment: modelId, promptHash, tempThreshold,
+ * calibrationParamHash, engineVersion, deployedAt → lecrRoot = sha256(6 dimensions).
+ * Any post-deployment model swap, prompt injection, or calibration drift detected by lecrRoot divergence.
+ * Strengthens Invention #04 (replay-identity) and NIST AI RMF GOVERN.
+ * LECR.1-5: root/tag validity, modelId binding, prompt integrity, calibration binding, chain continuity.
+ */
+export const PATENT_123: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#124 · PCM-CIV: Regulatory Corpus Freshness Receipt (RCFR) — Legal Engine PCM FAM-AD.
+ * Seals each regulatory corpus version: corpusId, corpusVersion, rulesHash, effectiveDate, jurisdiction
+ * → rcfrRoot = sha256(5 dimensions). Proves which version of ABA/NIST/EU AI Act rules governed each run.
+ * ABA 1.1 (competence = current law) + EU AI Act Art. 13 (transparency of applicable rules).
+ * RCFR.1-5: root/tag validity, corpusId binding, rulesHash binding, effectiveDate binding, jurisdiction binding.
+ */
+export const PATENT_124: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#125 · PCM-CV: Agent Quorum Integrity Receipt (AQIR) — Legal Engine PCM FAM-AD.
+ * Seals per-run quorum gate: runId, agentCount, kappaThreshold, outlierCutoff, quorumAlgorithm, quorumResult
+ * → aqirRoot = sha256(6 dimensions). Closes trust gap in Invention #13 — quorum params sealed with result.
+ * NIST AI RMF MEASURE + EU AI Act Art. 14 (human oversight gate configuration recorded).
+ * AQIR.1-5: root/tag validity, runId binding, agentCount binding, kappaThreshold binding, quorumResult binding.
+ */
+export const PATENT_125: PatentStatus = { stage: "preparing" };
+
+/**
  * GP-#121 · PCM-CI: Recruiting Candidate Chain Receipt (RCCR) — Talent Scout PCM FAM-AC.
  * Seals each candidate pipeline event (outreach/interview/offer/hire/decline) into a CRTA chain.
  * rccrRoot = sha256(candidateId ∥ sequenceId ∥ scoutId ∥ eventType ∥ eventHash ∥ eventTimestamp).

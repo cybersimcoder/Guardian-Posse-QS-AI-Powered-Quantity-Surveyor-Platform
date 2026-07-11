@@ -1637,6 +1637,18 @@ const FAMILY_GROUPS = [
     tagline: "Site Photo Evidence Receipt (SPER, GP-owned): three-way composition — BPAR device identity ∘ VeriGate dual image anchor (pHash + SHA-256) ∘ survey plan reference → one CRTA chain link at capture time; sperRoot = sha256(deviceId ∥ imagePhash ∥ imageSha256 ∥ surveyPlanRef ∥ captureTimestamp ∥ geoTag). Site Survey Video Receipt (SSVR): extends GBC/PCM-XXI frame-Merkle to full video sessions; framesMerkleRoot = sha256(frame0…frameN); any tampered frame, session boundary drift, or device re-attribution detected by ssvrRoot divergence. CMMC: SI.1-3.14.1, AU.2-3.3.1, IA.3-3.5.3. NRC: NUREG-1757 §4.3, MARSSIM §5.5.2, 10 CFR 20.1501.",
     pcms: ["PCM-XCIX", "PCM-C"],
   },
+  // ── Sprint 16: Legal Engine PCM FAM-AD — Legal Engine Compliance Chain Receipts ──
+  {
+    id: "FAM-AD",
+    letter: "AD",
+    name: "Legal Engine Compliance Chain Receipts",
+    owner: "Guardian Posse™",
+    color: "text-amber-400",
+    border: "border-amber-500/30",
+    bg: "bg-amber-500/10",
+    tagline: "Legal Engine Configuration Receipt (LECR, GP-owned): seals engine config at deployment — lecrRoot = sha256(modelId ∥ promptHash ∥ tempThreshold ∥ calibrationParamHash ∥ engineVersion ∥ deployedAt); any model swap, prompt injection, or calibration drift detected. Strengthens Invention #04 and NIST AI RMF GOVERN. Regulatory Corpus Freshness Receipt (RCFR): seals each regulation version — rcfrRoot = sha256(corpusId ∥ corpusVersion ∥ rulesHash ∥ effectiveDate ∥ jurisdiction); proves which ABA/NIST/EU AI Act version governed each run. ABA 1.1 (current law) + EU AI Act Art. 13. Agent Quorum Integrity Receipt (AQIR): seals per-run quorum gate — aqirRoot = sha256(runId ∥ agentCount ∥ kappaThreshold ∥ outlierCutoff ∥ quorumAlgorithm ∥ quorumResult); closes trust gap in Invention #13 (Multi-Agent Consensus Gate). NIST AI RMF MEASURE + EU AI Act Art. 14.",
+    pcms: ["PCM-CIII", "PCM-CIV", "PCM-CV"],
+  },
   // ── Sprint 15: Talent Scout PCM FAM-AC — Recruiting Chain Receipts ──────
   {
     id: "FAM-AC",
