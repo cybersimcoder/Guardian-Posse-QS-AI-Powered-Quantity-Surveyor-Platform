@@ -5274,6 +5274,16 @@ export async function runPcmXCVII(): Promise<PcmTestResult> {
 }
 
 // ---------------------------------------------------------------------------
+// Sprint 13+: compact prop shape used in newer sprint runners.
+// mkProps() converts to PcmPropertyResult[] so the testbed page can access
+// r.properties.filter(p => p.passed) without crashing.
+// ---------------------------------------------------------------------------
+interface PcmPropResult { id: string; pass: boolean; description: string; }
+function mkProps(props: PcmPropResult[]): PcmPropertyResult[] {
+  return props.map(p => ({ id: p.id, description: p.description, passed: p.pass, detail: p.description }));
+}
+
+// ---------------------------------------------------------------------------
 // Sprint 13: QS PCM FAM-AA — Regulatory Calculation Receipt (PCM-XCVIII)
 // ---------------------------------------------------------------------------
 
@@ -5333,9 +5343,9 @@ export async function runPcmXCVIII(): Promise<PcmTestResult> {
   ];
 
   return {
-    pcm: "PCM-XCVIII", name: "RCR", fullName: "QS Regulatory Calculation Receipt",
-    family: "FAM-AA", type: "Implemented",
-    props,
+    pcmId: "PCM-XCVIII", name: "RCR", abbrev: "RCR", patent: "GP-#118",
+    status: "implemented",
+    properties: mkProps(props), durationMs: 0,
     description: "QS PCM FAM-AA: seals every Guardian QS calculator run — calcId, calcVersion, inputHash, outputHash, regulationCitation, userId — into a HMAC-chained tamper-evident receipt. rcrRoot = sha256(6 dimensions). RCR.1: tag/root validity. RCR.2: calcId binding. RCR.3: input integrity. RCR.4: citation binding. RCR.5: chain continuity. CMMC: AU.2-3.3.1, AC.3-3.1.2, IA.3-3.5.3. NRC: 10 CFR 20.2003, 10 CFR 50.75(g), NUREG-1757 Vol.1 §4.2.",
   };
 }
@@ -5400,9 +5410,9 @@ export async function runPcmXCIX(): Promise<PcmTestResult> {
   ];
 
   return {
-    pcm: "PCM-XCIX", name: "SPER", fullName: "Site Photo Evidence Receipt",
-    family: "FAM-AB", type: "Implemented",
-    props,
+    pcmId: "PCM-XCIX", name: "SPER", abbrev: "SPER", patent: "GP-#119",
+    status: "implemented",
+    properties: mkProps(props), durationMs: 0,
     description: "QS PCM FAM-AB: seals a nuclear decommissioning site photo at capture time via three-way composition — BPAR device identity ∘ VeriGate dual image anchor (pHash + SHA-256) ∘ survey plan reference. sperRoot = sha256(deviceId ∥ imagePhash ∥ imageSha256 ∥ surveyPlanRef ∥ captureTimestamp ∥ geoTag). Any pixel change or device re-attribution detected. CMMC: SI.1-3.14.1, AU.2-3.3.1, IA.3-3.5.3. NRC: NUREG-1757 §4.3, MARSSIM §5.5.2, 10 CFR 20.1501.",
   };
 }
@@ -5466,9 +5476,9 @@ export async function runPcmC(): Promise<PcmTestResult> {
   ];
 
   return {
-    pcm: "PCM-C", name: "SSVR", fullName: "Site Survey Video Receipt",
-    family: "FAM-AB", type: "Implemented",
-    props,
+    pcmId: "PCM-C", name: "SSVR", abbrev: "SSVR", patent: "GP-#120",
+    status: "implemented",
+    properties: mkProps(props), durationMs: 0,
     description: "QS PCM FAM-AB: extends GBC/PCM-XXI frame-Merkle approach to full nuclear decommissioning video survey sessions. framesMerkleRoot = sha256(frame0Hash ∥ … ∥ frameNHash); ssvrRoot = sha256(deviceId ∥ sessionStart ∥ sessionEnd ∥ framesMerkleRoot ∥ surveyZoneId). Any tampered frame, session boundary drift, or device re-attribution detected. CMMC: SI.1-3.14.1, AU.2-3.3.1. NRC: NUREG-1757, MARSSIM Ch.5.",
   };
 }
@@ -5509,9 +5519,9 @@ export async function runPcmCIII(): Promise<PcmTestResult> {
   ];
 
   return {
-    pcm: "PCM-CIII", name: "LECR", fullName: "Legal Engine Configuration Receipt",
-    family: "FAM-AD", type: "Implemented",
-    props,
+    pcmId: "PCM-CIII", name: "LECR", abbrev: "LECR", patent: "GP-#123",
+    status: "implemented",
+    properties: mkProps(props), durationMs: 0,
     description: "Legal Engine PCM FAM-AD: seals the Verified Legal AI engine configuration at deployment — lecrRoot = sha256(modelId ∥ promptHash ∥ tempThreshold ∥ calibrationParamHash ∥ engineVersion ∥ deployedAt). Any post-deployment model swap, prompt injection, or calibration drift detected. Strengthens Invention #04 (replay-identity) and NIST AI RMF GOVERN. GP-#123.",
   };
 }
@@ -5553,9 +5563,9 @@ export async function runPcmCIV(): Promise<PcmTestResult> {
   ];
 
   return {
-    pcm: "PCM-CIV", name: "RCFR", fullName: "Regulatory Corpus Freshness Receipt",
-    family: "FAM-AD", type: "Implemented",
-    props,
+    pcmId: "PCM-CIV", name: "RCFR", abbrev: "RCFR", patent: "GP-#124",
+    status: "implemented",
+    properties: mkProps(props), durationMs: 0,
     description: "Legal Engine PCM FAM-AD: seals each regulatory corpus version — rcfrRoot = sha256(corpusId ∥ corpusVersion ∥ rulesHash ∥ effectiveDate ∥ jurisdiction). Proves which version of ABA/NIST AI RMF/EU AI Act governed each run. Silent rule drift detected by rcfrRoot divergence. ABA 1.1 (current law) + EU AI Act Art. 13. GP-#124.",
   };
 }
@@ -5592,9 +5602,9 @@ export async function runPcmCV(): Promise<PcmTestResult> {
   ];
 
   return {
-    pcm: "PCM-CV", name: "AQIR", fullName: "Agent Quorum Integrity Receipt",
-    family: "FAM-AD", type: "Implemented",
-    props,
+    pcmId: "PCM-CV", name: "AQIR", abbrev: "AQIR", patent: "GP-#125",
+    status: "implemented",
+    properties: mkProps(props), durationMs: 0,
     description: "Legal Engine PCM FAM-AD: seals per-run quorum gate — aqirRoot = sha256(runId ∥ agentCount ∥ kappaThreshold ∥ outlierCutoff ∥ quorumAlgorithm ∥ quorumResult). Closes trust gap in Invention #13 (Multi-Agent Consensus Gate): quorum parameters sealed alongside result. Verdict forgery, κ manipulation, and agent-count tampering all detected. NIST AI RMF MEASURE + EU AI Act Art. 14. GP-#125.",
   };
 }
@@ -5655,9 +5665,9 @@ export async function runPcmCI(): Promise<PcmTestResult> {
   ];
 
   return {
-    pcm: "PCM-CI", name: "RCCR", fullName: "Recruiting Candidate Chain Receipt",
-    family: "FAM-AC", type: "Implemented",
-    props,
+    pcmId: "PCM-CI", name: "RCCR", abbrev: "RCCR", patent: "GP-#121",
+    status: "implemented",
+    properties: mkProps(props), durationMs: 0,
     description: "Talent Scout PCM FAM-AC: seals each candidate pipeline event (outreach/interview/offer/hire) into a CRTA chain — rccrRoot = sha256(candidateId ∥ sequenceId ∥ scoutId ∥ eventType ∥ eventHash ∥ eventTimestamp). Any pipeline-stage forgery or event-content alteration detected. EEOC/FTC audit trail. GDPR Art. 22 / NY LL 144 AI-recruiting compliance. CMMC: AU.2-3.3.1, AC.3-3.1.2, IA.3-3.5.3.",
   };
 }
@@ -5717,9 +5727,9 @@ export async function runPcmCII(): Promise<PcmTestResult> {
   ];
 
   return {
-    pcm: "PCM-CII", name: "SIR", fullName: "Sequence Integrity Receipt",
-    family: "FAM-AC", type: "Implemented",
-    props,
+    pcmId: "PCM-CII", name: "SIR", abbrev: "SIR", patent: "GP-#122",
+    status: "implemented",
+    properties: mkProps(props), durationMs: 0,
     description: "Talent Scout PCM FAM-AC: seals the sequence configuration at launch — configHash = sha256(JSON.stringify(config)); sirRoot = sha256(sequenceId ∥ scoutId ∥ configHash ∥ launchTimestamp ∥ targetVertical). Any post-launch template change, targeting-criteria drift, or scoring-threshold edit detected by sirRoot divergence. EEOC: proves targeting criteria cannot be altered after sequence launch.",
   };
 }
