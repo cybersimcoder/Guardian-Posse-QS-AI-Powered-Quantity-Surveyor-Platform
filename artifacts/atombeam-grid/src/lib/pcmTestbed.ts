@@ -2841,6 +2841,275 @@ export async function runPcmLII(): Promise<PcmTestResult> {
 }
 
 // ---------------------------------------------------------------------------
+// PCM-LIII — Audit Trail Receipt (AUR) · EU Art. 17 + NIST GOVERN 5.2
+// ---------------------------------------------------------------------------
+
+export async function runPcmLIII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "aur-test-key-for-audit-trail-receipt-chain-demo-32ch";
+  const GENESIS = "0".repeat(64);
+
+  const eventType = "data_access";
+  const actor = "admin@guardian-posse.com";
+  const resourceId = "inference-log-run-0042";
+  const actionHash = "a".repeat(64); // sha256 of action details JSON
+  const outcome = "success";
+  const issuedAt = "2026-07-11T12:00:00.000Z";
+
+  // AUR-1: data access event sealed
+  const aur1 = await horHmacHex(key, [eventType, actor, resourceId, actionHash, outcome, issuedAt, GENESIS]);
+  // AUR-2: config change event, chains onto AUR-1
+  const aur2 = await horHmacHex(key, ["config_change", actor, "guardrail-threshold", "b".repeat(64), outcome, issuedAt, aur1]);
+
+  // Actor binding: different actor → different tag (impersonation detectable)
+  const aurDiffActor = await horHmacHex(key, [eventType, "impostor@example.com", resourceId, actionHash, outcome, issuedAt, GENESIS]);
+  const actorBinding = aur1 !== aurDiffActor;
+
+  // Resource binding: different resourceId → different tag (resource misattribution detectable)
+  const aurDiffResource = await horHmacHex(key, [eventType, actor, "different-resource", actionHash, outcome, issuedAt, GENESIS]);
+  const resourceBinding = aur1 !== aurDiffResource;
+
+  // Action binding: altered action details → different tag (audit record tampering detectable)
+  const aurAlteredAction = await horHmacHex(key, [eventType, actor, resourceId, "f".repeat(64), outcome, issuedAt, GENESIS]);
+  const actionBinding = aur1 !== aurAlteredAction;
+
+  // Chain binding: wrong prevAurTag → different tag (audit sequence insertion detectable)
+  const aurWrongPrev = await horHmacHex(key, ["config_change", actor, "guardrail-threshold", "b".repeat(64), outcome, issuedAt, GENESIS]);
+  const chainBinding = aur2 !== aurWrongPrev;
+
+  return {
+    pcmId: "PCM-LIII",
+    name: "Audit Trail Receipt",
+    abbrev: "AUR",
+    patent: "GP-NP-73",
+    status: "implemented",
+    description: "Seals audit-log events (admin actions, data accesses, model invocations, config changes) into a CRTA chain. AUR-n = HMAC(key, eventType ∥ actor ∥ resourceId ∥ actionSummaryHash ∥ outcome ∥ issuedAt ∥ prevAurTag). Any deletion or alteration of a sealed audit record causes the chain to diverge — 'this audit log has not been tampered with' is chain-verifiable without depending on the integrity of the audit store itself. EU Art. 17 + NIST GOVERN 5.2.",
+    properties: [
+      check("PCM-LIII.1", "AUR.1 actor binding: different actor → different tag (impersonation detectable)",
+        actorBinding,
+        `admin=${aur1.slice(0,12)}… ≠ impostor=${aurDiffActor.slice(0,12)}…`,
+        "actor substitution produced same aurTag — actor identity not bound"),
+      check("PCM-LIII.2", "AUR.2 resource binding: different resourceId → different tag (misattribution detectable)",
+        resourceBinding,
+        `inference-log=${aur1.slice(0,12)}… ≠ different-resource=${aurDiffResource.slice(0,12)}…`,
+        "resourceId substitution produced same aurTag — resource identity not bound"),
+      check("PCM-LIII.3", "AUR.3 action binding: altered actionSummaryHash → different tag (audit tampering detectable)",
+        actionBinding,
+        `original=${aur1.slice(0,12)}… ≠ altered=${aurAlteredAction.slice(0,12)}…`,
+        "actionSummaryHash substitution produced same aurTag — action details not bound"),
+      check("PCM-LIII.4", "AUR.4 chain binding: AUR-2 chains onto AUR-1 (audit record insertion detectable)",
+        chainBinding,
+        `AUR-2=${aur2.slice(0,12)}… differs from wrong-prev=${aurWrongPrev.slice(0,12)}…`,
+        "AUR chain link broken — audit sequence not guaranteed"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { aur1: aur1.slice(0,16), aur2: aur2.slice(0,16), actorBinding, resourceBinding, actionBinding, chainBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// PCM-LIV — Policy Change Receipt (PCR) · EU Art. 9 + NIST GOVERN 1.7
+// ---------------------------------------------------------------------------
+
+export async function runPcmLIV(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "pcr-test-key-for-policy-change-receipt-chain-demo-32c";
+  const GENESIS = "0".repeat(64);
+
+  const policyId = "content-safety-filter";
+  const policyVersion = "v3.0.0";
+  const changeType = "update";
+  const policyConfigHash = "c".repeat(64); // sha256 of new policy config JSON
+  const changedBy = "policy@guardian-posse.com";
+  const changeReason = "Raise hallucination detection threshold per Q2 audit findings";
+  const issuedAt = "2026-07-11T12:00:00.000Z";
+
+  // PCR-1: initial policy update
+  const pcr1 = await horHmacHex(key, [policyId, policyVersion, changeType, policyConfigHash, changedBy, changeReason, issuedAt, GENESIS]);
+  // PCR-2: silent rollback, chains onto PCR-1
+  const pcr2 = await horHmacHex(key, [policyId, "v2.9.0", "rollback", "d".repeat(64), changedBy, "rollback to v2.9.0", issuedAt, pcr1]);
+
+  // Rollback visibility: rollback changeType → distinct tag (silent rollback detectable)
+  const pcrRollback = await horHmacHex(key, [policyId, "v2.9.0", "rollback", "d".repeat(64), changedBy, "rollback to v2.9.0", issuedAt, GENESIS]);
+  const rollbackVisible = pcrRollback !== pcr1; // rollback produces DIFFERENT tag from the update
+
+  // Config binding: different policyConfigHash → different tag (shadow-policy detectable)
+  const pcrShadow = await horHmacHex(key, [policyId, policyVersion, changeType, "f".repeat(64), changedBy, changeReason, issuedAt, GENESIS]);
+  const configBinding = pcr1 !== pcrShadow;
+
+  // Changer binding: unauthorized changer → different tag (unauthorized change detectable)
+  const pcrUnauth = await horHmacHex(key, [policyId, policyVersion, changeType, policyConfigHash, "rogue@example.com", changeReason, issuedAt, GENESIS]);
+  const changerBinding = pcr1 !== pcrUnauth;
+
+  // Chain binding: wrong prevPcrTag → different tag
+  const pcrWrongPrev = await horHmacHex(key, [policyId, "v2.9.0", "rollback", "d".repeat(64), changedBy, "rollback to v2.9.0", issuedAt, GENESIS]);
+  const chainBinding = pcr2 !== pcrWrongPrev;
+
+  return {
+    pcmId: "PCM-LIV",
+    name: "Policy Change Receipt",
+    abbrev: "PCR",
+    patent: "GP-NP-74",
+    status: "implemented",
+    description: "Seals every AI policy/guardrail configuration change into a CRTA chain. PCR-n = HMAC(key, policyId ∥ policyVersion ∥ changeType ∥ policyConfigHash ∥ changedBy ∥ changeReason ∥ issuedAt ∥ prevPcrTag). Silent rollback of safety guardrails (changeType=rollback) and shadow-policy substitution both produce distinct, detectable chain entries — 'the certified policy is the enforced policy' is now tamper-evident. EU Art. 9 + NIST GOVERN 1.7.",
+    properties: [
+      check("PCM-LIV.1", "PCR.1 rollback visibility: rollback changeType produces distinct tag from update (silent rollback detectable)",
+        rollbackVisible,
+        `update=${pcr1.slice(0,12)}… ≠ rollback=${pcrRollback.slice(0,12)}…`,
+        "rollback and update produced same pcrTag — changeType not bound"),
+      check("PCM-LIV.2", "PCR.2 config binding: shadow policyConfigHash → different tag (shadow-policy detectable)",
+        configBinding,
+        `certified=${pcr1.slice(0,12)}… ≠ shadow=${pcrShadow.slice(0,12)}…`,
+        "policyConfigHash substitution produced same pcrTag — policy config not bound"),
+      check("PCM-LIV.3", "PCR.3 changer binding: unauthorized changedBy → different tag (unauthorized change detectable)",
+        changerBinding,
+        `policy-team=${pcr1.slice(0,12)}… ≠ rogue=${pcrUnauth.slice(0,12)}…`,
+        "changedBy substitution produced same pcrTag — changer identity not bound"),
+      check("PCM-LIV.4", "PCR.4 chain binding: PCR-2 (rollback) chains onto PCR-1 (update)",
+        chainBinding,
+        `PCR-2=${pcr2.slice(0,12)}… differs from wrong-prev=${pcrWrongPrev.slice(0,12)}…`,
+        "PCR chain link broken — policy change sequence not guaranteed"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { pcr1: pcr1.slice(0,16), pcr2: pcr2.slice(0,16), rollbackVisible, configBinding, changerBinding, chainBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// PCM-LV — Feedback Binding Receipt (FBR) · EU Art. 14 + NIST MANAGE 3.2
+// ---------------------------------------------------------------------------
+
+export async function runPcmLV(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "fbr-test-key-for-feedback-binding-receipt-chain-demo-3";
+  const GENESIS = "0".repeat(64);
+
+  const runId = "legal-ai-run-00892";
+  const feedbackType = "operator";
+  const rating = "negative";
+  const feedbackHash = "e".repeat(64); // sha256 of feedback detail JSON
+  const submittedBy = "ops@guardian-posse.com";
+  const issuedAt = "2026-07-11T12:00:00.000Z";
+
+  // FBR-1: negative feedback on a bad run
+  const fbr1 = await horHmacHex(key, [runId, feedbackType, rating, feedbackHash, submittedBy, issuedAt, GENESIS]);
+  // FBR-2: positive feedback on a good run, chains onto FBR-1
+  const fbr2 = await horHmacHex(key, ["legal-ai-run-00893", feedbackType, "positive", "f".repeat(64), submittedBy, issuedAt, fbr1]);
+
+  // Rating binding: suppressed negative → changed to positive → different tag (suppression detectable)
+  const fbrRatingSuppressed = await horHmacHex(key, [runId, feedbackType, "positive", feedbackHash, submittedBy, issuedAt, GENESIS]);
+  const ratingBinding = fbr1 !== fbrRatingSuppressed;
+
+  // Feedback hash binding: altered details → different tag (detail falsification detectable)
+  const fbrAlteredHash = await horHmacHex(key, [runId, feedbackType, rating, "0".repeat(64), submittedBy, issuedAt, GENESIS]);
+  const hashBinding = fbr1 !== fbrAlteredHash;
+
+  // Submitter binding: different submittedBy → different tag (impersonation detectable)
+  const fbrDiffSubmitter = await horHmacHex(key, [runId, feedbackType, rating, feedbackHash, "other@example.com", issuedAt, GENESIS]);
+  const submitterBinding = fbr1 !== fbrDiffSubmitter;
+
+  // Chain binding: wrong prevFbrTag → different tag (selective deletion detectable)
+  const fbrWrongPrev = await horHmacHex(key, ["legal-ai-run-00893", feedbackType, "positive", "f".repeat(64), submittedBy, issuedAt, GENESIS]);
+  const chainBinding = fbr2 !== fbrWrongPrev;
+
+  return {
+    pcmId: "PCM-LV",
+    name: "Feedback Binding Receipt",
+    abbrev: "FBR",
+    patent: "GP-NP-75",
+    status: "implemented",
+    description: "Seals operator/user feedback on AI outputs into a CRTA chain at submission. FBR-n = HMAC(key, runId ∥ feedbackType ∥ rating ∥ feedbackSummaryHash ∥ submittedBy ∥ issuedAt ∥ prevFbrTag). Retroactive rating changes (negative→positive suppression), selective deletion, and feedback detail falsification all produce a divergent chain — 'the feedback record has not been curated post-hoc' is chain-verifiable. EU Art. 14 human oversight + NIST MANAGE 3.2.",
+    properties: [
+      check("PCM-LV.1", "FBR.1 rating binding: suppressed negative rating → different tag (rating manipulation detectable)",
+        ratingBinding,
+        `negative=${fbr1.slice(0,12)}… ≠ suppressed-positive=${fbrRatingSuppressed.slice(0,12)}…`,
+        "rating substitution produced same fbrTag — feedback rating not bound"),
+      check("PCM-LV.2", "FBR.2 hash binding: altered feedbackSummaryHash → different tag (detail falsification detectable)",
+        hashBinding,
+        `original=${fbr1.slice(0,12)}… ≠ altered=${fbrAlteredHash.slice(0,12)}…`,
+        "feedbackSummaryHash substitution produced same fbrTag — feedback details not bound"),
+      check("PCM-LV.3", "FBR.3 submitter binding: different submittedBy → different tag (impersonation detectable)",
+        submitterBinding,
+        `ops=${fbr1.slice(0,12)}… ≠ other=${fbrDiffSubmitter.slice(0,12)}…`,
+        "submittedBy substitution produced same fbrTag — submitter identity not bound"),
+      check("PCM-LV.4", "FBR.4 chain binding: FBR-2 chains onto FBR-1 (selective deletion between runs detectable)",
+        chainBinding,
+        `FBR-2=${fbr2.slice(0,12)}… differs from wrong-prev=${fbrWrongPrev.slice(0,12)}…`,
+        "FBR chain link broken — feedback sequence continuity not guaranteed"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { fbr1: fbr1.slice(0,16), fbr2: fbr2.slice(0,16), ratingBinding, hashBinding, submitterBinding, chainBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// PCM-LVI — Vulnerability Correction Receipt (VCR) · NIST MANAGE 4.1 + EU Art. 9
+// ---------------------------------------------------------------------------
+
+export async function runPcmLVI(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "vcr-test-key-for-vulnerability-correction-receipt-chain";
+  const GENESIS = "0".repeat(64);
+
+  const vulnerabilityId = "GP-VULN-2026-0041"; // or CVE-XXXX-YYYY
+  const severity = "high";
+  const remediationType = "guardrail";
+  const remediationHash = "a".repeat(64); // sha256 of remediation detail JSON
+  const remediatedBy = "security@guardian-posse.com";
+  const issuedAt = "2026-07-11T12:00:00.000Z";
+
+  // VCR-1: first vulnerability remediated
+  const vcr1 = await horHmacHex(key, [vulnerabilityId, severity, remediationType, remediationHash, remediatedBy, issuedAt, GENESIS]);
+  // VCR-2: second vulnerability, chains onto VCR-1
+  const vcr2 = await horHmacHex(key, ["GP-VULN-2026-0042", "critical", "patch", "b".repeat(64), remediatedBy, issuedAt, vcr1]);
+
+  // Vuln ID binding: different vulnerabilityId → different tag (wrong-vuln attestation detectable)
+  const vcrDiffVuln = await horHmacHex(key, ["CVE-2024-0001", severity, remediationType, remediationHash, remediatedBy, issuedAt, GENESIS]);
+  const vulnBinding = vcr1 !== vcrDiffVuln;
+
+  // Severity binding: downgraded severity → different tag (severity falsification detectable)
+  const vcrDowngraded = await horHmacHex(key, [vulnerabilityId, "low", remediationType, remediationHash, remediatedBy, issuedAt, GENESIS]);
+  const severityBinding = vcr1 !== vcrDowngraded;
+
+  // Remediation binding: different remediation hash → different tag (false remediation detectable)
+  const vcrFalseRemediation = await horHmacHex(key, [vulnerabilityId, severity, remediationType, "f".repeat(64), remediatedBy, issuedAt, GENESIS]);
+  const remediationBinding = vcr1 !== vcrFalseRemediation;
+
+  // Chain binding: wrong prevVcrTag → different tag (vuln remediation sequence detectable)
+  const vcrWrongPrev = await horHmacHex(key, ["GP-VULN-2026-0042", "critical", "patch", "b".repeat(64), remediatedBy, issuedAt, GENESIS]);
+  const chainBinding = vcr2 !== vcrWrongPrev;
+
+  return {
+    pcmId: "PCM-LVI",
+    name: "Vulnerability Correction Receipt",
+    abbrev: "VCR",
+    patent: "GP-NP-76",
+    status: "implemented",
+    description: "Seals AI vulnerability remediation events into a CRTA chain. VCR-n = HMAC(key, vulnerabilityId ∥ severity ∥ remediationType ∥ remediationSummaryHash ∥ remediatedBy ∥ issuedAt ∥ prevVcrTag). 'We patched CVE-XXXX on date X by person P' is now tamper-evident — severity downgrading, false remediation claims, and wrong-vulnerability attestation all produce a divergent chain. NIST MANAGE 4.1 + EU Art. 9 risk management.",
+    properties: [
+      check("PCM-LVI.1", "VCR.1 vuln binding: different vulnerabilityId → different tag (wrong-vuln attestation detectable)",
+        vulnBinding,
+        `GP-VULN=${vcr1.slice(0,12)}… ≠ CVE-2024=${vcrDiffVuln.slice(0,12)}…`,
+        "vulnerabilityId substitution produced same vcrTag — vulnerability identity not bound"),
+      check("PCM-LVI.2", "VCR.2 severity binding: downgraded severity → different tag (severity falsification detectable)",
+        severityBinding,
+        `high=${vcr1.slice(0,12)}… ≠ low=${vcrDowngraded.slice(0,12)}…`,
+        "severity substitution produced same vcrTag — severity level not bound"),
+      check("PCM-LVI.3", "VCR.3 remediation binding: false remediationSummaryHash → different tag (false remediation detectable)",
+        remediationBinding,
+        `real=${vcr1.slice(0,12)}… ≠ falsified=${vcrFalseRemediation.slice(0,12)}…`,
+        "remediationSummaryHash substitution produced same vcrTag — remediation details not bound"),
+      check("PCM-LVI.4", "VCR.4 chain binding: VCR-2 chains onto VCR-1 (remediation sequence integrity)",
+        chainBinding,
+        `VCR-2=${vcr2.slice(0,12)}… differs from wrong-prev=${vcrWrongPrev.slice(0,12)}…`,
+        "VCR chain link broken — vulnerability remediation sequence not guaranteed"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { vcr1: vcr1.slice(0,16), vcr2: vcr2.slice(0,16), vulnBinding, severityBinding, remediationBinding, chainBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // PCM-OT-I — PLC Firmware Anchor (PFA) · PROBLEM #1 SOLVED
 // ---------------------------------------------------------------------------
 
@@ -3110,6 +3379,8 @@ export const PCM_RUNNERS: PcmRunner[] = [
   runPcmXLV, runPcmXLVI, runPcmXLVII, runPcmXLVIII,
   // AI deployment trustworthiness (PCM-XLIX – LII)
   runPcmXLIX, runPcmL, runPcmLI, runPcmLII,
+  // AI audit + policy + feedback + vuln lifecycle (PCM-LIII – LVI)
+  runPcmLIII, runPcmLIV, runPcmLV, runPcmLVI,
   // Family R — OT/ICS
   runPcmOT_I, runPcmOT_II, runPcmOT_III, runPcmOT_IV,
 ];

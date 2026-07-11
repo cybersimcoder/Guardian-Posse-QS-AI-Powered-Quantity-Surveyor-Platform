@@ -675,6 +675,50 @@ export const PATENT_71: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_72: PatentStatus = { stage: "preparing" };
 
+/**
+ * Invention #73: Audit Trail Receipt (AUR, PCM-LIII)
+ * Seals each audit-log event (eventType, actor, resourceId, actionSummaryHash,
+ * outcome) into a CRTA chain: AUR-n = HMAC(key, eventType ∥ actor ∥ resourceId
+ * ∥ actionSummaryHash ∥ outcome ∥ issuedAt ∥ prevAurTag). Any deletion or
+ * alteration of a sealed audit record causes the chain to diverge — "this audit
+ * log has not been tampered with" is chain-verifiable without depending on the
+ * integrity of the audit store itself. EU Art. 17 + NIST GOVERN 5.2.
+ */
+export const PATENT_73: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #74: Policy Change Receipt (PCR, PCM-LIV)
+ * Seals every AI policy/guardrail configuration change into a CRTA chain:
+ * PCR-n = HMAC(key, policyId ∥ policyVersion ∥ changeType ∥ policyConfigHash
+ * ∥ changedBy ∥ changeReason ∥ issuedAt ∥ prevPcrTag). Silent rollback of
+ * safety guardrails (changeType=rollback) and shadow-policy attacks both produce
+ * distinct, detectable chain entries — "the certified policy is the enforced
+ * policy" is now tamper-evident. EU Art. 9 + NIST GOVERN 1.7.
+ */
+export const PATENT_74: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #75: Feedback Binding Receipt (FBR, PCM-LV)
+ * Seals operator/user feedback on AI outputs into a CRTA chain at submission:
+ * FBR-n = HMAC(key, runId ∥ feedbackType ∥ rating ∥ feedbackSummaryHash ∥
+ * submittedBy ∥ issuedAt ∥ prevFbrTag). Retroactive rating changes, selective
+ * deletion, and feedback suppression all produce a divergent chain — "the
+ * feedback record has not been curated post-hoc" is chain-verifiable.
+ * EU Art. 14 human oversight + NIST MANAGE 3.2.
+ */
+export const PATENT_75: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #76: Vulnerability Correction Receipt (VCR, PCM-LVI)
+ * Seals AI vulnerability remediation events into a CRTA chain: VCR-n = HMAC(
+ * key, vulnerabilityId ∥ severity ∥ remediationType ∥ remediationSummaryHash
+ * ∥ remediatedBy ∥ issuedAt ∥ prevVcrTag). "We patched CVE-XXXX on date X by
+ * person P" is now tamper-evident — the fix timestamp, vulnerability ID,
+ * remediation approach, and remediator identity are all chain-bound.
+ * NIST MANAGE 4.1 + EU Art. 9 risk management.
+ */
+export const PATENT_76: PatentStatus = { stage: "preparing" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 

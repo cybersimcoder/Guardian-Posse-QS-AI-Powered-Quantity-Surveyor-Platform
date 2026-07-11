@@ -473,6 +473,146 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     },
   },
   {
+    id: "aur",
+    innovation: "PCM-LIII · AUR",
+    subtitle: "Audit Trail Receipt",
+    patentRef: "Patent #73",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 17",
+      shortNote: "Audit log tamper-evidence chain",
+      evidence:
+        "PCM-LIII AUR is live: POST /api/audittrail seals each audit event (eventType, actor, resourceId, actionSummaryHash, outcome) into a CRTA chain. AUR-n = HMAC(key, eventType ∥ actor ∥ resourceId ∥ actionSummaryHash ∥ outcome ∥ issuedAt ∥ prevAurTag). EU Art. 17 requires audit trail integrity — AUR makes 'this audit log has not been tampered with' chain-verifiable without depending on the audit store's own integrity. Actor impersonation and record alteration both produce a divergent chain. Connector: first audit event sealed.",
+    },
+    nist: {
+      status: "connector",
+      ref: "GOVERN 5.2",
+      shortNote: "AI system audit integrity",
+      evidence:
+        "NIST AI RMF GOVERN 5.2 requires integrity of AI accountability records. AUR closes the self-referential gap: the audit chain is independent of the audit store — a compromised store cannot silently erase its own evidence of compromise. Connector: first audit event sealed.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§9.1",
+      shortNote: "AI monitoring evidence chain",
+      evidence:
+        "ISO 42001 §9.1 AI system monitoring requires documented, trustworthy audit records. AUR provides exactly that: each audit event is sealed into a CRTA chain at the moment of occurrence, not reconstructed later. Connector: first audit event sealed.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Audit Integrity",
+      shortNote: "Tamper-evident audit records",
+      evidence:
+        "CISA AI audit guidelines require that audit records be tamper-resistant. AUR provides a CRTA chain where any deletion, alteration, or insertion of a sealed record produces a verifiable divergence — without requiring access to the underlying database. Connector: first audit event sealed.",
+    },
+  },
+  {
+    id: "pcr",
+    innovation: "PCM-LIV · PCR",
+    subtitle: "Policy Change Receipt",
+    patentRef: "Patent #74",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 9",
+      shortNote: "Guardrail change tamper-evident chain",
+      evidence:
+        "PCM-LIV PCR is live: POST /api/policy seals every AI policy/guardrail config change (policyId, version, changeType, policyConfigHash, changedBy, changeReason) into a CRTA chain. PCR-n = HMAC(key, policyId ∥ policyVersion ∥ changeType ∥ policyConfigHash ∥ changedBy ∥ changeReason ∥ issuedAt ∥ prevPcrTag). EU Art. 9 risk management: silent rollback of safety guardrails (changeType=rollback) and shadow-policy attacks produce distinct, detectable chain entries. Connector: first policy change sealed.",
+    },
+    nist: {
+      status: "connector",
+      ref: "GOVERN 1.7",
+      shortNote: "AI policy change evidence",
+      evidence:
+        "NIST GOVERN 1.7 requires documented AI policy maintenance. PCR makes every policy change tamper-evident: 'the certified policy is the enforced policy' is now chain-verifiable. Any policy downgrade or unauthorized change produces a new chain entry attributing it to a named actor. Connector: first policy change sealed.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§8.6",
+      shortNote: "AI policy change control",
+      evidence:
+        "ISO 42001 §8.6 AI system change control requires documented policy updates. PCR closes the gap: 'the policy was changed from X to Y on date Z by person P' is now a tamper-evident chain-verifiable claim. Connector: first policy change sealed.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Policy Integrity",
+      shortNote: "Guardrail rollback detection",
+      evidence:
+        "CISA AI guardrail integrity requires that safety constraints cannot be silently removed. PCR makes every disable or rollback event chain-verifiable — the changeType field is bound into the HMAC, so a rollback cannot be disguised as an update. Connector: first policy change sealed.",
+    },
+  },
+  {
+    id: "fbr",
+    innovation: "PCM-LV · FBR",
+    subtitle: "Feedback Binding Receipt",
+    patentRef: "Patent #75",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 14",
+      shortNote: "Human oversight feedback chain",
+      evidence:
+        "PCM-LV FBR is live: POST /api/feedback seals each feedback submission (runId, feedbackType, rating, feedbackSummaryHash, submittedBy) into a CRTA chain. FBR-n = HMAC(key, runId ∥ feedbackType ∥ rating ∥ feedbackSummaryHash ∥ submittedBy ∥ issuedAt ∥ prevFbrTag). EU Art. 14 human oversight: retroactive rating changes and selective deletion of negative feedback both produce a divergent chain — 'the feedback record has not been curated post-hoc' is chain-verifiable. Connector: first feedback sealed.",
+    },
+    nist: {
+      status: "connector",
+      ref: "MANAGE 3.2",
+      shortNote: "AI performance feedback integrity",
+      evidence:
+        "NIST MANAGE 3.2 requires monitoring of AI system performance through feedback loops. FBR makes those feedback loops tamper-evident: rating suppression (changing negative to positive) and feedback detail falsification both produce a divergent chain. Connector: first feedback sealed.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§9.2",
+      shortNote: "AI feedback record integrity",
+      evidence:
+        "ISO 42001 §9.2 AI system evaluation requires trustworthy feedback records. FBR provides exactly that: each feedback submission is sealed at the moment of submission, not reconstructable after the fact. Post-hoc curation of the feedback corpus is chain-detectable. Connector: first feedback sealed.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Human Oversight",
+      shortNote: "Feedback suppression detection",
+      evidence:
+        "CISA AI human oversight guidelines require that operator feedback mechanisms cannot be gamed. FBR's chain makes negative feedback suppression detectable — each missing FBR link in a run's feedback history is a verifiable gap. Connector: first feedback sealed.",
+    },
+  },
+  {
+    id: "vcr",
+    innovation: "PCM-LVI · VCR",
+    subtitle: "Vulnerability Correction Receipt",
+    patentRef: "Patent #76",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 9",
+      shortNote: "Vuln remediation tamper-evident chain",
+      evidence:
+        "PCM-LVI VCR is live: POST /api/vulncorrection seals each vulnerability remediation event (vulnerabilityId, severity, remediationType, remediationSummaryHash, remediatedBy) into a CRTA chain. VCR-n = HMAC(key, vulnerabilityId ∥ severity ∥ remediationType ∥ remediationSummaryHash ∥ remediatedBy ∥ issuedAt ∥ prevVcrTag). EU Art. 9: severity downgrading, false remediation claims, and wrong-vulnerability attestation all produce a divergent chain. Connector: first remediation event sealed.",
+    },
+    nist: {
+      status: "connector",
+      ref: "MANAGE 4.1",
+      shortNote: "AI risk treatment evidence",
+      evidence:
+        "NIST MANAGE 4.1 requires documented AI risk treatment including vulnerability remediation. VCR makes every fix tamper-evident: 'we patched CVE-XXXX on date X by person P' is now chain-verifiable — no retroactive modification of the remediation date, severity, or approach is possible without breaking the chain. Connector: first remediation event sealed.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§10.1",
+      shortNote: "AI nonconformity correction evidence",
+      evidence:
+        "ISO 42001 §10.1 AI system nonconformity and corrective action requires documented remediation. VCR provides a tamper-evident chain of every remediation event, attributing each fix to a named actor — 'this vulnerability was corrected by this person at this time' is now a chain-verifiable fact. Connector: first remediation event sealed.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Vulnerability Management",
+      shortNote: "Remediation date integrity",
+      evidence:
+        "CISA AI vulnerability management guidelines require accurate remediation timelines. VCR makes the remediation timestamp chain-bound — the issuedAt value is sealed into the HMAC, so retroactive backdating of a fix produces a verifiable chain divergence. Connector: first remediation event sealed.",
+    },
+  },
+  {
     id: "mdr",
     innovation: "PCM-XLIX · MDR",
     subtitle: "Model Deployment Receipt",

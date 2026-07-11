@@ -105,6 +105,10 @@ import deploymentRouter from "./deployment";
 import promptRouter from "./prompt";
 import retentionRouter from "./retention";
 import redteamRouter from "./redteam";
+import audittrailRouter from "./audittrail";
+import policyRouter from "./policy";
+import feedbackRouter from "./feedback";
+import vulncorrectionRouter from "./vulncorrection";
 
 const router: IRouter = Router();
 
@@ -287,6 +291,10 @@ protectedRouter.use("/deployment", deploymentRouter);
 protectedRouter.use("/prompt", promptRouter);
 protectedRouter.use("/retention", retentionRouter);
 protectedRouter.use("/redteam", redteamRouter);
+protectedRouter.use("/audittrail", audittrailRouter);
+protectedRouter.use("/policy", policyRouter);
+protectedRouter.use("/feedback", feedbackRouter);
+protectedRouter.use("/vulncorrection", vulncorrectionRouter);
 
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so

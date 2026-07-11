@@ -318,3 +318,114 @@ export const insertRedTeamReceiptSchema = createInsertSchema(redTeamReceiptsTabl
 });
 export type InsertRedTeamReceipt = z.infer<typeof insertRedTeamReceiptSchema>;
 export type RedTeamReceipt = typeof redTeamReceiptsTable.$inferSelect;
+
+// ── PCM-LIII: Audit Trail Receipt (AUR) ──────────────────────────────────────
+// Seals audit-log events (admin actions, data accesses, model invocations) into
+// a CRTA chain. Any deletion or alteration of an audit record causes the chain
+// to diverge from the sealed tag — "this audit log has not been tampered with"
+// is now a chain-verifiable claim. EU Art. 17 + NIST GOVERN 5.2.
+export const auditTrailReceiptsTable = pgTable("audit_trail_receipts", {
+  id: serial("id").primaryKey(),
+  aurSerial: integer("aur_serial").notNull(),
+  eventType: text("event_type").notNull(),          // "data_access" | "config_change" | "model_invocation" | "admin_action"
+  actor: text("actor").notNull(),                   // email of the actor who performed the event
+  resourceId: text("resource_id").notNull(),        // identifier of the resource acted upon
+  actionSummaryHash: text("action_summary_hash").notNull(), // sha256 of the action details JSON
+  outcome: text("outcome").notNull(),               // "success" | "failure" | "partial"
+  aurTag: text("aur_tag"),
+  prevAurTag: text("prev_aur_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertAuditTrailReceiptSchema = createInsertSchema(auditTrailReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertAuditTrailReceipt = z.infer<typeof insertAuditTrailReceiptSchema>;
+export type AuditTrailReceipt = typeof auditTrailReceiptsTable.$inferSelect;
+
+// ── PCM-LIV: Policy Change Receipt (PCR) ─────────────────────────────────────
+// Seals AI policy/guardrail configuration changes (filter thresholds, content
+// rules, safety constraints, access policies) into a CRTA chain. Silent rollback
+// of safety guardrails and shadow-policy attacks both produce a divergent chain.
+// EU Art. 9 risk management + NIST GOVERN 1.7 (AI policy documentation).
+export const policyChangeReceiptsTable = pgTable("policy_change_receipts", {
+  id: serial("id").primaryKey(),
+  pcrSerial: integer("pcr_serial").notNull(),
+  policyId: text("policy_id").notNull(),            // logical identifier of the policy being changed
+  policyVersion: text("policy_version").notNull(),  // new version after change
+  changeType: text("change_type").notNull(),         // "create" | "update" | "rollback" | "disable"
+  policyConfigHash: text("policy_config_hash").notNull(), // sha256 of the new policy configuration JSON
+  changedBy: text("changed_by").notNull(),
+  changeReason: text("change_reason").notNull(),
+  pcrTag: text("pcr_tag"),
+  prevPcrTag: text("prev_pcr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertPolicyChangeReceiptSchema = createInsertSchema(policyChangeReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertPolicyChangeReceipt = z.infer<typeof insertPolicyChangeReceiptSchema>;
+export type PolicyChangeReceipt = typeof policyChangeReceiptsTable.$inferSelect;
+
+// ── PCM-LV: Feedback Binding Receipt (FBR) ───────────────────────────────────
+// Seals operator/user feedback on AI outputs into a CRTA chain at the moment
+// it is submitted. Feedback suppression, retroactive rating changes, and
+// selective deletion all produce a divergent chain — "the feedback record has
+// not been curated post-hoc" is chain-verifiable. EU Art. 14 human oversight
+// + NIST MANAGE 3.2 (monitoring for performance degradation).
+export const feedbackBindingReceiptsTable = pgTable("feedback_binding_receipts", {
+  id: serial("id").primaryKey(),
+  fbrSerial: integer("fbr_serial").notNull(),
+  runId: text("run_id").notNull(),                  // AI run this feedback is about
+  feedbackType: text("feedback_type").notNull(),     // "operator" | "user" | "automated"
+  rating: text("rating").notNull(),                 // "positive" | "negative" | "neutral" | numeric string
+  feedbackSummaryHash: text("feedback_summary_hash").notNull(), // sha256 of feedback detail JSON
+  submittedBy: text("submitted_by").notNull(),
+  fbrTag: text("fbr_tag"),
+  prevFbrTag: text("prev_fbr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertFeedbackBindingReceiptSchema = createInsertSchema(feedbackBindingReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertFeedbackBindingReceipt = z.infer<typeof insertFeedbackBindingReceiptSchema>;
+export type FeedbackBindingReceipt = typeof feedbackBindingReceiptsTable.$inferSelect;
+
+// ── PCM-LVI: Vulnerability Correction Receipt (VCR) ──────────────────────────
+// Seals AI vulnerability remediation events (CVE patched, guardrail strengthened,
+// adversarial attack surface closed) into a CRTA chain. "We fixed this
+// vulnerability on date X" is now tamper-evident — the fix timestamp, the
+// vulnerability ID, and the remediator's identity are all chain-bound.
+// NIST MANAGE 4.1 (AI risk treatment) + EU Art. 9 risk management.
+export const vulnerabilityCorrectionReceiptsTable = pgTable("vulnerability_correction_receipts", {
+  id: serial("id").primaryKey(),
+  vcrSerial: integer("vcr_serial").notNull(),
+  vulnerabilityId: text("vulnerability_id").notNull(), // CVE ID or internal vuln tracker ID
+  severity: text("severity").notNull(),              // "critical" | "high" | "medium" | "low"
+  remediationType: text("remediation_type").notNull(), // "patch" | "guardrail" | "config_change" | "model_update" | "mitigation"
+  remediationSummaryHash: text("remediation_summary_hash").notNull(), // sha256 of remediation detail JSON
+  remediatedBy: text("remediated_by").notNull(),
+  vcrTag: text("vcr_tag"),
+  prevVcrTag: text("prev_vcr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertVulnerabilityCorrectionReceiptSchema = createInsertSchema(vulnerabilityCorrectionReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertVulnerabilityCorrectionReceipt = z.infer<typeof insertVulnerabilityCorrectionReceiptSchema>;
+export type VulnerabilityCorrectionReceipt = typeof vulnerabilityCorrectionReceiptsTable.$inferSelect;
