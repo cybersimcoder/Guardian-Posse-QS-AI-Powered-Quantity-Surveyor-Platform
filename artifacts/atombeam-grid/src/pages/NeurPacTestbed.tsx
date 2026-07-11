@@ -33,8 +33,12 @@ function propertyIcon(p: PcmPropertyResult, ran: boolean) {
     : <span className="text-red-400">❌</span>;
 }
 
+/** Accept both `passed` (canonical) and `pass` (legacy inline runners) */
+function isPassed(p: PcmPropertyResult) {
+  return p.passed === true || (p as Record<string, unknown>).pass === true;
+}
 function allPass(r: PcmTestResult) {
-  return r.properties.every(p => p.passed);
+  return r.properties.every(isPassed);
 }
 
 function scoreColor(passing: number, total: number) {
@@ -184,7 +188,7 @@ function DetailPanel({ result, onClose }: DetailPanelProps) {
         </div>
         <div className="flex items-center gap-2">
           <span className={["text-xs font-mono", ok ? "text-emerald-400" : "text-amber-400"].join(" ")}>
-            {result.properties.filter(p => p.passed).length}/{result.properties.length} passing
+            {result.properties.filter(isPassed).length}/{result.properties.length} passing
           </span>
           <button
             onClick={onClose}
@@ -274,7 +278,7 @@ interface ScoreBarProps {
 function ScoreBar({ results, ran }: ScoreBarProps) {
   if (!ran) return null;
   const totalProps = results.reduce((s, r) => s + r.properties.length, 0);
-  const passingProps = results.reduce((s, r) => s + r.properties.filter(p => p.passed).length, 0);
+  const passingProps = results.reduce((s, r) => s + r.properties.filter(isPassed).length, 0);
   const passingPcms = results.filter(allPass).length;
   const pct = Math.round((passingProps / Math.max(totalProps, 1)) * 100);
 
@@ -549,7 +553,7 @@ export default function NeurPacTestbed() {
               </thead>
               <tbody>
                 {completedResults.map((r, i) => {
-                  const passing = r.properties.filter(p => p.passed).length;
+                  const passing = r.properties.filter(isPassed).length;
                   const ok = passing === r.properties.length;
                   return (
                     <tr

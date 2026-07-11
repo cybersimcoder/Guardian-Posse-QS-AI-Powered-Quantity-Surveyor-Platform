@@ -152,8 +152,11 @@ import {
 export interface PcmPropertyResult {
   id: string;
   description: string;
-  passed: boolean;
-  detail: string;
+  /** canonical field; some older sprint runners set `pass` instead — use isPassed() helper in UI */
+  passed?: boolean;
+  /** alias used by some older runners — prefer `passed` going forward */
+  pass?: boolean;
+  detail?: string;
 }
 
 export interface PcmTestResult {
