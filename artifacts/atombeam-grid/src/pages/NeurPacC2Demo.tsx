@@ -664,7 +664,7 @@ export default function NeurPacC2Demo() {
               sub="Each C2 telemetry frame runs through the complete 12-innovation PCM stack. Click Start above." />
 
             {!latest ? (
-              <div className="rounded-xl border border-border bg-muted/5 p-10 text-center text-muted-foreground/70 font-mono text-xs">
+              <div className="rounded-xl border border-border bg-muted/5 min-h-[300px] flex items-center justify-center text-muted-foreground/70 font-mono text-xs">
                 — press Start to begin —
               </div>
             ) : (
@@ -807,26 +807,25 @@ export default function NeurPacC2Demo() {
               sub="Each frame's normCrtaTag binds: codebook ID + bits + seq + Hamming norm + prevTag + sessionId. Cross-session replay breaks the chain. Encode receipt + Decode receipt = full round-trip proof. Patent #01." />
 
             {/* T001: Session binding strip */}
-            {sessionId ? (
-              <div className="flex flex-wrap items-center gap-3 mb-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-2.5 text-xs font-mono">
-                <Lock className="w-3 h-3 text-primary/92 shrink-0" />
-                <span className="text-primary/92 uppercase tracking-widest">Session Epoch Bound</span>
-                <span className="text-foreground/88">ID: <span className="text-primary/80">{sessionId}</span></span>
-                {sessionEpochMs > 0 && (
-                  <span className="text-muted-foreground/80">
-                    since {new Date(sessionEpochMs).toISOString().slice(11, 23)}Z
+            <div className="flex flex-wrap items-center gap-3 mb-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-2.5 text-xs font-mono">
+              <Lock className="w-3 h-3 text-primary/92 shrink-0" />
+              {sessionId ? (
+                <>
+                  <span className="text-primary/92 uppercase tracking-widest">Session Epoch Bound</span>
+                  <span className="text-foreground/88">ID: <span className="text-primary/80">{sessionId}</span></span>
+                  {sessionEpochMs > 0 && (
+                    <span className="text-muted-foreground/80">
+                      since {new Date(sessionEpochMs).toISOString().slice(11, 23)}Z
+                    </span>
+                  )}
+                  <span className="ml-auto text-muted-foreground/75 text-xs uppercase tracking-widest">
+                    sessionId embedded in every normCrtaTag HMAC material — replay = tag mismatch
                   </span>
-                )}
-                <span className="ml-auto text-muted-foreground/75 text-xs uppercase tracking-widest">
-                  sessionId embedded in every normCrtaTag HMAC material — replay = tag mismatch
-                </span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 mb-3 text-xs font-mono text-muted-foreground/70">
-                <Lock className="w-3 h-3 shrink-0" />
-                <span>Session epoch not yet bound — start stream to initialize</span>
-              </div>
-            )}
+                </>
+              ) : (
+                <span className="text-muted-foreground/70">Session epoch not yet bound — start stream to initialize</span>
+              )}
+            </div>
 
             <div className="rounded-xl border border-border overflow-hidden font-mono text-xs">
               <div className="grid grid-cols-[3rem_5rem_4rem_4rem_1fr_5rem] bg-muted/10 border-b border-border px-4 py-2 text-xs uppercase tracking-widest text-muted-foreground/75">
@@ -867,9 +866,11 @@ export default function NeurPacC2Demo() {
                   <span>Decode receipt pending — fires automatically after each encode</span>
                 </div>
               )}
-              {serverMode === "live" && history.length > 0 && (
+              {serverMode === "live" && (
                 <button
+                  disabled={history.length === 0}
                   onClick={async () => {
+                    if (history.length === 0) return;
                     try {
                       const r = await fetch(`${API_BASE}neurpac/c2/bundle/export`, { signal: AbortSignal.timeout(3000) });
                       if (r.ok) {
@@ -883,7 +884,7 @@ export default function NeurPacC2Demo() {
                       }
                     } catch { /* silent */ }
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-mono border border-border bg-muted/5 hover:bg-muted/10 text-foreground/88 hover:text-foreground/93 rounded-lg px-3 py-2 transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-mono border border-border bg-muted/5 hover:bg-muted/10 text-foreground/88 hover:text-foreground/93 rounded-lg px-3 py-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <Download className="w-3 h-3 shrink-0" />
                   Download Bundle ({history.length} frames)
