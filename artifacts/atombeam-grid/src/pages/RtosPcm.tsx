@@ -145,6 +145,24 @@ const FAMILIES = [
       "SVR.2-4: any upstream change diverges selfVerifyHash",
     ],
   },
+  {
+    letter: "Z",
+    name: "Boot Posture Attestation",
+    color: "text-emerald-400",
+    border: "border-emerald-500/40",
+    bg: "bg-emerald-500/8",
+    icon: <Shield className="w-5 h-5" />,
+    pcms: ["PCM-XCVII BPAR"],
+    patents: ["GP-#117"],
+    summary: "Cross-family CMMC bridge: one RTOS boot-time receipt seals device identity (IA.L2-3.5.3), firmware hash (SI.L2-3.14.3), CNSA 2.0 algorithm boundary (SC.L2-3.13.10), task capability scope (AC.L2-3.1.1), and boot audit anchor (AU.L2-3.3.1) simultaneously.",
+    props: [
+      "BPAR.1: bparTag and bparRoot are valid 64-char hex digests",
+      "BPAR.2: different deviceId → different bparRoot + bparTag (IA.L2-3.5.3)",
+      "BPAR.3: different firmwareHash → different bparRoot (SI.L2-3.14.3)",
+      "BPAR.4: non-CNSA 2.0 algorithm sealed in algorithmBoundaryViolations (SC.L2-3.13.10)",
+      "BPAR.5: different authorizedCapabilities → different bparRoot (AC.L2-3.1.1 + AU.L2-3.3.1)",
+    ],
+  },
 ];
 
 const DISTINCTIONS = [
@@ -366,6 +384,8 @@ export default function RtosPcm() {
         <h2 className="text-xl font-semibold mb-6">API Endpoints (admin-gated)</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {[
+            { method: "POST", path: "/api/bpar-receipt", pcm: "PCM-XCVII", desc: "Boot Posture Attestation Receipt" },
+            { method: "GET",  path: "/api/bpar-receipt/chain", pcm: "PCM-XCVII", desc: "BPAR chain" },
             { method: "POST", path: "/api/stc-receipt", pcm: "PCM-LXXIII", desc: "State-Transition CRTA" },
             { method: "GET",  path: "/api/stc-receipt/chain", pcm: "PCM-LXXIII", desc: "STC chain" },
             { method: "POST", path: "/api/wec-receipt", pcm: "PCM-LXXIV", desc: "Wear-Epoch CRTA" },

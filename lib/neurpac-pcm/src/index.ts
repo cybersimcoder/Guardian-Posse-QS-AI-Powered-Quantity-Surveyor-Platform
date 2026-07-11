@@ -577,3 +577,11 @@ export type {
   SvrInput,
   SvrResult,
 } from "./rtosPcmFamXY.js";
+
+// ── FAM-Z: Boot Posture Attestation (Sprint 12) ─────────────────────────────
+export {
+  buildBparResult,
+  RTOSPCM_FAMZ_GENESIS,
+  CNSA_2_0_ALLOWLIST,
+} from "./rtosPcmFamZ.js";
+export type { BparInput, BparResult } from "./rtosPcmFamZ.js";

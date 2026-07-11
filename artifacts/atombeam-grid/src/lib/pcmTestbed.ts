@@ -136,6 +136,9 @@ import {
   buildVmrResult,
   buildUcbResult,
   buildSvrResult,
+  // Sprint 12: rtosPCM FAM-Z Boot Posture Attestation (PCM-XCVII)
+  buildBparResult,
+  CNSA_2_0_ALLOWLIST,
 } from "@workspace/neurpac-pcm";
 
 // ---------------------------------------------------------------------------
@@ -5203,6 +5206,69 @@ export async function runPcmXCVI(): Promise<PcmTestResult> {
   };
 }
 
+// Sprint 12: rtosPCM FAM-Z Boot Posture Attestation (PCM-XCVII)
+// ──────────────────────────────────────────────────────────────
+
+export async function runPcmXCVII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "test-bpar-key-".padEnd(32, "0");
+  const deviceId = "RTOS-CPU-0001-SN-A72B";
+  const firmwareHash = "a".repeat(64);
+  const cryptoAlgorithms = ["HMAC-SHA-256", "SHA-256", "AES-256"];
+  const authorizedCapabilities = ["TASK_WRITE_FLASH", "TASK_READ_SENSOR", "TASK_EMIT_TELEMETRY"];
+
+  // Baseline receipt
+  const r1 = await buildBparResult(key, { deviceId, firmwareHash, cryptoAlgorithms, authorizedCapabilities });
+
+  // BPAR.1: tag validity — bparTag and bparRoot are both 64-char hex
+  const p1: PcmPropertyResult = {
+    id: "BPAR.1",
+    pass: /^[0-9a-f]{64}$/.test(r1.bparTag) && /^[0-9a-f]{64}$/.test(r1.bparRoot),
+    description: "BPAR.1: bparTag and bparRoot are valid 64-char hex digests",
+  };
+
+  // BPAR.2: device identity binding — different deviceId → different bparTag (IA.L2-3.5.3)
+  const r2 = await buildBparResult(key, { deviceId: "RTOS-CPU-FORGED-SN", firmwareHash, cryptoAlgorithms, authorizedCapabilities });
+  const p2: PcmPropertyResult = {
+    id: "BPAR.2",
+    pass: r1.bparTag !== r2.bparTag && r1.bparRoot !== r2.bparRoot,
+    description: "BPAR.2: different deviceId → different bparRoot and bparTag (device identity binding, IA.L2-3.5.3)",
+  };
+
+  // BPAR.3: firmware integrity — different firmwareHash → different bparRoot (SI.L2-3.14.3)
+  const r3 = await buildBparResult(key, { deviceId, firmwareHash: "b".repeat(64), cryptoAlgorithms, authorizedCapabilities });
+  const p3: PcmPropertyResult = {
+    id: "BPAR.3",
+    pass: r1.bparRoot !== r3.bparRoot,
+    description: "BPAR.3: different firmwareHash → different bparRoot (firmware integrity binding, SI.L2-3.14.3)",
+  };
+
+  // BPAR.4: algorithm boundary — non-CNSA algorithm detected in algorithmBoundaryViolations (SC.L2-3.13.10)
+  const r4 = await buildBparResult(key, { deviceId, firmwareHash, cryptoAlgorithms: ["HMAC-SHA-256", "MD5"], authorizedCapabilities });
+  const cnsa = [...CNSA_2_0_ALLOWLIST];
+  const p4: PcmPropertyResult = {
+    id: "BPAR.4",
+    pass: r4.algorithmBoundaryViolations.includes("MD5") && !r4.algorithmBoundaryViolations.includes("HMAC-SHA-256") && cnsa.includes("HMAC-SHA-256"),
+    description: "BPAR.4: non-CNSA 2.0 algorithm (MD5) sealed in algorithmBoundaryViolations; HMAC-SHA-256 passes clean (SC.L2-3.13.10 boundary enforcement)",
+  };
+
+  // BPAR.5: cross-family composition closure — changing any dimension (capabilities) changes bparRoot (AC.L2-3.1.1 + AU.L2-3.3.1)
+  const r5 = await buildBparResult(key, { deviceId, firmwareHash, cryptoAlgorithms, authorizedCapabilities: ["TASK_WRITE_FLASH"] });
+  const p5: PcmPropertyResult = {
+    id: "BPAR.5",
+    pass: r1.bparRoot !== r5.bparRoot,
+    description: "BPAR.5: different authorizedCapabilities → different bparRoot — cross-family composition closure seals AC scope + AU anchor (AC.L2-3.1.1, AU.L2-3.3.1)",
+  };
+
+  return {
+    pcm: "PCM-XCVII", name: "BPAR", fullName: "Boot Posture Attestation Receipt",
+    abbrev: "BPAR", patent: "GP-#117",
+    description: "rtosPCM FAM-Z: cross-family CMMC bridge — one RTOS boot-time receipt sealing device identity (IA), firmware hash (SI), CNSA 2.0 algorithm boundary (SC), task capability scope (AC), and boot audit anchor (AU). bparRoot = sha256(deviceId ∥ firmwareHash ∥ sorted(algos) ∥ sorted(caps)). BPAR.1: tag validity. BPAR.2: device binding. BPAR.3: firmware binding. BPAR.4: algorithm boundary. BPAR.5: composition closure.",
+    properties: [p1, p2, p3, p4, p5], durationMs: performance.now() - t0,
+    rawOutput: { bparRoot: r1.bparRoot.slice(0, 24), bparTag: r1.bparTag.slice(0, 24), violations: r4.algorithmBoundaryViolations },
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Master runner
 // ---------------------------------------------------------------------------
@@ -5246,6 +5312,8 @@ export const PCM_RUNNERS: PcmRunner[] = [
   runPcmLXXXIX, runPcmXC, runPcmXCI, runPcmXCII,
   // Sprint 11: rtosPCM FAM-Y Production SDK Integrity (PCM-XCIII – XCVI)
   runPcmXCIII, runPcmXCIV, runPcmXCV, runPcmXCVI,
+  // Sprint 12: rtosPCM FAM-Z Boot Posture Attestation (PCM-XCVII)
+  runPcmXCVII,
   // Family R — OT/ICS (PCM-OT-I – OT-IV)
   runPcmOT_I, runPcmOT_II, runPcmOT_III, runPcmOT_IV,
 ];

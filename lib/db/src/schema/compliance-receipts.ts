@@ -1260,3 +1260,27 @@ export const svrReceiptsTable = pgTable("svr_receipts", {
 export const insertSvrReceiptSchema = createInsertSchema(svrReceiptsTable).omit({ id: true, createdAt: true });
 export type InsertSvrReceipt = z.infer<typeof insertSvrReceiptSchema>;
 export type SvrReceipt = typeof svrReceiptsTable.$inferSelect;
+
+// ── PCM-XCVII: Boot Posture Attestation Receipt (BPAR) — FAM-Z ───────────────
+// bparRoot = sha256(deviceId ∥ firmwareHash ∥ sorted(cryptoAlgorithms) ∥ sorted(authorizedCapabilities))
+// bparTag  = HMAC(key, bparRoot ∥ issuedAt ∥ prevBparTag)
+// Cross-family: IA.L2-3.5.3 (deviceId) + SI.L2-3.14.3 (firmwareHash) +
+//   SC.L2-3.13.10 (algorithmBoundary) + AC.L2-3.1.1 (authorizedCapabilities) + AU.L2-3.3.1 (chain anchor)
+export const bparReceiptsTable = pgTable("bpar_receipts", {
+  id: serial("id").primaryKey(),
+  bparSerial: integer("bpar_serial").notNull(),
+  deviceId: text("device_id").notNull(),                         // caller-asserted hardware/CPU identity
+  firmwareHash: text("firmware_hash").notNull(),                 // sha256 of boot image
+  cryptoAlgorithms: text("crypto_algorithms").array().notNull(), // sorted CNSA-checked algorithm list
+  authorizedCapabilities: text("authorized_capabilities").array().notNull(), // sorted task capability scope
+  bparRoot: text("bpar_root").notNull(),                         // sha256 of all 4 posture dimensions
+  algorithmBoundaryViolations: text("algorithm_boundary_violations").array().notNull().default([]), // non-CNSA entries
+  bparTag: text("bpar_tag"),                                     // HMAC (null when unkeyed)
+  prevBparTag: text("prev_bpar_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertBparReceiptSchema = createInsertSchema(bparReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertBparReceipt = z.infer<typeof insertBparReceiptSchema>;
+export type BparReceipt = typeof bparReceiptsTable.$inferSelect;

@@ -1147,3 +1147,15 @@ export const PATENT_115: PatentStatus = { stage: "preparing" };
  * SVR.1-4: self-verify hash, binary binding, SPA binding, VMR binding.
  */
 export const PATENT_116: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#117 · PCM-XCVII: Boot Posture Attestation Receipt (BPAR) — rtosPCM FAM-Z.
+ * Cross-family CMMC bridge: one RTOS boot-time receipt creates machine artifacts for
+ * five CMMC families simultaneously — IA (device identity), SI (firmware hash),
+ * SC (CNSA 2.0 algorithm boundary), AC (task capability scope), AU (boot audit anchor).
+ * bparRoot = sha256(deviceId ∥ firmwareHash ∥ sorted(algos) ∥ sorted(caps)).
+ * bparTag = HMAC(key, bparRoot ∥ issuedAt ∥ prevBparTag).
+ * Non-CNSA algorithms sealed as algorithmBoundaryViolations — cannot be erased post-hoc.
+ * BPAR.1-5: tag validity, device binding, firmware binding, algorithm boundary, composition closure.
+ */
+export const PATENT_117: PatentStatus = { stage: "preparing" };

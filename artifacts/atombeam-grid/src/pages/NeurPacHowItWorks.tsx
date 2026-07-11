@@ -1601,6 +1601,18 @@ const FAMILY_GROUPS = [
     tagline: "Production SDK Integrity (GP-owned): SDK binary hash sealed at build time (SPA), version × capability matrix receipt (VMR), authorized update channel binding (UCB), on-load self-verification receipt (SVR) = sha256(binary ∥ spaTag ∥ vmrTag). Closes FAM-Y composition.",
     pcms: ["PCM-XCIII","PCM-XCIV","PCM-XCV","PCM-XCVI"],
   },
+  // ── Sprint 12: Guardian Posse™ rtosPCM FAM-Z — Boot Posture Attestation ─────
+  {
+    id: "FAM-Z",
+    letter: "Z",
+    name: "rtosPCM Boot Posture Attestation",
+    owner: "Guardian Posse™",
+    color: "text-emerald-400",
+    border: "border-emerald-500/30",
+    bg: "bg-emerald-500/10",
+    tagline: "Boot Posture Attestation (GP-owned): a single RTOS boot-time receipt sealing device identity (IA), firmware hash (SI), CNSA 2.0 algorithm boundary (SC), task capability scope (AC), and audit chain anchor (AU) — bparRoot = sha256(deviceId ∥ firmwareHash ∥ sorted(algos) ∥ sorted(caps)); cross-family CMMC bridge in one chain link.",
+    pcms: ["PCM-XCVII"],
+  },
 ];
 
 // ─── OT/ICS Live PFA Demo ─────────────────────────────────────────────────────
@@ -1810,7 +1822,7 @@ export default function NeurPacHowItWorks() {
             attestation in physical PCM MLC resistance states rather than a RAM
             codebook. OT/RTOS industrial control bridge, AI Governance compliance
             bridge (25 receipts), PQC × RTOS cross-family receipts (ML-DSA-65 / ML-KEM-768),
-            power-adaptive encoding (FAM-X), and production SDK integrity (FAM-Y).
+            power-adaptive encoding (FAM-X), production SDK integrity (FAM-Y), and boot posture attestation (FAM-Z).
             This page maps the full signal path with the mathematics, shows the system
             running live, and gives you the commands to run it locally.
           </p>

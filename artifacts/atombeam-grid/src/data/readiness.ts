@@ -488,11 +488,11 @@ export const ARTIFACTS: ReadinessArtifact[] = [
   // ---- Sprint 11: rtosPCM FAM-X + FAM-Y -------------------------------------
   {
     id: "machine-rtospcm-testbed",
-    title: "rtosPCM + NeurPac PCM Integration Testbed (98 runners)",
+    title: "rtosPCM + NeurPac PCM Integration Testbed (99 runners)",
     kind: "machine",
     status: "published",
     href: "/atombeam-grid/neurpac-testbed",
-    note: "Browser-safe formal-property harness: 98 PCM runners (70 AtomBeam NeurPac + 28 Guardian Posse™ rtosPCM FAM-S/T/U/V/W/X/Y + OT/ICS). Each runner exercises its published formal properties (Isabelle/HOL-scoped). Re-derivable in any browser — no server, no network. Added Sprint 11: 8 FAM-X/Y runners (PCM-LXXXIX–XCVI).",
+    note: "Browser-safe formal-property harness: 99 PCM runners (70 AtomBeam NeurPac + 29 Guardian Posse™ rtosPCM FAM-S/T/U/V/W/X/Y/Z + OT/ICS). Each runner exercises its published formal properties (Isabelle/HOL-scoped). Re-derivable in any browser — no server, no network. Sprint 12 adds: BPAR cross-family boot posture runner (PCM-XCVII) — 5 formal properties spanning IA/SI/SC/AC/AU simultaneously.",
   },
   {
     id: "machine-famx-adaptive-encoding",
@@ -509,6 +509,15 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     status: "published",
     href: "/atombeam-grid/neurpac-testbed",
     note: "Four SHA-256/HMAC-SHA256-chained build-time integrity receipts: SPA seals SDK binary hash + version at build (tamper-detects supply-chain substitution); VMR binds version × capabilities as vmrRoot = sha256(version ∥ caps) — detects unauthorized cap additions; UCB binds authorized update channelId + channelKeyHash (channel-swap forensically detected); SVR closes FAM-Y composition: selfVerifyHash = sha256(binary ∥ spaTag ∥ vmrTag). Re-derivable via testbed (PCM-XCIII–XCVI runners) or /api/spa-receipt|vmr-receipt|ucb-receipt|svr-receipt chain endpoints. PCM-XCIII–XCVI, GP-#113–#116 (preparing). Maps to: CM.L2-3.4.1/3.4.2/3.4.6 (baseline config + authorized software list + least-functionality enforcement), SC.L2-3.13.8 (cryptographic integrity protection), SI.L2-3.14.2/3.14.7 (malicious-code protection + unauthorized use detection), RA.L2-3.11.2 (proactive supply-chain integrity scanning).",
+  },
+  // ---- Sprint 12: rtosPCM FAM-Z — Boot Posture Attestation (PCM-XCVII) ------
+  {
+    id: "machine-bpar-attestation",
+    title: "FAM-Z Boot Posture Attestation Receipt (BPAR)",
+    kind: "machine",
+    status: "published",
+    href: "/atombeam-grid/neurpac-testbed",
+    note: "Cross-family CMMC bridge — PCM-XCVII (GP-#117, preparing). A single RTOS boot-time HMAC-SHA256 chain receipt sealing five compliance dimensions simultaneously: (1) deviceId → IA.L2-3.5.3 (device identification/authentication); (2) firmwareHash = sha256(boot image) → SI.L2-3.14.3 (security alerts / firmware integrity at power-on); (3) cryptoAlgorithms checked against CNSA 2.0 allowlist (HMAC-SHA-256/384/512, SHA-256/384/512, AES-128/256, ML-KEM-768, ML-DSA-65) → SC.L2-3.13.10 (algorithm-agility boundary — machine-enforced, not FIPS 140-3 module validated); (4) authorizedCapabilities sealed as task scope → AC.L2-3.1.1/3.1.2 (access enforcement by RTOS identity); (5) bparRoot = sha256(deviceId ∥ firmwareHash ∥ sorted(algos) ∥ sorted(caps)) chained via HMAC → AU.L2-3.3.1 (tamper-evident boot audit anchor). Non-CNSA algorithms sealed in algorithmBoundaryViolations — cannot be erased post-hoc. Vertical fit: Nuclear (10 CFR 73.54), Maritime (IEC 62443-3-3 SR 1.1), DoD (NIST SP 800-82r3 §6.5), Drones (DO-178C §11.10), RTOS (IEC 61508 SIL-2 §7.4.2).",
   },
 ];
 
@@ -571,9 +580,9 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     name: "Access Control",
     weight: 22,
     rung: 2,
-    evidencedBy: [],
+    evidencedBy: ["machine-bpar-attestation"],
     nextRungNeeds: ["doc-access-control-policy"],
-    note: "Code nexus: Clerk identities, RBAC, constant-time API-key, same-origin guard. Policy + least-privilege review needed to evidence (L3).",
+    note: "Code nexus: Clerk identities, RBAC, constant-time API-key, same-origin guard. Sprint 12 adds BPAR (PCM-XCVII): authorizedCapabilities sealed at RTOS boot as a machine-verifiable task capability scope — a re-derivable machine artifact for AC.L2-3.1.1/3.1.2 (enforce authorized access, limit to least-privilege task scope). Policy + least-privilege review document remain the gap to L3.",
   },
   {
     id: "cmmc-at",
@@ -593,9 +602,9 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     name: "Audit & Accountability",
     weight: 9,
     rung: 2,
-    evidencedBy: ["machine-hashchain", "machine-famx-adaptive-encoding"],
+    evidencedBy: ["machine-hashchain", "machine-famx-adaptive-encoding", "machine-bpar-attestation"],
     nextRungNeeds: ["doc-audit-policy", "fips-crypto"],
-    note: "Code nexus: audit middleware + HMAC-authenticated origin + hash-chained log. Keyed origin is dormant until a key is provisioned; review workflow + retention needed. Sprint 11 adds: FAM-X PBR/WCR/THR/ECR receipts are HMAC-SHA256-chained, tamper-evident operational audit records (AU.L2-3.3.1/3.3.2) — each decision (tier assignment, throttle level, cascade score) is sealed in the chain and re-derivable on any host. Does not address the review workflow, alerting, or retention policy gaps needed for L3.",
+    note: "Code nexus: audit middleware + HMAC-authenticated origin + hash-chained log. Sprint 11: FAM-X PBR/WCR/THR/ECR receipts are HMAC-SHA256-chained, tamper-evident operational audit records (AU.L2-3.3.1/3.3.2) — each decision sealed and re-derivable. Sprint 12 adds BPAR (PCM-XCVII): bparRoot = sha256(deviceId ∥ firmwareHash ∥ algos ∥ caps) is the boot-time audit chain anchor — a re-derivable machine artifact sealing device + posture identity at power-on (AU.L2-3.3.1 audit source binding). Algorithm-agility posture is sealed (CNSA 2.0 allowlist enforced at boot-time chain construction) but does NOT claim FIPS 140-3 module validation — fips-crypto gap remains. Review workflow, alerting, and retention policy are the organizational gaps preventing L3.",
   },
   {
     id: "cmmc-cm",
@@ -615,9 +624,9 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     name: "Identification & Authentication",
     weight: 11,
     rung: 2,
-    evidencedBy: ["mfa-evidence"],
+    evidencedBy: ["mfa-evidence", "machine-bpar-attestation"],
     nextRungNeeds: ["doc-auth-policy"],
-    note: "Code nexus: Clerk identities, JWT signing, constant-time API-key. MFA is now evidenced on the Verified Legal AI admin surface (requireClerkAdmin checks Clerk's live twoFactorEnabled flag, vitest-covered) — but that's one privileged path, not every admin route in the monorepo, and there is still no written authenticator policy. Staying at L2 until the policy doc exists and MFA coverage is broader.",
+    note: "Code nexus: Clerk identities, JWT signing, constant-time API-key. MFA evidenced on Verified Legal AI admin surface (requireClerkAdmin checks Clerk's live twoFactorEnabled flag, vitest-covered). Sprint 12 adds BPAR (PCM-XCVII): deviceId sealed at RTOS boot as a machine-verifiable device identity assertion — a re-derivable artifact for IA.L2-3.5.3 (device identification and authentication). Honesty boundary: deviceId is caller-asserted; no TPM or hardware root-of-trust module. MFA coverage is still one privileged path, and no written authenticator policy exists — so IA stays at L2 until the policy doc exists.",
   },
   {
     id: "cmmc-ir",
@@ -709,9 +718,9 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     name: "System & Communications Protection",
     weight: 16,
     rung: 2,
-    evidencedBy: ["machine-egress-guard", "machine-famy-sdk-integrity"],
+    evidencedBy: ["machine-egress-guard", "machine-famy-sdk-integrity", "machine-bpar-attestation"],
     nextRungNeeds: ["doc-boundary-protection", "fips-crypto"],
-    note: "Code nexus: TLS, same-origin guard, CRTA keyed integrity, enforced default-deny egress. Sprint 11 adds FAM-Y: UCB (update channel binding) enforces that only the authorized update channel key-hash can deliver SDK updates — cryptographic protection of communications integrity for software supply (SC.L2-3.13.8); SVR (self-verification receipt) re-derives selfVerifyHash=sha256(binary∥spaTag∥vmrTag) on load, detecting any in-transit tampering (SC.L2-3.13.10). Boundary/segmentation docs + validated crypto remain the L3 gap.",
+    note: "Code nexus: TLS, same-origin guard, CRTA keyed integrity, enforced default-deny egress. Sprint 11: FAM-Y UCB/SVR add communications integrity receipts (SC.L2-3.13.8/3.13.10). Sprint 12 adds BPAR (PCM-XCVII): cryptoAlgorithms sealed against CNSA 2.0 allowlist at RTOS boot — a machine-verifiable algorithm-boundary posture assertion. Non-CNSA algorithms sealed as algorithmBoundaryViolations (cannot be erased post-hoc). Honest caveat: this is algorithm-agility enforcement at chain construction, NOT a FIPS 140-3 validated cryptographic module — fips-crypto gap remains. Boundary/segmentation documentation gap also remains. Both blockers must be resolved to reach L3.",
   },
   {
     id: "cmmc-si",
@@ -726,9 +735,10 @@ export const READINESS_ITEMS: ReadinessItem[] = [
       "machine-rtospcm-testbed",
       "machine-famx-adaptive-encoding",
       "machine-famy-sdk-integrity",
+      "machine-bpar-attestation",
     ],
     nextRungNeeds: ["doc-flaw-remediation", "validation-c3pao"],
-    note: "Most mature (L3 — Evidenced): deterministic VeriGate gate + tamper-evident log + reproducible testbed. Sprint 11 deepens evidence: FAM-X ECR cascade score (compRatio×powerRatio×wearRatio) detects integrity anomalies across encoding dimensions (SI.L2-3.14.1 — identifying system flaws); THR/PBR provide continuous operational-state monitoring records (SI.L2-3.14.4 — monitoring the information system); FAM-Y SPA anchors SDK binary hash at build and SVR re-verifies on load — a two-point integrity gate that detects supply-chain tampering before execution (SI.L2-3.14.2 — malicious code protection; SI.L2-3.14.7 — detecting unauthorized use). 98-runner rtosPCM testbed adds a second independent, browser-reproducible integrity harness. Remaining gaps: AV, patch SLA, continuous monitoring, and C3PAO validation.",
+    note: "Most mature (L3 — Evidenced): deterministic VeriGate gate + tamper-evident log + reproducible testbed. Sprint 11: FAM-X/Y add encoding integrity + SDK supply-chain receipts. Sprint 12 adds BPAR (PCM-XCVII): firmwareHash = sha256(boot image) sealed at RTOS power-on — a re-derivable machine artifact asserting boot-time firmware integrity (SI.L2-3.14.3 — security alerts, detecting unauthorized modification of firmware). 99-runner testbed is the second independent, browser-reproducible integrity harness. Remaining gaps: AV, patch SLA, continuous monitoring, and C3PAO validation.",
   },
 
   // ---- Federal contract / DoD obligations ------------------------------------

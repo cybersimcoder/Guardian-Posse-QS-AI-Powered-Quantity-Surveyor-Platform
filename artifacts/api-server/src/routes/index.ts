@@ -151,6 +151,7 @@ import spareceiptRouter from "./spareceipt";
 import vmrreceiptRouter from "./vmrreceipt";
 import ucbreceiptRouter from "./ucbreceipt";
 import svrreceiptRouter from "./svrreceipt";
+import bparreceiptRouter from "./bparreceipt";
 
 const router: IRouter = Router();
 
@@ -380,6 +381,8 @@ protectedRouter.use("/spa-receipt", spareceiptRouter);
 protectedRouter.use("/vmr-receipt", vmrreceiptRouter);
 protectedRouter.use("/ucb-receipt", ucbreceiptRouter);
 protectedRouter.use("/svr-receipt", svrreceiptRouter);
+// Sprint 12: rtosPCM FAM-Z Boot Posture Attestation (PCM-XCVII)
+protectedRouter.use("/bpar-receipt", bparreceiptRouter);
 
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so
