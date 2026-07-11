@@ -879,11 +879,13 @@ const receipt = await verifyPayload(envelope, { key: SHARED_KEY });
     code: `# Clone the monorepo, then:
 pnpm install
 
-# Start the full NeurPac telemetry testbed (live PCM-I–XXXVII, CRTA chain, VeriGate gate)
+# Start the full NeurPac telemetry testbed (live PCM-I–OT-IV, CRTA chain, VeriGate gate)
 pnpm --filter @workspace/atombeam-grid run dev
 
 # Open in browser → /neurpac-telemetry
-# Four mission profiles: Link 16 · UAS ISR · C2 · Sensor Fusion`,
+# Four mission profiles: Link 16 · UAS ISR · C2 · Sensor Fusion
+# PCM Integration Testbed → /neurpac-testbed
+# AI Governance Bridge    → /cyber-ai-governance`,
   },
 ];
 
@@ -1157,9 +1159,10 @@ export default function NeurPacHowItWorks() {
             Forty-two interlocking innovations take sensor telemetry from raw
             phase-change silicon through NeurPac compression, CRTA chain tagging,
             and VeriGate gate verification — now extending into OT/ICS industrial
-            control systems. This page maps the full signal path with the
-            mathematics, shows the system running live, and gives you the commands
-            to run it locally.
+            control systems and a live AI Governance compliance bridge mapping every
+            layer to EU AI Act, NIST AI RMF, ISO 42001, and CISA AI. This page maps
+            the full signal path with the mathematics, shows the system running live,
+            and gives you the commands to run it locally.
           </p>
 
           {/* CTA buttons */}
@@ -1188,6 +1191,47 @@ export default function NeurPacHowItWorks() {
             </Link>
           </div>
         </motion.div>
+
+        {/* ── Current Standing ─────────────────────────────────────────────── */}
+        <div className="rounded-lg border border-primary/20 bg-primary/5 px-5 py-5 mb-16">
+          <p className="text-xs font-mono uppercase tracking-[0.25em] text-primary/80 font-bold mb-4">
+            Current Standing — PCM Attestation · OT/ICS Bridge · AI Governance
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            {([
+              { val: "42",     label: "PCMs in testbed",      sub: "PCM-I–XL + Family R OT/ICS", color: "text-primary" },
+              { val: "4 / 4",  label: "OT/ICS Implemented",   sub: "PFA · EWCR · CNTA · SISR",   color: "text-emerald-400" },
+              { val: "64/64",  label: "RTOS gate checks",      sub: "All targets PASS",             color: "text-emerald-400" },
+              { val: "Live",   label: "AI Governance Bridge",  sub: "/cyber-ai-governance",         color: "text-violet-400", link: "/cyber-ai-governance" as const },
+              { val: "Active", label: "EU Art. 22 gate",       sub: "Per-run Legal AI manifest",    color: "text-amber-300" },
+              { val: "49",     label: "Portfolio inventions",  sub: "#01–#28 · #34–#54",            color: "text-primary" },
+            ] as const).map((m) => (
+              <div key={m.label} className="space-y-0.5">
+                <p className={`text-2xl font-mono font-bold tracking-tight ${m.color}`}>{m.val}</p>
+                <p className="text-[10px] font-bold text-foreground/80 uppercase tracking-wider leading-tight">{m.label}</p>
+                {"link" in m ? (
+                  <Link href={m.link} className={`text-[9px] font-mono ${m.color} opacity-70 hover:opacity-100 underline underline-offset-2`}>{m.sub}</Link>
+                ) : (
+                  <p className={`text-[9px] font-mono ${m.color} opacity-70`}>{m.sub}</p>
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 pt-3 border-t border-primary/10 grid sm:grid-cols-2 gap-2">
+            <div className="flex items-start gap-2">
+              <span className="text-emerald-400 text-xs shrink-0 mt-0.5">✓</span>
+              <p className="text-[10px] text-muted-foreground/80 leading-relaxed">
+                <span className="text-emerald-400 font-bold">PCM-OT-I–IV now Implemented</span> — real Web Crypto HMAC-SHA256 (browser-safe); moved from scaffolded this sprint. PLC firmware anchor, EWS change receipt chain, control network topology anchor, SIS receipt chain.
+              </p>
+            </div>
+            <div className="flex items-start gap-2">
+              <span className="text-violet-400 text-xs shrink-0 mt-0.5">✓</span>
+              <p className="text-[10px] text-muted-foreground/80 leading-relaxed">
+                <span className="text-violet-400 font-bold">AI Governance Bridge</span> — 6 × 4 compliance matrix (VeriGate/PCM/Legal AI/Enclave/PCM-OT/HACR × EU AI Act/NIST AI RMF/ISO 42001/CISA AI); EU Art. 22 oversight flag in every Legal AI run manifest.
+              </p>
+            </div>
+          </div>
+        </div>
 
         {/* ── §0 Family Showcase ────────────────────────────────────────────── */}
         <section className="mb-16">
@@ -1360,9 +1404,9 @@ export default function NeurPacHowItWorks() {
         {/* ── §2 PCM Innovations ────────────────────────────────────────────── */}
         <section id="pcm-innovations" className="mb-16">
           <SectionHead
-            label="§2 — PCM-I through PCM-XL"
+            label="§2 — PCM-I through PCM-OT-IV"
             title="Innovations — click any to expand"
-            sub="PCM-I–VIII are individual innovations. PCM-IX and PCM-X are composition theorems in Isabelle/HOL. PCM-XV–XIX extend PCM into video compression and quality attestation. PCM-XX–XXIII add rate-quality, GOP boundary, transcoding provenance, and cross-stream sync. PCM-XXIV–XXXV close composition gaps between prior primitives (wear-rotation, quantization provenance, port isolation, tile attestation). PCM-XXXVI–XXXVII (PLPC, LWQP) bring post-quantum, asymmetrically-signed provenance chains — including the genuine PCM↔LLM-quantization overlap. PCM-XL (HACR) closes the CNSA 2.0 symmetric-hash migration gap, additively."
+            sub="PCM-I–VIII are individual innovations. PCM-IX and PCM-X are composition theorems in Isabelle/HOL. PCM-XV–XIX extend PCM into video compression and quality attestation. PCM-XX–XXIII add rate-quality, GOP boundary, transcoding provenance, and cross-stream sync. PCM-XXIV–XXXV close composition gaps between prior primitives (wear-rotation, quantization provenance, port isolation, tile attestation). PCM-XXXVI–XXXVII (PLPC, LWQP) bring post-quantum, asymmetrically-signed provenance chains — including the genuine PCM↔LLM-quantization overlap. PCM-XL (HACR) closes the CNSA 2.0 symmetric-hash migration gap. PCM-OT-I–IV (Family R) extend the PCM chain into OT/ICS: PLC firmware anchor, EWS change receipt, control network topology, and SIS receipt — all implemented with real Web Crypto this sprint."
           />
 
           {/* Badge grid — clickable */}
@@ -1612,7 +1656,7 @@ export default function NeurPacHowItWorks() {
           <SectionHead
             label="§5 — Roadmap"
             title="Roadmap items with Isabelle proofs written"
-            sub="Each item closes a gap in the current PCM-I–XXXVII system. Theorems are source-level claims; promotion to the honesty gate requires Isabelle build + 0-sorry confirmation."
+            sub="Each item closes a gap in the current PCM-I–OT-IV system. Theorems are source-level claims; promotion to the honesty gate requires Isabelle build + 0-sorry confirmation."
           />
 
           <div className="grid md:grid-cols-2 gap-4">
@@ -1769,6 +1813,9 @@ export default function NeurPacHowItWorks() {
                     "SMT machine-check of the arithmetic core (Z3)",
                     "VeriGate gate re-derives codec identity independently",
                     "Audit chain is tamper-evident (keyed = tamper-resistant)",
+                    "PCM-OT-I–IV implemented — real Web Crypto, browser-safe (this sprint)",
+                    "AI Governance Bridge live — EU AI Act / NIST AI RMF / ISO 42001 / CISA AI matrix",
+                    "EU Art. 22 oversight flag wired into every Legal AI run manifest",
                   ],
                   check: "✓",
                   checkColor: "text-emerald-400",
@@ -1778,7 +1825,9 @@ export default function NeurPacHowItWorks() {
                   items: [
                     "Not the licensed AtomBeam NeurPac production codec",
                     "Not on-device / certified RTOS execution",
-                    "Patents #01–#28 filed 2026-07-07 — awaiting USPTO receipts",
+                    "Patents #01–#28 submitted 2026-07-07; #34–#54 portfolio expanding — no grants yet",
+                    "OT/ICS bridge: PCM-OT-I–IV patents in preparing stage (not yet submitted)",
+                    "AI Governance: ISO 42001 self-assessed only; EU Art. 6 high-risk classification not filed",
                     "Demo CRTA key is non-secret — protects nothing real",
                     "Testbed codec is greedy pattern-substitution (surrogate)",
                   ],
@@ -1839,6 +1888,12 @@ export default function NeurPacHowItWorks() {
                 className="inline-flex items-center gap-2 border border-border bg-muted/10 px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
               >
                 VeriGate Spec
+              </Link>
+              <Link
+                href="/cyber-ai-governance"
+                className="inline-flex items-center gap-2 border border-violet-500/40 bg-violet-500/5 px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-violet-400 hover:bg-violet-500/15 transition-colors"
+              >
+                AI Governance Bridge
               </Link>
             </div>
           </div>
