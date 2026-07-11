@@ -94,6 +94,9 @@ import verigateKeysRouter from "./verigate-keys";
 import verigateNuclearRouter from "./verigate-nuclear";
 import neurpacC2Router from "./neurpac-c2";
 import adminSettingsRouter from "./admin-settings";
+import oversightRouter from "./oversight";
+import monitoringReviewRouter from "./monitoring-review";
+import accountabilityRouter from "./accountability";
 
 const router: IRouter = Router();
 
@@ -259,6 +262,15 @@ protectedRouter.use(parseUniversalRouter);
 // router itself chains requireAuth + requireAdmin, so this is safe to mount
 // alongside every other JWT-protected route.
 protectedRouter.use(adminSettingsRouter);
+
+// ── PCM-XLI/XLII/XLIII compliance receipt chains (admin-only) ────────────────
+// Human Oversight Receipts (EU Art. 22), Monitoring Review Receipts (ISO
+// 42001 §9.1), and Accountability Assignment Receipts (NIST GOVERN 2.2/2.4/2.5).
+// Each router internally gates on requireAdmin — mounting here under
+// protectedRouter adds the outer requireAuth layer.
+protectedRouter.use("/oversight", oversightRouter);
+protectedRouter.use("/monitoring-review", monitoringReviewRouter);
+protectedRouter.use("/accountability", accountabilityRouter);
 
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so

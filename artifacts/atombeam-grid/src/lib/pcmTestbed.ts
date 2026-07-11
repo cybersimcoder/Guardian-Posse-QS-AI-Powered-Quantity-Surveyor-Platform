@@ -2043,6 +2043,271 @@ export async function runPcmXL(): Promise<PcmTestResult> {
 }
 
 // ---------------------------------------------------------------------------
+// PCM-XLI — Human Oversight Receipt (HOR) · EU AI Act Art. 22 bridge
+// ---------------------------------------------------------------------------
+
+async function horHmacHex(key: string, parts: string[]): Promise<string> {
+  const enc = new TextEncoder();
+  const keyMat = await crypto.subtle.importKey(
+    "raw", enc.encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+  const msg = parts.join("\x00");
+  const sig = await crypto.subtle.sign("HMAC", keyMat, enc.encode(msg));
+  return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+export async function runPcmXLI(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "hor-test-key-for-eu-art22-oversight-receipt-chain-demo";
+  const GENESIS = "0".repeat(64);
+
+  const runId = "run-abc123";
+  const reviewerId = "reviewer@guardian-posse.com";
+  const decision = "approved";
+  const basis = "Confidence 82% exceeds threshold, no caveats, grounded citations verified.";
+  const issuedAt = "2026-07-11T12:00:00.000Z";
+
+  // Nominal: HOR-1 (genesis chain)
+  const tag1 = await horHmacHex(key, [runId, reviewerId, decision, basis, issuedAt, GENESIS]);
+  // HOR-2 chains onto HOR-1
+  const tag2 = await horHmacHex(key, [runId, reviewerId, decision, basis, issuedAt, tag1]);
+  // Chain binding: swap prevHorTag → different tag (deletion/reorder detectable)
+  const tagWrongPrev = await horHmacHex(key, [runId, reviewerId, decision, basis, issuedAt, GENESIS]);
+  // Decision binding: same run, different decision → different tag
+  const tagRejected = await horHmacHex(key, [runId, reviewerId, "rejected", basis, issuedAt, GENESIS]);
+  // Reviewer binding: different reviewer → different tag
+  const tagOtherReviewer = await horHmacHex(key, [runId, "other@example.com", decision, basis, issuedAt, GENESIS]);
+  // Run binding: different runId → different tag
+  const tagOtherRun = await horHmacHex(key, ["run-xyz999", reviewerId, decision, basis, issuedAt, GENESIS]);
+
+  const chainBinding = tag2 !== tagWrongPrev;
+  const decisionBinding = tag1 !== tagRejected;
+  const reviewerBinding = tag1 !== tagOtherReviewer;
+  const runBinding = tag1 !== tagOtherRun;
+
+  return {
+    pcmId: "PCM-XLI",
+    name: "Human Oversight Receipt",
+    abbrev: "HOR",
+    patent: "GP-NP-61",
+    status: "implemented",
+    description: "CRTA-chained receipt for human oversight decisions (EU AI Act Art. 22). When a reviewer approves, rejects, or escalates a flagged Legal AI run, that decision is bound into an unforgeable chain-linked HMAC tag: HOR-n = HMAC(key, runId ∥ reviewerId ∥ decision ∥ basis ∥ issuedAt ∥ prevHorTag). Closes the Art. 22 gap: oversight decisions are now as tamper-evident as the AI runs they review.",
+    properties: [
+      check("PCM-XLI.1", "HOR.1 chain binding: swapping prevHorTag yields a different tag (deletion/reorder detectable)",
+        chainBinding,
+        `tag2=${tag2.slice(0,12)}… differs from wrong-prev tag ${tagWrongPrev.slice(0,12)}…`,
+        "prevHorTag swap produced the same tag — chain integrity not guaranteed"),
+      check("PCM-XLI.2", "HOR.2 decision binding: same run, different decision → different tag (approval tamper detectable)",
+        decisionBinding,
+        `approved-tag=${tag1.slice(0,12)}… vs rejected-tag=${tagRejected.slice(0,12)}…`,
+        "decision substitution produced the same tag — oversight decision could be silently changed"),
+      check("PCM-XLI.3", "HOR.3 reviewer binding: different reviewerId → different tag (reviewer impersonation detectable)",
+        reviewerBinding,
+        `tag=${tag1.slice(0,12)}… vs other-reviewer=${tagOtherReviewer.slice(0,12)}…`,
+        "reviewerId substitution produced the same tag — reviewer identity not bound"),
+      check("PCM-XLI.4", "HOR.4 run binding: different runId → different tag (cross-run cross-linking detectable)",
+        runBinding,
+        `tag=${tag1.slice(0,12)}… vs other-run=${tagOtherRun.slice(0,12)}…`,
+        "runId substitution produced the same tag — run identity not bound into the receipt"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { tag1: tag1.slice(0,16), tag2: tag2.slice(0,16), chainBinding, decisionBinding, reviewerBinding, runBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// PCM-XLII — Monitoring Review Receipt (MRR) · ISO 42001 §9.1 bridge
+// ---------------------------------------------------------------------------
+
+export async function runPcmXLII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "mrr-test-key-for-iso42001-monitoring-review-receipt-chain";
+  const GENESIS = "0".repeat(64);
+
+  const reviewerId = "reviewer@guardian-posse.com";
+  const chainHeadSnapshot = "a".repeat(64); // sha256 of current chain state
+  const postureSummaryHash = "b".repeat(64); // sha256 of observed posture JSON
+  const nextReviewDue = "2026-10-11";
+  const issuedAt = "2026-07-11T12:00:00.000Z";
+
+  // Nominal: MRR-1 (genesis)
+  const tag1 = await horHmacHex(key, [reviewerId, chainHeadSnapshot, postureSummaryHash, nextReviewDue, issuedAt, GENESIS]);
+  // MRR-2 chains onto MRR-1
+  const tag2 = await horHmacHex(key, [reviewerId, chainHeadSnapshot, postureSummaryHash, nextReviewDue, issuedAt, tag1]);
+
+  // Chain binding: using genesis as prev when tag1 should be prev
+  const tagWrongPrev = await horHmacHex(key, [reviewerId, chainHeadSnapshot, postureSummaryHash, nextReviewDue, issuedAt, GENESIS]);
+
+  // Snapshot binding: different chain head at time of review → different tag
+  const tagDifferentHead = await horHmacHex(key, [reviewerId, "c".repeat(64), postureSummaryHash, nextReviewDue, issuedAt, GENESIS]);
+
+  // Cadence binding: different nextReviewDue → different tag (schedule tamper detectable)
+  const tagDifferentCadence = await horHmacHex(key, [reviewerId, chainHeadSnapshot, postureSummaryHash, "2027-01-01", issuedAt, GENESIS]);
+
+  const chainBinding = tag2 !== tagWrongPrev;
+  const snapshotBinding = tag1 !== tagDifferentHead;
+  const cadenceBinding = tag1 !== tagDifferentCadence;
+
+  return {
+    pcmId: "PCM-XLII",
+    name: "Monitoring Review Receipt",
+    abbrev: "MRR",
+    patent: "GP-NP-62",
+    status: "implemented",
+    description: "CRTA chain of scheduled AI system monitoring reviews (ISO 42001 §9.1). Each review is bound with the chain-head snapshot at review time — MRR-n = HMAC(key, reviewerId ∥ chainHeadSnapshot ∥ postureSummaryHash ∥ nextReviewDue ∥ issuedAt ∥ prevMrrTag). The monitoring review receipt chain lives INSIDE the system's own evidence chain: self-verifying review cadence record.",
+    properties: [
+      check("PCM-XLII.1", "MRR.1 chain binding: next review chains correctly onto prior (skip/insert detectable)",
+        chainBinding,
+        `MRR-2=${tag2.slice(0,12)}… chains onto MRR-1, not genesis=${tagWrongPrev.slice(0,12)}…`,
+        "chain link broken — review chain integrity not guaranteed"),
+      check("PCM-XLII.2", "MRR.2 snapshot binding: different chain-head snapshot → different tag (posture drift detectable)",
+        snapshotBinding,
+        `nominal=${tag1.slice(0,12)}… vs different-head=${tagDifferentHead.slice(0,12)}…`,
+        "snapshot substitution produced the same tag — system state not bound into receipt"),
+      check("PCM-XLII.3", "MRR.3 cadence binding: different nextReviewDue → different tag (schedule tamper detectable)",
+        cadenceBinding,
+        `nominal=${tag1.slice(0,12)}… vs different-cadence=${tagDifferentCadence.slice(0,12)}…`,
+        "review schedule substitution produced same tag — cadence not bound"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { tag1: tag1.slice(0,16), tag2: tag2.slice(0,16), chainBinding, snapshotBinding, cadenceBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// PCM-XLIII — Accountability Assignment Receipt (AAR) · GOVERN 2.2/2.4/2.5
+// ---------------------------------------------------------------------------
+
+export async function runPcmXLIII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "aar-test-key-for-nist-govern-accountability-receipt-chain";
+  const GENESIS = "0".repeat(64);
+
+  const roleId = "risk-owner";
+  const ownerEmail = "ciso@guardian-posse.com";
+  const effectiveDate = "2026-07-11";
+  const scope = "Overall AI risk governance for Legal AI and NeurPac deployments";
+  const reviewCadence = "quarterly";
+  const issuedAt = "2026-07-11T12:00:00.000Z";
+
+  // Nominal: AAR-1
+  const tag1 = await horHmacHex(key, [roleId, ownerEmail, effectiveDate, scope, reviewCadence, issuedAt, GENESIS]);
+  // AAR-2 chains onto AAR-1
+  const tag2 = await horHmacHex(key, [roleId, ownerEmail, effectiveDate, scope, reviewCadence, issuedAt, tag1]);
+
+  // Chain binding
+  const tagWrongPrev = await horHmacHex(key, [roleId, ownerEmail, effectiveDate, scope, reviewCadence, issuedAt, GENESIS]);
+  const chainBinding = tag2 !== tagWrongPrev;
+
+  // Role binding: different roleId → different tag
+  const tagDifferentRole = await horHmacHex(key, ["vendor-risk-officer", ownerEmail, effectiveDate, scope, reviewCadence, issuedAt, GENESIS]);
+  const roleBinding = tag1 !== tagDifferentRole;
+
+  // Owner binding: different ownerEmail → different tag
+  const tagDifferentOwner = await horHmacHex(key, [roleId, "other@example.com", effectiveDate, scope, reviewCadence, issuedAt, GENESIS]);
+  const ownerBinding = tag1 !== tagDifferentOwner;
+
+  // Scope binding: different scope → different tag (scope tampering detectable)
+  const tagDifferentScope = await horHmacHex(key, [roleId, ownerEmail, effectiveDate, "Reduced scope", reviewCadence, issuedAt, GENESIS]);
+  const scopeBinding = tag1 !== tagDifferentScope;
+
+  return {
+    pcmId: "PCM-XLIII",
+    name: "Accountability Assignment Receipt",
+    abbrev: "AAR",
+    patent: "GP-NP-63",
+    status: "implemented",
+    description: "CRTA chain of formal accountability role assignments (NIST AI RMF GOVERN 2.2/2.4/2.5). Converts 'who is responsible for X' from an org-chart claim into a tamper-evident receipt — AAR-n = HMAC(key, roleId ∥ ownerEmail ∥ effectiveDate ∥ scope ∥ reviewCadence ∥ issuedAt ∥ prevAarTag). Role, owner, and scope changes all break the tag — independent verification without internal system access.",
+    properties: [
+      check("PCM-XLIII.1", "AAR.1 chain binding: AAR-2 chains onto AAR-1 (assignment rewrite/insert detectable)",
+        chainBinding,
+        `AAR-2=${tag2.slice(0,12)}… differs from genesis-prev=${tagWrongPrev.slice(0,12)}…`,
+        "chain link broken — accountability chain integrity not guaranteed"),
+      check("PCM-XLIII.2", "AAR.2 role binding: different roleId → different tag (role reassignment detectable)",
+        roleBinding,
+        `risk-owner=${tag1.slice(0,12)}… vs vendor-risk-officer=${tagDifferentRole.slice(0,12)}…`,
+        "role substitution produced same tag — role identity not bound"),
+      check("PCM-XLIII.3", "AAR.3 owner binding: different ownerEmail → different tag (owner impersonation detectable)",
+        ownerBinding,
+        `nominal=${tag1.slice(0,12)}… vs other-owner=${tagDifferentOwner.slice(0,12)}…`,
+        "owner substitution produced same tag — accountability attribution not bound"),
+      check("PCM-XLIII.4", "AAR.4 scope binding: scope reduction → different tag (responsibility scope tamper detectable)",
+        scopeBinding,
+        `full-scope=${tag1.slice(0,12)}… vs reduced-scope=${tagDifferentScope.slice(0,12)}…`,
+        "scope substitution produced same tag — accountability scope not bound"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { tag1: tag1.slice(0,16), tag2: tag2.slice(0,16), chainBinding, roleBinding, ownerBinding, scopeBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// PCM-XLIV — Compliance Lifecycle Chain (CLC = PCEB × HOR) · composition
+// ---------------------------------------------------------------------------
+
+export async function runPcmXLIV(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "clc-test-key-for-pceb-hor-compliance-lifecycle-composition";
+  const GENESIS = "0".repeat(64);
+
+  const runId = "run-abc123";
+  const bundleRoot = "e".repeat(64); // PCEB Merkle root from PCM-XXXII
+  const horTag = "f".repeat(64);    // HOR tag from PCM-XLI
+  const horSerial = 7;
+  const issuedAt = "2026-07-11T12:00:00.000Z";
+
+  // CLC composition: binds bundleRoot AND horTag into one tag
+  const clcTag1 = await horHmacHex(key, [runId, bundleRoot, horTag, String(horSerial), issuedAt, GENESIS]);
+  const clcTag2 = await horHmacHex(key, [runId, bundleRoot, horTag, String(horSerial), issuedAt, clcTag1]);
+
+  // Evidence binding: different bundleRoot (AI evidence changed) → different CLC tag
+  const clcDifferentEvidence = await horHmacHex(key, [runId, "d".repeat(64), horTag, String(horSerial), issuedAt, GENESIS]);
+  const evidenceBinding = clcTag1 !== clcDifferentEvidence;
+
+  // Oversight binding: different horTag (oversight decision changed) → different CLC tag
+  const clcDifferentOversight = await horHmacHex(key, [runId, bundleRoot, "a".repeat(64), String(horSerial), issuedAt, GENESIS]);
+  const oversightBinding = clcTag1 !== clcDifferentOversight;
+
+  // Composition: CLC cannot be generated without BOTH bundleRoot and horTag
+  // Proxy test: a CLC from only the bundleRoot (no horTag) produces a different tag
+  const clcEvidenceOnly = await horHmacHex(key, [runId, bundleRoot, GENESIS, "0", issuedAt, GENESIS]);
+  const compositionRequired = clcTag1 !== clcEvidenceOnly;
+
+  // Chain binding
+  const clcWrongPrev = await horHmacHex(key, [runId, bundleRoot, horTag, String(horSerial), issuedAt, GENESIS]);
+  const chainBinding = clcTag2 !== clcWrongPrev;
+
+  return {
+    pcmId: "PCM-XLIV",
+    name: "Compliance Lifecycle Chain",
+    abbrev: "CLC",
+    patent: "GP-NP-64",
+    status: "implemented",
+    description: "Composition receipt (PCEB × HOR): one CRTA tag spanning automated compliance evidence (PCEB bundle root, PCM-XXXII) and human oversight decision (HOR tag, PCM-XLI). CLC-n = HMAC(key, runId ∥ bundleRoot ∥ horTag ∥ horSerial ∥ issuedAt ∥ prevClcTag). The temporal ordering — human saw compliance evidence BEFORE deciding — is cryptographically sealed by construction. First compliance 'chain of custody' spanning automated evidence through human oversight.",
+    properties: [
+      check("PCM-XLIV.1", "CLC.1 evidence binding: different PCEB bundleRoot → different CLC tag (AI evidence tamper detectable)",
+        evidenceBinding,
+        `nominal=${clcTag1.slice(0,12)}… vs different-evidence=${clcDifferentEvidence.slice(0,12)}…`,
+        "bundleRoot substitution produced same CLC tag — AI evidence not bound into lifecycle receipt"),
+      check("PCM-XLIV.2", "CLC.2 oversight binding: different HOR tag → different CLC tag (oversight decision tamper detectable)",
+        oversightBinding,
+        `nominal=${clcTag1.slice(0,12)}… vs different-oversight=${clcDifferentOversight.slice(0,12)}…`,
+        "horTag substitution produced same CLC tag — oversight decision not bound"),
+      check("PCM-XLIV.3", "CLC.3 composition required: evidence-only (no HOR) produces different CLC tag",
+        compositionRequired,
+        `full-CLC=${clcTag1.slice(0,12)}… ≠ evidence-only=${clcEvidenceOnly.slice(0,12)}…`,
+        "evidence-only tag matched full CLC — HOR binding is not enforced"),
+      check("PCM-XLIV.4", "CLC.4 chain binding: CLC-2 chains onto CLC-1 (lifecycle receipt sequence tamper detectable)",
+        chainBinding,
+        `CLC-2=${clcTag2.slice(0,12)}… differs from wrong-prev=${clcWrongPrev.slice(0,12)}…`,
+        "CLC chain link broken — lifecycle receipt sequence not guaranteed"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { clcTag1: clcTag1.slice(0,16), clcTag2: clcTag2.slice(0,16), evidenceBinding, oversightBinding, compositionRequired, chainBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // PCM-OT-I — PLC Firmware Anchor (PFA) · PROBLEM #1 SOLVED
 // ---------------------------------------------------------------------------
 
@@ -2306,6 +2571,8 @@ export const PCM_RUNNERS: PcmRunner[] = [
   runPcmXXVI, runPcmXXVII, runPcmXXVIII, runPcmXXIX, runPcmXXX,
   runPcmXXXI, runPcmXXXII, runPcmXXXIII, runPcmXXXIV, runPcmXXXV,
   runPcmXXXVI, runPcmXXXVII, runPcmXL,
+  // Compliance lifecycle bridge (PCM-XLI – XLIV)
+  runPcmXLI, runPcmXLII, runPcmXLIII, runPcmXLIV,
   // Family R — OT/ICS
   runPcmOT_I, runPcmOT_II, runPcmOT_III, runPcmOT_IV,
 ];

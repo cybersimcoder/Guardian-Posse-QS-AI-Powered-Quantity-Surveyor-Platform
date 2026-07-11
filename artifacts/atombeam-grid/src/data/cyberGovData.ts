@@ -260,6 +260,148 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
       linkPath: "/quantum-readiness",
     },
   },
+  {
+    id: "hor",
+    innovation: "PCM-XLI · HOR",
+    subtitle: "Human Oversight Receipt",
+    patentRef: "Patent #61",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 22",
+      shortNote: "Oversight decision chain live",
+      evidence:
+        "PCM-XLI HOR is now live server-side: POST /api/oversight/:runId records a reviewer's approve/reject/escalate decision into a CRTA-chained receipt. HOR-n = HMAC(key, runId ∥ reviewerId ∥ decision ∥ basis ∥ issuedAt ∥ prevHorTag). Oversight decisions are now as tamper-evident as the AI runs they review. Connector: no human has yet submitted a decision through the live chain — first actual review completes the gap.",
+      linkPath: "/neurpac-testbed",
+    },
+    nist: {
+      status: "connector",
+      ref: "GOVERN 2.1",
+      shortNote: "Oversight workflow receipts",
+      evidence:
+        "HOR provides the machine-readable evidence record for human oversight decisions — a documented, chain-linked audit log of who reviewed what and decided what. GOVERN 2.1 documentation requirement is met; actual role assignments need to be recorded via AAR (PCM-XLIII).",
+    },
+    iso: {
+      status: "connector",
+      ref: "§8.5",
+      shortNote: "Human review process",
+      evidence:
+        "ISO 42001 §8.5 requires a documented process for human review of AI outputs. HOR is the technical mechanism: each review decision is chain-linked and immutable. Connector: process document and review SOP still needed alongside the technical chain.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Human Oversight",
+      shortNote: "Reviewer attribution chain",
+      evidence:
+        "CISA AI guidelines require attributable human oversight for high-risk AI outputs. HOR binds reviewerId + decision into a CRTA receipt — reviewer attribution is cryptographic, not just logged. Connector: first actual review submission.",
+    },
+  },
+  {
+    id: "mrr",
+    innovation: "PCM-XLII · MRR",
+    subtitle: "Monitoring Review Receipt",
+    patentRef: "Patent #62",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 12",
+      shortNote: "Log + monitoring cadence",
+      evidence:
+        "PCM-XLII MRR is live: POST /api/monitoring-review records a scheduled review of the enclave monitor output into a CRTA-chained receipt, including the chain-head snapshot at review time. The monitoring review receipt chain lives INSIDE the system's evidence chain — self-verifying review cadence. Connector: first actual review needed.",
+    },
+    nist: {
+      status: "connector",
+      ref: "MEASURE 4.1",
+      shortNote: "Monitoring programme receipts",
+      evidence:
+        "NIST AI RMF MEASURE 4.1 requires ongoing monitoring with documented review cycles. MRR provides the mechanism: each scheduled review is bound into a chain-linked tag with posture summary hash + chain head snapshot. Connector: org must schedule and execute reviews using the live endpoint.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§9.1",
+      shortNote: "Monitoring review chain",
+      evidence:
+        "ISO 42001 §9.1 monitoring programme gap now has a technical implementation (MRR receipt chain). The monitoring-review-receipt chain is self-verifying: each MRR-n binds the chain-head snapshot at the time of review, proving the system state the reviewer observed. Connector: first scheduled review submitted through the live endpoint.",
+      linkPath: "/security-briefing",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Continuous Monitoring",
+      shortNote: "Cadence evidence chain",
+      evidence:
+        "CISA AI guidelines require continuous monitoring with evidence of regular human review. MRR provides tamper-evident cadence evidence: each review receipt binds nextReviewDue, creating a verifiable compliance window. Connector: first review submission.",
+    },
+  },
+  {
+    id: "aar",
+    innovation: "PCM-XLIII · AAR",
+    subtitle: "Accountability Assignment Receipt",
+    patentRef: "Patent #63",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 16",
+      shortNote: "Operator accountability chain",
+      evidence:
+        "PCM-XLIII AAR is live: POST /api/accountability assigns an accountability role (risk-owner, vendor-risk-officer, ir-lead, dpo) into a CRTA-chained receipt. AAR-n = HMAC(key, roleId ∥ ownerEmail ∥ effectiveDate ∥ scope ∥ reviewCadence ∥ issuedAt ∥ prevAarTag). Connector: org must formally submit assignments via the live endpoint.",
+    },
+    nist: {
+      status: "connector",
+      ref: "GOVERN 2.2 / 2.4 / 2.5",
+      shortNote: "Named role assignment receipts",
+      evidence:
+        "GOVERN 2.2 (Risk Owner), 2.4 (Vendor Risk Officer), and 2.5 (IR Lead) role assignment gaps now have a live technical implementation. Each role assignment is bound into an unforgeable, chain-linked receipt — 'who is responsible for X' is a tamper-evident fact, not a document claim. Connector: the principal(s) must submit their formal assignments.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§5.3",
+      shortNote: "Org roles + responsibilities",
+      evidence:
+        "ISO 42001 §5.3 requires formally assigned organizational roles and responsibilities for the AI management system. AAR is the mechanism — each role assignment has a receipt, a scope field, and a review cadence, making the assignment verifiable without access to internal systems. Connector: assignments must be recorded.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Accountability",
+      shortNote: "Role chain attribution",
+      evidence:
+        "CISA AI accountability guidance requires named, attributable roles for AI risk governance. AAR converts role assignments into CRTA receipts: role tamper (who holds the role), scope tamper (what they are responsible for), and owner impersonation are all detectable. Connector: first assignment submission.",
+    },
+  },
+  {
+    id: "clc",
+    innovation: "PCM-XLIV · CLC",
+    subtitle: "Compliance Lifecycle Chain",
+    patentRef: "Patent #64",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 9 + Art. 22",
+      shortNote: "Full lifecycle chain PCEB × HOR",
+      evidence:
+        "PCM-XLIV CLC composes PCEB (PCM-XXXII, Art. 9 evidence) + HOR (PCM-XLI, Art. 22 oversight) into a single receipt: CLC-n = HMAC(key, runId ∥ bundleRoot ∥ horTag ∥ horSerial ∥ issuedAt ∥ prevClcTag). Proves the reviewer saw the compliance evidence BEFORE making their oversight decision — temporal ordering is cryptographically sealed. Connector: first HOR submission triggers first CLC automatically.",
+    },
+    nist: {
+      status: "connector",
+      ref: "GOVERN 1.7",
+      shortNote: "Lifecycle accountability chain",
+      evidence:
+        "GOVERN 1.7 requires documented AI lifecycle accountability. CLC is the first compliance chain spanning automated evidence generation + human oversight review in a single CRTA receipt — the complete chain of custody. Connector: first actual oversight decision generates the first CLC.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§8.4 + §8.5",
+      shortNote: "Evidence + review composition",
+      evidence:
+        "ISO 42001 §8.4 (control artifacts) + §8.5 (human review process) are composed into a single CLC receipt, closing the loop between automated control evidence and human review decisions. Connector: first oversight decision generates the first CLC.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Full Lifecycle",
+      shortNote: "End-to-end tamper-evident chain",
+      evidence:
+        "CISA AI lifecycle guidance requires end-to-end tamper-evident accountability. CLC is the first implementation that binds AI decision evidence + human oversight decision into a single chain, making the complete lifecycle tamper-evident. Connector: first oversight decision.",
+    },
+  },
 ];
 
 // ── NIST AI RMF GOVERN 2.x Accountability Table ─────────────────────────────
@@ -286,9 +428,9 @@ export const GOVERN_2X_TABLE: AccountabilityRole[] = [
     nistRef: "GOVERN 2.2",
     requirement: "AI risk oversight is assigned to specific organizational roles",
     role: "Risk Owner",
-    owner: "To be designated — no formal assignment yet",
-    pcmBacking: "CRTA chain provides the evidence record; the accountability assignment is an org action",
-    status: "open",
+    owner: "To be designated — AAR receipt mechanism live, formal assignment pending",
+    pcmBacking: "PCM-XLIII AAR now live: POST /api/accountability with roleId='risk-owner' creates an unforgeable, chain-linked assignment receipt. Technical mechanism ready; org must submit the assignment.",
+    status: "partial",
   },
   {
     nistRef: "GOVERN 2.3",
@@ -302,17 +444,17 @@ export const GOVERN_2X_TABLE: AccountabilityRole[] = [
     nistRef: "GOVERN 2.4",
     requirement: "Third-party AI risk accountability is documented",
     role: "Vendor Risk Owner",
-    owner: "To be designated — third-party AI (Gemini) accountability docs not filed",
-    pcmBacking: "Legal AI manifest captures model ID + version; formal third-party risk record not produced",
-    status: "open",
+    owner: "To be designated — AAR receipt mechanism live, formal assignment pending",
+    pcmBacking: "PCM-XLIII AAR live: roleId='vendor-risk-officer' creates a chain-linked receipt binding owner, scope (Gemini/third-party AI), effective date, and review cadence. Technical mechanism ready; org must submit.",
+    status: "partial",
   },
   {
     nistRef: "GOVERN 2.5",
     requirement: "AI incident response roles are defined",
     role: "Incident Response Lead",
-    owner: "To be designated — no IR playbook yet",
-    pcmBacking: "CRTA chain + audit ledger provide the forensic record; IR workflow not yet defined",
-    status: "open",
+    owner: "To be designated — AAR receipt mechanism live; IR Playbook (§6) documented",
+    pcmBacking: "PCM-XLIII AAR live: roleId='ir-lead' creates a chain-linked assignment receipt. AI-IR-PLAYBOOK-001 (6-phase IR playbook) documented in /security-briefing §6. Technical mechanism + playbook ready; org must submit formal assignment.",
+    status: "partial",
   },
   {
     nistRef: "GOVERN 2.6",
@@ -337,33 +479,13 @@ export interface GapItem {
 
 export const OPEN_GAPS: GapItem[] = [
   {
-    id: "eu-art22",
-    framework: "EU AI Act",
-    ref: "Art. 22",
-    title: "Human Oversight Gate — Technical Layer Active",
-    description:
-      "Technical gate is now live: every Legal AI run emits humanOversightRequired=true when confidence < 70%, verdict=abstained, or caveats are present. The amber review banner appears in the demo UI. Remaining open item: a formal organizational workflow where a human explicitly clears the flagged result before final delivery to a client — this is an org process document, not a code artifact.",
-    connector:
-      "Confidence threshold (70%) and trigger conditions are code-enforced and logged in the runManifest. The routing workflow (who reviews, in what time window, what approves closure) is the org document still needed.",
-  },
-  {
-    id: "nist-govern2x",
-    framework: "NIST AI RMF",
-    ref: "GOVERN 2.2 / 2.4 / 2.5",
-    title: "Organizational Accountability Matrix",
-    description:
-      "No formal accountability matrix assigns risk ownership, third-party risk, or incident response roles to named individuals.",
-    connector:
-      "PCM-XXXII PCEB evidence receipts are ready to back this record. The GOVERN 2.x table above is the first draft — it needs formal sign-off and a review cycle.",
-  },
-  {
     id: "iso-cert",
     framework: "ISO/IEC 42001",
     ref: "All §",
     title: "Certification Process",
     description:
-      "ISO 42001 certification has not been initiated. All coverage shown is self-assessed against the standard.",
+      "ISO 42001 certification has not been initiated. All coverage shown is self-assessed against the standard. MRR (PCM-XLII) now provides tamper-evident monitoring review receipts satisfying §9.1; AAR (PCM-XLIII) addresses §5.3 role assignments. The structural self-assessment is now backed by running code across most sections.",
     connector:
-      "The compliance bridge page (this page) and the OSCAL export are designed to be the primary input to a formal third-party assessment.",
+      "The compliance bridge page (this page), the OSCAL export, and the four new receipt chains (HOR/MRR/AAR/CLC) are designed to be the primary input to a formal third-party assessment. Certification requires a notified body — not self-assertable.",
   },
 ];

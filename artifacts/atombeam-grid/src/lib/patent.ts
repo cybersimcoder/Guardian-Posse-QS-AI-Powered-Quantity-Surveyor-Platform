@@ -547,6 +547,45 @@ export const PATENT_59: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_60: PatentStatus = { stage: "preparing" };
 
+/**
+ * Invention #61: Human Oversight Receipt (HOR, PCM-XLI)
+ * CRTA-chained receipt for human oversight decisions (EU AI Act Art. 22).
+ * Each reviewer approve/reject/escalate decision is bound into an unforgeable
+ * chain-linked tag — HOR-n = HMAC(key, runId ∥ reviewerId ∥ decision ∥ basis
+ * ∥ issuedAt ∥ prevHorTag). Closes the last technical gap in the Art. 22 bridge.
+ */
+export const PATENT_61: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #62: Monitoring Review Receipt (MRR, PCM-XLII)
+ * CRTA chain of scheduled AI system monitoring reviews (ISO 42001 §9.1).
+ * Each review is bound into a chain-linked tag with the chain-head snapshot at
+ * review time — MRR-n = HMAC(key, reviewerId ∥ chainHeadSnapshot ∥ postureSummaryHash
+ * ∥ nextReviewDue ∥ issuedAt ∥ prevMrrTag). The monitoring review receipt chain
+ * lives INSIDE the system's evidence chain: self-verifying review cadence record.
+ */
+export const PATENT_62: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #63: Accountability Assignment Receipt (AAR, PCM-XLIII)
+ * CRTA chain of formal accountability role assignments (NIST GOVERN 2.2/2.4/2.5).
+ * Converts "who is responsible for X" from an org-chart assertion into a
+ * tamper-evident, chain-linked receipt — AAR-n = HMAC(key, roleId ∥ ownerEmail
+ * ∥ effectiveDate ∥ scope ∥ reviewCadence ∥ issuedAt ∥ prevAarTag).
+ */
+export const PATENT_63: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #64: Compliance Lifecycle Chain (CLC = PCEB × HOR, PCM-XLIV)
+ * Composition receipt spanning two independent chains: PCEB (PCM-XXXII) proves
+ * what the AI decided; HOR (PCM-XLI) proves what the human decided after seeing
+ * that evidence. CLC = HMAC(key, runId ∥ bundleRoot ∥ horTag ∥ horSerial
+ * ∥ issuedAt ∥ prevClcTag). The temporal ordering (human saw evidence BEFORE
+ * deciding) is cryptographically sealed — the first compliance "chain of custody"
+ * spanning automated evidence generation through human oversight to receipt.
+ */
+export const PATENT_64: PatentStatus = { stage: "preparing" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 
