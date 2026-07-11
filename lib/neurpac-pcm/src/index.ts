@@ -541,3 +541,39 @@ export type {
   CabResult,
   CabChainHeads,
 } from "./rtosPcmFamVW.js";
+
+// ── Sprint 11: rtosPCM FAM-X Power-Adaptive Encoding + FAM-Y Production SDK Integrity ──
+// Browser-safe WebCrypto. Power budget receipts, wear-cost encoding, thermal
+// headroom, efficiency cascade (FAM-X) and SDK package anchor, version matrix,
+// update channel binding, self-verification receipt (FAM-Y).
+export {
+  buildPbrResult,
+  buildWcrResult,
+  buildThrResult,
+  buildEcrResult,
+  buildSpaResult,
+  buildVmrResult,
+  buildUcbResult,
+  buildSvrResult,
+  RTOSPCM_FAMXY_GENESIS,
+} from "./rtosPcmFamXY.js";
+export type {
+  PbrTier,
+  PbrInput,
+  PbrResult,
+  WcrInput,
+  WcrResult,
+  ThrLevel,
+  ThrInput,
+  ThrResult,
+  EcrInput,
+  EcrResult,
+  SpaInput,
+  SpaResult,
+  VmrInput,
+  VmrResult,
+  UcbInput,
+  UcbResult,
+  SvrInput,
+  SvrResult,
+} from "./rtosPcmFamXY.js";

@@ -1577,6 +1577,30 @@ const FAMILY_GROUPS = [
     tagline: "Lifecycle & Compliance layer (GP-owned): cell retirement receipt (CRR), dual-time anchor (DTA), firmware update migration (FUM), compliance audit bundle export (CAB). Full FAM-S/T/U/V/W lifecycle under one HMAC chain.",
     pcms: ["PCM-LXXXV","PCM-LXXXVI","PCM-LXXXVII","PCM-LXXXVIII"],
   },
+  // ── Sprint 11: Guardian Posse™ rtosPCM FAM-X — Power-Adaptive Encoding ─────
+  {
+    id: "FAM-X",
+    letter: "X",
+    name: "rtosPCM Power-Adaptive Encoding",
+    owner: "Guardian Posse™",
+    color: "text-amber-400",
+    border: "border-amber-500/30",
+    bg: "bg-amber-500/10",
+    tagline: "Power-Adaptive Encoding (GP-owned): power budget receipt (PBR) seals encoding tier from live headroom, wear-cost encoding receipt (WCR) weights codeword allocation, thermal headroom receipt (THR) throttles writes, efficiency cascade receipt (ECR) = compRatio × powerRatio × wearRatio.",
+    pcms: ["PCM-LXXXIX","PCM-XC","PCM-XCI","PCM-XCII"],
+  },
+  // ── Sprint 11: Guardian Posse™ rtosPCM FAM-Y — Production SDK Integrity ─────
+  {
+    id: "FAM-Y",
+    letter: "Y",
+    name: "rtosPCM Production SDK Integrity",
+    owner: "Guardian Posse™",
+    color: "text-sky-400",
+    border: "border-sky-500/30",
+    bg: "bg-sky-500/10",
+    tagline: "Production SDK Integrity (GP-owned): SDK binary hash sealed at build time (SPA), version × capability matrix receipt (VMR), authorized update channel binding (UCB), on-load self-verification receipt (SVR) = sha256(binary ∥ spaTag ∥ vmrTag). Closes FAM-Y composition.",
+    pcms: ["PCM-XCIII","PCM-XCIV","PCM-XCV","PCM-XCVI"],
+  },
 ];
 
 // ─── OT/ICS Live PFA Demo ─────────────────────────────────────────────────────
@@ -1778,14 +1802,15 @@ export default function NeurPacHowItWorks() {
             <span className="text-primary">How It Works</span>
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-            Ninety interlocking innovations across two distinct product lines:
+            Ninety-eight interlocking innovations across two distinct product lines:
             seventy AtomBeam NeurPac codec innovations (PCM-I–LXVIII) taking sensor
             telemetry from raw phase-change silicon through software compression,
-            CRTA chain tagging, and VeriGate gate verification — plus twenty Guardian
-            Posse™ rtosPCM hardware-compliance innovations (PCM-LXIX–LXXXVIII) rooting
+            CRTA chain tagging, and VeriGate gate verification — plus twenty-eight Guardian
+            Posse™ rtosPCM hardware-compliance innovations (PCM-LXIX–XCVI) rooting
             attestation in physical PCM MLC resistance states rather than a RAM
             codebook. OT/RTOS industrial control bridge, AI Governance compliance
-            bridge (25 receipts), PQC × RTOS cross-family receipts (ML-DSA-65 / ML-KEM-768).
+            bridge (25 receipts), PQC × RTOS cross-family receipts (ML-DSA-65 / ML-KEM-768),
+            power-adaptive encoding (FAM-X), and production SDK integrity (FAM-Y).
             This page maps the full signal path with the mathematics, shows the system
             running live, and gives you the commands to run it locally.
           </p>
@@ -2041,7 +2066,7 @@ export default function NeurPacHowItWorks() {
           <SectionHead
             label="§2 — PCM-I through PCM-OT-IV"
             title="Innovations — click any to expand"
-            sub="PCM-I–VIII: individual innovations. PCM-IX–XII: Isabelle/HOL compositions. PCM-XIII–XIV: drift/biometric. PCM-XV–XXIII: video &amp; quality. PCM-XXIV–XXXV: gap closures. PCM-XXXVI–XXXVII (PLPC, LWQP): post-quantum asymmetric provenance. PCM-XL (HACR): CNSA 2.0 hash-agility. PCM-OT-I–IV (Family R): OT/ICS bridge — PLC firmware, EWS receipt, topology Merkle, SIS chain. PCM-XLI–LXIV (Family CB): 24 AI Governance compliance receipts mapping EU AI Act Art. 13/22, NIST AI RMF, ISO 42001, and CISA AI. Sprint 7: PCM-LXV (PQCB) ML-DSA-65 × CB bridge, PCM-LXVI (RTCR) RTOS task-bound CRTA, PCM-LXVII (FCPR) formal predicate receipt, PCM-LXVIII (RPKER) ML-KEM-768 × RTOS — first Q × R cross-family invention. Sprint 8: PCM-LXIX–LXXII (FAM-S) rtosPCM Codec Core — MLC cell-state encoder, wear entropy, RTOS write attestation, formal correctness predicate. PCM-LXXIII–LXXVI (FAM-T) rtosPCM CRTA chains — state-transition, wear-epoch, multi-level cell receipt, read-disturb attestation. Sprint 9: PCM-LXXVII–LXXX (FAM-U) rtosPCM VeriGate — hardware anchor, freshness gate, integrity seal, cross-protocol bridge (GP-#89–#100). Sprint 10: PCM-LXXXI–LXXXIV (FAM-V) rtosPCM Production Bridge — HAL firmware attestation, array consensus, scrub-cycle receipt, cold-boot continuity. PCM-LXXXV–LXXXVIII (FAM-W) rtosPCM Lifecycle &amp; Compliance — cell retirement, dual-time anchor, firmware update migration, compliance audit bundle (GP-#101–#108)."
+            sub="PCM-I–VIII: individual innovations. PCM-IX–XII: Isabelle/HOL compositions. PCM-XIII–XIV: drift/biometric. PCM-XV–XXIII: video &amp; quality. PCM-XXIV–XXXV: gap closures. PCM-XXXVI–XXXVII (PLPC, LWQP): post-quantum asymmetric provenance. PCM-XL (HACR): CNSA 2.0 hash-agility. PCM-OT-I–IV (Family R): OT/ICS bridge — PLC firmware, EWS receipt, topology Merkle, SIS chain. PCM-XLI–LXIV (Family CB): 24 AI Governance compliance receipts mapping EU AI Act Art. 13/22, NIST AI RMF, ISO 42001, and CISA AI. Sprint 7: PCM-LXV (PQCB) ML-DSA-65 × CB bridge, PCM-LXVI (RTCR) RTOS task-bound CRTA, PCM-LXVII (FCPR) formal predicate receipt, PCM-LXVIII (RPKER) ML-KEM-768 × RTOS — first Q × R cross-family invention. Sprint 8: PCM-LXIX–LXXII (FAM-S) rtosPCM Codec Core — MLC cell-state encoder, wear entropy, RTOS write attestation, formal correctness predicate. PCM-LXXIII–LXXVI (FAM-T) rtosPCM CRTA chains — state-transition, wear-epoch, multi-level cell receipt, read-disturb attestation. Sprint 9: PCM-LXXVII–LXXX (FAM-U) rtosPCM VeriGate — hardware anchor, freshness gate, integrity seal, cross-protocol bridge (GP-#89–#100). Sprint 10: PCM-LXXXI–LXXXIV (FAM-V) rtosPCM Production Bridge — HAL firmware attestation, array consensus, scrub-cycle receipt, cold-boot continuity. PCM-LXXXV–LXXXVIII (FAM-W) rtosPCM Lifecycle &amp; Compliance — cell retirement, dual-time anchor, firmware update migration, compliance audit bundle (GP-#101–#108). Sprint 11: PCM-LXXXIX–XCII (FAM-X) rtosPCM Power-Adaptive Encoding — power budget receipt, wear-cost encoding, thermal headroom throttle, efficiency cascade. PCM-XCIII–XCVI (FAM-Y) rtosPCM Production SDK Integrity — SDK binary anchor, version matrix receipt, update channel binding, self-verification close (GP-#109–#116)."
           />
 
           {/* Badge grid — clickable */}

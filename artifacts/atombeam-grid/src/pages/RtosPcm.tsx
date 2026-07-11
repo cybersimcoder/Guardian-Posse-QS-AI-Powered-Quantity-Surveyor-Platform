@@ -107,6 +107,44 @@ const FAMILIES = [
       "CAB: cabRoot = sha256(13 chain heads) — audit bundle root",
     ],
   },
+  {
+    letter: "X",
+    name: "Power-Adaptive Encoding",
+    color: "text-amber-400",
+    border: "border-amber-500/40",
+    bg: "bg-amber-500/8",
+    icon: <Zap className="w-5 h-5" />,
+    pcms: ["PCM-LXXXIX PBR", "PCM-XC WCR", "PCM-XCI THR", "PCM-XCII ECR"],
+    patents: ["GP-#109", "GP-#110", "GP-#111", "GP-#112"],
+    summary: "Power-adaptive layer: real-time power budget receipt (encoding tier), wear-cost-weighted codeword allocation, thermal headroom throttle, compound efficiency cascade.",
+    props: [
+      "PBR.2: tier ≥75→HIGH, ≥40→MED, ≥15→LOW, else→EMERGENCY",
+      "PBR.3: different powerHeadroom → different pbrTag",
+      "WCR.2: preferredPatternCount = floor(codebookSize × (1−wearCostWeight))",
+      "THR.2: ≥30→NOMINAL, ≥15→WARM, ≥5→THROTTLE, else→CRITICAL",
+      "ECR.2: cascadeScore = compRatio × powerRatio × wearRatio",
+      "ECR.3: changing any ratio changes ecrTag",
+    ],
+  },
+  {
+    letter: "Y",
+    name: "Production SDK Integrity",
+    color: "text-sky-400",
+    border: "border-sky-500/40",
+    bg: "bg-sky-500/8",
+    icon: <Shield className="w-5 h-5" />,
+    pcms: ["PCM-XCIII SPA", "PCM-XCIV VMR", "PCM-XCV UCB", "PCM-XCVI SVR"],
+    patents: ["GP-#113", "GP-#114", "GP-#115", "GP-#116"],
+    summary: "Production SDK Integrity layer: SDK binary anchor at build time, version × capability matrix receipt, update channel binding, on-load self-verification chain close.",
+    props: [
+      "SPA.2: different sdkBinaryHash → different spaTag (tamper-evident)",
+      "VMR.2: vmrRoot = sha256(version ∥ capabilities joined)",
+      "VMR.3: adding/removing capability changes vmrTag",
+      "UCB.2: different channelId → different ucbTag (channel-swap detected)",
+      "SVR.1: selfVerifyHash = sha256(binaryHash ∥ spaTag ∥ vmrTag)",
+      "SVR.2-4: any upstream change diverges selfVerifyHash",
+    ],
+  },
 ];
 
 const DISTINCTIONS = [
@@ -182,9 +220,9 @@ export default function RtosPcm() {
             className="max-w-3xl mx-auto text-muted-foreground leading-relaxed"
           >
             Guardian Posse's PCM-hardware-native codec and compliance layer.
-            Twenty interlocking innovations (GP-#89–#108, preparing) in five families —
+            Twenty-eight interlocking innovations (GP-#89–#116, preparing) in seven families —
             FAM-S Codec Core, FAM-T CRTA Chains, FAM-U VeriGate, FAM-V Production Bridge,
-            FAM-W Lifecycle & Compliance — rooted in PCM multi-level cell physics:
+            FAM-W Lifecycle & Compliance, FAM-X Power-Adaptive Encoding, FAM-Y Production SDK Integrity — rooted in PCM multi-level cell physics:
             wear counters, MLC resistance states, and read-disturb thresholds are
             physical facts, not software assertions.
           </motion.p>
@@ -193,9 +231,9 @@ export default function RtosPcm() {
             className="flex flex-wrap justify-center gap-3 text-xs font-mono"
           >
             {[
-              { label: "20 innovations", color: "text-lime-400" },
-              { label: "5 families (S/T/U/V/W)", color: "text-cyan-400" },
-              { label: "GP-#89–#108", color: "text-rose-400" },
+              { label: "28 innovations", color: "text-lime-400" },
+              { label: "7 families (S/T/U/V/W/X/Y)", color: "text-cyan-400" },
+              { label: "GP-#89–#116", color: "text-rose-400" },
               { label: "IEC 61508 · DO-178C · IEC 62443", color: "text-muted-foreground" },
             ].map(({ label, color }) => (
               <span key={label} className={`rounded-full border border-border/40 bg-muted/20 px-3 py-1 ${color}`}>
@@ -227,7 +265,7 @@ export default function RtosPcm() {
 
       {/* ── Architecture chain ── */}
       <section className="max-w-5xl mx-auto px-6 py-10">
-        <h2 className="text-xl font-semibold mb-6 text-center">Architecture: FAM-S → FAM-T → FAM-U → FAM-V → FAM-W</h2>
+        <h2 className="text-xl font-semibold mb-6 text-center">Architecture: FAM-S → FAM-T → FAM-U → FAM-V → FAM-W → FAM-X → FAM-Y</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {FAMILIES.map((fam, i) => (
             <motion.div

@@ -1083,3 +1083,67 @@ export function patentLabel(s: PatentStatus = PATENT_STATUS): string {
       return "Patent application in preparation";
   }
 }
+
+/**
+ * GP-#109 · PCM-LXXXIX: Power Budget Receipt (PBR) — rtosPCM FAM-X.
+ * Real-time power headroom sealed into CRTA chain. Encoding tier (HIGH/MED/LOW/EMERGENCY)
+ * derived from headroom. PBR.1: tag validity. PBR.2: tier derivation. PBR.3: sensitivity.
+ * PCM write energy scales with resistance transitions — lower headroom = lower complexity.
+ */
+export const PATENT_109: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#110 · PCM-XC: Wear-Cost Encoding Receipt (WCR) — rtosPCM FAM-X.
+ * Weights codeword assignment by marginal PCM wear cost (Q16 fixed-point).
+ * preferredPatternCount = floor(codebookSize × (1 − wearCostWeight)).
+ * WCR.1-4: weight sensitivity, fixed-point determinism, chaining.
+ */
+export const PATENT_110: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#111 · PCM-XCI: Thermal Headroom Receipt (THR) — rtosPCM FAM-X.
+ * Seals thermal headroom (°C below ceiling) and throttle level into CRTA chain.
+ * THR.2: levels NOMINAL/WARM/THROTTLE/CRITICAL. THR.3: thermal sensitivity.
+ * PCM resistance transitions generate heat — sealed thermal margin prevents runaway.
+ */
+export const PATENT_111: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#112 · PCM-XCII: Efficiency Cascade Receipt (ECR) — rtosPCM FAM-X.
+ * Compound savings: NeurPac compression × PCM power reduction × wear-life extension.
+ * cascadeScore = compRatio × powerRatio × wearRatio; sealed in Q12 fixed-point.
+ * ECR.1-4: cascade computation, ratio sensitivity, chaining.
+ */
+export const PATENT_112: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#113 · PCM-XCIII: SDK Package Anchor (SPA) — rtosPCM FAM-Y.
+ * SHA-256 of SDK binary sealed into CRTA chain at build time.
+ * Any tampered package diverges sdkBinaryHash → different spaTag → fails on-load verify.
+ * SPA.1-4: binary binding, version binding, chaining.
+ */
+export const PATENT_113: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#114 · PCM-XCIV: SDK Version Matrix Receipt (VMR) — rtosPCM FAM-Y.
+ * Version × capability matrix sealed: vmrRoot = sha256(version ∥ capabilities joined).
+ * Adding/removing a capability changes vmrRoot → changes vmrTag — capability claims verifiable.
+ * VMR.1-4: root validity, capability sensitivity, version sensitivity, chaining.
+ */
+export const PATENT_114: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#115 · PCM-XCV: Update Channel Binding Receipt (UCB) — rtosPCM FAM-Y.
+ * Authorized update channel identity (channelId + channelKeyHash) sealed in CRTA.
+ * Channel-swap attacks change channelId → different ucbTag → detected on verify.
+ * UCB.1-4: channel binding, key hash binding, chaining.
+ */
+export const PATENT_115: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#116 · PCM-XCVI: SDK Self-Verification Receipt (SVR) — rtosPCM FAM-Y.
+ * Closes FAM-Y composition. selfVerifyHash = sha256(sdkBinaryHash ∥ spaTag ∥ vmrTag).
+ * On-load: any tampered binary, SPA, or VMR receipt diverges selfVerifyHash → svrTag.
+ * SVR.1-4: self-verify hash, binary binding, SPA binding, VMR binding.
+ */
+export const PATENT_116: PatentStatus = { stage: "preparing" };

@@ -1107,3 +1107,156 @@ export const fumReceiptsTable = pgTable("fum_receipts", {
 export const insertFumReceiptSchema = createInsertSchema(fumReceiptsTable).omit({ id: true, createdAt: true });
 export type InsertFumReceipt = z.infer<typeof insertFumReceiptSchema>;
 export type FumReceipt = typeof fumReceiptsTable.$inferSelect;
+
+// ── Sprint 11: rtosPCM FAM-X Power-Adaptive Encoding ─────────────────────────
+
+// ── PCM-LXXXIX: Power Budget Receipt (PBR) — FAM-X ──────────────────────────
+// PBR-n = HMAC(key, powerHeadroom ∥ encodingTier ∥ issuedAt ∥ prevPbrTag)
+// PBR.1: headroom seals encoding tier. PBR.2: tier derivation. PBR.3: sensitivity.
+export const pbrReceiptsTable = pgTable("pbr_receipts", {
+  id: serial("id").primaryKey(),
+  pbrSerial: integer("pbr_serial").notNull(),
+  powerHeadroom: integer("power_headroom").notNull(),  // 0–100 percent (caller-asserted)
+  encodingTier: text("encoding_tier").notNull(),        // HIGH | MED | LOW | EMERGENCY
+  pbrTag: text("pbr_tag"),
+  prevPbrTag: text("prev_pbr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertPbrReceiptSchema = createInsertSchema(pbrReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertPbrReceipt = z.infer<typeof insertPbrReceiptSchema>;
+export type PbrReceipt = typeof pbrReceiptsTable.$inferSelect;
+
+// ── PCM-XC: Wear-Cost Encoding Receipt (WCR) — FAM-X ────────────────────────
+// WCR-n = HMAC(key, wearCostFixed ∥ preferredPatternCount ∥ codebookSize ∥ issuedAt ∥ prevWcrTag)
+// WCR.1: wear-weighted codeword allocation. WCR.2: Q16 fixed-point. WCR.3: sensitivity.
+export const wcrReceiptsTable = pgTable("wcr_receipts", {
+  id: serial("id").primaryKey(),
+  wcrSerial: integer("wcr_serial").notNull(),
+  wearCostFixed: integer("wear_cost_fixed").notNull(),              // Q16 round(weight×65536)
+  codebookSize: integer("codebook_size").notNull(),
+  preferredPatternCount: integer("preferred_pattern_count").notNull(),
+  wcrTag: text("wcr_tag"),
+  prevWcrTag: text("prev_wcr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertWcrReceiptSchema = createInsertSchema(wcrReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertWcrReceipt = z.infer<typeof insertWcrReceiptSchema>;
+export type WcrReceipt = typeof wcrReceiptsTable.$inferSelect;
+
+// ── PCM-XCI: Thermal Headroom Receipt (THR) — FAM-X ─────────────────────────
+// THR-n = HMAC(key, thermalHeadroomC ∥ throttleLevel ∥ issuedAt ∥ prevThrTag)
+// THR.1: thermal margin seals throttle level. THR.2: derivation. THR.3: sensitivity.
+export const thrReceiptsTable = pgTable("thr_receipts", {
+  id: serial("id").primaryKey(),
+  thrSerial: integer("thr_serial").notNull(),
+  thermalHeadroomC: integer("thermal_headroom_c").notNull(),  // °C below ceiling (caller-asserted)
+  throttleLevel: text("throttle_level").notNull(),              // NOMINAL | WARM | THROTTLE | CRITICAL
+  thrTag: text("thr_tag"),
+  prevThrTag: text("prev_thr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertThrReceiptSchema = createInsertSchema(thrReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertThrReceipt = z.infer<typeof insertThrReceiptSchema>;
+export type ThrReceipt = typeof thrReceiptsTable.$inferSelect;
+
+// ── PCM-XCII: Efficiency Cascade Receipt (ECR) — FAM-X ──────────────────────
+// ECR-n = HMAC(key, compFixed ∥ powerFixed ∥ wearFixed ∥ cascadeFixed ∥ issuedAt ∥ prevEcrTag)
+// ECR.1: compound savings = compRatio×powerRatio×wearRatio. ECR.2-4: Q12 fixed-point.
+export const ecrReceiptsTable = pgTable("ecr_receipts", {
+  id: serial("id").primaryKey(),
+  ecrSerial: integer("ecr_serial").notNull(),
+  compFixed: integer("comp_fixed").notNull(),        // Q12 round(compRatio×4096)
+  powerFixed: integer("power_fixed").notNull(),       // Q12 round(powerRatio×4096)
+  wearFixed: integer("wear_fixed").notNull(),         // Q12 round(wearRatio×4096)
+  cascadeFixed: integer("cascade_fixed").notNull(),   // Q12 round(cascadeScore×4096)
+  ecrTag: text("ecr_tag"),
+  prevEcrTag: text("prev_ecr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertEcrReceiptSchema = createInsertSchema(ecrReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertEcrReceipt = z.infer<typeof insertEcrReceiptSchema>;
+export type EcrReceipt = typeof ecrReceiptsTable.$inferSelect;
+
+// ── Sprint 11: rtosPCM FAM-Y Production SDK Integrity ─────────────────────────
+
+// ── PCM-XCIII: SDK Package Anchor (SPA) — FAM-Y ──────────────────────────────
+// SPA-n = HMAC(key, sdkBinaryHash ∥ sdkVersion ∥ buildAt ∥ prevSpaTag)
+// SPA.1: binary hash seals the SDK at build time. SPA.2: version binding. SPA.3: chain.
+export const spaReceiptsTable = pgTable("spa_receipts", {
+  id: serial("id").primaryKey(),
+  spaSerial: integer("spa_serial").notNull(),
+  sdkBinaryHash: text("sdk_binary_hash").notNull(),  // sha256(SDK binary) — caller-asserted
+  sdkVersion: text("sdk_version").notNull(),
+  buildAt: text("build_at").notNull(),
+  spaTag: text("spa_tag"),
+  prevSpaTag: text("prev_spa_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertSpaReceiptSchema = createInsertSchema(spaReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertSpaReceipt = z.infer<typeof insertSpaReceiptSchema>;
+export type SpaReceipt = typeof spaReceiptsTable.$inferSelect;
+
+// ── PCM-XCIV: SDK Version Matrix Receipt (VMR) — FAM-Y ───────────────────────
+// VMR-n = HMAC(key, vmrRoot ∥ issuedAt ∥ prevVmrTag)
+// vmrRoot = sha256(versionVector ∥ capabilities joined). VMR.1-4: capability sensitivity.
+export const vmrReceiptsTable = pgTable("vmr_receipts", {
+  id: serial("id").primaryKey(),
+  vmrSerial: integer("vmr_serial").notNull(),
+  versionVector: text("version_vector").notNull(),
+  vmrRoot: text("vmr_root").notNull(),            // sha256(versionVector ∥ capabilities joined)
+  capabilityCount: integer("capability_count").notNull(),
+  vmrTag: text("vmr_tag"),
+  prevVmrTag: text("prev_vmr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertVmrReceiptSchema = createInsertSchema(vmrReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertVmrReceipt = z.infer<typeof insertVmrReceiptSchema>;
+export type VmrReceipt = typeof vmrReceiptsTable.$inferSelect;
+
+// ── PCM-XCV: Update Channel Binding Receipt (UCB) — FAM-Y ────────────────────
+// UCB-n = HMAC(key, channelId ∥ channelKeyHash ∥ issuedAt ∥ prevUcbTag)
+// UCB.1: channel identity sealed. UCB.2: key hash binding. UCB.3: channel sensitivity.
+export const ucbReceiptsTable = pgTable("ucb_receipts", {
+  id: serial("id").primaryKey(),
+  ucbSerial: integer("ucb_serial").notNull(),
+  channelId: text("channel_id").notNull(),
+  channelKeyHash: text("channel_key_hash").notNull(),  // sha256(channel public key)
+  ucbTag: text("ucb_tag"),
+  prevUcbTag: text("prev_ucb_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertUcbReceiptSchema = createInsertSchema(ucbReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertUcbReceipt = z.infer<typeof insertUcbReceiptSchema>;
+export type UcbReceipt = typeof ucbReceiptsTable.$inferSelect;
+
+// ── PCM-XCVI: SDK Self-Verification Receipt (SVR) — FAM-Y ────────────────────
+// SVR-n = HMAC(key, selfVerifyHash ∥ issuedAt ∥ prevSvrTag)
+// selfVerifyHash = sha256(sdkBinaryHash ∥ spaTag ∥ vmrTag). Closes FAM-Y composition.
+export const svrReceiptsTable = pgTable("svr_receipts", {
+  id: serial("id").primaryKey(),
+  svrSerial: integer("svr_serial").notNull(),
+  sdkBinaryHash: text("sdk_binary_hash").notNull(),    // same as SPA
+  selfVerifyHash: text("self_verify_hash").notNull(),   // sha256(binaryHash ∥ spaTag ∥ vmrTag)
+  svrTag: text("svr_tag"),
+  prevSvrTag: text("prev_svr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertSvrReceiptSchema = createInsertSchema(svrReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertSvrReceipt = z.infer<typeof insertSvrReceiptSchema>;
+export type SvrReceipt = typeof svrReceiptsTable.$inferSelect;

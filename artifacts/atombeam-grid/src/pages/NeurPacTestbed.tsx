@@ -403,7 +403,7 @@ export default function NeurPacTestbed() {
                 <span className="ml-1 text-sm font-normal text-primary/70 font-mono">+ OT/ICS</span>
               </h1>
               <p className="text-sm text-muted-foreground mt-1 max-w-lg">
-                Browser-safe formal-property harness: <span className="text-amber-400/80">70 AtomBeam NeurPac innovations</span> (PCM-I–LXVIII + Family R OT/ICS, incl. PQC × RTOS cross-family) and <span className="text-lime-400/80">20 Guardian Posse™ rtosPCM innovations</span> (PCM-LXIX–LXXXVIII, FAM-S/T/U/V/W hardware-rooted compliance). 90 total.
+                Browser-safe formal-property harness: <span className="text-amber-400/80">70 AtomBeam NeurPac innovations</span> (PCM-I–LXVIII + Family R OT/ICS, incl. PQC × RTOS cross-family) and <span className="text-lime-400/80">28 Guardian Posse™ rtosPCM innovations</span> (PCM-LXIX–XCVI, FAM-S/T/U/V/W/X/Y hardware-rooted compliance). 98 total.
               </p>
             </div>
 

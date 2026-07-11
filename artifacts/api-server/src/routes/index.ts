@@ -141,6 +141,16 @@ import crrreceiptRouter from "./crrreceipt";
 import dtareceiptRouter from "./dtareceipt";
 import fumreceiptRouter from "./fumreceipt";
 import cabexportRouter from "./cabexport";
+// Sprint 11: rtosPCM FAM-X Power-Adaptive Encoding (PCM-LXXXIX–XCII)
+import pbrreceiptRouter from "./pbrreceipt";
+import wcrreceiptRouter from "./wcrreceipt";
+import thrreceiptRouter from "./thrreceipt";
+import ecrreceiptRouter from "./ecrreceipt";
+// Sprint 11: rtosPCM FAM-Y Production SDK Integrity (PCM-XCIII–XCVI)
+import spareceiptRouter from "./spareceipt";
+import vmrreceiptRouter from "./vmrreceipt";
+import ucbreceiptRouter from "./ucbreceipt";
+import svrreceiptRouter from "./svrreceipt";
 
 const router: IRouter = Router();
 
@@ -360,6 +370,16 @@ protectedRouter.use("/crr-receipt", crrreceiptRouter);
 protectedRouter.use("/dta-receipt", dtareceiptRouter);
 protectedRouter.use("/fum-receipt", fumreceiptRouter);
 protectedRouter.use("/cab-export", cabexportRouter);
+// Sprint 11: rtosPCM FAM-X Power-Adaptive Encoding (PCM-LXXXIX–XCII) — power budget, wear-cost, thermal, cascade
+protectedRouter.use("/pbr-receipt", pbrreceiptRouter);
+protectedRouter.use("/wcr-receipt", wcrreceiptRouter);
+protectedRouter.use("/thr-receipt", thrreceiptRouter);
+protectedRouter.use("/ecr-receipt", ecrreceiptRouter);
+// Sprint 11: rtosPCM FAM-Y Production SDK Integrity (PCM-XCIII–XCVI) — sdk anchor, version matrix, channel, self-verify
+protectedRouter.use("/spa-receipt", spareceiptRouter);
+protectedRouter.use("/vmr-receipt", vmrreceiptRouter);
+protectedRouter.use("/ucb-receipt", ucbreceiptRouter);
+protectedRouter.use("/svr-receipt", svrreceiptRouter);
 
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so

@@ -126,6 +126,16 @@ import {
   buildDtaResult,
   buildFumResult,
   buildCabResult,
+  // Sprint 11: rtosPCM FAM-X Power-Adaptive Encoding (PCM-LXXXIX–XCII)
+  buildPbrResult,
+  buildWcrResult,
+  buildThrResult,
+  buildEcrResult,
+  // Sprint 11: rtosPCM FAM-Y Production SDK Integrity (PCM-XCIII–XCVI)
+  buildSpaResult,
+  buildVmrResult,
+  buildUcbResult,
+  buildSvrResult,
 } from "@workspace/neurpac-pcm";
 
 // ---------------------------------------------------------------------------
@@ -4974,6 +4984,226 @@ export async function runPcmLXXXVIII(): Promise<PcmTestResult> {
 }
 
 // ---------------------------------------------------------------------------
+// Sprint 11: rtosPCM FAM-X Power-Adaptive Encoding (PCM-LXXXIX–XCII)
+// ---------------------------------------------------------------------------
+
+export async function runPcmLXXXIX(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "test-pbr-key-for-power-budget-receipt";
+  // PBR.1: tag is 64-char hex
+  const r1 = await buildPbrResult(key, { powerHeadroom: 80 });
+  const p1: PcmPropertyResult = { id: "PBR.1", pass: r1.pbrTag.length === 64 && /^[0-9a-f]+$/.test(r1.pbrTag), description: "PBR.1: pbrTag is valid 64-char hex (HMAC-SHA256)" };
+  // PBR.2: tier correctly derived (80→HIGH, 50→MED, 20→LOW, 5→EMERGENCY)
+  const t1 = (await buildPbrResult(key, { powerHeadroom: 80 })).encodingTier === "HIGH";
+  const t2 = (await buildPbrResult(key, { powerHeadroom: 50 })).encodingTier === "MED";
+  const t3 = (await buildPbrResult(key, { powerHeadroom: 20 })).encodingTier === "LOW";
+  const t4 = (await buildPbrResult(key, { powerHeadroom: 5 })).encodingTier === "EMERGENCY";
+  const p2: PcmPropertyResult = { id: "PBR.2", pass: t1 && t2 && t3 && t4, description: "PBR.2: tier ≥75→HIGH, ≥40→MED, ≥15→LOW, else→EMERGENCY" };
+  // PBR.3: headroom sensitivity — different headroom → different pbrTag
+  const ra = await buildPbrResult(key, { powerHeadroom: 60 });
+  const rb = await buildPbrResult(key, { powerHeadroom: 61 });
+  const p3: PcmPropertyResult = { id: "PBR.3", pass: ra.pbrTag !== rb.pbrTag, description: "PBR.3: different powerHeadroom → different pbrTag" };
+  // PBR.4: boundary — headroom=40→MED, headroom=39→LOW
+  const b1 = (await buildPbrResult(key, { powerHeadroom: 40 })).encodingTier === "MED";
+  const b2 = (await buildPbrResult(key, { powerHeadroom: 39 })).encodingTier === "LOW";
+  const p4: PcmPropertyResult = { id: "PBR.4", pass: b1 && b2, description: "PBR.4: boundary — headroom=40→MED, headroom=39→LOW" };
+  return {
+    pcm: "PCM-LXXXIX", name: "PBR", fullName: "Power Budget Receipt",
+    description: "rtosPCM FAM-X: seals real-time power headroom and derived encoding tier into CRTA chain. PBR.1: tag validity. PBR.2: tier derivation. PBR.3: sensitivity. PBR.4: boundary.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { pbrTag: r1.pbrTag.slice(0, 24), encodingTier: r1.encodingTier },
+  };
+}
+
+export async function runPcmXC(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "test-wcr-key-for-wear-cost-encoding-receipt";
+  // WCR.1: tag is 64-char hex
+  const r1 = await buildWcrResult(key, { wearCostWeight: 0.3 });
+  const p1: PcmPropertyResult = { id: "WCR.1", pass: r1.wcrTag.length === 64 && /^[0-9a-f]+$/.test(r1.wcrTag), description: "WCR.1: wcrTag is valid 64-char hex" };
+  // WCR.2: preferredPatternCount = floor(codebookSize × (1 − wearCostWeight))
+  const expected = Math.floor(256 * (1 - 0.3));
+  const p2: PcmPropertyResult = { id: "WCR.2", pass: r1.preferredPatternCount === expected, description: `WCR.2: preferredPatternCount = floor(256 × 0.7) = ${expected}` };
+  // WCR.3: weight sensitivity — different wearCostWeight → different wcrTag
+  const rA = await buildWcrResult(key, { wearCostWeight: 0.4 });
+  const rB = await buildWcrResult(key, { wearCostWeight: 0.5 });
+  const p3: PcmPropertyResult = { id: "WCR.3", pass: rA.wcrTag !== rB.wcrTag, description: "WCR.3: different wearCostWeight → different wcrTag" };
+  // WCR.4: chaining — different prevWcrTag → different wcrTag
+  const rC = await buildWcrResult(key, { wearCostWeight: 0.3, prevWcrTag: "a".repeat(64) });
+  const rD = await buildWcrResult(key, { wearCostWeight: 0.3, prevWcrTag: "b".repeat(64) });
+  const p4: PcmPropertyResult = { id: "WCR.4", pass: rC.wcrTag !== rD.wcrTag, description: "WCR.4: different prevWcrTag → different wcrTag (chain integrity)" };
+  return {
+    pcm: "PCM-XC", name: "WCR", fullName: "Wear-Cost Encoding Receipt",
+    description: "rtosPCM FAM-X: wear-cost-weighted codeword allocation sealed in CRTA (Q16 fixed-point). WCR.1: tag validity. WCR.2: patternCount formula. WCR.3: weight sensitivity. WCR.4: chaining.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { wcrTag: r1.wcrTag.slice(0, 24), wearCostFixed: r1.wearCostFixed, preferredPatternCount: r1.preferredPatternCount },
+  };
+}
+
+export async function runPcmXCI(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "test-thr-key-for-thermal-headroom-receipt";
+  // THR.1: tag is 64-char hex
+  const r1 = await buildThrResult(key, { thermalHeadroomC: 40 });
+  const p1: PcmPropertyResult = { id: "THR.1", pass: r1.thrTag.length === 64 && /^[0-9a-f]+$/.test(r1.thrTag), description: "THR.1: thrTag is valid 64-char hex" };
+  // THR.2: throttleLevel correctly derived
+  const l1 = (await buildThrResult(key, { thermalHeadroomC: 40 })).throttleLevel === "NOMINAL";
+  const l2 = (await buildThrResult(key, { thermalHeadroomC: 20 })).throttleLevel === "WARM";
+  const l3 = (await buildThrResult(key, { thermalHeadroomC: 8 })).throttleLevel === "THROTTLE";
+  const l4 = (await buildThrResult(key, { thermalHeadroomC: 2 })).throttleLevel === "CRITICAL";
+  const p2: PcmPropertyResult = { id: "THR.2", pass: l1 && l2 && l3 && l4, description: "THR.2: ≥30→NOMINAL, ≥15→WARM, ≥5→THROTTLE, else→CRITICAL" };
+  // THR.3: thermal sensitivity
+  const rA = await buildThrResult(key, { thermalHeadroomC: 50 });
+  const rB = await buildThrResult(key, { thermalHeadroomC: 51 });
+  const p3: PcmPropertyResult = { id: "THR.3", pass: rA.thrTag !== rB.thrTag, description: "THR.3: different thermalHeadroomC → different thrTag" };
+  // THR.4: chaining — prevThrTag binds
+  const rC = await buildThrResult(key, { thermalHeadroomC: 40, prevThrTag: "c".repeat(64) });
+  const rD = await buildThrResult(key, { thermalHeadroomC: 40, prevThrTag: "d".repeat(64) });
+  const p4: PcmPropertyResult = { id: "THR.4", pass: rC.thrTag !== rD.thrTag, description: "THR.4: prevThrTag binds prior thermal epoch (chain integrity)" };
+  return {
+    pcm: "PCM-XCI", name: "THR", fullName: "Thermal Headroom Receipt",
+    description: "rtosPCM FAM-X: thermal ceiling sealed in CRTA chain; throttle level prevents PCM thermal runaway. THR.1: tag validity. THR.2: level derivation. THR.3: sensitivity. THR.4: chaining.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { thrTag: r1.thrTag.slice(0, 24), throttleLevel: r1.throttleLevel },
+  };
+}
+
+export async function runPcmXCII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "test-ecr-key-for-efficiency-cascade-receipt";
+  // ECR.1: tag is 64-char hex
+  const r1 = await buildEcrResult(key, { compRatio: 3.2, powerRatio: 2.1, wearRatio: 1.8 });
+  const p1: PcmPropertyResult = { id: "ECR.1", pass: r1.ecrTag.length === 64 && /^[0-9a-f]+$/.test(r1.ecrTag), description: "ECR.1: ecrTag is valid 64-char hex" };
+  // ECR.2: cascadeScore = compRatio × powerRatio × wearRatio
+  const expectedCascade = 3.2 * 2.1 * 1.8;
+  const p2: PcmPropertyResult = { id: "ECR.2", pass: Math.abs(r1.cascadeScore - expectedCascade) < 1e-6, description: `ECR.2: cascadeScore = 3.2 × 2.1 × 1.8 = ${expectedCascade.toFixed(4)}` };
+  // ECR.3: cascade sensitivity — changing any ratio changes ecrTag
+  const rA = await buildEcrResult(key, { compRatio: 3.2, powerRatio: 2.1, wearRatio: 1.8 });
+  const rB = await buildEcrResult(key, { compRatio: 3.3, powerRatio: 2.1, wearRatio: 1.8 });
+  const rC = await buildEcrResult(key, { compRatio: 3.2, powerRatio: 2.2, wearRatio: 1.8 });
+  const p3: PcmPropertyResult = { id: "ECR.3", pass: rA.ecrTag !== rB.ecrTag && rA.ecrTag !== rC.ecrTag, description: "ECR.3: changing compRatio or powerRatio changes ecrTag" };
+  // ECR.4: chaining
+  const rD = await buildEcrResult(key, { compRatio: 3.2, powerRatio: 2.1, wearRatio: 1.8, prevEcrTag: "e".repeat(64) });
+  const rE = await buildEcrResult(key, { compRatio: 3.2, powerRatio: 2.1, wearRatio: 1.8, prevEcrTag: "f".repeat(64) });
+  const p4: PcmPropertyResult = { id: "ECR.4", pass: rD.ecrTag !== rE.ecrTag, description: "ECR.4: different prevEcrTag → different ecrTag (chain integrity)" };
+  return {
+    pcm: "PCM-XCII", name: "ECR", fullName: "Efficiency Cascade Receipt",
+    description: "rtosPCM FAM-X: compound savings = compRatio × powerRatio × wearRatio sealed in Q12 fixed-point CRTA. ECR.1: tag validity. ECR.2: cascade formula. ECR.3: sensitivity. ECR.4: chaining.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { ecrTag: r1.ecrTag.slice(0, 24), cascadeScore: r1.cascadeScore.toFixed(4), cascadeFixed: r1.cascadeFixed },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Sprint 11: rtosPCM FAM-Y Production SDK Integrity (PCM-XCIII–XCVI)
+// ---------------------------------------------------------------------------
+
+export async function runPcmXCIII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "test-spa-key-for-sdk-package-anchor";
+  const hash1 = "a".repeat(64);
+  const hash2 = "b".repeat(64);
+  // SPA.1: spaTag is 64-char hex
+  const r1 = await buildSpaResult(key, { sdkBinaryHash: hash1, sdkVersion: "1.4.2" });
+  const p1: PcmPropertyResult = { id: "SPA.1", pass: r1.spaTag.length === 64 && /^[0-9a-f]+$/.test(r1.spaTag), description: "SPA.1: spaTag is valid 64-char hex" };
+  // SPA.2: binary binding — different sdkBinaryHash → different spaTag
+  const rA = await buildSpaResult(key, { sdkBinaryHash: hash1, sdkVersion: "1.4.2" });
+  const rB = await buildSpaResult(key, { sdkBinaryHash: hash2, sdkVersion: "1.4.2" });
+  const p2: PcmPropertyResult = { id: "SPA.2", pass: rA.spaTag !== rB.spaTag, description: "SPA.2: different sdkBinaryHash → different spaTag (tamper-evident)" };
+  // SPA.3: version binding — different sdkVersion → different spaTag
+  const rC = await buildSpaResult(key, { sdkBinaryHash: hash1, sdkVersion: "1.4.2" });
+  const rD = await buildSpaResult(key, { sdkBinaryHash: hash1, sdkVersion: "1.4.3" });
+  const p3: PcmPropertyResult = { id: "SPA.3", pass: rC.spaTag !== rD.spaTag, description: "SPA.3: different sdkVersion → different spaTag" };
+  // SPA.4: chaining
+  const rE = await buildSpaResult(key, { sdkBinaryHash: hash1, sdkVersion: "1.4.2", prevSpaTag: "0".repeat(64) });
+  const rF = await buildSpaResult(key, { sdkBinaryHash: hash1, sdkVersion: "1.4.2", prevSpaTag: "1".repeat(64) });
+  const p4: PcmPropertyResult = { id: "SPA.4", pass: rE.spaTag !== rF.spaTag, description: "SPA.4: different prevSpaTag → different spaTag (chain integrity)" };
+  return {
+    pcm: "PCM-XCIII", name: "SPA", fullName: "SDK Package Anchor",
+    description: "rtosPCM FAM-Y: SDK binary hash sealed into CRTA chain at build time. SPA.1: tag validity. SPA.2: binary binding. SPA.3: version binding. SPA.4: chaining.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { spaTag: r1.spaTag.slice(0, 24), sdkVersion: r1.sdkVersion },
+  };
+}
+
+export async function runPcmXCIV(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "test-vmr-key-for-version-matrix-receipt";
+  // VMR.1: vmrTag is 64-char hex
+  const r1 = await buildVmrResult(key, { versionVector: "1.4.2", capabilities: ["rtosPCM", "pcm-encoding", "verigate"] });
+  const p1: PcmPropertyResult = { id: "VMR.1", pass: r1.vmrTag.length === 64 && /^[0-9a-f]+$/.test(r1.vmrTag), description: "VMR.1: vmrTag is valid 64-char hex" };
+  // VMR.2: vmrRoot is 64-char hex
+  const p2: PcmPropertyResult = { id: "VMR.2", pass: r1.vmrRoot.length === 64 && /^[0-9a-f]+$/.test(r1.vmrRoot), description: "VMR.2: vmrRoot = sha256(version ∥ capabilities) is 64-char hex" };
+  // VMR.3: capability sensitivity — adding capability changes vmrTag
+  const rA = await buildVmrResult(key, { versionVector: "1.4.2", capabilities: ["rtosPCM", "pcm-encoding"] });
+  const rB = await buildVmrResult(key, { versionVector: "1.4.2", capabilities: ["rtosPCM", "pcm-encoding", "extra-cap"] });
+  const p3: PcmPropertyResult = { id: "VMR.3", pass: rA.vmrTag !== rB.vmrTag, description: "VMR.3: adding a capability changes vmrTag" };
+  // VMR.4: version sensitivity — different versionVector changes vmrTag
+  const rC = await buildVmrResult(key, { versionVector: "1.4.2", capabilities: ["rtosPCM"] });
+  const rD = await buildVmrResult(key, { versionVector: "1.4.3", capabilities: ["rtosPCM"] });
+  const p4: PcmPropertyResult = { id: "VMR.4", pass: rC.vmrTag !== rD.vmrTag, description: "VMR.4: different versionVector → different vmrTag" };
+  return {
+    pcm: "PCM-XCIV", name: "VMR", fullName: "SDK Version Matrix Receipt",
+    description: "rtosPCM FAM-Y: version × capability matrix sealed — vmrRoot = sha256(version ∥ caps). VMR.1: tag validity. VMR.2: root validity. VMR.3: cap sensitivity. VMR.4: version sensitivity.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { vmrTag: r1.vmrTag.slice(0, 24), vmrRoot: r1.vmrRoot.slice(0, 24), capabilityCount: r1.capabilities.length },
+  };
+}
+
+export async function runPcmXCV(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "test-ucb-key-for-update-channel-binding";
+  const keyHash = "c".repeat(64);
+  // UCB.1: ucbTag is 64-char hex
+  const r1 = await buildUcbResult(key, { channelId: "prod-channel-alpha", channelKeyHash: keyHash });
+  const p1: PcmPropertyResult = { id: "UCB.1", pass: r1.ucbTag.length === 64 && /^[0-9a-f]+$/.test(r1.ucbTag), description: "UCB.1: ucbTag is valid 64-char hex" };
+  // UCB.2: channel binding — different channelId → different ucbTag
+  const rA = await buildUcbResult(key, { channelId: "prod-channel-alpha", channelKeyHash: keyHash });
+  const rB = await buildUcbResult(key, { channelId: "prod-channel-beta", channelKeyHash: keyHash });
+  const p2: PcmPropertyResult = { id: "UCB.2", pass: rA.ucbTag !== rB.ucbTag, description: "UCB.2: different channelId → different ucbTag (channel-swap detected)" };
+  // UCB.3: key binding — different channelKeyHash → different ucbTag
+  const rC = await buildUcbResult(key, { channelId: "prod-channel-alpha", channelKeyHash: "d".repeat(64) });
+  const p3: PcmPropertyResult = { id: "UCB.3", pass: rA.ucbTag !== rC.ucbTag, description: "UCB.3: different channelKeyHash → different ucbTag" };
+  // UCB.4: chaining
+  const rD = await buildUcbResult(key, { channelId: "prod-channel-alpha", channelKeyHash: keyHash, prevUcbTag: "0".repeat(64) });
+  const rE = await buildUcbResult(key, { channelId: "prod-channel-alpha", channelKeyHash: keyHash, prevUcbTag: "1".repeat(64) });
+  const p4: PcmPropertyResult = { id: "UCB.4", pass: rD.ucbTag !== rE.ucbTag, description: "UCB.4: different prevUcbTag → different ucbTag (chain integrity)" };
+  return {
+    pcm: "PCM-XCV", name: "UCB", fullName: "Update Channel Binding Receipt",
+    description: "rtosPCM FAM-Y: authorized update channel identity sealed in CRTA. UCB.1: tag validity. UCB.2: channel binding. UCB.3: key binding. UCB.4: chaining.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { ucbTag: r1.ucbTag.slice(0, 24), channelId: r1.channelId },
+  };
+}
+
+export async function runPcmXCVI(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "test-svr-key-for-sdk-self-verification";
+  const binaryHash = "e".repeat(64);
+  const spaTag = "f".repeat(64);
+  const vmrTag = "1".repeat(64);
+  // SVR.1: selfVerifyHash is 64-char hex
+  const r1 = await buildSvrResult(key, { sdkBinaryHash: binaryHash, spaTag, vmrTag });
+  const p1: PcmPropertyResult = { id: "SVR.1", pass: r1.selfVerifyHash.length === 64 && /^[0-9a-f]+$/.test(r1.selfVerifyHash), description: "SVR.1: selfVerifyHash = sha256(binary ∥ spaTag ∥ vmrTag) is 64-char hex" };
+  // SVR.2: binary binding — changing sdkBinaryHash changes selfVerifyHash
+  const rA = await buildSvrResult(key, { sdkBinaryHash: "e".repeat(64), spaTag, vmrTag });
+  const rB = await buildSvrResult(key, { sdkBinaryHash: "2".repeat(64), spaTag, vmrTag });
+  const p2: PcmPropertyResult = { id: "SVR.2", pass: rA.selfVerifyHash !== rB.selfVerifyHash && rA.svrTag !== rB.svrTag, description: "SVR.2: different sdkBinaryHash → different selfVerifyHash and svrTag" };
+  // SVR.3: SPA binding — changing spaTag changes selfVerifyHash
+  const rC = await buildSvrResult(key, { sdkBinaryHash: binaryHash, spaTag: "3".repeat(64), vmrTag });
+  const p3: PcmPropertyResult = { id: "SVR.3", pass: rA.selfVerifyHash !== rC.selfVerifyHash, description: "SVR.3: different spaTag → different selfVerifyHash" };
+  // SVR.4: VMR binding — changing vmrTag changes selfVerifyHash
+  const rD = await buildSvrResult(key, { sdkBinaryHash: binaryHash, spaTag, vmrTag: "4".repeat(64) });
+  const p4: PcmPropertyResult = { id: "SVR.4", pass: rA.selfVerifyHash !== rD.selfVerifyHash, description: "SVR.4: different vmrTag → different selfVerifyHash (FAM-Y composition closed)" };
+  return {
+    pcm: "PCM-XCVI", name: "SVR", fullName: "SDK Self-Verification Receipt",
+    description: "rtosPCM FAM-Y: closes FAM-Y composition. selfVerifyHash = sha256(binary ∥ spaTag ∥ vmrTag). SVR.1: hash validity. SVR.2: binary binding. SVR.3: SPA binding. SVR.4: VMR binding.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { svrTag: r1.svrTag.slice(0, 24), selfVerifyHash: r1.selfVerifyHash.slice(0, 24) },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Master runner
 // ---------------------------------------------------------------------------
 
@@ -5012,6 +5242,10 @@ export const PCM_RUNNERS: PcmRunner[] = [
   runPcmLXXXI, runPcmLXXXII, runPcmLXXXIII, runPcmLXXXIV,
   // Sprint 10: rtosPCM FAM-W Lifecycle & Compliance (PCM-LXXXV – LXXXVIII)
   runPcmLXXXV, runPcmLXXXVI, runPcmLXXXVII, runPcmLXXXVIII,
+  // Sprint 11: rtosPCM FAM-X Power-Adaptive Encoding (PCM-LXXXIX – XCII)
+  runPcmLXXXIX, runPcmXC, runPcmXCI, runPcmXCII,
+  // Sprint 11: rtosPCM FAM-Y Production SDK Integrity (PCM-XCIII – XCVI)
+  runPcmXCIII, runPcmXCIV, runPcmXCV, runPcmXCVI,
   // Family R — OT/ICS (PCM-OT-I – OT-IV)
   runPcmOT_I, runPcmOT_II, runPcmOT_III, runPcmOT_IV,
 ];
